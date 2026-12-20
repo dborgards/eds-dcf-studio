@@ -245,7 +245,7 @@ public sealed class SessionTests : IDisposable
     }
 
     [Fact]
-    public async Task Files_asked_for_during_the_restore_open_after_it_and_do_not_hide_what_it_skipped()
+    public void Files_asked_for_during_the_restore_open_after_it_and_do_not_hide_what_it_skipped()
     {
         string gone = Path.Join(_directory, "gone.eds");
         var stored = new AppSettings
@@ -254,10 +254,15 @@ public sealed class SessionTests : IDisposable
         };
         var harness = new Harness(stored: stored);
 
-        Task restore = harness.Main.RestoreSessionAsync();
-        Task first = harness.Main.OpenFilesAsync([Eds]);
-        Task second = harness.Main.OpenFilesAsync([Dcf]);
-        await Task.WhenAll(restore, first, second);
+        // As in the application: one thread, on which the restore continues only after the files
+        // have been asked for. Without it the restore could be over before the second line runs.
+        SingleThread.Run(() =>
+        {
+            Task restore = harness.Main.RestoreSessionAsync();
+            Task first = harness.Main.OpenFilesAsync([Eds]);
+            Task second = harness.Main.OpenFilesAsync([Dcf]);
+            return Task.WhenAll(restore, first, second);
+        });
 
         harness.Main.Documents.Select(d => d.Title).Should().Equal("sample-node.dcf", "sample-device.eds");
         harness.Main.ActiveDocument!.Title.Should().Be("sample-node.dcf", "the last batch asked for ends in front");
@@ -276,5 +281,35 @@ public sealed class SessionTests : IDisposable
 
         harness.Main.StatusText.Should().NotContain("last session");
         harness.Main.ActiveDocument!.Title.Should().Be("sample-device.eds");
+    }
+
+    // A message loop in miniature: continuations run on the calling thread, in the order posted.
+    private sealed class SingleThread : SynchronizationContext
+    {
+        private readonly System.Collections.Concurrent.BlockingCollection<(SendOrPostCallback Callback, object? State)> _queue = [];
+
+        public static void Run(Func<Task> work)
+        {
+            SynchronizationContext? previous = Current;
+            var context = new SingleThread();
+            SetSynchronizationContext(context);
+            try
+            {
+                Task task = work();
+                task.ContinueWith(_ => context._queue.CompleteAdding(), TaskScheduler.Default);
+                foreach ((SendOrPostCallback callback, object? state) in context._queue.GetConsumingEnumerable())
+                {
+                    callback(state);
+                }
+
+                task.GetAwaiter().GetResult();
+            }
+            finally
+            {
+                SetSynchronizationContext(previous);
+            }
+        }
+
+        public override void Post(SendOrPostCallback d, object? state) => _queue.Add((d, state));
     }
 }
