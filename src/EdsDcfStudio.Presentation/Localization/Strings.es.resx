@@ -246,6 +246,9 @@
   <data name="Status_Saved" xml:space="preserve">
     <value>{0} guardado</value>
   </data>
+  <data name="Status_SessionSkipped" xml:space="preserve">
+    <value>Archivos de la última sesión que no se pudieron abrir: {0}.</value>
+  </data>
   <data name="Status_Error_Unwritable" xml:space="preserve">
     <value>No se pudo guardar {0}: {1}</value>
   </data>

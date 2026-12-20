@@ -44,12 +44,38 @@ public sealed class JsonSettingsStore : ISettingsStore
 
             // An explicit "recentFiles": null replaces the initializer; the rest of the app relies
             // on a list, and entries that are not paths are dropped.
-            return settings with { RecentFiles = [.. (settings.RecentFiles ?? []).Where(f => !string.IsNullOrWhiteSpace(f))] };
+            return settings with
+            {
+                RecentFiles = [.. (settings.RecentFiles ?? []).Where(f => !string.IsNullOrWhiteSpace(f))],
+                Session = NormalizeSession(settings.Session),
+            };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
             return new AppSettings();
         }
+    }
+
+    // Settings from an older version have no session; a hand-edited one may hold nulls.
+    private static SessionState? NormalizeSession(SessionState? session)
+    {
+        if (session is null)
+        {
+            return null;
+        }
+
+        SessionDocument[] documents =
+        [
+            .. (session.Documents ?? [])
+                .Where(d => d is not null && !string.IsNullOrWhiteSpace(d.FilePath)),
+        ];
+        return documents.Length == 0
+            ? null
+            : session with
+            {
+                Documents = documents,
+                ActiveFile = string.IsNullOrWhiteSpace(session.ActiveFile) ? null : session.ActiveFile,
+            };
     }
 
     /// <inheritdoc />
@@ -80,4 +106,5 @@ public sealed class JsonSettingsStore : ISettingsStore
     UseStringEnumConverter = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AppSettings))]
+[JsonSerializable(typeof(SessionState))]
 internal sealed partial class SettingsJsonContext : JsonSerializerContext;

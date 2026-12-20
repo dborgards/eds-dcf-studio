@@ -51,11 +51,11 @@ public sealed partial class App : Application
             desktop.MainWindow = mainWindow;
             ConfigureApplicationMenu(services.GetRequiredService<ILocalizer>(), mainWindow.ShowAbout);
 
-            // A file passed on the command line: "Open with" and file associations.
-            if (desktop.Args is [{ Length: > 0 } filePath, ..])
-            {
-                _ = viewModel.OpenFileAsync(filePath);
-            }
+            // The last session comes back first; a file passed on the command line ("Open with",
+            // file associations) is opened after it and stays in front.
+            string? startupFile = desktop.Args is [{ Length: > 0 } filePath, ..] ? filePath : null;
+            _ = viewModel.RestoreSessionAsync(startupFile);
+            desktop.Exit += (_, _) => viewModel.SaveSession();
         }
 
         base.OnFrameworkInitializationCompleted();

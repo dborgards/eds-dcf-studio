@@ -60,4 +60,57 @@ public sealed class JsonSettingsStoreTests : IDisposable
         settings.Language.Should().Be("de");
         settings.RecentFiles.Should().NotBeNull().And.BeEmpty();
     }
+
+    private static AppSettings WithSession() => new()
+    {
+        Session = new SessionState
+        {
+            Documents =
+            [
+                new SessionDocument { FilePath = "/devices/valve.eds", IsTableView = true },
+                new SessionDocument { FilePath = "/devices/node5.dcf" },
+            ],
+            ActiveFile = "/devices/node5.dcf",
+        },
+    };
+
+    [Fact]
+    public void A_saved_session_is_loaded_again()
+    {
+        new JsonSettingsStore(FilePath).Save(WithSession());
+
+        AppSettings loaded = new JsonSettingsStore(FilePath).Load();
+
+        loaded.Should().Be(WithSession());
+        loaded.Session!.Documents.Select(d => (d.FilePath, d.IsTableView)).Should().Equal(
+            ("/devices/valve.eds", true),
+            ("/devices/node5.dcf", false));
+        loaded.Session.ActiveFile.Should().Be("/devices/node5.dcf");
+    }
+
+    [Theory]
+    [InlineData("""{ "language": "de", "recentFiles": ["/a.eds"] }""")]
+    [InlineData("""{ "session": null }""")]
+    [InlineData("""{ "session": { "documents": null } }""")]
+    [InlineData("""{ "session": { "documents": [ null, { "filePath": "" } ], "activeFile": "x" } }""")]
+    public void Settings_from_an_older_version_load_without_a_session(string json)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, json);
+
+        new JsonSettingsStore(FilePath).Load().Session.Should().BeNull();
+    }
+
+    [Fact]
+    public void Settings_are_equal_when_their_sessions_are_and_differ_otherwise()
+    {
+        WithSession().Should().Be(WithSession());
+        WithSession().GetHashCode().Should().Be(WithSession().GetHashCode());
+        WithSession().Should().NotBe(new AppSettings());
+        WithSession().Should().NotBe(WithSession() with { Session = WithSession().Session! with { ActiveFile = "/devices/valve.eds" } });
+        WithSession().Should().NotBe(WithSession() with
+        {
+            Session = new SessionState { Documents = [new SessionDocument { FilePath = "/devices/valve.eds" }], ActiveFile = "/devices/node5.dcf" },
+        });
+    }
 }
