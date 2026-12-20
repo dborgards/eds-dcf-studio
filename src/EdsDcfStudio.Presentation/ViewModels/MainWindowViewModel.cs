@@ -300,10 +300,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Func<ILocalizer, string>? failure = null;
         foreach (string filePath in filePaths.Where(path => !string.IsNullOrWhiteSpace(path)))
         {
-            if (!await OpenFileAsync(filePath))
-            {
-                failure = _status;
-            }
+            bool opened = await OpenFileAsync(filePath);
+            failure = opened ? failure : _status;
         }
 
         // Last, so that a file that opened afterwards does not replace it. A failure matters more
