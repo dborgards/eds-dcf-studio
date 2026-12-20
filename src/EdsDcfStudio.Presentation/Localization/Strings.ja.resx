@@ -270,4 +270,25 @@
   <data name="Menu_About" xml:space="preserve">
     <value>EdsDcf Studio について</value>
   </data>
+  <data name="Tab_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Welcome_Recent" xml:space="preserve">
+    <value>最近使ったファイル</value>
+  </data>
+  <data name="Inspector_Header" xml:space="preserve">
+    <value>オブジェクト</value>
+  </data>
+  <data name="Device_Header" xml:space="preserve">
+    <value>デバイス</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
+    <value>保存せずに閉じますか？</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
+    <value>{0} はまだ保存されていません。今閉じると失われます。</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
+    <value>保存せずに閉じる</value>
+  </data>
 </root>

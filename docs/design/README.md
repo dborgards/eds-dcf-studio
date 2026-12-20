@@ -168,6 +168,7 @@ severity, location and message.
 | New | Ctrl+N | ⌘N |
 | Open | Ctrl+O | ⌘O |
 | Save | Ctrl+S | ⌘S |
+| Close the document in front | Ctrl+W | ⌘W |
 
 Planned with M1: go to index and command palette (Ctrl/⌘ K), search (Ctrl/⌘ F), next and previous
 finding (F8, Shift+F8).

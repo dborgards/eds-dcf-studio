@@ -1,9 +1,8 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
-using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
@@ -11,13 +10,15 @@ using EdsDcfStudio.Presentation.Services;
 namespace EdsDcfStudio.Presentation.ViewModels;
 
 /// <summary>
-/// The main window: one device description — opened from a file or newly created — with its
-/// object tree and its validation result.
+/// The main window: the open device descriptions — one per tab, opened from a file or newly
+/// created — and the commands that work on the one in front.
 /// </summary>
 public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly IDeviceDocumentService _documents;
     private readonly IFilePickerService _filePicker;
+    private readonly IConfirmationService _confirmation;
+    private readonly ISettingsStore _settingsStore;
     private readonly ILocalizer _localizer;
 
     /// <summary>
@@ -29,25 +30,37 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(
         IDeviceDocumentService documents,
         IFilePickerService filePicker,
+        IConfirmationService confirmation,
+        ISettingsStore settingsStore,
         ILocalizer localizer,
         SettingsViewModel settings,
         AboutViewModel about)
     {
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(filePicker);
+        ArgumentNullException.ThrowIfNull(confirmation);
+        ArgumentNullException.ThrowIfNull(settingsStore);
         ArgumentNullException.ThrowIfNull(localizer);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(about);
 
         _documents = documents;
         _filePicker = filePicker;
+        _confirmation = confirmation;
+        _settingsStore = settingsStore;
         _localizer = localizer;
         Settings = settings;
         About = about;
         NewDevice = new NewDeviceViewModel(localizer, CreateFromTemplate, () => IsCreating = false);
 
         StatusText = _status(_localizer);
-        IssueSummary = string.Empty;
+        ShowRecentFiles(_settingsStore.Load().RecentFiles);
+
+        Documents.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(HasDocuments));
+            OnPropertyChanged(nameof(ShowWelcome));
+        };
         _localizer.LanguageChanged += (_, _) => Relocalize();
     }
 
@@ -60,59 +73,48 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>The form of the New page.</summary>
     public NewDeviceViewModel NewDevice { get; }
 
-    /// <summary>The current document, or <see langword="null"/> before one is opened or created.</summary>
+    /// <summary>The open documents, in the order of their tabs.</summary>
+    public ObservableCollection<DocumentViewModel> Documents { get; } = [];
+
+    /// <summary>The document in front, or <see langword="null"/> while none is open.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDocument))]
     [NotifyPropertyChangedFor(nameof(IsDocumentNew))]
-    [NotifyPropertyChangedFor(nameof(ShowWelcome))]
     [NotifyPropertyChangedFor(nameof(ShowDocument))]
     [NotifyPropertyChangedFor(nameof(WindowTitle))]
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
-    public partial DeviceDocument? Document { get; set; }
+    [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
+    public partial DocumentViewModel? ActiveDocument { get; set; }
 
-    /// <summary><see langword="true"/> while the New page is shown instead of the document.</summary>
+    /// <summary><see langword="true"/> while the New page is shown instead of a document.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWelcome))]
     [NotifyPropertyChangedFor(nameof(ShowDocument))]
     public partial bool IsCreating { get; set; }
 
-    public bool HasDocument => Document is not null;
+    public bool HasDocument => ActiveDocument is not null;
 
-    /// <summary><see langword="true"/> for a document that was created and not saved yet.</summary>
-    public bool IsDocumentNew => Document?.IsNew == true;
+    /// <summary><see langword="true"/> while at least one document is open; the tabs show then.</summary>
+    public bool HasDocuments => Documents.Count > 0;
+
+    /// <summary><see langword="true"/> when the document in front was created and not saved yet.</summary>
+    public bool IsDocumentNew => ActiveDocument?.IsNew == true;
 
     /// <summary>The welcome page shows while there is nothing else to show.</summary>
-    public bool ShowWelcome => !HasDocument && !IsCreating;
+    public bool ShowWelcome => !HasDocuments && !IsCreating;
 
     public bool ShowDocument => HasDocument && !IsCreating;
 
-    public string WindowTitle => Document is null
+    public string WindowTitle => ActiveDocument is null
         ? _localizer["App_Title"]
-        : $"{Document.FileName} – {_localizer["App_Title"]}";
+        : $"{ActiveDocument.Title} – {_localizer["App_Title"]}";
 
-    /// <summary>The object dictionary, grouped by area and filtered by <see cref="SearchText"/>.</summary>
-    public ObservableCollection<ObjectTreeNodeViewModel> Areas { get; } = [];
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedEntry))]
-    public partial ObjectTreeNodeViewModel? SelectedNode { get; set; }
-
-    /// <summary>The selected object or sub-object; <see langword="null"/> while an area is selected.</summary>
-    public ObjectEntryViewModel? SelectedEntry => SelectedNode as ObjectEntryViewModel;
+    /// <summary>The files opened or saved last, most recent first.</summary>
+    public ObservableCollection<RecentFileViewModel> RecentFiles { get; } = [];
 
     [ObservableProperty]
-    public partial string SearchText { get; set; } = string.Empty;
-
-    /// <summary><see langword="true"/> when a document is open but the search hides every object.</summary>
-    [ObservableProperty]
-    public partial bool IsTreeEmpty { get; set; }
-
-    public ObservableCollection<ValidationIssueViewModel> Issues { get; } = [];
-
-    /// <summary>"n errors, m warnings", or "No issues found." — empty while there is no document.</summary>
-    [ObservableProperty]
-    public partial string IssueSummary { get; set; }
+    public partial bool HasRecentFiles { get; set; }
 
     [ObservableProperty]
     public partial string StatusText { get; set; }
@@ -138,10 +140,36 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    /// <summary>Opens <paramref name="filePath"/>. Also the entry point for drag and drop.</summary>
-    public async Task OpenFileAsync(string filePath)
+    /// <summary>Opens a file from the list of recent files; one that is gone leaves the list.</summary>
+    [RelayCommand]
+    private async Task OpenRecentAsync(RecentFileViewModel? recent)
+    {
+        if (recent is null)
+        {
+            return;
+        }
+
+        if (!await OpenFileAsync(recent.FilePath) && !File.Exists(recent.FilePath))
+        {
+            StoreRecentFiles(RecentFileList.Remove(CurrentRecentFiles(), recent.FilePath));
+        }
+    }
+
+    /// <summary>
+    /// Opens <paramref name="filePath"/> in a new tab, or brings its tab to the front when it is
+    /// open already. Also the entry point for drag and drop.
+    /// </summary>
+    /// <returns><see langword="true"/> when the file is open afterwards.</returns>
+    public async Task<bool> OpenFileAsync(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+
+        string fullPath = Path.GetFullPath(filePath);
+        if (Documents.FirstOrDefault(d => RecentFileList.PathComparer.Equals(d.Document.FilePath, fullPath)) is { } open)
+        {
+            Activate(open);
+            return true;
+        }
 
         string fileName = Path.GetFileName(filePath);
         SetStatus(l => l.Format("Status_Loading", fileName));
@@ -152,13 +180,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
             DeviceDocument document = await _documents.OpenAsync(filePath);
 
             Show(document);
-            SetStatus(l => l.Format("Status_Loaded", document.FileName, document.ObjectDictionary.Objects.Count));
+            Remember(fullPath);
+            return true;
         }
         catch (DeviceDocumentException ex)
         {
-            // The current document, if any, stays as it is: a failed open must not cost the user
+            // The documents that are open stay as they are: a failed open must not cost the user
             // what they were looking at.
             ReportFailure(ex, fileName);
+            return false;
         }
         finally
         {
@@ -173,18 +203,21 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(IsDocumentNew))]
     private async Task SaveAsync()
     {
-        if (Document is not { IsNew: true } document
-            || await _filePicker.PickSaveLocationAsync(document.FileName) is not { } path)
+        if (ActiveDocument is not { IsNew: true } active
+            || await _filePicker.PickSaveLocationAsync(active.Title) is not { } path)
         {
             return;
         }
 
         try
         {
-            DeviceDocument saved = await _documents.SaveAsync(document, path);
+            DeviceDocument saved = await _documents.SaveAsync(active.Document, path);
 
-            // Same model, now with a file: keep the tree, the selection and the search as they are.
-            Document = saved;
+            active.Saved(saved);
+            OnPropertyChanged(nameof(IsDocumentNew));
+            OnPropertyChanged(nameof(WindowTitle));
+            SaveCommand.NotifyCanExecuteChanged();
+            Remember(Path.GetFullPath(path));
             SetStatus(l => l.Format("Status_Saved", saved.FileName));
         }
         catch (DeviceDocumentException ex)
@@ -193,27 +226,59 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    /// <summary>Runs the CiA 306 / CiA 311 model validation on the current document.</summary>
+    /// <summary>Runs the CiA 306 / CiA 311 model validation on the document in front.</summary>
     [RelayCommand(CanExecute = nameof(HasDocument))]
-    private void Validate()
+    private void Validate() => ActiveDocument?.Validate();
+
+    /// <summary>
+    /// Closes <paramref name="document"/>, or the one in front when none is given. A document that
+    /// was never saved is closed only after the user agreed to lose it.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanCloseDocument))]
+    private async Task CloseDocumentAsync(DocumentViewModel? document)
     {
-        if (Document is null)
+        document ??= ActiveDocument;
+        if (document is null || !Documents.Contains(document))
         {
             return;
         }
 
-        IReadOnlyList<ValidationIssue> issues = _documents.Validate(Document);
-
-        Issues.Clear();
-        foreach (ValidationIssue issue in issues.OrderBy(i => i.Severity).ThenBy(i => i.Path, StringComparer.Ordinal))
+        if (document.IsNew && !await _confirmation.ConfirmCloseUnsavedAsync(document.Title))
         {
-            Issues.Add(new ValidationIssueViewModel(issue));
+            return;
         }
 
-        UpdateIssueSummary();
+        int index = Documents.IndexOf(document);
+        bool wasActive = ReferenceEquals(document, ActiveDocument);
+        Documents.RemoveAt(index);
+
+        if (Documents.Count == 0)
+        {
+            ActiveDocument = null;
+            SetStatus(l => l["Status_Ready"]);
+        }
+        else if (wasActive || ActiveDocument is null)
+        {
+            // The neighbour takes its place: the tab to the right, or the last one.
+            Activate(Documents[Math.Min(index, Documents.Count - 1)]);
+        }
     }
 
-    partial void OnSearchTextChanged(string value) => RebuildTree();
+    // A document given as the parameter (the tab's close button) can always be closed; without
+    // one the command needs a document in front.
+    private bool CanCloseDocument(DocumentViewModel? document) => document is not null || HasDocument;
+
+    partial void OnActiveDocumentChanged(DocumentViewModel? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        // Choosing a tab leaves the New page; the status line describes what is in front.
+        IsCreating = false;
+        SetStatus(l => l.Format("Status_Loaded", value.Title, value.ObjectCount));
+    }
 
     private void CreateFromTemplate(DeviceTemplateViewModel template, NewDeviceOptions options)
     {
@@ -225,11 +290,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void Show(DeviceDocument document)
     {
-        Document = document;
-        IsCreating = false;
-        SearchText = string.Empty;
-        RebuildTree();
-        Validate();
+        var opened = new DocumentViewModel(document, _documents, _localizer);
+        Documents.Add(opened);
+        Activate(opened);
+    }
+
+    private void Activate(DocumentViewModel document)
+    {
+        if (ReferenceEquals(ActiveDocument, document))
+        {
+            // Already in front, but possibly behind the New page.
+            OnActiveDocumentChanged(document);
+        }
+        else
+        {
+            ActiveDocument = document;
+        }
     }
 
     private void ReportFailure(DeviceDocumentException exception, string fileName)
@@ -239,37 +315,27 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SetStatus(l => l.Format(key, fileName, reason));
     }
 
-    private void RebuildTree()
+    private void Remember(string fullPath)
+        => StoreRecentFiles(RecentFileList.Add(CurrentRecentFiles(), fullPath));
+
+    private IReadOnlyList<string> CurrentRecentFiles() => [.. RecentFiles.Select(r => r.FilePath)];
+
+    private void StoreRecentFiles(IReadOnlyList<string> files)
     {
-        Areas.Clear();
-        SelectedNode = null;
+        // Language and theme belong to SettingsViewModel; read what is stored and change only this.
+        _settingsStore.Save(_settingsStore.Load() with { RecentFiles = files });
+        ShowRecentFiles(files);
+    }
 
-        if (Document is null)
+    private void ShowRecentFiles(IReadOnlyList<string> files)
+    {
+        RecentFiles.Clear();
+        foreach (string file in files)
         {
-            IsTreeEmpty = false;
-            return;
+            RecentFiles.Add(new RecentFileViewModel(file));
         }
 
-        IEnumerable<IGrouping<ObjectArea, ObjectEntryViewModel>> groups = Document.ObjectDictionary.Objects.Values
-            .OrderBy(o => o.Index)
-            .Select(o => new ObjectEntryViewModel(o))
-            .Where(e => e.Matches(SearchText))
-            .GroupBy(e => ObjectAreas.Of(e.Index))
-            .OrderBy(g => g.Key);
-
-        foreach (IGrouping<ObjectArea, ObjectEntryViewModel> group in groups)
-        {
-            var area = new ObjectAreaViewModel(group.Key, string.Empty);
-            area.Title = _localizer[area.TitleKey];
-            foreach (ObjectEntryViewModel entry in group)
-            {
-                area.Children.Add(entry);
-            }
-
-            Areas.Add(area);
-        }
-
-        IsTreeEmpty = Areas.Count == 0;
+        HasRecentFiles = RecentFiles.Count > 0;
     }
 
     private void SetStatus(Func<ILocalizer, string> status)
@@ -278,29 +344,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
         StatusText = status(_localizer);
     }
 
-    private void UpdateIssueSummary()
-    {
-        if (Document is null)
-        {
-            IssueSummary = string.Empty;
-            return;
-        }
-
-        int errors = Issues.Count(i => i.IsError);
-        IssueSummary = Issues.Count == 0
-            ? _localizer["Issues_None"]
-            : _localizer.Format("Issues_Summary", errors, Issues.Count - errors);
-    }
-
     private void Relocalize()
     {
-        foreach (ObjectAreaViewModel area in Areas.OfType<ObjectAreaViewModel>())
+        foreach (DocumentViewModel document in Documents)
         {
-            area.Title = _localizer[area.TitleKey];
+            document.Relocalize();
         }
 
         StatusText = _status(_localizer);
-        UpdateIssueSummary();
         OnPropertyChanged(nameof(WindowTitle));
     }
 }

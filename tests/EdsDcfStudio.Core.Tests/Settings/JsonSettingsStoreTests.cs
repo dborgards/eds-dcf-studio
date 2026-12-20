@@ -30,10 +30,11 @@ public sealed class JsonSettingsStoreTests : IDisposable
     {
         var store = new JsonSettingsStore(FilePath);
 
-        store.Save(new AppSettings { Language = "ja", Theme = ThemePreference.Dark });
+        var settings = new AppSettings { Language = "ja", Theme = ThemePreference.Dark, RecentFiles = ["/devices/valve.eds", "/devices/node5.dcf"] };
 
-        new JsonSettingsStore(FilePath).Load()
-            .Should().Be(new AppSettings { Language = "ja", Theme = ThemePreference.Dark });
+        store.Save(settings);
+
+        new JsonSettingsStore(FilePath).Load().Should().Be(settings);
     }
 
     [Fact]

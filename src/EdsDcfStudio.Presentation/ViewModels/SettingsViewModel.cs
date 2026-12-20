@@ -122,8 +122,10 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private void Persist(AppSettings settings)
     {
-        _settings = settings;
-        _store.Save(settings);
+        // Other parts of the application keep their own values in the same store (the recent
+        // files); read what is stored and change only language and theme.
+        _settings = _store.Load() with { Language = settings.Language, Theme = settings.Theme };
+        _store.Save(_settings);
     }
 
     private void RefreshDisplayNames()
