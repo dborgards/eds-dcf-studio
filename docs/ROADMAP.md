@@ -80,7 +80,7 @@ The shell and navigation of the [target design](design/README.md) arrive here.
 - [x] Copy as: index, `index:sub`, CSV row, Markdown row
 - [ ] Metadata panel, access-type filter, mandatory-object check
 - [ ] Platform polish: native menu bar on macOS, file associations
-- [ ] Bundled monospaced typeface, so indices look the same on every platform
+- [x] Bundled monospaced typeface, so indices look the same on every platform
 
 Depends on EdsDcfNet: read diagnostics with positions (`ReadFileWithDiagnostics`) for the raw view.
 
