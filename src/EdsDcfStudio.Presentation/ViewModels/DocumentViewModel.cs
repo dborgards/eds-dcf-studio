@@ -44,6 +44,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             column.Title = localizer[column.TitleKey];
         }
 
+        Sections = FileSectionBuilder.Build(document, localizer);
         UpdateSortMarks();
         Refresh();
         Validate();
@@ -66,6 +67,14 @@ public sealed partial class DocumentViewModel : ObservableObject
     public string FormatName => NameOf(Document.Format);
 
     public int ObjectCount => Document.ObjectDictionary.Objects.Count;
+
+    /// <summary>
+    /// The cards of the file overview: one for each section the file contains and has something
+    /// to show for. Built again when the document is saved, which changes what the file says
+    /// about itself.
+    /// </summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<FileSectionViewModel> Sections { get; private set; }
 
     /// <summary>Narrows the tree and the table by attribute.</summary>
     public ObjectFilterViewModel Filter { get; }
@@ -182,7 +191,11 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// The document was written to a file: the same model, now with a path. The tree, the selection
     /// and the search stay as they are.
     /// </summary>
-    internal void Saved(DeviceDocument saved) => Document = saved;
+    internal void Saved(DeviceDocument saved)
+    {
+        Document = saved;
+        Sections = FileSectionBuilder.Build(saved, _localizer);
+    }
 
     /// <summary>Renders the translated parts again after the language changed.</summary>
     internal void Relocalize()
@@ -195,6 +208,11 @@ public sealed partial class DocumentViewModel : ObservableObject
         foreach (ObjectTableColumnViewModel column in Columns)
         {
             column.Title = _localizer[column.TitleKey];
+        }
+
+        foreach (FileSectionViewModel section in Sections)
+        {
+            section.Relocalize(_localizer);
         }
 
         Filter.Relocalize(_localizer);

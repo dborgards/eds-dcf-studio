@@ -315,4 +315,73 @@
   <data name="Table_Summary" xml:space="preserve">
     <value>{1} 件中 {0} 件</value>
   </data>
+  <data name="Overview_File" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Overview_DeviceDetails" xml:space="preserve">
+    <value>デバイスの詳細</value>
+  </data>
+  <data name="Overview_DummyUsage" xml:space="preserve">
+    <value>ダミーの使用</value>
+  </data>
+  <data name="Overview_Comments" xml:space="preserve">
+    <value>コメント</value>
+  </data>
+  <data name="Overview_Modules" xml:space="preserve">
+    <value>対応モジュール</value>
+  </data>
+  <data name="Overview_DynamicChannels" xml:space="preserve">
+    <value>ダイナミックチャネル</value>
+  </data>
+  <data name="Overview_Tools" xml:space="preserve">
+    <value>ツール</value>
+  </data>
+  <data name="Overview_Yes" xml:space="preserve">
+    <value>はい</value>
+  </data>
+  <data name="Overview_No" xml:space="preserve">
+    <value>いいえ</value>
+  </data>
+  <data name="File_Name" xml:space="preserve">
+    <value>ファイル名</value>
+  </data>
+  <data name="File_Version" xml:space="preserve">
+    <value>ファイルバージョン</value>
+  </data>
+  <data name="File_Revision" xml:space="preserve">
+    <value>ファイルリビジョン</value>
+  </data>
+  <data name="File_EdsVersion" xml:space="preserve">
+    <value>EDS バージョン</value>
+  </data>
+  <data name="File_Description" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="File_CreatedBy" xml:space="preserve">
+    <value>作成者</value>
+  </data>
+  <data name="File_Created" xml:space="preserve">
+    <value>作成日時</value>
+  </data>
+  <data name="File_ModifiedBy" xml:space="preserve">
+    <value>更新者</value>
+  </data>
+  <data name="File_Modified" xml:space="preserve">
+    <value>更新日時</value>
+  </data>
+  <data name="File_LastEds" xml:space="preserve">
+    <value>元のファイル</value>
+  </data>
+  <data name="Device_VendorNumber" xml:space="preserve">
+    <value>ベンダー番号</value>
+  </data>
+  <data name="Device_ProductNumber" xml:space="preserve">
+    <value>製品番号</value>
+  </data>
+  <data name="Device_BaudRates" xml:space="preserve">
+    <value>対応ビットレート</value>
+  </data>
+  <data name="Device_AutoBaudRate" xml:space="preserve">
+    <value>自動</value>
+  </data>
 </root>

@@ -76,4 +76,20 @@ public sealed class DeviceDocument
 
     /// <summary>The <c>[DeviceComissioning]</c> section; only configurations have one.</summary>
     public DeviceCommissioning? Commissioning => Configuration?.DeviceCommissioning;
+
+    /// <summary>The <c>[Comments]</c> section, when the file has one.</summary>
+    public Comments? Comments => DataSheet?.Comments ?? Configuration?.Comments;
+
+    /// <summary>The modules listed in <c>[SupportedModules]</c>.</summary>
+    public IReadOnlyList<ModuleInfo> SupportedModules => DataSheet?.SupportedModules ?? Configuration!.SupportedModules;
+
+    /// <summary>The <c>[DynamicChannels]</c> section, when the file has one.</summary>
+    public DynamicChannels? DynamicChannels => DataSheet?.DynamicChannels ?? Configuration?.DynamicChannels;
+
+    /// <summary>The tools listed in <c>[Tools]</c>.</summary>
+    public IReadOnlyList<ToolInfo> Tools => DataSheet?.Tools ?? Configuration!.Tools;
+
+    /// <summary>Sections the library does not interpret, by section name, with their raw entries.</summary>
+    public IReadOnlyDictionary<string, Dictionary<string, string>> AdditionalSections
+        => DataSheet?.AdditionalSections ?? Configuration!.AdditionalSections;
 }

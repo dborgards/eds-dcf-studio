@@ -1,0 +1,86 @@
+; EDS with the optional sections of CiA 306, for the file overview tests.
+
+[FileInfo]
+FileName=sample-sections.eds
+FileVersion=2
+FileRevision=3
+EDSVersion=4.0
+Description=Device with optional sections
+CreationTime=09:15AM
+CreationDate=01-05-2026
+CreatedBy=Test Author
+ModificationTime=11:30PM
+ModificationDate=02-06-2026
+ModifiedBy=Test Editor
+
+[DeviceInfo]
+VendorName=Example Vendor
+VendorNumber=0x000001AB
+ProductName=Modular IO
+ProductNumber=0x00000042
+RevisionNumber=0x00010002
+OrderCode=MIO-1
+BaudRate_10=1
+BaudRate_20=0
+BaudRate_50=0
+BaudRate_125=0
+BaudRate_250=1
+BaudRate_500=0
+BaudRate_800=0
+BaudRate_1000=1
+SimpleBootUpMaster=0
+SimpleBootUpSlave=1
+Granularity=8
+DynamicChannelsSupported=0
+GroupMessaging=0
+NrOfRXPDO=4
+NrOfTXPDO=2
+LSS_Supported=1
+
+[DummyUsage]
+Dummy0001=0
+Dummy0002=1
+
+[Comments]
+Lines=2
+Line1=First comment line
+Line2=Second comment line
+
+[MandatoryObjects]
+SupportedObjects=2
+1=0x1000
+2=0x1001
+
+[1000]
+ParameterName=Device Type
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+PDOMapping=0
+
+[1001]
+ParameterName=Error Register
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+PDOMapping=0
+
+[SupportedModules]
+NrOfEntries=1
+
+[M1ModuleInfo]
+ProductName=Digital input module
+ProductVersion=1
+ProductRevision=2
+OrderCode=DIM-8
+
+[Tools]
+Items=1
+
+[Tool1]
+Name=Configurator
+Command=configurator.exe /open
+
+[VendorExtras]
+Mode=fast
+Level=3
