@@ -13,6 +13,17 @@ theme.onclick = () => setTheme(!document.documentElement.classList.contains("dar
 const menu = document.querySelector(".menu");
 const nav = document.querySelector("nav");
 menu.hidden = false;
+
+// Text zoom can wrap the toolbar. Keep anchor targets and the menu clear of it.
+const header = document.querySelector("header");
+function updateHeaderHeight() {
+    const height = Math.ceil(header.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--bar-height", `${height}px`);
+}
+updateHeaderHeight();
+if ("ResizeObserver" in window) new ResizeObserver(updateHeaderHeight).observe(header);
+else window.addEventListener("resize", updateHeaderHeight);
+
 function toggleMenu(open) {
     // Return focus before hiding a link. Native fragment navigation then focuses the section.
     if (!open && nav.contains(document.activeElement)) menu.focus({ preventScroll: true });

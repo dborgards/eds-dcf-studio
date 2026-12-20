@@ -19,6 +19,11 @@ Open [the preview](http://127.0.0.1:8080/). Run the first command again after ed
 It checks links and asset paths and replaces the generated `artifacts/pages` directory.
 Only the files selected in that script are published.
 
+To check the sticky header, use a 320 × 260 viewport and set the root font size to 200%.
+Open the menu and verify that you can scroll to its last link. Follow **Features** with
+the keyboard and check that the section receives focus below the header. Restore the
+font size and repeat without reloading to check that the header can shrink again.
+
 ## Publishing
 
 The [Pages workflow](../.github/workflows/pages.yml) checks the website on pull requests.
