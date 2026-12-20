@@ -58,7 +58,7 @@
     <value>Objektverzeichnis</value>
   </data>
   <data name="Tree_Empty" xml:space="preserve">
-    <value>Keine Objekte entsprechen der Suche.</value>
+    <value>Keine Objekte entsprechen der Suche und dem Filter.</value>
   </data>
   <data name="Area_DataTypes" xml:space="preserve">
     <value>Datentypen</value>
@@ -290,5 +290,29 @@
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>Ohne Speichern schließen</value>
+  </data>
+  <data name="View_Tree" xml:space="preserve">
+    <value>Baum</value>
+  </data>
+  <data name="View_Table" xml:space="preserve">
+    <value>Tabelle</value>
+  </data>
+  <data name="Filter_Button" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Filter_Area" xml:space="preserve">
+    <value>Bereich</value>
+  </data>
+  <data name="Filter_PdoMappable" xml:space="preserve">
+    <value>Nur PDO-mappbare Einträge</value>
+  </data>
+  <data name="Filter_Configured" xml:space="preserve">
+    <value>Nur Einträge mit konfiguriertem Wert</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Filter zurücksetzen</value>
+  </data>
+  <data name="Table_Summary" xml:space="preserve">
+    <value>{0} von {1} Einträgen</value>
   </data>
 </root>

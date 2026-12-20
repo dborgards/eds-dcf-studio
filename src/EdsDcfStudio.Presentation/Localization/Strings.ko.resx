@@ -58,7 +58,7 @@
     <value>오브젝트 딕셔너리</value>
   </data>
   <data name="Tree_Empty" xml:space="preserve">
-    <value>검색과 일치하는 오브젝트가 없습니다.</value>
+    <value>검색 및 필터와 일치하는 오브젝트가 없습니다.</value>
   </data>
   <data name="Area_DataTypes" xml:space="preserve">
     <value>데이터 타입</value>
@@ -290,5 +290,29 @@
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>저장하지 않고 닫기</value>
+  </data>
+  <data name="View_Tree" xml:space="preserve">
+    <value>트리</value>
+  </data>
+  <data name="View_Table" xml:space="preserve">
+    <value>표</value>
+  </data>
+  <data name="Filter_Button" xml:space="preserve">
+    <value>필터</value>
+  </data>
+  <data name="Filter_Area" xml:space="preserve">
+    <value>영역</value>
+  </data>
+  <data name="Filter_PdoMappable" xml:space="preserve">
+    <value>PDO 매핑 가능한 항목만</value>
+  </data>
+  <data name="Filter_Configured" xml:space="preserve">
+    <value>설정값이 있는 항목만</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>필터 지우기</value>
+  </data>
+  <data name="Table_Summary" xml:space="preserve">
+    <value>{1}개 중 {0}개 항목</value>
   </data>
 </root>

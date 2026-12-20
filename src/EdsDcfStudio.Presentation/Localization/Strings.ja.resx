@@ -58,7 +58,7 @@
     <value>オブジェクトディクショナリ</value>
   </data>
   <data name="Tree_Empty" xml:space="preserve">
-    <value>検索に一致するオブジェクトはありません。</value>
+    <value>検索とフィルターに一致するオブジェクトはありません。</value>
   </data>
   <data name="Area_DataTypes" xml:space="preserve">
     <value>データ型</value>
@@ -290,5 +290,29 @@
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>保存せずに閉じる</value>
+  </data>
+  <data name="View_Tree" xml:space="preserve">
+    <value>ツリー</value>
+  </data>
+  <data name="View_Table" xml:space="preserve">
+    <value>テーブル</value>
+  </data>
+  <data name="Filter_Button" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="Filter_Area" xml:space="preserve">
+    <value>領域</value>
+  </data>
+  <data name="Filter_PdoMappable" xml:space="preserve">
+    <value>PDO マッピング可能なエントリのみ</value>
+  </data>
+  <data name="Filter_Configured" xml:space="preserve">
+    <value>設定値のあるエントリのみ</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>フィルターを解除</value>
+  </data>
+  <data name="Table_Summary" xml:space="preserve">
+    <value>{1} 件中 {0} 件</value>
   </data>
 </root>

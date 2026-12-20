@@ -222,7 +222,7 @@ They belong in Core because they are independent of presentation.
 | Element | Responsibility |
 | --- | --- |
 | `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which page shows (welcome, new device, document). |
-| `ViewModels.DocumentViewModel` | One open document, one per tab: the filtered object tree, the selection, the search, validation results. Switching tabs loses none of them. |
+| `ViewModels.DocumentViewModel` | One open document, one per tab: the object dictionary as a tree and as a sortable table, the search and the filter that narrow both, the selection they share, validation results. Switching tabs loses none of them. |
 | `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name. |
 | `ViewModels.AboutViewModel` | The About panel: build information and project links. |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |
@@ -464,6 +464,7 @@ of the test suite before the first feature that writes an opened file ships. Unt
 | [0003](../decisions/0003-edsdcfnet-as-domain-model.md) | EdsDcfNet's model is the domain model; no mapping layer |
 | [0004](../decisions/0004-localization.md) | Localization with resource files and a run-time localizer |
 | [0005](../decisions/0005-three-layer-structure.md) | Core / Presentation / App, with the layering enforced by tests |
+| [0006](../decisions/0006-object-table-without-a-data-grid.md) | The object table is a virtualized list; sorting and filtering live in the view model |
 
 ---
 
@@ -526,9 +527,9 @@ mindmap
 | R2 | **Round-trip fidelity is unproven.** Lossless saving (Q2) depends on EdsDcfNet's writers preserving everything across the variety of real-world files. | The central promise of the editor could fail on some files. | Build the round-trip corpus *before* opened files can be written (section 8.8); fix gaps in the library; until then the application writes only devices it created itself, where there is nothing to lose. |
 | R3 | **Validation messages are English-only.** They come from EdsDcfNet as finished sentences. | The most text-heavy part of the UI is untranslated for seven of eight languages. | Stable rule codes exist; translate by code in the application, or add message resources to the library (decide in M2; ADR 4). |
 | R4 | **Translations are unreviewed.** All non-English text was drafted with AI assistance. | Wrong or unidiomatic terms, especially for CANopen vocabulary in Chinese, Korean and Japanese. | Native-speaker review before 1.0; easy correction path (`fix(i18n)`). |
-| R5 | **Large object dictionaries.** The M0 tree is rebuilt on every search keystroke and the view models are created eagerly. | Sluggish with thousands of objects (QS-8). | Virtualized table, incremental filtering and debounce in M1; measure with a generated 5 000-object file. |
+| R5 | **Large object dictionaries.** Tree and table are recomputed on every search keystroke and filter change; the entry view models are created once per document. | Sluggish with thousands of objects (QS-8). | The table is virtualized and reuses the entries; debounce the search if measurements ask for it; measure with a generated 5 000-object file. |
 | R6 | **Avalonia major versions.** The UI framework ships breaking changes between majors. | Migration effort, usually confined to the App project. | The layering keeps Avalonia out of two of three projects; views are thin. |
-| R7 | **Data grid choice is open.** Avalonia's tree data grid is, as far as known, no longer under a permissive licence (to be verified when the decision is taken); the open `DataGrid` has no tree mode. | The object *table* of M1 needs a decision. | Use the open `DataGrid` for the flat table and `TreeView` for the hierarchy; revisit only if that proves insufficient. To be recorded as an ADR in M1. |
+| R7 | **The object table is a plain list.** It has no column resizing or reordering ([ADR 0006](../decisions/0006-object-table-without-a-data-grid.md)). | Long names and values are cut off with an ellipsis; the full text is in the inspector. | Move to the open `DataGrid` when resizing is asked for; sorting, filtering and selection live in the view model and stay as they are. |
 | R8 | **Unsigned executables.** | SmartScreen and Gatekeeper warnings deter exactly the cautious users the tool is for. | Documented work-around; signing and notarization for 1.0. Checksums and provenance are available from the first release. |
 | R9 | **EdsDcfNet 2.0.** A major version of the library is in beta. | API changes in the type the whole application is built on (ADR 3). | Stay on the stable 1.x line; migrate once in a dedicated pull request when 2.0 is stable. Core is the only project that calls the library's entry points. |
 | R10 | **No crash reporting.** | An unexpected exception ends the process without a trace for the user. | Global handler with a local crash report in M1 (section 8.5). |

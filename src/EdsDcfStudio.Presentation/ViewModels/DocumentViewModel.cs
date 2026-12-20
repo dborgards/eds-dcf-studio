@@ -16,6 +16,11 @@ public sealed partial class DocumentViewModel : ObservableObject
     private readonly IDeviceDocumentService _documents;
     private readonly ILocalizer _localizer;
 
+    // Built once: the tree and the table show the same entries, so a selection made in one is the
+    // selection in the other.
+    private readonly ObjectEntryViewModel[] _objects;
+    private readonly ObjectEntryViewModel[] _entries;
+
     public DocumentViewModel(DeviceDocument document, IDeviceDocumentService documents, ILocalizer localizer)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -26,8 +31,21 @@ public sealed partial class DocumentViewModel : ObservableObject
         _localizer = localizer;
         Document = document;
         IssueSummary = string.Empty;
+        RowSummary = string.Empty;
+        Rows = [];
 
-        RebuildTree();
+        _objects = [.. document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).Select(o => new ObjectEntryViewModel(o))];
+        _entries = [.. _objects.SelectMany(o => o.Children.OfType<ObjectEntryViewModel>().Prepend(o))];
+        Filter = new ObjectFilterViewModel(_entries, localizer);
+        Filter.Changed += (_, _) => Refresh();
+        Columns = [.. Enum.GetValues<ObjectTableColumn>().Select(c => new ObjectTableColumnViewModel(c, SortBy))];
+        foreach (ObjectTableColumnViewModel column in Columns)
+        {
+            column.Title = localizer[column.TitleKey];
+        }
+
+        UpdateSortMarks();
+        Refresh();
         Validate();
     }
 
@@ -49,11 +67,32 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     public int ObjectCount => Document.ObjectDictionary.Objects.Count;
 
-    /// <summary>The object dictionary, grouped by area and filtered by <see cref="SearchText"/>.</summary>
+    /// <summary>Narrows the tree and the table by attribute.</summary>
+    public ObjectFilterViewModel Filter { get; }
+
+    /// <summary>
+    /// <see langword="true"/> while the object dictionary is shown as a table instead of a tree.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTreeView))]
+    public partial bool IsTableView { get; set; }
+
+    /// <summary>The opposite of <see cref="IsTableView"/>, for the control that switches between the two.</summary>
+    public bool IsTreeView
+    {
+        get => !IsTableView;
+        set => IsTableView = !value;
+    }
+
+    /// <summary>
+    /// The object dictionary, grouped by area and narrowed by <see cref="SearchText"/> and
+    /// <see cref="Filter"/>.
+    /// </summary>
     public ObservableCollection<ObjectTreeNodeViewModel> Areas { get; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedEntry))]
+    [NotifyPropertyChangedFor(nameof(SelectedRow))]
     public partial ObjectTreeNodeViewModel? SelectedNode { get; set; }
 
     /// <summary>The selected object or sub-object; <see langword="null"/> while an area is selected.</summary>
@@ -62,9 +101,46 @@ public sealed partial class DocumentViewModel : ObservableObject
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
 
-    /// <summary><see langword="true"/> when the search hides every object.</summary>
+    /// <summary><see langword="true"/> when the search and the filter hide every object.</summary>
     [ObservableProperty]
     public partial bool IsTreeEmpty { get; set; }
+
+    /// <summary>
+    /// The table: one row per object and sub-object that passes the search and the filter, in the
+    /// order of <see cref="SortColumn"/>.
+    /// </summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ObjectEntryViewModel> Rows { get; private set; }
+
+    /// <summary>The headers of the table.</summary>
+    public IReadOnlyList<ObjectTableColumnViewModel> Columns { get; }
+
+    /// <summary>The column the table is sorted by.</summary>
+    [ObservableProperty]
+    public partial ObjectTableColumn SortColumn { get; private set; }
+
+    [ObservableProperty]
+    public partial bool SortDescending { get; private set; }
+
+    /// <summary>
+    /// The selected row. The same entry as <see cref="SelectedEntry"/>; the table cannot take the
+    /// selection away, so a row that scrolls out of a filter keeps the inspector as it is.
+    /// </summary>
+    public ObjectEntryViewModel? SelectedRow
+    {
+        get => SelectedEntry;
+        set
+        {
+            if (value is not null)
+            {
+                SelectedNode = value;
+            }
+        }
+    }
+
+    /// <summary>"12 of 48 entries".</summary>
+    [ObservableProperty]
+    public partial string RowSummary { get; set; }
 
     public ObservableCollection<ValidationIssueViewModel> Issues { get; } = [];
 
@@ -74,6 +150,19 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     /// <summary>The format's name as the standards write it; a protocol term, never translated.</summary>
     public static string NameOf(DeviceDescriptionFormat format) => format.ToString().ToUpperInvariant();
+
+    /// <summary>
+    /// Sorts the table by <paramref name="column"/>, smallest first; choosing the column it is
+    /// sorted by already turns the order round.
+    /// </summary>
+    public void SortBy(ObjectTableColumn column)
+    {
+        SortDescending = column == SortColumn && !SortDescending;
+        SortColumn = column;
+        UpdateSortMarks();
+        Rows = Sorted(Rows);
+        OnPropertyChanged(nameof(SelectedRow));
+    }
 
     /// <summary>Runs the CiA 306 / CiA 311 model validation.</summary>
     public void Validate()
@@ -103,21 +192,46 @@ public sealed partial class DocumentViewModel : ObservableObject
             area.Title = _localizer[area.TitleKey];
         }
 
+        foreach (ObjectTableColumnViewModel column in Columns)
+        {
+            column.Title = _localizer[column.TitleKey];
+        }
+
+        Filter.Relocalize(_localizer);
+        UpdateRowSummary();
         UpdateIssueSummary();
     }
 
-    partial void OnSearchTextChanged(string value) => RebuildTree();
+    partial void OnSearchTextChanged(string value) => Refresh();
 
-    private void RebuildTree()
+    partial void OnSelectedNodeChanged(ObjectTreeNodeViewModel? value)
     {
-        Areas.Clear();
-        SelectedNode = null;
+        // A sub-object chosen in the table must be visible in the tree as well.
+        if (value is ObjectEntryViewModel { Parent: { } parent })
+        {
+            parent.IsExpanded = true;
+        }
+    }
 
-        IEnumerable<IGrouping<ObjectArea, ObjectEntryViewModel>> groups = Document.ObjectDictionary.Objects.Values
-            .OrderBy(o => o.Index)
-            .Select(o => new ObjectEntryViewModel(o))
-            .Where(e => e.Matches(SearchText))
-            .GroupBy(e => ObjectAreas.Of(e.Index))
+    // An entry is shown when it passes the search and the filter on its own. The table lists
+    // exactly those; the tree shows an object when it, or one of its sub-objects, is among them.
+    private bool Passes(ObjectEntryViewModel entry) => entry.MatchesAlone(SearchText) && Filter.Matches(entry);
+
+    private void Refresh()
+    {
+        // Clearing the tree takes the selection with it; it is put back when its object is still shown.
+        ObjectEntryViewModel? selected = SelectedEntry;
+
+        HashSet<ObjectEntryViewModel> passing = [.. _entries.Where(Passes)];
+        Rows = Sorted(passing);
+        UpdateRowSummary();
+
+        Areas.Clear();
+        HashSet<ObjectEntryViewModel> shown = [.. _objects
+            .Where(o => passing.Contains(o) || o.Children.OfType<ObjectEntryViewModel>().Any(passing.Contains))];
+        IEnumerable<IGrouping<ObjectArea, ObjectEntryViewModel>> groups = _objects
+            .Where(shown.Contains)
+            .GroupBy(e => e.Area)
             .OrderBy(g => g.Key);
 
         foreach (IGrouping<ObjectArea, ObjectEntryViewModel> group in groups)
@@ -133,7 +247,45 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         IsTreeEmpty = Areas.Count == 0;
+        SelectedNode = selected is not null && shown.Contains(selected.Parent ?? selected) ? selected : null;
+
+        // A list that gets new rows drops its selection; this makes it ask for the row again.
+        OnPropertyChanged(nameof(SelectedRow));
     }
+
+    private IReadOnlyList<ObjectEntryViewModel> Sorted(IEnumerable<ObjectEntryViewModel> entries)
+    {
+        StringComparer text = StringComparer.OrdinalIgnoreCase;
+        IOrderedEnumerable<ObjectEntryViewModel> ordered = SortColumn switch
+        {
+            ObjectTableColumn.SubIndex => By(e => e.SubIndex ?? -1),
+            ObjectTableColumn.Name => By(e => e.Name, text),
+            ObjectTableColumn.ObjectType => By(e => e.ObjectType, text),
+            ObjectTableColumn.DataType => By(e => e.DataType, text),
+            ObjectTableColumn.Access => By(e => e.Access, text),
+            ObjectTableColumn.PdoMapping => By(e => e.PdoMapping),
+            ObjectTableColumn.DefaultValue => By(e => e.DefaultValue ?? string.Empty, text),
+            ObjectTableColumn.Value => By(e => e.Value ?? string.Empty, text),
+            _ => By(e => e.Index),
+        };
+
+        // Entries that are equal in the sorted column stay in the order of the object dictionary.
+        return [.. ordered.ThenBy(e => e.Index).ThenBy(e => e.SubIndex ?? -1)];
+
+        IOrderedEnumerable<ObjectEntryViewModel> By<TKey>(Func<ObjectEntryViewModel, TKey> key, IComparer<TKey>? comparer = null)
+            => SortDescending ? entries.OrderByDescending(key, comparer) : entries.OrderBy(key, comparer);
+    }
+
+    private void UpdateSortMarks()
+    {
+        foreach (ObjectTableColumnViewModel column in Columns)
+        {
+            column.IsAscending = column.Column == SortColumn && !SortDescending;
+            column.IsDescending = column.Column == SortColumn && SortDescending;
+        }
+    }
+
+    private void UpdateRowSummary() => RowSummary = _localizer.Format("Table_Summary", Rows.Count, _entries.Length);
 
     private void UpdateIssueSummary()
     {
