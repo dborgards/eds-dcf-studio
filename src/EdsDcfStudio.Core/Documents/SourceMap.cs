@@ -40,16 +40,26 @@ public sealed class SourceMap
 {
     private static readonly string[] Companions = ["name", "value", "denotation", "objectlinks"];
 
+    // The companion sections whose numbered keys are sub-indices ([xxxxObjectLinks] numbers links).
+    private static readonly string[] SubIndexLists = ["name", "value", "denotation"];
+
     private readonly SourceSection[] _sections;
 
-    private SourceMap(SourceSection[] sections, int lineCount)
+    // Compact sub-objects have no section of their own: `3=…` in [xxxxName], [xxxxValue] or
+    // [xxxxDenotation] is the line of sub-index 3.
+    private readonly Dictionary<SourceObject, int> _entryLines;
+    private readonly Dictionary<int, SourceObject> _lineEntries;
+
+    private SourceMap(SourceSection[] sections, Dictionary<SourceObject, int> entryLines, Dictionary<int, SourceObject> lineEntries, int lineCount)
     {
         _sections = sections;
+        _entryLines = entryLines;
+        _lineEntries = lineEntries;
         LineCount = lineCount;
     }
 
     /// <summary>A map of a text without sections.</summary>
-    public static SourceMap Empty { get; } = new([], 0);
+    public static SourceMap Empty { get; } = new([], [], [], 0);
 
     /// <summary>The sections in the order they appear.</summary>
     public IReadOnlyList<SourceSection> Sections => _sections;
@@ -101,6 +111,9 @@ public sealed class SourceMap
         ArgumentNullException.ThrowIfNull(lines);
 
         List<SourceSection> sections = [];
+        Dictionary<SourceObject, int> entryLines = [];
+        Dictionary<int, SourceObject> lineEntries = [];
+        ushort? listOf = null;
         string? name = null;
         int first = 0;
         int last = 0;
@@ -113,15 +126,22 @@ public sealed class SourceMap
                 Close();
                 name = header;
                 first = last = i + 1;
+                listOf = SubIndexListOwner(header);
             }
             else if (name is not null && line.Length > 0 && line[0] != ';')
             {
                 last = i + 1;
+                if (listOf is { } owner && TryReadSubIndexKey(line, out byte subIndex))
+                {
+                    var entry = new SourceObject(owner, subIndex);
+                    entryLines.TryAdd(entry, i + 1);
+                    lineEntries[i + 1] = entry;
+                }
             }
         }
 
         Close();
-        return new SourceMap([.. sections], lines.Count);
+        return new SourceMap([.. sections], entryLines, lineEntries, lines.Count);
 
         void Close()
         {
@@ -158,6 +178,18 @@ public sealed class SourceMap
             found ??= section;
         }
 
+        if (found is null && subIndex is not null)
+        {
+            // A compact sub-object: its line in a companion list, else the object it is part of.
+            if (_entryLines.TryGetValue(wanted, out int line))
+            {
+                firstLine = lastLine = line;
+                return true;
+            }
+
+            return TryGetLines(index, null, out firstLine, out lastLine);
+        }
+
         firstLine = found?.FirstLine ?? 0;
         lastLine = found?.LastLine ?? 0;
         return found is not null;
@@ -172,6 +204,11 @@ public sealed class SourceMap
     /// </returns>
     public bool TryGetObject(int line, out SourceObject address)
     {
+        if (_lineEntries.TryGetValue(line, out address))
+        {
+            return true;
+        }
+
         int low = 0;
         int high = _sections.Length - 1;
         while (low <= high)
@@ -251,6 +288,42 @@ public sealed class SourceMap
         }
 
         return false;
+    }
+
+    // The object a compact sub-object list belongs to: 1018Name, 1018Value, 1018Denotation.
+    private static ushort? SubIndexListOwner(string sectionName)
+    {
+        if (sectionName.Length <= 4 || !IsHex(sectionName.AsSpan(0, 4)))
+        {
+            return null;
+        }
+
+        ReadOnlySpan<char> rest = sectionName.AsSpan(4);
+        foreach (string list in SubIndexLists)
+        {
+            if (rest.Equals(list, StringComparison.OrdinalIgnoreCase))
+            {
+                return ushort.Parse(sectionName.AsSpan(0, 4), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
+            }
+        }
+
+        return null;
+    }
+
+    // `3=…` or `0x3=…`; NrOfEntries and anything else is no sub-index.
+    private static bool TryReadSubIndexKey(ReadOnlySpan<char> line, out byte subIndex)
+    {
+        subIndex = 0;
+        int equals = line.IndexOf('=');
+        if (equals <= 0)
+        {
+            return false;
+        }
+
+        ReadOnlySpan<char> key = line[..equals].Trim();
+        return key.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            ? byte.TryParse(key[2..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out subIndex)
+            : byte.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out subIndex);
     }
 
     private static bool IsHex(ReadOnlySpan<char> text)

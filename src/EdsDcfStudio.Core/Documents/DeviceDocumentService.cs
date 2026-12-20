@@ -118,8 +118,19 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
         }
 
-        // What the file holds now, as the next open would read it.
-        string written = SourceTextDecoder.Decode(await File.ReadAllBytesAsync(filePath, cancellationToken).ConfigureAwait(false), isXml: format == DeviceDescriptionFormat.Xdd);
+        // What the file holds now, as the next open would read it. The file is written at this
+        // point: when it cannot be read back, the document is saved all the same and shows the
+        // text the library renders instead.
+        string? written = null;
+        try
+        {
+            written = SourceTextDecoder.Decode(await File.ReadAllBytesAsync(filePath, cancellationToken).ConfigureAwait(false), isXml: format == DeviceDescriptionFormat.Xdd);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
+        {
+            // Nothing to add: the save itself succeeded.
+        }
+
         return DeviceDocument.ForDataSheet(filePath, format, dataSheet, written);
     }
 

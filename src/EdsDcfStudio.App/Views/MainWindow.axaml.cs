@@ -167,11 +167,16 @@ public sealed partial class MainWindow : Window
         }
         else if (!show && shown)
         {
-            if (column.Width.IsStar)
+            // Dragging a splitter leaves the columns with whatever lengths it chose (stars or
+            // pixels); what is remembered is the proportion the user saw, and the summary goes
+            // back to taking the room that is left.
+            ColumnDefinition summary = DocumentGrid.ColumnDefinitions[2];
+            if (column.ActualWidth > 0 && summary.ActualWidth > 0)
             {
-                _sourceShare = column.Width.Value;
+                _sourceShare = Math.Clamp(column.ActualWidth / summary.ActualWidth, 0.2, 5);
             }
 
+            summary.Width = new GridLength(1, GridUnitType.Star);
             column.MinWidth = 0;
             column.Width = new GridLength(0);
         }
@@ -190,7 +195,9 @@ public sealed partial class MainWindow : Window
     private void PostRevealSource(DocumentViewModel document)
         => Dispatcher.UIThread.Post(() =>
         {
-            if (document.Source is { } source && source.HighlightedLines is var (first, last) && first >= 1)
+            // By now another tab may be in front or the pane hidden; the list then shows other lines.
+            if (ViewModel is { ShowDocument: true } viewModel && ReferenceEquals(viewModel.ActiveDocument, document) && document.ShowSource
+                && document.Source is { } source && source.HighlightedLines is var (first, last) && first >= 1)
             {
                 SourceLines.ScrollIntoView(Math.Min(last, source.Lines.Count) - 1);
                 SourceLines.ScrollIntoView(first - 1);

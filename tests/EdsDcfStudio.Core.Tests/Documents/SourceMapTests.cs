@@ -102,7 +102,7 @@ public sealed class SourceMapTests
     {
         var map = SourceMap.Parse(header + "\nNrOfEntries=1\n1=x\n");
 
-        map.TryGetObject(3, out SourceObject address).Should().BeTrue();
+        map.TryGetObject(2, out SourceObject address).Should().BeTrue();
         address.Should().Be(new SourceObject(0x1018, null));
         map.Sections[0].IsPrimary.Should().BeFalse();
     }
@@ -199,6 +199,43 @@ public sealed class SourceMapTests
         var map = SourceMap.Parse(Sample);
 
         map.TryGetLines(0x2000, null, out _, out _).Should().BeFalse();
-        map.TryGetLines(0x1018, 7, out _, out _).Should().BeFalse();
+        map.TryGetLines(0x2000, 1, out _, out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public void A_compact_sub_object_is_found_at_its_line_in_a_companion_list()
+    {
+        var map = SourceMap.Parse("[2100]\nParameterName=Limits\nCompactSubObj=3\n\n[2100Name]\nNrOfEntries=2\n1=Lower\n0x2=Upper\n\n[2100Value]\nNrOfEntries=1\n1=5\n");
+
+        map.TryGetLines(0x2100, 1, out int first, out int last).Should().BeTrue();
+        (first, last).Should().Be((7, 7), "the first list that names the sub-index wins");
+        map.TryGetLines(0x2100, 2, out first, out last).Should().BeTrue();
+        (first, last).Should().Be((8, 8));
+
+        map.TryGetObject(7, out SourceObject address).Should().BeTrue();
+        address.Should().Be(new SourceObject(0x2100, 1));
+        map.TryGetObject(12, out address).Should().BeTrue();
+        address.Should().Be(new SourceObject(0x2100, 1));
+        map.TryGetObject(6, out address).Should().BeTrue();
+        address.Should().Be(new SourceObject(0x2100, null), "NrOfEntries is the object's line");
+    }
+
+    [Fact]
+    public void A_sub_object_without_lines_of_its_own_is_found_at_its_object()
+    {
+        var map = SourceMap.Parse("[2100]\nParameterName=Limits\nCompactSubObj=3\n");
+
+        map.TryGetLines(0x2100, 3, out int first, out int last).Should().BeTrue();
+        (first, last).Should().Be((1, 3));
+        map.TryGetLines(0x2101, 1, out _, out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Numbered_keys_of_ObjectLinks_are_links_not_sub_indices()
+    {
+        var map = SourceMap.Parse("[1018]\nParameterName=Identity\n\n[1018ObjectLinks]\nObjectLinks=1\n1=0x2000\n");
+
+        map.TryGetObject(6, out SourceObject address).Should().BeTrue();
+        address.Should().Be(new SourceObject(0x1018, null));
     }
 }
