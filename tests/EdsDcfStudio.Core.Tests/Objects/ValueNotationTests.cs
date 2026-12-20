@@ -83,4 +83,22 @@ public sealed class ValueNotationTests
     [Fact]
     public void An_expression_the_library_cannot_evaluate_is_shown_as_written()
         => ValueNotation.Describe("$NODEID+foo", Unsigned32, nodeId: 1).Should().Be(new ValueNotation("$NODEID+foo", null));
+
+    [Theory]
+    [InlineData("$NODEID*2")]
+    [InlineData("$NODEID+")]
+    [InlineData("$NODEID+0x")]
+    public void An_expression_the_library_rejects_is_shown_as_written(string expression)
+    {
+        ValueNotation.Describe(expression, Unsigned32, nodeId: 1).Should().Be(new ValueNotation(expression, null));
+        ValueNotation.Describe(expression, dataType: null, nodeId: 1).Should().Be(new ValueNotation(expression, null));
+    }
+
+    [Theory]
+    [InlineData("-128", "0x80")]
+    [InlineData("-129", null)]
+    [InlineData("-256", null)]
+    [InlineData("-1000", null)]
+    public void A_negative_number_shows_its_bit_pattern_only_when_the_type_can_hold_it(string raw, string? other)
+        => ValueNotation.Describe(raw, Integer8, nodeId: null)!.Other.Should().Be(other);
 }

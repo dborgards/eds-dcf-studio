@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using EdsDcfNet;
+using EdsDcfNet.Exceptions;
 using EdsDcfNet.Utilities;
 
 namespace EdsDcfStudio.Core.Objects;
@@ -118,7 +119,11 @@ public sealed record ValueNotation(string Written, string? Other)
                 {
                     // The bit pattern of a negative number is known only when the width is.
                     int? bits = dataType is { } type ? CanOpenDataType.TryGetBitLength(type) : null;
-                    return bits is { } width ? Hex((BigInteger.One << width) + number) : null;
+
+                    // A number the type cannot hold has no bit pattern in it.
+                    return bits is { } width && number >= -(BigInteger.One << (width - 1))
+                        ? Hex((BigInteger.One << width) + number)
+                        : null;
                 }
 
                 return Hex(number);
@@ -146,7 +151,7 @@ public sealed record ValueNotation(string Written, string? Other)
                 ? (value.Sign < 0 ? Decimal(value) : $"{Hex(value)} · {Decimal(value)}")
                 : null;
         }
-        catch (Exception ex) when (ex is FormatException or OverflowException or ArgumentException or InvalidCastException)
+        catch (Exception ex) when (ex is EdsParseException or FormatException or OverflowException or ArgumentException or InvalidCastException)
         {
             // An expression the library cannot evaluate is shown as written.
             return null;
