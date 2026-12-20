@@ -107,8 +107,8 @@ accessibility pass.
   12 labels, 11 section headings in tracked capitals.
 - **Indices and values:** monospaced, always — `0x1018`, `UNSIGNED32`, `rww`, default values.
   Their alignment carries meaning, and the change of face tells protocol vocabulary from prose.
-  Today this is the platform's monospaced face; a bundled one is planned for M1 so indices look
-  the same everywhere.
+  The face is JetBrains Mono NL (bundled), the variant without ligatures: `0x` must stay two
+  characters. The platform's monospaced faces follow as fallbacks.
 - Chinese, Japanese and Korean text uses the platform's font through fallback.
 
 ### Icons

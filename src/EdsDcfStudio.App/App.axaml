@@ -12,7 +12,7 @@
       </ResourceDictionary.MergedDictionaries>
 
       <!-- Monospaced text carries indices and values. The first installed family wins. -->
-      <FontFamily x:Key="StudioMonoFont">Cascadia Mono, Consolas, SF Mono, Menlo, DejaVu Sans Mono, Liberation Mono, monospace</FontFamily>
+      <FontFamily x:Key="StudioMonoFont">avares://EdsDcfStudio/Assets/Fonts#JetBrains Mono NL, Cascadia Mono, Consolas, SF Mono, Menlo, DejaVu Sans Mono, Liberation Mono, monospace</FontFamily>
 
       <!--
         The palette. Views refer to these semantic brushes only, never to colour values.

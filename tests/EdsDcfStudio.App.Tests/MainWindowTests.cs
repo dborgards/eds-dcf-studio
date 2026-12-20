@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -40,6 +42,20 @@ public sealed class MainWindowTests : IDisposable
         window.Show();
         Dispatcher.UIThread.RunJobs();
         return (window, viewModel);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Regular")]
+    [InlineData("SemiBold")]
+    [InlineData("Bold")]
+    public void The_monospaced_typeface_is_bundled(string weight)
+    {
+        Application.Current!.TryFindResource("StudioMonoFont", out object? resource).Should().BeTrue();
+
+        FontFamily family = resource.Should().BeOfType<FontFamily>().Subject;
+        family.FamilyNames[0].Should().Be("JetBrains Mono NL", "the bundled face comes before the platform's");
+        family.Key!.Source.OriginalString.Should().Contain("Assets/Fonts");
+        AssetLoader.Exists(new Uri($"avares://EdsDcfStudio/Assets/Fonts/JetBrainsMonoNL-{weight}.ttf")).Should().BeTrue();
     }
 
     private static string TestFile(string fileName) => Path.Join(AppContext.BaseDirectory, "TestData", fileName);

@@ -2,7 +2,7 @@
 
 EdsDcf Studio itself is licensed under the [MIT License](LICENSE). It contains no third-party
 source code: everything it builds on is resolved from nuget.org at build time and keeps its own
-license.
+license. The one exception is the monospaced typeface, whose font files are in the repository.
 
 This file lists those dependencies so that anyone using or redistributing a release knows what is
 inside the executable. It is informational — each package carries its own license metadata, which
@@ -18,6 +18,7 @@ runtime, and the packages below.
 | [EdsDcfNet](https://github.com/dborgards/eds-dcf-net) | MIT | Reads, writes and validates EDS, DCF, XDD and XDC. The maintainer's own library. |
 | [Avalonia](https://github.com/AvaloniaUI/Avalonia) (`Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent` and their platform packages) | MIT | UI framework. |
 | [Inter](https://github.com/rsms/inter) (via `Avalonia.Fonts.Inter`) | SIL Open Font License 1.1 | UI typeface, embedded as font files. |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (the variant without ligatures, "JetBrains Mono NL", version 2.304) | SIL Open Font License 1.1 | Monospaced typeface for indices and values, embedded as font files from `src/EdsDcfStudio.App/Assets/Fonts`; the license text is `OFL.txt` beside them. Copyright 2020 The JetBrains Mono Project Authors. |
 | [SkiaSharp](https://github.com/mono/SkiaSharp) and its native assets | MIT (bindings), BSD-3-Clause (Skia) | 2D rendering. |
 | [HarfBuzzSharp](https://github.com/mono/SkiaSharp) and its native assets | MIT (bindings), MIT-style "Old MIT" (HarfBuzz) | Text shaping. |
 | [ANGLE](https://github.com/google/angle) (via `Avalonia.Angle.Windows.Natives`, Windows only) | BSD-3-Clause | OpenGL ES on Direct3D. |

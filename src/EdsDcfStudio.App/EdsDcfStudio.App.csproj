@@ -30,6 +30,8 @@
   <ItemGroup>
     <!-- The window icon. The other files in Assets are its sources; see eng/generate-app-icon.py. -->
     <AvaloniaResource Include="Assets\EdsDcfStudio.ico" />
+    <!-- JetBrains Mono NL, so indices and values look the same on every platform. -->
+    <AvaloniaResource Include="Assets\Fonts\*.ttf" />
   </ItemGroup>
 
   <ItemGroup>
