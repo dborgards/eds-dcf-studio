@@ -11,17 +11,21 @@ theme.hidden = false;
 theme.onclick = () => setTheme(!document.documentElement.classList.contains("dark"));
 
 const menu = document.querySelector(".menu");
+const nav = document.querySelector("nav");
 menu.hidden = false;
 function toggleMenu(open) {
+    // Return focus before hiding a link. Native fragment navigation then focuses the section.
+    if (!open && nav.contains(document.activeElement)) menu.focus({ preventScroll: true });
     menu.setAttribute("aria-expanded", String(open));
-    if (open) document.querySelector("nav a").focus();
+    if (open) nav.querySelector("a").focus();
 }
 menu.onclick = () => toggleMenu(menu.getAttribute("aria-expanded") !== "true");
-document.querySelector("nav").onclick = () => toggleMenu(false);
+nav.onclick = event => {
+    if (event.target.closest("a") && menu.getAttribute("aria-expanded") === "true") toggleMenu(false);
+};
 document.addEventListener("keydown", event => {
     if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
         toggleMenu(false);
-        menu.focus();
     }
 });
 
