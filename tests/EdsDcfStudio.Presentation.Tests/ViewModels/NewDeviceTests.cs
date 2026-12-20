@@ -42,10 +42,10 @@ public sealed class NewDeviceTests : IDisposable
         harness.Main.ShowDocument.Should().BeTrue();
         harness.Main.IsDocumentNew.Should().BeTrue();
         harness.Main.WindowTitle.Should().Be("valve-pv-16.eds – EdsDcf Studio");
-        harness.Main.Document!.DeviceInfo.ProductName.Should().Be("Valve PV-16");
-        harness.Main.Areas.SelectMany(a => a.Children).Cast<ObjectEntryViewModel>().Select(e => e.Address)
+        harness.Document.Document.DeviceInfo.ProductName.Should().Be("Valve PV-16");
+        harness.Document.Areas.SelectMany(a => a.Children).Cast<ObjectEntryViewModel>().Select(e => e.Address)
             .Should().Contain(["0x1000", "0x1018", "0x6040", "0x6300"]);
-        harness.Main.Issues.Where(i => i.IsError).Should().BeEmpty();
+        harness.Document.Issues.Where(i => i.IsError).Should().BeEmpty();
         harness.Main.StatusText.Should().Be("valve-pv-16.eds created from “Hydraulic valve”. Save it to keep it.");
     }
 
@@ -60,7 +60,7 @@ public sealed class NewDeviceTests : IDisposable
         harness.Main.NewDevice.CancelCommand.Execute(null);
 
         harness.Main.ShowDocument.Should().BeTrue();
-        harness.Main.Document!.FileName.Should().Be("sample-device.eds");
+        harness.Document.Document.FileName.Should().Be("sample-device.eds");
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public sealed class NewDeviceTests : IDisposable
         harness.Main.NewCommand.Execute(null);
         harness.Main.NewDevice.ProductName = "Valve PV-16";
         harness.Main.NewDevice.CreateCommand.Execute(null);
-        harness.Main.SelectedNode = harness.Main.Areas[0].Children[0];
+        harness.Document.SelectedNode = harness.Document.Areas[0].Children[0];
 
         await harness.Main.SaveCommand.ExecuteAsync(null);
 
@@ -110,7 +110,7 @@ public sealed class NewDeviceTests : IDisposable
         harness.Main.SaveCommand.CanExecute(null).Should().BeFalse();
         harness.Main.WindowTitle.Should().Be("valve.eds – EdsDcf Studio");
         harness.Main.StatusText.Should().Be("Saved valve.eds");
-        harness.Main.SelectedEntry.Should().NotBeNull("saving must not disturb the selection");
+        harness.Document.SelectedEntry.Should().NotBeNull("saving must not disturb the selection");
     }
 
     [Fact]

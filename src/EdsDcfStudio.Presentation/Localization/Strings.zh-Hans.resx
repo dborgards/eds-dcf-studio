@@ -270,4 +270,25 @@
   <data name="Menu_About" xml:space="preserve">
     <value>关于 EdsDcf Studio</value>
   </data>
+  <data name="Tab_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Welcome_Recent" xml:space="preserve">
+    <value>最近打开</value>
+  </data>
+  <data name="Inspector_Header" xml:space="preserve">
+    <value>对象</value>
+  </data>
+  <data name="Device_Header" xml:space="preserve">
+    <value>设备</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
+    <value>不保存就关闭？</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
+    <value>{0} 尚未保存。现在关闭将会丢失。</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
+    <value>不保存并关闭</value>
+  </data>
 </root>

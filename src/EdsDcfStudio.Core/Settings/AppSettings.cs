@@ -24,4 +24,16 @@ public sealed record AppSettings
 
     /// <summary>The colour theme. The default follows the operating system.</summary>
     public ThemePreference Theme { get; init; } = ThemePreference.System;
+
+    /// <summary>Full paths of the files opened or saved last, most recent first.</summary>
+    public IReadOnlyList<string> RecentFiles { get; init; } = [];
+
+    // A record compares a list by reference; two settings with the same recent files are equal.
+    public bool Equals(AppSettings? other)
+        => other is not null
+            && Language == other.Language
+            && Theme == other.Theme
+            && RecentFiles.SequenceEqual(other.RecentFiles, StringComparer.Ordinal);
+
+    public override int GetHashCode() => HashCode.Combine(Language, Theme, RecentFiles.Count);
 }

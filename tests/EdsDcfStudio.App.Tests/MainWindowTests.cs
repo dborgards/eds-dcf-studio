@@ -71,14 +71,14 @@ public sealed class MainWindowTests : IDisposable
         window.FindControl<Grid>("WelcomePanel")!.IsVisible.Should().BeFalse();
         TreeView tree = window.FindControl<TreeView>("ObjectTree")!;
         tree.ItemCount.Should().Be(3);
-        window.FindControl<Border>("DetailCard")!.IsVisible.Should().BeFalse();
+        window.FindControl<StackPanel>("DetailCard")!.IsVisible.Should().BeFalse();
         window.FindControl<Border>("UnsavedBadge")!.IsVisible.Should().BeFalse();
 
-        tree.SelectedItem = viewModel.Areas[1].Children[0];
+        tree.SelectedItem = viewModel.ActiveDocument!.Areas[1].Children[0];
         Dispatcher.UIThread.RunJobs();
 
-        viewModel.SelectedEntry!.Name.Should().Be("Valve Setpoint");
-        window.FindControl<Border>("DetailCard")!.IsVisible.Should().BeTrue();
+        viewModel.ActiveDocument.SelectedEntry!.Name.Should().Be("Valve Setpoint");
+        window.FindControl<StackPanel>("DetailCard")!.IsVisible.Should().BeTrue();
         Text(window, "StatusText").Should().Be("sample-device.eds · 7 objects");
     }
 
@@ -106,8 +106,8 @@ public sealed class MainWindowTests : IDisposable
         window.FindControl<Grid>("DocumentPanel")!.IsVisible.Should().BeTrue();
         window.FindControl<Border>("UnsavedBadge")!.IsVisible.Should().BeTrue();
         window.FindControl<Button>("SaveButton")!.IsVisible.Should().BeTrue();
-        viewModel.Document!.DeviceInfo.ProductName.Should().Be("Valve PV-16");
-        viewModel.Document.ObjectDictionary.Objects.Should().ContainKey(0x6300, "the CiA 408 template was chosen");
+        viewModel.ActiveDocument!.Document.DeviceInfo.ProductName.Should().Be("Valve PV-16");
+        viewModel.ActiveDocument.Document.ObjectDictionary.Objects.Should().ContainKey(0x6300, "the CiA 408 template was chosen");
     }
 
     [AvaloniaFact]
@@ -211,5 +211,68 @@ public sealed class MainWindowTests : IDisposable
         about.Command!.Execute(null);
         Dispatcher.UIThread.RunJobs();
         window.FindControl<Button>("AboutButton")!.Flyout!.IsOpen.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
+    public async Task Each_file_gets_a_tab_and_a_tab_keeps_its_selection_while_another_is_in_front()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        ListBox tabs = window.FindControl<ListBox>("DocumentTabs")!;
+        tabs.IsEffectivelyVisible.Should().BeFalse("there is nothing to switch between yet");
+
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        Dispatcher.UIThread.RunJobs();
+
+        tabs.IsEffectivelyVisible.Should().BeTrue();
+        tabs.ItemCount.Should().Be(2);
+        tabs.SelectedIndex.Should().Be(1);
+        TreeView tree = window.FindControl<TreeView>("ObjectTree")!;
+        DocumentViewModel node = viewModel.ActiveDocument!;
+        tree.SelectedItem = node.Areas[0].Children[1];
+        Dispatcher.UIThread.RunJobs();
+        string selected = node.SelectedEntry!.IndexText;
+
+        tabs.SelectedIndex = 0;
+        Dispatcher.UIThread.RunJobs();
+
+        window.Title.Should().Be("sample-device.eds – EdsDcf Studio");
+        viewModel.ActiveDocument!.SelectedEntry.Should().BeNull("nothing was selected in this document");
+        window.FindControl<StackPanel>("DetailCard")!.IsVisible.Should().BeFalse();
+
+        tabs.SelectedIndex = 1;
+        Dispatcher.UIThread.RunJobs();
+
+        node.SelectedEntry.Should().NotBeNull("switching tabs must not cost a document its selection");
+        node.SelectedEntry!.IndexText.Should().Be(selected);
+        window.FindControl<StackPanel>("DetailCard")!.IsVisible.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
+    public async Task The_welcome_page_lists_the_files_used_last()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        window.FindControl<StackPanel>("RecentPanel")!.IsVisible.Should().BeFalse();
+
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        await viewModel.CloseDocumentCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<Grid>("WelcomePanel")!.IsVisible.Should().BeTrue();
+        window.FindControl<StackPanel>("RecentPanel")!.IsVisible.Should().BeTrue();
+        window.FindControl<ItemsControl>("RecentList")!.ItemCount.Should().Be(1);
+    }
+
+    [AvaloniaFact]
+    public async Task Opening_the_same_file_twice_at_once_gives_one_tab()
+    {
+        (_, MainWindowViewModel viewModel) = ShowWindow();
+        string file = TestFile("sample-device.eds");
+
+        // Both loads are under way before either one finishes, as with a double drop.
+        bool[] opened = await Task.WhenAll(viewModel.OpenFileAsync(file), viewModel.OpenFileAsync(file));
+
+        opened.Should().Equal(true, true);
+        viewModel.Documents.Should().ContainSingle();
     }
 }

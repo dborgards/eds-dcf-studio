@@ -11,7 +11,8 @@ public sealed class MainWindowViewModelTests
         var harness = new Harness();
 
         harness.Main.HasDocument.Should().BeFalse();
-        harness.Main.Areas.Should().BeEmpty();
+        harness.Main.Documents.Should().BeEmpty();
+        harness.Main.ShowWelcome.Should().BeTrue();
         harness.Main.StatusText.Should().Be("Ready");
         harness.Main.WindowTitle.Should().Be("EdsDcf Studio");
         harness.Main.ValidateCommand.CanExecute(null).Should().BeFalse();
@@ -28,12 +29,12 @@ public sealed class MainWindowViewModelTests
         harness.Main.WindowTitle.Should().Be("sample-device.eds – EdsDcf Studio");
         harness.Main.StatusText.Should().Be("sample-device.eds · 7 objects");
 
-        harness.Main.Areas.Cast<ObjectAreaViewModel>().Select(a => (a.Area, a.Title, a.Children.Count)).Should().Equal(
+        harness.Document.Areas.Cast<ObjectAreaViewModel>().Select(a => (a.Area, a.Title, a.Children.Count)).Should().Equal(
             (ObjectArea.Communication, "Communication profile", 4),
             (ObjectArea.Manufacturer, "Manufacturer-specific", 1),
             (ObjectArea.DeviceProfile, "Device profile", 2));
 
-        ObjectEntryViewModel identity = harness.Main.Areas[0].Children.Cast<ObjectEntryViewModel>().Single(e => e.Index == 0x1018);
+        ObjectEntryViewModel identity = harness.Document.Areas[0].Children.Cast<ObjectEntryViewModel>().Single(e => e.Index == 0x1018);
         identity.Address.Should().Be("0x1018");
         identity.ObjectType.Should().Be("RECORD");
         identity.Children.Cast<ObjectEntryViewModel>().Select(c => c.Address).Should().Equal("0x00", "0x01", "0x02");
@@ -46,7 +47,7 @@ public sealed class MainWindowViewModelTests
 
         await harness.Main.OpenCommand.ExecuteAsync(null);
 
-        harness.Main.Document!.Commissioning!.NodeId.Should().Be(5);
+        harness.Document.Document.Commissioning!.NodeId.Should().Be(5);
     }
 
     [Fact]
@@ -70,11 +71,11 @@ public sealed class MainWindowViewModelTests
         var harness = new Harness();
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
 
-        harness.Main.SearchText = search;
+        harness.Document.SearchText = search;
 
-        harness.Main.Areas.SelectMany(a => a.Children).Cast<ObjectEntryViewModel>().Select(e => e.Address)
+        harness.Document.Areas.SelectMany(a => a.Children).Cast<ObjectEntryViewModel>().Select(e => e.Address)
             .Should().Equal(expected);
-        harness.Main.IsTreeEmpty.Should().BeFalse();
+        harness.Document.IsTreeEmpty.Should().BeFalse();
     }
 
     [Fact]
@@ -83,10 +84,10 @@ public sealed class MainWindowViewModelTests
         var harness = new Harness();
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
 
-        harness.Main.SearchText = "no such object";
+        harness.Document.SearchText = "no such object";
 
-        harness.Main.Areas.Should().BeEmpty();
-        harness.Main.IsTreeEmpty.Should().BeTrue();
+        harness.Document.Areas.Should().BeEmpty();
+        harness.Document.IsTreeEmpty.Should().BeTrue();
     }
 
     [Fact]
@@ -94,10 +95,10 @@ public sealed class MainWindowViewModelTests
     {
         var harness = new Harness();
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
-        ObjectTreeNodeViewModel area = harness.Main.Areas[1];
+        ObjectTreeNodeViewModel area = harness.Document.Areas[1];
 
-        harness.Main.SelectedNode = area.Children[0];
-        harness.Main.SelectedEntry.Should().BeEquivalentTo(new
+        harness.Document.SelectedNode = area.Children[0];
+        harness.Document.SelectedEntry.Should().BeEquivalentTo(new
         {
             IndexText = "0x2000",
             Name = "Valve Setpoint",
@@ -108,8 +109,8 @@ public sealed class MainWindowViewModelTests
             PdoMapping = true,
         });
 
-        harness.Main.SelectedNode = area;
-        harness.Main.SelectedEntry.Should().BeNull();
+        harness.Document.SelectedNode = area;
+        harness.Document.SelectedEntry.Should().BeNull();
     }
 
     [Fact]
@@ -120,7 +121,7 @@ public sealed class MainWindowViewModelTests
 
         await harness.Main.OpenFileAsync(Harness.TestFile("notes.txt"));
 
-        harness.Main.Document!.FileName.Should().Be("sample-device.eds");
+        harness.Document.Document.FileName.Should().Be("sample-device.eds");
         harness.Main.StatusText.Should().Be("notes.txt is not a supported file type. Open an EDS, DCF, XDD or XDC file.");
         harness.Main.IsBusy.Should().BeFalse();
     }
@@ -133,8 +134,8 @@ public sealed class MainWindowViewModelTests
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
 
         harness.Main.ValidateCommand.CanExecute(null).Should().BeTrue();
-        harness.Main.IssueSummary.Should().NotBeEmpty();
-        harness.Main.Issues.Where(i => i.IsError).Should().BeEmpty();
+        harness.Document.IssueSummary.Should().NotBeEmpty();
+        harness.Document.Issues.Where(i => i.IsError).Should().BeEmpty();
     }
 
     [Fact]
@@ -146,7 +147,7 @@ public sealed class MainWindowViewModelTests
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
 
         harness.Main.StatusText.Should().Be("sample-device.eds · 7 Objekte");
-        harness.Main.Areas.Cast<ObjectAreaViewModel>().Select(a => a.Title)
+        harness.Document.Areas.Cast<ObjectAreaViewModel>().Select(a => a.Title)
             .Should().Equal("Kommunikationsprofil", "Herstellerspezifisch", "Geräteprofil");
     }
 }

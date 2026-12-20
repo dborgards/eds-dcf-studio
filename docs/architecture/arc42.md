@@ -212,7 +212,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Diagnostics.AppInfo`, `ProjectLinks` | Version, commit, runtime and platform of the running build; where the project lives. |
 | `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
 | `Objects.ObjectDescriptions` | Renders protocol terms (`0x1018`, `RECORD`, `UNSIGNED32`, `rww`). These are deliberately not localized. |
-| `Settings.AppSettings`, `ISettingsStore`, `JsonSettingsStore` | Language and theme preference, persisted as JSON; never fails the application. |
+| `Settings.AppSettings`, `ISettingsStore`, `JsonSettingsStore` | Language, theme and the recent files, persisted as JSON; never fails the application. |
 
 *Planned:* `Editing` (commands with undo/redo, M3), `Comparison` (M4), `Mapping` (PDO model, M5).
 They belong in Core because they are independent of presentation.
@@ -221,7 +221,8 @@ They belong in Core because they are independent of presentation.
 
 | Element | Responsibility |
 | --- | --- |
-| `ViewModels.MainWindowViewModel` | The current document, the filtered object tree, the selection, validation results, status; which page shows (welcome, new device, document). |
+| `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which page shows (welcome, new device, document). |
+| `ViewModels.DocumentViewModel` | One open document, one per tab: the filtered object tree, the selection, the search, validation results. Switching tabs loses none of them. |
 | `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name. |
 | `ViewModels.AboutViewModel` | The About panel: build information and project links. |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |
@@ -230,7 +231,7 @@ They belong in Core because they are independent of presentation.
 | `Localization.ILocalizer` / `Localizer` | Text lookup in the current language; language switching with change notification. |
 | `Localization.AppLanguages` | The shipped languages; mapping of an operating-system culture to one of them. |
 | `Localization/Strings*.resx` | The UI text: English (neutral) and seven translations. |
-| `Services.IFilePickerService`, `IThemeService` | What a view model needs from the platform, as interfaces. |
+| `Services.IFilePickerService`, `IThemeService`, `IConfirmationService` | What a view model needs from the platform, as interfaces. |
 
 ### 5.4 Level 2 — EdsDcfStudio.App
 

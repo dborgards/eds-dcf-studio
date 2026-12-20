@@ -35,7 +35,15 @@ public sealed class JsonSettingsStore : ISettingsStore
             }
 
             using FileStream stream = File.OpenRead(_filePath);
-            return JsonSerializer.Deserialize(stream, SettingsJsonContext.Default.AppSettings) ?? new AppSettings();
+            AppSettings? settings = JsonSerializer.Deserialize(stream, SettingsJsonContext.Default.AppSettings);
+            if (settings is null)
+            {
+                return new AppSettings();
+            }
+
+            // An explicit "recentFiles": null replaces the initializer; the rest of the app relies
+            // on a list, and entries that are not paths are dropped.
+            return settings with { RecentFiles = [.. (settings.RecentFiles ?? []).Where(f => !string.IsNullOrWhiteSpace(f))] };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
