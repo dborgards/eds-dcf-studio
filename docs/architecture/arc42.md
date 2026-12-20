@@ -237,8 +237,9 @@ They belong in Core because they are independent of presentation.
 
 | Element | Responsibility |
 | --- | --- |
-| `Program`, `App` | Start-up; `App.ConfigureServices` is the composition root. |
+| `Program`, `App` | Start-up; `App.ConfigureServices` is the composition root. `App` also receives file activation: macOS delivers Finder's "open with" as an `IActivatableLifetime.Activated` event (`FileActivatedEventArgs`) instead of command-line arguments; the files open after the session was restored. |
 | `Views.MainWindow` | The one window of M0: command bar, welcome page, tree, details, validation, status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu). |
+| `Views.MainMenu` | The native menu bar of the main window (File, View, Go, Help), built from `MainWindowViewModel`'s commands and the `ILocalizer`; attached on macOS only, where its key equivalents replace the window's key bindings (`MainWindow.MenuOwnsShortcuts`). Buildable and testable on every platform. |
 | `Views.NewDeviceView`, `Views.AboutView` | The New page and the About panel. |
 | `Controls.StrokeIcon`, `Controls.LanguageFlag` | Line icons drawn in the text colour; the flags of the language menu, drawn in code. |
 | `Converters` | Presentation-only mappings (theme choice → icon). |
@@ -330,7 +331,9 @@ lookups into theme dictionaries, so every control follows without code.
 2. `App.OnFrameworkInitializationCompleted` builds the service provider. Constructing
    `SettingsViewModel` loads `settings.json` and applies language and theme **before** the window
    exists, so the first frame is already right.
-3. The main window is shown; a file given on the command line is opened.
+3. The main window is shown; the files given on the command line are opened after the last
+   session, the last one in front. On macOS, files that Finder hands over later arrive as a file
+   activation and are opened the same way.
 
 ---
 

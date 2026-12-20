@@ -426,4 +426,28 @@
   <data name="Palette_CloseDocument" xml:space="preserve">
     <value>문서 닫기</value>
   </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>파일</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>보기</value>
+  </data>
+  <data name="Menu_Go" xml:space="preserve">
+    <value>이동</value>
+  </data>
+  <data name="Menu_OpenRecent" xml:space="preserve">
+    <value>최근 항목 열기</value>
+  </data>
+  <data name="Menu_NextFinding" xml:space="preserve">
+    <value>다음 문제</value>
+  </data>
+  <data name="Menu_PreviousFinding" xml:space="preserve">
+    <value>이전 문제</value>
+  </data>
+  <data name="Menu_Search" xml:space="preserve">
+    <value>검색</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>도움말</value>
+  </data>
 </root>

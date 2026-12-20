@@ -26,6 +26,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // that is done, so a half-restored one is never stored.
     private bool _restoringSession;
 
+    // Files asked for from outside (command line, the file manager) open one batch after the
+    // other, the session restore first; this is the end of that queue.
+    private Task _externalOpens = Task.CompletedTask;
+    private bool _startupOver;
+    private int _sessionSkipped;
+    private Func<ILocalizer, string>? _startupFailure;
+
     /// <summary>
     /// Produces the status text. Kept as a function so the text can be rendered again when the
     /// language changes instead of staying in the language it was first shown in.
@@ -257,11 +264,68 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// out without a message of its own; one status line says how many were. The recent files stay
     /// as they are. Call it once, at start-up.
     /// </summary>
-    /// <param name="startupFile">
-    /// A file named on the command line: opened after the session and left in front, or just
-    /// brought to front when the session held it already.
+    /// <param name="startupFiles">
+    /// The files named on the command line: opened after the session in the order given, so that
+    /// the last one is in front. One the session held already is just brought to front; empty
+    /// entries are ignored.
     /// </param>
-    public async Task RestoreSessionAsync(string? startupFile = null)
+    public Task RestoreSessionAsync(IReadOnlyList<string>? startupFiles = null)
+        => _externalOpens = RestoreSessionCoreAsync(startupFiles ?? []);
+
+    /// <summary>
+    /// Opens files the user asked for from outside the window: the file manager's "open with", a
+    /// double click on an associated file. Batches open one after the other and after the session
+    /// restore, each file in the order given, so that the last one asked for ends in front. A file
+    /// that fails keeps its message in the status line even when a later one opens.
+    /// </summary>
+    /// <param name="filePaths">The files; empty entries are ignored.</param>
+    public Task OpenFilesAsync(IReadOnlyList<string> filePaths)
+    {
+        ArgumentNullException.ThrowIfNull(filePaths);
+
+        // Asked for while the session was still coming back: start-up files like those of the
+        // command line, which must not hide what the restore has to report.
+        bool atStartup = !_startupOver;
+        Task previous = _externalOpens;
+        return _externalOpens = RunAsync();
+
+        async Task RunAsync()
+        {
+            await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+            await OpenBatchAsync(filePaths, atStartup);
+        }
+    }
+
+    private async Task OpenBatchAsync(IReadOnlyList<string> filePaths, bool atStartup)
+    {
+        Func<ILocalizer, string>? failure = null;
+        foreach (string filePath in filePaths.Where(path => !string.IsNullOrWhiteSpace(path)))
+        {
+            bool opened = await OpenFileAsync(filePath);
+            failure = opened ? failure : _status;
+        }
+
+        // Start-up can be several batches (command line, then what the file manager handed over
+        // meanwhile); a failure in one of them outlasts the ones that follow.
+        if (atStartup)
+        {
+            failure = _startupFailure = failure ?? _startupFailure;
+        }
+
+        // Last, so that a file that opened afterwards does not replace it. A failure matters more
+        // than the files the session left out: it is a file the user asked for.
+        if (failure is not null)
+        {
+            SetStatus(failure);
+        }
+        else if (atStartup && _sessionSkipped > 0)
+        {
+            int skipped = _sessionSkipped;
+            SetStatus(l => l.Format("Status_SessionSkipped", skipped));
+        }
+    }
+
+    private async Task RestoreSessionCoreAsync(IReadOnlyList<string> startupFiles)
     {
         SessionState? session = _settingsStore.Load().Session;
         int skipped = 0;
@@ -305,13 +369,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
             SaveSession();
         }
 
-        bool startupFileOpened = string.IsNullOrWhiteSpace(startupFile) || await OpenFileAsync(startupFile);
-
-        // Last, so that opening the start-up file does not replace it. When that file failed, its
-        // reason matters more: it is the one the user asked for.
-        if (skipped > 0 && startupFileOpened)
+        _sessionSkipped = skipped;
+        try
         {
-            SetStatus(l => l.Format("Status_SessionSkipped", skipped));
+            await OpenBatchAsync(startupFiles, atStartup: true);
+        }
+        finally
+        {
+            _startupOver = true;
         }
     }
 

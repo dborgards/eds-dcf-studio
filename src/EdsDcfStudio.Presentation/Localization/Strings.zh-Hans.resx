@@ -426,4 +426,28 @@
   <data name="Palette_CloseDocument" xml:space="preserve">
     <value>关闭文档</value>
   </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>视图</value>
+  </data>
+  <data name="Menu_Go" xml:space="preserve">
+    <value>转到</value>
+  </data>
+  <data name="Menu_OpenRecent" xml:space="preserve">
+    <value>打开最近使用</value>
+  </data>
+  <data name="Menu_NextFinding" xml:space="preserve">
+    <value>下一个问题</value>
+  </data>
+  <data name="Menu_PreviousFinding" xml:space="preserve">
+    <value>上一个问题</value>
+  </data>
+  <data name="Menu_Search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>帮助</value>
+  </data>
 </root>

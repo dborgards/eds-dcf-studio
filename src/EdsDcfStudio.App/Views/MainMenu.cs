@@ -1,0 +1,264 @@
+using System.Collections.Specialized;
+using System.ComponentModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using EdsDcfStudio.Presentation.Localization;
+using EdsDcfStudio.Presentation.ViewModels;
+
+namespace EdsDcfStudio.App.Views;
+
+/// <summary>
+/// The main window's native menu: the menu bar on macOS, where every application has one. It
+/// offers what the window's key bindings and the command palette offer already, bound to the same
+/// commands of <see cref="MainWindowViewModel"/>, so that an entry is enabled exactly when its
+/// command can run. Texts come from the <see cref="ILocalizer"/> and follow the language.
+/// </summary>
+/// <remarks>
+/// Building the menu works on every platform, which keeps it testable; <see cref="Attach"/>
+/// decides whether the window shows it. Where the menu is shown, its key equivalents own the
+/// shortcuts: the window must not bind the same gestures a second time.
+/// </remarks>
+internal sealed class MainMenu
+{
+    private readonly MainWindowViewModel _viewModel;
+    private readonly ILocalizer _localizer;
+    private readonly KeyModifiers _command;
+    private readonly List<(NativeMenuItem Item, Func<ILocalizer, string> Header)> _headers = [];
+    private readonly NativeMenuItem _openRecent;
+    private readonly NativeMenuItem _tree;
+    private readonly NativeMenuItem _table;
+    private readonly List<(NativeMenuItem Item, ThemeOptionViewModel Option)> _themes = [];
+    private readonly List<(NativeMenuItem Item, LanguageOptionViewModel Option)> _languages = [];
+    private DocumentViewModel? _observedDocument;
+
+    /// <summary>Builds the menu for <paramref name="viewModel"/>.</summary>
+    /// <param name="viewModel">The view model whose commands the entries run.</param>
+    /// <param name="localizer">Supplies the headers and tells when to look them up again.</param>
+    /// <param name="commandModifier">The platform's command key, for the entries' key equivalents.</param>
+    /// <param name="showAbout">Opens the About panel; without it the Help menu is left out.</param>
+    public MainMenu(MainWindowViewModel viewModel, ILocalizer localizer, KeyModifiers commandModifier, Action? showAbout = null)
+    {
+        _viewModel = viewModel;
+        _localizer = localizer;
+        _command = commandModifier;
+
+        _openRecent = new NativeMenuItem { Menu = [] };
+        _tree = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
+        _tree.Click += (_, _) => SetTableView(false);
+        _table = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
+        _table.Click += (_, _) => SetTableView(true);
+
+        Menu =
+        [
+            Submenu("Menu_File",
+                Entry("Action_New", viewModel.NewCommand, new KeyGesture(Key.N, _command)),
+                Entry("Action_Open", viewModel.OpenCommand, new KeyGesture(Key.O, _command)),
+                Titled(_openRecent, "Menu_OpenRecent"),
+                new NativeMenuItemSeparator(),
+                Entry("Action_Save", viewModel.SaveCommand, new KeyGesture(Key.S, _command)),
+                Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))),
+            Submenu("Menu_View",
+                Titled(_tree, "View_Tree"),
+                Titled(_table, "View_Table"),
+                new NativeMenuItemSeparator(),
+                Entry("Palette_Title", viewModel.OpenPaletteCommand, new KeyGesture(Key.K, _command)),
+                Entry("Menu_Search", viewModel.FocusSearchCommand, new KeyGesture(Key.F, _command)),
+                new NativeMenuItemSeparator(),
+                Submenu("Settings_Theme", [.. viewModel.Settings.Themes.Select(ThemeEntry)]),
+                Submenu("Settings_Language", [.. viewModel.Settings.Languages.Select(LanguageEntry)])),
+            Submenu("Menu_Go",
+                Entry("Menu_NextFinding", viewModel.NextFindingCommand, new KeyGesture(Key.F8)),
+                Entry("Menu_PreviousFinding", viewModel.PreviousFindingCommand, new KeyGesture(Key.F8, KeyModifiers.Shift)),
+                new NativeMenuItemSeparator(),
+                Entry("Action_Validate", viewModel.ValidateCommand)),
+        ];
+
+        if (showAbout is not null)
+        {
+            var about = new NativeMenuItem();
+            about.Click += (_, _) => showAbout();
+            Menu.Items.Add(Submenu("Menu_Help", Titled(about, "Menu_About")));
+        }
+
+        RebuildRecentFiles();
+        RefreshViewChoice();
+        RefreshSettingsChoice();
+        Relocalize();
+
+        viewModel.RecentFiles.CollectionChanged += OnRecentFilesChanged;
+        viewModel.PropertyChanged += OnViewModelChanged;
+        viewModel.Settings.PropertyChanged += (_, _) => RefreshSettingsChoice();
+        localizer.LanguageChanged += (_, _) => Relocalize();
+    }
+
+    /// <summary>The menu bar: File, View, Go and, when there is an About panel to open, Help.</summary>
+    public NativeMenu Menu { get; }
+
+    /// <summary>The modifier of the platform's shortcuts: Ctrl on Windows and Linux, Cmd on macOS.</summary>
+    public static KeyModifiers PlatformCommandModifier()
+        => Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control;
+
+    /// <summary>
+    /// Gives <paramref name="window"/> the menu where a window menu belongs: on macOS. Elsewhere
+    /// nothing changes, and the window keeps its own key bindings.
+    /// </summary>
+    /// <param name="window">The main window, whose data context is <paramref name="viewModel"/>.</param>
+    /// <param name="viewModel">The view model the menu runs commands of.</param>
+    /// <param name="localizer">The localizer of the application.</param>
+    /// <param name="isMacOS">Whether the application runs on macOS; <see cref="OperatingSystem.IsMacOS"/> in production.</param>
+    /// <returns>The menu that was attached, or <see langword="null"/> when none was.</returns>
+    public static MainMenu? Attach(MainWindow window, MainWindowViewModel viewModel, ILocalizer localizer, bool isMacOS)
+    {
+        if (!isMacOS)
+        {
+            return null;
+        }
+
+        var menu = new MainMenu(viewModel, localizer, PlatformCommandModifier(), window.ShowAbout);
+        NativeMenu.SetMenu(window, menu.Menu);
+
+        // The menu's key equivalents handle these gestures now; a window binding would run the
+        // command a second time.
+        window.MenuOwnsShortcuts = true;
+        return menu;
+    }
+
+    private NativeMenuItem Submenu(string titleKey, params NativeMenuItemBase[] items)
+    {
+        var menu = new NativeMenu();
+        foreach (NativeMenuItemBase item in items)
+        {
+            menu.Items.Add(item);
+        }
+
+        return Titled(new NativeMenuItem { Menu = menu }, titleKey);
+    }
+
+    private NativeMenuItem Entry(string headerKey, System.Windows.Input.ICommand command, KeyGesture? gesture = null)
+        => Titled(new NativeMenuItem { Command = command, Gesture = gesture }, headerKey);
+
+    private NativeMenuItem Titled(NativeMenuItem item, string headerKey)
+    {
+        _headers.Add((item, l => l[headerKey]));
+        return item;
+    }
+
+    private NativeMenuItem ThemeEntry(ThemeOptionViewModel option)
+    {
+        var item = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
+        item.Click += (_, _) =>
+        {
+            _viewModel.Settings.SelectedTheme = option;
+            RefreshSettingsChoice();
+        };
+        _themes.Add((item, option));
+        return Titled(item, option.DisplayNameKey);
+    }
+
+    // A language is named in itself and never translated; only "System default" follows the language.
+    private NativeMenuItem LanguageEntry(LanguageOptionViewModel option)
+    {
+        var item = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
+        item.Click += (_, _) =>
+        {
+            _viewModel.Settings.SelectedLanguage = option;
+            RefreshSettingsChoice();
+        };
+        _languages.Add((item, option));
+        _headers.Add((item, l => option.Tag is null ? l["Language_System"] : option.DisplayName));
+        return item;
+    }
+
+    private void RefreshSettingsChoice()
+    {
+        foreach ((NativeMenuItem item, ThemeOptionViewModel option) in _themes)
+        {
+            item.IsChecked = ReferenceEquals(option, _viewModel.Settings.SelectedTheme);
+        }
+
+        foreach ((NativeMenuItem item, LanguageOptionViewModel option) in _languages)
+        {
+            item.IsChecked = ReferenceEquals(option, _viewModel.Settings.SelectedLanguage);
+        }
+    }
+
+    private void Relocalize()
+    {
+        foreach ((NativeMenuItem item, Func<ILocalizer, string> header) in _headers)
+        {
+            item.Header = header(_localizer);
+        }
+    }
+
+    private void RebuildRecentFiles()
+    {
+        NativeMenu menu = _openRecent.Menu!;
+        menu.Items.Clear();
+        foreach (RecentFileViewModel file in _viewModel.RecentFiles)
+        {
+            menu.Items.Add(new NativeMenuItem
+            {
+                Header = file.FileName,
+                ToolTip = file.FilePath,
+                Command = _viewModel.OpenRecentCommand,
+                CommandParameter = file,
+            });
+        }
+
+        _openRecent.IsEnabled = menu.Items.Count > 0;
+    }
+
+    private void OnRecentFilesChanged(object? sender, NotifyCollectionChangedEventArgs e) => RebuildRecentFiles();
+
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainWindowViewModel.ActiveDocument) or nameof(MainWindowViewModel.ShowDocument))
+        {
+            RefreshViewChoice();
+        }
+    }
+
+    // Tree and table are a property of the document in front; there is no command for it, the
+    // entries set that property as the toolbar's switch does.
+    private void RefreshViewChoice()
+    {
+        if (!ReferenceEquals(_observedDocument, _viewModel.ActiveDocument))
+        {
+            if (_observedDocument is not null)
+            {
+                _observedDocument.PropertyChanged -= OnDocumentChanged;
+            }
+
+            _observedDocument = _viewModel.ActiveDocument;
+            if (_observedDocument is not null)
+            {
+                _observedDocument.PropertyChanged += OnDocumentChanged;
+            }
+        }
+
+        bool enabled = _viewModel.ShowDocument && _observedDocument is not null;
+        _tree.IsEnabled = enabled;
+        _table.IsEnabled = enabled;
+        _tree.IsChecked = enabled && !_observedDocument!.IsTableView;
+        _table.IsChecked = enabled && _observedDocument!.IsTableView;
+    }
+
+    private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(DocumentViewModel.IsTableView))
+        {
+            RefreshViewChoice();
+        }
+    }
+
+    private void SetTableView(bool table)
+    {
+        if (_viewModel is { ShowDocument: true, ActiveDocument: { } document })
+        {
+            document.IsTableView = table;
+        }
+
+        RefreshViewChoice();
+    }
+}

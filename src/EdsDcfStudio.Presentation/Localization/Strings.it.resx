@@ -426,4 +426,28 @@
   <data name="Palette_CloseDocument" xml:space="preserve">
     <value>Chiudi documento</value>
   </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>Vista</value>
+  </data>
+  <data name="Menu_Go" xml:space="preserve">
+    <value>Vai</value>
+  </data>
+  <data name="Menu_OpenRecent" xml:space="preserve">
+    <value>Apri recenti</value>
+  </data>
+  <data name="Menu_NextFinding" xml:space="preserve">
+    <value>Problema successivo</value>
+  </data>
+  <data name="Menu_PreviousFinding" xml:space="preserve">
+    <value>Problema precedente</value>
+  </data>
+  <data name="Menu_Search" xml:space="preserve">
+    <value>Cerca</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>Aiuto</value>
+  </data>
 </root>

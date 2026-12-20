@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.App.Services;
 using EdsDcfStudio.App.Views;
@@ -18,6 +19,9 @@ namespace EdsDcfStudio.App;
 public sealed partial class App : Application
 {
     private readonly NativeMenuItem _aboutMenuItem = new();
+
+    // The window menu (macOS only); kept here so that it lives as long as the application.
+    private MainMenu? _mainMenu;
 
     public override void Initialize()
     {
@@ -49,16 +53,37 @@ public sealed partial class App : Application
             MainWindowViewModel viewModel = services.GetRequiredService<MainWindowViewModel>();
             var mainWindow = new MainWindow { DataContext = viewModel };
             desktop.MainWindow = mainWindow;
-            ConfigureApplicationMenu(services.GetRequiredService<ILocalizer>(), mainWindow.ShowAbout);
+            var localizer = services.GetRequiredService<ILocalizer>();
+            ConfigureApplicationMenu(localizer, mainWindow.ShowAbout);
+            _mainMenu = MainMenu.Attach(mainWindow, viewModel, localizer, OperatingSystem.IsMacOS());
 
-            // The last session comes back first; a file passed on the command line ("Open with",
-            // file associations) is opened after it and stays in front.
-            string? startupFile = desktop.Args is [{ Length: > 0 } filePath, ..] ? filePath : null;
-            _ = viewModel.RestoreSessionAsync(startupFile);
+            // The last session comes back first; files passed on the command line ("Open with",
+            // file associations on Windows and Linux) are opened after it, the last one in front.
+            string[] startupFiles = [.. (desktop.Args ?? []).Where(arg => !string.IsNullOrWhiteSpace(arg))];
+            _ = viewModel.RestoreSessionAsync(startupFiles);
+
+            // macOS hands Finder's "open with" and double clicks over as an event, not as arguments.
+            if (this.TryGetFeature<IActivatableLifetime>() is { } activatable)
+            {
+                activatable.Activated += (_, e) => OnActivated(e, viewModel);
+            }
+
             desktop.Exit += (_, _) => viewModel.SaveSession();
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// Opens the files of a file activation (macOS: Finder's open-documents event). The view model
+    /// queues them behind the session restore and behind an earlier activation.
+    /// </summary>
+    private static void OnActivated(ActivatedEventArgs e, MainWindowViewModel viewModel)
+    {
+        if (e is FileActivatedEventArgs { Files: { Count: > 0 } files })
+        {
+            _ = viewModel.OpenFilesAsync([.. files.Select(file => file.TryGetLocalPath()).OfType<string>()]);
+        }
     }
 
     /// <summary>The composition root: every service the application consists of is wired here.</summary>

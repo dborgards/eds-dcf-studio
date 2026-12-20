@@ -128,6 +128,22 @@ and `THIRD-PARTY-NOTICES.md`. Nothing is installed; unpack and run. On macOS the
 wrapped in an application bundle, `EdsDcf Studio.app` (identifier `net.eds-dcf.studio`), which
 carries the icon; `eng/package-release.sh` assembles it on the Linux build agent.
 
+### File associations
+
+- **macOS**: the bundle declares the four file types (`.eds`, `.dcf`, `.xdd`, `.xdc`) as an
+  alternate viewer, so Finder offers EdsDcf Studio under "Open With" and for "Change All…".
+- **Linux**: the archive holds `eds-dcf-studio.desktop` and `eds-dcf-studio-mime.xml`. Put the
+  executable on your `PATH` (or edit `Exec=` in the desktop file to its full path), then register
+  both for your user:
+
+  ```bash
+  xdg-mime install --mode user eds-dcf-studio-mime.xml
+  desktop-file-install --dir ~/.local/share/applications eds-dcf-studio.desktop   # or copy it there
+  update-desktop-database ~/.local/share/applications
+  ```
+- **Windows**: there is no installer yet, so nothing is registered. "Open with" on a file already
+  works. The association comes with the installer planned for [1.0](ROADMAP.md#10).
+
 **Not there yet** (planned for [1.0](ROADMAP.md#10)): the executables are **not code-signed**.
 Windows SmartScreen and macOS Gatekeeper will warn on first start, and on macOS the quarantine
 attribute has to be removed by hand (`xattr -dr com.apple.quarantine "EdsDcf Studio.app"`). The

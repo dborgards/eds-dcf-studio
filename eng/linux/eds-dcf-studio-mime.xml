@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-canopen-eds">
+    <comment>CANopen electronic data sheet</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.eds"/>
+  </mime-type>
+  <mime-type type="application/x-canopen-dcf">
+    <comment>CANopen device configuration file</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.dcf"/>
+  </mime-type>
+  <mime-type type="application/x-canopen-xdd+xml">
+    <comment>CANopen XML device description</comment>
+    <sub-class-of type="application/xml"/>
+    <glob pattern="*.xdd"/>
+  </mime-type>
+  <mime-type type="application/x-canopen-xdc+xml">
+    <comment>CANopen XML device configuration</comment>
+    <sub-class-of type="application/xml"/>
+    <glob pattern="*.xdc"/>
+  </mime-type>
+</mime-info>
