@@ -132,6 +132,20 @@ public sealed class FindingNavigationTests
     }
 
     [Fact]
+    public async Task Choosing_the_selected_finding_again_goes_back_to_its_object()
+    {
+        (_, DocumentViewModel document) = await OpenAsync(
+            Error("ObjectDictionary.Objects[0x1018]"),
+            Warning("ObjectDictionary.Objects[0x6040]"));
+        document.SelectedIssue = document.Issues[0];
+        document.GoTo(0x6040, null);
+
+        document.GoToSelectedIssue();
+
+        document.SelectedEntry!.FullAddress.Should().Be("0x1018");
+    }
+
+    [Fact]
     public async Task A_finding_whose_object_the_search_hides_is_shown()
     {
         (_, DocumentViewModel document) = await OpenAsync(Warning("ObjectDictionary.Objects[0x6040]"));

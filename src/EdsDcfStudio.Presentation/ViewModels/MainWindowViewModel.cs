@@ -163,13 +163,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Opens the command palette.</summary>
     [RelayCommand]
-    private void OpenPalette() => Palette.Open();
+    private void OpenPalette()
+    {
+        // Already open: what was typed stays.
+        if (!Palette.IsOpen)
+        {
+            Palette.Open();
+        }
+    }
 
     /// <summary>Asks the view to focus the search box; there is one while a document shows.</summary>
     [RelayCommand]
     private void FocusSearch()
     {
-        if (ShowDocument)
+        if (ShowDocument && !Palette.IsOpen)
         {
             FocusSearchRequested?.Invoke(this, EventArgs.Empty);
         }
@@ -179,7 +186,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void NextFinding()
     {
-        if (ShowDocument)
+        if (ShowDocument && !Palette.IsOpen)
         {
             ActiveDocument?.SelectNextIssue();
         }
@@ -189,7 +196,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void PreviousFinding()
     {
-        if (ShowDocument)
+        if (ShowDocument && !Palette.IsOpen)
         {
             ActiveDocument?.SelectPreviousIssue();
         }
@@ -481,17 +488,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Copy_Markdown"], () => entry!.CopyMarkdownRowCommand.Execute(null), () => entry is not null),
         ];
 
-        foreach (ThemeOptionViewModel theme in Settings.Themes.Where(t => t != Settings.SelectedTheme))
-        {
-            ThemeOptionViewModel option = theme;
-            commands.Add(new PaletteCommand(l => $"{l["Settings_Theme"]}: {l[option.DisplayNameKey]}", () => Settings.SelectedTheme = option));
-        }
-
-        foreach (RecentFileViewModel recent in RecentFiles)
-        {
-            RecentFileViewModel file = recent;
-            commands.Add(new PaletteCommand(l => l.Format("Palette_OpenRecent", file.FileName), () => OpenRecentCommand.Execute(file), detail: file.Directory));
-        }
+        commands.AddRange(Settings.Themes
+            .Where(t => t != Settings.SelectedTheme)
+            .Select(option => new PaletteCommand(l => $"{l["Settings_Theme"]}: {l[option.DisplayNameKey]}", () => Settings.SelectedTheme = option)));
+        commands.AddRange(RecentFiles
+            .Select(file => new PaletteCommand(l => l.Format("Palette_OpenRecent", file.FileName), () => OpenRecentCommand.Execute(file), detail: file.Directory)));
 
         return commands;
     }

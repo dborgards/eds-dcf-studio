@@ -180,6 +180,44 @@ public sealed class CommandPaletteTests
     }
 
     [Fact]
+    public async Task In_the_tree_a_sub_object_shown_through_its_object_keeps_the_search()
+    {
+        Harness harness = await WithNodeAsync();
+        DocumentViewModel document = harness.Document;
+        CommandPaletteViewModel palette = harness.Main.Palette;
+        document.SearchText = "vendor"; // matches 0x1018:01; the tree shows all of 0x1018 with it
+
+        palette.Open();
+        palette.Query = "1018:2";
+        palette.RunSelected();
+
+        document.SearchText.Should().Be("vendor", "the tree shows the sub-object already");
+        document.SelectedEntry!.FullAddress.Should().Be("0x1018:02");
+
+        document.IsTableView = true;
+        document.GoTo(0x1018, 2).Should().BeTrue();
+
+        document.SearchText.Should().BeEmpty("the table lists matching rows only");
+        document.SelectedRow!.FullAddress.Should().Be("0x1018:02");
+    }
+
+    [Fact]
+    public async Task While_the_palette_is_open_the_other_shortcuts_rest()
+    {
+        Harness harness = await WithNodeAsync();
+        int focusRequests = 0;
+        harness.Main.FocusSearchRequested += (_, _) => focusRequests++;
+        harness.Main.OpenPaletteCommand.Execute(null);
+        harness.Main.Palette.Query = "10";
+
+        harness.Main.FocusSearchCommand.Execute(null);
+        harness.Main.OpenPaletteCommand.Execute(null);
+
+        focusRequests.Should().Be(0);
+        harness.Main.Palette.Query.Should().Be("10", "opening it again keeps what was typed");
+    }
+
+    [Fact]
     public async Task Navigating_asks_the_view_to_bring_the_entry_into_sight()
     {
         Harness harness = await WithNodeAsync();

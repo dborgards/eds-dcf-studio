@@ -214,7 +214,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <summary>
     /// Selects <paramref name="entry"/> in the tree and the table. An entry the search or the
     /// filter hides would be selected without being seen, so the one that hides it is cleared
-    /// first (the search text, the filter, or both); one that is shown is left alone.
+    /// first (the search text, the filter, or both); one that is shown is left alone. What is
+    /// shown differs: the table lists only matching rows, the tree also shows the sub-objects of
+    /// an object it shows.
     /// </summary>
     /// <returns><see langword="false"/> when the entry is not part of this document.</returns>
     public bool GoTo(ObjectEntryViewModel entry)
@@ -226,18 +228,24 @@ public sealed partial class DocumentViewModel : ObservableObject
             return false;
         }
 
-        if (!entry.MatchesAlone(SearchText))
+        ObjectEntryViewModel top = entry.Parent ?? entry;
+        bool shown = IsTableView
+            ? Rows.Contains(entry)
+            : Areas.OfType<ObjectAreaViewModel>().Any(a => a.Children.Contains(top));
+        if (!shown)
         {
-            SearchText = string.Empty;
-        }
+            if (!entry.MatchesAlone(SearchText))
+            {
+                SearchText = string.Empty;
+            }
 
-        if (!Filter.Matches(entry))
-        {
-            Filter.ClearCommand.Execute(null);
+            if (!Filter.Matches(entry))
+            {
+                Filter.ClearCommand.Execute(null);
+            }
         }
 
         // The area may have been collapsed by hand.
-        ObjectEntryViewModel top = entry.Parent ?? entry;
         foreach (ObjectAreaViewModel area in Areas.OfType<ObjectAreaViewModel>().Where(a => a.Children.Contains(top)))
         {
             area.IsExpanded = true;
@@ -281,6 +289,12 @@ public sealed partial class DocumentViewModel : ObservableObject
             SelectedIssue = Issues[target];
         }
     }
+
+    /// <summary>
+    /// Selects the object of the selected finding again; the user may have moved elsewhere since
+    /// the finding was selected.
+    /// </summary>
+    public void GoToSelectedIssue() => GoToIssue(SelectedIssue);
 
     partial void OnSelectedIssueChanged(ValidationIssueViewModel? value) => GoToIssue(value);
 

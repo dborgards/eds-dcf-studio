@@ -152,6 +152,16 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    // A tap on the finding that is selected already changes no selection, but still means "go there".
+    private void OnIssueTapped(object? sender, TappedEventArgs e)
+    {
+        if ((e.Source as Control)?.DataContext is ValidationIssueViewModel issue
+            && ReferenceEquals(issue, ViewModel?.ActiveDocument?.SelectedIssue))
+        {
+            ViewModel.ActiveDocument.GoToSelectedIssue();
+        }
+    }
+
     private void OnFocusSearchRequested(object? sender, EventArgs e)
     {
         if (SearchBox.IsEffectivelyVisible)

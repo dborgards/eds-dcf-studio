@@ -572,6 +572,7 @@
               <TextBlock Name="IssueSummary" Classes="label" Text="{Binding IssueSummary}" />
             </StackPanel>
             <ListBox Name="IssueList" ItemsSource="{Binding Issues}" SelectedItem="{Binding SelectedIssue}" Background="Transparent"
+                     Tapped="OnIssueTapped"
                      IsVisible="{Binding Issues.Count}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ValidationIssueViewModel">
