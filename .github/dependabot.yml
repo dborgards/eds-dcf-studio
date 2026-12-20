@@ -49,6 +49,16 @@ updates:
           - "Avalonia.Desktop"
           - "Avalonia.Fonts.*"
           - "Avalonia.Themes.*"
+    ignore:
+      # Avalonia.Headless.XUnit 12 requires xunit.v3 below 4 (xunit.v3.extensibility.core), so
+      # restore fails with NU1107 on xunit.v3 4.x. Remove once Avalonia.Headless.XUnit allows it.
+      - dependency-name: "xunit.v3"
+        update-types: ["version-update:semver-major"]
+      # GitVersion 7 is a migration, not a bump: a new command line (--show-variable), a new
+      # GitVersion.yml structure, usage telemetry that has to be opted out of, and on .NET SDK
+      # 10.0.405 `dotnet tool restore` fails when it is listed before another tool.
+      - dependency-name: "gitversion.tool"
+        update-types: ["version-update:semver-major"]
 
   # Workflow actions and the release tooling never reach a user's machine: `ci` and `chore`
   # commits do not release.
@@ -59,6 +69,12 @@ updates:
       day: monday
     commit-message:
       prefix: "ci(deps)"
+    groups:
+      # init and analyze are separate entries with one version; CodeQL refuses to run when they
+      # differ, so they have to move in the same pull request.
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
 
   - package-ecosystem: npm
     directory: "/"
