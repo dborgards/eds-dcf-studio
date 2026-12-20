@@ -4,7 +4,7 @@ namespace EdsDcfStudio.Presentation.Tests.ViewModels;
 
 public sealed class NewDeviceTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+    private readonly string _directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
 
     public NewDeviceTests() => Directory.CreateDirectory(_directory);
 
@@ -95,7 +95,7 @@ public sealed class NewDeviceTests : IDisposable
     [Fact]
     public async Task Saving_a_new_device_writes_the_file_and_keeps_the_view_as_it_is()
     {
-        string path = Path.Combine(_directory, "valve.eds");
+        string path = Path.Join(_directory, "valve.eds");
         var harness = new Harness(saveTo: path);
         harness.Main.NewCommand.Execute(null);
         harness.Main.NewDevice.ProductName = "Valve PV-16";
@@ -116,7 +116,7 @@ public sealed class NewDeviceTests : IDisposable
     [Fact]
     public async Task A_failed_save_keeps_the_new_device_and_explains_why()
     {
-        var harness = new Harness(saveTo: Path.Combine(_directory, "missing-folder", "valve.eds"));
+        var harness = new Harness(saveTo: Path.Join(_directory, "missing-folder", "valve.eds"));
         harness.Main.NewCommand.Execute(null);
         harness.Main.NewDevice.CreateCommand.Execute(null);
 

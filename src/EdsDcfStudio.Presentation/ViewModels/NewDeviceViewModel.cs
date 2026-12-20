@@ -45,6 +45,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     private readonly Action<DeviceTemplateViewModel, NewDeviceOptions> _create;
     private readonly Action _cancel;
 
+    /// <summary>Creates the form with the first device specification chosen.</summary>
     /// <param name="localizer">Translates the template names.</param>
     /// <param name="create">Called with the user's choices when they confirm.</param>
     /// <param name="cancel">Called when they back out.</param>

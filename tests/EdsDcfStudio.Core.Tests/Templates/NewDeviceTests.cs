@@ -8,7 +8,7 @@ public sealed class NewDeviceTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 20, 15, 4, 0, TimeSpan.Zero);
 
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+    private readonly string _directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
     private readonly DeviceDocumentService _service = new(new FixedTime(Now));
 
     public NewDeviceTests() => Directory.CreateDirectory(_directory);
@@ -84,7 +84,7 @@ public sealed class NewDeviceTests : IDisposable
     public async Task A_new_device_can_be_saved_and_opens_again_unchanged(string fileName, DeviceDescriptionFormat format)
     {
         DeviceDocument created = Create("cia408");
-        string path = Path.Combine(_directory, fileName);
+        string path = Path.Join(_directory, fileName);
 
         DeviceDocument saved = await _service.SaveAsync(created, path, TestContext.Current.CancellationToken);
         DeviceDocument reopened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
@@ -101,7 +101,7 @@ public sealed class NewDeviceTests : IDisposable
     [Fact]
     public async Task A_new_device_cannot_be_saved_as_a_configuration()
     {
-        Func<Task> save = () => _service.SaveAsync(Create("cia301"), Path.Combine(_directory, "node.dcf"), TestContext.Current.CancellationToken);
+        Func<Task> save = () => _service.SaveAsync(Create("cia301"), Path.Join(_directory, "node.dcf"), TestContext.Current.CancellationToken);
 
         (await save.Should().ThrowAsync<DeviceDocumentException>())
             .Which.Error.Should().Be(DeviceDocumentError.UnsupportedFormat);
@@ -110,7 +110,7 @@ public sealed class NewDeviceTests : IDisposable
     [Fact]
     public async Task A_location_that_cannot_be_written_is_reported_as_such()
     {
-        string path = Path.Combine(_directory, "no-such-folder", "valve.eds");
+        string path = Path.Join(_directory, "no-such-folder", "valve.eds");
 
         Func<Task> save = () => _service.SaveAsync(Create("cia301"), path, TestContext.Current.CancellationToken);
 
@@ -123,7 +123,7 @@ public sealed class NewDeviceTests : IDisposable
     {
         DeviceDocument opened = await _service.OpenAsync(TestFiles.SampleEds, TestContext.Current.CancellationToken);
 
-        Func<Task> save = () => _service.SaveAsync(opened, Path.Combine(_directory, "copy.eds"), TestContext.Current.CancellationToken);
+        Func<Task> save = () => _service.SaveAsync(opened, Path.Join(_directory, "copy.eds"), TestContext.Current.CancellationToken);
 
         await save.Should().ThrowAsync<InvalidOperationException>("writing existing files waits for the round-trip guarantee of milestone M3");
     }

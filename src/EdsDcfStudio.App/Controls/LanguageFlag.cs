@@ -113,7 +113,8 @@ public sealed class LanguageFlag : Control
         IBrush yellow = Brush.Parse("#FFDE00");
         context.FillRectangle(Brush.Parse("#DE2910"), new Rect(0, 0, W, H));
         context.DrawGeometry(yellow, null, Star(new Point(4.2, 4.2), 2.6));
-        foreach (Point p in (Point[])[new(8.4, 1.6), new(10, 3.3), new(10, 5.6), new(8.4, 7.2)])
+        Point[] smallStars = [new(8.4, 1.6), new(10, 3.3), new(10, 5.6), new(8.4, 7.2)];
+        foreach (Point p in smallStars)
         {
             context.DrawGeometry(yellow, null, Star(p, 0.9));
         }

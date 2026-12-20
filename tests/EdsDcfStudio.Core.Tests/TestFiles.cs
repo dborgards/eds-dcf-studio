@@ -9,5 +9,5 @@ internal static class TestFiles
 
     public static string MalformedXdd => PathOf("malformed.xdd");
 
-    public static string PathOf(string fileName) => Path.Combine(AppContext.BaseDirectory, "TestData", fileName);
+    public static string PathOf(string fileName) => Path.Join(AppContext.BaseDirectory, "TestData", fileName);
 }

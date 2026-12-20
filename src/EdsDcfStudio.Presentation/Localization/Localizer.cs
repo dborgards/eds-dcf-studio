@@ -19,6 +19,7 @@ public sealed class Localizer : ILocalizer
     {
     }
 
+    /// <summary>Creates the localizer; it follows the system language until one is set.</summary>
     /// <param name="systemCulture">
     /// The operating system's UI culture. Captured once, because <see cref="SetLanguage"/> changes
     /// <see cref="CultureInfo.CurrentUICulture"/> and the original would otherwise be lost.

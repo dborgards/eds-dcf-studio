@@ -102,5 +102,5 @@ internal sealed class Harness
     /// <summary>The document in front; fails the test when there is none.</summary>
     public DocumentViewModel Document => Main.ActiveDocument ?? throw new InvalidOperationException("No document is open.");
 
-    public static string TestFile(string fileName) => Path.Combine(AppContext.BaseDirectory, "TestData", fileName);
+    public static string TestFile(string fileName) => Path.Join(AppContext.BaseDirectory, "TestData", fileName);
 }

@@ -43,3 +43,23 @@ jobs:
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: "/language:csharp"
+          # Uploaded below, after the findings in generated code are taken out.
+          upload: false
+          output: sarif-results
+
+      # Source generators (System.Text.Json, xunit, CommunityToolkit.Mvvm) write into obj/.
+      # Findings there cannot be fixed in this repository. `paths-ignore` in a CodeQL config does
+      # not apply to a compiled language, so the results are filtered instead.
+      - name: Drop findings in generated code
+        uses: advanced-security/filter-sarif@f3b8118a9349d88f7b1c0c488476411145b6270d # v1.0.1
+        with:
+          patterns: |
+            -**/obj/**
+          input: sarif-results/csharp.sarif
+          output: sarif-results/csharp.sarif
+
+      - name: Upload results
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: sarif-results/csharp.sarif
+          category: "/language:csharp"

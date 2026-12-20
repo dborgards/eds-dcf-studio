@@ -8,6 +8,7 @@ public sealed class JsonSettingsStore : ISettingsStore
 {
     private readonly string _filePath;
 
+    /// <summary>Creates a store for the given file; nothing is read or written yet.</summary>
     /// <param name="filePath">The settings file. Its directory is created on first save.</param>
     public JsonSettingsStore(string filePath)
     {
@@ -19,7 +20,7 @@ public sealed class JsonSettingsStore : ISettingsStore
     /// The per-user location: <c>%AppData%\EdsDcfStudio</c> on Windows,
     /// <c>~/.config/EdsDcfStudio</c> on Linux, <c>~/Library/Application Support/EdsDcfStudio</c> on macOS.
     /// </summary>
-    public static string DefaultFilePath => Path.Combine(
+    public static string DefaultFilePath => Path.Join(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create),
         "EdsDcfStudio",
         "settings.json");

@@ -4,9 +4,9 @@ namespace EdsDcfStudio.Core.Tests.Settings;
 
 public sealed class JsonSettingsStoreTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+    private readonly string _directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
 
-    private string FilePath => Path.Combine(_directory, "nested", "settings.json");
+    private string FilePath => Path.Join(_directory, "nested", "settings.json");
 
     public void Dispose()
     {

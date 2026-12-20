@@ -12,7 +12,7 @@ public sealed partial class XamlTextKeyTests
     [Fact]
     public void Every_text_key_used_in_a_view_exists()
     {
-        string appDirectory = Path.Combine(RepositoryRoot(), "src", "EdsDcfStudio.App");
+        string appDirectory = Path.Join(RepositoryRoot(), "src", "EdsDcfStudio.App");
 
         var used = Directory.EnumerateFiles(appDirectory, "*.axaml", SearchOption.AllDirectories)
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
@@ -27,7 +27,7 @@ public sealed partial class XamlTextKeyTests
     {
         for (DirectoryInfo? directory = new(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
-            if (File.Exists(Path.Combine(directory.FullName, "EdsDcfStudio.slnx")))
+            if (File.Exists(Path.Join(directory.FullName, "EdsDcfStudio.slnx")))
             {
                 return directory.FullName;
             }
