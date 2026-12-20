@@ -1,6 +1,0 @@
-name: EdsDcf Studio
-
-# Source generators (System.Text.Json, xunit, CommunityToolkit.Mvvm) write into obj/. Findings
-# there cannot be fixed in this repository, so they are not reported.
-paths-ignore:
-  - "**/obj/**"
