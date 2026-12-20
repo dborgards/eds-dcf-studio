@@ -87,14 +87,9 @@ public sealed partial class App : Application
         }
 
         string[] paths = [.. files.Select(file => file.TryGetLocalPath()).OfType<string>().Where(path => path.Length > 0)];
-        try
-        {
-            await restored;
-        }
-        catch (Exception)
-        {
-            // The restore reports its own failure; the files the user asked for open regardless.
-        }
+
+        // The restore reports its own failure; the files the user asked for open regardless.
+        await restored.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
 
         foreach (string path in paths)
         {

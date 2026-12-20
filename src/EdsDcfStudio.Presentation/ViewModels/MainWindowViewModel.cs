@@ -307,12 +307,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         bool startupFilesOpened = true;
-        foreach (string startupFile in startupFiles ?? [])
+        foreach (string startupFile in (startupFiles ?? []).Where(file => !string.IsNullOrWhiteSpace(file)))
         {
-            if (!string.IsNullOrWhiteSpace(startupFile) && !await OpenFileAsync(startupFile))
-            {
-                startupFilesOpened = false;
-            }
+            startupFilesOpened &= await OpenFileAsync(startupFile);
         }
 
         // Last, so that opening the start-up files does not replace it. When one of them failed,
