@@ -221,6 +221,62 @@ public sealed class DocumentTabsTests
     }
 
     [Fact]
+    public async Task Saving_over_a_file_in_front_keeps_a_new_page_opened_meanwhile()
+    {
+        string directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+        string saveTo = Path.Join(directory, "valve.eds");
+        Directory.CreateDirectory(directory);
+        File.Copy(Harness.TestFile("sample-device.eds"), saveTo);
+        var harness = new Harness(saveTo: saveTo);
+        await harness.Main.OpenFileAsync(saveTo);
+        DocumentViewModel overwritten = harness.Main.ActiveDocument!;
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        DocumentViewModel created = harness.Main.ActiveDocument!;
+        harness.FilePicker.WhilePickingSaveLocation = () =>
+        {
+            harness.Main.ActiveDocument = overwritten;
+            harness.Main.NewCommand.Execute(null);
+        };
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.Main.IsCreating.Should().BeTrue("what is being typed on the New page must not be lost");
+        harness.Main.Documents.Should().ContainSingle().Which.Should().BeSameAs(created);
+        harness.Main.ActiveDocument.Should().BeSameAs(created);
+
+        Directory.Delete(directory, recursive: true);
+    }
+
+    [Fact]
+    public async Task A_document_closed_while_it_is_saved_over_an_open_file_does_not_come_back()
+    {
+        string directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+        string saveTo = Path.Join(directory, "valve.eds");
+        Directory.CreateDirectory(directory);
+        File.Copy(Harness.TestFile("sample-device.eds"), saveTo);
+        var harness = new Harness(saveTo: saveTo);
+        await harness.Main.OpenFileAsync(saveTo);
+        DocumentViewModel overwritten = harness.Main.ActiveDocument!;
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        DocumentViewModel created = harness.Main.ActiveDocument!;
+        harness.FilePicker.WhilePickingSaveLocation = () =>
+        {
+            harness.Main.CloseDocumentCommand.Execute(created);
+            harness.Main.ActiveDocument.Should().BeSameAs(overwritten);
+        };
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.Main.Documents.Should().BeEmpty();
+        harness.Main.ActiveDocument.Should().BeNull();
+        harness.Main.ShowWelcome.Should().BeTrue();
+
+        Directory.Delete(directory, recursive: true);
+    }
+
+    [Fact]
     public async Task Opened_and_saved_files_are_remembered_most_recent_first()
     {
         string saveTo = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"), "valve.eds");
