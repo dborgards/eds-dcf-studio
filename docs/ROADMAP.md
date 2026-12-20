@@ -1,0 +1,202 @@
+# Roadmap
+
+Where EdsDcf Studio is going, in the order it is meant to get there. A milestone is a state of the
+product a user can tell apart from the previous one — not a time box. There are no dates here on
+purpose: this is a single-maintainer project, and a date nobody can vouch for is worse than none.
+
+Version numbers follow from the commits ([ADR 0002](decisions/0002-versioning-and-releases.md));
+the ones below are targets, not promises.
+
+| Milestone | Target | The user can… | Status |
+| --- | --- | --- | --- |
+| [M0 Foundation](#m0--foundation) | 0.1 | open a file or start a new device, and look at it in their language | **done** |
+| [M1 Viewer](#m1--viewer) | 0.2 | answer any question about a file without a text editor | next |
+| [M2 Validator](#m2--validator) | 0.3 | find out what is wrong with a file, and why | planned |
+| [M3 Editor](#m3--editor) | 0.4 – 0.6 | change a file and trust the result | planned |
+| [M4 Compare](#m4--compare) | 0.7 | see what differs between two files | planned |
+| [M5 PDO mapping](#m5--pdo-mapping) | 0.8 | build and check PDO mappings visually | planned |
+| [M6 Create](#m6--create) | 0.9 | build a complete new device, guided, from a profile or an existing device | planned |
+| [1.0](#10) | 1.0 | install it like any other application and rely on it | planned |
+
+What is deliberately *not* on this list is in
+[COMPARISON.md](COMPARISON.md#what-edsdcf-studio-is-not).
+
+## Guiding order
+
+Three rules decide what comes before what:
+
+1. **Read before write.** A viewer that is right is useful on its own and is the foundation every
+   editing feature is checked against. An editor that corrupts one file loses the user for good.
+2. **The library first.** Anything about the file formats themselves is built in
+   [EdsDcfNet](https://github.com/dborgards/eds-dcf-net) and consumed here. The application is
+   also the library's most demanding test.
+3. **Each milestone ships.** Every milestone ends in a release a user would install for that
+   feature alone.
+
+## M0 — Foundation
+
+*Done. This is the state of the repository after the initial scaffold.*
+
+- [x] Solution in three layers (Core, Presentation, App) with the layering enforced by tests
+- [x] Open EDS, DCF, XDD and XDC — file dialog, drag and drop, command-line argument
+- [x] **New** from a device specification: CiA 301 generic device, CiA 401 I/O module, CiA 402
+      drive, CiA 408 hydraulic valve — each a valid device with the objects the profile requires
+- [x] Save a new device as EDS or XDD (files that were opened are not written yet — see M3)
+- [x] Object dictionary tree grouped by CiA 301 area, with sub-objects
+- [x] Search by index, name and sub-object name
+- [x] Object details; device summary; commissioning data for DCF and XDC
+- [x] Model validation on open, with error and warning counts
+- [x] UI text in eight languages, switchable at run time, default follows the system
+- [x] Light, dark and system theme, switchable at run time, default follows the system
+- [x] Language and theme survive a restart
+- [x] Command bar with icons; theme and language chosen from icon menus (flag and language name)
+- [x] About panel: version, commit, EdsDcfNet and Avalonia versions, runtime, platform — one click
+      copies them for a bug report; links to source, issues and sponsoring
+- [x] Object areas colour-coded throughout
+- [x] Application icon: Windows executable, window icon on Windows and Linux, macOS application
+      bundle, mark in the application
+- [x] CI on Windows, Linux and macOS; headless view tests
+- [x] Release pipeline: semantic-release, six platform archives, checksums, SBOM, provenance
+- [x] Architecture documentation (arc42), ADRs, comparison, this roadmap
+
+## M1 — Viewer
+
+*Goal: nobody needs to open the file in a text editor to answer a question about it.*
+
+The shell and navigation of the [target design](design/README.md) arrive here.
+
+- [ ] Application shell from the design: activity rail, document tabs, inspector, status bar
+- [ ] Several documents open at once; recent files; reopen the last session
+- [ ] Object table as an alternative to the tree: sortable columns, multi-column filter
+- [ ] Filters: access type, PDO-mappable, object type, "has a configured value", area
+- [ ] Every section of the file is visible: `FileInfo`, `DeviceInfo` (incl. baud rates and boot-up
+      flags), `DummyUsage`, `Comments`, supported modules, dynamic channels, tool sections, and
+      sections the library does not interpret
+- [ ] Raw view: the file's text beside the structured view, selection in sync both ways
+- [ ] Values in context: hexadecimal and decimal, `$NODEID` expressions resolved for DCF, bit
+      length and value range from the data type
+- [ ] Command palette and keyboard navigation for everything (go to index: type `1018`)
+- [ ] Copy as: index, `index:sub`, CSV row, Markdown row
+- [ ] Metadata panel, access-type filter, mandatory-object check
+- [ ] Platform polish: native menu bar on macOS, file associations
+- [ ] Bundled monospaced typeface, so indices look the same on every platform
+
+Depends on EdsDcfNet: read diagnostics with positions (`ReadFileWithDiagnostics`) for the raw view.
+
+## M2 — Validator
+
+*Goal: the fastest way to learn what is wrong with a device description — and what to do about it.*
+
+Since the CiA EDS checker is no longer available as a stand-alone tool, this is the feature most
+likely to bring people to the application.
+
+- [ ] Problems panel: group by severity, rule or object; filter; jump to the object and to the line
+- [ ] Each finding explains itself: what the rule requires, the clause of CiA 306 / 311 / 301 it
+      comes from, and what would fix it
+- [ ] Profile checks (CiA 401, 402, 408, …) as offered by EdsDcfNet's checker profiles
+- [ ] Validation as you go: findings shown on the object in the tree and in the details
+- [ ] Parse diagnostics next to model findings — tolerated deviations in the file's text
+- [ ] Report export: HTML and Markdown for humans, SARIF and JSON for pipelines
+- [ ] Per-project rule configuration, shared with `edsdcf-check` so the application and CI agree
+- [ ] Validate a folder: one summary across many files
+
+Depends on EdsDcfNet: rule catalogue with stable codes and references (largely present),
+localizable rule texts (open — findings are English-only today, see
+[ADR 0004](decisions/0004-localization.md)).
+
+## M3 — Editor
+
+*Goal: change a file and trust the result.* The largest milestone; it ships in three steps.
+
+**0.4 — Edit values**
+
+- [ ] Edit object and sub-object attributes in place, with input that knows the data type
+- [ ] Undo and redo for every change, unlimited within a session
+- [ ] Save and Save As; unsaved-changes indicator; never overwrite without a backup
+- [ ] **Lossless round trip**: saving an unchanged file changes nothing; saving a changed file
+      changes only what was edited — comments, order, unknown sections and formatting survive
+- [ ] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save
+
+**0.5 — Edit structure**
+
+- [ ] Add, duplicate, move and remove objects and sub-objects; the `MandatoryObjects`,
+      `OptionalObjects` and `ManufacturerObjects` lists follow automatically
+- [ ] Guard rails: a change that would make the file invalid is shown as such before it is saved
+- [ ] Quick fixes from the Problems panel for findings with one obvious repair
+- [ ] Multi-select editing: set access type or PDO mapping for many objects at once
+
+**0.6 — Convert and configure**
+
+- [ ] EDS → DCF: node-ID, bit rate, node name; `$NODEID` expressions evaluated
+- [ ] Convert between INI and XML formats (EDS ↔ XDD, DCF ↔ XDC), with a report of what the
+      target format cannot express
+- [ ] Edit configured values of a DCF/XDC against the limits of the underlying description
+
+Depends on EdsDcfNet: round-trip fidelity of the writers (the application's test corpus will find
+the gaps), change tracking hooks if needed.
+
+## M4 — Compare
+
+*Goal: "what changed?" answered in seconds.*
+
+- [ ] Compare two files semantically — by object, not by line: added, removed, changed
+- [ ] The typical pairs work out of the box: two revisions of an EDS; an EDS and the DCF derived
+      from it; an EDS and its XDD
+- [ ] Filter the differences: only values, only structure, ignore descriptive text
+- [ ] Take a difference over from one side to the other (builds on the M3 editor)
+- [ ] Difference report: HTML and Markdown
+- [ ] Command-line entry point, so the comparison can be a git difftool
+
+## M5 — PDO mapping
+
+*Goal: PDO mappings you can see.*
+
+- [ ] All RPDOs and TPDOs in one view: COB-ID, transmission type, inhibit and event timer
+- [ ] The 64 bits of each PDO drawn to scale; mapped objects as blocks; free bits visible
+- [ ] Map by dragging an object onto a PDO; only mappable objects are offered
+- [ ] Checks: length overflow, objects mapped twice, access type against direction, dummy mapping
+- [ ] Mapping table export for documentation
+
+## M6 — Create
+
+*Goal: a complete, correct new device description without starting from someone else's file.*
+
+M0 already creates a device from four templates. This milestone turns that starting point into a
+guided path — it needs the editor of M3 to be worth more than a skeleton.
+
+- [ ] More templates, and variants within a profile: CiA 401 with analogue channels and outputs,
+      CiA 402 velocity and torque modes, CiA 408 with pressure control; further profiles on request
+- [ ] Guided setup: identity (vendor-ID, product code, revision), baud rates, number of PDOs — a
+      valid file at every step
+- [ ] New from an existing device description: take a device as the starting point for its
+      successor, or derive a DCF from an EDS (with M3's conversion)
+- [ ] Profile awareness while editing: which objects the profile requires, which are optional,
+      which are missing
+- [ ] Reusable object groups: save a selection as a snippet, insert it into another device
+- [ ] Documentation export: the object dictionary as HTML, Markdown and CSV
+
+## 1.0
+
+*Goal: install it like any other application, and rely on it.*
+
+- [ ] Signed installers: MSIX / winget on Windows, notarized `.app` in a `.dmg` on macOS,
+      AppImage and Flatpak on Linux
+- [ ] Update notification (opt-in; the only network access, and off by default)
+- [ ] Accessibility pass: screen readers, full keyboard operation, contrast in both themes
+- [ ] Translations reviewed by native speakers; Traditional Chinese if there is a reviewer
+- [ ] User documentation site
+- [ ] Performance budget met: a 5 000-object file opens in under a second and scrolls smoothly
+- [ ] The compatibility promise starts: settings and project files keep working across 1.x
+
+## After 1.0 — candidates, not commitments
+
+- Nodelist projects (CPJ, CiA 306-3): several devices as one network, node-ID and COB-ID conflicts
+- CANopen FD device descriptions (CiA 1311), once EdsDcfNet supports them
+- Plugin interface for vendor-specific checks and exports
+- A web build (Avalonia WebAssembly) for viewing a file without installing anything
+
+## How this list changes
+
+Open a [discussion](https://github.com/dborgards/eds-dcf-studio/discussions) for an idea, an issue
+for something concrete. An item moves up when someone needs it and can say what they do today
+instead. Finished items are ticked here in the pull request that finishes them.

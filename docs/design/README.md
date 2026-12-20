@@ -1,0 +1,183 @@
+# Design
+
+How EdsDcf Studio is meant to look and behave, and why. This page is the reference for anyone who
+adds or changes UI — including coding agents. It describes principles and the visual language;
+the roadmap says which screens exist when.
+
+Usability is the project's first quality goal
+([arc42 §1.2](../architecture/arc42.md#12-quality-goals)): someone who has never used a CANopen
+tool gets a useful answer from a file within a minute, without documentation.
+
+## Where things stand
+
+**Implemented (milestone M0)** — screenshots of the running application:
+
+| | |
+| --- | --- |
+| ![Welcome page](screenshots/welcome-light.png) Welcome: the two ways in | ![New device](screenshots/new-device-light.png) New: start from a device specification |
+| ![Document, light](screenshots/document-light.png) A new CiA 408 device, not saved yet | ![Document, dark, German](screenshots/document-dark-de.png) A DCF in the dark theme, in German |
+
+**Target design** — the screens the roadmap builds towards are designed as artboards (workspace
+with table, inspector and problems panel; PDO mapping; menus and About). They are working
+material and live outside the repository; when a milestone starts, the artboards it implements
+are exported to `docs/design/previews/` and linked from the pull request.
+
+## Principles
+
+1. **The file is the hero.** Chrome is quiet; the device description gets the space and the
+   contrast. No decoration that does not carry information.
+2. **Answer first, then detail.** Every screen leads with what people came for — the product, the
+   object, the finding — and puts the rest one step behind it.
+3. **One obvious next step.** A screen has one primary action, in the accent colour. On the
+   welcome page there are two, because there are two reasons to be there.
+4. **Nothing to learn that the platform already taught.** Standard shortcuts (with the platform's
+   modifier), standard dialogs, drag and drop, undo that always works.
+5. **Speak CANopen, explain CANopen.** Protocol terms are shown exactly as the standards write
+   them and are never translated; everything around them is plain language in the user's own.
+6. **Never lose the user's place.** Switching language or theme, a failed open, a save — none of
+   them resets selection, scroll position or expansion.
+7. **Problems come with a way out.** A finding says what is wrong, where, why it matters, and —
+   where there is one obvious repair — offers it.
+8. **Honest states.** "Not saved" is shown as long as it is true. A feature that is not there yet
+   is absent, not greyed out with an apology.
+
+## Visual language
+
+### The mark
+
+![The application icon](../../src/EdsDcfStudio.App/Assets/app-icon.svg)
+
+The square brackets of an EDS section header — `[1018]` — around three entries in the area
+colours: what a device description is made of, and the colour code the application uses for it.
+It is the application icon and the mark in the command bar, on the welcome page and in the About
+panel. Its colours are fixed and do not follow the theme.
+
+| File (`src/EdsDcfStudio.App/Assets/`) | Use |
+| --- | --- |
+| `app-icon.svg` | The source, on a 64-unit grid |
+| `app-icon-16.svg` | Redrawn on the pixel grid for 16 × 16 |
+| `EdsDcfStudio.ico` | Windows executable; window icon on Windows and Linux |
+| `EdsDcfStudio.icns` | macOS application bundle, built by `eng/package-release.sh` |
+
+`Brand.Mark` in `Styles/Icons.axaml` is the same drawing for use inside the application. After
+changing an SVG, run `python3 eng/generate-app-icon.py` (needs `rsvg-convert` and Pillow), update
+`Brand.Mark` to match and commit the results.
+
+### Colour
+
+Views use **semantic brushes** only (`App.axaml`); every brush has a light and a dark value.
+
+| Role | Brush | Light | Dark |
+| --- | --- | --- | --- |
+| Window | `StudioWindowBrush` | `#F4F6F4` | `#0F1213` |
+| Panels, cards, bars | `StudioPanelBrush`, `StudioBarBrush` | `#FFFFFF` | `#171B1D` |
+| Recessed areas | `StudioSunkenBrush` | `#EDF0ED` | `#111516` |
+| Lines | `StudioLineBrush` | `#DCE1DD` | `#2A3135` |
+| Text | `StudioTextBrush` | `#14181A` | `#E6EAEA` |
+| Secondary text | `StudioMutedBrush` | `#5C6763` | `#96A19E` |
+| Accent — primary action, indices, selection | `StudioAccentBrush` | `#0B7A75` | `#3CC8B4` |
+| Accent, soft — selected card, chips | `StudioAccentSoftBrush` | `#DDF0EE` | `#173B38` |
+| Error | `StudioErrorBrush` | `#C22F3B` | `#FF6B76` |
+| Warning | `StudioWarningBrush` | `#A66A00` | `#F2B84B` |
+| Sponsoring | `StudioSponsorBrush` | `#C2317A` | `#F778BA` |
+
+The accent is a petrol green; neutrals lean slightly towards it so the surfaces do not look grey
+next to it.
+
+**Area colours.** The object dictionary's index ranges each have a colour, used as a small bar
+wherever objects are listed — tree, tables, PDO blocks, legends:
+
+| Area | Range | Brush | Light | Dark |
+| --- | --- | --- | --- | --- |
+| Communication profile | 0x1000 – 0x1FFF | `StudioAreaCommunicationBrush` | `#0B7A75` | `#3CC8B4` |
+| Manufacturer-specific | 0x2000 – 0x5FFF | `StudioAreaManufacturerBrush` | `#B7791F` | `#F2B84B` |
+| Device profile | 0x6000 – 0x9FFF | `StudioAreaDeviceProfileBrush` | `#3F5BD9` | `#8C9EFF` |
+| Other | | `StudioAreaOtherBrush` | `#7A8581` | `#7F8A87` |
+
+Colour never carries meaning alone: an area bar sits next to the area's name or an index that
+shows the range; errors and warnings differ in position and wording as well as hue. Text colours
+are chosen for WCAG AA contrast (4.5:1) in both themes; a full audit is part of the 1.0
+accessibility pass.
+
+### Type
+
+- **Interface:** Inter (bundled). Sizes: 30 display, 20 title, 15 – 16 emphasis, 13 – 14 body,
+  12 labels, 11 section headings in tracked capitals.
+- **Indices and values:** monospaced, always — `0x1018`, `UNSIGNED32`, `rww`, default values.
+  Their alignment carries meaning, and the change of face tells protocol vocabulary from prose.
+  Today this is the platform's monospaced face; a bundled one is planned for M1 so indices look
+  the same everywhere.
+- Chinese, Japanese and Korean text uses the platform's font through fallback.
+
+### Icons
+
+Line icons on a 24 × 24 grid with round caps and a 2-unit stroke, drawn in the surrounding text
+colour (`StrokeIcon`). Outlines come from [Lucide](https://lucide.dev). Icons accompany a text
+label on commands; icon-only buttons are reserved for the three global controls at the top right
+— theme, language, About — and always have a tooltip and an accessible name.
+
+### Shape and space
+
+Corner radius 10 – 12 for cards and tiles, 8 for buttons and inputs, 6 for chips. One-pixel lines
+separate regions; there are no drop shadows except under menus and popovers. Spacing follows a
+4-pixel grid.
+
+## Components and behaviour
+
+**Command bar.** Mark and name; file commands with icon and label (New, Open, then Save and
+Validate when they apply); search; the three global controls. Save appears as the primary button
+only when there is something to save.
+
+**Theme control.** One icon button that shows the current choice — monitor (System), sun (Light),
+moon (Dark) — and opens a menu of the three. System is the default and keeps following the
+operating system. A choice applies at once and is remembered.
+
+**Language control.** One button showing the current language's flag — a globe while the language
+follows the system — that opens a menu in which every entry pairs the flag with the language's
+own name. Flags help recognition; the names carry the meaning, because a flag stands for a
+country, not a language. A choice applies at once, without reloading anything, and is remembered.
+
+**About.** An info button opens a panel with version, commit, library versions, runtime and
+platform, and a button that copies all of it for a bug report. Links to the source code, the issue
+tracker and sponsoring live here. The version is also shown at the right end of the status bar.
+
+**Welcome.** Two tiles of equal weight — New and Open — a legend that introduces the area
+colours, and the supported formats. The whole window accepts a dropped file.
+
+**New.** A page, not a dialog: selectable cards for the device specifications (the specification
+number as a chip, then what kind of device, then what the template contains), vendor and product
+name, Create. Nothing is written to disk until the user saves; the document carries a "not saved"
+badge until then.
+
+**Object tree.** Areas as groups with colour bar and count; objects as index and name; sub-objects
+below their object. The index is accent-coloured and monospaced.
+
+**Details.** The selected object leads with index and name, then chips for object type, data
+type, access and PDO mapping, then only the values the object actually states. Rows without
+content are not shown.
+
+**Validation.** Always visible below the document: a one-line summary, then findings with
+severity, location and message.
+
+**Status bar.** What just happened, in a sentence; the version at the right.
+
+## Keyboard
+
+| Action | Windows, Linux | macOS |
+| --- | --- | --- |
+| New | Ctrl+N | ⌘N |
+| Open | Ctrl+O | ⌘O |
+| Save | Ctrl+S | ⌘S |
+
+Planned with M1: go to index and command palette (Ctrl/⌘ K), search (Ctrl/⌘ F), next and previous
+finding (F8, Shift+F8).
+
+## Checklist for a UI change
+
+- [ ] Looked at in light **and** dark theme
+- [ ] Looked at in English, in German (long words) and in Japanese (CJK)
+- [ ] No colour values in the view; semantic brushes only
+- [ ] No text in the view; resource keys in all eight languages
+- [ ] Reachable and operable by keyboard; icon-only buttons have a tooltip
+- [ ] Language and theme can be switched while it is on screen without losing state
+- [ ] A view test covers the behaviour that matters

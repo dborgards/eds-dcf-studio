@@ -1,0 +1,121 @@
+<img src="src/EdsDcfStudio.App/Assets/app-icon.svg" width="88" alt="">
+
+# EdsDcf Studio
+
+[![CI](https://github.com/dborgards/eds-dcf-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/dborgards/eds-dcf-studio/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0b7a75.svg)](LICENSE)
+[![Sponsor](https://img.shields.io/github/sponsors/dborgards?label=sponsor&logo=githubsponsors&color=c2317a)](https://github.com/sponsors/dborgards)
+
+A modern, cross-platform desktop application for **CANopen device descriptions** — EDS and DCF
+(CiA 306), XDD and XDC (CiA 311). Open a file, see what is in it, find what is wrong with it — or
+start a new device from a device profile. Editing, comparing and PDO mapping are on the
+[roadmap](docs/ROADMAP.md).
+
+Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
+[Avalonia](https://avaloniaui.net/) for the UI. Runs on Windows, Linux and macOS. MIT licensed.
+
+> **Status: early development (0.x).** The foundation is in place: opening all four formats,
+> creating a device from a profile, the object dictionary tree, object details, validation, eight
+> UI languages and light/dark themes. There are no releases yet.
+
+![The welcome page](docs/design/screenshots/welcome-light.png)
+
+| | |
+| --- | --- |
+| ![A new device from the CiA 408 profile](docs/design/screenshots/document-light.png) | ![A DCF in the dark theme, in German](docs/design/screenshots/document-dark-de.png) |
+
+## What it does today
+
+- **Opens EDS, DCF, XDD and XDC** — by file dialog, drag and drop, or as a command-line argument.
+- **Creates a new device from a device specification** — a generic CiA 301 device, or a CiA 401
+  I/O module, CiA 402 drive or CiA 408 hydraulic valve with the objects the profile requires —
+  and saves it as EDS or XDD.
+- **Object dictionary at a glance** — grouped and colour-coded by CiA 301 area (communication
+  profile, manufacturer-specific, device profile), with sub-objects, searchable by index and name.
+- **Object details** — object type, data type, access, default, limits, PDO mapping, and the
+  configured value for DCF and XDC files.
+- **Validation** — the CiA 306 / CiA 311 model checks of EdsDcfNet, run on every file.
+- **Eight languages, switchable at run time** — English, Deutsch, Français, Español, Italiano,
+  简体中文, 한국어, 日本語. The default follows the operating system.
+- **Light, dark or system theme** — switchable at run time; the default follows the operating
+  system.
+- **Says what it is** — version, commit, runtime and platform in the About panel, ready to copy
+  into a bug report.
+- **Stays on your machine** — no network access, no telemetry, no account.
+
+Not yet: editing a file that was opened. Until that is proven lossless
+([milestone M3](docs/ROADMAP.md#m3--editor)), the application only writes files it created itself.
+
+## What it is not
+
+Not a CANopen stack configurator and not a code generator; it does not talk to a CAN bus. See
+[how it compares to other tools](docs/COMPARISON.md).
+
+## Build and run
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) or newer.
+
+```bash
+git clone https://github.com/dborgards/eds-dcf-studio.git
+cd eds-dcf-studio
+dotnet run --project src/EdsDcfStudio.App
+
+# with a file
+dotnet run --project src/EdsDcfStudio.App -- path/to/device.eds
+```
+
+```bash
+dotnet test EdsDcfStudio.slnx    # no display needed
+```
+
+## Repository layout
+
+```
+src/
+  EdsDcfStudio.Core/           documents, file I/O via EdsDcfNet, device templates, settings
+  EdsDcfStudio.Presentation/   view models, UI text in eight languages          (no Avalonia)
+  EdsDcfStudio.App/            Avalonia views, controls, platform services, composition root
+tests/                         one test project per layer
+docs/
+  ROADMAP.md                   what is planned, in which order
+  COMPARISON.md                scope, and how this relates to other EDS tools
+  architecture/arc42.md        architecture documentation (arc42)
+  decisions/                   architecture decision records
+  design/                      UI design principles, screenshots and the target design
+  release-process.md           how a release is cut and how to verify one
+eng/                           build and release scripts
+```
+
+## Documentation
+
+| | |
+| --- | --- |
+| [Roadmap](docs/ROADMAP.md) | Milestones from the current foundation to 1.0 |
+| [Scope and comparison](docs/COMPARISON.md) | What this is, what it is not, and the alternatives (as of December 2026) |
+| [Architecture](docs/architecture/arc42.md) | arc42 documentation with the decisions behind it |
+| [Design](docs/design/README.md) | UI principles and the target design |
+| [Release process](docs/release-process.md) | Versioning, cutting a release, verifying a download |
+| [Contributing](CONTRIBUTING.md) | Setup, commit conventions, tests, translations |
+| [Security](SECURITY.md) | Reporting a vulnerability, threat model |
+
+## Sponsoring
+
+EdsDcf Studio is developed in spare time and is free for everyone, including commercial use. If it
+saves you or your company time, you can support its development through
+[GitHub Sponsors](https://github.com/sponsors/dborgards). Sponsoring pays for the things a hobby
+budget does not: code-signing certificates, test hardware, and time for the editor.
+
+## Related projects
+
+- [EdsDcfNet](https://github.com/dborgards/eds-dcf-net) — the .NET library that reads, writes and
+  validates the file formats, and `edsdcf-check`, its command-line validator for CI pipelines.
+- [CanKit.Pro](https://github.com/dborgards/CanKit.Pro) — CAN protocol stacks for .NET, including
+  CANopen.
+
+## License
+
+[MIT](LICENSE). Third-party components are listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+CANopen® and CiA® are registered trademarks of CAN in Automation e. V. This project is not
+affiliated with or endorsed by CAN in Automation.

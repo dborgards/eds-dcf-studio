@@ -1,0 +1,570 @@
+# EdsDcf Studio — Architecture Documentation
+
+Structured after [arc42](https://arc42.org/), version 8. It describes the architecture **as built**
+at milestone M0 (the foundation) and the direction set for the milestones that follow; statements
+about the future are marked as such.
+
+| | |
+| --- | --- |
+| Status | Living document; changed in the pull request that changes the architecture |
+| As of | December 2026, milestone [M0](../ROADMAP.md#m0--foundation) |
+| Decisions | [docs/decisions/](../decisions/) — referenced below as ADR *n* |
+
+---
+
+## 1. Introduction and goals
+
+### 1.1 Requirements overview
+
+EdsDcf Studio is a desktop application for CANopen device descriptions: Electronic Data Sheets
+(EDS) and Device Configuration Files (DCF) per CiA 306, and their XML counterparts XDD and XDC per
+CiA 311. It lets people **view**, **validate**, and — in later milestones — **edit**, **compare**
+and **create** these files.
+
+The essential features, in the order they are built ([roadmap](../ROADMAP.md)):
+
+| | Feature | Milestone |
+| --- | --- | --- |
+| F1 | Open all four formats; show the object dictionary, device information and commissioning data | M0 ✔ |
+| F1a | Create a new device from a device specification (CiA 301, 401, 402, 408) and save it | M0 ✔ (templates), M6 (guided) |
+| F2 | Validate against CiA 306 / 311 / 301 rules and explain the findings | M0 ✔ (basic), M2 |
+| F3 | Operate in the user's language and theme, switchable at run time | M0 ✔ |
+| F4 | Show every part of a file, including what the tool does not interpret | M1 |
+| F5 | Edit with undo/redo and save without losing anything that was in the file | M3 |
+| F6 | Compare two device descriptions semantically | M4 |
+| F7 | Visualize and edit PDO mappings | M5 |
+
+Scope boundaries — no code generation, no bus access — are set out in
+[COMPARISON.md](../COMPARISON.md#what-edsdcf-studio-is-not).
+
+### 1.2 Quality goals
+
+The top five, most important first. Section 10 makes them measurable.
+
+| # | Quality | What it means here |
+| --- | --- | --- |
+| Q1 | **Usability** | Someone who has never used a CANopen tool gets a useful answer from a file within a minute, without documentation. |
+| Q2 | **Correctness and losslessness** | The application shows what the file says and, once it can write, changes only what the user changed. |
+| Q3 | **Portability** | One code base; the same behaviour on Windows, Linux and macOS, x64 and arm64. |
+| Q4 | **Internationalization** | Eight UI languages, switchable at run time; adding a ninth is a translation task, not a programming task. |
+| Q5 | **Maintainability by one person** | Rules that matter are enforced by the build, not by review; the project stays workable with AI-assisted development. |
+
+### 1.3 Stakeholders
+
+| Who | Expectation |
+| --- | --- |
+| Device developers | Maintain a correct EDS for their product; catch mistakes before a customer does |
+| System integrators | Understand and check EDS files from many vendors; derive DCFs |
+| Test and quality engineers | Review a device description; compare revisions; attach a report |
+| Translators and native-speaking users | Text that is correct in their language; a simple way to fix it |
+| Contributors, including coding agents | A structure that says where a change goes and tests that say when it is wrong |
+| Maintainer | Low running cost: automated releases, few dependencies, no infrastructure |
+| Users of EdsDcfNet | An application that exercises the library and surfaces its gaps |
+| Security and compliance reviewers in user companies | A permissive licence, an SBOM, verifiable builds, no network access |
+
+---
+
+## 2. Constraints
+
+### Technical
+
+| Constraint | Background |
+| --- | --- |
+| **.NET 10 (LTS), C# 14** | The maintainer's platform and the one EdsDcfNet targets. |
+| **EdsDcfNet for all format handling** | The application contains no parser or writer of its own (ADR 3). |
+| **Desktop operating systems only** | Windows 10+, glibc-based Linux, macOS; x64 and arm64. No mobile, no browser in 1.x. |
+| **Offline** | No network access at run time. Company networks in the target industry are restrictive, and the files may be confidential. |
+| **Self-contained distribution** | Users cannot be expected to install a .NET runtime. |
+| **Permissive licences only** | The application is MIT; dependencies must not impose copyleft or a commercial licence. This rules out commercially licensed UI components. |
+
+### Organizational
+
+| Constraint | Background |
+| --- | --- |
+| **One maintainer, spare time** | Shapes every "build or leave out" decision; favours automation and small scope. |
+| **AI-assisted development** | Most code is written with coding agents. Guard rails therefore have to be executable (tests, analyzers, CI), not prose. |
+| **GitHub** | Source, issues, CI (Actions) and releases. No other infrastructure. |
+| **Conventional Commits, semantic versioning** | The release process depends on them (ADR 2). |
+| **English** | Code, comments, commits and documentation. |
+
+### Conventions
+
+Coding style is in `.editorconfig` and checked in CI with `dotnet format`. Warnings are errors in
+CI. The analyzer level is pinned (`AnalysisLevel` 10.0) so that an SDK update cannot break the
+build by itself.
+
+---
+
+## 3. Context and scope
+
+### 3.1 Business context
+
+```mermaid
+flowchart LR
+    user(["User<br/>device developer · integrator · tester"])
+    studio["EdsDcf Studio"]
+    files[("Device descriptions<br/>EDS · DCF · XDD · XDC")]
+    vendor(["Device vendors"])
+    tools["Tools that consume the files<br/>PLC IDEs · configurators · stacks · CI checks"]
+
+    vendor -- "publish" --> files
+    user -- "opens, inspects, validates<br/>(later: edits, compares)" --> studio
+    studio -- "reads · writes new files" --> files
+    files -- "imported by" --> tools
+```
+
+| Neighbour | Exchange |
+| --- | --- |
+| User | Operates the application with keyboard, mouse and drag and drop. |
+| Device description files | Read from the local file system. Written only for devices the application created itself; files that were opened are written from M3 on. The files are the only business interface the application has. |
+| Device vendors | Indirect: the origin of most files a user opens — which is why file content is treated as untrusted ([SECURITY.md](../../SECURITY.md)). |
+| Consuming tools | Indirect: what the application writes must be accepted by them, which is the practical meaning of Q2. |
+
+The application has **no** interface to a CAN bus, a device, a server or another program.
+
+### 3.2 Technical context
+
+```mermaid
+flowchart TB
+    subgraph process["EdsDcf Studio process"]
+        app["Application code"]
+        eds["EdsDcfNet"]
+        ava["Avalonia · Skia"]
+        rt[".NET runtime"]
+    end
+    fs[("File system<br/>device descriptions")]
+    cfg[("Per-user configuration directory<br/>settings.json")]
+    os["Operating system<br/>windowing · file dialogs · theme · UI language"]
+
+    app --> eds --> fs
+    app --> cfg
+    app --> ava --> os
+```
+
+| Channel | Technology | Notes |
+| --- | --- | --- |
+| Device description files | `System.IO` through EdsDcfNet readers | Format chosen by file extension. XML read with DTD processing and external entities disabled. |
+| Settings | JSON file, `System.Text.Json` source generation | `%AppData%\EdsDcfStudio` · `~/.config/EdsDcfStudio` · `~/Library/Application Support/EdsDcfStudio` |
+| Windowing and input | Avalonia platform back ends (Win32, X11, macOS native) | Rendering through Skia. |
+| System preferences | Avalonia platform settings; `CultureInfo.CurrentUICulture` | Source of the "System" theme and "System default" language. |
+| Command line | Process arguments | First argument: a file to open. |
+
+---
+
+## 4. Solution strategy
+
+| Goal | Approach | Details |
+| --- | --- | --- |
+| Q3 Portability | **Avalonia** draws its own controls with Skia, so the UI is the same on every platform. | ADR 1 |
+| Q2 Correctness | **No second model.** EdsDcfNet's model types are the application's domain model; nothing is lost or reinterpreted in a mapping layer. Format knowledge has one home. | ADR 3 |
+| Q5 Maintainability | **Three layers with one direction of dependency**, MVVM, and behaviour concentrated in the layer that needs no UI framework to test. | ADR 5, section 5 |
+| Q5 Maintainability | **Rules as tests**: layering, translation completeness and XAML text keys fail the build when broken. | section 8 |
+| Q4 Internationalization | **Text as observable resources**: every UI string is looked up through a localizer that announces language changes; views and view models re-render. | ADR 4, section 8.2 |
+| Q1 Usability | **Design before code**: a target design with stated principles; each milestone implements a part of it. Familiar desktop patterns over novelty. | [design/](../design/README.md) |
+| Low running cost | **Releases computed from commits**, built and published by one workflow. | ADR 2 |
+| Trust | **Supply-chain transparency**: pinned actions, SBOM, checksums, build provenance, no secrets near project code. | section 8.6 |
+
+---
+
+## 5. Building block view
+
+### 5.1 Level 1 — the solution
+
+```mermaid
+flowchart TB
+    subgraph solution["EdsDcf Studio"]
+        App["<b>EdsDcfStudio.App</b><br/>Avalonia views · platform services<br/>composition root"]
+        Pres["<b>EdsDcfStudio.Presentation</b><br/>view models · UI text · service interfaces"]
+        Core["<b>EdsDcfStudio.Core</b><br/>documents · file I/O · settings"]
+    end
+    Ava["Avalonia"]
+    Mvvm["CommunityToolkit.Mvvm"]
+    Eds["EdsDcfNet"]
+
+    App --> Pres --> Core --> Eds
+    App --> Ava
+    Pres --> Mvvm
+```
+
+Dependencies point downwards only. Two of the arrows that are *absent* are enforced by
+`ArchitectureTests`: Core references neither a UI framework nor an MVVM library, and Presentation
+does not reference Avalonia.
+
+| Building block | Responsibility | Depends on |
+| --- | --- | --- |
+| **EdsDcfStudio.Core** | What a document is; opening and validating files; user settings. The only code that touches the file system. | EdsDcfNet |
+| **EdsDcfStudio.Presentation** | Everything the UI does, expressed without a UI framework: state, commands, filtering, text. Declares the interfaces for what only a platform can do (file dialogs, theme). | Core, CommunityToolkit.Mvvm |
+| **EdsDcfStudio.App** | What the UI looks like: XAML views and styles. Implements the platform interfaces. Wires everything together. | Presentation, Avalonia, Microsoft.Extensions.DependencyInjection |
+
+Why three and not two: keeping view models out of the Avalonia project means the bulk of the
+behaviour compiles and is tested without a UI framework, and a view cannot reach around its view
+model into Avalonia types "just this once". The same split had already proved itself in the
+predecessor project, where it kept the view models buildable on machines without WPF.
+
+### 5.2 Level 2 — EdsDcfStudio.Core
+
+| Element | Responsibility |
+| --- | --- |
+| `Documents.DeviceDocument` | An open device description: the EdsDcfNet model (`ElectronicDataSheet` *or* `DeviceConfigurationFile`), its path and its format, with uniform access to the parts both kinds share. |
+| `Documents.DeviceDescriptionFormat(s)` | The four formats; format from file extension. |
+| `Documents.IDeviceDocumentService` / `DeviceDocumentService` | Opens, creates from a template, saves new documents, validates. Translates every I/O, parser and writer failure into one exception type with a reason code, so callers never depend on EdsDcfNet's exception types. |
+| `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one each for CiA 401, 402 and 408. |
+| `Diagnostics.AppInfo`, `ProjectLinks` | Version, commit, runtime and platform of the running build; where the project lives. |
+| `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
+| `Objects.ObjectDescriptions` | Renders protocol terms (`0x1018`, `RECORD`, `UNSIGNED32`, `rww`). These are deliberately not localized. |
+| `Settings.AppSettings`, `ISettingsStore`, `JsonSettingsStore` | Language and theme preference, persisted as JSON; never fails the application. |
+
+*Planned:* `Editing` (commands with undo/redo, M3), `Comparison` (M4), `Mapping` (PDO model, M5).
+They belong in Core because they are independent of presentation.
+
+### 5.3 Level 2 — EdsDcfStudio.Presentation
+
+| Element | Responsibility |
+| --- | --- |
+| `ViewModels.MainWindowViewModel` | The current document, the filtered object tree, the selection, validation results, status; which page shows (welcome, new device, document). |
+| `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name. |
+| `ViewModels.AboutViewModel` | The About panel: build information and project links. |
+| `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |
+| `ViewModels.SettingsViewModel` | Language and theme choice; applies and persists a change. |
+| `ViewModels.ValidationIssueViewModel` | One validation finding. |
+| `Localization.ILocalizer` / `Localizer` | Text lookup in the current language; language switching with change notification. |
+| `Localization.AppLanguages` | The shipped languages; mapping of an operating-system culture to one of them. |
+| `Localization/Strings*.resx` | The UI text: English (neutral) and seven translations. |
+| `Services.IFilePickerService`, `IThemeService` | What a view model needs from the platform, as interfaces. |
+
+### 5.4 Level 2 — EdsDcfStudio.App
+
+| Element | Responsibility |
+| --- | --- |
+| `Program`, `App` | Start-up; `App.ConfigureServices` is the composition root. |
+| `Views.MainWindow` | The one window of M0: command bar, welcome page, tree, details, validation, status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu). |
+| `Views.NewDeviceView`, `Views.AboutView` | The New page and the About panel. |
+| `Controls.StrokeIcon`, `Controls.LanguageFlag` | Line icons drawn in the text colour; the flags of the language menu, drawn in code. |
+| `Converters` | Presentation-only mappings (theme choice → icon). |
+| `Localization.TrExtension` | `{l:Tr Key}` — binds a control property to a text that follows the language. |
+| `Services.FilePickerService`, `ThemeService` | Platform implementations of the Presentation interfaces. |
+| `Styles/Studio.axaml`, `Styles/Icons.axaml`, resources in `App.axaml` | Semantic colours per theme, typography, surfaces, icon outlines. |
+
+---
+
+## 6. Runtime view
+
+### 6.1 Opening a file
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant V as MainWindow
+    participant VM as MainWindowViewModel
+    participant S as DeviceDocumentService
+    participant L as EdsDcfNet
+
+    U->>V: drops a file / Ctrl+O / command-line argument
+    V->>VM: OpenFileAsync(path)
+    VM->>VM: status "Opening …", IsBusy = true
+    VM->>S: OpenAsync(path)
+    S->>S: format from extension
+    S->>L: CanOpenFile.<Format>.ReadFileAsync(path)
+    alt success
+        L-->>S: model
+        S-->>VM: DeviceDocument
+        VM->>VM: rebuild tree (group by area, apply search)
+        VM->>S: Validate(document)
+        S->>L: CanOpenFile.Validate(model)
+        L-->>VM: issues
+        VM-->>V: bindings update — tree, details, issues, title, status
+    else unsupported · unreadable · malformed
+        S-->>VM: DeviceDocumentException(reason)
+        VM-->>V: status explains the reason, the previous document stays open
+    end
+```
+
+A failed open never discards the document the user was looking at.
+
+**Creating a device** takes the same path from the second half on: `NewDeviceViewModel` hands the
+chosen template and the names to `DeviceDocumentService.CreateFromTemplate`, which parses the
+embedded template with EdsDcfNet, sets identity and file information, and returns a document
+without a path. The tree is built and the document validated exactly as for an opened file. Only
+such a document can be saved (`SaveAsync`), as EDS or XDD.
+
+### 6.2 Switching the language at run time
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant C as Language selector
+    participant SVM as SettingsViewModel
+    participant Loc as Localizer
+    participant St as ISettingsStore
+    participant X as {l:Tr} bindings
+    participant VM as MainWindowViewModel
+
+    U->>C: picks "Deutsch"
+    C->>SVM: SelectedLanguage = de
+    SVM->>Loc: SetLanguage("de")
+    Loc->>Loc: culture = de, CurrentUICulture = de
+    Loc-->>X: LanguageChanged
+    X->>X: every bound text pushes its German value
+    Loc-->>VM: LanguageChanged
+    VM->>VM: re-render composed text (status, summary, area titles)
+    Loc-->>SVM: LanguageChanged
+    SVM->>SVM: relabel "System default" and the theme names
+    SVM->>St: Save(settings with Language = "de")
+```
+
+No view is reloaded and no state is lost: the open document, the selection and the scroll position
+stay as they are. Choosing "System default" stores *no* language, so the application keeps
+following the operating system.
+
+### 6.3 Switching the theme
+
+`SettingsViewModel` calls `IThemeService.Apply`. The implementation sets Avalonia's
+`RequestedThemeVariant` to `Light`, `Dark`, or `Default`; `Default` hands the decision to the
+platform, which also reports later changes of the system setting. Colours are `DynamicResource`
+lookups into theme dictionaries, so every control follows without code.
+
+### 6.4 Start-up
+
+1. `Program.Main` builds the Avalonia application.
+2. `App.OnFrameworkInitializationCompleted` builds the service provider. Constructing
+   `SettingsViewModel` loads `settings.json` and applies language and theme **before** the window
+   exists, so the first frame is already right.
+3. The main window is shown; a file given on the command line is opened.
+
+---
+
+## 7. Deployment view
+
+```mermaid
+flowchart TB
+    subgraph gh["GitHub"]
+        repo["Repository"] --> wf["Release workflow"] --> rel["GitHub Release<br/>6 archives · SHA256SUMS · SBOM · provenance"]
+    end
+    subgraph pc["User's computer — Windows · Linux · macOS"]
+        exe["EdsDcfStudio(.exe)<br/>single file, self-contained"]
+        set[("settings.json")]
+        docs[("Device descriptions")]
+    end
+    rel -- "download, unpack" --> exe
+    exe --> set
+    exe --> docs
+```
+
+| Aspect | Decision |
+| --- | --- |
+| Packaging | One self-contained single-file executable per runtime identifier: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. About 45 MB compressed. On macOS it sits in an application bundle, `EdsDcf Studio.app`. |
+| Installation | None. Unpack and run; delete to remove. Settings live in the per-user configuration directory. |
+| Prerequisites | None beyond the operating system. The .NET runtime is inside the executable. |
+| Build | All six on Linux agents — a self-contained publish needs only the target's runtime pack. |
+| Updates | Manual in 0.x. An opt-in update *notification* is planned for 1.0. |
+| Not yet | Code signing, notarization, installers, `.app` bundle, package-manager distribution — [1.0](../ROADMAP.md#10). |
+
+The release process is described in [release-process.md](../release-process.md).
+
+---
+
+## 8. Cross-cutting concepts
+
+### 8.1 Domain model
+
+The domain is CANopen's own: a *device description* has file information, device information and
+an *object dictionary* of *objects* (index) with optional *sub-objects* (sub-index); a
+*configuration* additionally has *commissioning* data and configured values. The application uses
+EdsDcfNet's types for all of it (ADR 3) and adds only what the library has no reason to know: where
+a document came from (`DeviceDocument`) and how to present it.
+
+### 8.2 Localization
+
+- **Source of text:** `Strings.resx` (English, neutral) and one `Strings.<tag>.resx` per language:
+  `de`, `fr`, `es`, `it`, `zh-Hans`, `ko`, `ja`. Satellite assemblies are embedded in the single
+  file.
+- **Lookup:** `ILocalizer` — an indexer by key, `Format` for placeholders. A missing key renders
+  as `!Key!`, visible rather than empty.
+- **Run-time switching:** `LanguageChanged` is the one signal. XAML text is bound with
+  `{l:Tr Key}`, which pushes a new value on every change. View models that compose text keep a
+  function that produces it and call it again.
+- **Default:** the operating system's UI language, resolved to the closest shipped one
+  (`de-AT` → German, `zh-CN` → Simplified Chinese), English otherwise.
+- **Not translated:** protocol terms and file content. `UNSIGNED32`, `rww`, object names from the
+  file, and — for now — validation messages, which EdsDcfNet produces in English (see section 11).
+- **Guard rails:** every language has every key; placeholders match the English text; every key
+  used in XAML exists.
+
+Details and alternatives: ADR 4.
+
+### 8.3 Theming and visual design
+
+Light and dark themes are resource dictionaries keyed by theme variant; "System" follows the
+platform. Semantic brushes (`StudioPanelBrush`, `StudioAccentBrush`, `StudioErrorBrush`, …) are the
+only colours views refer to. Indices and values are set in a monospaced face, because their
+alignment carries meaning. The three object areas have a colour each, used wherever objects are
+listed. Icons are stroke outlines drawn in the surrounding text colour, so one set serves both
+themes and every button state. The principles and the target design are in
+[design/README.md](../design/README.md).
+
+### 8.4 MVVM and dependency injection
+
+View models derive from `ObservableObject` and use the CommunityToolkit source generators
+(`[ObservableProperty]`, `[RelayCommand]`). Views bind with **compiled bindings** — a misspelt
+property is a build error. Services and the long-lived view models are singletons in a
+`Microsoft.Extensions.DependencyInjection` container built in one place, `App.ConfigureServices`.
+
+The one ambient static is `Localizer.Current`: a XAML markup extension cannot receive constructor
+arguments. The composition root sets it to the same instance it registers for injection.
+
+### 8.5 Error handling
+
+- **Expected failures are values of the domain.** A file that cannot be opened yields a
+  `DeviceDocumentException` with a reason (`UnsupportedFormat`, `Unreadable`, `Malformed`); the
+  view model turns the reason into a localized sentence.
+- **A failure never costs the user their state** — the open document stays open.
+- **Settings never stop the application.** A missing or damaged settings file means defaults.
+- **Unexpected exceptions** are not swallowed. A global handler with a crash report the user can
+  inspect and choose to send is planned for M1; until then they terminate the process.
+
+### 8.6 Security and supply chain
+
+- File content is untrusted: no code execution, no network access, hardened XML reading, input
+  size limits in the library.
+- Third-party GitHub Actions are pinned to commit hashes. Dependencies are updated by Dependabot
+  in reviewed pull requests. CodeQL runs on every pull request and weekly.
+- Release jobs that run project code hold no secret; the job that holds the release token runs no
+  project code.
+- Every release carries SHA-256 checksums, a CycloneDX SBOM and SLSA build provenance.
+
+### 8.7 Testing
+
+| Layer | Kind of test | Why |
+| --- | --- | --- |
+| Core | Real files, real EdsDcfNet | What matters is what happens with an actual file. |
+| Presentation | View models on real services; fakes only for platform services | Nearly all behaviour lives here and tests run in milliseconds. |
+| App | Avalonia headless: real controls, bindings and styles, no display | Proves the wiring — bindings, visibility, run-time language and theme switching. |
+| Solution | Architecture rules, translation completeness, XAML keys | Turns conventions into build failures. |
+
+Tests are named as sentences describing behaviour. CI runs them on Windows, Linux and macOS.
+
+### 8.8 Undo/redo, dirty tracking, round trip *(planned, M3)*
+
+Editing will be implemented as reversible **commands** applied to the EdsDcfNet model, kept on an
+undo stack per document; "dirty" is "the undo stack is not at its saved position". Saving relies on
+EdsDcfNet's round-trip support (retained unknown entries, section order, preserved XML content).
+A corpus of real-world files that must survive open → save unchanged, byte for byte, becomes part
+of the test suite before the first feature that writes an opened file ships. Until then
+`SaveAsync` accepts only documents created by the application.
+
+---
+
+## 9. Architecture decisions
+
+| ADR | Decision |
+| --- | --- |
+| [0001](../decisions/0001-avalonia-as-ui-framework.md) | Avalonia as the UI framework |
+| [0002](../decisions/0002-versioning-and-releases.md) | Versions from Conventional Commits with semantic-release; GitVersion names CI builds |
+| [0003](../decisions/0003-edsdcfnet-as-domain-model.md) | EdsDcfNet's model is the domain model; no mapping layer |
+| [0004](../decisions/0004-localization.md) | Localization with resource files and a run-time localizer |
+| [0005](../decisions/0005-three-layer-structure.md) | Core / Presentation / App, with the layering enforced by tests |
+
+---
+
+## 10. Quality requirements
+
+### 10.1 Quality tree
+
+```mermaid
+mindmap
+  root((Quality))
+    Usability
+      Learnability
+      Efficiency for experts
+      Accessibility
+    Correctness
+      Faithful display
+      Lossless round trip
+      Trustworthy validation
+    Portability
+      Three operating systems
+      Two CPU architectures
+    Internationalization
+      Eight languages
+      Run-time switching
+    Maintainability
+      Rules as tests
+      Few dependencies
+      Automated releases
+    Security
+      Untrusted input
+      Verifiable builds
+```
+
+### 10.2 Quality scenarios
+
+| ID | Quality | Scenario | Measure | Status |
+| --- | --- | --- | --- | --- |
+| QS-1 | Usability | A first-time user starts the application and wants to see the objects of an EDS they received. | Without instructions: file open and an object's details visible in under 60 s. | M0 ✔ (welcome state, drag and drop) |
+| QS-2 | Usability | An experienced user looks up object 0x6040. | Keyboard only, under 5 s: focus search, type `6040`, read. | M0 partly; M1 (command palette) |
+| QS-3 | Usability | The user switches the language while a file is open. | All visible text changes at once; document, selection and scroll position are unchanged; no restart. | M0 ✔ (tested) |
+| QS-4 | Correctness | A user opens a file and saves it without changes. | The saved file is byte-identical. | M3 |
+| QS-5 | Correctness | A user changes one default value and saves. | A text diff shows exactly one changed line (plus maintained modification date). | M3 |
+| QS-6 | Correctness | A file has a problem the validator knows. | The finding names the object, states the rule and its source, and suggests a remedy. | M0 basic; M2 |
+| QS-7 | Portability | The same file is opened on Windows, Linux and macOS. | Identical content and layout apart from fonts and window chrome; the whole test suite passes on all three. | M0 ✔ (CI) |
+| QS-8 | Performance | A device description with 5 000 objects is opened. | Visible and scrollable in under 1 s on a five-year-old laptop; search results within 100 ms of a keystroke. | Not measured yet; M1 (virtualized table) |
+| QS-9 | Internationalization | A ninth language is added. | Only a new `.resx` file and one line in `AppLanguages`; the tests then enforce its completeness. | M0 ✔ by design |
+| QS-10 | Maintainability | A change makes a view model use an Avalonia type. | The build fails on the pull request. | M0 ✔ |
+| QS-11 | Maintainability | A new UI text is added in English only. | The build fails on the pull request. | M0 ✔ |
+| QS-12 | Security | A crafted XDD references an external entity. | No network or file access happens; the file is reported as malformed. | Relies on EdsDcfNet's hardened XML reader; a regression test in this repository is planned for M1 |
+| QS-13 | Security | A user wants to check a download. | Checksum and provenance verification each take one documented command. | M0 ✔ (pipeline), first release pending |
+| QS-14 | Accessibility | A user operates the application with keyboard and screen reader. | Every function reachable by keyboard; controls expose names and roles; WCAG AA contrast in both themes. | 1.0 |
+
+---
+
+## 11. Risks and technical debt
+
+| # | Risk or debt | Consequence | Mitigation |
+| --- | --- | --- | --- |
+| R1 | **Single maintainer.** | Progress and fixes depend on one person's spare time. | Small scope; automated releases; documentation and guard rails that let others — and coding agents — contribute safely. |
+| R2 | **Round-trip fidelity is unproven.** Lossless saving (Q2) depends on EdsDcfNet's writers preserving everything across the variety of real-world files. | The central promise of the editor could fail on some files. | Build the round-trip corpus *before* opened files can be written (section 8.8); fix gaps in the library; until then the application writes only devices it created itself, where there is nothing to lose. |
+| R3 | **Validation messages are English-only.** They come from EdsDcfNet as finished sentences. | The most text-heavy part of the UI is untranslated for seven of eight languages. | Stable rule codes exist; translate by code in the application, or add message resources to the library (decide in M2; ADR 4). |
+| R4 | **Translations are unreviewed.** All non-English text was drafted with AI assistance. | Wrong or unidiomatic terms, especially for CANopen vocabulary in Chinese, Korean and Japanese. | Native-speaker review before 1.0; easy correction path (`fix(i18n)`). |
+| R5 | **Large object dictionaries.** The M0 tree is rebuilt on every search keystroke and the view models are created eagerly. | Sluggish with thousands of objects (QS-8). | Virtualized table, incremental filtering and debounce in M1; measure with a generated 5 000-object file. |
+| R6 | **Avalonia major versions.** The UI framework ships breaking changes between majors. | Migration effort, usually confined to the App project. | The layering keeps Avalonia out of two of three projects; views are thin. |
+| R7 | **Data grid choice is open.** Avalonia's tree data grid is, as far as known, no longer under a permissive licence (to be verified when the decision is taken); the open `DataGrid` has no tree mode. | The object *table* of M1 needs a decision. | Use the open `DataGrid` for the flat table and `TreeView` for the hierarchy; revisit only if that proves insufficient. To be recorded as an ADR in M1. |
+| R8 | **Unsigned executables.** | SmartScreen and Gatekeeper warnings deter exactly the cautious users the tool is for. | Documented work-around; signing and notarization for 1.0. Checksums and provenance are available from the first release. |
+| R9 | **EdsDcfNet 2.0.** A major version of the library is in beta. | API changes in the type the whole application is built on (ADR 3). | Stay on the stable 1.x line; migrate once in a dedicated pull request when 2.0 is stable. Core is the only project that calls the library's entry points. |
+| R10 | **No crash reporting.** | An unexpected exception ends the process without a trace for the user. | Global handler with a local crash report in M1 (section 8.5). |
+| R11 | **Name proximity** to "Open EDS Studio", an unrelated project in the same field. | Confusion in search results. | Always write "EdsDcf Studio"; the tie to EdsDcfNet in name and description. See [COMPARISON.md](../COMPARISON.md). |
+| R12 | **Templates are starting points, not conformance.** The profile templates contain the objects a minimal device of that profile needs; real devices need more, and the identity is a placeholder (vendor-ID 0). | A user could ship a template almost unchanged. | The template text says what it contains; a validation rule for placeholder identities is to be added with M2; guided setup and profile awareness come with M6. |
+
+---
+
+## 12. Glossary
+
+| Term | Meaning |
+| --- | --- |
+| **CANopen** | Communication protocol and device profile family for CAN-based embedded networks, specified by CAN in Automation. |
+| **CiA** | CAN in Automation e. V., the organization that maintains the CANopen specifications. |
+| **CiA 301** | CANopen application layer and communication profile; defines the object dictionary. |
+| **CiA 306** | Specification of the EDS and DCF file formats (INI syntax). |
+| **CiA 311** | Specification of the XML device description formats XDD and XDC. |
+| **EDS** | Electronic Data Sheet. Describes a device *type*: its objects, their types, defaults and limits. |
+| **DCF** | Device Configuration File. An EDS plus the configuration of one *node*: node-ID, bit rate, configured values. |
+| **XDD / XDC** | XML Device Description / XML Device Configuration — the CiA 311 counterparts of EDS and DCF. |
+| **Device description** | In this documentation: any of the four formats. |
+| **Object dictionary (OD)** | The table of all data and parameters of a CANopen device, addressed by index and sub-index. |
+| **Object** | An entry of the object dictionary, addressed by a 16-bit index. |
+| **Sub-object** | An element of an ARRAY or RECORD object, addressed by an 8-bit sub-index. |
+| **Area** | An index range of the object dictionary with a defined purpose: communication profile (0x1000–0x1FFF), manufacturer-specific (0x2000–0x5FFF), standardized device profile (0x6000–0x9FFF). |
+| **Object type** | The kind of an object: VAR, ARRAY, RECORD, DOMAIN, DEFTYPE, DEFSTRUCT. |
+| **Access type** | Who may read or write an object: `ro`, `wo`, `rw`, `rwr`, `rww`, `const`. |
+| **PDO** | Process Data Object. Up to 8 bytes of process data sent without protocol overhead; which objects it carries is its *mapping*. |
+| **SDO** | Service Data Object. Confirmed access to any object dictionary entry over the bus. |
+| **Node-ID** | Address of a device in a CANopen network, 1–127. |
+| **Commissioning** | The `[DeviceComissioning]` section of a DCF: node-ID, node name, bit rate, network. (The misspelling is the standard's.) |
+| **Device profile** | A CiA specification of the objects a class of devices offers, e.g. CiA 401 (I/O), CiA 402 (drives), CiA 408 (hydraulic valves). |
+| **Round trip** | Reading a file and writing it back. *Lossless*: the result equals the original. |
+| **EdsDcfNet** | The .NET library this application is built on; reads, writes and validates all four formats. |
+| **MVVM** | Model–View–ViewModel; the UI pattern used here. |
+| **Compiled binding** | An Avalonia binding checked and resolved at build time. |
+| **Headless platform** | Avalonia running without a window system, for tests. |
+| **SBOM** | Software Bill of Materials — a machine-readable list of a product's components. |
+| **Provenance (SLSA)** | A signed statement of where and how an artifact was built. |
+| **Conventional Commits** | A commit message convention (`feat:`, `fix:`, …) from which the release version is derived. |
