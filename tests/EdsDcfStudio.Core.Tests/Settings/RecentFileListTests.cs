@@ -4,7 +4,7 @@ namespace EdsDcfStudio.Core.Tests.Settings;
 
 public sealed class RecentFileListTests
 {
-    private static string File(string name) => Path.Combine(Path.GetTempPath(), "recent", name);
+    private static string File(string name) => Path.Join(Path.GetTempPath(), "recent", name);
 
     [Fact]
     public void The_file_used_last_comes_first_and_is_listed_once()

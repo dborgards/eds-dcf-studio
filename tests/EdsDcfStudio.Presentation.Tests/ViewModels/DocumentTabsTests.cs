@@ -123,7 +123,7 @@ public sealed class DocumentTabsTests
     [Fact]
     public async Task Opened_and_saved_files_are_remembered_most_recent_first()
     {
-        string saveTo = Path.Combine(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"), "valve.eds");
+        string saveTo = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"), "valve.eds");
         var harness = new Harness(saveTo: saveTo);
         harness.Main.HasRecentFiles.Should().BeFalse();
 
@@ -162,7 +162,7 @@ public sealed class DocumentTabsTests
     [Fact]
     public async Task A_recent_file_that_is_gone_leaves_the_list_and_says_why_it_did_not_open()
     {
-        string gone = Path.Combine(Path.GetTempPath(), "EdsDcfStudio.Tests", "gone.eds");
+        string gone = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", "gone.eds");
         var harness = new Harness(stored: new AppSettings { RecentFiles = [gone, Harness.TestFile("sample-device.eds")] });
 
         await harness.Main.OpenRecentCommand.ExecuteAsync(harness.Main.RecentFiles[0]);
