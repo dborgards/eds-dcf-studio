@@ -262,4 +262,17 @@ public sealed class MainWindowTests : IDisposable
         window.FindControl<StackPanel>("RecentPanel")!.IsVisible.Should().BeTrue();
         window.FindControl<ItemsControl>("RecentList")!.ItemCount.Should().Be(1);
     }
+
+    [AvaloniaFact]
+    public async Task Opening_the_same_file_twice_at_once_gives_one_tab()
+    {
+        (_, MainWindowViewModel viewModel) = ShowWindow();
+        string file = TestFile("sample-device.eds");
+
+        // Both loads are under way before either one finishes, as with a double drop.
+        bool[] opened = await Task.WhenAll(viewModel.OpenFileAsync(file), viewModel.OpenFileAsync(file));
+
+        opened.Should().Equal(true, true);
+        viewModel.Documents.Should().ContainSingle();
+    }
 }

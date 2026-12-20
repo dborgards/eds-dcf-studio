@@ -176,18 +176,6 @@ public sealed class DocumentTabsTests
     }
 
     [Fact]
-    public async Task Opening_the_same_file_twice_at_once_gives_one_tab()
-    {
-        var harness = new Harness();
-        string file = Harness.TestFile("sample-device.eds");
-
-        bool[] opened = await Task.WhenAll(harness.Main.OpenFileAsync(file), harness.Main.OpenFileAsync(file));
-
-        opened.Should().AllSatisfy(o => o.Should().BeTrue());
-        harness.Main.Documents.Should().ContainSingle();
-    }
-
-    [Fact]
     public async Task Saving_over_a_file_that_is_open_replaces_its_tab()
     {
         string directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
@@ -205,6 +193,29 @@ public sealed class DocumentTabsTests
         harness.Main.Documents.Should().ContainSingle().Which.Should().BeSameAs(created);
         (await harness.Main.OpenFileAsync(saveTo)).Should().BeTrue();
         harness.Main.Documents.Should().ContainSingle();
+
+        Directory.Delete(directory, recursive: true);
+    }
+
+    [Fact]
+    public async Task Saving_over_a_file_whose_tab_came_to_the_front_meanwhile_shows_the_saved_document()
+    {
+        string directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+        string saveTo = Path.Join(directory, "valve.eds");
+        Directory.CreateDirectory(directory);
+        File.Copy(Harness.TestFile("sample-device.eds"), saveTo);
+        var harness = new Harness(saveTo: saveTo);
+        await harness.Main.OpenFileAsync(saveTo);
+        DocumentViewModel overwritten = harness.Main.ActiveDocument!;
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        DocumentViewModel created = harness.Main.ActiveDocument!;
+        harness.FilePicker.WhilePickingSaveLocation = () => harness.Main.ActiveDocument = overwritten;
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.Main.Documents.Should().ContainSingle().Which.Should().BeSameAs(created);
+        harness.Main.ActiveDocument.Should().BeSameAs(created);
 
         Directory.Delete(directory, recursive: true);
     }

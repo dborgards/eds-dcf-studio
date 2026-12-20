@@ -243,7 +243,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
             // A tab that showed the overwritten file shows content that is gone; this one replaces it.
             if (FindOpen(fullPath) is { } replaced && !ReferenceEquals(replaced, active))
             {
+                bool wasInFront = ReferenceEquals(replaced, ActiveDocument);
                 Documents.Remove(replaced);
+                if (wasInFront)
+                {
+                    // It came to the front while the file was written; the saved document takes over.
+                    Activate(active);
+                }
             }
 
             active.Saved(saved);
