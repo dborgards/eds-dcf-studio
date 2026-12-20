@@ -45,4 +45,19 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
         new JsonSettingsStore(FilePath).Load().Should().Be(new AppSettings());
     }
+
+    [Theory]
+    [InlineData("""{ "language": "de" }""")]
+    [InlineData("""{ "language": "de", "recentFiles": null }""")]
+    [InlineData("""{ "language": "de", "recentFiles": [ null, "" ] }""")]
+    public void Settings_without_usable_recent_files_load_with_an_empty_list(string json)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, json);
+
+        AppSettings settings = new JsonSettingsStore(FilePath).Load();
+
+        settings.Language.Should().Be("de");
+        settings.RecentFiles.Should().NotBeNull().And.BeEmpty();
+    }
 }

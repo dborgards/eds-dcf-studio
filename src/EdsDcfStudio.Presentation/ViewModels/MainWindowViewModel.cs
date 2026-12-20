@@ -82,6 +82,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsDocumentNew))]
     [NotifyPropertyChangedFor(nameof(ShowDocument))]
     [NotifyPropertyChangedFor(nameof(WindowTitle))]
+    [NotifyPropertyChangedFor(nameof(SelectedTab))]
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
@@ -91,7 +92,25 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWelcome))]
     [NotifyPropertyChangedFor(nameof(ShowDocument))]
+    [NotifyPropertyChangedFor(nameof(SelectedTab))]
+    [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
     public partial bool IsCreating { get; set; }
+
+    /// <summary>
+    /// The highlighted tab: the document in front, or none while the New page covers it, so that
+    /// choosing that same tab again is a change and leaves the New page.
+    /// </summary>
+    public DocumentViewModel? SelectedTab
+    {
+        get => IsCreating ? null : ActiveDocument;
+        set
+        {
+            if (value is not null)
+            {
+                Activate(value);
+            }
+        }
+    }
 
     public bool HasDocument => ActiveDocument is not null;
 
@@ -165,7 +184,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
         string fullPath = Path.GetFullPath(filePath);
-        if (Documents.FirstOrDefault(d => RecentFileList.PathComparer.Equals(d.Document.FilePath, fullPath)) is { } open)
+        if (FindOpen(fullPath) is { } open)
         {
             Activate(open);
             return true;
@@ -178,6 +197,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         try
         {
             DeviceDocument document = await _documents.OpenAsync(filePath);
+
+            // Another open of the same file may have finished while this one was loading.
+            if (FindOpen(fullPath) is { } openMeanwhile)
+            {
+                Activate(openMeanwhile);
+                return true;
+            }
 
             Show(document);
             Remember(fullPath);
@@ -212,12 +238,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
         try
         {
             DeviceDocument saved = await _documents.SaveAsync(active.Document, path);
+            string fullPath = Path.GetFullPath(path);
+
+            // A tab that showed the overwritten file shows content that is gone; this one replaces it.
+            if (FindOpen(fullPath) is { } replaced && !ReferenceEquals(replaced, active))
+            {
+                Documents.Remove(replaced);
+            }
 
             active.Saved(saved);
             OnPropertyChanged(nameof(IsDocumentNew));
             OnPropertyChanged(nameof(WindowTitle));
             SaveCommand.NotifyCanExecuteChanged();
-            Remember(Path.GetFullPath(path));
+            Remember(fullPath);
             SetStatus(l => l.Format("Status_Saved", saved.FileName));
         }
         catch (DeviceDocumentException ex)
@@ -231,12 +264,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void Validate() => ActiveDocument?.Validate();
 
     /// <summary>
-    /// Closes <paramref name="document"/>, or the one in front when none is given. A document that
-    /// was never saved is closed only after the user agreed to lose it.
+    /// Closes <paramref name="document"/>, or what is in front when none is given: the New page
+    /// while it shows, otherwise the document in front. A document that was never saved is closed
+    /// only after the user agreed to lose it.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanCloseDocument))]
     private async Task CloseDocumentAsync(DocumentViewModel? document)
     {
+        if (document is null && IsCreating)
+        {
+            IsCreating = false;
+            return;
+        }
+
         document ??= ActiveDocument;
         if (document is null || !Documents.Contains(document))
         {
@@ -265,8 +305,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     // A document given as the parameter (the tab's close button) can always be closed; without
-    // one the command needs a document in front.
-    private bool CanCloseDocument(DocumentViewModel? document) => document is not null || HasDocument;
+    // one the command needs the New page or a document in front.
+    private bool CanCloseDocument(DocumentViewModel? document) => document is not null || IsCreating || HasDocument;
+
+    private DocumentViewModel? FindOpen(string fullPath)
+        => Documents.FirstOrDefault(d => d.Document.FilePath is { } path
+            && RecentFileList.PathComparer.Equals(Path.GetFullPath(path), fullPath));
 
     partial void OnActiveDocumentChanged(DocumentViewModel? value)
     {

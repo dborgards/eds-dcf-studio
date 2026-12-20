@@ -142,7 +142,7 @@
             Background="{DynamicResource StudioSunkenBrush}" IsVisible="{Binding HasDocuments}">
       <ListBox Name="DocumentTabs" Classes="tabs"
                ItemsSource="{Binding Documents}"
-               SelectedItem="{Binding ActiveDocument}">
+               SelectedItem="{Binding SelectedTab}">
         <ListBox.ItemsPanel>
           <ItemsPanelTemplate>
             <StackPanel Orientation="Horizontal" />

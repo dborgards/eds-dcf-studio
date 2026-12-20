@@ -121,6 +121,95 @@ public sealed class DocumentTabsTests
     }
 
     [Fact]
+    public async Task The_tab_in_front_can_be_chosen_again_to_leave_the_new_page()
+    {
+        Harness harness = await WithTwoFilesAsync();
+        DocumentViewModel front = harness.Main.ActiveDocument!;
+        harness.Main.SelectedTab.Should().BeSameAs(front);
+
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.SelectedTab.Should().BeNull("the New page covers the document, so no tab is highlighted");
+
+        harness.Main.SelectedTab = front;
+
+        harness.Main.IsCreating.Should().BeFalse();
+        harness.Main.ShowDocument.Should().BeTrue();
+        harness.Main.SelectedTab.Should().BeSameAs(front);
+    }
+
+    [Fact]
+    public async Task Closing_without_a_tab_on_the_new_page_closes_the_new_page_and_keeps_the_documents()
+    {
+        Harness harness = await WithTwoFilesAsync();
+        harness.Main.NewCommand.Execute(null);
+
+        harness.Main.CloseDocumentCommand.CanExecute(null).Should().BeTrue();
+        await harness.Main.CloseDocumentCommand.ExecuteAsync(null);
+
+        harness.Main.IsCreating.Should().BeFalse();
+        harness.Main.Documents.Should().HaveCount(2);
+        harness.Main.ShowDocument.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task The_new_page_can_be_closed_when_no_document_is_open()
+    {
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+
+        harness.Main.CloseDocumentCommand.CanExecute(null).Should().BeTrue();
+        await harness.Main.CloseDocumentCommand.ExecuteAsync(null);
+
+        harness.Main.ShowWelcome.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_file_opened_by_a_relative_path_is_found_again_by_its_full_path()
+    {
+        var harness = new Harness();
+        string full = Harness.TestFile("sample-device.eds");
+        await harness.Main.OpenFileAsync(Path.GetRelativePath(Environment.CurrentDirectory, full));
+
+        await harness.Main.OpenFileAsync(full);
+
+        harness.Main.Documents.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Opening_the_same_file_twice_at_once_gives_one_tab()
+    {
+        var harness = new Harness();
+        string file = Harness.TestFile("sample-device.eds");
+
+        bool[] opened = await Task.WhenAll(harness.Main.OpenFileAsync(file), harness.Main.OpenFileAsync(file));
+
+        opened.Should().AllSatisfy(o => o.Should().BeTrue());
+        harness.Main.Documents.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Saving_over_a_file_that_is_open_replaces_its_tab()
+    {
+        string directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+        string saveTo = Path.Join(directory, "valve.eds");
+        Directory.CreateDirectory(directory);
+        File.Copy(Harness.TestFile("sample-device.eds"), saveTo);
+        var harness = new Harness(saveTo: saveTo);
+        await harness.Main.OpenFileAsync(saveTo);
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        DocumentViewModel created = harness.Main.ActiveDocument!;
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.Main.Documents.Should().ContainSingle().Which.Should().BeSameAs(created);
+        (await harness.Main.OpenFileAsync(saveTo)).Should().BeTrue();
+        harness.Main.Documents.Should().ContainSingle();
+
+        Directory.Delete(directory, recursive: true);
+    }
+
+    [Fact]
     public async Task Opened_and_saved_files_are_remembered_most_recent_first()
     {
         string saveTo = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"), "valve.eds");
