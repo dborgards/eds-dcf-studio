@@ -73,7 +73,7 @@
     <comment>Header of the object tree.</comment>
   </data>
   <data name="Tree_Empty" xml:space="preserve">
-    <value>No objects match the search.</value>
+    <value>No objects match the search and the filter.</value>
     <comment>Shown when the search filters out every object.</comment>
   </data>
   <data name="Area_DataTypes" xml:space="preserve">
@@ -366,5 +366,37 @@
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>Close without saving</value>
     <comment>The button that closes an unsaved document.</comment>
+  </data>
+  <data name="View_Tree" xml:space="preserve">
+    <value>Tree</value>
+    <comment>One half of the switch above the object dictionary: show it as a tree.</comment>
+  </data>
+  <data name="View_Table" xml:space="preserve">
+    <value>Table</value>
+    <comment>The other half of that switch: show the object dictionary as a table.</comment>
+  </data>
+  <data name="Filter_Button" xml:space="preserve">
+    <value>Filter</value>
+    <comment>Button that opens the filter of the object dictionary.</comment>
+  </data>
+  <data name="Filter_Area" xml:space="preserve">
+    <value>Area</value>
+    <comment>Heading in the filter: the index ranges of the object dictionary (communication profile, ...).</comment>
+  </data>
+  <data name="Filter_PdoMappable" xml:space="preserve">
+    <value>Only PDO-mappable entries</value>
+    <comment>Check box in the filter. PDO is a protocol term.</comment>
+  </data>
+  <data name="Filter_Configured" xml:space="preserve">
+    <value>Only entries with a configured value</value>
+    <comment>Check box in the filter. Only DCF and XDC files configure values.</comment>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Clear filter</value>
+    <comment>Button in the filter that takes every choice back.</comment>
+  </data>
+  <data name="Table_Summary" xml:space="preserve">
+    <value>{0} of {1} entries</value>
+    <comment>Above the table. {0} = rows shown, {1} = all objects and sub-objects of the file.</comment>
   </data>
 </root>

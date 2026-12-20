@@ -60,13 +60,14 @@ public sealed class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
         foreach (CanOpenSubObject sub in source.SubObjects.Values.OrderBy(s => s.SubIndex))
         {
-            Children.Add(new ObjectEntryViewModel(source.Index, sub));
+            Children.Add(new ObjectEntryViewModel(this, sub));
         }
     }
 
-    private ObjectEntryViewModel(ushort index, CanOpenSubObject source)
+    private ObjectEntryViewModel(ObjectEntryViewModel parent, CanOpenSubObject source)
     {
-        Index = index;
+        Parent = parent;
+        Index = parent.Index;
         SubIndex = source.SubIndex;
         Name = source.ParameterName;
         ObjectType = ObjectDescriptions.ObjectType(source.ObjectType);
@@ -85,6 +86,15 @@ public sealed class ObjectEntryViewModel : ObjectTreeNodeViewModel
     public byte? SubIndex { get; }
 
     public bool IsSubObject => SubIndex.HasValue;
+
+    /// <summary>The object a sub-object belongs to; <see langword="null"/> for an object.</summary>
+    public ObjectEntryViewModel? Parent { get; }
+
+    /// <summary>The index range the entry lies in.</summary>
+    public ObjectArea Area => ObjectAreas.Of(Index);
+
+    /// <summary>The area's name as an identifier (<c>Communication</c>), for styling by area.</summary>
+    public string AreaName => Area.ToString();
 
     /// <summary><c>0x1018</c> for an object, <c>0x01</c> for a sub-object (shown below its object).</summary>
     public string Address => SubIndex is { } sub ? ObjectDescriptions.SubIndex(sub) : ObjectDescriptions.Index(Index);
@@ -112,6 +122,9 @@ public sealed class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>The configured value (<c>ParameterValue</c>); only DCF and XDC files carry one.</summary>
     public string? Value { get; }
 
+    /// <summary>Whether a DCF or XDC file configures a value for this entry.</summary>
+    public bool HasConfiguredValue => !string.IsNullOrEmpty(Value);
+
     /// <summary>Whether the entry states a default, a limit or a configured value at all.</summary>
     public bool HasValues
         => !string.IsNullOrEmpty(DefaultValue)
@@ -135,5 +148,22 @@ public sealed class ObjectEntryViewModel : ObjectTreeNodeViewModel
             || IndexText.Contains(needle, StringComparison.OrdinalIgnoreCase)
             || IndexText[2..].Contains(needle, StringComparison.OrdinalIgnoreCase)
             || Children.OfType<ObjectEntryViewModel>().Any(c => c.Name.Contains(needle, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Whether this entry on its own matches the search text — the name or the hexadecimal index.
+    /// The table shows one row per entry, so a sub-object's name does not make its object match.
+    /// </summary>
+    public bool MatchesAlone(string searchText)
+    {
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            return true;
+        }
+
+        string needle = searchText.Trim();
+        return Name.Contains(needle, StringComparison.OrdinalIgnoreCase)
+            || IndexText.Contains(needle, StringComparison.OrdinalIgnoreCase)
+            || IndexText[2..].Contains(needle, StringComparison.OrdinalIgnoreCase);
     }
 }

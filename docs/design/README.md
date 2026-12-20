@@ -10,12 +10,13 @@ tool gets a useful answer from a file within a minute, without documentation.
 
 ## Where things stand
 
-**Implemented (milestone M0)** — screenshots of the running application:
+**Implemented (M0 and the finished parts of M1)** — screenshots of the running application:
 
 | | |
 | --- | --- |
 | ![Welcome page](screenshots/welcome-light.png) Welcome: the two ways in | ![New device](screenshots/new-device-light.png) New: start from a device specification |
 | ![Document, light](screenshots/document-light.png) A new CiA 408 device, not saved yet | ![Document, dark, German](screenshots/document-dark-de.png) A DCF in the dark theme, in German |
+| ![Object table](screenshots/table-light.png) The object dictionary as a table | ![Filter, dark, German](screenshots/filter-dark-de.png) The filter, in the dark theme, in German |
 
 **Target design** — the screens the roadmap builds towards are designed as artboards (workspace
 with table, inspector and problems panel; PDO mapping; menus and About). They are working
@@ -151,6 +152,17 @@ badge until then.
 
 **Object tree.** Areas as groups with colour bar and count; objects as index and name; sub-objects
 below their object. The index is accent-coloured and monospaced.
+
+**Object table.** The alternative to the tree, chosen with a two-part switch above the object
+dictionary. One row per object and sub-object, with the attributes as columns; it takes the place
+of the tree and the device summary, the inspector stays. A column header sorts by that column and
+turns the order round on the second click; an arrow marks the sorted column. Tree and table show
+the same entries and share the selection, so switching never loses the place.
+
+**Filter.** One button beside the switch opens the choices: access type, object type, area,
+PDO-mappable, configured value. Only values the file contains are offered. Choices within a group
+widen each other, groups narrow each other, and the filter applies to tree and table alike. The
+button shows how many choices are active; one command takes them all back.
 
 **Details.** The selected object leads with index and name, then chips for object type, data
 type, access and PDO mapping, then only the values the object actually states. Rows without

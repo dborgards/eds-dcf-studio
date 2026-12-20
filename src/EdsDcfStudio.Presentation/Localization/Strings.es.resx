@@ -58,7 +58,7 @@
     <value>Diccionario de objetos</value>
   </data>
   <data name="Tree_Empty" xml:space="preserve">
-    <value>Ningún objeto coincide con la búsqueda.</value>
+    <value>Ningún objeto coincide con la búsqueda y el filtro.</value>
   </data>
   <data name="Area_DataTypes" xml:space="preserve">
     <value>Tipos de datos</value>
@@ -290,5 +290,29 @@
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>Cerrar sin guardar</value>
+  </data>
+  <data name="View_Tree" xml:space="preserve">
+    <value>Árbol</value>
+  </data>
+  <data name="View_Table" xml:space="preserve">
+    <value>Tabla</value>
+  </data>
+  <data name="Filter_Button" xml:space="preserve">
+    <value>Filtro</value>
+  </data>
+  <data name="Filter_Area" xml:space="preserve">
+    <value>Área</value>
+  </data>
+  <data name="Filter_PdoMappable" xml:space="preserve">
+    <value>Solo entradas mapeables en PDO</value>
+  </data>
+  <data name="Filter_Configured" xml:space="preserve">
+    <value>Solo entradas con valor configurado</value>
+  </data>
+  <data name="Filter_Clear" xml:space="preserve">
+    <value>Borrar filtro</value>
+  </data>
+  <data name="Table_Summary" xml:space="preserve">
+    <value>{0} de {1} entradas</value>
   </data>
 </root>

@@ -275,4 +275,67 @@ public sealed class MainWindowTests : IDisposable
         opened.Should().Equal(true, true);
         viewModel.Documents.Should().ContainSingle();
     }
+
+    [AvaloniaFact]
+    public async Task The_table_takes_the_place_of_the_tree_and_shares_its_selection()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        Dispatcher.UIThread.RunJobs();
+        ListBox rows = window.FindControl<ListBox>("ObjectRows")!;
+        rows.IsEffectivelyVisible.Should().BeFalse("a document opens with the tree");
+        window.FindControl<TextBlock>("RowSummary")!.IsEffectivelyVisible.Should().BeFalse();
+
+        window.FindControl<RadioButton>("TableViewButton")!.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.ActiveDocument!.IsTableView.Should().BeTrue();
+        rows.IsEffectivelyVisible.Should().BeTrue();
+        rows.ItemCount.Should().Be(10);
+        window.FindControl<TreeView>("ObjectTree")!.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<ScrollViewer>("DeviceSummary")!.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<RadioButton>("TreeViewButton")!.IsChecked.Should().BeFalse();
+        Text(window, "RowSummary").Should().Be("10 of 10 entries");
+
+        rows.SelectedIndex = 5;
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.ActiveDocument.SelectedEntry!.Name.Should().Be("Vendor ID");
+        window.FindControl<StackPanel>("DetailCard")!.IsVisible.Should().BeTrue();
+
+        window.FindControl<RadioButton>("TreeViewButton")!.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.ActiveDocument.IsTableView.Should().BeFalse();
+        window.FindControl<TreeView>("ObjectTree")!.IsEffectivelyVisible.Should().BeTrue();
+        viewModel.ActiveDocument.SelectedEntry!.Name.Should().Be("Vendor ID", "switching the view must not cost the selection");
+    }
+
+    [AvaloniaFact]
+    public async Task A_column_header_sorts_the_table_and_the_filter_button_counts_the_choices()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.IsTableView = true;
+        Dispatcher.UIThread.RunJobs();
+        Grid header = window.FindControl<Grid>("ObjectTableHeader")!;
+        Button name = header.Children.OfType<Button>().ElementAt(2);
+        window.FindControl<Border>("FilterCount")!.IsVisible.Should().BeFalse();
+
+        name.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        document.SortColumn.Should().Be(ObjectTableColumn.Name);
+        ListBox rows = window.FindControl<ListBox>("ObjectRows")!;
+        ((ObjectEntryViewModel)rows.Items[0]!).Name.Should().Be("Control Word");
+
+        document.Filter.AccessTypes[0].IsSelected = true;
+        document.Filter.PdoMappableOnly = true;
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<Border>("FilterCount")!.IsVisible.Should().BeTrue();
+        rows.ItemCount.Should().Be(2);
+        Text(window, "RowSummary").Should().Be("2 of 10 entries");
+    }
 }

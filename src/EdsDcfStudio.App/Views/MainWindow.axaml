@@ -18,7 +18,37 @@
     <Style Selector="TreeViewItem" x:DataType="vm:ObjectTreeNodeViewModel">
       <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
     </Style>
+    <!-- The table takes the place of the tree and the device summary; the findings follow it. -->
+    <Style Selector="Border.navigation">
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+      <Setter Property="Grid.RowSpan" Value="2" />
+    </Style>
+    <Style Selector="Border.navigation.table">
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+      <Setter Property="Grid.RowSpan" Value="1" />
+    </Style>
+    <Style Selector="Border.findings">
+      <Setter Property="Grid.Column" Value="2" />
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+    </Style>
+    <Style Selector="Border.findings.table">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
   </Window.Styles>
+
+  <Window.DataTemplates>
+    <!-- A column header of the object table, with the direction when the table is sorted by it. -->
+    <DataTemplate DataType="vm:ObjectTableColumnViewModel">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <TextBlock Classes="label" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+        <c:StrokeIcon Width="11" Height="11" Data="{StaticResource Icon.SortAscending}" IsVisible="{Binding IsAscending}"
+                      TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
+        <c:StrokeIcon Width="11" Height="11" Data="{StaticResource Icon.SortDescending}" IsVisible="{Binding IsDescending}"
+                      TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
+      </StackPanel>
+    </DataTemplate>
+  </Window.DataTemplates>
 
   <Grid RowDefinitions="Auto,Auto,*,Auto">
 
@@ -256,12 +286,140 @@
       <Grid ColumnDefinitions="320,Auto,*,Auto,340" RowDefinitions="*,Auto"
             DataContext="{Binding ActiveDocument}" x:DataType="vm:DocumentViewModel">
 
-      <!-- Object dictionary tree -->
-        <Border Grid.Column="0" Grid.RowSpan="2" Classes="panel" BorderThickness="0,0,1,0">
+      <!-- Object dictionary: as a tree beside the device summary, or as a table in their place -->
+        <Border Grid.Column="0" Name="ObjectDictionary" Classes="panel navigation" Classes.table="{Binding IsTableView}"
+                BorderThickness="0,0,1,0">
           <DockPanel>
             <TextBlock DockPanel.Dock="Top" Classes="heading" Margin="18,16,16,8" Text="{l:Tr Tree_Header}" />
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10" Margin="18,0,16,10">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton Name="TreeViewButton" Classes="segment first" GroupName="ObjectView"
+                             Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsTreeView}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Tree}" />
+                    <TextBlock Text="{l:Tr View_Tree}" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton Name="TableViewButton" Classes="segment last" GroupName="ObjectView"
+                             Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsTableView}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Table}" />
+                    <TextBlock Text="{l:Tr View_Table}" />
+                  </StackPanel>
+                </RadioButton>
+              </StackPanel>
+
+              <Button Grid.Column="1" Name="FilterButton" Padding="9,5,11,5" CornerRadius="8" FontSize="12" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Filter}" />
+                  <TextBlock Text="{l:Tr Filter_Button}" />
+                  <Border Name="FilterCount" Classes="chip accent" Padding="6,0" IsVisible="{Binding Filter.IsActive}">
+                    <TextBlock Classes="mono" FontSize="11" Text="{Binding Filter.ActiveCount}" />
+                  </Border>
+                </StackPanel>
+                <Button.Flyout>
+                  <Flyout Placement="BottomEdgeAlignedLeft">
+                    <StackPanel Name="FilterPanel" Spacing="10" Width="300" Margin="6,4"
+                                DataContext="{Binding Filter}" x:DataType="vm:ObjectFilterViewModel">
+                      <StackPanel Spacing="6" IsVisible="{Binding AccessTypes.Count}">
+                        <TextBlock Classes="heading" Text="{l:Tr Detail_Access}" />
+                        <ItemsControl Name="AccessFilter" ItemsSource="{Binding AccessTypes}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FilterOptionViewModel">
+                              <ToggleButton Classes="option mono" Content="{Binding Label}" IsChecked="{Binding IsSelected}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                      <StackPanel Spacing="6">
+                        <TextBlock Classes="heading" Text="{l:Tr Detail_ObjectType}" />
+                        <ItemsControl Name="ObjectTypeFilter" ItemsSource="{Binding ObjectTypes}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FilterOptionViewModel">
+                              <ToggleButton Classes="option mono" Content="{Binding Label}" IsChecked="{Binding IsSelected}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                      <StackPanel Spacing="6">
+                        <TextBlock Classes="heading" Text="{l:Tr Filter_Area}" />
+                        <ItemsControl Name="AreaFilter" ItemsSource="{Binding Areas}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FilterOptionViewModel">
+                              <ToggleButton Classes="option" IsChecked="{Binding IsSelected}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                  <Border Classes="area" Tag="{Binding Key}" />
+                                  <TextBlock Text="{Binding Label}" />
+                                </StackPanel>
+                              </ToggleButton>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                      <StackPanel Spacing="2">
+                        <CheckBox Name="PdoFilter" Content="{l:Tr Filter_PdoMappable}" IsChecked="{Binding PdoMappableOnly}"
+                                  IsVisible="{Binding OffersPdoMapping}" />
+                        <!-- Only DCF and XDC files configure values. -->
+                        <CheckBox Name="ConfiguredFilter" Content="{l:Tr Filter_Configured}" IsChecked="{Binding ConfiguredOnly}"
+                                  IsVisible="{Binding OffersConfiguredValue}" />
+                      </StackPanel>
+                      <Button Name="ClearFilterButton" Classes="command quiet" Padding="0,4" Command="{Binding ClearCommand}"
+                              Content="{l:Tr Filter_Clear}" Foreground="{DynamicResource StudioAccentBrush}" />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+
+              <TextBlock Grid.Column="2" Name="RowSummary" Classes="label" VerticalAlignment="Center" HorizontalAlignment="Right"
+                         Text="{Binding RowSummary}" IsVisible="{Binding IsTableView}" />
+            </Grid>
             <Panel>
-              <TreeView Name="ObjectTree"
+              <DockPanel Name="ObjectTable" IsVisible="{Binding IsTableView}">
+                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StudioLineBrush}" BorderThickness="0,1,0,1"
+                        Background="{DynamicResource StudioSunkenBrush}" Padding="18,0,16,0">
+                  <Grid Name="ObjectTableHeader" ColumnDefinitions="14,70,66,3*,76,2.2*,58,88,2*,2*" ColumnSpacing="8">
+                    <Button Grid.Column="1" Classes="column" Content="{Binding Columns[0]}" Command="{Binding Columns[0].SortCommand}" />
+                    <Button Grid.Column="2" Classes="column" Content="{Binding Columns[1]}" Command="{Binding Columns[1].SortCommand}" />
+                    <Button Grid.Column="3" Classes="column" Content="{Binding Columns[2]}" Command="{Binding Columns[2].SortCommand}" />
+                    <Button Grid.Column="4" Classes="column" Content="{Binding Columns[3]}" Command="{Binding Columns[3].SortCommand}" />
+                    <Button Grid.Column="5" Classes="column" Content="{Binding Columns[4]}" Command="{Binding Columns[4].SortCommand}" />
+                    <Button Grid.Column="6" Classes="column" Content="{Binding Columns[5]}" Command="{Binding Columns[5].SortCommand}" />
+                    <Button Grid.Column="7" Classes="column" Content="{Binding Columns[6]}" Command="{Binding Columns[6].SortCommand}" />
+                    <Button Grid.Column="8" Classes="column" Content="{Binding Columns[7]}" Command="{Binding Columns[7].SortCommand}" />
+                    <Button Grid.Column="9" Classes="column" Content="{Binding Columns[8]}" Command="{Binding Columns[8].SortCommand}" />
+                  </Grid>
+                </Border>
+                <ListBox Name="ObjectRows" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ObjectEntryViewModel">
+                      <Grid ColumnDefinitions="14,70,66,3*,76,2.2*,58,88,2*,2*" ColumnSpacing="8">
+                        <Border Classes="area" Tag="{Binding AreaName}" HorizontalAlignment="Left" />
+                        <TextBlock Grid.Column="1" Classes="mono address" Classes.selected="{Binding $parent[ListBoxItem].IsSelected}"
+                                   Text="{Binding IndexText}" />
+                        <TextBlock Grid.Column="2" Classes="mono muted" Text="{Binding SubIndexText}" />
+                        <TextBlock Grid.Column="3" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="4" Classes="mono" Text="{Binding ObjectType}" />
+                        <TextBlock Grid.Column="5" Classes="mono" Text="{Binding DataType}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="6" Classes="mono" Text="{Binding Access}" />
+                        <c:StrokeIcon Grid.Column="7" Width="14" Height="14" HorizontalAlignment="Left" Data="{StaticResource Icon.Check}"
+                                      IsVisible="{Binding PdoMapping}" TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
+                        <TextBlock Grid.Column="8" Classes="mono" Text="{Binding DefaultValue}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="9" Classes="mono" Text="{Binding Value}" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+              <TreeView Name="ObjectTree" IsVisible="{Binding IsTreeView}"
                         ItemsSource="{Binding Areas}"
                         SelectedItem="{Binding SelectedNode}">
                 <TreeView.DataTemplates>
@@ -287,10 +445,11 @@
           </DockPanel>
         </Border>
 
-        <GridSplitter Grid.Column="1" Grid.RowSpan="2" Width="4" Background="Transparent" ResizeDirection="Columns" />
+        <GridSplitter Grid.Column="1" Grid.RowSpan="2" Width="4" Background="Transparent" ResizeDirection="Columns"
+                      IsVisible="{Binding IsTreeView}" />
 
         <!-- Device summary -->
-        <ScrollViewer Grid.Column="2" Grid.Row="0">
+        <ScrollViewer Grid.Column="2" Grid.Row="0" Name="DeviceSummary" IsVisible="{Binding IsTreeView}">
           <StackPanel Margin="24,20" Spacing="10" MaxWidth="820" HorizontalAlignment="Left">
             <TextBlock Classes="heading" Margin="2,0" Text="{l:Tr Device_Header}" />
           <!-- Device -->
@@ -336,7 +495,7 @@
         </ScrollViewer>
 
       <!-- Validation -->
-        <Border Grid.Column="2" Grid.Row="1" Classes="panel" BorderThickness="0,1,0,0">
+        <Border Grid.Row="1" Classes="panel findings" Classes.table="{Binding IsTableView}" BorderThickness="0,1,0,0">
           <DockPanel MaxHeight="210">
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="18,10,16,8">
               <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Validate}"
