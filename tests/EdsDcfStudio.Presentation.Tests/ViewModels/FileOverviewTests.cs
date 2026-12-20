@@ -106,4 +106,24 @@ public sealed class FileOverviewTests
         ValueOf(device, "SimpleBootUpSlave").Should().Be("Ja");
         harness.Document.Sections.Single(s => s.Id == "Unknown:VendorExtras").Title.Should().Be("VendorExtras");
     }
+
+    [Fact]
+    public async Task Saving_a_new_device_updates_the_file_card()
+    {
+        string directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+        string saveTo = Path.Join(directory, "saved-valve.eds");
+        Directory.CreateDirectory(directory);
+        var harness = new Harness(saveTo: saveTo);
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        DocumentViewModel created = harness.Main.ActiveDocument!;
+        IReadOnlyList<FileSectionViewModel> before = created.Sections;
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        created.Sections.Should().NotBeSameAs(before);
+        ValueOf(created.Sections.Single(s => s.Id == "File"), "File name").Should().Be("saved-valve.eds");
+
+        Directory.Delete(directory, recursive: true);
+    }
 }
