@@ -28,12 +28,19 @@ public sealed record AppSettings
     /// <summary>Full paths of the files opened or saved last, most recent first.</summary>
     public IReadOnlyList<string> RecentFiles { get; init; } = [];
 
+    /// <summary>
+    /// The documents that were open when the application last closed, or <see langword="null"/>
+    /// when none were or the settings were written by a version that did not keep a session.
+    /// </summary>
+    public SessionState? Session { get; init; }
+
     // A record compares a list by reference; two settings with the same recent files are equal.
     public bool Equals(AppSettings? other)
         => other is not null
             && Language == other.Language
             && Theme == other.Theme
-            && RecentFiles.SequenceEqual(other.RecentFiles, StringComparer.Ordinal);
+            && RecentFiles.SequenceEqual(other.RecentFiles, StringComparer.Ordinal)
+            && Equals(Session, other.Session);
 
     public override int GetHashCode() => HashCode.Combine(Language, Theme, RecentFiles.Count);
 }

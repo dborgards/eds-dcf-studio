@@ -246,6 +246,9 @@
   <data name="Status_Saved" xml:space="preserve">
     <value>{0} gespeichert</value>
   </data>
+  <data name="Status_SessionSkipped" xml:space="preserve">
+    <value>Nicht zu öffnende Dateien der letzten Sitzung: {0}.</value>
+  </data>
   <data name="Status_Error_Unwritable" xml:space="preserve">
     <value>{0} konnte nicht gespeichert werden: {1}</value>
   </data>

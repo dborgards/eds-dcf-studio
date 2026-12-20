@@ -17,6 +17,42 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void A_file_that_is_locked_for_a_moment_does_not_cost_the_preferences()
+    {
+        var store = new JsonSettingsStore(FilePath);
+        store.Save(new AppSettings { Language = "de", Theme = ThemePreference.Dark, RecentFiles = ["a.eds"] });
+
+        AppSettings whileLocked;
+        using (new FileStream(FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            whileLocked = store.Load();
+        }
+
+        whileLocked.Language.Should().Be("de", "what was last read or written stands in for a read that fails");
+        store.Save(whileLocked with { RecentFiles = ["b.eds"] });
+        new JsonSettingsStore(FilePath).Load().Should().Be(new AppSettings { Language = "de", Theme = ThemePreference.Dark, RecentFiles = ["b.eds"] });
+    }
+
+    [Fact]
+    public void A_file_that_could_never_be_read_is_not_overwritten()
+    {
+        new JsonSettingsStore(FilePath).Save(new AppSettings { Language = "de" });
+        var store = new JsonSettingsStore(FilePath);
+
+        using (new FileStream(FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            store.Load().Should().Be(new AppSettings());
+        }
+
+        store.Save(new AppSettings { Language = "fr" });
+        new JsonSettingsStore(FilePath).Load().Language.Should().Be("de");
+
+        // Once it can be read, saving works again.
+        store.Save(store.Load() with { Language = "fr" });
+        new JsonSettingsStore(FilePath).Load().Language.Should().Be("fr");
+    }
+
+    [Fact]
     public void Without_a_file_the_defaults_follow_the_operating_system()
     {
         AppSettings settings = new JsonSettingsStore(FilePath).Load();
@@ -59,5 +95,58 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
         settings.Language.Should().Be("de");
         settings.RecentFiles.Should().NotBeNull().And.BeEmpty();
+    }
+
+    private static AppSettings WithSession() => new()
+    {
+        Session = new SessionState
+        {
+            Documents =
+            [
+                new SessionDocument { FilePath = "/devices/valve.eds", IsTableView = true },
+                new SessionDocument { FilePath = "/devices/node5.dcf" },
+            ],
+            ActiveFile = "/devices/node5.dcf",
+        },
+    };
+
+    [Fact]
+    public void A_saved_session_is_loaded_again()
+    {
+        new JsonSettingsStore(FilePath).Save(WithSession());
+
+        AppSettings loaded = new JsonSettingsStore(FilePath).Load();
+
+        loaded.Should().Be(WithSession());
+        loaded.Session!.Documents.Select(d => (d.FilePath, d.IsTableView)).Should().Equal(
+            ("/devices/valve.eds", true),
+            ("/devices/node5.dcf", false));
+        loaded.Session.ActiveFile.Should().Be("/devices/node5.dcf");
+    }
+
+    [Theory]
+    [InlineData("""{ "language": "de", "recentFiles": ["/a.eds"] }""")]
+    [InlineData("""{ "session": null }""")]
+    [InlineData("""{ "session": { "documents": null } }""")]
+    [InlineData("""{ "session": { "documents": [ null, { "filePath": "" } ], "activeFile": "x" } }""")]
+    public void Settings_from_an_older_version_load_without_a_session(string json)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, json);
+
+        new JsonSettingsStore(FilePath).Load().Session.Should().BeNull();
+    }
+
+    [Fact]
+    public void Settings_are_equal_when_their_sessions_are_and_differ_otherwise()
+    {
+        WithSession().Should().Be(WithSession());
+        WithSession().GetHashCode().Should().Be(WithSession().GetHashCode());
+        WithSession().Should().NotBe(new AppSettings());
+        WithSession().Should().NotBe(WithSession() with { Session = WithSession().Session! with { ActiveFile = "/devices/valve.eds" } });
+        WithSession().Should().NotBe(WithSession() with
+        {
+            Session = new SessionState { Documents = [new SessionDocument { FilePath = "/devices/valve.eds" }], ActiveFile = "/devices/node5.dcf" },
+        });
     }
 }

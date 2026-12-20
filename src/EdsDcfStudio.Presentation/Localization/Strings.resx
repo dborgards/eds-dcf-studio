@@ -308,6 +308,10 @@
     <value>Saved {0}</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="Status_SessionSkipped" xml:space="preserve">
+    <value>Files from the last session that could not be opened: {0}.</value>
+    <comment>{0} = number of files.</comment>
+  </data>
   <data name="Status_Error_Unwritable" xml:space="preserve">
     <value>{0} could not be saved: {1}</value>
     <comment>{0} = file name, {1} = reason reported by the operating system or the writer.</comment>

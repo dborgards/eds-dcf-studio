@@ -146,6 +146,12 @@ tracker and sponsoring live here. The version is also shown at the right end of 
 **Welcome.** Two tiles of equal weight — New and Open — a legend that introduces the area
 colours, and the supported formats. The whole window accepts a dropped file.
 
+**Last session.** Starting without a file brings back the tabs of the last run — same files, same
+order, the same one in front, each as tree or table as it was left. A file that has moved or
+cannot be read is skipped without a dialog; the status bar says once how many. A file handed over
+by the system ("Open with") opens after the session and stays in front. Documents that were never
+saved are not part of it, and neither is the list of recent files touched by coming back.
+
 **New.** A page, not a dialog: selectable cards for the device specifications (the specification
 number as a chip, then what kind of device, then what the template contains), vendor and product
 name, Create. Nothing is written to disk until the user saves; the document carries a "not saved"

@@ -22,6 +22,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly ISettingsStore _settingsStore;
     private readonly ILocalizer _localizer;
 
+    // True while the last session is being reopened: the session on disk stays as it was until
+    // that is done, so a half-restored one is never stored.
+    private bool _restoringSession;
+
     /// <summary>
     /// Produces the status text. Kept as a function so the text can be rendered again when the
     /// language changes instead of staying in the language it was first shown in.
@@ -63,6 +67,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         Documents.CollectionChanged += (_, _) =>
         {
+            SaveSession();
             OnPropertyChanged(nameof(HasDocuments));
             OnPropertyChanged(nameof(ShowWelcome));
         };
@@ -240,9 +245,126 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// open already. Also the entry point for drag and drop.
     /// </summary>
     /// <returns><see langword="true"/> when the file is open afterwards.</returns>
-    public async Task<bool> OpenFileAsync(string filePath)
+    public Task<bool> OpenFileAsync(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        return OpenCoreAsync(filePath, restoring: false);
+    }
+
+    /// <summary>
+    /// Opens the files of the last session again, in their tabs' order, each in the view it had,
+    /// and puts the one that was in front in front. A file that is gone or cannot be read is left
+    /// out without a message of its own; one status line says how many were. The recent files stay
+    /// as they are. Call it once, at start-up.
+    /// </summary>
+    /// <param name="startupFile">
+    /// A file named on the command line: opened after the session and left in front, or just
+    /// brought to front when the session held it already.
+    /// </param>
+    public async Task RestoreSessionAsync(string? startupFile = null)
+    {
+        SessionState? session = _settingsStore.Load().Session;
+        int skipped = 0;
+
+        if (session is { Documents.Count: > 0 })
+        {
+            _restoringSession = true;
+            try
+            {
+                DocumentViewModel? lastRestored = null;
+                foreach (SessionDocument entry in session.Documents)
+                {
+                    if (FullPathOrNull(entry.FilePath) is not { } path
+                        || !File.Exists(path)
+                        || !await OpenCoreAsync(path, restoring: true)
+                        || FindOpen(path) is not { } restored)
+                    {
+                        skipped++;
+                        continue;
+                    }
+
+                    restored.IsTableView = entry.IsTableView;
+                    lastRestored = restored;
+                }
+
+                // Only when the front tab is still the one the restore put there: the window is
+                // usable meanwhile, and what the user chose in that time wins.
+                if (!IsCreating
+                    && (ActiveDocument is null || ReferenceEquals(ActiveDocument, lastRestored))
+                    && FullPathOrNull(session.ActiveFile) is { } active
+                    && FindOpen(active) is { } inFront)
+                {
+                    Activate(inFront);
+                }
+            }
+            finally
+            {
+                _restoringSession = false;
+            }
+
+            SaveSession();
+        }
+
+        bool startupFileOpened = string.IsNullOrWhiteSpace(startupFile) || await OpenFileAsync(startupFile);
+
+        // Last, so that opening the start-up file does not replace it. When that file failed, its
+        // reason matters more: it is the one the user asked for.
+        if (skipped > 0 && startupFileOpened)
+        {
+            SetStatus(l => l.Format("Status_SessionSkipped", skipped));
+        }
+    }
+
+    // A session file can be edited by hand; a path the platform rejects is a file that is gone.
+    private static string? FullPathOrNull(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            return Path.GetFullPath(path);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Stores which files are open, which one is in front and how each is shown, so that the next
+    /// start can reopen them. Documents that were never saved are left out. Called whenever that
+    /// changes and when the application closes.
+    /// </summary>
+    public void SaveSession()
+    {
+        if (_restoringSession)
+        {
+            return;
+        }
+
+        SessionDocument[] open =
+        [
+            .. Documents
+                .Where(d => !d.IsNew && d.Document.FilePath is not null)
+                .Select(d => new SessionDocument { FilePath = Path.GetFullPath(d.Document.FilePath!), IsTableView = d.IsTableView }),
+        ];
+        string? active = ActiveDocument is { IsNew: false } front && front.Document.FilePath is { } path
+            ? Path.GetFullPath(path)
+            : null;
+        SessionState? session = open.Length == 0 ? null : new SessionState { Documents = open, ActiveFile = active };
+
+        AppSettings stored = _settingsStore.Load();
+        if (!Equals(stored.Session, session))
+        {
+            _settingsStore.Save(stored with { Session = session });
+        }
+    }
+
+    private async Task<bool> OpenCoreAsync(string filePath, bool restoring)
+    {
 
         string fullPath = Path.GetFullPath(filePath);
         if (FindOpen(fullPath) is { } open)
@@ -267,14 +389,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
 
             Show(document);
-            Remember(fullPath);
+            if (!restoring)
+            {
+                Remember(fullPath);
+            }
+
             return true;
         }
         catch (DeviceDocumentException ex)
         {
             // The documents that are open stay as they are: a failed open must not cost the user
-            // what they were looking at.
-            ReportFailure(ex, fileName);
+            // what they were looking at. A file of the last session that fails is only counted.
+            if (!restoring)
+            {
+                ReportFailure(ex, fileName);
+            }
+
             return false;
         }
         finally
@@ -322,6 +452,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             SaveCommand.NotifyCanExecuteChanged();
             Remember(fullPath);
             SetStatus(l => l.Format("Status_Saved", saved.FileName));
+            SaveSession();
         }
         catch (DeviceDocumentException ex)
         {
@@ -389,6 +520,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     partial void OnActiveDocumentChanged(DocumentViewModel? value)
     {
+        SaveSession();
         if (value is null)
         {
             return;
@@ -411,6 +543,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard);
         opened.RevealRequested += (_, entry) => RevealRequested?.Invoke(this, entry);
+        opened.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(DocumentViewModel.IsTableView))
+            {
+                SaveSession();
+            }
+        };
         Documents.Add(opened);
         Activate(opened);
     }

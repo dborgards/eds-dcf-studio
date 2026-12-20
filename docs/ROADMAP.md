@@ -67,7 +67,8 @@ The shell and navigation of the [target design](design/README.md) arrive here.
 
 - [x] Application shell from the design: document tabs, inspector, status bar
 - [x] Several documents open at once; recent files
-- [ ] Activity rail, once there is a second view to switch to; reopen the last session
+- [x] Reopen the last session: open files, the one in front and tree or table per file
+- [ ] Activity rail, once there is a second view to switch to
 - [x] Object table as an alternative to the tree: sortable columns, multi-column filter
 - [x] Filters: access type, PDO-mappable, object type, "has a configured value", area
 - [x] Every section of the file is visible: `FileInfo`, `DeviceInfo` (incl. baud rates and boot-up

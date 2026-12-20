@@ -246,6 +246,9 @@
   <data name="Status_Saved" xml:space="preserve">
     <value>{0} 저장됨</value>
   </data>
+  <data name="Status_SessionSkipped" xml:space="preserve">
+    <value>지난 세션의 파일 {0}개를 열 수 없습니다.</value>
+  </data>
   <data name="Status_Error_Unwritable" xml:space="preserve">
     <value>{0}을(를) 저장할 수 없습니다: {1}</value>
   </data>
