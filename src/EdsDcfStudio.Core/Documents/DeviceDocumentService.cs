@@ -146,8 +146,14 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
 
         try
         {
-            // Only a new document gets here, and a new document is an EDS.
-            return CanOpenFile.Eds.WriteToString(dataSheet);
+            // A new document, which is an EDS, or one that was saved and could not be read back:
+            // the text in the format the document has.
+            return document.Format switch
+            {
+                DeviceDescriptionFormat.Eds => CanOpenFile.Eds.WriteToString(dataSheet),
+                DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.WriteToString(dataSheet),
+                _ => null,
+            };
         }
         catch (Exception ex) when (ex is WriteException or ModelValidationException)
         {

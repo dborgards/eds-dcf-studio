@@ -199,6 +199,17 @@ public sealed class DeviceDocumentServiceTests
     }
 
     [Fact]
+    public void A_document_without_file_text_is_rendered_in_its_own_format()
+    {
+        DeviceDocument template = _service.CreateFromTemplate(DeviceTemplates.Generic, new NewDeviceOptions("Vendor", "Product"));
+
+        // What a save leaves behind when the written file could not be read back.
+        var xdd = DeviceDocument.ForDataSheet("device.xdd", DeviceDescriptionFormat.Xdd, template.DataSheet!);
+
+        _service.GetSourceText(xdd).Should().StartWith("<").And.NotContain("[FileInfo]");
+    }
+
+    [Fact]
     public void A_new_document_has_no_file_text_but_can_be_rendered_without_side_effects()
     {
         DeviceDocument document = _service.CreateFromTemplate(DeviceTemplates.Generic, new NewDeviceOptions("Vendor", "Product"));
