@@ -1,0 +1,79 @@
+using EdsDcfNet.Models;
+
+namespace EdsDcfStudio.Core.Documents;
+
+/// <summary>
+/// A device description opened in the studio: the EdsDcfNet model plus where it came from.
+/// </summary>
+/// <remarks>
+/// The EdsDcfNet model types are the studio's domain model; they are not mapped into a parallel
+/// type hierarchy (docs/decisions/0003-edsdcfnet-as-domain-model.md). Exactly one of
+/// <see cref="DataSheet"/> and <see cref="Configuration"/> is set.
+/// </remarks>
+public sealed class DeviceDocument
+{
+    private DeviceDocument(string? filePath, string fileName, DeviceDescriptionFormat format)
+    {
+        FilePath = filePath;
+        FileName = fileName;
+        Format = format;
+    }
+
+    /// <summary>Creates a document for a device type description (EDS, XDD) read from a file.</summary>
+    public static DeviceDocument ForDataSheet(string filePath, DeviceDescriptionFormat format, ElectronicDataSheet dataSheet)
+    {
+        ArgumentNullException.ThrowIfNull(filePath);
+        ArgumentNullException.ThrowIfNull(dataSheet);
+        return new DeviceDocument(filePath, Path.GetFileName(filePath), format) { DataSheet = dataSheet };
+    }
+
+    /// <summary>Creates a document for a configured node (DCF, XDC) read from a file.</summary>
+    public static DeviceDocument ForConfiguration(string filePath, DeviceDescriptionFormat format, DeviceConfigurationFile configuration)
+    {
+        ArgumentNullException.ThrowIfNull(filePath);
+        ArgumentNullException.ThrowIfNull(configuration);
+        return new DeviceDocument(filePath, Path.GetFileName(filePath), format) { Configuration = configuration };
+    }
+
+    /// <summary>Creates a document that exists in memory only and has not been saved yet.</summary>
+    /// <param name="suggestedFileName">The name offered when the document is saved for the first time.</param>
+    public static DeviceDocument ForNewDataSheet(string suggestedFileName, ElectronicDataSheet dataSheet)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(suggestedFileName);
+        ArgumentNullException.ThrowIfNull(dataSheet);
+        return new DeviceDocument(null, suggestedFileName, DeviceDescriptionFormat.Eds) { DataSheet = dataSheet };
+    }
+
+    /// <summary>
+    /// Full path of the file the document was read from or saved to; <see langword="null"/> for a
+    /// new document that has never been saved.
+    /// </summary>
+    public string? FilePath { get; }
+
+    /// <summary>File name without directory; for a new document, the suggested name.</summary>
+    public string FileName { get; }
+
+    /// <summary><see langword="true"/> until the document has been saved for the first time.</summary>
+    public bool IsNew => FilePath is null;
+
+    /// <summary>The format the file was read as, or will be written as by default.</summary>
+    public DeviceDescriptionFormat Format { get; }
+
+    /// <summary>The model when the document is an EDS or XDD; otherwise <see langword="null"/>.</summary>
+    public ElectronicDataSheet? DataSheet { get; private init; }
+
+    /// <summary>The model when the document is a DCF or XDC; otherwise <see langword="null"/>.</summary>
+    public DeviceConfigurationFile? Configuration { get; private init; }
+
+    /// <summary>The <c>[FileInfo]</c> section.</summary>
+    public EdsFileInfo FileInfo => DataSheet?.FileInfo ?? Configuration!.FileInfo;
+
+    /// <summary>The <c>[DeviceInfo]</c> section.</summary>
+    public DeviceInfo DeviceInfo => DataSheet?.DeviceInfo ?? Configuration!.DeviceInfo;
+
+    /// <summary>The object dictionary.</summary>
+    public EdsDcfNet.Models.ObjectDictionary ObjectDictionary => DataSheet?.ObjectDictionary ?? Configuration!.ObjectDictionary;
+
+    /// <summary>The <c>[DeviceComissioning]</c> section; only configurations have one.</summary>
+    public DeviceCommissioning? Commissioning => Configuration?.DeviceCommissioning;
+}

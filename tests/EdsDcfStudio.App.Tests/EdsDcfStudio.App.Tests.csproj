@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EdsDcfStudio.App\EdsDcfStudio.App.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- One set of sample files for all test projects; it lives with the Core tests. -->
+    <None Include="..\EdsDcfStudio.Core.Tests\TestData\**" LinkBase="TestData" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

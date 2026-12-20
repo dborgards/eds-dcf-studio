@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App_Title" xml:space="preserve">
+    <value>EdsDcf Studio</value>
+    <comment>Product name. Do not translate.</comment>
+  </data>
+  <data name="Action_Open" xml:space="preserve">
+    <value>Open…</value>
+    <comment>Toolbar button.</comment>
+  </data>
+  <data name="Action_Validate" xml:space="preserve">
+    <value>Validate</value>
+    <comment>Toolbar button: run the CiA 306/311 checks.</comment>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Search by index or name</value>
+    <comment>Watermark of the object search box.</comment>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+    <comment>Label of the language selector.</comment>
+  </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Theme</value>
+    <comment>Label of the theme selector.</comment>
+  </data>
+  <data name="Language_System" xml:space="preserve">
+    <value>System default</value>
+    <comment>Language option: follow the operating system.</comment>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>System</value>
+    <comment>Theme option: follow the operating system.</comment>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Light</value>
+    <comment>Theme option.</comment>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Dark</value>
+    <comment>Theme option.</comment>
+  </data>
+  <data name="Welcome_Title" xml:space="preserve">
+    <value>Open or create a device description</value>
+    <comment>Headline of the empty state.</comment>
+  </data>
+  <data name="Welcome_Text" xml:space="preserve">
+    <value>Drop an EDS, DCF, XDD or XDC file here, or pick one from disk.</value>
+    <comment>Body of the empty state.</comment>
+  </data>
+  <data name="Welcome_Open" xml:space="preserve">
+    <value>Open file…</value>
+    <comment>Primary button of the empty state.</comment>
+  </data>
+  <data name="Welcome_Hint" xml:space="preserve">
+    <value>Supports CiA 306 (EDS, DCF) and CiA 311 (XDD, XDC)</value>
+    <comment>Small print of the empty state. CiA numbers and format names stay as they are.</comment>
+  </data>
+  <data name="Tree_Header" xml:space="preserve">
+    <value>Object dictionary</value>
+    <comment>Header of the object tree.</comment>
+  </data>
+  <data name="Tree_Empty" xml:space="preserve">
+    <value>No objects match the search.</value>
+    <comment>Shown when the search filters out every object.</comment>
+  </data>
+  <data name="Area_DataTypes" xml:space="preserve">
+    <value>Data types</value>
+    <comment>Object area 0x0001-0x0FFF.</comment>
+  </data>
+  <data name="Area_Communication" xml:space="preserve">
+    <value>Communication profile</value>
+    <comment>Object area 0x1000-0x1FFF.</comment>
+  </data>
+  <data name="Area_Manufacturer" xml:space="preserve">
+    <value>Manufacturer-specific</value>
+    <comment>Object area 0x2000-0x5FFF.</comment>
+  </data>
+  <data name="Area_DeviceProfile" xml:space="preserve">
+    <value>Device profile</value>
+    <comment>Object area 0x6000-0x9FFF.</comment>
+  </data>
+  <data name="Area_Other" xml:space="preserve">
+    <value>Other</value>
+    <comment>Object area 0xA000-0xFFFF.</comment>
+  </data>
+  <data name="Detail_Empty" xml:space="preserve">
+    <value>Select an object to see its details.</value>
+    <comment>Detail pane while nothing is selected.</comment>
+  </data>
+  <data name="Detail_Index" xml:space="preserve">
+    <value>Index</value>
+  </data>
+  <data name="Detail_SubIndex" xml:space="preserve">
+    <value>Sub-index</value>
+  </data>
+  <data name="Detail_Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>CiA 306 ParameterName.</comment>
+  </data>
+  <data name="Detail_ObjectType" xml:space="preserve">
+    <value>Object type</value>
+  </data>
+  <data name="Detail_DataType" xml:space="preserve">
+    <value>Data type</value>
+  </data>
+  <data name="Detail_Access" xml:space="preserve">
+    <value>Access</value>
+    <comment>CiA 306 AccessType.</comment>
+  </data>
+  <data name="Detail_DefaultValue" xml:space="preserve">
+    <value>Default value</value>
+  </data>
+  <data name="Detail_LowLimit" xml:space="preserve">
+    <value>Low limit</value>
+  </data>
+  <data name="Detail_HighLimit" xml:space="preserve">
+    <value>High limit</value>
+  </data>
+  <data name="Detail_PdoMapping" xml:space="preserve">
+    <value>PDO mapping</value>
+  </data>
+  <data name="Detail_Value" xml:space="preserve">
+    <value>Configured value</value>
+    <comment>CiA 306 ParameterValue of a DCF/XDC.</comment>
+  </data>
+  <data name="Device_Vendor" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="Device_Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Device_Revision" xml:space="preserve">
+    <value>Revision</value>
+  </data>
+  <data name="Device_OrderCode" xml:space="preserve">
+    <value>Order code</value>
+  </data>
+  <data name="Device_NodeId" xml:space="preserve">
+    <value>Node-ID</value>
+  </data>
+  <data name="Device_BitRate" xml:space="preserve">
+    <value>Bit rate</value>
+  </data>
+  <data name="Issues_Header" xml:space="preserve">
+    <value>Validation</value>
+    <comment>Header of the validation pane.</comment>
+  </data>
+  <data name="Issues_None" xml:space="preserve">
+    <value>No issues found.</value>
+  </data>
+  <data name="Issues_Summary" xml:space="preserve">
+    <value>{0} errors, {1} warnings</value>
+    <comment>{0} = number of errors, {1} = number of warnings.</comment>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Ready</value>
+    <comment>Status bar while no file is open.</comment>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>Opening {0}…</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_Loaded" xml:space="preserve">
+    <value>{0} · {1} objects</value>
+    <comment>{0} = file name, {1} = number of objects.</comment>
+  </data>
+  <data name="Status_Error_UnsupportedFormat" xml:space="preserve">
+    <value>{0} is not a supported file type. Open an EDS, DCF, XDD or XDC file.</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_Error_Unreadable" xml:space="preserve">
+    <value>{0} could not be read: {1}</value>
+    <comment>{0} = file name, {1} = reason reported by the operating system.</comment>
+  </data>
+  <data name="Status_Error_Malformed" xml:space="preserve">
+    <value>{0} is not a valid device description: {1}</value>
+    <comment>{0} = file name, {1} = reason reported by the parser (English).</comment>
+  </data>
+  <data name="FileDialog_Title" xml:space="preserve">
+    <value>Open device description</value>
+    <comment>Title of the open-file dialog.</comment>
+  </data>
+  <data name="FileDialog_Filter" xml:space="preserve">
+    <value>CANopen device descriptions</value>
+    <comment>Name of the file type filter in the open-file dialog.</comment>
+  </data>
+  <data name="Action_New" xml:space="preserve">
+    <value>New…</value>
+    <comment>Toolbar and welcome button: start a new device description.</comment>
+  </data>
+  <data name="Action_Save" xml:space="preserve">
+    <value>Save…</value>
+    <comment>Toolbar button: save a new device description for the first time.</comment>
+  </data>
+  <data name="Action_About" xml:space="preserve">
+    <value>About</value>
+    <comment>Tooltip of the info button.</comment>
+  </data>
+  <data name="New_Title" xml:space="preserve">
+    <value>New device description</value>
+    <comment>Headline of the New page.</comment>
+  </data>
+  <data name="New_Text" xml:space="preserve">
+    <value>Start from a device specification. You get a valid file with the objects it requires.</value>
+    <comment>Body of the New page. 'Device specification' means a CiA profile such as CiA 401, 402 or 408.</comment>
+  </data>
+  <data name="New_Template" xml:space="preserve">
+    <value>Based on</value>
+    <comment>Label above the list of templates.</comment>
+  </data>
+  <data name="New_VendorName" xml:space="preserve">
+    <value>Vendor name</value>
+    <comment>Input label (CiA 306 VendorName).</comment>
+  </data>
+  <data name="New_ProductName" xml:space="preserve">
+    <value>Product name</value>
+    <comment>Input label (CiA 306 ProductName).</comment>
+  </data>
+  <data name="New_Create" xml:space="preserve">
+    <value>Create</value>
+    <comment>Primary button of the New page.</comment>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Template_cia301_Title" xml:space="preserve">
+    <value>Generic device</value>
+    <comment>Template name.</comment>
+  </data>
+  <data name="Template_cia301_Text" xml:space="preserve">
+    <value>The objects every CANopen device has</value>
+    <comment>Template description.</comment>
+  </data>
+  <data name="Template_cia401_Title" xml:space="preserve">
+    <value>I/O module</value>
+    <comment>Template name.</comment>
+  </data>
+  <data name="Template_cia401_Text" xml:space="preserve">
+    <value>Digital inputs with a TPDO</value>
+    <comment>Template description. 'TPDO' stays as it is.</comment>
+  </data>
+  <data name="Template_cia402_Title" xml:space="preserve">
+    <value>Drive</value>
+    <comment>Template name.</comment>
+  </data>
+  <data name="Template_cia402_Text" xml:space="preserve">
+    <value>Profile position mode, one RPDO and one TPDO</value>
+    <comment>Template description. 'RPDO' and 'TPDO' stay as they are; 'profile position mode' is a CiA 402 term.</comment>
+  </data>
+  <data name="Template_cia408_Title" xml:space="preserve">
+    <value>Hydraulic valve</value>
+    <comment>Template name.</comment>
+  </data>
+  <data name="Template_cia408_Text" xml:space="preserve">
+    <value>Proportional valve with spool position setpoint</value>
+    <comment>Template description.</comment>
+  </data>
+  <data name="Status_Created" xml:space="preserve">
+    <value>{0} created from “{1}”. Save it to keep it.</value>
+    <comment>{0} = suggested file name, {1} = template name.</comment>
+  </data>
+  <data name="Status_Saved" xml:space="preserve">
+    <value>Saved {0}</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_Error_Unwritable" xml:space="preserve">
+    <value>{0} could not be saved: {1}</value>
+    <comment>{0} = file name, {1} = reason reported by the operating system or the writer.</comment>
+  </data>
+  <data name="Document_Unsaved" xml:space="preserve">
+    <value>not saved</value>
+    <comment>Badge beside the name of a document that has never been saved.</comment>
+  </data>
+  <data name="SaveDialog_Title" xml:space="preserve">
+    <value>Save device description</value>
+    <comment>Title of the save-file dialog.</comment>
+  </data>
+  <data name="About_Tagline" xml:space="preserve">
+    <value>CANopen device descriptions, made readable.</value>
+    <comment>One-line description of the product in the About panel and on the welcome page.</comment>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="About_Commit" xml:space="preserve">
+    <value>Commit</value>
+    <comment>The git commit the build was made from.</comment>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Runtime</value>
+    <comment>The .NET runtime version.</comment>
+  </data>
+  <data name="About_Platform" xml:space="preserve">
+    <value>Platform</value>
+    <comment>Operating system and CPU architecture.</comment>
+  </data>
+  <data name="About_Unknown" xml:space="preserve">
+    <value>unknown</value>
+    <comment>Shown when a build did not record its commit.</comment>
+  </data>
+  <data name="About_Copy" xml:space="preserve">
+    <value>Copy details</value>
+    <comment>Button: copy version details to the clipboard for a bug report.</comment>
+  </data>
+  <data name="About_Source" xml:space="preserve">
+    <value>Source code</value>
+    <comment>Link to the GitHub repository.</comment>
+  </data>
+  <data name="About_ReportIssue" xml:space="preserve">
+    <value>Report an issue</value>
+    <comment>Link to the issue tracker.</comment>
+  </data>
+  <data name="About_Sponsor" xml:space="preserve">
+    <value>Sponsor</value>
+    <comment>Link to GitHub Sponsors.</comment>
+  </data>
+  <data name="About_SponsorText" xml:space="preserve">
+    <value>EdsDcf Studio is free and open source. Sponsoring keeps it that way.</value>
+    <comment>Sentence beside the sponsor link.</comment>
+  </data>
+  <data name="About_License" xml:space="preserve">
+    <value>MIT License · © 2026 Dietmar Borgards</value>
+    <comment>Licence line. Do not translate.</comment>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>About EdsDcf Studio</value>
+    <comment>The first entry of the application menu on macOS. Opens the About panel.</comment>
+  </data>
+</root>

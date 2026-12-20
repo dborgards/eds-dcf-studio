@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EdsDcfStudio.App/EdsDcfStudio.App.csproj" />
+    <Project Path="src/EdsDcfStudio.Core/EdsDcfStudio.Core.csproj" />
+    <Project Path="src/EdsDcfStudio.Presentation/EdsDcfStudio.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EdsDcfStudio.App.Tests/EdsDcfStudio.App.Tests.csproj" />
+    <Project Path="tests/EdsDcfStudio.Core.Tests/EdsDcfStudio.Core.Tests.csproj" />
+    <Project Path="tests/EdsDcfStudio.Presentation.Tests/EdsDcfStudio.Presentation.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+</Solution>

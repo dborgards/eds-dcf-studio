@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App_Title" xml:space="preserve">
+    <value>EdsDcf Studio</value>
+  </data>
+  <data name="Action_Open" xml:space="preserve">
+    <value>開く…</value>
+  </data>
+  <data name="Action_Validate" xml:space="preserve">
+    <value>検証</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>インデックスまたは名前で検索</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="Language_System" xml:space="preserve">
+    <value>システムの既定</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
+  <data name="Welcome_Title" xml:space="preserve">
+    <value>デバイス記述ファイルを開く、または作成する</value>
+  </data>
+  <data name="Welcome_Text" xml:space="preserve">
+    <value>EDS、DCF、XDD、XDC ファイルをここにドロップするか、ディスクから選択してください。</value>
+  </data>
+  <data name="Welcome_Open" xml:space="preserve">
+    <value>ファイルを開く…</value>
+  </data>
+  <data name="Welcome_Hint" xml:space="preserve">
+    <value>CiA 306（EDS、DCF）および CiA 311（XDD、XDC）に対応</value>
+  </data>
+  <data name="Tree_Header" xml:space="preserve">
+    <value>オブジェクトディクショナリ</value>
+  </data>
+  <data name="Tree_Empty" xml:space="preserve">
+    <value>検索に一致するオブジェクトはありません。</value>
+  </data>
+  <data name="Area_DataTypes" xml:space="preserve">
+    <value>データ型</value>
+  </data>
+  <data name="Area_Communication" xml:space="preserve">
+    <value>通信プロファイル</value>
+  </data>
+  <data name="Area_Manufacturer" xml:space="preserve">
+    <value>メーカー固有</value>
+  </data>
+  <data name="Area_DeviceProfile" xml:space="preserve">
+    <value>デバイスプロファイル</value>
+  </data>
+  <data name="Area_Other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="Detail_Empty" xml:space="preserve">
+    <value>オブジェクトを選択すると詳細が表示されます。</value>
+  </data>
+  <data name="Detail_Index" xml:space="preserve">
+    <value>インデックス</value>
+  </data>
+  <data name="Detail_SubIndex" xml:space="preserve">
+    <value>サブインデックス</value>
+  </data>
+  <data name="Detail_Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Detail_ObjectType" xml:space="preserve">
+    <value>オブジェクトタイプ</value>
+  </data>
+  <data name="Detail_DataType" xml:space="preserve">
+    <value>データ型</value>
+  </data>
+  <data name="Detail_Access" xml:space="preserve">
+    <value>アクセス</value>
+  </data>
+  <data name="Detail_DefaultValue" xml:space="preserve">
+    <value>既定値</value>
+  </data>
+  <data name="Detail_LowLimit" xml:space="preserve">
+    <value>下限</value>
+  </data>
+  <data name="Detail_HighLimit" xml:space="preserve">
+    <value>上限</value>
+  </data>
+  <data name="Detail_PdoMapping" xml:space="preserve">
+    <value>PDO マッピング</value>
+  </data>
+  <data name="Detail_Value" xml:space="preserve">
+    <value>設定値</value>
+  </data>
+  <data name="Device_Vendor" xml:space="preserve">
+    <value>ベンダー</value>
+  </data>
+  <data name="Device_Product" xml:space="preserve">
+    <value>製品</value>
+  </data>
+  <data name="Device_Revision" xml:space="preserve">
+    <value>リビジョン</value>
+  </data>
+  <data name="Device_OrderCode" xml:space="preserve">
+    <value>オーダーコード</value>
+  </data>
+  <data name="Device_NodeId" xml:space="preserve">
+    <value>ノード ID</value>
+  </data>
+  <data name="Device_BitRate" xml:space="preserve">
+    <value>ビットレート</value>
+  </data>
+  <data name="Issues_Header" xml:space="preserve">
+    <value>検証</value>
+  </data>
+  <data name="Issues_None" xml:space="preserve">
+    <value>問題は見つかりませんでした。</value>
+  </data>
+  <data name="Issues_Summary" xml:space="preserve">
+    <value>エラー {0} 件、警告 {1} 件</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>準備完了</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>{0} を開いています…</value>
+  </data>
+  <data name="Status_Loaded" xml:space="preserve">
+    <value>{0} · オブジェクト {1} 件</value>
+  </data>
+  <data name="Status_Error_UnsupportedFormat" xml:space="preserve">
+    <value>{0} はサポートされていないファイル形式です。EDS、DCF、XDD、XDC ファイルを開いてください。</value>
+  </data>
+  <data name="Status_Error_Unreadable" xml:space="preserve">
+    <value>{0} を読み込めませんでした: {1}</value>
+  </data>
+  <data name="Status_Error_Malformed" xml:space="preserve">
+    <value>{0} は有効なデバイス記述ファイルではありません: {1}</value>
+  </data>
+  <data name="FileDialog_Title" xml:space="preserve">
+    <value>デバイス記述ファイルを開く</value>
+  </data>
+  <data name="FileDialog_Filter" xml:space="preserve">
+    <value>CANopen デバイス記述ファイル</value>
+  </data>
+  <data name="Action_New" xml:space="preserve">
+    <value>新規作成…</value>
+  </data>
+  <data name="Action_Save" xml:space="preserve">
+    <value>保存…</value>
+  </data>
+  <data name="Action_About" xml:space="preserve">
+    <value>バージョン情報</value>
+  </data>
+  <data name="New_Title" xml:space="preserve">
+    <value>新しいデバイス記述ファイル</value>
+  </data>
+  <data name="New_Text" xml:space="preserve">
+    <value>デバイス仕様をもとに作成します。仕様が要求するオブジェクトを含む有効なファイルが得られます。</value>
+  </data>
+  <data name="New_Template" xml:space="preserve">
+    <value>ベース</value>
+  </data>
+  <data name="New_VendorName" xml:space="preserve">
+    <value>ベンダー名</value>
+  </data>
+  <data name="New_ProductName" xml:space="preserve">
+    <value>製品名</value>
+  </data>
+  <data name="New_Create" xml:space="preserve">
+    <value>作成</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Template_cia301_Title" xml:space="preserve">
+    <value>汎用デバイス</value>
+  </data>
+  <data name="Template_cia301_Text" xml:space="preserve">
+    <value>すべての CANopen デバイスが持つオブジェクト</value>
+  </data>
+  <data name="Template_cia401_Title" xml:space="preserve">
+    <value>I/O モジュール</value>
+  </data>
+  <data name="Template_cia401_Text" xml:space="preserve">
+    <value>TPDO 付きデジタル入力</value>
+  </data>
+  <data name="Template_cia402_Title" xml:space="preserve">
+    <value>ドライブ</value>
+  </data>
+  <data name="Template_cia402_Text" xml:space="preserve">
+    <value>プロファイル位置モード、RPDO と TPDO を各 1 つ</value>
+  </data>
+  <data name="Template_cia408_Title" xml:space="preserve">
+    <value>油圧バルブ</value>
+  </data>
+  <data name="Template_cia408_Text" xml:space="preserve">
+    <value>スプール位置指令値を持つ比例弁</value>
+  </data>
+  <data name="Status_Created" xml:space="preserve">
+    <value>「{1}」から {0} を作成しました。保存すると保持されます。</value>
+  </data>
+  <data name="Status_Saved" xml:space="preserve">
+    <value>{0} を保存しました</value>
+  </data>
+  <data name="Status_Error_Unwritable" xml:space="preserve">
+    <value>{0} を保存できませんでした: {1}</value>
+  </data>
+  <data name="Document_Unsaved" xml:space="preserve">
+    <value>未保存</value>
+  </data>
+  <data name="SaveDialog_Title" xml:space="preserve">
+    <value>デバイス記述ファイルを保存</value>
+  </data>
+  <data name="About_Tagline" xml:space="preserve">
+    <value>CANopen デバイス記述ファイルを読みやすく。</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="About_Commit" xml:space="preserve">
+    <value>コミット</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>ランタイム</value>
+  </data>
+  <data name="About_Platform" xml:space="preserve">
+    <value>プラットフォーム</value>
+  </data>
+  <data name="About_Unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="About_Copy" xml:space="preserve">
+    <value>詳細をコピー</value>
+  </data>
+  <data name="About_Source" xml:space="preserve">
+    <value>ソースコード</value>
+  </data>
+  <data name="About_ReportIssue" xml:space="preserve">
+    <value>問題を報告</value>
+  </data>
+  <data name="About_Sponsor" xml:space="preserve">
+    <value>スポンサー</value>
+  </data>
+  <data name="About_SponsorText" xml:space="preserve">
+    <value>EdsDcf Studio は無料のオープンソースです。スポンサーシップがその継続を支えます。</value>
+  </data>
+  <data name="About_License" xml:space="preserve">
+    <value>MIT License · © 2026 Dietmar Borgards</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>EdsDcf Studio について</value>
+  </data>
+</root>

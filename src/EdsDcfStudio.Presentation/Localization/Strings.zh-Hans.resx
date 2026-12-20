@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App_Title" xml:space="preserve">
+    <value>EdsDcf Studio</value>
+  </data>
+  <data name="Action_Open" xml:space="preserve">
+    <value>打开…</value>
+  </data>
+  <data name="Action_Validate" xml:space="preserve">
+    <value>验证</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>按索引或名称搜索</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Language_System" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="Welcome_Title" xml:space="preserve">
+    <value>打开或新建设备描述文件</value>
+  </data>
+  <data name="Welcome_Text" xml:space="preserve">
+    <value>将 EDS、DCF、XDD 或 XDC 文件拖放到此处，或从磁盘中选择。</value>
+  </data>
+  <data name="Welcome_Open" xml:space="preserve">
+    <value>打开文件…</value>
+  </data>
+  <data name="Welcome_Hint" xml:space="preserve">
+    <value>支持 CiA 306（EDS、DCF）和 CiA 311（XDD、XDC）</value>
+  </data>
+  <data name="Tree_Header" xml:space="preserve">
+    <value>对象字典</value>
+  </data>
+  <data name="Tree_Empty" xml:space="preserve">
+    <value>没有与搜索匹配的对象。</value>
+  </data>
+  <data name="Area_DataTypes" xml:space="preserve">
+    <value>数据类型</value>
+  </data>
+  <data name="Area_Communication" xml:space="preserve">
+    <value>通信子协议</value>
+  </data>
+  <data name="Area_Manufacturer" xml:space="preserve">
+    <value>制造商特定</value>
+  </data>
+  <data name="Area_DeviceProfile" xml:space="preserve">
+    <value>设备子协议</value>
+  </data>
+  <data name="Area_Other" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="Detail_Empty" xml:space="preserve">
+    <value>选择一个对象以查看其详细信息。</value>
+  </data>
+  <data name="Detail_Index" xml:space="preserve">
+    <value>索引</value>
+  </data>
+  <data name="Detail_SubIndex" xml:space="preserve">
+    <value>子索引</value>
+  </data>
+  <data name="Detail_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Detail_ObjectType" xml:space="preserve">
+    <value>对象类型</value>
+  </data>
+  <data name="Detail_DataType" xml:space="preserve">
+    <value>数据类型</value>
+  </data>
+  <data name="Detail_Access" xml:space="preserve">
+    <value>访问权限</value>
+  </data>
+  <data name="Detail_DefaultValue" xml:space="preserve">
+    <value>默认值</value>
+  </data>
+  <data name="Detail_LowLimit" xml:space="preserve">
+    <value>下限</value>
+  </data>
+  <data name="Detail_HighLimit" xml:space="preserve">
+    <value>上限</value>
+  </data>
+  <data name="Detail_PdoMapping" xml:space="preserve">
+    <value>PDO 映射</value>
+  </data>
+  <data name="Detail_Value" xml:space="preserve">
+    <value>配置值</value>
+  </data>
+  <data name="Device_Vendor" xml:space="preserve">
+    <value>制造商</value>
+  </data>
+  <data name="Device_Product" xml:space="preserve">
+    <value>产品</value>
+  </data>
+  <data name="Device_Revision" xml:space="preserve">
+    <value>修订号</value>
+  </data>
+  <data name="Device_OrderCode" xml:space="preserve">
+    <value>订货号</value>
+  </data>
+  <data name="Device_NodeId" xml:space="preserve">
+    <value>节点 ID</value>
+  </data>
+  <data name="Device_BitRate" xml:space="preserve">
+    <value>比特率</value>
+  </data>
+  <data name="Issues_Header" xml:space="preserve">
+    <value>验证</value>
+  </data>
+  <data name="Issues_None" xml:space="preserve">
+    <value>未发现问题。</value>
+  </data>
+  <data name="Issues_Summary" xml:space="preserve">
+    <value>{0} 个错误，{1} 个警告</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>就绪</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>正在打开 {0}…</value>
+  </data>
+  <data name="Status_Loaded" xml:space="preserve">
+    <value>{0} · {1} 个对象</value>
+  </data>
+  <data name="Status_Error_UnsupportedFormat" xml:space="preserve">
+    <value>{0} 不是受支持的文件类型。请打开 EDS、DCF、XDD 或 XDC 文件。</value>
+  </data>
+  <data name="Status_Error_Unreadable" xml:space="preserve">
+    <value>无法读取 {0}：{1}</value>
+  </data>
+  <data name="Status_Error_Malformed" xml:space="preserve">
+    <value>{0} 不是有效的设备描述文件：{1}</value>
+  </data>
+  <data name="FileDialog_Title" xml:space="preserve">
+    <value>打开设备描述文件</value>
+  </data>
+  <data name="FileDialog_Filter" xml:space="preserve">
+    <value>CANopen 设备描述文件</value>
+  </data>
+  <data name="Action_New" xml:space="preserve">
+    <value>新建…</value>
+  </data>
+  <data name="Action_Save" xml:space="preserve">
+    <value>保存…</value>
+  </data>
+  <data name="Action_About" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="New_Title" xml:space="preserve">
+    <value>新建设备描述文件</value>
+  </data>
+  <data name="New_Text" xml:space="preserve">
+    <value>基于设备规范开始。您将获得一个包含其所需对象的有效文件。</value>
+  </data>
+  <data name="New_Template" xml:space="preserve">
+    <value>基于</value>
+  </data>
+  <data name="New_VendorName" xml:space="preserve">
+    <value>制造商名称</value>
+  </data>
+  <data name="New_ProductName" xml:space="preserve">
+    <value>产品名称</value>
+  </data>
+  <data name="New_Create" xml:space="preserve">
+    <value>创建</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Template_cia301_Title" xml:space="preserve">
+    <value>通用设备</value>
+  </data>
+  <data name="Template_cia301_Text" xml:space="preserve">
+    <value>每个 CANopen 设备都具有的对象</value>
+  </data>
+  <data name="Template_cia401_Title" xml:space="preserve">
+    <value>I/O 模块</value>
+  </data>
+  <data name="Template_cia401_Text" xml:space="preserve">
+    <value>带一个 TPDO 的数字输入</value>
+  </data>
+  <data name="Template_cia402_Title" xml:space="preserve">
+    <value>驱动器</value>
+  </data>
+  <data name="Template_cia402_Text" xml:space="preserve">
+    <value>轮廓位置模式，一个 RPDO 和一个 TPDO</value>
+  </data>
+  <data name="Template_cia408_Title" xml:space="preserve">
+    <value>液压阀</value>
+  </data>
+  <data name="Template_cia408_Text" xml:space="preserve">
+    <value>带阀芯位置设定值的比例阀</value>
+  </data>
+  <data name="Status_Created" xml:space="preserve">
+    <value>已基于“{1}”创建 {0}。请保存以保留。</value>
+  </data>
+  <data name="Status_Saved" xml:space="preserve">
+    <value>已保存 {0}</value>
+  </data>
+  <data name="Status_Error_Unwritable" xml:space="preserve">
+    <value>无法保存 {0}：{1}</value>
+  </data>
+  <data name="Document_Unsaved" xml:space="preserve">
+    <value>未保存</value>
+  </data>
+  <data name="SaveDialog_Title" xml:space="preserve">
+    <value>保存设备描述文件</value>
+  </data>
+  <data name="About_Tagline" xml:space="preserve">
+    <value>让 CANopen 设备描述文件一目了然。</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="About_Commit" xml:space="preserve">
+    <value>提交</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>运行时</value>
+  </data>
+  <data name="About_Platform" xml:space="preserve">
+    <value>平台</value>
+  </data>
+  <data name="About_Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="About_Copy" xml:space="preserve">
+    <value>复制详细信息</value>
+  </data>
+  <data name="About_Source" xml:space="preserve">
+    <value>源代码</value>
+  </data>
+  <data name="About_ReportIssue" xml:space="preserve">
+    <value>报告问题</value>
+  </data>
+  <data name="About_Sponsor" xml:space="preserve">
+    <value>赞助</value>
+  </data>
+  <data name="About_SponsorText" xml:space="preserve">
+    <value>EdsDcf Studio 是免费的开源软件。您的赞助有助于它保持如此。</value>
+  </data>
+  <data name="About_License" xml:space="preserve">
+    <value>MIT License · © 2026 Dietmar Borgards</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>关于 EdsDcf Studio</value>
+  </data>
+</root>

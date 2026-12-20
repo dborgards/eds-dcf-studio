@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Application core: documents, file I/O through EdsDcfNet, settings. No UI framework and no
+    MVVM library may be referenced here (enforced by tests/EdsDcfStudio.Presentation.Tests).
+  -->
+
+  <ItemGroup>
+    <PackageReference Include="EdsDcfNet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The device templates of "New": resource name EdsDcfStudio.Core.Templates.<id>.eds -->
+    <EmbeddedResource Include="Templates\*.eds" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EdsDcfStudio.Core.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,51 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Line icons on a 24 x 24 grid, drawn by Controls/StrokeIcon. The outlines are derived from the
+    Lucide icon set (https://lucide.dev, ISC License); see THIRD-PARTY-NOTICES.md.
+  -->
+
+  <StreamGeometry x:Key="Icon.New">M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z M14 2v4a2 2 0 0 0 2 2h4 M9 15h6 M12 18v-6</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Open">M6 14l1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Save">M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7 M7 3v4a1 1 0 0 0 1 1h7</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Validate">M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M9 12l2 2 4-4</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Search">M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M21 21l-4.3-4.3</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Info">M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M12 16v-4 M12 8h.01</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Heart">M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Copy">M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Code">M16 18l6-6-6-6 M8 6l-6 6 6 6</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Issue">M12 9v4 M12 17h.01 M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z</StreamGeometry>
+
+  <!-- Keyed by ThemePreference; looked up by Converters/ThemeIconConverter. -->
+  <StreamGeometry x:Key="Icon.Theme.System">M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 21h8 M12 17v4</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Theme.Light">M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M6.34 17.66l-1.41 1.41 M19.07 4.93l-1.41 1.41</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Theme.Dark">M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z</StreamGeometry>
+
+  <!--
+    The application's mark, as in Assets/app-icon.svg: the brackets of an EDS section header around
+    three entries in the area colours. Its colours are fixed, like the icon's, and do not follow the
+    theme; the faint edge keeps the tile's outline on dark surfaces.
+  -->
+  <DrawingImage x:Key="Brand.Mark">
+    <DrawingGroup>
+      <GeometryDrawing Brush="#10262A" Geometry="M14,0H50A14,14 0 0 1 64,14V50A14,14 0 0 1 50,64H14A14,14 0 0 1 0,50V14A14,14 0 0 1 14,0Z" />
+      <GeometryDrawing Geometry="M14,0.5H50A13.5,13.5 0 0 1 63.5,14V50A13.5,13.5 0 0 1 50,63.5H14A13.5,13.5 0 0 1 0.5,50V14A13.5,13.5 0 0 1 14,0.5Z">
+        <GeometryDrawing.Pen><Pen Brush="#24FFFFFF" Thickness="1" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M22,13H13V51H22 M42,13H51V51H42">
+        <GeometryDrawing.Pen><Pen Brush="#FFFFFF" Thickness="5" LineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M24,24H40">
+        <GeometryDrawing.Pen><Pen Brush="#3CC8B4" Thickness="5" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M24,32H34">
+        <GeometryDrawing.Pen><Pen Brush="#F2B84B" Thickness="5" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M24,40H37">
+        <GeometryDrawing.Pen><Pen Brush="#8C9EFF" Thickness="5" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+    </DrawingGroup>
+  </DrawingImage>
+
+</ResourceDictionary>

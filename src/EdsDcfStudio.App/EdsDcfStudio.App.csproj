@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Avalonia desktop application: views, platform services and the composition root. The only
+    project that references a UI framework.
+  -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>EdsDcfStudio</AssemblyName>
+    <RootNamespace>EdsDcfStudio.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\EdsDcfStudio.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EdsDcfStudio.Presentation\EdsDcfStudio.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The window icon. The other files in Assets are its sources; see eng/generate-app-icon.py. -->
+    <AvaloniaResource Include="Assets\EdsDcfStudio.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EdsDcfStudio.App.Tests" />
+  </ItemGroup>
+
+</Project>

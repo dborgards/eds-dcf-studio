@@ -1,0 +1,185 @@
+; Generic I/O module (CiA 401) with one group of digital inputs
+; Objects follow CiA 401; the device type in 1000h declares digital inputs.
+; Template of EdsDcf Studio. Identity (vendor, product, revision) is filled in when a device
+; description is created from it; replace the remaining placeholders with your device's data.
+[FileInfo]
+FileName=cia401.eds
+FileVersion=1
+FileRevision=0
+EDSVersion=4.0
+Description=Generic I/O module (CiA 401) with one group of digital inputs
+CreationTime=10:00AM
+CreationDate=01-01-2026
+CreatedBy=EdsDcf Studio
+ModificationTime=10:00AM
+ModificationDate=01-01-2026
+ModifiedBy=EdsDcf Studio
+
+[DeviceInfo]
+VendorName=Vendor
+VendorNumber=0x00000000
+ProductName=Product
+ProductNumber=0x00000000
+RevisionNumber=0x00000000
+OrderCode=
+BaudRate_10=0
+BaudRate_20=0
+BaudRate_50=0
+BaudRate_125=0
+BaudRate_250=1
+BaudRate_500=0
+BaudRate_800=0
+BaudRate_1000=0
+SimpleBootUpMaster=0
+SimpleBootUpSlave=1
+Granularity=8
+DynamicChannelsSupported=0
+GroupMessaging=0
+NrOfRXPDO=0
+NrOfTXPDO=1
+LSS_Supported=0
+
+[MandatoryObjects]
+SupportedObjects=3
+1=0x1000
+2=0x1001
+3=0x1018
+
+[1000]
+ParameterName=Device type
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00010191
+PDOMapping=0
+
+[1001]
+ParameterName=Error register
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=0
+PDOMapping=0
+
+[1018]
+ParameterName=Identity
+ObjectType=0x9
+SubNumber=4
+
+[1018sub0]
+ParameterName=Highest sub-index
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=3
+PDOMapping=0
+
+[1018sub1]
+ParameterName=Vendor-ID
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00000000
+PDOMapping=0
+
+[1018sub2]
+ParameterName=Product code
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00000000
+PDOMapping=0
+
+[1018sub3]
+ParameterName=Revision number
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00000000
+PDOMapping=0
+
+
+[OptionalObjects]
+SupportedObjects=4
+1=0x1800
+2=0x1A00
+3=0x6000
+4=0x6002
+
+[1800]
+ParameterName=TPDO communication
+ObjectType=9
+SubNumber=3
+
+[1800sub0]
+ParameterName=Highest sub-index
+DataType=5
+AccessType=ro
+DefaultValue=2
+
+[1800sub1]
+ParameterName=COB-ID
+DataType=7
+AccessType=rw
+DefaultValue=$NODEID+0x180
+
+[1800sub2]
+ParameterName=Transmission type
+DataType=5
+AccessType=rw
+DefaultValue=255
+
+[1A00]
+ParameterName=TPDO mapping
+ObjectType=9
+SubNumber=2
+
+[1A00sub0]
+ParameterName=Active entries
+DataType=5
+AccessType=rw
+DefaultValue=1
+
+[1A00sub1]
+ParameterName=Mapped input group
+DataType=7
+AccessType=rw
+DefaultValue=0x60000108
+
+[6000]
+ParameterName=Digital inputs
+ObjectType=8
+SubNumber=2
+
+[6000sub0]
+ParameterName=Groups
+ObjectType=7
+DataType=5
+AccessType=ro
+DefaultValue=1
+PDOMapping=0
+
+[6000sub1]
+ParameterName=Inputs
+ObjectType=7
+DataType=5
+AccessType=ro
+PDOMapping=1
+
+[6002]
+ParameterName=Polarity
+ObjectType=8
+SubNumber=2
+
+[6002sub0]
+ParameterName=Groups
+DataType=5
+AccessType=ro
+DefaultValue=1
+
+[6002sub1]
+ParameterName=Input polarity
+DataType=5
+AccessType=rw
+DefaultValue=0
+PDOMapping=1

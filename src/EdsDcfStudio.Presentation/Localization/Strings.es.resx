@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App_Title" xml:space="preserve">
+    <value>EdsDcf Studio</value>
+  </data>
+  <data name="Action_Open" xml:space="preserve">
+    <value>Abrir…</value>
+  </data>
+  <data name="Action_Validate" xml:space="preserve">
+    <value>Validar</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Buscar por índice o nombre</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Language_System" xml:space="preserve">
+    <value>Predeterminado del sistema</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="Welcome_Title" xml:space="preserve">
+    <value>Abrir o crear una descripción de dispositivo</value>
+  </data>
+  <data name="Welcome_Text" xml:space="preserve">
+    <value>Suelte aquí un archivo EDS, DCF, XDD o XDC, o elija uno del disco.</value>
+  </data>
+  <data name="Welcome_Open" xml:space="preserve">
+    <value>Abrir archivo…</value>
+  </data>
+  <data name="Welcome_Hint" xml:space="preserve">
+    <value>Compatible con CiA 306 (EDS, DCF) y CiA 311 (XDD, XDC)</value>
+  </data>
+  <data name="Tree_Header" xml:space="preserve">
+    <value>Diccionario de objetos</value>
+  </data>
+  <data name="Tree_Empty" xml:space="preserve">
+    <value>Ningún objeto coincide con la búsqueda.</value>
+  </data>
+  <data name="Area_DataTypes" xml:space="preserve">
+    <value>Tipos de datos</value>
+  </data>
+  <data name="Area_Communication" xml:space="preserve">
+    <value>Perfil de comunicación</value>
+  </data>
+  <data name="Area_Manufacturer" xml:space="preserve">
+    <value>Específico del fabricante</value>
+  </data>
+  <data name="Area_DeviceProfile" xml:space="preserve">
+    <value>Perfil de dispositivo</value>
+  </data>
+  <data name="Area_Other" xml:space="preserve">
+    <value>Otros</value>
+  </data>
+  <data name="Detail_Empty" xml:space="preserve">
+    <value>Seleccione un objeto para ver sus detalles.</value>
+  </data>
+  <data name="Detail_Index" xml:space="preserve">
+    <value>Índice</value>
+  </data>
+  <data name="Detail_SubIndex" xml:space="preserve">
+    <value>Subíndice</value>
+  </data>
+  <data name="Detail_Name" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="Detail_ObjectType" xml:space="preserve">
+    <value>Tipo de objeto</value>
+  </data>
+  <data name="Detail_DataType" xml:space="preserve">
+    <value>Tipo de datos</value>
+  </data>
+  <data name="Detail_Access" xml:space="preserve">
+    <value>Acceso</value>
+  </data>
+  <data name="Detail_DefaultValue" xml:space="preserve">
+    <value>Valor predeterminado</value>
+  </data>
+  <data name="Detail_LowLimit" xml:space="preserve">
+    <value>Límite inferior</value>
+  </data>
+  <data name="Detail_HighLimit" xml:space="preserve">
+    <value>Límite superior</value>
+  </data>
+  <data name="Detail_PdoMapping" xml:space="preserve">
+    <value>Mapeo PDO</value>
+  </data>
+  <data name="Detail_Value" xml:space="preserve">
+    <value>Valor configurado</value>
+  </data>
+  <data name="Device_Vendor" xml:space="preserve">
+    <value>Fabricante</value>
+  </data>
+  <data name="Device_Product" xml:space="preserve">
+    <value>Producto</value>
+  </data>
+  <data name="Device_Revision" xml:space="preserve">
+    <value>Revisión</value>
+  </data>
+  <data name="Device_OrderCode" xml:space="preserve">
+    <value>Código de pedido</value>
+  </data>
+  <data name="Device_NodeId" xml:space="preserve">
+    <value>Node-ID</value>
+  </data>
+  <data name="Device_BitRate" xml:space="preserve">
+    <value>Velocidad de transmisión</value>
+  </data>
+  <data name="Issues_Header" xml:space="preserve">
+    <value>Validación</value>
+  </data>
+  <data name="Issues_None" xml:space="preserve">
+    <value>No se encontraron problemas.</value>
+  </data>
+  <data name="Issues_Summary" xml:space="preserve">
+    <value>{0} errores, {1} advertencias</value>
+  </data>
+  <data name="Status_Ready" xml:space="preserve">
+    <value>Listo</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>Abriendo {0}…</value>
+  </data>
+  <data name="Status_Loaded" xml:space="preserve">
+    <value>{0} · {1} objetos</value>
+  </data>
+  <data name="Status_Error_UnsupportedFormat" xml:space="preserve">
+    <value>{0} no es un tipo de archivo compatible. Abra un archivo EDS, DCF, XDD o XDC.</value>
+  </data>
+  <data name="Status_Error_Unreadable" xml:space="preserve">
+    <value>No se pudo leer {0}: {1}</value>
+  </data>
+  <data name="Status_Error_Malformed" xml:space="preserve">
+    <value>{0} no es una descripción de dispositivo válida: {1}</value>
+  </data>
+  <data name="FileDialog_Title" xml:space="preserve">
+    <value>Abrir descripción de dispositivo</value>
+  </data>
+  <data name="FileDialog_Filter" xml:space="preserve">
+    <value>Descripciones de dispositivos CANopen</value>
+  </data>
+  <data name="Action_New" xml:space="preserve">
+    <value>Nuevo…</value>
+  </data>
+  <data name="Action_Save" xml:space="preserve">
+    <value>Guardar…</value>
+  </data>
+  <data name="Action_About" xml:space="preserve">
+    <value>Acerca de</value>
+  </data>
+  <data name="New_Title" xml:space="preserve">
+    <value>Nueva descripción de dispositivo</value>
+  </data>
+  <data name="New_Text" xml:space="preserve">
+    <value>Parta de una especificación de dispositivo. Obtendrá un archivo válido con los objetos que esta exige.</value>
+  </data>
+  <data name="New_Template" xml:space="preserve">
+    <value>Basado en</value>
+  </data>
+  <data name="New_VendorName" xml:space="preserve">
+    <value>Nombre del fabricante</value>
+  </data>
+  <data name="New_ProductName" xml:space="preserve">
+    <value>Nombre del producto</value>
+  </data>
+  <data name="New_Create" xml:space="preserve">
+    <value>Crear</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Template_cia301_Title" xml:space="preserve">
+    <value>Dispositivo genérico</value>
+  </data>
+  <data name="Template_cia301_Text" xml:space="preserve">
+    <value>Los objetos que tiene todo dispositivo CANopen</value>
+  </data>
+  <data name="Template_cia401_Title" xml:space="preserve">
+    <value>Módulo de E/S</value>
+  </data>
+  <data name="Template_cia401_Text" xml:space="preserve">
+    <value>Entradas digitales con un TPDO</value>
+  </data>
+  <data name="Template_cia402_Title" xml:space="preserve">
+    <value>Accionamiento</value>
+  </data>
+  <data name="Template_cia402_Text" xml:space="preserve">
+    <value>Modo profile position, un RPDO y un TPDO</value>
+  </data>
+  <data name="Template_cia408_Title" xml:space="preserve">
+    <value>Válvula hidráulica</value>
+  </data>
+  <data name="Template_cia408_Text" xml:space="preserve">
+    <value>Válvula proporcional con consigna de posición de corredera</value>
+  </data>
+  <data name="Status_Created" xml:space="preserve">
+    <value>{0} creado a partir de «{1}». Guárdelo para conservarlo.</value>
+  </data>
+  <data name="Status_Saved" xml:space="preserve">
+    <value>{0} guardado</value>
+  </data>
+  <data name="Status_Error_Unwritable" xml:space="preserve">
+    <value>No se pudo guardar {0}: {1}</value>
+  </data>
+  <data name="Document_Unsaved" xml:space="preserve">
+    <value>sin guardar</value>
+  </data>
+  <data name="SaveDialog_Title" xml:space="preserve">
+    <value>Guardar descripción de dispositivo</value>
+  </data>
+  <data name="About_Tagline" xml:space="preserve">
+    <value>Descripciones de dispositivos CANopen, por fin legibles.</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Versión</value>
+  </data>
+  <data name="About_Commit" xml:space="preserve">
+    <value>Commit</value>
+  </data>
+  <data name="About_Runtime" xml:space="preserve">
+    <value>Entorno de ejecución</value>
+  </data>
+  <data name="About_Platform" xml:space="preserve">
+    <value>Plataforma</value>
+  </data>
+  <data name="About_Unknown" xml:space="preserve">
+    <value>desconocido</value>
+  </data>
+  <data name="About_Copy" xml:space="preserve">
+    <value>Copiar detalles</value>
+  </data>
+  <data name="About_Source" xml:space="preserve">
+    <value>Código fuente</value>
+  </data>
+  <data name="About_ReportIssue" xml:space="preserve">
+    <value>Informar de un problema</value>
+  </data>
+  <data name="About_Sponsor" xml:space="preserve">
+    <value>Patrocinar</value>
+  </data>
+  <data name="About_SponsorText" xml:space="preserve">
+    <value>EdsDcf Studio es libre y de código abierto. El patrocinio ayuda a que siga siéndolo.</value>
+  </data>
+  <data name="About_License" xml:space="preserve">
+    <value>MIT License · © 2026 Dietmar Borgards</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>Acerca de EdsDcf Studio</value>
+  </data>
+</root>

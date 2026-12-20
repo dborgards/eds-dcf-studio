@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EdsDcfStudio.Presentation\EdsDcfStudio.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- One set of sample files for all test projects; it lives with the Core tests. -->
+    <None Include="..\EdsDcfStudio.Core.Tests\TestData\**" LinkBase="TestData" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

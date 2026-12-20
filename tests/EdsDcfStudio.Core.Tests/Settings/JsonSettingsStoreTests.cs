@@ -1,0 +1,47 @@
+using EdsDcfStudio.Core.Settings;
+
+namespace EdsDcfStudio.Core.Tests.Settings;
+
+public sealed class JsonSettingsStoreTests : IDisposable
+{
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+
+    private string FilePath => Path.Combine(_directory, "nested", "settings.json");
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Without_a_file_the_defaults_follow_the_operating_system()
+    {
+        AppSettings settings = new JsonSettingsStore(FilePath).Load();
+
+        settings.Language.Should().BeNull();
+        settings.Theme.Should().Be(ThemePreference.System);
+    }
+
+    [Fact]
+    public void Saved_settings_are_loaded_again()
+    {
+        var store = new JsonSettingsStore(FilePath);
+
+        store.Save(new AppSettings { Language = "ja", Theme = ThemePreference.Dark });
+
+        new JsonSettingsStore(FilePath).Load()
+            .Should().Be(new AppSettings { Language = "ja", Theme = ThemePreference.Dark });
+    }
+
+    [Fact]
+    public void A_damaged_file_yields_the_defaults_instead_of_an_error()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, "{ not json");
+
+        new JsonSettingsStore(FilePath).Load().Should().Be(new AppSettings());
+    }
+}

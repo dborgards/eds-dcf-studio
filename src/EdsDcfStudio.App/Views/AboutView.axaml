@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
+             x:Class="EdsDcfStudio.App.Views.AboutView"
+             x:DataType="vm:AboutViewModel"
+             Width="380">
+  <StackPanel Spacing="16" Margin="4">
+
+    <!-- Identity -->
+    <StackPanel Orientation="Horizontal" Spacing="14">
+      <Image Classes="mark large" Source="{StaticResource Brand.Mark}" />
+      <StackPanel VerticalAlignment="Center" Spacing="2">
+        <TextBlock Classes="title" Text="{l:Tr App_Title}" />
+        <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" MaxWidth="290" Text="{l:Tr About_Tagline}" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- The build -->
+    <Border Classes="card" Padding="14,12" Background="{DynamicResource StudioSunkenBrush}">
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="110,*">
+          <TextBlock Classes="label" Text="{l:Tr About_Version}" />
+          <SelectableTextBlock Grid.Column="1" Name="VersionText" Classes="value mono" FontWeight="SemiBold" Text="{Binding Version}" />
+        </Grid>
+        <Grid ColumnDefinitions="110,*">
+          <TextBlock Classes="label" Text="{l:Tr About_Commit}" />
+          <SelectableTextBlock Grid.Column="1" Name="CommitText" Classes="value mono" Text="{Binding Commit}" />
+        </Grid>
+        <Grid ColumnDefinitions="110,*">
+          <TextBlock Classes="label" Text="EdsDcfNet" />
+          <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding EdsDcfNetVersion}" />
+        </Grid>
+        <Grid ColumnDefinitions="110,*" IsVisible="{Binding UiFrameworkVersion, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Classes="label" Text="Avalonia" />
+          <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding UiFrameworkVersion}" />
+        </Grid>
+        <Grid ColumnDefinitions="110,*">
+          <TextBlock Classes="label" Text="{l:Tr About_Runtime}" />
+          <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Runtime}" />
+        </Grid>
+        <Grid ColumnDefinitions="110,*">
+          <TextBlock Classes="label" VerticalAlignment="Top" Text="{l:Tr About_Platform}" />
+          <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Platform}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <Button Name="CopyButton" Classes="command" HorizontalAlignment="Left" Click="OnCopyDetails">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Copy}" />
+        <TextBlock Text="{l:Tr About_Copy}" />
+      </StackPanel>
+    </Button>
+
+    <!-- Sponsoring -->
+    <Border Classes="card" Padding="14,12">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+        <c:StrokeIcon Width="22" Height="22" VerticalAlignment="Top" Margin="0,2,0,0"
+                      Data="{StaticResource Icon.Heart}"
+                      TextElement.Foreground="{DynamicResource StudioSponsorBrush}" />
+        <StackPanel Grid.Column="1" Spacing="6">
+          <TextBlock TextWrapping="Wrap" FontSize="13" Text="{l:Tr About_SponsorText}" />
+          <HyperlinkButton Name="SponsorLink" Padding="0" NavigateUri="{Binding SponsorUrl}"
+                           Foreground="{DynamicResource StudioSponsorBrush}">
+            <TextBlock FontWeight="SemiBold" Text="{l:Tr About_Sponsor}" />
+          </HyperlinkButton>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Project -->
+    <StackPanel Orientation="Horizontal" Spacing="20">
+      <HyperlinkButton Padding="0" NavigateUri="{Binding RepositoryUrl}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.Code}" />
+          <TextBlock Text="{l:Tr About_Source}" />
+        </StackPanel>
+      </HyperlinkButton>
+      <HyperlinkButton Padding="0" NavigateUri="{Binding IssuesUrl}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.Issue}" />
+          <TextBlock Text="{l:Tr About_ReportIssue}" />
+        </StackPanel>
+      </HyperlinkButton>
+    </StackPanel>
+
+    <TextBlock Classes="label" Text="{l:Tr About_License}" />
+  </StackPanel>
+</UserControl>

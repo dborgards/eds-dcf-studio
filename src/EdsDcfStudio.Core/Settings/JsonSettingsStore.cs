@@ -1,0 +1,74 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace EdsDcfStudio.Core.Settings;
+
+/// <summary>Keeps <see cref="AppSettings"/> in a JSON file.</summary>
+public sealed class JsonSettingsStore : ISettingsStore
+{
+    private readonly string _filePath;
+
+    /// <param name="filePath">The settings file. Its directory is created on first save.</param>
+    public JsonSettingsStore(string filePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        _filePath = filePath;
+    }
+
+    /// <summary>
+    /// The per-user location: <c>%AppData%\EdsDcfStudio</c> on Windows,
+    /// <c>~/.config/EdsDcfStudio</c> on Linux, <c>~/Library/Application Support/EdsDcfStudio</c> on macOS.
+    /// </summary>
+    public static string DefaultFilePath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create),
+        "EdsDcfStudio",
+        "settings.json");
+
+    /// <inheritdoc />
+    public AppSettings Load()
+    {
+        try
+        {
+            if (!File.Exists(_filePath))
+            {
+                return new AppSettings();
+            }
+
+            using FileStream stream = File.OpenRead(_filePath);
+            return JsonSerializer.Deserialize(stream, SettingsJsonContext.Default.AppSettings) ?? new AppSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return new AppSettings();
+        }
+    }
+
+    /// <inheritdoc />
+    public void Save(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        try
+        {
+            if (Path.GetDirectoryName(_filePath) is { Length: > 0 } directory)
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            using FileStream stream = File.Create(_filePath);
+            JsonSerializer.Serialize(stream, settings, SettingsJsonContext.Default.AppSettings);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Preferences are a convenience; see ISettingsStore.Save.
+        }
+    }
+}
+
+[JsonSourceGenerationOptions(
+    WriteIndented = true,
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    UseStringEnumConverter = true,
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class SettingsJsonContext : JsonSerializerContext;

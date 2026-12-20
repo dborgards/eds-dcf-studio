@@ -1,0 +1,380 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+        xmlns:views="using:EdsDcfStudio.App.Views"
+        xmlns:l="using:EdsDcfStudio.App.Localization"
+        xmlns:c="using:EdsDcfStudio.App.Controls"
+        xmlns:conv="using:EdsDcfStudio.App.Converters"
+        x:Class="EdsDcfStudio.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/EdsDcfStudio.ico"
+        Width="1240" Height="800" MinWidth="900" MinHeight="560"
+        Background="{DynamicResource StudioWindowBrush}"
+        DragDrop.AllowDrop="True">
+
+  <Window.Styles>
+    <!-- Keeps the expansion state in the view model, so it survives virtualization. -->
+    <Style Selector="TreeViewItem" x:DataType="vm:ObjectTreeNodeViewModel">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <!-- ═══ Command bar ═══════════════════════════════════════════════════════════════════ -->
+    <Border Grid.Row="0" Classes="bar" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+
+        <!-- Brand -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="2,0,18,0" VerticalAlignment="Center">
+          <Image Name="BrandMark" Classes="mark" Source="{StaticResource Brand.Mark}" />
+          <TextBlock FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Text="{l:Tr App_Title}" />
+        </StackPanel>
+
+        <!-- File commands -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+          <Button Name="NewButton" Classes="command quiet" Command="{Binding NewCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:StrokeIcon Data="{StaticResource Icon.New}" />
+              <TextBlock Text="{l:Tr Action_New}" />
+            </StackPanel>
+          </Button>
+          <Button Name="OpenButton" Classes="command quiet" Command="{Binding OpenCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:StrokeIcon Data="{StaticResource Icon.Open}" />
+              <TextBlock Name="OpenButtonText" Text="{l:Tr Action_Open}" />
+            </StackPanel>
+          </Button>
+          <!-- Only a new document can be saved for now; the button appears with one. -->
+          <Button Name="SaveButton" Classes="command accent" Command="{Binding SaveCommand}"
+                  IsVisible="{Binding IsDocumentNew}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:StrokeIcon Data="{StaticResource Icon.Save}" />
+              <TextBlock Text="{l:Tr Action_Save}" />
+            </StackPanel>
+          </Button>
+          <Button Name="ValidateButton" Classes="command quiet" Command="{Binding ValidateCommand}"
+                  IsVisible="{Binding ShowDocument}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:StrokeIcon Data="{StaticResource Icon.Validate}" />
+              <TextBlock Text="{l:Tr Action_Validate}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- Search -->
+        <TextBox Grid.Column="2" Name="SearchBox" Margin="20,0" MaxWidth="440" MinWidth="240" HorizontalAlignment="Left"
+                 VerticalAlignment="Center" CornerRadius="8"
+                 Text="{Binding SearchText}" PlaceholderText="{l:Tr Search_Placeholder}"
+                 IsVisible="{Binding ShowDocument}">
+          <TextBox.InnerLeftContent>
+            <c:StrokeIcon Width="15" Height="15" Margin="10,0,0,0" Data="{StaticResource Icon.Search}"
+                          TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+
+        <!-- Theme · language · about -->
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2">
+
+          <Button Name="ThemeButton" Classes="tool" ToolTip.Tip="{l:Tr Settings_Theme}">
+            <c:StrokeIcon Data="{Binding Settings.SelectedTheme.Preference, Converter={x:Static conv:ThemeIconConverter.Instance}}" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="heading" Margin="10,2,10,0" Text="{l:Tr Settings_Theme}" />
+                  <ListBox Name="ThemeList" Classes="menu"
+                           ItemsSource="{Binding Settings.Themes}"
+                           SelectedItem="{Binding Settings.SelectedTheme}"
+                           SelectionChanged="OnMenuSelectionChanged">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ThemeOptionViewModel">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                          <c:StrokeIcon Data="{Binding Preference, Converter={x:Static conv:ThemeIconConverter.Instance}}" />
+                          <TextBlock VerticalAlignment="Center" Text="{Binding DisplayName}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+
+          <Button Name="LanguageButton" Classes="tool" ToolTip.Tip="{l:Tr Settings_Language}">
+            <c:LanguageFlag Language="{Binding Settings.SelectedLanguage.Tag}" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="heading" Margin="10,2,10,0" Text="{l:Tr Settings_Language}" />
+                  <ListBox Name="LanguageList" Classes="menu"
+                           ItemsSource="{Binding Settings.Languages}"
+                           SelectedItem="{Binding Settings.SelectedLanguage}"
+                           SelectionChanged="OnMenuSelectionChanged">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:LanguageOptionViewModel">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                          <c:LanguageFlag VerticalAlignment="Center" Language="{Binding Tag}" />
+                          <TextBlock VerticalAlignment="Center" Text="{Binding DisplayName}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+
+          <Button Name="AboutButton" Classes="tool" ToolTip.Tip="{l:Tr Action_About}">
+            <c:StrokeIcon Data="{StaticResource Icon.Info}" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <views:AboutView Name="AboutPanel" DataContext="{Binding About}" />
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ═══ Welcome: nothing open ═════════════════════════════════════════════════════════ -->
+    <Grid Grid.Row="1" Name="WelcomePanel" IsVisible="{Binding ShowWelcome}">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="760" Margin="32" Spacing="28">
+
+        <StackPanel Spacing="14" HorizontalAlignment="Center">
+          <Image Classes="mark large" HorizontalAlignment="Center" Source="{StaticResource Brand.Mark}" />
+          <TextBlock Classes="display" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                     Text="{l:Tr Welcome_Title}" />
+          <TextBlock Classes="muted" FontSize="14" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                     Text="{l:Tr About_Tagline}" />
+        </StackPanel>
+
+        <!-- The two ways in -->
+        <Grid ColumnDefinitions="*,16,*">
+          <Button Grid.Column="0" Name="WelcomeNewButton" Classes="tile" Command="{Binding NewCommand}">
+            <StackPanel Spacing="10">
+              <c:StrokeIcon Width="26" Height="26" HorizontalAlignment="Left" Data="{StaticResource Icon.New}"
+                            TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
+              <TextBlock FontSize="16" FontWeight="SemiBold" Text="{l:Tr Action_New}" />
+              <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap" Text="{l:Tr New_Text}" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="2" Name="WelcomeOpenButton" Classes="tile" Command="{Binding OpenCommand}">
+            <StackPanel Spacing="10">
+              <c:StrokeIcon Width="26" Height="26" HorizontalAlignment="Left" Data="{StaticResource Icon.Open}"
+                            TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
+              <TextBlock FontSize="16" FontWeight="SemiBold" Text="{l:Tr Action_Open}" />
+              <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap" Text="{l:Tr Welcome_Text}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <!-- What the areas' colours mean, before the first file is open -->
+        <StackPanel Orientation="Horizontal" Spacing="22" HorizontalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Border Classes="area" Tag="Communication" />
+            <TextBlock Classes="mono label" Text="0x1000" />
+            <TextBlock Classes="label" Text="{l:Tr Area_Communication}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Border Classes="area" Tag="Manufacturer" />
+            <TextBlock Classes="mono label" Text="0x2000" />
+            <TextBlock Classes="label" Text="{l:Tr Area_Manufacturer}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Border Classes="area" Tag="DeviceProfile" />
+            <TextBlock Classes="mono label" Text="0x6000" />
+            <TextBlock Classes="label" Text="{l:Tr Area_DeviceProfile}" />
+          </StackPanel>
+        </StackPanel>
+
+        <TextBlock Classes="label" HorizontalAlignment="Center" Text="{l:Tr Welcome_Hint}" />
+      </StackPanel>
+    </Grid>
+
+    <!-- ═══ New device ════════════════════════════════════════════════════════════════════ -->
+    <views:NewDeviceView Grid.Row="1" Name="NewDevicePanel"
+                         DataContext="{Binding NewDevice}"
+                         IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsCreating}" />
+
+    <!-- ═══ Document ══════════════════════════════════════════════════════════════════════ -->
+    <Grid Grid.Row="1" Name="DocumentPanel" ColumnDefinitions="360,Auto,*" RowDefinitions="*,Auto"
+          IsVisible="{Binding ShowDocument}">
+
+      <!-- Object dictionary tree -->
+      <Border Grid.Column="0" Grid.Row="0" Classes="panel" BorderThickness="0,0,1,0">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="heading" Margin="18,16,16,8" Text="{l:Tr Tree_Header}" />
+          <Panel>
+            <TreeView Name="ObjectTree"
+                      ItemsSource="{Binding Areas}"
+                      SelectedItem="{Binding SelectedNode}">
+              <TreeView.DataTemplates>
+                <TreeDataTemplate DataType="vm:ObjectAreaViewModel" ItemsSource="{Binding Children}">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Border Classes="area" Tag="{Binding AreaName}" />
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                    <TextBlock Classes="label mono" Text="{Binding Children.Count}" />
+                  </StackPanel>
+                </TreeDataTemplate>
+                <TreeDataTemplate DataType="vm:ObjectEntryViewModel" ItemsSource="{Binding Children}">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Classes="mono address" Classes.selected="{Binding $parent[TreeViewItem].IsSelected}"
+                               Text="{Binding Address}" />
+                    <TextBlock Text="{Binding Name}" />
+                  </StackPanel>
+                </TreeDataTemplate>
+              </TreeView.DataTemplates>
+            </TreeView>
+            <TextBlock Classes="muted" Margin="18,16" TextWrapping="Wrap" VerticalAlignment="Top"
+                       IsVisible="{Binding IsTreeEmpty}" Text="{l:Tr Tree_Empty}" />
+          </Panel>
+        </DockPanel>
+      </Border>
+
+      <GridSplitter Grid.Column="1" Grid.Row="0" Width="4" Background="Transparent" ResizeDirection="Columns" />
+
+      <!-- Device summary and object details -->
+      <ScrollViewer Grid.Column="2" Grid.Row="0">
+        <StackPanel Margin="28,24" Spacing="16" MaxWidth="780" HorizontalAlignment="Left">
+
+          <!-- Device -->
+          <Border Classes="card" MinWidth="460">
+            <StackPanel Spacing="14">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                  <SelectableTextBlock Classes="value" FontSize="20" FontWeight="SemiBold" Text="{Binding Document.DeviceInfo.ProductName}" />
+                  <SelectableTextBlock Classes="value" Foreground="{DynamicResource StudioMutedBrush}" Text="{Binding Document.DeviceInfo.VendorName}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                  <Border Name="UnsavedBadge" Classes="chip warning" IsVisible="{Binding IsDocumentNew}">
+                    <TextBlock Text="{l:Tr Document_Unsaved}" />
+                  </Border>
+                  <Border Classes="chip accent">
+                    <TextBlock Classes="mono" Text="{Binding Document.Format, Converter={x:Static conv:UpperCaseConverter.Instance}}" />
+                  </Border>
+                </StackPanel>
+              </Grid>
+
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="150,*">
+                  <TextBlock Classes="label" Text="{l:Tr Device_Revision}" />
+                  <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Document.DeviceInfo.RevisionNumber, StringFormat='0x{0:X8}'}" />
+                </Grid>
+                <Grid ColumnDefinitions="150,*">
+                  <TextBlock Classes="label" Text="{l:Tr Device_OrderCode}" />
+                  <SelectableTextBlock Grid.Column="1" Classes="value" Text="{Binding Document.DeviceInfo.OrderCode}" />
+                </Grid>
+                <!-- Only DCF and XDC files describe a configured node. -->
+                <Grid ColumnDefinitions="150,*" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <TextBlock Classes="label" Text="{l:Tr Device_NodeId}" />
+                  <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Document.Commissioning.NodeId}" />
+                </Grid>
+                <Grid ColumnDefinitions="150,*" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <TextBlock Classes="label" Text="{l:Tr Device_BitRate}" />
+                  <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Document.Commissioning.Baudrate, StringFormat='{}{0} kbit/s'}" />
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Name="DetailEmpty" Classes="muted" Margin="2,4" Text="{l:Tr Detail_Empty}"
+                     IsVisible="{Binding SelectedEntry, Converter={x:Static ObjectConverters.IsNull}}" />
+
+          <!-- Selected object -->
+          <Border Name="DetailCard" Classes="card" MinWidth="460"
+                  IsVisible="{Binding SelectedEntry, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <StackPanel Spacing="14">
+
+              <!-- Address and name, then the facts that classify the object -->
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <SelectableTextBlock Classes="mono" FontSize="20" FontWeight="SemiBold" ToolTip.Tip="{l:Tr Detail_Index}"
+                                       Foreground="{DynamicResource StudioAccentBrush}" Text="{Binding SelectedEntry.IndexText}" />
+                  <SelectableTextBlock Classes="mono" FontSize="20" Foreground="{DynamicResource StudioMutedBrush}"
+                                       ToolTip.Tip="{l:Tr Detail_SubIndex}"
+                                       Text="{Binding SelectedEntry.SubIndexText, StringFormat=':{0}'}"
+                                       IsVisible="{Binding SelectedEntry.IsSubObject}" Margin="-10,0,0,0" />
+                  <SelectableTextBlock Classes="value" FontSize="20" FontWeight="SemiBold" ToolTip.Tip="{l:Tr Detail_Name}"
+                                       Text="{Binding SelectedEntry.Name}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Border Classes="chip" ToolTip.Tip="{l:Tr Detail_ObjectType}"><TextBlock Classes="mono" Text="{Binding SelectedEntry.ObjectType}" /></Border>
+                  <Border Classes="chip" ToolTip.Tip="{l:Tr Detail_DataType}"
+                          IsVisible="{Binding SelectedEntry.DataType, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Classes="mono" Text="{Binding SelectedEntry.DataType}" />
+                  </Border>
+                  <Border Classes="chip" ToolTip.Tip="{l:Tr Detail_Access}"
+                          IsVisible="{Binding SelectedEntry.Access, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Classes="mono" Text="{Binding SelectedEntry.Access}" />
+                  </Border>
+                  <Border Classes="chip accent" IsVisible="{Binding SelectedEntry.PdoMapping}">
+                    <TextBlock Text="{l:Tr Detail_PdoMapping}" />
+                  </Border>
+                </StackPanel>
+              </StackPanel>
+
+              <Border Height="1" Background="{DynamicResource StudioLineBrush}" IsVisible="{Binding SelectedEntry.HasValues}" />
+
+              <StackPanel Spacing="8" IsVisible="{Binding SelectedEntry.HasValues}">
+                <Grid ColumnDefinitions="150,*" IsVisible="{Binding SelectedEntry.DefaultValue, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Classes="label" Text="{l:Tr Detail_DefaultValue}" />
+                  <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding SelectedEntry.DefaultValue}" />
+                </Grid>
+                <Grid ColumnDefinitions="150,*" IsVisible="{Binding SelectedEntry.LowLimit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Classes="label" Text="{l:Tr Detail_LowLimit}" />
+                  <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding SelectedEntry.LowLimit}" />
+                </Grid>
+                <Grid ColumnDefinitions="150,*" IsVisible="{Binding SelectedEntry.HighLimit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Classes="label" Text="{l:Tr Detail_HighLimit}" />
+                  <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding SelectedEntry.HighLimit}" />
+                </Grid>
+                <!-- ParameterValue exists in configurations only, and not for every object. -->
+                <Grid ColumnDefinitions="150,*" IsVisible="{Binding SelectedEntry.Value, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Classes="label" Text="{l:Tr Detail_Value}" />
+                  <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding SelectedEntry.Value}" />
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Validation -->
+      <Border Grid.Row="1" Grid.ColumnSpan="3" Classes="panel" BorderThickness="0,1,0,0">
+        <DockPanel MaxHeight="210">
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="18,10,16,8">
+            <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Validate}"
+                          TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
+            <TextBlock Classes="heading" VerticalAlignment="Center" Text="{l:Tr Issues_Header}" />
+            <TextBlock Name="IssueSummary" Classes="label" Text="{Binding IssueSummary}" />
+          </StackPanel>
+          <ListBox Name="IssueList" ItemsSource="{Binding Issues}" Background="Transparent"
+                   IsVisible="{Binding Issues.Count}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ValidationIssueViewModel">
+                <Grid ColumnDefinitions="14,Auto,*" ColumnSpacing="10">
+                  <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                           Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsError}" />
+                  <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                           Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarning}" />
+                  <TextBlock Grid.Column="1" Classes="mono muted" Text="{Binding Path}" />
+                  <TextBlock Grid.Column="2" TextWrapping="Wrap" Text="{Binding Message}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- ═══ Status bar ════════════════════════════════════════════════════════════════════ -->
+    <Border Grid.Row="2" Classes="bar" Background="{DynamicResource StudioSunkenBrush}" BorderThickness="0,1,0,0" Padding="14,5">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+        <TextBlock Name="StatusText" Classes="label" TextTrimming="CharacterEllipsis" Text="{Binding StatusText}" />
+        <ProgressBar Grid.Column="1" Width="120" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+        <TextBlock Grid.Column="2" Name="VersionLabel" Classes="label mono" Text="{Binding About.Version}" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

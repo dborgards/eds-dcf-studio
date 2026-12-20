@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    View models and UI text. Deliberately free of any UI framework: everything here builds and is
+    tested without Avalonia (enforced by tests/EdsDcfStudio.Presentation.Tests).
+  -->
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EdsDcfStudio.Core\EdsDcfStudio.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EdsDcfStudio.Presentation.Tests" />
+  </ItemGroup>
+
+</Project>

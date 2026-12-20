@@ -1,0 +1,56 @@
+<Project>
+
+  <PropertyGroup Label="Repository layout">
+    <RepositoryRoot>$(MSBuildThisFileDirectory)</RepositoryRoot>
+    <RepoArtifactsDir>$(RepositoryRoot)artifacts/</RepoArtifactsDir>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Language">
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <!--
+      A pinned level, not `latest`: with `latest` the set of enabled analyzer rules changes with
+      the SDK, and together with TreatWarningsAsErrors an unrelated toolchain update turns the
+      build red. Raising this is a deliberate edit in its own pull request.
+    -->
+    <AnalysisLevel>10.0</AnalysisLevel>
+    <!-- Warnings are errors in CI only, so a half-written method does not break a local build. -->
+    <TreatWarningsAsErrors Condition="'$(CI)' == 'true'">true</TreatWarningsAsErrors>
+    <!-- English is the neutral (fallback) UI language; see docs/decisions/0004-localization.md. -->
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Versioning">
+    <!--
+      Nothing in the build computes a version. The build only ever *receives* one:
+
+        * release  -> the release workflow passes -p:Version=X.Y.Z, the number semantic-release
+                      derived from the conventional commits;
+        * CI       -> the pipeline's `version` job runs GitVersion once and passes the SemVer it
+                      derived from tags and branch history to every other job;
+        * anything else (a plain `dotnet build`, an IDE) -> VersionPrefix below.
+
+      See docs/decisions/0002-versioning-and-releases.md.
+    -->
+    <VersionPrefix>0.0.0</VersionPrefix>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Product identity">
+    <Authors>Dietmar Borgards</Authors>
+    <Company>Dietmar Borgards</Company>
+    <Product>EdsDcf Studio</Product>
+    <Copyright>Copyright (c) 2026 Dietmar Borgards</Copyright>
+    <RepositoryUrl>https://github.com/dborgards/eds-dcf-studio</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Reproducible builds">
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(ContinuousIntegrationBuild)' == '' AND '$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+</Project>

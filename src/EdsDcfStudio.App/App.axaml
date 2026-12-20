@@ -1,0 +1,76 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="EdsDcfStudio.App.App"
+             Name="EdsDcf Studio"
+             RequestedThemeVariant="Default">
+  <!-- RequestedThemeVariant="Default" follows the operating system; ThemeService overrides it. -->
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://EdsDcfStudio/Styles/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <!-- Monospaced text carries indices and values. The first installed family wins. -->
+      <FontFamily x:Key="StudioMonoFont">Cascadia Mono, Consolas, SF Mono, Menlo, DejaVu Sans Mono, Liberation Mono, monospace</FontFamily>
+
+      <!--
+        The palette. Views refer to these semantic brushes only, never to colour values.
+        Accent: a petrol green. The three area colours mark the object dictionary's index ranges
+        wherever objects are listed: communication (green), manufacturer (amber), profile (blue).
+      -->
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="StudioWindowBrush" Color="#F4F6F4" />
+          <SolidColorBrush x:Key="StudioPanelBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="StudioBarBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="StudioSunkenBrush" Color="#EDF0ED" />
+          <SolidColorBrush x:Key="StudioLineBrush" Color="#DCE1DD" />
+          <SolidColorBrush x:Key="StudioTextBrush" Color="#14181A" />
+          <SolidColorBrush x:Key="StudioMutedBrush" Color="#5C6763" />
+          <SolidColorBrush x:Key="StudioAccentBrush" Color="#0B7A75" />
+          <SolidColorBrush x:Key="StudioAccentSoftBrush" Color="#DDF0EE" />
+          <SolidColorBrush x:Key="StudioOnAccentBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="StudioErrorBrush" Color="#C22F3B" />
+          <SolidColorBrush x:Key="StudioWarningBrush" Color="#A66A00" />
+          <SolidColorBrush x:Key="StudioSuccessBrush" Color="#1F8A4C" />
+          <SolidColorBrush x:Key="StudioSponsorBrush" Color="#C2317A" />
+          <SolidColorBrush x:Key="StudioAreaCommunicationBrush" Color="#0B7A75" />
+          <SolidColorBrush x:Key="StudioAreaManufacturerBrush" Color="#B7791F" />
+          <SolidColorBrush x:Key="StudioAreaDeviceProfileBrush" Color="#3F5BD9" />
+          <SolidColorBrush x:Key="StudioAreaOtherBrush" Color="#7A8581" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="StudioWindowBrush" Color="#0F1213" />
+          <SolidColorBrush x:Key="StudioPanelBrush" Color="#171B1D" />
+          <SolidColorBrush x:Key="StudioBarBrush" Color="#171B1D" />
+          <SolidColorBrush x:Key="StudioSunkenBrush" Color="#111516" />
+          <SolidColorBrush x:Key="StudioLineBrush" Color="#2A3135" />
+          <SolidColorBrush x:Key="StudioTextBrush" Color="#E6EAEA" />
+          <SolidColorBrush x:Key="StudioMutedBrush" Color="#96A19E" />
+          <SolidColorBrush x:Key="StudioAccentBrush" Color="#3CC8B4" />
+          <SolidColorBrush x:Key="StudioAccentSoftBrush" Color="#173B38" />
+          <SolidColorBrush x:Key="StudioOnAccentBrush" Color="#06211E" />
+          <SolidColorBrush x:Key="StudioErrorBrush" Color="#FF6B76" />
+          <SolidColorBrush x:Key="StudioWarningBrush" Color="#F2B84B" />
+          <SolidColorBrush x:Key="StudioSuccessBrush" Color="#5BD08A" />
+          <SolidColorBrush x:Key="StudioSponsorBrush" Color="#F778BA" />
+          <SolidColorBrush x:Key="StudioAreaCommunicationBrush" Color="#3CC8B4" />
+          <SolidColorBrush x:Key="StudioAreaManufacturerBrush" Color="#F2B84B" />
+          <SolidColorBrush x:Key="StudioAreaDeviceProfileBrush" Color="#8C9EFF" />
+          <SolidColorBrush x:Key="StudioAreaOtherBrush" Color="#7F8A87" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#0B7A75" />
+        <ColorPaletteResources x:Key="Dark" Accent="#3CC8B4" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://EdsDcfStudio/Styles/Studio.axaml" />
+  </Application.Styles>
+</Application>

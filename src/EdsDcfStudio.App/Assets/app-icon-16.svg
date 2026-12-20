@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>EdsDcf Studio, 16 pixels</title>
+  <!-- The application icon redrawn on the pixel grid for 16 x 16, where app-icon.svg would blur. -->
+  <rect width="16" height="16" rx="3.5" fill="#10262A"/>
+  <path d="M2 2h4v1H4v10h2v1H2zM14 2h-4v1h2v10h-2v1h4z" fill="#FFFFFF"/>
+  <rect x="5" y="4" width="6" height="2" fill="#3CC8B4"/>
+  <rect x="5" y="7" width="4" height="2" fill="#F2B84B"/>
+  <rect x="5" y="10" width="5" height="2" fill="#8C9EFF"/>
+</svg>

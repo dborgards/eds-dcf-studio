@@ -1,0 +1,141 @@
+using EdsDcfStudio.Presentation.ViewModels;
+
+namespace EdsDcfStudio.Presentation.Tests.ViewModels;
+
+public sealed class NewDeviceTests : IDisposable
+{
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+
+    public NewDeviceTests() => Directory.CreateDirectory(_directory);
+
+    public void Dispose() => Directory.Delete(_directory, recursive: true);
+
+    [Fact]
+    public void New_shows_the_page_with_the_device_specifications_to_start_from()
+    {
+        var harness = new Harness();
+
+        harness.Main.NewCommand.Execute(null);
+
+        harness.Main.IsCreating.Should().BeTrue();
+        harness.Main.ShowWelcome.Should().BeFalse();
+        harness.Main.NewDevice.Templates.Select(t => (t.Specification, t.Title)).Should().Equal(
+            ("CiA 301", "Generic device"),
+            ("CiA 401", "I/O module"),
+            ("CiA 402", "Drive"),
+            ("CiA 408", "Hydraulic valve"));
+        harness.Main.NewDevice.SelectedTemplate.Specification.Should().Be("CiA 301");
+    }
+
+    [Fact]
+    public void Creating_shows_a_device_with_the_objects_of_the_chosen_specification()
+    {
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.SelectedTemplate = harness.Main.NewDevice.Templates.Single(t => t.Specification == "CiA 408");
+        harness.Main.NewDevice.VendorName = "Example Hydraulics";
+        harness.Main.NewDevice.ProductName = "Valve PV-16";
+
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+
+        harness.Main.IsCreating.Should().BeFalse();
+        harness.Main.ShowDocument.Should().BeTrue();
+        harness.Main.IsDocumentNew.Should().BeTrue();
+        harness.Main.WindowTitle.Should().Be("valve-pv-16.eds – EdsDcf Studio");
+        harness.Main.Document!.DeviceInfo.ProductName.Should().Be("Valve PV-16");
+        harness.Main.Areas.SelectMany(a => a.Children).Cast<ObjectEntryViewModel>().Select(e => e.Address)
+            .Should().Contain(["0x1000", "0x1018", "0x6040", "0x6300"]);
+        harness.Main.Issues.Where(i => i.IsError).Should().BeEmpty();
+        harness.Main.StatusText.Should().Be("valve-pv-16.eds created from “Hydraulic valve”. Save it to keep it.");
+    }
+
+    [Fact]
+    public async Task Cancelling_returns_to_what_was_shown_before()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.ShowDocument.Should().BeFalse();
+
+        harness.Main.NewDevice.CancelCommand.Execute(null);
+
+        harness.Main.ShowDocument.Should().BeTrue();
+        harness.Main.Document!.FileName.Should().Be("sample-device.eds");
+    }
+
+    [Fact]
+    public void The_form_keeps_the_vendor_but_not_the_product_for_the_next_device()
+    {
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Example Hydraulics";
+        harness.Main.NewDevice.ProductName = "Valve PV-16";
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+
+        harness.Main.NewCommand.Execute(null);
+
+        harness.Main.NewDevice.VendorName.Should().Be("Example Hydraulics");
+        harness.Main.NewDevice.ProductName.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Only_a_new_document_can_be_saved()
+    {
+        var harness = new Harness();
+        harness.Main.SaveCommand.CanExecute(null).Should().BeFalse("there is nothing to save");
+
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        harness.Main.SaveCommand.CanExecute(null).Should().BeFalse("writing existing files comes with milestone M3");
+
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        harness.Main.SaveCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Saving_a_new_device_writes_the_file_and_keeps_the_view_as_it_is()
+    {
+        string path = Path.Combine(_directory, "valve.eds");
+        var harness = new Harness(saveTo: path);
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.ProductName = "Valve PV-16";
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        harness.Main.SelectedNode = harness.Main.Areas[0].Children[0];
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedFileName.Should().Be("valve-pv-16.eds");
+        File.Exists(path).Should().BeTrue();
+        harness.Main.IsDocumentNew.Should().BeFalse();
+        harness.Main.SaveCommand.CanExecute(null).Should().BeFalse();
+        harness.Main.WindowTitle.Should().Be("valve.eds – EdsDcf Studio");
+        harness.Main.StatusText.Should().Be("Saved valve.eds");
+        harness.Main.SelectedEntry.Should().NotBeNull("saving must not disturb the selection");
+    }
+
+    [Fact]
+    public async Task A_failed_save_keeps_the_new_device_and_explains_why()
+    {
+        var harness = new Harness(saveTo: Path.Combine(_directory, "missing-folder", "valve.eds"));
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.Main.IsDocumentNew.Should().BeTrue();
+        harness.Main.StatusText.Should().StartWith("valve.eds could not be saved:");
+    }
+
+    [Fact]
+    public void Template_names_follow_the_language()
+    {
+        var harness = new Harness();
+
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
+
+        harness.Main.NewDevice.Templates.Select(t => t.Title).Should()
+            .Equal("Generisches Gerät", "E/A-Modul", "Antrieb", "Hydraulikventil");
+        harness.Main.NewDevice.Templates.Select(t => t.Specification).Should()
+            .Equal(["CiA 301", "CiA 401", "CiA 402", "CiA 408"], "specification numbers are not translated");
+    }
+}
