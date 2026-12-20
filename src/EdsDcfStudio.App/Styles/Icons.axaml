@@ -22,6 +22,7 @@
   <StreamGeometry x:Key="Icon.Heart">M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.Copy">M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2</StreamGeometry>
   <StreamGeometry x:Key="Icon.Code">M16 18l6-6-6-6 M8 6l-6 6 6 6</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Source">M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z M14 2v4a2 2 0 0 0 2 2h4 M10 9H8 M16 13H8 M16 17H8</StreamGeometry>
   <StreamGeometry x:Key="Icon.Issue">M12 9v4 M12 17h.01 M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z</StreamGeometry>
 
   <!-- Keyed by ThemePreference; looked up by Converters/ThemeIconConverter. -->

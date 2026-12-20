@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -587,5 +588,75 @@ public sealed class MainWindowTests : IDisposable
         window.FindControl<Border>("FilterCount")!.IsVisible.Should().BeTrue();
         rows.ItemCount.Should().Be(2);
         Text(window, "RowSummary").Should().Be("2 of 10 entries");
+    }
+
+    [AvaloniaFact]
+    public async Task The_source_pane_appears_when_toggled_and_shows_the_lines_of_the_file()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        Dispatcher.UIThread.RunJobs();
+        Border pane = window.FindControl<Border>("SourcePane")!;
+        ToggleButton button = window.FindControl<ToggleButton>("SourceButton")!;
+
+        pane.IsEffectivelyVisible.Should().BeFalse("the source is off when a document opens");
+        button.IsChecked.Should().BeFalse();
+
+        button.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.ActiveDocument!.ShowSource.Should().BeTrue("the button is the document's state");
+        pane.IsEffectivelyVisible.Should().BeTrue();
+        pane.Bounds.Width.Should().BeGreaterThan(200);
+        ListBox lines = window.FindControl<ListBox>("SourceLines")!;
+        lines.ItemCount.Should().Be(File.ReadAllLines(TestFile("sample-node.dcf")).Length);
+        lines.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).Should().Contain("[FileInfo]");
+        window.FindControl<TextBlock>("SourceSummary")!.Text.Should().Be($"Lines: {lines.ItemCount}");
+        window.FindControl<TextBlock>("SourcePreviewNote")!.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<TextBlock>("SourceNotLinkedNote")!.IsEffectivelyVisible.Should().BeFalse();
+
+        button.IsChecked = false;
+        Dispatcher.UIThread.RunJobs();
+
+        pane.IsEffectivelyVisible.Should().BeFalse();
+        viewModel.ActiveDocument.ShowSource.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task Selecting_an_object_marks_its_lines_and_clicking_a_line_selects_the_object()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.ShowSource = true;
+        Dispatcher.UIThread.RunJobs();
+        ListBox lines = window.FindControl<ListBox>("SourceLines")!;
+
+        document.GoTo(0x1018, 1);
+        Dispatcher.UIThread.RunJobs();
+
+        document.Source!.Lines.Count(l => l.IsHighlighted).Should().Be(7);
+        lines.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("highlighted")).Should().NotBeEmpty();
+
+        // The list's own selection is the chosen line, and it selects the object.
+        lines.SelectedItem = document.Source.Lines.Single(l => l.Text == "[6040]");
+        Dispatcher.UIThread.RunJobs();
+
+        document.SelectedEntry!.FullAddress.Should().Be("0x6040");
+        window.FindControl<TreeView>("ObjectTree")!.SelectedItem.Should().BeSameAs(document.SelectedEntry);
+    }
+
+    [AvaloniaFact]
+    public void A_new_document_says_that_its_source_is_a_preview()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        viewModel.NewCommand.Execute(null);
+        viewModel.NewDevice.ProductName = "Valve";
+        viewModel.NewDevice.CreateCommand.Execute(null);
+        viewModel.ActiveDocument!.ShowSource = true;
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<TextBlock>("SourcePreviewNote")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<ListBox>("SourceLines")!.ItemCount.Should().BeGreaterThan(20);
     }
 }

@@ -36,4 +36,20 @@ public interface IDeviceDocumentService
 
     /// <summary>Runs the EdsDcfNet model validation (CiA 306 / CiA 311 rules) on the document.</summary>
     IReadOnlyList<ValidationIssue> Validate(DeviceDocument document);
+
+    /// <summary>
+    /// The text to show for <paramref name="document"/> beside its structured view: the file's
+    /// text for a document that was read or saved, and for a new one what EdsDcfNet would write
+    /// if it were saved now (nothing is written).
+    /// </summary>
+    /// <returns><see langword="null"/> when a new document cannot be rendered.</returns>
+    string? GetSourceText(DeviceDocument document);
+
+    /// <summary>
+    /// Checks the raw EDS or DCF text with <c>CanOpenIniValidator</c> and returns the findings
+    /// that name a line. Other formats, and text the validator cannot check, yield none.
+    /// </summary>
+    /// <param name="document">The document the text belongs to; decides the INI dialect.</param>
+    /// <param name="sourceText">The text, as returned by <see cref="GetSourceText"/>.</param>
+    IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText);
 }

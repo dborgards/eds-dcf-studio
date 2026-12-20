@@ -23,6 +23,7 @@
     <Setter Property="FontSize" Value="12" />
     <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
@@ -244,6 +245,47 @@
     <Setter Property="Padding" Value="18,5,16,5" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- The source pane: a monospaced list with one light row for each line. The highlight marks the
+       selected object's section, the bar on the left the line that was clicked. -->
+  <Style Selector="ListBox.source">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+  </Style>
+  <Style Selector="ListBox.source ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="ListBox.source ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.source ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.source ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.source ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.sourceline">
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Padding" Value="0,1,24,1" />
+  </Style>
+  <Style Selector="Border.sourceline.highlighted">
+    <Setter Property="Background" Value="{DynamicResource StudioAccentSoftBrush}" />
+  </Style>
+  <Style Selector="Border.sourceline.selected">
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioAccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource StudioSunkenBrush}" />
+  </Style>
+  <Style Selector="Border.sourceline.selected.highlighted">
+    <Setter Property="Background" Value="{DynamicResource StudioAccentSoftBrush}" />
   </Style>
 
   <!-- The command palette: a card over a dimmed backdrop, with a list of results. -->

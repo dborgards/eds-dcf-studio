@@ -207,7 +207,9 @@ predecessor project, where it kept the view models buildable on machines without
 | --- | --- |
 | `Documents.DeviceDocument` | An open device description: the EdsDcfNet model (`ElectronicDataSheet` *or* `DeviceConfigurationFile`), its path and its format, with uniform access to the parts both kinds share. |
 | `Documents.DeviceDescriptionFormat(s)` | The four formats; format from file extension. |
-| `Documents.IDeviceDocumentService` / `DeviceDocumentService` | Opens, creates from a template, saves new documents, validates. Translates every I/O, parser and writer failure into one exception type with a reason code, so callers never depend on EdsDcfNet's exception types. |
+| `Documents.IDeviceDocumentService` / `DeviceDocumentService` | Opens (reading the file once: text and model from the same bytes), creates from a template, saves new documents, validates the model, renders the text of a new document and validates raw EDS/DCF text (`CanOpenIniValidator`, findings with line numbers). Translates every I/O, parser and writer failure into one exception type with a reason code, so callers never depend on EdsDcfNet's exception types. |
+| `Documents.SourceMap` | Scans EDS/DCF text once into sections with their line ranges and maps them to objects and sub-objects (`[1018]`, `[1018sub1]`, `[1018Name]`, `[1018Value]` …) and back: lines of an object, object of a line. Pure and tolerant of comments, blank lines, line endings and case. |
+| `Documents.SourceTextDecoder` | Decodes the bytes of a file the way EdsDcfNet does, so the text kept in `DeviceDocument.SourceText` and the model come from the same bytes. |
 | `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one each for CiA 401, 402 and 408. |
 | `Diagnostics.AppInfo`, `ProjectLinks` | Version, commit, runtime and platform of the running build; where the project lives. |
 | `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
@@ -223,6 +225,7 @@ They belong in Core because they are independent of presentation.
 | --- | --- |
 | `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which page shows (welcome, new device, document). |
 | `ViewModels.DocumentViewModel` | One open document, one per tab: the object dictionary as a tree and as a sortable table, the search and the filter that narrow both, the selection they share, validation results. Switching tabs loses none of them. |
+| `ViewModels.SourceViewModel`, `SourceLineViewModel` | The file's text beside the structured view: one light row for each line, the section of the selected object marked, the findings of the raw-text validator in the gutter; built when the source is first shown ([ADR 0007](../decisions/0007-source-pane-as-a-line-list.md)). `DocumentViewModel` links it to the selection in both directions. |
 | `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name. |
 | `ViewModels.AboutViewModel` | The About panel: build information and project links. |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |
@@ -468,6 +471,7 @@ of the test suite before the first feature that writes an opened file ships. Unt
 | [0004](../decisions/0004-localization.md) | Localization with resource files and a run-time localizer |
 | [0005](../decisions/0005-three-layer-structure.md) | Core / Presentation / App, with the layering enforced by tests |
 | [0006](../decisions/0006-object-table-without-a-data-grid.md) | The object table is a virtualized list; sorting and filtering live in the view model |
+| [0007](../decisions/0007-source-pane-as-a-line-list.md) | The source pane is a virtualized list of lines, not a text editor control; selection is linked by a section map |
 
 ---
 

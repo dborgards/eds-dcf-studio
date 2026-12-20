@@ -450,4 +450,31 @@
   <data name="Menu_Help" xml:space="preserve">
     <value>도움말</value>
   </data>
+  <data name="View_Source" xml:space="preserve">
+    <value>소스</value>
+  </data>
+  <data name="Source_Tooltip" xml:space="preserve">
+    <value>구조화된 보기 옆에 파일의 텍스트를 표시하거나 숨깁니다</value>
+  </data>
+  <data name="Source_Header" xml:space="preserve">
+    <value>파일 텍스트</value>
+  </data>
+  <data name="Source_Summary" xml:space="preserve">
+    <value>줄 수: {0}</value>
+  </data>
+  <data name="Source_Preview" xml:space="preserve">
+    <value>미리보기: 저장하면 파일에 기록될 내용입니다.</value>
+  </data>
+  <data name="Source_NotLinked" xml:space="preserve">
+    <value>XML 파일에서는 선택이 텍스트와 연결되지 않습니다.</value>
+  </data>
+  <data name="Source_NoFile" xml:space="preserve">
+    <value>아직 표시할 파일 텍스트가 없습니다.</value>
+  </data>
+  <data name="Palette_ShowSource" xml:space="preserve">
+    <value>소스 표시</value>
+  </data>
+  <data name="Palette_HideSource" xml:space="preserve">
+    <value>소스 숨기기</value>
+  </data>
 </root>
