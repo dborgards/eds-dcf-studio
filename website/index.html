@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EdsDcf Studio – CANopen EDS, DCF, XDD and XDC viewer and validator</title>
+    <meta name="description" content="Inspect and validate CANopen device files offline. Explore the object dictionary or create an EDS or XDD from a device profile on Windows, macOS and Linux.">
+    <meta name="author" content="Dietmar Borgards">
+    <link rel="canonical" href="https://studio.eds-dcf.net/">
+    <meta property="og:url" content="https://studio.eds-dcf.net/">
+    <meta property="og:title" content="EdsDcf Studio – Explore your CANopen device files">
+    <meta property="og:description" content="An open-source desktop application for inspecting, validating and creating CANopen device descriptions.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://studio.eds-dcf.net/media/document-light.png">
+    <meta property="og:image:alt" content="A hydraulic valve’s object dictionary in EdsDcf Studio">
+    <meta name="theme-color" content="#221d3a">
+    <link rel="icon" href="media/app-icon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="studio.css">
+    <script defer src="studio.js"></script>
+</head>
+<body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+        <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+        <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    </svg>
+    <header>
+        <div class="wrap bar">
+            <a class="brand" href="#top"><img src="media/app-icon.svg" width="38" height="38" alt="">EdsDcf Studio</a>
+            <nav id="sections" aria-label="Main">
+                <a href="#features">Features</a>
+                <a href="#screenshots">Screenshots</a>
+                <a href="#get-started">Get started</a>
+                <a href="https://www.eds-dcf.net/">EdsDcfNet <svg aria-hidden="true"><use href="#external"/></svg></a>
+            </nav>
+            <div class="tools">
+                <button hidden class="theme" type="button" aria-label="Toggle dark mode">
+                    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+                    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+                </button>
+                <a class="repo" href="https://github.com/dborgards/eds-dcf-studio" aria-label="GitHub repository">
+                    <svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.66 7.66 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+                    <span>GitHub</span>
+                </a>
+                <button hidden class="menu" type="button" aria-label="Navigation menu" aria-controls="sections" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        <section class="hero" aria-labelledby="headline">
+            <div class="intro">
+                <p class="stage">Open source <span>·</span> Early development</p>
+                <h1 id="headline">Explore your <em>CANopen</em> files</h1>
+                <p class="lead">Inspect and validate EDS, DCF, XDD and XDC files offline. Browse the object dictionary or create a new device from a profile.</p>
+                <div class="actions">
+                    <a class="button primary" href="#get-started">Get started <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                    <a class="button" href="#screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L6 20"/></svg>Screenshots</a>
+                </div>
+                <p class="systems">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>
+                    Windows <span>·</span> macOS <span>·</span> Linux
+                </p>
+            </div>
+
+            <div class="example">
+                <div class="window" role="group" aria-label="Interactive example from sample-node.dcf">
+                    <div class="titlebar">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M9 12h6m-6 4h4"/></svg>
+                        sample-node.dcf
+                    </div>
+                    <div class="viewer">
+                        <div class="tree" role="group" aria-label="Object dictionary">
+                            <div class="panel-name">Object dictionary</div>
+                            <!-- Values from tests/EdsDcfStudio.Core.Tests/TestData/sample-node.dcf -->
+                            <div class="group">Communication profile</div>
+                            <button type="button" data-type="UNSIGNED32" data-access="ro" data-default="0x00000000"><code>0x1000</code> Device Type</button>
+                            <button type="button" data-type="UNSIGNED8" data-access="ro" data-pdo="Yes"><code>0x1001</code> Error Register</button>
+                            <button type="button" data-type="UNSIGNED16" data-access="rw" data-default="0" data-value="500"><code>0x1017</code> Producer Heartbeat Time</button>
+                            <button type="button" data-type="RECORD" data-entries="3"><code>0x1018</code> Identity Object</button>
+                            <div class="group manufacturer">Manufacturer-specific</div>
+                            <button type="button" data-type="INTEGER16" data-access="rww" data-default="0" data-limits="−1000 … 1000" data-pdo="Yes" aria-pressed="true"><code>0x2000</code> Valve Setpoint</button>
+                            <div class="group profile">Device profile</div>
+                            <button type="button" data-type="UNSIGNED16" data-access="ro" data-pdo="Yes"><code>0x6000</code> Status Word</button>
+                            <button type="button" data-type="UNSIGNED16" data-access="rww" data-pdo="Yes"><code>0x6040</code> Control Word</button>
+                        </div>
+                        <div class="inspector" aria-live="polite" aria-atomic="true">
+                            <div class="panel-name">Object details</div>
+                            <code>0x2000</code>
+                            <strong>Valve Setpoint</strong>
+                            <dl>
+                                <dt>Data type</dt><dd>INTEGER16</dd>
+                                <dt>Access</dt><dd>rww</dd>
+                                <dt>Default</dt><dd>0</dd>
+                                <dt>Limits</dt><dd>−1000 … 1000</dd>
+                                <dt>PDO mapping</dt><dd>Yes</dd>
+                            </dl>
+                        </div>
+                    </div>
+                    <div class="status">
+                        <svg aria-hidden="true"><use href="#check"/></svg>No issues found
+                        <span>Node 5</span><span>250 kbit/s</span>
+                    </div>
+                </div>
+                <p class="hint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 3 6 17 2.5-7.5L20 10 4 3ZM13 13l7 7"/></svg>Select an object to inspect its values</p>
+            </div>
+        </section>
+
+        <section id="features">
+            <h2>Working with device files</h2>
+            <div class="features">
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="5" rx="1"/><rect x="12" y="11" width="9" height="4" rx="1"/><rect x="12" y="18" width="9" height="4" rx="1"/><path d="M6 8v10q0 2 2 2h4M6 13h6"/></svg>
+                    <h3>Browse the dictionary</h3>
+                    <p>Search by index or name. Select an object to see its data type, access rights, limits and PDO mapping.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v16h14V5h-4M8 13l3 3 5-6"/><rect x="9" y="2" width="6" height="5" rx="1.5"/></svg>
+                    <h3>Validate a configuration</h3>
+                    <p>See errors and warnings when you open a file. Inspect both default and configured values in DCF and XDC files.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6m-8 3v7m-3.5-3.5h7"/></svg>
+                    <h3>Create a device</h3>
+                    <p>Start from a CiA 301, 401, 402 or 408 profile. Save your new device as EDS or XDD. Existing files open read-only.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="screenshots">
+            <h2>Inside EdsDcf Studio</h2>
+            <p>Open several files in tabs and switch between light and dark themes. The interface is available in eight languages.</p>
+            <div class="shots">
+                <a href="media/document-light.png">
+                    <img loading="lazy" src="media/document-light.png" width="1240" height="800" alt="Control object 0x6040 for a hydraulic valve in the light theme">
+                    <span>Object dictionary <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+                <a href="media/document-dark-de.png">
+                    <img loading="lazy" src="media/document-dark-de.png" width="1240" height="800" alt="Vendor ID on a configured node in the German interface">
+                    <span>Node configuration <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+                <a href="media/new-device-light.png">
+                    <img loading="lazy" src="media/new-device-light.png" width="1240" height="800" alt="Choosing a device profile for a new file">
+                    <span>Device profiles <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+            </div>
+        </section>
+
+        <section id="get-started">
+            <h2>Get started</h2>
+            <div class="start">
+                <div>
+                    <h3 id="downloads">Downloads</h3>
+                    <p>EdsDcf Studio is in early development. The first packaged release is still in preparation. You can run the app from source on Windows, macOS or Linux.</p>
+                    <p><a href="https://github.com/dborgards/eds-dcf-studio/releases">GitHub Releases</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/ROADMAP.md">Roadmap</a></p>
+                    <a href="#code-signing-policy">Code signing policy</a>
+                </div>
+                <div>
+                    <h3>Run from source</h3>
+                    <p>Install <a href="https://git-scm.com/downloads">Git</a> and the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>, then run these commands.</p>
+                    <div class="commands">
+                        <button type="button" hidden>Copy</button>
+                        <pre><code>git clone https://github.com/dborgards/eds-dcf-studio.git
+cd eds-dcf-studio
+dotnet run --project src/EdsDcfStudio.App</code></pre>
+                    </div>
+                    <p>Try opening <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/tests/EdsDcfStudio.Core.Tests/TestData/sample-node.dcf"><code>sample-node.dcf</code></a> from the test files.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="project">
+            <h2>About the project</h2>
+            <p>Dietmar Borgards maintains EdsDcf Studio under the <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/LICENSE">MIT license</a>.
+                The app uses <a href="https://www.eds-dcf.net/">EdsDcfNet</a> to read and validate CiA 306 and CiA 311 files. It works without a CAN bus connection.</p>
+            <details id="privacy">
+                <summary>Privacy policy</summary>
+                <p>The desktop app processes files locally. It requires no account and sends no telemetry. Settings such as your language, theme and recent file paths stay in your user profile. When you follow an external link, your browser opens the destination site.</p>
+                <p>This site serves its fonts and images locally and uses no analytics or tracking cookies. GitHub Pages <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">logs visitors’ IP addresses for security</a>. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</p>
+            </details>
+            <details id="code-signing-policy">
+                <summary>Code signing policy</summary>
+                <p>There are no signed releases yet. The project plans to apply to the <a href="https://signpath.org/">SignPath Foundation</a> for Windows code signing. The Foundation has not signed or endorsed this project.</p>
+                <p><a href="https://github.com/dborgards">Dietmar Borgards</a> maintains the source and build scripts, reviews external contributions and is responsible for release approval. The planned process requires manual approval of each signing request for Windows executables built from the main branch by GitHub Actions.</p>
+                <p><a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/release-process.md">Release process</a> · <a href="#privacy">Privacy policy</a></p>
+            </details>
+        </section>
+    </main>
+    <footer>
+        <div class="wrap">
+            <div class="links">
+                <a class="brand" href="#top"><img src="media/app-icon.svg" width="30" height="30" alt="">EdsDcf Studio</a>
+                <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/CONTRIBUTING.md">Contribute</a>
+                <a href="https://github.com/dborgards/eds-dcf-studio/issues">Issues</a>
+                <a href="https://github.com/dborgards/eds-dcf-studio/security">Security</a>
+                <a href="#privacy">Privacy policy</a>
+                <a href="#code-signing-policy">Code signing policy</a>
+            </div>
+            <p>© Dietmar Borgards · CANopen® and CiA® are registered trademarks of CAN in Automation e. V. This independent project has no affiliation with or endorsement from CiA.</p>
+        </div>
+    </footer>
+    <dialog aria-labelledby="caption">
+        <div><strong id="caption"></strong><button type="button" aria-label="Close screenshot" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+        <img src="media/document-light.png" loading="lazy" alt="">
+    </dialog>
+</body>
+</html>

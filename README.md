@@ -2,6 +2,8 @@
 
 # EdsDcf Studio
 
+[Homepage](https://studio.eds-dcf.net/) · [Get started](https://studio.eds-dcf.net/#get-started) · [Privacy policy](https://studio.eds-dcf.net/#privacy) · [Code signing policy](https://studio.eds-dcf.net/#code-signing-policy)
+
 [![CI](https://github.com/dborgards/eds-dcf-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/dborgards/eds-dcf-studio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b7a75.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/github/sponsors/dborgards?label=sponsor&logo=githubsponsors&color=c2317a)](https://github.com/sponsors/dborgards)
@@ -84,6 +86,7 @@ docs/
   design/                      UI design principles, screenshots and the target design
   release-process.md           how a release is cut and how to verify one
 eng/                           build and release scripts
+website/                       static homepage for GitHub Pages
 ```
 
 ## Documentation
@@ -95,6 +98,7 @@ eng/                           build and release scripts
 | [Architecture](docs/architecture/arc42.md) | arc42 documentation with the decisions behind it |
 | [Design](docs/design/README.md) | UI principles and the target design |
 | [Release process](docs/release-process.md) | Versioning, cutting a release, verifying a download |
+| [Website](website/README.md) | Previewing and publishing the Studio homepage |
 | [Contributing](CONTRIBUTING.md) | Setup, commit conventions, tests, translations |
 | [Security](SECURITY.md) | Reporting a vulnerability, threat model |
 
