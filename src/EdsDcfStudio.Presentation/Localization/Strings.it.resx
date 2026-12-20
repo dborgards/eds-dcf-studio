@@ -315,4 +315,73 @@
   <data name="Table_Summary" xml:space="preserve">
     <value>{0} di {1} voci</value>
   </data>
+  <data name="Overview_File" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Overview_DeviceDetails" xml:space="preserve">
+    <value>Dettagli del dispositivo</value>
+  </data>
+  <data name="Overview_DummyUsage" xml:space="preserve">
+    <value>Uso dei dummy</value>
+  </data>
+  <data name="Overview_Comments" xml:space="preserve">
+    <value>Commenti</value>
+  </data>
+  <data name="Overview_Modules" xml:space="preserve">
+    <value>Moduli supportati</value>
+  </data>
+  <data name="Overview_DynamicChannels" xml:space="preserve">
+    <value>Canali dinamici</value>
+  </data>
+  <data name="Overview_Tools" xml:space="preserve">
+    <value>Strumenti</value>
+  </data>
+  <data name="Overview_Yes" xml:space="preserve">
+    <value>Sì</value>
+  </data>
+  <data name="Overview_No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="File_Name" xml:space="preserve">
+    <value>Nome del file</value>
+  </data>
+  <data name="File_Version" xml:space="preserve">
+    <value>Versione del file</value>
+  </data>
+  <data name="File_Revision" xml:space="preserve">
+    <value>Revisione del file</value>
+  </data>
+  <data name="File_EdsVersion" xml:space="preserve">
+    <value>Versione EDS</value>
+  </data>
+  <data name="File_Description" xml:space="preserve">
+    <value>Descrizione</value>
+  </data>
+  <data name="File_CreatedBy" xml:space="preserve">
+    <value>Creato da</value>
+  </data>
+  <data name="File_Created" xml:space="preserve">
+    <value>Creato</value>
+  </data>
+  <data name="File_ModifiedBy" xml:space="preserve">
+    <value>Modificato da</value>
+  </data>
+  <data name="File_Modified" xml:space="preserve">
+    <value>Modificato</value>
+  </data>
+  <data name="File_LastEds" xml:space="preserve">
+    <value>Basato su</value>
+  </data>
+  <data name="Device_VendorNumber" xml:space="preserve">
+    <value>Numero del produttore</value>
+  </data>
+  <data name="Device_ProductNumber" xml:space="preserve">
+    <value>Numero del prodotto</value>
+  </data>
+  <data name="Device_BaudRates" xml:space="preserve">
+    <value>Velocità supportate</value>
+  </data>
+  <data name="Device_AutoBaudRate" xml:space="preserve">
+    <value>automatico</value>
+  </data>
 </root>

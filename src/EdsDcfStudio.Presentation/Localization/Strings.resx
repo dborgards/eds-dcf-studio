@@ -399,4 +399,96 @@
     <value>{0} of {1} entries</value>
     <comment>Above the table. {0} = rows shown, {1} = all objects and sub-objects of the file.</comment>
   </data>
+  <data name="Overview_File" xml:space="preserve">
+    <value>File</value>
+    <comment>Heading of the card with the file's own data (CiA 306 section FileInfo).</comment>
+  </data>
+  <data name="Overview_DeviceDetails" xml:space="preserve">
+    <value>Device details</value>
+    <comment>Heading of the card with the vendor and product numbers, baud rates and capabilities (CiA 306 section DeviceInfo).</comment>
+  </data>
+  <data name="Overview_DummyUsage" xml:space="preserve">
+    <value>Dummy usage</value>
+    <comment>Heading of the card that lists which data types may be used as dummy mappings (CiA 306 section DummyUsage).</comment>
+  </data>
+  <data name="Overview_Comments" xml:space="preserve">
+    <value>Comments</value>
+    <comment>Heading of the card with the comment lines of the file (CiA 306 section Comments).</comment>
+  </data>
+  <data name="Overview_Modules" xml:space="preserve">
+    <value>Supported modules</value>
+    <comment>Heading of the card that lists the extension modules of a modular device.</comment>
+  </data>
+  <data name="Overview_DynamicChannels" xml:space="preserve">
+    <value>Dynamic channels</value>
+    <comment>Heading of the card that lists the dynamic channel segments of a programmable device (CiA 302-4).</comment>
+  </data>
+  <data name="Overview_Tools" xml:space="preserve">
+    <value>Tools</value>
+    <comment>Heading of the card that lists the tools the file refers to.</comment>
+  </data>
+  <data name="Overview_Yes" xml:space="preserve">
+    <value>Yes</value>
+    <comment>Value of a capability the device has.</comment>
+  </data>
+  <data name="Overview_No" xml:space="preserve">
+    <value>No</value>
+    <comment>Value of a capability the device does not have.</comment>
+  </data>
+  <data name="File_Name" xml:space="preserve">
+    <value>File name</value>
+    <comment>Label in the file card.</comment>
+  </data>
+  <data name="File_Version" xml:space="preserve">
+    <value>File version</value>
+    <comment>Label in the file card: version of the file's contents.</comment>
+  </data>
+  <data name="File_Revision" xml:space="preserve">
+    <value>File revision</value>
+    <comment>Label in the file card: revision of the file's contents.</comment>
+  </data>
+  <data name="File_EdsVersion" xml:space="preserve">
+    <value>EDS version</value>
+    <comment>Label in the file card: version of the specification the file follows. EDS is a protocol term.</comment>
+  </data>
+  <data name="File_Description" xml:space="preserve">
+    <value>Description</value>
+    <comment>Label in the file card.</comment>
+  </data>
+  <data name="File_CreatedBy" xml:space="preserve">
+    <value>Created by</value>
+    <comment>Label in the file card: who created the file.</comment>
+  </data>
+  <data name="File_Created" xml:space="preserve">
+    <value>Created</value>
+    <comment>Label in the file card: date and time the file was created.</comment>
+  </data>
+  <data name="File_ModifiedBy" xml:space="preserve">
+    <value>Modified by</value>
+    <comment>Label in the file card: who modified the file last.</comment>
+  </data>
+  <data name="File_Modified" xml:space="preserve">
+    <value>Modified</value>
+    <comment>Label in the file card: date and time the file was last modified.</comment>
+  </data>
+  <data name="File_LastEds" xml:space="preserve">
+    <value>Based on</value>
+    <comment>Label in the file card: the EDS a DCF was created from.</comment>
+  </data>
+  <data name="Device_VendorNumber" xml:space="preserve">
+    <value>Vendor number</value>
+    <comment>Label in the device details card.</comment>
+  </data>
+  <data name="Device_ProductNumber" xml:space="preserve">
+    <value>Product number</value>
+    <comment>Label in the device details card.</comment>
+  </data>
+  <data name="Device_BaudRates" xml:space="preserve">
+    <value>Supported bit rates</value>
+    <comment>Label in the device details card; followed by one chip per supported bit rate.</comment>
+  </data>
+  <data name="Device_AutoBaudRate" xml:space="preserve">
+    <value>auto</value>
+    <comment>Chip in the device details card: the device detects the bit rate by itself.</comment>
+  </data>
 </root>

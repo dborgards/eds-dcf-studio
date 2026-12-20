@@ -491,6 +491,58 @@
                 </StackPanel>
               </StackPanel>
             </Border>
+
+            <!-- One card for each section the file has. -->
+            <ItemsControl Name="SectionCards" ItemsSource="{Binding Sections}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="10" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FileSectionViewModel">
+                  <StackPanel Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="2,10,2,0">
+                      <TextBlock Classes="heading" Text="{Binding Title}" />
+                      <TextBlock Classes="label mono" VerticalAlignment="Center" Text="{Binding Keyword, StringFormat='[{0}]'}"
+                                 IsVisible="{Binding Keyword, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <Border Classes="card">
+                      <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Spacing="8" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:FileRowViewModel">
+                            <Grid ColumnDefinitions="190,*">
+                              <TextBlock Classes="label" Classes.mono="{Binding IsKeyword}" Text="{Binding Label}" />
+                              <SelectableTextBlock Grid.Column="1" Classes="value" Classes.mono="{Binding IsProtocolValue}"
+                                                   TextWrapping="Wrap" Text="{Binding Value}" IsVisible="{Binding HasValue}" />
+                              <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" IsVisible="{Binding HasChips}">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                  </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="x:String">
+                                    <Border Classes="chip" Margin="0,0,6,4">
+                                      <TextBlock Classes="mono" Text="{Binding}" />
+                                    </Border>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
         </ScrollViewer>
 

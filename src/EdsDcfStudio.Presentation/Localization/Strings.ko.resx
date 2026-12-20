@@ -315,4 +315,73 @@
   <data name="Table_Summary" xml:space="preserve">
     <value>{1}개 중 {0}개 항목</value>
   </data>
+  <data name="Overview_File" xml:space="preserve">
+    <value>파일</value>
+  </data>
+  <data name="Overview_DeviceDetails" xml:space="preserve">
+    <value>장치 세부 정보</value>
+  </data>
+  <data name="Overview_DummyUsage" xml:space="preserve">
+    <value>더미 사용</value>
+  </data>
+  <data name="Overview_Comments" xml:space="preserve">
+    <value>주석</value>
+  </data>
+  <data name="Overview_Modules" xml:space="preserve">
+    <value>지원되는 모듈</value>
+  </data>
+  <data name="Overview_DynamicChannels" xml:space="preserve">
+    <value>동적 채널</value>
+  </data>
+  <data name="Overview_Tools" xml:space="preserve">
+    <value>도구</value>
+  </data>
+  <data name="Overview_Yes" xml:space="preserve">
+    <value>예</value>
+  </data>
+  <data name="Overview_No" xml:space="preserve">
+    <value>아니요</value>
+  </data>
+  <data name="File_Name" xml:space="preserve">
+    <value>파일 이름</value>
+  </data>
+  <data name="File_Version" xml:space="preserve">
+    <value>파일 버전</value>
+  </data>
+  <data name="File_Revision" xml:space="preserve">
+    <value>파일 리비전</value>
+  </data>
+  <data name="File_EdsVersion" xml:space="preserve">
+    <value>EDS 버전</value>
+  </data>
+  <data name="File_Description" xml:space="preserve">
+    <value>설명</value>
+  </data>
+  <data name="File_CreatedBy" xml:space="preserve">
+    <value>작성자</value>
+  </data>
+  <data name="File_Created" xml:space="preserve">
+    <value>작성 시각</value>
+  </data>
+  <data name="File_ModifiedBy" xml:space="preserve">
+    <value>수정자</value>
+  </data>
+  <data name="File_Modified" xml:space="preserve">
+    <value>수정 시각</value>
+  </data>
+  <data name="File_LastEds" xml:space="preserve">
+    <value>기반 파일</value>
+  </data>
+  <data name="Device_VendorNumber" xml:space="preserve">
+    <value>공급업체 번호</value>
+  </data>
+  <data name="Device_ProductNumber" xml:space="preserve">
+    <value>제품 번호</value>
+  </data>
+  <data name="Device_BaudRates" xml:space="preserve">
+    <value>지원되는 비트 전송률</value>
+  </data>
+  <data name="Device_AutoBaudRate" xml:space="preserve">
+    <value>자동</value>
+  </data>
 </root>

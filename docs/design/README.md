@@ -168,6 +168,14 @@ button shows how many choices are active; one command takes them all back.
 type, access and PDO mapping, then only the values the object actually states. Rows without
 content are not shown.
 
+**File overview.** With the tree in front and nothing selected, the centre shows the device card,
+then one card per section the file contains: file data, device details (numbers, supported bit
+rates as chips, boot-up and PDO capabilities), dummy usage, comments, supported modules, dynamic
+channels, tools, and any section the library does not interpret, as its raw `key = value` lines.
+A section the file lacks, or that has nothing to show, has no card, and a row without a value is
+not shown. Headings are translated; keywords of the file format (`Granularity`, `Dummy0001`) are
+shown as written, in the monospaced face. Values can be selected and copied.
+
 **Validation.** Always visible below the document: a one-line summary, then findings with
 severity, location and message.
 

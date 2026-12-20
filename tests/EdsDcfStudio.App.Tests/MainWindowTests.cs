@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using EdsDcfStudio.App.Controls;
 using EdsDcfStudio.App.Views;
 using EdsDcfStudio.Core.Settings;
@@ -80,6 +81,21 @@ public sealed class MainWindowTests : IDisposable
         viewModel.ActiveDocument.SelectedEntry!.Name.Should().Be("Valve Setpoint");
         window.FindControl<StackPanel>("DetailCard")!.IsVisible.Should().BeTrue();
         Text(window, "StatusText").Should().Be("sample-device.eds · 7 objects");
+    }
+
+    [AvaloniaFact]
+    public async Task The_overview_shows_a_card_for_each_section_of_the_file()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+
+        await viewModel.OpenFileAsync(TestFile("sample-sections.eds"));
+        Dispatcher.UIThread.RunJobs();
+
+        ItemsControl cards = window.FindControl<ItemsControl>("SectionCards")!;
+        cards.ItemCount.Should().Be(7);
+        window.GetVisualDescendants().OfType<TextBlock>()
+            .Select(t => t.Text)
+            .Should().Contain(["Supported modules", "Comments", "VendorExtras", "Digital input module · 1.2 · DIM-8"]);
     }
 
     [AvaloniaFact]

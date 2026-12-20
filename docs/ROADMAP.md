@@ -70,7 +70,7 @@ The shell and navigation of the [target design](design/README.md) arrive here.
 - [ ] Activity rail, once there is a second view to switch to; reopen the last session
 - [x] Object table as an alternative to the tree: sortable columns, multi-column filter
 - [x] Filters: access type, PDO-mappable, object type, "has a configured value", area
-- [ ] Every section of the file is visible: `FileInfo`, `DeviceInfo` (incl. baud rates and boot-up
+- [x] Every section of the file is visible: `FileInfo`, `DeviceInfo` (incl. baud rates and boot-up
       flags), `DummyUsage`, `Comments`, supported modules, dynamic channels, tool sections, and
       sections the library does not interpret
 - [ ] Raw view: the file's text beside the structured view, selection in sync both ways

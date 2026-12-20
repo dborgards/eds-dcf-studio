@@ -44,6 +44,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             column.Title = localizer[column.TitleKey];
         }
 
+        Sections = FileSectionBuilder.Build(document, localizer);
         UpdateSortMarks();
         Refresh();
         Validate();
@@ -66,6 +67,12 @@ public sealed partial class DocumentViewModel : ObservableObject
     public string FormatName => NameOf(Document.Format);
 
     public int ObjectCount => Document.ObjectDictionary.Objects.Count;
+
+    /// <summary>
+    /// The cards of the file overview: one for each section the file contains and has something
+    /// to show for.
+    /// </summary>
+    public IReadOnlyList<FileSectionViewModel> Sections { get; }
 
     /// <summary>Narrows the tree and the table by attribute.</summary>
     public ObjectFilterViewModel Filter { get; }
@@ -195,6 +202,11 @@ public sealed partial class DocumentViewModel : ObservableObject
         foreach (ObjectTableColumnViewModel column in Columns)
         {
             column.Title = _localizer[column.TitleKey];
+        }
+
+        foreach (FileSectionViewModel section in Sections)
+        {
+            section.Relocalize(_localizer);
         }
 
         Filter.Relocalize(_localizer);
