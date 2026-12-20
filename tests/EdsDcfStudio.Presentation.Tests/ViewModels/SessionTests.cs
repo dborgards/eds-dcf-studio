@@ -270,6 +270,26 @@ public sealed class SessionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_start_up_file_that_fails_keeps_its_message_when_files_handed_over_meanwhile_open()
+    {
+        string broken = Path.Join(_directory, "broken.eds");
+        File.WriteAllText(broken, "this is not a device description");
+        var reference = new Harness();
+        await reference.Main.OpenFileAsync(broken);
+        var harness = new Harness();
+
+        SingleThread.Run(() =>
+        {
+            Task restore = harness.Main.RestoreSessionAsync([broken]);
+            Task handedOver = harness.Main.OpenFilesAsync([Dcf]);
+            return Task.WhenAll(restore, handedOver);
+        });
+
+        harness.Main.Documents.Select(d => d.Title).Should().Equal("sample-node.dcf");
+        harness.Main.StatusText.Should().Be(reference.Main.StatusText);
+    }
+
+    [Fact]
     public async Task Files_asked_for_later_report_themselves()
     {
         string gone = Path.Join(_directory, "gone.eds");

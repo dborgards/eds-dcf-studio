@@ -31,6 +31,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private Task _externalOpens = Task.CompletedTask;
     private bool _startupOver;
     private int _sessionSkipped;
+    private Func<ILocalizer, string>? _startupFailure;
 
     /// <summary>
     /// Produces the status text. Kept as a function so the text can be rendered again when the
@@ -302,6 +303,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             bool opened = await OpenFileAsync(filePath);
             failure = opened ? failure : _status;
+        }
+
+        // Start-up can be several batches (command line, then what the file manager handed over
+        // meanwhile); a failure in one of them outlasts the ones that follow.
+        if (atStartup)
+        {
+            failure = _startupFailure = failure ?? _startupFailure;
         }
 
         // Last, so that a file that opened afterwards does not replace it. A failure matters more
