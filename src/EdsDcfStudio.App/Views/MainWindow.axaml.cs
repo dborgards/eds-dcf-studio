@@ -47,6 +47,11 @@ public sealed partial class MainWindow : Window
     // What had the focus when the palette opened, so that closing it puts the user back there.
     private IInputElement? _focusBeforePalette;
     private MainWindowViewModel? _observed;
+    private DocumentViewModel? _observedDocument;
+
+    // The share of the width the source pane gets, as a star value next to the summary's 1*; it
+    // keeps what the user dragged it to while the pane is hidden.
+    private double _sourceShare = 0.9;
 
     protected override void OnDataContextChanged(EventArgs e)
     {
@@ -88,6 +93,8 @@ public sealed partial class MainWindow : Window
             _observed.Palette.PropertyChanged -= OnPaletteChanged;
             _observed.FocusSearchRequested -= OnFocusSearchRequested;
             _observed.RevealRequested -= OnRevealRequested;
+            _observed.SourceRevealRequested -= OnSourceRevealRequested;
+            _observed.PropertyChanged -= OnViewModelChanged;
         }
 
         _observed = viewModel;
@@ -96,8 +103,99 @@ public sealed partial class MainWindow : Window
             viewModel.Palette.PropertyChanged += OnPaletteChanged;
             viewModel.FocusSearchRequested += OnFocusSearchRequested;
             viewModel.RevealRequested += OnRevealRequested;
+            viewModel.SourceRevealRequested += OnSourceRevealRequested;
+            viewModel.PropertyChanged += OnViewModelChanged;
+        }
+
+        WatchDocument();
+        UpdateSourceColumn();
+    }
+
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainWindowViewModel.ActiveDocument) or nameof(MainWindowViewModel.ShowDocument))
+        {
+            WatchDocument();
+            UpdateSourceColumn();
+            if (ViewModel is { ShowDocument: true, ActiveDocument: { ShowSource: true } shown })
+            {
+                // Another document's lines are in the list now, at the top.
+                PostRevealSource(shown);
+            }
         }
     }
+
+    private void WatchDocument()
+    {
+        if (ReferenceEquals(_observedDocument, ViewModel?.ActiveDocument))
+        {
+            return;
+        }
+
+        if (_observedDocument is not null)
+        {
+            _observedDocument.PropertyChanged -= OnDocumentChanged;
+        }
+
+        _observedDocument = ViewModel?.ActiveDocument;
+        if (_observedDocument is not null)
+        {
+            _observedDocument.PropertyChanged += OnDocumentChanged;
+        }
+    }
+
+    private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(DocumentViewModel.ShowSource))
+        {
+            UpdateSourceColumn();
+        }
+    }
+
+    // The source pane sits in a column of its own: none while it is hidden, a share of the width
+    // beside the device summary while it is shown. Hiding it remembers the share it was given.
+    private void UpdateSourceColumn()
+    {
+        ColumnDefinition column = DocumentGrid.ColumnDefinitions[4];
+        bool show = ViewModel is { ShowDocument: true, ActiveDocument.ShowSource: true };
+        bool shown = column.Width.Value > 0;
+
+        if (show && !shown)
+        {
+            column.MinWidth = 220;
+            column.Width = new GridLength(_sourceShare, GridUnitType.Star);
+        }
+        else if (!show && shown)
+        {
+            if (column.Width.IsStar)
+            {
+                _sourceShare = column.Width.Value;
+            }
+
+            column.MinWidth = 0;
+            column.Width = new GridLength(0);
+        }
+    }
+
+    private void OnSourceRevealRequested(object? sender, int line)
+    {
+        if (sender is DocumentViewModel document && ReferenceEquals(document, ViewModel?.ActiveDocument))
+        {
+            PostRevealSource(document);
+        }
+    }
+
+    // The rows exist only after the layout has caught up. The end of the section is scrolled to
+    // first, then its header, so that a short section is seen whole and a long one starts at its header.
+    private void PostRevealSource(DocumentViewModel document)
+        => Dispatcher.UIThread.Post(() =>
+        {
+            if (document.Source is { } source && source.HighlightedLines is var (first, last) && first >= 1)
+            {
+                SourceLines.ScrollIntoView(Math.Min(last, source.Lines.Count) - 1);
+                SourceLines.ScrollIntoView(first - 1);
+            }
+        }, DispatcherPriority.Loaded);
 
     private void OnPaletteChanged(object? sender, PropertyChangedEventArgs e)
     {

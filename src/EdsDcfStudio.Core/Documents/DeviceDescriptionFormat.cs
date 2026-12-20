@@ -47,4 +47,11 @@ public static class DeviceDescriptionFormats
     /// </summary>
     public static bool IsConfiguration(this DeviceDescriptionFormat format)
         => format is DeviceDescriptionFormat.Dcf or DeviceDescriptionFormat.Xdc;
+
+    /// <summary>
+    /// <see langword="true"/> for the formats written as INI text (EDS, DCF), <see langword="false"/>
+    /// for the XML formats (XDD, XDC).
+    /// </summary>
+    public static bool IsIni(this DeviceDescriptionFormat format)
+        => format is DeviceDescriptionFormat.Eds or DeviceDescriptionFormat.Dcf;
 }

@@ -33,16 +33,18 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
 
         try
         {
+            // The file is read once. The model and the text shown beside it come from the same bytes.
+            byte[] bytes = await File.ReadAllBytesAsync(filePath, cancellationToken).ConfigureAwait(false);
+            string text = SourceTextDecoder.Decode(bytes, isXml: !format.IsIni());
+
             return format switch
             {
-                DeviceDescriptionFormat.Eds => DeviceDocument.ForDataSheet(
-                    filePath, format, await CanOpenFile.Eds.ReadFileAsync(filePath, cancellationToken: cancellationToken).ConfigureAwait(false)),
+                DeviceDescriptionFormat.Eds => DeviceDocument.ForDataSheet(filePath, format, CanOpenFile.Eds.ReadString(text), text),
+                DeviceDescriptionFormat.Dcf => DeviceDocument.ForConfiguration(filePath, format, CanOpenFile.Dcf.ReadString(text), text),
                 DeviceDescriptionFormat.Xdd => DeviceDocument.ForDataSheet(
-                    filePath, format, await CanOpenFile.Xdd.ReadFileAsync(filePath, cancellationToken: cancellationToken).ConfigureAwait(false)),
-                DeviceDescriptionFormat.Dcf => DeviceDocument.ForConfiguration(
-                    filePath, format, await CanOpenFile.Dcf.ReadFileAsync(filePath, cancellationToken: cancellationToken).ConfigureAwait(false)),
+                    filePath, format, await CanOpenFile.Xdd.ReadStreamAsync(new MemoryStream(bytes), cancellationToken: cancellationToken).ConfigureAwait(false), text),
                 DeviceDescriptionFormat.Xdc => DeviceDocument.ForConfiguration(
-                    filePath, format, await CanOpenFile.Xdc.ReadFileAsync(filePath, cancellationToken: cancellationToken).ConfigureAwait(false)),
+                    filePath, format, await CanOpenFile.Xdc.ReadStreamAsync(new MemoryStream(bytes), cancellationToken: cancellationToken).ConfigureAwait(false), text),
                 _ => throw UnsupportedFormat(filePath),
             };
         }
@@ -115,7 +117,54 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
         }
 
-        return DeviceDocument.ForDataSheet(filePath, format, dataSheet);
+        // What the file holds now, as the next open would read it.
+        string written = SourceTextDecoder.Decode(await File.ReadAllBytesAsync(filePath, cancellationToken).ConfigureAwait(false), isXml: format == DeviceDescriptionFormat.Xdd);
+        return DeviceDocument.ForDataSheet(filePath, format, dataSheet, written);
+    }
+
+    /// <inheritdoc />
+    public string? GetSourceText(DeviceDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        if (document.SourceText is not null || document.DataSheet is not { } dataSheet)
+        {
+            return document.SourceText;
+        }
+
+        try
+        {
+            // Only a new document gets here, and a new document is an EDS.
+            return CanOpenFile.Eds.WriteToString(dataSheet);
+        }
+        catch (Exception ex) when (ex is WriteException or ModelValidationException)
+        {
+            return null;
+        }
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(sourceText);
+
+        if (!document.Format.IsIni())
+        {
+            return [];
+        }
+
+        CanOpenIniFormat format = document.Format == DeviceDescriptionFormat.Dcf ? CanOpenIniFormat.Dcf : CanOpenIniFormat.Eds;
+        try
+        {
+            return [.. CanOpenIniValidator.ValidateString(sourceText, format, document.FileName).Where(i => i.Line is > 0)];
+        }
+#pragma warning disable CA1031 // A finding that cannot be computed must never take the source view down with it.
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+#pragma warning restore CA1031
+        {
+            return [];
+        }
     }
 
     // Beyond the library's defaults: what CiA 306 makes mandatory must be there. That is the

@@ -22,6 +22,11 @@ public sealed partial class DocumentViewModel : ObservableObject
     private readonly ObjectEntryViewModel[] _objects;
     private readonly ObjectEntryViewModel[] _entries;
 
+    // Guards against the two directions of the source link calling each other.
+    private bool _applyingToSource;
+    private bool _navigatingFromSource;
+    private bool _refreshing;
+
     /// <summary>Creates the view model of an open document.</summary>
     public DocumentViewModel(DeviceDocument document, IDeviceDocumentService documents, ILocalizer localizer, IClipboardService clipboard)
     {
@@ -81,6 +86,20 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     public partial IReadOnlyList<FileSectionViewModel> Sections { get; private set; }
+
+    /// <summary>
+    /// <see langword="true"/> while the file's text is shown beside the structured view. Per
+    /// document, off when the document opens, and not kept between sessions.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool ShowSource { get; set; }
+
+    /// <summary>
+    /// The text of the file and its findings; <see langword="null"/> until the source was shown
+    /// for the first time, so that a document that never shows it does not pay for it.
+    /// </summary>
+    [ObservableProperty]
+    public partial SourceViewModel? Source { get; private set; }
 
     /// <summary>Narrows the tree and the table by attribute.</summary>
     public ObjectFilterViewModel Filter { get; }
@@ -176,6 +195,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     public event EventHandler<ObjectEntryViewModel>? RevealRequested;
 
+    /// <summary>Raised with a 1-based line number when the source pane should scroll that line into sight.</summary>
+    public event EventHandler<int>? SourceRevealRequested;
+
     /// <summary>"n errors, m warnings", or "No issues found."</summary>
     [ObservableProperty]
     public partial string IssueSummary { get; set; }
@@ -209,6 +231,9 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         UpdateIssueSummary();
+
+        // The source pane's markers come from the same moment; a pane never shown has none to update.
+        Source?.Revalidate();
     }
 
     /// <summary>
@@ -315,6 +340,22 @@ public sealed partial class DocumentViewModel : ObservableObject
     {
         Document = saved;
         Sections = FileSectionBuilder.Build(saved, _localizer);
+
+        if (Source is { } source)
+        {
+            // What the pane shows is the file now, not the preview of it.
+            _applyingToSource = true;
+            try
+            {
+                source.Load(saved);
+            }
+            finally
+            {
+                _applyingToSource = false;
+            }
+
+            ApplySelectionToSource(reveal: false);
+        }
     }
 
     /// <summary>Renders the translated parts again after the language changed.</summary>
@@ -341,6 +382,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         Filter.Relocalize(_localizer);
+        Source?.Relocalize();
         UpdateRowSummary();
         UpdateIssueSummary();
     }
@@ -354,6 +396,91 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             parent.IsExpanded = true;
         }
+
+        if (!_refreshing)
+        {
+            ApplySelectionToSource(reveal: !_navigatingFromSource);
+        }
+    }
+
+    partial void OnShowSourceChanged(bool value)
+    {
+        if (!value)
+        {
+            return;
+        }
+
+        if (Source is null)
+        {
+            Source = new SourceViewModel(Document, _documents, _localizer);
+            Source.PropertyChanged += OnSourcePropertyChanged;
+            Source.RevealRequested += (_, line) => SourceRevealRequested?.Invoke(this, line);
+        }
+
+        ApplySelectionToSource(reveal: true);
+    }
+
+    // Object → source: the selected object's section is marked, and brought into sight unless the
+    // selection came from a click in the pane, where the user is looking at it already.
+    private void ApplySelectionToSource(bool reveal)
+    {
+        if (!ShowSource || Source is not { } source)
+        {
+            return;
+        }
+
+        _applyingToSource = true;
+        try
+        {
+            if (SelectedEntry is { } entry)
+            {
+                source.Highlight(entry.Index, entry.SubIndex, reveal);
+            }
+            else
+            {
+                source.ClearHighlight();
+            }
+        }
+        finally
+        {
+            _applyingToSource = false;
+        }
+    }
+
+    private void OnSourcePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SourceViewModel.SelectedLine) && !_applyingToSource && sender is SourceViewModel source)
+        {
+            SelectObjectOfLine(source);
+        }
+    }
+
+    // Source → object: a click on a line selects the object whose section contains it, with the
+    // rules of every other navigation (GoTo). A line of no object only becomes the chosen line.
+    private void SelectObjectOfLine(SourceViewModel source)
+    {
+        if (source.SelectedLine is not { } line || !source.TryGetObjectAt(line.Number, out SourceObject address))
+        {
+            return;
+        }
+
+        // A section of a sub-object the model does not have still belongs to its object.
+        ObjectEntryViewModel? entry = _entries.FirstOrDefault(e => e.Index == address.Index && e.SubIndex == address.SubIndex)
+            ?? (address.SubIndex is null ? null : _entries.FirstOrDefault(e => e.Index == address.Index && e.SubIndex is null));
+        if (entry is null || ReferenceEquals(SelectedEntry, entry))
+        {
+            return;
+        }
+
+        _navigatingFromSource = true;
+        try
+        {
+            GoTo(entry);
+        }
+        finally
+        {
+            _navigatingFromSource = false;
+        }
     }
 
     // An entry is shown when it passes the search and the filter on its own. The table lists
@@ -364,7 +491,22 @@ public sealed partial class DocumentViewModel : ObservableObject
     {
         // Clearing the tree takes the selection with it; it is put back when its object is still shown.
         ObjectEntryViewModel? selected = SelectedEntry;
+        _refreshing = true;
+        try
+        {
+            RefreshCore(selected);
+        }
+        finally
+        {
+            _refreshing = false;
+        }
 
+        // The selection may have been dropped with the rows it was in; the pane follows, without scrolling.
+        ApplySelectionToSource(reveal: false);
+    }
+
+    private void RefreshCore(ObjectEntryViewModel? selected)
+    {
         HashSet<ObjectEntryViewModel> passing = [.. _entries.Where(Passes)];
         Rows = Sorted(passing);
         UpdateRowSummary();

@@ -450,4 +450,31 @@
   <data name="Menu_Help" xml:space="preserve">
     <value>Ayuda</value>
   </data>
+  <data name="View_Source" xml:space="preserve">
+    <value>Código fuente</value>
+  </data>
+  <data name="Source_Tooltip" xml:space="preserve">
+    <value>Mostrar u ocultar el texto del archivo junto a la vista estructurada</value>
+  </data>
+  <data name="Source_Header" xml:space="preserve">
+    <value>Texto del archivo</value>
+  </data>
+  <data name="Source_Summary" xml:space="preserve">
+    <value>Líneas: {0}</value>
+  </data>
+  <data name="Source_Preview" xml:space="preserve">
+    <value>Vista previa: esto es lo que se escribiría en el archivo al guardar.</value>
+  </data>
+  <data name="Source_NotLinked" xml:space="preserve">
+    <value>En los archivos XML la selección no está vinculada al texto.</value>
+  </data>
+  <data name="Source_NoFile" xml:space="preserve">
+    <value>Todavía no hay texto de archivo que mostrar.</value>
+  </data>
+  <data name="Palette_ShowSource" xml:space="preserve">
+    <value>Mostrar código fuente</value>
+  </data>
+  <data name="Palette_HideSource" xml:space="preserve">
+    <value>Ocultar código fuente</value>
+  </data>
 </root>

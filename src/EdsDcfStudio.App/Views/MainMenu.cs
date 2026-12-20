@@ -28,6 +28,7 @@ internal sealed class MainMenu
     private readonly NativeMenuItem _openRecent;
     private readonly NativeMenuItem _tree;
     private readonly NativeMenuItem _table;
+    private readonly NativeMenuItem _source;
     private readonly List<(NativeMenuItem Item, ThemeOptionViewModel Option)> _themes = [];
     private readonly List<(NativeMenuItem Item, LanguageOptionViewModel Option)> _languages = [];
     private DocumentViewModel? _observedDocument;
@@ -48,6 +49,8 @@ internal sealed class MainMenu
         _tree.Click += (_, _) => SetTableView(false);
         _table = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
         _table.Click += (_, _) => SetTableView(true);
+        _source = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
+        _source.Click += (_, _) => ToggleSource();
 
         Menu =
         [
@@ -61,6 +64,8 @@ internal sealed class MainMenu
             Submenu("Menu_View",
                 Titled(_tree, "View_Tree"),
                 Titled(_table, "View_Table"),
+                new NativeMenuItemSeparator(),
+                Titled(_source, "View_Source"),
                 new NativeMenuItemSeparator(),
                 Entry("Palette_Title", viewModel.OpenPaletteCommand, new KeyGesture(Key.K, _command)),
                 Entry("Menu_Search", viewModel.FocusSearchCommand, new KeyGesture(Key.F, _command)),
@@ -219,8 +224,8 @@ internal sealed class MainMenu
         }
     }
 
-    // Tree and table are a property of the document in front; there is no command for it, the
-    // entries set that property as the toolbar's switch does.
+    // Tree, table and source are properties of the document in front; there is no command for
+    // them, the entries set those properties as the toolbar's switches do.
     private void RefreshViewChoice()
     {
         if (!ReferenceEquals(_observedDocument, _viewModel.ActiveDocument))
@@ -240,16 +245,28 @@ internal sealed class MainMenu
         bool enabled = _viewModel.ShowDocument && _observedDocument is not null;
         _tree.IsEnabled = enabled;
         _table.IsEnabled = enabled;
+        _source.IsEnabled = enabled;
+        _source.IsChecked = enabled && _observedDocument!.ShowSource;
         _tree.IsChecked = enabled && !_observedDocument!.IsTableView;
         _table.IsChecked = enabled && _observedDocument!.IsTableView;
     }
 
     private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(DocumentViewModel.IsTableView))
+        if (e.PropertyName is nameof(DocumentViewModel.IsTableView) or nameof(DocumentViewModel.ShowSource))
         {
             RefreshViewChoice();
         }
+    }
+
+    private void ToggleSource()
+    {
+        if (_viewModel is { ShowDocument: true, ActiveDocument: { } document })
+        {
+            document.ShowSource = !document.ShowSource;
+        }
+
+        RefreshViewChoice();
     }
 
     private void SetTableView(bool table)

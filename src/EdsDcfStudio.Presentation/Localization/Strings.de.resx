@@ -450,4 +450,31 @@
   <data name="Menu_Help" xml:space="preserve">
     <value>Hilfe</value>
   </data>
+  <data name="View_Source" xml:space="preserve">
+    <value>Quelltext</value>
+  </data>
+  <data name="Source_Tooltip" xml:space="preserve">
+    <value>Text der Datei neben der strukturierten Ansicht ein- oder ausblenden</value>
+  </data>
+  <data name="Source_Header" xml:space="preserve">
+    <value>Dateitext</value>
+  </data>
+  <data name="Source_Summary" xml:space="preserve">
+    <value>Zeilen: {0}</value>
+  </data>
+  <data name="Source_Preview" xml:space="preserve">
+    <value>Vorschau: So würde die Datei beim Speichern geschrieben.</value>
+  </data>
+  <data name="Source_NotLinked" xml:space="preserve">
+    <value>Bei XML-Dateien ist die Auswahl nicht mit dem Text verknüpft.</value>
+  </data>
+  <data name="Source_NoFile" xml:space="preserve">
+    <value>Es gibt noch keinen Dateitext.</value>
+  </data>
+  <data name="Palette_ShowSource" xml:space="preserve">
+    <value>Quelltext anzeigen</value>
+  </data>
+  <data name="Palette_HideSource" xml:space="preserve">
+    <value>Quelltext ausblenden</value>
+  </data>
 </root>
