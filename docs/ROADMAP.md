@@ -91,10 +91,8 @@ The shell and navigation of the [target design](design/README.md) arrive here.
 A separate metadata panel was planned here and dropped: the file overview shows every section
 already.
 
-The raw view needs findings with source lines. EdsDcfNet has them for EDS and DCF:
-`CanOpenIniValidator`, the line-aware pass behind `edsdcf-check`, reports line, section, key and
-value. XDD and XDC have no line information yet, so their raw view shows the text without
-markers.
+The raw view takes its line findings from EdsDcfNet's `CanOpenIniValidator`, the line-aware pass
+behind `edsdcf-check`. XDD and XDC have no line information yet.
 
 ## M2 — Validator
 
