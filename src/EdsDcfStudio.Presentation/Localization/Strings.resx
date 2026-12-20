@@ -339,4 +339,32 @@
     <value>About EdsDcf Studio</value>
     <comment>The first entry of the application menu on macOS. Opens the About panel.</comment>
   </data>
+  <data name="Tab_Close" xml:space="preserve">
+    <value>Close</value>
+    <comment>Tooltip of the close button on a document tab.</comment>
+  </data>
+  <data name="Welcome_Recent" xml:space="preserve">
+    <value>Recent</value>
+    <comment>Heading of the list of recently used files on the welcome page.</comment>
+  </data>
+  <data name="Inspector_Header" xml:space="preserve">
+    <value>Object</value>
+    <comment>Heading of the panel that shows the selected object.</comment>
+  </data>
+  <data name="Device_Header" xml:space="preserve">
+    <value>Device</value>
+    <comment>Heading above the device summary.</comment>
+  </data>
+  <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
+    <value>Close without saving?</value>
+    <comment>Title of the question asked before an unsaved document is closed.</comment>
+  </data>
+  <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
+    <value>{0} has not been saved. If you close it now, it is lost.</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
+    <value>Close without saving</value>
+    <comment>The button that closes an unsaved document.</comment>
+  </data>
 </root>

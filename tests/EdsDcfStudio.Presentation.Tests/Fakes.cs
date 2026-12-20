@@ -36,10 +36,28 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
 
     public Task<string?> PickDeviceDescriptionAsync() => Task.FromResult(openPath);
 
+    /// <summary>Runs while the save dialog is "open", for what the user does in the meantime.</summary>
+    public Action? WhilePickingSaveLocation { get; set; }
+
     public Task<string?> PickSaveLocationAsync(string suggestedFileName)
     {
         SuggestedFileName = suggestedFileName;
+        WhilePickingSaveLocation?.Invoke();
         return Task.FromResult(savePath);
+    }
+}
+
+/// <summary>Answers the question before an unsaved document is closed, and counts how often it was asked.</summary>
+internal sealed class StubConfirmation : IConfirmationService
+{
+    public bool Answer { get; set; } = true;
+
+    public List<string> Asked { get; } = [];
+
+    public Task<bool> ConfirmCloseUnsavedAsync(string fileName)
+    {
+        Asked.Add(fileName);
+        return Task.FromResult(Answer);
     }
 }
 
@@ -61,10 +79,13 @@ internal sealed class Harness
         FilePicker = new StubFilePicker(pickedFile, saveTo);
         Settings = new SettingsViewModel(Store, Localizer, Theme);
         About = new AboutViewModel(info ?? Info, Localizer);
-        Main = new MainWindowViewModel(new DeviceDocumentService(), FilePicker, Localizer, Settings, About);
+        Confirmation = new StubConfirmation();
+        Main = new MainWindowViewModel(new DeviceDocumentService(), FilePicker, Confirmation, Store, Localizer, Settings, About);
     }
 
     public StubFilePicker FilePicker { get; }
+
+    public StubConfirmation Confirmation { get; }
 
     public AboutViewModel About { get; }
 
@@ -77,6 +98,9 @@ internal sealed class Harness
     public SettingsViewModel Settings { get; }
 
     public MainWindowViewModel Main { get; }
+
+    /// <summary>The document in front; fails the test when there is none.</summary>
+    public DocumentViewModel Document => Main.ActiveDocument ?? throw new InvalidOperationException("No document is open.");
 
     public static string TestFile(string fileName) => Path.Combine(AppContext.BaseDirectory, "TestData", fileName);
 }

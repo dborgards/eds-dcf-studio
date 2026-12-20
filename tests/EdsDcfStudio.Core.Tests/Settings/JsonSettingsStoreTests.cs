@@ -30,10 +30,11 @@ public sealed class JsonSettingsStoreTests : IDisposable
     {
         var store = new JsonSettingsStore(FilePath);
 
-        store.Save(new AppSettings { Language = "ja", Theme = ThemePreference.Dark });
+        var settings = new AppSettings { Language = "ja", Theme = ThemePreference.Dark, RecentFiles = ["/devices/valve.eds", "/devices/node5.dcf"] };
 
-        new JsonSettingsStore(FilePath).Load()
-            .Should().Be(new AppSettings { Language = "ja", Theme = ThemePreference.Dark });
+        store.Save(settings);
+
+        new JsonSettingsStore(FilePath).Load().Should().Be(settings);
     }
 
     [Fact]
@@ -43,5 +44,20 @@ public sealed class JsonSettingsStoreTests : IDisposable
         File.WriteAllText(FilePath, "{ not json");
 
         new JsonSettingsStore(FilePath).Load().Should().Be(new AppSettings());
+    }
+
+    [Theory]
+    [InlineData("""{ "language": "de" }""")]
+    [InlineData("""{ "language": "de", "recentFiles": null }""")]
+    [InlineData("""{ "language": "de", "recentFiles": [ null, "" ] }""")]
+    public void Settings_without_usable_recent_files_load_with_an_empty_list(string json)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, json);
+
+        AppSettings settings = new JsonSettingsStore(FilePath).Load();
+
+        settings.Language.Should().Be("de");
+        settings.RecentFiles.Should().NotBeNull().And.BeEmpty();
     }
 }

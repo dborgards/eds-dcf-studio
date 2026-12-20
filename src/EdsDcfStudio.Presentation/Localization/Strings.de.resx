@@ -270,4 +270,25 @@
   <data name="Menu_About" xml:space="preserve">
     <value>Über EdsDcf Studio</value>
   </data>
+  <data name="Tab_Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Welcome_Recent" xml:space="preserve">
+    <value>Zuletzt geöffnet</value>
+  </data>
+  <data name="Inspector_Header" xml:space="preserve">
+    <value>Objekt</value>
+  </data>
+  <data name="Device_Header" xml:space="preserve">
+    <value>Gerät</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
+    <value>Ohne Speichern schließen?</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
+    <value>{0} wurde noch nicht gespeichert. Beim Schließen geht die Datei verloren.</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
+    <value>Ohne Speichern schließen</value>
+  </data>
 </root>

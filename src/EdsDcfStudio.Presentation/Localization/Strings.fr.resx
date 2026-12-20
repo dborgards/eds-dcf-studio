@@ -270,4 +270,25 @@
   <data name="Menu_About" xml:space="preserve">
     <value>À propos d’EdsDcf Studio</value>
   </data>
+  <data name="Tab_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Welcome_Recent" xml:space="preserve">
+    <value>Récents</value>
+  </data>
+  <data name="Inspector_Header" xml:space="preserve">
+    <value>Objet</value>
+  </data>
+  <data name="Device_Header" xml:space="preserve">
+    <value>Appareil</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
+    <value>Fermer sans enregistrer ?</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
+    <value>{0} n’a pas encore été enregistré. Si vous le fermez maintenant, il sera perdu.</value>
+  </data>
+  <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
+    <value>Fermer sans enregistrer</value>
+  </data>
 </root>

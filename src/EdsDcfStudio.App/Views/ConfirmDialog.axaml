@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="EdsDcfStudio.App.Views.ConfirmDialog"
+        Width="440" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource StudioPanelBrush}">
+
+  <!-- A question with two answers. Cancel is the default and the answer of Escape and the close box. -->
+  <StackPanel Margin="24,22,24,20" Spacing="20">
+    <TextBlock Name="MessageText" TextWrapping="Wrap" Foreground="{DynamicResource StudioTextBrush}" />
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Name="CancelButton" Classes="command" IsDefault="True" IsCancel="True" Click="OnCancel" />
+      <Button Name="ConfirmButton" Classes="command" Click="OnConfirm" />
+    </StackPanel>
+  </StackPanel>
+</Window>
