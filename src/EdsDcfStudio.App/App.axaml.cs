@@ -60,12 +60,12 @@ public sealed partial class App : Application
             // The last session comes back first; files passed on the command line ("Open with",
             // file associations on Windows and Linux) are opened after it, the last one in front.
             string[] startupFiles = [.. (desktop.Args ?? []).Where(arg => !string.IsNullOrWhiteSpace(arg))];
-            Task restored = viewModel.RestoreSessionAsync(startupFiles);
+            _ = viewModel.RestoreSessionAsync(startupFiles);
 
             // macOS hands Finder's "open with" and double clicks over as an event, not as arguments.
             if (this.TryGetFeature<IActivatableLifetime>() is { } activatable)
             {
-                activatable.Activated += (_, e) => OnActivated(e, viewModel, restored);
+                activatable.Activated += (_, e) => OnActivated(e, viewModel);
             }
 
             desktop.Exit += (_, _) => viewModel.SaveSession();
@@ -75,25 +75,14 @@ public sealed partial class App : Application
     }
 
     /// <summary>
-    /// Opens the files of a file activation (macOS: Finder's open-documents event). The files wait
-    /// for the session to come back, so that they end up in front of it and the restore does not
-    /// race with them; a file that is open already just comes to the front.
+    /// Opens the files of a file activation (macOS: Finder's open-documents event). The view model
+    /// queues them behind the session restore and behind an earlier activation.
     /// </summary>
-    private static async void OnActivated(ActivatedEventArgs e, MainWindowViewModel viewModel, Task restored)
+    private static void OnActivated(ActivatedEventArgs e, MainWindowViewModel viewModel)
     {
-        if (e is not FileActivatedEventArgs { Files: { Count: > 0 } files })
+        if (e is FileActivatedEventArgs { Files: { Count: > 0 } files })
         {
-            return;
-        }
-
-        string[] paths = [.. files.Select(file => file.TryGetLocalPath()).OfType<string>().Where(path => path.Length > 0)];
-
-        // The restore reports its own failure; the files the user asked for open regardless.
-        await restored.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
-
-        foreach (string path in paths)
-        {
-            await viewModel.OpenFileAsync(path);
+            _ = viewModel.OpenFilesAsync([.. files.Select(file => file.TryGetLocalPath()).OfType<string>()]);
         }
     }
 

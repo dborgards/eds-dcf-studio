@@ -229,4 +229,52 @@ public sealed class SessionTests : IDisposable
 
         harness.Main.Documents.Select(d => d.Title).Should().Equal("sample-node.dcf");
     }
+
+    [Fact]
+    public async Task A_start_up_file_that_fails_keeps_its_message_when_a_later_one_opens()
+    {
+        string broken = Path.Join(_directory, "broken.eds");
+        File.WriteAllText(broken, "this is not a device description");
+        var reference = new Harness();
+        await reference.Main.OpenFileAsync(broken);
+        var harness = new Harness();
+
+        await harness.Main.RestoreSessionAsync([broken, Dcf]);
+
+        harness.Main.StatusText.Should().Be(reference.Main.StatusText);
+    }
+
+    [Fact]
+    public async Task Files_asked_for_during_the_restore_open_after_it_and_do_not_hide_what_it_skipped()
+    {
+        string gone = Path.Join(_directory, "gone.eds");
+        var stored = new AppSettings
+        {
+            Session = new SessionState { Documents = [new SessionDocument { FilePath = gone }, new SessionDocument { FilePath = Dcf }] },
+        };
+        var harness = new Harness(stored: stored);
+
+        Task restore = harness.Main.RestoreSessionAsync();
+        Task first = harness.Main.OpenFilesAsync([Eds]);
+        Task second = harness.Main.OpenFilesAsync([Dcf]);
+        await Task.WhenAll(restore, first, second);
+
+        harness.Main.Documents.Select(d => d.Title).Should().Equal("sample-node.dcf", "sample-device.eds");
+        harness.Main.ActiveDocument!.Title.Should().Be("sample-node.dcf", "the last batch asked for ends in front");
+        harness.Main.StatusText.Should().Be("Files from the last session that could not be opened: 1.");
+    }
+
+    [Fact]
+    public async Task Files_asked_for_later_report_themselves()
+    {
+        string gone = Path.Join(_directory, "gone.eds");
+        var stored = new AppSettings { Session = new SessionState { Documents = [new SessionDocument { FilePath = gone }] } };
+        var harness = new Harness(stored: stored);
+        await harness.Main.RestoreSessionAsync();
+
+        await harness.Main.OpenFilesAsync([Eds]);
+
+        harness.Main.StatusText.Should().NotContain("last session");
+        harness.Main.ActiveDocument!.Title.Should().Be("sample-device.eds");
+    }
 }
