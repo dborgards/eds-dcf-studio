@@ -4,6 +4,7 @@ using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
+using EdsDcfStudio.Presentation.Services;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
@@ -21,11 +22,13 @@ public sealed partial class DocumentViewModel : ObservableObject
     private readonly ObjectEntryViewModel[] _objects;
     private readonly ObjectEntryViewModel[] _entries;
 
-    public DocumentViewModel(DeviceDocument document, IDeviceDocumentService documents, ILocalizer localizer)
+    /// <summary>Creates the view model of an open document.</summary>
+    public DocumentViewModel(DeviceDocument document, IDeviceDocumentService documents, ILocalizer localizer, IClipboardService clipboard)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(localizer);
+        ArgumentNullException.ThrowIfNull(clipboard);
 
         _documents = documents;
         _localizer = localizer;
@@ -34,7 +37,10 @@ public sealed partial class DocumentViewModel : ObservableObject
         RowSummary = string.Empty;
         Rows = [];
 
-        _objects = [.. document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).Select(o => new ObjectEntryViewModel(o))];
+        // A node-ID of 0 stands for "not commissioned" (CiA 306); only a real one resolves $NODEID.
+        byte? nodeId = document.Commissioning is { NodeId: > 0 and var id } ? id : null;
+        var context = new ObjectEntryContext(localizer, clipboard, nodeId);
+        _objects = [.. document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).Select(o => new ObjectEntryViewModel(o, context))];
         _entries = [.. _objects.SelectMany(o => o.Children.OfType<ObjectEntryViewModel>().Prepend(o))];
         Filter = new ObjectFilterViewModel(_entries, localizer);
         Filter.Changed += (_, _) => Refresh();
@@ -213,6 +219,11 @@ public sealed partial class DocumentViewModel : ObservableObject
         foreach (FileSectionViewModel section in Sections)
         {
             section.Relocalize(_localizer);
+        }
+
+        foreach (ObjectEntryViewModel entry in _objects)
+        {
+            entry.Relocalize();
         }
 
         Filter.Relocalize(_localizer);

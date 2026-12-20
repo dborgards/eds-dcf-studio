@@ -18,6 +18,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly IDeviceDocumentService _documents;
     private readonly IFilePickerService _filePicker;
     private readonly IConfirmationService _confirmation;
+    private readonly IClipboardService _clipboard;
     private readonly ISettingsStore _settingsStore;
     private readonly ILocalizer _localizer;
 
@@ -31,6 +32,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         IDeviceDocumentService documents,
         IFilePickerService filePicker,
         IConfirmationService confirmation,
+        IClipboardService clipboard,
         ISettingsStore settingsStore,
         ILocalizer localizer,
         SettingsViewModel settings,
@@ -39,6 +41,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(filePicker);
         ArgumentNullException.ThrowIfNull(confirmation);
+        ArgumentNullException.ThrowIfNull(clipboard);
         ArgumentNullException.ThrowIfNull(settingsStore);
         ArgumentNullException.ThrowIfNull(localizer);
         ArgumentNullException.ThrowIfNull(settings);
@@ -47,6 +50,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _documents = documents;
         _filePicker = filePicker;
         _confirmation = confirmation;
+        _clipboard = clipboard;
         _settingsStore = settingsStore;
         _localizer = localizer;
         Settings = settings;
@@ -348,7 +352,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void Show(DeviceDocument document)
     {
-        var opened = new DocumentViewModel(document, _documents, _localizer);
+        var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard);
         Documents.Add(opened);
         Activate(opened);
     }

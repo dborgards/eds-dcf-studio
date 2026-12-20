@@ -61,6 +61,20 @@ internal sealed class StubConfirmation : IConfirmationService
     }
 }
 
+/// <summary>Remembers what was copied instead of touching the system clipboard.</summary>
+internal sealed class FakeClipboard : IClipboardService
+{
+    public List<string> Copied { get; } = [];
+
+    public string? Last => Copied.Count == 0 ? null : Copied[^1];
+
+    public Task SetTextAsync(string text)
+    {
+        Copied.Add(text);
+        return Task.CompletedTask;
+    }
+}
+
 /// <summary>Builds view models on real services, with the platform-bound ones replaced.</summary>
 internal sealed class Harness
 {
@@ -80,12 +94,15 @@ internal sealed class Harness
         Settings = new SettingsViewModel(Store, Localizer, Theme);
         About = new AboutViewModel(info ?? Info, Localizer);
         Confirmation = new StubConfirmation();
-        Main = new MainWindowViewModel(new DeviceDocumentService(), FilePicker, Confirmation, Store, Localizer, Settings, About);
+        Clipboard = new FakeClipboard();
+        Main = new MainWindowViewModel(new DeviceDocumentService(), FilePicker, Confirmation, Clipboard, Store, Localizer, Settings, About);
     }
 
     public StubFilePicker FilePicker { get; }
 
     public StubConfirmation Confirmation { get; }
+
+    public FakeClipboard Clipboard { get; }
 
     public AboutViewModel About { get; }
 

@@ -1,7 +1,10 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Presentation.Localization;
+using EdsDcfStudio.Presentation.Services;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
@@ -40,13 +43,32 @@ public sealed partial class ObjectAreaViewModel : ObjectTreeNodeViewModel
     public string AreaName => Area.ToString();
 }
 
+/// <summary>
+/// What an entry needs from its document and the application to show values in context and to
+/// copy itself.
+/// </summary>
+/// <param name="Localizer">Renders the translated parts of an entry.</param>
+/// <param name="Clipboard">Receives what the copy commands produce.</param>
+/// <param name="NodeId">
+/// The node-ID of a DCF's <c>[DeviceComissioning]</c> section, to resolve <c>$NODEID</c>
+/// expressions; <see langword="null"/> for an EDS or XDD, which has none.
+/// </param>
+public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService Clipboard, byte? NodeId);
+
 /// <summary>One object or sub-object, with its attributes rendered for display.</summary>
-public sealed class ObjectEntryViewModel : ObjectTreeNodeViewModel
+public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 {
-    public ObjectEntryViewModel(CanOpenObject source)
+    private readonly ObjectEntryContext _context;
+    private readonly DataTypeLimits? _limits;
+
+    /// <summary>Creates the entry for an object and, below it, one for each of its sub-objects.</summary>
+    public ObjectEntryViewModel(CanOpenObject source, ObjectEntryContext context)
     {
         ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(context);
 
+        _context = context;
+        _limits = DataTypeLimits.Of(source.DataType);
         Index = source.Index;
         Name = source.ParameterName;
         ObjectType = ObjectDescriptions.ObjectType(source.ObjectType);
@@ -57,6 +79,11 @@ public sealed class ObjectEntryViewModel : ObjectTreeNodeViewModel
         HighLimit = source.HighLimit;
         PdoMapping = source.PdoMapping;
         Value = source.ParameterValue;
+        DefaultValueOther = OtherNotation(DefaultValue, source.DataType);
+        LowLimitOther = OtherNotation(LowLimit, source.DataType);
+        HighLimitOther = OtherNotation(HighLimit, source.DataType);
+        ValueOther = OtherNotation(Value, source.DataType);
+        Relocalize();
 
         foreach (CanOpenSubObject sub in source.SubObjects.Values.OrderBy(s => s.SubIndex))
         {
@@ -67,6 +94,8 @@ public sealed class ObjectEntryViewModel : ObjectTreeNodeViewModel
     private ObjectEntryViewModel(ObjectEntryViewModel parent, CanOpenSubObject source)
     {
         Parent = parent;
+        _context = parent._context;
+        _limits = DataTypeLimits.Of(source.DataType);
         Index = parent.Index;
         SubIndex = source.SubIndex;
         Name = source.ParameterName;
@@ -78,6 +107,11 @@ public sealed class ObjectEntryViewModel : ObjectTreeNodeViewModel
         HighLimit = source.HighLimit;
         PdoMapping = source.PdoMapping;
         Value = source.ParameterValue;
+        DefaultValueOther = OtherNotation(DefaultValue, source.DataType);
+        LowLimitOther = OtherNotation(LowLimit, source.DataType);
+        HighLimitOther = OtherNotation(HighLimit, source.DataType);
+        ValueOther = OtherNotation(Value, source.DataType);
+        Relocalize();
     }
 
     public ushort Index { get; }
@@ -131,6 +165,82 @@ public sealed class ObjectEntryViewModel : ObjectTreeNodeViewModel
             || !string.IsNullOrEmpty(LowLimit)
             || !string.IsNullOrEmpty(HighLimit)
             || !string.IsNullOrEmpty(Value);
+
+    /// <summary>
+    /// The default value in the other notation (<c>31</c> for <c>0x1F</c>), or what a
+    /// <c>$NODEID</c> expression evaluates to; <see langword="null"/> when there is nothing to add.
+    /// </summary>
+    public string? DefaultValueOther { get; }
+
+    /// <summary>The low limit in the other notation; see <see cref="DefaultValueOther"/>.</summary>
+    public string? LowLimitOther { get; }
+
+    /// <summary>The high limit in the other notation; see <see cref="DefaultValueOther"/>.</summary>
+    public string? HighLimitOther { get; }
+
+    /// <summary>The configured value in the other notation; see <see cref="DefaultValueOther"/>.</summary>
+    public string? ValueOther { get; }
+
+    /// <summary>"16 bit" for a data type of a fixed width; empty otherwise.</summary>
+    [ObservableProperty]
+    public partial string BitLengthText { get; private set; } = string.Empty;
+
+    /// <summary><c>0 … 65535</c> for UNSIGNED16; empty when the data type has no integer range.</summary>
+    public string ValueRangeText => _limits?.Range ?? string.Empty;
+
+    /// <summary>Whether the data type has a fixed bit length to show.</summary>
+    public bool HasBitLength => _limits is not null;
+
+    /// <summary>Whether the data type has an integer value range to show.</summary>
+    public bool HasValueRange => _limits?.Range is not null;
+
+    /// <summary>Renders the translated parts again after the language changed.</summary>
+    internal void Relocalize()
+    {
+        BitLengthText = _limits is { } limits ? _context.Localizer.Format("Detail_BitLengthValue", limits.BitLength) : string.Empty;
+        foreach (ObjectEntryViewModel child in Children.OfType<ObjectEntryViewModel>())
+        {
+            child.Relocalize();
+        }
+    }
+
+    /// <summary>The address as text: <c>0x1018</c> for an object, <c>0x1018:0x01</c> for a sub-object.</summary>
+    public string FullAddress => SubIndex is { } sub ? $"{IndexText}:{ObjectDescriptions.SubIndex(sub)}" : IndexText;
+
+    /// <summary>
+    /// The columns of the object table, in the order of <see cref="ObjectTableColumn"/>, as the
+    /// copy commands write them.
+    /// </summary>
+    public IReadOnlyList<string> RowFields =>
+    [
+        IndexText,
+        SubIndexText ?? string.Empty,
+        Name,
+        ObjectType,
+        DataType,
+        Access,
+        PdoMapping ? "1" : "0",
+        DefaultValue ?? string.Empty,
+        Value ?? string.Empty,
+    ];
+
+    /// <summary>Copies the index (<c>0x1018</c>).</summary>
+    [RelayCommand]
+    private Task CopyIndexAsync() => _context.Clipboard.SetTextAsync(IndexText);
+
+    /// <summary>Copies <c>index:sub-index</c>; for an object without a sub-index, the index.</summary>
+    [RelayCommand]
+    private Task CopyAddressAsync() => _context.Clipboard.SetTextAsync(FullAddress);
+
+    /// <summary>Copies the table row as one CSV record.</summary>
+    [RelayCommand]
+    private Task CopyCsvRowAsync() => _context.Clipboard.SetTextAsync(ObjectRowFormat.Csv(RowFields));
+
+    /// <summary>Copies the table row as one Markdown table row.</summary>
+    [RelayCommand]
+    private Task CopyMarkdownRowAsync() => _context.Clipboard.SetTextAsync(ObjectRowFormat.Markdown(RowFields));
+
+    private string? OtherNotation(string? raw, ushort? dataType) => ValueNotation.Describe(raw, dataType, _context.NodeId)?.Other;
 
     /// <summary>
     /// Whether this entry, or for an object any of its sub-objects, matches the search text:

@@ -77,6 +77,7 @@ public sealed partial class App : Application
             .AddSingleton<IThemeService>(new ThemeService(application))
             .AddSingleton<IFilePickerService>(new FilePickerService(mainWindow, localizer))
             .AddSingleton<IConfirmationService>(new ConfirmationService(mainWindow, localizer))
+            .AddSingleton<IClipboardService>(new ClipboardService(mainWindow))
             .AddSingleton<IDeviceDocumentService, DeviceDocumentService>()
             .AddSingleton(AppInfo.FromAssembly(typeof(App).Assembly, uiFramework: typeof(Application).Assembly))
             .AddSingleton<SettingsViewModel>()

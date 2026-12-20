@@ -111,6 +111,30 @@
   <data name="Detail_Value" xml:space="preserve">
     <value>配置值</value>
   </data>
+  <data name="Detail_BitLength" xml:space="preserve">
+    <value>位长度</value>
+  </data>
+  <data name="Detail_ValueRange" xml:space="preserve">
+    <value>值范围</value>
+  </data>
+  <data name="Detail_BitLengthValue" xml:space="preserve">
+    <value>{0} 位</value>
+  </data>
+  <data name="Copy_Tooltip" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="Copy_Index" xml:space="preserve">
+    <value>复制索引</value>
+  </data>
+  <data name="Copy_IndexSub" xml:space="preserve">
+    <value>复制 索引:子索引</value>
+  </data>
+  <data name="Copy_Csv" xml:space="preserve">
+    <value>复制为 CSV 行</value>
+  </data>
+  <data name="Copy_Markdown" xml:space="preserve">
+    <value>复制为 Markdown 行</value>
+  </data>
   <data name="Device_Vendor" xml:space="preserve">
     <value>制造商</value>
   </data>

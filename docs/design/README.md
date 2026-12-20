@@ -168,6 +168,21 @@ button shows how many choices are active; one command takes them all back.
 type, access and PDO mapping, then only the values the object actually states. Rows without
 content are not shown.
 
+**Values in context.** A default value, limit or configured value that is an integer is shown as
+the file writes it, with the other notation beside it in muted type: `0x1F` also as `31`, `31`
+also as `0x1F`, a negative number as its bit pattern when the data type gives the width. A
+`$NODEID` expression is resolved, in hexadecimal and decimal, when the document is a DCF with a
+node-ID; in an EDS it stays as written and no number is invented. Values of other types (REAL,
+strings, DOMAIN) are shown as written only. Below the chips, the data type adds its bit length
+and, for BOOLEAN, INTEGER and UNSIGNED types, the range of values (`0 … 65535`); REAL types show
+the bit length only, strings and DOMAIN neither.
+
+**Copy as.** A right click on an object in the tree or the table, and a copy button in the detail
+header, offer: the index (`0x1018`), index and sub-index (`0x1018:0x01`; for an object without a
+sub-index, the index), one CSV row and one Markdown table row. Both rows carry the columns of the
+object table in its order, without a header line; CSV is quoted as RFC 4180 requires and `|` is
+escaped in Markdown.
+
 **File overview.** With the tree in front and nothing selected, the centre shows the device card,
 then one card per section the file contains: file data, device details (numbers, supported bit
 rates as chips, boot-up and PDO capabilities), dummy usage, comments, supported modules, dynamic
