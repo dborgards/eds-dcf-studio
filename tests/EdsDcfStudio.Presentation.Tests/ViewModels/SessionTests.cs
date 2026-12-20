@@ -175,4 +175,24 @@ public sealed class SessionTests : IDisposable
         harness.Main.ActiveDocument!.Title.Should().Be("sample-device.eds");
         harness.Main.StatusText.Should().Be("Files from the last session that could not be opened: 1.", "the start-up file does not hide it");
     }
+
+    [Fact]
+    public async Task A_start_up_file_that_fails_keeps_its_own_message()
+    {
+        string gone = Path.Join(_directory, "gone.eds");
+        string broken = Path.Join(_directory, "broken.eds");
+        File.WriteAllText(broken, "this is not a device description");
+        var stored = new AppSettings
+        {
+            Session = new SessionState { Documents = [new SessionDocument { FilePath = gone }, new SessionDocument { FilePath = Dcf }] },
+        };
+        var reference = new Harness();
+        await reference.Main.OpenFileAsync(broken);
+        var harness = new Harness(stored: stored);
+
+        await harness.Main.RestoreSessionAsync(broken);
+
+        harness.Main.Documents.Select(d => d.Title).Should().Equal("sample-node.dcf");
+        harness.Main.StatusText.Should().Be(reference.Main.StatusText).And.NotContain("last session");
+    }
 }

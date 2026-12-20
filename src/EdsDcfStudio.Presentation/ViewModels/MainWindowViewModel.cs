@@ -305,13 +305,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             SaveSession();
         }
 
-        if (!string.IsNullOrWhiteSpace(startupFile))
-        {
-            await OpenFileAsync(startupFile);
-        }
+        bool startupFileOpened = string.IsNullOrWhiteSpace(startupFile) || await OpenFileAsync(startupFile);
 
-        // Last, so that opening the start-up file does not replace it.
-        if (skipped > 0)
+        // Last, so that opening the start-up file does not replace it. When that file failed, its
+        // reason matters more: it is the one the user asked for.
+        if (skipped > 0 && startupFileOpened)
         {
             SetStatus(l => l.Format("Status_SessionSkipped", skipped));
         }
