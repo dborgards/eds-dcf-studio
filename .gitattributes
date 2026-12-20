@@ -1,0 +1,23 @@
+# One line ending everywhere, matching .editorconfig's `end_of_line = lf` for [*].
+* text=auto eol=lf
+
+*.cs        text diff=csharp
+*.csproj    text
+*.slnx      text
+*.props     text
+*.targets   text
+*.axaml     text
+*.resx      text
+*.md        text
+*.yml       text
+*.yaml      text
+*.json      text
+*.sh        text eol=lf
+
+*.png       binary
+*.jpg       binary
+*.ico       binary
+*.icns      binary
+*.dll       binary
+*.ttf       binary
+*.otf       binary

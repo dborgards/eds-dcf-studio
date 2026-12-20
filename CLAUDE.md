@@ -1,0 +1,54 @@
+# EdsDcf Studio — notes for coding agents
+
+Cross-platform desktop application (Avalonia 12, .NET 10) for CANopen device descriptions: EDS/DCF
+(CiA 306) and XDD/XDC (CiA 311). Built on the EdsDcfNet NuGet package.
+
+## Commands
+
+```bash
+dotnet build EdsDcfStudio.slnx -c Release
+dotnet test  EdsDcfStudio.slnx -c Release           # headless, no display needed
+dotnet test  EdsDcfStudio.slnx --filter "FullyQualifiedName~SomeTests"
+dotnet format EdsDcfStudio.slnx                     # CI runs it with --verify-no-changes
+dotnet run --project src/EdsDcfStudio.App -- tests/EdsDcfStudio.Core.Tests/TestData/sample-node.dcf
+```
+
+`CI=true dotnet build …` turns warnings into errors, as the pipeline does.
+
+## Rules that are enforced by tests
+
+- `App → Presentation → Core`. Core references no UI framework and no MVVM library; Presentation
+  references no Avalonia (`ArchitectureTests`).
+- Every UI text is a key in `src/EdsDcfStudio.Presentation/Localization/Strings.resx` and exists in
+  **all eight** `Strings*.resx` files with the same `{n}` placeholders (`TranslationTests`).
+- Every `{l:Tr Key}` in a `.axaml` file exists (`XamlTextKeyTests`).
+
+## Conventions
+
+- English everywhere: code, comments, commits, docs.
+- Conventional Commits; they decide the release. Scopes and the 0.x rule are in CONTRIBUTING.md.
+- Commit, tag and push only when asked. Never create or move `v*` tags — semantic-release owns them.
+- One pull request per concern; behaviour changes come with a test in the lowest layer that can
+  express them (Core → Presentation → App).
+- No user-visible text in code or XAML. Protocol terms (`VAR`, `UNSIGNED32`, `rww`, EDS, CiA 306)
+  are never translated; they come from `ObjectDescriptions`.
+- The application writes only documents it created itself (`DeviceDocument.IsNew`). Do not add
+  saving for opened files before milestone M3's round-trip corpus exists.
+- Device templates for "New" are EDS files in `src/EdsDcfStudio.Core/Templates/`; each must pass
+  validation without errors (`NewDeviceTests`).
+- Icons are stroke geometries in `Styles/Icons.axaml`, drawn by `StrokeIcon`; colours come from the
+  semantic brushes in `App.axaml`, never from literal values in a view.
+- EdsDcfNet's model types are the domain model (ADR 0003). Do not add mapping layers; if the
+  library lacks something, raise it in dborgards/eds-dcf-net.
+- A view model that composes text keeps the recipe (`Func<ILocalizer, string>`), so it can be
+  re-rendered when the language changes.
+- Avalonia 12: compiled bindings are on by default — every view and data template needs
+  `x:DataType`.
+- Package versions live in `Directory.Packages.props` only.
+
+## Where to look
+
+- `docs/architecture/arc42.md` — structure and the reasons for it
+- `docs/decisions/` — ADRs; add one for decisions that span several files
+- `docs/ROADMAP.md` — what comes next; do not build ahead of the current milestone unasked
+- `docs/design/README.md` — UI principles and the target design

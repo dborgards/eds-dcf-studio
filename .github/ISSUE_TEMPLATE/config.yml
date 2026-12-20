@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/dborgards/eds-dcf-studio/discussions
+    about: Ask a question or float an idea in Discussions.
+  - name: A file is parsed, written or validated incorrectly
+    url: https://github.com/dborgards/eds-dcf-net/issues
+    about: Reading, writing and validating EDS, DCF, XDD and XDC is done by the EdsDcfNet library. Parser and validator issues belong there.

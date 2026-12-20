@@ -1,0 +1,41 @@
+name: Feature request
+description: Propose new behaviour for EdsDcf Studio.
+labels: ["type: feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the situation you are in, not the screen you have in mind — the design follows from the problem.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which area is this about?
+      options:
+        - Viewing and navigating a device description
+        - Editing objects and device information
+        - Validation
+        - Comparing files
+        - PDO mapping
+        - Converting between formats
+        - Translations
+        - Installation and platforms
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: today
+    attributes:
+      label: What are you doing today instead?
+      description: Another tool, a text editor, a script — this tells us what the feature has to beat.
+
+  - type: markdown
+    attributes:
+      value: |
+        Before filing, a look at the [roadmap](https://github.com/dborgards/eds-dcf-studio/blob/main/docs/ROADMAP.md)
+        and at what is deliberately [out of scope](https://github.com/dborgards/eds-dcf-studio/blob/main/docs/COMPARISON.md#what-edsdcf-studio-is-not)
+        may save you the effort.
