@@ -136,6 +136,38 @@
     <value>Configured value</value>
     <comment>CiA 306 ParameterValue of a DCF/XDC.</comment>
   </data>
+  <data name="Detail_BitLength" xml:space="preserve">
+    <value>Bit length</value>
+    <comment>Detail pane: width of the data type in bits, e.g. 16 bit for UNSIGNED16.</comment>
+  </data>
+  <data name="Detail_ValueRange" xml:space="preserve">
+    <value>Value range</value>
+    <comment>Detail pane: smallest and largest value the data type can hold, e.g. 0 … 65535.</comment>
+  </data>
+  <data name="Detail_BitLengthValue" xml:space="preserve">
+    <value>{0} bit</value>
+    <comment>The bit length of a data type. {0} = number of bits.</comment>
+  </data>
+  <data name="Copy_Tooltip" xml:space="preserve">
+    <value>Copy</value>
+    <comment>Tooltip of the button that opens the copy menu in the detail pane.</comment>
+  </data>
+  <data name="Copy_Index" xml:space="preserve">
+    <value>Copy index</value>
+    <comment>Menu item. Copies the index, e.g. 0x1018.</comment>
+  </data>
+  <data name="Copy_IndexSub" xml:space="preserve">
+    <value>Copy index:sub-index</value>
+    <comment>Menu item. Copies index and sub-index, e.g. 0x1018:0x01; for an object without a sub-index the index only.</comment>
+  </data>
+  <data name="Copy_Csv" xml:space="preserve">
+    <value>Copy as CSV row</value>
+    <comment>Menu item. Copies the object as one CSV row (columns of the object table).</comment>
+  </data>
+  <data name="Copy_Markdown" xml:space="preserve">
+    <value>Copy as Markdown row</value>
+    <comment>Menu item. Copies the object as one Markdown table row (columns of the object table).</comment>
+  </data>
   <data name="Device_Vendor" xml:space="preserve">
     <value>Vendor</value>
   </data>

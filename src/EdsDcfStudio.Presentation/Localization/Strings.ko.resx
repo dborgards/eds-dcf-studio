@@ -111,6 +111,30 @@
   <data name="Detail_Value" xml:space="preserve">
     <value>설정값</value>
   </data>
+  <data name="Detail_BitLength" xml:space="preserve">
+    <value>비트 길이</value>
+  </data>
+  <data name="Detail_ValueRange" xml:space="preserve">
+    <value>값 범위</value>
+  </data>
+  <data name="Detail_BitLengthValue" xml:space="preserve">
+    <value>{0} 비트</value>
+  </data>
+  <data name="Copy_Tooltip" xml:space="preserve">
+    <value>복사</value>
+  </data>
+  <data name="Copy_Index" xml:space="preserve">
+    <value>인덱스 복사</value>
+  </data>
+  <data name="Copy_IndexSub" xml:space="preserve">
+    <value>인덱스:서브인덱스 복사</value>
+  </data>
+  <data name="Copy_Csv" xml:space="preserve">
+    <value>CSV 행으로 복사</value>
+  </data>
+  <data name="Copy_Markdown" xml:space="preserve">
+    <value>Markdown 행으로 복사</value>
+  </data>
   <data name="Device_Vendor" xml:space="preserve">
     <value>제조사</value>
   </data>

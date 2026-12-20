@@ -84,6 +84,31 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_detail_card_shows_the_other_notation_the_bit_length_and_the_value_range()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+
+        await viewModel.OpenFileAsync(TestFile("sample-nodeid.dcf"));
+        Dispatcher.UIThread.RunJobs();
+        viewModel.ActiveDocument!.SelectedRow = viewModel.ActiveDocument.Rows.Single(r => r.IndexText == "0x2000");
+        Dispatcher.UIThread.RunJobs();
+
+        StackPanel card = window.FindControl<StackPanel>("DetailCard")!;
+        card.IsVisible.Should().BeTrue();
+        string[] texts = [.. card.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text ?? string.Empty)];
+        texts.Should().Contain("16 bit").And.Contain("-32768 … 32767");
+        texts.Should().Contain("-1000").And.Contain("0xFC18", "the limit is shown in the other notation, in muted style");
+        texts.Should().Contain("1000").And.Contain("0x3E8");
+
+        viewModel.ActiveDocument.SelectedRow = viewModel.ActiveDocument.Rows.Single(r => r.IndexText == "0x2001");
+        Dispatcher.UIThread.RunJobs();
+
+        texts = [.. card.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text ?? string.Empty)];
+        texts.Should().Contain("$NODEID+0x200").And.Contain("0x205 · 517");
+        window.FindControl<Button>("CopyMenuButton")!.IsEffectivelyVisible.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
     public async Task The_overview_shows_a_card_for_each_section_of_the_file()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();

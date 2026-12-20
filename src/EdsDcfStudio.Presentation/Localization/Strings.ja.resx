@@ -111,6 +111,30 @@
   <data name="Detail_Value" xml:space="preserve">
     <value>設定値</value>
   </data>
+  <data name="Detail_BitLength" xml:space="preserve">
+    <value>ビット長</value>
+  </data>
+  <data name="Detail_ValueRange" xml:space="preserve">
+    <value>値の範囲</value>
+  </data>
+  <data name="Detail_BitLengthValue" xml:space="preserve">
+    <value>{0} ビット</value>
+  </data>
+  <data name="Copy_Tooltip" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Copy_Index" xml:space="preserve">
+    <value>インデックスをコピー</value>
+  </data>
+  <data name="Copy_IndexSub" xml:space="preserve">
+    <value>インデックス:サブインデックスをコピー</value>
+  </data>
+  <data name="Copy_Csv" xml:space="preserve">
+    <value>CSV 行としてコピー</value>
+  </data>
+  <data name="Copy_Markdown" xml:space="preserve">
+    <value>Markdown 行としてコピー</value>
+  </data>
   <data name="Device_Vendor" xml:space="preserve">
     <value>ベンダー</value>
   </data>

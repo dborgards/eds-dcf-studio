@@ -402,6 +402,14 @@
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:ObjectEntryViewModel">
                       <Grid ColumnDefinitions="14,70,66,3*,76,2.2*,58,88,2*,2*" ColumnSpacing="8">
+                        <Grid.ContextMenu>
+                          <ContextMenu x:DataType="vm:ObjectEntryViewModel">
+                            <MenuItem Header="{l:Tr Copy_Index}" Command="{Binding CopyIndexCommand}" />
+                            <MenuItem Header="{l:Tr Copy_IndexSub}" Command="{Binding CopyAddressCommand}" />
+                            <MenuItem Header="{l:Tr Copy_Csv}" Command="{Binding CopyCsvRowCommand}" />
+                            <MenuItem Header="{l:Tr Copy_Markdown}" Command="{Binding CopyMarkdownRowCommand}" />
+                          </ContextMenu>
+                        </Grid.ContextMenu>
                         <Border Classes="area" Tag="{Binding AreaName}" HorizontalAlignment="Left" />
                         <TextBlock Grid.Column="1" Classes="mono address" Classes.selected="{Binding $parent[ListBoxItem].IsSelected}"
                                    Text="{Binding IndexText}" />
@@ -432,6 +440,14 @@
                   </TreeDataTemplate>
                   <TreeDataTemplate DataType="vm:ObjectEntryViewModel" ItemsSource="{Binding Children}">
                     <StackPanel Orientation="Horizontal" Spacing="10">
+                      <StackPanel.ContextMenu>
+                        <ContextMenu x:DataType="vm:ObjectEntryViewModel">
+                          <MenuItem Header="{l:Tr Copy_Index}" Command="{Binding CopyIndexCommand}" />
+                          <MenuItem Header="{l:Tr Copy_IndexSub}" Command="{Binding CopyAddressCommand}" />
+                          <MenuItem Header="{l:Tr Copy_Csv}" Command="{Binding CopyCsvRowCommand}" />
+                          <MenuItem Header="{l:Tr Copy_Markdown}" Command="{Binding CopyMarkdownRowCommand}" />
+                        </ContextMenu>
+                      </StackPanel.ContextMenu>
                       <TextBlock Classes="mono address" Classes.selected="{Binding $parent[TreeViewItem].IsSelected}"
                                  Text="{Binding Address}" />
                       <TextBlock Text="{Binding Name}" />
@@ -589,14 +605,27 @@
                   <!-- Address and name, then the facts that classify the object -->
                   <StackPanel Spacing="8">
                     <!-- Index and sub-index on one line; the name below, where it may wrap. -->
-                    <StackPanel Orientation="Horizontal">
-                      <SelectableTextBlock Classes="mono" FontSize="20" FontWeight="SemiBold" ToolTip.Tip="{l:Tr Detail_Index}"
-                                           Foreground="{DynamicResource StudioAccentBrush}" Text="{Binding IndexText}" />
-                      <SelectableTextBlock Classes="mono" FontSize="20" Foreground="{DynamicResource StudioMutedBrush}"
-                                           ToolTip.Tip="{l:Tr Detail_SubIndex}"
-                                           Text="{Binding SubIndexText, StringFormat=':{0}'}"
-                                           IsVisible="{Binding IsSubObject}" />
-                    </StackPanel>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Orientation="Horizontal">
+                        <SelectableTextBlock Classes="mono" FontSize="20" FontWeight="SemiBold" ToolTip.Tip="{l:Tr Detail_Index}"
+                                             Foreground="{DynamicResource StudioAccentBrush}" Text="{Binding IndexText}" />
+                        <SelectableTextBlock Classes="mono" FontSize="20" Foreground="{DynamicResource StudioMutedBrush}"
+                                             ToolTip.Tip="{l:Tr Detail_SubIndex}"
+                                             Text="{Binding SubIndexText, StringFormat=':{0}'}"
+                                             IsVisible="{Binding IsSubObject}" />
+                      </StackPanel>
+                      <Button Name="CopyMenuButton" Grid.Column="1" Classes="tool" Padding="6" ToolTip.Tip="{l:Tr Copy_Tooltip}">
+                        <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Copy}" />
+                        <Button.Flyout>
+                          <MenuFlyout>
+                            <MenuItem Header="{l:Tr Copy_Index}" Command="{Binding CopyIndexCommand}" />
+                            <MenuItem Header="{l:Tr Copy_IndexSub}" Command="{Binding CopyAddressCommand}" />
+                            <MenuItem Header="{l:Tr Copy_Csv}" Command="{Binding CopyCsvRowCommand}" />
+                            <MenuItem Header="{l:Tr Copy_Markdown}" Command="{Binding CopyMarkdownRowCommand}" />
+                          </MenuFlyout>
+                        </Button.Flyout>
+                      </Button>
+                    </Grid>
                     <SelectableTextBlock Classes="value" FontSize="17" FontWeight="SemiBold" ToolTip.Tip="{l:Tr Detail_Name}"
                                          Text="{Binding Name}" />
                     <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
@@ -615,25 +644,53 @@
                     </WrapPanel>
                   </StackPanel>
 
+                  <!-- What the data type says: its width and the values it can hold. -->
+                  <StackPanel Spacing="8" IsVisible="{Binding HasBitLength}">
+                    <Grid ColumnDefinitions="130,*">
+                      <TextBlock Classes="label" Text="{l:Tr Detail_BitLength}" />
+                      <SelectableTextBlock Name="DetailBitLength" Grid.Column="1" Classes="value mono" Text="{Binding BitLengthText}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding HasValueRange}">
+                      <TextBlock Classes="label" Text="{l:Tr Detail_ValueRange}" />
+                      <SelectableTextBlock Name="DetailValueRange" Grid.Column="1" Classes="value mono" Text="{Binding ValueRangeText}" />
+                    </Grid>
+                  </StackPanel>
+
                   <Border Height="1" Background="{DynamicResource StudioLineBrush}" IsVisible="{Binding HasValues}" />
 
                   <StackPanel Spacing="8" IsVisible="{Binding HasValues}">
-                    <Grid ColumnDefinitions="110,*" IsVisible="{Binding DefaultValue, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding DefaultValue, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                       <TextBlock Classes="label" Text="{l:Tr Detail_DefaultValue}" />
-                      <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding DefaultValue}" />
+                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
+                        <SelectableTextBlock Classes="value mono" Text="{Binding DefaultValue}" />
+                        <SelectableTextBlock Classes="muted mono" Text="{Binding DefaultValueOther}"
+                                             IsVisible="{Binding DefaultValueOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </WrapPanel>
                     </Grid>
-                    <Grid ColumnDefinitions="110,*" IsVisible="{Binding LowLimit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding LowLimit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                       <TextBlock Classes="label" Text="{l:Tr Detail_LowLimit}" />
-                      <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding LowLimit}" />
+                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
+                        <SelectableTextBlock Classes="value mono" Text="{Binding LowLimit}" />
+                        <SelectableTextBlock Classes="muted mono" Text="{Binding LowLimitOther}"
+                                             IsVisible="{Binding LowLimitOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </WrapPanel>
                     </Grid>
-                    <Grid ColumnDefinitions="110,*" IsVisible="{Binding HighLimit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding HighLimit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                       <TextBlock Classes="label" Text="{l:Tr Detail_HighLimit}" />
-                      <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding HighLimit}" />
+                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
+                        <SelectableTextBlock Classes="value mono" Text="{Binding HighLimit}" />
+                        <SelectableTextBlock Classes="muted mono" Text="{Binding HighLimitOther}"
+                                             IsVisible="{Binding HighLimitOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </WrapPanel>
                     </Grid>
                     <!-- ParameterValue exists in configurations only, and not for every object. -->
-                    <Grid ColumnDefinitions="110,*" IsVisible="{Binding Value, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding Value, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                       <TextBlock Classes="label" Text="{l:Tr Detail_Value}" />
-                      <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Value}" />
+                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
+                        <SelectableTextBlock Classes="value mono" Text="{Binding Value}" />
+                        <SelectableTextBlock Classes="muted mono" Text="{Binding ValueOther}"
+                                             IsVisible="{Binding ValueOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </WrapPanel>
                     </Grid>
                   </StackPanel>
                 </StackPanel>

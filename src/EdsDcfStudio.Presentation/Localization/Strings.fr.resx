@@ -111,6 +111,30 @@
   <data name="Detail_Value" xml:space="preserve">
     <value>Valeur configurée</value>
   </data>
+  <data name="Detail_BitLength" xml:space="preserve">
+    <value>Longueur en bits</value>
+  </data>
+  <data name="Detail_ValueRange" xml:space="preserve">
+    <value>Plage de valeurs</value>
+  </data>
+  <data name="Detail_BitLengthValue" xml:space="preserve">
+    <value>{0} bits</value>
+  </data>
+  <data name="Copy_Tooltip" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="Copy_Index" xml:space="preserve">
+    <value>Copier l’index</value>
+  </data>
+  <data name="Copy_IndexSub" xml:space="preserve">
+    <value>Copier index:sous-index</value>
+  </data>
+  <data name="Copy_Csv" xml:space="preserve">
+    <value>Copier comme ligne CSV</value>
+  </data>
+  <data name="Copy_Markdown" xml:space="preserve">
+    <value>Copier comme ligne Markdown</value>
+  </data>
   <data name="Device_Vendor" xml:space="preserve">
     <value>Fabricant</value>
   </data>
