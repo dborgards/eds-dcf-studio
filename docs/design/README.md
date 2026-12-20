@@ -200,7 +200,10 @@ shown as written, in the monospaced face. Values can be selected and copied.
 
 **Validation.** Always visible below the document: a one-line summary, then findings with
 severity, location and message. F8 and Shift+F8 step through the findings, wrapping around at the
-ends; a finding that names an object selects it, and so does a click on the finding.
+ends; a finding that names an object selects it, and so does a click on the finding. What
+CiA 306 makes mandatory is checked too: the objects 1000h, 1001h and 1018h, a name for every
+object and sub-object, a data type for every VAR, the file, vendor and product name, and for a DCF
+its node-ID and bit rate.
 
 **Command palette.** Ctrl/⌘ K opens a card near the top of the window, over a dimmed backdrop: one
 text box and the results below it. Typing an index (`1018`, `0x1018`, `1018:1`, `0x1018:01`) or part
