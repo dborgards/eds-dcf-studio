@@ -408,4 +408,19 @@
   <data name="Device_AutoBaudRate" xml:space="preserve">
     <value>自動</value>
   </data>
+  <data name="Palette_Title" xml:space="preserve">
+    <value>コマンドパレット</value>
+  </data>
+  <data name="Palette_Placeholder" xml:space="preserve">
+    <value>コマンド、または 1018 のようなインデックスを入力</value>
+  </data>
+  <data name="Palette_NoResults" xml:space="preserve">
+    <value>一致するオブジェクトやコマンドはありません</value>
+  </data>
+  <data name="Palette_OpenRecent" xml:space="preserve">
+    <value>{0} を開く</value>
+  </data>
+  <data name="Palette_CloseDocument" xml:space="preserve">
+    <value>ドキュメントを閉じる</value>
+  </data>
 </root>

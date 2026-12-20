@@ -157,7 +157,24 @@ public sealed partial class DocumentViewModel : ObservableObject
     [ObservableProperty]
     public partial string RowSummary { get; set; }
 
+    /// <summary>The findings of the last validation, errors first.</summary>
     public ObservableCollection<ValidationIssueViewModel> Issues { get; } = [];
+
+    /// <summary>
+    /// The finding last chosen, by a click or by F8; <see langword="null"/> before one was and
+    /// after a new validation. Choosing one selects the object it belongs to, if it names one.
+    /// </summary>
+    [ObservableProperty]
+    public partial ValidationIssueViewModel? SelectedIssue { get; set; }
+
+    /// <summary>Every object and sub-object of the document, in the order of the object dictionary.</summary>
+    public IReadOnlyList<ObjectEntryViewModel> Entries => _entries;
+
+    /// <summary>
+    /// Raised when an entry was selected on purpose (go to index, next finding), so that the view
+    /// can scroll it into sight.
+    /// </summary>
+    public event EventHandler<ObjectEntryViewModel>? RevealRequested;
 
     /// <summary>"n errors, m warnings", or "No issues found."</summary>
     [ObservableProperty]
@@ -184,6 +201,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     {
         IReadOnlyList<ValidationIssue> issues = _documents.Validate(Document);
 
+        SelectedIssue = null;
         Issues.Clear();
         foreach (ValidationIssue issue in issues.OrderBy(i => i.Severity).ThenBy(i => i.Path, StringComparer.Ordinal))
         {
@@ -191,6 +209,88 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         UpdateIssueSummary();
+    }
+
+    /// <summary>
+    /// Selects <paramref name="entry"/> in the tree and the table. An entry the search or the
+    /// filter hides would be selected without being seen, so the one that hides it is cleared
+    /// first (the search text, the filter, or both); one that is shown is left alone.
+    /// </summary>
+    /// <returns><see langword="false"/> when the entry is not part of this document.</returns>
+    public bool GoTo(ObjectEntryViewModel entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+
+        if (!_entries.Contains(entry))
+        {
+            return false;
+        }
+
+        if (!entry.MatchesAlone(SearchText))
+        {
+            SearchText = string.Empty;
+        }
+
+        if (!Filter.Matches(entry))
+        {
+            Filter.ClearCommand.Execute(null);
+        }
+
+        // The area may have been collapsed by hand.
+        ObjectEntryViewModel top = entry.Parent ?? entry;
+        foreach (ObjectAreaViewModel area in Areas.OfType<ObjectAreaViewModel>().Where(a => a.Children.Contains(top)))
+        {
+            area.IsExpanded = true;
+        }
+
+        SelectedNode = entry;
+        RevealRequested?.Invoke(this, entry);
+        return true;
+    }
+
+    /// <summary>Selects the object or sub-object at the given address, if the document has it.</summary>
+    /// <returns><see langword="false"/> when it has not.</returns>
+    public bool GoTo(ushort index, byte? subIndex)
+        => _entries.FirstOrDefault(e => e.Index == index && e.SubIndex == subIndex) is { } entry && GoTo(entry);
+
+    /// <summary>Selects the finding after the current one, wrapping around; does nothing without findings.</summary>
+    public void SelectNextIssue() => StepIssue(1);
+
+    /// <summary>Selects the finding before the current one, wrapping around; does nothing without findings.</summary>
+    public void SelectPreviousIssue() => StepIssue(-1);
+
+    private void StepIssue(int step)
+    {
+        if (Issues.Count == 0)
+        {
+            return;
+        }
+
+        int current = SelectedIssue is null ? -1 : Issues.IndexOf(SelectedIssue);
+        int target = current < 0
+            ? (step > 0 ? 0 : Issues.Count - 1)
+            : (current + step + Issues.Count) % Issues.Count;
+
+        if (ReferenceEquals(SelectedIssue, Issues[target]))
+        {
+            // The only finding: the user may have selected something else since, so go there again.
+            GoToIssue(Issues[target]);
+        }
+        else
+        {
+            SelectedIssue = Issues[target];
+        }
+    }
+
+    partial void OnSelectedIssueChanged(ValidationIssueViewModel? value) => GoToIssue(value);
+
+    private void GoToIssue(ValidationIssueViewModel? issue)
+    {
+        if (issue?.ObjectIndex is { } index)
+        {
+            // A sub-object the document does not have (the finding may be about its absence) falls back to its object.
+            _ = GoTo(index, issue.SubIndex) || (issue.SubIndex is not null && GoTo(index, null));
+        }
     }
 
     /// <summary>

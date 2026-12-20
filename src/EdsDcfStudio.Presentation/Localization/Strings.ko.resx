@@ -408,4 +408,19 @@
   <data name="Device_AutoBaudRate" xml:space="preserve">
     <value>자동</value>
   </data>
+  <data name="Palette_Title" xml:space="preserve">
+    <value>명령 팔레트</value>
+  </data>
+  <data name="Palette_Placeholder" xml:space="preserve">
+    <value>명령 또는 1018 같은 인덱스를 입력하세요</value>
+  </data>
+  <data name="Palette_NoResults" xml:space="preserve">
+    <value>일치하는 오브젝트나 명령이 없습니다</value>
+  </data>
+  <data name="Palette_OpenRecent" xml:space="preserve">
+    <value>{0} 열기</value>
+  </data>
+  <data name="Palette_CloseDocument" xml:space="preserve">
+    <value>문서 닫기</value>
+  </data>
 </root>

@@ -56,6 +56,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Settings = settings;
         About = about;
         NewDevice = new NewDeviceViewModel(localizer, CreateFromTemplate, () => IsCreating = false);
+        Palette = new CommandPaletteViewModel(localizer, () => ShowDocument ? ActiveDocument : null, PaletteCommands);
 
         StatusText = _status(_localizer);
         ShowRecentFiles(_settingsStore.Load().RecentFiles);
@@ -73,6 +74,21 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Version and project information.</summary>
     public AboutViewModel About { get; }
+
+    /// <summary>The command palette: go to index, and every command by name.</summary>
+    public CommandPaletteViewModel Palette { get; }
+
+    /// <summary>
+    /// Raised when the search box should take the focus (Ctrl/⌘ F). The view moves the focus; the
+    /// view model has no controls.
+    /// </summary>
+    public event EventHandler? FocusSearchRequested;
+
+    /// <summary>
+    /// Raised when an object was selected on purpose (go to index, next finding), so that the view
+    /// can scroll it into sight.
+    /// </summary>
+    public event EventHandler<ObjectEntryViewModel>? RevealRequested;
 
     /// <summary>The form of the New page.</summary>
     public NewDeviceViewModel NewDevice { get; }
@@ -144,6 +160,40 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool IsBusy { get; set; }
+
+    /// <summary>Opens the command palette.</summary>
+    [RelayCommand]
+    private void OpenPalette() => Palette.Open();
+
+    /// <summary>Asks the view to focus the search box; there is one while a document shows.</summary>
+    [RelayCommand]
+    private void FocusSearch()
+    {
+        if (ShowDocument)
+        {
+            FocusSearchRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Selects the next finding of the document in front, and the object it belongs to.</summary>
+    [RelayCommand]
+    private void NextFinding()
+    {
+        if (ShowDocument)
+        {
+            ActiveDocument?.SelectNextIssue();
+        }
+    }
+
+    /// <summary>Selects the previous finding of the document in front, and the object it belongs to.</summary>
+    [RelayCommand]
+    private void PreviousFinding()
+    {
+        if (ShowDocument)
+        {
+            ActiveDocument?.SelectPreviousIssue();
+        }
+    }
 
     /// <summary>Shows the New page.</summary>
     [RelayCommand]
@@ -353,6 +403,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void Show(DeviceDocument document)
     {
         var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard);
+        opened.RevealRequested += (_, entry) => RevealRequested?.Invoke(this, entry);
         Documents.Add(opened);
         Activate(opened);
     }
@@ -404,6 +455,45 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         _status = status;
         StatusText = status(_localizer);
+    }
+
+    // What the palette offers. A command that cannot run now is left out, as a disabled one would
+    // only be noise in a list that is searched by typing.
+    private IReadOnlyList<PaletteCommand> PaletteCommands()
+    {
+        DocumentViewModel? document = ShowDocument ? ActiveDocument : null;
+        ObjectEntryViewModel? entry = document?.SelectedEntry;
+        bool tableView = document?.IsTableView == true;
+
+        List<PaletteCommand> commands =
+        [
+            new(l => l["Action_New"], () => NewCommand.Execute(null), shortcut: ShortcutText.Command("N")),
+            new(l => l["Action_Open"], () => OpenCommand.Execute(null), shortcut: ShortcutText.Command("O")),
+            new(l => l["Action_Save"], () => SaveCommand.Execute(null), () => SaveCommand.CanExecute(null), ShortcutText.Command("S")),
+            new(l => l["Palette_CloseDocument"], () => CloseDocumentCommand.Execute(null), () => CloseDocumentCommand.CanExecute(null), ShortcutText.Command("W")),
+            new(l => l["Action_Validate"], () => document?.Validate(), () => document is not null),
+            new(l => l["View_Tree"], () => document!.IsTableView = false, () => document is not null && tableView),
+            new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
+            new(l => l["Filter_Clear"], () => document!.Filter.ClearCommand.Execute(null), () => document?.Filter.ClearCommand.CanExecute(null) == true),
+            new(l => l["Copy_Index"], () => entry!.CopyIndexCommand.Execute(null), () => entry is not null),
+            new(l => l["Copy_IndexSub"], () => entry!.CopyAddressCommand.Execute(null), () => entry is not null),
+            new(l => l["Copy_Csv"], () => entry!.CopyCsvRowCommand.Execute(null), () => entry is not null),
+            new(l => l["Copy_Markdown"], () => entry!.CopyMarkdownRowCommand.Execute(null), () => entry is not null),
+        ];
+
+        foreach (ThemeOptionViewModel theme in Settings.Themes.Where(t => t != Settings.SelectedTheme))
+        {
+            ThemeOptionViewModel option = theme;
+            commands.Add(new PaletteCommand(l => $"{l["Settings_Theme"]}: {l[option.DisplayNameKey]}", () => Settings.SelectedTheme = option));
+        }
+
+        foreach (RecentFileViewModel recent in RecentFiles)
+        {
+            RecentFileViewModel file = recent;
+            commands.Add(new PaletteCommand(l => l.Format("Palette_OpenRecent", file.FileName), () => OpenRecentCommand.Execute(file), detail: file.Directory));
+        }
+
+        return commands;
     }
 
     private void Relocalize()

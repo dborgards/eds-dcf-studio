@@ -523,4 +523,24 @@
     <value>auto</value>
     <comment>Chip in the device details card: the device detects the bit rate by itself.</comment>
   </data>
+  <data name="Palette_Title" xml:space="preserve">
+    <value>Command palette</value>
+    <comment>Accessible name of the command palette (Ctrl/⌘ K).</comment>
+  </data>
+  <data name="Palette_Placeholder" xml:space="preserve">
+    <value>Type a command, or an index such as 1018</value>
+    <comment>Watermark of the command palette's input. 1018 is an object index and stays as written.</comment>
+  </data>
+  <data name="Palette_NoResults" xml:space="preserve">
+    <value>No matching objects or commands</value>
+    <comment>Shown in the command palette when the input matches nothing.</comment>
+  </data>
+  <data name="Palette_OpenRecent" xml:space="preserve">
+    <value>Open {0}</value>
+    <comment>Command palette entry that opens a recently used file. {0} is the file name.</comment>
+  </data>
+  <data name="Palette_CloseDocument" xml:space="preserve">
+    <value>Close document</value>
+    <comment>Command palette entry: close the document in front.</comment>
+  </data>
 </root>

@@ -408,4 +408,19 @@
   <data name="Device_AutoBaudRate" xml:space="preserve">
     <value>自动</value>
   </data>
+  <data name="Palette_Title" xml:space="preserve">
+    <value>命令面板</value>
+  </data>
+  <data name="Palette_Placeholder" xml:space="preserve">
+    <value>输入命令，或输入 1018 这样的索引</value>
+  </data>
+  <data name="Palette_NoResults" xml:space="preserve">
+    <value>没有匹配的对象或命令</value>
+  </data>
+  <data name="Palette_OpenRecent" xml:space="preserve">
+    <value>打开 {0}</value>
+  </data>
+  <data name="Palette_CloseDocument" xml:space="preserve">
+    <value>关闭文档</value>
+  </data>
 </root>

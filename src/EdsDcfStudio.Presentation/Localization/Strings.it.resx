@@ -408,4 +408,19 @@
   <data name="Device_AutoBaudRate" xml:space="preserve">
     <value>automatico</value>
   </data>
+  <data name="Palette_Title" xml:space="preserve">
+    <value>Riquadro comandi</value>
+  </data>
+  <data name="Palette_Placeholder" xml:space="preserve">
+    <value>Digita un comando o un indice come 1018</value>
+  </data>
+  <data name="Palette_NoResults" xml:space="preserve">
+    <value>Nessun oggetto o comando corrispondente</value>
+  </data>
+  <data name="Palette_OpenRecent" xml:space="preserve">
+    <value>Apri {0}</value>
+  </data>
+  <data name="Palette_CloseDocument" xml:space="preserve">
+    <value>Chiudi documento</value>
+  </data>
 </root>

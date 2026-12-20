@@ -1,6 +1,10 @@
+using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -14,13 +18,22 @@ public sealed partial class MainWindow : Window
 
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
+
+        // Tunnelling, so that Up, Down, Enter and Esc reach the palette before the text box uses them.
+        PaletteOverlay.AddHandler(KeyDownEvent, OnPaletteKeyDown, RoutingStrategies.Tunnel);
     }
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
 
+    // What had the focus when the palette opened, so that closing it puts the user back there.
+    private IInputElement? _focusBeforePalette;
+    private MainWindowViewModel? _observed;
+
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
+
+        Observe(ViewModel);
 
         // Ctrl on Windows and Linux, Cmd on macOS: the modifier is the platform's, not ours.
         KeyBindings.Clear();
@@ -32,8 +45,136 @@ public sealed partial class MainWindow : Window
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.O, command), Command = viewModel.OpenCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, command), Command = viewModel.SaveCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.W, command), Command = viewModel.CloseDocumentCommand });
+            KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.K, command), Command = viewModel.OpenPaletteCommand });
+            KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F, command), Command = viewModel.FocusSearchCommand });
+            KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F8), Command = viewModel.NextFindingCommand });
+            KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F8, KeyModifiers.Shift), Command = viewModel.PreviousFindingCommand });
         }
     }
+
+    private void Observe(MainWindowViewModel? viewModel)
+    {
+        if (ReferenceEquals(_observed, viewModel))
+        {
+            return;
+        }
+
+        if (_observed is not null)
+        {
+            _observed.Palette.PropertyChanged -= OnPaletteChanged;
+            _observed.FocusSearchRequested -= OnFocusSearchRequested;
+            _observed.RevealRequested -= OnRevealRequested;
+        }
+
+        _observed = viewModel;
+        if (viewModel is not null)
+        {
+            viewModel.Palette.PropertyChanged += OnPaletteChanged;
+            viewModel.FocusSearchRequested += OnFocusSearchRequested;
+            viewModel.RevealRequested += OnRevealRequested;
+        }
+    }
+
+    private void OnPaletteChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(CommandPaletteViewModel.IsOpen) || sender is not CommandPaletteViewModel palette)
+        {
+            return;
+        }
+
+        if (palette.IsOpen)
+        {
+            _focusBeforePalette = FocusManager?.GetFocusedElement();
+            Dispatcher.UIThread.Post(() =>
+            {
+                PaletteInput.Focus();
+                PaletteInput.SelectAll();
+            }, DispatcherPriority.Loaded);
+        }
+        else
+        {
+            IInputElement? previous = _focusBeforePalette;
+            _focusBeforePalette = null;
+            Dispatcher.UIThread.Post(() =>
+            {
+                // The control may be gone or hidden by now (a document closed, a tab changed).
+                if (previous is Visual { IsEffectivelyVisible: true } && previous.Focusable)
+                {
+                    previous.Focus();
+                }
+                else
+                {
+                    Focus();
+                }
+            }, DispatcherPriority.Loaded);
+        }
+    }
+
+    private void OnPaletteKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (ViewModel?.Palette is not { IsOpen: true } palette)
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.Escape:
+                palette.Close();
+                break;
+            case Key.Down:
+                palette.MoveSelection(1);
+                break;
+            case Key.Up:
+                palette.MoveSelection(-1);
+                break;
+            case Key.Enter:
+                palette.RunSelected();
+                break;
+            default:
+                return;
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnPaletteBackdropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        ViewModel?.Palette.Close();
+        e.Handled = true;
+    }
+
+    private void OnPaletteResultTapped(object? sender, TappedEventArgs e)
+    {
+        if ((e.Source as Control)?.DataContext is PaletteItemViewModel item)
+        {
+            ViewModel?.Palette.Run(item);
+        }
+    }
+
+    private void OnFocusSearchRequested(object? sender, EventArgs e)
+    {
+        if (SearchBox.IsEffectivelyVisible)
+        {
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+        }
+    }
+
+    // The tree and the table scroll to a selection the user made; one the program made may be
+    // out of sight. The containers exist only after the layout has caught up with the selection.
+    private void OnRevealRequested(object? sender, ObjectEntryViewModel entry)
+        => Dispatcher.UIThread.Post(() =>
+        {
+            if (ViewModel?.ActiveDocument?.IsTableView == true)
+            {
+                ObjectRows.ScrollIntoView(entry);
+            }
+            else
+            {
+                ObjectTree.TreeContainerFromItem(entry)?.BringIntoView();
+            }
+        }, DispatcherPriority.Loaded);
 
     /// <summary>Opens the About panel, as the info button does. Used by the macOS application menu.</summary>
     public void ShowAbout()
