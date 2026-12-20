@@ -76,7 +76,7 @@ The shell and navigation of the [target design](design/README.md) arrive here.
 - [ ] Raw view: the file's text beside the structured view, selection in sync both ways
 - [x] Values in context: hexadecimal and decimal, `$NODEID` expressions resolved for DCF, bit
       length and value range from the data type
-- [ ] Command palette and keyboard navigation for everything (go to index: type `1018`)
+- [x] Command palette and keyboard navigation for everything (go to index: type `1018`)
 - [x] Copy as: index, `index:sub`, CSV row, Markdown row
 - [ ] Metadata panel, access-type filter, mandatory-object check
 - [ ] Platform polish: native menu bar on macOS, file associations

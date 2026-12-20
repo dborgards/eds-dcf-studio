@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -121,6 +123,169 @@ public sealed class MainWindowTests : IDisposable
         window.GetVisualDescendants().OfType<TextBlock>()
             .Select(t => t.Text)
             .Should().Contain(["Supported modules", "Comments", "VendorExtras", "Digital input module · 1.2 · DIM-8"]);
+    }
+
+    private static void Press(Window window, Key key, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.KeyPress(key, modifiers, PhysicalKeyFor(key), null);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static PhysicalKey PhysicalKeyFor(Key key) => key switch
+    {
+        Key.K => PhysicalKey.K,
+        Key.F => PhysicalKey.F,
+        Key.F8 => PhysicalKey.F8,
+        Key.Enter => PhysicalKey.Enter,
+        Key.Escape => PhysicalKey.Escape,
+        Key.Down => PhysicalKey.ArrowDown,
+        Key.Up => PhysicalKey.ArrowUp,
+        _ => PhysicalKey.None,
+    };
+
+    private static void Type(Window window, string text)
+    {
+        window.KeyTextInput(text);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public async Task Ctrl_K_opens_the_palette_and_typing_an_index_then_Enter_selects_the_object()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        Dispatcher.UIThread.RunJobs();
+        Grid overlay = window.FindControl<Grid>("PaletteOverlay")!;
+        TextBox input = window.FindControl<TextBox>("PaletteInput")!;
+        overlay.IsVisible.Should().BeFalse();
+
+        Press(window, Key.K, RawInputModifiers.Control);
+
+        overlay.IsVisible.Should().BeTrue();
+        input.IsFocused.Should().BeTrue("typing starts at once");
+        window.FindControl<ListBox>("PaletteList")!.ItemCount.Should().BeGreaterThan(3, "the commands are listed");
+
+        Type(window, "1018");
+
+        input.Text.Should().Be("1018");
+        ListBox list = window.FindControl<ListBox>("PaletteList")!;
+        list.SelectedIndex.Should().Be(0);
+        ((PaletteItemViewModel)list.SelectedItem!).Address.Should().Be("0x1018");
+
+        Press(window, Key.Down);
+        viewModel.Palette.SelectedItem!.Address.Should().Be("0x1018:00");
+        Press(window, Key.Up);
+        Press(window, Key.Enter);
+
+        overlay.IsVisible.Should().BeFalse();
+        viewModel.ActiveDocument!.SelectedEntry!.FullAddress.Should().Be("0x1018");
+        window.FindControl<TreeView>("ObjectTree")!.SelectedItem.Should().BeSameAs(viewModel.ActiveDocument.SelectedEntry);
+    }
+
+    [AvaloniaFact]
+    public async Task The_palette_goes_to_a_sub_object_in_the_table_too()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        viewModel.ActiveDocument!.IsTableView = true;
+        Dispatcher.UIThread.RunJobs();
+
+        Press(window, Key.K, RawInputModifiers.Control);
+        Type(window, "0x1018:01");
+        Press(window, Key.Enter);
+
+        window.FindControl<ListBox>("ObjectRows")!.SelectedItem.Should().BeSameAs(viewModel.ActiveDocument.SelectedEntry);
+        viewModel.ActiveDocument.SelectedRow!.FullAddress.Should().Be("0x1018:01");
+    }
+
+    [AvaloniaFact]
+    public async Task Esc_closes_the_palette_and_the_focus_returns_to_where_it_was()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        Dispatcher.UIThread.RunJobs();
+        TextBox search = window.FindControl<TextBox>("SearchBox")!;
+        search.Focus();
+        Dispatcher.UIThread.RunJobs();
+        search.IsFocused.Should().BeTrue();
+
+        Press(window, Key.K, RawInputModifiers.Control);
+        window.FindControl<Grid>("PaletteOverlay")!.IsVisible.Should().BeTrue();
+        search.IsFocused.Should().BeFalse();
+
+        Press(window, Key.Escape);
+
+        window.FindControl<Grid>("PaletteOverlay")!.IsVisible.Should().BeFalse();
+        search.IsFocused.Should().BeTrue();
+        viewModel.Palette.IsOpen.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public void A_click_on_the_backdrop_closes_the_palette_and_a_click_on_a_command_runs_it()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        Press(window, Key.K, RawInputModifiers.Control);
+        Type(window, "new");
+        ListBox list = window.FindControl<ListBox>("PaletteList")!;
+        list.ItemCount.Should().Be(1);
+
+        window.MouseDown(new Point(10, 10), MouseButton.Left);
+        window.MouseUp(new Point(10, 10), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.Palette.IsOpen.Should().BeFalse("the point is on the dimmed window, outside the card");
+        viewModel.IsCreating.Should().BeFalse();
+
+        Press(window, Key.K, RawInputModifiers.Control);
+        Type(window, "new");
+        Control row = list.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "New…");
+        Point center = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(center, MouseButton.Left);
+        window.MouseUp(center, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.Palette.IsOpen.Should().BeFalse();
+        viewModel.IsCreating.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
+    public async Task Ctrl_F_focuses_the_search_box_and_selects_its_text()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        viewModel.ActiveDocument!.SearchText = "heartbeat";
+        Dispatcher.UIThread.RunJobs();
+        TextBox search = window.FindControl<TextBox>("SearchBox")!;
+        search.IsFocused.Should().BeFalse();
+
+        Press(window, Key.F, RawInputModifiers.Control);
+
+        search.IsFocused.Should().BeTrue();
+        search.SelectedText.Should().Be("heartbeat");
+    }
+
+    [AvaloniaFact]
+    public async Task F8_and_Shift_F8_go_to_the_object_of_the_next_and_previous_finding()
+    {
+        string file = Path.Join(_settingsDirectory, "findings.eds");
+        Directory.CreateDirectory(_settingsDirectory);
+        string text = File.ReadAllText(TestFile("sample-device.eds")).ReplaceLineEndings("\n");
+        int cut = text.IndexOf("[1018sub0]", StringComparison.Ordinal);
+        File.WriteAllText(file, text[..cut] + text[text.IndexOf("[OptionalObjects]", StringComparison.Ordinal)..]);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+        viewModel.ActiveDocument!.Issues.Should().ContainSingle("the object promises sub-objects it does not have");
+
+        Press(window, Key.F8);
+
+        viewModel.ActiveDocument.SelectedEntry!.IndexText.Should().Be("0x1018");
+        window.FindControl<ListBox>("IssueList")!.SelectedItem.Should().BeSameAs(viewModel.ActiveDocument.Issues[0]);
+
+        viewModel.ActiveDocument.GoTo(0x1017, null);
+        Press(window, Key.F8, RawInputModifiers.Shift);
+
+        viewModel.ActiveDocument.SelectedEntry!.IndexText.Should().Be("0x1018");
     }
 
     [AvaloniaFact]

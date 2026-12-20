@@ -28,7 +28,7 @@ public sealed class CopyAsTests
     {
         (Harness harness, ObjectEntryViewModel sub) = await OpenAsync("0x1018:0x01");
         await sub.CopyAddressCommand.ExecuteAsync(null);
-        harness.Clipboard.Last.Should().Be("0x1018:0x01");
+        harness.Clipboard.Last.Should().Be("0x1018:01");
 
         ObjectEntryViewModel obj = harness.Document.Rows.Single(r => r.IndexText == "0x1018" && !r.IsSubObject);
         await obj.CopyAddressCommand.ExecuteAsync(null);

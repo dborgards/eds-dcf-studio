@@ -1,0 +1,94 @@
+using EdsDcfStudio.Presentation.Localization;
+
+namespace EdsDcfStudio.Presentation.ViewModels;
+
+/// <summary>
+/// A command the command palette can list. The title is a recipe, not a string, so the palette
+/// can render it again when the language changes.
+/// </summary>
+public sealed class PaletteCommand
+{
+    /// <summary>Creates a palette command.</summary>
+    /// <param name="title">Renders the title in the current language.</param>
+    /// <param name="execute">What the command does.</param>
+    /// <param name="canExecute">Whether the command can run now; one that cannot is not listed. Always, when omitted.</param>
+    /// <param name="shortcut">The keyboard shortcut as shown (<c>Ctrl+N</c>), if the command has one.</param>
+    /// <param name="detail">A muted second line, e.g. the folder of a recent file.</param>
+    public PaletteCommand(Func<ILocalizer, string> title, Action execute, Func<bool>? canExecute = null, string? shortcut = null, string? detail = null)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        ArgumentNullException.ThrowIfNull(execute);
+
+        Title = title;
+        Execute = execute;
+        CanExecute = canExecute ?? (() => true);
+        Shortcut = shortcut;
+        Detail = detail;
+    }
+
+    /// <summary>Renders the title in the language of the given localizer.</summary>
+    public Func<ILocalizer, string> Title { get; }
+
+    /// <summary>Runs the command.</summary>
+    public Action Execute { get; }
+
+    /// <summary>Whether the command can run now.</summary>
+    public Func<bool> CanExecute { get; }
+
+    /// <summary>The keyboard shortcut as shown, or <see langword="null"/>.</summary>
+    public string? Shortcut { get; }
+
+    /// <summary>A muted second line, or <see langword="null"/>.</summary>
+    public string? Detail { get; }
+}
+
+/// <summary>Writes keyboard shortcuts the way the platform does.</summary>
+public static class ShortcutText
+{
+    /// <summary><c>Ctrl+N</c> on Windows and Linux, <c>⌘N</c> on macOS.</summary>
+    /// <param name="key">The key, e.g. <c>N</c> or <c>F8</c>.</param>
+    /// <param name="macOS">Whether the shortcut is for macOS; the running platform when omitted.</param>
+    public static string Command(string key, bool? macOS = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        return macOS ?? OperatingSystem.IsMacOS() ? $"⌘{key}" : $"Ctrl+{key}";
+    }
+}
+
+/// <summary>One line of the palette's result list: an object or a command.</summary>
+public sealed class PaletteItemViewModel
+{
+    private readonly Action _run;
+
+    private PaletteItemViewModel(string title, Action run)
+    {
+        Title = title;
+        _run = run;
+    }
+
+    /// <summary>The object's name, or the command's title.</summary>
+    public string Title { get; }
+
+    /// <summary>A muted second line, or <see langword="null"/>.</summary>
+    public string? Detail { get; private init; }
+
+    /// <summary>The keyboard shortcut of a command, or <see langword="null"/>.</summary>
+    public string? Shortcut { get; private init; }
+
+    /// <summary><c>0x1018</c> or <c>0x1018:01</c> for an object; <see langword="null"/> for a command.</summary>
+    public string? Address { get; private init; }
+
+    /// <summary>The object's area as an identifier (<c>Communication</c>), for the colour bar.</summary>
+    public string? AreaName { get; private init; }
+
+    /// <summary><see langword="true"/> for an object, <see langword="false"/> for a command.</summary>
+    public bool IsObject => Address is not null;
+
+    internal static PaletteItemViewModel ForObject(ObjectEntryViewModel entry, Action run)
+        => new(entry.Name, run) { Address = entry.FullAddress, AreaName = entry.AreaName };
+
+    internal static PaletteItemViewModel ForCommand(string title, PaletteCommand command)
+        => new(title, command.Execute) { Shortcut = command.Shortcut, Detail = command.Detail };
+
+    internal void Run() => _run();
+}

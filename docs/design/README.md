@@ -81,6 +81,7 @@ Views use **semantic brushes** only (`App.axaml`); every brush has a light and a
 | Error | `StudioErrorBrush` | `#C22F3B` | `#FF6B76` |
 | Warning | `StudioWarningBrush` | `#A66A00` | `#F2B84B` |
 | Sponsoring | `StudioSponsorBrush` | `#C2317A` | `#F778BA` |
+| Dimmed backdrop behind the command palette | `StudioBackdropBrush` | `#141A1C` at 40 % | `#000000` at 60 % |
 
 The accent is a petrol green; neutrals lean slightly towards it so the surfaces do not look grey
 next to it.
@@ -178,7 +179,7 @@ and, for BOOLEAN, INTEGER and UNSIGNED types, the range of values (`0 … 65535`
 the bit length only, strings and DOMAIN neither.
 
 **Copy as.** A right click on an object in the tree or the table, and a copy button in the detail
-header, offer: the index (`0x1018`), index and sub-index (`0x1018:0x01`; for an object without a
+header, offer: the index (`0x1018`), index and sub-index (`0x1018:01`; for an object without a
 sub-index, the index), one CSV row and one Markdown table row. Both rows carry the columns of the
 object table in its order, without a header line; CSV is quoted as RFC 4180 requires and `|` is
 escaped in Markdown.
@@ -192,7 +193,21 @@ not shown. Headings are translated; keywords of the file format (`Granularity`, 
 shown as written, in the monospaced face. Values can be selected and copied.
 
 **Validation.** Always visible below the document: a one-line summary, then findings with
-severity, location and message.
+severity, location and message. F8 and Shift+F8 step through the findings, wrapping around at the
+ends; a finding that names an object selects it, and so does a click on the finding.
+
+**Command palette.** Ctrl/⌘ K opens a card near the top of the window, over a dimmed backdrop: one
+text box and the results below it. Typing an index (`1018`, `0x1018`, `1018:1`, `0x1018:01`) or part
+of a name lists the matching objects and sub-objects of the document in front — an exact index
+first, then indices that start with the input, then names — up to 50 of them; running one selects
+it in the tree or the table, whichever shows, and brings it into sight. An object the search or the
+filter hides is shown by clearing whichever of the two hides it; one that is shown does not cost
+the user their search or filter. Below the objects come the commands whose title contains the
+input, each with its shortcut where it has one: New, Open, Save, Close, Validate, tree and table
+view, clear filter, the copy-as commands for the selected object, the other themes, and one entry
+per recent file. A command that cannot run now is not listed. With no input only the commands are
+shown. Esc, a click on the backdrop or running a result closes the palette, and the focus returns to
+where it was. It is an overlay in the window, not a window of its own.
 
 **Status bar.** What just happened, in a sentence; the version at the right.
 
@@ -204,9 +219,12 @@ severity, location and message.
 | Open | Ctrl+O | ⌘O |
 | Save | Ctrl+S | ⌘S |
 | Close the document in front | Ctrl+W | ⌘W |
+| Command palette, go to index | Ctrl+K | ⌘K |
+| Search: focus the search box and select its text | Ctrl+F | ⌘F |
+| Next finding | F8 | F8 |
+| Previous finding | Shift+F8 | Shift+F8 |
 
-Planned with M1: go to index and command palette (Ctrl/⌘ K), search (Ctrl/⌘ F), next and previous
-finding (F8, Shift+F8).
+Inside the command palette: Up and Down move the highlight, Enter runs the result, Esc closes it.
 
 ## Checklist for a UI change
 

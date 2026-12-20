@@ -35,6 +35,7 @@
           <SolidColorBrush x:Key="StudioWarningBrush" Color="#A66A00" />
           <SolidColorBrush x:Key="StudioSuccessBrush" Color="#1F8A4C" />
           <SolidColorBrush x:Key="StudioSponsorBrush" Color="#C2317A" />
+          <SolidColorBrush x:Key="StudioBackdropBrush" Color="#66141A1C" />
           <SolidColorBrush x:Key="StudioAreaCommunicationBrush" Color="#0B7A75" />
           <SolidColorBrush x:Key="StudioAreaManufacturerBrush" Color="#B7791F" />
           <SolidColorBrush x:Key="StudioAreaDeviceProfileBrush" Color="#3F5BD9" />
@@ -55,6 +56,7 @@
           <SolidColorBrush x:Key="StudioWarningBrush" Color="#F2B84B" />
           <SolidColorBrush x:Key="StudioSuccessBrush" Color="#5BD08A" />
           <SolidColorBrush x:Key="StudioSponsorBrush" Color="#F778BA" />
+          <SolidColorBrush x:Key="StudioBackdropBrush" Color="#99000000" />
           <SolidColorBrush x:Key="StudioAreaCommunicationBrush" Color="#3CC8B4" />
           <SolidColorBrush x:Key="StudioAreaManufacturerBrush" Color="#F2B84B" />
           <SolidColorBrush x:Key="StudioAreaDeviceProfileBrush" Color="#8C9EFF" />

@@ -571,7 +571,8 @@
               <TextBlock Classes="heading" VerticalAlignment="Center" Text="{l:Tr Issues_Header}" />
               <TextBlock Name="IssueSummary" Classes="label" Text="{Binding IssueSummary}" />
             </StackPanel>
-            <ListBox Name="IssueList" ItemsSource="{Binding Issues}" Background="Transparent"
+            <ListBox Name="IssueList" ItemsSource="{Binding Issues}" SelectedItem="{Binding SelectedIssue}" Background="Transparent"
+                     Tapped="OnIssueTapped"
                      IsVisible="{Binding Issues.Count}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ValidationIssueViewModel">
@@ -709,5 +710,47 @@
         <TextBlock Grid.Column="2" Name="VersionLabel" Classes="label mono" Text="{Binding About.Version}" />
       </Grid>
     </Border>
+
+    <!-- ═══ Command palette ═══════════════════════════════════════════════════════════════ -->
+    <Grid Grid.RowSpan="4" Name="PaletteOverlay" IsVisible="{Binding Palette.IsOpen}">
+      <Border Name="PaletteBackdrop" Background="{DynamicResource StudioBackdropBrush}"
+              PointerPressed="OnPaletteBackdropPressed" />
+      <Border Name="PaletteCard" Classes="palette" Width="600" MaxHeight="440" Margin="0,72,0,0"
+              HorizontalAlignment="Center" VerticalAlignment="Top"
+              AutomationProperties.Name="{l:Tr Palette_Title}"
+              DataContext="{Binding Palette}" x:DataType="vm:CommandPaletteViewModel">
+        <DockPanel>
+          <TextBox DockPanel.Dock="Top" Name="PaletteInput" Margin="10" CornerRadius="8"
+                   Text="{Binding Query}" PlaceholderText="{l:Tr Palette_Placeholder}"
+                   AutomationProperties.Name="{l:Tr Palette_Title}">
+            <TextBox.InnerLeftContent>
+              <c:StrokeIcon Width="15" Height="15" Margin="10,0,0,0" Data="{StaticResource Icon.Search}"
+                            TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource StudioLineBrush}" />
+          <TextBlock DockPanel.Dock="Top" Name="PaletteEmpty" Classes="muted" Margin="18,14"
+                     IsVisible="{Binding IsEmptyResult}" Text="{l:Tr Palette_NoResults}" />
+          <ListBox Name="PaletteList" Classes="results" Focusable="False" ItemsSource="{Binding Results}"
+                   SelectedItem="{Binding SelectedItem}" Tapped="OnPaletteResultTapped">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:PaletteItemViewModel">
+                <Grid ColumnDefinitions="14,Auto,*,Auto" ColumnSpacing="10">
+                  <Border Classes="area" Tag="{Binding AreaName}" HorizontalAlignment="Left" IsVisible="{Binding IsObject}" />
+                  <TextBlock Grid.Column="1" Classes="mono address" Text="{Binding Address}" IsVisible="{Binding IsObject}" />
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" Grid.ColumnSpan="1">
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="label mono" Text="{Binding Detail}" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="3" Classes="label mono" Text="{Binding Shortcut}"
+                             IsVisible="{Binding Shortcut, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Grid>
   </Grid>
 </Window>
