@@ -79,7 +79,9 @@ The shell and navigation of the [target design](design/README.md) arrive here.
       length and value range from the data type
 - [x] Command palette and keyboard navigation for everything (go to index: type `1018`)
 - [x] Copy as: index, `index:sub`, CSV row, Markdown row
-- [ ] Metadata panel, access-type filter, mandatory-object check
+- [x] Mandatory-object check: 1000h, 1001h and 1018h, names, data types and the mandatory file
+      and device entries are part of validation
+- [ ] Metadata panel
 - [ ] Platform polish: native menu bar on macOS, file associations
 - [x] Bundled monospaced typeface, so indices look the same on every platform
 

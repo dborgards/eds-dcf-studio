@@ -70,4 +70,35 @@ public sealed class DeviceDocumentServiceTests
             .Where(i => i.Severity == EdsDcfNet.Validation.ValidationSeverity.Error)
             .Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task A_missing_mandatory_object_is_an_error()
+    {
+        DeviceDocument document = await _service.OpenAsync(TestFiles.SampleEds, TestContext.Current.CancellationToken);
+        document.ObjectDictionary.Objects.Remove(0x1001);
+        document.ObjectDictionary.MandatoryObjects.Remove(0x1001);
+
+        _service.Validate(document).Should().ContainSingle(i => i.Severity == EdsDcfNet.Validation.ValidationSeverity.Error)
+            .Which.Path.Should().Be("ObjectDictionary.Objects[0x1001]");
+    }
+
+    [Fact]
+    public async Task An_object_without_a_name_is_an_error()
+    {
+        DeviceDocument document = await _service.OpenAsync(TestFiles.SampleEds, TestContext.Current.CancellationToken);
+        document.ObjectDictionary.Objects[0x1018].SubObjects[1].ParameterName = string.Empty;
+
+        _service.Validate(document).Should().ContainSingle(i => i.Severity == EdsDcfNet.Validation.ValidationSeverity.Error)
+            .Which.Path.Should().Be("ObjectDictionary.Objects[0x1018].SubObjects[0x01].ParameterName");
+    }
+
+    [Fact]
+    public async Task The_sample_configuration_passes_validation_without_errors()
+    {
+        DeviceDocument document = await _service.OpenAsync(TestFiles.SampleDcf, TestContext.Current.CancellationToken);
+
+        _service.Validate(document)
+            .Where(i => i.Severity == EdsDcfNet.Validation.ValidationSeverity.Error)
+            .Should().BeEmpty();
+    }
 }

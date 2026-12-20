@@ -118,14 +118,19 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         return DeviceDocument.ForDataSheet(filePath, format, dataSheet);
     }
 
+    // Beyond the library's defaults: what CiA 306 makes mandatory must be there. That is the
+    // objects 1000h, 1001h and 1018h, a name for every object, a data type for every VAR, the
+    // file, vendor and product name, and for a DCF its node-ID and bit rate.
+    private static readonly CanOpenValidationOptions ValidationOptions = new() { RequireMandatoryEntries = true };
+
     /// <inheritdoc />
     public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
 
         return document.DataSheet is { } dataSheet
-            ? CanOpenFile.Validate(dataSheet)
-            : CanOpenFile.Validate(document.Configuration!);
+            ? CanOpenFile.Validate(dataSheet, ValidationOptions)
+            : CanOpenFile.Validate(document.Configuration!, ValidationOptions);
     }
 
     /// <summary>"Sample Valve Controller" → <c>sample-valve-controller.eds</c>.</summary>
