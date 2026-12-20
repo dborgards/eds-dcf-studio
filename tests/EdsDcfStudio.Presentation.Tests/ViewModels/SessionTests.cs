@@ -154,4 +154,25 @@ public sealed class SessionTests : IDisposable
 
         harness.Main.Documents.Should().ContainSingle();
     }
+
+    [Fact]
+    public async Task A_path_the_platform_rejects_is_skipped_and_the_start_up_file_still_opens()
+    {
+        string invalid = "bad\0path.eds";
+        var stored = new AppSettings
+        {
+            Session = new SessionState
+            {
+                Documents = [new SessionDocument { FilePath = invalid }, new SessionDocument { FilePath = Dcf }],
+                ActiveFile = invalid,
+            },
+        };
+        var harness = new Harness(stored: stored);
+
+        await harness.Main.RestoreSessionAsync(Eds);
+
+        harness.Main.Documents.Select(d => d.Title).Should().Equal("sample-node.dcf", "sample-device.eds");
+        harness.Main.ActiveDocument!.Title.Should().Be("sample-device.eds");
+        harness.Main.StatusText.Should().Be("Files from the last session that could not be opened: 1.", "the start-up file does not hide it");
+    }
 }

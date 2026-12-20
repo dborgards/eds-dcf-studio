@@ -271,19 +271,28 @@ public sealed partial class MainWindowViewModel : ObservableObject
             _restoringSession = true;
             try
             {
+                DocumentViewModel? lastRestored = null;
                 foreach (SessionDocument entry in session.Documents)
                 {
-                    if (!File.Exists(entry.FilePath) || !await OpenCoreAsync(entry.FilePath, restoring: true))
+                    if (FullPathOrNull(entry.FilePath) is not { } path
+                        || !File.Exists(path)
+                        || !await OpenCoreAsync(path, restoring: true)
+                        || FindOpen(path) is not { } restored)
                     {
                         skipped++;
+                        continue;
                     }
-                    else if (FindOpen(Path.GetFullPath(entry.FilePath)) is { } restored)
-                    {
-                        restored.IsTableView = entry.IsTableView;
-                    }
+
+                    restored.IsTableView = entry.IsTableView;
+                    lastRestored = restored;
                 }
 
-                if (session.ActiveFile is { } active && FindOpen(Path.GetFullPath(active)) is { } inFront)
+                // Only when the front tab is still the one the restore put there: the window is
+                // usable meanwhile, and what the user chose in that time wins.
+                if (!IsCreating
+                    && (ActiveDocument is null || ReferenceEquals(ActiveDocument, lastRestored))
+                    && FullPathOrNull(session.ActiveFile) is { } active
+                    && FindOpen(active) is { } inFront)
                 {
                     Activate(inFront);
                 }
@@ -293,17 +302,36 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 _restoringSession = false;
             }
 
-            if (skipped > 0)
-            {
-                SetStatus(l => l.Format("Status_SessionSkipped", skipped));
-            }
-
             SaveSession();
         }
 
         if (!string.IsNullOrWhiteSpace(startupFile))
         {
             await OpenFileAsync(startupFile);
+        }
+
+        // Last, so that opening the start-up file does not replace it.
+        if (skipped > 0)
+        {
+            SetStatus(l => l.Format("Status_SessionSkipped", skipped));
+        }
+    }
+
+    // A session file can be edited by hand; a path the platform rejects is a file that is gone.
+    private static string? FullPathOrNull(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            return Path.GetFullPath(path);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return null;
         }
     }
 
