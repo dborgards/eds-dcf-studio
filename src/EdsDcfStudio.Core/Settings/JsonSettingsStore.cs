@@ -8,6 +8,7 @@ public sealed class JsonSettingsStore : ISettingsStore
 {
     private readonly string _filePath;
 
+    /// <summary>Creates a store for the given file; nothing is read or written yet.</summary>
     /// <param name="filePath">The settings file. Its directory is created on first save.</param>
     public JsonSettingsStore(string filePath)
     {
