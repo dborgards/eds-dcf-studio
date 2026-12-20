@@ -204,8 +204,8 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         }
     }
 
-    /// <summary>The address as text: <c>0x1018</c> for an object, <c>0x1018:0x01</c> for a sub-object.</summary>
-    public string FullAddress => SubIndex is { } sub ? $"{IndexText}:{ObjectDescriptions.SubIndex(sub)}" : IndexText;
+    /// <summary>The address as text: <c>0x1018</c> for an object, <c>0x1018:01</c> for a sub-object.</summary>
+    public string FullAddress => SubIndex is { } sub ? $"{IndexText}:{sub:X2}" : IndexText;
 
     /// <summary>
     /// The columns of the object table, in the order of <see cref="ObjectTableColumn"/>, as the

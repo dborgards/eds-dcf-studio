@@ -178,7 +178,7 @@ and, for BOOLEAN, INTEGER and UNSIGNED types, the range of values (`0 … 65535`
 the bit length only, strings and DOMAIN neither.
 
 **Copy as.** A right click on an object in the tree or the table, and a copy button in the detail
-header, offer: the index (`0x1018`), index and sub-index (`0x1018:0x01`; for an object without a
+header, offer: the index (`0x1018`), index and sub-index (`0x1018:01`; for an object without a
 sub-index, the index), one CSV row and one Markdown table row. Both rows carry the columns of the
 object table in its order, without a header line; CSV is quoted as RFC 4180 requires and `|` is
 escaped in Markdown.

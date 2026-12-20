@@ -158,7 +158,7 @@
   </data>
   <data name="Copy_IndexSub" xml:space="preserve">
     <value>Copy index:sub-index</value>
-    <comment>Menu item. Copies index and sub-index, e.g. 0x1018:0x01; for an object without a sub-index the index only.</comment>
+    <comment>Menu item. Copies index and sub-index, e.g. 0x1018:01; for an object without a sub-index the index only.</comment>
   </data>
   <data name="Copy_Csv" xml:space="preserve">
     <value>Copy as CSV row</value>
