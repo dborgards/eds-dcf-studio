@@ -161,6 +161,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         SortColumn = column;
         UpdateSortMarks();
         Rows = Sorted(Rows);
+        OnPropertyChanged(nameof(SelectedRow));
     }
 
     /// <summary>Runs the CiA 306 / CiA 311 model validation.</summary>
@@ -203,6 +204,15 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     partial void OnSearchTextChanged(string value) => Refresh();
 
+    partial void OnSelectedNodeChanged(ObjectTreeNodeViewModel? value)
+    {
+        // A sub-object chosen in the table must be visible in the tree as well.
+        if (value is ObjectEntryViewModel { Parent: { } parent })
+        {
+            parent.IsExpanded = true;
+        }
+    }
+
     // An entry is shown when it passes the search and the filter on its own. The table lists
     // exactly those; the tree shows an object when it, or one of its sub-objects, is among them.
     private bool Passes(ObjectEntryViewModel entry) => entry.MatchesAlone(SearchText) && Filter.Matches(entry);
@@ -238,6 +248,9 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         IsTreeEmpty = Areas.Count == 0;
         SelectedNode = selected is not null && shown.Contains(selected.Parent ?? selected) ? selected : null;
+
+        // A list that gets new rows drops its selection; this makes it ask for the row again.
+        OnPropertyChanged(nameof(SelectedRow));
     }
 
     private IReadOnlyList<ObjectEntryViewModel> Sorted(IEnumerable<ObjectEntryViewModel> entries)

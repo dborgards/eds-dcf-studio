@@ -194,6 +194,19 @@ public sealed class ObjectTableTests
     }
 
     [Fact]
+    public async Task Selecting_a_sub_object_in_the_table_opens_its_object_in_the_tree()
+    {
+        Harness harness = await WithNodeAsync();
+        DocumentViewModel document = harness.Document;
+        ObjectEntryViewModel identity = document.Rows.Single(r => r.Name == "Identity Object");
+        identity.IsExpanded.Should().BeFalse();
+
+        document.SelectedRow = document.Rows.Single(r => r.Name == "Vendor ID");
+
+        identity.IsExpanded.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task The_selection_survives_search_filter_and_sorting_while_its_object_is_shown()
     {
         Harness harness = await WithNodeAsync();

@@ -330,6 +330,34 @@ public sealed class MainWindowTests : IDisposable
         ListBox rows = window.FindControl<ListBox>("ObjectRows")!;
         ((ObjectEntryViewModel)rows.Items[0]!).Name.Should().Be("Control Word");
 
+        rows.SelectedIndex = 1;
+        Dispatcher.UIThread.RunJobs();
+        document.SelectedEntry!.Name.Should().Be("Device Type");
+
+        name.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        rows.SelectedItem.Should().BeSameAs(document.SelectedEntry, "sorting must not cost the row its highlight");
+
+        document.SearchText = "word";
+        Dispatcher.UIThread.RunJobs();
+        document.SearchText = string.Empty;
+        Dispatcher.UIThread.RunJobs();
+
+        rows.SelectedItem.Should().BeNull("the search hid the object, so the selection went with it");
+
+        // The record has no access type, its sub-objects do: its row goes, its object stays.
+        ObjectEntryViewModel record = document.Rows.Single(r => r.Name == "Identity Object");
+        rows.SelectedItem = record;
+        Dispatcher.UIThread.RunJobs();
+        document.Filter.AccessTypes[0].IsSelected = true;
+        Dispatcher.UIThread.RunJobs();
+        rows.SelectedItem.Should().BeNull();
+        document.Filter.AccessTypes[0].IsSelected = false;
+        Dispatcher.UIThread.RunJobs();
+
+        rows.SelectedItem.Should().BeSameAs(record, "a row that comes back is highlighted again");
+
         document.Filter.AccessTypes[0].IsSelected = true;
         document.Filter.PdoMappableOnly = true;
         Dispatcher.UIThread.RunJobs();
