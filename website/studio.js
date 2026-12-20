@@ -17,12 +17,17 @@ function toggleMenu(open) {
     // Return focus before hiding a link. Native fragment navigation then focuses the section.
     if (!open && nav.contains(document.activeElement)) menu.focus({ preventScroll: true });
     menu.setAttribute("aria-expanded", String(open));
-    if (open) nav.querySelector("a").focus();
+    if (open) nav.querySelector("a").focus({ preventScroll: true });
 }
 menu.onclick = () => toggleMenu(menu.getAttribute("aria-expanded") !== "true");
-nav.onclick = event => {
-    if (event.target.closest("a") && menu.getAttribute("aria-expanded") === "true") toggleMenu(false);
-};
+// Dismiss the overlay when a link is followed or focus moves to the page underneath.
+document.addEventListener("click", event => {
+    if (menu.getAttribute("aria-expanded") === "true" && !menu.contains(event.target)
+        && (!nav.contains(event.target) || event.target.closest("a"))) toggleMenu(false);
+});
+document.addEventListener("focusin", event => {
+    if (menu.getAttribute("aria-expanded") === "true" && !event.target.closest("header")) toggleMenu(false);
+});
 document.addEventListener("keydown", event => {
     if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
         toggleMenu(false);
