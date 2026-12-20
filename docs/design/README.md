@@ -234,7 +234,7 @@ where it was. It is an overlay in the window, not a window of its own.
 | Previous finding | Shift+F8 | Shift+F8 |
 
 On macOS the same actions are also in the menu bar, as **File** (New, Open, Open Recent, Save,
-Close), **View** (Tree, Table, Command palette, Search) and **Go** (Next and Previous issue,
+Close), **View** (Tree, Table, Command palette, Search, Theme, Language), **Help** (About) and **Go** (Next and Previous issue,
 Validate). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu

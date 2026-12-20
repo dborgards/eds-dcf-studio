@@ -575,4 +575,8 @@
     <value>Search</value>
     <comment>Menu entry: move the focus to the search box.</comment>
   </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>Help</value>
+    <comment>Title of the Help menu in the macOS menu bar.</comment>
+  </data>
 </root>

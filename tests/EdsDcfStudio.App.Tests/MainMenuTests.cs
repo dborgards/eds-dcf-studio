@@ -59,7 +59,7 @@ public sealed class MainMenuTests : IDisposable
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("New…", "Open…", "Open Recent", "-", "Save…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("Tree", "Table", "-", "Command palette", "Search");
+            .Should().Equal("Tree", "Table", "-", "Command palette", "Search", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Next Issue", "Previous Issue", "-", "Validate");
     }
@@ -143,6 +143,48 @@ public sealed class MainMenuTests : IDisposable
         viewModel.ActiveDocument.IsTableView = true;
         viewModel.SelectedTab = viewModel.Documents[0];
         table.IsChecked.Should().BeFalse("the first document is shown as a tree");
+    }
+
+    [AvaloniaFact]
+    public void Theme_and_language_are_chosen_from_the_View_menu()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem themes = Item(Top(menu, "View"), "Theme");
+        NativeMenuItem languages = Item(Top(menu, "View"), "Language");
+
+        themes.Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("System", "Light", "Dark");
+        languages.Menu!.Items.Should().HaveCount(viewModel.Settings.Languages.Count);
+        Item(languages, "English").IsChecked.Should().BeTrue();
+
+        Click(Item(themes, "Dark"));
+        viewModel.Settings.SelectedTheme.Preference.Should().Be(EdsDcfStudio.Core.Settings.ThemePreference.Dark);
+        Item(themes, "Dark").IsChecked.Should().BeTrue();
+        Item(themes, "System").IsChecked.Should().BeFalse();
+
+        Click(Item(languages, "Deutsch"));
+        viewModel.Settings.SelectedLanguage.Tag.Should().Be("de");
+        NativeMenuItem german = Item(Top(menu, "Ansicht"), "Sprache");
+        Item(german, "Deutsch").IsChecked.Should().BeTrue();
+        Item(german, "English").IsChecked.Should().BeFalse();
+        Item(german, "Systemstandard").Should().NotBeNull();
+
+        // A choice made elsewhere (toolbar, palette) shows in the menu too.
+        viewModel.Settings.SelectedTheme = viewModel.Settings.Themes[1];
+        Item(Item(Top(menu, "Ansicht"), "Design"), "Hell").IsChecked.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
+    public void Help_opens_the_About_panel_when_there_is_one()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        int shown = 0;
+        var menu = new MainMenu(viewModel, localizer, KeyModifiers.Meta, () => shown++);
+
+        menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "View", "Go", "Help");
+        Click(Item(Top(menu, "Help"), "About EdsDcf Studio"));
+
+        shown.Should().Be(1);
     }
 
     [AvaloniaFact]

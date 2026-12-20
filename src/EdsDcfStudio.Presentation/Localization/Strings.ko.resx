@@ -447,4 +447,7 @@
   <data name="Menu_Search" xml:space="preserve">
     <value>검색</value>
   </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>도움말</value>
+  </data>
 </root>

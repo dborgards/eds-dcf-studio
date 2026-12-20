@@ -28,13 +28,16 @@ internal sealed class MainMenu
     private readonly NativeMenuItem _openRecent;
     private readonly NativeMenuItem _tree;
     private readonly NativeMenuItem _table;
+    private readonly List<(NativeMenuItem Item, ThemeOptionViewModel Option)> _themes = [];
+    private readonly List<(NativeMenuItem Item, LanguageOptionViewModel Option)> _languages = [];
     private DocumentViewModel? _observedDocument;
 
     /// <summary>Builds the menu for <paramref name="viewModel"/>.</summary>
     /// <param name="viewModel">The view model whose commands the entries run.</param>
     /// <param name="localizer">Supplies the headers and tells when to look them up again.</param>
     /// <param name="commandModifier">The platform's command key, for the entries' key equivalents.</param>
-    public MainMenu(MainWindowViewModel viewModel, ILocalizer localizer, KeyModifiers commandModifier)
+    /// <param name="showAbout">Opens the About panel; without it the Help menu is left out.</param>
+    public MainMenu(MainWindowViewModel viewModel, ILocalizer localizer, KeyModifiers commandModifier, Action? showAbout = null)
     {
         _viewModel = viewModel;
         _localizer = localizer;
@@ -60,7 +63,10 @@ internal sealed class MainMenu
                 Titled(_table, "View_Table"),
                 new NativeMenuItemSeparator(),
                 Entry("Palette_Title", viewModel.OpenPaletteCommand, new KeyGesture(Key.K, _command)),
-                Entry("Menu_Search", viewModel.FocusSearchCommand, new KeyGesture(Key.F, _command))),
+                Entry("Menu_Search", viewModel.FocusSearchCommand, new KeyGesture(Key.F, _command)),
+                new NativeMenuItemSeparator(),
+                Submenu("Settings_Theme", [.. viewModel.Settings.Themes.Select(ThemeEntry)]),
+                Submenu("Settings_Language", [.. viewModel.Settings.Languages.Select(LanguageEntry)])),
             Submenu("Menu_Go",
                 Entry("Menu_NextFinding", viewModel.NextFindingCommand, new KeyGesture(Key.F8)),
                 Entry("Menu_PreviousFinding", viewModel.PreviousFindingCommand, new KeyGesture(Key.F8, KeyModifiers.Shift)),
@@ -68,16 +74,25 @@ internal sealed class MainMenu
                 Entry("Action_Validate", viewModel.ValidateCommand)),
         ];
 
+        if (showAbout is not null)
+        {
+            var about = new NativeMenuItem();
+            about.Click += (_, _) => showAbout();
+            Menu.Items.Add(Submenu("Menu_Help", Titled(about, "Menu_About")));
+        }
+
         RebuildRecentFiles();
         RefreshViewChoice();
+        RefreshSettingsChoice();
         Relocalize();
 
         viewModel.RecentFiles.CollectionChanged += OnRecentFilesChanged;
         viewModel.PropertyChanged += OnViewModelChanged;
+        viewModel.Settings.PropertyChanged += (_, _) => RefreshSettingsChoice();
         localizer.LanguageChanged += (_, _) => Relocalize();
     }
 
-    /// <summary>The menu bar: File, View and Go.</summary>
+    /// <summary>The menu bar: File, View, Go and, when there is an About panel to open, Help.</summary>
     public NativeMenu Menu { get; }
 
     /// <summary>The modifier of the platform's shortcuts: Ctrl on Windows and Linux, Cmd on macOS.</summary>
@@ -100,7 +115,7 @@ internal sealed class MainMenu
             return null;
         }
 
-        var menu = new MainMenu(viewModel, localizer, PlatformCommandModifier());
+        var menu = new MainMenu(viewModel, localizer, PlatformCommandModifier(), window.ShowAbout);
         NativeMenu.SetMenu(window, menu.Menu);
 
         // The menu's key equivalents handle these gestures now; a window binding would run the
@@ -127,6 +142,45 @@ internal sealed class MainMenu
     {
         _headers.Add((item, l => l[headerKey]));
         return item;
+    }
+
+    private NativeMenuItem ThemeEntry(ThemeOptionViewModel option)
+    {
+        var item = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
+        item.Click += (_, _) =>
+        {
+            _viewModel.Settings.SelectedTheme = option;
+            RefreshSettingsChoice();
+        };
+        _themes.Add((item, option));
+        return Titled(item, option.DisplayNameKey);
+    }
+
+    // A language is named in itself and never translated; only "System default" follows the language.
+    private NativeMenuItem LanguageEntry(LanguageOptionViewModel option)
+    {
+        var item = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
+        item.Click += (_, _) =>
+        {
+            _viewModel.Settings.SelectedLanguage = option;
+            RefreshSettingsChoice();
+        };
+        _languages.Add((item, option));
+        _headers.Add((item, l => option.Tag is null ? l["Language_System"] : option.DisplayName));
+        return item;
+    }
+
+    private void RefreshSettingsChoice()
+    {
+        foreach ((NativeMenuItem item, ThemeOptionViewModel option) in _themes)
+        {
+            item.IsChecked = ReferenceEquals(option, _viewModel.Settings.SelectedTheme);
+        }
+
+        foreach ((NativeMenuItem item, LanguageOptionViewModel option) in _languages)
+        {
+            item.IsChecked = ReferenceEquals(option, _viewModel.Settings.SelectedLanguage);
+        }
     }
 
     private void Relocalize()

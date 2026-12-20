@@ -447,4 +447,7 @@
   <data name="Menu_Search" xml:space="preserve">
     <value>Suchen</value>
   </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>Hilfe</value>
+  </data>
 </root>
