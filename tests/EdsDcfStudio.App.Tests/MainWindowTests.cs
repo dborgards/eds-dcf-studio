@@ -14,9 +14,9 @@ namespace EdsDcfStudio.App.Tests;
 public sealed class MainWindowTests : IDisposable
 {
     private readonly string _settingsDirectory =
-        Path.Combine(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+        Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
 
-    private string SettingsFile => Path.Combine(_settingsDirectory, "settings.json");
+    private string SettingsFile => Path.Join(_settingsDirectory, "settings.json");
 
     public void Dispose()
     {
@@ -39,7 +39,7 @@ public sealed class MainWindowTests : IDisposable
         return (window, viewModel);
     }
 
-    private static string TestFile(string fileName) => Path.Combine(AppContext.BaseDirectory, "TestData", fileName);
+    private static string TestFile(string fileName) => Path.Join(AppContext.BaseDirectory, "TestData", fileName);
 
     private static string? Text(Window window, string name) => window.FindControl<TextBlock>(name)!.Text;
 

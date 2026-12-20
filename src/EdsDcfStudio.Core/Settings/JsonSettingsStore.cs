@@ -19,7 +19,7 @@ public sealed class JsonSettingsStore : ISettingsStore
     /// The per-user location: <c>%AppData%\EdsDcfStudio</c> on Windows,
     /// <c>~/.config/EdsDcfStudio</c> on Linux, <c>~/Library/Application Support/EdsDcfStudio</c> on macOS.
     /// </summary>
-    public static string DefaultFilePath => Path.Combine(
+    public static string DefaultFilePath => Path.Join(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create),
         "EdsDcfStudio",
         "settings.json");

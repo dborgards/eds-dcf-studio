@@ -78,5 +78,5 @@ internal sealed class Harness
 
     public MainWindowViewModel Main { get; }
 
-    public static string TestFile(string fileName) => Path.Combine(AppContext.BaseDirectory, "TestData", fileName);
+    public static string TestFile(string fileName) => Path.Join(AppContext.BaseDirectory, "TestData", fileName);
 }
