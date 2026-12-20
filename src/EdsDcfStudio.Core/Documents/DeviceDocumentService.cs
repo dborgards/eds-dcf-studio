@@ -36,15 +36,16 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             // The file is read once. The model and the text shown beside it come from the same bytes.
             byte[] bytes = await File.ReadAllBytesAsync(filePath, cancellationToken).ConfigureAwait(false);
             string text = SourceTextDecoder.Decode(bytes, isXml: !format.IsIni());
+            using var stream = new MemoryStream(bytes, writable: false);
 
             return format switch
             {
                 DeviceDescriptionFormat.Eds => DeviceDocument.ForDataSheet(filePath, format, CanOpenFile.Eds.ReadString(text), text),
                 DeviceDescriptionFormat.Dcf => DeviceDocument.ForConfiguration(filePath, format, CanOpenFile.Dcf.ReadString(text), text),
                 DeviceDescriptionFormat.Xdd => DeviceDocument.ForDataSheet(
-                    filePath, format, await CanOpenFile.Xdd.ReadStreamAsync(new MemoryStream(bytes), cancellationToken: cancellationToken).ConfigureAwait(false), text),
+                    filePath, format, await CanOpenFile.Xdd.ReadStreamAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false), text),
                 DeviceDescriptionFormat.Xdc => DeviceDocument.ForConfiguration(
-                    filePath, format, await CanOpenFile.Xdc.ReadStreamAsync(new MemoryStream(bytes), cancellationToken: cancellationToken).ConfigureAwait(false), text),
+                    filePath, format, await CanOpenFile.Xdc.ReadStreamAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false), text),
                 _ => throw UnsupportedFormat(filePath),
             };
         }

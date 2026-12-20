@@ -152,17 +152,17 @@ public sealed class SourceMapTests
         map.TryGetObject(2, out _).Should().BeFalse();
     }
 
-    [Fact]
-    public void The_last_section_ends_at_the_end_of_the_file_with_or_without_a_final_line_break()
+    [Theory]
+    [InlineData("[1000]\na=1\nb=2")]
+    [InlineData("[1000]\na=1\nb=2\n")]
+    [InlineData("[1000]\r\na=1\r\nb=2\r\n")]
+    public void The_last_section_ends_at_the_end_of_the_file_with_or_without_a_final_line_break(string text)
     {
-        foreach (string text in new[] { "[1000]\na=1\nb=2", "[1000]\na=1\nb=2\n", "[1000]\r\na=1\r\nb=2\r\n" })
-        {
-            var map = SourceMap.Parse(text);
+        var map = SourceMap.Parse(text);
 
-            map.TryGetLines(0x1000, null, out int first, out int last).Should().BeTrue();
-            (first, last).Should().Be((1, 3));
-            map.LineCount.Should().Be(3);
-        }
+        map.TryGetLines(0x1000, null, out int first, out int last).Should().BeTrue();
+        (first, last).Should().Be((1, 3));
+        map.LineCount.Should().Be(3);
     }
 
     [Fact]
