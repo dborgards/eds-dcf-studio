@@ -547,4 +547,32 @@
     <value>Close document</value>
     <comment>Command palette entry: close the document in front.</comment>
   </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>File</value>
+    <comment>Title of the File menu in the macOS menu bar.</comment>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>View</value>
+    <comment>Title of the View menu in the macOS menu bar. It holds the choice between tree and table.</comment>
+  </data>
+  <data name="Menu_Go" xml:space="preserve">
+    <value>Go</value>
+    <comment>Title of the Go menu in the macOS menu bar. It holds the navigation between validation issues.</comment>
+  </data>
+  <data name="Menu_OpenRecent" xml:space="preserve">
+    <value>Open Recent</value>
+    <comment>Submenu of the File menu that lists the recently used files (macOS menu bar).</comment>
+  </data>
+  <data name="Menu_NextFinding" xml:space="preserve">
+    <value>Next Issue</value>
+    <comment>Menu entry: select the next validation issue. An issue is a result of the validation (Problems panel).</comment>
+  </data>
+  <data name="Menu_PreviousFinding" xml:space="preserve">
+    <value>Previous Issue</value>
+    <comment>Menu entry: select the previous validation issue.</comment>
+  </data>
+  <data name="Menu_Search" xml:space="preserve">
+    <value>Search</value>
+    <comment>Menu entry: move the focus to the search box.</comment>
+  </data>
 </root>

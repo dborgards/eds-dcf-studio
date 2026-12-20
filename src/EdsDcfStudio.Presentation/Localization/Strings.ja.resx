@@ -426,4 +426,25 @@
   <data name="Palette_CloseDocument" xml:space="preserve">
     <value>ドキュメントを閉じる</value>
   </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="Menu_Go" xml:space="preserve">
+    <value>移動</value>
+  </data>
+  <data name="Menu_OpenRecent" xml:space="preserve">
+    <value>最近使った項目を開く</value>
+  </data>
+  <data name="Menu_NextFinding" xml:space="preserve">
+    <value>次の問題</value>
+  </data>
+  <data name="Menu_PreviousFinding" xml:space="preserve">
+    <value>前の問題</value>
+  </data>
+  <data name="Menu_Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
 </root>

@@ -233,6 +233,13 @@ where it was. It is an overlay in the window, not a window of its own.
 | Next finding | F8 | F8 |
 | Previous finding | Shift+F8 | Shift+F8 |
 
+On macOS the same actions are also in the menu bar, as **File** (New, Open, Open Recent, Save,
+Close), **View** (Tree, Table, Command palette, Search) and **Go** (Next and Previous issue,
+Validate). The entries run the commands of the main window, so they are enabled exactly when the
+command can run, and they carry the shortcuts above as key equivalents; the window registers no
+key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu
+bar: the toolbar and the command palette are the way in.
+
 Inside the command palette: Up and Down move the highlight, Enter runs the result, Esc closes it.
 
 ## Checklist for a UI change

@@ -7,9 +7,10 @@
 # tar keeps the executable bit, zip tooling on those platforms often does not).
 #
 # The application is published self-contained as a single file, so the archive holds one
-# executable plus the license files — nothing to install, no .NET runtime required on the target.
+# executable plus the license files (on Linux also the desktop entry and MIME types for file
+# associations) — nothing to install, no .NET runtime required on the target.
 # On macOS the executable is wrapped in an application bundle, "EdsDcf Studio.app", which gives it
-# its icon and name in Finder and the Dock.
+# its icon and name in Finder and the Dock, and declares the file types it opens.
 # Every RID is built on Linux: a self-contained publish only needs the runtime pack for the
 # target, which restore downloads.
 set -euo pipefail
@@ -95,6 +96,132 @@ case "$rid" in
   <true/>
   <key>NSPrincipalClass</key>
   <string>NSApplication</string>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Electronic data sheet (EDS)</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>net.eds-dcf.studio.eds</string>
+      </array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Device configuration file (DCF)</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>net.eds-dcf.studio.dcf</string>
+      </array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>XML device description (XDD)</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>net.eds-dcf.studio.xdd</string>
+      </array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>XML device configuration (XDC)</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>net.eds-dcf.studio.xdc</string>
+      </array>
+    </dict>
+  </array>
+  <key>UTImportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>net.eds-dcf.studio.eds</string>
+      <key>UTTypeDescription</key>
+      <string>Electronic data sheet (EDS)</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.plain-text</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>eds</string>
+        </array>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>net.eds-dcf.studio.dcf</string>
+      <key>UTTypeDescription</key>
+      <string>Device configuration file (DCF)</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.plain-text</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>dcf</string>
+        </array>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>net.eds-dcf.studio.xdd</string>
+      <key>UTTypeDescription</key>
+      <string>XML device description (XDD)</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.xml</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>xdd</string>
+        </array>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>net.eds-dcf.studio.xdc</string>
+      <key>UTTypeDescription</key>
+      <string>XML device configuration (XDC)</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.data</string>
+        <string>public.xml</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>xdc</string>
+        </array>
+      </dict>
+    </dict>
+  </array>
   <key>NSHumanReadableCopyright</key>
   <string>Copyright (c) 2026 Dietmar Borgards. MIT License.</string>
 </dict>
@@ -107,6 +234,8 @@ PLIST
   *)
     cp "$publish_dir/$executable" "$stage_dir/"
     chmod +x "$stage_dir/$executable"
+    # Desktop entry and MIME types, for the user to register (see docs/release-process.md).
+    cp "$root/eng/linux/eds-dcf-studio.desktop" "$root/eng/linux/eds-dcf-studio-mime.xml" "$stage_dir/"
     tar -C "$root/artifacts/stage" -czf "$release_dir/$name.tar.gz" "$name"
     echo "$release_dir/$name.tar.gz"
     ;;

@@ -1,0 +1,216 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Presentation.Localization;
+using EdsDcfStudio.Presentation.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace EdsDcfStudio.App.Tests;
+
+public sealed class MainMenuTests : IDisposable
+{
+    private readonly string _settingsDirectory =
+        Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_settingsDirectory))
+        {
+            Directory.Delete(_settingsDirectory, recursive: true);
+        }
+    }
+
+    private (MainWindowViewModel ViewModel, ILocalizer Localizer) Create()
+    {
+        ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_settingsDirectory, "settings.json"))
+            .BuildServiceProvider();
+        MainWindowViewModel viewModel = services.GetRequiredService<MainWindowViewModel>();
+        viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == "en");
+        return (viewModel, services.GetRequiredService<ILocalizer>());
+    }
+
+    private static string TestFile(string fileName) => Path.Join(AppContext.BaseDirectory, "TestData", fileName);
+
+    private static NativeMenuItem Top(MainMenu menu, string header)
+        => menu.Menu.Items.OfType<NativeMenuItem>().Single(i => i.Header == header);
+
+    private static NativeMenuItem Item(NativeMenuItem parent, string header)
+        => parent.Menu!.Items.OfType<NativeMenuItem>().Single(i => i.Header == header);
+
+    // What the platform's menu does when the user chooses an entry; Avalonia offers it through an
+    // explicit interface implementation only.
+    private static void Click(NativeMenuItem item)
+        => typeof(NativeMenuItem).Assembly.GetType("Avalonia.Controls.INativeMenuItemExporterEventsImplBridge")!
+            .GetMethod("RaiseClicked")!.Invoke(item, null);
+
+    private static MainMenu Build(MainWindowViewModel viewModel, ILocalizer localizer)
+        => new(viewModel, localizer, KeyModifiers.Meta);
+
+    [AvaloniaFact]
+    public void The_menu_has_File_View_and_Go_with_their_entries()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+
+        menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "View", "Go");
+        Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
+            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save…", "Close document");
+        Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
+            .Should().Equal("Tree", "Table", "-", "Command palette", "Search");
+        Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
+            .Should().Equal("Next Issue", "Previous Issue", "-", "Validate");
+    }
+
+    [AvaloniaFact]
+    public void Entries_run_the_commands_of_the_view_model_with_the_shortcuts_of_the_window()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem file = Top(menu, "File");
+        NativeMenuItem view = Top(menu, "View");
+        NativeMenuItem go = Top(menu, "Go");
+
+        Item(file, "New…").Command.Should().BeSameAs(viewModel.NewCommand);
+        Item(file, "Open…").Command.Should().BeSameAs(viewModel.OpenCommand);
+        Item(file, "Save…").Command.Should().BeSameAs(viewModel.SaveCommand);
+        Item(file, "Close document").Command.Should().BeSameAs(viewModel.CloseDocumentCommand);
+        Item(view, "Command palette").Command.Should().BeSameAs(viewModel.OpenPaletteCommand);
+        Item(view, "Search").Command.Should().BeSameAs(viewModel.FocusSearchCommand);
+        Item(go, "Next Issue").Command.Should().BeSameAs(viewModel.NextFindingCommand);
+        Item(go, "Previous Issue").Command.Should().BeSameAs(viewModel.PreviousFindingCommand);
+        Item(go, "Validate").Command.Should().BeSameAs(viewModel.ValidateCommand);
+
+        Item(file, "New…").Gesture.Should().Be(new KeyGesture(Key.N, KeyModifiers.Meta));
+        Item(file, "Open…").Gesture.Should().Be(new KeyGesture(Key.O, KeyModifiers.Meta));
+        Item(file, "Save…").Gesture.Should().Be(new KeyGesture(Key.S, KeyModifiers.Meta));
+        Item(file, "Close document").Gesture.Should().Be(new KeyGesture(Key.W, KeyModifiers.Meta));
+        Item(view, "Command palette").Gesture.Should().Be(new KeyGesture(Key.K, KeyModifiers.Meta));
+        Item(view, "Search").Gesture.Should().Be(new KeyGesture(Key.F, KeyModifiers.Meta));
+        Item(go, "Next Issue").Gesture.Should().Be(new KeyGesture(Key.F8));
+        Item(go, "Previous Issue").Gesture.Should().Be(new KeyGesture(Key.F8, KeyModifiers.Shift));
+    }
+
+    [AvaloniaFact]
+    public async Task An_entry_can_run_when_its_command_can()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem save = Item(Top(menu, "File"), "Save…");
+        NativeMenuItem validate = Item(Top(menu, "Go"), "Validate");
+
+        save.Command!.CanExecute(null).Should().BeFalse();
+        validate.Command!.CanExecute(null).Should().BeFalse();
+
+        // A command is the only thing that decides: the menu adds no state of its own.
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+
+        validate.Command.CanExecute(null).Should().BeTrue();
+        save.Command.CanExecute(null).Should().BeFalse("a file that was opened cannot be saved yet");
+    }
+
+    [AvaloniaFact]
+    public async Task Tree_and_table_switch_the_document_in_front()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem view = Top(menu, "View");
+        NativeMenuItem tree = Item(view, "Tree");
+        NativeMenuItem table = Item(view, "Table");
+
+        tree.IsEnabled.Should().BeFalse("no document is open");
+        table.IsEnabled.Should().BeFalse();
+
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+
+        tree.IsEnabled.Should().BeTrue();
+        tree.IsChecked.Should().BeTrue();
+        table.IsChecked.Should().BeFalse();
+
+        Click(table);
+        viewModel.ActiveDocument!.IsTableView.Should().BeTrue();
+        table.IsChecked.Should().BeTrue();
+        tree.IsChecked.Should().BeFalse();
+
+        // Switched elsewhere (palette, toolbar): the menu follows.
+        viewModel.ActiveDocument.IsTableView = false;
+        tree.IsChecked.Should().BeTrue();
+        table.IsChecked.Should().BeFalse();
+
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        viewModel.ActiveDocument.IsTableView = true;
+        viewModel.SelectedTab = viewModel.Documents[0];
+        table.IsChecked.Should().BeFalse("the first document is shown as a tree");
+    }
+
+    [AvaloniaFact]
+    public void Headers_follow_the_language()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+
+        viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == "de");
+
+        menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Datei", "Ansicht", "Gehe zu");
+        Item(Top(menu, "Datei"), "Zuletzt geöffnet").Should().NotBeNull();
+        Item(Top(menu, "Datei"), "Neu…").Should().NotBeNull();
+        Item(Top(menu, "Gehe zu"), "Nächstes Problem").Should().NotBeNull();
+    }
+
+    [AvaloniaFact]
+    public async Task Open_Recent_lists_the_recent_files_and_is_disabled_while_there_are_none()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem recent = Item(Top(menu, "File"), "Open Recent");
+
+        recent.IsEnabled.Should().BeFalse();
+        recent.Menu!.Items.Should().BeEmpty();
+
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+
+        recent.IsEnabled.Should().BeTrue();
+        recent.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("sample-node.dcf", "sample-device.eds");
+        recent.Menu.Items.OfType<NativeMenuItem>().Select(i => i.CommandParameter)
+            .Should().Equal(viewModel.RecentFiles.Cast<object>());
+        recent.Menu.Items.OfType<NativeMenuItem>().Should().OnlyContain(i => ReferenceEquals(i.Command, viewModel.OpenRecentCommand));
+    }
+
+    [AvaloniaFact]
+    public void The_menu_is_attached_on_macOS_only_and_then_owns_the_shortcuts()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        var other = new MainWindow { DataContext = viewModel };
+        var mac = new MainWindow { DataContext = viewModel };
+
+        MainMenu.Attach(other, viewModel, localizer, isMacOS: false).Should().BeNull();
+        MainMenu? attached = MainMenu.Attach(mac, viewModel, localizer, isMacOS: true);
+
+        NativeMenu.GetMenu(other).Should().BeNull();
+        other.MenuOwnsShortcuts.Should().BeFalse();
+        NativeMenu.GetMenu(mac).Should().BeSameAs(attached!.Menu);
+        mac.MenuOwnsShortcuts.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
+    public void The_window_binds_the_shortcuts_unless_the_menu_owns_them()
+    {
+        (MainWindowViewModel viewModel, _) = Create();
+        var window = new MainWindow { DataContext = viewModel };
+        Dispatcher.UIThread.RunJobs();
+
+        KeyGesture[] gestures = [.. window.KeyBindings.Select(b => b.Gesture)];
+        gestures.Should().HaveCount(8);
+        gestures.Should().Contain(new KeyGesture(Key.F8)).And.Contain(new KeyGesture(Key.F8, KeyModifiers.Shift));
+        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.W, Key.K, Key.F, Key.F8, Key.F8]);
+
+        window.MenuOwnsShortcuts = true;
+        window.KeyBindings.Should().BeEmpty("the menu's key equivalents carry every one of them, F8 included");
+
+        window.MenuOwnsShortcuts = false;
+        window.KeyBindings.Should().HaveCount(8);
+    }
+}

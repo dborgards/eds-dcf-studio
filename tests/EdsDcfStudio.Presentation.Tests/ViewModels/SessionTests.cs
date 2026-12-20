@@ -125,7 +125,7 @@ public sealed class SessionTests : IDisposable
         await first.Main.OpenFileAsync(Eds);
 
         Harness second = NextRun(first);
-        await second.Main.RestoreSessionAsync(Dcf);
+        await second.Main.RestoreSessionAsync([Dcf]);
 
         second.Main.Documents.Select(d => d.Title).Should().Equal("sample-device.eds", "sample-node.dcf");
         second.Main.ActiveDocument.Should().BeSameAs(second.Main.Documents[1]);
@@ -139,7 +139,7 @@ public sealed class SessionTests : IDisposable
         await first.Main.OpenFileAsync(Dcf);
 
         Harness second = NextRun(first);
-        await second.Main.RestoreSessionAsync(Eds);
+        await second.Main.RestoreSessionAsync([Eds]);
 
         second.Main.Documents.Should().HaveCount(2);
         second.Main.ActiveDocument.Should().BeSameAs(second.Main.Documents[0]);
@@ -150,7 +150,7 @@ public sealed class SessionTests : IDisposable
     {
         var harness = new Harness();
 
-        await harness.Main.RestoreSessionAsync(Dcf);
+        await harness.Main.RestoreSessionAsync([Dcf]);
 
         harness.Main.Documents.Should().ContainSingle();
     }
@@ -169,7 +169,7 @@ public sealed class SessionTests : IDisposable
         };
         var harness = new Harness(stored: stored);
 
-        await harness.Main.RestoreSessionAsync(Eds);
+        await harness.Main.RestoreSessionAsync([Eds]);
 
         harness.Main.Documents.Select(d => d.Title).Should().Equal("sample-node.dcf", "sample-device.eds");
         harness.Main.ActiveDocument!.Title.Should().Be("sample-device.eds");
@@ -190,9 +190,43 @@ public sealed class SessionTests : IDisposable
         await reference.Main.OpenFileAsync(broken);
         var harness = new Harness(stored: stored);
 
-        await harness.Main.RestoreSessionAsync(broken);
+        await harness.Main.RestoreSessionAsync([broken]);
 
         harness.Main.Documents.Select(d => d.Title).Should().Equal("sample-node.dcf");
         harness.Main.StatusText.Should().Be(reference.Main.StatusText).And.NotContain("last session");
+    }
+
+    [Fact]
+    public async Task Several_start_up_files_open_in_the_order_given_and_the_last_one_is_in_front()
+    {
+        var harness = new Harness();
+
+        await harness.Main.RestoreSessionAsync([Dcf, "", "  ", Eds]);
+
+        harness.Main.Documents.Select(d => d.Title).Should().Equal("sample-node.dcf", "sample-device.eds");
+        harness.Main.ActiveDocument.Should().BeSameAs(harness.Main.Documents[1]);
+    }
+
+    [Fact]
+    public async Task A_start_up_file_named_twice_opens_once()
+    {
+        var harness = new Harness();
+
+        await harness.Main.RestoreSessionAsync([Eds, Dcf, Eds]);
+
+        harness.Main.Documents.Should().HaveCount(2);
+        harness.Main.ActiveDocument.Should().BeSameAs(harness.Main.Documents[0]);
+    }
+
+    [Fact]
+    public async Task A_start_up_file_that_fails_does_not_keep_the_others_from_opening()
+    {
+        string broken = Path.Join(_directory, "broken.eds");
+        File.WriteAllText(broken, "this is not a device description");
+        var harness = new Harness();
+
+        await harness.Main.RestoreSessionAsync([broken, Dcf]);
+
+        harness.Main.Documents.Select(d => d.Title).Should().Equal("sample-node.dcf");
     }
 }

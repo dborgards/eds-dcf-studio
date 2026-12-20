@@ -23,6 +23,25 @@ public sealed partial class MainWindow : Window
         PaletteOverlay.AddHandler(KeyDownEvent, OnPaletteKeyDown, RoutingStrategies.Tunnel);
     }
 
+    private bool _menuOwnsShortcuts;
+
+    /// <summary>
+    /// <see langword="true"/> while the window's native menu carries the shortcuts (macOS): the
+    /// window then registers no key bindings of its own, so that no shortcut runs twice.
+    /// </summary>
+    public bool MenuOwnsShortcuts
+    {
+        get => _menuOwnsShortcuts;
+        set
+        {
+            if (_menuOwnsShortcuts != value)
+            {
+                _menuOwnsShortcuts = value;
+                RegisterKeyBindings();
+            }
+        }
+    }
+
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
 
     // What had the focus when the palette opened, so that closing it puts the user back there.
@@ -34,13 +53,18 @@ public sealed partial class MainWindow : Window
         base.OnDataContextChanged(e);
 
         Observe(ViewModel);
+        RegisterKeyBindings();
+    }
 
-        // Ctrl on Windows and Linux, Cmd on macOS: the modifier is the platform's, not ours.
+    private void RegisterKeyBindings()
+    {
         KeyBindings.Clear();
-        if (ViewModel is { } viewModel)
+
+        // The native menu carries every one of these gestures.
+        if (!MenuOwnsShortcuts && ViewModel is { } viewModel)
         {
-            KeyModifiers command = Avalonia.Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers
-                ?? KeyModifiers.Control;
+            // Ctrl on Windows and Linux, Cmd on macOS: the modifier is the platform's, not ours.
+            KeyModifiers command = MainMenu.PlatformCommandModifier();
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.N, command), Command = viewModel.NewCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.O, command), Command = viewModel.OpenCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, command), Command = viewModel.SaveCommand });

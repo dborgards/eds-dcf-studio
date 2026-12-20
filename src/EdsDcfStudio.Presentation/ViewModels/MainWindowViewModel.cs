@@ -257,11 +257,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// out without a message of its own; one status line says how many were. The recent files stay
     /// as they are. Call it once, at start-up.
     /// </summary>
-    /// <param name="startupFile">
-    /// A file named on the command line: opened after the session and left in front, or just
-    /// brought to front when the session held it already.
+    /// <param name="startupFiles">
+    /// The files named on the command line: opened after the session in the order given, so that
+    /// the last one is in front. One the session held already is just brought to front; empty
+    /// entries are ignored.
     /// </param>
-    public async Task RestoreSessionAsync(string? startupFile = null)
+    public async Task RestoreSessionAsync(IReadOnlyList<string>? startupFiles = null)
     {
         SessionState? session = _settingsStore.Load().Session;
         int skipped = 0;
@@ -305,11 +306,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
             SaveSession();
         }
 
-        bool startupFileOpened = string.IsNullOrWhiteSpace(startupFile) || await OpenFileAsync(startupFile);
+        bool startupFilesOpened = true;
+        foreach (string startupFile in startupFiles ?? [])
+        {
+            if (!string.IsNullOrWhiteSpace(startupFile) && !await OpenFileAsync(startupFile))
+            {
+                startupFilesOpened = false;
+            }
+        }
 
-        // Last, so that opening the start-up file does not replace it. When that file failed, its
-        // reason matters more: it is the one the user asked for.
-        if (skipped > 0 && startupFileOpened)
+        // Last, so that opening the start-up files does not replace it. When one of them failed,
+        // its reason matters more: it is a file the user asked for.
+        if (skipped > 0 && startupFilesOpened)
         {
             SetStatus(l => l.Format("Status_SessionSkipped", skipped));
         }

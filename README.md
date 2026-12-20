@@ -43,6 +43,8 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
   system.
 - **Says what it is** — version, commit, runtime and platform in the About panel, ready to copy
   into a bug report.
+- **Opens from the file manager** — native menu bar on macOS; file associations for the macOS
+  bundle and Linux, “Open with” everywhere ([how to register them](docs/release-process.md#file-associations)).
 - **Stays on your machine** — no network access, no telemetry, no account.
 
 Not yet: editing a file that was opened. Until that is proven lossless
@@ -62,8 +64,8 @@ git clone https://github.com/dborgards/eds-dcf-studio.git
 cd eds-dcf-studio
 dotnet run --project src/EdsDcfStudio.App
 
-# with a file
-dotnet run --project src/EdsDcfStudio.App -- path/to/device.eds
+# with files (several are opened in tabs, the last one in front)
+dotnet run --project src/EdsDcfStudio.App -- path/to/device.eds path/to/node.dcf
 ```
 
 ```bash
