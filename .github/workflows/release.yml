@@ -1,0 +1,257 @@
+name: Release
+
+# Releases are cut by hand, not by merging. semantic-release aggregates every conventional commit
+# since the last tag, so a batch of work becomes one version instead of one release per pull
+# request — and the version is known before it is published, because `dry_run` (the default)
+# prints what would be released without tagging or uploading anything.
+#
+# docs/release-process.md describes the whole procedure, including the one-time setup.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Analyse the commits and print what would be released, without tagging or publishing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# Every write this workflow performs goes through RELEASE_TOKEN, not the default GITHUB_TOKEN:
+# the tag, the CHANGELOG commit and the GitHub Release are all created by semantic-release, which
+# is handed the token in the release step's `env`. So the default token needs read access only.
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # Everything that compiles or runs project code happens here and in `package`, in jobs that
+  # hold no secret. The `release` job only uploads what these jobs produced.
+  verify:
+    name: build and test
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # `workflow_dispatch` lets the operator pick any branch. semantic-release's own `branches`
+      # list would refuse to publish from anywhere but main — but by then the token already
+      # exists in a job. So the main-only contract is enforced here, before anything is checked
+      # out, and it fails loudly rather than skipping a job and reporting success.
+      - name: Refuse to run off main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error title=Wrong branch::Releases run from main only. This run is on ${{ github.ref }}."
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The version step reads the full history the same way semantic-release does.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Without any release tag semantic-release starts at 1.0.0, whatever the commits say. The
+      # project starts in the 0.x range instead, which takes a seed tag on the first commit
+      # (docs/release-process.md, "One-time setup"). Failing here beats publishing 1.0.0 by
+      # accident.
+      - name: Require the seed tag
+        run: |
+          if [ -z "$(git tag --list 'v*' --merged HEAD)" ]; then
+            echo "::error title=No release tag::No v* tag is reachable from main. Create the seed tag first: git tag v0.0.0 <first-commit> && git push origin v0.0.0"
+            exit 1
+          fi
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install release tooling
+        run: npm ci --ignore-scripts
+
+      # Same analyser the release job will run, without the GitHub and git plugins (those need a
+      # write token). Empty output means nothing to publish; build and test still run.
+      - name: Resolve next version
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(node eng/next-release-version.mjs)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -n "$version" ]; then
+            echo "Next release version: $version"
+            echo "### Next release: \`$version\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No release pending"
+            echo "### No release pending" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The same check CI runs on pull requests, repeated here because a release can be started
+      # from a commit no pull request ever built.
+      - name: Verify release configuration
+        run: node eng/verify-release-config.mjs
+
+      - name: Restore
+        run: dotnet restore EdsDcfStudio.slnx
+
+      - name: Build
+        run: |
+          extra=()
+          if [ -n "${{ steps.version.outputs.version }}" ]; then
+            extra+=(-p:Version=${{ steps.version.outputs.version }})
+          fi
+          dotnet build EdsDcfStudio.slnx --configuration Release --no-restore "${extra[@]}"
+
+      # The gate: nothing is tagged or uploaded unless the tests pass on this commit.
+      - name: Test
+        run: dotnet test EdsDcfStudio.slnx --configuration Release --no-build
+
+      - name: Generate SBOM
+        if: steps.version.outputs.version != ''
+        run: |
+          dotnet tool restore
+          bash eng/generate-sbom.sh "${{ steps.version.outputs.version }}"
+
+      - name: Upload SBOM
+        if: steps.version.outputs.version != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-sbom
+          path: artifacts/release/*.cdx.json
+          if-no-files-found: error
+
+  package:
+    name: package ${{ matrix.rid }}
+    needs: verify
+    if: needs.verify.outputs.version != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        rid: [win-x64, win-arm64, linux-x64, linux-arm64, osx-x64, osx-arm64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish and archive
+        run: bash eng/package-release.sh "${{ needs.verify.outputs.version }}" "${{ matrix.rid }}"
+
+      - name: Upload archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ matrix.rid }}
+          path: |
+            artifacts/release/*.zip
+            artifacts/release/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: semantic-release
+    needs: [verify, package]
+    # `package` is skipped when nothing is pending; the release job still runs then, so that a
+    # dry run reports "no release" instead of ending in a skipped job.
+    if: ${{ always() && needs.verify.result == 'success' && (needs.package.result == 'success' || needs.package.result == 'skipped') && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    # The only job that sees RELEASE_TOKEN. It runs no project code: no restore, no build, no
+    # test. It installs the release tooling without lifecycle scripts, collects the archives the
+    # jobs above produced, and hands them to semantic-release.
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          # No credential is written into .git/config. semantic-release builds its own
+          # authenticated push URL from the token it is given in the release step's `env`.
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install release tooling
+        run: npm ci --ignore-scripts
+
+      - name: Download archives and SBOM
+        if: needs.verify.outputs.version != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          path: artifacts/release
+          merge-multiple: true
+
+      - name: Write checksums
+        if: needs.verify.outputs.version != ''
+        working-directory: artifacts/release
+        run: |
+          set -euo pipefail
+          ls -l
+          # Six platform archives and one SBOM, or the release is incomplete.
+          test "$(ls EdsDcfStudio-*.zip EdsDcfStudio-*.tar.gz | wc -l)" -eq 6
+          test "$(ls EdsDcfStudio-*.cdx.json | wc -l)" -eq 1
+          sha256sum EdsDcfStudio-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      # semantic-release decides the version from the conventional commits since the last tag,
+      # writes CHANGELOG.md back to main, tags vX.Y.Z and creates the GitHub Release with the
+      # archives, the checksums and the SBOM attached.
+      - name: Release
+        run: npx semantic-release ${{ fromJSON(inputs.dry_run) && '--dry-run' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+
+      - name: Keep the released files for attestation
+        if: ${{ !fromJSON(inputs.dry_run) && needs.verify.outputs.version != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: released-files
+          path: artifacts/release
+          if-no-files-found: error
+
+  # Signed statements about what was released, made after the release and in a job of its own:
+  # SLSA build provenance for every archive, verifiable with `gh attestation verify`. The job
+  # needs `id-token: write`, which is why it is not a step of `release` — a signing identity and
+  # a release token do not belong in the same process. It has no secret; it downloads the files
+  # `release` published and signs their digests.
+  attest:
+    name: attest
+    needs: [verify, release]
+    if: ${{ !fromJSON(inputs.dry_run) && needs.verify.outputs.version != '' && needs.release.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write          # the OIDC identity the attestation is signed with
+      attestations: write      # store the attestation against this repository
+      artifact-metadata: write # required by actions/attest alongside the two above
+    steps:
+      - name: Download released files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: released-files
+          path: artifacts/release
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            artifacts/release/*.zip
+            artifacts/release/*.tar.gz

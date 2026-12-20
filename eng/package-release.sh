@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Publishes EdsDcf Studio for one runtime identifier and archives it.
+#
+#   eng/package-release.sh <version> <rid>          e.g.  eng/package-release.sh 0.1.0 win-x64
+#
+# Output: artifacts/release/EdsDcfStudio-<version>-<rid>.zip (Windows) or .tar.gz (Linux, macOS;
+# tar keeps the executable bit, zip tooling on those platforms often does not).
+#
+# The application is published self-contained as a single file, so the archive holds one
+# executable plus the license files — nothing to install, no .NET runtime required on the target.
+# On macOS the executable is wrapped in an application bundle, "EdsDcf Studio.app", which gives it
+# its icon and name in Finder and the Dock.
+# Every RID is built on Linux: a self-contained publish only needs the runtime pack for the
+# target, which restore downloads.
+set -euo pipefail
+
+version="${1:?usage: package-release.sh <version> <rid>}"
+rid="${2:?usage: package-release.sh <version> <rid>}"
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+publish_dir="$root/artifacts/publish/$rid"
+release_dir="$root/artifacts/release"
+name="EdsDcfStudio-$version-$rid"
+stage_dir="$root/artifacts/stage/$name"
+
+rm -rf "$publish_dir" "$stage_dir"
+mkdir -p "$release_dir" "$stage_dir"
+
+dotnet publish "$root/src/EdsDcfStudio.App/EdsDcfStudio.App.csproj" \
+  --configuration Release \
+  --runtime "$rid" \
+  --self-contained true \
+  -p:PublishSingleFile=true \
+  -p:IncludeNativeLibrariesForSelfExtract=true \
+  -p:DebugType=none \
+  -p:Version="$version" \
+  --output "$publish_dir"
+
+# Only the executable ships. The publish directory can also contain native debug symbols of
+# dependencies (libSkiaSharp.pdb alone is about 80 MB), which no user needs.
+case "$rid" in
+  win-*) executable="EdsDcfStudio.exe" ;;
+  *)     executable="EdsDcfStudio" ;;
+esac
+cp "$root/LICENSE" "$root/THIRD-PARTY-NOTICES.md" "$stage_dir/"
+
+case "$rid" in
+  win-*)
+    cp "$publish_dir/$executable" "$stage_dir/"
+    (cd "$root/artifacts/stage" && zip -q -r "$release_dir/$name.zip" "$name")
+    echo "$release_dir/$name.zip"
+    ;;
+  osx-*)
+    # The bundle is plain directories and one property list, so it is assembled here rather than
+    # by a macOS tool. The executable keeps the ad-hoc signature the .NET SDK gave it; the bundle
+    # as a whole is not signed (see docs/release-process.md).
+    contents="$stage_dir/EdsDcf Studio.app/Contents"
+    mkdir -p "$contents/MacOS" "$contents/Resources"
+    cp "$publish_dir/$executable" "$contents/MacOS/"
+    chmod +x "$contents/MacOS/$executable"
+    cp "$root/src/EdsDcfStudio.App/Assets/EdsDcfStudio.icns" "$contents/Resources/"
+    # The license travels with the bundle when it is moved out of the unpacked folder.
+    cp "$root/LICENSE" "$root/THIRD-PARTY-NOTICES.md" "$contents/Resources/"
+
+    # Bundle versions are up to three dot-separated numbers; a pre-release label is dropped.
+    bundle_version="$(printf '%s' "$version" | sed -E 's/^([0-9]+(\.[0-9]+){0,2}).*$/\1/')"
+    cat > "$contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>EdsDcf Studio</string>
+  <key>CFBundleDisplayName</key>
+  <string>EdsDcf Studio</string>
+  <key>CFBundleIdentifier</key>
+  <string>net.eds-dcf.studio</string>
+  <key>CFBundleExecutable</key>
+  <string>$executable</string>
+  <key>CFBundleIconFile</key>
+  <string>EdsDcfStudio.icns</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleShortVersionString</key>
+  <string>$bundle_version</string>
+  <key>CFBundleVersion</key>
+  <string>$bundle_version</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.developer-tools</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSPrincipalClass</key>
+  <string>NSApplication</string>
+  <key>NSHumanReadableCopyright</key>
+  <string>Copyright (c) 2026 Dietmar Borgards. MIT License.</string>
+</dict>
+</plist>
+PLIST
+
+    tar -C "$root/artifacts/stage" -czf "$release_dir/$name.tar.gz" "$name"
+    echo "$release_dir/$name.tar.gz"
+    ;;
+  *)
+    cp "$publish_dir/$executable" "$stage_dir/"
+    chmod +x "$stage_dir/$executable"
+    tar -C "$root/artifacts/stage" -czf "$release_dir/$name.tar.gz" "$name"
+    echo "$release_dir/$name.tar.gz"
+    ;;
+esac

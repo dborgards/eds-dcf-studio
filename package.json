@@ -1,0 +1,15 @@
+{
+  "name": "eds-dcf-studio-release",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Release tooling for EdsDcf Studio. Never published to npm — semantic-release runs from here in CI.",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@semantic-release/changelog": "7.0.0",
+    "@semantic-release/git": "11.0.1",
+    "@semantic-release/github": "12.0.10",
+    "conventional-changelog-conventionalcommits": "9.3.1",
+    "semantic-release": "25.0.9"
+  }
+}

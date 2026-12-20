@@ -1,0 +1,174 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  version:
+    name: version
+    runs-on: ubuntu-latest
+    outputs:
+      semver: ${{ steps.pick.outputs.semver }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # GitVersion derives the version from tags and branch history; a shallow clone has
+          # neither.
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.x
+
+      # Deliberately allowed to fail. GitVersion cannot version every git shape, and "we could
+      # not name this build" is not a reason to refuse to compile it.
+      - name: Run GitVersion
+        id: gitversion
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          dotnet tool restore
+          semver=$(dotnet gitversion /showvariable FullSemVer)
+          echo "semver=$semver" >> "$GITHUB_OUTPUT"
+
+      - name: Pick the version for this run
+        id: pick
+        run: |
+          semver='${{ steps.gitversion.outputs.semver }}'
+          if [ -z "$semver" ]; then
+            semver="0.0.0-unversioned.${{ github.run_number }}"
+            echo "::warning title=GitVersion::Could not derive a version for this ref; building as $semver. Release versions come from semantic-release and are unaffected."
+          fi
+          echo "semver=$semver" >> "$GITHUB_OUTPUT"
+          echo "Building as $semver"
+
+  build-test:
+    name: ${{ matrix.os }}
+    needs: version
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The three desktop platforms the application ships for. The view tests run in Avalonia's
+        # headless platform, so none of the agents needs a display.
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore EdsDcfStudio.slnx
+
+      - name: Build
+        run: dotnet build EdsDcfStudio.slnx --configuration Release --no-restore -p:Version=${{ needs.version.outputs.semver }}
+
+      - name: Test
+        run: >
+          dotnet test EdsDcfStudio.slnx
+          --configuration Release
+          --no-build
+          --logger "trx"
+          --results-directory artifacts/test-results
+          --collect "XPlat Code Coverage"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ matrix.os }}
+          path: artifacts/test-results
+          if-no-files-found: ignore
+
+  package:
+    name: package (dry run)
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.x
+
+      # One archive of each kind — Windows zip, Linux tarball, macOS application bundle: enough to
+      # notice a broken publish or packaging script on a pull request. The release workflow builds
+      # all six.
+      - name: Package win-x64, linux-x64 and osx-arm64
+        run: |
+          bash eng/package-release.sh "${{ needs.version.outputs.semver }}" win-x64
+          bash eng/package-release.sh "${{ needs.version.outputs.semver }}" linux-x64
+          bash eng/package-release.sh "${{ needs.version.outputs.semver }}" osx-arm64
+
+      - name: Generate SBOM
+        run: |
+          dotnet tool restore
+          bash eng/generate-sbom.sh "${{ needs.version.outputs.semver }}"
+
+      - name: Upload packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: artifacts/release
+          if-no-files-found: error
+          retention-days: 7
+
+  release-config:
+    name: validate release config
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install release tooling
+        run: npm ci --ignore-scripts
+
+      # Loads every release plugin and runs the commit analyser, with this repository's rules,
+      # over sample commit messages. A broken configuration fails here, on the pull request that
+      # broke it, instead of on the day of a release.
+      - name: Verify release configuration
+        run: node eng/verify-release-config.mjs
+
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Verify formatting
+        run: dotnet format EdsDcfStudio.slnx --verify-no-changes --verbosity diagnostic
