@@ -17,8 +17,9 @@
     --copper: #e0a045;
     --teal: #5ec8b8;
     --space: clamp(3rem, 5vw, 4.5rem);
-    --bar-height: 76px;
-    scroll-padding-top: calc(var(--bar-height) + 2rem);
+    --bar-min-height: 76px;
+    --bar-height: var(--bar-min-height);
+    scroll-padding-top: calc(var(--bar-height) + min(2rem, 10vh));
 }
 :root.dark {
     color-scheme: dark;
@@ -88,7 +89,7 @@ header {
     display: flex;
     align-items: center;
 }
-.bar { min-height: var(--bar-height); gap: 2.25rem; }
+.bar { min-height: var(--bar-min-height); gap: 2.25rem; }
 header a, footer a, .button, .shots a { color: inherit; text-decoration: none; }
 .brand { color: white; font-size: 1.25rem; letter-spacing: -.035em; font-weight: 710; gap: .75rem; margin-right: auto; }
 nav { gap: clamp(1.15rem, 2.5vw, 2.2rem); }
@@ -329,7 +330,7 @@ footer p { color: #b7b3c9; font-size: .805rem; margin-top: 1.5rem; max-width: no
     .links .brand { width: 100%; }
 }
 @media (max-width: 54rem) {
-    :root { --bar-height: 66px; }
+    :root { --bar-min-height: 66px; }
     .bar { flex-wrap: wrap; gap: .25rem; padding-block: .6rem; }
     .tools .menu { display: grid; }
     nav { order: 1; width: 100%; flex-direction: column; align-items: stretch; gap: 0; padding-block: .5rem; }
