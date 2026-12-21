@@ -103,6 +103,63 @@ public sealed class StructureViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_colon_in_the_index_turns_the_form_into_one_for_a_sub_object()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        Click(AddButton(window));
+        StructureFormView form = Form(window);
+        TextBox index = form.FindControl<TextBox>("IndexBox")!;
+        ComboBox objectType = form.FindControl<ComboBox>("ObjectTypeBox")!;
+        ComboBox dataType = form.FindControl<ComboBox>("DataTypeBox")!;
+        index.PlaceholderText.Should().Be("0x2000 or 0x2000:01");
+
+        index.Text = "1018:05";
+        Dispatcher.UIThread.RunJobs();
+
+        objectType.IsEffectivelyVisible.Should().BeFalse();
+        dataType.IsEffectivelyVisible.Should().BeTrue();
+        dataType.SelectedItem.Should().Be("UNSIGNED32");
+
+        form.FindControl<TextBox>("NameBox")!.Text = "Extra";
+        Press(window, Key.Enter, PhysicalKey.Enter);
+
+        document.SelectedEntry!.FullAddress.Should().Be("0x1018:05");
+    }
+
+    [AvaloniaFact]
+    public async Task The_data_type_box_shows_and_locks_the_type_of_the_array_that_is_typed()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        document.BeginAddObject();
+        document.StructureForm!.IndexText = "6100";
+        document.StructureForm.Name = "Speeds";
+        document.StructureForm.SelectedObjectType = "ARRAY";
+        document.StructureForm.SubmitCommand.Execute(null);
+        document.BeginAddObject();
+        document.StructureForm!.IndexText = "6100:01";
+        document.StructureForm.Name = "Speed";
+        document.StructureForm.SelectedDataType = "INTEGER16";
+        document.StructureForm.SubmitCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Click(AddButton(window));
+        StructureFormView form = Form(window);
+        TextBox index = form.FindControl<TextBox>("IndexBox")!;
+        ComboBox dataType = form.FindControl<ComboBox>("DataTypeBox")!;
+
+        index.Text = "6100:02";
+        Dispatcher.UIThread.RunJobs();
+
+        dataType.IsEffectivelyEnabled.Should().BeFalse();
+        dataType.SelectedItem.Should().Be("INTEGER16");
+
+        index.Text = "1018:05";
+        Dispatcher.UIThread.RunJobs();
+
+        dataType.IsEffectivelyEnabled.Should().BeTrue();
+        dataType.SelectedItem.Should().Be("UNSIGNED32");
+    }
+
+    [AvaloniaFact]
     public async Task Escape_closes_the_form()
     {
         (MainWindow window, DocumentViewModel document) = await OpenAsync();

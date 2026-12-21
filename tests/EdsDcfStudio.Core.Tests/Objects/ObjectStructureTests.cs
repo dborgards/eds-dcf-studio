@@ -636,4 +636,93 @@ public sealed class ObjectStructureTests
         StructureInput.CheckSubIndex(input, document, document.ObjectDictionary.Objects[0x1018])
             .Should().Be((problem, (byte)subIndex));
     }
+
+    [Fact]
+    public async Task A_sub_object_at_a_given_sub_index_is_counted_and_sub_index_0_follows_the_highest()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject array = ObjectStructure.CreateObject(0x2001, "New", CanOpenObjectType.Array, 0);
+        ObjectStructure.AddObject(document, array).Apply();
+        StructureChange high = ObjectStructure.AddSubObject(document, array, "Fifth", CanOpenDataType.Unsigned8, 5);
+
+        high.Apply();
+
+        high.SubIndex.Should().Be(5);
+        array.SubNumber.Should().Be(2);
+        array.SubObjects[0].DefaultValue.Should().Be("5");
+        array.SubObjects[5].AccessType.Should().Be(AccessType.ReadWrite);
+
+        // Below the highest one, sub-index 0 stays.
+        StructureChange low = ObjectStructure.AddSubObject(document, array, "Second", CanOpenDataType.Unsigned8, 2);
+        low.Apply();
+        array.SubNumber.Should().Be(3);
+        array.SubObjects[0].DefaultValue.Should().Be("5");
+
+        low.Revert();
+        high.Revert();
+
+        array.SubNumber.Should().Be(1);
+        array.SubObjects.Keys.Should().Equal((byte)0);
+        array.SubObjects[0].DefaultValue.Should().Be("0");
+    }
+
+    [Theory]
+    [InlineData((byte)0)]
+    [InlineData((byte)1)]
+    [InlineData((byte)0xFF)]
+    public async Task A_sub_object_cannot_be_added_at_a_sub_index_that_is_taken_or_reserved(byte subIndex)
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject array = ObjectStructure.CreateObject(0x2001, "New", CanOpenObjectType.Array, 0);
+        ObjectStructure.AddObject(document, array).Apply();
+        ObjectStructure.AddSubObject(document, array, "First", CanOpenDataType.Unsigned8).Apply();
+
+        Action add = () => ObjectStructure.AddSubObject(document, array, "Other", CanOpenDataType.Unsigned8, subIndex);
+
+        add.Should().Throw<ArgumentException>();
+    }
+
+    [Theory]
+    [InlineData("0x1018:01", "0x1018", "01")]
+    [InlineData("1018:1", "1018", "1")]
+    [InlineData(" 1018 : 0x0A ", " 1018 ", " 0x0A ")]
+    [InlineData("1018:", "1018", "")]
+    [InlineData("1018:1:2", "1018", "1:2")]
+    public void An_address_is_split_at_the_colon(string input, string index, string subIndex)
+        => StructureInput.SplitAddress(input).Should().Be((index, subIndex));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("0x2000")]
+    public void Text_without_a_colon_names_no_sub_object(string? input)
+        => StructureInput.SplitAddress(input).Should().BeNull();
+
+    [Theory]
+    [InlineData("0x1018", TargetProblem.None, (ushort)0x1018)]
+    [InlineData(" 1018 ", TargetProblem.None, (ushort)0x1018)]
+    [InlineData("", TargetProblem.NotAnIndex, (ushort)0)]
+    [InlineData("10 18", TargetProblem.NotAnIndex, (ushort)0)]
+    [InlineData("10000", TargetProblem.OutOfRange, (ushort)0)]
+    [InlineData("1234", TargetProblem.Missing, (ushort)0x1234)]
+    [InlineData("1000", TargetProblem.NoSubObjects, (ushort)0x1000)]
+    public async Task The_object_a_sub_object_goes_to_is_checked(string input, TargetProblem problem, ushort index)
+    {
+        DeviceDocument document = await Open();
+
+        (TargetProblem Problem, ushort Index, CanOpenObject? Target) result = StructureInput.CheckTarget(input, document);
+
+        result.Problem.Should().Be(problem);
+        result.Index.Should().Be(index);
+        (result.Target is not null).Should().Be(problem is TargetProblem.None or TargetProblem.NoSubObjects);
+    }
+
+    [Fact]
+    public async Task A_compact_object_is_no_target_for_a_sub_object()
+    {
+        DeviceDocument document = await Open();
+        document.ObjectDictionary.Objects[0x1018].CompactSubObj = 2;
+
+        StructureInput.CheckTarget("1018", document).Problem.Should().Be(TargetProblem.Compact);
+    }
 }

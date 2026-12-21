@@ -99,3 +99,13 @@ Undoing before the save leaves the file byte for byte as it was (`SaveRetypingTe
   no unloaded section in the way). `SubNumber` stays as the file has it; sub-index 0's default value
   follows as above. **Duplicating** one puts a copy at the next free sub-index, as adding does.
   Neither is offered for sub-index 0, FFh or compact objects.
+
+## Addendum: adding a sub-object at a typed sub-index
+
+The form of a new object also takes `index:sub-index`. The sub-object is added at that sub-index of
+the existing ARRAY or RECORD (01h to FEh, free, no unloaded section in the way), with the same rules
+as above: `SubNumber` counts the sub-objects, so a gap below the new one does not change it beyond
+one, and sub-index 0's default value follows the highest sub-index. EdsDcfNet scans all sub-indices
+when it reads an ARRAY or RECORD, so the gap is read back (`SaveStructureTests`). An object type
+chosen in the form before the colon was typed is ignored, and the elements of an ARRAY keep their
+common data type.

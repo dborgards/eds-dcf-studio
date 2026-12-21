@@ -278,6 +278,9 @@ duplicate. Enter confirms, Esc closes it; input that cannot be used stays, with 
 error colour. A text box that is open elsewhere is applied first, and invalid text stops the
 action. Opening a text box or undoing closes the form. A new VAR is `rw` and not PDO-mappable, a
 new ARRAY or RECORD has sub-index 0 only, and a new sub-object takes the lowest free sub-index.
+The "+" form also takes `index:sub-index` (both hexadecimal, `0x1018:05`), which adds that
+sub-object to the ARRAY or RECORD at the index: the object type choice is hidden while the index box
+holds a colon, and the data type of an ARRAY's elements is shown and cannot be changed.
 The new entry is selected, also when a search or filter had to be cleared for it. Removing asks
 nothing, because Undo brings it back; it selects the neighbour: the next sub-object, else the one
 before, else the object; for an object the next one as the tree or table shows them, else the one
