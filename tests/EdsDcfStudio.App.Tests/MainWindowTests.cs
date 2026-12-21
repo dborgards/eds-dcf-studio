@@ -623,6 +623,67 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_source_takes_the_place_of_the_file_overview_beside_the_tree()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        Dispatcher.UIThread.RunJobs();
+        ScrollViewer overview = window.FindControl<ScrollViewer>("DeviceSummary")!;
+        Border pane = window.FindControl<Border>("SourcePane")!;
+        Border tree = window.FindControl<Border>("ObjectDictionary")!;
+        Control findings = window.FindControl<ListBox>("IssueList")!.FindAncestorOfType<Border>()!;
+        Rect centre = overview.Bounds;
+
+        document.ShowSource = true;
+        Dispatcher.UIThread.RunJobs();
+
+        overview.IsEffectivelyVisible.Should().BeFalse("the source says what the overview says");
+        pane.Bounds.Should().Be(centre, "the source stands where the overview was");
+        tree.Bounds.Width.Should().Be(320);
+        findings.IsEffectivelyVisible.Should().BeTrue();
+        findings.Bounds.Top.Should().Be(pane.Bounds.Bottom, "the findings stay under the centre");
+
+        document.ShowSource = false;
+        Dispatcher.UIThread.RunJobs();
+
+        overview.IsEffectivelyVisible.Should().BeTrue();
+        overview.Bounds.Should().Be(centre);
+    }
+
+    [AvaloniaFact]
+    public async Task Beside_the_table_the_source_has_a_pane_of_its_own_and_follows_a_change_of_view()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.IsTableView = true;
+        document.ShowSource = true;
+        Dispatcher.UIThread.RunJobs();
+        ScrollViewer overview = window.FindControl<ScrollViewer>("DeviceSummary")!;
+        Border pane = window.FindControl<Border>("SourcePane")!;
+        Border table = window.FindControl<Border>("ObjectDictionary")!;
+
+        overview.IsEffectivelyVisible.Should().BeFalse();
+        pane.Bounds.Width.Should().BeGreaterThan(200);
+        pane.Bounds.Left.Should().BeGreaterThan(table.Bounds.Right - 1, "the pane is to the right of the table");
+        double tableWidth = table.Bounds.Width;
+
+        document.IsTableView = false;
+        Dispatcher.UIThread.RunJobs();
+
+        overview.IsEffectivelyVisible.Should().BeFalse("the source is still on");
+        table.Bounds.Width.Should().Be(320);
+        pane.Bounds.Left.Should().BeApproximately(table.Bounds.Right, 8, "the source is next to the tree now");
+        pane.Bounds.Width.Should().BeGreaterThan(tableWidth - 320 - 8, "no empty column is left beside it");
+
+        document.ShowSource = false;
+        Dispatcher.UIThread.RunJobs();
+
+        overview.IsEffectivelyVisible.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
     public async Task Selecting_an_object_marks_its_lines_and_clicking_a_line_selects_the_object()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
