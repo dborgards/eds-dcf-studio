@@ -214,6 +214,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Diagnostics.AppInfo`, `ProjectLinks` | Version, commit, runtime and platform of the running build; where the project lives. |
 | `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
 | `Objects.ObjectDescriptions` | Renders protocol terms (`0x1018`, `RECORD`, `UNSIGNED32`, `rww`). These are deliberately not localized. |
+| `Reports.ValidationReport`, `ReportFinding`, `ReportFormats`, `HtmlReportWriter`, `MarkdownReportWriter`, `SarifReportWriter`, `JsonReportWriter` | A plain, culture-free model of the findings of one document and four pure writers that turn it into a string: HTML and Markdown for people, SARIF 2.1.0 and an own JSON shape for pipelines ([ADR 0009](../decisions/0009-reports-as-plain-model-and-four-writers.md), [reports](../reports.md)). |
 | `Settings.AppSettings`, `ISettingsStore`, `JsonSettingsStore` | Language, theme and the recent files, persisted as JSON; never fails the application. |
 
 *Planned:* `Editing` (commands with undo/redo, M3), `Comparison` (M4), `Mapping` (PDO model, M5).
@@ -473,6 +474,7 @@ of the test suite before the first feature that writes an opened file ships. Unt
 | [0006](../decisions/0006-object-table-without-a-data-grid.md) | The object table is a virtualized list; sorting and filtering live in the view model |
 | [0007](../decisions/0007-source-pane-as-a-line-list.md) | The source pane is a virtualized list of lines, not a text editor control; selection is linked by a section map |
 | [0008](../decisions/0008-problems-panel-one-list.md) | The problems panel is one list of findings from the model validation and the raw-text validator, computed once per validation; grouping is a flat list with header rows |
+| [0009](../decisions/0009-reports-as-plain-model-and-four-writers.md) | A report is a plain model plus four pure writers in Core; the format is chosen by the file extension; reports are English and never touch device files |
 
 ---
 

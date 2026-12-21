@@ -1,0 +1,134 @@
+using System.Globalization;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Validation;
+
+namespace EdsDcfStudio.Core.Reports;
+
+/// <summary>How serious a finding of a report is.</summary>
+public enum ReportSeverity
+{
+    /// <summary>The file violates the standard.</summary>
+    Error,
+
+    /// <summary>The file is questionable, but still usable.</summary>
+    Warning,
+}
+
+/// <summary>
+/// One finding of a <see cref="ValidationReport"/>, reduced to plain text: nothing here depends on
+/// the language of the user interface or on a UI type.
+/// </summary>
+/// <param name="Severity">How serious the finding is.</param>
+/// <param name="Code">The stable rule code (<c>OBJ005</c>, <c>PRF010</c>); empty when the finding has none.</param>
+/// <param name="Message">The validator's message; English, as the library writes it.</param>
+/// <param name="Location">Where the finding is: an object's address (<c>0x1018:01</c>) or a section and key (<c>[FileInfo] FileName</c>); may be empty.</param>
+/// <param name="Line">The 1-based line in the file's text, when there is one.</param>
+/// <param name="Origin">Which pass of the validation found it.</param>
+/// <param name="RuleTitle">The rule's title from EdsDcfNet's catalogue; <see langword="null"/> when the code is empty or unknown.</param>
+/// <param name="SpecReference">The clause of the standard the rule comes from; <see langword="null"/> when the rule has none.</param>
+public sealed record ReportFinding(
+    ReportSeverity Severity,
+    string Code,
+    string Message,
+    string Location,
+    int? Line,
+    FindingOrigin Origin,
+    string? RuleTitle,
+    string? SpecReference)
+{
+    /// <summary><see langword="true"/> when the finding has a rule code.</summary>
+    public bool HasCode => Code.Length > 0;
+
+    /// <summary>
+    /// Creates a finding and looks the rule's title and reference up in <see cref="RuleCatalog"/>.
+    /// Missing text becomes an empty string.
+    /// </summary>
+    /// <param name="severity">How serious the finding is.</param>
+    /// <param name="code">The rule code; may be <see langword="null"/>.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="location">Where the finding is.</param>
+    /// <param name="line">The 1-based line, if known.</param>
+    /// <param name="origin">Which pass of the validation found it.</param>
+    public static ReportFinding Create(ReportSeverity severity, string? code, string? message, string? location, int? line, FindingOrigin origin)
+    {
+        string trimmed = code?.Trim() ?? string.Empty;
+        var rule = RuleCatalog.Find(trimmed);
+        return new ReportFinding(
+            severity,
+            trimmed,
+            message ?? string.Empty,
+            location ?? string.Empty,
+            line,
+            origin,
+            string.IsNullOrWhiteSpace(rule?.Title) ? null : rule.Title,
+            string.IsNullOrWhiteSpace(rule?.SpecReference) ? null : rule.SpecReference);
+    }
+}
+
+/// <summary>
+/// Everything a report says about one document: what was checked, by which tool and when, and
+/// the findings. A plain model without a culture — the four writers turn it into HTML, Markdown,
+/// SARIF or JSON, and all of them are English (docs/reports.md).
+/// </summary>
+/// <param name="FileName">The file name without directory.</param>
+/// <param name="FilePath">The full path, when the document has a file; <see langword="null"/> for a new document.</param>
+/// <param name="Format">The format of the document.</param>
+/// <param name="DeviceProfile">The device profile the document declares (401 for CiA 401); <see langword="null"/> when it declares none.</param>
+/// <param name="ProfileHasRules"><see langword="true"/> when EdsDcfNet has a rule set for <paramref name="DeviceProfile"/>.</param>
+/// <param name="TextValidationRan"><see langword="true"/> when the raw-text validator ran (EDS and DCF only).</param>
+/// <param name="ProfileCheckRan"><see langword="true"/> when the device profile was checked.</param>
+/// <param name="ReaderDiagnosticsRan"><see langword="true"/> when the reader's diagnostics were included.</param>
+/// <param name="ToolName">The name of the tool that made the report.</param>
+/// <param name="ToolVersion">The tool's version.</param>
+/// <param name="GeneratedAt">When the report was made; passed in, so that a report is reproducible.</param>
+/// <param name="Findings">All findings of the document, not only those a filter lets through.</param>
+public sealed record ValidationReport(
+    string FileName,
+    string? FilePath,
+    DeviceDescriptionFormat Format,
+    ushort? DeviceProfile,
+    bool ProfileHasRules,
+    bool TextValidationRan,
+    bool ProfileCheckRan,
+    bool ReaderDiagnosticsRan,
+    string ToolName,
+    string ToolVersion,
+    DateTimeOffset GeneratedAt,
+    IReadOnlyList<ReportFinding> Findings)
+{
+    /// <summary>The name the tools use for themselves in reports.</summary>
+    public const string DefaultToolName = "EdsDcf Studio";
+
+    /// <summary>The number of findings of severity error.</summary>
+    public int ErrorCount => Findings.Count(f => f.Severity == ReportSeverity.Error);
+
+    /// <summary>The number of findings of severity warning.</summary>
+    public int WarningCount => Findings.Count(f => f.Severity == ReportSeverity.Warning);
+
+    /// <summary>The format as the standards write it (<c>EDS</c>, <c>DCF</c>, <c>XDD</c>, <c>XDC</c>).</summary>
+    public string FormatName => Format.ToString().ToUpperInvariant();
+
+    /// <summary><c>CiA 401</c>, or <see langword="null"/> when the document declares no profile.</summary>
+    public string? ProfileName => DeviceProfile is { } profile ? string.Create(CultureInfo.InvariantCulture, $"CiA {profile}") : null;
+
+    /// <summary>The time of <see cref="GeneratedAt"/> in UTC as ISO 8601, e.g. <c>2026-12-21T09:30:00Z</c>.</summary>
+    public string GeneratedAtText => GeneratedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// The checks that ran, in words: <c>model validation</c>, <c>text validation</c>,
+    /// <c>device profile</c>, <c>reader diagnostics</c>.
+    /// </summary>
+    public IReadOnlyList<string> ChecksRun
+        => ["model validation", .. TextValidationRan ? new[] { "text validation" } : [], .. ProfileCheckRan ? new[] { "device profile" } : [], .. ReaderDiagnosticsRan ? new[] { "reader diagnostics" } : []];
+
+    /// <summary>
+    /// What the report says about the profile: not declared, declared and checked, or declared
+    /// but with no rule set in EdsDcfNet, or declared and not checked because the option was off.
+    /// </summary>
+    public string ProfileStatus
+        => ProfileName is not { } name
+            ? "no device profile declared"
+            : !ProfileCheckRan
+                ? $"{name} (not checked)"
+                : ProfileHasRules ? $"{name} (checked)" : $"{name} (no rule set in EdsDcfNet)";
+}

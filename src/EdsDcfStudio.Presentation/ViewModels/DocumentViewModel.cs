@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
@@ -1022,6 +1023,33 @@ public sealed partial class DocumentViewModel : ObservableObject
             column.IsAscending = column.Column == SortColumn && !SortDescending;
             column.IsDescending = column.Column == SortColumn && SortDescending;
         }
+    }
+
+    /// <summary>
+    /// Describes the document's findings for a report: all of them, whatever the problems panel's
+    /// filter shows, with what was checked.
+    /// </summary>
+    /// <param name="toolVersion">The version of the application, for the report's tool entry.</param>
+    /// <param name="generatedAt">The time to stamp the report with.</param>
+    public ValidationReport CreateReport(string toolVersion, DateTimeOffset generatedAt)
+    {
+        ArgumentNullException.ThrowIfNull(toolVersion);
+
+        ushort? profile = DeviceProfiles.GetDeviceProfile(Document);
+        bool text = Document.Format.IsIni();
+        return new ValidationReport(
+            Document.FileName,
+            Document.FilePath is { } path ? Path.GetFullPath(path) : null,
+            Document.Format,
+            profile,
+            profile is { } number && DeviceProfiles.IsChecked(number),
+            text,
+            text && _validationOptions.CheckProfile,
+            text && _validationOptions.IncludeReaderDiagnostics,
+            ValidationReport.DefaultToolName,
+            toolVersion,
+            generatedAt,
+            [.. Issues.Select(i => i.ToReportFinding())]);
     }
 
     private void UpdateProfileChip()

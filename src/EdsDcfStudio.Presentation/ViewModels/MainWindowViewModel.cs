@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Presentation.Localization;
@@ -21,6 +23,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly IClipboardService _clipboard;
     private readonly ISettingsStore _settingsStore;
     private readonly ILocalizer _localizer;
+    private readonly AboutViewModel _about;
+    private readonly TimeProvider _time;
 
     // True while the last session is being reopened: the session on disk stays as it was until
     // that is done, so a half-restored one is never stored.
@@ -47,7 +51,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ISettingsStore settingsStore,
         ILocalizer localizer,
         SettingsViewModel settings,
-        AboutViewModel about)
+        AboutViewModel about,
+        TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(filePicker);
@@ -66,6 +71,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _localizer = localizer;
         Settings = settings;
         About = about;
+        _about = about;
+        _time = timeProvider ?? TimeProvider.System;
         NewDevice = new NewDeviceViewModel(localizer, CreateFromTemplate, () => IsCreating = false);
         Palette = new CommandPaletteViewModel(localizer, () => ShowDocument ? ActiveDocument : null, PaletteCommands);
 
@@ -129,6 +136,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(WindowTitle))]
     [NotifyPropertyChangedFor(nameof(SelectedTab))]
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
     public partial DocumentViewModel? ActiveDocument { get; set; }
@@ -538,6 +546,52 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Writes the findings of the document in front as a report, in the format the chosen file's
+    /// extension names (<c>.html</c>, <c>.md</c>, <c>.sarif</c>, <c>.json</c>). All findings are
+    /// exported, not only those the problems panel's filter shows. The device description itself
+    /// is never the target, and a failure is reported in the status line, not thrown.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(HasDocument))]
+    private async Task ExportReportAsync()
+    {
+        if (ActiveDocument is not { } active
+            || await _filePicker.PickReportLocationAsync(Path.GetFileNameWithoutExtension(active.Title) + "-report") is not { } path)
+        {
+            return;
+        }
+
+        string fileName = Path.GetFileName(path);
+        try
+        {
+            string fullPath = Path.GetFullPath(path);
+
+            // A report is a new file; whatever is open as a device description stays untouched.
+            if (FindOpen(fullPath) is not null)
+            {
+                SetStatus(l => l.Format("Status_ReportIsDocument", fileName));
+                return;
+            }
+
+            if (!ReportFormats.TryFromPath(fullPath, out ReportFormat format))
+            {
+                SetStatus(l => l.Format("Status_ReportFormatUnknown", fileName));
+                return;
+            }
+
+            ValidationReport report = active.CreateReport(_about.Version, _time.GetUtcNow());
+            string text = ReportFormats.Render(report, format);
+            await File.WriteAllTextAsync(fullPath, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            SetStatus(l => l.Format("Status_ReportExported", fileName, report.Findings.Count));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            // The target cannot be written (read-only, no such folder, invalid name): say so, keep going.
+            string reason = ex.Message;
+            SetStatus(l => l.Format("Status_ReportFailed", fileName, reason));
+        }
+    }
+
     /// <summary>Runs the CiA 306 / CiA 311 model validation on the document in front.</summary>
     [RelayCommand(CanExecute = nameof(HasDocument))]
     private void Validate() => ActiveDocument?.Validate();
@@ -698,6 +752,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_Save"], () => SaveCommand.Execute(null), () => SaveCommand.CanExecute(null), ShortcutText.Command("S")),
             new(l => l["Palette_CloseDocument"], () => CloseDocumentCommand.Execute(null), () => CloseDocumentCommand.CanExecute(null), ShortcutText.Command("W")),
             new(l => l["Action_Validate"], () => document?.Validate(), () => document is not null),
+            new(l => l["Action_ExportReport"], () => ExportReportCommand.Execute(null), () => document is not null && ExportReportCommand.CanExecute(null)),
             new(l => l["View_Tree"], () => document!.IsTableView = false, () => document is not null && tableView),
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
             new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),

@@ -547,6 +547,24 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_problems_panel_has_a_button_that_exports_a_report()
+    {
+        string file = Path.Join(_settingsDirectory, "node.dcf");
+        Directory.CreateDirectory(_settingsDirectory);
+        File.Copy(Path.Join(AppContext.BaseDirectory, "TestData", "sample-node.dcf"), file);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+
+        Button button = window.FindControl<Button>("ExportReportButton")!;
+
+        button.IsEffectivelyVisible.Should().BeTrue();
+        button.Command.Should().BeSameAs(viewModel.ExportReportCommand);
+        ToolTip.GetTip(button).Should().Be("Export all findings as a report (HTML, Markdown, SARIF or JSON), including those hidden by the filter");
+        button.GetVisualDescendants().OfType<StrokeIcon>().Should().ContainSingle();
+    }
+
+    [AvaloniaFact]
     public async Task The_problems_panel_names_the_device_profile_and_offers_the_validation_options()
     {
         var service = new EdsDcfStudio.Core.Documents.DeviceDocumentService();

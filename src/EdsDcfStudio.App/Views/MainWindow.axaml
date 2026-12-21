@@ -605,7 +605,7 @@
       <!-- Problems: the findings of the model and of the raw text, filtered and grouped -->
         <Border Grid.Row="1" Classes="panel findings" Classes.table="{Binding IsTableView}" BorderThickness="0,1,0,0">
           <DockPanel MaxHeight="260">
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="10" Margin="18,10,16,8">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="10" Margin="18,10,16,8">
               <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Validate}"
                             TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
               <TextBlock Grid.Column="1" Classes="heading" VerticalAlignment="Center" Text="{l:Tr Issues_Header}" />
@@ -616,7 +616,13 @@
                       ToolTip.Tip="{Binding ProfileTooltip}">
                 <TextBlock Classes="mono" Text="{Binding ProfileText}" />
               </Border>
-              <Button Name="ValidationOptionsButton" Grid.Column="5" Classes="tool" Padding="4" VerticalAlignment="Center"
+              <!-- Writes all findings, also those the filter hides, to a report file. -->
+              <Button Name="ExportReportButton" Grid.Column="5" Classes="tool" Padding="4" VerticalAlignment="Center"
+                      ToolTip.Tip="{l:Tr Problems_ExportReport}" AutomationProperties.Name="{l:Tr Problems_ExportReport}"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportReportCommand}">
+                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Export}" />
+              </Button>
+              <Button Name="ValidationOptionsButton" Grid.Column="6" Classes="tool" Padding="4" VerticalAlignment="Center"
                       ToolTip.Tip="{l:Tr Problems_ValidationOptions}" AutomationProperties.Name="{l:Tr Problems_ValidationOptions}"
                       IsVisible="{Binding ValidationSettings, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Options}" />

@@ -594,4 +594,25 @@
   <data name="Palette_ReaderDiagnosticsOff" xml:space="preserve">
     <value>리더가 허용한 내용 숨기기</value>
   </data>
+  <data name="Action_ExportReport" xml:space="preserve">
+    <value>보고서 내보내기…</value>
+  </data>
+  <data name="Problems_ExportReport" xml:space="preserve">
+    <value>모든 검사 결과를 보고서(HTML, Markdown, SARIF, JSON)로 내보냅니다. 필터로 숨긴 항목도 포함됩니다</value>
+  </data>
+  <data name="ReportDialog_Title" xml:space="preserve">
+    <value>보고서 내보내기</value>
+  </data>
+  <data name="Status_ReportExported" xml:space="preserve">
+    <value>보고서를 {0}에 작성했습니다</value>
+  </data>
+  <data name="Status_ReportFailed" xml:space="preserve">
+    <value>보고서 {0}을(를) 작성할 수 없습니다: {1}</value>
+  </data>
+  <data name="Status_ReportFormatUnknown" xml:space="preserve">
+    <value>보고서를 작성하지 않았습니다: {0}의 확장자는 .html, .md, .sarif 또는 .json이어야 합니다</value>
+  </data>
+  <data name="Status_ReportIsDocument" xml:space="preserve">
+    <value>보고서를 작성하지 않았습니다: {0}은(는) 열려 있는 장치 설명입니다. 다른 파일을 선택하세요.</value>
+  </data>
 </root>

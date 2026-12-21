@@ -60,4 +60,32 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
 
         return file?.TryGetLocalPath();
     }
+
+    /// <inheritdoc />
+    public async Task<string?> PickReportLocationAsync(string suggestedFileName)
+    {
+        if (owner() is not { } topLevel)
+        {
+            return null;
+        }
+
+        IStorageFile? file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = localizer["ReportDialog_Title"],
+            SuggestedFileName = suggestedFileName,
+            DefaultExtension = "html",
+            ShowOverwritePrompt = true,
+
+            // The writer is chosen by the extension of the path that comes back; the names are format names, never translated.
+            FileTypeChoices =
+            [
+                new FilePickerFileType("HTML") { Patterns = ["*.html"] },
+                new FilePickerFileType("Markdown") { Patterns = ["*.md"] },
+                new FilePickerFileType("SARIF 2.1.0") { Patterns = ["*.sarif"] },
+                new FilePickerFileType("JSON") { Patterns = ["*.json"] },
+            ],
+        });
+
+        return file?.TryGetLocalPath();
+    }
 }

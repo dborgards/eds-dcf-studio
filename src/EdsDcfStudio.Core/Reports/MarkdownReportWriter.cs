@@ -1,0 +1,114 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace EdsDcfStudio.Core.Reports;
+
+/// <summary>Writes a <see cref="ValidationReport"/> as Markdown: a heading, the facts, a summary and a table of findings.</summary>
+public static partial class MarkdownReportWriter
+{
+    /// <summary>Renders the report. The text uses <c>\n</c> line endings and is English.</summary>
+    public static string Write(ValidationReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        var text = new StringBuilder();
+        text.Append("# Validation report: ").Append(Escape(report.FileName)).Append("\n\n");
+
+        text.Append("- **File:** ").Append(Escape(report.FilePath ?? report.FileName)).Append('\n');
+        text.Append("- **Format:** ").Append(report.FormatName).Append('\n');
+        text.Append("- **Device profile:** ").Append(Escape(report.ProfileStatus)).Append('\n');
+        text.Append("- **Checks:** ").Append(string.Join(", ", report.ChecksRun)).Append('\n');
+        text.Append("- **Tool:** ").Append(Escape(report.ToolName)).Append(' ').Append(Escape(report.ToolVersion)).Append('\n');
+        text.Append("- **Generated:** ").Append(report.GeneratedAtText).Append("\n\n");
+
+        int errors = report.ErrorCount;
+        int warnings = report.WarningCount;
+        if (report.Findings.Count == 0)
+        {
+            text.Append("**Summary:** No findings.\n");
+            return text.ToString();
+        }
+
+        text.Append("**Summary:** ")
+            .Append(Count(errors, "error")).Append(", ").Append(Count(warnings, "warning")).Append(".\n\n");
+        text.Append("| Severity | Rule | Location | Line | Message | Reference |\n");
+        text.Append("| --- | --- | --- | --- | --- | --- |\n");
+        foreach (ReportFinding finding in report.Findings)
+        {
+            text.Append("| ").Append(finding.Severity == ReportSeverity.Error ? "Error" : "Warning")
+                .Append(" | ").Append(RuleCell(finding))
+                .Append(" | ").Append(Escape(finding.Location))
+                .Append(" | ").Append(finding.Line is { } line ? line.ToString(CultureInfo.InvariantCulture) : string.Empty)
+                .Append(" | ").Append(Escape(finding.Message))
+                .Append(" | ").Append(Escape(finding.SpecReference ?? string.Empty))
+                .Append(" |\n");
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>
+    /// Makes text safe for a Markdown table cell or line: backslash, backtick, <c>*</c>, <c>_</c>
+    /// and <c>|</c> are escaped, <c>&amp;</c>, <c>&lt;</c> and <c>&gt;</c> become entities (so that
+    /// no HTML gets through), and line breaks become <c>&lt;br&gt;</c>.
+    /// </summary>
+    public static string Escape(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        var escaped = new StringBuilder(text.Length + 8);
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            switch (c)
+            {
+                case '\\' or '`' or '*' or '_' or '|':
+                    escaped.Append('\\').Append(c);
+                    break;
+                case '&':
+                    escaped.Append("&amp;");
+                    break;
+                case '<':
+                    escaped.Append("&lt;");
+                    break;
+                case '>':
+                    escaped.Append("&gt;");
+                    break;
+                case '\r':
+                    if (i + 1 < text.Length && text[i + 1] == '\n')
+                    {
+                        i++;
+                    }
+
+                    escaped.Append("<br>");
+                    break;
+                case '\n':
+                    escaped.Append("<br>");
+                    break;
+                default:
+                    escaped.Append(c);
+                    break;
+            }
+        }
+
+        return escaped.ToString();
+    }
+
+    private static string RuleCell(ReportFinding finding)
+    {
+        if (!finding.HasCode)
+        {
+            return string.Empty;
+        }
+
+        string code = PlainCode().IsMatch(finding.Code) ? $"`{finding.Code}`" : Escape(finding.Code);
+        return finding.RuleTitle is { } title ? $"{code} {Escape(title)}" : code;
+    }
+
+    private static string Count(int count, string noun)
+        => string.Create(CultureInfo.InvariantCulture, $"{count} {noun}{(count == 1 ? string.Empty : "s")}");
+
+    [GeneratedRegex("^[A-Za-z0-9_.-]+$")]
+    private static partial Regex PlainCode();
+}

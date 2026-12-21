@@ -594,4 +594,25 @@
   <data name="Palette_ReaderDiagnosticsOff" xml:space="preserve">
     <value>リーダーが許容した内容を非表示にする</value>
   </data>
+  <data name="Action_ExportReport" xml:space="preserve">
+    <value>レポートをエクスポート…</value>
+  </data>
+  <data name="Problems_ExportReport" xml:space="preserve">
+    <value>すべての検出結果をレポートとしてエクスポート (HTML、Markdown、SARIF、JSON)。フィルターで非表示のものも含みます</value>
+  </data>
+  <data name="ReportDialog_Title" xml:space="preserve">
+    <value>レポートをエクスポート</value>
+  </data>
+  <data name="Status_ReportExported" xml:space="preserve">
+    <value>レポートを {0} に書き込みました</value>
+  </data>
+  <data name="Status_ReportFailed" xml:space="preserve">
+    <value>レポート {0} を書き込めませんでした: {1}</value>
+  </data>
+  <data name="Status_ReportFormatUnknown" xml:space="preserve">
+    <value>レポートを書き込みませんでした: {0} の拡張子は .html、.md、.sarif、.json のいずれかにしてください</value>
+  </data>
+  <data name="Status_ReportIsDocument" xml:space="preserve">
+    <value>レポートを書き込みませんでした: {0} は開いているデバイス記述です。別のファイルを選んでください。</value>
+  </data>
 </root>
