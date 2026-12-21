@@ -156,8 +156,10 @@ device type, object 1000h (`DeviceProfiles`).
       and XDC
 - [ ] Read Windows-1252 where a file is neither ASCII nor UTF-8 (today: Latin-1, which shows `€`
       and typographic quotes wrongly); say which encoding was assumed
-- [ ] Round-trip corpus with CRLF, LF, mixed endings, byte-order marks and Latin-1 files, kept
-      as binary in Git so that normalisation cannot hide a difference
+- [x] Round-trip corpus with CRLF, LF, mixed endings, byte-order marks and Latin-1 files, kept
+      as binary in Git so that normalisation cannot hide a difference — in
+      `tests/EdsDcfStudio.Core.Tests/TestData/roundtrip/`, with a table of what the library's writer
+      changes today (`RoundTripCorpusTests`)
 
 **1.2 — Edit structure**
 
