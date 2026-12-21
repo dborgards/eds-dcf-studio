@@ -300,6 +300,11 @@ public sealed class ObjectStructureTests
         array.SubObjects.Remove(1);
 
         ObjectStructure.ElementDataType(array).Should().Be(CanOpenDataType.Integer16);
+
+        // An element that names no type does not stand for the array's.
+        array.SubObjects[1] = new CanOpenSubObject { SubIndex = 1, ParameterName = "a", ObjectType = CanOpenObjectType.Var };
+
+        ObjectStructure.ElementDataType(array).Should().Be(CanOpenDataType.Integer16);
     }
 
     [Theory]

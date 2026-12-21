@@ -215,16 +215,10 @@ public static class ObjectStructure
         ArgumentNullException.ThrowIfNull(target);
         // A section the reader did not load (above SubNumber) is in the way as much as a sub-object,
         // however its number is written: [1018sub1], [1018sub01], [1018SUB0a].
-        HashSet<int> unloaded = [];
         string prefix = string.Create(CultureInfo.InvariantCulture, $"{target.Index:X}sub");
-        foreach (string section in SectionsOf(document).Keys)
-        {
-            if (section.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
-                && int.TryParse(section.AsSpan(prefix.Length), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int number))
-            {
-                unloaded.Add(number);
-            }
-        }
+        HashSet<int> unloaded = [.. SectionsOf(document).Keys
+            .Where(section => section.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            .Select(section => int.TryParse(section.AsSpan(prefix.Length), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int number) ? number : -1)];
 
         for (int i = 1; i <= HighestSubIndex; i++)
         {
@@ -251,7 +245,7 @@ public static class ObjectStructure
         }
 
         CanOpenSubObject? first = target.SubObjects
-            .Where(s => s.Key != 0 && s.Value.DataType != 0)
+            .Where(s => s.Key != 0 && s.Value.DataType is > 0)
             .OrderBy(s => s.Key)
             .Select(s => s.Value)
             .FirstOrDefault();
