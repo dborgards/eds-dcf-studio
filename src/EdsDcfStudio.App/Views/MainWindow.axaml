@@ -1070,9 +1070,12 @@
                   <Border Height="1" Background="{DynamicResource StudioLineBrush}" IsVisible="{Binding ShowValues}" />
 
                   <StackPanel Spacing="8" IsVisible="{Binding ShowValues}">
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding DefaultValueField.IsVisible}">
+                    <!-- An entry of a PDO mapping parameter says below its value which object that maps. -->
+                    <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto" IsVisible="{Binding DefaultValueField.IsVisible}">
                       <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_DefaultValue}" />
                       <views:FieldView Name="DefaultValueField" Grid.Column="1" DataContext="{Binding DefaultValueField}" />
+                      <TextBlock Name="DefaultMapping" Grid.Row="1" Grid.Column="1" Classes="label" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"
+                                 Text="{Binding DefaultMappingText}" IsVisible="{Binding HasDefaultMapping}" />
                     </Grid>
                     <Grid ColumnDefinitions="130,*" IsVisible="{Binding LowLimitField.IsVisible}">
                       <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_LowLimit}" />
@@ -1083,9 +1086,11 @@
                       <views:FieldView Name="HighLimitField" Grid.Column="1" DataContext="{Binding HighLimitField}" />
                     </Grid>
                     <!-- ParameterValue exists in configurations only, and not for every object. -->
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding ValueField.IsVisible}">
+                    <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto" IsVisible="{Binding ValueField.IsVisible}">
                       <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_Value}" />
                       <views:FieldView Name="ValueField" Grid.Column="1" DataContext="{Binding ValueField}" />
+                      <TextBlock Name="ValueMapping" Grid.Row="1" Grid.Column="1" Classes="label" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"
+                                 Text="{Binding ValueMappingText}" IsVisible="{Binding HasValueMapping}" />
                     </Grid>
                   </StackPanel>
                 </StackPanel>
