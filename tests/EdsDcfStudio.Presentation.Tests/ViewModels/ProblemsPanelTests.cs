@@ -267,11 +267,11 @@ public sealed class ProblemsPanelTests
             [Model("ObjectDictionary.Objects[0x1018]", ValidationSeverity.Error), Model("ObjectDictionary.Objects[0x6040]")]);
         document.SelectNextIssue();
         ValidationIssueViewModel chosen = document.SelectedIssue!;
-        document.GoTo(0x6040, null);
+        document.GoTo(0x1018, 0x01);
 
         document.Grouping = ProblemGrouping.Severity;
         document.SelectedIssue.Should().BeSameAs(chosen);
-        document.SelectedEntry!.FullAddress.Should().Be("0x6040", "regrouping is not choosing the finding again");
+        document.SelectedEntry!.FullAddress.Should().Be("0x1018:01", "regrouping is not choosing the finding again");
 
         document.ShowErrors = false;
         document.VisibleIssues.Should().NotContain(chosen);
