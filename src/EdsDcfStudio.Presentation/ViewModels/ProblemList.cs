@@ -1,4 +1,5 @@
 using EdsDcfNet.Validation;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -90,7 +91,7 @@ public static class ProblemList
                         .OrderBy(g => g.Key.Length == 0).ThenBy(g => g.Key, StringComparer.Ordinal),
                     g => g.Key.Length == 0
                         ? new ProblemGroupViewModel(l => l["Problems_NoRule"], g.Count(), false, null, localizer)
-                        : new ProblemGroupViewModel(_ => g.Key, g.Count(), true, null, localizer));
+                        : new ProblemGroupViewModel(_ => RuleHeading(g.Key), g.Count(), true, null, localizer));
             case ProblemGrouping.Object:
                 return Headed(
                     findings.GroupBy(f => f.ObjectIndex)
@@ -110,6 +111,10 @@ public static class ProblemList
                 return findings;
         }
     }
+
+    // The code, followed by the rule's title when the catalogue has one; both are the library's English.
+    private static string RuleHeading(string code)
+        => RuleCatalog.Find(code) is { Title: { Length: > 0 } title } ? $"{code}  {title}" : code;
 
     private static List<ProblemRowViewModel> Headed<TKey>(
         IEnumerable<IGrouping<TKey, ValidationIssueViewModel>> groups,

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
@@ -21,6 +22,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     // selection in the other.
     private readonly ObjectEntryViewModel[] _objects;
     private readonly ObjectEntryViewModel[] _entries;
+    private readonly IClipboardService _clipboard;
 
     // Guards against the two directions of the source link calling each other.
     private bool _applyingToSource;
@@ -43,6 +45,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         _documents = documents;
         _localizer = localizer;
+        _clipboard = clipboard;
         Document = document;
         IssueSummary = string.Empty;
         RowSummary = string.Empty;
@@ -446,8 +449,54 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     public void GoToSelectedIssue() => GoToIssue(SelectedIssue);
 
+    /// <summary>
+    /// Turns the source on if it is off and brings the selected finding's line into sight. Not
+    /// possible for a finding without a line, and for formats whose text has no raw findings.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanShowIssueInSource))]
+    public void ShowIssueInSource()
+    {
+        if (SelectedIssue is not { Line: { } line })
+        {
+            return;
+        }
+
+        if (!ShowSource)
+        {
+            // Turning it on reveals the selected object; the finding's own line follows below.
+            ShowSource = true;
+        }
+
+        if (Source is { } source)
+        {
+            _applyingToSource = true;
+            try
+            {
+                source.RevealLine(line);
+            }
+            finally
+            {
+                _applyingToSource = false;
+            }
+        }
+    }
+
+    private bool CanShowIssueInSource() => SelectedIssue is { HasLine: true };
+
+    /// <summary>Puts the selected finding on the clipboard as text: code, location, line, message and reference, one on each line.</summary>
+    [RelayCommand(CanExecute = nameof(CanCopyIssue))]
+    public Task CopyIssueAsync() => SelectedIssue is { } issue ? _clipboard.SetTextAsync(issue.ToClipboardText()) : Task.CompletedTask;
+
+    private bool CanCopyIssue() => SelectedIssue is not null;
+
+    /// <summary>Closes the finding card: the selection of findings is cleared; the object stays selected.</summary>
+    [RelayCommand]
+    public void DismissIssue() => SelectedIssue = null;
+
     partial void OnSelectedIssueChanged(ValidationIssueViewModel? value)
     {
+        ShowIssueInSourceCommand.NotifyCanExecuteChanged();
+        CopyIssueCommand.NotifyCanExecuteChanged();
         if (!_rebuildingProblems)
         {
             GoToIssue(value);

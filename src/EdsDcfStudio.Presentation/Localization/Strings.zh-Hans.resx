@@ -201,6 +201,30 @@
   <data name="Problems_NoMatch" xml:space="preserve">
     <value>没有符合筛选条件的问题。</value>
   </data>
+  <data name="Finding_Header" xml:space="preserve">
+    <value>发现项</value>
+  </data>
+  <data name="Finding_Requirement" xml:space="preserve">
+    <value>要求</value>
+  </data>
+  <data name="Finding_Location" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="Finding_Value" xml:space="preserve">
+    <value>引用的值</value>
+  </data>
+  <data name="Finding_ShowInSource" xml:space="preserve">
+    <value>在源文件中显示</value>
+  </data>
+  <data name="Finding_Copy" xml:space="preserve">
+    <value>复制发现项</value>
+  </data>
+  <data name="Finding_Close" xml:space="preserve">
+    <value>关闭发现项</value>
+  </data>
+  <data name="Finding_Help" xml:space="preserve">
+    <value>打开此规则的帮助</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>就绪</value>
   </data>

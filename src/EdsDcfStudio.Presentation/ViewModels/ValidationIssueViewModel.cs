@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -35,6 +36,7 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
         Path = issue.Path;
         Message = issue.Message;
         Code = issue.Code;
+        Rule = RuleCatalog.Find(issue.Code);
         if (ObjectPath.TryParse(issue.Path, out ushort index, out byte? subIndex))
         {
             ObjectIndex = index;
@@ -59,6 +61,8 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
         IsError = issue.Severity == IniValidationSeverity.Error;
         Message = issue.Message;
         Code = issue.Code;
+        Rule = RuleCatalog.Find(issue.Code);
+        Value = string.IsNullOrEmpty(issue.Value) ? null : issue.Value;
         Line = issue.Line;
         Section = issue.Section;
         Key = issue.Key;
@@ -108,6 +112,33 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
     /// <summary><see langword="true"/> when the rule has a code.</summary>
     public bool HasCode => !string.IsNullOrEmpty(Code);
 
+    /// <summary>The rule from EdsDcfNet's catalogue behind <see cref="Code"/>; <see langword="null"/> without a code or when the catalogue does not know it.</summary>
+    public ValidationRule? Rule { get; }
+
+    /// <summary><see langword="true"/> when the catalogue knows the finding's rule.</summary>
+    public bool HasRule => Rule is not null;
+
+    /// <summary>The rule's title, in the library's English; <see langword="null"/> when the rule is unknown.</summary>
+    public string? RuleTitle => Rule?.Title;
+
+    /// <summary>The clause of the standard the rule comes from (<c>CiA 306-1 Table 7</c>); <see langword="null"/> when the rule has none.</summary>
+    public string? SpecReference => string.IsNullOrWhiteSpace(Rule?.SpecReference) ? null : Rule.SpecReference;
+
+    /// <summary><see langword="true"/> when the rule names a clause of the standard.</summary>
+    public bool HasSpecReference => SpecReference is not null;
+
+    /// <summary>A page that explains the rule, when the library has one (none has today).</summary>
+    public Uri? HelpUri => Rule?.HelpUri;
+
+    /// <summary><see langword="true"/> when the rule has a help page.</summary>
+    public bool HasHelp => HelpUri is not null;
+
+    /// <summary>The value the raw-text validator quotes (the text it objected to); <see langword="null"/> when there is none.</summary>
+    public string? Value { get; }
+
+    /// <summary><see langword="true"/> when the finding quotes a value.</summary>
+    public bool HasValue => Value is not null;
+
     /// <summary>The 1-based line in the file's text, when the finding has one.</summary>
     public int? Line { get; }
 
@@ -135,6 +166,16 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
     /// <summary>"Line 12"; empty without a line. Rendered again when the language changes.</summary>
     [ObservableProperty]
     public partial string LineText { get; private set; }
+
+    /// <summary>
+    /// The finding as plain text for the clipboard, one fact on each line: the code, the location,
+    /// the line, the message and the reference. Lines of facts the finding lacks are left out.
+    /// </summary>
+    public string ToClipboardText()
+        => string.Join(
+            Environment.NewLine,
+            new[] { Code, Location, string.IsNullOrEmpty(LineText) ? null : LineText, Message, SpecReference }
+                .Where(part => !string.IsNullOrEmpty(part)));
 
     /// <summary>The address of an object or sub-object as the interface writes it.</summary>
     public static string FormatAddress(ushort index, byte? subIndex)

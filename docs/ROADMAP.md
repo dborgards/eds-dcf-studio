@@ -105,8 +105,9 @@ likely to bring people to the application.
 
 - [ ] Activity rail, once there is a second view to switch to (moved from M1)
 - [x] Problems panel: group by severity, rule or object; filter; jump to the object and to the line
-- [ ] Each finding explains itself: what the rule requires, the clause of CiA 306 / 311 / 301 it
-      comes from, and what would fix it
+- [x] Each finding explains itself: the rule it comes from and the clause of CiA 306 / 311 / 301
+- [ ] What would fix a finding (needs fix texts in EdsDcfNet's rule catalogue; findings of the model
+      validation need rule codes)
 - [ ] Profile checks (CiA 401, 402, 408, …) as offered by EdsDcfNet's checker profiles
 - [ ] Validation as you go: findings shown on the object in the tree and in the details
 - [ ] Parse diagnostics next to model findings — tolerated deviations in the file's text
@@ -116,7 +117,10 @@ likely to bring people to the application.
 
 Depends on EdsDcfNet: rule catalogue with stable codes and references (largely present),
 localizable rule texts (open — findings are English-only today, see
-[ADR 0004](decisions/0004-localization.md)).
+[ADR 0004](decisions/0004-localization.md)). Two gaps limit "each finding explains itself": the
+catalogue has no text on how to fix a finding, and most findings of the model validation carry no
+rule code, so they cannot be looked up. `HelpUri` is empty for all rules today; the application
+shows a help link as soon as a rule has one, and 27 rules have no `SpecReference` yet.
 
 ## M3 — Editor
 

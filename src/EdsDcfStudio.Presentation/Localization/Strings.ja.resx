@@ -201,6 +201,30 @@
   <data name="Problems_NoMatch" xml:space="preserve">
     <value>フィルターに一致する検出事項はありません。</value>
   </data>
+  <data name="Finding_Header" xml:space="preserve">
+    <value>検出項目</value>
+  </data>
+  <data name="Finding_Requirement" xml:space="preserve">
+    <value>要件</value>
+  </data>
+  <data name="Finding_Location" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="Finding_Value" xml:space="preserve">
+    <value>引用された値</value>
+  </data>
+  <data name="Finding_ShowInSource" xml:space="preserve">
+    <value>ソースで表示</value>
+  </data>
+  <data name="Finding_Copy" xml:space="preserve">
+    <value>検出項目をコピー</value>
+  </data>
+  <data name="Finding_Close" xml:space="preserve">
+    <value>検出項目を閉じる</value>
+  </data>
+  <data name="Finding_Help" xml:space="preserve">
+    <value>このルールのヘルプを開く</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>準備完了</value>
   </data>

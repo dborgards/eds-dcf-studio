@@ -201,6 +201,30 @@
   <data name="Problems_NoMatch" xml:space="preserve">
     <value>Aucun constat ne correspond au filtre.</value>
   </data>
+  <data name="Finding_Header" xml:space="preserve">
+    <value>Constat</value>
+  </data>
+  <data name="Finding_Requirement" xml:space="preserve">
+    <value>Exigence</value>
+  </data>
+  <data name="Finding_Location" xml:space="preserve">
+    <value>Emplacement</value>
+  </data>
+  <data name="Finding_Value" xml:space="preserve">
+    <value>Valeur citée</value>
+  </data>
+  <data name="Finding_ShowInSource" xml:space="preserve">
+    <value>Afficher dans la source</value>
+  </data>
+  <data name="Finding_Copy" xml:space="preserve">
+    <value>Copier le constat</value>
+  </data>
+  <data name="Finding_Close" xml:space="preserve">
+    <value>Fermer le constat</value>
+  </data>
+  <data name="Finding_Help" xml:space="preserve">
+    <value>Ouvrir l’aide de cette règle</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>Prêt</value>
   </data>

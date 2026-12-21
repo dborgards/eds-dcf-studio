@@ -201,6 +201,30 @@
   <data name="Problems_NoMatch" xml:space="preserve">
     <value>Kein Befund entspricht dem Filter.</value>
   </data>
+  <data name="Finding_Header" xml:space="preserve">
+    <value>Befund</value>
+  </data>
+  <data name="Finding_Requirement" xml:space="preserve">
+    <value>Anforderung</value>
+  </data>
+  <data name="Finding_Location" xml:space="preserve">
+    <value>Ort</value>
+  </data>
+  <data name="Finding_Value" xml:space="preserve">
+    <value>Zitierter Wert</value>
+  </data>
+  <data name="Finding_ShowInSource" xml:space="preserve">
+    <value>Im Quelltext zeigen</value>
+  </data>
+  <data name="Finding_Copy" xml:space="preserve">
+    <value>Befund kopieren</value>
+  </data>
+  <data name="Finding_Close" xml:space="preserve">
+    <value>Befund schließen</value>
+  </data>
+  <data name="Finding_Help" xml:space="preserve">
+    <value>Hilfe zu dieser Regel öffnen</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>Bereit</value>
   </data>

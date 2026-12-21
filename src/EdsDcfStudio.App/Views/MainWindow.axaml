@@ -642,7 +642,8 @@
                              Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsError}" />
                     <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                              Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarning}" />
-                    <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasCode}" Text="{Binding Code}" />
+                    <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasCode}" Text="{Binding Code}"
+                               ToolTip.Tip="{Binding RuleTitle}" />
                     <TextBlock Grid.Column="2" Classes="mono muted" VerticalAlignment="Center" Text="{Binding Location}" ToolTip.Tip="{Binding Path}" />
                     <TextBlock Grid.Column="3" Classes="label" VerticalAlignment="Center" IsVisible="{Binding HasLine}" Text="{Binding LineText}" />
                     <TextBlock Grid.Column="4" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Message}" />
@@ -654,7 +655,8 @@
                              Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsErrorGroup}" />
                     <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                              Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarningGroup}" />
-                    <TextBlock Classes="heading" Classes.mono="{Binding IsCode}" VerticalAlignment="Center" Text="{Binding Title}" />
+                    <TextBlock Classes="heading" Classes.mono="{Binding IsCode}" VerticalAlignment="Center" MaxWidth="560"
+                               TextTrimming="CharacterEllipsis" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
                     <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Count}" />
                   </StackPanel>
                 </DataTemplate>
@@ -710,7 +712,74 @@
           <DockPanel>
             <TextBlock DockPanel.Dock="Top" Classes="heading" Margin="18,16,16,8" Text="{l:Tr Inspector_Header}" />
             <ScrollViewer>
-              <Panel Margin="18,6,16,16">
+              <StackPanel Margin="18,6,16,16" Spacing="14">
+
+              <!-- The finding chosen in the problems panel: the rule, the clause it comes from, the line. -->
+              <Border Name="FindingCard" Classes="card" Padding="14,12"
+                      IsVisible="{Binding SelectedIssue, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                    <TextBlock Classes="heading" VerticalAlignment="Center" Text="{l:Tr Finding_Header}" />
+                    <Ellipse Grid.Column="2" Width="8" Height="8" VerticalAlignment="Center"
+                             Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding SelectedIssue.IsError}" />
+                    <Ellipse Grid.Column="2" Width="8" Height="8" VerticalAlignment="Center"
+                             Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding SelectedIssue.IsWarning}" />
+                    <Button Name="CopyFindingButton" Grid.Column="3" Classes="tool" Padding="6" Command="{Binding CopyIssueCommand}"
+                            ToolTip.Tip="{l:Tr Finding_Copy}" AutomationProperties.Name="{l:Tr Finding_Copy}">
+                      <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Copy}" />
+                    </Button>
+                    <Button Name="CloseFindingButton" Grid.Column="4" Classes="tool" Padding="6" Command="{Binding DismissIssueCommand}"
+                            ToolTip.Tip="{l:Tr Finding_Close}" AutomationProperties.Name="{l:Tr Finding_Close}">
+                      <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Close}" />
+                    </Button>
+                  </Grid>
+
+                  <!-- Rule code and title; a finding of the model without a code has neither. -->
+                  <StackPanel Spacing="2" IsVisible="{Binding SelectedIssue.HasCode}">
+                    <SelectableTextBlock Name="FindingRuleCode" Classes="mono" FontWeight="SemiBold"
+                                         Foreground="{DynamicResource StudioAccentBrush}" Text="{Binding SelectedIssue.Code}" />
+                    <SelectableTextBlock Name="FindingRuleTitle" Classes="value" Text="{Binding SelectedIssue.RuleTitle}"
+                                         IsVisible="{Binding SelectedIssue.HasRule}" />
+                  </StackPanel>
+
+                  <SelectableTextBlock Name="FindingMessage" Classes="value" Text="{Binding SelectedIssue.Message}" />
+
+                  <Grid ColumnDefinitions="100,*" IsVisible="{Binding SelectedIssue.HasSpecReference}">
+                    <TextBlock Classes="label" Text="{l:Tr Finding_Requirement}" />
+                    <SelectableTextBlock Name="FindingReference" Grid.Column="1" Classes="value" Text="{Binding SelectedIssue.SpecReference}" />
+                  </Grid>
+
+                  <Grid ColumnDefinitions="100,*">
+                    <TextBlock Classes="label" Text="{l:Tr Finding_Location}" />
+                    <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
+                      <SelectableTextBlock Name="FindingLocation" Classes="value mono" Text="{Binding SelectedIssue.Location}"
+                                           ToolTip.Tip="{Binding SelectedIssue.Path}" />
+                      <TextBlock Name="FindingLine" Classes="label" Text="{Binding SelectedIssue.LineText}" IsVisible="{Binding SelectedIssue.HasLine}" />
+                    </WrapPanel>
+                  </Grid>
+
+                  <Grid ColumnDefinitions="100,*" IsVisible="{Binding SelectedIssue.HasValue}">
+                    <TextBlock Classes="label" Text="{l:Tr Finding_Value}" />
+                    <SelectableTextBlock Name="FindingValue" Grid.Column="1" Classes="value mono" Text="{Binding SelectedIssue.Value}" />
+                  </Grid>
+
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+                    <Button Name="ShowInSourceButton" Classes="command quiet" Command="{Binding ShowIssueInSourceCommand}"
+                            IsVisible="{Binding SelectedIssue.HasLine}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:StrokeIcon Data="{StaticResource Icon.Source}" />
+                        <TextBlock Text="{l:Tr Finding_ShowInSource}" />
+                      </StackPanel>
+                    </Button>
+                    <HyperlinkButton Name="FindingHelpLink" Padding="0" NavigateUri="{Binding SelectedIssue.HelpUri}"
+                                     IsVisible="{Binding SelectedIssue.HasHelp}">
+                      <TextBlock Text="{l:Tr Finding_Help}" />
+                    </HyperlinkButton>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+
+              <Panel>
                 <TextBlock Name="DetailEmpty" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Top" Text="{l:Tr Detail_Empty}"
                            IsVisible="{Binding SelectedEntry, Converter={x:Static ObjectConverters.IsNull}}" />
                 <StackPanel Name="DetailCard" Spacing="14" DataContext="{Binding SelectedEntry}" x:DataType="vm:ObjectEntryViewModel"
@@ -809,6 +878,7 @@
                   </StackPanel>
                 </StackPanel>
               </Panel>
+              </StackPanel>
             </ScrollViewer>
           </DockPanel>
         </Border>
