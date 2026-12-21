@@ -1049,4 +1049,16 @@
     <value>Définir le mappage PDO de {0} objets</value>
     <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. PDO is a protocol term.</comment>
   </data>
+  <data name="Fix_SetValue" xml:space="preserve">
+    <value>Définir {0} de {1} sur {2}</value>
+    <comment>Quick fix on a finding, and its text in the undo history. {0} = key of the file (SubNumber, DefaultValue; never translated), {1} = address of the object or sub-object, {2} = the new value.</comment>
+  </data>
+  <data name="Fix_ListOnce" xml:space="preserve">
+    <value>Ne lister {0} qu’une fois, dans {1}</value>
+    <comment>Quick fix for an object listed twice, and its text in the undo history. {0} = index, {1} = name of the object list of the file (never translated).</comment>
+  </data>
+  <data name="Fix_MoveToList" xml:space="preserve">
+    <value>Déplacer {0} vers {1}</value>
+    <comment>Quick fix for an object in a wrong object list, and its text in the undo history. {0} = index, {1} = name of the object list of the file (never translated).</comment>
+  </data>
 </root>

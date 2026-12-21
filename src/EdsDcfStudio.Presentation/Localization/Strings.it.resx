@@ -1049,4 +1049,16 @@
     <value>Imposta la mappatura PDO di {0} oggetti</value>
     <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. PDO is a protocol term.</comment>
   </data>
+  <data name="Fix_SetValue" xml:space="preserve">
+    <value>Imposta {0} di {1} su {2}</value>
+    <comment>Quick fix on a finding, and its text in the undo history. {0} = key of the file (SubNumber, DefaultValue; never translated), {1} = address of the object or sub-object, {2} = the new value.</comment>
+  </data>
+  <data name="Fix_ListOnce" xml:space="preserve">
+    <value>Elencare {0} una sola volta, in {1}</value>
+    <comment>Quick fix for an object listed twice, and its text in the undo history. {0} = index, {1} = name of the object list of the file (never translated).</comment>
+  </data>
+  <data name="Fix_MoveToList" xml:space="preserve">
+    <value>Sposta {0} in {1}</value>
+    <comment>Quick fix for an object in a wrong object list, and its text in the undo history. {0} = index, {1} = name of the object list of the file (never translated).</comment>
+  </data>
 </root>

@@ -767,7 +767,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         ProjectRulesState.Update(check.Rules);
         UpdateProfileChip();
         SelectedIssue = null;
-        IReadOnlyList<ValidationIssueViewModel> merged = [.. check.Findings.Select(f => new ValidationIssueViewModel(f, _analysis.Profile) { IsNewSinceSave = introduced.Contains(f) })];
+        IReadOnlyList<ValidationIssueViewModel> merged = [.. check.Findings.Select(f => CreateIssue(f, introduced.Contains(f)))];
         foreach (ValidationIssueViewModel issue in merged)
         {
             issue.Relocalize(_localizer);

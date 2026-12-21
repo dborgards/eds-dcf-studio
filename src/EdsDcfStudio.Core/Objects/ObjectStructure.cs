@@ -495,7 +495,7 @@ public static class ObjectStructure
             });
     }
 
-    private static byte Highest(CanOpenObject target)
+    internal static byte Highest(CanOpenObject target)
         => target.SubObjects.Keys.Where(k => k != 0xFF).DefaultIfEmpty((byte)0).Max();
 
     // The new default value of sub-index 0 when it named the highest sub-index before, in the same
@@ -508,17 +508,23 @@ public static class ObjectStructure
             return null;
         }
 
-        if (!text.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+        return Spell(text, after);
+    }
+
+    // A number in the spelling of another one: hexadecimal of at least that width, or decimal.
+    internal static string Spell(string like, byte value)
+    {
+        if (!like.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
         {
-            return after.ToString(CultureInfo.InvariantCulture);
+            return value.ToString(CultureInfo.InvariantCulture);
         }
 
-        string digits = after.ToString("X", CultureInfo.InvariantCulture).PadLeft(text.Length - 2, '0');
-        return text[..2] + digits;
+        string digits = value.ToString("X", CultureInfo.InvariantCulture).PadLeft(like.Length - 2, '0');
+        return like[..2] + digits;
     }
 
     // Where a new object is listed (CiA 306-1).
-    private static List<ushort> ListFor(ObjectDictionary dictionary, ushort index)
+    internal static List<ushort> ListFor(ObjectDictionary dictionary, ushort index)
     {
         if (MandatoryIndexes.Contains(index))
         {
@@ -528,7 +534,7 @@ public static class ObjectStructure
         return ObjectAreas.Of(index) == ObjectArea.Manufacturer ? dictionary.ManufacturerObjects : dictionary.OptionalObjects;
     }
 
-    private static List<ushort>[] Lists(ObjectDictionary dictionary)
+    internal static List<ushort>[] Lists(ObjectDictionary dictionary)
         => [dictionary.MandatoryObjects, dictionary.OptionalObjects, dictionary.ManufacturerObjects];
 
     internal static Dictionary<string, Dictionary<string, string>> SectionsOf(DeviceDocument document)
