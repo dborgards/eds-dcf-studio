@@ -939,4 +939,10 @@
   <data name="Edit_RemoveSubObject" xml:space="preserve">
     <value>Subobjekt {0} entfernen</value>
   </data>
+  <data name="Problems_ProfileSwitchedOff" xml:space="preserve">
+    <value>Das Geräteprofil CiA {0} wird nicht geprüft: Die Prüfung ist in den Optionen abgeschaltet</value>
+  </data>
+  <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
+    <value>Keine Probleme gefunden. Das Geräteprofil CiA {0} wurde nicht geprüft.</value>
+  </data>
 </root>

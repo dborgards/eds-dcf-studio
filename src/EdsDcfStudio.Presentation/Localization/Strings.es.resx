@@ -939,4 +939,10 @@
   <data name="Edit_RemoveSubObject" xml:space="preserve">
     <value>Quitar subobjeto {0}</value>
   </data>
+  <data name="Problems_ProfileSwitchedOff" xml:space="preserve">
+    <value>El perfil de dispositivo CiA {0} no se comprueba: la comprobación está desactivada en las opciones</value>
+  </data>
+  <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
+    <value>No se encontraron problemas. El perfil de dispositivo CiA {0} no se comprobó.</value>
+  </data>
 </root>

@@ -939,4 +939,10 @@
   <data name="Edit_RemoveSubObject" xml:space="preserve">
     <value>サブオブジェクト {0} を削除</value>
   </data>
+  <data name="Problems_ProfileSwitchedOff" xml:space="preserve">
+    <value>デバイスプロファイル CiA {0} は確認されません。オプションで確認がオフになっています</value>
+  </data>
+  <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
+    <value>問題は見つかりませんでした。デバイスプロファイル CiA {0} は確認されていません。</value>
+  </data>
 </root>

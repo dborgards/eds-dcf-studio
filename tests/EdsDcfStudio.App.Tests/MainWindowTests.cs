@@ -693,7 +693,8 @@ public sealed class MainWindowTests : IDisposable
 
         viewModel.Settings.CheckDeviceProfile.Should().BeFalse();
         viewModel.ActiveDocument!.ValidationOptions.CheckProfile.Should().BeFalse();
-        chip.IsEffectivelyVisible.Should().BeFalse("without profile checking the profile is not named");
+        chip.IsEffectivelyVisible.Should().BeTrue("the profile stays named");
+        chip.Classes.Should().Contain("muted", "and is shown as not checked");
         button.Flyout.Hide();
     }
 

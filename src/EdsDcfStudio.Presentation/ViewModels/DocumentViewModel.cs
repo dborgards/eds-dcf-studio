@@ -1361,7 +1361,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     private void UpdateProfileChip()
     {
         ushort? profile = _analysis.Profile;
-        ShowProfileChip = profile is not null && _validationOptions.CheckProfile;
+        // A file that names a profile always shows it: muted when it is not checked, so that "no
+        // issues" is not read as "the profile is fine".
+        ShowProfileChip = profile is not null;
         if (profile is not { } number)
         {
             ProfileText = string.Empty;
@@ -1372,11 +1374,14 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         bool known = DeviceProfiles.IsChecked(number);
+        bool on = _validationOptions.CheckProfile;
         ProfileText = $"CiA {number}";
-        IsProfileUnchecked = !known;
-        _profileTip = known
-            ? l => l.Format("Problems_ProfileChecked", number)
-            : l => l.Format("Problems_ProfileNotChecked", number);
+        IsProfileUnchecked = !known || !on;
+        _profileTip = !on
+            ? l => l.Format("Problems_ProfileSwitchedOff", number)
+            : known
+                ? l => l.Format("Problems_ProfileChecked", number)
+                : l => l.Format("Problems_ProfileNotChecked", number);
         ProfileTooltip = _profileTip(_localizer);
     }
 
@@ -1387,7 +1392,9 @@ public sealed partial class DocumentViewModel : ObservableObject
         int errors = Issues.Count(i => i.IsError);
         int warnings = Issues.Count - errors;
         IssueSummary = Issues.Count == 0
-            ? _localizer["Issues_None"]
+            ? _analysis.Profile is { } profile && (!_validationOptions.CheckProfile || !DeviceProfiles.IsChecked(profile))
+                ? _localizer.Format("Issues_NoneProfileUnchecked", profile)
+                : _localizer["Issues_None"]
             : IsProblemFilterActive
                 ? _localizer.Format("Problems_SummaryFiltered", VisibleIssues.Count, Issues.Count, errors, warnings)
                 : _localizer.Format("Issues_Summary", errors, warnings);

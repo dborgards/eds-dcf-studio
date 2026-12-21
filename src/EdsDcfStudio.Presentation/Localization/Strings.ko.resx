@@ -939,4 +939,10 @@
   <data name="Edit_RemoveSubObject" xml:space="preserve">
     <value>서브오브젝트 {0} 삭제</value>
   </data>
+  <data name="Problems_ProfileSwitchedOff" xml:space="preserve">
+    <value>장치 프로파일 CiA {0}은(는) 확인하지 않습니다. 옵션에서 확인이 꺼져 있습니다</value>
+  </data>
+  <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
+    <value>문제가 발견되지 않았습니다. 장치 프로파일 CiA {0}은(는) 확인하지 않았습니다.</value>
+  </data>
 </root>

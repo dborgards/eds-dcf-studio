@@ -1227,4 +1227,12 @@
     <value>Remove sub-object {0}</value>
     <comment>Description of one edit in the undo history. {0} = address, e.g. 0x1018:01.</comment>
   </data>
+  <data name="Problems_ProfileSwitchedOff" xml:space="preserve">
+    <value>Device profile CiA {0} is not checked: the check is switched off in the options</value>
+    <comment>Tooltip of the muted profile chip in the problems panel when the profile check is switched off. {0} is the profile number, e.g. 401.</comment>
+  </data>
+  <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
+    <value>No issues found. Device profile CiA {0} was not checked.</value>
+    <comment>Summary of the problems panel when nothing was found but the device profile the file names was not checked. {0} is the profile number, e.g. 408.</comment>
+  </data>
 </root>

@@ -191,18 +191,40 @@ public sealed class ValidationOptionsTests
     }
 
     [Fact]
-    public void There_is_no_chip_for_a_device_without_profile_or_with_profile_checking_off()
+    public void There_is_no_chip_for_a_device_without_profile()
     {
         var harness = new Harness();
-        var none = new DocumentViewModel(Template("cia301"), new DeviceDocumentService(), harness.Localizer, harness.Clipboard, SourceValidationOptions.All);
-        var off = new DocumentViewModel(Template("cia401"), new DeviceDocumentService(), harness.Localizer, harness.Clipboard, new SourceValidationOptions(false, true));
+        var none = new DocumentViewModel(Ordered("cia301"), new DeviceDocumentService(), harness.Localizer, harness.Clipboard, SourceValidationOptions.All);
 
         none.ShowProfileChip.Should().BeFalse();
-        off.ShowProfileChip.Should().BeFalse();
+        none.IssueSummary.Should().Be("No issues found.");
+    }
+
+    [Fact]
+    public void With_profile_checking_off_the_chip_and_the_summary_say_that_the_profile_was_not_checked()
+    {
+        var harness = new Harness();
+        var off = new DocumentViewModel(Ordered("cia401"), new DeviceDocumentService(), harness.Localizer, harness.Clipboard, new SourceValidationOptions(false, true));
+
+        off.Issues.Should().BeEmpty();
+        off.ShowProfileChip.Should().BeTrue();
+        off.IsProfileUnchecked.Should().BeTrue();
+        off.ProfileTooltip.Should().Be("Device profile CiA 401 is not checked: the check is switched off in the options");
+        off.IssueSummary.Should().Be("No issues found. Device profile CiA 401 was not checked.");
 
         off.ValidationOptions = SourceValidationOptions.All;
 
-        off.ShowProfileChip.Should().BeTrue();
+        off.IsProfileUnchecked.Should().BeFalse();
+        off.ProfileTooltip.Should().Be("Checked against device profile CiA 401");
+        off.IssueSummary.Should().Be("No issues found.");
+    }
+
+    // A template with the one entry filled in that it leaves to its user, so that nothing is found.
+    private static DeviceDocument Ordered(string id)
+    {
+        DeviceDocument device = Template(id);
+        device.DeviceInfo.OrderCode = "T-1";
+        return device;
     }
 
     [Fact]
