@@ -500,4 +500,44 @@ public sealed class EditingViewTests : IDisposable
         _confirmation.Asked.Should().BeEmpty();
         window.IsVisible.Should().BeFalse();
     }
+
+    [AvaloniaFact]
+    public async Task A_selection_in_a_value_does_not_stay_on_the_text_that_replaces_it()
+    {
+        (MainWindow window, MainWindowViewModel viewModel, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        FieldView field = Field(window, "DefaultValueField");
+        SelectableTextBlock value = field.FindControl<SelectableTextBlock>("ValueText")!;
+
+        // What a double click on the value does on its way to opening the editor.
+        value.SelectAll();
+        value.SelectedText.Should().NotBeEmpty();
+        Begin(field);
+        value.SelectedText.Should().BeEmpty("the editor has taken the value's place");
+        entry.DefaultValueField.EditText = "0x1234";
+        entry.DefaultValueField.Commit().Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+
+        value.Text.Should().Be("0x1234");
+        value.SelectedText.Should().BeEmpty();
+
+        // A selection made for copying does not move on to the next object either.
+        value.SelectAll();
+        viewModel.ActiveDocument!.GoTo(0x1000, null).Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+
+        value.Text.Should().NotBe("0x1234");
+        value.SelectedText.Should().BeEmpty();
+    }
+
+    [AvaloniaFact]
+    public async Task Selected_text_is_drawn_in_the_colours_made_for_it()
+    {
+        (MainWindow window, _, _) = await OpenAndSelectAsync();
+        SelectableTextBlock value = Field(window, "DefaultValueField").FindControl<SelectableTextBlock>("ValueText")!;
+
+        window.TryFindResource("StudioAccentBrush", window.ActualThemeVariant, out object? accent).Should().BeTrue();
+        window.TryFindResource("StudioOnAccentBrush", window.ActualThemeVariant, out object? onAccent).Should().BeTrue();
+        value.SelectionBrush.Should().BeSameAs(accent);
+        value.SelectionForegroundBrush.Should().BeSameAs(onAccent);
+    }
 }
