@@ -344,6 +344,22 @@ public sealed class MainWindowTests : IDisposable
 
         inspector.Offset.Y.Should().Be(0, "the card is the first thing in the inspector");
         window.FindControl<Control>("FindingCard")!.IsEffectivelyVisible.Should().BeTrue();
+
+        // Filtering or grouping around the finding that stays chosen is not a choice.
+        inspector.Offset = new Vector(0, 40);
+        Dispatcher.UIThread.RunJobs();
+        document.Grouping = ProblemGrouping.Rule;
+        document.ProblemFilterText = document.SelectedIssue!.Message[..3];
+        Dispatcher.UIThread.RunJobs();
+
+        document.SelectedIssue.Should().NotBeNull();
+        inspector.Offset.Y.Should().BeGreaterThan(0, "reading the details is not undone by a filter");
+
+        // Going to the same finding again brings the card back.
+        document.GoToSelectedIssue();
+        Dispatcher.UIThread.RunJobs();
+
+        inspector.Offset.Y.Should().Be(0);
     }
 
     [AvaloniaFact]

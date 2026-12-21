@@ -135,12 +135,14 @@ public sealed partial class MainWindow : Window
         if (_observedDocument is not null)
         {
             _observedDocument.PropertyChanged -= OnDocumentChanged;
+            _observedDocument.IssueChosen -= OnIssueChosen;
         }
 
         _observedDocument = ViewModel?.ActiveDocument;
         if (_observedDocument is not null)
         {
             _observedDocument.PropertyChanged += OnDocumentChanged;
+            _observedDocument.IssueChosen += OnIssueChosen;
         }
     }
 
@@ -150,13 +152,12 @@ public sealed partial class MainWindow : Window
         {
             UpdateSourceColumn();
         }
-        else if (e.PropertyName == nameof(DocumentViewModel.SelectedIssue) && _observedDocument?.SelectedIssue is not null)
-        {
-            // The card of the chosen finding is the first thing in the inspector; an inspector
-            // that was scrolled down would keep it out of sight.
-            InspectorScroll.Offset = default;
-        }
     }
+
+    // The card of the chosen finding is the first thing in the inspector; an inspector that was
+    // scrolled down would keep it out of sight. Only a choice does this, not a list that is
+    // filtered or grouped around the finding that stays chosen.
+    private void OnIssueChosen(object? sender, ValidationIssueViewModel issue) => InspectorScroll.Offset = default;
 
     // Beside the tree the source stands where the file overview was and needs no column. Beside
     // the table it sits in a column of its own: none while it is hidden, a share of the width

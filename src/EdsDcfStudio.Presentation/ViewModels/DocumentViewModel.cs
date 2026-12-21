@@ -297,6 +297,12 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <summary>Raised with a 1-based line number when the source pane should scroll that line into sight.</summary>
     public event EventHandler<int>? SourceRevealRequested;
 
+    /// <summary>
+    /// Raised when the user goes to a finding: by choosing it, by choosing it again or with F8.
+    /// Not raised when the list is rebuilt around a finding that stays chosen.
+    /// </summary>
+    public event EventHandler<ValidationIssueViewModel>? IssueChosen;
+
     /// <summary>"n errors, m warnings", or "No issues found."; "x of y shown" while a filter is active.</summary>
     [ObservableProperty]
     public partial string IssueSummary { get; set; }
@@ -550,6 +556,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             return;
         }
+
+        IssueChosen?.Invoke(this, issue);
 
         if (issue.ObjectIndex is { } index)
         {
