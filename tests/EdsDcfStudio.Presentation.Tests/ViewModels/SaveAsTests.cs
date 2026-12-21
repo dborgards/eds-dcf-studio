@@ -407,4 +407,98 @@ public sealed class SaveAsTests : IDisposable
         harness.Document.Document.FilePath.Should().Be(path);
         harness.Document.IsModified.Should().BeFalse();
     }
+
+    // A new device whose first save has written the file and not returned yet.
+    private async Task<(Harness Harness, ScriptedDocuments Documents, Task Saving, TaskCompletionSource Release)> FirstSaveAsync(string fileName, bool fails = false)
+    {
+        var written = new TaskCompletionSource();
+        var release = new TaskCompletionSource();
+        var documents = new ScriptedDocuments
+        {
+            AfterSave = async () =>
+            {
+                written.SetResult();
+                await release.Task;
+                if (fails)
+                {
+                    throw new DeviceDocumentException(DeviceDocumentError.Unwritable, "The disk is full.");
+                }
+            },
+        };
+        var harness = new Harness(saveTo: Target(fileName), documents: documents);
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+
+        Task saving = harness.Main.SaveCommand.ExecuteAsync(null);
+        await written.Task;
+        return (harness, documents, saving, release);
+    }
+
+    private static void Rename(Harness harness, string name)
+    {
+        DeviceFieldViewModel field = harness.Document.ProductNameField;
+        field.BeginEdit();
+        field.EditText = name;
+        field.Commit().Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("device.xdd")]
+    [InlineData("device.eds")]
+    public async Task A_change_made_during_the_first_save_is_not_stranded(string fileName)
+    {
+        (Harness harness, ScriptedDocuments documents, Task saving, TaskCompletionSource release) = await FirstSaveAsync(fileName);
+        Rename(harness, "Renamed meanwhile");
+
+        release.SetResult();
+        await saving;
+
+        DocumentViewModel document = harness.Document;
+        document.IsReadOnly.Should().BeFalse();
+        document.HasUnsavedChanges.Should().BeTrue();
+        document.IsModified.Should().BeTrue();
+        harness.Main.CanSave.Should().BeTrue();
+        harness.Main.SaveAsCommand.CanExecute(null).Should().BeTrue();
+        harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
+
+        documents.AfterSave = null;
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        (await File.ReadAllTextAsync(Target(fileName), TestContext.Current.CancellationToken)).Should().Contain("Renamed meanwhile");
+        document.HasUnsavedChanges.Should().BeFalse();
+        document.IsReadOnly.Should().Be(fileName.EndsWith(".xdd", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Text_typed_during_the_first_save_as_XDD_stays_in_its_box()
+    {
+        (Harness harness, _, Task saving, TaskCompletionSource release) = await FirstSaveAsync("device.xdd");
+        DeviceFieldViewModel field = harness.Document.ProductNameField;
+        field.BeginEdit();
+        field.EditText = "still typing";
+
+        release.SetResult();
+        await saving;
+
+        field.IsEditing.Should().BeTrue();
+        field.EditText.Should().Be("still typing");
+        harness.Document.IsReadOnly.Should().BeFalse();
+        harness.Main.StatusText.Should().Be("Saved device.xdd without what was changed meanwhile. Save again.");
+    }
+
+    [Fact]
+    public async Task A_first_save_that_fails_after_a_change_leaves_the_new_document_editable()
+    {
+        (Harness harness, _, Task saving, TaskCompletionSource release) = await FirstSaveAsync("device.xdd", fails: true);
+        Rename(harness, "Renamed meanwhile");
+
+        release.SetResult();
+        await saving;
+
+        harness.Document.IsNew.Should().BeTrue();
+        harness.Document.IsReadOnly.Should().BeFalse();
+        harness.Main.CanSave.Should().BeTrue();
+        harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
+        Rename(harness, "And again");
+    }
 }

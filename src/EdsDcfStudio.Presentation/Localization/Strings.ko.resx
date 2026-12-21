@@ -334,6 +334,10 @@
     <value>저장하지 않았습니다. {0}이(가) 저장되지 않은 변경 내용이 있는 상태로 열려 있습니다. 먼저 저장하거나 닫거나, 다른 이름을 선택하세요.</value>
     <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
   </data>
+  <data name="Status_SavedWithoutLaterChanges" xml:space="preserve">
+    <value>{0}을(를) 저장했지만 그사이 변경한 내용은 포함되지 않았습니다. 다시 저장하세요.</value>
+    <comment>Status line after the first save of a new device as XDD when it was edited while the file was written, so that the file lacks those edits. {0} = file name.</comment>
+  </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>지난 세션의 파일 {0}개를 열 수 없습니다.</value>
   </data>

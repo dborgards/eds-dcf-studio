@@ -334,6 +334,10 @@
     <value>保存していません: {0} は未保存の変更がある状態で開かれています。先に保存するか閉じるか、別の名前を選んでください。</value>
     <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
   </data>
+  <data name="Status_SavedWithoutLaterChanges" xml:space="preserve">
+    <value>{0} を保存しましたが、保存中の変更は含まれていません。もう一度保存してください。</value>
+    <comment>Status line after the first save of a new device as XDD when it was edited while the file was written, so that the file lacks those edits. {0} = file name.</comment>
+  </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>前回のセッションの {0} 個のファイルを開けませんでした。</value>
   </data>

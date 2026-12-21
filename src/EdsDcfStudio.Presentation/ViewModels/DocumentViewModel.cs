@@ -1202,8 +1202,23 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// The point of the history the written text was made at, taken before the file was written;
     /// the current position when omitted. The user may have gone on editing while the file was written.
     /// </param>
-    internal void Saved(DeviceDocument saved, EditPoint? point = null)
+    /// <returns>
+    /// <see langword="false"/> when the document did not move to the file: the file's format cannot
+    /// be edited once it is opened, and something was changed or typed while it was written. The
+    /// document then stays the new one it was, so that nothing is stranded; the file is behind it.
+    /// </returns>
+    internal bool Saved(DeviceDocument saved, EditPoint? point = null)
     {
+        if (!saved.Format.IsIni() && ((point is { } writtenAt && History.Snapshot() != writtenAt) || HasTypedText))
+        {
+            // The save wrote the file name and date into the model, and findings saw them.
+            _cardFields.Reload();
+            RefreshSections();
+            _pending = null;
+            Validate();
+            return false;
+        }
+
         Document = saved;
         History.IsEditable = saved.Format.IsIni();
         History.MarkClean(point);
@@ -1232,6 +1247,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         _pending = null;
         _saved = null;
         Validate();
+        return true;
     }
 
     /// <summary>Renders the translated parts again after the language changed.</summary>

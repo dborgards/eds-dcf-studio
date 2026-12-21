@@ -807,11 +807,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 Remove(replaced);
             }
 
-            active.Saved(saved, point);
+            string status = active.Saved(saved, point) ? "Status_Saved" : "Status_SavedWithoutLaterChanges";
             OnPropertyChanged(nameof(IsDocumentNew));
             RaiseEditStateChanged();
             Remember(fullPath);
-            SetStatus(l => l.Format("Status_Saved", saved.FileName));
+            SetStatus(l => l.Format(status, saved.FileName));
             SaveSession();
         }
         catch (DeviceDocumentException ex)
