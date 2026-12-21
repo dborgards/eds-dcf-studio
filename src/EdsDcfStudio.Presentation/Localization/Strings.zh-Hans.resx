@@ -879,4 +879,10 @@
   <data name="Source_Stale" xml:space="preserve">
     <value>显示的是已保存的文件。更改会在保存后出现在这里。</value>
   </data>
+  <data name="Problems_ProfileSwitchedOff" xml:space="preserve">
+    <value>设备配置文件 CiA {0} 未检查：检查已在选项中关闭</value>
+  </data>
+  <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
+    <value>未发现问题。设备配置文件 CiA {0} 未检查。</value>
+  </data>
 </root>

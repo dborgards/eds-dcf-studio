@@ -879,4 +879,10 @@
   <data name="Source_Stale" xml:space="preserve">
     <value>Affiche le fichier enregistré. Les modifications apparaissent ici après l’enregistrement.</value>
   </data>
+  <data name="Problems_ProfileSwitchedOff" xml:space="preserve">
+    <value>Le profil d'appareil CiA {0} n'est pas vérifié : la vérification est désactivée dans les options</value>
+  </data>
+  <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
+    <value>Aucun problème détecté. Le profil d'appareil CiA {0} n'a pas été vérifié.</value>
+  </data>
 </root>

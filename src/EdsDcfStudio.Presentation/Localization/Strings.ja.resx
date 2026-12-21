@@ -879,4 +879,10 @@
   <data name="Source_Stale" xml:space="preserve">
     <value>保存済みのファイルを表示しています。変更は保存後に反映されます。</value>
   </data>
+  <data name="Problems_ProfileSwitchedOff" xml:space="preserve">
+    <value>デバイスプロファイル CiA {0} は確認されません。オプションで確認がオフになっています</value>
+  </data>
+  <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
+    <value>問題は見つかりませんでした。デバイスプロファイル CiA {0} は確認されていません。</value>
+  </data>
 </root>
