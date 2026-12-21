@@ -388,13 +388,36 @@ public static class ObjectStructure
     /// <exception cref="InvalidOperationException">The object takes no sub-object; see <see cref="CanAddSubObject"/>.</exception>
     public static StructureChange AddSubObject(DeviceDocument document, CanOpenObject target, string name, ushort dataType)
     {
+        if (!CanAddSubObject(document, target))
+        {
+            throw new InvalidOperationException($"No sub-object can be added to {ObjectDescriptions.Index(target.Index)}.");
+        }
+
+        return AddSubObject(document, target, name, dataType, NextFreeSubIndex(document, target)!.Value);
+    }
+
+    /// <summary>
+    /// Adds a sub-object with access <c>rw</c> at <paramref name="subIndex"/> of an ARRAY or RECORD.
+    /// The sub-indices below it may stay free; <c>SubNumber</c> counts the sub-objects, and sub-index 0
+    /// follows the highest sub-index.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The object takes no sub-object; see <see cref="CanAddSubObject"/>.</exception>
+    /// <exception cref="ArgumentException">The sub-index is not in 01h … FEh or not free.</exception>
+    public static StructureChange AddSubObject(DeviceDocument document, CanOpenObject target, string name, ushort dataType, byte subIndex)
+    {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (!CanAddSubObject(document, target))
         {
             throw new InvalidOperationException($"No sub-object can be added to {ObjectDescriptions.Index(target.Index)}.");
         }
 
-        byte subIndex = NextFreeSubIndex(document, target)!.Value;
+        if (subIndex is 0 or > HighestSubIndex
+            || target.SubObjects.ContainsKey(subIndex)
+            || UnloadedSubIndexes(document, target.Index).Contains(subIndex))
+        {
+            throw new ArgumentException($"Sub-index {subIndex} of {ObjectDescriptions.Index(target.Index)} cannot be used.", nameof(subIndex));
+        }
+
         var added = new CanOpenSubObject
         {
             SubIndex = subIndex,

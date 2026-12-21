@@ -1,4 +1,5 @@
 using System.Globalization;
+using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 
@@ -42,6 +43,28 @@ public enum SubIndexProblem
     UsedByFile,
 }
 
+/// <summary>Why the object named before the colon of an <c>index:sub-index</c> takes no sub-object.</summary>
+public enum TargetProblem
+{
+    /// <summary>Nothing: the object takes sub-objects.</summary>
+    None,
+
+    /// <summary>The text is empty or not a hexadecimal number.</summary>
+    NotAnIndex,
+
+    /// <summary>The number is no 16-bit index.</summary>
+    OutOfRange,
+
+    /// <summary>The object dictionary has no object at the index.</summary>
+    Missing,
+
+    /// <summary>The object is no ARRAY or RECORD.</summary>
+    NoSubObjects,
+
+    /// <summary>The object is stored with <c>CompactSubObj</c>.</summary>
+    Compact,
+}
+
 /// <summary>Checks what the user types to add to the object dictionary. Pure: no UI, no file.</summary>
 public static class StructureInput
 {
@@ -73,7 +96,52 @@ public static class StructureInput
             : (IndexProblem.None, index);
     }
 
-    /// <summary>Checks a sub-index to move a sub-object to: hexadecimal, with or without <c>0x</c>, and free.</summary>
+    /// <summary>
+    /// The two parts of an <c>index:sub-index</c> as typed, split at the first colon;
+    /// <see langword="null"/> for a text without a colon, which names an object only.
+    /// </summary>
+    /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
+    public static (string Index, string SubIndex)? SplitAddress(string? input)
+    {
+        int colon = input?.IndexOf(':', StringComparison.Ordinal) ?? -1;
+        return colon < 0 ? null : (input![..colon], input[(colon + 1)..]);
+    }
+
+    /// <summary>
+    /// Checks the index of an object a sub-object is to be added to: hexadecimal, with or without
+    /// <c>0x</c>, and of an ARRAY or RECORD that is not stored in the compact form. Whether the
+    /// sub-index is free is for <see cref="CheckSubIndex"/>.
+    /// </summary>
+    /// <param name="input">The text before the colon; <see langword="null"/> is empty.</param>
+    /// <param name="document">The document of the object.</param>
+    /// <returns>The problem, the index where the text is one, and the object where there is one.</returns>
+    public static (TargetProblem Problem, ushort Index, CanOpenObject? Target) CheckTarget(string? input, DeviceDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (HexDigits(input) is not { } text)
+        {
+            return (TargetProblem.NotAnIndex, 0, null);
+        }
+
+        if (!ushort.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort index))
+        {
+            return (TargetProblem.OutOfRange, 0, null);
+        }
+
+        if (!document.ObjectDictionary.Objects.TryGetValue(index, out CanOpenObject? target))
+        {
+            return (TargetProblem.Missing, index, null);
+        }
+
+        if (target.ObjectType is not (CanOpenObjectType.Array or CanOpenObjectType.Record))
+        {
+            return (TargetProblem.NoSubObjects, index, target);
+        }
+
+        return (ObjectStructure.IsCompact(target) ? TargetProblem.Compact : TargetProblem.None, index, target);
+    }
+
+    /// <summary>Checks a sub-index for a new or moved sub-object: hexadecimal, with or without <c>0x</c>, and free.</summary>
     /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
     /// <param name="document">The document of the object.</param>
     /// <param name="target">The object the sub-object belongs to.</param>

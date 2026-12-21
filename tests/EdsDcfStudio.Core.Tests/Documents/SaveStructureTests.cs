@@ -114,6 +114,26 @@ public sealed class SaveStructureTests : IDisposable
 
     [Theory]
     [MemberData(nameof(IniNames))]
+    public async Task A_sub_object_added_above_a_gap_is_read_back_and_changes_its_section_and_the_counts(string name)
+    {
+        (DeviceDocument opened, string before) = await Open(name);
+        ObjectStructure.AddSubObject(opened, opened.ObjectDictionary.Objects[0x1018], "Extra", CanOpenDataType.Unsigned32, 0x12).Apply();
+
+        (List<string> removed, List<string> added) = Differences(before, await SaveAndReadBack(opened, name));
+
+        removed.Where(l => l.Length > 0).Select(l => l.Split('=')[0]).Should().BeEquivalentTo(
+            "SubNumber", "DefaultValue", "ModificationDate", "ModificationTime");
+        added.Where(l => l.Length > 0).Select(l => l.TrimEnd()).Should().BeEquivalentTo(
+            "[1018sub12]", "ParameterName=Extra", "ObjectType=0x7", "DataType=0x7", "AccessType=rw", "PDOMapping=0",
+            "SubNumber=4", "DefaultValue=18", DateLine, TimeLine);
+        CanOpenObject identity = (await _service.OpenAsync(opened.FilePath!, TestContext.Current.CancellationToken)).ObjectDictionary.Objects[0x1018];
+        identity.SubNumber.Should().Be(4);
+        identity.SubObjects.Keys.Should().BeEquivalentTo([(byte)0, (byte)1, (byte)2, (byte)0x12]);
+        identity.SubObjects[0x12].ParameterName.Should().Be("Extra");
+    }
+
+    [Theory]
+    [MemberData(nameof(IniNames))]
     public async Task A_duplicate_is_written_with_everything_the_original_says(string name)
     {
         (DeviceDocument opened, string before) = await Open(name);
