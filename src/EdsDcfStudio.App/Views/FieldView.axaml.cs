@@ -48,6 +48,17 @@ public sealed partial class FieldView : UserControl
         {
             _observed.PropertyChanged += OnFieldChanged;
         }
+
+        ClearSelection();
+    }
+
+    // A selection belongs to the text it was made in. The control keeps its start and end when the
+    // text changes, so a double click that opened the editor (and selected a word on the way) would
+    // leave a marked stretch on the new value, and on the next object's value after it.
+    private void ClearSelection()
+    {
+        ValueText.ClearSelection();
+        OtherText.ClearSelection();
     }
 
     // Enter or F2 on the value, or on the pencil, opens the text box.
@@ -64,6 +75,11 @@ public sealed partial class FieldView : UserControl
 
     private void OnFieldChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(EditableFieldViewModel.IsEditing) or nameof(EditableFieldViewModel.Text) or nameof(EditableFieldViewModel.Other))
+        {
+            ClearSelection();
+        }
+
         if (e.PropertyName == nameof(EditableFieldViewModel.IsEditing) && ViewModel is { IsEditing: true })
         {
             // The text box exists in the layout only after this change has been handled.
