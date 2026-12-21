@@ -237,7 +237,8 @@ the one with the line is kept. The raw-text validator also checks the device pro
 duplicate key it ignored); both are options, on by default, offered in a flyout behind the options
 button at the right of the panel's header and in the command palette, and stored with the settings.
 The header names the profile the file declares in a small chip ("CiA 401") while profile checking is
-on; for a profile EdsDcfNet has no rules for (CiA 410, say) the chip is muted and its tooltip says so. A
+on; for a profile EdsDcfNet has no rules for (CiA 410, say) the chip is muted and its tooltip says so. An XDD or
+XDC has no chip: the profile rules run on EDS and DCF text only. A
 change of an option validates the open documents again. Each row shows a severity mark, the rule code in the monospaced face
 (when the rule has one), the location — the object's address such as `0x1018:01`, else the path or
 `[Section] key` — the line number when there is one, and the message. Without grouping the list is

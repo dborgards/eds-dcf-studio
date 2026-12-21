@@ -180,8 +180,9 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             IncludeProfileValidation = options.CheckProfile,
             IncludeReaderDiagnostics = options.IncludeReaderDiagnostics,
         };
-        // From the text, not from the model: the text is what the library checks.
-        bool profileHasRules = DeviceProfiles.GetDeviceProfile(sourceText) is { } profile && DeviceProfiles.IsChecked(profile);
+        // From the model, which was read from this text: the reader decides what a file with a
+        // commented section header or a duplicate entry declares, and the panel's chip asks it too.
+        bool profileHasRules = DeviceProfiles.GetDeviceProfile(document) is { } profile && DeviceProfiles.IsChecked(profile);
         try
         {
             return [.. CanOpenIniValidator.ValidateString(sourceText, format, document.FileName, validatorOptions, CancellationToken.None)

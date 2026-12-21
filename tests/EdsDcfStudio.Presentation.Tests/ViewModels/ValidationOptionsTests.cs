@@ -1,3 +1,4 @@
+using EdsDcfNet;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Settings;
@@ -162,6 +163,28 @@ public sealed class ValidationOptionsTests
         document.ProfileText.Should().Be(text);
         document.ProfileTooltip.Should().Be(tooltip);
         document.IsProfileUnchecked.Should().Be(muted);
+    }
+
+    [Fact]
+    public async Task There_is_no_chip_for_an_xml_file_because_its_profile_is_not_checked()
+    {
+        var harness = new Harness();
+        var service = new DeviceDocumentService();
+        string path = Path.Join(Path.GetTempPath(), $"studio-{Guid.NewGuid():N}.xdd");
+        try
+        {
+            await CanOpenFile.Xdd.WriteFileAsync(Template("cia401").DataSheet!, path, TestContext.Current.CancellationToken);
+            DeviceDocument device = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            DeviceProfiles.GetDeviceProfile(device).Should().Be(401, "the file does declare a profile");
+
+            var document = new DocumentViewModel(device, service, harness.Localizer, harness.Clipboard, SourceValidationOptions.All);
+
+            document.ShowProfileChip.Should().BeFalse();
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Fact]
