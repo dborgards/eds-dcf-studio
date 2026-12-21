@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -45,9 +46,13 @@ public sealed class FileOverviewTests
         ValueOf(file, "EDS version").Should().Be("4.0");
         ValueOf(file, "Description").Should().Be("Device with optional sections");
         ValueOf(file, "Created by").Should().Be("Test Author");
-        ValueOf(file, "Created").Should().Contain("01-05-2026").And.Contain("09:15AM");
+        ValueOf(file, "Created").Should().Be(FileInfoDate.Display("01-05-2026", "09:15AM", harness.Localizer.Culture)).And.StartWith("1/5/2026");
         ValueOf(file, "Modified by").Should().Be("Test Editor");
         file.Rows.Select(r => r.Label).Should().NotContain("Based on", "the file has no LastEDS");
+
+        // The language decides how a date is written; the file keeps CiA 306's format.
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
+        harness.Document.Sections[0].Rows.Single(r => r.Label == "Erstellt").Value.Should().Be("05.01.2026 09:15");
     }
 
     [Fact]

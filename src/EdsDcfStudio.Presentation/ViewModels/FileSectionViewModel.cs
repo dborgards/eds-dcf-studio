@@ -98,12 +98,13 @@ public sealed partial class FileRowViewModel : ObservableObject
     /// A row with a translated label whose value is read whenever the row is rendered, and that
     /// is hidden while the value is empty: a save can bring the value without the card being rebuilt.
     /// </summary>
-    public static FileRowViewModel Optional(string labelKey, Func<string?> value, bool isProtocolValue = false)
+    public static FileRowViewModel Optional(string labelKey, Func<ILocalizer, string?> value, ILocalizer localizer, bool isProtocolValue = false)
     {
         ArgumentNullException.ThrowIfNull(value);
-        FileRowViewModel row = Text(labelKey, _ => value() ?? string.Empty, isProtocolValue);
+        ArgumentNullException.ThrowIfNull(localizer);
+        FileRowViewModel row = Text(labelKey, l => value(l) ?? string.Empty, isProtocolValue);
         row._hidesWhenEmpty = true;
-        row.IsVisible = !string.IsNullOrWhiteSpace(value());
+        row.IsVisible = !string.IsNullOrWhiteSpace(value(localizer));
         return row;
     }
 
