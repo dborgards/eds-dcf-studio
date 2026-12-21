@@ -4,15 +4,14 @@
              xmlns:l="using:EdsDcfStudio.App.Localization"
              x:Class="EdsDcfStudio.App.Views.StructureFormView"
              x:DataType="vm:StructureFormViewModel">
-  <!-- What a new object, sub-object or duplicate needs. Enter confirms, Esc closes the form. -->
+  <!-- What a new object, sub-object, duplicate or move needs. Enter confirms, Esc closes the form. -->
   <Border Classes="card" Margin="12,0,12,12">
     <StackPanel Spacing="8">
       <TextBlock Name="FormTitle" Classes="heading" TextWrapping="Wrap" Text="{Binding Title}" />
       <StackPanel Spacing="4" IsVisible="{Binding ShowIndex}">
-        <TextBlock Classes="label" Text="{l:Tr Detail_Index}" IsVisible="{Binding !IsDuplicate}" />
-        <TextBlock Classes="label" Text="{l:Tr Form_NewIndex}" IsVisible="{Binding IsDuplicate}" />
-        <TextBox Name="IndexBox" Classes="mono" Text="{Binding IndexText}" PlaceholderText="{l:Tr Form_IndexPlaceholder}"
-                 AutomationProperties.Name="{l:Tr Detail_Index}" />
+        <TextBlock Name="IndexLabel" Classes="label" Text="{Binding IndexLabel}" />
+        <TextBox Name="IndexBox" Classes="mono" Text="{Binding IndexText}" PlaceholderText="{Binding IndexPlaceholder}"
+                 AutomationProperties.Name="{Binding IndexLabel}" />
       </StackPanel>
       <StackPanel Spacing="4" IsVisible="{Binding ShowName}">
         <TextBlock Classes="label" Text="{l:Tr Detail_Name}" />
@@ -33,12 +32,7 @@
                  Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
       <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
         <Button Name="FormCancelButton" Classes="command quiet" Command="{Binding CancelCommand}" Content="{l:Tr Common_Cancel}" />
-        <Button Name="FormSubmitButton" Classes="command accent" Command="{Binding SubmitCommand}">
-          <Panel>
-            <TextBlock Text="{l:Tr Form_Add}" IsVisible="{Binding !IsDuplicate}" />
-            <TextBlock Text="{l:Tr Form_DuplicateButton}" IsVisible="{Binding IsDuplicate}" />
-          </Panel>
-        </Button>
+        <Button Name="FormSubmitButton" Classes="command accent" Command="{Binding SubmitCommand}" Content="{Binding SubmitText}" />
       </StackPanel>
     </StackPanel>
   </Border>

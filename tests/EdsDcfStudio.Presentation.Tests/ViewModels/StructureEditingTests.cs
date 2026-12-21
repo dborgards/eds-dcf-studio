@@ -2,7 +2,7 @@ using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
 
-/// <summary>Adding, duplicating and removing objects and sub-objects, with undo and redo.</summary>
+/// <summary>Adding, duplicating, moving and removing objects and sub-objects, with undo and redo.</summary>
 public sealed class StructureEditingTests : IDisposable
 {
     private readonly TempFiles _files = new();
@@ -361,6 +361,232 @@ public sealed class StructureEditingTests : IDisposable
     }
 
     [Fact]
+    public async Task Moving_an_object_selects_it_at_the_new_index_and_undo_at_the_old_one()
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel original = Select(harness, 0x1017);
+        int count = harness.Document.ObjectCount;
+
+        harness.Main.MoveEntryCommand.Execute(null);
+        StructureFormViewModel form = harness.Document.StructureForm!;
+        form.Title.Should().Be("Move 0x1017");
+        form.IndexLabel.Should().Be("New index");
+        form.SubmitText.Should().Be("Move");
+        form.ShowIndex.Should().BeTrue();
+        (form.ShowName || form.ShowObjectType || form.ShowDataType).Should().BeFalse();
+        form.IndexText = "0x2017";
+        form.SubmitCommand.Execute(null);
+
+        harness.Document.StructureForm.Should().BeNull();
+        ObjectEntryViewModel moved = harness.Document.SelectedEntry!;
+        moved.FullAddress.Should().Be("0x2017");
+        moved.Name.Should().Be(original.Name);
+        harness.Document.ObjectCount.Should().Be(count);
+        TreeObjects(harness).Should().Contain("0x2017").And.NotContain("0x1017");
+        harness.Main.UndoText.Should().Be("Undo: Move 0x1017 to 0x2017");
+
+        harness.Document.Undo();
+
+        harness.Document.SelectedEntry.Should().BeSameAs(original);
+        TreeObjects(harness).Should().Contain("0x1017").And.NotContain("0x2017");
+        harness.Document.IsModified.Should().BeFalse();
+
+        harness.Document.Redo();
+
+        harness.Document.SelectedEntry.Should().BeSameAs(moved);
+    }
+
+    [Fact]
+    public async Task Value_edits_before_and_after_a_move_stay_undoable()
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel original = Select(harness, 0x1017);
+        Edit(original, "5");
+        original.MoveCommand.Execute(null);
+        harness.Document.StructureForm!.IndexText = "2017";
+        harness.Document.StructureForm.SubmitCommand.Execute(null);
+        ObjectEntryViewModel moved = harness.Document.SelectedEntry!;
+        Edit(moved, "7");
+
+        harness.Document.Undo();
+        harness.Document.Undo();
+        harness.Document.Undo();
+
+        harness.Document.SelectedEntry.Should().BeSameAs(original);
+        original.DefaultValue.Should().Be("0");
+
+        harness.Document.Redo();
+        harness.Document.Redo();
+        harness.Document.Redo();
+
+        harness.Document.SelectedEntry.Should().BeSameAs(moved);
+        moved.DefaultValue.Should().Be("7");
+    }
+
+    [Theory]
+    [InlineData("", "Enter a hexadecimal index, for example 2000 or 0x2000.")]
+    [InlineData("FFF", "The index must be from 0x1000 to 0xFFFF.")]
+    [InlineData("1017", "There is an object at this index already.")]
+    public async Task An_index_an_object_cannot_move_to_keeps_the_form_open(string index, string message)
+    {
+        Harness harness = await OpenAsync();
+        Select(harness, 0x1017);
+        harness.Main.MoveEntryCommand.Execute(null);
+        StructureFormViewModel form = harness.Document.StructureForm!;
+        form.IndexText = index;
+
+        form.SubmitCommand.Execute(null);
+
+        harness.Document.StructureForm.Should().BeSameAs(form);
+        form.ErrorText.Should().Be(message);
+        harness.Document.History.CanUndo.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData((ushort)0x1000, null)]
+    [InlineData((ushort)0x1001, null)]
+    [InlineData((ushort)0x1018, null)]
+    [InlineData((ushort)0x1018, (byte)0)]
+    public async Task The_mandatory_objects_and_sub_index_0_are_not_offered_a_move(ushort index, byte? subIndex)
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel entry = Select(harness, index, subIndex);
+
+        entry.CanMove.Should().BeFalse();
+        harness.Main.MoveEntryCommand.CanExecute(null).Should().BeFalse();
+        harness.Document.Run(StructureAction.Move);
+        harness.Document.StructureForm.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Moving_a_sub_object_selects_it_at_the_new_sub_index()
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel one = Select(harness, 0x1018, 1);
+
+        harness.Main.MoveEntryCommand.Execute(null);
+        StructureFormViewModel form = harness.Document.StructureForm!;
+        form.Title.Should().Be("Move sub-object 0x1018:01");
+        form.IndexLabel.Should().Be("New sub-index");
+        form.IndexPlaceholder.Should().Be("Hexadecimal, 01 to FE");
+        form.IndexText = "2";
+        form.SubmitCommand.Execute(null);
+        form.ErrorText.Should().Be("There is a sub-object at this sub-index already.");
+        harness.Localizer.SetLanguage("de");
+        form.IndexLabel.Should().Be("Neuer Subindex");
+        form.SubmitText.Should().Be("Verschieben");
+        harness.Localizer.SetLanguage("en");
+        form.IndexText = "FF";
+        form.SubmitCommand.Execute(null);
+        form.ErrorText.Should().Be("The sub-index must be from 0x01 to 0xFE.");
+        form.IndexText = "0A";
+        form.SubmitCommand.Execute(null);
+
+        Selected(harness).Should().Be("0x1018:0A");
+        ObjectEntryViewModel moved = harness.Document.SelectedEntry!;
+        moved.Name.Should().Be(one.Name);
+        moved.Parent!.Children.OfType<ObjectEntryViewModel>().Select(e => e.SubIndex).Should().Equal((byte)0, (byte)2, (byte)10);
+        moved.Parent.Children.OfType<ObjectEntryViewModel>().First().DefaultValue.Should().Be("10");
+        harness.Main.UndoText.Should().Be("Undo: Move sub-object 0x1018:01 to 0x1018:0A");
+
+        harness.Document.Undo();
+
+        harness.Document.SelectedEntry.Should().BeSameAs(one);
+        harness.Document.IsModified.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Duplicating_a_sub_object_needs_no_form_and_selects_the_copy()
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel one = Select(harness, 0x1018, 1);
+        one.CanDuplicate.Should().BeTrue();
+
+        harness.Main.DuplicateObjectCommand.Execute(null);
+
+        harness.Document.StructureForm.Should().BeNull();
+        Selected(harness).Should().Be("0x1018:03");
+        ObjectEntryViewModel copy = harness.Document.SelectedEntry!;
+        copy.Name.Should().Be(one.Name);
+        copy.DefaultValue.Should().Be(one.DefaultValue);
+        copy.Access.Should().Be(one.Access);
+        harness.Main.UndoText.Should().Be("Undo: Duplicate sub-object 0x1018:01 to 0x1018:03");
+
+        harness.Document.Undo();
+
+        harness.Document.SelectedEntry.Should().BeSameAs(one);
+        harness.Document.Entries.Should().NotContain(copy);
+        harness.Document.IsModified.Should().BeFalse();
+
+        harness.Document.Redo();
+
+        harness.Document.SelectedEntry.Should().BeSameAs(copy);
+    }
+
+    [Fact]
+    public async Task Sub_index_0_is_not_offered_a_duplicate()
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel zero = Select(harness, 0x1018, 0);
+
+        zero.CanDuplicate.Should().BeFalse();
+        harness.Main.DuplicateObjectCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(StructureAction.Move, (byte)1)]
+    [InlineData(StructureAction.Duplicate, (byte)1)]
+    [InlineData(StructureAction.Move, null)]
+    public async Task Typed_text_is_applied_before_a_move_or_duplicate_and_invalid_text_stops_it(StructureAction action, byte? subIndex)
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel entry = Select(harness, subIndex is null ? (ushort)0x1017 : (ushort)0x1018, subIndex);
+        entry.DefaultValueField.BeginEdit();
+        entry.DefaultValueField.EditText = "not a number";
+
+        harness.Document.Run(action);
+
+        harness.Document.StructureForm.Should().BeNull();
+        harness.Document.History.CanUndo.Should().BeFalse();
+        entry.DefaultValueField.HasError.Should().BeTrue();
+
+        entry.DefaultValueField.EditText = "7";
+        harness.Document.Run(action);
+        if (harness.Document.StructureForm is { } form)
+        {
+            form.IndexText = subIndex is null ? "2017" : "5";
+            form.SubmitCommand.Execute(null);
+        }
+
+        harness.Document.History.Position.Should().Be(2, "the value and the change of the structure");
+        harness.Document.SelectedEntry!.DefaultValue.Should().Be("7");
+    }
+
+    [Fact]
+    public async Task The_palette_offers_a_move_where_the_selection_allows_it()
+    {
+        Harness harness = await OpenAsync();
+        Select(harness, 0x1018);
+        harness.Main.Palette.Open();
+        harness.Main.Palette.Query = "Move";
+        harness.Main.Palette.Results.Select(r => r.Title).Should().NotContain("Move…");
+
+        Select(harness, 0x1017);
+        harness.Main.Palette.Open();
+        harness.Main.Palette.Query = "Move";
+        harness.Main.Palette.Run(harness.Main.Palette.Results.Single(r => r.Title == "Move…"));
+
+        harness.Document.StructureForm!.Title.Should().Be("Move 0x1017");
+    }
+
+    private static void Edit(ObjectEntryViewModel entry, string text)
+    {
+        entry.DefaultValueField.BeginEdit();
+        entry.DefaultValueField.EditText = text;
+        entry.DefaultValueField.Commit();
+    }
+
+    [Fact]
     public async Task Added_and_removed_objects_are_saved_and_read_again()
     {
         Harness harness = await OpenAsync();
@@ -404,10 +630,11 @@ public sealed class StructureEditingTests : IDisposable
         ObjectEntryViewModel entry = Select(harness, 0x1018);
 
         harness.Document.CanAddObject.Should().BeFalse();
-        (entry.ShowStructureActions || entry.CanAddSubObject || entry.CanDuplicate || entry.CanRemove).Should().BeFalse();
+        (entry.ShowStructureActions || entry.CanAddSubObject || entry.CanDuplicate || entry.CanMove || entry.CanRemove).Should().BeFalse();
         harness.Main.AddObjectCommand.CanExecute(null).Should().BeFalse();
         harness.Main.AddSubObjectCommand.CanExecute(null).Should().BeFalse();
         harness.Main.DuplicateObjectCommand.CanExecute(null).Should().BeFalse();
+        harness.Main.MoveEntryCommand.CanExecute(null).Should().BeFalse();
         harness.Main.RemoveEntryCommand.CanExecute(null).Should().BeFalse();
 
         harness.Document.BeginAddObject();

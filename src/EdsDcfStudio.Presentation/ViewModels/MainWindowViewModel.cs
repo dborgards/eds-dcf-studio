@@ -872,9 +872,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanAddSubObject))]
     private void AddSubObject() => ActiveDocument?.Run(StructureAction.AddSubObject);
 
-    /// <summary>Opens the form that copies the selected object to another index.</summary>
+    /// <summary>Opens the form that copies the selected object to another index; a sub-object is copied at once.</summary>
     [RelayCommand(CanExecute = nameof(CanDuplicateObject))]
     private void DuplicateObject() => ActiveDocument?.Run(StructureAction.Duplicate);
+
+    /// <summary>Opens the form that moves the selected object or sub-object.</summary>
+    [RelayCommand(CanExecute = nameof(CanMoveEntry))]
+    private void MoveEntry() => ActiveDocument?.Run(StructureAction.Move);
 
     /// <summary>Removes the selected object or sub-object; it can be taken back with Undo.</summary>
     [RelayCommand(CanExecute = nameof(CanRemoveEntry))]
@@ -886,6 +890,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private bool CanDuplicateObject() => Allowed(StructureAction.Duplicate);
 
+    private bool CanMoveEntry() => Allowed(StructureAction.Move);
+
     private bool CanRemoveEntry() => Allowed(StructureAction.Remove);
 
     private bool Allowed(StructureAction action)
@@ -896,6 +902,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         AddObjectCommand.NotifyCanExecuteChanged();
         AddSubObjectCommand.NotifyCanExecuteChanged();
         DuplicateObjectCommand.NotifyCanExecuteChanged();
+        MoveEntryCommand.NotifyCanExecuteChanged();
         RemoveEntryCommand.NotifyCanExecuteChanged();
     }
 
@@ -1332,6 +1339,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_AddObject"], () => document?.BeginAddObject(), () => document is { CanAddObject: true }),
             new(l => l["Action_AddSubObject"], () => document?.Run(StructureAction.AddSubObject), () => document?.Allows(entry, StructureAction.AddSubObject) == true),
             new(l => l["Action_Duplicate"], () => document?.Run(StructureAction.Duplicate), () => document?.Allows(entry, StructureAction.Duplicate) == true),
+            new(l => l["Action_Move"], () => document?.Run(StructureAction.Move), () => document?.Allows(entry, StructureAction.Move) == true),
             new(l => l["Action_Remove"], () => document?.Run(StructureAction.Remove), () => document?.Allows(entry, StructureAction.Remove) == true, ShortcutText.Remove()),
             new(l => l["Palette_CloseDocument"], () => CloseDocumentCommand.Execute(null), () => CloseDocumentCommand.CanExecute(null), ShortcutText.Command("W")),
             new(l => l["Action_Validate"], () => document?.Validate(), () => document is not null),

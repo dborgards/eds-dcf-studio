@@ -193,11 +193,15 @@ device type, object 1000h (`DeviceProfiles`).
 
 - [ ] Add, duplicate, move and remove objects and sub-objects; the `MandatoryObjects`,
       `OptionalObjects` and `ManufacturerObjects` lists follow automatically. *Done:* add,
-      duplicate and remove objects, add and remove sub-objects, with undo and lossless save of an
-      opened EDS or DCF; the lists, `SubNumber` and sub-index 0 follow
-      ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* move (an object
-      or sub-object to another index); duplicating a single sub-object; adding or removing
-      sub-objects of an object stored with `CompactSubObj`
+      duplicate, move and remove objects, and the same for sub-objects (a sub-object is moved to
+      another sub-index of its object, and duplicated to the next free one), with undo and lossless
+      save of an opened EDS or DCF; the lists, `SubNumber` and sub-index 0 follow
+      ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* adding,
+      duplicating, moving or removing sub-objects of an object stored with `CompactSubObj`; moving an
+      object for whose index the file has sections that EdsDcfNet keeps as text (other than plain
+      object links); comment lines inside a moved section are not carried to its new place; PDO
+      mappings and object links that name a moved index are not updated. 1000h, 1001h and 1018h
+      cannot be moved, on purpose
 - [ ] Change the object type and the data type of an object, and its remaining attributes
       (`ObjFlags`, denotation, …): sub-objects appear or go with the object type, and default
       value and limits must fit the new data type. *Done:* the data type of a VAR, of the elements

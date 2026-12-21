@@ -371,4 +371,269 @@ public sealed class ObjectStructureTests
             }
         }
     }
+
+    [Theory]
+    [InlineData((ushort)0x6000, (ushort)0x2001, "ManufacturerObjects")]
+    [InlineData((ushort)0x2000, (ushort)0x6001, "OptionalObjects")]
+    [InlineData((ushort)0x1017, (ushort)0x1019, "OptionalObjects")]
+    public async Task A_moved_object_is_listed_where_its_new_index_belongs(ushort from, ushort to, string listName)
+    {
+        DeviceDocument document = await Open();
+        ObjectDictionary dictionary = document.ObjectDictionary;
+        CanOpenObject original = dictionary.Objects[from];
+        ushort[] mandatory = [.. dictionary.MandatoryObjects];
+        ushort[] optional = [.. dictionary.OptionalObjects];
+        ushort[] manufacturer = [.. dictionary.ManufacturerObjects];
+        StructureChange change = ObjectStructure.MoveObject(document, from, to);
+
+        change.Apply();
+
+        change.Index.Should().Be(to);
+        change.SubIndex.Should().BeNull();
+        dictionary.Objects.Should().NotContainKey(from);
+        CanOpenObject moved = dictionary.Objects[to];
+        moved.Index.Should().Be(to);
+        moved.ParameterName.Should().Be(original.ParameterName);
+        moved.DefaultValue.Should().Be(original.DefaultValue);
+        original.Index.Should().Be(from, "the original is kept as it was for the revert");
+        List<ushort> list = listName == "ManufacturerObjects" ? dictionary.ManufacturerObjects : dictionary.OptionalObjects;
+        list.Should().EndWith(to);
+        dictionary.MandatoryObjects.Concat(dictionary.OptionalObjects).Concat(dictionary.ManufacturerObjects)
+            .Should().NotContain(from).And.ContainSingle(i => i == to);
+
+        change.Revert();
+
+        dictionary.Objects[from].Should().BeSameAs(original);
+        dictionary.Objects.Should().NotContainKey(to);
+        dictionary.MandatoryObjects.Should().Equal(mandatory);
+        dictionary.OptionalObjects.Should().Equal(optional);
+        dictionary.ManufacturerObjects.Should().Equal(manufacturer);
+
+        change.Apply();
+
+        dictionary.Objects[to].Should().BeSameAs(moved, "later changes of a history hold on to it");
+    }
+
+    [Theory]
+    [InlineData((ushort)0x1000)]
+    [InlineData((ushort)0x1001)]
+    [InlineData((ushort)0x1018)]
+    [InlineData((ushort)0x2FFF)]
+    public async Task The_mandatory_objects_and_an_index_without_an_object_cannot_be_moved(ushort index)
+    {
+        DeviceDocument document = await Open();
+
+        ObjectStructure.CanMoveObject(document, index).Should().BeFalse();
+        Action move = () => ObjectStructure.MoveObject(document, index, 0x2002);
+        move.Should().Throw<InvalidOperationException>();
+    }
+
+    [Theory]
+    [InlineData((ushort)0x6000)]
+    [InlineData((ushort)0x2000)]
+    [InlineData((ushort)0x0FFF)]
+    [InlineData((ushort)0x2200)]
+    public async Task An_object_is_not_moved_to_a_taken_or_unusable_index(ushort to)
+    {
+        DeviceDocument document = await Open();
+        document.DataSheet!.AdditionalSections["2200sub1"] = [];
+
+        Action move = () => ObjectStructure.MoveObject(document, 0x2000, to);
+
+        move.Should().Throw<ArgumentException>();
+        document.ObjectDictionary.Objects.Should().ContainKey(0x2000);
+    }
+
+    [Theory]
+    [InlineData("2000Name", "NrOfEntries", "0")]
+    [InlineData("2000Value", "NrOfEntries", "0")]
+    [InlineData("2000Denotation", "NrOfEntries", "0")]
+    [InlineData("2000sub1", "ParameterName", "stray")]
+    [InlineData("2000ObjectLinks", "Vendor", "x")]
+    [InlineData("2000ObjectLinks", "1", "0x1017")]
+    public async Task An_object_with_sections_that_would_not_go_with_it_cannot_be_moved(string section, string key, string value)
+    {
+        DeviceDocument document = await Open();
+        ObjectStructure.CanMoveObject(document, 0x2000).Should().BeTrue();
+
+        document.DataSheet!.AdditionalSections[section] = new Dictionary<string, string> { [key] = value };
+
+        ObjectStructure.CanMoveObject(document, 0x2000).Should().BeFalse();
+        Action move = () => ObjectStructure.MoveObject(document, 0x2000, 0x2001);
+        move.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public async Task The_object_links_section_of_a_moved_object_leaves_with_it_and_comes_back()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject linked = document.ObjectDictionary.Objects[0x2000];
+        linked.ObjectLinks.Add(0x1017);
+        var section = new Dictionary<string, string> { ["ObjectLinks"] = "1", ["1"] = "0x1017" };
+        document.DataSheet!.AdditionalSections["2000ObjectLinks"] = section;
+        StructureChange change = ObjectStructure.MoveObject(document, 0x2000, 0x2001);
+
+        change.Apply();
+
+        document.DataSheet.AdditionalSections.Should().NotContainKey("2000ObjectLinks");
+        document.ObjectDictionary.Objects[0x2001].ObjectLinks.Should().Equal((ushort)0x1017);
+
+        change.Revert();
+
+        document.DataSheet.AdditionalSections["2000ObjectLinks"].Should().BeSameAs(section);
+    }
+
+    [Theory]
+    [InlineData((byte)2, (byte)5, "2", "5")]
+    [InlineData((byte)2, (byte)0xFE, "0x02", "0xFE")]
+    [InlineData((byte)1, (byte)5, "2", "5")]
+    [InlineData((byte)1, (byte)5, "7", "7")]
+    public async Task A_moved_sub_object_keeps_the_count_and_sub_index_0_follows(byte from, byte to, string before, string after)
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+        identity.SubObjects[0].DefaultValue = before;
+        CanOpenSubObject original = identity.SubObjects[from];
+        StructureChange change = ObjectStructure.MoveSubObject(document, identity, from, to);
+
+        change.Apply();
+
+        change.SubIndex.Should().Be(to);
+        identity.SubObjects.Keys.Order().Should().Equal((byte)0, (byte)(from == 1 ? 2 : 1), to);
+        CanOpenSubObject moved = identity.SubObjects[to];
+        moved.SubIndex.Should().Be(to);
+        moved.ParameterName.Should().Be(original.ParameterName);
+        moved.DefaultValue.Should().Be(original.DefaultValue);
+        identity.SubNumber.Should().Be(3);
+        identity.SubObjects[0].DefaultValue.Should().Be(after);
+
+        change.Revert();
+
+        identity.SubObjects[from].Should().BeSameAs(original);
+        original.SubIndex.Should().Be(from);
+        identity.SubObjects.Should().NotContainKey(to);
+        identity.SubNumber.Should().Be(3);
+        identity.SubObjects[0].DefaultValue.Should().Be(before);
+    }
+
+    [Fact]
+    public async Task A_move_leaves_SubNumber_as_the_file_has_it()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+        identity.SubNumber = 9;
+
+        ObjectStructure.MoveSubObject(document, identity, 1, 5).Apply();
+
+        identity.SubNumber.Should().Be(9);
+    }
+
+    [Theory]
+    [InlineData((byte)0)]
+    [InlineData((byte)3)]
+    [InlineData((byte)0xFF)]
+    public async Task Sub_index_0_FFh_and_a_missing_sub_object_are_neither_moved_nor_duplicated(byte subIndex)
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+        if (subIndex != 3)
+        {
+            identity.SubObjects[subIndex] = new CanOpenSubObject { SubIndex = subIndex };
+        }
+
+        ObjectStructure.CanMoveSubObject(document, identity, subIndex).Should().BeFalse();
+        ObjectStructure.CanDuplicateSubObject(document, identity, subIndex).Should().BeFalse();
+        Action move = () => ObjectStructure.MoveSubObject(document, identity, subIndex, 5);
+        Action duplicate = () => ObjectStructure.DuplicateSubObject(document, identity, subIndex);
+        move.Should().Throw<InvalidOperationException>();
+        duplicate.Should().Throw<InvalidOperationException>();
+    }
+
+    [Theory]
+    [InlineData((byte)0)]
+    [InlineData((byte)1)]
+    [InlineData((byte)2)]
+    [InlineData((byte)4)]
+    [InlineData((byte)0xFF)]
+    public async Task A_sub_object_is_not_moved_to_a_taken_or_unusable_sub_index(byte to)
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+        document.DataSheet!.AdditionalSections["1018sub4"] = [];
+
+        Action move = () => ObjectStructure.MoveSubObject(document, identity, 1, to);
+
+        move.Should().Throw<ArgumentException>();
+        identity.SubObjects.Keys.Should().BeEquivalentTo([(byte)0, (byte)1, (byte)2]);
+    }
+
+    [Fact]
+    public async Task The_sub_objects_of_a_compact_object_are_neither_moved_nor_duplicated()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+        identity.CompactSubObj = 2;
+
+        ObjectStructure.CanMoveSubObject(document, identity, 1).Should().BeFalse();
+        ObjectStructure.CanDuplicateSubObject(document, identity, 1).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_compact_object_can_be_moved_as_a_whole()
+    {
+        DeviceDocument document = await Open();
+        document.ObjectDictionary.Objects[0x2000].CompactSubObj = 2;
+
+        ObjectStructure.CanMoveObject(document, 0x2000).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_duplicated_sub_object_goes_to_the_next_free_sub_index_with_the_same_attributes()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+        CanOpenSubObject original = identity.SubObjects[1];
+        StructureChange change = ObjectStructure.DuplicateSubObject(document, identity, 1);
+
+        change.Apply();
+
+        change.SubIndex.Should().Be(3);
+        CanOpenSubObject copy = identity.SubObjects[3];
+        copy.Should().NotBeSameAs(original);
+        copy.Should().BeEquivalentTo(original, o => o.Excluding(s => s.SubIndex));
+        copy.SubIndex.Should().Be(3);
+        identity.SubNumber.Should().Be(4);
+        identity.SubObjects[0].DefaultValue.Should().Be("3");
+
+        change.Revert();
+
+        identity.SubObjects.Should().NotContainKey(3);
+        identity.SubNumber.Should().Be(3);
+        identity.SubObjects[0].DefaultValue.Should().Be("2");
+
+        change.Apply();
+
+        identity.SubObjects[3].Should().BeSameAs(copy);
+    }
+
+    [Theory]
+    [InlineData("5", SubIndexProblem.None, 5)]
+    [InlineData(" 0x0a ", SubIndexProblem.None, 10)]
+    [InlineData("FE", SubIndexProblem.None, 0xFE)]
+    [InlineData("", SubIndexProblem.NotASubIndex, 0)]
+    [InlineData("-1", SubIndexProblem.NotASubIndex, 0)]
+    [InlineData("g", SubIndexProblem.NotASubIndex, 0)]
+    [InlineData("0", SubIndexProblem.OutOfRange, 0)]
+    [InlineData("FF", SubIndexProblem.OutOfRange, 0)]
+    [InlineData("100", SubIndexProblem.OutOfRange, 0)]
+    [InlineData("2", SubIndexProblem.Exists, 0)]
+    [InlineData("4", SubIndexProblem.UsedByFile, 0)]
+    public async Task A_sub_index_is_hexadecimal_in_range_and_free(string input, SubIndexProblem problem, int subIndex)
+    {
+        DeviceDocument document = await Open();
+        document.DataSheet!.AdditionalSections["1018sub04"] = [];
+
+        StructureInput.CheckSubIndex(input, document, document.ObjectDictionary.Objects[0x1018])
+            .Should().Be((problem, (byte)subIndex));
+    }
 }

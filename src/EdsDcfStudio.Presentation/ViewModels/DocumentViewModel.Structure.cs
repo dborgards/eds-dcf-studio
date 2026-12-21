@@ -6,7 +6,7 @@ using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
-/// <content>Adding, duplicating, removing and retyping objects and sub-objects.</content>
+/// <content>Adding, duplicating, moving, removing and retyping objects and sub-objects.</content>
 public sealed partial class DocumentViewModel
 {
     private readonly ObjectEntryContext _entryContext;
@@ -16,7 +16,7 @@ public sealed partial class DocumentViewModel
     private readonly Dictionary<CanOpenObject, ObjectEntryViewModel> _objectEntries = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>
-    /// The form that asks for what a new object, sub-object or duplicate needs;
+    /// The form that asks for what a new object, sub-object, duplicate or move needs;
     /// <see langword="null"/> while none is open.
     /// </summary>
     [ObservableProperty]
@@ -29,7 +29,7 @@ public sealed partial class DocumentViewModel
     /// <summary>Whether objects can be added: the document can be edited.</summary>
     public bool CanAddObject => History.IsEditable;
 
-    /// <summary>Whether <paramref name="entry"/> can be given a sub-object, duplicated or removed.</summary>
+    /// <summary>Whether <paramref name="entry"/> can be given a sub-object, duplicated, moved or removed.</summary>
     public bool Allows(ObjectEntryViewModel? entry, StructureAction action)
     {
         if (entry is null || !History.IsEditable)
@@ -40,12 +40,15 @@ public sealed partial class DocumentViewModel
         return action switch
         {
             StructureAction.AddSubObject => ObjectStructure.CanAddSubObject(Document, entry.Model),
-            StructureAction.Duplicate => !entry.IsSubObject,
+            StructureAction.Duplicate => entry.SubIndex is not { } copied || ObjectStructure.CanDuplicateSubObject(Document, entry.Model, copied),
+            StructureAction.Move => entry.SubIndex is { } moved
+                ? ObjectStructure.CanMoveSubObject(Document, entry.Model, moved)
+                : ObjectStructure.CanMoveObject(Document, entry.Index),
             _ => entry.SubIndex is not { } sub || ObjectStructure.CanRemoveSubObject(entry.Model, sub),
         };
     }
 
-    /// <summary>Gives the selected entry's object a sub-object, duplicates or removes the selected entry.</summary>
+    /// <summary>Gives the selected entry's object a sub-object, duplicates, moves or removes the selected entry.</summary>
     public void Run(StructureAction action)
     {
         if (SelectedEntry is { } entry)
@@ -68,8 +71,14 @@ public sealed partial class DocumentViewModel
             case StructureAction.AddSubObject:
                 OpenAddSubObject(entry.Parent ?? entry);
                 break;
+            case StructureAction.Duplicate when entry.SubIndex is { } sub:
+                DuplicateSubObject(entry, sub);
+                break;
             case StructureAction.Duplicate:
                 OpenDuplicate(entry);
+                break;
+            case StructureAction.Move:
+                OpenMove(entry);
                 break;
             default:
                 Remove(entry);
@@ -124,6 +133,24 @@ public sealed partial class DocumentViewModel
             CloseStructureForm);
     }
 
+    private void OpenMove(ObjectEntryViewModel source)
+    {
+        string address = source.FullAddress;
+        StructureForm = source.IsSubObject
+            ? new StructureFormViewModel(
+                StructureFormKind.MoveSubObject,
+                _localizer,
+                l => l.Format("Form_MoveSubObject", address),
+                form => MoveSubObject(form, source),
+                CloseStructureForm)
+            : new StructureFormViewModel(
+                StructureFormKind.Move,
+                _localizer,
+                l => l.Format("Form_Move", address),
+                form => Move(form, source),
+                CloseStructureForm);
+    }
+
     private IReadOnlyList<byte> ObjectTypeChoices(ObjectEntryViewModel entry)
         => entry.IsSubObject ? [] : ObjectRetyping.ObjectTypeChoices(Document, entry.Model);
 
@@ -153,7 +180,7 @@ public sealed partial class DocumentViewModel
     private void Retype(StructureChange change, Func<ILocalizer, string> description, ObjectEntryViewModel entry)
         => Execute(change, description, Address(entry), Address(entry));
 
-    // The three submits: check the input in Core, apply what is typed elsewhere, make the change.
+    // The submits: check the input in Core, apply what is typed elsewhere, make the change.
     private void AddObject(StructureFormViewModel form)
     {
         if (!form.TryGetIndex(Document, out ushort index) || !form.TryGetName(out string name) || !CommitEditing())
@@ -176,6 +203,49 @@ public sealed partial class DocumentViewModel
         Add(ObjectCopy.To(source.Model, index), l => l.Format("Edit_Duplicate", from, ObjectDescriptions.Index(index)));
     }
 
+    private void Move(StructureFormViewModel form, ObjectEntryViewModel source)
+    {
+        if (!form.TryGetIndex(Document, out ushort index) || !CommitEditing() || !Allows(source, StructureAction.Move))
+        {
+            return;
+        }
+
+        string from = source.FullAddress;
+        Execute(
+            ObjectStructure.MoveObject(Document, source.Index, index),
+            l => l.Format("Edit_MoveObject", from, ObjectDescriptions.Index(index)),
+            new EntryAddress(index, null),
+            Address(source));
+    }
+
+    private void MoveSubObject(StructureFormViewModel form, ObjectEntryViewModel source)
+    {
+        if (source.SubIndex is not { } sub || !form.TryGetSubIndex(Document, source.Model, out byte to)
+            || !CommitEditing() || !Allows(source, StructureAction.Move))
+        {
+            return;
+        }
+
+        string from = source.FullAddress;
+        string target = SubAddress(source, to);
+        Execute(
+            ObjectStructure.MoveSubObject(Document, source.Model, sub, to),
+            l => l.Format("Edit_MoveSubObject", from, target),
+            new EntryAddress(source.Index, to),
+            Address(source));
+    }
+
+    private void DuplicateSubObject(ObjectEntryViewModel source, byte subIndex)
+    {
+        StructureChange change = ObjectStructure.DuplicateSubObject(Document, source.Model, subIndex);
+        string from = source.FullAddress;
+        string target = SubAddress(source, change.SubIndex!.Value);
+        Execute(change, l => l.Format("Edit_DuplicateSubObject", from, target), new EntryAddress(change.Index, change.SubIndex), Address(source));
+    }
+
+    private static string SubAddress(ObjectEntryViewModel entry, byte subIndex)
+        => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{entry.IndexText}:{subIndex:X2}");
+
     private void Add(CanOpenObject added, Func<ILocalizer, string> description)
         => Execute(ObjectStructure.AddObject(Document, added), description, new EntryAddress(added.Index, null), Address(SelectedEntry));
 
@@ -187,7 +257,7 @@ public sealed partial class DocumentViewModel
         }
 
         StructureChange change = ObjectStructure.AddSubObject(Document, target.Model, name, form.DataType);
-        string address = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{target.IndexText}:{change.SubIndex:X2}");
+        string address = SubAddress(target, change.SubIndex!.Value);
         Execute(change, l => l.Format("Edit_AddSubObject", address), new EntryAddress(change.Index, change.SubIndex), Address(SelectedEntry));
     }
 
