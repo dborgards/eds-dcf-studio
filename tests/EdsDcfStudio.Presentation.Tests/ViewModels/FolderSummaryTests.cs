@@ -348,7 +348,7 @@ public sealed class FolderSummaryTests : IDisposable
     }
 
     [Fact]
-    public async Task Activating_a_row_opens_the_file_as_a_normal_tab_and_the_summary_stays_available()
+    public async Task Activating_a_row_opens_the_file_as_a_normal_tab_in_front_and_the_summary_stays_as_it_is()
     {
         Harness harness = await ValidatedAsync(MixedFolder());
         FolderSummaryViewModel summary = harness.Main.FolderSummary!;
@@ -358,21 +358,22 @@ public sealed class FolderSummaryTests : IDisposable
 
         harness.Main.Documents.Should().ContainSingle().Which.Title.Should().Be("sample-device.eds");
         harness.Main.ActiveDocument!.Document.FilePath.Should().Be(row.FullPath);
-        harness.Main.IsShowingFolder.Should().BeFalse("the opened document is in front");
+        harness.Main.ActiveView.Should().Be(ShellView.Documents, "opening a file from a row switches to the documents");
+        harness.Main.IsShowingFolder.Should().BeFalse();
         harness.Main.ShowDocument.Should().BeTrue();
         harness.Main.FolderSummary.Should().BeSameAs(summary);
-        harness.Main.ShowFolderSummaryCommand.CanExecute(null).Should().BeTrue();
 
-        harness.Main.ShowFolderSummaryCommand.Execute(null);
+        harness.Main.SwitchViewCommand.Execute(ShellView.Folder);
 
         harness.Main.IsShowingFolder.Should().BeTrue();
         harness.Main.ShowDocument.Should().BeFalse();
-        harness.Main.SelectedTab.Should().BeNull();
-        harness.Main.ShowFolderSummaryCommand.CanExecute(null).Should().BeFalse();
+        harness.Main.SelectedTab.Should().BeSameAs(harness.Main.Documents[0], "the tab in front is kept while the folder view shows");
+        harness.Main.FolderSummary.Should().BeSameAs(summary);
 
-        harness.Main.SelectedTab = harness.Main.Documents[0];
+        harness.Main.SwitchViewCommand.Execute(ShellView.Documents);
 
-        harness.Main.IsShowingFolder.Should().BeFalse("choosing a tab leaves the page");
+        harness.Main.IsShowingFolder.Should().BeFalse();
+        harness.Main.ShowDocument.Should().BeTrue();
     }
 
     [Fact]
@@ -383,7 +384,7 @@ public sealed class FolderSummaryTests : IDisposable
 
         summary.SelectedRow = summary.Rows[1];
         await summary.OpenRowCommand.ExecuteAsync(null);
-        harness.Main.ShowFolderSummaryCommand.Execute(null);
+        harness.Main.SwitchViewCommand.Execute(ShellView.Folder);
         await summary.OpenRowCommand.ExecuteAsync(summary.Rows[1]);
 
         harness.Main.Documents.Should().ContainSingle().Which.Title.Should().Be("sample-nodeid.dcf");
@@ -468,7 +469,7 @@ public sealed class FolderSummaryTests : IDisposable
     }
 
     [Fact]
-    public async Task Closing_the_page_ends_the_summary()
+    public async Task Closing_the_page_ends_the_summary_and_the_folder_view_stays_in_front_with_its_empty_state()
     {
         Harness harness = await ValidatedAsync(MixedFolder());
 
@@ -476,10 +477,16 @@ public sealed class FolderSummaryTests : IDisposable
         harness.Main.CloseDocumentCommand.Execute(null);
 
         harness.Main.FolderSummary.Should().BeNull();
-        harness.Main.IsShowingFolder.Should().BeFalse();
-        harness.Main.ShowWelcome.Should().BeTrue();
-        harness.Main.ShowFolderSummaryCommand.CanExecute(null).Should().BeFalse();
+        harness.Main.IsShowingFolder.Should().BeTrue("the user is in that view");
+        harness.Main.ShowFolderEmpty.Should().BeTrue();
+        harness.Main.ShowFolderPage.Should().BeFalse();
+        harness.Main.ShowWelcome.Should().BeFalse();
+        harness.Main.CloseDocumentCommand.CanExecute(null).Should().BeFalse("there is nothing to close on the empty state");
         harness.Main.ExportFolderReportCommand.CanExecute(null).Should().BeFalse();
+
+        harness.Main.SwitchViewCommand.Execute(ShellView.Documents);
+
+        harness.Main.ShowWelcome.Should().BeTrue();
     }
 
     [Fact]
@@ -506,19 +513,23 @@ public sealed class FolderSummaryTests : IDisposable
     }
 
     [Fact]
-    public async Task The_New_page_and_the_folder_page_replace_each_other()
+    public async Task The_New_page_in_progress_survives_a_visit_to_the_folder_view()
     {
         Harness harness = await ValidatedAsync(MixedFolder());
-
+        harness.Main.SwitchViewCommand.Execute(ShellView.Documents);
         harness.Main.NewCommand.Execute(null);
+        harness.Main.ShowNewPage.Should().BeTrue();
 
-        harness.Main.IsCreating.Should().BeTrue();
-        harness.Main.IsShowingFolder.Should().BeFalse();
+        harness.Main.SwitchViewCommand.Execute(ShellView.Folder);
 
-        harness.Main.ShowFolderSummaryCommand.Execute(null);
+        harness.Main.IsCreating.Should().BeTrue("the New page belongs to the documents view and stays as it is");
+        harness.Main.ShowNewPage.Should().BeFalse();
+        harness.Main.ShowFolderPage.Should().BeTrue();
 
-        harness.Main.IsCreating.Should().BeFalse();
-        harness.Main.IsShowingFolder.Should().BeTrue();
+        harness.Main.SwitchViewCommand.Execute(ShellView.Documents);
+
+        harness.Main.ShowNewPage.Should().BeTrue();
+        harness.Main.ShowFolderPage.Should().BeFalse();
     }
 
     [Fact]
@@ -541,14 +552,14 @@ public sealed class FolderSummaryTests : IDisposable
         var harness = new Harness(folder: MixedFolder());
         harness.Main.Palette.Open();
         harness.Main.Palette.Results.Select(r => r.Title).Should().Contain("Validate folder…")
-            .And.NotContain("Show folder summary").And.NotContain("Export folder report…").And.NotContain("Validate folder again");
+            .And.NotContain("Export folder report…").And.NotContain("Validate folder again");
 
         await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
         harness.Main.Palette.Close();
         harness.Main.Palette.Open();
 
-        harness.Main.Palette.Results.Select(r => r.Title).Should().Contain(["Validate folder…", "Export folder report…", "Validate folder again"])
-            .And.NotContain("Show folder summary", "the page is showing");
+        harness.Main.Palette.Results.Select(r => r.Title).Should().Contain(["Validate folder…", "Export folder report…", "Validate folder again", "Go to documents"])
+            .And.NotContain("Go to folder validation", "the folder view is in front");
     }
 
     [Theory]
@@ -643,7 +654,7 @@ public sealed class FolderSummaryTests : IDisposable
         string open = Path.Join(folder, "sample-device.eds");
         Harness harness = await ValidatedAsync(folder, reportTo: open);
         await harness.Main.OpenFileAsync(open);
-        harness.Main.ShowFolderSummaryCommand.Execute(null);
+        harness.Main.SwitchViewCommand.Execute(ShellView.Folder);
         byte[] before = File.ReadAllBytes(open);
 
         await harness.Main.ExportFolderReportCommand.ExecuteAsync(null);

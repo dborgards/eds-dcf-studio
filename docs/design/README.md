@@ -17,7 +17,7 @@ tool gets a useful answer from a file within a minute, without documentation.
 | ![Welcome page](screenshots/welcome-light.png) Welcome: the two ways in | ![New device](screenshots/new-device-light.png) New: start from a device specification |
 | ![Document, light](screenshots/document-light.png) A new CiA 408 device, not saved yet | ![Document, dark, German](screenshots/document-dark-de.png) A DCF in the dark theme, in German |
 | ![Object table](screenshots/table-light.png) The object dictionary as a table | ![Filter, dark, German](screenshots/filter-dark-de.png) The filter, in the dark theme, in German |
-| ![Folder summary](screenshots/folder-light-de.png) The folder summary page, in German | ![Folder summary, dark, German](screenshots/folder-dark-de.png) The folder summary in the dark theme, in German |
+| ![Folder validation](screenshots/folder-light-de.png) The folder validation view, with the activity rail, in German | ![Folder validation, dark, German](screenshots/folder-dark-de.png) The folder validation view in the dark theme, in German |
 
 **Target design** — the screens the roadmap builds towards are designed as artboards (workspace
 with table, inspector and problems panel; PDO mapping; menus and About). They are working
@@ -129,7 +129,25 @@ separate regions; there are no drop shadows except under menus and popovers. Spa
 
 **Command bar.** Mark and name; file commands with icon and label (New, Open, then Save and
 Validate when they apply); search; the three global controls. Save appears as the primary button
-only when there is something to save.
+only when there is something to save. It stays across both views of the activity rail; what needs a
+document — Save, Validate, the search box — is not shown while the folder validation is in front,
+as it is not shown without a document.
+
+**Activity rail.** A narrow vertical strip (48 px) at the left edge of the window, between the
+command bar and the status bar, with one icon button per view, top-aligned: Documents (stacked
+sheets) and Folder validation (the folder with a check mark). The view in front is marked by an
+accent bar at the rail's edge and the accent colour of its icon; the others are muted. Each button has
+a tooltip that names the shortcut ("Documents (Ctrl+1)") and an accessible name, is reached with Tab
+and operated with Space or Enter. Switching never loses anything: the tabs, the tab in front, the New
+page in progress and the folder summary stay as they are. The **documents** view is what the window
+showed before the rail: tab strip, welcome page, New page, document. The **folder validation** view
+is the folder summary page, or — while nothing has been validated, or after the summary was closed —
+an empty state: the folder icon, the heading, one sentence on what the view does and the "Validate
+folder…" button. The tab strip belongs to the documents view and is not shown in the other. The
+folder button shows what happens behind the view in front, without numbers: a small progress mark
+while a folder is being validated, a small dot in the error colour after a run that found files with
+errors or files that could not be read. Neither shows while the folder view itself is in front, where
+the page says it all.
 
 **Theme control.** One icon button that shows the current choice — monitor (System), sun (Light),
 moon (Dark) — and opens a menu of the three. System is the default and keeps following the
@@ -293,21 +311,24 @@ first, then indices that start with the input, then names — up to 50 of them; 
 it in the tree or the table, whichever shows, and brings it into sight. An object the search or the
 filter hides is shown by clearing whichever of the two hides it; one that is shown does not cost
 the user their search or filter. Below the objects come the commands whose title contains the
-input, each with its shortcut where it has one: New, Open, Save, Close, Validate, tree and table
-view, clear filter, the copy-as commands for the selected object, the other themes, and one entry
+input, each with its shortcut where it has one: New, Open, Save, Close, Validate, go to the documents
+or the folder validation (whichever is not in front), tree and table view, clear filter, the copy-as commands for the selected object, the other themes, and one entry
 per recent file. A command that cannot run now is not listed. With no input only the commands are
 shown. Esc, a click on the backdrop or running a result closes the palette, and the focus returns to
 where it was. It is an overlay in the window, not a window of its own.
 
 **Folder summary.** "Validate folder…" validates every device description in a folder and shows
 one summary. It is offered as an icon button (a folder with a check mark) in the command bar next to
-Validate — the bar has no room for a fifth caption — in the command palette, and in the macOS Go
-menu; it needs no open document. A folder dialog asks for the folder; the scan covers `.eds`,
-`.dcf`, `.xdd` and `.xdc` (any case) in the folder and all subfolders, in ordinal order of the
-relative paths. The result is a **page** in the main area, like the New page: it has no tab, covers
-the document in front, closes with its close button (or Ctrl/⌘ W) and is replaced by the next
-folder; only one exists at a time. Choosing a tab, or opening a file from the page, leaves it
-without closing it; "Show folder summary" (palette, Go menu) brings it back. The files are
+Validate — the bar has no room for a fifth caption — in the command palette, in the macOS Go menu
+and on the empty state of its view; it needs no open document. A folder dialog asks for the folder;
+the scan covers `.eds`, `.dcf`, `.xdd` and `.xdc` (any case) in the folder and all subfolders, in
+ordinal order of the relative paths. The result is the **folder validation view** of the activity
+rail: choosing "Validate folder…" brings it in front, and it replaces the summary of an earlier run
+— only one exists at a time. It has no tab. It stays when the documents are in front, so a file
+opened from a row (which brings the documents in front with that file) does not cost the user the
+summary; Ctrl/⌘ 2 or the rail brings it back. It ends with its close button or Ctrl/⌘ W while it
+is in front, which also stops a run that is still going; the view then stays in front and shows its
+empty state, and Ctrl/⌘ W there does nothing. The files are
 read and checked exactly the way an opened document is — the same findings, with the same options
 (profile check, reader diagnostics) — but never opened as tabs. From top to bottom the page shows:
 
@@ -333,8 +354,8 @@ The table is a plain virtualized list ([ADR 0006](../decisions/0006-object-table
 and copes with thousands of files. "Export report…" writes one file for the whole folder in the four
 formats of [reports.md](../reports.md#folder-reports); the target can be neither an open document
 nor one of the scanned device files. Status line: "Validating folder x…", then the files, errors
-and warnings, or that the run was cancelled. The page is a page, not yet an entry of an activity
-rail; that waits for a second view to switch to ([roadmap](../ROADMAP.md)).
+and warnings, or that the run was cancelled. The decision behind the view and its rail is
+[ADR 0011](../decisions/0011-one-active-view.md).
 
 **Status bar.** What just happened, in a sentence; the version at the right.
 
@@ -348,12 +369,14 @@ rail; that waits for a second view to switch to ([roadmap](../ROADMAP.md)).
 | Close the document in front | Ctrl+W | ⌘W |
 | Command palette, go to index | Ctrl+K | ⌘K |
 | Search: focus the search box and select its text | Ctrl+F | ⌘F |
+| Documents (activity rail) | Ctrl+1 | ⌘1 |
+| Folder validation (activity rail) | Ctrl+2 | ⌘2 |
 | Next finding | F8 | F8 |
 | Previous finding | Shift+F8 | Shift+F8 |
 
 On macOS the same actions are also in the menu bar, as **File** (New, Open, Open Recent, Save,
-Close), **View** (Tree, Table, Command palette, Search, Theme, Language), **Go** (Next and
-Previous issue, Validate) and **Help** (About). The entries run the commands of the main window, so they are enabled exactly when the
+Close), **View** (Documents, Folder validation, Tree, Table, Source, Command palette, Search, Theme, Language),
+**Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu
 bar: the toolbar and the command palette are the way in.

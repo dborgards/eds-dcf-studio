@@ -919,9 +919,29 @@
     <value>Report not written: {0} is one of the validated device descriptions. Choose another file.</value>
     <comment>Status line when the chosen report file is one of the device descriptions the folder validation read. {0} = file name.</comment>
   </data>
-  <data name="Palette_ShowFolderSummary" xml:space="preserve">
-    <value>Show folder summary</value>
-    <comment>Palette command and menu entry: show the folder summary page again.</comment>
+  <data name="Rail_Documents" xml:space="preserve">
+    <value>Documents</value>
+    <comment>Label and tooltip of the rail button for the documents view, and its entry in the View menu. The tooltip adds the shortcut.</comment>
+  </data>
+  <data name="Rail_Folder" xml:space="preserve">
+    <value>Folder validation</value>
+    <comment>Label and tooltip of the rail button for the folder validation view, and its entry in the View menu. The tooltip adds the shortcut.</comment>
+  </data>
+  <data name="Rail_FolderErrors" xml:space="preserve">
+    <value>The last folder validation found files with errors.</value>
+    <comment>Tooltip of the error mark on the rail's folder button: the last folder validation found files with errors or files that cannot be read.</comment>
+  </data>
+  <data name="Palette_GoDocuments" xml:space="preserve">
+    <value>Go to documents</value>
+    <comment>Palette command: show the documents view (tabs, welcome page, New page).</comment>
+  </data>
+  <data name="Palette_GoFolder" xml:space="preserve">
+    <value>Go to folder validation</value>
+    <comment>Palette command: show the folder validation view.</comment>
+  </data>
+  <data name="Folder_NoRun" xml:space="preserve">
+    <value>Validate every device description in a folder and all its subfolders, and see in one place which files have errors, which only warnings and which cannot be read.</value>
+    <comment>Empty state of the folder validation view: one sentence on what the view does. The "Validate folder…" button follows it.</comment>
   </data>
   <data name="Palette_ExportFolderReport" xml:space="preserve">
     <value>Export folder report…</value>

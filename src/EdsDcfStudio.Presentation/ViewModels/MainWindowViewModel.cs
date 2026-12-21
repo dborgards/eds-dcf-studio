@@ -85,6 +85,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             SaveSession();
             OnPropertyChanged(nameof(HasDocuments));
             OnPropertyChanged(nameof(ShowWelcome));
+            OnPropertyChanged(nameof(ShowTabs));
         };
         _localizer.LanguageChanged += (_, _) => Relocalize();
         Settings.ValidationOptionsChanged += (_, _) =>
@@ -133,6 +134,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDocument))]
     [NotifyPropertyChangedFor(nameof(IsDocumentNew))]
+    [NotifyPropertyChangedFor(nameof(CanSave))]
+    [NotifyPropertyChangedFor(nameof(CanWorkOnDocument))]
     [NotifyPropertyChangedFor(nameof(ShowDocument))]
     [NotifyPropertyChangedFor(nameof(WindowTitle))]
     [NotifyPropertyChangedFor(nameof(SelectedTab))]
@@ -142,39 +145,64 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
     public partial DocumentViewModel? ActiveDocument { get; set; }
 
+    /// <summary>
+    /// The view in front: the documents or the folder validation. It is the one fact the window's
+    /// layout follows — <see cref="IsShowingDocuments"/>, <see cref="IsShowingFolder"/>,
+    /// <see cref="ShowWelcome"/>, <see cref="ShowDocument"/> and the rest are derived from it, so
+    /// they cannot contradict each other. Change it with <see cref="SwitchViewCommand"/>.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsShowingDocuments))]
+    [NotifyPropertyChangedFor(nameof(IsShowingFolder))]
+    [NotifyPropertyChangedFor(nameof(ShowWelcome))]
+    [NotifyPropertyChangedFor(nameof(ShowDocument))]
+    [NotifyPropertyChangedFor(nameof(ShowNewPage))]
+    [NotifyPropertyChangedFor(nameof(ShowTabs))]
+    [NotifyPropertyChangedFor(nameof(ShowFolderPage))]
+    [NotifyPropertyChangedFor(nameof(ShowFolderEmpty))]
+    [NotifyPropertyChangedFor(nameof(CanSave))]
+    [NotifyPropertyChangedFor(nameof(CanWorkOnDocument))]
+    [NotifyPropertyChangedFor(nameof(FolderMark))]
+    [NotifyPropertyChangedFor(nameof(ShowFolderActivityMark))]
+    [NotifyPropertyChangedFor(nameof(ShowFolderErrorMark))]
+    [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
+    public partial ShellView ActiveView { get; private set; }
+
     /// <summary>The folder summary: the result of the last "Validate folder", or <see langword="null"/> when there is none. There is at most one; validating another folder replaces it.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ShowFolderSummaryCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportFolderReportCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
     public partial FolderSummaryViewModel? FolderSummary { get; private set; }
 
+    /// <summary><see langword="true"/> while the documents are in front.</summary>
+    public bool IsShowingDocuments => ActiveView == ShellView.Documents;
+
+    /// <summary><see langword="true"/> while the folder validation is in front.</summary>
+    public bool IsShowingFolder => ActiveView == ShellView.Folder;
+
     /// <summary>
-    /// <see langword="true"/> while the folder summary page is shown instead of a document. Like the
-    /// New page it is a page, not a document: it has no tab, and choosing a tab leaves it.
+    /// <see langword="true"/> while the New page is in progress. The page belongs to the documents
+    /// view: it stays as it is while the folder validation is in front.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWelcome))]
     [NotifyPropertyChangedFor(nameof(ShowDocument))]
-    [NotifyPropertyChangedFor(nameof(SelectedTab))]
-    [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ShowFolderSummaryCommand))]
-    public partial bool IsShowingFolder { get; private set; }
-
-    /// <summary><see langword="true"/> while the New page is shown instead of a document.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowWelcome))]
-    [NotifyPropertyChangedFor(nameof(ShowDocument))]
+    [NotifyPropertyChangedFor(nameof(ShowNewPage))]
     [NotifyPropertyChangedFor(nameof(SelectedTab))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
     public partial bool IsCreating { get; set; }
 
     /// <summary>
-    /// The highlighted tab: the document in front, or none while the New page or the folder summary covers it, so that
-    /// choosing that same tab again is a change and leaves the New page.
+    /// The highlighted tab: the document in front, or none while the New page covers it, so that
+    /// choosing that same tab again is a change and leaves the New page. It does not depend on
+    /// the view: the tab strip is only hidden while the folder validation is in front.
     /// </summary>
     public DocumentViewModel? SelectedTab
     {
-        get => IsCreating || IsShowingFolder ? null : ActiveDocument;
+        get => IsCreating ? null : ActiveDocument;
         set
         {
             if (value is not null)
@@ -192,10 +220,67 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary><see langword="true"/> when the document in front was created and not saved yet.</summary>
     public bool IsDocumentNew => ActiveDocument?.IsNew == true;
 
-    /// <summary>The welcome page shows while there is nothing else to show.</summary>
-    public bool ShowWelcome => !HasDocuments && !IsCreating && !IsShowingFolder;
+    /// <summary>The welcome page shows while the documents are in front and there is nothing else to show.</summary>
+    public bool ShowWelcome => IsShowingDocuments && !HasDocuments && !IsCreating;
 
-    public bool ShowDocument => HasDocument && !IsCreating && !IsShowingFolder;
+    /// <summary>The document in front shows: the documents are in front and the New page does not cover it.</summary>
+    public bool ShowDocument => IsShowingDocuments && HasDocument && !IsCreating;
+
+    /// <summary>The New page shows.</summary>
+    public bool ShowNewPage => IsShowingDocuments && IsCreating;
+
+    /// <summary>The tab strip shows: it belongs to the documents view and needs a document.</summary>
+    public bool ShowTabs => IsShowingDocuments && HasDocuments;
+
+    /// <summary>The folder summary page shows.</summary>
+    public bool ShowFolderPage => IsShowingFolder && FolderSummary is not null;
+
+    /// <summary>The folder view shows its empty state: nothing has been validated yet, or the summary was closed.</summary>
+    public bool ShowFolderEmpty => IsShowingFolder && FolderSummary is null;
+
+    /// <summary>
+    /// <see langword="true"/> when the document in front can be worked on — validated, exported,
+    /// saved: it exists and the documents view is in front.
+    /// </summary>
+    public bool CanWorkOnDocument => HasDocument && IsShowingDocuments;
+
+    /// <summary><see langword="true"/> when the document in front is new and can be saved now.</summary>
+    public bool CanSave => IsDocumentNew && IsShowingDocuments;
+
+    /// <summary>
+    /// What the rail's folder button shows while another view is in front: an activity mark while
+    /// a folder is validated, an error mark when the last run found files with errors or files
+    /// that could not be read. No numbers: the page has them.
+    /// </summary>
+    public RailMark FolderMark
+    {
+        get
+        {
+            if (IsShowingFolder || FolderSummary is not { } summary)
+            {
+                return RailMark.None;
+            }
+
+            if (summary.IsRunning)
+            {
+                return RailMark.Activity;
+            }
+
+            return summary.Totals.FilesWithErrors + summary.Totals.UnreadableFiles > 0 ? RailMark.Errors : RailMark.None;
+        }
+    }
+
+    /// <summary>The activity mark shows on the rail's folder button.</summary>
+    public bool ShowFolderActivityMark => FolderMark == RailMark.Activity;
+
+    /// <summary>The error dot shows on the rail's folder button.</summary>
+    public bool ShowFolderErrorMark => FolderMark == RailMark.Errors;
+
+    /// <summary>Tooltip of the rail's documents button: its name and the shortcut.</summary>
+    public string DocumentsRailTooltip => $"{_localizer["Rail_Documents"]} ({ShortcutText.Command("1")})";
+
+    /// <summary>Tooltip of the rail's folder button: its name and the shortcut.</summary>
+    public string FolderRailTooltip => $"{_localizer["Rail_Folder"]} ({ShortcutText.Command("2")})";
 
     public string WindowTitle => ActiveDocument is null
         ? _localizer["App_Title"]
@@ -259,7 +344,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void New()
     {
         NewDevice.Reset();
-        IsShowingFolder = false;
+        ActiveView = ShellView.Documents;
         IsCreating = true;
     }
 
@@ -523,7 +608,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// Saves a new document for the first time. Documents read from a file cannot be saved yet
     /// (docs/ROADMAP.md, milestone M3).
     /// </summary>
-    [RelayCommand(CanExecute = nameof(IsDocumentNew))]
+    [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
     {
         if (ActiveDocument is not { IsNew: true } active
@@ -554,6 +639,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
             active.Saved(saved);
             OnPropertyChanged(nameof(IsDocumentNew));
+            OnPropertyChanged(nameof(CanSave));
             OnPropertyChanged(nameof(WindowTitle));
             SaveCommand.NotifyCanExecuteChanged();
             Remember(fullPath);
@@ -572,7 +658,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// exported, not only those the problems panel's filter shows. The device description itself
     /// is never the target, and a failure is reported in the status line, not thrown.
     /// </summary>
-    [RelayCommand(CanExecute = nameof(HasDocument))]
+    [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
     private async Task ExportReportAsync()
     {
         if (ActiveDocument is not { } active
@@ -679,23 +765,26 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 ExportFolderReportCommand.NotifyCanExecuteChanged();
             }
+            else if (e.PropertyName is nameof(FolderSummaryViewModel.State) or nameof(FolderSummaryViewModel.Totals))
+            {
+                RaiseFolderMarkChanged();
+            }
         };
 
+        // The New page in progress stays as it is, behind the documents view.
         FolderSummary = created;
-        IsCreating = false;
-        IsShowingFolder = true;
+        ActiveView = ShellView.Folder;
         return created.RunAsync();
     }
 
-    /// <summary>Brings the folder summary page back after a tab was chosen.</summary>
-    [RelayCommand(CanExecute = nameof(CanShowFolderSummary))]
-    private void ShowFolderSummary()
-    {
-        IsCreating = false;
-        IsShowingFolder = true;
-    }
-
-    private bool CanShowFolderSummary() => FolderSummary is not null && !IsShowingFolder;
+    /// <summary>
+    /// Brings <paramref name="view"/> in front: what the rail's buttons, Ctrl/⌘ 1 and 2 and the
+    /// palette do. Nothing is lost by it — the tabs, the tab in front, the New page in progress
+    /// and the folder summary stay as they are.
+    /// </summary>
+    /// <param name="view">The view to show.</param>
+    [RelayCommand]
+    private void SwitchView(ShellView view) => ActiveView = view;
 
     /// <summary>
     /// Writes the folder summary as one report file, in the format the chosen file's extension names,
@@ -724,41 +813,27 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool CanExportFolderReport() => FolderSummary is { CanExport: true };
 
     /// <summary>Runs the CiA 306 / CiA 311 model validation on the document in front.</summary>
-    [RelayCommand(CanExecute = nameof(HasDocument))]
+    [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
     private void Validate() => ActiveDocument?.Validate();
 
     /// <summary>
-    /// Closes <paramref name="document"/>, or what is in front when none is given: the New page
-    /// or the folder summary while one shows, otherwise the document in front. A document that was never saved is closed
+    /// Closes <paramref name="document"/>, or what is in front when none is given: in the folder
+    /// view the folder summary (which stays in front and shows its empty state), in the documents
+    /// view the New page or the document in front. A document that was never saved is closed
     /// only after the user agreed to lose it.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanCloseDocument))]
     private async Task CloseDocumentAsync(DocumentViewModel? document)
     {
-        if (document is null && IsCreating)
+        if (document is null && IsShowingFolder)
         {
-            IsCreating = false;
+            CloseFolderSummary();
             return;
         }
 
-        if (document is null && IsShowingFolder)
+        if (document is null && IsCreating)
         {
-            // Closing the page ends the summary: a run that is still going is stopped, the results are gone.
-            FolderSummaryViewModel? closed = FolderSummary;
-            bool wasRunning = closed?.IsRunning == true;
-            closed?.Cancel();
-            FolderSummary = null;
-            IsShowingFolder = false;
-            if (closed is not null && wasRunning)
-            {
-                // The summary is gone and no longer speaks; without this the status line would
-                // go on saying that the folder is being validated.
-                string name = closed.FolderName;
-                int done = closed.Done;
-                int total = closed.Total;
-                SetStatus(l => l.Format("Status_FolderCancelled", name, done, total));
-            }
-
+            IsCreating = false;
             return;
         }
 
@@ -774,6 +849,28 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         Remove(document);
+    }
+
+    // Closing the page ends the summary: a run that is still going is stopped, the results are gone.
+    private void CloseFolderSummary()
+    {
+        if (FolderSummary is not { } closed)
+        {
+            return;
+        }
+
+        bool wasRunning = closed.IsRunning;
+        closed.Cancel();
+        FolderSummary = null;
+        if (wasRunning)
+        {
+            // The summary is gone and no longer speaks; without this the status line would
+            // go on saying that the folder is being validated.
+            string name = closed.FolderName;
+            int done = closed.Done;
+            int total = closed.Total;
+            SetStatus(l => l.Format("Status_FolderCancelled", name, done, total));
+        }
     }
 
     private void Remove(DocumentViewModel document)
@@ -795,8 +892,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     // A document given as the parameter (the tab's close button) can always be closed; without
-    // one the command needs the New page or a document in front.
-    private bool CanCloseDocument(DocumentViewModel? document) => document is not null || IsCreating || IsShowingFolder || HasDocument;
+    // one the command needs what is in front: a folder summary in the folder view, the New page
+    // or a document in the documents view.
+    private bool CanCloseDocument(DocumentViewModel? document)
+        => document is not null || (IsShowingFolder ? FolderSummary is not null : IsCreating || HasDocument);
 
     private DocumentViewModel? FindOpen(string fullPath)
         => Documents.FirstOrDefault(d => d.Document.FilePath is { } path
@@ -810,10 +909,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        // Choosing a tab leaves the New page and the folder summary (which stays available);
-        // the status line describes what is in front.
+        // A document that comes to the front shows in the documents view and leaves the New page;
+        // the folder summary stays as it is. The status line describes what is in front.
         IsCreating = false;
-        IsShowingFolder = false;
+        ActiveView = ShellView.Documents;
         SetStatus(l => l.Format("Status_Loaded", value.Title, value.ObjectCount));
     }
 
@@ -907,8 +1006,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Palette_CloseDocument"], () => CloseDocumentCommand.Execute(null), () => CloseDocumentCommand.CanExecute(null), ShortcutText.Command("W")),
             new(l => l["Action_Validate"], () => document?.Validate(), () => document is not null),
             new(l => l["Action_ExportReport"], () => ExportReportCommand.Execute(null), () => document is not null && ExportReportCommand.CanExecute(null)),
+            new(l => l["Palette_GoDocuments"], () => SwitchViewCommand.Execute(ShellView.Documents), () => !IsShowingDocuments),
+            new(l => l["Palette_GoFolder"], () => SwitchViewCommand.Execute(ShellView.Folder), () => !IsShowingFolder),
             new(l => l["Action_ValidateFolder"], () => ValidateFolderCommand.Execute(null)),
-            new(l => l["Palette_ShowFolderSummary"], () => ShowFolderSummaryCommand.Execute(null), () => ShowFolderSummaryCommand.CanExecute(null)),
             new(l => l["Palette_ValidateFolderAgain"], () => FolderSummary?.ValidateAgainCommand.Execute(null), () => FolderSummary?.ValidateAgainCommand.CanExecute(null) == true),
             new(l => l["Palette_ExportFolderReport"], () => ExportFolderReportCommand.Execute(null), () => ExportFolderReportCommand.CanExecute(null)),
             new(l => l["View_Tree"], () => document!.IsTableView = false, () => document is not null && tableView),
@@ -946,5 +1046,21 @@ public sealed partial class MainWindowViewModel : ObservableObject
         FolderSummary?.Relocalize();
         StatusText = _status(_localizer);
         OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(DocumentsRailTooltip));
+        OnPropertyChanged(nameof(FolderRailTooltip));
+    }
+
+    partial void OnFolderSummaryChanged(FolderSummaryViewModel? value)
+    {
+        OnPropertyChanged(nameof(ShowFolderPage));
+        OnPropertyChanged(nameof(ShowFolderEmpty));
+        RaiseFolderMarkChanged();
+    }
+
+    private void RaiseFolderMarkChanged()
+    {
+        OnPropertyChanged(nameof(FolderMark));
+        OnPropertyChanged(nameof(ShowFolderActivityMark));
+        OnPropertyChanged(nameof(ShowFolderErrorMark));
     }
 }

@@ -705,8 +705,23 @@
   <data name="Status_ReportIsScannedFile" xml:space="preserve">
     <value>未写入报告：{0} 是已验证的设备描述文件之一。请选择其他文件。</value>
   </data>
-  <data name="Palette_ShowFolderSummary" xml:space="preserve">
-    <value>显示文件夹摘要</value>
+  <data name="Rail_Documents" xml:space="preserve">
+    <value>文档</value>
+  </data>
+  <data name="Rail_Folder" xml:space="preserve">
+    <value>文件夹验证</value>
+  </data>
+  <data name="Rail_FolderErrors" xml:space="preserve">
+    <value>上次文件夹验证发现了有错误的文件。</value>
+  </data>
+  <data name="Palette_GoDocuments" xml:space="preserve">
+    <value>转到文档</value>
+  </data>
+  <data name="Palette_GoFolder" xml:space="preserve">
+    <value>转到文件夹验证</value>
+  </data>
+  <data name="Folder_NoRun" xml:space="preserve">
+    <value>验证文件夹及其子文件夹中的所有设备描述文件，并在一处显示哪些文件有错误、哪些只有警告、哪些无法读取。</value>
   </data>
   <data name="Palette_ExportFolderReport" xml:space="preserve">
     <value>导出文件夹报告…</value>

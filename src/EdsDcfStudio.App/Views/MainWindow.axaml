@@ -66,10 +66,10 @@
     </DataTemplate>
   </Window.DataTemplates>
 
-  <Grid RowDefinitions="Auto,Auto,*,Auto">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="Auto,*">
 
     <!-- ═══ Command bar ═══════════════════════════════════════════════════════════════════ -->
-    <Border Grid.Row="0" Classes="bar" BorderThickness="0,0,0,1">
+    <Border Grid.Row="0" Grid.ColumnSpan="2" Classes="bar" BorderThickness="0,0,0,1">
       <Grid ColumnDefinitions="Auto,Auto,*,Auto">
 
         <!-- Brand -->
@@ -94,7 +94,7 @@
           </Button>
           <!-- Only a new document can be saved for now; the button appears with one. -->
           <Button Name="SaveButton" Classes="command accent" Command="{Binding SaveCommand}"
-                  IsVisible="{Binding IsDocumentNew}">
+                  IsVisible="{Binding CanSave}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:StrokeIcon Data="{StaticResource Icon.Save}" />
               <TextBlock Text="{l:Tr Action_Save}" />
@@ -188,9 +188,37 @@
       </Grid>
     </Border>
 
+    <!-- ═══ Activity rail ═════════════════════════════════════════════════════════════════ -->
+    <!-- One button for each view; the view in front has the accent colour. The folder button
+         carries a mark while another view is in front: activity during a run, an error dot after one. -->
+    <Border Grid.Row="1" Grid.RowSpan="2" Name="ActivityRail" Classes="bar" Padding="0,6,0,0" BorderThickness="0,0,1,0"
+            AutomationProperties.Name="{l:Tr Rail_Documents}">
+      <StackPanel Spacing="2" VerticalAlignment="Top">
+        <Button Name="RailDocumentsButton" Classes="rail" Classes.active="{Binding IsShowingDocuments}"
+                Command="{Binding SwitchViewCommand}" CommandParameter="{x:Static vm:ShellView.Documents}"
+                ToolTip.Tip="{Binding DocumentsRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Documents}">
+          <c:StrokeIcon Data="{StaticResource Icon.Documents}" />
+        </Button>
+        <Panel>
+          <Button Name="RailFolderButton" Classes="rail" Classes.active="{Binding IsShowingFolder}"
+                  Command="{Binding SwitchViewCommand}" CommandParameter="{x:Static vm:ShellView.Folder}"
+                  ToolTip.Tip="{Binding FolderRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Folder}">
+            <c:StrokeIcon Data="{StaticResource Icon.Folder}" />
+          </Button>
+          <ProgressBar Name="RailFolderActivity" Width="22" Height="3" Margin="0,0,0,7" VerticalAlignment="Bottom"
+                       HorizontalAlignment="Center" IsIndeterminate="True" IsHitTestVisible="False"
+                       IsVisible="{Binding ShowFolderActivityMark}" />
+          <Ellipse Name="RailFolderErrorDot" Width="8" Height="8" Margin="0,9,9,0" VerticalAlignment="Top" HorizontalAlignment="Right"
+                   Fill="{DynamicResource StudioErrorBrush}" IsHitTestVisible="False"
+                   IsVisible="{Binding ShowFolderErrorMark}"
+                   ToolTip.Tip="{l:Tr Rail_FolderErrors}" />
+        </Panel>
+      </StackPanel>
+    </Border>
+
     <!-- ═══ Document tabs ═════════════════════════════════════════════════════════════════ -->
-    <Border Grid.Row="1" Classes="bar" Padding="8,0" BorderThickness="0,0,0,1"
-            Background="{DynamicResource StudioSunkenBrush}" IsVisible="{Binding HasDocuments}">
+    <Border Grid.Row="1" Grid.Column="1" Classes="bar" Padding="8,0" BorderThickness="0,0,0,1"
+            Background="{DynamicResource StudioSunkenBrush}" IsVisible="{Binding ShowTabs}">
       <ListBox Name="DocumentTabs" Classes="tabs"
                ItemsSource="{Binding Documents}"
                SelectedItem="{Binding SelectedTab}">
@@ -220,7 +248,7 @@
     </Border>
 
     <!-- ═══ Welcome: nothing open ═════════════════════════════════════════════════════════ -->
-    <Grid Grid.Row="2" Name="WelcomePanel" IsVisible="{Binding ShowWelcome}">
+    <Grid Grid.Row="2" Grid.Column="1" Name="WelcomePanel" IsVisible="{Binding ShowWelcome}">
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="760" Margin="32" Spacing="28">
 
         <StackPanel Spacing="14" HorizontalAlignment="Center">
@@ -297,18 +325,36 @@
     </Grid>
 
     <!-- ═══ New device ════════════════════════════════════════════════════════════════════ -->
-    <views:NewDeviceView Grid.Row="2" Name="NewDevicePanel"
+    <views:NewDeviceView Grid.Row="2" Grid.Column="1" Name="NewDevicePanel"
                          DataContext="{Binding NewDevice}"
-                         IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsCreating}" />
+                         IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowNewPage}" />
 
     <!-- ═══ Folder summary ════════════════════════════════════════════════════════════════ -->
-    <views:FolderSummaryView Grid.Row="2" Name="FolderPanel"
+    <views:FolderSummaryView Grid.Row="2" Grid.Column="1" Name="FolderPanel"
                              DataContext="{Binding FolderSummary}"
-                             IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsShowingFolder}" />
+                             IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowFolderPage}" />
+
+    <!-- ═══ Folder validation, nothing validated yet ═════════════════════════════════════ -->
+    <Grid Grid.Row="2" Grid.Column="1" Name="FolderEmptyPanel" IsVisible="{Binding ShowFolderEmpty}">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460" Margin="32" Spacing="14">
+        <c:StrokeIcon Width="28" Height="28" HorizontalAlignment="Center" Data="{StaticResource Icon.Folder}"
+                      TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
+        <TextBlock Classes="heading" HorizontalAlignment="Center" Text="{l:Tr Folder_Title}" />
+        <TextBlock Name="FolderEmptyText" Classes="muted" FontSize="14" HorizontalAlignment="Center" TextAlignment="Center"
+                   TextWrapping="Wrap" Text="{l:Tr Folder_NoRun}" />
+        <Button Name="FolderEmptyButton" Classes="command accent" HorizontalAlignment="Center" Margin="0,6,0,0"
+                Command="{Binding ValidateFolderCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:StrokeIcon Data="{StaticResource Icon.Folder}" />
+            <TextBlock Text="{l:Tr Action_ValidateFolder}" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
 
     <!-- ═══ Document ══════════════════════════════════════════════════════════════════════ -->
     <!-- Tree · device summary and validation · inspector. Everything inside is the document in front. -->
-    <Grid Grid.Row="2" Name="DocumentPanel" IsVisible="{Binding ShowDocument}">
+    <Grid Grid.Row="2" Grid.Column="1" Name="DocumentPanel" IsVisible="{Binding ShowDocument}">
       <Grid Name="DocumentGrid" ColumnDefinitions="320,Auto,*,Auto,0,Auto,340" RowDefinitions="*,Auto"
             DataContext="{Binding ActiveDocument}" x:DataType="vm:DocumentViewModel">
 
@@ -966,7 +1012,7 @@
     </Grid>
 
     <!-- ═══ Status bar ════════════════════════════════════════════════════════════════════ -->
-    <Border Grid.Row="3" Classes="bar" Background="{DynamicResource StudioSunkenBrush}" BorderThickness="0,1,0,0" Padding="14,5">
+    <Border Grid.Row="3" Grid.ColumnSpan="2" Classes="bar" Background="{DynamicResource StudioSunkenBrush}" BorderThickness="0,1,0,0" Padding="14,5">
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
         <TextBlock Name="StatusText" Classes="label" TextTrimming="CharacterEllipsis" Text="{Binding StatusText}" />
         <ProgressBar Grid.Column="1" Width="120" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
@@ -975,7 +1021,7 @@
     </Border>
 
     <!-- ═══ Command palette ═══════════════════════════════════════════════════════════════ -->
-    <Grid Grid.RowSpan="4" Name="PaletteOverlay" IsVisible="{Binding Palette.IsOpen}">
+    <Grid Grid.RowSpan="4" Grid.ColumnSpan="2" Name="PaletteOverlay" IsVisible="{Binding Palette.IsOpen}">
       <Border Name="PaletteBackdrop" Background="{DynamicResource StudioBackdropBrush}"
               PointerPressed="OnPaletteBackdropPressed" />
       <Border Name="PaletteCard" Classes="palette" Width="600" MaxHeight="440" Margin="0,72,0,0"

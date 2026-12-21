@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Accepted |
+| Status | Accepted; point 3 superseded in part by [ADR 0011](0011-one-active-view.md) |
 | Date | 2026-12-21 |
 | Quality goals | Q1 Usability, Q5 Maintainability |
 
@@ -41,6 +41,9 @@ would show other findings in the two places, which is the one thing a summary mu
    row leaves the page without discarding it. Closing the page discards the summary and stops a
    run that is still going. An activity rail waits for a second view
    ([roadmap](../ROADMAP.md)); when it exists, the page becomes an entry of it.
+   *Superseded in part by [ADR 0011](0011-one-active-view.md): the summary is now the folder
+   validation view of the rail, not a page that covers a document; closing it leaves the view in
+   front, with its empty state.*
 4. **Reports for a folder reuse the single-file building blocks.** `FolderReport` is a plain model
    in Core, rendered by four writers that call the single-file writers' table, JSON-part and SARIF
    rule/result functions. The shapes are in [reports.md](../reports.md#folder-reports): one SARIF run
