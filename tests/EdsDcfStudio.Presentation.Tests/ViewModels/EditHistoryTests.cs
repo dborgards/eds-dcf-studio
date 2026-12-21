@@ -60,6 +60,7 @@ public sealed class EditHistoryTests
         _value.Should().Be(500);
         while (history.Undo())
         {
+            // Every step back or forth is taken until there is none left.
         }
 
         _value.Should().Be(0);
@@ -68,6 +69,7 @@ public sealed class EditHistoryTests
 
         while (history.Redo())
         {
+            // Every step back or forth is taken until there is none left.
         }
 
         _value.Should().Be(500);

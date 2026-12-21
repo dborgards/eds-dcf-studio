@@ -138,13 +138,14 @@ public sealed class ValueInputTests
     [InlineData("   ")]
     public void Empty_input_is_valid_and_means_no_value(string? input)
     {
-        foreach (ushort type in new ushort[] { CanOpenDataType.Unsigned8, CanOpenDataType.Real32, CanOpenDataType.VisibleString })
-        {
-            ValueInputResult result = ValueInput.Check(input, type);
+        ushort[] types = [CanOpenDataType.Unsigned8, CanOpenDataType.Real32, CanOpenDataType.VisibleString];
 
-            result.IsValid.Should().BeTrue();
-            result.Value.Should().BeNull();
-        }
+        types.Select(type => ValueInput.Check(input, type))
+            .Should().AllSatisfy(result =>
+            {
+                result.IsValid.Should().BeTrue();
+                result.Value.Should().BeNull();
+            });
     }
 
     [Theory]
