@@ -1,0 +1,179 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Presentation.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace EdsDcfStudio.App.Tests;
+
+/// <summary>The form for new objects and the keys that remove them.</summary>
+public sealed class StructureViewTests : IDisposable
+{
+    private readonly string _settingsDirectory =
+        Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_settingsDirectory))
+        {
+            Directory.Delete(_settingsDirectory, recursive: true);
+        }
+    }
+
+    private async Task<(MainWindow Window, DocumentViewModel Document)> OpenAsync(string file = "sample-device.eds")
+    {
+        ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_settingsDirectory, "settings.json"))
+            .BuildServiceProvider();
+        MainWindowViewModel viewModel = services.GetRequiredService<MainWindowViewModel>();
+        viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == "en");
+        var window = new MainWindow { DataContext = viewModel };
+        window.Show();
+        await viewModel.OpenFileAsync(Path.Join(AppContext.BaseDirectory, "TestData", file));
+        Dispatcher.UIThread.RunJobs();
+        return (window, viewModel.ActiveDocument!);
+    }
+
+    private static void Press(Window window, Key key, PhysicalKey physical, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.KeyPress(key, modifiers, physical, null);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static Button AddButton(Window window) => window.FindControl<Button>("AddObjectButton")!;
+
+    private static StructureFormView Form(Window window)
+        => window.FindControl<ContentControl>("StructureFormHost")!.GetVisualDescendants().OfType<StructureFormView>().Single();
+
+    private static void Click(Button button)
+    {
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        button.Command!.Execute(button.CommandParameter);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static void SelectWithFocus(Window window, DocumentViewModel document, ushort index)
+    {
+        document.GoTo(index, null).Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+        Control row = document.IsTableView
+            ? window.FindControl<ListBox>("ObjectRows")!.ContainerFromItem(document.SelectedEntry!)!
+            : window.FindControl<TreeView>("ObjectTree")!.TreeContainerFromItem(document.SelectedEntry!)!;
+        row.Focus().Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public async Task The_form_adds_an_object_and_Delete_removes_it_again()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        AddButton(window).IsEffectivelyVisible.Should().BeTrue();
+
+        Click(AddButton(window));
+
+        StructureFormView form = Form(window);
+        TextBox index = form.FindControl<TextBox>("IndexBox")!;
+        index.IsEffectivelyVisible.Should().BeTrue();
+        index.IsFocused.Should().BeTrue("typing starts at once");
+        index.Text = "1017";
+        form.FindControl<TextBox>("NameBox")!.Text = "Speed";
+        Press(window, Key.Enter, PhysicalKey.Enter);
+        form.FindControl<TextBlock>("FormError")!.Text.Should().Be("There is an object at this index already.");
+
+        index.Text = "0x2001";
+        Press(window, Key.Enter, PhysicalKey.Enter);
+
+        document.SelectedEntry!.FullAddress.Should().Be("0x2001");
+        window.FindControl<ContentControl>("StructureFormHost")!.IsEffectivelyVisible.Should().BeFalse();
+
+        SelectWithFocus(window, document, 0x2001);
+        Press(window, Key.Delete, PhysicalKey.Delete);
+
+        document.Entries.Should().NotContain(e => e.Index == 0x2001);
+        document.History.Position.Should().Be(2);
+        ((Control)window.FocusManager!.GetFocusedElement()!).DataContext.Should().BeSameAs(document.SelectedEntry, "the keys keep working");
+
+        Press(window, Key.Delete, PhysicalKey.Delete);
+        document.History.Position.Should().Be(3);
+    }
+
+    [AvaloniaFact]
+    public async Task Escape_closes_the_form()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        Click(AddButton(window));
+
+        Press(window, Key.Escape, PhysicalKey.Escape);
+
+        document.StructureForm.Should().BeNull();
+        document.History.CanUndo.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task Delete_in_the_table_removes_the_row_and_in_a_text_box_only_text()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        document.IsTableView = true;
+        Dispatcher.UIThread.RunJobs();
+        SelectWithFocus(window, document, 0x1017);
+
+        Press(window, Key.Delete, PhysicalKey.Delete);
+
+        document.Entries.Should().NotContain(e => e.Index == 0x1017);
+        window.FindControl<TextBox>("SearchBox")!.Focus();
+        Press(window, Key.Delete, PhysicalKey.Delete);
+        document.History.Position.Should().Be(1);
+    }
+
+    [AvaloniaFact]
+    public async Task Command_Backspace_removes_only_where_the_menu_owns_the_shortcuts()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        SelectWithFocus(window, document, 0x1017);
+
+        Press(window, Key.Back, PhysicalKey.Backspace, RawInputModifiers.Meta);
+        document.History.CanUndo.Should().BeFalse();
+
+        window.MenuOwnsShortcuts = true;
+        Press(window, Key.Back, PhysicalKey.Backspace, RawInputModifiers.Meta);
+
+        document.Entries.Should().NotContain(e => e.Index == 0x1017);
+    }
+
+    [AvaloniaFact]
+    public async Task A_read_only_document_has_no_button_and_Delete_does_nothing()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync("roundtrip/lf.xdd");
+        AddButton(window).IsEffectivelyVisible.Should().BeFalse();
+        SelectWithFocus(window, document, 0x1017);
+
+        Press(window, Key.Delete, PhysicalKey.Delete);
+
+        document.Entries.Should().Contain(e => e.Index == 0x1017);
+    }
+
+    [AvaloniaFact]
+    public async Task The_context_menu_of_a_row_offers_what_the_entry_allows()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        document.GoTo(0x1018, null).Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+        Control row = window.FindControl<TreeView>("ObjectTree")!.TreeContainerFromItem(document.SelectedEntry!)!;
+        StackPanel content = row.GetVisualDescendants().OfType<StackPanel>().First(p => p.ContextMenu is not null);
+
+        content.ContextMenu!.Open(content);
+        Dispatcher.UIThread.RunJobs();
+
+        content.ContextMenu.Items.OfType<MenuItem>().Where(i => i.IsVisible).Select(i => i.Header as string)
+            .Should().ContainInOrder("Add sub-object…", "Duplicate…", "Remove");
+        MenuItem remove = content.ContextMenu.Items.OfType<MenuItem>().Single(i => i.Header as string == "Remove");
+        remove.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        document.Entries.Should().NotContain(e => e.Index == 0x1018);
+    }
+}

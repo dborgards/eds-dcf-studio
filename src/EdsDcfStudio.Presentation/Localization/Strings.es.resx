@@ -879,6 +879,66 @@
   <data name="Source_Stale" xml:space="preserve">
     <value>Muestra el archivo guardado. Los cambios aparecen aquí al guardar.</value>
   </data>
+  <data name="Action_AddObject" xml:space="preserve">
+    <value>Añadir objeto…</value>
+  </data>
+  <data name="Action_AddSubObject" xml:space="preserve">
+    <value>Añadir subobjeto…</value>
+  </data>
+  <data name="Action_Duplicate" xml:space="preserve">
+    <value>Duplicar…</value>
+  </data>
+  <data name="Action_Remove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="Form_AddObject" xml:space="preserve">
+    <value>Añadir objeto</value>
+  </data>
+  <data name="Form_AddSubObject" xml:space="preserve">
+    <value>Añadir subobjeto a {0}</value>
+  </data>
+  <data name="Form_Duplicate" xml:space="preserve">
+    <value>Duplicar {0}</value>
+  </data>
+  <data name="Form_Add" xml:space="preserve">
+    <value>Añadir</value>
+  </data>
+  <data name="Form_DuplicateButton" xml:space="preserve">
+    <value>Duplicar</value>
+  </data>
+  <data name="Form_NewIndex" xml:space="preserve">
+    <value>Índice nuevo</value>
+  </data>
+  <data name="Form_IndexPlaceholder" xml:space="preserve">
+    <value>Hexadecimal, de 1000 a FFFF</value>
+  </data>
+  <data name="Form_Error_NotAnIndex" xml:space="preserve">
+    <value>Introduzca un índice hexadecimal, por ejemplo 2000 o 0x2000.</value>
+  </data>
+  <data name="Form_Error_IndexRange" xml:space="preserve">
+    <value>El índice debe estar entre 0x1000 y 0xFFFF.</value>
+  </data>
+  <data name="Form_Error_IndexExists" xml:space="preserve">
+    <value>Ya hay un objeto en este índice.</value>
+  </data>
+  <data name="Form_Error_IndexInFile" xml:space="preserve">
+    <value>El archivo tiene secciones de este índice que ninguna lista de objetos nombra. Un objeto aquí las sobrescribiría.</value>
+  </data>
+  <data name="Edit_AddObject" xml:space="preserve">
+    <value>Añadir objeto {0}</value>
+  </data>
+  <data name="Edit_AddSubObject" xml:space="preserve">
+    <value>Añadir subobjeto {0}</value>
+  </data>
+  <data name="Edit_Duplicate" xml:space="preserve">
+    <value>Duplicar {0} en {1}</value>
+  </data>
+  <data name="Edit_RemoveObject" xml:space="preserve">
+    <value>Quitar objeto {0}</value>
+  </data>
+  <data name="Edit_RemoveSubObject" xml:space="preserve">
+    <value>Quitar subobjeto {0}</value>
+  </data>
   <data name="Problems_ProfileSwitchedOff" xml:space="preserve">
     <value>El perfil de dispositivo CiA {0} no se comprueba: la comprobación está desactivada en las opciones</value>
   </data>

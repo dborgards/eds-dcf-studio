@@ -68,7 +68,14 @@ internal sealed class MainMenu
                 Dynamic(viewModel.UndoCommand, new KeyGesture(Key.Z, _command), () => viewModel.UndoText),
                 Dynamic(viewModel.RedoCommand, new KeyGesture(Key.Z, _command | KeyModifiers.Shift), () => viewModel.RedoText),
                 new NativeMenuItemSeparator(),
-                Entry("Action_EditValue", viewModel.EditSelectedCommand, new KeyGesture(Key.F2))),
+                Entry("Action_EditValue", viewModel.EditSelectedCommand, new KeyGesture(Key.F2)),
+                new NativeMenuItemSeparator(),
+                Entry("Action_AddObject", viewModel.AddObjectCommand),
+                Entry("Action_AddSubObject", viewModel.AddSubObjectCommand),
+                Entry("Action_Duplicate", viewModel.DuplicateObjectCommand),
+
+                // No key equivalent: ⌘⌫ belongs to the text box that has the focus. The tree and table handle it.
+                Entry("Action_Remove", viewModel.RemoveEntryCommand)),
             Submenu("Menu_View",
                 Entry("Rail_Documents", viewModel.SwitchViewCommand, new KeyGesture(Key.D1, _command), ShellView.Documents),
                 Entry("Rail_Folder", viewModel.SwitchViewCommand, new KeyGesture(Key.D2, _command), ShellView.Folder),

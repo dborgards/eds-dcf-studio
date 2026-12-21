@@ -214,6 +214,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Diagnostics.AppInfo`, `ProjectLinks` | Version, commit, runtime and platform of the running build; where the project lives. |
 | `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
 | `Objects.ValueInput` | Checks a value the user typed (default value, limit, configured value) against the data type of its object: integers in decimal, `0x` or octal, `$NODEID` expressions, the range of the type, REAL literals, any text for strings; empty means "no value". Pure; the text is stored as typed, trimmed ([ADR 0016](../decisions/0016-edit-history.md)). |
+| `Objects.ObjectStructure`, `StructureChange`, `ObjectCopy`, `StructureInput` | Adds, duplicates and removes objects and sub-objects and keeps the object lists, `SubNumber` and sub-index 0 in step, each as a change that can be reverted; checks the index and name the user types ([ADR 0017](../decisions/0017-object-lists-and-structure-changes.md)). |
 | `Objects.ObjectDescriptions` | Renders protocol terms (`0x1018`, `RECORD`, `UNSIGNED32`, `rww`). These are deliberately not localized. |
 | `Reports.ValidationReport`, `ReportFinding`, `ReportFormats`, `HtmlReportWriter`, `MarkdownReportWriter`, `SarifReportWriter`, `JsonReportWriter` | A plain, culture-free model of the findings of one document and four pure writers that turn it into a string: HTML and Markdown for people, SARIF 2.1.0 and an own JSON shape for pipelines ([ADR 0009](../decisions/0009-reports-as-plain-model-and-four-writers.md), [reports](../reports.md)). |
 | `Validation.DocumentFinding`, `DocumentFindings`, `DocumentAnalysis`, `DocumentChecker` | The one path from an opened document to its findings: the model validation, the analysis of the text and the raw-text validation, merged by one rule. The document tab and the folder summary both use it ([ADR 0010](../decisions/0010-shared-validation-path-and-folder-summary.md)). |
@@ -237,6 +238,7 @@ localized descriptions, so it lives in Presentation ([ADR 0016](../decisions/001
 | `ViewModels.AboutViewModel` | The About panel: build information and project links. |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |
 | `ViewModels.EditHistory`, `EditCommand`, `EditPoint` | The undo and redo stacks of one document and its "modified" flag: a command changes the model and knows how to take that back and how to describe itself (a recipe, so it follows the language). Unlimited within a session. Modified means "the history is not at the position of the last save" ([ADR 0016](../decisions/0016-edit-history.md)). |
+| `ViewModels.StructureFormViewModel` | The form for a new object, sub-object or duplicate; `DocumentViewModel` makes the change as one `EditCommand` and builds its entries again, keeping the view models that stay. |
 | `ViewModels.ObjectFieldViewModel` | One text attribute of the selected object in the details panel: the value, its other notation, and the in-place editor (begin, commit with validation by `ValueInput`, cancel). |
 | `ViewModels.SettingsViewModel` | Language and theme choice; applies and persists a change. |
 | `ViewModels.ProjectRulesViewModel`, `RuleChangeViewModel` | What the problems panel says about the project configuration of the document in front: the chip with the file name, the flyout with the rules changed for this file, and the notice for a configuration that is invalid or excludes the file. The texts are recipes, so a language change renders them again. |
@@ -517,6 +519,7 @@ edit affordance and says why.
 | [0014](../decisions/0014-plain-language-rule-texts.md) | Plain-language texts for findings live in the studio, per rule code, in their own resource family; fallback to the catalogue's title and the raw message; a tripwire test against the catalogue |
 | [0015](../decisions/0015-lossless-save-through-updatestring.md) | Opened EDS/DCF are saved through the library's `UpdateString`; the studio owns encoding and byte-order mark; temporary file plus `.bak`; no fallback to the rewriting writer; XDD/XDC read-only for now |
 | [0016](../decisions/0016-edit-history.md) | Edits are commands on a per-document history in Presentation; "modified" is the position against the saved position; the model is changed in place and everything that shows it is refreshed |
+| [0017](../decisions/0017-object-lists-and-structure-changes.md) | The studio maintains the object lists, `SubNumber` and sub-index 0 when objects and sub-objects are added or removed; no sub-object changes on compact objects |
 
 ---
 

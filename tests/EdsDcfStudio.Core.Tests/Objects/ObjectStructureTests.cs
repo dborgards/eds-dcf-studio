@@ -1,0 +1,374 @@
+using System.Collections;
+using System.Reflection;
+using EdsDcfNet;
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Objects;
+
+namespace EdsDcfStudio.Core.Tests.Objects;
+
+public sealed class ObjectStructureTests
+{
+    private static async Task<DeviceDocument> Open(string file = "lf.eds")
+        => await new DeviceDocumentService().OpenAsync(TestFiles.PathOf(Path.Join("roundtrip", file)), TestContext.Current.CancellationToken);
+
+    private static CanOpenObject NewVar(ushort index) => ObjectStructure.CreateObject(index, "New", CanOpenObjectType.Var, CanOpenDataType.Unsigned32);
+
+    [Fact]
+    public void A_new_VAR_is_read_write_and_not_mappable()
+    {
+        CanOpenObject created = NewVar(0x2001);
+
+        created.DataType.Should().Be(CanOpenDataType.Unsigned32);
+        created.AccessType.Should().Be(AccessType.ReadWrite);
+        created.PdoMapping.Should().BeFalse();
+        created.SubObjects.Should().BeEmpty();
+        created.SubNumber.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(CanOpenObjectType.Array)]
+    [InlineData(CanOpenObjectType.Record)]
+    public void A_new_ARRAY_or_RECORD_has_sub_index_0_only(byte type)
+    {
+        CanOpenObject created = ObjectStructure.CreateObject(0x2001, "New", type, CanOpenDataType.Unsigned32);
+
+        created.DataType.Should().BeNull();
+        created.SubNumber.Should().Be(1);
+        CanOpenSubObject zero = created.SubObjects.Should().ContainSingle().Which.Value;
+        zero.SubIndex.Should().Be(0);
+        zero.ParameterName.Should().Be("Highest sub-index supported");
+        zero.DataType.Should().Be(CanOpenDataType.Unsigned8);
+        zero.AccessType.Should().Be(AccessType.ReadOnly);
+        zero.DefaultValue.Should().Be("0");
+    }
+
+    [Fact]
+    public void Other_object_types_cannot_be_created()
+    {
+        Action create = () => ObjectStructure.CreateObject(0x2001, "New", CanOpenObjectType.Domain, CanOpenDataType.Domain);
+
+        create.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void Every_offered_data_type_has_a_CiA_301_name()
+        => ObjectStructure.NewDataTypes.Should().OnlyContain(t => !ObjectDescriptions.DataType(t).StartsWith("0x", StringComparison.Ordinal));
+
+    [Theory]
+    [InlineData((ushort)0x1002, "OptionalObjects")]
+    [InlineData((ushort)0x1FFF, "OptionalObjects")]
+    [InlineData((ushort)0x2000 + 1, "ManufacturerObjects")]
+    [InlineData((ushort)0x5FFF, "ManufacturerObjects")]
+    [InlineData((ushort)0x6001, "OptionalObjects")]
+    [InlineData((ushort)0xFFFF, "OptionalObjects")]
+    public async Task A_new_object_is_listed_where_its_index_belongs(ushort index, string listName)
+    {
+        DeviceDocument document = await Open();
+        ObjectDictionary dictionary = document.ObjectDictionary;
+        var lists = new Dictionary<string, List<ushort>>
+        {
+            ["MandatoryObjects"] = dictionary.MandatoryObjects,
+            ["OptionalObjects"] = dictionary.OptionalObjects,
+            ["ManufacturerObjects"] = dictionary.ManufacturerObjects,
+        };
+        var before = lists.ToDictionary(l => l.Key, l => l.Value.ToArray());
+        StructureChange change = ObjectStructure.AddObject(document, NewVar(index));
+
+        change.Apply();
+
+        lists[listName].Should().Equal([.. before[listName], index]);
+        lists.Where(l => l.Key != listName).Should().OnlyContain(l => l.Value.SequenceEqual(before[l.Key]));
+
+        change.Revert();
+
+        dictionary.Objects.Should().NotContainKey(index);
+        lists.Should().OnlyContain(l => l.Value.SequenceEqual(before[l.Key]));
+    }
+
+    [Theory]
+    [InlineData((ushort)0x1000)]
+    [InlineData((ushort)0x1001)]
+    [InlineData((ushort)0x1018)]
+    public async Task The_mandatory_objects_are_listed_as_mandatory(ushort index)
+    {
+        DeviceDocument document = await Open();
+        ObjectStructure.RemoveObject(document, index).Apply();
+        document.ObjectDictionary.MandatoryObjects.Should().NotContain(index);
+
+        ObjectStructure.AddObject(document, NewVar(index)).Apply();
+
+        document.ObjectDictionary.MandatoryObjects.Should().Contain(index);
+        document.ObjectDictionary.OptionalObjects.Should().NotContain(index);
+    }
+
+    [Fact]
+    public async Task An_index_that_is_taken_is_refused()
+    {
+        DeviceDocument document = await Open();
+
+        Action add = () => ObjectStructure.AddObject(document, NewVar(0x1000));
+
+        add.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public async Task Removing_an_object_and_taking_it_back_restores_the_same_instance_and_its_place_in_the_list()
+    {
+        DeviceDocument document = await Open();
+        ObjectDictionary dictionary = document.ObjectDictionary;
+        CanOpenObject removed = dictionary.Objects[0x6000];
+        ushort[] list = [.. dictionary.OptionalObjects];
+        StructureChange change = ObjectStructure.RemoveObject(document, 0x6000);
+
+        change.Apply();
+
+        dictionary.Objects.Should().NotContainKey(0x6000);
+        dictionary.OptionalObjects.Should().Equal(list.Where(i => i != 0x6000));
+
+        change.Revert();
+
+        dictionary.Objects[0x6000].Should().BeSameAs(removed);
+        dictionary.OptionalObjects.Should().Equal(list);
+    }
+
+    [Theory]
+    [InlineData("2", "3")]
+    [InlineData("0x02", "0x03")]
+    [InlineData("0x2", "0x3")]
+    [InlineData("0X0002", "0X0003")]
+    public async Task Sub_index_0_follows_the_highest_sub_index_in_its_spelling(string before, string after)
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+        identity.SubObjects[0].DefaultValue = before;
+        identity.ObjectType = CanOpenObjectType.Record;
+        StructureChange change = ObjectStructure.AddSubObject(document, identity, "Revision", CanOpenDataType.Unsigned32);
+
+        change.Apply();
+
+        change.SubIndex.Should().Be(3);
+        identity.SubNumber.Should().Be(4);
+        identity.SubObjects[0].DefaultValue.Should().Be(after);
+        identity.SubObjects[3].AccessType.Should().Be(AccessType.ReadWrite);
+
+        change.Revert();
+
+        identity.SubNumber.Should().Be(3);
+        identity.SubObjects[0].DefaultValue.Should().Be(before);
+        identity.SubObjects.Should().NotContainKey(3);
+
+        ObjectStructure.RemoveSubObject(document, identity, 2).Apply();
+
+        identity.SubNumber.Should().Be(2);
+        identity.SubObjects[0].DefaultValue.Should().Be(before.Replace('2', '1'));
+    }
+
+    [Theory]
+    [InlineData("7")]
+    [InlineData("$NODEID+2")]
+    [InlineData(null)]
+    public async Task Sub_index_0_that_did_not_name_the_highest_sub_index_is_left_alone(string? value)
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+        identity.SubObjects[0].DefaultValue = value;
+
+        ObjectStructure.RemoveSubObject(document, identity, 2).Apply();
+
+        identity.SubObjects[0].DefaultValue.Should().Be(value);
+    }
+
+    [Fact]
+    public async Task The_next_sub_index_is_the_lowest_free_one()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+
+        ObjectStructure.RemoveSubObject(document, identity, 1).Apply();
+
+        ObjectStructure.NextFreeSubIndex(document, identity).Should().Be(1);
+        identity.SubObjects[0].DefaultValue.Should().Be("2", "the highest sub-index is still 2");
+    }
+
+    [Fact]
+    public async Task No_sub_object_is_added_beyond_sub_index_254()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject full = ObjectStructure.CreateObject(0x2001, "Full", CanOpenObjectType.Array, CanOpenDataType.Unsigned8);
+        for (int i = 1; i < 0xFE; i++)
+        {
+            full.SubObjects.Add((byte)i, new CanOpenSubObject { SubIndex = (byte)i });
+        }
+
+        StructureChange last = ObjectStructure.AddSubObject(document, full, "Last", CanOpenDataType.Unsigned8);
+        last.Apply();
+
+        last.SubIndex.Should().Be(0xFE);
+        full.SubNumber.Should().Be(0xFF);
+        full.SubObjects[0].DefaultValue.Should().Be("0", "it did not name the highest sub-index before");
+        ObjectStructure.CanAddSubObject(document, full).Should().BeFalse();
+        Action more = () => ObjectStructure.AddSubObject(document, full, "More", CanOpenDataType.Unsigned8);
+        more.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public async Task Sub_index_0_is_not_removed_on_its_own_and_a_VAR_takes_no_sub_object()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+
+        ObjectStructure.CanRemoveSubObject(identity, 0).Should().BeFalse();
+        Action remove = () => ObjectStructure.RemoveSubObject(document, identity, 0);
+        remove.Should().Throw<InvalidOperationException>();
+        ObjectStructure.CanAddSubObject(document, document.ObjectDictionary.Objects[0x1000]).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_sub_objects_of_a_compact_object_are_left_as_they_are()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+        identity.CompactSubObj = 2;
+
+        ObjectStructure.CanAddSubObject(document, identity).Should().BeFalse();
+        ObjectStructure.CanRemoveSubObject(identity, 1).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_elements_of_an_array_have_the_data_type_of_sub_index_1()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+
+        ObjectStructure.ElementDataType(identity).Should().BeNull("a RECORD has one for each member");
+        identity.ObjectType = CanOpenObjectType.Array;
+        ObjectStructure.ElementDataType(identity).Should().Be(CanOpenDataType.Unsigned32);
+    }
+
+    [Theory]
+    [InlineData("2001", IndexProblem.None, 0x2001)]
+    [InlineData(" 0x2001 ", IndexProblem.None, 0x2001)]
+    [InlineData("0XffFF", IndexProblem.None, 0xFFFF)]
+    [InlineData("1002", IndexProblem.None, 0x1002)]
+    [InlineData("", IndexProblem.NotAnIndex, 0)]
+    [InlineData("0x", IndexProblem.NotAnIndex, 0)]
+    [InlineData("20G1", IndexProblem.NotAnIndex, 0)]
+    [InlineData("-2001", IndexProblem.NotAnIndex, 0)]
+    [InlineData("FFF", IndexProblem.OutOfRange, 0)]
+    [InlineData("10000", IndexProblem.OutOfRange, 0)]
+    [InlineData("1000", IndexProblem.Exists, 0)]
+    public async Task An_index_is_hexadecimal_in_range_and_free(string input, IndexProblem problem, int index)
+        => StructureInput.CheckIndex(input, await Open()).Should().Be((problem, (ushort)index));
+
+    [Theory]
+    [InlineData("2200")]
+    [InlineData("2200sub1")]
+    [InlineData("2200Value")]
+    [InlineData("2200Denotation")]
+    public async Task An_index_that_only_the_text_of_the_file_uses_is_refused(string section)
+    {
+        DeviceDocument document = await Open();
+        document.DataSheet!.AdditionalSections[section] = [];
+
+        StructureInput.CheckIndex("2200", document).Problem.Should().Be(IndexProblem.UsedByFile);
+        StructureInput.CheckIndex("2201", document).Problem.Should().Be(IndexProblem.None);
+    }
+
+    [Theory]
+    [InlineData("1018sub3")]
+    [InlineData("1018sub03")]
+    [InlineData("1018SUB003")]
+    public async Task A_sub_object_section_the_reader_left_out_is_not_free_however_its_number_is_written(string section)
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+        byte free = ObjectStructure.NextFreeSubIndex(document, identity)!.Value;
+        free.Should().Be(3);
+
+        document.DataSheet!.AdditionalSections[section] = [];
+
+        ObjectStructure.NextFreeSubIndex(document, identity).Should().Be((byte)4);
+    }
+
+    [Fact]
+    public void The_element_type_of_an_array_comes_from_its_lowest_element_when_sub_index_1_is_gone()
+    {
+        CanOpenObject array = ObjectStructure.CreateObject(0x2100, "Values", CanOpenObjectType.Array, CanOpenDataType.Unsigned32);
+        array.SubObjects[2] = new CanOpenSubObject { SubIndex = 2, ParameterName = "b", ObjectType = CanOpenObjectType.Var, DataType = CanOpenDataType.Integer16 };
+        array.SubObjects[3] = new CanOpenSubObject { SubIndex = 3, ParameterName = "c", ObjectType = CanOpenObjectType.Var, DataType = CanOpenDataType.Integer16 };
+        array.SubObjects.Remove(1);
+
+        ObjectStructure.ElementDataType(array).Should().Be(CanOpenDataType.Integer16);
+
+        // An element that names no type does not stand for the array's.
+        array.SubObjects[1] = new CanOpenSubObject { SubIndex = 1, ParameterName = "a", ObjectType = CanOpenObjectType.Var };
+
+        ObjectStructure.ElementDataType(array).Should().Be(CanOpenDataType.Integer16);
+    }
+
+    [Theory]
+    [InlineData("  Speed ", ValueInputProblem.None, "Speed")]
+    [InlineData("   ", ValueInputProblem.Required, null)]
+    [InlineData("a\nb", ValueInputProblem.NotSingleLine, null)]
+    public void A_name_is_required_and_one_line(string input, ValueInputProblem problem, string? value)
+    {
+        ValueInputResult result = StructureInput.CheckName(input);
+
+        result.Problem.Should().Be(problem);
+        result.Value.Should().Be(value);
+    }
+
+    // Guards ObjectCopy against a property that a new EdsDcfNet version adds.
+    [Fact]
+    public void A_copy_says_everything_the_original_says()
+    {
+        var sub = new CanOpenSubObject { SubIndex = 1 };
+        Fill(sub);
+        var original = new CanOpenObject { Index = 0x2000 };
+        Fill(original);
+        original.ObjectLinks.Add(0x1017);
+        original.RemainingEntries.Add("Vendor", "x");
+        sub.RemainingEntries.Add("Vendor", "y");
+        original.SubObjects.Add(1, sub);
+
+        CanOpenObject copy = ObjectCopy.To(original, 0x2001);
+
+        copy.Index.Should().Be(0x2001);
+        Same(original, copy, nameof(CanOpenObject.Index), nameof(CanOpenObject.SubObjects));
+        CanOpenSubObject copied = copy.SubObjects[1];
+        copied.Should().NotBeSameAs(sub);
+        Same(sub, copied);
+        copy.ObjectLinks.Should().NotBeSameAs(original.ObjectLinks);
+    }
+
+    private static void Fill(object target)
+    {
+        foreach (PropertyInfo property in target.GetType().GetProperties().Where(p => p.SetMethod is { IsPublic: true } && p.Name is not ("Index" or "SubIndex")))
+        {
+            Type type = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+            object value = type == typeof(string) ? property.Name
+                : type == typeof(bool) ? true
+                : type.IsEnum ? Enum.GetValues(type).GetValue(1)!
+                : Convert.ChangeType(5, type, System.Globalization.CultureInfo.InvariantCulture);
+            property.SetValue(target, value);
+        }
+    }
+
+    private static void Same(object original, object copy, params string[] except)
+    {
+        foreach (PropertyInfo property in original.GetType().GetProperties().Where(p => !except.Contains(p.Name)))
+        {
+            object? expected = property.GetValue(original);
+            object? actual = property.GetValue(copy);
+            if (expected is IEnumerable sequence and not string)
+            {
+                actual.Should().BeEquivalentTo(sequence, property.Name);
+            }
+            else
+            {
+                actual.Should().Be(expected, property.Name);
+            }
+        }
+    }
+}

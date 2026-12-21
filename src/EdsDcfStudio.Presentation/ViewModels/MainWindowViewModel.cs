@@ -864,6 +864,41 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>Opens the form for a new object of the document in front.</summary>
+    [RelayCommand(CanExecute = nameof(CanAddObject))]
+    private void AddObject() => ActiveDocument?.BeginAddObject();
+
+    /// <summary>Opens the form for a sub-object of the selected ARRAY or RECORD.</summary>
+    [RelayCommand(CanExecute = nameof(CanAddSubObject))]
+    private void AddSubObject() => ActiveDocument?.Run(StructureAction.AddSubObject);
+
+    /// <summary>Opens the form that copies the selected object to another index.</summary>
+    [RelayCommand(CanExecute = nameof(CanDuplicateObject))]
+    private void DuplicateObject() => ActiveDocument?.Run(StructureAction.Duplicate);
+
+    /// <summary>Removes the selected object or sub-object; it can be taken back with Undo.</summary>
+    [RelayCommand(CanExecute = nameof(CanRemoveEntry))]
+    private void RemoveEntry() => ActiveDocument?.Run(StructureAction.Remove);
+
+    private bool CanAddObject() => ShowDocument && ActiveDocument is { CanAddObject: true };
+
+    private bool CanAddSubObject() => Allowed(StructureAction.AddSubObject);
+
+    private bool CanDuplicateObject() => Allowed(StructureAction.Duplicate);
+
+    private bool CanRemoveEntry() => Allowed(StructureAction.Remove);
+
+    private bool Allowed(StructureAction action)
+        => ShowDocument && ActiveDocument is { } document && document.Allows(document.SelectedEntry, action);
+
+    private void RaiseStructureStateChanged()
+    {
+        AddObjectCommand.NotifyCanExecuteChanged();
+        AddSubObjectCommand.NotifyCanExecuteChanged();
+        DuplicateObjectCommand.NotifyCanExecuteChanged();
+        RemoveEntryCommand.NotifyCanExecuteChanged();
+    }
+
     // A text box with the focus takes undo and redo itself, whatever the document's history holds.
     private bool CanUndo() => IsTextEditorFocused || (ShowDocument && ActiveDocument is { CanUndo: true });
 
@@ -881,6 +916,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SaveAsCommand.NotifyCanExecuteChanged();
         UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();
+        RaiseStructureStateChanged();
     }
 
     /// <summary>
@@ -1211,6 +1247,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 SaveSession();
             }
+            else if (ReferenceEquals(sender, ActiveDocument) && e.PropertyName == nameof(DocumentViewModel.SelectedNode))
+            {
+                RaiseStructureStateChanged();
+            }
             else if (ReferenceEquals(sender, ActiveDocument)
                 && e.PropertyName is nameof(DocumentViewModel.IsModified) or nameof(DocumentViewModel.IsEditingValue) or nameof(DocumentViewModel.CanUndo) or nameof(DocumentViewModel.CanRedo) or nameof(DocumentViewModel.IsNew))
             {
@@ -1289,6 +1329,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             // Straight to the document: the palette's own text box has the focus while it runs, and its undo is not meant.
             new(_ => UndoText, () => document?.Undo(), () => document is { CanUndo: true }, ShortcutText.Command("Z")),
             new(_ => RedoText, () => document?.Redo(), () => document is { CanRedo: true }, ShortcutText.Redo()),
+            new(l => l["Action_AddObject"], () => document?.BeginAddObject(), () => document is { CanAddObject: true }),
+            new(l => l["Action_AddSubObject"], () => document?.Run(StructureAction.AddSubObject), () => document?.Allows(entry, StructureAction.AddSubObject) == true),
+            new(l => l["Action_Duplicate"], () => document?.Run(StructureAction.Duplicate), () => document?.Allows(entry, StructureAction.Duplicate) == true),
+            new(l => l["Action_Remove"], () => document?.Run(StructureAction.Remove), () => document?.Allows(entry, StructureAction.Remove) == true, ShortcutText.Remove()),
             new(l => l["Palette_CloseDocument"], () => CloseDocumentCommand.Execute(null), () => CloseDocumentCommand.CanExecute(null), ShortcutText.Command("W")),
             new(l => l["Action_Validate"], () => document?.Validate(), () => document is not null),
             new(l => l["Action_ExportReport"], () => ExportReportCommand.Execute(null), () => document is not null && ExportReportCommand.CanExecute(null)),

@@ -192,7 +192,12 @@ device type, object 1000h (`DeviceProfiles`).
 **1.2 — Edit structure**
 
 - [ ] Add, duplicate, move and remove objects and sub-objects; the `MandatoryObjects`,
-      `OptionalObjects` and `ManufacturerObjects` lists follow automatically
+      `OptionalObjects` and `ManufacturerObjects` lists follow automatically. *Done:* add,
+      duplicate and remove objects, add and remove sub-objects, with undo and lossless save of an
+      opened EDS or DCF; the lists, `SubNumber` and sub-index 0 follow
+      ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* move (an object
+      or sub-object to another index); duplicating a single sub-object; adding or removing
+      sub-objects of an object stored with `CompactSubObj`
 - [ ] Change the object type and the data type of an object, and its remaining attributes
       (`ObjFlags`, denotation, …): sub-objects appear or go with the object type, and default
       value and limits must fit the new data type

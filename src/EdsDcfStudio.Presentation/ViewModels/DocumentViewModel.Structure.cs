@@ -1,0 +1,266 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Presentation.Localization;
+
+namespace EdsDcfStudio.Presentation.ViewModels;
+
+/// <content>Adding, duplicating and removing objects and sub-objects.</content>
+public sealed partial class DocumentViewModel
+{
+    private readonly ObjectEntryContext _entryContext;
+
+    // Kept by model object, so that one that is removed and put back keeps its view model: the
+    // history's changes hold on to it.
+    private readonly Dictionary<CanOpenObject, ObjectEntryViewModel> _objectEntries = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>
+    /// The form that asks for what a new object, sub-object or duplicate needs;
+    /// <see langword="null"/> while none is open.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStructureForm))]
+    public partial StructureFormViewModel? StructureForm { get; private set; }
+
+    /// <summary><see langword="true"/> while <see cref="StructureForm"/> is open.</summary>
+    public bool HasStructureForm => StructureForm is not null;
+
+    /// <summary>Whether objects can be added: the document can be edited.</summary>
+    public bool CanAddObject => History.IsEditable;
+
+    /// <summary>Whether <paramref name="entry"/> can be given a sub-object, duplicated or removed.</summary>
+    public bool Allows(ObjectEntryViewModel? entry, StructureAction action)
+    {
+        if (entry is null || !History.IsEditable)
+        {
+            return false;
+        }
+
+        return action switch
+        {
+            StructureAction.AddSubObject => ObjectStructure.CanAddSubObject(Document, entry.Model),
+            StructureAction.Duplicate => !entry.IsSubObject,
+            _ => entry.SubIndex is not { } sub || ObjectStructure.CanRemoveSubObject(entry.Model, sub),
+        };
+    }
+
+    /// <summary>Gives the selected entry's object a sub-object, duplicates or removes the selected entry.</summary>
+    public void Run(StructureAction action)
+    {
+        if (SelectedEntry is { } entry)
+        {
+            Run(entry, action);
+        }
+    }
+
+    private void Run(ObjectEntryViewModel entry, StructureAction action)
+    {
+        // Typed text is applied first; an invalid one stops the action, with its message.
+        if (!Allows(entry, action) || !CommitEditing())
+        {
+            return;
+        }
+
+        SelectedNode = entry;
+        switch (action)
+        {
+            case StructureAction.AddSubObject:
+                OpenAddSubObject(entry.Parent ?? entry);
+                break;
+            case StructureAction.Duplicate:
+                OpenDuplicate(entry);
+                break;
+            default:
+                Remove(entry);
+                break;
+        }
+    }
+
+    /// <summary>Opens the form for a new object. Does nothing in a read-only document.</summary>
+    [RelayCommand]
+    public void BeginAddObject()
+    {
+        if (!CanAddObject || !CommitEditing())
+        {
+            return;
+        }
+
+        StructureForm = new StructureFormViewModel(StructureFormKind.AddObject, _localizer, l => l["Form_AddObject"], AddObject, CloseStructureForm);
+    }
+
+    /// <summary>Closes the form without doing anything.</summary>
+    public void CloseStructureForm() => StructureForm = null;
+
+    // One text box at a time: the form of a new object makes way for the field that opens, in the
+    // object details as much as in the cards of the overview.
+    private bool CommitBeforeOpeningAField()
+    {
+        CloseStructureForm();
+        return CommitEditing();
+    }
+
+    private void OpenAddSubObject(ObjectEntryViewModel target)
+    {
+        ushort? elementType = ObjectStructure.ElementDataType(target.Model);
+        string address = target.FullAddress;
+        StructureForm = new StructureFormViewModel(
+            StructureFormKind.AddSubObject,
+            _localizer,
+            l => l.Format("Form_AddSubObject", address),
+            form => AddSubObject(form, target),
+            CloseStructureForm,
+            elementType);
+    }
+
+    private void OpenDuplicate(ObjectEntryViewModel source)
+    {
+        string address = source.FullAddress;
+        StructureForm = new StructureFormViewModel(
+            StructureFormKind.Duplicate,
+            _localizer,
+            l => l.Format("Form_Duplicate", address),
+            form => Duplicate(form, source),
+            CloseStructureForm);
+    }
+
+    // The three submits: check the input in Core, apply what is typed elsewhere, make the change.
+    private void AddObject(StructureFormViewModel form)
+    {
+        if (!form.TryGetIndex(Document, out ushort index) || !form.TryGetName(out string name) || !CommitEditing())
+        {
+            return;
+        }
+
+        CanOpenObject added = ObjectStructure.CreateObject(index, name, form.ObjectType, form.DataType);
+        Add(added, l => l.Format("Edit_AddObject", ObjectDescriptions.Index(index)));
+    }
+
+    private void Duplicate(StructureFormViewModel form, ObjectEntryViewModel source)
+    {
+        if (!form.TryGetIndex(Document, out ushort index) || !CommitEditing())
+        {
+            return;
+        }
+
+        string from = source.FullAddress;
+        Add(ObjectCopy.To(source.Model, index), l => l.Format("Edit_Duplicate", from, ObjectDescriptions.Index(index)));
+    }
+
+    private void Add(CanOpenObject added, Func<ILocalizer, string> description)
+        => Execute(ObjectStructure.AddObject(Document, added), description, new EntryAddress(added.Index, null), Address(SelectedEntry));
+
+    private void AddSubObject(StructureFormViewModel form, ObjectEntryViewModel target)
+    {
+        if (!form.TryGetName(out string name) || !CommitEditing() || !ObjectStructure.CanAddSubObject(Document, target.Model))
+        {
+            return;
+        }
+
+        StructureChange change = ObjectStructure.AddSubObject(Document, target.Model, name, form.DataType);
+        string address = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{target.IndexText}:{change.SubIndex:X2}");
+        Execute(change, l => l.Format("Edit_AddSubObject", address), new EntryAddress(change.Index, change.SubIndex), Address(SelectedEntry));
+    }
+
+    private void Remove(ObjectEntryViewModel entry)
+    {
+        EntryAddress? neighbour = NeighbourOf(entry);
+        string address = entry.FullAddress;
+        if (entry.SubIndex is { } sub)
+        {
+            Execute(ObjectStructure.RemoveSubObject(Document, entry.Model, sub), l => l.Format("Edit_RemoveSubObject", address), neighbour, Address(entry));
+        }
+        else
+        {
+            Execute(ObjectStructure.RemoveObject(Document, entry.Index), l => l.Format("Edit_RemoveObject", address), neighbour, Address(entry));
+        }
+    }
+
+    private void Execute(StructureChange change, Func<ILocalizer, string> description, EntryAddress? afterApply, EntryAddress? afterRevert)
+        => History.Execute(new EditCommand(description, change.Apply, change.Revert)
+        {
+            Structure = new StructureSelection(change.Index, afterApply, afterRevert),
+        });
+
+    private static EntryAddress? Address(ObjectEntryViewModel? entry)
+        => entry is null ? null : new EntryAddress(entry.Index, entry.SubIndex);
+
+    // What is selected when the entry is gone: for a sub-object the next of its siblings, the one
+    // before or the object; for an object the next one as the tree or table shows them, or the one before.
+    private EntryAddress? NeighbourOf(ObjectEntryViewModel entry)
+    {
+        if (entry.Parent is { } parent)
+        {
+            ObjectEntryViewModel[] siblings = [.. parent.Children.OfType<ObjectEntryViewModel>()];
+            int at = Array.IndexOf(siblings, entry);
+            return Address(at + 1 < siblings.Length ? siblings[at + 1] : at > 0 ? siblings[at - 1] : parent);
+        }
+
+        IReadOnlyList<ObjectEntryViewModel> shown = IsTableView
+            ? Rows
+            : [.. Areas.OfType<ObjectAreaViewModel>().SelectMany(a => a.Children.OfType<ObjectEntryViewModel>())];
+        return Address(Beside(shown) ?? Beside(_objects));
+
+        ObjectEntryViewModel? Beside(IReadOnlyList<ObjectEntryViewModel> list)
+        {
+            int at = -1;
+            for (int i = 0; i < list.Count && at < 0; i++)
+            {
+                at = list[i] == entry ? i : -1;
+            }
+
+            return at < 0
+                ? null
+                : list.Skip(at + 1).FirstOrDefault(e => e.Index != entry.Index)
+                    ?? list.Take(at).LastOrDefault(e => e.Index != entry.Index);
+        }
+    }
+
+    private void SelectAfterStructureChange(EntryAddress? address)
+    {
+        if (address is { } a && _byAddress.TryGetValue((a.Index, a.SubIndex), out ObjectEntryViewModel? entry))
+        {
+            GoTo(entry);
+        }
+        else
+        {
+            SelectedNode = null;
+        }
+    }
+
+    // The entries follow the object dictionary. An entry that stays is the same instance as before,
+    // so that selection and expansion stay; the changed object and those that come (back) are read again.
+    private void SyncEntries(ushort? changed)
+    {
+        HashSet<ObjectEntryViewModel> before = [.. _objects];
+        _objects.Clear();
+        foreach (CanOpenObject source in Document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index))
+        {
+            if (!_objectEntries.TryGetValue(source, out ObjectEntryViewModel? entry))
+            {
+                _objectEntries.Add(source, entry = new ObjectEntryViewModel(source, _entryContext));
+            }
+            else if (source.Index == changed || !before.Contains(entry))
+            {
+                entry.SyncChildren();
+                entry.Reload();
+                foreach (ObjectEntryViewModel child in entry.Children.OfType<ObjectEntryViewModel>())
+                {
+                    child.Reload();
+                }
+
+                entry.Relocalize();
+            }
+
+            _objects.Add(entry);
+        }
+
+        _entries.Clear();
+        _entries.AddRange(_objects.SelectMany(o => o.Children.OfType<ObjectEntryViewModel>().Prepend(o)));
+        _byAddress.Clear();
+        foreach (ObjectEntryViewModel entry in _entries)
+        {
+            _byAddress.Add((entry.Index, entry.SubIndex), entry);
+        }
+    }
+}
