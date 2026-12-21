@@ -282,6 +282,45 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_problems_panel_groups_and_filters_and_its_headers_cannot_be_chosen()
+    {
+        string file = Path.Join(_settingsDirectory, "problems.eds");
+        Directory.CreateDirectory(_settingsDirectory);
+        string text = File.ReadAllText(TestFile("sample-device.eds")).ReplaceLineEndings("\n");
+        int cut = text.IndexOf("[1018sub0]", StringComparison.Ordinal);
+        File.WriteAllText(file, text[..cut] + text[text.IndexOf("[OptionalObjects]", StringComparison.Ordinal)..]);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        ListBox list = window.FindControl<ListBox>("IssueList")!;
+        window.FindControl<Control>("ProblemToolbar")!.IsEffectivelyVisible.Should().BeTrue();
+        list.ItemCount.Should().Be(document.Issues.Count);
+
+        document.Grouping = ProblemGrouping.Rule;
+        Dispatcher.UIThread.RunJobs();
+
+        list.ItemCount.Should().Be(document.Issues.Count + document.Problems.OfType<ProblemGroupViewModel>().Count());
+        ListBoxItem header = list.GetVisualDescendants().OfType<ListBoxItem>().First(i => i.DataContext is ProblemGroupViewModel);
+        header.IsHitTestVisible.Should().BeFalse();
+        header.Focusable.Should().BeFalse();
+        ListBoxItem finding = list.GetVisualDescendants().OfType<ListBoxItem>().First(i => i.DataContext is ValidationIssueViewModel);
+        finding.IsHitTestVisible.Should().BeTrue();
+
+        document.SelectedIssue = document.Issues[0];
+        document.Grouping = ProblemGrouping.Severity;
+        Dispatcher.UIThread.RunJobs();
+        document.SelectedIssue.Should().BeSameAs(document.Issues[0], "regrouping keeps the chosen finding");
+        list.SelectedItem.Should().BeSameAs(document.Issues[0]);
+
+        window.FindControl<TextBox>("ProblemFilterBox")!.Text = "no such finding";
+        Dispatcher.UIThread.RunJobs();
+        list.IsVisible.Should().BeFalse();
+        window.FindControl<TextBlock>("ProblemNoMatch")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<TextBlock>("IssueSummary")!.Text.Should().StartWith("0 of 2 shown");
+    }
+
+    [AvaloniaFact]
     public async Task F8_and_Shift_F8_go_to_the_object_of_the_next_and_previous_finding()
     {
         string file = Path.Join(_settingsDirectory, "findings.eds");
@@ -292,7 +331,9 @@ public sealed class MainWindowTests : IDisposable
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
         await viewModel.OpenFileAsync(file);
         Dispatcher.UIThread.RunJobs();
-        viewModel.ActiveDocument!.Issues.Should().ContainSingle("the object promises sub-objects it does not have");
+
+        // The model validation and the raw-text validator both notice it, with different rules.
+        viewModel.ActiveDocument!.Issues.Should().HaveCount(2).And.OnlyContain(i => i.ObjectIndex == 0x1018, "the object promises sub-objects it does not have");
 
         Press(window, Key.F8);
 

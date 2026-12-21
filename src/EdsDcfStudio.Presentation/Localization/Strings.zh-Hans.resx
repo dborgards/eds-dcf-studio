@@ -162,6 +162,45 @@
   <data name="Issues_Summary" xml:space="preserve">
     <value>{0} 个错误，{1} 个警告</value>
   </data>
+  <data name="Problems_Line" xml:space="preserve">
+    <value>第 {0} 行</value>
+  </data>
+  <data name="Problems_Errors" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="Problems_Warnings" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="Problems_FilterPlaceholder" xml:space="preserve">
+    <value>按代码、位置或消息筛选</value>
+  </data>
+  <data name="Problems_GroupBy" xml:space="preserve">
+    <value>问题分组方式</value>
+  </data>
+  <data name="Problems_GroupNone" xml:space="preserve">
+    <value>不分组</value>
+  </data>
+  <data name="Problems_GroupSeverity" xml:space="preserve">
+    <value>严重程度</value>
+  </data>
+  <data name="Problems_GroupRule" xml:space="preserve">
+    <value>规则</value>
+  </data>
+  <data name="Problems_GroupObject" xml:space="preserve">
+    <value>对象</value>
+  </data>
+  <data name="Problems_NoRule" xml:space="preserve">
+    <value>无规则代码</value>
+  </data>
+  <data name="Problems_NoObject" xml:space="preserve">
+    <value>不属于任何对象</value>
+  </data>
+  <data name="Problems_SummaryFiltered" xml:space="preserve">
+    <value>显示 {0} / {1}（{2} 个错误，{3} 个警告）</value>
+  </data>
+  <data name="Problems_NoMatch" xml:space="preserve">
+    <value>没有符合筛选条件的问题。</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>就绪</value>
   </data>

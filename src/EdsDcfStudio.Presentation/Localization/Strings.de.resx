@@ -162,6 +162,45 @@
   <data name="Issues_Summary" xml:space="preserve">
     <value>{0} Fehler, {1} Warnungen</value>
   </data>
+  <data name="Problems_Line" xml:space="preserve">
+    <value>Zeile {0}</value>
+  </data>
+  <data name="Problems_Errors" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
+  <data name="Problems_Warnings" xml:space="preserve">
+    <value>Warnungen</value>
+  </data>
+  <data name="Problems_FilterPlaceholder" xml:space="preserve">
+    <value>Nach Code, Ort oder Meldung filtern</value>
+  </data>
+  <data name="Problems_GroupBy" xml:space="preserve">
+    <value>Befunde gruppieren nach</value>
+  </data>
+  <data name="Problems_GroupNone" xml:space="preserve">
+    <value>Keine Gruppierung</value>
+  </data>
+  <data name="Problems_GroupSeverity" xml:space="preserve">
+    <value>Schweregrad</value>
+  </data>
+  <data name="Problems_GroupRule" xml:space="preserve">
+    <value>Regel</value>
+  </data>
+  <data name="Problems_GroupObject" xml:space="preserve">
+    <value>Objekt</value>
+  </data>
+  <data name="Problems_NoRule" xml:space="preserve">
+    <value>Ohne Regelcode</value>
+  </data>
+  <data name="Problems_NoObject" xml:space="preserve">
+    <value>Keinem Objekt zugeordnet</value>
+  </data>
+  <data name="Problems_SummaryFiltered" xml:space="preserve">
+    <value>{0} von {1} angezeigt ({2} Fehler, {3} Warnungen)</value>
+  </data>
+  <data name="Problems_NoMatch" xml:space="preserve">
+    <value>Kein Befund entspricht dem Filter.</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>Bereit</value>
   </data>

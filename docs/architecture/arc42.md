@@ -225,12 +225,12 @@ They belong in Core because they are independent of presentation.
 | --- | --- |
 | `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which page shows (welcome, new device, document). |
 | `ViewModels.DocumentViewModel` | One open document, one per tab: the object dictionary as a tree and as a sortable table, the search and the filter that narrow both, the selection they share, validation results. Switching tabs loses none of them. |
-| `ViewModels.SourceViewModel`, `SourceLineViewModel` | The file's text beside the structured view: one light row for each line, the section of the selected object marked, the findings of the raw-text validator in the gutter; built when the source is first shown ([ADR 0007](../decisions/0007-source-pane-as-a-line-list.md)). `DocumentViewModel` links it to the selection in both directions. |
+| `ViewModels.SourceViewModel`, `SourceLineViewModel` | The file's text beside the structured view: one light row for each line, the section of the selected object marked, the findings of the raw-text validator in the gutter (the same ones the problems panel lists); built when the source is first shown ([ADR 0007](../decisions/0007-source-pane-as-a-line-list.md)). `DocumentViewModel` links it to the selection in both directions. |
 | `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name. |
 | `ViewModels.AboutViewModel` | The About panel: build information and project links. |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |
 | `ViewModels.SettingsViewModel` | Language and theme choice; applies and persists a change. |
-| `ViewModels.ValidationIssueViewModel` | One validation finding. |
+| `ViewModels.ValidationIssueViewModel`, `ProblemGroupViewModel`, `ProblemList`, `SourceAnalysis` | The problems panel: one finding (of the model or of the raw text, with its object and line), a group header, the rules for merging, filtering and grouping, and the text of a document with its map and raw-text findings, computed once per validation and shared with the source pane ([ADR 0008](../decisions/0008-problems-panel-one-list.md)). |
 | `Localization.ILocalizer` / `Localizer` | Text lookup in the current language; language switching with change notification. |
 | `Localization.AppLanguages` | The shipped languages; mapping of an operating-system culture to one of them. |
 | `Localization/Strings*.resx` | The UI text: English (neutral) and seven translations. |
@@ -472,6 +472,7 @@ of the test suite before the first feature that writes an opened file ships. Unt
 | [0005](../decisions/0005-three-layer-structure.md) | Core / Presentation / App, with the layering enforced by tests |
 | [0006](../decisions/0006-object-table-without-a-data-grid.md) | The object table is a virtualized list; sorting and filtering live in the view model |
 | [0007](../decisions/0007-source-pane-as-a-line-list.md) | The source pane is a virtualized list of lines, not a text editor control; selection is linked by a section map |
+| [0008](../decisions/0008-problems-panel-one-list.md) | The problems panel is one list of findings from the model validation and the raw-text validator, computed once per validation; grouping is a flat list with header rows |
 
 ---
 

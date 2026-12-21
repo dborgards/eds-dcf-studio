@@ -162,6 +162,45 @@
   <data name="Issues_Summary" xml:space="preserve">
     <value>{0} errori, {1} avvisi</value>
   </data>
+  <data name="Problems_Line" xml:space="preserve">
+    <value>Riga {0}</value>
+  </data>
+  <data name="Problems_Errors" xml:space="preserve">
+    <value>Errori</value>
+  </data>
+  <data name="Problems_Warnings" xml:space="preserve">
+    <value>Avvisi</value>
+  </data>
+  <data name="Problems_FilterPlaceholder" xml:space="preserve">
+    <value>Filtra per codice, posizione o messaggio</value>
+  </data>
+  <data name="Problems_GroupBy" xml:space="preserve">
+    <value>Raggruppa i rilievi per</value>
+  </data>
+  <data name="Problems_GroupNone" xml:space="preserve">
+    <value>Nessun raggruppamento</value>
+  </data>
+  <data name="Problems_GroupSeverity" xml:space="preserve">
+    <value>Gravità</value>
+  </data>
+  <data name="Problems_GroupRule" xml:space="preserve">
+    <value>Regola</value>
+  </data>
+  <data name="Problems_GroupObject" xml:space="preserve">
+    <value>Oggetto</value>
+  </data>
+  <data name="Problems_NoRule" xml:space="preserve">
+    <value>Senza codice di regola</value>
+  </data>
+  <data name="Problems_NoObject" xml:space="preserve">
+    <value>Non associato a un oggetto</value>
+  </data>
+  <data name="Problems_SummaryFiltered" xml:space="preserve">
+    <value>{0} di {1} mostrati ({2} errori, {3} avvisi)</value>
+  </data>
+  <data name="Problems_NoMatch" xml:space="preserve">
+    <value>Nessun rilievo corrisponde al filtro.</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>Pronto</value>
   </data>

@@ -68,7 +68,6 @@ The shell and navigation of the [target design](design/README.md) arrive here.
 - [x] Application shell from the design: document tabs, inspector, status bar
 - [x] Several documents open at once; recent files
 - [x] Reopen the last session: open files, the one in front and tree or table per file
-- [ ] Activity rail, once there is a second view to switch to
 - [x] Object table as an alternative to the tree: sortable columns, multi-column filter
 - [x] Filters: access type, PDO-mappable, object type, "has a configured value", area
 - [x] Every section of the file is visible: `FileInfo`, `DeviceInfo` (incl. baud rates and boot-up
@@ -94,6 +93,9 @@ already.
 The raw view takes its line findings from EdsDcfNet's `CanOpenIniValidator`, the line-aware pass
 behind `edsdcf-check`. XDD and XDC have no line information yet.
 
+M1 is complete apart from the activity rail, which moved to M2: it needs a second view to switch
+to, and the first one arrives with the validator.
+
 ## M2 — Validator
 
 *Goal: the fastest way to learn what is wrong with a device description — and what to do about it.*
@@ -101,7 +103,8 @@ behind `edsdcf-check`. XDD and XDC have no line information yet.
 Since the CiA EDS checker is no longer available as a stand-alone tool, this is the feature most
 likely to bring people to the application.
 
-- [ ] Problems panel: group by severity, rule or object; filter; jump to the object and to the line
+- [ ] Activity rail, once there is a second view to switch to (moved from M1)
+- [x] Problems panel: group by severity, rule or object; filter; jump to the object and to the line
 - [ ] Each finding explains itself: what the rule requires, the clause of CiA 306 / 311 / 301 it
       comes from, and what would fix it
 - [ ] Profile checks (CiA 401, 402, 408, …) as offered by EdsDcfNet's checker profiles
@@ -127,6 +130,17 @@ localizable rule texts (open — findings are English-only today, see
 - [ ] **Lossless round trip**: saving an unchanged file changes nothing; saving a changed file
       changes only what was edited — comments, order, unknown sections and formatting survive
 - [ ] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save
+- [ ] Line endings and character set survive a save: a file is written back with the line ending
+      (CRLF, LF) and the encoding (ASCII, UTF-8, Latin-1, UTF-16; byte-order mark only if it had
+      one) it was read with, on every platform. A file with mixed line endings keeps them where
+      nothing was edited
+- [ ] New files are written the same way on Windows, macOS and Linux: CRLF and UTF-8 without a
+      byte-order mark for EDS and DCF (plain ASCII as long as the text allows it), UTF-8 for XDD
+      and XDC
+- [ ] Read Windows-1252 where a file is neither ASCII nor UTF-8 (today: Latin-1, which shows `€`
+      and typographic quotes wrongly); say which encoding was assumed
+- [ ] Round-trip corpus with CRLF, LF, mixed endings, byte-order marks and Latin-1 files, kept
+      as binary in Git so that normalisation cannot hide a difference
 
 **0.5 — Edit structure**
 
@@ -144,7 +158,11 @@ localizable rule texts (open — findings are English-only today, see
 - [ ] Edit configured values of a DCF/XDC against the limits of the underlying description
 
 Depends on EdsDcfNet: round-trip fidelity of the writers (the application's test corpus will find
-the gaps), change tracking hooks if needed.
+the gaps), change tracking hooks if needed. The writers do not keep the line ending or the encoding
+of what was read: with 1.18.0 on Linux an EDS read with CRLF is written with LF, and non-ASCII text
+as UTF-8 without a byte-order mark; XDD is written as UTF-8 with LF. What they write on Windows is
+not verified yet. Either the library takes line ending and encoding as options, or the application
+converts the text it gets from `WriteToString` before it writes the file.
 
 ## M4 — Compare
 

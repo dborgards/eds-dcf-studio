@@ -197,6 +197,58 @@
     <value>{0} errors, {1} warnings</value>
     <comment>{0} = number of errors, {1} = number of warnings.</comment>
   </data>
+  <data name="Problems_Line" xml:space="preserve">
+    <value>Line {0}</value>
+    <comment>Problems panel, location of a finding. {0} = 1-based line number in the file's text.</comment>
+  </data>
+  <data name="Problems_Errors" xml:space="preserve">
+    <value>Errors</value>
+    <comment>Problems panel: toggle that lists findings of severity error, and the header of their group.</comment>
+  </data>
+  <data name="Problems_Warnings" xml:space="preserve">
+    <value>Warnings</value>
+    <comment>Problems panel: toggle that lists findings of severity warning, and the header of their group.</comment>
+  </data>
+  <data name="Problems_FilterPlaceholder" xml:space="preserve">
+    <value>Filter by code, location or message</value>
+    <comment>Placeholder of the text box that narrows the findings by rule code, location or message.</comment>
+  </data>
+  <data name="Problems_GroupBy" xml:space="preserve">
+    <value>Group findings by</value>
+    <comment>Tooltip and accessible name of the choice of how findings are grouped.</comment>
+  </data>
+  <data name="Problems_GroupNone" xml:space="preserve">
+    <value>No grouping</value>
+    <comment>Choice of grouping: no groups, one flat list.</comment>
+  </data>
+  <data name="Problems_GroupSeverity" xml:space="preserve">
+    <value>Severity</value>
+    <comment>Choice of grouping: by error or warning.</comment>
+  </data>
+  <data name="Problems_GroupRule" xml:space="preserve">
+    <value>Rule</value>
+    <comment>Choice of grouping: by rule code.</comment>
+  </data>
+  <data name="Problems_GroupObject" xml:space="preserve">
+    <value>Object</value>
+    <comment>Choice of grouping: by object of the object dictionary.</comment>
+  </data>
+  <data name="Problems_NoRule" xml:space="preserve">
+    <value>No rule code</value>
+    <comment>Header of the group of findings whose rule has no code.</comment>
+  </data>
+  <data name="Problems_NoObject" xml:space="preserve">
+    <value>Not tied to an object</value>
+    <comment>Header of the group of findings that belong to no object, e.g. to the file information.</comment>
+  </data>
+  <data name="Problems_SummaryFiltered" xml:space="preserve">
+    <value>{0} of {1} shown ({2} errors, {3} warnings)</value>
+    <comment>Problems panel summary while a filter is active. {0} = findings shown, {1} = all findings, {2} = errors in all, {3} = warnings in all.</comment>
+  </data>
+  <data name="Problems_NoMatch" xml:space="preserve">
+    <value>No finding matches the filter.</value>
+    <comment>Shown in the problems panel when the filter hides every finding.</comment>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>Ready</value>
     <comment>Status bar while no file is open.</comment>
