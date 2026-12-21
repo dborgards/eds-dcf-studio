@@ -744,9 +744,21 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (document is null && IsShowingFolder)
         {
             // Closing the page ends the summary: a run that is still going is stopped, the results are gone.
-            FolderSummary?.Cancel();
+            FolderSummaryViewModel? closed = FolderSummary;
+            bool wasRunning = closed?.IsRunning == true;
+            closed?.Cancel();
             FolderSummary = null;
             IsShowingFolder = false;
+            if (closed is not null && wasRunning)
+            {
+                // The summary is gone and no longer speaks; without this the status line would
+                // go on saying that the folder is being validated.
+                string name = closed.FolderName;
+                int done = closed.Done;
+                int total = closed.Total;
+                SetStatus(l => l.Format("Status_FolderCancelled", name, done, total));
+            }
+
             return;
         }
 

@@ -483,6 +483,29 @@ public sealed class FolderSummaryTests : IDisposable
     }
 
     [Fact]
+    public async Task Closing_the_page_during_a_run_says_that_the_validation_was_cancelled()
+    {
+        string folder = MakeFolder("closing", "sample-device.eds", "sample-nodeid.dcf", "sample-nodeid.eds");
+        Harness? harness = null;
+        var documents = new HookedDocuments((number, _, _) =>
+        {
+            if (number == 2)
+            {
+                harness!.Main.CloseDocumentCommand.Execute(null);
+            }
+
+            return Task.CompletedTask;
+        });
+        harness = new Harness(folder: folder, documents: documents);
+
+        await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
+
+        harness.Main.FolderSummary.Should().BeNull();
+        harness.Main.StatusText.Should().Be("Validation of closing cancelled – 1 of 3 files checked");
+        documents.Opens.Should().Be(2, "the third file is never touched");
+    }
+
+    [Fact]
     public async Task The_New_page_and_the_folder_page_replace_each_other()
     {
         Harness harness = await ValidatedAsync(MixedFolder());

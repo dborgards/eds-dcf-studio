@@ -292,6 +292,8 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         State = FolderRunState.Listing;
         _setStatus(l => l.Format("Status_FolderValidating", FolderName));
 
+        // Before the listing: a run cancelled while it lists must still report its own options.
+        _ranWith = _options();
         using var cancellation = new CancellationTokenSource();
         _running = cancellation;
         Func<ILocalizer, string> status;
@@ -301,7 +303,6 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
             SetSkipped(listing.SkippedFolders);
             Total = listing.Files.Count;
             OnPropertyChanged(nameof(ProgressMaximum));
-            _ranWith = _options();
             SetProgress(ValidatingText);
             State = FolderRunState.Validating;
 
