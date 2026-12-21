@@ -375,6 +375,9 @@
   <data name="About_License" xml:space="preserve">
     <value>MIT License · © 2026 Dietmar Borgards</value>
   </data>
+  <data name="About_VendorList" xml:space="preserve">
+    <value>制造商名称：CAN in Automation (can-cia.org) 的 CANopen 厂商 ID 列表，截至 {0}。</value>
+  </data>
   <data name="Menu_About" xml:space="preserve">
     <value>关于 EdsDcf Studio</value>
   </data>
@@ -485,6 +488,12 @@
   </data>
   <data name="Device_VendorNumber" xml:space="preserve">
     <value>供应商编号</value>
+  </data>
+  <data name="Device_VendorHolder" xml:space="preserve">
+    <value>注册方</value>
+  </data>
+  <data name="Device_VendorHolderDiffers" xml:space="preserve">
+    <value>{0} · 与文件中的制造商名称不同</value>
   </data>
   <data name="Device_ProductNumber" xml:space="preserve">
     <value>产品编号</value>

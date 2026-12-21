@@ -375,6 +375,9 @@
   <data name="About_License" xml:space="preserve">
     <value>MIT License · © 2026 Dietmar Borgards</value>
   </data>
+  <data name="About_VendorList" xml:space="preserve">
+    <value>ベンダー名: CAN in Automation (can-cia.org) の CANopen ベンダー ID 一覧（{0} 時点）。</value>
+  </data>
   <data name="Menu_About" xml:space="preserve">
     <value>EdsDcf Studio について</value>
   </data>
@@ -485,6 +488,12 @@
   </data>
   <data name="Device_VendorNumber" xml:space="preserve">
     <value>ベンダー番号</value>
+  </data>
+  <data name="Device_VendorHolder" xml:space="preserve">
+    <value>登録先</value>
+  </data>
+  <data name="Device_VendorHolderDiffers" xml:space="preserve">
+    <value>{0} · ファイル内のベンダー名と異なります</value>
   </data>
   <data name="Device_ProductNumber" xml:space="preserve">
     <value>製品番号</value>

@@ -87,5 +87,6 @@
     </StackPanel>
 
     <TextBlock Classes="label" Text="{l:Tr About_License}" />
+    <TextBlock Name="VendorListNote" Classes="label" TextWrapping="Wrap" MaxWidth="360" Text="{Binding VendorList}" />
   </StackPanel>
 </UserControl>

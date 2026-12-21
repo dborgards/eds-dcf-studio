@@ -46,4 +46,17 @@ public sealed class AboutViewModelTests
         harness.About.SponsorUrl.Should().Be(new Uri("https://github.com/sponsors/dborgards"));
         harness.About.IssuesUrl.AbsoluteUri.Should().StartWith("https://github.com/dborgards/eds-dcf-studio/issues");
     }
+
+    [Fact]
+    public void The_vendor_list_is_named_with_the_day_of_its_copy_in_the_language()
+    {
+        var harness = new Harness();
+        DateOnly day = EdsDcfStudio.Core.Vendors.VendorDirectory.Bundled.AsOf!.Value;
+
+        harness.About.VendorList.Should().Contain("can-cia.org").And.Contain(day.ToString("d", harness.Localizer.Culture));
+
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
+
+        harness.About.VendorList.Should().StartWith("Herstellernamen").And.Contain(day.ToString("d", harness.Localizer.Culture));
+    }
 }

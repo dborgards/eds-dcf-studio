@@ -171,6 +171,9 @@ device type, object 1000h (`DeviceProfiles`).
       `ModificationDate` and `ModificationTime`, and Save As records `FileName`. `ModifiedBy`,
       `FileVersion` and `FileRevision` are never changed automatically: whoever maintains the file
       sets them. Not editable: `CompactPDO`, the CiA 302 flags and `[DeviceComissioning]`
+- [x] The holder of the vendor number, from CiA's list of CANopen vendor-IDs, stands beside it,
+      with a note when the file names another vendor. The list ships with the application and is
+      refreshed by `eng/update-vendor-list.mjs`; the application does not fetch it.
 - [x] Line endings and character set survive a save (EDS and DCF; XDD and XDC are not saved yet): a file is written back with the line ending
       (CRLF, LF) and the encoding (ASCII, UTF-8, Latin-1, UTF-16; byte-order mark only if it had
       one) it was read with, on every platform. A file with mixed line endings keeps them where

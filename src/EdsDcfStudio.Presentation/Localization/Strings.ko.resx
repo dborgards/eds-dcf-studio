@@ -375,6 +375,9 @@
   <data name="About_License" xml:space="preserve">
     <value>MIT License · © 2026 Dietmar Borgards</value>
   </data>
+  <data name="About_VendorList" xml:space="preserve">
+    <value>제조사 이름: CAN in Automation(can-cia.org)의 CANopen 벤더 ID 목록, {0} 기준.</value>
+  </data>
   <data name="Menu_About" xml:space="preserve">
     <value>EdsDcf Studio 정보</value>
   </data>
@@ -485,6 +488,12 @@
   </data>
   <data name="Device_VendorNumber" xml:space="preserve">
     <value>공급업체 번호</value>
+  </data>
+  <data name="Device_VendorHolder" xml:space="preserve">
+    <value>등록 대상</value>
+  </data>
+  <data name="Device_VendorHolderDiffers" xml:space="preserve">
+    <value>{0} · 파일의 제조사 이름과 다름</value>
   </data>
   <data name="Device_ProductNumber" xml:space="preserve">
     <value>제품 번호</value>
