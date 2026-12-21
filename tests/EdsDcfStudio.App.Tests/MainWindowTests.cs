@@ -423,6 +423,129 @@ public sealed class MainWindowTests : IDisposable
         viewModel.ActiveDocument.SelectedEntry!.IndexText.Should().Be("0x1018");
     }
 
+    private async Task<(MainWindow Window, DocumentViewModel Document)> OpenBrokenAsync(string name)
+    {
+        string file = Path.Join(_settingsDirectory, name);
+        Directory.CreateDirectory(_settingsDirectory);
+        string text = File.ReadAllText(TestFile("sample-device.eds")).ReplaceLineEndings("\n");
+        int cut = text.IndexOf("[1018sub0]", StringComparison.Ordinal);
+        File.WriteAllText(file, text[..cut] + text[text.IndexOf("[OptionalObjects]", StringComparison.Ordinal)..]);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+        return (window, viewModel.ActiveDocument!);
+    }
+
+    private static FindingMark MarkOf(Control root, ObjectTreeNodeViewModel node)
+        => root.GetVisualDescendants().OfType<FindingMark>().First(m => ReferenceEquals(m.DataContext, node));
+
+    private static bool IsMarked(FindingMark mark)
+        => mark.FindControl<Control>("ErrorMark")!.IsEffectivelyVisible || mark.FindControl<Control>("WarningMark")!.IsEffectivelyVisible;
+
+    [AvaloniaFact]
+    public async Task Entries_with_findings_carry_a_mark_in_the_tree_and_in_the_table_and_the_others_do_not()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenBrokenAsync("marks.eds");
+        document.Issues.Should().NotBeEmpty();
+        Control tree = window.FindControl<Control>("ObjectTree")!;
+        ObjectEntryViewModel broken = document.Entries.Single(e => e.Index == 0x1018 && !e.IsSubObject);
+        ObjectEntryViewModel clean = document.Entries.Single(e => e.Index == 0x1000);
+
+        broken.HasFindings.Should().BeTrue();
+        FindingMark brokenMark = MarkOf(tree, broken);
+        IsMarked(brokenMark).Should().BeTrue();
+        brokenMark.FindControl<Control>("ErrorMark")!.IsEffectivelyVisible.Should().Be(broken.HasErrors);
+        ToolTip.GetTip(brokenMark.FindControl<Control>("Mark")!).Should().Be(broken.FindingsText);
+        IsMarked(MarkOf(tree, clean)).Should().BeFalse();
+        MarkOf(tree, clean).Bounds.Width.Should().Be(brokenMark.Bounds.Width, "the mark keeps its place, so rows align");
+        IsMarked(MarkOf(tree, document.Areas[0])).Should().BeTrue("the communication area holds the finding");
+
+        document.IsTableView = true;
+        Dispatcher.UIThread.RunJobs();
+        Control rows = window.FindControl<Control>("ObjectRows")!;
+
+        IsMarked(MarkOf(rows, broken)).Should().BeTrue();
+        IsMarked(MarkOf(rows, clean)).Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task The_inspector_lists_the_findings_of_the_selected_object_and_choosing_one_shows_its_card_also_when_the_panel_hides_it()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenBrokenAsync("details.eds");
+        Control section = window.FindControl<Control>("EntryFindings")!;
+        section.IsEffectivelyVisible.Should().BeFalse("nothing is selected");
+
+        document.GoTo(0x1000, null);
+        Dispatcher.UIThread.RunJobs();
+        section.IsEffectivelyVisible.Should().BeFalse("the object has no findings");
+
+        document.GoTo(0x1018, null);
+        Dispatcher.UIThread.RunJobs();
+        section.IsEffectivelyVisible.Should().BeTrue();
+        ItemsControl list = window.FindControl<ItemsControl>("EntryFindingList")!;
+        list.ItemCount.Should().Be(document.SelectedEntryIssues.Count);
+        Button first = list.GetVisualDescendants().OfType<Button>().First();
+        first.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<Control>("FindingCard")!.IsEffectivelyVisible.Should().BeFalse();
+
+        // Hide every finding in the panel; the details still list and can choose them.
+        document.ProblemFilterText = "no such finding";
+        Dispatcher.UIThread.RunJobs();
+        document.VisibleIssues.Should().BeEmpty();
+        first.Command!.Execute(first.CommandParameter);
+        Dispatcher.UIThread.RunJobs();
+
+        document.SelectedIssue.Should().BeSameAs(first.CommandParameter);
+        window.FindControl<Control>("FindingCard")!.IsEffectivelyVisible.Should().BeTrue();
+        section.IsEffectivelyVisible.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
+    public async Task A_finding_chosen_in_the_panel_stays_chosen_when_the_filter_takes_its_row_away()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenBrokenAsync("kept.eds");
+        ListBox list = window.FindControl<ListBox>("IssueList")!;
+        ValidationIssueViewModel chosen = document.VisibleIssues[0];
+        ValidationIssueViewModel other = document.VisibleIssues.First(i => i.Message != chosen.Message);
+        list.SelectedItem = chosen;
+        Dispatcher.UIThread.RunJobs();
+        document.SelectedIssue.Should().BeSameAs(chosen);
+
+        // The list keeps rows, but not the chosen one.
+        document.ProblemFilterText = other.Message;
+        Dispatcher.UIThread.RunJobs();
+
+        document.VisibleIssues.Should().NotBeEmpty().And.NotContain(chosen);
+        document.SelectedIssue.Should().BeSameAs(chosen, "a row that leaves the list is not a choice of the user");
+        window.FindControl<Control>("FindingCard")!.IsEffectivelyVisible.Should().BeTrue();
+
+        document.ProblemFilterText = string.Empty;
+        Dispatcher.UIThread.RunJobs();
+
+        list.SelectedItem.Should().BeSameAs(chosen, "the row is back and marked again");
+    }
+
+    [AvaloniaFact]
+    public async Task The_filter_offers_entries_with_findings_when_the_validation_found_some()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenBrokenAsync("filter.eds");
+        document.Filter.OffersFindings.Should().BeTrue();
+        Button button = window.FindControl<Button>("FilterButton")!;
+        button.Flyout!.ShowAt(button);
+        Dispatcher.UIThread.RunJobs();
+        CheckBox option = button.Flyout.Should().BeAssignableTo<FlyoutBase>().Subject is Flyout { Content: Control content }
+            ? content.GetVisualDescendants().OfType<CheckBox>().Single(c => c.Name == "FindingsFilter")
+            : throw new InvalidOperationException("The filter has no content.");
+        option.IsEffectivelyVisible.Should().BeTrue();
+
+        document.Filter.FindingsOnly = true;
+        Dispatcher.UIThread.RunJobs();
+
+        document.Rows.Should().OnlyContain(r => r.HasFindings);
+        option.IsChecked.Should().BeTrue();
+        button.Flyout.Hide();
+    }
+
     [AvaloniaFact]
     public void New_leads_through_the_specification_page_to_an_unsaved_device()
     {

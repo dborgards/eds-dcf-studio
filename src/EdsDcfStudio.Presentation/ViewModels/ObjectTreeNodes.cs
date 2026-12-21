@@ -17,6 +17,51 @@ public abstract partial class ObjectTreeNodeViewModel : ObservableObject
     /// <summary>Whether the node shows its children.</summary>
     [ObservableProperty]
     public partial bool IsExpanded { get; set; }
+
+    /// <summary>
+    /// The findings of severity error at this node: for an object its own and those of its
+    /// sub-objects, for an area those of every object below it.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasErrors))]
+    [NotifyPropertyChangedFor(nameof(HasFindings))]
+    [NotifyPropertyChangedFor(nameof(HasOnlyWarnings))]
+    public partial int ErrorCount { get; private set; }
+
+    /// <summary>The findings that are not errors; counted like <see cref="ErrorCount"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWarnings))]
+    [NotifyPropertyChangedFor(nameof(HasFindings))]
+    [NotifyPropertyChangedFor(nameof(HasOnlyWarnings))]
+    public partial int WarningCount { get; private set; }
+
+    /// <summary>The counts as text ("1 errors, 2 warnings"), for a tooltip; empty without findings.</summary>
+    [ObservableProperty]
+    public partial string FindingsText { get; private set; } = string.Empty;
+
+    /// <summary><see langword="true"/> when at least one finding is an error.</summary>
+    public bool HasErrors => ErrorCount > 0;
+
+    /// <summary><see langword="true"/> when at least one finding is not an error.</summary>
+    public bool HasWarnings => WarningCount > 0;
+
+    /// <summary><see langword="true"/> when there is any finding.</summary>
+    public bool HasFindings => ErrorCount + WarningCount > 0;
+
+    /// <summary><see langword="true"/> when there are findings and none is an error; the mark is the warning's then.</summary>
+    public bool HasOnlyWarnings => WarningCount > 0 && ErrorCount == 0;
+
+    /// <summary>Takes the counts of the last validation and renders their text.</summary>
+    internal void SetFindingCounts(int errors, int warnings, ILocalizer localizer)
+    {
+        ErrorCount = errors;
+        WarningCount = warnings;
+        RelocalizeFindings(localizer);
+    }
+
+    /// <summary>Renders <see cref="FindingsText"/> again, after the counts or the language changed.</summary>
+    internal void RelocalizeFindings(ILocalizer localizer)
+        => FindingsText = HasFindings ? localizer.Format("Issues_Summary", ErrorCount, WarningCount) : string.Empty;
 }
 
 /// <summary>Groups the objects of one <see cref="ObjectArea"/>.</summary>
@@ -194,9 +239,24 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>Whether the data type has an integer value range to show.</summary>
     public bool HasValueRange => _limits?.Range is not null;
 
+    /// <summary>
+    /// The findings that belong to this entry: for an object its own and those of its
+    /// sub-objects, for a sub-object its own — in the order of the validation's result. Empty
+    /// without findings.
+    /// </summary>
+    public IReadOnlyList<ValidationIssueViewModel> Findings { get; private set; } = [];
+
+    /// <summary>Takes the findings of the last validation that belong to this entry.</summary>
+    internal void SetFindings(IReadOnlyList<ValidationIssueViewModel> findings)
+    {
+        Findings = findings;
+        SetFindingCounts(findings.Count(f => f.IsError), findings.Count(f => f.IsWarning), _context.Localizer);
+    }
+
     /// <summary>Renders the translated parts again after the language changed.</summary>
     internal void Relocalize()
     {
+        RelocalizeFindings(_context.Localizer);
         BitLengthText = _limits is { } limits ? _context.Localizer.Format("Detail_BitLengthValue", limits.BitLength) : string.Empty;
         foreach (ObjectEntryViewModel child in Children.OfType<ObjectEntryViewModel>())
         {

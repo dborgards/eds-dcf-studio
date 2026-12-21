@@ -120,6 +120,9 @@
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} 位</value>
   </data>
+  <data name="Detail_Findings" xml:space="preserve">
+    <value>发现项</value>
+  </data>
   <data name="Copy_Tooltip" xml:space="preserve">
     <value>复制</value>
   </data>
@@ -398,6 +401,9 @@
   </data>
   <data name="Filter_Configured" xml:space="preserve">
     <value>仅有配置值的条目</value>
+  </data>
+  <data name="Filter_HasFindings" xml:space="preserve">
+    <value>仅显示有发现项的条目</value>
   </data>
   <data name="Filter_Clear" xml:space="preserve">
     <value>清除筛选</value>

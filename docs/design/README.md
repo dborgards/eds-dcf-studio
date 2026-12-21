@@ -158,13 +158,20 @@ name, Create. Nothing is written to disk until the user saves; the document carr
 badge until then.
 
 **Object tree.** Areas as groups with colour bar and count; objects as index and name; sub-objects
-below their object. The index is accent-coloured and monospaced.
+below their object. The index is accent-coloured and monospaced. After each validation an object
+or sub-object with findings carries a small warning mark at the end of its row — in the error colour
+when it has an error, else in the warning colour — with the counts as tooltip. An object counts its
+own findings and those of its sub-objects, so a collapsed object still shows what is inside; an area
+carries a muted mark when anything below it has findings. The mark's place is reserved on every row,
+so index and name stay aligned. A finding on a sub-object the file lacks counts for its object; one
+on an object the file lacks shows only in the problems panel.
 
 **Object table.** The alternative to the tree, chosen with a two-part switch above the object
 dictionary. One row per object and sub-object, with the attributes as columns; it takes the place
 of the tree and the device summary, the inspector stays. A column header sorts by that column and
 turns the order round on the second click; an arrow marks the sorted column. Tree and table show
-the same entries and share the selection, so switching never loses the place.
+the same entries and share the selection, so switching never loses the place. The mark of an entry
+with findings sits at the end of the name cell; the table has no column for it and does not sort by it.
 
 **Raw view.** A toggle above the object dictionary ("Source"; also in the macOS View menu and the
 command palette) shows the file's text. Beside the tree it takes the place of the file overview,
@@ -183,12 +190,18 @@ labelled as a preview, and the file's text once it is saved.
 
 **Filter.** One button beside the switch opens the choices: access type, object type, area,
 PDO-mappable, configured value. Only values the file contains are offered. Choices within a group
-widen each other, groups narrow each other, and the filter applies to tree and table alike. The
-button shows how many choices are active; one command takes them all back.
+widen each other, groups narrow each other, and the filter applies to tree and table alike. "Only
+entries with findings" is offered while the validation has left findings on entries (and stays
+offered while it is chosen, so it can be taken back); an object passes when it or one of its
+sub-objects has a finding. The button shows how many choices are active; one command takes them all back.
 
 **Details.** The selected object leads with index and name, then chips for object type, data
 type, access and PDO mapping, then only the values the object actually states. Rows without
-content are not shown.
+content are not shown. Below them a "Findings" section lists the findings of the selected object —
+its own and its sub-objects' — or sub-object, whatever the problems panel's filter shows: severity
+dot, rule code, the sub-index for a finding on a sub-object, the line, and the message. Choosing one
+opens its finding card and goes to its line like a choice in the panel; it stays chosen when the
+panel's filter hides it, until the next validation. The section is absent for an entry without findings.
 
 **Values in context.** A default value, limit or configured value that is an integer is shown as
 the file writes it, with the other notation beside it in muted type: `0x1F` also as `31`, `31`

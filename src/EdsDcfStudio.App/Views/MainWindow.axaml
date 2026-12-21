@@ -398,6 +398,9 @@
                         <!-- Only DCF and XDC files configure values. -->
                         <CheckBox Name="ConfiguredFilter" Content="{l:Tr Filter_Configured}" IsChecked="{Binding ConfiguredOnly}"
                                   IsVisible="{Binding OffersConfiguredValue}" />
+                        <!-- Only while the validation left findings on entries. -->
+                        <CheckBox Name="FindingsFilter" Content="{l:Tr Filter_HasFindings}" IsChecked="{Binding FindingsOnly}"
+                                  IsVisible="{Binding OffersFindings}" />
                       </StackPanel>
                       <Button Name="ClearFilterButton" Classes="command quiet" Padding="0,4" Command="{Binding ClearCommand}"
                               Content="{l:Tr Filter_Clear}" Foreground="{DynamicResource StudioAccentBrush}" />
@@ -441,7 +444,10 @@
                         <TextBlock Grid.Column="1" Classes="mono address" Classes.selected="{Binding $parent[ListBoxItem].IsSelected}"
                                    Text="{Binding IndexText}" />
                         <TextBlock Grid.Column="2" Classes="mono muted" Text="{Binding SubIndexText}" />
-                        <TextBlock Grid.Column="3" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <Grid Grid.Column="3" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          <views:FindingMark Grid.Column="1" VerticalAlignment="Center" />
+                        </Grid>
                         <TextBlock Grid.Column="4" Classes="mono" Text="{Binding ObjectType}" />
                         <TextBlock Grid.Column="5" Classes="mono" Text="{Binding DataType}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Grid.Column="6" Classes="mono" Text="{Binding Access}" />
@@ -463,6 +469,7 @@
                       <Border Classes="area" Tag="{Binding AreaName}" />
                       <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
                       <TextBlock Classes="label mono" Text="{Binding Children.Count}" />
+                      <views:FindingMark VerticalAlignment="Center" Opacity="0.75" />
                     </StackPanel>
                   </TreeDataTemplate>
                   <TreeDataTemplate DataType="vm:ObjectEntryViewModel" ItemsSource="{Binding Children}">
@@ -478,6 +485,7 @@
                       <TextBlock Classes="mono address" Classes.selected="{Binding $parent[TreeViewItem].IsSelected}"
                                  Text="{Binding Address}" />
                       <TextBlock Text="{Binding Name}" />
+                      <views:FindingMark VerticalAlignment="Center" />
                     </StackPanel>
                   </TreeDataTemplate>
                 </TreeView.DataTemplates>
@@ -632,7 +640,7 @@
             <TextBlock DockPanel.Dock="Top" Name="ProblemNoMatch" Classes="muted" Margin="18,0,16,8" TextWrapping="Wrap"
                        Text="{l:Tr Problems_NoMatch}" IsVisible="{Binding NoProblemMatches}" />
             <!-- One light row for each finding or group header; only the rows in sight exist. -->
-            <ListBox Name="IssueList" ItemsSource="{Binding Problems}" SelectedItem="{Binding SelectedIssue}" Background="Transparent"
+            <ListBox Name="IssueList" ItemsSource="{Binding Problems}" SelectedItem="{Binding PanelSelectedIssue}" Background="Transparent"
                      Tapped="OnIssueTapped"
                      IsVisible="{Binding HasProblemRows}">
               <ListBox.DataTemplates>
@@ -878,6 +886,35 @@
                   </StackPanel>
                 </StackPanel>
               </Panel>
+
+              <!-- The findings of the selected object (and its sub-objects), whatever the problems panel shows. -->
+              <StackPanel Name="EntryFindings" Spacing="8" IsVisible="{Binding HasSelectedEntryIssues}">
+                <Border Height="1" Background="{DynamicResource StudioLineBrush}" />
+                <TextBlock Classes="heading" Text="{l:Tr Detail_Findings}" />
+                <ItemsControl Name="EntryFindingList" ItemsSource="{Binding SelectedEntryIssues}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ValidationIssueViewModel">
+                      <Button Classes="recent" Padding="6,6"
+                              Command="{Binding $parent[ItemsControl].((vm:DocumentViewModel)DataContext).ChooseIssueCommand}"
+                              CommandParameter="{Binding}">
+                        <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="3">
+                          <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                                   Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsError}" />
+                          <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                                   Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarning}" />
+                          <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasCode}" Text="{Binding Code}"
+                                     ToolTip.Tip="{Binding RuleTitle}" />
+                          <TextBlock Grid.Column="2" Classes="mono muted" VerticalAlignment="Center"
+                                     IsVisible="{Binding SubIndex, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                     Text="{Binding SubIndex, StringFormat=':{0:X2}'}" />
+                          <TextBlock Grid.Column="3" Classes="label" VerticalAlignment="Center" IsVisible="{Binding HasLine}" Text="{Binding LineText}" />
+                          <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" TextWrapping="Wrap" Text="{Binding Message}" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
               </StackPanel>
             </ScrollViewer>
           </DockPanel>

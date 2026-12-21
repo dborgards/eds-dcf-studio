@@ -148,6 +148,10 @@
     <value>{0} bit</value>
     <comment>The bit length of a data type. {0} = number of bits.</comment>
   </data>
+  <data name="Detail_Findings" xml:space="preserve">
+    <value>Findings</value>
+    <comment>Heading in the inspector above the findings of the selected object or sub-object.</comment>
+  </data>
   <data name="Copy_Tooltip" xml:space="preserve">
     <value>Copy</value>
     <comment>Tooltip of the button that opens the copy menu in the detail pane.</comment>
@@ -510,6 +514,10 @@
   <data name="Filter_Configured" xml:space="preserve">
     <value>Only entries with a configured value</value>
     <comment>Check box in the filter. Only DCF and XDC files configure values.</comment>
+  </data>
+  <data name="Filter_HasFindings" xml:space="preserve">
+    <value>Only entries with findings</value>
+    <comment>Check box in the filter: keeps the entries that have findings, or sub-objects that do.</comment>
   </data>
   <data name="Filter_Clear" xml:space="preserve">
     <value>Clear filter</value>
