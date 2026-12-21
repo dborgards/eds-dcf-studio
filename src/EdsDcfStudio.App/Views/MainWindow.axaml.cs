@@ -75,6 +75,7 @@ public sealed partial class MainWindow : Window
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.N, command), Command = viewModel.NewCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.O, command), Command = viewModel.OpenCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, command), Command = viewModel.SaveCommand });
+            KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, command | KeyModifiers.Shift), Command = viewModel.SaveAsCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.W, command), Command = viewModel.CloseDocumentCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Z, command), Command = viewModel.UndoCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Y, command), Command = viewModel.RedoCommand });

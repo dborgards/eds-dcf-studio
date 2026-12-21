@@ -302,9 +302,10 @@ chosen template and the names to `DeviceDocumentService.CreateFromTemplate`, whi
 embedded template with EdsDcfNet, sets identity and file information, and returns a document
 without a path. The tree is built and the document validated exactly as for an opened file. Only
 such a document is written by the library (`SaveAsync`) as EDS (CRLF, UTF-8 without a byte-order
-mark on every platform) or XDD. A document read from an EDS or DCF file is saved to that file by
-`SaveAsync` as well, but losslessly (section 8.8) — the Save command offers it once the document
-has been edited; an opened XDD or XDC cannot be saved and cannot be edited.
+mark on every platform) or XDD. A document read from an EDS or DCF file is saved to that file (or, by
+"Save As", to another of the same format) by `SaveAsync` as well, but losslessly (section 8.8) —
+the Save command offers it once the document has been edited; an opened XDD or XDC cannot be saved
+and cannot be edited.
 
 ### 6.2 Switching the language at run time
 

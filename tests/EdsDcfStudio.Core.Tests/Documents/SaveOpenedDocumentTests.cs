@@ -158,16 +158,95 @@ public sealed class SaveOpenedDocumentTests : IDisposable
         (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(before);
     }
 
+    [Theory]
+    [MemberData(nameof(IniNames))]
+    public async Task Save_as_of_an_unchanged_document_copies_it_byte_for_byte(string name)
+    {
+        string path = Copy(name);
+        string other = Path.Join(_directory, "other" + Path.GetExtension(name));
+        byte[] before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+
+        DeviceDocument saved = await _service.SaveAsync(opened, other, TestContext.Current.CancellationToken);
+
+        (await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken)).Should().Equal(before);
+        (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(before);
+        Directory.GetFiles(_directory).Should().BeEquivalentTo([path, other], "no backup and no temporary file");
+        saved.FilePath.Should().Be(other);
+        saved.FileName.Should().Be(Path.GetFileName(other));
+        saved.SourceText.Should().Be(opened.SourceText);
+        saved.SourceEncoding.Should().Be(opened.SourceEncoding);
+    }
+
+    [Theory]
+    [MemberData(nameof(IniNames))]
+    public async Task Save_as_of_a_changed_document_differs_in_one_line_and_keeps_the_encoding(string name)
+    {
+        string path = Copy(name);
+        string other = Path.Join(_directory, "other" + Path.GetExtension(name));
+        CorpusFile corpus = RoundTripCorpus.Get(name);
+        byte[] before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        opened.ObjectDictionary.Objects[0x1000].ParameterName = NewName;
+
+        await _service.SaveAsync(opened, other, TestContext.Current.CancellationToken);
+
+        (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(before, "the original is not touched");
+        File.Exists(path + ".bak").Should().BeFalse();
+        byte[] after = await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken);
+        after.Take(corpus.Bom.Length).Should().Equal(corpus.Bom);
+        Encoding encoding = corpus.TextEncoding;
+        List<string> beforeLines = SplitKeepingTerminators(encoding.GetString(before, corpus.Bom.Length, before.Length - corpus.Bom.Length));
+        List<string> afterLines = SplitKeepingTerminators(encoding.GetString(after, corpus.Bom.Length, after.Length - corpus.Bom.Length));
+        afterLines.Should().HaveCount(beforeLines.Count);
+        beforeLines.Zip(afterLines).Where(p => p.First != p.Second).Should().ContainSingle()
+            .Which.Second.Should().Contain(NewName);
+        if (corpus.Encoding == CorpusEncoding.Latin1)
+        {
+            after.Should().Contain(b => b >= 0x80, "the Latin-1 bytes are still Latin-1");
+        }
+    }
+
     [Fact]
-    public async Task An_opened_document_is_not_saved_to_another_path()
+    public async Task Save_as_over_an_existing_file_keeps_it_as_a_backup()
+    {
+        string path = Copy("lf.eds");
+        string other = Path.Join(_directory, "other.eds");
+        await File.WriteAllTextAsync(other, "old", TestContext.Current.CancellationToken);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+
+        await _service.SaveAsync(opened, other, TestContext.Current.CancellationToken);
+
+        (await File.ReadAllTextAsync(other + ".bak", TestContext.Current.CancellationToken)).Should().Be("old");
+        (await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken))
+            .Should().Equal(await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+    }
+
+    [Theory]
+    [InlineData("other.dcf")]
+    [InlineData("other.xdd")]
+    [InlineData("other.txt")]
+    public async Task Save_as_into_another_format_is_refused(string otherName)
     {
         string path = Copy("lf.eds");
         DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
 
-        Func<Task> save = () => _service.SaveAsync(opened, Path.Join(_directory, "other.eds"), TestContext.Current.CancellationToken);
+        Func<Task> save = () => _service.SaveAsync(opened, Path.Join(_directory, otherName), TestContext.Current.CancellationToken);
+
+        (await save.Should().ThrowAsync<DeviceDocumentException>()).Which.Error.Should().Be(DeviceDocumentError.UnsupportedFormat);
+        Directory.GetFiles(_directory).Should().Equal([path]);
+    }
+
+    [Fact]
+    public async Task An_opened_xml_document_is_not_saved_under_another_name_either()
+    {
+        DeviceDocument opened = await _service.OpenAsync(Copy("lf.xdd"), TestContext.Current.CancellationToken);
+        string other = Path.Join(_directory, "other.xdd");
+
+        Func<Task> save = () => _service.SaveAsync(opened, other, TestContext.Current.CancellationToken);
 
         await save.Should().ThrowAsync<InvalidOperationException>();
-        File.Exists(Path.Join(_directory, "other.eds")).Should().BeFalse();
+        File.Exists(other).Should().BeFalse();
     }
 
     [Fact]

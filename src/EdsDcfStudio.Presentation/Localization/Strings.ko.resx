@@ -264,7 +264,10 @@
     <value>새로 만들기…</value>
   </data>
   <data name="Action_Save" xml:space="preserve">
-    <value>저장…</value>
+    <value>저장</value>
+  </data>
+  <data name="Action_SaveAs" xml:space="preserve">
+    <value>다른 이름으로 저장…</value>
   </data>
   <data name="Action_About" xml:space="preserve">
     <value>정보</value>
@@ -319,6 +322,10 @@
   </data>
   <data name="Status_Saved" xml:space="preserve">
     <value>{0} 저장됨</value>
+  </data>
+  <data name="Status_SaveAsKeepsFormat" xml:space="preserve">
+    <value>저장되지 않았습니다. 파일 형식은 그대로 유지되므로 이름이 {0}(으)로 끝나야 합니다.</value>
+    <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>지난 세션의 파일 {0}개를 열 수 없습니다.</value>

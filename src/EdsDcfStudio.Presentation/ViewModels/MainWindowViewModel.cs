@@ -36,6 +36,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // other, the session restore first; this is the end of that queue.
     private Task _externalOpens = Task.CompletedTask;
     private bool _startupOver;
+
+    // Save and "Save as" are two commands; one that starts while the other writes would let the
+    // slower one point the tab at the wrong file.
+    private bool _isSaving;
     private int _sessionSkipped;
     private Func<ILocalizer, string>? _startupFailure;
 
@@ -147,6 +151,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
     public partial DocumentViewModel? ActiveDocument { get; set; }
 
@@ -174,6 +179,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
     public partial ShellView ActiveView { get; private set; }
 
@@ -255,6 +261,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// opened EDS or DCF that was changed since it was opened or last saved.
     /// </summary>
     public bool CanSave => IsShowingDocuments && ActiveDocument is { IsReadOnly: false } active && (active.IsNew || active.IsModified || (ShowDocument && active.IsEditingValue));
+
+    /// <summary>
+    /// <see langword="true"/> when the document in front can be saved under another name: it shows
+    /// (see <see cref="ShowDocument"/>) and is new or an opened EDS or DCF, changed or not.
+    /// </summary>
+    public bool CanSaveAs => ShowDocument && ActiveDocument is { IsReadOnly: false };
 
     /// <summary>
     /// The title of the Undo command: "Undo", or "Undo: Change DefaultValue of 0x1017" while there
@@ -663,31 +675,82 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>
     /// Saves the document in front. A new document is saved for the first time, to a place the user
     /// chooses; an opened EDS or DCF that was changed is saved to its own file, losslessly and with
-    /// a <c>.bak</c> of the previous content. There is no "Save as" for opened documents yet.
+    /// a <c>.bak</c> of the previous content. See <see cref="SaveAsCommand"/> for another file.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
     {
         // Text that is typed but not applied belongs into the file; an invalid one stops the save, with its message.
-        if (ActiveDocument is not { } active || !active.CommitEditing())
+        if (_isSaving || ActiveDocument is not { } active || !active.CommitEditing())
         {
             return;
         }
 
-        if (active.IsNew)
+        _isSaving = true;
+        try
         {
-            await SaveNewAsync(active);
+            if (active.IsNew)
+            {
+                await SaveToChosenFileAsync(active);
+            }
+            else if (active is { IsReadOnly: false, IsModified: true } && active.Document.FilePath is { } path)
+            {
+                await SaveOpenedAsync(active, path);
+            }
         }
-        else if (active is { IsReadOnly: false, IsModified: true } && active.Document.FilePath is { } path)
+        finally
         {
-            await SaveOpenedAsync(active, path);
+            _isSaving = false;
         }
     }
 
-    private async Task SaveNewAsync(DocumentViewModel active)
+    /// <summary>
+    /// Saves the document in front to a file the user chooses; the tab belongs to that file
+    /// afterwards. An opened EDS or DCF keeps its format and is written losslessly, and the file it
+    /// was read from stays as it is; choosing that very file is a plain save.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanSaveAs))]
+    private async Task SaveAsAsync()
     {
-        if (await _filePicker.PickSaveLocationAsync(active.Title) is not { } path)
+        if (_isSaving || ActiveDocument is not { IsReadOnly: false } active || !active.CommitEditing())
         {
+            return;
+        }
+
+        _isSaving = true;
+        try
+        {
+            await SaveToChosenFileAsync(active);
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    // A new document's first save and "Save as": the user chooses the file.
+    private async Task SaveToChosenFileAsync(DocumentViewModel active)
+    {
+        // An opened file keeps its format; a new document may become an EDS or an XDD.
+        DeviceDescriptionFormat? format = active.IsNew ? null : active.Document.Format;
+        if (await _filePicker.PickSaveLocationAsync(active.Title, format) is not { } path)
+        {
+            return;
+        }
+
+        if (active.Document.FilePath is { } ownPath
+            && RecentFileList.PathComparer.Equals(Path.GetFullPath(ownPath), Path.GetFullPath(path)))
+        {
+            await SaveOpenedAsync(active, ownPath);
+            return;
+        }
+
+        // "Save as" keeps the format; said before anything is asked about the file that would be overwritten.
+        if (format is { } required
+            && !(DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat chosen) && chosen == required))
+        {
+            string extension = "." + required.ToString().ToLowerInvariant();
+            SetStatus(l => l.Format("Status_SaveAsKeepsFormat", extension));
             return;
         }
 
@@ -733,6 +796,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             ReportFailure(ex, Path.GetFileName(path));
         }
+        catch (InvalidOperationException ex)
+        {
+            ReportNoText(ex, path);
+        }
     }
 
     private async Task SaveOpenedAsync(DocumentViewModel active, string path)
@@ -752,10 +819,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (InvalidOperationException ex)
         {
-            // The document carries no text to update (a file that could not be read back after it was created).
-            ReportFailure(new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex), Path.GetFileName(path));
+            ReportNoText(ex, path);
         }
     }
+
+    // The document carries no text to update (a file that could not be read back after it was created).
+    private void ReportNoText(InvalidOperationException exception, string path)
+        => ReportFailure(new DeviceDocumentException(DeviceDocumentError.Unwritable, exception.Message, exception), Path.GetFileName(path));
 
     /// <summary>
     /// Takes back the last change of the document in front, or, while a text box has the keyboard
@@ -799,10 +869,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void RaiseEditStateChanged()
     {
         OnPropertyChanged(nameof(CanSave));
+        OnPropertyChanged(nameof(CanSaveAs));
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(UndoText));
         OnPropertyChanged(nameof(RedoText));
         SaveCommand.NotifyCanExecuteChanged();
+        SaveAsCommand.NotifyCanExecuteChanged();
         UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();
     }
@@ -1208,6 +1280,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_New"], () => NewCommand.Execute(null), shortcut: ShortcutText.Command("N")),
             new(l => l["Action_Open"], () => OpenCommand.Execute(null), shortcut: ShortcutText.Command("O")),
             new(l => l["Action_Save"], () => SaveCommand.Execute(null), () => SaveCommand.CanExecute(null), ShortcutText.Command("S")),
+            new(l => l["Action_SaveAs"], () => SaveAsCommand.Execute(null), () => SaveAsCommand.CanExecute(null), ShortcutText.SaveAs()),
 
             // Straight to the document: the palette's own text box has the focus while it runs, and its undo is not meant.
             new(_ => UndoText, () => document?.Undo(), () => document is { CanUndo: true }, ShortcutText.Command("Z")),

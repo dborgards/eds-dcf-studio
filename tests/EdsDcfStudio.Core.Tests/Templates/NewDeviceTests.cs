@@ -119,13 +119,14 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Fact]
-    public async Task A_document_that_was_read_from_a_file_is_not_saved_to_another_path()
+    public async Task A_document_that_was_read_from_a_file_is_saved_to_another_path_of_its_format()
     {
         DeviceDocument opened = await _service.OpenAsync(TestFiles.SampleEds, TestContext.Current.CancellationToken);
 
-        Func<Task> save = () => _service.SaveAsync(opened, Path.Join(_directory, "copy.eds"), TestContext.Current.CancellationToken);
+        DeviceDocument saved = await _service.SaveAsync(opened, Path.Join(_directory, "copy.eds"), TestContext.Current.CancellationToken);
 
-        await save.Should().ThrowAsync<InvalidOperationException>("'Save as' for an opened file is not offered yet; see SaveOpenedDocumentTests for saving it in place");
+        saved.FileName.Should().Be("copy.eds", "see SaveOpenedDocumentTests for what the file holds");
+        File.Exists(Path.Join(_directory, "copy.eds")).Should().BeTrue();
     }
 
     private DeviceDocument Create(string id)

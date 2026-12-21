@@ -32,7 +32,8 @@ public interface IDeviceDocumentService
     /// every platform; an XDD is written as EdsDcfNet writes it (UTF-8, the platform's line ending).
     /// </para>
     /// <para>
-    /// <b>An opened EDS or DCF</b> is saved to the file it was read from, losslessly: the original
+    /// <b>An opened EDS or DCF</b> is saved to the file it was read from, or to another path of the
+    /// same format ("Save as"; the original then stays untouched), losslessly: the original
     /// text is updated through <c>CanOpenFile.Eds.UpdateString</c> / <c>Dcf.UpdateString</c>, so
     /// only the lines that carry a change differ, and it is written in the encoding, with the
     /// byte-order mark and the line endings it had. An unchanged document yields the same bytes. The
@@ -48,7 +49,7 @@ public interface IDeviceDocumentService
     /// </para>
     /// </remarks>
     /// <exception cref="InvalidOperationException">
-    /// The document is an opened XDD or XDC, or an opened document is to be saved to another path.
+    /// The document is an opened XDD or XDC.
     /// </exception>
     /// <exception cref="DeviceDocumentException">
     /// The extension does not fit the document (<see cref="DeviceDocumentError.UnsupportedFormat"/>),

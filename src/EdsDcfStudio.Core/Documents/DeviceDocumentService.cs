@@ -152,9 +152,10 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                 $"{document.Format.ToString().ToUpperInvariant()} files are read-only: EdsDcfNet cannot update them in place yet (dborgards/eds-dcf-net#763).");
         }
 
-        if (document.FilePath is not { } openedPath || !IsSameFile(openedPath, filePath))
+        // "Save as" keeps the format: converting between formats is not offered yet.
+        if (!DeviceDescriptionFormats.TryFromPath(filePath, out DeviceDescriptionFormat format) || format != document.Format)
         {
-            throw new InvalidOperationException("An opened document is saved to the file it was read from; 'Save as' is not offered yet.");
+            throw UnsupportedFormat(filePath);
         }
 
         if (document.SourceText is not { } originalText || document.SourceEncoding is not { } encoding)
@@ -203,9 +204,6 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             ? DeviceDocument.ForDataSheet(filePath, document.Format, sheet, newText, encoding)
             : DeviceDocument.ForConfiguration(filePath, document.Format, document.Configuration!, newText, encoding);
     }
-
-    private static bool IsSameFile(string a, string b)
-        => string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
 
     private static async Task<DecodedSource?> TryReadBackAsync(string filePath, bool isXml, CancellationToken cancellationToken)
     {

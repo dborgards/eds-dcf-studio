@@ -264,7 +264,10 @@
     <value>新規作成…</value>
   </data>
   <data name="Action_Save" xml:space="preserve">
-    <value>保存…</value>
+    <value>保存</value>
+  </data>
+  <data name="Action_SaveAs" xml:space="preserve">
+    <value>名前を付けて保存…</value>
   </data>
   <data name="Action_About" xml:space="preserve">
     <value>バージョン情報</value>
@@ -319,6 +322,10 @@
   </data>
   <data name="Status_Saved" xml:space="preserve">
     <value>{0} を保存しました</value>
+  </data>
+  <data name="Status_SaveAsKeepsFormat" xml:space="preserve">
+    <value>保存されませんでした: ファイルの形式は変わらないため、名前の末尾は {0} にしてください。</value>
+    <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>前回のセッションの {0} 個のファイルを開けませんでした。</value>
