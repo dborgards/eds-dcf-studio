@@ -145,7 +145,7 @@ public sealed class FileInfoEditingTests : IDisposable
         beforeLines.Zip(afterLines).Where(p => p.First != p.Second).Select(p => p.Second).Should().BeEquivalentTo(
             ["Description=Typed, not applied", FrozenTime.TimeLine, FrozenTime.DateLine]);
         harness.Document.IsModified.Should().BeFalse();
-        Row(harness, "Modified").Value.Should().Be("03-04-2027 03:06PM");
+        Row(harness, "Modified").Value.Should().Be(FileInfoDate.Display("03-04-2027", "03:06PM", harness.Localizer.Culture));
     }
 
     [Theory]
@@ -284,7 +284,7 @@ public sealed class FileInfoEditingTests : IDisposable
         field.EditText.Should().Be("still typing");
         harness.Document.Sections.Should().BeSameAs(sections);
         Row(harness, "Created by").Field.Should().BeSameAs(field);
-        Row(harness, "Modified").Value.Should().NotContain("12-20-2026", "the other rows show the saved file");
+        Row(harness, "Modified").Value.Should().NotContain("12/20/2026", "the other rows show the saved file");
     }
 
     [Fact]
@@ -331,7 +331,7 @@ public sealed class FileInfoEditingTests : IDisposable
 
         await harness.Main.SaveCommand.ExecuteAsync(null);
 
-        Row(harness, "Modified").Value.Should().StartWith("12-20-2026");
+        Row(harness, "Modified").Value.Should().StartWith("12/20/2026");
         harness.Document.IsModified.Should().BeTrue();
     }
 

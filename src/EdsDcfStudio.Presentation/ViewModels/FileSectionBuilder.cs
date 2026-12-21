@@ -14,7 +14,7 @@ internal static class FileSectionBuilder
     public static IReadOnlyList<FileSectionViewModel> Build(DeviceDocument document, FileFields fields, ILocalizer localizer)
     {
         List<FileSectionViewModel> sections = [];
-        Add(sections, "File", "Overview_File", "FileInfo", FileRows(document.FileInfo, fields), localizer);
+        Add(sections, "File", "Overview_File", "FileInfo", FileRows(document.FileInfo, fields, localizer), localizer);
         Add(sections, "Device", "Overview_DeviceDetails", "DeviceInfo", DeviceRows(document.DeviceInfo), localizer);
         Add(sections, "DummyUsage", "Overview_DummyUsage", "DummyUsage", DummyRows(document.ObjectDictionary), localizer);
         Add(sections, "Comments", "Overview_Comments", "Comments", CommentRows(document.Comments), localizer);
@@ -47,18 +47,22 @@ internal static class FileSectionBuilder
 
     // The rows that are not editable read the model when they are rendered, so that they can be
     // rendered again after a save without rebuilding the card (see DocumentViewModel.Saved).
-    private static List<FileRowViewModel> FileRows(EdsFileInfo info, FileFields fields)
+    // The file name and the dates are rows from the start, hidden while they are empty: a save
+    // writes them, and they must be able to show without the card being rebuilt under an open text box.
+    private static List<FileRowViewModel> FileRows(EdsFileInfo info, FileFields fields, ILocalizer localizer)
     {
         List<FileRowViewModel> rows = [];
-        Maintained(rows, "File_Name", () => info.FileName);
+        rows.Add(FileRowViewModel.Optional("File_Name", _ => info.FileName, localizer));
         Editable(rows, "File_Version", fields, FileField.Version, () => info.FileVersionText ?? info.FileVersion.ToString(CultureInfo.InvariantCulture), true);
         Editable(rows, "File_Revision", fields, FileField.Revision, () => info.FileRevision.ToString(CultureInfo.InvariantCulture), true);
         Live(rows, "File_EdsVersion", () => info.EdsVersion, true);
         Editable(rows, "File_Description", fields, FileField.Description, () => info.Description);
         Editable(rows, "File_CreatedBy", fields, FileField.CreatedBy, () => info.CreatedBy);
-        Live(rows, "File_Created", () => When(info.CreationDate, info.CreationTime), true);
+
+        // Dates are shown the way the language writes them; the file keeps the format of CiA 306.
+        rows.Add(FileRowViewModel.Optional("File_Created", l => FileInfoDate.Display(info.CreationDate, info.CreationTime, l.Culture), localizer));
         Editable(rows, "File_ModifiedBy", fields, FileField.ModifiedBy, () => info.ModifiedBy);
-        Maintained(rows, "File_Modified", () => When(info.ModificationDate, info.ModificationTime), true);
+        rows.Add(FileRowViewModel.Optional("File_Modified", l => FileInfoDate.Display(info.ModificationDate, info.ModificationTime, l.Culture), localizer));
         Editable(rows, "File_LastEds", fields, FileField.LastEds, () => info.LastEds);
         return rows;
     }
@@ -84,10 +88,6 @@ internal static class FileSectionBuilder
         }
     }
 
-    // What a save writes by itself: the row is there from the start and hidden while it is empty,
-    // so that it can show without the card being rebuilt under an open text box.
-    private static void Maintained(List<FileRowViewModel> rows, string key, Func<string?> value, bool isProtocolValue = false)
-        => rows.Add(FileRowViewModel.Optional(key, value, isProtocolValue));
 
     private static List<FileRowViewModel> DeviceRows(DeviceInfo info)
     {
@@ -190,7 +190,6 @@ internal static class FileSectionBuilder
         return rows;
     }
 
-    private static string When(string? date, string? time) => string.Join(' ', new[] { date, time }.Where(v => !string.IsNullOrWhiteSpace(v)));
 
     private static string Hex(uint value) => $"0x{value:X8}";
 
