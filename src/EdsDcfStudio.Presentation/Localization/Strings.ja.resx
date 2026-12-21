@@ -387,7 +387,7 @@
     <value>保存せずに閉じますか？</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} はまだ保存されていません。今閉じると失われます。</value>
+    <value>{0} には保存されていない変更があります。今閉じると失われます。</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>保存せずに閉じる</value>
@@ -784,5 +784,59 @@
   </data>
   <data name="Folder_RulesInvalid" xml:space="preserve">
     <value>プロジェクト設定 {0} は使用できず、無視されました (影響を受けたファイル数: {1})。理由: {2}</value>
+  </data>
+  <data name="Action_Undo" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="Action_Redo" xml:space="preserve">
+    <value>やり直し</value>
+  </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>値を編集</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="Edit_UndoWith" xml:space="preserve">
+    <value>元に戻す: {0}</value>
+  </data>
+  <data name="Edit_RedoWith" xml:space="preserve">
+    <value>やり直し: {0}</value>
+  </data>
+  <data name="Edit_Change" xml:space="preserve">
+    <value>{1} の {0} を変更</value>
+  </data>
+  <data name="Edit_Begin" xml:space="preserve">
+    <value>編集 (Enter または F2)</value>
+  </data>
+  <data name="Edit_Hint" xml:space="preserve">
+    <value>Enter で確定、Esc で取り消し</value>
+  </data>
+  <data name="Edit_Error_NotInteger" xml:space="preserve">
+    <value>整数を入力してください。10 進数、0x 付きの 16 進数、先頭が 0 の 8 進数、または $NODEID で始まる式が使えます。</value>
+  </data>
+  <data name="Edit_Error_NotReal" xml:space="preserve">
+    <value>数値を入力してください (例: 1.5、-0.25、1e3)。</value>
+  </data>
+  <data name="Edit_Error_OutOfRange" xml:space="preserve">
+    <value>値がデータ型の範囲外です。使用可能: {0}。</value>
+  </data>
+  <data name="Edit_Error_SingleLine" xml:space="preserve">
+    <value>値は 1 行で入力してください。</value>
+  </data>
+  <data name="Edit_Error_NameRequired" xml:space="preserve">
+    <value>名前を空にすることはできません。</value>
+  </data>
+  <data name="Detail_ReadOnly" xml:space="preserve">
+    <value>XDD / XDC ファイルはまだ上書き保存できないため、読み取り専用で表示されます。</value>
+  </data>
+  <data name="Document_Modified" xml:space="preserve">
+    <value>未保存の変更</value>
+  </data>
+  <data name="Status_Error_UnencodableText" xml:space="preserve">
+    <value>{0} は保存されませんでした。ファイルの文字セットで保存できない文字が含まれています。{1}</value>
+  </data>
+  <data name="Source_Stale" xml:space="preserve">
+    <value>保存済みのファイルを表示しています。変更は保存後に反映されます。</value>
   </data>
 </root>

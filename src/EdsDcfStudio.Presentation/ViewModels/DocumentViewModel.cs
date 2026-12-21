@@ -99,7 +99,13 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         // A node-ID of 0 stands for "not commissioned" (CiA 306); only a real one resolves $NODEID.
         byte? nodeId = document.Commissioning is { NodeId: > 0 and var id } ? id : null;
-        var context = new ObjectEntryContext(localizer, clipboard, nodeId);
+        History = new EditHistory { IsEditable = document.Format.IsIni() };
+        History.Applied += OnEditApplied;
+        History.Changed += (_, _) => RaiseHistoryChanged();
+        var context = new ObjectEntryContext(localizer, clipboard, nodeId, History, document.Configuration is not null)
+        {
+            EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
+        };
         _objects = [.. document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).Select(o => new ObjectEntryViewModel(o, context))];
         _entries = [.. _objects.SelectMany(o => o.Children.OfType<ObjectEntryViewModel>().Prepend(o))];
         _byAddress = _entries.ToDictionary(e => (e.Index, e.SubIndex));
@@ -123,7 +129,154 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(Title))]
     [NotifyPropertyChangedFor(nameof(IsNew))]
     [NotifyPropertyChangedFor(nameof(FormatName))]
+    [NotifyPropertyChangedFor(nameof(HasUnsavedChanges))]
+    [NotifyPropertyChangedFor(nameof(ShowModifiedMark))]
+    [NotifyPropertyChangedFor(nameof(IsReadOnly))]
     public partial DeviceDocument Document { get; private set; }
+
+    /// <summary>
+    /// The changes made to the document and the position of the last save. Every edit goes
+    /// through it, so it can be taken back.
+    /// </summary>
+    public EditHistory History { get; }
+
+    /// <summary>
+    /// <see langword="true"/> when the document cannot be edited: an opened XDD or XDC, which
+    /// cannot be saved in place yet (docs/decisions/0015-lossless-save-through-updatestring.md).
+    /// </summary>
+    public bool IsReadOnly => !Document.Format.IsIni();
+
+    /// <summary>
+    /// <see langword="true"/> when the document differs from the last saved (or opened) state. Undoing
+    /// back to that state clears it; a document that is new and was not changed is not modified.
+    /// </summary>
+    public bool IsModified => History.IsModified;
+
+    /// <summary>
+    /// <see langword="true"/> when closing the document would lose something: it was never saved,
+    /// or it was changed since.
+    /// </summary>
+    public bool HasUnsavedChanges => IsNew || IsModified;
+
+    /// <summary>
+    /// <see langword="true"/> when the tab shows the mark of changes that are not saved: the file was
+    /// opened or saved before and has changed since. A new document has its own mark.
+    /// </summary>
+    public bool ShowModifiedMark => IsModified && !IsNew;
+
+    /// <summary><see langword="true"/> when there is a change to take back.</summary>
+    public bool CanUndo => History.CanUndo;
+
+    /// <summary><see langword="true"/> when there is a change to make again.</summary>
+    public bool CanRedo => History.CanRedo;
+
+    /// <summary>Takes back the last change; an open text box is closed first. Does nothing without a change.</summary>
+    public void Undo()
+    {
+        CancelEditing();
+        History.Undo();
+    }
+
+    /// <summary>Makes the last change that was taken back again; an open text box is closed first.</summary>
+    public void Redo()
+    {
+        CancelEditing();
+        History.Redo();
+    }
+
+    /// <summary>
+    /// Opens the text box of the selected entry: its default value where it has one to edit, its
+    /// name otherwise. Does nothing without a selection or in a read-only document.
+    /// </summary>
+    /// <returns>The field whose text box was opened; <see langword="null"/> when none was.</returns>
+    public ObjectFieldViewModel? BeginEditSelected()
+    {
+        if (SelectedEntry is not { } entry)
+        {
+            return null;
+        }
+
+        ObjectFieldViewModel field = entry.DefaultValueField.CanEdit ? entry.DefaultValueField : entry.NameField;
+        field.BeginEdit();
+        return field.IsEditing ? field : null;
+    }
+
+    /// <summary><see langword="true"/> while a text box of the selected entry is open: there is typed text that is not applied yet.</summary>
+    public bool IsEditingValue => SelectedEntry?.IsEditing == true;
+
+    /// <summary>
+    /// Applies what an open text box holds, as Enter would; saving and closing do this first, so
+    /// that typed text is neither left out of the file nor lost without a question.
+    /// </summary>
+    /// <returns><see langword="false"/> when a text box stays open because its text is invalid.</returns>
+    public bool CommitEditing() => SelectedEntry?.CommitEditing() != false;
+
+    /// <summary>Closes the text boxes of the entries without applying what was typed.</summary>
+    public void CancelEditing()
+    {
+        foreach (ObjectEntryViewModel entry in _entries)
+        {
+            entry.CancelEditing();
+        }
+    }
+
+    private void RaiseHistoryChanged()
+    {
+        OnPropertyChanged(nameof(IsModified));
+        OnPropertyChanged(nameof(HasUnsavedChanges));
+        OnPropertyChanged(nameof(ShowModifiedMark));
+        Source?.IsBehindEdits = ShowModifiedMark;
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+    }
+
+    // The model changed: show the new values everywhere and validate again. The text of an opened
+    // file stays what is on disk until it is saved; a new document has no file, so its preview is
+    // rendered again.
+    private void OnEditApplied(object? sender, EditAppliedEventArgs e)
+    {
+        e.Command.Entry?.Reload();
+        Filter.UpdateOffers();
+        RefreshAfterEdit();
+
+        _applyingToSource = true;
+        try
+        {
+            Validate(reloadSource: IsNew);
+        }
+        finally
+        {
+            _applyingToSource = false;
+        }
+
+        if (IsNew)
+        {
+            ApplySelectionToSource(reveal: false);
+        }
+
+        // Taking a change back or making it again shows where it happened.
+        if (e.Kind != EditKind.Do && e.Command.Entry is { } entry)
+        {
+            GoTo(entry);
+        }
+    }
+
+    // The table is sorted and the tree and table are filtered by attributes that an edit changes.
+    private void RefreshAfterEdit()
+    {
+        if (Filter.IsActive || !string.IsNullOrWhiteSpace(SearchText))
+        {
+            Refresh();
+            return;
+        }
+
+        IReadOnlyList<ObjectEntryViewModel> sorted = Sorted(Rows);
+        if (!sorted.SequenceEqual(Rows))
+        {
+            Rows = sorted;
+            OnPropertyChanged(nameof(SelectedRow));
+        }
+    }
 
     /// <summary>The file name, as shown on the tab.</summary>
     public string Title => Document.FileName;
@@ -798,9 +951,21 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// The document was written to a file: the same model, now with a path. The tree, the selection
     /// and the search stay as they are.
     /// </summary>
-    internal void Saved(DeviceDocument saved)
+    /// <param name="saved">The document that now belongs to the file.</param>
+    /// <param name="point">
+    /// The point of the history the written text was made at, taken before the file was written;
+    /// the current position when omitted. The user may have gone on editing while the file was written.
+    /// </param>
+    internal void Saved(DeviceDocument saved, EditPoint? point = null)
     {
         Document = saved;
+        History.IsEditable = saved.Format.IsIni();
+        History.MarkClean(point);
+        foreach (ObjectEntryViewModel entry in _entries)
+        {
+            entry.Reload();
+        }
+
         Sections = FileSectionBuilder.Build(saved, _localizer);
 
         // What the pane shows is the file now, not the preview of it, and so are the lines of the findings.
@@ -868,6 +1033,16 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     partial void OnSearchTextChanged(string value) => Refresh();
 
+    partial void OnSelectedNodeChanging(ObjectTreeNodeViewModel? value)
+    {
+        // A text box that stays open on an entry the user has left would be there when they come back.
+        // What was typed is applied, as when the text box loses the focus; an invalid text is dropped.
+        if (SelectedEntry is { IsEditing: true } leaving && !ReferenceEquals(leaving, value) && !leaving.CommitEditing())
+        {
+            leaving.CancelEditing();
+        }
+    }
+
     partial void OnSelectedNodeChanged(ObjectTreeNodeViewModel? value)
     {
         // A sub-object chosen in the table must be visible in the tree as well.
@@ -891,7 +1066,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         if (Source is null)
         {
-            Source = new SourceViewModel(Document, _documents, _localizer, _analysis) { ValidationOptions = _effectiveOptions };
+            Source = new SourceViewModel(Document, _documents, _localizer, _analysis) { ValidationOptions = _effectiveOptions, IsBehindEdits = ShowModifiedMark };
             Source.PropertyChanged += OnSourcePropertyChanged;
             Source.RevealRequested += (_, line) => SourceRevealRequested?.Invoke(this, line);
         }

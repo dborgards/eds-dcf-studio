@@ -387,7 +387,7 @@
     <value>Fermer sans enregistrer ?</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} n’a pas encore été enregistré. Si vous le fermez maintenant, il sera perdu.</value>
+    <value>{0} contient des modifications non enregistrées. Si vous le fermez maintenant, elles seront perdues.</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>Fermer sans enregistrer</value>
@@ -784,5 +784,59 @@
   </data>
   <data name="Folder_RulesInvalid" xml:space="preserve">
     <value>La configuration du projet {0} n'a pas pu être utilisée et a été ignorée (fichiers concernés : {1}). Raison : {2}</value>
+  </data>
+  <data name="Action_Undo" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Action_Redo" xml:space="preserve">
+    <value>Rétablir</value>
+  </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>Modifier la valeur</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Édition</value>
+  </data>
+  <data name="Edit_UndoWith" xml:space="preserve">
+    <value>Annuler : {0}</value>
+  </data>
+  <data name="Edit_RedoWith" xml:space="preserve">
+    <value>Rétablir : {0}</value>
+  </data>
+  <data name="Edit_Change" xml:space="preserve">
+    <value>Modifier {0} de {1}</value>
+  </data>
+  <data name="Edit_Begin" xml:space="preserve">
+    <value>Modifier (Entrée ou F2)</value>
+  </data>
+  <data name="Edit_Hint" xml:space="preserve">
+    <value>Entrée applique, Échap annule</value>
+  </data>
+  <data name="Edit_Error_NotInteger" xml:space="preserve">
+    <value>Saisissez un nombre entier : décimal, hexadécimal avec 0x, octal avec un 0 initial ou une expression commençant par $NODEID.</value>
+  </data>
+  <data name="Edit_Error_NotReal" xml:space="preserve">
+    <value>Saisissez un nombre, par exemple 1.5, -0.25 ou 1e3.</value>
+  </data>
+  <data name="Edit_Error_OutOfRange" xml:space="preserve">
+    <value>La valeur ne convient pas au type de données. Autorisé : {0}.</value>
+  </data>
+  <data name="Edit_Error_SingleLine" xml:space="preserve">
+    <value>La valeur doit tenir sur une seule ligne.</value>
+  </data>
+  <data name="Edit_Error_NameRequired" xml:space="preserve">
+    <value>Le nom ne doit pas être vide.</value>
+  </data>
+  <data name="Detail_ReadOnly" xml:space="preserve">
+    <value>Les fichiers XDD et XDC ne peuvent pas encore être enregistrés sur place ; ils sont donc affichés en lecture seule.</value>
+  </data>
+  <data name="Document_Modified" xml:space="preserve">
+    <value>modifications non enregistrées</value>
+  </data>
+  <data name="Status_Error_UnencodableText" xml:space="preserve">
+    <value>{0} n’a pas été enregistré : il contient un caractère que le jeu de caractères du fichier ne peut pas stocker. {1}</value>
+  </data>
+  <data name="Source_Stale" xml:space="preserve">
+    <value>Affiche le fichier enregistré. Les modifications apparaissent ici après l’enregistrement.</value>
   </data>
 </root>

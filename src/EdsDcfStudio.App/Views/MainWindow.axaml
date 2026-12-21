@@ -92,13 +92,22 @@
               <TextBlock Name="OpenButtonText" Text="{l:Tr Action_Open}" />
             </StackPanel>
           </Button>
-          <!-- Only a new document can be saved for now; the button appears with one. -->
+          <!-- A new document, or an opened EDS or DCF with changes, can be saved; the button appears with one. -->
           <Button Name="SaveButton" Classes="command accent" Command="{Binding SaveCommand}"
                   IsVisible="{Binding CanSave}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:StrokeIcon Data="{StaticResource Icon.Save}" />
               <TextBlock Text="{l:Tr Action_Save}" />
             </StackPanel>
+          </Button>
+          <!-- Undo and redo of the document in front, icon only; the tooltip names the change. -->
+          <Button Name="UndoButton" Classes="tool" Command="{Binding UndoCommand}" IsVisible="{Binding ShowDocument}"
+                  ToolTip.Tip="{Binding UndoText}" AutomationProperties.Name="{l:Tr Action_Undo}">
+            <c:StrokeIcon Data="{StaticResource Icon.Undo}" />
+          </Button>
+          <Button Name="RedoButton" Classes="tool" Command="{Binding RedoCommand}" IsVisible="{Binding ShowDocument}"
+                  ToolTip.Tip="{Binding RedoText}" AutomationProperties.Name="{l:Tr Action_Redo}">
+            <c:StrokeIcon Data="{StaticResource Icon.Redo}" />
           </Button>
           <Button Name="ValidateButton" Classes="command quiet" Command="{Binding ValidateCommand}"
                   IsVisible="{Binding ShowDocument}">
@@ -235,6 +244,9 @@
               <TextBlock VerticalAlignment="Center" Text="{Binding Title}" />
               <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}"
                        IsVisible="{Binding IsNew}" ToolTip.Tip="{l:Tr Document_Unsaved}" />
+              <!-- A file that was opened or saved and has changed since. -->
+              <Ellipse Name="ModifiedDot" Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}"
+                       IsVisible="{Binding ShowModifiedMark}" ToolTip.Tip="{l:Tr Document_Modified}" />
               <Button Classes="tabclose" ToolTip.Tip="{l:Tr Tab_Close}" AutomationProperties.Name="{l:Tr Tab_Close}"
                       Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseDocumentCommand}"
                       CommandParameter="{Binding}">
@@ -804,6 +816,8 @@
             </Grid>
             <TextBlock DockPanel.Dock="Top" Name="SourcePreviewNote" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap"
                        Text="{l:Tr Source_Preview}" IsVisible="{Binding IsPreview}" />
+            <TextBlock DockPanel.Dock="Top" Name="SourceStaleNote" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap"
+                       Text="{l:Tr Source_Stale}" IsVisible="{Binding IsBehindEdits}" />
             <TextBlock DockPanel.Dock="Top" Name="SourceNotLinkedNote" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap"
                        Text="{l:Tr Source_NotLinked}" IsVisible="{Binding IsNotLinked}" />
             <TextBlock DockPanel.Dock="Top" Name="SourceEmptyNote" Classes="muted" Margin="18,8,16,8" TextWrapping="Wrap"
@@ -964,22 +978,31 @@
                         </Button.Flyout>
                       </Button>
                     </Grid>
-                    <SelectableTextBlock Classes="value" FontSize="17" FontWeight="SemiBold" ToolTip.Tip="{l:Tr Detail_Name}"
-                                         Text="{Binding Name}" />
+                    <views:FieldView Name="NameField" Classes="name" ToolTip.Tip="{l:Tr Detail_Name}" DataContext="{Binding NameField}" />
                     <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
                       <Border Classes="chip" ToolTip.Tip="{l:Tr Detail_ObjectType}"><TextBlock Classes="mono" Text="{Binding ObjectType}" /></Border>
                       <Border Classes="chip" ToolTip.Tip="{l:Tr Detail_DataType}"
                               IsVisible="{Binding DataType, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                         <TextBlock Classes="mono" Text="{Binding DataType}" />
                       </Border>
-                      <Border Classes="chip" ToolTip.Tip="{l:Tr Detail_Access}"
-                              IsVisible="{Binding Access, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Border Name="AccessChip" Classes="chip" ToolTip.Tip="{l:Tr Detail_Access}" IsVisible="{Binding ShowAccessChip}">
                         <TextBlock Classes="mono" Text="{Binding Access}" />
                       </Border>
-                      <Border Classes="chip accent" IsVisible="{Binding PdoMapping}">
+                      <Border Name="PdoChip" Classes="chip accent" IsVisible="{Binding ShowPdoChip}">
                         <TextBlock Text="{l:Tr Detail_PdoMapping}" />
                       </Border>
                     </WrapPanel>
+                    <!-- Where the document can be edited the two flags are controls instead of chips. -->
+                    <StackPanel Name="FlagEditors" Orientation="Horizontal" Spacing="18" IsVisible="{Binding CanEditFlags}">
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="label" Text="{l:Tr Detail_Access}" />
+                        <ComboBox Name="AccessChoice" MinWidth="96" ItemsSource="{x:Static vm:ObjectEntryViewModel.AccessChoices}"
+                                  SelectedItem="{Binding SelectedAccess}" AutomationProperties.Name="{l:Tr Detail_Access}" />
+                      </StackPanel>
+                      <CheckBox Name="PdoChoice" VerticalAlignment="Bottom" Content="{l:Tr Detail_PdoMapping}" IsChecked="{Binding IsPdoMapped}" />
+                    </StackPanel>
+                    <!-- An opened XDD or XDC cannot be saved in place yet; it is shown read-only. -->
+                    <TextBlock Name="ReadOnlyNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_ReadOnly}" IsVisible="{Binding IsReadOnly}" />
                   </StackPanel>
 
                   <!-- What the data type says: its width and the values it can hold. -->
@@ -994,41 +1017,25 @@
                     </Grid>
                   </StackPanel>
 
-                  <Border Height="1" Background="{DynamicResource StudioLineBrush}" IsVisible="{Binding HasValues}" />
+                  <Border Height="1" Background="{DynamicResource StudioLineBrush}" IsVisible="{Binding ShowValues}" />
 
-                  <StackPanel Spacing="8" IsVisible="{Binding HasValues}">
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding DefaultValue, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                      <TextBlock Classes="label" Text="{l:Tr Detail_DefaultValue}" />
-                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
-                        <SelectableTextBlock Classes="value mono" Text="{Binding DefaultValue}" />
-                        <SelectableTextBlock Classes="muted mono" Text="{Binding DefaultValueOther}"
-                                             IsVisible="{Binding DefaultValueOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                      </WrapPanel>
+                  <StackPanel Spacing="8" IsVisible="{Binding ShowValues}">
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding DefaultValueField.IsVisible}">
+                      <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_DefaultValue}" />
+                      <views:FieldView Name="DefaultValueField" Grid.Column="1" DataContext="{Binding DefaultValueField}" />
                     </Grid>
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding LowLimit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                      <TextBlock Classes="label" Text="{l:Tr Detail_LowLimit}" />
-                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
-                        <SelectableTextBlock Classes="value mono" Text="{Binding LowLimit}" />
-                        <SelectableTextBlock Classes="muted mono" Text="{Binding LowLimitOther}"
-                                             IsVisible="{Binding LowLimitOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                      </WrapPanel>
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding LowLimitField.IsVisible}">
+                      <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_LowLimit}" />
+                      <views:FieldView Name="LowLimitField" Grid.Column="1" DataContext="{Binding LowLimitField}" />
                     </Grid>
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding HighLimit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                      <TextBlock Classes="label" Text="{l:Tr Detail_HighLimit}" />
-                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
-                        <SelectableTextBlock Classes="value mono" Text="{Binding HighLimit}" />
-                        <SelectableTextBlock Classes="muted mono" Text="{Binding HighLimitOther}"
-                                             IsVisible="{Binding HighLimitOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                      </WrapPanel>
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding HighLimitField.IsVisible}">
+                      <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_HighLimit}" />
+                      <views:FieldView Name="HighLimitField" Grid.Column="1" DataContext="{Binding HighLimitField}" />
                     </Grid>
                     <!-- ParameterValue exists in configurations only, and not for every object. -->
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding Value, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                      <TextBlock Classes="label" Text="{l:Tr Detail_Value}" />
-                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
-                        <SelectableTextBlock Classes="value mono" Text="{Binding Value}" />
-                        <SelectableTextBlock Classes="muted mono" Text="{Binding ValueOther}"
-                                             IsVisible="{Binding ValueOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                      </WrapPanel>
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding ValueField.IsVisible}">
+                      <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_Value}" />
+                      <views:FieldView Name="ValueField" Grid.Column="1" DataContext="{Binding ValueField}" />
                     </Grid>
                   </StackPanel>
                 </StackPanel>

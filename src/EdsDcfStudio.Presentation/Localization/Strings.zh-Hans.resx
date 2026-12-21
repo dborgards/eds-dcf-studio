@@ -387,7 +387,7 @@
     <value>不保存就关闭？</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} 尚未保存。现在关闭将会丢失。</value>
+    <value>{0} 有未保存的更改。现在关闭将会丢失。</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>不保存并关闭</value>
@@ -784,5 +784,59 @@
   </data>
   <data name="Folder_RulesInvalid" xml:space="preserve">
     <value>无法使用项目配置 {0}，已将其忽略（受影响的文件：{1}）。原因：{2}</value>
+  </data>
+  <data name="Action_Undo" xml:space="preserve">
+    <value>撤销</value>
+  </data>
+  <data name="Action_Redo" xml:space="preserve">
+    <value>重做</value>
+  </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>编辑值</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="Edit_UndoWith" xml:space="preserve">
+    <value>撤销:{0}</value>
+  </data>
+  <data name="Edit_RedoWith" xml:space="preserve">
+    <value>重做:{0}</value>
+  </data>
+  <data name="Edit_Change" xml:space="preserve">
+    <value>更改 {1} 的 {0}</value>
+  </data>
+  <data name="Edit_Begin" xml:space="preserve">
+    <value>编辑(Enter 或 F2)</value>
+  </data>
+  <data name="Edit_Hint" xml:space="preserve">
+    <value>按 Enter 应用,按 Esc 取消</value>
+  </data>
+  <data name="Edit_Error_NotInteger" xml:space="preserve">
+    <value>请输入整数:十进制、以 0x 开头的十六进制、以 0 开头的八进制,或以 $NODEID 开头的表达式。</value>
+  </data>
+  <data name="Edit_Error_NotReal" xml:space="preserve">
+    <value>请输入数字,例如 1.5、-0.25 或 1e3。</value>
+  </data>
+  <data name="Edit_Error_OutOfRange" xml:space="preserve">
+    <value>值超出数据类型的范围。允许范围:{0}。</value>
+  </data>
+  <data name="Edit_Error_SingleLine" xml:space="preserve">
+    <value>值必须在一行内。</value>
+  </data>
+  <data name="Edit_Error_NameRequired" xml:space="preserve">
+    <value>名称不能为空。</value>
+  </data>
+  <data name="Detail_ReadOnly" xml:space="preserve">
+    <value>XDD 和 XDC 文件目前还不能原位保存,因此以只读方式显示。</value>
+  </data>
+  <data name="Document_Modified" xml:space="preserve">
+    <value>有未保存的更改</value>
+  </data>
+  <data name="Status_Error_UnencodableText" xml:space="preserve">
+    <value>{0} 未保存:其中包含文件字符集无法存储的字符。{1}</value>
+  </data>
+  <data name="Source_Stale" xml:space="preserve">
+    <value>显示的是已保存的文件。更改会在保存后出现在这里。</value>
   </data>
 </root>

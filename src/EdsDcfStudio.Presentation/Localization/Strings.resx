@@ -331,7 +331,7 @@
   </data>
   <data name="Action_Save" xml:space="preserve">
     <value>Save…</value>
-    <comment>Toolbar button: save a new device description for the first time.</comment>
+    <comment>Save: toolbar button, menu entry and palette command. A new device description asks where to save it; an opened EDS or DCF is saved in place.</comment>
   </data>
   <data name="Action_About" xml:space="preserve">
     <value>About</value>
@@ -492,7 +492,7 @@
     <comment>Title of the question asked before an unsaved document is closed.</comment>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} has not been saved. If you close it now, it is lost.</value>
+    <value>{0} has changes that are not saved. If you close it now, they are lost.</value>
     <comment>{0} = file name.</comment>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
@@ -1022,5 +1022,77 @@
   <data name="Folder_RulesInvalid" xml:space="preserve">
     <value>Project configuration {0} could not be used and was ignored (files affected: {1}). Reason: {2}</value>
     <comment>Line on the folder page for an invalid project configuration. {0} = full path; {1} = number of files; {2} = the library's own (English) message, shown as it is.</comment>
+  </data>
+  <data name="Action_Undo" xml:space="preserve">
+    <value>Undo</value>
+    <comment>Command: take back the last change.</comment>
+  </data>
+  <data name="Action_Redo" xml:space="preserve">
+    <value>Redo</value>
+    <comment>Command: make the last change that was taken back again.</comment>
+  </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>Edit Value</value>
+    <comment>Command in the Edit menu: opens the text box of the selected object's value (F2).</comment>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Edit</value>
+    <comment>Title of the Edit menu (macOS menu bar).</comment>
+  </data>
+  <data name="Edit_UndoWith" xml:space="preserve">
+    <value>Undo: {0}</value>
+    <comment>Undo command while there is something to undo. {0} = description of the change, e.g. "Change DefaultValue of 0x1017".</comment>
+  </data>
+  <data name="Edit_RedoWith" xml:space="preserve">
+    <value>Redo: {0}</value>
+    <comment>Redo command while there is something to redo. {0} = description of the change.</comment>
+  </data>
+  <data name="Edit_Change" xml:space="preserve">
+    <value>Change {0} of {1}</value>
+    <comment>Description of one edit in the undo history. {0} = attribute keyword as the file writes it (DefaultValue, LowLimit, ParameterName …; never translated), {1} = address of the object (0x1017 or 0x1018:01).</comment>
+  </data>
+  <data name="Edit_Begin" xml:space="preserve">
+    <value>Edit (Enter or F2)</value>
+    <comment>Tooltip of the edit button beside a value in the details panel.</comment>
+  </data>
+  <data name="Edit_Hint" xml:space="preserve">
+    <value>Enter applies, Esc cancels</value>
+    <comment>Hint beside the text box while a value is edited.</comment>
+  </data>
+  <data name="Edit_Error_NotInteger" xml:space="preserve">
+    <value>Enter a whole number: decimal, hexadecimal with 0x, octal with a leading 0, or an expression that starts with $NODEID.</value>
+    <comment>Message under the text box when a value for an integer data type is no integer. $NODEID is a protocol term and stays as it is.</comment>
+  </data>
+  <data name="Edit_Error_NotReal" xml:space="preserve">
+    <value>Enter a number, for example 1.5, -0.25 or 1e3.</value>
+    <comment>Message under the text box when a value for REAL32 or REAL64 is no number.</comment>
+  </data>
+  <data name="Edit_Error_OutOfRange" xml:space="preserve">
+    <value>The value does not fit the data type. Allowed: {0}.</value>
+    <comment>Message under the text box when an integer does not fit the data type. {0} = the range, e.g. "0 … 255".</comment>
+  </data>
+  <data name="Edit_Error_SingleLine" xml:space="preserve">
+    <value>The value must be on one line.</value>
+    <comment>Message under the text box when the text has a line break.</comment>
+  </data>
+  <data name="Edit_Error_NameRequired" xml:space="preserve">
+    <value>The name must not be empty.</value>
+    <comment>Message under the text box when the name of an object is emptied.</comment>
+  </data>
+  <data name="Detail_ReadOnly" xml:space="preserve">
+    <value>XDD and XDC files cannot be saved in place yet, so they are shown read-only.</value>
+    <comment>Note in the details panel of an opened XDD or XDC file.</comment>
+  </data>
+  <data name="Document_Modified" xml:space="preserve">
+    <value>unsaved changes</value>
+    <comment>Tooltip of the dot on the tab of a document with changes that are not saved.</comment>
+  </data>
+  <data name="Status_Error_UnencodableText" xml:space="preserve">
+    <value>{0} was not saved: it contains a character that the file’s character set cannot store. {1}</value>
+    <comment>{0} = file name, {1} = reason reported by the encoder (English).</comment>
+  </data>
+  <data name="Source_Stale" xml:space="preserve">
+    <value>Shows the saved file. Changes appear here after you save.</value>
+    <comment>Muted line above the source pane while the document has changes that are not saved: the pane shows the file on disk.</comment>
   </data>
 </root>

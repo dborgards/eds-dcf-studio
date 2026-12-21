@@ -135,6 +135,13 @@ public sealed partial class SourceViewModel : ObservableObject
     public partial bool IsPreview { get; private set; }
 
     /// <summary>
+    /// <see langword="true"/> while the document has changes that are not saved: the lines are the
+    /// file as it is on disk, and the changes show here after the next save.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsBehindEdits { get; internal set; }
+
+    /// <summary>
     /// <see langword="true"/> when lines and objects are linked (EDS, DCF); <see langword="false"/>
     /// for the XML formats, whose text is only shown.
     /// </summary>

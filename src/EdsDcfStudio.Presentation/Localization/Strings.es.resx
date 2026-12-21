@@ -387,7 +387,7 @@
     <value>¿Cerrar sin guardar?</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} aún no se ha guardado. Si lo cierra ahora, se perderá.</value>
+    <value>{0} tiene cambios sin guardar. Si lo cierra ahora, se perderán.</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>Cerrar sin guardar</value>
@@ -784,5 +784,59 @@
   </data>
   <data name="Folder_RulesInvalid" xml:space="preserve">
     <value>La configuración del proyecto {0} no se pudo usar y se ignoró (archivos afectados: {1}). Motivo: {2}</value>
+  </data>
+  <data name="Action_Undo" xml:space="preserve">
+    <value>Deshacer</value>
+  </data>
+  <data name="Action_Redo" xml:space="preserve">
+    <value>Rehacer</value>
+  </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>Editar valor</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Edición</value>
+  </data>
+  <data name="Edit_UndoWith" xml:space="preserve">
+    <value>Deshacer: {0}</value>
+  </data>
+  <data name="Edit_RedoWith" xml:space="preserve">
+    <value>Rehacer: {0}</value>
+  </data>
+  <data name="Edit_Change" xml:space="preserve">
+    <value>Cambiar {0} de {1}</value>
+  </data>
+  <data name="Edit_Begin" xml:space="preserve">
+    <value>Editar (Intro o F2)</value>
+  </data>
+  <data name="Edit_Hint" xml:space="preserve">
+    <value>Intro aplica, Esc cancela</value>
+  </data>
+  <data name="Edit_Error_NotInteger" xml:space="preserve">
+    <value>Introduzca un número entero: decimal, hexadecimal con 0x, octal con un 0 inicial o una expresión que empiece por $NODEID.</value>
+  </data>
+  <data name="Edit_Error_NotReal" xml:space="preserve">
+    <value>Introduzca un número, por ejemplo 1.5, -0.25 o 1e3.</value>
+  </data>
+  <data name="Edit_Error_OutOfRange" xml:space="preserve">
+    <value>El valor no cabe en el tipo de datos. Permitido: {0}.</value>
+  </data>
+  <data name="Edit_Error_SingleLine" xml:space="preserve">
+    <value>El valor debe estar en una sola línea.</value>
+  </data>
+  <data name="Edit_Error_NameRequired" xml:space="preserve">
+    <value>El nombre no puede estar vacío.</value>
+  </data>
+  <data name="Detail_ReadOnly" xml:space="preserve">
+    <value>Los archivos XDD y XDC aún no se pueden guardar en su sitio, por eso se muestran de solo lectura.</value>
+  </data>
+  <data name="Document_Modified" xml:space="preserve">
+    <value>cambios sin guardar</value>
+  </data>
+  <data name="Status_Error_UnencodableText" xml:space="preserve">
+    <value>{0} no se guardó: contiene un carácter que el juego de caracteres del archivo no puede almacenar. {1}</value>
+  </data>
+  <data name="Source_Stale" xml:space="preserve">
+    <value>Muestra el archivo guardado. Los cambios aparecen aquí al guardar.</value>
   </data>
 </root>

@@ -53,6 +53,10 @@ public static class ShortcutText
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         return macOS ?? OperatingSystem.IsMacOS() ? $"⌘{key}" : $"Ctrl+{key}";
     }
+
+    /// <summary><c>Ctrl+Y</c> on Windows and Linux (Ctrl+Shift+Z works too), <c>⇧⌘Z</c> on macOS.</summary>
+    /// <param name="macOS">Whether the shortcut is for macOS; the running platform when omitted.</param>
+    public static string Redo(bool? macOS = null) => macOS ?? OperatingSystem.IsMacOS() ? "⇧⌘Z" : "Ctrl+Y";
 }
 
 /// <summary>One line of the palette's result list: an object or a command.</summary>
