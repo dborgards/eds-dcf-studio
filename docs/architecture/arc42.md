@@ -483,6 +483,7 @@ of the test suite before the first feature that writes an opened file ships. Unt
 | [0010](../decisions/0010-shared-validation-path-and-folder-summary.md) | One Core path from a document to its findings, shared by the document tab and the folder scan; the folder summary has its own report shapes (its place in the window: ADR 0011) |
 | [0011](../decisions/0011-one-active-view.md) | One active view (documents or folder validation) instead of parallel page flags; the activity rail switches it |
 | [0012](../decisions/0012-rule-configuration-from-the-library.md) | The per-project rule configuration comes from EdsDcfNet's own reader; the application adds no parser or glob matcher |
+| [0013](../decisions/0013-store-package-version.md) | The Microsoft Store package's version is the application's major plus one, computed in one function |
 
 ---
 

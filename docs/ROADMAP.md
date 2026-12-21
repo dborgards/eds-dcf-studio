@@ -241,7 +241,10 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       `.eds`, `.dcf`, `.xdd` and `.xdc` and an execution alias. The Store signs the package, so
       this needs no certificate; registration is free for individual developers. Brought forward:
       it is built right after M2, before the editor, for a first Store submission. The name
-      "EdsDcf Studio" is reserved in Partner Center
+      "EdsDcf Studio" is reserved in Partner Center. **What exists:** CI and the release workflow
+      build the package for x64 and arm64 and bundle it for upload
+      ([release process](release-process.md#microsoft-store)). **Still to do:** the first
+      submission — listing, age rating, certification
 - [ ] Windows, direct download and winget: the archive and a later installer signed through the
       SignPath Foundation's programme for open-source projects, which signs what the release
       workflow built. Depends on the project being accepted

@@ -96,7 +96,9 @@ What the workflow does:
 ```mermaid
 flowchart LR
     V["verify<br/>next version · build · test · SBOM"] --> P["package ×6<br/>publish · archive"]
+    V --> M["package msix<br/>Windows · Store bundle"]
     P --> R["release<br/>checksums · semantic-release"]
+    M --> R
     R --> A["attest<br/>build provenance"]
 ```
 
@@ -104,13 +106,14 @@ flowchart LR
 | --- | --- | --- |
 | `verify` | resolves the next version, builds, runs all tests, writes the SBOM | no secret |
 | `package` | one self-contained single-file publish per platform, archived | no secret |
+| `package msix` | the Microsoft Store package, both Windows architectures, bundled — see [Microsoft Store](#microsoft-store) | no secret |
 | `release` | collects the files, writes `SHA256SUMS.txt`, runs semantic-release | `RELEASE_TOKEN` |
 | `attest` | signs SLSA build provenance for every archive | OIDC identity, no secret |
 
 The split is deliberate: every step that compiles or executes project code runs in a job without
 credentials, and the one job with the release token runs none.
 
-If nothing releasable was merged since the last tag, `package` is skipped and semantic-release
+If nothing releasable was merged since the last tag, `package` and `package msix` are skipped and semantic-release
 reports that there is nothing to publish.
 
 ### What a release contains
@@ -141,8 +144,9 @@ carries the icon; `eng/package-release.sh` assembles it on the Linux build agent
   desktop-file-install --dir ~/.local/share/applications eds-dcf-studio.desktop   # or copy it there
   update-desktop-database ~/.local/share/applications
   ```
-- **Windows**: there is no installer yet, so nothing is registered. "Open with" on a file already
-  works. The association comes with the installer planned for [1.0](ROADMAP.md#10).
+- **Windows**: the archive registers nothing; "Open with" on a file works. The Store package
+  ([below](#microsoft-store)) registers the four file types and the `edsdcf-studio` command; the
+  installer planned for [1.0](ROADMAP.md#10) will do the same for the direct download.
 
 **Not there yet** (planned for [1.0](ROADMAP.md#10)): the executables are **not code-signed**.
 Windows SmartScreen and macOS Gatekeeper will warn on first start, and on macOS the quarantine
@@ -150,6 +154,94 @@ attribute has to be removed by hand (`xattr -dr com.apple.quarantine "EdsDcf Stu
 macOS executable has only the ad-hoc signature the .NET SDK adds, which Apple silicon needs to
 run it at all; the bundle around it is not signed or notarized. There is no installer and no
 auto-update.
+
+## Microsoft Store
+
+*The package is built by CI and by every release. The first submission to the Store has not been
+made yet.*
+
+### What the package is
+
+An MSIX package for Windows 10 (2004, build 19041) and later, in two architectures (x64, arm64),
+bundled into one `EdsDcfStudio-<version>.msixbundle`. It holds the same application as the zip
+archive — self-contained, so no .NET runtime is needed — but as loose files: inside a package they
+are installed once and need no extraction at start, which a single-file executable would.
+`LICENSE` and `THIRD-PARTY-NOTICES.md` are in the package root.
+
+- **Identity** (from Partner Center, public): name `borgards.biz.EdsDcfStudio`, publisher
+  `CN=997C7644-0C9A-4EF7-8665-453A2908D707`, publisher display name `borgards.biz`.
+- **Full trust** (`runFullTrust`): the application is an ordinary desktop program, not sandboxed in
+  an AppContainer. It reads and writes the files the user picks, as it does outside the Store.
+- **File associations** for `.eds`, `.dcf`, `.xdd` and `.xdc`, and the **execution alias**
+  `edsdcf-studio` (`edsdcf-studio file.eds` in any terminal) come with the package; installing
+  registers them and uninstalling removes them. Windows still lets the user choose the default
+  application for a type.
+- **Unsigned.** The Store signs the package when it is published. Nobody can install the file
+  from the workflow run, which is why it is not attached to the GitHub Release.
+- **Settings** are written to `%AppData%\EdsDcfStudio\settings.json` as for any other install; for a
+  packaged application Windows redirects that folder into the package's private data, and removes
+  it on uninstall. Nothing is written next to the executable, which in a package is read-only.
+
+### Version of the package
+
+The Store accepts a version of four numbers whose first is not 0 and whose fourth is 0, and the
+application is in the 0.x range. The package version is therefore derived:
+
+> **package major = application major + 1**; minor and patch are copied; fourth part 0; a
+> pre-release label is dropped.
+
+| Application | Package |
+| --- | --- |
+| `0.3.0` | `1.3.0.0` |
+| `0.3.1-beta.2` | `1.3.1.0` |
+| `1.0.0` | `2.0.0.0` |
+
+The rule is `storePackageVersion` in `eng/msix/msix.mjs`, the only place; `eng/verify-msix.mjs`
+tests it and CI runs that. The reasoning, and what to change if the rule is replaced, is in
+[ADR 0013](decisions/0013-store-package-version.md). The file name carries the application
+version (`EdsDcfStudio-0.3.0-win-x64.msix`), the manifest inside the package version.
+
+### Where the bundle comes from
+
+| Source | Artifact | Use |
+| --- | --- | --- |
+| *CI*, job `package msix (dry run)` | `msix-bundle`, kept 7 days | check that the package can be built |
+| *Release* workflow, job `package msix` | `store-msixbundle` | **the file to submit** |
+
+Download `store-msixbundle` from the run of the *Release* workflow that published the version.
+It is not attached to the GitHub Release, and the `release-*` artifacts the release job collects
+do not include it.
+
+How it is built, in `eng/package-msix.ps1` (per architecture) and `eng/bundle-msix.ps1`:
+`dotnet publish` (self-contained, not single-file, no debug symbols) → files and logos
+(`eng/msix/Assets`, generated from the icon by `eng/generate-app-icon.py`) → manifest from
+`eng/msix/AppxManifest.xml` → `makepri` builds `resources.pri`, which selects the logo for the
+display scale and the taskbar size → `makeappx pack` → `makeappx bundle`. Both tools are found
+under `Windows Kits\10\bin\<newest version>\x64`; they come with the Windows SDK on the
+`windows-latest` image.
+
+### Submitting to the Store
+
+Done by hand in [Partner Center](https://partner.microsoft.com/dashboard/apps-and-games/overview).
+*These steps are taken from Microsoft's documentation; this project has not been through them
+yet. Correct this list after the first submission.*
+
+1. **Reserve the name** "EdsDcf Studio" (done). A reservation lapses after **three months**
+   without a submission; if it does, reserve it again.
+2. In the app's overview, **start a submission**.
+3. **Packages**: upload `EdsDcfStudio-<version>.msixbundle`. Partner Center checks identity and
+   version against the reservation and the earlier submissions; a version has to be higher than
+   the last published one, which the rule above guarantees.
+4. **Store listing**, per language: description, screenshots, the application's icon and a short
+   "what's new". The package declares the application's eight languages; a listing in each is
+   optional.
+5. **Properties** and **age rating**: category (developer tools), the questionnaire.
+6. **Pricing and availability**: free, markets, visibility.
+7. **Submit for certification.** Microsoft's review takes anything from hours to a few days; the
+   package is signed after it passes.
+
+A Store version is not a GitHub release: it is the same code, published separately and later.
+Submit after the release workflow has succeeded, with the bundle of that run.
 
 ## Verifying a download
 
@@ -170,6 +262,7 @@ vulnerability scanners and for the documentation duties of the EU Cyber Resilien
 | --- | --- | --- |
 | *No v\* tag is reachable from main* | Seed tag missing | [One-time setup](#one-time-setup), step 1 |
 | `verify` says *No release pending* but changes were merged | Only non-releasing commit types since the last tag | Intended. If a change was mislabelled, add a correctly typed commit |
+| `package msix` fails in `makeappx` or `makepri` | The manifest or the package layout, which only the Windows job can check | Read the tool's message in the log; `eng/verify-msix.mjs` and `StorePackageManifestTests` cover what can be checked elsewhere |
 | `release` fails with `EGITNOPERMISSION` or `EINVALIDGHTOKEN` | `RELEASE_TOKEN` missing, expired or without *Contents: write* | Renew the token; re-run the failed job |
 | `release` fails after the tag was pushed | GitHub Release creation failed | Re-run the failed job; semantic-release picks up from the existing tag |
 | `attest` fails | Attestation service hiccup | *Re-run failed jobs* repeats `attest` alone against the retained files |
