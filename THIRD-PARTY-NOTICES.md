@@ -29,6 +29,12 @@ runtime, and the packages below.
 | [Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime) | MIT | Dependency injection container. |
 | [.NET runtime](https://github.com/dotnet/runtime) | MIT | Bundled, because releases are self-contained. Its own third-party notices apply: <https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT> |
 
+## Data
+
+| What | Source | Note |
+| --- | --- | --- |
+| List of CANopen vendor-IDs (`canopen-vendor-id.json`) | CAN in Automation e. V., <https://can-cia.org/services/canopen-vendor-id> | A copy ships inside the application, to show the holder's name beside a vendor number. It is CiA's list as published, with the day the copy was taken; CiA states no licence terms for it. The application never fetches it. |
+
 ## Build- and test-only dependencies
 
 These never reach a user's machine.

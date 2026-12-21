@@ -80,6 +80,10 @@ Needed once, after the repository's first commit is on GitHub.
 
 ## Cutting a release
 
+0. **Vendor list, now and then.** The application ships a copy of CiA's list of CANopen
+   vendor-IDs and never fetches one itself. To refresh it, run `node eng/update-vendor-list.mjs`
+   (or pass a file downloaded by hand) and merge the result as a `chore:` pull request. The script
+   keeps the old copy when the new one is not JSON or has shrunk by more than a tenth.
 1. **Dry run.** *Actions → Release → Run workflow*, leave *dry_run* ticked. The run builds, tests,
    and prints the version and release notes that would be published. Nothing is tagged or
    uploaded. The next version is shown in the run summary.
