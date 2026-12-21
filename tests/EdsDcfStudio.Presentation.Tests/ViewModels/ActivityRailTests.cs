@@ -250,6 +250,7 @@ public sealed class ActivityRailTests : IDisposable
         harness.Main.FolderMark.Should().Be(RailMark.Errors);
         harness.Main.ShowFolderErrorMark.Should().BeTrue();
         harness.Main.ShowFolderActivityMark.Should().BeFalse();
+        harness.Main.FolderRailTooltip.Should().EndWith(Environment.NewLine + "The last folder validation found files with errors.");
 
         harness.Main.SwitchViewCommand.Execute(ShellView.Folder);
 

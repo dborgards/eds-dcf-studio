@@ -296,6 +296,29 @@ public sealed class SessionTests : IDisposable
     }
 
     [Fact]
+    public void The_view_chosen_while_the_session_comes_back_stays_in_front()
+    {
+        var stored = new AppSettings
+        {
+            Session = new SessionState { Documents = [new SessionDocument { FilePath = Eds }, new SessionDocument { FilePath = Dcf }], ActiveFile = Eds },
+        };
+        var restoring = new TaskCompletionSource();
+        var harness = new Harness(stored: stored, documents: new HookedDocuments((_, _, _) => restoring.Task));
+
+        SingleThread.Run(() =>
+        {
+            Task restore = harness.Main.RestoreSessionAsync();
+            harness.Main.SwitchViewCommand.Execute(ShellView.Folder);
+            restoring.SetResult();
+            return restore;
+        });
+
+        harness.Main.ActiveView.Should().Be(ShellView.Folder);
+        harness.Main.Documents.Select(d => d.Title).Should().Equal("sample-device.eds", "sample-node.dcf");
+        harness.Main.ActiveDocument!.Title.Should().Be("sample-device.eds");
+    }
+
+    [Fact]
     public async Task Files_asked_for_later_report_themselves()
     {
         string gone = Path.Join(_directory, "gone.eds");

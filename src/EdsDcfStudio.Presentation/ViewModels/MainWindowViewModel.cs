@@ -165,6 +165,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(FolderMark))]
     [NotifyPropertyChangedFor(nameof(ShowFolderActivityMark))]
     [NotifyPropertyChangedFor(nameof(ShowFolderErrorMark))]
+    [NotifyPropertyChangedFor(nameof(FolderRailTooltip))]
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
@@ -280,7 +281,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public string DocumentsRailTooltip => $"{_localizer["Rail_Documents"]} ({ShortcutText.Command("1")})";
 
     /// <summary>Tooltip of the rail's folder button: its name and the shortcut.</summary>
-    public string FolderRailTooltip => $"{_localizer["Rail_Folder"]} ({ShortcutText.Command("2")})";
+    public string FolderRailTooltip
+    {
+        get
+        {
+            string tip = $"{_localizer["Rail_Folder"]} ({ShortcutText.Command("2")})";
+
+            // The error mark is too small to carry a tooltip of its own; the button explains it.
+            return ShowFolderErrorMark ? tip + Environment.NewLine + _localizer["Rail_FolderErrors"] : tip;
+        }
+    }
 
     public string WindowTitle => ActiveDocument is null
         ? _localizer["App_Title"]
@@ -912,7 +922,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         // A document that comes to the front shows in the documents view and leaves the New page;
         // the folder summary stays as it is. The status line describes what is in front.
         IsCreating = false;
-        ActiveView = ShellView.Documents;
+        if (!_restoringSession)
+        {
+            // The session comes back while the window is already usable; the view the user
+            // chose meanwhile stays in front.
+            ActiveView = ShellView.Documents;
+        }
+
         SetStatus(l => l.Format("Status_Loaded", value.Title, value.ObjectCount));
     }
 
@@ -1062,5 +1078,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(FolderMark));
         OnPropertyChanged(nameof(ShowFolderActivityMark));
         OnPropertyChanged(nameof(ShowFolderErrorMark));
+        OnPropertyChanged(nameof(FolderRailTooltip));
     }
 }

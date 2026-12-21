@@ -210,8 +210,7 @@
                        IsVisible="{Binding ShowFolderActivityMark}" />
           <Ellipse Name="RailFolderErrorDot" Width="8" Height="8" Margin="0,9,9,0" VerticalAlignment="Top" HorizontalAlignment="Right"
                    Fill="{DynamicResource StudioErrorBrush}" IsHitTestVisible="False"
-                   IsVisible="{Binding ShowFolderErrorMark}"
-                   ToolTip.Tip="{l:Tr Rail_FolderErrors}" />
+                   IsVisible="{Binding ShowFolderErrorMark}" />
         </Panel>
       </StackPanel>
     </Border>
