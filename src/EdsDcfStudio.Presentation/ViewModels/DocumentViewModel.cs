@@ -742,7 +742,8 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         ProjectRules rules = _rulesResolver.Resolve(Document.FilePath);
         DocumentCheck check = DocumentChecker.CheckText(Document, _documents, text, _validationOptions, rules, textIsCurrent: !_isTextStale);
-        _analysis = SourceAnalysis.From(check.Analysis, isPreview: (Document.IsNew || modified || lostText) && !_isTextStale);
+        // The text of a document that lost its own is a reconstruction, not what a save would write: it cannot be saved.
+        _analysis = SourceAnalysis.From(check.Analysis, isPreview: (Document.IsNew || modified) && !lostText && !_isTextStale);
         HashSet<DocumentFinding> introduced = new(IntroducedByChanges(check), ReferenceEqualityComparer.Instance);
         _projectRules = check.Rules;
         _effectiveOptions = check.Options;
