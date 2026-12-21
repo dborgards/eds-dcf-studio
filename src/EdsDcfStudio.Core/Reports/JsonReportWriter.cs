@@ -83,6 +83,8 @@ public static class JsonReportWriter
         json.WriteBoolean("readerDiagnostics", report.ReaderDiagnosticsRan);
         json.WriteEndObject();
 
+        WriteProjectRules(json, report.ProjectRules);
+
         json.WriteStartObject("summary");
         json.WriteNumber("errors", report.ErrorCount);
         json.WriteNumber("warnings", report.WarningCount);
@@ -113,6 +115,31 @@ public static class JsonReportWriter
         }
 
         json.WriteEndArray();
+    }
+
+    /// <summary>
+    /// Writes <c>projectConfiguration</c>: <c>status</c> (<c>none</c>, <c>applied</c>, <c>invalid</c>),
+    /// the <c>path</c> of the file, why it is <c>error</c>, whether it <c>excludesFile</c> and the
+    /// <c>ruleChanges</c> it makes for this file.
+    /// </summary>
+    internal static void WriteProjectRules(Utf8JsonWriter json, Validation.ProjectRules rules)
+    {
+        json.WriteStartObject("projectConfiguration");
+        json.WriteString("status", ProjectRulesText.StatusName(rules.Status));
+        WriteNullable(json, "path", rules.ConfigurationPath);
+        WriteNullable(json, "error", rules.Error);
+        json.WriteBoolean("excludesFile", rules.IsExcluded);
+        json.WriteStartArray("ruleChanges");
+        foreach (Validation.RuleChange change in rules.Changes)
+        {
+            json.WriteStartObject();
+            json.WriteString("code", change.Code);
+            json.WriteString("severity", change.SettingName);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+        json.WriteEndObject();
     }
 
     internal static string SeverityName(ReportSeverity severity) => severity == ReportSeverity.Error ? "error" : "warning";

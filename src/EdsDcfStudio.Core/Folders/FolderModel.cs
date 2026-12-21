@@ -1,5 +1,6 @@
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Reports;
+using EdsDcfStudio.Core.Validation;
 
 namespace EdsDcfStudio.Core.Folders;
 
@@ -34,6 +35,9 @@ public enum FolderFileStatus
 
     /// <summary>It could not be read: malformed, or an I/O error.</summary>
     Unreadable,
+
+    /// <summary>The project configuration excludes it: it was not read and not checked, like <c>edsdcf-check</c> does.</summary>
+    Excluded,
 }
 
 /// <summary>
@@ -45,20 +49,40 @@ public enum FolderFileStatus
 /// <param name="Report">The findings, as a report of the single file; <see langword="null"/> for an unreadable file.</param>
 /// <param name="Failure">Why the file could not be read; <see langword="null"/> for a file that was.</param>
 /// <param name="FailureMessage">The reason, as the library or the system words it (English); <see langword="null"/> for a file that was read.</param>
+/// <param name="Rules">The project configuration that was found for the file; <see langword="null"/> when there was none or the file was not reached.</param>
 public sealed record FolderFileResult(
     FolderFile File,
     DeviceDescriptionFormat Format,
     ValidationReport? Report,
     DeviceDocumentError? Failure,
-    string? FailureMessage)
+    string? FailureMessage,
+    ProjectRules? Rules = null)
 {
     /// <summary>Creates the result of a file that was read.</summary>
     public static FolderFileResult Read(FolderFile file, DeviceDescriptionFormat format, ValidationReport report)
-        => new(file, format, report, null, null);
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        return new(file, format, report, null, null, report.Rules);
+    }
 
     /// <summary>Creates the result of a file that could not be read.</summary>
-    public static FolderFileResult Unreadable(FolderFile file, DeviceDescriptionFormat format, DeviceDocumentError failure, string message)
-        => new(file, format, null, failure, message);
+    public static FolderFileResult Unreadable(FolderFile file, DeviceDescriptionFormat format, DeviceDocumentError failure, string message, ProjectRules? rules = null)
+        => new(file, format, null, failure, message, rules);
+
+    /// <summary>Creates the result of a file the project configuration excludes: it is neither read nor checked.</summary>
+    public static FolderFileResult Excluded(FolderFile file, DeviceDescriptionFormat format, ProjectRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        return new(file, format, null, null, null, rules);
+    }
+
+    /// <summary><see langword="true"/> for a file the project configuration excludes.</summary>
+    public bool IsExcluded => Report is null && Failure is null && Rules is { IsExcluded: true };
+
+    /// <summary>The project configuration for the file; <see cref="ProjectRules.None"/> when there was none.</summary>
+    public ProjectRules ProjectRules => Rules ?? ProjectRules.None;
 
     /// <summary>The number of errors; 0 for an unreadable file.</summary>
     public int ErrorCount => Report?.ErrorCount ?? 0;
@@ -67,9 +91,33 @@ public sealed record FolderFileResult(
     public int WarningCount => Report?.WarningCount ?? 0;
 
     /// <summary>How the file came out.</summary>
-    public FolderFileStatus Status => Report is null
+    public FolderFileStatus Status => IsExcluded
+        ? FolderFileStatus.Excluded
+        : Report is null
         ? FolderFileStatus.Unreadable
         : ErrorCount > 0 ? FolderFileStatus.Errors : WarningCount > 0 ? FolderFileStatus.WarningsOnly : FolderFileStatus.Clean;
+}
+
+/// <summary>A project configuration file that judged files of a folder run.</summary>
+/// <param name="Path">The full path of the configuration file.</param>
+/// <param name="Status">Whether it was applied or found invalid.</param>
+/// <param name="Error">Why it could not be used; <see langword="null"/> when it was applied.</param>
+/// <param name="Files">The number of files it covered.</param>
+public sealed record ProjectConfigurationUse(string Path, ProjectRulesStatus Status, string? Error, int Files)
+{
+    /// <summary>The configuration files behind <paramref name="results"/>, each once, ordered by path.</summary>
+    /// <param name="results">The results of a run.</param>
+    public static IReadOnlyList<ProjectConfigurationUse> Of(IEnumerable<FolderFileResult> results)
+    {
+        ArgumentNullException.ThrowIfNull(results);
+
+        return [.. results
+            .Select(f => f.ProjectRules)
+            .Where(r => r.Found)
+            .GroupBy(r => (Path: r.ConfigurationPath!, r.Status, r.Error))
+            .Select(g => new ProjectConfigurationUse(g.Key.Path, g.Key.Status, g.Key.Error, g.Count()))
+            .OrderBy(u => u.Path, StringComparer.Ordinal)];
+    }
 }
 
 /// <summary>The sums over the files of a folder.</summary>
@@ -80,7 +128,8 @@ public sealed record FolderFileResult(
 /// <param name="UnreadableFiles">Files that could not be read.</param>
 /// <param name="Errors">The errors of all files.</param>
 /// <param name="Warnings">The warnings of all files.</param>
-public sealed record FolderTotals(int Files, int FilesWithErrors, int FilesWithWarningsOnly, int CleanFiles, int UnreadableFiles, int Errors, int Warnings)
+/// <param name="ExcludedFiles">Files the project configuration excludes; they are counted in <paramref name="Files"/> but not checked.</param>
+public sealed record FolderTotals(int Files, int FilesWithErrors, int FilesWithWarningsOnly, int CleanFiles, int UnreadableFiles, int Errors, int Warnings, int ExcludedFiles = 0)
 {
     /// <summary>No files.</summary>
     public static FolderTotals None { get; } = new(0, 0, 0, 0, 0, 0, 0);
@@ -98,7 +147,8 @@ public sealed record FolderTotals(int Files, int FilesWithErrors, int FilesWithW
             all.Count(r => r.Status == FolderFileStatus.Clean),
             all.Count(r => r.Status == FolderFileStatus.Unreadable),
             all.Sum(r => r.ErrorCount),
-            all.Sum(r => r.WarningCount));
+            all.Sum(r => r.WarningCount),
+            all.Count(r => r.Status == FolderFileStatus.Excluded));
     }
 }
 
@@ -135,6 +185,12 @@ public sealed record FolderReport(
     /// <summary>The name of the folder (the last part of its path), for headings.</summary>
     public string FolderName
         => Path.GetFileName(Path.TrimEndingDirectorySeparator(FolderPath)) is { Length: > 0 } name ? name : FolderPath;
+
+    /// <summary>
+    /// The configuration files that judged the files of the run, nearest to the root first by
+    /// path, each with the number of files it covered and whether it could be used.
+    /// </summary>
+    public IReadOnlyList<ProjectConfigurationUse> ConfigurationFiles => ProjectConfigurationUse.Of(Files);
 
     /// <summary>The checks that ran on EDS and DCF files, in words, after the model validation that every file gets.</summary>
     public IReadOnlyList<string> ChecksRun

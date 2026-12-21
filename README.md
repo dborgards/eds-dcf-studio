@@ -36,7 +36,12 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
   profile, manufacturer-specific, device profile), with sub-objects, searchable by index and name.
 - **Object details** — object type, data type, access, default, limits, PDO mapping, and the
   configured value for DCF and XDC files.
-- **Validation** — the CiA 306 / CiA 311 model checks of EdsDcfNet, run on every file.
+- **Validation** — the CiA 306 / CiA 311 model checks of EdsDcfNet, run on every file, plus the
+  rules of the raw-text validator for EDS and DCF; a folder can be validated in one go and written
+  as a report.
+- **Project rules** — an `edsdcf-check.json` beside your files (or in a parent folder) changes the
+  severity of rules or turns them off, and excludes files from a folder run; the application and
+  `edsdcf-check` in CI read the same file ([details](#project-rules-edsdcf-checkjson)).
 - **Eight languages, switchable at run time** — English, Deutsch, Français, Español, Italiano,
   简体中文, 한국어, 日本語. The default follows the operating system.
 - **Light, dark or system theme** — switchable at run time; the default follows the operating
@@ -49,6 +54,39 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 
 Not yet: editing a file that was opened. Until that is proven lossless
 ([milestone M3](docs/ROADMAP.md#m3--editor)), the application only writes files it created itself.
+
+## Project rules (`edsdcf-check.json`)
+
+Put an `edsdcf-check.json` in the folder of your device descriptions or above it. For every file
+the application uses the nearest one, and `edsdcf-check --config edsdcf-check.json` in a CI
+pipeline reads the same file, so both judge a file the same way:
+
+```json
+{
+  "severity": { "VAL005": "none", "INI003": "error" },
+  "exclude": [ "vendor/**" ],
+  "overrides": [ { "files": [ "legacy/*.eds" ], "severity": { "OBJ010": "warning" } } ]
+}
+```
+
+`none` turns a rule off; `error` and `warning` set its severity. Globs are relative to the folder of
+the configuration file. The application does not read this format itself: it uses EdsDcfNet's
+`CanOpenValidationConfiguration`, the type behind `edsdcf-check`.
+
+- **It is read again at every validation.** Edit the file, then choose *Validate*; a folder run
+  reads it anew each time.
+- **The problems panel shows it.** A chip with the file name (the full path is its tooltip) opens a
+  list of the rules the file turns off or changes for the document in front. No configuration, no chip.
+- **Severities reach rules with a code from the raw-text validator** — EDS and DCF files. The
+  findings of the model validation have no rule code, and XDD and XDC files have no raw-text pass;
+  the configuration does not change those.
+- **A configuration that is invalid or cannot be read never breaks a validation.** The file is
+  checked without it, and the panel (and every report) names the file and the library's message.
+- **Excluded files.** In a folder run an excluded file is neither opened nor checked, as in
+  `edsdcf-check`; it is counted as *Excluded* in the summary. A file you open yourself is always
+  checked, and the panel says that the configuration excludes it (so CI will not check it).
+- **Reports** name the configuration that was applied, or found invalid, and list excluded files
+  ([formats](docs/reports.md#project-configuration)).
 
 ## What it is not
 

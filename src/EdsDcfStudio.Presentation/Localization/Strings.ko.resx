@@ -729,4 +729,52 @@
   <data name="Palette_ValidateFolderAgain" xml:space="preserve">
     <value>폴더 다시 검증</value>
   </data>
+  <data name="Rules_FlyoutHeader" xml:space="preserve">
+    <value>프로젝트 구성</value>
+  </data>
+  <data name="Rules_ChipTooltip" xml:space="preserve">
+    <value>프로젝트 구성: {0}</value>
+  </data>
+  <data name="Rules_SummaryNone" xml:space="preserve">
+    <value>이 구성은 이 파일의 규칙을 바꾸지 않습니다.</value>
+  </data>
+  <data name="Rules_SummaryChanged" xml:space="preserve">
+    <value>이 파일에서 변경된 규칙: {0}</value>
+  </data>
+  <data name="Rules_SummaryInvalid" xml:space="preserve">
+    <value>이 구성을 사용할 수 없었습니다. 파일은 구성 없이 검사되었습니다.</value>
+  </data>
+  <data name="Rules_SettingOff" xml:space="preserve">
+    <value>꺼짐</value>
+  </data>
+  <data name="Rules_SettingError" xml:space="preserve">
+    <value>오류</value>
+  </data>
+  <data name="Rules_SettingWarning" xml:space="preserve">
+    <value>경고</value>
+  </data>
+  <data name="Rules_NoticeInvalid" xml:space="preserve">
+    <value>프로젝트 구성 {0}을(를) 사용할 수 없어 무시되었습니다. 이 파일은 구성 없이 검사되었습니다. 이유: {1}</value>
+  </data>
+  <data name="Rules_NoticeExcluded" xml:space="preserve">
+    <value>프로젝트 구성 {0}이(가) 이 파일을 제외하므로 edsdcf-check는 이 파일을 검사하지 않습니다. 직접 연 파일이라 여기서는 검사됩니다.</value>
+  </data>
+  <data name="Rules_Scope" xml:space="preserve">
+    <value>검증할 때마다 다시 읽습니다. EDS 및 DCF 파일의 텍스트 검사 규칙의 심각도를 바꾸며, XDD 및 XDC 파일과 규칙 코드가 없는 결과는 영향을 받지 않습니다.</value>
+  </data>
+  <data name="Rules_ChangesHeader" xml:space="preserve">
+    <value>변경된 규칙</value>
+  </data>
+  <data name="Folder_FilesExcluded" xml:space="preserve">
+    <value>제외됨</value>
+  </data>
+  <data name="Folder_ExcludedBy" xml:space="preserve">
+    <value>프로젝트 구성 {0}에 의해 제외됨. 검사하지 않음</value>
+  </data>
+  <data name="Folder_RulesApplied" xml:space="preserve">
+    <value>프로젝트 구성 {0} — 적용된 파일: {1}</value>
+  </data>
+  <data name="Folder_RulesInvalid" xml:space="preserve">
+    <value>프로젝트 구성 {0}을(를) 사용할 수 없어 무시되었습니다(영향받은 파일: {1}). 이유: {2}</value>
+  </data>
 </root>

@@ -54,6 +54,10 @@ public interface IDeviceDocumentService
     /// </summary>
     /// <param name="document">The document the text belongs to; decides the INI dialect.</param>
     /// <param name="sourceText">The text, as returned by <see cref="GetSourceText"/>.</param>
-    /// <param name="options">What to report beyond the base rules; <see langword="null"/> means the base rules only.</param>
+    /// <param name="options">
+    /// What to report beyond the base rules; <see langword="null"/> means the base rules only.
+    /// <see cref="SourceValidationOptions.Rules"/> gives the rules the severities of the project
+    /// configuration for the document's file.
+    /// </param>
     IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null);
 }

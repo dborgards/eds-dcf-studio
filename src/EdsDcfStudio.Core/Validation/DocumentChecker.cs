@@ -83,7 +83,9 @@ public sealed class DocumentAnalysis
 /// <summary>The outcome of checking one document: its text analysis and the merged findings.</summary>
 /// <param name="Analysis">The text, its map and the raw findings.</param>
 /// <param name="Findings">Model and text findings as one list, in display order.</param>
-public sealed record DocumentCheck(DocumentAnalysis Analysis, IReadOnlyList<DocumentFinding> Findings)
+/// <param name="Rules">The project configuration this check was made with, or that was found and could not be used.</param>
+/// <param name="Options">The options the text was validated with, including the project configuration; hand them to anything that validates the same text again.</param>
+public sealed record DocumentCheck(DocumentAnalysis Analysis, IReadOnlyList<DocumentFinding> Findings, ProjectRules Rules, SourceValidationOptions Options)
 {
     /// <summary>The findings as report entries.</summary>
     public IReadOnlyList<ReportFinding> ToReportFindings() => [.. Findings.Select(f => f.ToReportFinding())];
@@ -96,18 +98,48 @@ public sealed record DocumentCheck(DocumentAnalysis Analysis, IReadOnlyList<Docu
 /// </summary>
 public static class DocumentChecker
 {
-    /// <summary>Validates <paramref name="document"/> and merges the findings of both validators.</summary>
+    /// <summary>Validates <paramref name="document"/> without a project configuration and merges the findings of both validators.</summary>
     /// <param name="document">The document.</param>
     /// <param name="documents">The service that validates.</param>
     /// <param name="options">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
     public static DocumentCheck Check(DeviceDocument document, IDeviceDocumentService documents, SourceValidationOptions? options = null)
+        => Check(document, documents, options, ProjectRules.None);
+
+    /// <summary>
+    /// Validates <paramref name="document"/> under the project configuration <paramref name="resolver"/>
+    /// finds for its file, and merges the findings of both validators.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="documents">The service that validates.</param>
+    /// <param name="options">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
+    /// <param name="resolver">Finds the configuration; looked up anew on every call unless the resolver caches.</param>
+    public static DocumentCheck Check(DeviceDocument document, IDeviceDocumentService documents, SourceValidationOptions? options, ProjectRulesResolver resolver)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(resolver);
+
+        return Check(document, documents, options, resolver.Resolve(document.FilePath));
+    }
+
+    /// <summary>
+    /// Validates <paramref name="document"/> under an already resolved project configuration and
+    /// merges the findings of both validators. A configuration that excludes the file does not
+    /// stop the check: the caller decides what an excluded file means.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="documents">The service that validates.</param>
+    /// <param name="options">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
+    /// <param name="rules">The project configuration for the document's file.</param>
+    public static DocumentCheck Check(DeviceDocument document, IDeviceDocumentService documents, SourceValidationOptions? options, ProjectRules rules)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
+        ArgumentNullException.ThrowIfNull(rules);
 
+        SourceValidationOptions effective = (options ?? SourceValidationOptions.BaseRules) with { Rules = rules };
         IReadOnlyList<ValidationIssue> issues = documents.Validate(document);
-        DocumentAnalysis analysis = DocumentAnalysis.Of(document, documents, options);
-        return new DocumentCheck(analysis, DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null));
+        DocumentAnalysis analysis = DocumentAnalysis.Of(document, documents, effective);
+        return new DocumentCheck(analysis, DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null), rules, effective);
     }
 
     /// <summary>Checks <paramref name="document"/> and describes the result as a report.</summary>
@@ -116,11 +148,16 @@ public static class DocumentChecker
     /// <param name="options">The validation options; <see langword="null"/> means the base rules only.</param>
     /// <param name="toolVersion">The version of the application, for the report's tool entry.</param>
     /// <param name="generatedAt">The time to stamp the report with.</param>
+    /// <param name="rules">The project configuration for the document's file; <see langword="null"/> means none.</param>
     public static ValidationReport CreateReport(
         DeviceDocument document,
         IDeviceDocumentService documents,
         SourceValidationOptions? options,
         string toolVersion,
-        DateTimeOffset generatedAt)
-        => ValidationReport.Create(document, options, Check(document, documents, options).ToReportFindings(), toolVersion, generatedAt);
+        DateTimeOffset generatedAt,
+        ProjectRules? rules = null)
+    {
+        DocumentCheck check = Check(document, documents, options, rules ?? ProjectRules.None);
+        return ValidationReport.Create(document, options, check.ToReportFindings(), toolVersion, generatedAt, check.Rules);
+    }
 }

@@ -82,6 +82,7 @@ public sealed record ReportFinding(
 /// <param name="ToolVersion">The tool's version.</param>
 /// <param name="GeneratedAt">When the report was made; passed in, so that a report is reproducible.</param>
 /// <param name="Findings">All findings of the document, not only those a filter lets through.</param>
+/// <param name="Rules">The project configuration (<c>edsdcf-check.json</c>) that applied, or was found and could not be used; <see langword="null"/> or <see cref="ProjectRules.None"/> for none.</param>
 public sealed record ValidationReport(
     string FileName,
     string? FilePath,
@@ -94,7 +95,8 @@ public sealed record ValidationReport(
     string ToolName,
     string ToolVersion,
     DateTimeOffset GeneratedAt,
-    IReadOnlyList<ReportFinding> Findings)
+    IReadOnlyList<ReportFinding> Findings,
+    ProjectRules? Rules = null)
 {
     /// <summary>The name the tools use for themselves in reports.</summary>
     public const string DefaultToolName = "EdsDcf Studio";
@@ -109,12 +111,14 @@ public sealed record ValidationReport(
     /// <param name="findings">All findings of the document.</param>
     /// <param name="toolVersion">The version of the application, for the report's tool entry.</param>
     /// <param name="generatedAt">The time to stamp the report with.</param>
+    /// <param name="rules">The project configuration for the document's file; <see langword="null"/> means none.</param>
     public static ValidationReport Create(
         DeviceDocument document,
         SourceValidationOptions? options,
         IReadOnlyList<ReportFinding> findings,
         string toolVersion,
-        DateTimeOffset generatedAt)
+        DateTimeOffset generatedAt,
+        ProjectRules? rules = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(findings);
@@ -135,8 +139,18 @@ public sealed record ValidationReport(
             DefaultToolName,
             toolVersion,
             generatedAt,
-            findings);
+            findings,
+            rules is { Found: true } ? rules : null);
     }
+
+    /// <summary>The project configuration of the document; <see cref="ProjectRules.None"/> when there was none.</summary>
+    public ProjectRules ProjectRules => Rules ?? ProjectRules.None;
+
+    /// <summary>
+    /// What the report says about the project configuration: none found, applied (with the path
+    /// and the number of rules it changes for the file), or found and ignored because it is invalid.
+    /// </summary>
+    public string ProjectConfigurationText => ProjectRulesText.Describe(ProjectRules);
 
     /// <summary>The number of findings of severity error.</summary>
     public int ErrorCount => Findings.Count(f => f.Severity == ReportSeverity.Error);

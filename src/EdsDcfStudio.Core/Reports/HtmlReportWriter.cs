@@ -50,6 +50,7 @@ public static class HtmlReportWriter
         Fact(html, "Format", report.FormatName);
         Fact(html, "Device profile", report.ProfileStatus);
         Fact(html, "Checks", string.Join(", ", report.ChecksRun));
+        AppendProjectRules(html, report.ProjectRules);
         Fact(html, "Tool", $"{report.ToolName} {report.ToolVersion}");
         Fact(html, "Generated", report.GeneratedAtText);
         html.Append("</dl>\n");
@@ -92,6 +93,21 @@ public static class HtmlReportWriter
         }
 
         html.Append("</tbody>\n</table>\n");
+    }
+
+    /// <summary>Appends the facts about the project configuration; nothing when there is none.</summary>
+    internal static void AppendProjectRules(StringBuilder html, Validation.ProjectRules rules)
+    {
+        if (!rules.Found)
+        {
+            return;
+        }
+
+        Fact(html, "Project configuration", ProjectRulesText.Describe(rules));
+        if (rules.Changes.Count > 0)
+        {
+            Fact(html, "Rule changes", ProjectRulesText.Changes(rules));
+        }
     }
 
     internal static void Fact(StringBuilder html, string name, string value)

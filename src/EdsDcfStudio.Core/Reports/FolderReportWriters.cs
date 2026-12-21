@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Folders;
+using EdsDcfStudio.Core.Validation;
 
 namespace EdsDcfStudio.Core.Reports;
 
@@ -35,6 +36,7 @@ public static class FolderReportFormats
         FolderFileStatus.Clean => "Clean",
         FolderFileStatus.WarningsOnly => "Warnings",
         FolderFileStatus.Errors => "Errors",
+        FolderFileStatus.Excluded => "Excluded",
         _ => "Unreadable",
     };
 
@@ -44,12 +46,23 @@ public static class FolderReportFormats
         FolderFileStatus.Clean => "clean",
         FolderFileStatus.WarningsOnly => "warnings",
         FolderFileStatus.Errors => "errors",
+        FolderFileStatus.Excluded => "excluded",
         _ => "unreadable",
     };
 
     /// <summary>What is said of the device profile of a file: the report's status, or the reason there is none.</summary>
     internal static string ProfileText(FolderFileResult file)
-        => file.Report?.ProfileStatus ?? "unknown (file not read)";
+        => file.Report?.ProfileStatus ?? (file.IsExcluded ? "unknown (file excluded)" : "unknown (file not read)");
+
+    /// <summary>The configuration files of a run, one line each: the path, whether it was applied or invalid, and how many files it covered.</summary>
+    internal static IEnumerable<string> ConfigurationLines(FolderReport report)
+        => report.ConfigurationFiles.Select(use => use.Status == ProjectRulesStatus.Invalid
+            ? string.Create(CultureInfo.InvariantCulture, $"{use.Path} (invalid, not applied to {Plural(use.Files, "file")}: {use.Error})")
+            : string.Create(CultureInfo.InvariantCulture, $"{use.Path} (applied to {Plural(use.Files, "file")})"));
+
+    /// <summary>The lines of the excluded files' section: their relative paths.</summary>
+    internal static IEnumerable<string> ExcludedPaths(FolderReport report)
+        => report.Files.Where(f => f.IsExcluded).Select(f => f.File.RelativePath);
 
     /// <summary>The kind of failure as the JSON shape names it: <c>unreadable</c> or <c>malformed</c>.</summary>
     internal static string FailureKind(FolderFileResult file) => (file.Failure ?? DeviceDocumentError.Malformed).ToString().ToLowerInvariant();
@@ -58,9 +71,9 @@ public static class FolderReportFormats
     internal static string TotalsLine(FolderTotals totals)
         => string.Create(
             CultureInfo.InvariantCulture,
-            $"{Plural(totals.Files, "file")}: {totals.FilesWithErrors} with errors, {totals.FilesWithWarningsOnly} with warnings only, {totals.CleanFiles} clean, {totals.UnreadableFiles} unreadable. {Plural(totals.Errors, "error")}, {Plural(totals.Warnings, "warning")}.");
+            $"{Plural(totals.Files, "file")}: {totals.FilesWithErrors} with errors, {totals.FilesWithWarningsOnly} with warnings only, {totals.CleanFiles} clean, {totals.UnreadableFiles} unreadable{(totals.ExcludedFiles > 0 ? $", {totals.ExcludedFiles} excluded" : string.Empty)}. {Plural(totals.Errors, "error")}, {Plural(totals.Warnings, "warning")}.");
 
-    private static string Plural(int count, string noun)
+    internal static string Plural(int count, string noun)
         => string.Create(CultureInfo.InvariantCulture, $"{count} {noun}{(count == 1 ? string.Empty : "s")}");
 }
 
@@ -76,6 +89,11 @@ public static class FolderMarkdownReportWriter
         text.Append("# Validation report: folder ").Append(MarkdownReportWriter.Escape(report.FolderName)).Append("\n\n");
         text.Append("- **Folder:** ").Append(MarkdownReportWriter.Escape(report.FolderPath)).Append('\n');
         text.Append("- **Checks:** ").Append(string.Join(", ", report.ChecksRun)).Append('\n');
+        foreach (string line in FolderReportFormats.ConfigurationLines(report))
+        {
+            text.Append("- **Project configuration:** ").Append(MarkdownReportWriter.Escape(line)).Append('\n');
+        }
+
         text.Append("- **Tool:** ").Append(MarkdownReportWriter.Escape(report.ToolName)).Append(' ').Append(MarkdownReportWriter.Escape(report.ToolVersion)).Append('\n');
         text.Append("- **Generated:** ").Append(report.GeneratedAtText).Append('\n');
         if (report.SkippedFolders > 0)
@@ -112,6 +130,13 @@ public static class FolderMarkdownReportWriter
         foreach (FolderFileResult file in report.Files.Where(f => f.Status != FolderFileStatus.Clean))
         {
             text.Append("\n## ").Append(MarkdownReportWriter.Escape(file.File.RelativePath)).Append("\n\n");
+            if (file.IsExcluded)
+            {
+                text.Append("Excluded by the project configuration ").Append(MarkdownReportWriter.Escape(file.ProjectRules.ConfigurationPath ?? string.Empty))
+                    .Append("; not checked.\n");
+                continue;
+            }
+
             if (file.Report is not { } single)
             {
                 text.Append("Could not be read (").Append(FolderReportFormats.FailureKind(file)).Append("): ")
@@ -148,6 +173,11 @@ public static class FolderHtmlReportWriter
         html.Append("<dl>\n");
         HtmlReportWriter.Fact(html, "Folder", report.FolderPath);
         HtmlReportWriter.Fact(html, "Checks", string.Join(", ", report.ChecksRun));
+        foreach (string line in FolderReportFormats.ConfigurationLines(report))
+        {
+            HtmlReportWriter.Fact(html, "Project configuration", line);
+        }
+
         HtmlReportWriter.Fact(html, "Tool", $"{report.ToolName} {report.ToolVersion}");
         HtmlReportWriter.Fact(html, "Generated", report.GeneratedAtText);
         if (report.SkippedFolders > 0)
@@ -176,6 +206,7 @@ public static class FolderHtmlReportWriter
             {
                 FolderFileStatus.Errors or FolderFileStatus.Unreadable => "error",
                 FolderFileStatus.WarningsOnly => "warning",
+                FolderFileStatus.Excluded => "title",
                 _ => string.Empty,
             };
             html.Append("<tr><td><code>").Append(HtmlReportWriter.Encode(file.File.RelativePath)).Append("</code></td>")
@@ -191,6 +222,13 @@ public static class FolderHtmlReportWriter
         foreach (FolderFileResult file in report.Files.Where(f => f.Status != FolderFileStatus.Clean))
         {
             html.Append("<h2>").Append(HtmlReportWriter.Encode(file.File.RelativePath)).Append("</h2>\n");
+            if (file.IsExcluded)
+            {
+                html.Append("<p>Excluded by the project configuration <code>").Append(HtmlReportWriter.Encode(file.ProjectRules.ConfigurationPath ?? string.Empty))
+                    .Append("</code>; not checked.</p>\n");
+                continue;
+            }
+
             if (file.Report is not { } single)
             {
                 html.Append("<p class=\"error\">Could not be read (").Append(FolderReportFormats.FailureKind(file)).Append("): ")
@@ -256,9 +294,23 @@ public static class FolderJsonReportWriter
             json.WriteNumber("filesWithWarningsOnly", totals.FilesWithWarningsOnly);
             json.WriteNumber("cleanFiles", totals.CleanFiles);
             json.WriteNumber("unreadableFiles", totals.UnreadableFiles);
+            json.WriteNumber("excludedFiles", totals.ExcludedFiles);
             json.WriteNumber("errors", totals.Errors);
             json.WriteNumber("warnings", totals.Warnings);
             json.WriteEndObject();
+
+            json.WriteStartArray("projectConfigurations");
+            foreach (ProjectConfigurationUse use in report.ConfigurationFiles)
+            {
+                json.WriteStartObject();
+                json.WriteString("path", use.Path);
+                json.WriteString("status", ProjectRulesText.StatusName(use.Status));
+                JsonReportWriter.WriteNullable(json, "error", use.Error);
+                json.WriteNumber("files", use.Files);
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
 
             json.WriteStartArray("files");
             foreach (FolderFileResult file in report.Files)
@@ -277,10 +329,14 @@ public static class FolderJsonReportWriter
                     json.WriteString("filePath", file.File.FullPath);
                     json.WriteString("format", file.Format.ToString().ToUpperInvariant());
                     json.WriteEndObject();
-                    json.WriteStartObject("error");
-                    json.WriteString("kind", FolderReportFormats.FailureKind(file));
-                    json.WriteString("message", file.FailureMessage ?? string.Empty);
-                    json.WriteEndObject();
+                    JsonReportWriter.WriteProjectRules(json, file.ProjectRules);
+                    if (!file.IsExcluded)
+                    {
+                        json.WriteStartObject("error");
+                        json.WriteString("kind", FolderReportFormats.FailureKind(file));
+                        json.WriteString("message", file.FailureMessage ?? string.Empty);
+                        json.WriteEndObject();
+                    }
                 }
 
                 json.WriteEndObject();
@@ -343,8 +399,9 @@ public static class FolderSarifReportWriter
         string? baseUri = BaseUri(report.FolderPath);
         string? baseId = baseUri is null ? null : BaseId;
         IReadOnlyList<ReportFinding> findings = [.. report.Files.Where(f => f.Report is not null).SelectMany(f => f.Report!.Findings)];
+        FolderFileResult[] failed = [.. report.Files.Where(f => f.Report is null && !f.IsExcluded)];
         List<string> ruleIds = SarifReportWriter.RuleIdsOf(findings);
-        string[] failureRules = [.. report.Files.Where(f => f.Report is null).Select(FailureRuleId).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+        string[] failureRules = [.. failed.Select(FailureRuleId).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
 
         var buffer = new ArrayBufferWriter<byte>();
         using (var json = new Utf8JsonWriter(buffer, JsonReportWriter.Options))
@@ -385,6 +442,11 @@ public static class FolderSarifReportWriter
                     json.WriteString("deviceProfile", profile);
                 }
 
+                if (file.IsExcluded)
+                {
+                    json.WriteBoolean("excludedByProjectConfiguration", true);
+                }
+
                 json.WriteEndObject();
                 json.WriteEndObject();
             }
@@ -410,7 +472,7 @@ public static class FolderSarifReportWriter
                         SarifReportWriter.WriteResult(json, finding, artifact, ruleIds.IndexOf(SarifReportWriter.RuleId(finding)));
                     }
                 }
-                else
+                else if (!file.IsExcluded)
                 {
                     WriteFailureResult(json, file, artifact, ruleIds.Count + Array.IndexOf(failureRules, FailureRuleId(file)));
                 }
@@ -421,6 +483,23 @@ public static class FolderSarifReportWriter
             json.WriteStartObject("properties");
             json.WriteBoolean("scanComplete", report.IsComplete);
             json.WriteNumber("skippedFolders", report.SkippedFolders);
+            json.WriteNumber("excludedFiles", report.Totals.ExcludedFiles);
+            json.WriteStartArray("projectConfigurations");
+            foreach (ProjectConfigurationUse use in report.ConfigurationFiles)
+            {
+                json.WriteStartObject();
+                json.WriteString("path", use.Path);
+                json.WriteString("status", ProjectRulesText.StatusName(use.Status));
+                if (use.Error is { } error)
+                {
+                    json.WriteString("error", error);
+                }
+
+                json.WriteNumber("files", use.Files);
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
             json.WriteEndObject();
 
             json.WriteEndObject();

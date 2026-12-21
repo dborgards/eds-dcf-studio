@@ -210,7 +210,7 @@ public sealed class FolderValidatorTests : IDisposable
         var validator = new FolderValidator(new ThrowingDocumentService(new InvalidOperationException("surprise")));
         string path = Touch("odd.eds", "[FileInfo]\n");
 
-        FolderFileResult result = await validator.CheckFileAsync(new FolderFile(path, "odd.eds"), null, "0.4.0", Stamp, TestContext.Current.CancellationToken);
+        FolderFileResult result = await validator.CheckFileAsync(new FolderFile(path, "odd.eds"), null, "0.4.0", Stamp, cancellationToken: TestContext.Current.CancellationToken);
 
         result.Status.Should().Be(FolderFileStatus.Unreadable);
         result.FailureMessage.Should().Be("surprise");
@@ -222,7 +222,7 @@ public sealed class FolderValidatorTests : IDisposable
         var validator = new FolderValidator(new ThrowingDocumentService(new OperationCanceledException()));
         string path = Touch("odd.eds", "[FileInfo]\n");
 
-        Func<Task> act = () => validator.CheckFileAsync(new FolderFile(path, "odd.eds"), null, "0.4.0", Stamp, TestContext.Current.CancellationToken);
+        Func<Task> act = () => validator.CheckFileAsync(new FolderFile(path, "odd.eds"), null, "0.4.0", Stamp, cancellationToken: TestContext.Current.CancellationToken);
 
         await act.Should().ThrowAsync<OperationCanceledException>();
     }

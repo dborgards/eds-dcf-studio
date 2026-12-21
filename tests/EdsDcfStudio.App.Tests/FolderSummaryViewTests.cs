@@ -89,6 +89,41 @@ public sealed class FolderSummaryViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_folder_view_counts_excluded_files_and_names_the_configuration()
+    {
+        string folder = MakeFolder();
+        Directory.CreateDirectory(Path.Join(folder, "vendor"));
+        File.Copy(Path.Join(AppContext.BaseDirectory, "TestData", "sample-device.eds"), Path.Join(folder, "vendor", "theirs.eds"));
+        string config = Path.Join(folder, "edsdcf-check.json");
+        File.WriteAllText(config, """{ "exclude": [ "vendor/**" ] }""");
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+
+        await viewModel.ValidateFolderAsync(folder);
+        Dispatcher.UIThread.RunJobs();
+
+        Text(window, "TotalFiles").Should().Be("4");
+        Text(window, "TotalExcluded").Should().Be("1");
+        Text(window, "TotalUnreadable").Should().Be("1", "an excluded file is not an unreadable one");
+        TextBlock label = Part<TextBlock>(window, "ConfigurationLabel");
+        label.IsEffectivelyVisible.Should().BeTrue();
+        label.Text.Should().Contain(config);
+        string[] texts = [.. Part<ListBox>(window, "FolderRows")!.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text ?? string.Empty)];
+        texts.Should().Contain(["vendor/theirs.eds", "Excluded"]);
+    }
+
+    [AvaloniaFact]
+    public async Task The_folder_view_shows_no_configuration_line_without_a_configuration()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+
+        await viewModel.ValidateFolderAsync(MakeFolder());
+        Dispatcher.UIThread.RunJobs();
+
+        Part<TextBlock>(window, "ConfigurationLabel").IsEffectivelyVisible.Should().BeFalse();
+        Text(window, "TotalExcluded").Should().Be("0");
+    }
+
+    [AvaloniaFact]
     public async Task The_filter_hides_the_files_without_findings()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
@@ -131,10 +166,13 @@ public sealed class FolderSummaryViewTests : IDisposable
     // Opening a file is asynchronous; the commands of the view start it and do not return the task.
     private static async Task WaitForTabAsync(MainWindowViewModel viewModel, int count)
     {
-        for (int attempt = 0; attempt < 200 && viewModel.Documents.Count < count; attempt++)
+        // Bounded by time, not by a number of turns: how many turns an open takes depends on the
+        // machine, and a slow runner needs more of them than a fast one.
+        long deadline = Environment.TickCount64 + 20_000;
+        while (viewModel.Documents.Count < count && Environment.TickCount64 < deadline)
         {
             Dispatcher.UIThread.RunJobs();
-            await Task.Yield();
+            await Task.Delay(5);
         }
 
         Dispatcher.UIThread.RunJobs();

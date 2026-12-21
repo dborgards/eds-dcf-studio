@@ -108,7 +108,8 @@ internal sealed class Harness
         string? reportTo = null,
         TimeProvider? time = null,
         string? folder = null,
-        IDeviceDocumentService? documents = null)
+        IDeviceDocumentService? documents = null,
+        IProjectRulesLoader? rulesLoader = null)
     {
         Localizer = new Localizer(CultureInfo.GetCultureInfo(systemCulture));
         Store = new InMemorySettingsStore(stored);
@@ -118,7 +119,7 @@ internal sealed class Harness
         About = new AboutViewModel(info ?? Info, Localizer);
         Confirmation = new StubConfirmation();
         Clipboard = new FakeClipboard();
-        Main = new MainWindowViewModel(documents ?? new DeviceDocumentService(), FilePicker, Confirmation, Clipboard, Store, Localizer, Settings, About, time);
+        Main = new MainWindowViewModel(documents ?? new DeviceDocumentService(), FilePicker, Confirmation, Clipboard, Store, Localizer, Settings, About, time, rulesLoader);
     }
 
     public StubFilePicker FilePicker { get; }

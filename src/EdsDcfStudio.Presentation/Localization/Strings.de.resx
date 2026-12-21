@@ -729,4 +729,52 @@
   <data name="Palette_ValidateFolderAgain" xml:space="preserve">
     <value>Ordner erneut prüfen</value>
   </data>
+  <data name="Rules_FlyoutHeader" xml:space="preserve">
+    <value>Projektkonfiguration</value>
+  </data>
+  <data name="Rules_ChipTooltip" xml:space="preserve">
+    <value>Projektkonfiguration: {0}</value>
+  </data>
+  <data name="Rules_SummaryNone" xml:space="preserve">
+    <value>Diese Konfiguration ändert für diese Datei keine Regeln.</value>
+  </data>
+  <data name="Rules_SummaryChanged" xml:space="preserve">
+    <value>Für diese Datei geänderte Regeln: {0}</value>
+  </data>
+  <data name="Rules_SummaryInvalid" xml:space="preserve">
+    <value>Diese Konfiguration konnte nicht verwendet werden. Die Datei wurde ohne sie geprüft.</value>
+  </data>
+  <data name="Rules_SettingOff" xml:space="preserve">
+    <value>aus</value>
+  </data>
+  <data name="Rules_SettingError" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
+  <data name="Rules_SettingWarning" xml:space="preserve">
+    <value>Warnung</value>
+  </data>
+  <data name="Rules_NoticeInvalid" xml:space="preserve">
+    <value>Die Projektkonfiguration {0} konnte nicht verwendet werden und wurde ignoriert: Diese Datei wurde ohne sie geprüft. Grund: {1}</value>
+  </data>
+  <data name="Rules_NoticeExcluded" xml:space="preserve">
+    <value>Die Projektkonfiguration {0} schließt diese Datei aus, edsdcf-check prüft sie daher nicht. Hier wird sie geprüft, weil Sie sie geöffnet haben.</value>
+  </data>
+  <data name="Rules_Scope" xml:space="preserve">
+    <value>Wird bei jeder Prüfung neu gelesen. Sie ändert die Schwere der Regeln der Textprüfung von EDS- und DCF-Dateien; XDD- und XDC-Dateien sowie Befunde ohne Regelcode bleiben unberührt.</value>
+  </data>
+  <data name="Rules_ChangesHeader" xml:space="preserve">
+    <value>Geänderte Regeln</value>
+  </data>
+  <data name="Folder_FilesExcluded" xml:space="preserve">
+    <value>Ausgeschlossen</value>
+  </data>
+  <data name="Folder_ExcludedBy" xml:space="preserve">
+    <value>Durch die Projektkonfiguration {0} ausgeschlossen; nicht geprüft</value>
+  </data>
+  <data name="Folder_RulesApplied" xml:space="preserve">
+    <value>Projektkonfiguration {0} — erfasste Dateien: {1}</value>
+  </data>
+  <data name="Folder_RulesInvalid" xml:space="preserve">
+    <value>Projektkonfiguration {0} konnte nicht verwendet werden und wurde ignoriert (betroffene Dateien: {1}). Grund: {2}</value>
+  </data>
 </root>

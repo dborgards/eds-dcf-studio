@@ -180,6 +180,12 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             IncludeProfileValidation = options.CheckProfile,
             IncludeReaderDiagnostics = options.IncludeReaderDiagnostics,
         };
+        if (options.Rules is { } rules && document.FilePath is { } path)
+        {
+            // The project configuration of edsdcf-check.json: severities per rule, as the tool applies them.
+            validatorOptions = rules.Apply(path, validatorOptions);
+        }
+
         // From the model, which was read from this text: the reader decides what a file with a
         // commented section header or a duplicate entry declares, and the panel's chip asks it too.
         bool profileHasRules = DeviceProfiles.GetDeviceProfile(document) is { } profile && DeviceProfiles.IsChecked(profile);
