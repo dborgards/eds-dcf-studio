@@ -642,7 +642,15 @@
                               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                               <TextBlock Classes="label" Classes.mono="{Binding IsKeyword}" Text="{Binding Label}" />
                               <SelectableTextBlock Grid.Column="1" Classes="value" Classes.mono="{Binding IsProtocolValue}"
-                                                   TextWrapping="Wrap" Text="{Binding Value}" IsVisible="{Binding HasValue}" />
+                                                   TextWrapping="Wrap" Text="{Binding Value}" IsVisible="{Binding ShowText}" />
+                              <!-- The editor exists only for a row that has one. -->
+                              <ContentControl Grid.Column="1" Content="{Binding Field}" IsVisible="{Binding IsEditable}">
+                                <ContentControl.ContentTemplate>
+                                  <DataTemplate x:DataType="vm:FileFieldViewModel">
+                                    <views:FieldView Classes.text="{Binding IsFreeText}" />
+                                  </DataTemplate>
+                                </ContentControl.ContentTemplate>
+                              </ContentControl>
                               <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" IsVisible="{Binding HasChips}">
                                 <ItemsControl.ItemsPanel>
                                   <ItemsPanelTemplate>

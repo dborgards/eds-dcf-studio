@@ -5,6 +5,7 @@ using EdsDcfNet;
 using EdsDcfNet.Exceptions;
 using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
+using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Core.Validation;
 
@@ -14,7 +15,7 @@ namespace EdsDcfStudio.Core.Documents;
 /// <param name="timeProvider">Supplies the creation and modification time stamps written into files.</param>
 public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDocumentService
 {
-    /// <summary>Name written to <c>CreatedBy</c> and <c>ModifiedBy</c>.</summary>
+    /// <summary>Name written to <c>CreatedBy</c> and <c>ModifiedBy</c> of a new device.</summary>
     public const string ToolName = "EdsDcf Studio";
 
     public DeviceDocumentService()
@@ -82,6 +83,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         dataSheet.FileInfo.CreatedBy = ToolName;
         StampCreation(dataSheet.FileInfo);
         StampModification(dataSheet.FileInfo);
+        dataSheet.FileInfo.ModifiedBy = ToolName;
 
         return DeviceDocument.ForNewDataSheet(fileName, dataSheet);
     }
@@ -109,12 +111,16 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             throw UnsupportedFormat(filePath);
         }
 
+        // ModifiedBy is not touched here: a new device carries the tool's name from the start, and
+        // the user may have entered another one.
+        FileStamp previous = FileStamp.Of(dataSheet.FileInfo);
         dataSheet.FileInfo.FileName = Path.GetFileName(filePath);
         StampModification(dataSheet.FileInfo);
 
         // The same bytes on every platform: the library's default line ending is the platform's.
         var edsOptions = new CanOpenWriteOptions { Encoding = NewEdsEncoding, NewLine = "\r\n" };
 
+        bool isWritten = false;
         try
         {
             await ReplaceFileAsync(
@@ -131,10 +137,18 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                     }
                 },
                 cancellationToken).ConfigureAwait(false);
+            isWritten = true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WriteException or ModelValidationException)
         {
             throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
+        }
+        finally
+        {
+            if (!isWritten)
+            {
+                previous.Restore(dataSheet.FileInfo);
+            }
         }
 
         // What the file holds now, as the next open would read it. The file is written at this
@@ -144,7 +158,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         return DeviceDocument.ForDataSheet(filePath, format, dataSheet, written?.Text, written?.Encoding);
     }
 
-    private static async Task<DeviceDocument> SaveOpenedAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken)
+    private async Task<DeviceDocument> SaveOpenedAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken)
     {
         if (document.Format.IsIni() is false)
         {
@@ -163,16 +177,80 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             throw new InvalidOperationException("The document does not carry the text and encoding it was read with.");
         }
 
-        byte[] bytes;
+        EdsFileInfo fileInfo = document.FileInfo;
+        bool isOwnFile = RecentFileList.PathComparer.Equals(Path.GetFullPath(document.FilePath!), Path.GetFullPath(filePath));
+        FileStamp previous = FileStamp.Of(fileInfo);
         string newText;
+        bool written = false;
         try
         {
-            // Only the lines that carry a change are touched; never the rewriting writer, which
-            // would drop comments, ordering and spelling.
-            newText = document.DataSheet is { } dataSheet
+            newText = Update(document, originalText);
+
+            // A file that says what it said, saved to itself, stays as it is. Otherwise the file
+            // records when it was changed, and under which name it was written.
+            if (!isOwnFile || !string.Equals(newText, originalText, StringComparison.Ordinal))
+            {
+                StampModification(fileInfo);
+                if (!isOwnFile)
+                {
+                    fileInfo.FileName = Path.GetFileName(filePath);
+                }
+
+                newText = Update(document, originalText);
+            }
+
+            byte[] bytes = Encode(newText, encoding);
+            try
+            {
+                await ReplaceFileAsync(
+                    filePath,
+                    (temporaryPath, token) => File.WriteAllBytesAsync(temporaryPath, bytes, token),
+                    cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
+            }
+
+            written = true;
+        }
+        finally
+        {
+            // A failed or cancelled save leaves the model as it was.
+            if (!written)
+            {
+                previous.Restore(fileInfo);
+            }
+        }
+
+        // The file holds exactly this text in exactly this encoding. It is not read back: detecting
+        // the encoding again could decide differently (Latin-1 bytes that happen to be valid UTF-8).
+        return document.DataSheet is { } sheet
+            ? DeviceDocument.ForDataSheet(filePath, document.Format, sheet, newText, encoding)
+            : DeviceDocument.ForConfiguration(filePath, document.Format, document.Configuration!, newText, encoding);
+    }
+
+    // Only the lines that carry a change are touched; never the rewriting writer, which would
+    // drop comments, ordering and spelling.
+    private static string Update(DeviceDocument document, string originalText)
+    {
+        try
+        {
+            return document.DataSheet is { } dataSheet
                 ? CanOpenFile.Eds.UpdateString(originalText, dataSheet)
                 : CanOpenFile.Dcf.UpdateString(originalText, document.Configuration!);
-            bytes = encoding.GetBytes(newText);
+        }
+        catch (Exception ex) when (ex is WriteException or ModelValidationException or ArgumentException)
+        {
+            throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
+        }
+    }
+
+    private static byte[] Encode(string text, SourceEncoding encoding)
+    {
+        try
+        {
+            return encoding.GetBytes(text);
         }
         catch (EncoderFallbackException ex)
         {
@@ -181,28 +259,19 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                 $"The text contains a character that the file's encoding ({encoding.Encoding.WebName}) cannot represent: {ex.Message}",
                 ex);
         }
-        catch (Exception ex) when (ex is WriteException or ModelValidationException or ArgumentException)
-        {
-            throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
-        }
+    }
 
-        try
-        {
-            await ReplaceFileAsync(
-                filePath,
-                (temporaryPath, token) => File.WriteAllBytesAsync(temporaryPath, bytes, token),
-                cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
-        }
+    // What a save writes into [FileInfo] by itself, to take it back when the file is not written.
+    private readonly record struct FileStamp(string ModificationDate, string ModificationTime, string FileName)
+    {
+        public static FileStamp Of(EdsFileInfo info) => new(info.ModificationDate, info.ModificationTime, info.FileName);
 
-        // The file holds exactly this text in exactly this encoding. It is not read back: detecting
-        // the encoding again could decide differently (Latin-1 bytes that happen to be valid UTF-8).
-        return document.DataSheet is { } sheet
-            ? DeviceDocument.ForDataSheet(filePath, document.Format, sheet, newText, encoding)
-            : DeviceDocument.ForConfiguration(filePath, document.Format, document.Configuration!, newText, encoding);
+        public void Restore(EdsFileInfo info)
+        {
+            info.ModificationDate = ModificationDate;
+            info.ModificationTime = ModificationTime;
+            info.FileName = FileName;
+        }
     }
 
     private static async Task<DecodedSource?> TryReadBackAsync(string filePath, bool isXml, CancellationToken cancellationToken)
@@ -426,6 +495,5 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         DateTimeOffset now = timeProvider.GetLocalNow();
         fileInfo.ModificationTime = now.ToString("hh:mmtt", CultureInfo.InvariantCulture);
         fileInfo.ModificationDate = now.ToString("MM-dd-yyyy", CultureInfo.InvariantCulture);
-        fileInfo.ModifiedBy = ToolName;
     }
 }

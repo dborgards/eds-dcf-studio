@@ -834,6 +834,9 @@
   <data name="Edit_Error_NameRequired" xml:space="preserve">
     <value>名前を空にすることはできません。</value>
   </data>
+  <data name="Edit_Error_FileNumber" xml:space="preserve">
+    <value>0 から 255 までの整数を入力してください。</value>
+  </data>
   <data name="Detail_ReadOnly" xml:space="preserve">
     <value>XDD / XDC ファイルはまだ上書き保存できないため、読み取り専用で表示されます。</value>
   </data>

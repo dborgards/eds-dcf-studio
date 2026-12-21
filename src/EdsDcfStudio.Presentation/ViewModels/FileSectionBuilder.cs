@@ -11,10 +11,10 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 /// </summary>
 internal static class FileSectionBuilder
 {
-    public static IReadOnlyList<FileSectionViewModel> Build(DeviceDocument document, ILocalizer localizer)
+    public static IReadOnlyList<FileSectionViewModel> Build(DeviceDocument document, FileFields fields, ILocalizer localizer)
     {
         List<FileSectionViewModel> sections = [];
-        Add(sections, "File", "Overview_File", "FileInfo", FileRows(document.FileInfo), localizer);
+        Add(sections, "File", "Overview_File", "FileInfo", FileRows(document.FileInfo, fields), localizer);
         Add(sections, "Device", "Overview_DeviceDetails", "DeviceInfo", DeviceRows(document.DeviceInfo), localizer);
         Add(sections, "DummyUsage", "Overview_DummyUsage", "DummyUsage", DummyRows(document.ObjectDictionary), localizer);
         Add(sections, "Comments", "Overview_Comments", "Comments", CommentRows(document.Comments), localizer);
@@ -45,20 +45,43 @@ internal static class FileSectionBuilder
         }
     }
 
-    private static List<FileRowViewModel> FileRows(EdsFileInfo info)
+    // The rows that are not editable read the model when they are rendered, so that they can be
+    // rendered again after a save without rebuilding the card (see DocumentViewModel.Saved).
+    private static List<FileRowViewModel> FileRows(EdsFileInfo info, FileFields fields)
     {
         List<FileRowViewModel> rows = [];
-        Text(rows, "File_Name", info.FileName);
-        Text(rows, "File_Version", info.FileVersionText ?? info.FileVersion.ToString(CultureInfo.InvariantCulture), true);
-        Text(rows, "File_Revision", info.FileRevision.ToString(CultureInfo.InvariantCulture), true);
-        Text(rows, "File_EdsVersion", info.EdsVersion, true);
-        Text(rows, "File_Description", info.Description);
-        Text(rows, "File_CreatedBy", info.CreatedBy);
-        Text(rows, "File_Created", When(info.CreationDate, info.CreationTime), true);
-        Text(rows, "File_ModifiedBy", info.ModifiedBy);
-        Text(rows, "File_Modified", When(info.ModificationDate, info.ModificationTime), true);
-        Text(rows, "File_LastEds", info.LastEds);
+        Live(rows, "File_Name", () => info.FileName);
+        Editable(rows, "File_Version", fields, FileField.Version, () => info.FileVersionText ?? info.FileVersion.ToString(CultureInfo.InvariantCulture), true);
+        Editable(rows, "File_Revision", fields, FileField.Revision, () => info.FileRevision.ToString(CultureInfo.InvariantCulture), true);
+        Live(rows, "File_EdsVersion", () => info.EdsVersion, true);
+        Editable(rows, "File_Description", fields, FileField.Description, () => info.Description);
+        Editable(rows, "File_CreatedBy", fields, FileField.CreatedBy, () => info.CreatedBy);
+        Live(rows, "File_Created", () => When(info.CreationDate, info.CreationTime), true);
+        Editable(rows, "File_ModifiedBy", fields, FileField.ModifiedBy, () => info.ModifiedBy);
+        Live(rows, "File_Modified", () => When(info.ModificationDate, info.ModificationTime), true);
+        Editable(rows, "File_LastEds", fields, FileField.LastEds, () => info.LastEds);
         return rows;
+    }
+
+    // A row the user can fill in is there even when it is empty; the others only with a value.
+    private static void Editable(List<FileRowViewModel> rows, string key, FileFields fields, FileField id, Func<string?> value, bool isProtocolValue = false)
+    {
+        if (fields.Editable(id) is { } field)
+        {
+            rows.Add(FileRowViewModel.Edit(key, field, isProtocolValue));
+        }
+        else
+        {
+            Live(rows, key, value, isProtocolValue);
+        }
+    }
+
+    private static void Live(List<FileRowViewModel> rows, string key, Func<string?> value, bool isProtocolValue = false)
+    {
+        if (!string.IsNullOrWhiteSpace(value()))
+        {
+            rows.Add(FileRowViewModel.Text(key, _ => value() ?? string.Empty, isProtocolValue));
+        }
     }
 
     private static List<FileRowViewModel> DeviceRows(DeviceInfo info)
@@ -160,14 +183,6 @@ internal static class FileSectionBuilder
         }
 
         return rows;
-    }
-
-    private static void Text(List<FileRowViewModel> rows, string key, string? value, bool isProtocolValue = false)
-    {
-        if (!string.IsNullOrWhiteSpace(value))
-        {
-            rows.Add(FileRowViewModel.Text(key, value, isProtocolValue));
-        }
     }
 
     private static string When(string? date, string? time) => string.Join(' ', new[] { date, time }.Where(v => !string.IsNullOrWhiteSpace(v)));

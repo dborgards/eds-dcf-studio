@@ -97,6 +97,18 @@ internal sealed class FakeClipboard : IClipboardService
     }
 }
 
+/// <summary>A clock that stands at a time no test file states, so that a save's stamp is recognisable.</summary>
+internal sealed class FrozenTime : TimeProvider
+{
+    public const string DateLine = "ModificationDate=03-04-2027";
+
+    public const string TimeLine = "ModificationTime=03:06PM";
+
+    public override DateTimeOffset GetUtcNow() => new(2027, 3, 4, 15, 6, 0, TimeSpan.Zero);
+
+    public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+}
+
 /// <summary>Builds view models on real services, with the platform-bound ones replaced.</summary>
 internal sealed class Harness
 {

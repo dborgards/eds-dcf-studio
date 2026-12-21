@@ -156,14 +156,19 @@ device type, object 1000h (`DeviceProfiles`).
       the tab and in the window title, and the question before a changed or new document is closed,
       also when the window closes; Save As (Ctrl+Shift+S / ⇧⌘S, menu, palette) for a new document
       and for an opened EDS or DCF, lossless and leaving the original untouched. *Open:* Save As
-      keeps the format; opened XDD and XDC cannot be saved; the `FileName` entry in `[FileInfo]` is
-      not adjusted yet (comes with editing `FileInfo`)
+      keeps the format; opened XDD and XDC cannot be saved
 - [ ] **Lossless round trip**: saving an unchanged file changes nothing; saving a changed file
       changes only what was edited — comments, order, unknown sections and formatting survive.
       *Done in Core for EDS and DCF* (`UpdateString` of EdsDcfNet 1.20.0, checked against the whole
-      corpus) and used by the editor's Save; a test checks that one edited value changes exactly one
-      line of the file on disk. Open for XDD and XDC (dborgards/eds-dcf-net#763)
-- [ ] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save
+      corpus) and used by the editor's Save; a test checks that one edited value changes its line and
+      the modification date and time, and nothing else. Open for XDD and XDC
+      (dborgards/eds-dcf-net#763)
+- [ ] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save.
+      *Done:* `Description`, `CreatedBy`, `ModifiedBy`, `FileVersion`, `FileRevision` and, in a DCF,
+      `LastEDS` are edited in the file card; a save that writes a change records
+      `ModificationDate` and `ModificationTime`, and Save As records `FileName`. `ModifiedBy`,
+      `FileVersion` and `FileRevision` are never changed automatically: whoever maintains the file
+      sets them. *Open:* `[DeviceInfo]`
 - [x] Line endings and character set survive a save (EDS and DCF; XDD and XDC are not saved yet): a file is written back with the line ending
       (CRLF, LF) and the encoding (ASCII, UTF-8, Latin-1, UTF-16; byte-order mark only if it had
       one) it was read with, on every platform. A file with mixed line endings keeps them where
@@ -183,6 +188,9 @@ device type, object 1000h (`DeviceProfiles`).
 
 - [ ] Add, duplicate, move and remove objects and sub-objects; the `MandatoryObjects`,
       `OptionalObjects` and `ManufacturerObjects` lists follow automatically
+- [ ] Change the object type and the data type of an object, and its remaining attributes
+      (`ObjFlags`, denotation, …): sub-objects appear or go with the object type, and default
+      value and limits must fit the new data type
 - [ ] Guard rails: a change that would make the file invalid is shown as such before it is saved
 - [ ] Quick fixes from the Problems panel for findings with one obvious repair
 - [ ] Multi-select editing: set access type or PDO mapping for many objects at once

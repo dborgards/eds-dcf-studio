@@ -51,6 +51,26 @@ public static class ValueInput
 {
     private const string NodeIdMarker = "$NODEID";
 
+    /// <summary>
+    /// Checks a <c>FileVersion</c> or <c>FileRevision</c> (CiA 306 Unsigned8): a required decimal
+    /// number from 0 to 255. No hexadecimal and no <c>$NODEID</c>; a leading <c>0</c> does not
+    /// make it octal, as the reader takes these two as decimal.
+    /// </summary>
+    /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
+    /// <returns>For accepted input the trimmed text; <see cref="ValueInputProblem.NotAnInteger"/> also when it is empty.</returns>
+    public static ValueInputResult CheckFileNumber(string? input)
+    {
+        string text = input?.Trim() ?? string.Empty;
+        if (text.Length == 0 || !text.All(char.IsAsciiDigit))
+        {
+            return new ValueInputResult(ValueInputProblem.NotAnInteger, null);
+        }
+
+        return byte.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _)
+            ? Accept(text)
+            : new ValueInputResult(ValueInputProblem.OutOfRange, null, "0 … 255");
+    }
+
     /// <summary>Checks <paramref name="input"/> for an entry of <paramref name="dataType"/>.</summary>
     /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
     /// <param name="dataType">The CiA 301 data type index of the entry; <see langword="null"/> when it has none, which accepts any text.</param>

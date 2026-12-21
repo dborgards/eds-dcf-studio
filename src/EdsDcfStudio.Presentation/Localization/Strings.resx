@@ -1057,7 +1057,7 @@
   </data>
   <data name="Edit_Change" xml:space="preserve">
     <value>Change {0} of {1}</value>
-    <comment>Description of one edit in the undo history. {0} = attribute keyword as the file writes it (DefaultValue, LowLimit, ParameterName …; never translated), {1} = address of the object (0x1017 or 0x1018:01).</comment>
+    <comment>Description of one edit in the undo history. {0} = attribute keyword as the file writes it (DefaultValue, LowLimit, ParameterName …; never translated), {1} = address of the object (0x1017 or 0x1018:01) or the section ([FileInfo]).</comment>
   </data>
   <data name="Edit_Begin" xml:space="preserve">
     <value>Edit (Enter or F2)</value>
@@ -1086,6 +1086,10 @@
   <data name="Edit_Error_NameRequired" xml:space="preserve">
     <value>The name must not be empty.</value>
     <comment>Message under the text box when the name of an object is emptied.</comment>
+  </data>
+  <data name="Edit_Error_FileNumber" xml:space="preserve">
+    <value>Enter a whole number from 0 to 255.</value>
+    <comment>Message under the text box when the version or revision of the file is no number from 0 to 255.</comment>
   </data>
   <data name="Detail_ReadOnly" xml:space="preserve">
     <value>XDD and XDC files cannot be saved in place yet, so they are shown read-only.</value>

@@ -93,6 +93,15 @@ public sealed partial class FileRowViewModel : ObservableObject
     public static FileRowViewModel Text(string labelKey, string value, bool isProtocolValue = false)
         => Text(labelKey, _ => value, isProtocolValue);
 
+    /// <summary>A row with a translated label whose value can be edited in place.</summary>
+    public static FileRowViewModel Edit(string labelKey, FileFieldViewModel field, bool isProtocolValue = false)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        FileRowViewModel row = Text(labelKey, _ => field.Text ?? string.Empty, isProtocolValue);
+        row.Field = field;
+        return row;
+    }
+
     /// <summary>A row whose label and value are both taken from the file.</summary>
     public static FileRowViewModel Raw(string label, string value) => Keyword(label, _ => value);
 
@@ -121,6 +130,15 @@ public sealed partial class FileRowViewModel : ObservableObject
 
     /// <summary><see langword="true"/> when the row shows <see cref="Value"/>.</summary>
     public bool HasValue => _value is not null;
+
+    /// <summary>The editor of the value, or <see langword="null"/> for a row that is only shown.</summary>
+    public FileFieldViewModel? Field { get; private set; }
+
+    /// <summary><see langword="true"/> when the value can be edited; <see cref="Field"/> shows it then.</summary>
+    public bool IsEditable => Field is not null;
+
+    /// <summary><see langword="true"/> when <see cref="Value"/> is shown as plain text.</summary>
+    public bool ShowText => HasValue && !IsEditable;
 
     internal void Relocalize(ILocalizer localizer)
     {

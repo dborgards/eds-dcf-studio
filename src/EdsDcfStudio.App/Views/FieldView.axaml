@@ -4,8 +4,8 @@
              xmlns:l="using:EdsDcfStudio.App.Localization"
              xmlns:c="using:EdsDcfStudio.App.Controls"
              x:Class="EdsDcfStudio.App.Views.FieldView"
-             x:DataType="vm:ObjectFieldViewModel">
-  <!-- One attribute of the selected object: its value as text, and where the document can be edited
+             x:DataType="vm:EditableFieldViewModel">
+  <!-- One attribute of the selected object, or one entry of the file card: its value as text, and where the document can be edited
        a pencil that opens a text box in its place. Enter or F2 on the row does the same; in the text box
        Enter applies and Esc cancels; text the data type does not allow stays open with a message. -->
   <UserControl.Styles>
@@ -22,6 +22,14 @@
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="UserControl.name TextBox#EditBox">
+      <Setter Property="FontFamily" Value="{x:Static FontFamily.Default}" />
+    </Style>
+    <!-- Free text of the file card: in the text face, and wrapped when it is long. -->
+    <Style Selector="UserControl.text SelectableTextBlock#ValueText">
+      <Setter Property="FontFamily" Value="{x:Static FontFamily.Default}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="UserControl.text TextBox#EditBox">
       <Setter Property="FontFamily" Value="{x:Static FontFamily.Default}" />
     </Style>
   </UserControl.Styles>

@@ -36,9 +36,11 @@ public interface IDeviceDocumentService
     /// same format ("Save as"; the original then stays untouched), losslessly: the original
     /// text is updated through <c>CanOpenFile.Eds.UpdateString</c> / <c>Dcf.UpdateString</c>, so
     /// only the lines that carry a change differ, and it is written in the encoding, with the
-    /// byte-order mark and the line endings it had. An unchanged document yields the same bytes. The
-    /// rewriting writer is never used as a fallback. <c>ModificationDate</c> and the like are not
-    /// touched. A new document and an opened one are both written to a temporary file first; the
+    /// byte-order mark and the line endings it had. An unchanged document saved to its own file
+    /// yields the same bytes. Otherwise the save records <c>ModificationDate</c> and
+    /// <c>ModificationTime</c>, and for another path <c>FileName</c>, in the model and the file (a
+    /// failed save takes them back); <c>ModifiedBy</c>, <c>FileVersion</c> and <c>FileRevision</c> are
+    /// the user's. The rewriting writer is never used as a fallback. A new document and an opened one are both written to a temporary file first; the
     /// target is then replaced and its previous content stays beside it as <c>&lt;name&gt;.bak</c>
     /// (an older backup is overwritten). When the file already holds exactly the bytes to write, it
     /// is left alone: no write, no backup, and the call still succeeds.
