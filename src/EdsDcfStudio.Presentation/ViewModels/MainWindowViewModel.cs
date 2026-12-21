@@ -254,7 +254,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <see langword="true"/> when the document in front can be saved now: it is new, or it is an
     /// opened EDS or DCF that was changed since it was opened or last saved.
     /// </summary>
-    public bool CanSave => IsShowingDocuments && ActiveDocument is { IsReadOnly: false } active && (active.IsNew || active.IsModified || active.IsEditingValue);
+    public bool CanSave => IsShowingDocuments && ActiveDocument is { IsReadOnly: false } active && (active.IsNew || active.IsModified || (ShowDocument && active.IsEditingValue));
 
     /// <summary>
     /// The title of the Undo command: "Undo", or "Undo: Change DefaultValue of 0x1017" while there
@@ -692,8 +692,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         // Another tab shows the file that is about to be overwritten and has changes of its own: they would be lost.
-        if (FindOpen(Path.GetFullPath(path)) is { HasUnsavedChanges: true } other
+        if (FindOpen(Path.GetFullPath(path)) is { } other
             && !ReferenceEquals(other, active)
+            && (!other.CommitEditing() || other.HasUnsavedChanges)
             && !await _confirmation.ConfirmCloseUnsavedAsync(other.Title))
         {
             return;

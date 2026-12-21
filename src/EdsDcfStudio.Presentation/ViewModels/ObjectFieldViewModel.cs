@@ -118,7 +118,8 @@ public sealed partial class ObjectFieldViewModel : ObservableObject
     [RelayCommand]
     public void BeginEdit()
     {
-        if (!CanEdit || IsEditing)
+        // One text box at a time: another one of this entry is applied first, and one whose text is invalid keeps the turn.
+        if (!CanEdit || IsEditing || !_entry.CommitEditing())
         {
             return;
         }

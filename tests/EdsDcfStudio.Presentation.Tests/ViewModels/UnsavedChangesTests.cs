@@ -383,4 +383,55 @@ public sealed class UnsavedChangesTests : IDisposable
         harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
         harness.Main.RedoCommand.CanExecute(null).Should().BeTrue();
     }
+
+    [Fact]
+    public async Task A_second_text_box_opens_only_after_the_first_one_is_applied()
+    {
+        Harness harness = await OpenAsync();
+        ObjectFieldViewModel first = Type(harness, "not a number");
+        ObjectFieldViewModel name = harness.Document.SelectedEntry!.NameField;
+
+        name.BeginEdit();
+
+        name.IsEditing.Should().BeFalse("the invalid text keeps the turn");
+        first.IsEditing.Should().BeTrue();
+        first.HasError.Should().BeTrue();
+
+        first.EditText = "9";
+        name.BeginEdit();
+
+        first.IsEditing.Should().BeFalse();
+        first.Text.Should().Be("9");
+        name.IsEditing.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Saving_a_new_document_over_a_file_whose_tab_holds_invalid_typed_text_asks_first()
+    {
+        string path = _files.Copy("sample-device.eds");
+        var harness = new Harness(saveTo: path);
+        await harness.Main.OpenFileAsync(path);
+        Type(harness, "not a number");
+        DocumentViewModel opened = harness.Document;
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        harness.Confirmation.Answer = false;
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.Confirmation.Asked.Should().Equal("sample-device.eds");
+        harness.Main.Documents.Should().Contain(opened);
+    }
+
+    [Fact]
+    public async Task Typed_text_behind_the_New_page_does_not_offer_Save()
+    {
+        Harness harness = await OpenAsync();
+        Type(harness, "not a number");
+        harness.Main.CanSave.Should().BeTrue();
+
+        harness.Main.NewCommand.Execute(null);
+
+        harness.Main.CanSave.Should().BeFalse("the document and its text box are not showing");
+    }
 }
