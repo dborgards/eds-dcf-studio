@@ -252,6 +252,66 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    // The inspector's edge moves the inspector alone; the columns left of it share what remains,
+    // whichever of them are shown. The centre always keeps room to work in.
+    private const double InspectorMinWidth = 260;
+    private const double CentreMinWidth = 320;
+    private (double X, double Width)? _inspectorDrag;
+
+    private void OnInspectorSplitterPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            _inspectorDrag = (e.GetPosition(this).X, DocumentGrid.ColumnDefinitions[6].ActualWidth);
+            e.Pointer.Capture(InspectorSplitter);
+            e.Handled = true;
+        }
+    }
+
+    private void OnInspectorSplitterMoved(object? sender, PointerEventArgs e)
+    {
+        if (_inspectorDrag is { } start)
+        {
+            SetInspectorWidth(start.Width - (e.GetPosition(this).X - start.X));
+        }
+    }
+
+    private void OnInspectorSplitterReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        _inspectorDrag = null;
+        e.Pointer.Capture(null);
+    }
+
+    private void OnInspectorSplitterKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Left or Key.Right)
+        {
+            SetInspectorWidth(DocumentGrid.ColumnDefinitions[6].ActualWidth + (e.Key == Key.Left ? 16 : -16));
+            e.Handled = true;
+        }
+    }
+
+    private void SetInspectorWidth(double width)
+    {
+        ColumnDefinitions columns = DocumentGrid.ColumnDefinitions;
+
+        // Something left of the inspector has to give and take the room: the centre, unless the
+        // source column does.
+        if (!columns[2].Width.IsStar && !columns[4].Width.IsStar)
+        {
+            columns[2].Width = new GridLength(1, GridUnitType.Star);
+        }
+
+        // What stays for the others: the splitters, the tree beside the centre (the table lies over
+        // both), the centre, and the source column while it is shown.
+        double others = columns[1].ActualWidth + columns[3].ActualWidth + columns[5].ActualWidth
+            + (ViewModel?.ActiveDocument?.IsTableView == true ? 0 : columns[0].ActualWidth)
+            + CentreMinWidth
+            + (columns[4].Width.Value > 0 ? columns[4].MinWidth : 0);
+        double most = Math.Max(InspectorMinWidth, DocumentGrid.Bounds.Width - others);
+        columns[6].Width = new GridLength(Math.Clamp(width, InspectorMinWidth, most));
+    }
+
     private void OnSourceRevealRequested(object? sender, int line)
     {
         if (sender is DocumentViewModel document && ReferenceEquals(document, ViewModel?.ActiveDocument))
