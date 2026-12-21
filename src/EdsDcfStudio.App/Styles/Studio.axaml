@@ -95,6 +95,9 @@
     <Setter Property="Foreground" Value="{DynamicResource StudioAccentBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
+  <Style Selector="Border.chip.muted > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
+  </Style>
   <Style Selector="Border.chip.warning > TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
   </Style>

@@ -2,6 +2,7 @@ using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Core.Templates;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -25,7 +26,7 @@ public sealed class FindingsOnEntriesTests
 
         public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
 
-        public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText) => [];
+        public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null) => [];
     }
 
     private static ValidationIssue Error(string path, string message = "message") => new(path, message, "ERR1", ValidationSeverity.Error);

@@ -1,6 +1,7 @@
 using EdsDcfNet;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Templates;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -365,7 +366,7 @@ public sealed class SourceViewTests
         public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
 
         // The real service never lets this escape; a stand-in that returns nothing is what the view model sees then.
-        public IReadOnlyList<EdsDcfNet.Validation.IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText) => [];
+        public IReadOnlyList<EdsDcfNet.Validation.IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null) => [];
     }
 
     [Fact]

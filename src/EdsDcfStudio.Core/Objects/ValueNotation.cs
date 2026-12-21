@@ -59,6 +59,16 @@ public sealed record ValueNotation(string Written, string? Other)
     public static bool IsInteger(ushort dataType)
         => dataType == CanOpenDataType.Boolean || CanOpenDataType.IsSigned(dataType) || CanOpenDataType.IsUnsigned(dataType);
 
+    /// <summary>
+    /// Reads an integer as CiA 306 writes it: <c>0x1F</c>, <c>31</c> or octal <c>037</c>. No
+    /// expression (<c>$NODEID</c>) is evaluated.
+    /// </summary>
+    internal static bool TryParseInteger(string? text, out BigInteger number)
+    {
+        number = BigInteger.Zero;
+        return !string.IsNullOrWhiteSpace(text) && TryParseLiteral(text.Trim(), out number, out _);
+    }
+
     private enum LiteralBase
     {
         Decimal,

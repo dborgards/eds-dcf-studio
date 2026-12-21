@@ -546,4 +546,52 @@
   <data name="Palette_HideSource" xml:space="preserve">
     <value>隐藏源码</value>
   </data>
+  <data name="Problems_ValidationOptions" xml:space="preserve">
+    <value>验证选项</value>
+  </data>
+  <data name="Problems_OptionsHeader" xml:space="preserve">
+    <value>验证</value>
+  </data>
+  <data name="Problems_CheckProfile" xml:space="preserve">
+    <value>检查设备配置文件</value>
+  </data>
+  <data name="Problems_ReaderDiagnostics" xml:space="preserve">
+    <value>显示读取器容忍的内容</value>
+  </data>
+  <data name="Problems_ProfileChecked" xml:space="preserve">
+    <value>已按设备配置文件 CiA {0} 检查</value>
+  </data>
+  <data name="Problems_ProfileNotChecked" xml:space="preserve">
+    <value>设备配置文件 CiA {0} 未检查：EdsDcfNet 尚无相应规则</value>
+  </data>
+  <data name="Finding_Source" xml:space="preserve">
+    <value>来源</value>
+  </data>
+  <data name="Finding_Origin_Model" xml:space="preserve">
+    <value>模型</value>
+  </data>
+  <data name="Finding_Origin_Text" xml:space="preserve">
+    <value>文件文本</value>
+  </data>
+  <data name="Finding_Origin_Reader" xml:space="preserve">
+    <value>读取器</value>
+  </data>
+  <data name="Finding_Origin_Profile" xml:space="preserve">
+    <value>设备配置文件 CiA {0}</value>
+  </data>
+  <data name="Finding_Origin_ProfileUnknown" xml:space="preserve">
+    <value>设备配置文件</value>
+  </data>
+  <data name="Palette_ProfileCheckOn" xml:space="preserve">
+    <value>检查设备配置文件</value>
+  </data>
+  <data name="Palette_ProfileCheckOff" xml:space="preserve">
+    <value>不检查设备配置文件</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOn" xml:space="preserve">
+    <value>显示读取器容忍的内容</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOff" xml:space="preserve">
+    <value>隐藏读取器容忍的内容</value>
+  </data>
 </root>

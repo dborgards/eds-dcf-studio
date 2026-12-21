@@ -1,6 +1,7 @@
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Templates;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -22,7 +23,7 @@ public sealed class FindingNavigationTests
 
         public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
 
-        public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText) => _inner.ValidateSource(document, sourceText);
+        public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null) => _inner.ValidateSource(document, sourceText, options);
     }
 
     private static async Task<(Harness Harness, DocumentViewModel Document)> OpenAsync(params ValidationIssue[] issues)

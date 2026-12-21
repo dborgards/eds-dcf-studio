@@ -1,6 +1,7 @@
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Templates;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -14,6 +15,8 @@ public sealed class ProblemsPanelTests
 
         public int SourceValidations { get; private set; }
 
+        public SourceValidationOptions? LastOptions { get; private set; }
+
         public Task<DeviceDocument> OpenAsync(string filePath, CancellationToken cancellationToken = default) => _inner.OpenAsync(filePath, cancellationToken);
 
         public DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options) => _inner.CreateFromTemplate(template, options);
@@ -24,9 +27,10 @@ public sealed class ProblemsPanelTests
 
         public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
 
-        public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText)
+        public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null)
         {
             SourceValidations++;
+            LastOptions = options;
             return raw;
         }
     }

@@ -79,6 +79,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(ShowWelcome));
         };
         _localizer.LanguageChanged += (_, _) => Relocalize();
+        Settings.ValidationOptionsChanged += (_, _) =>
+        {
+            foreach (DocumentViewModel document in Documents)
+            {
+                document.ValidationOptions = Settings.ValidationOptions;
+            }
+        };
     }
 
     /// <summary>Language and theme.</summary>
@@ -612,7 +619,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void Show(DeviceDocument document)
     {
-        var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard);
+        var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions) { ValidationSettings = Settings };
         opened.RevealRequested += (_, entry) => RevealRequested?.Invoke(this, entry);
         opened.SourceRevealRequested += (sender, line) => SourceRevealRequested?.Invoke(sender, line);
         opened.PropertyChanged += (_, e) =>
@@ -701,6 +708,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Copy_Markdown"], () => entry!.CopyMarkdownRowCommand.Execute(null), () => entry is not null),
         ];
 
+        commands.Add(new(
+            l => l[Settings.CheckDeviceProfile ? "Palette_ProfileCheckOff" : "Palette_ProfileCheckOn"],
+            () => Settings.CheckDeviceProfile = !Settings.CheckDeviceProfile));
+        commands.Add(new(
+            l => l[Settings.ShowReaderDiagnostics ? "Palette_ReaderDiagnosticsOff" : "Palette_ReaderDiagnosticsOn"],
+            () => Settings.ShowReaderDiagnostics = !Settings.ShowReaderDiagnostics));
         commands.AddRange(Settings.Themes
             .Where(t => t != Settings.SelectedTheme)
             .Select(option => new PaletteCommand(l => $"{l["Settings_Theme"]}: {l[option.DisplayNameKey]}", () => Settings.SelectedTheme = option)));

@@ -25,6 +25,24 @@ public sealed record AppSettings
     /// <summary>The colour theme. The default follows the operating system.</summary>
     public ThemePreference Theme { get; init; } = ThemePreference.System;
 
+    /// <summary>
+    /// Whether the device profile a file declares (CiA 401, 408) is checked and its findings are
+    /// listed. The default is on; settings written before this option existed load with it on.
+    /// </summary>
+    /// <remarks>
+    /// Has a setter rather than <see langword="init"/>: the source-generated JSON reader skips the
+    /// initializer of an init-only property, so a value missing from an old file would read as
+    /// <see langword="false"/>.
+    /// </remarks>
+    public bool CheckDeviceProfile { get; set; } = true;
+
+    /// <summary>
+    /// Whether what the EdsDcfNet reader tolerated in a file's text is listed as findings. The
+    /// default is on; settings written before this option existed load with it on.
+    /// </summary>
+    /// <remarks>See <see cref="CheckDeviceProfile"/> for why this has a setter.</remarks>
+    public bool ShowReaderDiagnostics { get; set; } = true;
+
     /// <summary>Full paths of the files opened or saved last, most recent first.</summary>
     public IReadOnlyList<string> RecentFiles { get; init; } = [];
 
@@ -39,8 +57,10 @@ public sealed record AppSettings
         => other is not null
             && Language == other.Language
             && Theme == other.Theme
+            && CheckDeviceProfile == other.CheckDeviceProfile
+            && ShowReaderDiagnostics == other.ShowReaderDiagnostics
             && RecentFiles.SequenceEqual(other.RecentFiles, StringComparer.Ordinal)
             && Equals(Session, other.Session);
 
-    public override int GetHashCode() => HashCode.Combine(Language, Theme, RecentFiles.Count);
+    public override int GetHashCode() => HashCode.Combine(Language, Theme, RecentFiles.Count, CheckDeviceProfile, ShowReaderDiagnostics);
 }

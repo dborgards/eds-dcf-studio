@@ -1,5 +1,6 @@
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Validation;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
@@ -10,17 +11,18 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 /// </summary>
 public sealed class SourceAnalysis
 {
-    private SourceAnalysis(string? text, string[] lines, bool isLinked, SourceMap map, IReadOnlyList<IniValidationIssue> findings)
+    private SourceAnalysis(string? text, string[] lines, bool isLinked, SourceMap map, IReadOnlyList<IniValidationIssue> findings, ushort? profile)
     {
         Text = text;
         Lines = lines;
         IsLinked = isLinked;
         Map = map;
         Findings = findings;
+        Profile = profile;
     }
 
     /// <summary>A document without text.</summary>
-    public static SourceAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, []);
+    public static SourceAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null);
 
     /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
     public string? Text { get; }
@@ -34,19 +36,33 @@ public sealed class SourceAnalysis
     /// <summary>Lines and objects; <see cref="SourceMap.Empty"/> when the text is not linked.</summary>
     public SourceMap Map { get; }
 
-    /// <summary>The findings of the raw-text validator that have a line; none for XDD and XDC.</summary>
+    /// <summary>
+    /// The findings of the raw-text validator: those of the base rules that have a line, and the
+    /// profile findings and reader diagnostics the options asked for, with or without a line
+    /// (see <see cref="IDeviceDocumentService.ValidateSource"/>). None for XDD and XDC.
+    /// </summary>
     public IReadOnlyList<IniValidationIssue> Findings { get; }
 
+    /// <summary>
+    /// The device profile the document declares (CiA 401 → 401); <see langword="null"/> when it
+    /// declares none. Independent of the options: the panel shows it only when profiles are checked.
+    /// </summary>
+    public ushort? Profile { get; }
+
     /// <summary>Reads the text of <paramref name="document"/>, maps it and validates it.</summary>
-    public static SourceAnalysis Of(DeviceDocument document, IDeviceDocumentService documents)
+    /// <param name="document">The document.</param>
+    /// <param name="documents">The service that reads and validates the text.</param>
+    /// <param name="options">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
+    public static SourceAnalysis Of(DeviceDocument document, IDeviceDocumentService documents, SourceValidationOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
 
         string? text = documents.GetSourceText(document);
+        ushort? profile = DeviceProfiles.GetDeviceProfile(document);
         if (text is null)
         {
-            return Empty;
+            return profile is null ? Empty : new SourceAnalysis(null, [], false, SourceMap.Empty, [], profile);
         }
 
         string[] lines = SourceMap.SplitLines(text);
@@ -56,6 +72,7 @@ public sealed class SourceAnalysis
             lines,
             linked,
             linked ? SourceMap.Parse(lines) : SourceMap.Empty,
-            linked ? documents.ValidateSource(document, text) : []);
+            linked ? documents.ValidateSource(document, text, options) : [],
+            profile);
     }
 }
