@@ -1091,6 +1091,14 @@
     <value>Enter a whole number from 0 to 255.</value>
     <comment>Message under the text box when the version or revision of the file is no number from 0 to 255.</comment>
   </data>
+  <data name="Edit_Error_Unsigned" xml:space="preserve">
+    <value>Enter a whole number in the range {0}, without leading zeros.</value>
+    <comment>Message under the text box when a count in [DeviceInfo] is no decimal number in its range. {0} = the range, e.g. "0 … 64".</comment>
+  </data>
+  <data name="Edit_Error_UnsignedHex" xml:space="preserve">
+    <value>Enter a whole number in the range {0}: decimal without leading zeros, or hexadecimal with 0x.</value>
+    <comment>Message under the text box when VendorNumber, ProductNumber or RevisionNumber is no number in its range. {0} = the range, "0 … 4294967295".</comment>
+  </data>
   <data name="Detail_ReadOnly" xml:space="preserve">
     <value>XDD and XDC files cannot be saved in place yet, so they are shown read-only.</value>
     <comment>Note in the details panel of an opened XDD or XDC file.</comment>

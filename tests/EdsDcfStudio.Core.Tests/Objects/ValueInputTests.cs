@@ -195,4 +195,32 @@ public sealed class ValueInputTests
     [InlineData("300", ValueInputProblem.OutOfRange)]
     public void Anything_else_is_no_file_number(string? input, ValueInputProblem problem)
         => ValueInput.CheckFileNumber(input).Problem.Should().Be(problem);
+
+    [Theory]
+    [InlineData("0", 64u, false, "0")]
+    [InlineData(" 64 ", 64u, false, "64")]
+    [InlineData("427", uint.MaxValue, true, "427")]
+    [InlineData("0x1aB", uint.MaxValue, true, "427")]
+    [InlineData("0XFFFFFFFF", uint.MaxValue, true, "4294967295")]
+    public void A_device_number_is_accepted_as_a_decimal_value(string input, uint maximum, bool hexadecimal, string value)
+        => ValueInput.CheckUnsigned(input, maximum, hexadecimal).Should().Be(new ValueInputResult(ValueInputProblem.None, value));
+
+    [Theory]
+    [InlineData("", ValueInputProblem.NotAnInteger)]
+    [InlineData(null, ValueInputProblem.NotAnInteger)]
+    [InlineData("$NODEID", ValueInputProblem.NotAnInteger)]
+    [InlineData("-1", ValueInputProblem.NotAnInteger)]
+    [InlineData("1.0", ValueInputProblem.NotAnInteger)]
+    [InlineData("010", ValueInputProblem.NotAnInteger)]
+    [InlineData("0x", ValueInputProblem.NotAnInteger)]
+    [InlineData("0x10", ValueInputProblem.NotAnInteger)]
+    [InlineData("65", ValueInputProblem.OutOfRange)]
+    [InlineData("99999999999999999999", ValueInputProblem.OutOfRange)]
+    public void Anything_else_is_no_decimal_device_number(string? input, ValueInputProblem problem)
+        => ValueInput.CheckUnsigned(input, 64, allowHexadecimal: false).Problem.Should().Be(problem);
+
+    [Fact]
+    public void A_device_number_that_is_too_large_names_the_range()
+        => ValueInput.CheckUnsigned("0x100000000", uint.MaxValue, allowHexadecimal: true)
+            .Should().Be(new ValueInputResult(ValueInputProblem.OutOfRange, null, "0 … 4294967295"));
 }

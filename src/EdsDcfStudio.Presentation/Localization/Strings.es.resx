@@ -837,6 +837,12 @@
   <data name="Edit_Error_FileNumber" xml:space="preserve">
     <value>Introduzca un número entero de 0 a 255.</value>
   </data>
+  <data name="Edit_Error_Unsigned" xml:space="preserve">
+    <value>Introduzca un número entero del intervalo {0}, sin ceros a la izquierda.</value>
+  </data>
+  <data name="Edit_Error_UnsignedHex" xml:space="preserve">
+    <value>Introduzca un número entero del intervalo {0}: decimal sin ceros a la izquierda o hexadecimal con 0x.</value>
+  </data>
   <data name="Detail_ReadOnly" xml:space="preserve">
     <value>Los archivos XDD y XDC aún no se pueden guardar en su sitio, por eso se muestran de solo lectura.</value>
   </data>

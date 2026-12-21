@@ -23,7 +23,7 @@ public sealed class FileInfoEditingTests : IDisposable
 
     private static FileFieldViewModel Type(Harness harness, string label, string text)
     {
-        FileFieldViewModel field = Row(harness, label).Field!;
+        var field = (FileFieldViewModel)Row(harness, label).Field!;
         field.BeginEdit();
         field.IsEditing.Should().BeTrue();
         field.EditText = text;

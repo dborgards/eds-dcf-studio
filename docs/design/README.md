@@ -276,6 +276,15 @@ CiA 306 (`12-20-2026`, `03:06PM`), and a date that is not in that format is show
 or in the details; when a save or a close meets invalid text in the card while the table or the
 source covers it, the overview comes back to show the message.
 
+`[DeviceInfo]` is edited the same way. In the device card the product name, vendor name, revision
+number and order code have the pencil. In the device details so have the vendor and product number
+(decimal or `0x` hexadecimal) and `Granularity` (0 to 64), `DynamicChannelsSupported`, `NrOfRXPDO`
+and `NrOfTXPDO` (decimal); the message under the box names the range, and `$NODEID` and leading
+zeros are refused. `SimpleBootUpMaster`, `SimpleBootUpSlave`, `GroupMessaging` and `LSS_Supported`
+are check boxes and the bit rates toggle buttons, one for each rate EDS and DCF have a key for
+(10 to 1000 kbit/s, without 100 and automatic detection); both apply at once. A read-only file
+shows the chips of its supported rates instead.
+
 **Copy as.** A right click on an object in the tree or the table, and a copy button in the detail
 header, offer: the index (`0x1018`), index and sub-index (`0x1018:01`; for an object without a
 sub-index, the index), one CSV row and one Markdown table row. Both rows carry the columns of the

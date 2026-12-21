@@ -71,6 +71,34 @@ public static class ValueInput
             : new ValueInputResult(ValueInputProblem.OutOfRange, null, "0 … 255");
     }
 
+    /// <summary>
+    /// Checks a number of <c>[DeviceInfo]</c>: required, from 0 to <paramref name="maximum"/>, in
+    /// decimal or, where asked for, <c>0x</c> hexadecimal. No <c>$NODEID</c>, and no leading
+    /// <c>0</c>: the reader takes such a number as octal, which is not what somebody typing it means.
+    /// </summary>
+    /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
+    /// <param name="maximum">The largest number the entry holds.</param>
+    /// <param name="allowHexadecimal">Whether <c>0x</c> hexadecimal is accepted.</param>
+    /// <returns>
+    /// For accepted input the number in invariant decimal notation — the model holds a number, not
+    /// the typed text; for a number that is too large the range.
+    /// </returns>
+    public static ValueInputResult CheckUnsigned(string? input, uint maximum, bool allowHexadecimal)
+    {
+        string text = input?.Trim() ?? string.Empty;
+        bool spelledAllowed = IsHexadecimal(text)
+            ? allowHexadecimal
+            : text.All(char.IsAsciiDigit) && !(text.Length > 1 && text[0] == '0');
+        if (!spelledAllowed || !ValueNotation.TryParseInteger(text, out BigInteger number))
+        {
+            return new ValueInputResult(ValueInputProblem.NotAnInteger, null);
+        }
+
+        return number <= maximum
+            ? Accept(number.ToString(CultureInfo.InvariantCulture))
+            : new ValueInputResult(ValueInputProblem.OutOfRange, null, $"0 … {maximum}");
+    }
+
     /// <summary>Checks <paramref name="input"/> for an entry of <paramref name="dataType"/>.</summary>
     /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
     /// <param name="dataType">The CiA 301 data type index of the entry; <see langword="null"/> when it has none, which accepts any text.</param>

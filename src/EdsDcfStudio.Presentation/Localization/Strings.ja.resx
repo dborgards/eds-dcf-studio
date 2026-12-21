@@ -837,6 +837,12 @@
   <data name="Edit_Error_FileNumber" xml:space="preserve">
     <value>0 から 255 までの整数を入力してください。</value>
   </data>
+  <data name="Edit_Error_Unsigned" xml:space="preserve">
+    <value>{0} の範囲の整数を、先頭に 0 を付けずに入力してください。</value>
+  </data>
+  <data name="Edit_Error_UnsignedHex" xml:space="preserve">
+    <value>{0} の範囲の整数を入力してください。10 進数（先頭の 0 なし）または 0x を付けた 16 進数で入力します。</value>
+  </data>
   <data name="Detail_ReadOnly" xml:space="preserve">
     <value>XDD / XDC ファイルはまだ上書き保存できないため、読み取り専用で表示されます。</value>
   </data>
