@@ -311,6 +311,27 @@ public sealed class FileInfoEditingTests : IDisposable
     }
 
     [Fact]
+    public async Task The_encoding_of_a_new_document_shows_after_its_first_save_although_a_box_is_open()
+    {
+        string target = Path.Join(_files.Directory, "created.eds");
+        var gate = new TaskCompletionSource();
+        var documents = new ScriptedDocuments { BeforeSave = (_, _) => gate.Task };
+        var harness = new Harness(saveTo: target, documents: documents);
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        Row(harness, "Encoding").IsVisible.Should().BeFalse();
+
+        Task saving = harness.Main.SaveCommand.ExecuteAsync(null);
+        FileFieldViewModel field = Type(harness, "Created by", "still typing");
+        gate.SetResult();
+        await saving;
+
+        field.IsEditing.Should().BeTrue();
+        Row(harness, "Encoding").IsVisible.Should().BeTrue();
+        Row(harness, "Encoding").Value.Should().Be("UTF-8");
+    }
+
+    [Fact]
     public async Task A_save_that_fails_leaves_the_card_as_the_model_is()
     {
         Harness? harness = null;

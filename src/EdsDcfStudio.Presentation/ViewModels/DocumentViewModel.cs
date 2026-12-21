@@ -113,6 +113,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         _cardFields = new CardFields(() => Document.FileInfo, () => Document.DeviceInfo, document.Configuration is not null, History, localizer)
         {
             CommitOtherEditing = CommitEditing,
+            SourceEncoding = () => Document.SourceEncoding,
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
         };
         _objects = [.. document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).Select(o => new ObjectEntryViewModel(o, context))];

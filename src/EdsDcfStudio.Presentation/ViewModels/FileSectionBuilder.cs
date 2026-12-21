@@ -15,7 +15,7 @@ internal static class FileSectionBuilder
     public static IReadOnlyList<FileSectionViewModel> Build(DeviceDocument document, CardFields fields, ILocalizer localizer)
     {
         List<FileSectionViewModel> sections = [];
-        Add(sections, "File", "Overview_File", "FileInfo", FileRows(document.FileInfo, document.SourceEncoding, fields, localizer), localizer);
+        Add(sections, "File", "Overview_File", "FileInfo", FileRows(document.FileInfo, fields, localizer), localizer);
         Add(sections, "Device", "Overview_DeviceDetails", "DeviceInfo", DeviceRows(document.DeviceInfo, fields, localizer), localizer);
         Add(sections, "DummyUsage", "Overview_DummyUsage", "DummyUsage", DummyRows(document.ObjectDictionary), localizer);
         Add(sections, "Comments", "Overview_Comments", "Comments", CommentRows(document.Comments), localizer);
@@ -50,14 +50,14 @@ internal static class FileSectionBuilder
     // rendered again after a save without rebuilding the card (see DocumentViewModel.Saved).
     // The file name and the dates are rows from the start, hidden while they are empty: a save
     // writes them, and they must be able to show without the card being rebuilt under an open text box.
-    private static List<FileRowViewModel> FileRows(EdsFileInfo info, SourceEncoding? encoding, CardFields fields, ILocalizer localizer)
+    private static List<FileRowViewModel> FileRows(EdsFileInfo info, CardFields fields, ILocalizer localizer)
     {
         List<FileRowViewModel> rows = [];
         rows.Add(FileRowViewModel.Optional("File_Name", _ => info.FileName, localizer));
 
         // How the bytes of an opened file were read, and with it how they are written back; a new
-        // document has no encoding yet.
-        rows.Add(FileRowViewModel.Optional("File_Encoding", l => EncodingText(encoding, l), localizer, isProtocolValue: true));
+        // document has no encoding until it is saved, so the row asks each time it is rendered.
+        rows.Add(FileRowViewModel.Optional("File_Encoding", l => EncodingText(fields.SourceEncoding(), l), localizer, isProtocolValue: true));
         Editable(rows, "File_Version", fields, FileField.Version, () => info.FileVersionText ?? info.FileVersion.ToString(CultureInfo.InvariantCulture), true);
         Editable(rows, "File_Revision", fields, FileField.Revision, () => info.FileRevision.ToString(CultureInfo.InvariantCulture), true);
         Live(rows, "File_EdsVersion", () => info.EdsVersion, true);
