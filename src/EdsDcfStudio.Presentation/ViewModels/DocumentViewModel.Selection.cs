@@ -1,0 +1,209 @@
+using EdsDcfStudio.Core.Objects;
+
+namespace EdsDcfStudio.Presentation.ViewModels;
+
+/// <content>
+/// The rows selected in the table, and what can be done to all of them at once
+/// (docs/decisions/0019-selected-rows-and-primary-entry.md).
+/// </content>
+public sealed partial class DocumentViewModel
+{
+    // Set while the rows are selected, so that the primary entry that goes with them does not replace them.
+    private bool _selectingRows;
+
+    /// <summary>
+    /// The rows selected in the table, in its order. <see cref="SelectedEntry"/> is the primary one
+    /// of them: the one selected last, which the source pane follows. In the tree, and after going
+    /// to an entry, it is the primary one alone. A row the table no longer lists is not selected.
+    /// </summary>
+    public IReadOnlyList<ObjectEntryViewModel> SelectedRows { get; private set; } = [];
+
+    /// <summary><see langword="true"/> while more than one row is selected.</summary>
+    public bool HasMultiSelection => SelectedRows.Count > 1;
+
+    /// <summary>Whether the details of <see cref="SelectedEntry"/> are shown: there is one, and it is not one of several.</summary>
+    public bool ShowDetails => SelectedEntry is not null && !HasMultiSelection;
+
+    /// <summary>Whether the findings of <see cref="SelectedEntry"/> are listed below its details.</summary>
+    public bool ShowEntryFindings => HasSelectedEntryIssues && !HasMultiSelection;
+
+    /// <summary>What the inspector shows and offers while several rows are selected.</summary>
+    public MultiSelectionViewModel MultiSelection { get; }
+
+    /// <summary>
+    /// Selects rows of the table. Rows the table does not list are left out, and nothing changes
+    /// when none is left: the table cannot take the selection away. In the tree only the primary
+    /// entry is selected.
+    /// </summary>
+    /// <param name="rows">The rows to select.</param>
+    /// <param name="primary">The one that becomes <see cref="SelectedEntry"/>; the last of the rows when omitted.</param>
+    public void SelectRows(IEnumerable<ObjectEntryViewModel> rows, ObjectEntryViewModel? primary = null)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+
+        ObjectEntryViewModel[] given = [.. rows];
+        HashSet<ObjectEntryViewModel> wanted = [.. given];
+        ObjectEntryViewModel[] listed = [.. Rows.Where(wanted.Contains)];
+        if (listed.Length == 0)
+        {
+            return;
+        }
+
+        ObjectEntryViewModel chosen = primary is not null && listed.Contains(primary)
+            ? primary
+            : given.Last(listed.Contains);
+        Select(IsTableView ? listed : [chosen], chosen);
+    }
+
+    /// <summary>Gives every selected row that has an access type of its own this one, as one change.</summary>
+    /// <param name="keyword">One of <see cref="ObjectEntryViewModel.AccessChoices"/>.</param>
+    public void SetAccessOfSelectedRows(string keyword)
+    {
+        ArgumentNullException.ThrowIfNull(keyword);
+
+        if (ObjectEntryViewModel.AccessTypeOf(keyword) is { } type)
+        {
+            ChangeSelectedRows(
+                "AccessType",
+                "Edit_SetAccess",
+                row => !string.Equals(row.Access, keyword, StringComparison.Ordinal),
+                row => row.AccessChange(type));
+        }
+    }
+
+    /// <summary>Switches the PDO mapping of every selected row that has it on or off, as one change.</summary>
+    public void SetPdoMappingOfSelectedRows(bool value)
+        => ChangeSelectedRows("PDOMapping", "Edit_SetPdoMapping", row => row.PdoMapping != value, row => row.PdoMappingChange(value));
+
+    // One change of the history for all rows that are not as wanted already; none when all are.
+    private void ChangeSelectedRows(
+        string keyword,
+        string descriptionKey,
+        Func<ObjectEntryViewModel, bool> differs,
+        Func<ObjectEntryViewModel, (Action Apply, Action Revert)> change)
+    {
+        // Typed text is applied first; an invalid one stops the action, with its message.
+        if (!History.IsEditable || !CommitBeforeOpeningAField())
+        {
+            return;
+        }
+
+        ObjectEntryViewModel[] rows = [.. SelectedRows.Where(r => r.CanEditFlags && differs(r))];
+        if (rows.Length == 0)
+        {
+            return;
+        }
+
+        (Action Apply, Action Revert)[] changes = [.. rows.Select(change)];
+        string address = rows[0].FullAddress;
+        History.Execute(new EditCommand(
+            l => rows.Length == 1 ? l.Format("Edit_Change", keyword, address) : l.Format(descriptionKey, rows.Length),
+            () =>
+            {
+                foreach ((Action apply, _) in changes)
+                {
+                    apply();
+                }
+            },
+            () =>
+            {
+                foreach ((_, Action revert) in changes)
+                {
+                    revert();
+                }
+            })
+        {
+            Entries = rows,
+        });
+    }
+
+    // Undo and redo show where they happened: the changed rows are selected again.
+    private void ShowChanged(IReadOnlyList<ObjectEntryViewModel> changed)
+    {
+        ObjectEntryViewModel first = changed.FirstOrDefault(Rows.Contains) ?? changed[0];
+        if (GoTo(first))
+        {
+            SelectRows(changed, first);
+        }
+    }
+
+    private void Select(IReadOnlyList<ObjectEntryViewModel> rows, ObjectEntryViewModel primary)
+    {
+        // The primary entry first, so that whoever hears of the rows finds it among them.
+        IReadOnlyList<ObjectEntryViewModel> before = SelectedRows;
+        SelectedRows = rows;
+        _selectingRows = true;
+        try
+        {
+            SelectedNode = primary;
+        }
+        finally
+        {
+            _selectingRows = false;
+        }
+
+        RaiseSelectedRows(before);
+    }
+
+    private IReadOnlyList<ObjectEntryViewModel> PrimaryRow()
+        => SelectedEntry is { } entry && (!IsTableView || Rows.Contains(entry)) ? [entry] : [];
+
+    private void SetSelectedRows(IReadOnlyList<ObjectEntryViewModel> rows)
+    {
+        if (rows.SequenceEqual(SelectedRows))
+        {
+            return;
+        }
+
+        IReadOnlyList<ObjectEntryViewModel> before = SelectedRows;
+        SelectedRows = rows;
+        RaiseSelectedRows(before);
+    }
+
+    // The table was filtered, searched or sorted, or has other entries: the rows it still lists stay selected.
+    private void KeepSelectedRows()
+    {
+        ObjectEntryViewModel[] kept = IsTableView ? [.. Rows.Where(SelectedRows.ToHashSet().Contains)] : [];
+        if (kept.Length == 0)
+        {
+            SetSelectedRows(PrimaryRow());
+        }
+        else if (SelectedEntry is { } primary && kept.Contains(primary))
+        {
+            SetSelectedRows(kept);
+        }
+        else
+        {
+            Select(kept, kept[^1]);
+        }
+    }
+
+    private void RaiseSelectedRows(IReadOnlyList<ObjectEntryViewModel> before)
+    {
+        if (before.SequenceEqual(SelectedRows))
+        {
+            return;
+        }
+
+        MultiSelection.Reload();
+        if (before.Count > 1 || HasMultiSelection)
+        {
+            foreach (ObjectEntryViewModel entry in before.Concat(SelectedRows).Distinct())
+            {
+                entry.RaiseStructureActions();
+            }
+        }
+
+        OnPropertyChanged(nameof(SelectedRows));
+        OnPropertyChanged(nameof(HasMultiSelection));
+        OnPropertyChanged(nameof(ShowDetails));
+        OnPropertyChanged(nameof(ShowEntryFindings));
+    }
+
+    private bool IsOneOfSeveral(ObjectEntryViewModel entry) => HasMultiSelection && SelectedRows.Contains(entry);
+
+    private string? SelectedAddressesFor(ObjectEntryViewModel entry)
+        => IsOneOfSeveral(entry) ? string.Join(Environment.NewLine, SelectedRows.Select(r => r.FullAddress)) : null;
+
+    partial void OnIsTableViewChanged(bool value) => SetSelectedRows(PrimaryRow());
+}

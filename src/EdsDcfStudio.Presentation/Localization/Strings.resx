@@ -1326,4 +1326,24 @@
     <value>the file’s character set cannot store a character. {0}</value>
     <comment>Reason inside Problems_CannotSave. {0} = message of the encoder (English).</comment>
   </data>
+  <data name="Selection_Heading" xml:space="preserve">
+    <value>{0} objects selected</value>
+    <comment>Heading of the inspector when several rows of the object table are selected. {0} = their number, always 2 or more; sub-objects count.</comment>
+  </data>
+  <data name="Selection_Mixed" xml:space="preserve">
+    <value>Mixed</value>
+    <comment>Shown in a choice box when the selected rows have different values.</comment>
+  </data>
+  <data name="Selection_AppliesTo" xml:space="preserve">
+    <value>Applies to {0} of {1} selected rows. An ARRAY or RECORD with sub-objects has no access type or PDO mapping of its own.</value>
+    <comment>{0} = number of selected rows that can take the change, {1} = number of selected rows. ARRAY, RECORD are protocol terms.</comment>
+  </data>
+  <data name="Edit_SetAccess" xml:space="preserve">
+    <value>Set access type of {0} objects</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more.</comment>
+  </data>
+  <data name="Edit_SetPdoMapping" xml:space="preserve">
+    <value>Set PDO mapping of {0} objects</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. PDO is a protocol term.</comment>
+  </data>
 </root>

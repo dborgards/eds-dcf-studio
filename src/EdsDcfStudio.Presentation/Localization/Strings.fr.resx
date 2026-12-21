@@ -1029,4 +1029,24 @@
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>le jeu de caractères du fichier ne peut pas stocker un caractère. {0}</value>
   </data>
+  <data name="Selection_Heading" xml:space="preserve">
+    <value>{0} objets sélectionnés</value>
+    <comment>Heading of the inspector when several rows of the object table are selected. {0} = their number, always 2 or more; sub-objects count.</comment>
+  </data>
+  <data name="Selection_Mixed" xml:space="preserve">
+    <value>Mixte</value>
+    <comment>Shown in a choice box when the selected rows have different values.</comment>
+  </data>
+  <data name="Selection_AppliesTo" xml:space="preserve">
+    <value>S’applique à {0} des {1} lignes sélectionnées. Un ARRAY ou un RECORD avec des sous-objets n’a pas de type d’accès ni de mappage PDO propre.</value>
+    <comment>{0} = number of selected rows that can take the change, {1} = number of selected rows. ARRAY, RECORD are protocol terms.</comment>
+  </data>
+  <data name="Edit_SetAccess" xml:space="preserve">
+    <value>Définir le type d’accès de {0} objets</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more.</comment>
+  </data>
+  <data name="Edit_SetPdoMapping" xml:space="preserve">
+    <value>Définir le mappage PDO de {0} objets</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. PDO is a protocol term.</comment>
+  </data>
 </root>
