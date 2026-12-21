@@ -1023,6 +1023,9 @@
   <data name="Problems_CannotSave" xml:space="preserve">
     <value>이 변경 사항은 현재 상태로는 저장할 수 없습니다: {0}</value>
   </data>
+  <data name="Problems_CannotSaveNoSource" xml:space="preserve">
+    <value>파일은 저장되었지만 다시 읽을 수 없었습니다. 닫은 후 다시 여십시오.</value>
+  </data>
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>파일의 문자 집합에 저장할 수 없는 문자가 있습니다. {0}</value>
   </data>

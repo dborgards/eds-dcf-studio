@@ -147,7 +147,11 @@ public static class DocumentFindings
     /// <param name="model">The findings of the model validation.</param>
     /// <param name="text">The findings of the raw-text validator.</param>
     /// <param name="map">The text's map; <see langword="null"/> when the text is not linked (XDD, XDC).</param>
-    public static IReadOnlyList<DocumentFinding> Merge(IEnumerable<ValidationIssue> model, IEnumerable<IniValidationIssue> text, SourceMap? map)
+    /// <param name="textIsCurrent">
+    /// <see langword="false"/> when <paramref name="text"/> comes from an older text than the model:
+    /// then no finding of the model is dropped, because the raw one may say what is no longer true.
+    /// </param>
+    public static IReadOnlyList<DocumentFinding> Merge(IEnumerable<ValidationIssue> model, IEnumerable<IniValidationIssue> text, SourceMap? map, bool textIsCurrent = true)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(text);
@@ -159,7 +163,7 @@ public static class DocumentFindings
 
         IEnumerable<DocumentFinding> fromModel = model
             .Select(i => DocumentFinding.FromModel(i, map))
-            .Where(m => !(m.HasCode && m.ObjectIndex is { } index && located.Contains((m.Code!, index, m.SubIndex))));
+            .Where(m => !(textIsCurrent && m.HasCode && m.ObjectIndex is { } index && located.Contains((m.Code!, index, m.SubIndex))));
 
         return [.. raw.Concat(fromModel)
             .OrderByDescending(i => i.IsError)

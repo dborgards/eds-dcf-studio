@@ -1023,6 +1023,9 @@
   <data name="Problems_CannotSave" xml:space="preserve">
     <value>这些更改无法按原样保存：{0}</value>
   </data>
+  <data name="Problems_CannotSaveNoSource" xml:space="preserve">
+    <value>文件已保存，但无法重新读取。请关闭后重新打开。</value>
+  </data>
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>文件的字符集无法存储某个字符。{0}</value>
   </data>

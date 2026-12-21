@@ -385,7 +385,17 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
 
         if (document.SourceText is not { } originalText)
         {
-            return document.DataSheet is null ? new PendingText(null) : Render(document);
+            if (document.DataSheet is null)
+            {
+                return new PendingText(null);
+            }
+
+            // A saved document without its text is shown as the library writes it, and cannot be
+            // saved: a save updates the text the file was read from.
+            PendingText rendered = Render(document);
+            return document.IsNew || !document.Format.IsIni() || rendered.Error is not null
+                ? rendered
+                : rendered with { Error = DeviceDocumentError.SourceTextMissing };
         }
 
         if (!document.Format.IsIni())

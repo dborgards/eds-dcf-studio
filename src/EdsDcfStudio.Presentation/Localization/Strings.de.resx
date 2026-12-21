@@ -1023,6 +1023,9 @@
   <data name="Problems_CannotSave" xml:space="preserve">
     <value>Diese Änderungen lassen sich so nicht speichern: {0}</value>
   </data>
+  <data name="Problems_CannotSaveNoSource" xml:space="preserve">
+    <value>Die Datei wurde gespeichert, ließ sich danach aber nicht wieder einlesen. Schließe sie und öffne sie erneut.</value>
+  </data>
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>Der Zeichensatz der Datei kann ein Zeichen nicht darstellen. {0}</value>
   </data>

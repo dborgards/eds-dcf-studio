@@ -1318,6 +1318,10 @@
     <value>These changes cannot be saved as they are: {0}</value>
     <comment>Notice at the top of the problems panel. {0} = the reason, a sentence of the library or of Problems_CannotSaveCharacter.</comment>
   </data>
+  <data name="Problems_CannotSaveNoSource" xml:space="preserve">
+    <value>the file was saved but could not be read back. Close it and open it again.</value>
+    <comment>Reason inside Problems_CannotSave: the document has a file but not the text it was read from.</comment>
+  </data>
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>the file’s character set cannot store a character. {0}</value>
     <comment>Reason inside Problems_CannotSave. {0} = message of the encoder (English).</comment>

@@ -1023,6 +1023,9 @@
   <data name="Problems_CannotSave" xml:space="preserve">
     <value>Estos cambios no se pueden guardar tal como están: {0}</value>
   </data>
+  <data name="Problems_CannotSaveNoSource" xml:space="preserve">
+    <value>el archivo se guardó, pero no se pudo volver a leer. Ciérrelo y ábralo de nuevo.</value>
+  </data>
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>el juego de caracteres del archivo no puede almacenar un carácter. {0}</value>
   </data>

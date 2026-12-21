@@ -1023,6 +1023,9 @@
   <data name="Problems_CannotSave" xml:space="preserve">
     <value>この変更はこのままでは保存できません: {0}</value>
   </data>
+  <data name="Problems_CannotSaveNoSource" xml:space="preserve">
+    <value>ファイルは保存されましたが、読み戻せませんでした。閉じてから開き直してください。</value>
+  </data>
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>ファイルの文字セットで保存できない文字があります。{0}</value>
   </data>

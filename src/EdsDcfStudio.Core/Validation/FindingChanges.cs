@@ -19,17 +19,11 @@ public static partial class FindingChanges
         ArgumentNullException.ThrowIfNull(current);
         ArgumentNullException.ThrowIfNull(saved);
 
-        Dictionary<Key, int> known = [];
-        foreach (DocumentFinding finding in saved)
-        {
-            Key key = KeyOf(finding);
-            known[key] = known.GetValueOrDefault(key) + 1;
-        }
+        Dictionary<Key, int> known = saved.Select(KeyOf).GroupBy(key => key).ToDictionary(group => group.Key, group => group.Count());
 
         List<DocumentFinding> introduced = [];
-        foreach (DocumentFinding finding in current)
+        foreach ((DocumentFinding finding, Key key) in current.Select(finding => (finding, KeyOf(finding))))
         {
-            Key key = KeyOf(finding);
             if (known.GetValueOrDefault(key) is var left and > 0)
             {
                 known[key] = left - 1;

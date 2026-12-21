@@ -16,6 +16,12 @@ public enum DeviceDocumentError
     Unwritable,
 
     /// <summary>
+    /// The document has a file but not the text it was read from (it was saved and could not be
+    /// read back), so it cannot be updated in place.
+    /// </summary>
+    SourceTextMissing,
+
+    /// <summary>
     /// The text holds a character that the encoding of the opened file cannot represent, so saving
     /// would change the file's encoding or lose the character. Nothing is written.
     /// </summary>
