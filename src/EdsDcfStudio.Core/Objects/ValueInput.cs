@@ -21,6 +21,9 @@ public enum ValueInputProblem
 
     /// <summary>The text has a line break; every value is one line of the file.</summary>
     NotSingleLine,
+
+    /// <summary>The text is empty where something has to be said.</summary>
+    Required,
 }
 
 /// <summary>The outcome of <see cref="ValueInput.Check"/>.</summary>

@@ -882,6 +882,66 @@
   <data name="Source_Stale" xml:space="preserve">
     <value>显示的是已保存的文件。更改会在保存后出现在这里。</value>
   </data>
+  <data name="Action_AddObject" xml:space="preserve">
+    <value>添加对象…</value>
+  </data>
+  <data name="Action_AddSubObject" xml:space="preserve">
+    <value>添加子对象…</value>
+  </data>
+  <data name="Action_Duplicate" xml:space="preserve">
+    <value>复制对象…</value>
+  </data>
+  <data name="Action_Remove" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Form_AddObject" xml:space="preserve">
+    <value>添加对象</value>
+  </data>
+  <data name="Form_AddSubObject" xml:space="preserve">
+    <value>向 {0} 添加子对象</value>
+  </data>
+  <data name="Form_Duplicate" xml:space="preserve">
+    <value>复制 {0}</value>
+  </data>
+  <data name="Form_Add" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="Form_DuplicateButton" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="Form_NewIndex" xml:space="preserve">
+    <value>新索引</value>
+  </data>
+  <data name="Form_IndexPlaceholder" xml:space="preserve">
+    <value>十六进制，1000 到 FFFF</value>
+  </data>
+  <data name="Form_Error_NotAnIndex" xml:space="preserve">
+    <value>请输入十六进制索引，例如 2000 或 0x2000。</value>
+  </data>
+  <data name="Form_Error_IndexRange" xml:space="preserve">
+    <value>索引必须在 0x1000 到 0xFFFF 之间。</value>
+  </data>
+  <data name="Form_Error_IndexExists" xml:space="preserve">
+    <value>该索引处已有对象。</value>
+  </data>
+  <data name="Form_Error_IndexInFile" xml:space="preserve">
+    <value>文件中有该索引的节，但任何对象列表都未列出它们。在此添加对象会覆盖这些节。</value>
+  </data>
+  <data name="Edit_AddObject" xml:space="preserve">
+    <value>添加对象 {0}</value>
+  </data>
+  <data name="Edit_AddSubObject" xml:space="preserve">
+    <value>添加子对象 {0}</value>
+  </data>
+  <data name="Edit_Duplicate" xml:space="preserve">
+    <value>将 {0} 复制到 {1}</value>
+  </data>
+  <data name="Edit_RemoveObject" xml:space="preserve">
+    <value>删除对象 {0}</value>
+  </data>
+  <data name="Edit_RemoveSubObject" xml:space="preserve">
+    <value>删除子对象 {0}</value>
+  </data>
   <data name="Problems_ProfileSwitchedOff" xml:space="preserve">
     <value>设备配置文件 CiA {0} 未检查：检查已在选项中关闭</value>
   </data>

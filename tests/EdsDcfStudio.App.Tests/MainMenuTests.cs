@@ -56,7 +56,7 @@ public sealed class MainMenuTests : IDisposable
         MainMenu menu = Build(viewModel, localizer);
 
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
-        Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value");
+        Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Add object…", "Add sub-object…", "Duplicate…", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("New…", "Open…", "Open Recent", "-", "Save", "Save As…", "Export report…", "Export folder report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)

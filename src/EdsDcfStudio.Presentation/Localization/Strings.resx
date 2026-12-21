@@ -1151,6 +1151,86 @@
     <value>Shows the saved file. Changes appear here after you save.</value>
     <comment>Muted line above the source pane while the document has changes that are not saved: the pane shows the file on disk.</comment>
   </data>
+  <data name="Action_AddObject" xml:space="preserve">
+    <value>Add object…</value>
+    <comment>Command: add an object to the object dictionary; opens a form.</comment>
+  </data>
+  <data name="Action_AddSubObject" xml:space="preserve">
+    <value>Add sub-object…</value>
+    <comment>Command: add a sub-object to the selected ARRAY or RECORD; opens a form.</comment>
+  </data>
+  <data name="Action_Duplicate" xml:space="preserve">
+    <value>Duplicate…</value>
+    <comment>Command: copy the selected object to another index; opens a form.</comment>
+  </data>
+  <data name="Action_Remove" xml:space="preserve">
+    <value>Remove</value>
+    <comment>Command: remove the selected object or sub-object.</comment>
+  </data>
+  <data name="Form_AddObject" xml:space="preserve">
+    <value>Add object</value>
+    <comment>Title of the form for a new object.</comment>
+  </data>
+  <data name="Form_AddSubObject" xml:space="preserve">
+    <value>Add sub-object to {0}</value>
+    <comment>Title of the form for a new sub-object. {0} = index of the object, e.g. 0x1018.</comment>
+  </data>
+  <data name="Form_Duplicate" xml:space="preserve">
+    <value>Duplicate {0}</value>
+    <comment>Title of the form that copies an object. {0} = index of the object.</comment>
+  </data>
+  <data name="Form_Add" xml:space="preserve">
+    <value>Add</value>
+    <comment>Button that confirms the form for a new object or sub-object.</comment>
+  </data>
+  <data name="Form_DuplicateButton" xml:space="preserve">
+    <value>Duplicate</value>
+    <comment>Button that confirms the form that copies an object.</comment>
+  </data>
+  <data name="Form_NewIndex" xml:space="preserve">
+    <value>New index</value>
+    <comment>Label of the index field when an object is duplicated.</comment>
+  </data>
+  <data name="Form_IndexPlaceholder" xml:space="preserve">
+    <value>Hexadecimal, 1000 to FFFF</value>
+    <comment>Placeholder of the index field.</comment>
+  </data>
+  <data name="Form_Error_NotAnIndex" xml:space="preserve">
+    <value>Enter a hexadecimal index, for example 2000 or 0x2000.</value>
+    <comment>Message in the form when the index is no hexadecimal number.</comment>
+  </data>
+  <data name="Form_Error_IndexRange" xml:space="preserve">
+    <value>The index must be from 0x1000 to 0xFFFF.</value>
+    <comment>Message in the form when the index is out of range.</comment>
+  </data>
+  <data name="Form_Error_IndexExists" xml:space="preserve">
+    <value>There is an object at this index already.</value>
+    <comment>Message in the form when the index is taken.</comment>
+  </data>
+  <data name="Form_Error_IndexInFile" xml:space="preserve">
+    <value>The file has sections for this index that no object list names. An object here would overwrite them.</value>
+    <comment>Message in the form when the file holds sections of the index outside the object lists.</comment>
+  </data>
+  <data name="Edit_AddObject" xml:space="preserve">
+    <value>Add object {0}</value>
+    <comment>Description of one edit in the undo history. {0} = index, e.g. 0x2000.</comment>
+  </data>
+  <data name="Edit_AddSubObject" xml:space="preserve">
+    <value>Add sub-object {0}</value>
+    <comment>Description of one edit in the undo history. {0} = address, e.g. 0x1018:01.</comment>
+  </data>
+  <data name="Edit_Duplicate" xml:space="preserve">
+    <value>Duplicate {0} to {1}</value>
+    <comment>Description of one edit in the undo history. {0} = index of the object copied, {1} = index of the copy.</comment>
+  </data>
+  <data name="Edit_RemoveObject" xml:space="preserve">
+    <value>Remove object {0}</value>
+    <comment>Description of one edit in the undo history. {0} = index.</comment>
+  </data>
+  <data name="Edit_RemoveSubObject" xml:space="preserve">
+    <value>Remove sub-object {0}</value>
+    <comment>Description of one edit in the undo history. {0} = address, e.g. 0x1018:01.</comment>
+  </data>
   <data name="Problems_ProfileSwitchedOff" xml:space="preserve">
     <value>Device profile CiA {0} is not checked: the check is switched off in the options</value>
     <comment>Tooltip of the muted profile chip in the problems panel when the profile check is switched off. {0} is the profile number, e.g. 401.</comment>

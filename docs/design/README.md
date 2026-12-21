@@ -267,6 +267,24 @@ unsaved changes — and follows only when the file is saved; for a new document,
 preview of what saving would write, it follows every change. The rules and the reasons are in
 [ADR 0016](../decisions/0016-edit-history.md).
 
+**Adding and removing.** In a document that can be edited, a "+" button in the header of the object
+dictionary adds an object, and the context menu of a row in the tree or table adds a sub-object to
+an ARRAY or RECORD, duplicates an object or removes the object or sub-object. The same four
+commands are in the command palette and in the macOS Edit menu. A read-only document shows none of
+them. What a command needs is asked for in a form at the top of the object dictionary, not in a
+dialog: index, name, object type and, for a VAR, data type; name and data type for a sub-object
+(fixed for an ARRAY that has sub-index 1, whose elements share its type); the new index for a
+duplicate. Enter confirms, Esc closes it; input that cannot be used stays, with a message in the
+error colour. A text box that is open elsewhere is applied first, and invalid text stops the
+action. Opening a text box or undoing closes the form. A new VAR is `rw` and not PDO-mappable, a
+new ARRAY or RECORD has sub-index 0 only, and a new sub-object takes the lowest free sub-index.
+The new entry is selected, also when a search or filter had to be cleared for it. Removing asks
+nothing, because Undo brings it back; it selects the neighbour: the next sub-object, else the one
+before, else the object; for an object the next one as the tree or table shows them, else the one
+before. Sub-index 0 cannot be removed on its own, and the sub-objects of an object stored with
+`CompactSubObj` can be neither added nor removed
+([ADR 0017](../decisions/0017-object-lists-and-structure-changes.md)).
+
 The file card of the overview works the same way for `[FileInfo]`: description, created by,
 modified by, version and revision (a number from 0 to 255) and, in a DCF, the EDS it is based on
 have the pencil, and are shown even when empty so that they can be filled in. Below the file name
@@ -443,6 +461,7 @@ and warnings, or that the run was cancelled. The decision behind the view and it
 | Undo the last change | Ctrl+Z | ⌘Z |
 | Redo | Ctrl+Y or Ctrl+Shift+Z | ⇧⌘Z |
 | Edit the selected object (default value, else name) | F2 | F2 |
+| Remove the selected object or sub-object (tree or table focused) | Del | ⌘⌫ (or Del) |
 | Close the document in front | Ctrl+W | ⌘W |
 | Command palette, go to index | Ctrl+K | ⌘K |
 | Search: focus the search box and select its text | Ctrl+F | ⌘F |
@@ -453,10 +472,12 @@ and warnings, or that the run was cancelled. The decision behind the view and it
 
 While a text box has the keyboard focus — the edit box, the search box, the palette — Undo and Redo
 belong to that text box and the document's history is left alone, so typing is never undone by
-accident. Enter and Esc in the edit box are listed under Editing above.
+accident. Enter and Esc in the edit box are listed under Editing above. Removing by key works only
+while the tree or the table has the focus and no typed text is waiting to be applied; on macOS the
+menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes.
 
 On macOS the same actions are also in the menu bar, as **File** (New, Open, Open Recent, Save, Save As,
-Close), **Edit** (Undo, Redo — their titles name the change), **View** (Documents, Folder validation, Tree, Table, Source, Command palette, Search, Theme, Language),
+Close), **Edit** (Undo, Redo — their titles name the change — Edit Value, Add object, Add sub-object, Duplicate, Remove), **View** (Documents, Folder validation, Tree, Table, Source, Command palette, Search, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu
