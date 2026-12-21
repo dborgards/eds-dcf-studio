@@ -98,12 +98,7 @@ public sealed partial class FieldView : UserControl
         }
     }
 
-    // Leaving the text box applies what is valid, and drops what is not: the user is not kept in a text box.
-    private void OnEditLostFocus(object? sender, RoutedEventArgs e)
-    {
-        if (ViewModel is { IsEditing: true } field && !field.Commit())
-        {
-            field.Cancel();
-        }
-    }
+    // Leaving the text box applies what is valid. What is not stays, with its message: a click on
+    // Save or on a tab's close button takes the focus first, and must still find the text.
+    private void OnEditLostFocus(object? sender, RoutedEventArgs e) => ViewModel?.Commit();
 }

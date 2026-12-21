@@ -118,6 +118,31 @@ public sealed class EditingViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Leaving_the_text_box_applies_valid_text_and_keeps_invalid_text_with_its_message()
+    {
+        (MainWindow window, _, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        FieldView field = Field(window, "DefaultValueField");
+        TextBox box = field.FindControl<TextBox>("EditBox")!;
+        Begin(field);
+
+        box.Text = "70000";
+        Field(window, "NameField").FindControl<Button>("EditButton")!.Focus();
+        Dispatcher.UIThread.RunJobs();
+
+        entry.DefaultValueField.IsEditing.Should().BeTrue("a click on Save must still find the text");
+        entry.DefaultValueField.HasError.Should().BeTrue();
+        entry.DefaultValue.Should().Be("0");
+
+        box.Focus();
+        box.Text = "12";
+        Field(window, "NameField").FindControl<Button>("EditButton")!.Focus();
+        Dispatcher.UIThread.RunJobs();
+
+        entry.DefaultValueField.IsEditing.Should().BeFalse();
+        entry.DefaultValue.Should().Be("12");
+    }
+
+    [AvaloniaFact]
     public async Task Escape_cancels_and_a_text_the_type_does_not_allow_stays_open_with_a_message()
     {
         (MainWindow window, _, ObjectEntryViewModel entry) = await OpenAndSelectAsync();

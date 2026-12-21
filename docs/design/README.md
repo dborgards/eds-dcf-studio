@@ -250,7 +250,8 @@ be edited shows its value as text with a small pencil at the end of the row. The
 the row and a double click open a text box in the row's place, with all text selected; F2 anywhere
 in the document opens the text box of the selected object's default value (its name where it has
 none). Enter applies and closes it, Esc closes it and drops the text, leaving the text box applies
-what is valid and drops what is not, and so does choosing another object. Saving, closing the tab
+what is valid and keeps what is not, with its message; choosing another object applies what is
+valid and drops what is not. Saving, closing the tab
 and closing the window apply an open text box first, so typed text is never left out of the file
 or lost without a question; invalid text stops the save. Text the data type does not allow does not close the text box:
 a message in the error colour appears under it ("The value does not fit the data type. Allowed:

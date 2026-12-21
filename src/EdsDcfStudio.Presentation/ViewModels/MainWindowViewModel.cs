@@ -1209,8 +1209,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_Save"], () => SaveCommand.Execute(null), () => SaveCommand.CanExecute(null), ShortcutText.Command("S")),
 
             // Straight to the document: the palette's own text box has the focus while it runs, and its undo is not meant.
-            new(_ => UndoText, () => document?.Undo(), CanUndo, ShortcutText.Command("Z")),
-            new(_ => RedoText, () => document?.Redo(), CanRedo, ShortcutText.Redo()),
+            new(_ => UndoText, () => document?.Undo(), () => document is { CanUndo: true }, ShortcutText.Command("Z")),
+            new(_ => RedoText, () => document?.Redo(), () => document is { CanRedo: true }, ShortcutText.Redo()),
             new(l => l["Palette_CloseDocument"], () => CloseDocumentCommand.Execute(null), () => CloseDocumentCommand.CanExecute(null), ShortcutText.Command("W")),
             new(l => l["Action_Validate"], () => document?.Validate(), () => document is not null),
             new(l => l["Action_ExportReport"], () => ExportReportCommand.Execute(null), () => document is not null && ExportReportCommand.CanExecute(null)),
