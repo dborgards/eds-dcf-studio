@@ -74,20 +74,25 @@ The shell and navigation of the [target design](design/README.md) arrive here.
 - [x] Every section of the file is visible: `FileInfo`, `DeviceInfo` (incl. baud rates and boot-up
       flags), `DummyUsage`, `Comments`, supported modules, dynamic channels, tool sections, and
       sections the library does not interpret
-- [ ] Raw view: the file's text beside the structured view, selection in sync both ways
+- [x] Raw view: the file's text beside the structured view, selection in sync both ways (EDS and
+      DCF; XDD and XDC show their text only, without a link to the selection), with the findings
+      of the raw-text validator marked at their lines
 - [x] Values in context: hexadecimal and decimal, `$NODEID` expressions resolved for DCF, bit
       length and value range from the data type
 - [x] Command palette and keyboard navigation for everything (go to index: type `1018`)
 - [x] Copy as: index, `index:sub`, CSV row, Markdown row
 - [x] Mandatory-object check: 1000h, 1001h and 1018h, names, data types and the mandatory file
       and device entries are part of validation
-- [ ] Metadata panel
 - [x] Platform polish: native menu bar on macOS; file associations for the macOS bundle and, as
       files to register, for Linux. The Windows association comes with the installer (1.0);
       "Open with" works already
 - [x] Bundled monospaced typeface, so indices look the same on every platform
 
-Depends on EdsDcfNet: read diagnostics with positions (`ReadFileWithDiagnostics`) for the raw view.
+A separate metadata panel was planned here and dropped: the file overview shows every section
+already.
+
+The raw view takes its line findings from EdsDcfNet's `CanOpenIniValidator`, the line-aware pass
+behind `edsdcf-check`. XDD and XDC have no line information yet.
 
 ## M2 — Validator
 

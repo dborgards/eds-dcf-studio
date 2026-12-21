@@ -102,6 +102,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// </summary>
     public event EventHandler<ObjectEntryViewModel>? RevealRequested;
 
+    /// <summary>
+    /// Raised when the source pane of a document should scroll a line into sight; the sender is
+    /// the <see cref="DocumentViewModel"/>, the argument the 1-based line number.
+    /// </summary>
+    public event EventHandler<int>? SourceRevealRequested;
+
     /// <summary>The form of the New page.</summary>
     public NewDeviceViewModel NewDevice { get; }
 
@@ -608,6 +614,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard);
         opened.RevealRequested += (_, entry) => RevealRequested?.Invoke(this, entry);
+        opened.SourceRevealRequested += (sender, line) => SourceRevealRequested?.Invoke(sender, line);
         opened.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(DocumentViewModel.IsTableView))
@@ -675,6 +682,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         DocumentViewModel? document = ShowDocument ? ActiveDocument : null;
         ObjectEntryViewModel? entry = document?.SelectedEntry;
         bool tableView = document?.IsTableView == true;
+        bool showingSource = document?.ShowSource == true;
 
         List<PaletteCommand> commands =
         [
@@ -685,6 +693,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_Validate"], () => document?.Validate(), () => document is not null),
             new(l => l["View_Tree"], () => document!.IsTableView = false, () => document is not null && tableView),
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
+            new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),
             new(l => l["Filter_Clear"], () => document!.Filter.ClearCommand.Execute(null), () => document?.Filter.ClearCommand.CanExecute(null) == true),
             new(l => l["Copy_Index"], () => entry!.CopyIndexCommand.Execute(null), () => entry is not null),
             new(l => l["Copy_IndexSub"], () => entry!.CopyAddressCommand.Execute(null), () => entry is not null),

@@ -450,4 +450,31 @@
   <data name="Menu_Help" xml:space="preserve">
     <value>ヘルプ</value>
   </data>
+  <data name="View_Source" xml:space="preserve">
+    <value>ソース</value>
+  </data>
+  <data name="Source_Tooltip" xml:space="preserve">
+    <value>構造化ビューの横にファイルのテキストを表示または非表示にします</value>
+  </data>
+  <data name="Source_Header" xml:space="preserve">
+    <value>ファイルのテキスト</value>
+  </data>
+  <data name="Source_Summary" xml:space="preserve">
+    <value>行数: {0}</value>
+  </data>
+  <data name="Source_Preview" xml:space="preserve">
+    <value>プレビュー: 保存するとファイルに書き込まれる内容です。</value>
+  </data>
+  <data name="Source_NotLinked" xml:space="preserve">
+    <value>XML ファイルでは、選択はテキストと連動しません。</value>
+  </data>
+  <data name="Source_NoFile" xml:space="preserve">
+    <value>表示できるファイルのテキストはまだありません。</value>
+  </data>
+  <data name="Palette_ShowSource" xml:space="preserve">
+    <value>ソースを表示</value>
+  </data>
+  <data name="Palette_HideSource" xml:space="preserve">
+    <value>ソースを非表示</value>
+  </data>
 </root>

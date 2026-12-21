@@ -166,6 +166,19 @@ of the tree and the device summary, the inspector stays. A column header sorts b
 turns the order round on the second click; an arrow marks the sorted column. Tree and table show
 the same entries and share the selection, so switching never loses the place.
 
+**Raw view.** A toggle above the object dictionary ("Source"; also in the macOS View menu and the
+command palette) shows the file's text in a pane to the right of the tree or table, with a splitter
+to size it. It is read-only: one row for each line, line numbers in a gutter, the monospaced face;
+long lines scroll sideways, and the gutter scrolls with them. It is off for each document that
+opens and is not kept between sessions. In an EDS or DCF the selected object's section (its header
+line to its last entry) is marked and brought into sight, and a click on a line selects the object
+or sub-object that owns it, in the tree or the table; a line that belongs to no object (`[FileInfo]`,
+comments) only becomes the chosen line and leaves the selection alone. Findings of the raw-text
+validator that name a line carry an error or warning mark in the gutter, with the rule code and
+message as tooltip; they are separate from the problems panel. For an XDD or XDC the text is shown
+and a note says that the selection is not linked. A new document shows what saving would write,
+labelled as a preview, and the file's text once it is saved.
+
 **Filter.** One button beside the switch opens the choices: access type, object type, area,
 PDO-mappable, configured value. Only values the file contains are offered. Choices within a group
 widen each other, groups narrow each other, and the filter applies to tree and table alike. The

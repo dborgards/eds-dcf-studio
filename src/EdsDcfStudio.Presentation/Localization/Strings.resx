@@ -579,4 +579,40 @@
     <value>Help</value>
     <comment>Title of the Help menu in the macOS menu bar.</comment>
   </data>
+  <data name="View_Source" xml:space="preserve">
+    <value>Source</value>
+    <comment>Label of the switch that shows the text of the file beside the structured view; also the entry in the macOS View menu. "Source" as in source text, not as in origin.</comment>
+  </data>
+  <data name="Source_Tooltip" xml:space="preserve">
+    <value>Show or hide the text of the file beside the structured view</value>
+    <comment>Tooltip and screen-reader name of the Source switch.</comment>
+  </data>
+  <data name="Source_Header" xml:space="preserve">
+    <value>File text</value>
+    <comment>Header of the pane that shows the text of the file.</comment>
+  </data>
+  <data name="Source_Summary" xml:space="preserve">
+    <value>Lines: {0}</value>
+    <comment>{0} = number of lines of the file text. Shown in the header of the source pane.</comment>
+  </data>
+  <data name="Source_Preview" xml:space="preserve">
+    <value>Preview: this is what saving would write to the file.</value>
+    <comment>Note above the text of a document that has not been saved yet.</comment>
+  </data>
+  <data name="Source_NotLinked" xml:space="preserve">
+    <value>The selection is not linked to the text of XML files.</value>
+    <comment>Note above the text of an XDD or XDC file: clicking a line does not select an object, and selecting an object marks no line.</comment>
+  </data>
+  <data name="Source_NoFile" xml:space="preserve">
+    <value>There is no file text to show yet.</value>
+    <comment>Shown in the source pane of a new document whose text cannot be produced.</comment>
+  </data>
+  <data name="Palette_ShowSource" xml:space="preserve">
+    <value>Show source</value>
+    <comment>Command palette entry: show the text of the file beside the structured view.</comment>
+  </data>
+  <data name="Palette_HideSource" xml:space="preserve">
+    <value>Hide source</value>
+    <comment>Command palette entry: hide the text of the file again.</comment>
+  </data>
 </root>

@@ -283,14 +283,25 @@
     <!-- ═══ Document ══════════════════════════════════════════════════════════════════════ -->
     <!-- Tree · device summary and validation · inspector. Everything inside is the document in front. -->
     <Grid Grid.Row="2" Name="DocumentPanel" IsVisible="{Binding ShowDocument}">
-      <Grid ColumnDefinitions="320,Auto,*,Auto,340" RowDefinitions="*,Auto"
+      <Grid Name="DocumentGrid" ColumnDefinitions="320,Auto,*,Auto,0,Auto,340" RowDefinitions="*,Auto"
             DataContext="{Binding ActiveDocument}" x:DataType="vm:DocumentViewModel">
 
       <!-- Object dictionary: as a tree beside the device summary, or as a table in their place -->
         <Border Grid.Column="0" Name="ObjectDictionary" Classes="panel navigation" Classes.table="{Binding IsTableView}"
                 BorderThickness="0,0,1,0">
           <DockPanel>
-            <TextBlock DockPanel.Dock="Top" Classes="heading" Margin="18,16,16,8" Text="{l:Tr Tree_Header}" />
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="18,16,10,8">
+              <TextBlock Classes="heading" VerticalAlignment="Center" Text="{l:Tr Tree_Header}" />
+              <!-- The file's text beside the structured view. -->
+              <ToggleButton Grid.Column="1" Name="SourceButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
+                            IsChecked="{Binding ShowSource}" ToolTip.Tip="{l:Tr Source_Tooltip}"
+                            AutomationProperties.Name="{l:Tr Source_Tooltip}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Source}" />
+                  <TextBlock Text="{l:Tr View_Source}" />
+                </StackPanel>
+              </ToggleButton>
+            </Grid>
             <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10" Margin="18,0,16,10">
               <StackPanel Orientation="Horizontal">
                 <RadioButton Name="TreeViewButton" Classes="segment first" GroupName="ObjectView"
@@ -486,21 +497,25 @@
                   </StackPanel>
                 </Grid>
 
-                <StackPanel Spacing="8">
-                  <Grid ColumnDefinitions="150,*">
+                <StackPanel Spacing="8" Grid.IsSharedSizeScope="True">
+                  <Grid ColumnSpacing="20">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_Revision}" />
                     <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Document.DeviceInfo.RevisionNumber, StringFormat='0x{0:X8}'}" />
                   </Grid>
-                  <Grid ColumnDefinitions="150,*">
+                  <Grid ColumnSpacing="20">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_OrderCode}" />
                     <SelectableTextBlock Grid.Column="1" Classes="value" Text="{Binding Document.DeviceInfo.OrderCode}" />
                   </Grid>
                   <!-- Only DCF and XDC files describe a configured node. -->
-                  <Grid ColumnDefinitions="150,*" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <Grid ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_NodeId}" />
                     <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Document.Commissioning.NodeId}" />
                   </Grid>
-                  <Grid ColumnDefinitions="150,*" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <Grid ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_BitRate}" />
                     <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Document.Commissioning.Baudrate, StringFormat='{}{0} kbit/s'}" />
                   </Grid>
@@ -524,7 +539,7 @@
                                  IsVisible="{Binding Keyword, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
                     <Border Classes="card">
-                      <ItemsControl ItemsSource="{Binding Rows}">
+                      <ItemsControl ItemsSource="{Binding Rows}" Grid.IsSharedSizeScope="True">
                         <ItemsControl.ItemsPanel>
                           <ItemsPanelTemplate>
                             <StackPanel Spacing="8" />
@@ -532,7 +547,8 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FileRowViewModel">
-                            <Grid ColumnDefinitions="190,*">
+                            <Grid ColumnSpacing="20">
+                              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                               <TextBlock Classes="label" Classes.mono="{Binding IsKeyword}" Text="{Binding Label}" />
                               <SelectableTextBlock Grid.Column="1" Classes="value" Classes.mono="{Binding IsProtocolValue}"
                                                    TextWrapping="Wrap" Text="{Binding Value}" IsVisible="{Binding HasValue}" />
@@ -590,10 +606,50 @@
           </DockPanel>
         </Border>
 
-        <GridSplitter Grid.Column="3" Grid.RowSpan="2" Width="4" Background="Transparent" ResizeDirection="Columns" />
+        <!-- Source: the text of the file, read-only, with the section of the selected object marked -->
+        <GridSplitter Grid.Column="3" Grid.RowSpan="2" Width="4" Background="Transparent" ResizeDirection="Columns"
+                      IsVisible="{Binding ShowSource}" />
+        <Border Grid.Column="4" Grid.RowSpan="2" Name="SourcePane" Classes="panel" BorderThickness="1,0,0,0"
+                IsVisible="{Binding ShowSource}" ClipToBounds="True">
+          <DockPanel DataContext="{Binding Source}" x:DataType="vm:SourceViewModel">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="18,16,16,8">
+              <TextBlock Classes="heading" Text="{l:Tr Source_Header}" />
+              <TextBlock Grid.Column="1" Name="SourceSummary" Classes="label" Text="{Binding Summary}" />
+            </Grid>
+            <TextBlock DockPanel.Dock="Top" Name="SourcePreviewNote" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap"
+                       Text="{l:Tr Source_Preview}" IsVisible="{Binding IsPreview}" />
+            <TextBlock DockPanel.Dock="Top" Name="SourceNotLinkedNote" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap"
+                       Text="{l:Tr Source_NotLinked}" IsVisible="{Binding IsNotLinked}" />
+            <TextBlock DockPanel.Dock="Top" Name="SourceEmptyNote" Classes="muted" Margin="18,8,16,8" TextWrapping="Wrap"
+                       Text="{l:Tr Source_NoFile}" IsVisible="{Binding IsEmpty}" />
+            <!-- One light row for each line; only the rows in sight exist. Long lines scroll sideways. -->
+            <ListBox Name="SourceLines" Classes="source" ItemsSource="{Binding Lines}" SelectedItem="{Binding SelectedLine}"
+                     AutomationProperties.Name="{l:Tr Source_Header}" IsVisible="{Binding HasText}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SourceLineViewModel">
+                  <Border Classes="sourceline" Classes.highlighted="{Binding IsHighlighted}"
+                          Classes.selected="{Binding $parent[ListBoxItem].IsSelected}">
+                    <StackPanel Orientation="Horizontal">
+                      <Panel Width="22" Background="Transparent" ToolTip.Tip="{Binding MarkerToolTip}">
+                        <c:StrokeIcon Width="13" Height="13" Data="{StaticResource Icon.Issue}" IsVisible="{Binding IsError}"
+                                      TextElement.Foreground="{DynamicResource StudioErrorBrush}" />
+                        <c:StrokeIcon Width="13" Height="13" Data="{StaticResource Icon.Issue}" IsVisible="{Binding IsWarning}"
+                                      TextElement.Foreground="{DynamicResource StudioWarningBrush}" />
+                      </Panel>
+                      <TextBlock Classes="mono label" Margin="0,0,14,0" Text="{Binding NumberText}" />
+                      <TextBlock Classes="mono" TextWrapping="NoWrap" Text="{Binding Text}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Column="5" Grid.RowSpan="2" Width="4" Background="Transparent" ResizeDirection="Columns" />
 
         <!-- Inspector: the selected object -->
-        <Border Grid.Column="4" Grid.RowSpan="2" Name="Inspector" Classes="panel" BorderThickness="1,0,0,0">
+        <Border Grid.Column="6" Grid.RowSpan="2" Name="Inspector" Classes="panel" BorderThickness="1,0,0,0">
           <DockPanel>
             <TextBlock DockPanel.Dock="Top" Classes="heading" Margin="18,16,16,8" Text="{l:Tr Inspector_Header}" />
             <ScrollViewer>

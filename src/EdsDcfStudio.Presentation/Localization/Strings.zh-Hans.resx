@@ -450,4 +450,31 @@
   <data name="Menu_Help" xml:space="preserve">
     <value>帮助</value>
   </data>
+  <data name="View_Source" xml:space="preserve">
+    <value>源码</value>
+  </data>
+  <data name="Source_Tooltip" xml:space="preserve">
+    <value>在结构化视图旁显示或隐藏文件文本</value>
+  </data>
+  <data name="Source_Header" xml:space="preserve">
+    <value>文件文本</value>
+  </data>
+  <data name="Source_Summary" xml:space="preserve">
+    <value>行数：{0}</value>
+  </data>
+  <data name="Source_Preview" xml:space="preserve">
+    <value>预览：保存时将写入文件的内容。</value>
+  </data>
+  <data name="Source_NotLinked" xml:space="preserve">
+    <value>XML 文件的选择与文本不联动。</value>
+  </data>
+  <data name="Source_NoFile" xml:space="preserve">
+    <value>尚无可显示的文件文本。</value>
+  </data>
+  <data name="Palette_ShowSource" xml:space="preserve">
+    <value>显示源码</value>
+  </data>
+  <data name="Palette_HideSource" xml:space="preserve">
+    <value>隐藏源码</value>
+  </data>
 </root>

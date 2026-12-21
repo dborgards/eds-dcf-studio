@@ -59,7 +59,7 @@ public sealed class MainMenuTests : IDisposable
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("New…", "Open…", "Open Recent", "-", "Save…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("Tree", "Table", "-", "Command palette", "Search", "-", "Theme", "Language");
+            .Should().Equal("Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Next Issue", "Previous Issue", "-", "Validate");
     }
@@ -143,6 +143,39 @@ public sealed class MainMenuTests : IDisposable
         viewModel.ActiveDocument.IsTableView = true;
         viewModel.SelectedTab = viewModel.Documents[0];
         table.IsChecked.Should().BeFalse("the first document is shown as a tree");
+    }
+
+    [AvaloniaFact]
+    public async Task Source_is_a_check_entry_bound_to_the_state_of_the_document_in_front()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem source = Item(Top(menu, "View"), "Source");
+
+        source.ToggleType.Should().Be(MenuItemToggleType.CheckBox);
+        source.IsEnabled.Should().BeFalse("no document is open");
+
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        source.IsEnabled.Should().BeTrue();
+        source.IsChecked.Should().BeFalse();
+
+        Click(source);
+        viewModel.ActiveDocument!.ShowSource.Should().BeTrue();
+        source.IsChecked.Should().BeTrue();
+
+        // Switched elsewhere (toolbar, palette): the menu follows.
+        viewModel.ActiveDocument.ShowSource = false;
+        source.IsChecked.Should().BeFalse();
+
+        // It is the state of one document, not of the window.
+        viewModel.ActiveDocument.ShowSource = true;
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        source.IsChecked.Should().BeFalse();
+        viewModel.SelectedTab = viewModel.Documents[0];
+        source.IsChecked.Should().BeTrue();
+
+        localizer.SetLanguage("de");
+        source.Header.Should().Be("Quelltext");
     }
 
     [AvaloniaFact]

@@ -19,6 +19,10 @@ public sealed class FindingNavigationTests
         public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => _inner.SaveAsync(document, filePath, cancellationToken);
 
         public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document) => issues;
+
+        public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
+
+        public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText) => _inner.ValidateSource(document, sourceText);
     }
 
     private static async Task<(Harness Harness, DocumentViewModel Document)> OpenAsync(params ValidationIssue[] issues)
