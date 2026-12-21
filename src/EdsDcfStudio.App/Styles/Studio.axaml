@@ -36,6 +36,10 @@
     <Setter Property="SelectionBrush" Value="{DynamicResource StudioAccentBrush}" />
     <Setter Property="SelectionForegroundBrush" Value="{DynamicResource StudioOnAccentBrush}" />
   </Style>
+  <Style Selector="TextBox">
+    <Setter Property="SelectionBrush" Value="{DynamicResource StudioAccentBrush}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource StudioOnAccentBrush}" />
+  </Style>
   <Style Selector="SelectableTextBlock.value">
     <Setter Property="Foreground" Value="{DynamicResource StudioTextBrush}" />
     <Setter Property="TextWrapping" Value="Wrap" />
