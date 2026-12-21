@@ -109,7 +109,7 @@ likely to bring people to the application.
 - [ ] What would fix a finding (needs fix texts in EdsDcfNet's rule catalogue; findings of the model
       validation need rule codes)
 - [ ] Profile checks (CiA 401, 402, 408, …) as offered by EdsDcfNet's checker profiles
-- [ ] Validation as you go: findings shown on the object in the tree and in the details
+- [x] Validation as you go: findings shown on the object in the tree and in the details
 - [ ] Parse diagnostics next to model findings — tolerated deviations in the file's text
 - [ ] Report export: HTML and Markdown for humans, SARIF and JSON for pipelines
 - [ ] Per-project rule configuration, shared with `edsdcf-check` so the application and CI agree

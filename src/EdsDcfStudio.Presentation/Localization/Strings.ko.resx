@@ -120,6 +120,9 @@
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} 비트</value>
   </data>
+  <data name="Detail_Findings" xml:space="preserve">
+    <value>발견 사항</value>
+  </data>
   <data name="Copy_Tooltip" xml:space="preserve">
     <value>복사</value>
   </data>
@@ -398,6 +401,9 @@
   </data>
   <data name="Filter_Configured" xml:space="preserve">
     <value>설정값이 있는 항목만</value>
+  </data>
+  <data name="Filter_HasFindings" xml:space="preserve">
+    <value>발견 사항이 있는 항목만</value>
   </data>
   <data name="Filter_Clear" xml:space="preserve">
     <value>필터 지우기</value>

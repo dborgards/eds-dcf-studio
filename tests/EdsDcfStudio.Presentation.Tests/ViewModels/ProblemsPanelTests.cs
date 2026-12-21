@@ -257,7 +257,7 @@ public sealed class ProblemsPanelTests
     }
 
     [Fact]
-    public async Task The_chosen_finding_stays_chosen_while_it_is_shown_and_is_dropped_when_the_filter_hides_it()
+    public async Task The_chosen_finding_stays_chosen_when_the_panel_is_regrouped_or_filtered_and_is_dropped_by_a_new_validation()
     {
         (_, DocumentViewModel document, _, _) = await OpenAsync(
             [Model("ObjectDictionary.Objects[0x1018]", ValidationSeverity.Error), Model("ObjectDictionary.Objects[0x6040]")]);
@@ -270,6 +270,10 @@ public sealed class ProblemsPanelTests
         document.SelectedEntry!.FullAddress.Should().Be("0x6040", "regrouping is not choosing the finding again");
 
         document.ShowErrors = false;
+        document.VisibleIssues.Should().NotContain(chosen);
+        document.SelectedIssue.Should().BeSameAs(chosen, "a finding stays chosen as long as it is among the findings, also when the panel hides it");
+
+        document.Validate();
         document.SelectedIssue.Should().BeNull();
     }
 

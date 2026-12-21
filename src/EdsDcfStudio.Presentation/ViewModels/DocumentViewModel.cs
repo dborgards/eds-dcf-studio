@@ -23,6 +23,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     private readonly ObjectEntryViewModel[] _objects;
     private readonly ObjectEntryViewModel[] _entries;
     private readonly IClipboardService _clipboard;
+    private readonly Dictionary<(ushort Index, byte? SubIndex), ObjectEntryViewModel> _byAddress;
 
     // Guards against the two directions of the source link calling each other.
     private bool _applyingToSource;
@@ -66,6 +67,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         var context = new ObjectEntryContext(localizer, clipboard, nodeId);
         _objects = [.. document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).Select(o => new ObjectEntryViewModel(o, context))];
         _entries = [.. _objects.SelectMany(o => o.Children.OfType<ObjectEntryViewModel>().Prepend(o))];
+        _byAddress = _entries.ToDictionary(e => (e.Index, e.SubIndex));
         Filter = new ObjectFilterViewModel(_entries, localizer);
         Filter.Changed += (_, _) => Refresh();
         Columns = [.. Enum.GetValues<ObjectTableColumn>().Select(c => new ObjectTableColumnViewModel(c, SortBy))];
@@ -165,10 +167,21 @@ public sealed partial class DocumentViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedEntry))]
     [NotifyPropertyChangedFor(nameof(SelectedRow))]
+    [NotifyPropertyChangedFor(nameof(SelectedEntryIssues))]
+    [NotifyPropertyChangedFor(nameof(HasSelectedEntryIssues))]
     public partial ObjectTreeNodeViewModel? SelectedNode { get; set; }
 
     /// <summary>The selected object or sub-object; <see langword="null"/> while an area is selected.</summary>
     public ObjectEntryViewModel? SelectedEntry => SelectedNode as ObjectEntryViewModel;
+
+    /// <summary>
+    /// The findings of the selected object (its own and its sub-objects') or sub-object, whatever
+    /// the problems panel's filter shows. Empty while an area or nothing is selected.
+    /// </summary>
+    public IReadOnlyList<ValidationIssueViewModel> SelectedEntryIssues => SelectedEntry?.Findings ?? [];
+
+    /// <summary><see langword="true"/> when <see cref="SelectedEntryIssues"/> has findings.</summary>
+    public bool HasSelectedEntryIssues => SelectedEntryIssues.Count > 0;
 
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
@@ -344,6 +357,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         Issues = merged;
+        ApplyFindings();
         RebuildProblems();
 
         if (reloadSource)
@@ -353,6 +367,92 @@ public sealed partial class DocumentViewModel : ObservableObject
         else
         {
             Source?.Mark(_analysis);
+        }
+    }
+
+    // Hands every entry the findings that belong to it, and the areas their sums, in place: the
+    // tree is not rebuilt, so selection and expansion stay. Each finding is resolved to its entry
+    // once; a finding of a sub-object the document lacks belongs to the object, one of an object
+    // the document lacks to nothing.
+    private void ApplyFindings()
+    {
+        Dictionary<ObjectEntryViewModel, List<ValidationIssueViewModel>> perEntry = [];
+        foreach (ValidationIssueViewModel issue in Issues)
+        {
+            if (issue.ObjectIndex is not { } index)
+            {
+                continue;
+            }
+
+            if (!_byAddress.TryGetValue((index, issue.SubIndex), out ObjectEntryViewModel? entry)
+                && !(issue.SubIndex is not null && _byAddress.TryGetValue((index, null), out entry)))
+            {
+                continue;
+            }
+
+            Add(entry);
+            if (entry.Parent is { } parent)
+            {
+                Add(parent);
+            }
+
+            void Add(ObjectEntryViewModel target)
+            {
+                if (!perEntry.TryGetValue(target, out List<ValidationIssueViewModel>? list))
+                {
+                    perEntry[target] = list = [];
+                }
+
+                list.Add(issue);
+            }
+        }
+
+        foreach (ObjectEntryViewModel entry in _entries)
+        {
+            entry.SetFindings(perEntry.TryGetValue(entry, out List<ValidationIssueViewModel>? found) ? found : []);
+        }
+
+        foreach (ObjectAreaViewModel area in Areas.OfType<ObjectAreaViewModel>())
+        {
+            UpdateAreaFindings(area);
+        }
+
+        OnPropertyChanged(nameof(SelectedEntryIssues));
+        OnPropertyChanged(nameof(HasSelectedEntryIssues));
+        Filter.UpdateFindings();
+        if (Filter.FindingsOnly)
+        {
+            // The filter keeps other entries now.
+            Refresh();
+        }
+    }
+
+    private void UpdateAreaFindings(ObjectAreaViewModel area)
+        => area.SetFindingCounts(
+            area.Children.OfType<ObjectEntryViewModel>().Sum(o => o.ErrorCount),
+            area.Children.OfType<ObjectEntryViewModel>().Sum(o => o.WarningCount),
+            _localizer);
+
+    /// <summary>
+    /// Chooses a finding from the details of an object: shows its card and goes to its object and
+    /// line, also when it is the finding that is chosen already.
+    /// </summary>
+    /// <param name="issue">The finding.</param>
+    [RelayCommand]
+    public void ChooseIssue(ValidationIssueViewModel? issue)
+    {
+        if (issue is null)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(SelectedIssue, issue))
+        {
+            GoToIssue(issue);
+        }
+        else
+        {
+            SelectedIssue = issue;
         }
     }
 
@@ -524,7 +624,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     }
 
     // The rows of the panel: the findings that pass the filter, grouped. The chosen finding stays
-    // chosen while it is still listed, and without a navigation: the user did not choose it again.
+    // chosen while it is among the findings, even when the filter hides it in the panel — it may
+    // have been chosen from the details of an object — and without a navigation: the user did not
+    // choose it again.
     private void RebuildProblems()
     {
         ValidationIssueViewModel[] passing = [.. Issues.Where(i => ProblemList.Matches(i, ShowErrors, ShowWarnings, ProblemFilterText))];
@@ -533,7 +635,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         ValidationIssueViewModel[] visible = [.. rows.OfType<ValidationIssueViewModel>()];
         VisibleIssues = visible;
 
-        ValidationIssueViewModel? kept = SelectedIssue is { } chosen && IndexOf(visible, chosen) >= 0 ? chosen : null;
+        ValidationIssueViewModel? kept = SelectedIssue is { } chosen && IndexOf(Issues, chosen) >= 0 ? chosen : null;
         _rebuildingProblems = true;
         try
         {
@@ -624,6 +726,11 @@ public sealed partial class DocumentViewModel : ObservableObject
         foreach (ObjectEntryViewModel entry in _objects)
         {
             entry.Relocalize();
+        }
+
+        foreach (ObjectAreaViewModel area in Areas.OfType<ObjectAreaViewModel>())
+        {
+            area.RelocalizeFindings(_localizer);
         }
 
         Filter.Relocalize(_localizer);
@@ -785,6 +892,7 @@ public sealed partial class DocumentViewModel : ObservableObject
                 area.Children.Add(entry);
             }
 
+            UpdateAreaFindings(area);
             Areas.Add(area);
         }
 

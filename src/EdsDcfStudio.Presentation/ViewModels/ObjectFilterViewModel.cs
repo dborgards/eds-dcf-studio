@@ -37,12 +37,15 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
     // Set while Clear takes back several choices, so that it reports one change.
     private bool _suspended;
 
+    private readonly IReadOnlyCollection<ObjectEntryViewModel> _entries;
+
     /// <summary>Creates the filter for the given entries — objects and sub-objects alike.</summary>
     public ObjectFilterViewModel(IReadOnlyCollection<ObjectEntryViewModel> entries, ILocalizer localizer)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(localizer);
 
+        _entries = entries;
         AccessTypes = Options(entries
             .Select(e => e.Access)
             .Where(a => a.Length > 0)
@@ -90,13 +93,25 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ConfiguredOnly { get; set; }
 
+    /// <summary>
+    /// Whether the choice "only entries with findings" is offered: there are findings on entries,
+    /// or the choice is made and must stay in reach to be taken back.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool OffersFindings { get; private set; }
+
+    /// <summary>Keeps only the entries with findings; for an object, those whose sub-objects have findings too.</summary>
+    [ObservableProperty]
+    public partial bool FindingsOnly { get; set; }
+
     /// <summary>How many choices are made; shown on the button that opens the filter.</summary>
     public int ActiveCount
         => AccessTypes.Count(o => o.IsSelected)
             + ObjectTypes.Count(o => o.IsSelected)
             + Areas.Count(o => o.IsSelected)
             + (PdoMappableOnly ? 1 : 0)
-            + (ConfiguredOnly ? 1 : 0);
+            + (ConfiguredOnly ? 1 : 0)
+            + (FindingsOnly ? 1 : 0);
 
     public bool IsActive => ActiveCount > 0;
 
@@ -109,7 +124,8 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
             && Passes(ObjectTypes, entry.ObjectType)
             && Passes(Areas, entry.AreaName)
             && (!PdoMappableOnly || entry.PdoMapping)
-            && (!ConfiguredOnly || entry.HasConfiguredValue);
+            && (!ConfiguredOnly || entry.HasConfiguredValue)
+            && (!FindingsOnly || entry.HasFindings);
     }
 
     /// <summary>Takes every choice back.</summary>
@@ -124,6 +140,7 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
 
         PdoMappableOnly = false;
         ConfiguredOnly = false;
+        FindingsOnly = false;
         _suspended = false;
         OnChanged();
     }
@@ -140,6 +157,16 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
     partial void OnPdoMappableOnlyChanged(bool value) => OnChanged();
 
     partial void OnConfiguredOnlyChanged(bool value) => OnChanged();
+
+    partial void OnFindingsOnlyChanged(bool value)
+    {
+        UpdateFindings();
+        OnChanged();
+    }
+
+    /// <summary>Takes note of whether the last validation left findings on any entry.</summary>
+    internal void UpdateFindings()
+        => OffersFindings = FindingsOnly || _entries.Any(e => e.HasFindings);
 
     private static bool Passes(IReadOnlyList<FilterOptionViewModel> group, string value)
     {

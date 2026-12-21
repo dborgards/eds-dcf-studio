@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
+             x:Class="EdsDcfStudio.App.Views.FindingMark"
+             x:DataType="vm:ObjectTreeNodeViewModel">
+  <!-- The mark of a tree node or table row that has findings: the error's colour when any is an
+       error, else the warning's. It reserves its width always, so rows with and without it align. -->
+  <Panel Name="Mark" Width="14" Height="14" Background="Transparent" ToolTip.Tip="{Binding FindingsText}">
+    <c:StrokeIcon Name="ErrorMark" Width="14" Height="14" Data="{StaticResource Icon.Issue}" IsVisible="{Binding HasErrors}"
+                  TextElement.Foreground="{DynamicResource StudioErrorBrush}" />
+    <c:StrokeIcon Name="WarningMark" Width="14" Height="14" Data="{StaticResource Icon.Issue}" IsVisible="{Binding HasOnlyWarnings}"
+                  TextElement.Foreground="{DynamicResource StudioWarningBrush}" />
+  </Panel>
+</UserControl>

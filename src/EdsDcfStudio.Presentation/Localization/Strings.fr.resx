@@ -120,6 +120,9 @@
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} bits</value>
   </data>
+  <data name="Detail_Findings" xml:space="preserve">
+    <value>Constats</value>
+  </data>
   <data name="Copy_Tooltip" xml:space="preserve">
     <value>Copier</value>
   </data>
@@ -398,6 +401,9 @@
   </data>
   <data name="Filter_Configured" xml:space="preserve">
     <value>Uniquement les entrées avec une valeur configurée</value>
+  </data>
+  <data name="Filter_HasFindings" xml:space="preserve">
+    <value>Uniquement les entrées avec constats</value>
   </data>
   <data name="Filter_Clear" xml:space="preserve">
     <value>Effacer le filtre</value>
