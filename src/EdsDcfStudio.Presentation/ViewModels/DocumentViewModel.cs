@@ -731,7 +731,10 @@ public sealed partial class DocumentViewModel : ObservableObject
         // The configuration is looked up and read here, at every validation: an edited file takes effect at the next "Validate".
         // While there are unsaved changes, the text is what a save would write, not the file.
         bool modified = !IsReadOnly && History.IsModified;
-        PendingText? pending = Document.IsNew || modified ? _pending ??= _documents.GetPendingText(Document) : null;
+        // A saved document that lost the text it was read from has no file text to show either, and
+        // says so whether it is changed or not.
+        bool lostText = !Document.IsNew && !IsReadOnly && Document.SourceText is null;
+        PendingText? pending = Document.IsNew || modified || lostText ? _pending ??= _documents.GetPendingText(Document) : null;
         string? text = pending is null ? _documents.GetSourceText(Document) : pending.Text ?? _lastText;
         _lastText = text;
         _isTextStale = pending is { Text: null, Error: not null };
@@ -739,7 +742,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         ProjectRules rules = _rulesResolver.Resolve(Document.FilePath);
         DocumentCheck check = DocumentChecker.CheckText(Document, _documents, text, _validationOptions, rules, textIsCurrent: !_isTextStale);
-        _analysis = SourceAnalysis.From(check.Analysis, isPreview: (Document.IsNew || modified) && !_isTextStale);
+        _analysis = SourceAnalysis.From(check.Analysis, isPreview: (Document.IsNew || modified || lostText) && !_isTextStale);
         HashSet<DocumentFinding> introduced = new(IntroducedByChanges(check), ReferenceEqualityComparer.Instance);
         _projectRules = check.Rules;
         _effectiveOptions = check.Options;

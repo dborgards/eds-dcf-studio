@@ -207,6 +207,29 @@ public sealed class UnsavedFindingsTests : IDisposable
     }
 
     [Fact]
+    public async Task A_document_without_the_text_it_was_read_from_says_so_changed_or_not()
+    {
+        // As a first save leaves a document whose file could not be read back.
+        var documents = new ScriptedDocuments
+        {
+            AfterOpen = opened => DeviceDocument.ForDataSheet(opened.FilePath!, opened.Format, opened.DataSheet!),
+        };
+        Harness harness = await OpenAsync(documents: documents);
+        DocumentViewModel document = harness.Document;
+
+        document.IsModified.Should().BeFalse();
+        document.SaveNotice.Should().Be(
+            "These changes cannot be saved as they are: the file was saved but could not be read back. Close it and open it again.");
+
+        Type(Select(harness, 0x1017).NameField, "Heartbeat");
+        document.HasSaveNotice.Should().BeTrue();
+        document.Undo();
+
+        document.IsModified.Should().BeFalse();
+        document.HasSaveNotice.Should().BeTrue("the document still cannot be updated");
+    }
+
+    [Fact]
     public async Task A_character_the_file_cannot_store_is_announced_in_the_language_chosen()
     {
         Harness harness = await OpenAsync("roundtrip/latin1.eds");

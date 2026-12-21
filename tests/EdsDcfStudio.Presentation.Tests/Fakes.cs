@@ -217,7 +217,14 @@ internal sealed class ScriptedDocuments : IDeviceDocumentService
     /// <summary>Runs before the real save; may wait, or throw what the test wants the save to fail with.</summary>
     public Func<DeviceDocument, string, Task>? BeforeSave { get; set; }
 
-    public Task<DeviceDocument> OpenAsync(string filePath, CancellationToken cancellationToken = default) => _inner.OpenAsync(filePath, cancellationToken);
+    /// <summary>What an opened document is handed on as; for a document the service read differently.</summary>
+    public Func<DeviceDocument, DeviceDocument>? AfterOpen { get; set; }
+
+    public async Task<DeviceDocument> OpenAsync(string filePath, CancellationToken cancellationToken = default)
+    {
+        DeviceDocument opened = await _inner.OpenAsync(filePath, cancellationToken);
+        return AfterOpen?.Invoke(opened) ?? opened;
+    }
 
     public DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options) => _inner.CreateFromTemplate(template, options);
 
