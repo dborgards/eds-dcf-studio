@@ -252,15 +252,18 @@ public sealed class SessionTests : IDisposable
         {
             Session = new SessionState { Documents = [new SessionDocument { FilePath = gone }, new SessionDocument { FilePath = Dcf }] },
         };
-        var harness = new Harness(stored: stored);
+        var restoring = new TaskCompletionSource();
+        var harness = new Harness(stored: stored, documents: new HookedDocuments((_, _, _) => restoring.Task));
 
-        // As in the application: one thread, on which the restore continues only after the files
-        // have been asked for. Without it the restore could be over before the second line runs.
+        // As in the application: one thread. The restore waits at its first file until the other
+        // files have been asked for; a file read that is quick enough would otherwise let the
+        // restore finish before the second line runs.
         SingleThread.Run(() =>
         {
             Task restore = harness.Main.RestoreSessionAsync();
             Task first = harness.Main.OpenFilesAsync([Eds]);
             Task second = harness.Main.OpenFilesAsync([Dcf]);
+            restoring.SetResult();
             return Task.WhenAll(restore, first, second);
         });
 
@@ -276,12 +279,15 @@ public sealed class SessionTests : IDisposable
         File.WriteAllText(broken, "this is not a device description");
         var reference = new Harness();
         await reference.Main.OpenFileAsync(broken);
-        var harness = new Harness();
+        var restoring = new TaskCompletionSource();
+        var harness = new Harness(documents: new HookedDocuments((_, _, _) => restoring.Task));
 
+        // The start-up file waits until the other file has been handed over: "meanwhile" for sure.
         SingleThread.Run(() =>
         {
             Task restore = harness.Main.RestoreSessionAsync([broken]);
             Task handedOver = harness.Main.OpenFilesAsync([Dcf]);
+            restoring.SetResult();
             return Task.WhenAll(restore, handedOver);
         });
 

@@ -1,7 +1,10 @@
 using System.Globalization;
+using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Diagnostics;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Settings;
+using EdsDcfStudio.Core.Templates;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
 using EdsDcfStudio.Presentation.ViewModels;
@@ -140,4 +143,36 @@ internal sealed class Harness
     public DocumentViewModel Document => Main.ActiveDocument ?? throw new InvalidOperationException("No document is open.");
 
     public static string TestFile(string fileName) => Path.Join(AppContext.BaseDirectory, "TestData", fileName);
+}
+
+// The real document service with a hook before each file is opened, so that a test decides when
+// an open goes on (a gate) or what happens at the n-th file, instead of leaving it to timing.
+internal sealed class HookedDocuments(Func<int, string, CancellationToken, Task>? beforeOpen = null) : IDeviceDocumentService
+{
+    private readonly DeviceDocumentService _inner = new();
+    private int _opens;
+
+    public int Opens => _opens;
+
+    public async Task<DeviceDocument> OpenAsync(string filePath, CancellationToken cancellationToken = default)
+    {
+        int number = Interlocked.Increment(ref _opens);
+        if (beforeOpen is not null)
+        {
+            await beforeOpen(number, filePath, cancellationToken);
+        }
+
+        return await _inner.OpenAsync(filePath, cancellationToken);
+    }
+
+    public DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options) => _inner.CreateFromTemplate(template, options);
+
+    public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => _inner.SaveAsync(document, filePath, cancellationToken);
+
+    public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document) => _inner.Validate(document);
+
+    public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
+
+    public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null)
+        => _inner.ValidateSource(document, sourceText, options);
 }

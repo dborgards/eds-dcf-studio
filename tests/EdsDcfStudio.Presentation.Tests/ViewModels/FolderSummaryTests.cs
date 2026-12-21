@@ -17,37 +17,6 @@ public sealed class FolderSummaryTests : IDisposable
         public override DateTimeOffset GetUtcNow() => now;
     }
 
-    // The real service, with a hook that runs before each file is opened: what a test needs to
-    // cancel, count or hold a run at an exact point without any timing.
-    private sealed class HookedDocuments(Func<int, string, CancellationToken, Task>? beforeOpen = null) : IDeviceDocumentService
-    {
-        private readonly DeviceDocumentService _inner = new();
-        private int _opens;
-
-        public int Opens => _opens;
-
-        public async Task<DeviceDocument> OpenAsync(string filePath, CancellationToken cancellationToken = default)
-        {
-            int number = Interlocked.Increment(ref _opens);
-            if (beforeOpen is not null)
-            {
-                await beforeOpen(number, filePath, cancellationToken);
-            }
-
-            return await _inner.OpenAsync(filePath, cancellationToken);
-        }
-
-        public DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options) => _inner.CreateFromTemplate(template, options);
-
-        public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => _inner.SaveAsync(document, filePath, cancellationToken);
-
-        public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document) => _inner.Validate(document);
-
-        public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
-
-        public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null)
-            => _inner.ValidateSource(document, sourceText, options);
-    }
 
     private static readonly DateTimeOffset Now = new(2026, 12, 21, 8, 0, 0, TimeSpan.Zero);
 
