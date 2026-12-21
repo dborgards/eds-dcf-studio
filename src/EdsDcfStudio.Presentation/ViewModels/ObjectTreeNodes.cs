@@ -125,6 +125,18 @@ public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService 
 
     /// <summary>Gives an entry a sub-object, duplicates or removes it.</summary>
     public Action<ObjectEntryViewModel, StructureAction>? Structure { get; init; }
+
+    /// <summary>The object types an entry can be given; empty when its type cannot be changed.</summary>
+    public Func<ObjectEntryViewModel, IReadOnlyList<byte>>? ObjectTypeChoices { get; init; }
+
+    /// <summary>The data types an entry can be given; empty when its data type cannot be changed.</summary>
+    public Func<ObjectEntryViewModel, IReadOnlyList<ushort>>? DataTypeChoices { get; init; }
+
+    /// <summary>Gives an entry's object another object type.</summary>
+    public Action<ObjectEntryViewModel, byte>? ChangeObjectType { get; init; }
+
+    /// <summary>Gives an entry, or the elements of an ARRAY, another data type.</summary>
+    public Action<ObjectEntryViewModel, ushort>? ChangeDataType { get; init; }
 }
 
 /// <summary>What can be done with an entry of the object dictionary besides changing its values.</summary>
@@ -177,6 +189,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         ObjectType = ObjectDescriptions.ObjectType(source.ObjectType);
         DataType = ObjectDescriptions.DataType(source.DataType);
         Fields = CreateFields();
+        (ObjectTypeField, DataTypeField) = CreateChoiceFields();
         Reload();
         Relocalize();
 
@@ -195,6 +208,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         ObjectType = ObjectDescriptions.ObjectType(source.ObjectType);
         DataType = ObjectDescriptions.DataType(source.DataType);
         Fields = CreateFields();
+        (ObjectTypeField, DataTypeField) = CreateChoiceFields();
         Reload();
         Relocalize();
     }
@@ -281,6 +295,24 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     public string? ValueOther => ValueField.Other;
 
     private ObjectFieldViewModel[] Fields { get; }
+
+    /// <summary>The object type, as the details panel shows and changes it.</summary>
+    public ChoiceFieldViewModel ObjectTypeField { get; }
+
+    /// <summary>The data type, as the details panel shows and changes it; for an ARRAY the one of its elements.</summary>
+    public ChoiceFieldViewModel DataTypeField { get; }
+
+    /// <summary>The object type shows as a chip: it cannot be changed here.</summary>
+    public bool ShowObjectTypeChip => !ObjectTypeField.CanEdit;
+
+    /// <summary>The data type shows as a chip: there is one and it cannot be changed here.</summary>
+    public bool ShowDataTypeChip => !DataTypeField.CanEdit && DataType.Length > 0;
+
+    /// <summary>Whether the object type or the data type can be changed.</summary>
+    public bool ShowTypeEditors => ObjectTypeField.CanEdit || DataTypeField.CanEdit;
+
+    // Everything that can be open on this entry.
+    private IEnumerable<EditableFieldViewModel> Editors => [.. Fields, ObjectTypeField, DataTypeField];
 
     /// <summary>The name, as the details panel shows and edits it.</summary>
     public ObjectFieldViewModel NameField => Fields[(int)ObjectField.Name];
@@ -423,14 +455,14 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>Closes the text boxes of this entry without applying what was typed.</summary>
     public void CancelEditing()
     {
-        foreach (ObjectFieldViewModel field in Fields)
+        foreach (EditableFieldViewModel field in Editors)
         {
             field.Cancel();
         }
     }
 
     /// <summary><see langword="true"/> while one of this entry's text boxes is open.</summary>
-    public bool IsEditing => Fields.Any(f => f.IsEditing);
+    public bool IsEditing => Editors.Any(f => f.IsEditing);
 
     /// <summary>
     /// Applies what the open text boxes hold, as Enter would. A text that is invalid keeps its
@@ -440,7 +472,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     public bool CommitEditing()
     {
         bool closed = true;
-        foreach (ObjectFieldViewModel field in Fields)
+        foreach (EditableFieldViewModel field in Editors)
         {
             closed &= field.Commit();
         }
@@ -455,6 +487,10 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     private ObjectFieldViewModel[] CreateFields()
         => [.. Enum.GetValues<ObjectField>().Select(f => new ObjectFieldViewModel(this, f, _context.Localizer))];
 
+    private (ChoiceFieldViewModel ObjectType, ChoiceFieldViewModel DataType) CreateChoiceFields()
+        => (new ChoiceFieldViewModel(this, (e, code) => _context.ChangeObjectType?.Invoke(e, (byte)code), _context.Localizer),
+            new ChoiceFieldViewModel(this, (e, code) => _context.ChangeDataType?.Invoke(e, code), _context.Localizer));
+
     // Reads every attribute from the model again: after a change, an undo or a redo.
     internal void Reload()
     {
@@ -465,6 +501,12 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         HighLimit = _object is not null ? _object.HighLimit : _sub!.HighLimit;
         PdoMapping = _object?.PdoMapping ?? _sub!.PdoMapping;
         Value = _object is not null ? _object.ParameterValue : _sub!.ParameterValue;
+
+        IReadOnlyList<byte> objectTypes = IsEditable ? _context.ObjectTypeChoices?.Invoke(this) ?? [] : [];
+        ObjectTypeField.Reload(ObjectType, objectTypes.Select(t => (ObjectDescriptions.ObjectType(t), (ushort)t)));
+        IReadOnlyList<ushort> dataTypes = IsEditable ? _context.DataTypeChoices?.Invoke(this) ?? [] : [];
+        string shown = dataTypes.Count > 0 ? ObjectDescriptions.DataType(ObjectRetyping.CurrentDataType(Model, SubIndex)) : DataType;
+        DataTypeField.Reload(shown, dataTypes.Select(t => (ObjectDescriptions.DataType(t), t)));
 
         // The fields exist from the first Reload on; the constructor creates them before it.
         foreach (ObjectFieldViewModel field in Fields)
@@ -646,7 +688,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     internal void Relocalize()
     {
         RelocalizeFindings(_context.Localizer);
-        foreach (ObjectFieldViewModel field in Fields)
+        foreach (EditableFieldViewModel field in Editors)
         {
             field.Relocalize();
         }

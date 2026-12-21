@@ -286,7 +286,7 @@ public sealed class SaveStructureTests : IDisposable
 
     // The lines that are only before and only after, by the longest common subsequence. Lines are
     // compared with their endings, so that a changed ending counts as a changed line.
-    private static (List<string> Removed, List<string> Added) Differences(string before, string after)
+    internal static (List<string> Removed, List<string> Added) Differences(string before, string after)
     {
         string[] a = SplitKeepingEndings(before);
         string[] b = SplitKeepingEndings(after);

@@ -113,6 +113,10 @@ public sealed partial class DocumentViewModel : ObservableObject
             CommitOtherEditing = CommitBeforeOpeningAField,
             Allows = Allows,
             Structure = Run,
+            ObjectTypeChoices = ObjectTypeChoices,
+            DataTypeChoices = entry => ObjectRetyping.DataTypeChoices(entry.Model, entry.SubIndex),
+            ChangeObjectType = ChangeObjectType,
+            ChangeDataType = ChangeDataType,
         };
         _entryContext = context;
         _cardFields = new CardFields(() => Document.FileInfo, () => Document.DeviceInfo, document.Configuration is not null, History, localizer)

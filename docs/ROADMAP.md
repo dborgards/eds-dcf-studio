@@ -147,8 +147,8 @@ device type, object 1000h (`DeviceProfiles`).
 
 - [x] Edit object and sub-object attributes in place, with input that knows the data type —
       name, default value, limits, access type, PDO mapping and, in a DCF, the configured value,
-      in the details panel; opened XDD and XDC stay read-only. Other attributes of an object
-      (object type, data type, `ObjFlags`, denotation, …) are not editable yet
+      in the details panel; opened XDD and XDC stay read-only. Object type and data type came with
+      step 1.2; other attributes of an object (`ObjFlags`, denotation, …) are not editable yet
 - [x] Undo and redo for every change, unlimited within a session ([ADR 0016](decisions/0016-edit-history.md))
 - [x] Save and Save As; unsaved-changes indicator; never overwrite without a backup — Core
       writes through a temporary file and keeps the previous content as `<name>.bak`
@@ -200,7 +200,12 @@ device type, object 1000h (`DeviceProfiles`).
       sub-objects of an object stored with `CompactSubObj`
 - [ ] Change the object type and the data type of an object, and its remaining attributes
       (`ObjFlags`, denotation, …): sub-objects appear or go with the object type, and default
-      value and limits must fit the new data type
+      value and limits must fit the new data type. *Done:* the data type of a VAR, of the elements
+      of an ARRAY (all together) and of a sub-object of a RECORD; the object type between VAR,
+      ARRAY and RECORD; values the new data type does not take are removed
+      ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* the remaining
+      attributes; other object types (DOMAIN, DEFTYPE, …); objects stored with `CompactSubObj`;
+      ARRAY or RECORD with more than one element to VAR; the command palette
 - [ ] Guard rails: a change that would make the file invalid is shown as such before it is saved
 - [ ] Quick fixes from the Problems panel for findings with one obvious repair
 - [ ] Multi-select editing: set access type or PDO mapping for many objects at once

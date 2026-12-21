@@ -840,6 +840,14 @@
   <data name="Edit_Change" xml:space="preserve">
     <value>{1} の {0} を変更</value>
   </data>
+  <data name="Edit_ChangeDataType" xml:space="preserve">
+    <value>{0} のデータ型を変更</value>
+    <comment>Description of one edit in the undo history. {0} = address of the object (0x2000 or 0x1018:01).</comment>
+  </data>
+  <data name="Edit_ChangeObjectType" xml:space="preserve">
+    <value>{0} のオブジェクト型を変更</value>
+    <comment>Description of one edit in the undo history. {0} = index of the object, e.g. 0x2000.</comment>
+  </data>
   <data name="Edit_Begin" xml:space="preserve">
     <value>編集 (Enter または F2)</value>
   </data>
