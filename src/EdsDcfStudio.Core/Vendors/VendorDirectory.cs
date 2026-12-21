@@ -28,14 +28,14 @@ public sealed class VendorDirectory
 
     private static readonly Lazy<VendorDirectory> BundledList = new(ReadBundled);
 
-    private readonly Dictionary<uint, IReadOnlyList<VendorEntry>> _byId;
+    private readonly Dictionary<uint, List<VendorEntry>> _byId;
 
     private VendorDirectory(IEnumerable<VendorEntry> entries, DateOnly? asOf)
     {
         // The published list repeats some lines and gives a few IDs to two companies.
         _byId = entries
             .GroupBy(e => e.Id)
-            .ToDictionary(g => g.Key, g => (IReadOnlyList<VendorEntry>)[.. g.Distinct()]);
+            .ToDictionary(g => g.Key, g => g.Distinct().ToList());
         AsOf = asOf;
     }
 
@@ -55,7 +55,7 @@ public sealed class VendorDirectory
     public int Count => _byId.Count;
 
     /// <summary>The holders of a vendor-ID: usually one, none for an ID the list lacks.</summary>
-    public IReadOnlyList<VendorEntry> Find(uint id) => _byId.TryGetValue(id, out IReadOnlyList<VendorEntry>? found) ? found : [];
+    public IReadOnlyList<VendorEntry> Find(uint id) => _byId.TryGetValue(id, out List<VendorEntry>? found) ? found : [];
 
     /// <summary>
     /// Whether a vendor name written in a file can be taken for one of the holders: equal, or one
@@ -187,13 +187,9 @@ public sealed class VendorDirectory
             var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
             using var source = new StringReader(text);
             using var reader = XmlReader.Create(source, settings);
-            foreach (XElement element in XDocument.Load(reader).Descendants())
-            {
-                if (Entry(Text(element, IdNames), Text(element, CompanyNames), Text(element, DepartmentNames)) is { } entry)
-                {
-                    entries.Add(entry);
-                }
-            }
+            entries.AddRange(XDocument.Load(reader).Descendants()
+                .Select(e => Entry(Text(e, IdNames), Text(e, CompanyNames), Text(e, DepartmentNames)))
+                .OfType<VendorEntry>());
         }
         catch (XmlException)
         {
