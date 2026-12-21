@@ -201,6 +201,30 @@
   <data name="Problems_NoMatch" xml:space="preserve">
     <value>Nessun rilievo corrisponde al filtro.</value>
   </data>
+  <data name="Finding_Header" xml:space="preserve">
+    <value>Rilevamento</value>
+  </data>
+  <data name="Finding_Requirement" xml:space="preserve">
+    <value>Requisito</value>
+  </data>
+  <data name="Finding_Location" xml:space="preserve">
+    <value>Posizione</value>
+  </data>
+  <data name="Finding_Value" xml:space="preserve">
+    <value>Valore citato</value>
+  </data>
+  <data name="Finding_ShowInSource" xml:space="preserve">
+    <value>Mostra nel sorgente</value>
+  </data>
+  <data name="Finding_Copy" xml:space="preserve">
+    <value>Copia il rilevamento</value>
+  </data>
+  <data name="Finding_Close" xml:space="preserve">
+    <value>Chiudi il rilevamento</value>
+  </data>
+  <data name="Finding_Help" xml:space="preserve">
+    <value>Apri la guida di questa regola</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>Pronto</value>
   </data>

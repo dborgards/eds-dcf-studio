@@ -249,6 +249,38 @@
     <value>No finding matches the filter.</value>
     <comment>Shown in the problems panel when the filter hides every finding.</comment>
   </data>
+  <data name="Finding_Header" xml:space="preserve">
+    <value>Finding</value>
+    <comment>Heading of the finding card in the inspector.</comment>
+  </data>
+  <data name="Finding_Requirement" xml:space="preserve">
+    <value>Requirement</value>
+    <comment>Finding card: label of the row with the clause of the standard (e.g. CiA 306-1 Table 7) the rule comes from.</comment>
+  </data>
+  <data name="Finding_Location" xml:space="preserve">
+    <value>Location</value>
+    <comment>Finding card: label of the row with the object's address or the section and key, and the line.</comment>
+  </data>
+  <data name="Finding_Value" xml:space="preserve">
+    <value>Quoted value</value>
+    <comment>Finding card: label of the value from the file that the finding quotes.</comment>
+  </data>
+  <data name="Finding_ShowInSource" xml:space="preserve">
+    <value>Show in source</value>
+    <comment>Finding card: button that shows the file's text at the finding's line.</comment>
+  </data>
+  <data name="Finding_Copy" xml:space="preserve">
+    <value>Copy finding</value>
+    <comment>Finding card: tooltip of the button that copies the finding as text.</comment>
+  </data>
+  <data name="Finding_Close" xml:space="preserve">
+    <value>Close finding</value>
+    <comment>Finding card: tooltip of the button that closes the card.</comment>
+  </data>
+  <data name="Finding_Help" xml:space="preserve">
+    <value>Open help for this rule</value>
+    <comment>Finding card: link to the page that explains the rule.</comment>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>Ready</value>
     <comment>Status bar while no file is open.</comment>

@@ -384,6 +384,103 @@ public sealed class ProblemsPanelTests
         document.Problems.Count.Should().Be(document.VisibleIssues.Count + document.Problems.OfType<ProblemGroupViewModel>().Count());
     }
 
+    private static IniValidationIssue RawWithValue(int line, string code, string value)
+        => new(IniValidationSeverity.Error, code, "file.eds", line, "1018sub1", "DefaultValue", value, "raw message");
+
+    [Fact]
+    public async Task A_finding_with_a_catalogued_code_carries_its_rule_title_reference_and_value()
+    {
+        int line = LineOf(SourceMapLines(), "[1018sub1]") + 1;
+        (_, DocumentViewModel document, _, _) = await OpenAsync([], RawWithValue(line, "OBJ005", "300"));
+
+        ValidationIssueViewModel finding = document.Issues.Single();
+
+        finding.HasRule.Should().BeTrue();
+        finding.RuleTitle.Should().NotBeNullOrWhiteSpace();
+        finding.Rule!.Id.Should().Be("OBJ005");
+        finding.SpecReference.Should().Be(finding.Rule.SpecReference).And.NotBeNullOrWhiteSpace();
+        finding.HasSpecReference.Should().BeTrue();
+        finding.Value.Should().Be("300");
+        finding.HasValue.Should().BeTrue();
+        finding.HasHelp.Should().Be(finding.Rule.HelpUri is not null);
+    }
+
+    [Fact]
+    public async Task A_finding_without_a_known_rule_has_no_rule_details()
+    {
+        (_, DocumentViewModel document, _, _) = await OpenAsync([Model("FileInfo.FileName"), Model("FileInfo.Other", code: "NOT-A-RULE")]);
+
+        document.Issues.Should().OnlyContain(i => !i.HasRule && i.RuleTitle == null && !i.HasSpecReference && !i.HasHelp && !i.HasValue);
+    }
+
+    [Fact]
+    public async Task A_group_by_rule_names_the_rule_after_its_code()
+    {
+        (_, DocumentViewModel document, _, _) = await OpenAsync(
+            [Model("FileInfo.A", code: "OBJ005"), Model("FileInfo.B", code: "NOT-A-RULE")]);
+
+        document.Grouping = ProblemGrouping.Rule;
+
+        string title = EdsDcfStudio.Core.Validation.RuleCatalog.Find("OBJ005")!.Title;
+        Titles(document).Should().Equal("NOT-A-RULE", $"OBJ005  {title}");
+    }
+
+    [Fact]
+    public async Task Showing_a_finding_in_the_source_turns_the_source_on_and_reveals_its_line()
+    {
+        int line = LineOf(SourceMapLines(), "[1018sub1]") + 1;
+        (_, DocumentViewModel document, _, _) = await OpenAsync([], Raw(line, "1018sub1", "OBJ005", key: "DefaultValue"));
+        List<int> revealed = [];
+        document.SourceRevealRequested += (_, l) => revealed.Add(l);
+        document.ShowIssueInSourceCommand.CanExecute(null).Should().BeFalse("no finding is chosen");
+
+        document.SelectedIssue = document.Issues[0];
+        document.ShowSource.Should().BeFalse();
+        document.ShowIssueInSourceCommand.CanExecute(null).Should().BeTrue();
+        document.ShowIssueInSourceCommand.Execute(null);
+
+        document.ShowSource.Should().BeTrue();
+        document.Source!.SelectedLine!.Number.Should().Be(line);
+        revealed.Should().EndWith(line);
+    }
+
+    [Fact]
+    public async Task A_finding_without_a_line_cannot_be_shown_in_the_source()
+    {
+        (_, DocumentViewModel document, _, _) = await OpenAsync([Model("FileInfo.FileName")]);
+
+        document.SelectedIssue = document.Issues[0];
+
+        document.ShowIssueInSourceCommand.CanExecute(null).Should().BeFalse();
+        document.ShowSource.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Copying_a_finding_puts_code_location_line_message_and_reference_on_separate_lines()
+    {
+        int line = LineOf(SourceMapLines(), "[1018sub1]") + 1;
+        (Harness harness, DocumentViewModel document, _, _) = await OpenAsync([], RawWithValue(line, "OBJ005", "300"));
+        document.SelectedIssue = document.Issues[0];
+        string reference = document.SelectedIssue.SpecReference!;
+
+        await document.CopyIssueCommand.ExecuteAsync(null);
+
+        harness.Clipboard.Last.Should().Be(string.Join(Environment.NewLine, "OBJ005", "0x1018:01", $"Line {line}", "raw message", reference));
+    }
+
+    [Fact]
+    public async Task Dismissing_the_finding_clears_the_selection_and_keeps_the_object()
+    {
+        (_, DocumentViewModel document, _, _) = await OpenAsync([Model("ObjectDictionary.Objects[0x6040]")]);
+        document.SelectedIssue = document.Issues[0];
+
+        document.DismissIssueCommand.Execute(null);
+
+        document.SelectedIssue.Should().BeNull();
+        document.SelectedEntry!.FullAddress.Should().Be("0x6040");
+        document.CopyIssueCommand.CanExecute(null).Should().BeFalse();
+    }
+
     // The map of sample-device.eds, to find where a section starts.
     private static string[] SourceMapLines() => SourceMap.SplitLines(File.ReadAllText(Harness.TestFile("sample-device.eds")));
 }

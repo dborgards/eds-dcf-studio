@@ -201,6 +201,30 @@
   <data name="Problems_NoMatch" xml:space="preserve">
     <value>Ningún hallazgo coincide con el filtro.</value>
   </data>
+  <data name="Finding_Header" xml:space="preserve">
+    <value>Hallazgo</value>
+  </data>
+  <data name="Finding_Requirement" xml:space="preserve">
+    <value>Requisito</value>
+  </data>
+  <data name="Finding_Location" xml:space="preserve">
+    <value>Ubicación</value>
+  </data>
+  <data name="Finding_Value" xml:space="preserve">
+    <value>Valor citado</value>
+  </data>
+  <data name="Finding_ShowInSource" xml:space="preserve">
+    <value>Mostrar en el código fuente</value>
+  </data>
+  <data name="Finding_Copy" xml:space="preserve">
+    <value>Copiar hallazgo</value>
+  </data>
+  <data name="Finding_Close" xml:space="preserve">
+    <value>Cerrar hallazgo</value>
+  </data>
+  <data name="Finding_Help" xml:space="preserve">
+    <value>Abrir la ayuda de esta regla</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>Listo</value>
   </data>

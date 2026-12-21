@@ -321,6 +321,83 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Choosing_a_finding_brings_its_card_into_sight_in_a_scrolled_inspector()
+    {
+        string file = Path.Join(_settingsDirectory, "scrolled.eds");
+        Directory.CreateDirectory(_settingsDirectory);
+        string text = File.ReadAllText(TestFile("sample-device.eds")).ReplaceLineEndings("\n");
+        int cut = text.IndexOf("[1018sub0]", StringComparison.Ordinal);
+        File.WriteAllText(file, text[..cut] + text[text.IndexOf("[OptionalObjects]", StringComparison.Ordinal)..]);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.GoTo(0x1018, null);
+        ScrollViewer inspector = window.FindControl<ScrollViewer>("InspectorScroll")!;
+        inspector.Height = 60;
+        Dispatcher.UIThread.RunJobs();
+        inspector.Offset = new Vector(0, 40);
+        Dispatcher.UIThread.RunJobs();
+        inspector.Offset.Y.Should().BeGreaterThan(0, "the inspector has more than fits and is scrolled down");
+
+        document.SelectedIssue = document.VisibleIssues[0];
+        Dispatcher.UIThread.RunJobs();
+
+        inspector.Offset.Y.Should().Be(0, "the card is the first thing in the inspector");
+        window.FindControl<Control>("FindingCard")!.IsEffectivelyVisible.Should().BeTrue();
+
+        // Filtering or grouping around the finding that stays chosen is not a choice.
+        inspector.Offset = new Vector(0, 40);
+        Dispatcher.UIThread.RunJobs();
+        document.Grouping = ProblemGrouping.Rule;
+        document.ProblemFilterText = document.SelectedIssue!.Message[..3];
+        Dispatcher.UIThread.RunJobs();
+
+        document.SelectedIssue.Should().NotBeNull();
+        inspector.Offset.Y.Should().BeGreaterThan(0, "reading the details is not undone by a filter");
+
+        // Going to the same finding again brings the card back.
+        document.GoToSelectedIssue();
+        Dispatcher.UIThread.RunJobs();
+
+        inspector.Offset.Y.Should().Be(0);
+    }
+
+    [AvaloniaFact]
+    public async Task The_inspector_shows_a_card_for_the_chosen_finding_that_can_be_closed()
+    {
+        string file = Path.Join(_settingsDirectory, "card.eds");
+        Directory.CreateDirectory(_settingsDirectory);
+        string text = File.ReadAllText(TestFile("sample-device.eds")).ReplaceLineEndings("\n");
+        int cut = text.IndexOf("[1018sub0]", StringComparison.Ordinal);
+        File.WriteAllText(file, text[..cut] + text[text.IndexOf("[OptionalObjects]", StringComparison.Ordinal)..]);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        Control card = window.FindControl<Control>("FindingCard")!;
+        card.IsEffectivelyVisible.Should().BeFalse("no finding is chosen");
+
+        ValidationIssueViewModel finding = document.Issues.First(i => i.HasRule && i.HasLine);
+        document.SelectedIssue = finding;
+        Dispatcher.UIThread.RunJobs();
+
+        card.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<TextBlock>("FindingRuleTitle")!.Text.Should().Be(finding.RuleTitle);
+        window.FindControl<TextBlock>("FindingReference")!.IsEffectivelyVisible.Should().Be(finding.HasSpecReference);
+        Button show = window.FindControl<Button>("ShowInSourceButton")!;
+        show.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<Button>("CopyFindingButton")!.IsEffectivelyVisible.Should().BeTrue();
+
+        show.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        document.ShowSource.Should().BeTrue();
+
+        window.FindControl<Button>("CloseFindingButton")!.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        card.IsEffectivelyVisible.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
     public async Task F8_and_Shift_F8_go_to_the_object_of_the_next_and_previous_finding()
     {
         string file = Path.Join(_settingsDirectory, "findings.eds");

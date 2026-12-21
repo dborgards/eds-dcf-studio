@@ -201,6 +201,30 @@
   <data name="Problems_NoMatch" xml:space="preserve">
     <value>필터와 일치하는 항목이 없습니다.</value>
   </data>
+  <data name="Finding_Header" xml:space="preserve">
+    <value>발견 사항</value>
+  </data>
+  <data name="Finding_Requirement" xml:space="preserve">
+    <value>요구 사항</value>
+  </data>
+  <data name="Finding_Location" xml:space="preserve">
+    <value>위치</value>
+  </data>
+  <data name="Finding_Value" xml:space="preserve">
+    <value>인용된 값</value>
+  </data>
+  <data name="Finding_ShowInSource" xml:space="preserve">
+    <value>소스에서 보기</value>
+  </data>
+  <data name="Finding_Copy" xml:space="preserve">
+    <value>발견 사항 복사</value>
+  </data>
+  <data name="Finding_Close" xml:space="preserve">
+    <value>발견 사항 닫기</value>
+  </data>
+  <data name="Finding_Help" xml:space="preserve">
+    <value>이 규칙의 도움말 열기</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>준비</value>
   </data>
