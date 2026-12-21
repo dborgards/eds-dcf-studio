@@ -167,8 +167,9 @@ turns the order round on the second click; an arrow marks the sorted column. Tre
 the same entries and share the selection, so switching never loses the place.
 
 **Raw view.** A toggle above the object dictionary ("Source"; also in the macOS View menu and the
-command palette) shows the file's text in a pane to the right of the tree or table, with a splitter
-to size it. It is read-only: one row for each line, line numbers in a gutter, the monospaced face;
+command palette) shows the file's text. Beside the tree it takes the place of the file overview,
+which says the same thing in cards; beside the table it has a pane of its own to the right, with a
+splitter to size it. It is read-only: one row for each line, line numbers in a gutter, the monospaced face;
 long lines scroll sideways, and the gutter scrolls with them. It is off for each document that
 opens and is not kept between sessions. In an EDS or DCF the selected object's section (its header
 line to its last entry) is marked and brought into sight, and a click on a line selects the object

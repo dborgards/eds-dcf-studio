@@ -49,7 +49,7 @@ public sealed partial class MainWindow : Window
     private MainWindowViewModel? _observed;
     private DocumentViewModel? _observedDocument;
 
-    // The share of the width the source pane gets, as a star value next to the summary's 1*; it
+    // The share of the width the source pane gets beside the table, as a star value next to the table's 1*; it
     // keeps what the user dragged it to while the pane is hidden.
     private double _sourceShare = 0.9;
 
@@ -146,18 +146,19 @@ public sealed partial class MainWindow : Window
 
     private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(DocumentViewModel.ShowSource))
+        if (e.PropertyName is nameof(DocumentViewModel.ShowSource) or nameof(DocumentViewModel.IsTableView))
         {
             UpdateSourceColumn();
         }
     }
 
-    // The source pane sits in a column of its own: none while it is hidden, a share of the width
-    // beside the device summary while it is shown. Hiding it remembers the share it was given.
+    // Beside the tree the source stands where the file overview was and needs no column. Beside
+    // the table it sits in a column of its own: none while it is hidden, a share of the width
+    // while it is shown. Hiding it remembers the share it was given.
     private void UpdateSourceColumn()
     {
         ColumnDefinition column = DocumentGrid.ColumnDefinitions[4];
-        bool show = ViewModel is { ShowDocument: true, ActiveDocument.ShowSource: true };
+        bool show = ViewModel is { ShowDocument: true, ActiveDocument.SourceBesideTable: true };
         bool shown = column.Width.Value > 0;
 
         if (show && !shown)
@@ -168,7 +169,7 @@ public sealed partial class MainWindow : Window
         else if (!show && shown)
         {
             // Dragging a splitter leaves the columns with whatever lengths it chose (stars or
-            // pixels); what is remembered is the proportion the user saw, and the summary goes
+            // pixels); what is remembered is the proportion the user saw, and the centre goes
             // back to taking the room that is left.
             ColumnDefinition summary = DocumentGrid.ColumnDefinitions[2];
             if (column.ActualWidth > 0 && summary.ActualWidth > 0)

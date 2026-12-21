@@ -92,7 +92,22 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// document, off when the document opens, and not kept between sessions.
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowOverview))]
+    [NotifyPropertyChangedFor(nameof(SourceReplacesOverview))]
+    [NotifyPropertyChangedFor(nameof(SourceBesideTable))]
     public partial bool ShowSource { get; set; }
+
+    /// <summary>
+    /// <see langword="true"/> while the file overview has the centre: the tree is in front and the
+    /// source is off. The source says what the overview says, so the two are never shown together.
+    /// </summary>
+    public bool ShowOverview => !IsTableView && !ShowSource;
+
+    /// <summary><see langword="true"/> while the source stands where the file overview was, beside the tree.</summary>
+    public bool SourceReplacesOverview => !IsTableView && ShowSource;
+
+    /// <summary><see langword="true"/> while the source has a pane of its own, to the right of the table.</summary>
+    public bool SourceBesideTable => IsTableView && ShowSource;
 
     /// <summary>
     /// The text of the file and its findings; <see langword="null"/> until the source was shown
@@ -109,6 +124,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsTreeView))]
+    [NotifyPropertyChangedFor(nameof(ShowOverview))]
+    [NotifyPropertyChangedFor(nameof(SourceReplacesOverview))]
+    [NotifyPropertyChangedFor(nameof(SourceBesideTable))]
     public partial bool IsTableView { get; set; }
 
     /// <summary>The opposite of <see cref="IsTableView"/>, for the control that switches between the two.</summary>

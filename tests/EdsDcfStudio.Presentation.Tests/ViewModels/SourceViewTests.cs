@@ -31,6 +31,36 @@ public sealed class SourceViewTests
     }
 
     [Fact]
+    public async Task The_source_and_the_file_overview_are_never_shown_together()
+    {
+        Harness harness = await OpenAsync();
+        DocumentViewModel document = harness.Document;
+        List<string?> changed = [];
+        document.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        (document.ShowOverview, document.SourceReplacesOverview, document.SourceBesideTable)
+            .Should().Be((true, false, false));
+
+        document.ShowSource = true;
+
+        (document.ShowOverview, document.SourceReplacesOverview, document.SourceBesideTable)
+            .Should().Be((false, true, false));
+        changed.Should().Contain([nameof(DocumentViewModel.ShowOverview), nameof(DocumentViewModel.SourceReplacesOverview)]);
+
+        changed.Clear();
+        document.IsTableView = true;
+
+        (document.ShowOverview, document.SourceReplacesOverview, document.SourceBesideTable)
+            .Should().Be((false, false, true));
+        changed.Should().Contain([nameof(DocumentViewModel.SourceReplacesOverview), nameof(DocumentViewModel.SourceBesideTable)]);
+
+        document.ShowSource = false;
+
+        (document.ShowOverview, document.SourceReplacesOverview, document.SourceBesideTable)
+            .Should().Be((false, false, false));
+    }
+
+    [Fact]
     public async Task The_source_is_off_when_a_document_opens_and_is_built_when_it_is_first_shown()
     {
         Harness harness = await OpenAsync();
