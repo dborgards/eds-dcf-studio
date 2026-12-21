@@ -17,6 +17,7 @@ public sealed partial class RuleChangeViewModel : ObservableObject
 
         Change = change;
         SettingText = string.Empty;
+        DisplayTitle = string.Empty;
         Relocalize(localizer);
     }
 
@@ -29,6 +30,10 @@ public sealed partial class RuleChangeViewModel : ObservableObject
     /// <summary>The title of the rule from EdsDcfNet's catalogue (English); empty when the catalogue does not know it.</summary>
     public string RuleTitle => RuleCatalog.Find(Change.Code)?.Title ?? string.Empty;
 
+    /// <summary>The studio's plain title of the rule in the current UI language; the catalogue's title when the studio has none.</summary>
+    [ObservableProperty]
+    public partial string DisplayTitle { get; private set; }
+
     /// <summary><see langword="true"/> when the rule is turned off.</summary>
     public bool IsOff => Change.IsOff;
 
@@ -37,12 +42,15 @@ public sealed partial class RuleChangeViewModel : ObservableObject
     public partial string SettingText { get; private set; }
 
     internal void Relocalize(ILocalizer localizer)
-        => SettingText = localizer[Change.Severity switch
+    {
+        SettingText = localizer[Change.Severity switch
         {
             null => "Rules_SettingOff",
             EdsDcfNet.Validation.IniValidationSeverity.Error => "Rules_SettingError",
             _ => "Rules_SettingWarning",
         }];
+        DisplayTitle = localizer.FindRuleText(Change.Code)?.Title ?? RuleTitle;
+    }
 }
 
 /// <summary>

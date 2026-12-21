@@ -464,16 +464,31 @@ public sealed class ProblemsPanelTests
     }
 
     [Fact]
-    public async Task Copying_a_finding_puts_code_location_line_message_and_reference_on_separate_lines()
+    public async Task Copying_a_finding_puts_the_plain_texts_then_code_location_line_message_and_reference_on_separate_lines()
     {
         int line = LineOf(SourceMapLines(), "[1018sub1]") + 1;
         (Harness harness, DocumentViewModel document, _, _) = await OpenAsync([], RawWithValue(line, "OBJ005", "300"));
         document.SelectedIssue = document.Issues[0];
-        string reference = document.SelectedIssue.SpecReference!;
+        ValidationIssueViewModel finding = document.SelectedIssue;
+        finding.HasPlainText.Should().BeTrue();
+        string reference = finding.SpecReference!;
 
         await document.CopyIssueCommand.ExecuteAsync(null);
 
-        harness.Clipboard.Last.Should().Be(string.Join(Environment.NewLine, "OBJ005", "0x1018:01", $"Line {line}", "raw message", reference));
+        harness.Clipboard.Last.Should().Be(string.Join(
+            Environment.NewLine, finding.PlainTitle, finding.Explanation, finding.Action, "OBJ005", "0x1018:01", $"Line {line}", "raw message", reference));
+    }
+
+    [Fact]
+    public async Task Copying_a_finding_without_plain_text_puts_code_location_line_message_and_reference_on_separate_lines()
+    {
+        int line = LineOf(SourceMapLines(), "[1018sub1]") + 1;
+        (Harness harness, DocumentViewModel document, _, _) = await OpenAsync([], RawWithValue(line, "NOPE999", "300"));
+        document.SelectedIssue = document.Issues[0];
+
+        await document.CopyIssueCommand.ExecuteAsync(null);
+
+        harness.Clipboard.Last.Should().Be(string.Join(Environment.NewLine, "NOPE999", "0x1018:01", $"Line {line}", "raw message"));
     }
 
     [Fact]

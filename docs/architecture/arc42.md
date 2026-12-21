@@ -484,6 +484,7 @@ of the test suite before the first feature that writes an opened file ships. Unt
 | [0011](../decisions/0011-one-active-view.md) | One active view (documents or folder validation) instead of parallel page flags; the activity rail switches it |
 | [0012](../decisions/0012-rule-configuration-from-the-library.md) | The per-project rule configuration comes from EdsDcfNet's own reader; the application adds no parser or glob matcher |
 | [0013](../decisions/0013-store-package-version.md) | The first release is 1.0.0; the Microsoft Store package carries the application's version, computed in one function |
+| [0014](../decisions/0014-plain-language-rule-texts.md) | Plain-language texts for findings live in the studio, per rule code, in their own resource family; fallback to the catalogue's title and the raw message; a tripwire test against the catalogue |
 
 ---
 

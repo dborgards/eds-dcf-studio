@@ -124,6 +124,44 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
     /// <summary>The rule's title, in the library's English; <see langword="null"/> when the rule is unknown.</summary>
     public string? RuleTitle => Rule?.Title;
 
+    /// <summary>The studio's plain-language title of the rule; <see langword="null"/> when the studio has no text for the code. Rendered again when the language changes.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPlainText), nameof(DisplayTitle))]
+    public partial string? PlainTitle { get; private set; }
+
+    /// <summary>The studio's explanation of the finding; <see langword="null"/> without plain text.</summary>
+    [ObservableProperty]
+    public partial string? Explanation { get; private set; }
+
+    /// <summary>What the user can do about the finding; <see langword="null"/> without plain text.</summary>
+    [ObservableProperty]
+    public partial string? Action { get; private set; }
+
+    /// <summary><see langword="true"/> when the studio has plain-language texts for the rule code.</summary>
+    public bool HasPlainText => PlainTitle is not null;
+
+    /// <summary>The plain title when there is one, else the catalogue's title; <see langword="null"/> when there is neither.</summary>
+    public string? DisplayTitle => PlainTitle ?? RuleTitle;
+
+    /// <summary>
+    /// Whether the technical details of the card are open. Without plain text they start open, so
+    /// nothing is hidden; once the user has toggled them, their choice stays.
+    /// </summary>
+    public bool DetailsExpanded
+    {
+        get => _detailsExpanded ?? !HasPlainText;
+        set
+        {
+            if (_detailsExpanded != value)
+            {
+                _detailsExpanded = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    private bool? _detailsExpanded;
+
     /// <summary>The clause of the standard the rule comes from (<c>CiA 306-1 Table 7</c>); <see langword="null"/> when the rule has none.</summary>
     public string? SpecReference => string.IsNullOrWhiteSpace(Rule?.SpecReference) ? null : Rule.SpecReference;
 
@@ -172,12 +210,13 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
 
     /// <summary>
     /// The finding as plain text for the clipboard, one fact on each line: the code, the location,
-    /// the line, the message and the reference. Lines of facts the finding lacks are left out.
+    /// the line, the message and the reference; with the plain title, explanation and advice first
+    /// when the studio has them. Lines of facts the finding lacks are left out.
     /// </summary>
     public string ToClipboardText()
         => string.Join(
             Environment.NewLine,
-            new[] { Code, Location, string.IsNullOrEmpty(LineText) ? null : LineText, Message, SpecReference }
+            new[] { PlainTitle, Explanation, Action, Code, Location, string.IsNullOrEmpty(LineText) ? null : LineText, Message, SpecReference }
                 .Where(part => !string.IsNullOrEmpty(part)));
 
     /// <summary>The finding as the plain, language-neutral line of a report.</summary>
@@ -188,6 +227,11 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
 
     internal void Relocalize(ILocalizer localizer)
     {
+        RuleText? text = localizer.FindRuleText(Code);
+        PlainTitle = text?.Title;
+        Explanation = text?.Explanation;
+        Action = text?.Action;
+        OnPropertyChanged(nameof(DetailsExpanded));
         LineText = Line is { } line ? localizer.Format("Problems_Line", line) : string.Empty;
         OriginText = Origin switch
         {

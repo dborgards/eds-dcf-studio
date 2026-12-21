@@ -363,6 +363,65 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_finding_card_leads_with_the_plain_texts_and_keeps_the_technical_facts_in_closed_details()
+    {
+        string file = Path.Join(_settingsDirectory, "plain.eds");
+        Directory.CreateDirectory(_settingsDirectory);
+        string text = File.ReadAllText(TestFile("sample-device.eds")).ReplaceLineEndings("\n");
+        int cut = text.IndexOf("[1018sub0]", StringComparison.Ordinal);
+        File.WriteAllText(file, text[..cut] + text[text.IndexOf("[OptionalObjects]", StringComparison.Ordinal)..]);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+        DocumentViewModel document = viewModel.ActiveDocument!;
+
+        ValidationIssueViewModel finding = document.Issues.First(i => i.HasPlainText);
+        document.SelectedIssue = finding;
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<TextBlock>("FindingPlainTitle")!.Text.Should().Be(finding.PlainTitle);
+        window.FindControl<TextBlock>("FindingExplanation")!.Text.Should().Be(finding.Explanation);
+        window.FindControl<TextBlock>("FindingAction")!.Text.Should().Be(finding.Action);
+        window.FindControl<TextBlock>("FindingPlainTitle")!.IsEffectivelyVisible.Should().BeTrue();
+        Expander details = window.FindControl<Expander>("FindingDetails")!;
+        details.IsExpanded.Should().BeFalse("the plain text comes first and the technical facts are one step behind");
+        window.FindControl<Button>("CopyFindingButton")!.IsEffectivelyVisible.Should().BeTrue("the buttons stay outside the details");
+
+        details.IsExpanded = true;
+        Dispatcher.UIThread.RunJobs();
+
+        TextBlock message = window.FindControl<TextBlock>("FindingMessage")!;
+        message.Text.Should().Be(finding.Message);
+        message.IsEffectivelyVisible.Should().BeTrue();
+        message.GetVisualAncestors().Should().Contain(details, "the raw message is part of the details");
+        window.FindControl<TextBlock>("FindingRuleCode")!.Text.Should().Be(finding.Code);
+    }
+
+    [AvaloniaFact]
+    public async Task A_finding_without_plain_text_shows_its_details_open()
+    {
+        string file = Path.Join(_settingsDirectory, "raw.eds");
+        Directory.CreateDirectory(_settingsDirectory);
+        File.WriteAllText(file, File.ReadAllText(TestFile("sample-device.eds")));
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+        DocumentViewModel document = viewModel.ActiveDocument!;
+
+        document.SelectedIssue = new ValidationIssueViewModel(
+            new EdsDcfNet.Validation.ValidationIssue("FileInfo.FileName", "A message of a rule the studio has no text for", "NOPE999", EdsDcfNet.Validation.ValidationSeverity.Error));
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<Control>("FindingCard")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<Control>("FindingPlainTitle")!.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<Expander>("FindingDetails")!.IsExpanded.Should().BeTrue();
+        TextBlock message = window.FindControl<TextBlock>("FindingMessage")!;
+        message.IsEffectivelyVisible.Should().BeTrue();
+        message.Text.Should().Be("A message of a rule the studio has no text for");
+        window.FindControl<TextBlock>("FindingRuleCode")!.Text.Should().Be("NOPE999");
+    }
+
+    [AvaloniaFact]
     public async Task The_inspector_shows_a_card_for_the_chosen_finding_that_can_be_closed()
     {
         string file = Path.Join(_settingsDirectory, "card.eds");
