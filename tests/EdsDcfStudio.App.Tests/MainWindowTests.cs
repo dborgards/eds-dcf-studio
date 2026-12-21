@@ -321,6 +321,32 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Choosing_a_finding_brings_its_card_into_sight_in_a_scrolled_inspector()
+    {
+        string file = Path.Join(_settingsDirectory, "scrolled.eds");
+        Directory.CreateDirectory(_settingsDirectory);
+        string text = File.ReadAllText(TestFile("sample-device.eds")).ReplaceLineEndings("\n");
+        int cut = text.IndexOf("[1018sub0]", StringComparison.Ordinal);
+        File.WriteAllText(file, text[..cut] + text[text.IndexOf("[OptionalObjects]", StringComparison.Ordinal)..]);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.GoTo(0x1018, null);
+        ScrollViewer inspector = window.FindControl<ScrollViewer>("InspectorScroll")!;
+        inspector.Height = 60;
+        Dispatcher.UIThread.RunJobs();
+        inspector.Offset = new Vector(0, 40);
+        Dispatcher.UIThread.RunJobs();
+        inspector.Offset.Y.Should().BeGreaterThan(0, "the inspector has more than fits and is scrolled down");
+
+        document.SelectedIssue = document.VisibleIssues[0];
+        Dispatcher.UIThread.RunJobs();
+
+        inspector.Offset.Y.Should().Be(0, "the card is the first thing in the inspector");
+        window.FindControl<Control>("FindingCard")!.IsEffectivelyVisible.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
     public async Task The_inspector_shows_a_card_for_the_chosen_finding_that_can_be_closed()
     {
         string file = Path.Join(_settingsDirectory, "card.eds");

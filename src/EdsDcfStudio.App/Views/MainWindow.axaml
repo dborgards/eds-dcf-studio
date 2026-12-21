@@ -711,7 +711,7 @@
         <Border Grid.Column="6" Grid.RowSpan="2" Name="Inspector" Classes="panel" BorderThickness="1,0,0,0">
           <DockPanel>
             <TextBlock DockPanel.Dock="Top" Classes="heading" Margin="18,16,16,8" Text="{l:Tr Inspector_Header}" />
-            <ScrollViewer>
+            <ScrollViewer Name="InspectorScroll">
               <StackPanel Margin="18,6,16,16" Spacing="14">
 
               <!-- The finding chosen in the problems panel: the rule, the clause it comes from, the line. -->

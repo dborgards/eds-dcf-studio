@@ -150,6 +150,12 @@ public sealed partial class MainWindow : Window
         {
             UpdateSourceColumn();
         }
+        else if (e.PropertyName == nameof(DocumentViewModel.SelectedIssue) && _observedDocument?.SelectedIssue is not null)
+        {
+            // The card of the chosen finding is the first thing in the inspector; an inspector
+            // that was scrolled down would keep it out of sight.
+            InspectorScroll.Offset = default;
+        }
     }
 
     // Beside the tree the source stands where the file overview was and needs no column. Beside
