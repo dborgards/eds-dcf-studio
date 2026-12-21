@@ -28,6 +28,36 @@ public sealed class SettingsViewModelTests
     }
 
     [Fact]
+    public void Folding_the_problems_panel_is_stored_and_keeps_what_others_stored()
+    {
+        var harness = new Harness(stored: new AppSettings { Language = "de" });
+        harness.Store.Save(harness.Store.Current with { RecentFiles = ["a.eds"] });
+        int saves = harness.Store.Saves;
+
+        harness.Settings.ToggleProblemsCommand.Execute(null);
+
+        harness.Settings.ProblemsCollapsed.Should().BeTrue();
+        harness.Store.Current.ProblemsCollapsed.Should().BeTrue();
+        harness.Store.Current.RecentFiles.Should().Equal("a.eds");
+        harness.Store.Current.Language.Should().Be("de");
+        harness.Store.Saves.Should().Be(saves + 1);
+
+        harness.Settings.ToggleProblemsCommand.Execute(null);
+
+        harness.Settings.ProblemsCollapsed.Should().BeFalse();
+        harness.Store.Current.ProblemsCollapsed.Should().BeFalse();
+    }
+
+    [Fact]
+    public void A_folded_problems_panel_is_folded_again_at_start_up()
+    {
+        var harness = new Harness(stored: new AppSettings { ProblemsCollapsed = true });
+
+        harness.Settings.ProblemsCollapsed.Should().BeTrue();
+        harness.Store.Saves.Should().Be(0, "nothing was changed, so nothing is written");
+    }
+
+    [Fact]
     public void Choosing_a_language_switches_immediately_and_is_stored()
     {
         var harness = new Harness();

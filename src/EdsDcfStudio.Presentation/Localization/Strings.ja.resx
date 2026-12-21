@@ -264,7 +264,10 @@
     <value>新規作成…</value>
   </data>
   <data name="Action_Save" xml:space="preserve">
-    <value>保存…</value>
+    <value>保存</value>
+  </data>
+  <data name="Action_SaveAs" xml:space="preserve">
+    <value>名前を付けて保存…</value>
   </data>
   <data name="Action_About" xml:space="preserve">
     <value>バージョン情報</value>
@@ -319,6 +322,10 @@
   </data>
   <data name="Status_Saved" xml:space="preserve">
     <value>{0} を保存しました</value>
+  </data>
+  <data name="Status_SaveAsKeepsFormat" xml:space="preserve">
+    <value>保存されませんでした: ファイルの形式は変わらないため、名前の末尾は {0} にしてください。</value>
+    <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>前回のセッションの {0} 個のファイルを開けませんでした。</value>
@@ -387,7 +394,7 @@
     <value>保存せずに閉じますか？</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} はまだ保存されていません。今閉じると失われます。</value>
+    <value>{0} には保存されていない変更があります。今閉じると失われます。</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>保存せずに閉じる</value>
@@ -556,6 +563,12 @@
   </data>
   <data name="Problems_ValidationOptions" xml:space="preserve">
     <value>検証オプション</value>
+  </data>
+  <data name="Problems_Collapse" xml:space="preserve">
+    <value>検出項目の一覧を折りたたむ</value>
+  </data>
+  <data name="Problems_Expand" xml:space="preserve">
+    <value>検出項目の一覧を展開する</value>
   </data>
   <data name="Problems_OptionsHeader" xml:space="preserve">
     <value>検証</value>
@@ -784,5 +797,68 @@
   </data>
   <data name="Folder_RulesInvalid" xml:space="preserve">
     <value>プロジェクト設定 {0} は使用できず、無視されました (影響を受けたファイル数: {1})。理由: {2}</value>
+  </data>
+  <data name="Action_Undo" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="Action_Redo" xml:space="preserve">
+    <value>やり直し</value>
+  </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>値を編集</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="Edit_UndoWith" xml:space="preserve">
+    <value>元に戻す: {0}</value>
+  </data>
+  <data name="Edit_RedoWith" xml:space="preserve">
+    <value>やり直し: {0}</value>
+  </data>
+  <data name="Edit_Change" xml:space="preserve">
+    <value>{1} の {0} を変更</value>
+  </data>
+  <data name="Edit_Begin" xml:space="preserve">
+    <value>編集 (Enter または F2)</value>
+  </data>
+  <data name="Edit_Hint" xml:space="preserve">
+    <value>Enter で確定、Esc で取り消し</value>
+  </data>
+  <data name="Edit_Error_NotInteger" xml:space="preserve">
+    <value>整数を入力してください。10 進数、0x 付きの 16 進数、先頭が 0 の 8 進数、または $NODEID で始まる式が使えます。</value>
+  </data>
+  <data name="Edit_Error_NotReal" xml:space="preserve">
+    <value>数値を入力してください (例: 1.5、-0.25、1e3)。</value>
+  </data>
+  <data name="Edit_Error_OutOfRange" xml:space="preserve">
+    <value>値がデータ型の範囲外です。使用可能: {0}。</value>
+  </data>
+  <data name="Edit_Error_SingleLine" xml:space="preserve">
+    <value>値は 1 行で入力してください。</value>
+  </data>
+  <data name="Edit_Error_NameRequired" xml:space="preserve">
+    <value>名前を空にすることはできません。</value>
+  </data>
+  <data name="Edit_Error_FileNumber" xml:space="preserve">
+    <value>0 から 255 までの整数を入力してください。</value>
+  </data>
+  <data name="Edit_Error_Unsigned" xml:space="preserve">
+    <value>{0} の範囲の整数を、先頭に 0 を付けずに入力してください。</value>
+  </data>
+  <data name="Edit_Error_UnsignedHex" xml:space="preserve">
+    <value>{0} の範囲の整数を入力してください。10 進数（先頭の 0 なし）または 0x を付けた 16 進数で入力します。</value>
+  </data>
+  <data name="Detail_ReadOnly" xml:space="preserve">
+    <value>XDD / XDC ファイルはまだ上書き保存できないため、読み取り専用で表示されます。</value>
+  </data>
+  <data name="Document_Modified" xml:space="preserve">
+    <value>未保存の変更</value>
+  </data>
+  <data name="Status_Error_UnencodableText" xml:space="preserve">
+    <value>{0} は保存されませんでした。ファイルの文字セットで保存できない文字が含まれています。{1}</value>
+  </data>
+  <data name="Source_Stale" xml:space="preserve">
+    <value>保存済みのファイルを表示しています。変更は保存後に反映されます。</value>
   </data>
 </root>

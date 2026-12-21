@@ -21,3 +21,8 @@
 *.dll       binary
 *.ttf       binary
 *.otf       binary
+
+# The round-trip corpus is compared byte for byte; Git must not touch line endings or encodings.
+# Everything in it is binary except its README.
+tests/EdsDcfStudio.Core.Tests/TestData/roundtrip/*           -text -diff
+tests/EdsDcfStudio.Core.Tests/TestData/roundtrip/README.md   text

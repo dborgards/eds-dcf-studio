@@ -58,9 +58,12 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
     /// <summary>Runs while the save dialog is "open", for what the user does in the meantime.</summary>
     public Action? WhilePickingSaveLocation { get; set; }
 
-    public Task<string?> PickSaveLocationAsync(string suggestedFileName)
+    public DeviceDescriptionFormat? SuggestedFormat { get; private set; }
+
+    public Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null)
     {
         SuggestedFileName = suggestedFileName;
+        SuggestedFormat = format;
         WhilePickingSaveLocation?.Invoke();
         return Task.FromResult(savePath);
     }
@@ -92,6 +95,18 @@ internal sealed class FakeClipboard : IClipboardService
         Copied.Add(text);
         return Task.CompletedTask;
     }
+}
+
+/// <summary>A clock that stands at a time no test file states, so that a save's stamp is recognisable.</summary>
+internal sealed class FrozenTime : TimeProvider
+{
+    public const string DateLine = "ModificationDate=03-04-2027";
+
+    public const string TimeLine = "ModificationTime=03:06PM";
+
+    public override DateTimeOffset GetUtcNow() => new(2027, 3, 4, 15, 6, 0, TimeSpan.Zero);
+
+    public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
 }
 
 /// <summary>Builds view models on real services, with the platform-bound ones replaced.</summary>
@@ -176,4 +191,68 @@ internal sealed class HookedDocuments(Func<int, string, CancellationToken, Task>
 
     public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null)
         => _inner.ValidateSource(document, sourceText, options);
+}
+
+/// <summary>
+/// The real document service with hooks at the points a test must control: before a save (a gate,
+/// or a failure) and how often the model was validated.
+/// </summary>
+internal sealed class ScriptedDocuments : IDeviceDocumentService
+{
+    private readonly DeviceDocumentService _inner = new();
+
+    public int Validations { get; private set; }
+
+    public int Saves { get; private set; }
+
+    /// <summary>Runs before the real save; may wait, or throw what the test wants the save to fail with.</summary>
+    public Func<DeviceDocument, string, Task>? BeforeSave { get; set; }
+
+    public Task<DeviceDocument> OpenAsync(string filePath, CancellationToken cancellationToken = default) => _inner.OpenAsync(filePath, cancellationToken);
+
+    public DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options) => _inner.CreateFromTemplate(template, options);
+
+    public async Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default)
+    {
+        Saves++;
+        if (BeforeSave is not null)
+        {
+            await BeforeSave(document, filePath);
+        }
+
+        return await _inner.SaveAsync(document, filePath, cancellationToken);
+    }
+
+    public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document)
+    {
+        Validations++;
+        return _inner.Validate(document);
+    }
+
+    public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
+
+    public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null)
+        => _inner.ValidateSource(document, sourceText, options);
+}
+
+/// <summary>A folder of copies of the test files, removed with the test.</summary>
+internal sealed class TempFiles : IDisposable
+{
+    public TempFiles()
+    {
+        Directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(Directory);
+    }
+
+    public string Directory { get; }
+
+    /// <summary>Copies a test file (<c>sample-device.eds</c>, <c>roundtrip/crlf.eds</c>) here and returns the copy's path.</summary>
+    public string Copy(string testFile)
+    {
+        string target = Path.Join(Directory, Path.GetFileName(testFile));
+        File.Copy(Harness.TestFile(testFile), target, overwrite: true);
+        return target;
+    }
+
+    public void Dispose() => System.IO.Directory.Delete(Directory, recursive: true);
 }

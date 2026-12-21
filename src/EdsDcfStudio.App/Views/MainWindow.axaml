@@ -92,13 +92,22 @@
               <TextBlock Name="OpenButtonText" Text="{l:Tr Action_Open}" />
             </StackPanel>
           </Button>
-          <!-- Only a new document can be saved for now; the button appears with one. -->
+          <!-- A new document, or an opened EDS or DCF with changes, can be saved; the button appears with one. -->
           <Button Name="SaveButton" Classes="command accent" Command="{Binding SaveCommand}"
                   IsVisible="{Binding CanSave}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:StrokeIcon Data="{StaticResource Icon.Save}" />
               <TextBlock Text="{l:Tr Action_Save}" />
             </StackPanel>
+          </Button>
+          <!-- Undo and redo of the document in front, icon only; the tooltip names the change. -->
+          <Button Name="UndoButton" Classes="tool" Command="{Binding UndoCommand}" IsVisible="{Binding ShowDocument}"
+                  ToolTip.Tip="{Binding UndoText}" AutomationProperties.Name="{l:Tr Action_Undo}">
+            <c:StrokeIcon Data="{StaticResource Icon.Undo}" />
+          </Button>
+          <Button Name="RedoButton" Classes="tool" Command="{Binding RedoCommand}" IsVisible="{Binding ShowDocument}"
+                  ToolTip.Tip="{Binding RedoText}" AutomationProperties.Name="{l:Tr Action_Redo}">
+            <c:StrokeIcon Data="{StaticResource Icon.Redo}" />
           </Button>
           <Button Name="ValidateButton" Classes="command quiet" Command="{Binding ValidateCommand}"
                   IsVisible="{Binding ShowDocument}">
@@ -235,6 +244,9 @@
               <TextBlock VerticalAlignment="Center" Text="{Binding Title}" />
               <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}"
                        IsVisible="{Binding IsNew}" ToolTip.Tip="{l:Tr Document_Unsaved}" />
+              <!-- A file that was opened or saved and has changed since. -->
+              <Ellipse Name="ModifiedDot" Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}"
+                       IsVisible="{Binding ShowModifiedMark}" ToolTip.Tip="{l:Tr Document_Modified}" />
               <Button Classes="tabclose" ToolTip.Tip="{l:Tr Tab_Close}" AutomationProperties.Name="{l:Tr Tab_Close}"
                       Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseDocumentCommand}"
                       CommandParameter="{Binding}">
@@ -563,8 +575,8 @@
               <StackPanel Spacing="14">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                   <StackPanel Spacing="2">
-                    <SelectableTextBlock Classes="value" FontSize="20" FontWeight="SemiBold" Text="{Binding Document.DeviceInfo.ProductName}" />
-                    <SelectableTextBlock Classes="value" Foreground="{DynamicResource StudioMutedBrush}" Text="{Binding Document.DeviceInfo.VendorName}" />
+                    <views:FieldView Name="ProductNameField" Classes="title" DataContext="{Binding ProductNameField}" />
+                    <views:FieldView Name="VendorNameField" Classes="subtitle text" DataContext="{Binding VendorNameField}" />
                   </StackPanel>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
                     <Border Name="UnsavedBadge" Classes="chip warning" IsVisible="{Binding IsNew}">
@@ -580,12 +592,12 @@
                   <Grid ColumnSpacing="20">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_Revision}" />
-                    <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Document.DeviceInfo.RevisionNumber, StringFormat='0x{0:X8}'}" />
+                    <views:FieldView Name="RevisionNumberField" Grid.Column="1" DataContext="{Binding RevisionNumberField}" />
                   </Grid>
                   <Grid ColumnSpacing="20">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_OrderCode}" />
-                    <SelectableTextBlock Grid.Column="1" Classes="value" Text="{Binding Document.DeviceInfo.OrderCode}" />
+                    <views:FieldView Name="OrderCodeField" Classes="text" Grid.Column="1" DataContext="{Binding OrderCodeField}" />
                   </Grid>
                   <!-- Only DCF and XDC files describe a configured node. -->
                   <Grid ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -626,12 +638,42 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FileRowViewModel">
-                            <Grid ColumnSpacing="20">
+                            <Grid ColumnSpacing="20" IsVisible="{Binding IsVisible}">
                               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                               <TextBlock Classes="label" Classes.mono="{Binding IsKeyword}" Text="{Binding Label}" />
                               <SelectableTextBlock Grid.Column="1" Classes="value" Classes.mono="{Binding IsProtocolValue}"
-                                                   TextWrapping="Wrap" Text="{Binding Value}" IsVisible="{Binding HasValue}" />
-                              <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" IsVisible="{Binding HasChips}">
+                                                   TextWrapping="Wrap" Text="{Binding Value}" IsVisible="{Binding ShowText}" />
+                              <!-- The editor exists only for a row that has one. -->
+                              <ContentControl Grid.Column="1" Content="{Binding Field}" IsVisible="{Binding HasField}">
+                                <ContentControl.ContentTemplate>
+                                  <DataTemplate x:DataType="vm:SectionFieldViewModel">
+                                    <views:FieldView Classes.text="{Binding IsFreeText}" />
+                                  </DataTemplate>
+                                </ContentControl.ContentTemplate>
+                              </ContentControl>
+                              <!-- A yes-or-no entry and the bit rates of a document that can be edited: applied at once. -->
+                              <ContentControl Grid.Column="1" Content="{Binding Toggle}" IsVisible="{Binding HasToggle}">
+                                <ContentControl.ContentTemplate>
+                                  <DataTemplate x:DataType="vm:DeviceToggleViewModel">
+                                    <CheckBox MinHeight="0" IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanEdit}"
+                                              AutomationProperties.Name="{Binding Label}" />
+                                  </DataTemplate>
+                                </ContentControl.ContentTemplate>
+                              </ContentControl>
+                              <ItemsControl Grid.Column="1" ItemsSource="{Binding Toggles}" IsVisible="{Binding HasToggles}">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                  </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:DeviceToggleViewModel">
+                                    <ToggleButton Classes="option mono" Content="{Binding Label}" IsChecked="{Binding IsChecked}"
+                                                  IsEnabled="{Binding CanEdit}" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                              <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" IsVisible="{Binding ShowChips}">
                                 <ItemsControl.ItemsPanel>
                                   <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -660,7 +702,7 @@
       <!-- Problems: the findings of the model and of the raw text, filtered and grouped -->
         <Border Grid.Row="1" Classes="panel findings" Classes.table="{Binding IsTableView}" BorderThickness="0,1,0,0">
           <DockPanel MaxHeight="260">
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="10" Margin="18,10,16,8">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="10" Margin="18,10,16,8">
               <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Validate}"
                             TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
               <TextBlock Grid.Column="1" Classes="heading" VerticalAlignment="Center" Text="{l:Tr Issues_Header}" />
@@ -725,70 +767,85 @@
                   </Flyout>
                 </Button.Flyout>
               </Button>
+              <!-- Folds the panel down to this header, for a small screen; the summary stays in sight. -->
+              <Button Name="CollapseProblemsButton" Grid.Column="7" Classes="tool" Padding="4" VerticalAlignment="Center"
+                      ToolTip.Tip="{l:Tr Problems_Collapse}" AutomationProperties.Name="{l:Tr Problems_Collapse}"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ToggleProblemsCommand}"
+                      IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ProblemsCollapsed}">
+                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.ChevronDown}" />
+              </Button>
+              <Button Name="ExpandProblemsButton" Grid.Column="7" Classes="tool" Padding="4" VerticalAlignment="Center"
+                      ToolTip.Tip="{l:Tr Problems_Expand}" AutomationProperties.Name="{l:Tr Problems_Expand}"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ToggleProblemsCommand}"
+                      IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ProblemsCollapsed}">
+                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.ChevronUp}" />
+              </Button>
             </Grid>
             <!-- The configuration could not be used, or it excludes this file: never to be missed. -->
             <TextBlock DockPanel.Dock="Top" Name="RulesNotice" Margin="18,0,16,8" TextWrapping="Wrap"
                        Foreground="{DynamicResource StudioWarningBrush}" Text="{Binding ProjectRulesState.Notice}"
                        IsVisible="{Binding ProjectRulesState.HasNotice}" />
-            <Grid DockPanel.Dock="Top" Name="ProblemToolbar" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" Margin="18,0,16,8"
-                  IsVisible="{Binding HasIssues}">
-              <ToggleButton Name="ErrorsToggle" Classes="option" Margin="0" Padding="8,3" IsChecked="{Binding ShowErrors}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource StudioErrorBrush}" />
-                  <TextBlock Text="{l:Tr Problems_Errors}" />
-                </StackPanel>
-              </ToggleButton>
-              <ToggleButton Name="WarningsToggle" Grid.Column="1" Classes="option" Margin="0" Padding="8,3" IsChecked="{Binding ShowWarnings}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}" />
-                  <TextBlock Text="{l:Tr Problems_Warnings}" />
-                </StackPanel>
-              </ToggleButton>
-              <TextBox Name="ProblemFilterBox" Grid.Column="2" MinWidth="120" CornerRadius="8" Text="{Binding ProblemFilterText}"
-                       PlaceholderText="{l:Tr Problems_FilterPlaceholder}" AutomationProperties.Name="{l:Tr Problems_FilterPlaceholder}" />
-              <ComboBox Name="GroupingBox" Grid.Column="3" MinWidth="130" ItemsSource="{Binding GroupingChoices}"
-                        SelectedItem="{Binding SelectedGrouping}" ToolTip.Tip="{l:Tr Problems_GroupBy}"
-                        AutomationProperties.Name="{l:Tr Problems_GroupBy}">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:ProblemGroupingOptionViewModel">
-                    <TextBlock Text="{Binding Title}" />
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-            </Grid>
-            <TextBlock DockPanel.Dock="Top" Name="ProblemNoMatch" Classes="muted" Margin="18,0,16,8" TextWrapping="Wrap"
-                       Text="{l:Tr Problems_NoMatch}" IsVisible="{Binding NoProblemMatches}" />
-            <!-- One light row for each finding or group header; only the rows in sight exist. -->
-            <ListBox Name="IssueList" ItemsSource="{Binding Problems}" SelectedItem="{Binding PanelSelectedIssue}" Background="Transparent"
-                     Tapped="OnIssueTapped"
-                     IsVisible="{Binding HasProblemRows}">
-              <ListBox.DataTemplates>
-                <DataTemplate DataType="vm:ValidationIssueViewModel" x:DataType="vm:ValidationIssueViewModel">
-                  <Grid ColumnDefinitions="14,Auto,Auto,Auto,*" ColumnSpacing="10">
-                    <Ellipse Width="8" Height="8" VerticalAlignment="Center"
-                             Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsError}" />
-                    <Ellipse Width="8" Height="8" VerticalAlignment="Center"
-                             Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarning}" />
-                    <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasCode}" Text="{Binding Code}"
-                               ToolTip.Tip="{Binding DisplayTitle}" />
-                    <TextBlock Grid.Column="2" Classes="mono muted" VerticalAlignment="Center" Text="{Binding Location}" ToolTip.Tip="{Binding Path}" />
-                    <TextBlock Grid.Column="3" Classes="label" VerticalAlignment="Center" IsVisible="{Binding HasLine}" Text="{Binding LineText}" />
-                    <TextBlock Grid.Column="4" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Message}" />
-                  </Grid>
-                </DataTemplate>
-                <DataTemplate DataType="vm:ProblemGroupViewModel" x:DataType="vm:ProblemGroupViewModel">
-                  <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
-                    <Ellipse Width="8" Height="8" VerticalAlignment="Center"
-                             Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsErrorGroup}" />
-                    <Ellipse Width="8" Height="8" VerticalAlignment="Center"
-                             Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarningGroup}" />
-                    <TextBlock Classes="heading" Classes.mono="{Binding IsCode}" VerticalAlignment="Center" MaxWidth="560"
-                               TextTrimming="CharacterEllipsis" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
-                    <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Count}" />
+            <DockPanel Name="ProblemBody" IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ProblemsCollapsed}">
+              <Grid DockPanel.Dock="Top" Name="ProblemToolbar" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" Margin="18,0,16,8"
+                    IsVisible="{Binding HasIssues}">
+                <ToggleButton Name="ErrorsToggle" Classes="option" Margin="0" Padding="8,3" IsChecked="{Binding ShowErrors}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource StudioErrorBrush}" />
+                    <TextBlock Text="{l:Tr Problems_Errors}" />
                   </StackPanel>
-                </DataTemplate>
-              </ListBox.DataTemplates>
-            </ListBox>
+                </ToggleButton>
+                <ToggleButton Name="WarningsToggle" Grid.Column="1" Classes="option" Margin="0" Padding="8,3" IsChecked="{Binding ShowWarnings}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}" />
+                    <TextBlock Text="{l:Tr Problems_Warnings}" />
+                  </StackPanel>
+                </ToggleButton>
+                <TextBox Name="ProblemFilterBox" Grid.Column="2" MinWidth="120" CornerRadius="8" Text="{Binding ProblemFilterText}"
+                         PlaceholderText="{l:Tr Problems_FilterPlaceholder}" AutomationProperties.Name="{l:Tr Problems_FilterPlaceholder}" />
+                <ComboBox Name="GroupingBox" Grid.Column="3" MinWidth="130" ItemsSource="{Binding GroupingChoices}"
+                          SelectedItem="{Binding SelectedGrouping}" ToolTip.Tip="{l:Tr Problems_GroupBy}"
+                          AutomationProperties.Name="{l:Tr Problems_GroupBy}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProblemGroupingOptionViewModel">
+                      <TextBlock Text="{Binding Title}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <TextBlock DockPanel.Dock="Top" Name="ProblemNoMatch" Classes="muted" Margin="18,0,16,8" TextWrapping="Wrap"
+                         Text="{l:Tr Problems_NoMatch}" IsVisible="{Binding NoProblemMatches}" />
+              <!-- One light row for each finding or group header; only the rows in sight exist. -->
+              <ListBox Name="IssueList" ItemsSource="{Binding Problems}" SelectedItem="{Binding PanelSelectedIssue}" Background="Transparent"
+                       Tapped="OnIssueTapped"
+                       IsVisible="{Binding HasProblemRows}">
+                <ListBox.DataTemplates>
+                  <DataTemplate DataType="vm:ValidationIssueViewModel" x:DataType="vm:ValidationIssueViewModel">
+                    <Grid ColumnDefinitions="14,Auto,Auto,Auto,*" ColumnSpacing="10">
+                      <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                               Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsError}" />
+                      <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                               Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarning}" />
+                      <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasCode}" Text="{Binding Code}"
+                                 ToolTip.Tip="{Binding DisplayTitle}" />
+                      <TextBlock Grid.Column="2" Classes="mono muted" VerticalAlignment="Center" Text="{Binding Location}" ToolTip.Tip="{Binding Path}" />
+                      <TextBlock Grid.Column="3" Classes="label" VerticalAlignment="Center" IsVisible="{Binding HasLine}" Text="{Binding LineText}" />
+                      <TextBlock Grid.Column="4" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Message}" />
+                    </Grid>
+                  </DataTemplate>
+                  <DataTemplate DataType="vm:ProblemGroupViewModel" x:DataType="vm:ProblemGroupViewModel">
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                      <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                               Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsErrorGroup}" />
+                      <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                               Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarningGroup}" />
+                      <TextBlock Classes="heading" Classes.mono="{Binding IsCode}" VerticalAlignment="Center" MaxWidth="560"
+                                 TextTrimming="CharacterEllipsis" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                      <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Count}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.DataTemplates>
+              </ListBox>
+            </DockPanel>
           </DockPanel>
         </Border>
 
@@ -804,6 +861,8 @@
             </Grid>
             <TextBlock DockPanel.Dock="Top" Name="SourcePreviewNote" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap"
                        Text="{l:Tr Source_Preview}" IsVisible="{Binding IsPreview}" />
+            <TextBlock DockPanel.Dock="Top" Name="SourceStaleNote" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap"
+                       Text="{l:Tr Source_Stale}" IsVisible="{Binding IsBehindEdits}" />
             <TextBlock DockPanel.Dock="Top" Name="SourceNotLinkedNote" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap"
                        Text="{l:Tr Source_NotLinked}" IsVisible="{Binding IsNotLinked}" />
             <TextBlock DockPanel.Dock="Top" Name="SourceEmptyNote" Classes="muted" Margin="18,8,16,8" TextWrapping="Wrap"
@@ -964,22 +1023,31 @@
                         </Button.Flyout>
                       </Button>
                     </Grid>
-                    <SelectableTextBlock Classes="value" FontSize="17" FontWeight="SemiBold" ToolTip.Tip="{l:Tr Detail_Name}"
-                                         Text="{Binding Name}" />
+                    <views:FieldView Name="NameField" Classes="name" ToolTip.Tip="{l:Tr Detail_Name}" DataContext="{Binding NameField}" />
                     <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
                       <Border Classes="chip" ToolTip.Tip="{l:Tr Detail_ObjectType}"><TextBlock Classes="mono" Text="{Binding ObjectType}" /></Border>
                       <Border Classes="chip" ToolTip.Tip="{l:Tr Detail_DataType}"
                               IsVisible="{Binding DataType, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                         <TextBlock Classes="mono" Text="{Binding DataType}" />
                       </Border>
-                      <Border Classes="chip" ToolTip.Tip="{l:Tr Detail_Access}"
-                              IsVisible="{Binding Access, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Border Name="AccessChip" Classes="chip" ToolTip.Tip="{l:Tr Detail_Access}" IsVisible="{Binding ShowAccessChip}">
                         <TextBlock Classes="mono" Text="{Binding Access}" />
                       </Border>
-                      <Border Classes="chip accent" IsVisible="{Binding PdoMapping}">
+                      <Border Name="PdoChip" Classes="chip accent" IsVisible="{Binding ShowPdoChip}">
                         <TextBlock Text="{l:Tr Detail_PdoMapping}" />
                       </Border>
                     </WrapPanel>
+                    <!-- Where the document can be edited the two flags are controls instead of chips. -->
+                    <StackPanel Name="FlagEditors" Orientation="Horizontal" Spacing="18" IsVisible="{Binding CanEditFlags}">
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="label" Text="{l:Tr Detail_Access}" />
+                        <ComboBox Name="AccessChoice" MinWidth="96" ItemsSource="{x:Static vm:ObjectEntryViewModel.AccessChoices}"
+                                  SelectedItem="{Binding SelectedAccess}" AutomationProperties.Name="{l:Tr Detail_Access}" />
+                      </StackPanel>
+                      <CheckBox Name="PdoChoice" VerticalAlignment="Bottom" Content="{l:Tr Detail_PdoMapping}" IsChecked="{Binding IsPdoMapped}" />
+                    </StackPanel>
+                    <!-- An opened XDD or XDC cannot be saved in place yet; it is shown read-only. -->
+                    <TextBlock Name="ReadOnlyNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_ReadOnly}" IsVisible="{Binding IsReadOnly}" />
                   </StackPanel>
 
                   <!-- What the data type says: its width and the values it can hold. -->
@@ -994,41 +1062,25 @@
                     </Grid>
                   </StackPanel>
 
-                  <Border Height="1" Background="{DynamicResource StudioLineBrush}" IsVisible="{Binding HasValues}" />
+                  <Border Height="1" Background="{DynamicResource StudioLineBrush}" IsVisible="{Binding ShowValues}" />
 
-                  <StackPanel Spacing="8" IsVisible="{Binding HasValues}">
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding DefaultValue, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                      <TextBlock Classes="label" Text="{l:Tr Detail_DefaultValue}" />
-                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
-                        <SelectableTextBlock Classes="value mono" Text="{Binding DefaultValue}" />
-                        <SelectableTextBlock Classes="muted mono" Text="{Binding DefaultValueOther}"
-                                             IsVisible="{Binding DefaultValueOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                      </WrapPanel>
+                  <StackPanel Spacing="8" IsVisible="{Binding ShowValues}">
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding DefaultValueField.IsVisible}">
+                      <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_DefaultValue}" />
+                      <views:FieldView Name="DefaultValueField" Grid.Column="1" DataContext="{Binding DefaultValueField}" />
                     </Grid>
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding LowLimit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                      <TextBlock Classes="label" Text="{l:Tr Detail_LowLimit}" />
-                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
-                        <SelectableTextBlock Classes="value mono" Text="{Binding LowLimit}" />
-                        <SelectableTextBlock Classes="muted mono" Text="{Binding LowLimitOther}"
-                                             IsVisible="{Binding LowLimitOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                      </WrapPanel>
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding LowLimitField.IsVisible}">
+                      <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_LowLimit}" />
+                      <views:FieldView Name="LowLimitField" Grid.Column="1" DataContext="{Binding LowLimitField}" />
                     </Grid>
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding HighLimit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                      <TextBlock Classes="label" Text="{l:Tr Detail_HighLimit}" />
-                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
-                        <SelectableTextBlock Classes="value mono" Text="{Binding HighLimit}" />
-                        <SelectableTextBlock Classes="muted mono" Text="{Binding HighLimitOther}"
-                                             IsVisible="{Binding HighLimitOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                      </WrapPanel>
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding HighLimitField.IsVisible}">
+                      <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_HighLimit}" />
+                      <views:FieldView Name="HighLimitField" Grid.Column="1" DataContext="{Binding HighLimitField}" />
                     </Grid>
                     <!-- ParameterValue exists in configurations only, and not for every object. -->
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding Value, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                      <TextBlock Classes="label" Text="{l:Tr Detail_Value}" />
-                      <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
-                        <SelectableTextBlock Classes="value mono" Text="{Binding Value}" />
-                        <SelectableTextBlock Classes="muted mono" Text="{Binding ValueOther}"
-                                             IsVisible="{Binding ValueOther, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                      </WrapPanel>
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding ValueField.IsVisible}">
+                      <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_Value}" />
+                      <views:FieldView Name="ValueField" Grid.Column="1" DataContext="{Binding ValueField}" />
                     </Grid>
                   </StackPanel>
                 </StackPanel>

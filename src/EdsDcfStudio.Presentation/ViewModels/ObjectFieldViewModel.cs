@@ -1,0 +1,108 @@
+using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Presentation.Localization;
+
+namespace EdsDcfStudio.Presentation.ViewModels;
+
+/// <summary>The text attributes of an object or sub-object that can be edited in place.</summary>
+public enum ObjectField
+{
+    /// <summary><c>ParameterName</c>.</summary>
+    Name,
+
+    /// <summary><c>DefaultValue</c>.</summary>
+    DefaultValue,
+
+    /// <summary><c>LowLimit</c>.</summary>
+    LowLimit,
+
+    /// <summary><c>HighLimit</c>.</summary>
+    HighLimit,
+
+    /// <summary><c>ParameterValue</c>: the configured value of a DCF.</summary>
+    Value,
+}
+
+/// <summary>
+/// One text attribute of an entry as the details panel shows and edits it: its value, the other
+/// notation of it, and a check of typed text against the entry's data type.
+/// </summary>
+public sealed class ObjectFieldViewModel : EditableFieldViewModel
+{
+    private readonly ObjectEntryViewModel _entry;
+
+    internal ObjectFieldViewModel(ObjectEntryViewModel entry, ObjectField field, ILocalizer localizer)
+        : base(localizer)
+    {
+        _entry = entry;
+        Field = field;
+        Reload();
+    }
+
+    /// <summary>Which attribute this is.</summary>
+    public ObjectField Field { get; }
+
+    /// <summary>
+    /// The attribute's name in the file (<c>DefaultValue</c>), a protocol term that is never
+    /// translated; the descriptions of changes use it.
+    /// </summary>
+    public string Keyword => Field switch
+    {
+        ObjectField.Name => "ParameterName",
+        ObjectField.DefaultValue => "DefaultValue",
+        ObjectField.LowLimit => "LowLimit",
+        ObjectField.HighLimit => "HighLimit",
+        _ => "ParameterValue",
+    };
+
+    /// <summary>The resource key of the label in front of the value.</summary>
+    public string LabelKey => Field switch
+    {
+        ObjectField.Name => "Detail_Name",
+        ObjectField.DefaultValue => "Detail_DefaultValue",
+        ObjectField.LowLimit => "Detail_LowLimit",
+        ObjectField.HighLimit => "Detail_HighLimit",
+        _ => "Detail_Value",
+    };
+
+    /// <summary>
+    /// Whether the details panel shows the attribute: the name always; the others when there is a
+    /// value, or when one can be entered.
+    /// </summary>
+    public override bool IsVisible => Field == ObjectField.Name || base.IsVisible;
+
+    /// <summary>Reads the value again from the model, after a change or an undo.</summary>
+    internal void Reload()
+    {
+        Text = _entry.GetText(Field);
+        Other = Field == ObjectField.Name ? null : _entry.OtherNotation(Text);
+        CanEdit = _entry.CanEdit(Field);
+        if (!CanEdit)
+        {
+            Cancel();
+        }
+    }
+
+    private protected override bool CommitOtherEditors() => _entry.CommitEditing() && _entry.CommitOtherEditing();
+
+    private protected override Func<ILocalizer, string>? Check(string input, out string? value)
+    {
+        ValueInputResult result = ValueInput.Check(input, Field == ObjectField.Name ? null : _entry.DataTypeIndex);
+        value = result.Value;
+        if (!result.IsValid)
+        {
+            return result.Problem switch
+            {
+                ValueInputProblem.NotAnInteger => l => l["Edit_Error_NotInteger"],
+                ValueInputProblem.NotAReal => l => l["Edit_Error_NotReal"],
+                ValueInputProblem.NotSingleLine => l => l["Edit_Error_SingleLine"],
+                _ => l => l.Format("Edit_Error_OutOfRange", result.Range ?? string.Empty),
+            };
+        }
+
+        return Field == ObjectField.Name && value is null ? l => l["Edit_Error_NameRequired"] : null;
+    }
+
+    private protected override void Apply(string? value) => _entry.ApplyText(Field, value);
+
+    private protected override void OnEditingChanged() => _entry.RaiseEditingChanged();
+}

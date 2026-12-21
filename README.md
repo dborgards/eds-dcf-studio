@@ -52,8 +52,9 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
   bundle and Linux, “Open with” everywhere ([how to register them](docs/release-process.md#file-associations)).
 - **Stays on your machine** — no network access, no telemetry, no account.
 
-Not yet: editing a file that was opened. Until that is proven lossless
-([milestone M3](docs/ROADMAP.md#m3--editor)), the application only writes files it created itself.
+On `main`, ahead of the next release: editing values of an opened EDS or DCF, saved losslessly —
+only the edited lines change ([milestone M3](docs/ROADMAP.md#m3--editor)). Opened XDD and XDC
+files are read-only for now.
 
 ## Project rules (`edsdcf-check.json`)
 

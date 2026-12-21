@@ -14,6 +14,12 @@ public enum DeviceDocumentError
 
     /// <summary>The file could not be written (no permission, disk full, rejected by the writer).</summary>
     Unwritable,
+
+    /// <summary>
+    /// The text holds a character that the encoding of the opened file cannot represent, so saving
+    /// would change the file's encoding or lose the character. Nothing is written.
+    /// </summary>
+    UnencodableText,
 }
 
 /// <summary>

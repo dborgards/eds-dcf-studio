@@ -1,3 +1,5 @@
+using EdsDcfStudio.Core.Documents;
+
 namespace EdsDcfStudio.Presentation.Services;
 
 /// <summary>Asks the user for files. Implemented by the view layer with the platform's dialogs.</summary>
@@ -7,10 +9,14 @@ public interface IFilePickerService
     /// <returns>The chosen file's path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickDeviceDescriptionAsync();
 
-    /// <summary>Lets the user choose where to save a new device description (EDS or XDD).</summary>
+    /// <summary>Lets the user choose where to save a device description.</summary>
     /// <param name="suggestedFileName">The file name the dialog starts with.</param>
+    /// <param name="format">
+    /// The only format to offer, for "Save as" of an opened file; <see langword="null"/> offers
+    /// what a new device description can be saved as (EDS or XDD).
+    /// </param>
     /// <returns>The chosen path, or <see langword="null"/> if the user cancelled.</returns>
-    Task<string?> PickSaveLocationAsync(string suggestedFileName);
+    Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null);
 
     /// <summary>
     /// Lets the user choose where to write a validation report. The dialog offers HTML, Markdown,

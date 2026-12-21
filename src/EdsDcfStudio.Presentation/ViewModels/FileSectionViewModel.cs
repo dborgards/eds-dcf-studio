@@ -59,6 +59,7 @@ public sealed partial class FileRowViewModel : ObservableObject
     private readonly Func<ILocalizer, string> _label;
     private readonly Func<ILocalizer, string>? _value;
     private readonly Func<ILocalizer, IReadOnlyList<string>>? _chips;
+    private bool _hidesWhenEmpty;
 
     private FileRowViewModel(
         Func<ILocalizer, string> label,
@@ -93,6 +94,38 @@ public sealed partial class FileRowViewModel : ObservableObject
     public static FileRowViewModel Text(string labelKey, string value, bool isProtocolValue = false)
         => Text(labelKey, _ => value, isProtocolValue);
 
+    /// <summary>
+    /// A row with a translated label whose value is read whenever the row is rendered, and that
+    /// is hidden while the value is empty: a save can bring the value without the card being rebuilt.
+    /// </summary>
+    public static FileRowViewModel Optional(string labelKey, Func<ILocalizer, string?> value, ILocalizer localizer, bool isProtocolValue = false)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        ArgumentNullException.ThrowIfNull(localizer);
+        FileRowViewModel row = Text(labelKey, l => value(l) ?? string.Empty, isProtocolValue);
+        row._hidesWhenEmpty = true;
+        row.IsVisible = !string.IsNullOrWhiteSpace(value(localizer));
+        return row;
+    }
+
+    /// <summary>A row with a translated label whose value can be edited in place.</summary>
+    public static FileRowViewModel Edit(string labelKey, SectionFieldViewModel field, bool isProtocolValue = false)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        FileRowViewModel row = Text(labelKey, _ => field.Text ?? string.Empty, isProtocolValue);
+        row.Field = field;
+        return row;
+    }
+
+    /// <summary>A row labelled with the keyword of its entry whose value can be edited in place.</summary>
+    public static FileRowViewModel EditKeyword(SectionFieldViewModel field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        FileRowViewModel row = Keyword(field.Keyword, _ => field.Text ?? string.Empty);
+        row.Field = field;
+        return row;
+    }
+
     /// <summary>A row whose label and value are both taken from the file.</summary>
     public static FileRowViewModel Raw(string label, string value) => Keyword(label, _ => value);
 
@@ -122,6 +155,37 @@ public sealed partial class FileRowViewModel : ObservableObject
     /// <summary><see langword="true"/> when the row shows <see cref="Value"/>.</summary>
     public bool HasValue => _value is not null;
 
+    /// <summary><see langword="false"/> for a row that has nothing to show at the moment.</summary>
+    [ObservableProperty]
+    public partial bool IsVisible { get; private set; } = true;
+
+    /// <summary>The editor of the value, or <see langword="null"/> for a row that is only shown.</summary>
+    public SectionFieldViewModel? Field { get; private set; }
+
+    /// <summary>The check box shown instead of the value, or <see langword="null"/>.</summary>
+    public DeviceToggleViewModel? Toggle { get; internal set; }
+
+    /// <summary>The toggles shown instead of the chips, or empty.</summary>
+    public IReadOnlyList<DeviceToggleViewModel> Toggles { get; internal set; } = [];
+
+    /// <summary><see langword="true"/> when <see cref="Field"/> shows the value.</summary>
+    public bool HasField => Field is not null;
+
+    /// <summary><see langword="true"/> when the row has a check box.</summary>
+    public bool HasToggle => Toggle is not null;
+
+    /// <summary><see langword="true"/> when the row has toggles.</summary>
+    public bool HasToggles => Toggles.Count > 0;
+
+    /// <summary><see langword="true"/> when the row can be edited, by its field or its toggles.</summary>
+    public bool IsEditable => HasField || HasToggle || HasToggles;
+
+    /// <summary><see langword="true"/> when <see cref="Value"/> is shown as plain text.</summary>
+    public bool ShowText => HasValue && !IsEditable;
+
+    /// <summary><see langword="true"/> when <see cref="Chips"/> are shown.</summary>
+    public bool ShowChips => HasChips && !IsEditable;
+
     internal void Relocalize(ILocalizer localizer)
     {
         Label = _label(localizer);
@@ -132,6 +196,10 @@ public sealed partial class FileRowViewModel : ObservableObject
         else
         {
             Value = _value!(localizer);
+            if (_hidesWhenEmpty)
+            {
+                IsVisible = !string.IsNullOrWhiteSpace(Value);
+            }
         }
     }
 }

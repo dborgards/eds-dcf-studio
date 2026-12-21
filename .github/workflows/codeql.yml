@@ -51,7 +51,7 @@ jobs:
       # Findings there cannot be fixed in this repository. `paths-ignore` in a CodeQL config does
       # not apply to a compiled language, so the results are filtered instead.
       - name: Drop findings in generated code
-        uses: advanced-security/filter-sarif@f3b8118a9349d88f7b1c0c488476411145b6270d # v1.0.1
+        uses: advanced-security/filter-sarif@2da736ff05ef065cb2894ac6892e47b5eac2c3c0 # v1.1
         with:
           patterns: |
             -**/obj/**

@@ -264,7 +264,10 @@
     <value>Nuovo…</value>
   </data>
   <data name="Action_Save" xml:space="preserve">
-    <value>Salva…</value>
+    <value>Salva</value>
+  </data>
+  <data name="Action_SaveAs" xml:space="preserve">
+    <value>Salva con nome…</value>
   </data>
   <data name="Action_About" xml:space="preserve">
     <value>Informazioni</value>
@@ -319,6 +322,10 @@
   </data>
   <data name="Status_Saved" xml:space="preserve">
     <value>{0} salvato</value>
+  </data>
+  <data name="Status_SaveAsKeepsFormat" xml:space="preserve">
+    <value>Non salvato: il file mantiene il suo formato, il nome deve terminare con {0}.</value>
+    <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>Impossibile aprire {0} file dell’ultima sessione.</value>
@@ -387,7 +394,7 @@
     <value>Chiudere senza salvare?</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} non è ancora stato salvato. Chiudendolo ora andrà perso.</value>
+    <value>{0} contiene modifiche non salvate. Chiudendolo ora andranno perse.</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>Chiudi senza salvare</value>
@@ -556,6 +563,12 @@
   </data>
   <data name="Problems_ValidationOptions" xml:space="preserve">
     <value>Opzioni di convalida</value>
+  </data>
+  <data name="Problems_Collapse" xml:space="preserve">
+    <value>Nascondi l'elenco dei rilievi</value>
+  </data>
+  <data name="Problems_Expand" xml:space="preserve">
+    <value>Mostra l'elenco dei rilievi</value>
   </data>
   <data name="Problems_OptionsHeader" xml:space="preserve">
     <value>Convalida</value>
@@ -784,5 +797,68 @@
   </data>
   <data name="Folder_RulesInvalid" xml:space="preserve">
     <value>La configurazione del progetto {0} non ha potuto essere usata ed è stata ignorata (file interessati: {1}). Motivo: {2}</value>
+  </data>
+  <data name="Action_Undo" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="Action_Redo" xml:space="preserve">
+    <value>Ripeti</value>
+  </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>Modifica valore</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Modifica</value>
+  </data>
+  <data name="Edit_UndoWith" xml:space="preserve">
+    <value>Annulla: {0}</value>
+  </data>
+  <data name="Edit_RedoWith" xml:space="preserve">
+    <value>Ripeti: {0}</value>
+  </data>
+  <data name="Edit_Change" xml:space="preserve">
+    <value>Modifica {0} di {1}</value>
+  </data>
+  <data name="Edit_Begin" xml:space="preserve">
+    <value>Modifica (Invio o F2)</value>
+  </data>
+  <data name="Edit_Hint" xml:space="preserve">
+    <value>Invio applica, Esc annulla</value>
+  </data>
+  <data name="Edit_Error_NotInteger" xml:space="preserve">
+    <value>Inserire un numero intero: decimale, esadecimale con 0x, ottale con uno 0 iniziale o un’espressione che inizia con $NODEID.</value>
+  </data>
+  <data name="Edit_Error_NotReal" xml:space="preserve">
+    <value>Inserire un numero, ad esempio 1.5, -0.25 o 1e3.</value>
+  </data>
+  <data name="Edit_Error_OutOfRange" xml:space="preserve">
+    <value>Il valore non rientra nel tipo di dati. Consentito: {0}.</value>
+  </data>
+  <data name="Edit_Error_SingleLine" xml:space="preserve">
+    <value>Il valore deve stare su una sola riga.</value>
+  </data>
+  <data name="Edit_Error_NameRequired" xml:space="preserve">
+    <value>Il nome non può essere vuoto.</value>
+  </data>
+  <data name="Edit_Error_FileNumber" xml:space="preserve">
+    <value>Immettere un numero intero da 0 a 255.</value>
+  </data>
+  <data name="Edit_Error_Unsigned" xml:space="preserve">
+    <value>Immettere un numero intero nell’intervallo {0}, senza zeri iniziali.</value>
+  </data>
+  <data name="Edit_Error_UnsignedHex" xml:space="preserve">
+    <value>Immettere un numero intero nell’intervallo {0}: decimale senza zeri iniziali o esadecimale con 0x.</value>
+  </data>
+  <data name="Detail_ReadOnly" xml:space="preserve">
+    <value>I file XDD e XDC non possono ancora essere salvati sul posto, quindi sono mostrati in sola lettura.</value>
+  </data>
+  <data name="Document_Modified" xml:space="preserve">
+    <value>modifiche non salvate</value>
+  </data>
+  <data name="Status_Error_UnencodableText" xml:space="preserve">
+    <value>{0} non è stato salvato: contiene un carattere che il set di caratteri del file non può memorizzare. {1}</value>
+  </data>
+  <data name="Source_Stale" xml:space="preserve">
+    <value>Mostra il file salvato. Le modifiche compaiono qui dopo il salvataggio.</value>
   </data>
 </root>

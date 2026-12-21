@@ -15,6 +15,8 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        AddHandler(GotFocusEvent, OnFocusMoved, RoutingStrategies.Bubble, handledEventsToo: true);
+        AddHandler(LostFocusEvent, OnFocusMoved, RoutingStrategies.Bubble, handledEventsToo: true);
 
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
@@ -73,7 +75,12 @@ public sealed partial class MainWindow : Window
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.N, command), Command = viewModel.NewCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.O, command), Command = viewModel.OpenCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, command), Command = viewModel.SaveCommand });
+            KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, command | KeyModifiers.Shift), Command = viewModel.SaveAsCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.W, command), Command = viewModel.CloseDocumentCommand });
+            KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Z, command), Command = viewModel.UndoCommand });
+            KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Y, command), Command = viewModel.RedoCommand });
+            KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Z, command | KeyModifiers.Shift), Command = viewModel.RedoCommand });
+            KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F2), Command = viewModel.EditSelectedCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.K, command), Command = viewModel.OpenPaletteCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F, command), Command = viewModel.FocusSearchCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.D1, command), Command = viewModel.SwitchViewCommand, CommandParameter = ShellView.Documents });
@@ -92,6 +99,7 @@ public sealed partial class MainWindow : Window
 
         if (_observed is not null)
         {
+            _observed.TextEditorUndoRedo = null;
             _observed.Palette.PropertyChanged -= OnPaletteChanged;
             _observed.FocusSearchRequested -= OnFocusSearchRequested;
             _observed.RevealRequested -= OnRevealRequested;
@@ -102,6 +110,7 @@ public sealed partial class MainWindow : Window
         _observed = viewModel;
         if (viewModel is not null)
         {
+            viewModel.TextEditorUndoRedo = UndoRedoInFocusedTextBox;
             viewModel.Palette.PropertyChanged += OnPaletteChanged;
             viewModel.FocusSearchRequested += OnFocusSearchRequested;
             viewModel.RevealRequested += OnRevealRequested;
@@ -111,6 +120,57 @@ public sealed partial class MainWindow : Window
 
         WatchDocument();
         UpdateSourceColumn();
+    }
+
+    // Undo and Redo are offered while a text box has the focus, also when the document has nothing to undo.
+    private void OnFocusMoved(object? sender, RoutedEventArgs e)
+        => ViewModel?.IsTextEditorFocused = FocusManager?.GetFocusedElement() is TextBox { IsReadOnly: false };
+
+    // While a text box has the focus, Ctrl+Z is about what is typed there: the text box takes the
+    // undo, also when it has nothing to undo, and the document's history is left alone.
+    private bool UndoRedoInFocusedTextBox(bool redo)
+    {
+        if (FocusManager?.GetFocusedElement() is not TextBox { IsReadOnly: false } box)
+        {
+            return false;
+        }
+
+        if (redo)
+        {
+            box.Redo();
+        }
+        else
+        {
+            box.Undo();
+        }
+
+        return true;
+    }
+
+    // Closing the window must not lose what the user changed or created and has not saved; the
+    // question is asked for each such document, and one "no" keeps the window open.
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+
+        if (e.Cancel || _closeConfirmed || ViewModel is not { } viewModel || !viewModel.Documents.Any(d => d.HasUnsavedChanges || d.IsEditingValue))
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        _ = ConfirmAndCloseAsync(viewModel);
+    }
+
+    private bool _closeConfirmed;
+
+    private async Task ConfirmAndCloseAsync(MainWindowViewModel viewModel)
+    {
+        if (await viewModel.ConfirmCloseWindowAsync())
+        {
+            _closeConfirmed = true;
+            Close();
+        }
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)

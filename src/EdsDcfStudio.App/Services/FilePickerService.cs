@@ -36,7 +36,7 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
     }
 
     /// <inheritdoc />
-    public async Task<string?> PickSaveLocationAsync(string suggestedFileName)
+    public async Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null)
     {
         if (owner() is not { } topLevel)
         {
@@ -47,18 +47,25 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
         {
             Title = localizer["SaveDialog_Title"],
             SuggestedFileName = suggestedFileName,
-            DefaultExtension = "eds",
+            DefaultExtension = Extension(format ?? DeviceDescriptionFormat.Eds),
             ShowOverwritePrompt = true,
 
             // A new device is a device type description: EDS, or its XML counterpart XDD.
-            FileTypeChoices =
-            [
-                new FilePickerFileType("EDS (CiA 306)") { Patterns = ["*.eds"] },
-                new FilePickerFileType("XDD (CiA 311)") { Patterns = ["*.xdd"] },
-            ],
+            FileTypeChoices = format is { } only
+                ? [FileType(only)]
+                : [FileType(DeviceDescriptionFormat.Eds), FileType(DeviceDescriptionFormat.Xdd)],
         });
 
         return file?.TryGetLocalPath();
+    }
+
+    private static string Extension(DeviceDescriptionFormat format) => format.ToString().ToLowerInvariant();
+
+    // Format names, never translated.
+    private static FilePickerFileType FileType(DeviceDescriptionFormat format)
+    {
+        string standard = format.IsIni() ? "CiA 306" : "CiA 311";
+        return new FilePickerFileType($"{format.ToString().ToUpperInvariant()} ({standard})") { Patterns = ["*." + Extension(format)] };
     }
 
     /// <inheritdoc />

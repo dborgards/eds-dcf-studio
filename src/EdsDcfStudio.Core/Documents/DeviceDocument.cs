@@ -24,11 +24,12 @@ public sealed class DeviceDocument
     /// <param name="format">The format of that file.</param>
     /// <param name="dataSheet">The model.</param>
     /// <param name="sourceText">The text the model was read from, when the caller has it; see <see cref="SourceText"/>.</param>
-    public static DeviceDocument ForDataSheet(string filePath, DeviceDescriptionFormat format, ElectronicDataSheet dataSheet, string? sourceText = null)
+    /// <param name="sourceEncoding">How the file's bytes were decoded; see <see cref="SourceEncoding"/>.</param>
+    public static DeviceDocument ForDataSheet(string filePath, DeviceDescriptionFormat format, ElectronicDataSheet dataSheet, string? sourceText = null, SourceEncoding? sourceEncoding = null)
     {
         ArgumentNullException.ThrowIfNull(filePath);
         ArgumentNullException.ThrowIfNull(dataSheet);
-        return new DeviceDocument(filePath, Path.GetFileName(filePath), format) { DataSheet = dataSheet, SourceText = sourceText };
+        return new DeviceDocument(filePath, Path.GetFileName(filePath), format) { DataSheet = dataSheet, SourceText = sourceText, SourceEncoding = sourceEncoding };
     }
 
     /// <summary>Creates a document for a configured node (DCF, XDC) read from a file.</summary>
@@ -36,11 +37,12 @@ public sealed class DeviceDocument
     /// <param name="format">The format of that file.</param>
     /// <param name="configuration">The model.</param>
     /// <param name="sourceText">The text the model was read from, when the caller has it; see <see cref="SourceText"/>.</param>
-    public static DeviceDocument ForConfiguration(string filePath, DeviceDescriptionFormat format, DeviceConfigurationFile configuration, string? sourceText = null)
+    /// <param name="sourceEncoding">How the file's bytes were decoded; see <see cref="SourceEncoding"/>.</param>
+    public static DeviceDocument ForConfiguration(string filePath, DeviceDescriptionFormat format, DeviceConfigurationFile configuration, string? sourceText = null, SourceEncoding? sourceEncoding = null)
     {
         ArgumentNullException.ThrowIfNull(filePath);
         ArgumentNullException.ThrowIfNull(configuration);
-        return new DeviceDocument(filePath, Path.GetFileName(filePath), format) { Configuration = configuration, SourceText = sourceText };
+        return new DeviceDocument(filePath, Path.GetFileName(filePath), format) { Configuration = configuration, SourceText = sourceText, SourceEncoding = sourceEncoding };
     }
 
     /// <summary>Creates a document that exists in memory only and has not been saved yet.</summary>
@@ -79,6 +81,12 @@ public sealed class DeviceDocument
     /// this very text, so the two cannot differ.
     /// </summary>
     public string? SourceText { get; private init; }
+
+    /// <summary>
+    /// The encoding and byte-order mark of the file the document was read from, which a lossless
+    /// save writes again; <see langword="null"/> for a new document, or when the caller gave none.
+    /// </summary>
+    public SourceEncoding? SourceEncoding { get; private init; }
 
     /// <summary>The <c>[FileInfo]</c> section.</summary>
     public EdsFileInfo FileInfo => DataSheet?.FileInfo ?? Configuration!.FileInfo;

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Objects;
@@ -46,12 +47,7 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(localizer);
 
         _entries = entries;
-        AccessTypes = Options(entries
-            .Select(e => e.Access)
-            .Where(a => a.Length > 0)
-            .Distinct(StringComparer.Ordinal)
-            .OrderBy(a => Array.IndexOf(AccessOrder, a) is var i and >= 0 ? i : int.MaxValue)
-            .ThenBy(a => a, StringComparer.Ordinal));
+        AccessTypes = new ObservableCollection<FilterOptionViewModel>(Options(UsedAccessTypes()));
         ObjectTypes = Options(entries
             .Select(e => e.ObjectType)
             .Distinct(StringComparer.Ordinal)
@@ -71,7 +67,7 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
     public event EventHandler? Changed;
 
     /// <summary><c>ro</c>, <c>rw</c>, … as far as the document uses them.</summary>
-    public IReadOnlyList<FilterOptionViewModel> AccessTypes { get; }
+    public ObservableCollection<FilterOptionViewModel> AccessTypes { get; }
 
     /// <summary><c>VAR</c>, <c>ARRAY</c>, … as far as the document uses them.</summary>
     public IReadOnlyList<FilterOptionViewModel> ObjectTypes { get; }
@@ -80,10 +76,12 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
     public IReadOnlyList<FilterOptionViewModel> Areas { get; }
 
     /// <summary>Whether any entry can be mapped into a PDO; without one the choice is not offered.</summary>
-    public bool OffersPdoMapping { get; }
+    [ObservableProperty]
+    public partial bool OffersPdoMapping { get; private set; }
 
     /// <summary>Whether any entry has a configured value; only DCF and XDC files do.</summary>
-    public bool OffersConfiguredValue { get; }
+    [ObservableProperty]
+    public partial bool OffersConfiguredValue { get; private set; }
 
     /// <summary>Keeps only the entries that can be mapped into a PDO.</summary>
     [ObservableProperty]
@@ -174,6 +172,39 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
         OnChanged();
     }
 
+    /// <summary>
+    /// Takes note of an edit: an access type that now occurs is offered, one that no longer occurs
+    /// and is not chosen is taken away, and the PDO and configured-value choices follow the entries.
+    /// </summary>
+    internal void UpdateOffers()
+    {
+        string[] used = [.. UsedAccessTypes()];
+        foreach (FilterOptionViewModel gone in AccessTypes.Where(o => !o.IsSelected && !used.Contains(o.Key)).ToArray())
+        {
+            AccessTypes.Remove(gone);
+        }
+
+        foreach (string key in used.Where(k => AccessTypes.All(o => o.Key != k)))
+        {
+            FilterOptionViewModel added = Options([key])[0];
+            int position = AccessTypes.Count(o => AccessRank(o.Key) <= AccessRank(key));
+            AccessTypes.Insert(position, added);
+        }
+
+        OffersPdoMapping = PdoMappableOnly || _entries.Any(e => e.PdoMapping);
+        OffersConfiguredValue = ConfiguredOnly || _entries.Any(e => e.HasConfiguredValue);
+    }
+
+    private IEnumerable<string> UsedAccessTypes()
+        => _entries
+            .Select(e => e.Access)
+            .Where(a => a.Length > 0)
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(AccessRank)
+            .ThenBy(a => a, StringComparer.Ordinal);
+
+    private static int AccessRank(string keyword) => Array.IndexOf(AccessOrder, keyword) is var i and >= 0 ? i : int.MaxValue;
+
     /// <summary>Takes note of whether the last validation left findings on any entry.</summary>
     internal void UpdateFindings()
         => OffersFindings = FindingsOnly || _entries.Any(e => e.HasFindings);
@@ -199,7 +230,7 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
         return !any;
     }
 
-    private IReadOnlyList<FilterOptionViewModel> Options(IEnumerable<string> keys)
+    private FilterOptionViewModel[] Options(IEnumerable<string> keys)
     {
         FilterOptionViewModel[] options = [.. keys.Select(k => new FilterOptionViewModel(k, k))];
         foreach (FilterOptionViewModel option in options)
