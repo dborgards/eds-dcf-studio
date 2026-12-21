@@ -50,12 +50,13 @@ public sealed class MainMenuTests : IDisposable
         => new(viewModel, localizer, KeyModifiers.Meta);
 
     [AvaloniaFact]
-    public void The_menu_has_File_View_and_Go_with_their_entries()
+    public void The_menu_has_File_Edit_View_and_Go_with_their_entries()
     {
         (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
         MainMenu menu = Build(viewModel, localizer);
 
-        menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "View", "Go");
+        menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
+        Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("New…", "Open…", "Open Recent", "-", "Save…", "Export report…", "Export folder report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
@@ -145,7 +146,7 @@ public sealed class MainMenuTests : IDisposable
         await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
 
         validate.Command.CanExecute(null).Should().BeTrue();
-        save.Command.CanExecute(null).Should().BeFalse("a file that was opened cannot be saved yet");
+        save.Command.CanExecute(null).Should().BeFalse("a file that was opened and not changed has nothing to save");
     }
 
     [AvaloniaFact]
@@ -251,7 +252,7 @@ public sealed class MainMenuTests : IDisposable
         int shown = 0;
         var menu = new MainMenu(viewModel, localizer, KeyModifiers.Meta, () => shown++);
 
-        menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "View", "Go", "Help");
+        menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go", "Help");
         Click(Item(Top(menu, "Help"), "About EdsDcf Studio"));
 
         shown.Should().Be(1);
@@ -265,7 +266,7 @@ public sealed class MainMenuTests : IDisposable
 
         viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == "de");
 
-        menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Datei", "Ansicht", "Gehe zu");
+        menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Datei", "Bearbeiten", "Ansicht", "Gehe zu");
         Item(Top(menu, "Datei"), "Zuletzt geöffnet").Should().NotBeNull();
         Item(Top(menu, "Datei"), "Neu…").Should().NotBeNull();
         Item(Top(menu, "Gehe zu"), "Nächstes Problem").Should().NotBeNull();
@@ -315,14 +316,49 @@ public sealed class MainMenuTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         KeyGesture[] gestures = [.. window.KeyBindings.Select(b => b.Gesture)];
-        gestures.Should().HaveCount(10);
+        gestures.Should().HaveCount(14);
         gestures.Should().Contain(new KeyGesture(Key.F8)).And.Contain(new KeyGesture(Key.F8, KeyModifiers.Shift));
-        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.W, Key.K, Key.F, Key.D1, Key.D2, Key.F8, Key.F8]);
+        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.W, Key.Z, Key.Y, Key.Z, Key.F2, Key.K, Key.F, Key.D1, Key.D2, Key.F8, Key.F8]);
 
         window.MenuOwnsShortcuts = true;
         window.KeyBindings.Should().BeEmpty("the menu's key equivalents carry every one of them, F8 included");
 
         window.MenuOwnsShortcuts = false;
-        window.KeyBindings.Should().HaveCount(10);
+        window.KeyBindings.Should().HaveCount(14);
+    }
+
+    [AvaloniaFact]
+    public async Task Undo_and_Redo_run_the_commands_with_the_shortcuts_and_say_what_they_take_back()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem undo = Item(Top(menu, "Edit"), "Undo");
+        NativeMenuItem redo = Item(Top(menu, "Edit"), "Redo");
+
+        undo.Command.Should().BeSameAs(viewModel.UndoCommand);
+        redo.Command.Should().BeSameAs(viewModel.RedoCommand);
+        undo.Gesture.Should().Be(new KeyGesture(Key.Z, KeyModifiers.Meta));
+        redo.Gesture.Should().Be(new KeyGesture(Key.Z, KeyModifiers.Meta | KeyModifiers.Shift));
+        undo.Command!.CanExecute(null).Should().BeFalse("no document is open");
+
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        viewModel.ActiveDocument!.GoTo(0x1017, null);
+        viewModel.ActiveDocument.SelectedEntry!.DefaultValueField.BeginEdit();
+        viewModel.ActiveDocument.SelectedEntry.DefaultValueField.EditText = "500";
+        viewModel.ActiveDocument.SelectedEntry.DefaultValueField.Commit();
+
+        undo.Command.CanExecute(null).Should().BeTrue();
+        undo.Header.Should().Be("Undo: Change DefaultValue of 0x1017");
+        redo.Command!.CanExecute(null).Should().BeFalse();
+
+        undo.Command.Execute(null);
+
+        redo.Command.CanExecute(null).Should().BeTrue();
+        redo.Header.Should().Be("Redo: Change DefaultValue of 0x1017");
+        undo.Header.Should().Be("Undo");
+
+        localizer.SetLanguage("de");
+        undo.Header.Should().Be("Rückgängig");
+        redo.Header.Should().Be("Wiederholen: DefaultValue von 0x1017 ändern");
     }
 }

@@ -89,8 +89,8 @@ public sealed partial class ObjectAreaViewModel : ObjectTreeNodeViewModel
 }
 
 /// <summary>
-/// What an entry needs from its document and the application to show values in context and to
-/// copy itself.
+/// What an entry needs from its document and the application to show values in context, to
+/// copy itself and, in an editable document, to be changed.
 /// </summary>
 /// <param name="Localizer">Renders the translated parts of an entry.</param>
 /// <param name="Clipboard">Receives what the copy commands produce.</param>
@@ -98,12 +98,30 @@ public sealed partial class ObjectAreaViewModel : ObjectTreeNodeViewModel
 /// The node-ID of a DCF's <c>[DeviceComissioning]</c> section, to resolve <c>$NODEID</c>
 /// expressions; <see langword="null"/> for an EDS or XDD, which has none.
 /// </param>
-public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService Clipboard, byte? NodeId);
+/// <param name="History">
+/// Where the entry's changes go. The entry is read-only while <see cref="EditHistory.IsEditable"/>
+/// is <see langword="false"/> (an opened XDD or XDC), and always when this is <see langword="null"/>.
+/// </param>
+/// <param name="IsConfiguration">Whether the document is a DCF or XDC, whose entries carry a configured value.</param>
+public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService Clipboard, byte? NodeId, EditHistory? History = null, bool IsConfiguration = false);
 
-/// <summary>One object or sub-object, with its attributes rendered for display.</summary>
+/// <summary>One object or sub-object, with its attributes rendered for display and, where allowed, for editing.</summary>
 public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 {
+    // The access types a user can choose, in the order CiA 306 lists them; the filter shows them in the same order.
+    private static readonly (string Keyword, AccessType Type)[] AccessChoiceTable =
+    [
+        ("ro", AccessType.ReadOnly),
+        ("wo", AccessType.WriteOnly),
+        ("rw", AccessType.ReadWrite),
+        ("rwr", AccessType.ReadWriteInput),
+        ("rww", AccessType.ReadWriteOutput),
+        ("const", AccessType.Constant),
+    ];
+
     private readonly ObjectEntryContext _context;
+    private readonly CanOpenObject? _object;
+    private readonly CanOpenSubObject? _sub;
     private readonly DataTypeLimits? _limits;
 
     /// <summary>Creates the entry for an object and, below it, one for each of its sub-objects.</summary>
@@ -113,21 +131,14 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         ArgumentNullException.ThrowIfNull(context);
 
         _context = context;
+        _object = source;
         _limits = DataTypeLimits.Of(source.DataType);
+        DataTypeIndex = source.DataType;
         Index = source.Index;
-        Name = source.ParameterName;
         ObjectType = ObjectDescriptions.ObjectType(source.ObjectType);
         DataType = ObjectDescriptions.DataType(source.DataType);
-        Access = source.SubObjects.Count == 0 ? ObjectDescriptions.Access(source.AccessType) : string.Empty;
-        DefaultValue = source.DefaultValue;
-        LowLimit = source.LowLimit;
-        HighLimit = source.HighLimit;
-        PdoMapping = source.PdoMapping;
-        Value = source.ParameterValue;
-        DefaultValueOther = OtherNotation(DefaultValue, source.DataType);
-        LowLimitOther = OtherNotation(LowLimit, source.DataType);
-        HighLimitOther = OtherNotation(HighLimit, source.DataType);
-        ValueOther = OtherNotation(Value, source.DataType);
+        Fields = CreateFields();
+        Reload();
         Relocalize();
 
         foreach (CanOpenSubObject sub in source.SubObjects.Values.OrderBy(s => s.SubIndex))
@@ -140,22 +151,15 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     {
         Parent = parent;
         _context = parent._context;
+        _sub = source;
         _limits = DataTypeLimits.Of(source.DataType);
+        DataTypeIndex = source.DataType;
         Index = parent.Index;
         SubIndex = source.SubIndex;
-        Name = source.ParameterName;
         ObjectType = ObjectDescriptions.ObjectType(source.ObjectType);
         DataType = ObjectDescriptions.DataType(source.DataType);
-        Access = ObjectDescriptions.Access(source.AccessType);
-        DefaultValue = source.DefaultValue;
-        LowLimit = source.LowLimit;
-        HighLimit = source.HighLimit;
-        PdoMapping = source.PdoMapping;
-        Value = source.ParameterValue;
-        DefaultValueOther = OtherNotation(DefaultValue, source.DataType);
-        LowLimitOther = OtherNotation(LowLimit, source.DataType);
-        HighLimitOther = OtherNotation(HighLimit, source.DataType);
-        ValueOther = OtherNotation(Value, source.DataType);
+        Fields = CreateFields();
+        Reload();
         Relocalize();
     }
 
@@ -182,24 +186,29 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     public string? SubIndexText => SubIndex is { } sub ? ObjectDescriptions.SubIndex(sub) : null;
 
-    public string Name { get; }
+    /// <summary>The CiA 301 data type index, or <see langword="null"/> when the entry has none; values are checked against it.</summary>
+    public ushort? DataTypeIndex { get; }
+
+    /// <summary><c>ParameterName</c>.</summary>
+    public string Name { get; private set; } = string.Empty;
 
     public string ObjectType { get; }
 
     public string DataType { get; }
 
-    public string Access { get; }
+    /// <summary>The access type as CiA 306 writes it (<c>rww</c>); empty for an object that has sub-objects.</summary>
+    public string Access { get; private set; } = string.Empty;
 
-    public string? DefaultValue { get; }
+    public string? DefaultValue { get; private set; }
 
-    public string? LowLimit { get; }
+    public string? LowLimit { get; private set; }
 
-    public string? HighLimit { get; }
+    public string? HighLimit { get; private set; }
 
-    public bool PdoMapping { get; }
+    public bool PdoMapping { get; private set; }
 
     /// <summary>The configured value (<c>ParameterValue</c>); only DCF and XDC files carry one.</summary>
-    public string? Value { get; }
+    public string? Value { get; private set; }
 
     /// <summary>Whether a DCF or XDC file configures a value for this entry.</summary>
     public bool HasConfiguredValue => !string.IsNullOrEmpty(Value);
@@ -215,16 +224,86 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// The default value in the other notation (<c>31</c> for <c>0x1F</c>), or what a
     /// <c>$NODEID</c> expression evaluates to; <see langword="null"/> when there is nothing to add.
     /// </summary>
-    public string? DefaultValueOther { get; }
+    public string? DefaultValueOther => DefaultValueField.Other;
 
     /// <summary>The low limit in the other notation; see <see cref="DefaultValueOther"/>.</summary>
-    public string? LowLimitOther { get; }
+    public string? LowLimitOther => LowLimitField.Other;
 
     /// <summary>The high limit in the other notation; see <see cref="DefaultValueOther"/>.</summary>
-    public string? HighLimitOther { get; }
+    public string? HighLimitOther => HighLimitField.Other;
 
     /// <summary>The configured value in the other notation; see <see cref="DefaultValueOther"/>.</summary>
-    public string? ValueOther { get; }
+    public string? ValueOther => ValueField.Other;
+
+    private ObjectFieldViewModel[] Fields { get; }
+
+    /// <summary>The name, as the details panel shows and edits it.</summary>
+    public ObjectFieldViewModel NameField => Fields[(int)ObjectField.Name];
+
+    /// <summary>The default value, as the details panel shows and edits it.</summary>
+    public ObjectFieldViewModel DefaultValueField => Fields[(int)ObjectField.DefaultValue];
+
+    /// <summary>The low limit, as the details panel shows and edits it.</summary>
+    public ObjectFieldViewModel LowLimitField => Fields[(int)ObjectField.LowLimit];
+
+    /// <summary>The high limit, as the details panel shows and edits it.</summary>
+    public ObjectFieldViewModel HighLimitField => Fields[(int)ObjectField.HighLimit];
+
+    /// <summary>The configured value, as the details panel shows and edits it.</summary>
+    public ObjectFieldViewModel ValueField => Fields[(int)ObjectField.Value];
+
+    /// <summary>
+    /// <see langword="true"/> when the document the entry belongs to cannot be edited (an opened
+    /// XDD or XDC); the details panel says so.
+    /// </summary>
+    public bool IsReadOnly => !IsEditable;
+
+    private bool IsEditable => _context.History is { IsEditable: true };
+
+    /// <summary>Whether the access type and the PDO mapping can be changed: the document is editable and the entry has no sub-objects.</summary>
+    public bool CanEditFlags => IsEditable && !HasSubObjects;
+
+    // The model's answer, not the tree's: the sub-objects are added after the first Reload.
+    private bool HasSubObjects => _object is { SubObjects.Count: > 0 };
+
+    /// <summary>The access type shows as a chip: it is known and cannot be changed here.</summary>
+    public bool ShowAccessChip => Access.Length > 0 && !CanEditFlags;
+
+    /// <summary>The PDO mapping shows as a chip: it is on and cannot be changed here.</summary>
+    public bool ShowPdoChip => PdoMapping && !CanEditFlags;
+
+    /// <summary>The access types to choose from (<c>ro</c>, <c>wo</c>, <c>rw</c>, <c>rwr</c>, <c>rww</c>, <c>const</c>), protocol terms that are never translated.</summary>
+    public static IReadOnlyList<string> AccessChoices { get; } = [.. AccessChoiceTable.Select(c => c.Keyword)];
+
+    /// <summary>
+    /// The access type for the choice box; setting another one changes the entry, setting the one it
+    /// has or <see langword="null"/> (a box that lost its item) does nothing.
+    /// </summary>
+    public string? SelectedAccess
+    {
+        get => Access.Length == 0 ? null : Access;
+        set
+        {
+            if (value is not null && CanEditFlags && !string.Equals(value, Access, StringComparison.Ordinal)
+                && Array.Find(AccessChoiceTable, c => c.Keyword == value) is { Keyword: not null } choice)
+            {
+                ApplyAccess(choice.Type);
+            }
+        }
+    }
+
+    /// <summary>The PDO mapping for the toggle; setting another value changes the entry.</summary>
+    public bool IsPdoMapped
+    {
+        get => PdoMapping;
+        set
+        {
+            if (value != PdoMapping && CanEditFlags)
+            {
+                ApplyPdoMapping(value);
+            }
+        }
+    }
 
     /// <summary>"16 bit" for a data type of a fixed width; empty otherwise.</summary>
     [ObservableProperty]
@@ -238,6 +317,155 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     /// <summary>Whether the data type has an integer value range to show.</summary>
     public bool HasValueRange => _limits?.Range is not null;
+
+    /// <summary>Whether any of the value rows shows: there is a value to see, or one can be entered.</summary>
+    public bool ShowValues => DefaultValueField.IsVisible || LowLimitField.IsVisible || HighLimitField.IsVisible || ValueField.IsVisible;
+
+    /// <summary>Closes the text boxes of this entry without applying what was typed.</summary>
+    public void CancelEditing()
+    {
+        foreach (ObjectFieldViewModel field in Fields)
+        {
+            field.Cancel();
+        }
+    }
+
+    private ObjectFieldViewModel[] CreateFields()
+        => [.. Enum.GetValues<ObjectField>().Select(f => new ObjectFieldViewModel(this, f, _context.Localizer))];
+
+    // Reads every attribute from the model again: after a change, an undo or a redo.
+    internal void Reload()
+    {
+        Name = _object?.ParameterName ?? _sub!.ParameterName;
+        Access = HasSubObjects ? string.Empty : ObjectDescriptions.Access(_object?.AccessType ?? _sub!.AccessType);
+        DefaultValue = _object is not null ? _object.DefaultValue : _sub!.DefaultValue;
+        LowLimit = _object is not null ? _object.LowLimit : _sub!.LowLimit;
+        HighLimit = _object is not null ? _object.HighLimit : _sub!.HighLimit;
+        PdoMapping = _object?.PdoMapping ?? _sub!.PdoMapping;
+        Value = _object is not null ? _object.ParameterValue : _sub!.ParameterValue;
+
+        // The fields exist from the first Reload on; the constructor creates them before it.
+        foreach (ObjectFieldViewModel field in Fields)
+        {
+            field.Reload();
+        }
+
+        OnPropertyChanged(string.Empty);
+    }
+
+    internal string? GetText(ObjectField field) => field switch
+    {
+        ObjectField.Name => Name,
+        ObjectField.DefaultValue => DefaultValue,
+        ObjectField.LowLimit => LowLimit,
+        ObjectField.HighLimit => HighLimit,
+        _ => Value,
+    };
+
+    internal string? OtherNotation(string? raw) => ValueNotation.Describe(raw, DataTypeIndex, _context.NodeId)?.Other;
+
+    // Whether an attribute can be edited here: the document must be editable; the name always, the
+    // values for an entry that holds a value (no sub-objects), the configured value only in a configuration.
+    internal bool CanEdit(ObjectField field)
+        => IsEditable
+            && field switch
+            {
+                ObjectField.Name => true,
+                ObjectField.Value => _context.IsConfiguration && CanEditFlags,
+                _ => CanEditFlags,
+            };
+
+    // The model is changed through a command, so that the change can be taken back.
+    internal void ApplyText(ObjectField field, string? value)
+    {
+        string? previous = field == ObjectField.Name ? Name : GetText(field);
+        string keyword = Fields[(int)field].Keyword;
+        Execute(keyword, () => SetText(field, value), () => SetText(field, previous));
+    }
+
+    private void ApplyAccess(AccessType type)
+    {
+        AccessType previous = _object?.AccessType ?? _sub!.AccessType;
+        Execute("AccessType", () => SetAccess(type), () => SetAccess(previous));
+    }
+
+    private void ApplyPdoMapping(bool value)
+    {
+        bool previous = PdoMapping;
+        Execute("PDOMapping", () => SetPdoMapping(value), () => SetPdoMapping(previous));
+    }
+
+    private void Execute(string keyword, Action apply, Action revert)
+    {
+        if (_context.History is not { IsEditable: true } history)
+        {
+            return;
+        }
+
+        string address = FullAddress;
+        history.Execute(new EditCommand(l => l.Format("Edit_Change", keyword, address), apply, revert, this));
+    }
+
+    private void SetText(ObjectField field, string? value)
+    {
+        switch (field)
+        {
+            case ObjectField.Name when _object is not null:
+                _object.ParameterName = value ?? string.Empty;
+                break;
+            case ObjectField.Name:
+                _sub!.ParameterName = value ?? string.Empty;
+                break;
+            case ObjectField.DefaultValue when _object is not null:
+                _object.DefaultValue = value;
+                break;
+            case ObjectField.DefaultValue:
+                _sub!.DefaultValue = value;
+                break;
+            case ObjectField.LowLimit when _object is not null:
+                _object.LowLimit = value;
+                break;
+            case ObjectField.LowLimit:
+                _sub!.LowLimit = value;
+                break;
+            case ObjectField.HighLimit when _object is not null:
+                _object.HighLimit = value;
+                break;
+            case ObjectField.HighLimit:
+                _sub!.HighLimit = value;
+                break;
+            case ObjectField.Value when _object is not null:
+                _object.ParameterValue = value;
+                break;
+            default:
+                _sub!.ParameterValue = value;
+                break;
+        }
+    }
+
+    private void SetAccess(AccessType type)
+    {
+        if (_object is not null)
+        {
+            _object.AccessType = type;
+        }
+        else
+        {
+            _sub!.AccessType = type;
+        }
+    }
+
+    private void SetPdoMapping(bool value)
+    {
+        if (_object is not null)
+        {
+            _object.PdoMapping = value;
+        }
+        else
+        {
+            _sub!.PdoMapping = value;
+        }
+    }
 
     /// <summary>
     /// The findings that belong to this entry: for an object its own and those of its
@@ -257,6 +485,11 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     internal void Relocalize()
     {
         RelocalizeFindings(_context.Localizer);
+        foreach (ObjectFieldViewModel field in Fields)
+        {
+            field.Relocalize();
+        }
+
         BitLengthText = _limits is { } limits ? _context.Localizer.Format("Detail_BitLengthValue", limits.BitLength) : string.Empty;
         foreach (ObjectEntryViewModel child in Children.OfType<ObjectEntryViewModel>())
         {
@@ -299,8 +532,6 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>Copies the table row as one Markdown table row.</summary>
     [RelayCommand]
     private Task CopyMarkdownRowAsync() => _context.Clipboard.SetTextAsync(ObjectRowFormat.Markdown(RowFields));
-
-    private string? OtherNotation(string? raw, ushort? dataType) => ValueNotation.Describe(raw, dataType, _context.NodeId)?.Other;
 
     /// <summary>
     /// Whether this entry, or for an object any of its sub-objects, matches the search text:

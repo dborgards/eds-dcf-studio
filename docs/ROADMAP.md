@@ -145,15 +145,21 @@ device type, object 1000h (`DeviceProfiles`).
 
 **1.1 — Edit values**
 
-- [ ] Edit object and sub-object attributes in place, with input that knows the data type
-- [ ] Undo and redo for every change, unlimited within a session
+- [x] Edit object and sub-object attributes in place, with input that knows the data type —
+      name, default value, limits, access type, PDO mapping and, in a DCF, the configured value,
+      in the details panel; opened XDD and XDC stay read-only. Other attributes of an object
+      (object type, data type, `ObjFlags`, denotation, …) are not editable yet
+- [x] Undo and redo for every change, unlimited within a session ([ADR 0016](decisions/0016-edit-history.md))
 - [ ] Save and Save As; unsaved-changes indicator; never overwrite without a backup — Core
       writes through a temporary file and keeps the previous content as `<name>.bak`
-      (`SaveAsync`); there is no Save command for opened files, no Save As and no indicator yet
+      (`SaveAsync`). *Done:* Save for an opened EDS or DCF (Ctrl/⌘ S, button, palette), the mark on
+      the tab and in the window title, and the question before a changed or new document is closed,
+      also when the window closes. *Open:* Save As — an opened file is saved to its own path only
 - [ ] **Lossless round trip**: saving an unchanged file changes nothing; saving a changed file
       changes only what was edited — comments, order, unknown sections and formatting survive.
       *Done in Core for EDS and DCF* (`UpdateString` of EdsDcfNet 1.20.0, checked against the whole
-      corpus); open for XDD and XDC (dborgards/eds-dcf-net#763) and until the editor uses it
+      corpus) and used by the editor's Save; a test checks that one edited value changes exactly one
+      line of the file on disk. Open for XDD and XDC (dborgards/eds-dcf-net#763)
 - [ ] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save
 - [x] Line endings and character set survive a save (EDS and DCF; XDD and XDC are not saved yet): a file is written back with the line ending
       (CRLF, LF) and the encoding (ASCII, UTF-8, Latin-1, UTF-16; byte-order mark only if it had

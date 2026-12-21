@@ -32,11 +32,16 @@ public sealed record DataTypeLimits(int BitLength, string? Range)
             return null;
         }
 
+        (System.Numerics.BigInteger min, System.Numerics.BigInteger max) = Bounds(type, bits);
+        return new DataTypeLimits(bits, string.Create(CultureInfo.InvariantCulture, $"{min} … {max}"));
+    }
+
+    /// <summary>The smallest and largest value of an integer type of <paramref name="bits"/> bits.</summary>
+    internal static (System.Numerics.BigInteger Min, System.Numerics.BigInteger Max) Bounds(ushort type, int bits)
+    {
         System.Numerics.BigInteger one = System.Numerics.BigInteger.One;
-        (System.Numerics.BigInteger min, System.Numerics.BigInteger max) = CanOpenDataType.IsSigned(type)
+        return CanOpenDataType.IsSigned(type)
             ? (-(one << (bits - 1)), (one << (bits - 1)) - 1)
             : (System.Numerics.BigInteger.Zero, (one << bits) - 1);
-
-        return new DataTypeLimits(bits, string.Create(CultureInfo.InvariantCulture, $"{min} … {max}"));
     }
 }

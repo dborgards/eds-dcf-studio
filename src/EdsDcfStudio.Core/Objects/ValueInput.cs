@@ -1,0 +1,137 @@
+using System.Globalization;
+using System.Numerics;
+using EdsDcfNet;
+
+namespace EdsDcfStudio.Core.Objects;
+
+/// <summary>Why a typed value was not accepted.</summary>
+public enum ValueInputProblem
+{
+    /// <summary>Nothing: the value was accepted.</summary>
+    None,
+
+    /// <summary>The data type is an integer, and the text is no integer (decimal, <c>0x</c> hexadecimal, octal with a leading <c>0</c>) or <c>$NODEID</c> expression.</summary>
+    NotAnInteger,
+
+    /// <summary>The data type is REAL32 or REAL64, and the text is no finite floating-point number.</summary>
+    NotAReal,
+
+    /// <summary>The number is an integer but does not fit the data type; <see cref="ValueInputResult.Range"/> says what does.</summary>
+    OutOfRange,
+
+    /// <summary>The text has a line break; every value is one line of the file.</summary>
+    NotSingleLine,
+}
+
+/// <summary>The outcome of <see cref="ValueInput.Check"/>.</summary>
+/// <param name="Problem">Why the input was refused, or <see cref="ValueInputProblem.None"/>.</param>
+/// <param name="Value">
+/// What to store when the input is accepted: the input trimmed, but otherwise exactly as typed
+/// (<c>0x10</c> stays <c>0x10</c>); <see langword="null"/> when the input was empty, which removes the value.
+/// </param>
+/// <param name="Range">For <see cref="ValueInputProblem.OutOfRange"/> the range of the type (<c>0 … 255</c>); otherwise <see langword="null"/>.</param>
+public sealed record ValueInputResult(ValueInputProblem Problem, string? Value, string? Range = null)
+{
+    /// <summary><see langword="true"/> when the input may be stored.</summary>
+    public bool IsValid => Problem == ValueInputProblem.None;
+}
+
+/// <summary>
+/// Checks a value the user typed — a default value, a limit or a configured value — against the
+/// data type of the object it belongs to. Pure: no UI, no file.
+/// </summary>
+/// <remarks>
+/// Integer types (BOOLEAN, INTEGERn, UNSIGNEDn) take decimal, <c>0x</c> hexadecimal and, as CiA 306
+/// allows, octal with a leading <c>0</c>, and any text that starts with <c>$NODEID</c>; the number
+/// must fit the type. REAL32 and REAL64 take a floating-point literal. Strings, DOMAIN and every
+/// other type take any text. An empty input is valid and means "no value". The text is never
+/// rewritten: it is stored as typed, only trimmed.
+/// </remarks>
+public static class ValueInput
+{
+    private const string NodeIdMarker = "$NODEID";
+
+    /// <summary>Checks <paramref name="input"/> for an entry of <paramref name="dataType"/>.</summary>
+    /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
+    /// <param name="dataType">The CiA 301 data type index of the entry; <see langword="null"/> when it has none, which accepts any text.</param>
+    public static ValueInputResult Check(string? input, ushort? dataType)
+    {
+        string text = input?.Trim() ?? string.Empty;
+        if (text.Length == 0)
+        {
+            return new ValueInputResult(ValueInputProblem.None, null);
+        }
+
+        if (text.AsSpan().ContainsAny('\r', '\n'))
+        {
+            return new ValueInputResult(ValueInputProblem.NotSingleLine, null);
+        }
+
+        if (dataType is not { } type)
+        {
+            return Accept(text);
+        }
+
+        if (type is CanOpenDataType.Real32 or CanOpenDataType.Real64)
+        {
+            return IsReal(text, type) ? Accept(text) : new ValueInputResult(ValueInputProblem.NotAReal, null);
+        }
+
+        if (!ValueNotation.IsInteger(type))
+        {
+            return Accept(text);
+        }
+
+        // An expression is evaluated with the node-ID of the device in the DCF; it has no value to check here.
+        if (text.StartsWith(NodeIdMarker, StringComparison.OrdinalIgnoreCase))
+        {
+            return Accept(text);
+        }
+
+        if (!ValueNotation.TryParseInteger(text, out BigInteger number))
+        {
+            return new ValueInputResult(ValueInputProblem.NotAnInteger, null);
+        }
+
+        if (DataTypeLimits.Of(type) is { Range: { } range } && CanOpenDataType.TryGetBitLength(type) is { } bits)
+        {
+            (BigInteger min, BigInteger max) = DataTypeLimits.Bounds(type, bits);
+
+            // A hexadecimal literal may spell the bit pattern: 0xFF for an INTEGER8 is -1 in many files.
+            if (IsHexadecimal(text))
+            {
+                max = (BigInteger.One << bits) - 1;
+            }
+
+            if (number < min || number > max)
+            {
+                return new ValueInputResult(ValueInputProblem.OutOfRange, null, range);
+            }
+        }
+
+        return Accept(text);
+    }
+
+    private static ValueInputResult Accept(string text) => new(ValueInputProblem.None, text);
+
+    private static bool IsHexadecimal(string text) => text.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsReal(string text, ushort type)
+    {
+        // The bit pattern of the number (IEEE 754), as many files write it: 0x3F800000 is 1.0.
+        if (IsHexadecimal(text))
+        {
+            return ValueNotation.TryParseInteger(text, out BigInteger pattern)
+                && pattern < BigInteger.One << (type == CanOpenDataType.Real32 ? 32 : 64);
+        }
+
+
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) || !double.IsFinite(number))
+        {
+            return false;
+        }
+
+        // REAL32 holds a single-precision number: a finite double that is too large for it would become infinity.
+        return type != CanOpenDataType.Real32 || double.Abs(number) <= float.MaxValue;
+    }
+}

@@ -387,7 +387,7 @@
     <value>저장하지 않고 닫으시겠습니까?</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0}은(는) 아직 저장되지 않았습니다. 지금 닫으면 사라집니다.</value>
+    <value>{0}에 저장되지 않은 변경 사항이 있습니다. 지금 닫으면 사라집니다.</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>저장하지 않고 닫기</value>
@@ -784,5 +784,56 @@
   </data>
   <data name="Folder_RulesInvalid" xml:space="preserve">
     <value>프로젝트 구성 {0}을(를) 사용할 수 없어 무시되었습니다(영향받은 파일: {1}). 이유: {2}</value>
+  </data>
+  <data name="Action_Undo" xml:space="preserve">
+    <value>실행 취소</value>
+  </data>
+  <data name="Action_Redo" xml:space="preserve">
+    <value>다시 실행</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>편집</value>
+  </data>
+  <data name="Edit_UndoWith" xml:space="preserve">
+    <value>실행 취소: {0}</value>
+  </data>
+  <data name="Edit_RedoWith" xml:space="preserve">
+    <value>다시 실행: {0}</value>
+  </data>
+  <data name="Edit_Change" xml:space="preserve">
+    <value>{1}의 {0} 변경</value>
+  </data>
+  <data name="Edit_Begin" xml:space="preserve">
+    <value>편집 (Enter 또는 F2)</value>
+  </data>
+  <data name="Edit_Hint" xml:space="preserve">
+    <value>Enter로 적용, Esc로 취소</value>
+  </data>
+  <data name="Edit_Error_NotInteger" xml:space="preserve">
+    <value>정수를 입력하세요. 10진수, 0x로 시작하는 16진수, 0으로 시작하는 8진수 또는 $NODEID로 시작하는 식을 사용할 수 있습니다.</value>
+  </data>
+  <data name="Edit_Error_NotReal" xml:space="preserve">
+    <value>숫자를 입력하세요 (예: 1.5, -0.25, 1e3).</value>
+  </data>
+  <data name="Edit_Error_OutOfRange" xml:space="preserve">
+    <value>값이 데이터 형식의 범위를 벗어났습니다. 허용 범위: {0}.</value>
+  </data>
+  <data name="Edit_Error_SingleLine" xml:space="preserve">
+    <value>값은 한 줄이어야 합니다.</value>
+  </data>
+  <data name="Edit_Error_NameRequired" xml:space="preserve">
+    <value>이름은 비워 둘 수 없습니다.</value>
+  </data>
+  <data name="Detail_ReadOnly" xml:space="preserve">
+    <value>XDD 및 XDC 파일은 아직 제자리에 저장할 수 없으므로 읽기 전용으로 표시됩니다.</value>
+  </data>
+  <data name="Document_Modified" xml:space="preserve">
+    <value>저장되지 않은 변경 사항</value>
+  </data>
+  <data name="Status_Error_UnencodableText" xml:space="preserve">
+    <value>{0}은(는) 저장되지 않았습니다. 파일의 문자 집합으로 저장할 수 없는 문자가 포함되어 있습니다. {1}</value>
+  </data>
+  <data name="Source_Stale" xml:space="preserve">
+    <value>저장된 파일을 표시합니다. 변경 사항은 저장한 후에 나타납니다.</value>
   </data>
 </root>

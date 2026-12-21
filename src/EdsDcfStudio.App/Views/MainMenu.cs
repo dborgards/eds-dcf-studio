@@ -63,6 +63,9 @@ internal sealed class MainMenu
                 Entry("Action_ExportReport", viewModel.ExportReportCommand),
                 Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
                 Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))),
+            Submenu("Menu_Edit",
+                Dynamic(viewModel.UndoCommand, new KeyGesture(Key.Z, _command), () => viewModel.UndoText),
+                Dynamic(viewModel.RedoCommand, new KeyGesture(Key.Z, _command | KeyModifiers.Shift), () => viewModel.RedoText)),
             Submenu("Menu_View",
                 Entry("Rail_Documents", viewModel.SwitchViewCommand, new KeyGesture(Key.D1, _command), ShellView.Documents),
                 Entry("Rail_Folder", viewModel.SwitchViewCommand, new KeyGesture(Key.D2, _command), ShellView.Folder),
@@ -103,7 +106,7 @@ internal sealed class MainMenu
         localizer.LanguageChanged += (_, _) => Relocalize();
     }
 
-    /// <summary>The menu bar: File, View, Go and, when there is an About panel to open, Help.</summary>
+    /// <summary>The menu bar: File, Edit, View, Go and, when there is an About panel to open, Help.</summary>
     public NativeMenu Menu { get; }
 
     /// <summary>The modifier of the platform's shortcuts: Ctrl on Windows and Linux, Cmd on macOS.</summary>
@@ -148,6 +151,14 @@ internal sealed class MainMenu
 
     private NativeMenuItem Entry(string headerKey, System.Windows.Input.ICommand command, KeyGesture? gesture = null, object? parameter = null)
         => Titled(new NativeMenuItem { Command = command, CommandParameter = parameter, Gesture = gesture }, headerKey);
+
+    // An entry whose header comes from the view model ("Undo: Change DefaultValue of 0x1017").
+    private NativeMenuItem Dynamic(System.Windows.Input.ICommand command, KeyGesture gesture, Func<string> header)
+    {
+        var item = new NativeMenuItem { Command = command, Gesture = gesture };
+        _headers.Add((item, _ => header()));
+        return item;
+    }
 
     private NativeMenuItem Titled(NativeMenuItem item, string headerKey)
     {
@@ -227,6 +238,10 @@ internal sealed class MainMenu
         if (e.PropertyName is nameof(MainWindowViewModel.ActiveDocument) or nameof(MainWindowViewModel.ShowDocument))
         {
             RefreshViewChoice();
+        }
+        else if (e.PropertyName is nameof(MainWindowViewModel.UndoText) or nameof(MainWindowViewModel.RedoText))
+        {
+            Relocalize();
         }
     }
 

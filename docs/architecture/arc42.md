@@ -30,7 +30,7 @@ The essential features, in the order they are built ([roadmap](../ROADMAP.md)):
 | F2 | Validate against CiA 306 / 311 / 301 rules and explain the findings; export a report; validate a whole folder | M0 ✔ (basic), M2 |
 | F3 | Operate in the user's language and theme, switchable at run time | M0 ✔ |
 | F4 | Show every part of a file, including what the tool does not interpret | M1 |
-| F5 | Edit with undo/redo and save without losing anything that was in the file | M3 |
+| F5 | Edit with undo/redo and save without losing anything that was in the file | M3 (values: done; structure: 1.2) |
 | F6 | Compare two device descriptions semantically | M4 |
 | F7 | Visualize and edit PDO mappings | M5 |
 
@@ -213,6 +213,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one each for CiA 401, 402 and 408. |
 | `Diagnostics.AppInfo`, `ProjectLinks` | Version, commit, runtime and platform of the running build; where the project lives. |
 | `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
+| `Objects.ValueInput` | Checks a value the user typed (default value, limit, configured value) against the data type of its object: integers in decimal, `0x` or octal, `$NODEID` expressions, the range of the type, REAL literals, any text for strings; empty means "no value". Pure; the text is stored as typed, trimmed ([ADR 0016](../decisions/0016-edit-history.md)). |
 | `Objects.ObjectDescriptions` | Renders protocol terms (`0x1018`, `RECORD`, `UNSIGNED32`, `rww`). These are deliberately not localized. |
 | `Reports.ValidationReport`, `ReportFinding`, `ReportFormats`, `HtmlReportWriter`, `MarkdownReportWriter`, `SarifReportWriter`, `JsonReportWriter` | A plain, culture-free model of the findings of one document and four pure writers that turn it into a string: HTML and Markdown for people, SARIF 2.1.0 and an own JSON shape for pipelines ([ADR 0009](../decisions/0009-reports-as-plain-model-and-four-writers.md), [reports](../reports.md)). |
 | `Validation.DocumentFinding`, `DocumentFindings`, `DocumentAnalysis`, `DocumentChecker` | The one path from an opened document to its findings: the model validation, the analysis of the text and the raw-text validation, merged by one rule. The document tab and the folder summary both use it ([ADR 0010](../decisions/0010-shared-validation-path-and-folder-summary.md)). |
@@ -220,8 +221,9 @@ predecessor project, where it kept the view models buildable on machines without
 | `Folders.FolderValidator`, `FolderListing`, `FolderFileResult`, `FolderTotals`, `FolderReport` | Validates a folder: lazy, link-safe listing in ordinal order; each file read and checked off the caller's thread with `DocumentChecker`, results delivered one by one and cancellable; a file that cannot be read is a result with its reason. `Reports.FolderReportFormats` and the four `Folder…ReportWriter`s write the result as one report file, reusing the building blocks of the single-file writers. |
 | `Settings.AppSettings`, `ISettingsStore`, `JsonSettingsStore` | Language, theme and the recent files, persisted as JSON; never fails the application. |
 
-*Planned:* `Editing` (commands with undo/redo, M3), `Comparison` (M4), `Mapping` (PDO model, M5).
-They belong in Core because they are independent of presentation.
+*Planned:* `Comparison` (M4), `Mapping` (PDO model, M5). They belong in Core because they are
+independent of presentation. The edit history is not one of them: it holds view models and
+localized descriptions, so it lives in Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 
 ### 5.3 Level 2 — EdsDcfStudio.Presentation
 
@@ -234,6 +236,8 @@ They belong in Core because they are independent of presentation.
 | `ViewModels.FolderSummaryViewModel`, `FolderRowViewModel` | The folder summary page: runs a folder validation, keeps one row for each file, the totals, progress and filter; opens a row's file through the main view model. One exists at a time. |
 | `ViewModels.AboutViewModel` | The About panel: build information and project links. |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |
+| `ViewModels.EditHistory`, `EditCommand`, `EditPoint` | The undo and redo stacks of one document and its "modified" flag: a command changes the model and knows how to take that back and how to describe itself (a recipe, so it follows the language). Unlimited within a session. Modified means "the history is not at the position of the last save" ([ADR 0016](../decisions/0016-edit-history.md)). |
+| `ViewModels.ObjectFieldViewModel` | One text attribute of the selected object in the details panel: the value, its other notation, and the in-place editor (begin, commit with validation by `ValueInput`, cancel). |
 | `ViewModels.SettingsViewModel` | Language and theme choice; applies and persists a change. |
 | `ViewModels.ProjectRulesViewModel`, `RuleChangeViewModel` | What the problems panel says about the project configuration of the document in front: the chip with the file name, the flyout with the rules changed for this file, and the notice for a configuration that is invalid or excludes the file. The texts are recipes, so a language change renders them again. |
 | `ViewModels.ValidationIssueViewModel`, `ProblemGroupViewModel`, `ProblemList`, `SourceAnalysis` | The problems panel: one finding (of the model or of the raw text, with its object and line), a group header, the rules for merging, filtering and grouping, and the text of a document with its map and raw-text findings, computed once per validation and shared with the source pane ([ADR 0008](../decisions/0008-problems-panel-one-list.md)). |
@@ -247,8 +251,9 @@ They belong in Core because they are independent of presentation.
 | Element | Responsibility |
 | --- | --- |
 | `Program`, `App` | Start-up; `App.ConfigureServices` is the composition root. `App` also receives file activation: macOS delivers Finder's "open with" as an `IActivatableLifetime.Activated` event (`FileActivatedEventArgs`) instead of command-line arguments; the files open after the session was restored. |
-| `Views.MainWindow` | The one window: command bar, activity rail at the left edge (one button for each `ShellView`), then the view in front — tabs, welcome page, tree, details, validation, or the folder validation — and the status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu). |
-| `Views.MainMenu` | The native menu bar of the main window (File, View, Go, Help), built from `MainWindowViewModel`'s commands and the `ILocalizer`; attached on macOS only, where its key equivalents replace the window's key bindings (`MainWindow.MenuOwnsShortcuts`). Buildable and testable on every platform. |
+| `Views.MainWindow` | The one window: command bar, activity rail at the left edge (one button for each `ShellView`), then the view in front — tabs, welcome page, tree, details, validation, or the folder validation — and the status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu, the guard when the window closes, handing Ctrl+Z to a focused text box). |
+| `Views.FieldView` | The in-place editor of one attribute in the details panel: value text with a pencil, a text box in its place while editing; opens, closes and focuses, and passes Enter, F2 and Esc on to `ObjectFieldViewModel`. |
+| `Views.MainMenu` | The native menu bar of the main window (File, Edit, View, Go, Help), built from `MainWindowViewModel`'s commands and the `ILocalizer`; attached on macOS only, where its key equivalents replace the window's key bindings (`MainWindow.MenuOwnsShortcuts`). Buildable and testable on every platform. |
 | `Views.NewDeviceView`, `Views.FolderSummaryView`, `Views.AboutView` | The New page, the folder summary page and the About panel. |
 | `Controls.StrokeIcon`, `Controls.LanguageFlag` | Line icons drawn in the text colour; the flags of the language menu, drawn in code. |
 | `Converters` | Presentation-only mappings (theme choice → icon). |
@@ -298,7 +303,8 @@ embedded template with EdsDcfNet, sets identity and file information, and return
 without a path. The tree is built and the document validated exactly as for an opened file. Only
 such a document is written by the library (`SaveAsync`) as EDS (CRLF, UTF-8 without a byte-order
 mark on every platform) or XDD. A document read from an EDS or DCF file is saved to that file by
-`SaveAsync` as well, but losslessly (section 8.8); an opened XDD or XDC cannot be saved.
+`SaveAsync` as well, but losslessly (section 8.8) — the Save command offers it once the document
+has been edited; an opened XDD or XDC cannot be saved and cannot be edited.
 
 ### 6.2 Switching the language at run time
 
@@ -458,10 +464,24 @@ arguments. The composition root sets it to the same instance it registers for in
 
 Tests are named as sentences describing behaviour. CI runs them on Windows, Linux and macOS.
 
-### 8.8 Undo/redo, dirty tracking, round trip *(round trip: Core done for EDS/DCF; undo and dirty: planned, M3)*
+### 8.8 Undo/redo, dirty tracking, round trip
 
-Editing will be implemented as reversible **commands** applied to the EdsDcfNet model, kept on an
-undo stack per document; "dirty" is "the undo stack is not at its saved position".
+Editing is a set of reversible **commands** applied to the EdsDcfNet model, kept on an undo stack
+per document ([ADR 0016](../decisions/0016-edit-history.md)). The details panel's attribute
+editors (`ObjectFieldViewModel`, the choice and the check box of `ObjectEntryViewModel`) validate
+the input (`Core.Objects.ValueInput`) and hand an `EditCommand` to the document's `EditHistory`,
+which applies it. After every apply, undo and redo `DocumentViewModel` reads the entry again from the
+model, validates the document again with the same path as after loading (`DocumentChecker`, so the
+problems panel, the marks in the tree and the table, and the details follow), re-sorts and
+re-filters the table, and — for a new document, whose source pane is a preview — renders the text
+again. An opened file's source pane stays the text on disk until the file is saved.
+
+"Modified" is "the history is not at the position of the last save" (`EditHistory.IsModified`):
+undoing back to the saved state clears it, saving marks the current position clean, and a change
+made after undoing past the saved state makes that state unreachable. `MainWindowViewModel.SaveAsync`
+takes a snapshot of the history before it calls the service, so that edits made while the file is
+written are not declared saved. Closing a tab or the window asks for every document that is new or
+modified (`IConfirmationService.ConfirmCloseUnsavedAsync`).
 
 **Saving an opened EDS or DCF** is in Core already ([ADR 0015](../decisions/0015-lossless-save-through-updatestring.md)).
 `DeviceDocument` keeps the text it was read from and a `SourceEncoding` (encoding, byte-order
@@ -471,7 +491,8 @@ cannot hold is `DeviceDocumentError.UnencodableText`; nothing is written), write
 file beside the target and replaces the target, which stays as `<name>.bak`. Identical bytes: no
 write, no backup. The corpus (`TestData/roundtrip`) proves it for every EDS and DCF in it. The
 rewriting writer is never a fallback. Opened XDD and XDC are read-only until
-dborgards/eds-dcf-net#763.
+dborgards/eds-dcf-net#763; their `EditHistory` is not editable, so the details panel shows no
+edit affordance and says why.
 
 ---
 
@@ -494,6 +515,7 @@ dborgards/eds-dcf-net#763.
 | [0013](../decisions/0013-store-package-version.md) | The first release is 1.0.0; the Microsoft Store package carries the application's version, computed in one function |
 | [0014](../decisions/0014-plain-language-rule-texts.md) | Plain-language texts for findings live in the studio, per rule code, in their own resource family; fallback to the catalogue's title and the raw message; a tripwire test against the catalogue |
 | [0015](../decisions/0015-lossless-save-through-updatestring.md) | Opened EDS/DCF are saved through the library's `UpdateString`; the studio owns encoding and byte-order mark; temporary file plus `.bak`; no fallback to the rewriting writer; XDD/XDC read-only for now |
+| [0016](../decisions/0016-edit-history.md) | Edits are commands on a per-document history in Presentation; "modified" is the position against the saved position; the model is changed in place and everything that shows it is refreshed |
 
 ---
 

@@ -1,0 +1,394 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Presentation.Services;
+using EdsDcfStudio.Presentation.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+using Ellipse = Avalonia.Controls.Shapes.Ellipse;
+
+namespace EdsDcfStudio.App.Tests;
+
+/// <summary>Editing in the details panel, the tab's mark, the shortcuts and the guard when the window closes.</summary>
+public sealed class EditingViewTests : IDisposable
+{
+    private readonly string _settingsDirectory =
+        Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+
+    private readonly Answering _confirmation = new();
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_settingsDirectory))
+        {
+            Directory.Delete(_settingsDirectory, recursive: true);
+        }
+    }
+
+    // Answers the question before unsaved changes are lost, and remembers what it was asked.
+    private sealed class Answering : IConfirmationService
+    {
+        public bool Answer { get; set; } = true;
+
+        public List<string> Asked { get; } = [];
+
+        public Task<bool> ConfirmCloseUnsavedAsync(string fileName)
+        {
+            Asked.Add(fileName);
+            return Task.FromResult(Answer);
+        }
+    }
+
+    private (MainWindow Window, MainWindowViewModel ViewModel) ShowWindow()
+    {
+        ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_settingsDirectory, "settings.json"))
+            .AddSingleton<IConfirmationService>(_confirmation)
+            .BuildServiceProvider();
+        MainWindowViewModel viewModel = services.GetRequiredService<MainWindowViewModel>();
+        viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == "en");
+
+        var window = new MainWindow { DataContext = viewModel };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return (window, viewModel);
+    }
+
+    private static string TestFile(string fileName) => Path.Join(AppContext.BaseDirectory, "TestData", fileName);
+
+    private async Task<(MainWindow Window, MainWindowViewModel ViewModel, ObjectEntryViewModel Entry)> OpenAndSelectAsync(string file = "sample-device.eds", ushort index = 0x1017)
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile(file));
+        viewModel.ActiveDocument!.GoTo(index, null).Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+        return (window, viewModel, viewModel.ActiveDocument.SelectedEntry!);
+    }
+
+    private static void Press(Window window, Key key, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.KeyPress(key, modifiers, key switch
+        {
+            Key.Enter => PhysicalKey.Enter,
+            Key.Escape => PhysicalKey.Escape,
+            Key.Z => PhysicalKey.Z,
+            Key.Y => PhysicalKey.Y,
+            Key.F2 => PhysicalKey.F2,
+            _ => PhysicalKey.None,
+        }, null);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static FieldView Field(Window window, string name) => window.FindControl<FieldView>(name)!;
+
+    private static void Begin(FieldView field)
+    {
+        field.FindControl<Button>("EditButton")!.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public async Task The_pencil_opens_a_text_box_with_the_value_and_Enter_applies_it()
+    {
+        (MainWindow window, MainWindowViewModel viewModel, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        FieldView field = Field(window, "DefaultValueField");
+        TextBox box = field.FindControl<TextBox>("EditBox")!;
+        field.FindControl<Grid>("ShowPanel")!.IsEffectivelyVisible.Should().BeTrue();
+        box.IsEffectivelyVisible.Should().BeFalse();
+        field.FindControl<Button>("EditButton")!.IsEffectivelyVisible.Should().BeTrue();
+
+        Begin(field);
+
+        box.IsEffectivelyVisible.Should().BeTrue();
+        box.Text.Should().Be("0");
+        box.IsFocused.Should().BeTrue("typing starts at once");
+        field.FindControl<Grid>("ShowPanel")!.IsEffectivelyVisible.Should().BeFalse();
+
+        box.Text = "0x1F4";
+        Press(window, Key.Enter);
+
+        box.IsEffectivelyVisible.Should().BeFalse();
+        entry.DefaultValue.Should().Be("0x1F4");
+        field.FindControl<SelectableTextBlock>("ValueText")!.Text.Should().Be("0x1F4");
+        field.FindControl<SelectableTextBlock>("OtherText")!.Text.Should().Be("500");
+        viewModel.ActiveDocument!.IsModified.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
+    public async Task Escape_cancels_and_a_text_the_type_does_not_allow_stays_open_with_a_message()
+    {
+        (MainWindow window, _, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        FieldView field = Field(window, "DefaultValueField");
+        TextBox box = field.FindControl<TextBox>("EditBox")!;
+        TextBlock error = field.FindControl<TextBlock>("ErrorLabel")!;
+        Begin(field);
+
+        box.Text = "70000";
+        Press(window, Key.Enter);
+
+        box.IsEffectivelyVisible.Should().BeTrue("the text box stays open");
+        error.IsEffectivelyVisible.Should().BeTrue();
+        error.Text.Should().Be("The value does not fit the data type. Allowed: 0 … 65535.");
+        entry.DefaultValue.Should().Be("0");
+
+        Press(window, Key.Escape);
+
+        box.IsEffectivelyVisible.Should().BeFalse();
+        error.IsEffectivelyVisible.Should().BeFalse();
+        entry.DefaultValue.Should().Be("0");
+        field.FindControl<SelectableTextBlock>("ValueText")!.Text.Should().Be("0");
+    }
+
+    [AvaloniaFact]
+    public async Task Enter_on_the_pencil_and_F2_start_editing()
+    {
+        (MainWindow window, MainWindowViewModel viewModel, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        FieldView field = Field(window, "LowLimitField");
+
+        // Enter on the focused edit button.
+        Button button = field.FindControl<Button>("EditButton")!;
+        button.Focus();
+        Press(window, Key.Enter);
+        entry.LowLimitField.IsEditing.Should().BeTrue();
+        Press(window, Key.Escape);
+
+        // F2 with the focus in the tree: the selected object's default value.
+        window.FindControl<TreeView>("ObjectTree")!.Focus();
+        Press(window, Key.F2);
+
+        entry.DefaultValueField.IsEditing.Should().BeTrue();
+        Field(window, "DefaultValueField").FindControl<TextBox>("EditBox")!.IsFocused.Should().BeTrue();
+        viewModel.ActiveDocument!.History.CanUndo.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task The_name_the_access_type_and_the_pdo_mapping_are_edited_in_the_same_panel()
+    {
+        (MainWindow window, _, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        window.FindControl<StackPanel>("FlagEditors")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<Border>("AccessChip")!.IsEffectivelyVisible.Should().BeFalse("the choice box takes its place");
+
+        FieldView name = Field(window, "NameField");
+        Begin(name);
+        name.FindControl<TextBox>("EditBox")!.Text = "Heartbeat";
+        Press(window, Key.Enter);
+        entry.Name.Should().Be("Heartbeat");
+        name.FindControl<SelectableTextBlock>("ValueText")!.Text.Should().Be("Heartbeat");
+        window.FindControl<TreeView>("ObjectTree")!.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text)
+            .Should().Contain("Heartbeat").And.NotContain("Producer Heartbeat Time", "the tree shows the new name");
+
+        ComboBox access = window.FindControl<ComboBox>("AccessChoice")!;
+        access.SelectedItem.Should().Be("rw");
+        access.SelectedItem = "ro";
+        Dispatcher.UIThread.RunJobs();
+        entry.Access.Should().Be("ro");
+
+        CheckBox pdo = window.FindControl<CheckBox>("PdoChoice")!;
+        pdo.IsChecked.Should().BeFalse();
+        pdo.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        entry.PdoMapping.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
+    public async Task The_table_row_shows_the_edited_values()
+    {
+        (MainWindow window, MainWindowViewModel viewModel, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        viewModel.ActiveDocument!.IsTableView = true;
+        Dispatcher.UIThread.RunJobs();
+
+        entry.DefaultValueField.BeginEdit();
+        entry.DefaultValueField.EditText = "0x1F4";
+        entry.DefaultValueField.Commit();
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<ListBox>("ObjectRows")!.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text)
+            .Should().Contain("0x1F4");
+    }
+
+    [AvaloniaFact]
+    public async Task An_opened_xdd_shows_no_edit_affordance_and_says_why()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("roundtrip/crlf.xdd"));
+        viewModel.ActiveDocument!.GoTo(viewModel.ActiveDocument.Entries.First(e => !e.IsSubObject && e.Children.Count == 0)).Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<TextBlock>("ReadOnlyNote")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<TextBlock>("ReadOnlyNote")!.Text.Should().Be("XDD and XDC files cannot be saved in place yet, so they are shown read-only.");
+        window.FindControl<StackPanel>("FlagEditors")!.IsEffectivelyVisible.Should().BeFalse();
+        window.GetVisualDescendants().OfType<Button>().Where(b => b.Name == "EditButton").Should().OnlyContain(b => !b.IsEffectivelyVisible);
+
+        Press(window, Key.F2);
+
+        viewModel.ActiveDocument.SelectedEntry!.NameField.IsEditing.Should().BeFalse();
+        window.FindControl<Button>("SaveButton")!.IsVisible.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task An_eds_shows_no_read_only_note()
+    {
+        (MainWindow window, _, _) = await OpenAndSelectAsync();
+
+        window.FindControl<TextBlock>("ReadOnlyNote")!.IsEffectivelyVisible.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task The_tab_shows_a_mark_while_the_document_has_unsaved_changes()
+    {
+        (MainWindow window, MainWindowViewModel viewModel, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        Ellipse[] Marks() => [.. window.FindControl<ListBox>("DocumentTabs")!.GetVisualDescendants().OfType<Ellipse>().Where(e => e.Name == "ModifiedDot")];
+        Marks().Should().ContainSingle().Which.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<Button>("SaveButton")!.IsVisible.Should().BeFalse();
+
+        entry.DefaultValueField.BeginEdit();
+        entry.DefaultValueField.EditText = "5";
+        entry.DefaultValueField.Commit();
+        Dispatcher.UIThread.RunJobs();
+
+        Marks().Single().IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<Button>("SaveButton")!.IsVisible.Should().BeTrue("a modified file can be saved");
+        window.Title.Should().Be("● sample-device.eds – EdsDcf Studio");
+
+        viewModel.ActiveDocument!.Undo();
+        Dispatcher.UIThread.RunJobs();
+
+        Marks().Single().IsEffectivelyVisible.Should().BeFalse("back at what is on disk");
+        window.FindControl<Button>("SaveButton")!.IsVisible.Should().BeFalse();
+        window.Title.Should().Be("sample-device.eds – EdsDcf Studio");
+    }
+
+    [AvaloniaFact]
+    public async Task A_new_document_keeps_its_own_mark()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        viewModel.NewCommand.Execute(null);
+        viewModel.NewDevice.CreateCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        viewModel.ActiveDocument!.GoTo(0x1000, null);
+        viewModel.ActiveDocument.SelectedEntry!.NameField.BeginEdit();
+        viewModel.ActiveDocument.SelectedEntry.NameField.EditText = "Device type";
+        viewModel.ActiveDocument.SelectedEntry.NameField.Commit();
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<Border>("UnsavedBadge")!.IsVisible.Should().BeTrue();
+        window.FindControl<ListBox>("DocumentTabs")!.GetVisualDescendants().OfType<Ellipse>().Where(e => e.Name == "ModifiedDot")
+            .Should().OnlyContain(e => !e.IsEffectivelyVisible, "one mark is enough");
+        await Task.CompletedTask;
+    }
+
+    [AvaloniaFact]
+    public async Task Ctrl_Z_undoes_and_Ctrl_Y_and_Ctrl_Shift_Z_redo()
+    {
+        (MainWindow window, MainWindowViewModel viewModel, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        entry.DefaultValueField.BeginEdit();
+        entry.DefaultValueField.EditText = "5";
+        entry.DefaultValueField.Commit();
+        Dispatcher.UIThread.RunJobs();
+        window.FindControl<Button>("UndoButton")!.Command!.CanExecute(null).Should().BeTrue();
+        window.FindControl<Button>("RedoButton")!.Command!.CanExecute(null).Should().BeFalse();
+
+        Press(window, Key.Z, RawInputModifiers.Control);
+
+        entry.DefaultValue.Should().Be("0");
+        viewModel.ActiveDocument!.IsModified.Should().BeFalse();
+        window.FindControl<Button>("RedoButton")!.Command!.CanExecute(null).Should().BeTrue();
+
+        Press(window, Key.Y, RawInputModifiers.Control);
+        entry.DefaultValue.Should().Be("5");
+
+        Press(window, Key.Z, RawInputModifiers.Control);
+        entry.DefaultValue.Should().Be("0");
+
+        Press(window, Key.Z, RawInputModifiers.Control | RawInputModifiers.Shift);
+        entry.DefaultValue.Should().Be("5");
+    }
+
+    [AvaloniaFact]
+    public async Task While_a_text_box_has_the_focus_its_own_undo_wins_and_the_document_is_left_alone()
+    {
+        (MainWindow window, MainWindowViewModel viewModel, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        entry.DefaultValueField.BeginEdit();
+        entry.DefaultValueField.EditText = "5";
+        entry.DefaultValueField.Commit();
+        Dispatcher.UIThread.RunJobs();
+        TextBox search = window.FindControl<TextBox>("SearchBox")!;
+        search.Focus();
+        Dispatcher.UIThread.RunJobs();
+        window.FocusManager!.GetFocusedElement().Should().BeSameAs(search);
+
+        Press(window, Key.Z, RawInputModifiers.Control);
+
+        viewModel.ActiveDocument!.History.CanUndo.Should().BeTrue("the search box has the focus");
+        entry.DefaultValue.Should().Be("5");
+
+        // Through the command as well (palette and menu entries run it): the hook sees the same focus.
+        viewModel.UndoCommand.Execute(null);
+        entry.DefaultValue.Should().Be("5");
+
+        Field(window, "LowLimitField").FindControl<Button>("EditButton")!.Focus();
+        Dispatcher.UIThread.RunJobs();
+        window.FocusManager!.GetFocusedElement().Should().NotBeSameAs(search);
+        Press(window, Key.Z, RawInputModifiers.Control);
+        entry.DefaultValue.Should().Be("0");
+    }
+
+    [AvaloniaFact]
+    public async Task Typing_in_the_edit_box_is_not_taken_over_by_the_documents_undo()
+    {
+        (MainWindow window, MainWindowViewModel viewModel, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        entry.NameField.BeginEdit();
+        entry.NameField.EditText = "Heartbeat";
+        entry.NameField.Commit();
+        Dispatcher.UIThread.RunJobs();
+        FieldView field = Field(window, "DefaultValueField");
+        Begin(field);
+        TextBox box = field.FindControl<TextBox>("EditBox")!;
+
+        Press(window, Key.Z, RawInputModifiers.Control);
+
+        viewModel.ActiveDocument!.History.CanUndo.Should().BeTrue();
+        entry.Name.Should().Be("Heartbeat");
+        box.IsEffectivelyVisible.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
+    public async Task Closing_the_window_with_unsaved_changes_asks_and_a_no_keeps_the_window()
+    {
+        (MainWindow window, MainWindowViewModel viewModel, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        entry.DefaultValueField.BeginEdit();
+        entry.DefaultValueField.EditText = "5";
+        entry.DefaultValueField.Commit();
+        _confirmation.Answer = false;
+
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+
+        _confirmation.Asked.Should().Equal("sample-device.eds");
+        window.IsVisible.Should().BeTrue();
+        viewModel.Documents.Should().HaveCount(1);
+
+        _confirmation.Answer = true;
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+
+        _confirmation.Asked.Should().HaveCount(2);
+        window.IsVisible.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task Closing_the_window_without_changes_asks_nothing()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+
+        _confirmation.Asked.Should().BeEmpty();
+        window.IsVisible.Should().BeFalse();
+    }
+}

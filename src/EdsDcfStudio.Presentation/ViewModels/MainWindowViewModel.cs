@@ -250,8 +250,31 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// </summary>
     public bool CanWorkOnDocument => HasDocument && IsShowingDocuments;
 
-    /// <summary><see langword="true"/> when the document in front is new and can be saved now.</summary>
-    public bool CanSave => IsDocumentNew && IsShowingDocuments;
+    /// <summary>
+    /// <see langword="true"/> when the document in front can be saved now: it is new, or it is an
+    /// opened EDS or DCF that was changed since it was opened or last saved.
+    /// </summary>
+    public bool CanSave => IsShowingDocuments && ActiveDocument is { IsReadOnly: false } active && (active.IsNew || active.IsModified);
+
+    /// <summary>
+    /// The title of the Undo command: "Undo", or "Undo: Change DefaultValue of 0x1017" while there
+    /// is a change to take back.
+    /// </summary>
+    public string UndoText => ActiveDocument is { History.UndoDescription: { } describe }
+        ? _localizer.Format("Edit_UndoWith", describe(_localizer))
+        : _localizer["Action_Undo"];
+
+    /// <summary>The title of the Redo command; see <see cref="UndoText"/>.</summary>
+    public string RedoText => ActiveDocument is { History.RedoDescription: { } describe }
+        ? _localizer.Format("Edit_RedoWith", describe(_localizer))
+        : _localizer["Action_Redo"];
+
+    /// <summary>
+    /// Set by the window: takes the undo (<see langword="false"/>) or redo (<see langword="true"/>)
+    /// to the text box that has the keyboard focus, if there is one, and says whether it did. While
+    /// the user types, the text box's own history wins over the document's.
+    /// </summary>
+    public Func<bool, bool>? TextEditorUndoRedo { get; set; }
 
     /// <summary>
     /// What the rail's folder button shows while another view is in front: an activity mark while
@@ -297,9 +320,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>The window's title: the document in front, with a dot while it has changes that are not saved, and the application.</summary>
     public string WindowTitle => ActiveDocument is null
         ? _localizer["App_Title"]
-        : $"{ActiveDocument.Title} – {_localizer["App_Title"]}";
+        : $"{(ActiveDocument.IsModified ? "● " : string.Empty)}{ActiveDocument.Title} – {_localizer["App_Title"]}";
 
     /// <summary>The files opened or saved last, most recent first.</summary>
     public ObservableCollection<RecentFileViewModel> RecentFiles { get; } = [];
@@ -620,18 +644,37 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Saves a new document for the first time. Documents read from a file cannot be saved yet
-    /// (docs/ROADMAP.md, milestone M3).
+    /// Saves the document in front. A new document is saved for the first time, to a place the user
+    /// chooses; an opened EDS or DCF that was changed is saved to its own file, losslessly and with
+    /// a <c>.bak</c> of the previous content. There is no "Save as" for opened documents yet.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
     {
-        if (ActiveDocument is not { IsNew: true } active
-            || await _filePicker.PickSaveLocationAsync(active.Title) is not { } path)
+        if (ActiveDocument is not { } active)
         {
             return;
         }
 
+        if (active.IsNew)
+        {
+            await SaveNewAsync(active);
+        }
+        else if (!active.IsReadOnly && active.Document.FilePath is { } path)
+        {
+            await SaveOpenedAsync(active, path);
+        }
+    }
+
+    private async Task SaveNewAsync(DocumentViewModel active)
+    {
+        if (await _filePicker.PickSaveLocationAsync(active.Title) is not { } path)
+        {
+            return;
+        }
+
+        // The text written is the model as it is now; edits made while the file is written are not in it.
+        EditPoint point = active.History.Snapshot();
         try
         {
             DeviceDocument saved = await _documents.SaveAsync(active.Document, path);
@@ -652,11 +695,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 Remove(replaced);
             }
 
-            active.Saved(saved);
+            active.Saved(saved, point);
             OnPropertyChanged(nameof(IsDocumentNew));
-            OnPropertyChanged(nameof(CanSave));
-            OnPropertyChanged(nameof(WindowTitle));
-            SaveCommand.NotifyCanExecuteChanged();
+            RaiseEditStateChanged();
             Remember(fullPath);
             SetStatus(l => l.Format("Status_Saved", saved.FileName));
             SaveSession();
@@ -665,6 +706,101 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             ReportFailure(ex, Path.GetFileName(path));
         }
+    }
+
+    private async Task SaveOpenedAsync(DocumentViewModel active, string path)
+    {
+        // The text is made from the model synchronously, before the first await of the save; the user may edit while it is written.
+        EditPoint point = active.History.Snapshot();
+        try
+        {
+            DeviceDocument saved = await _documents.SaveAsync(active.Document, path);
+            active.Saved(saved, point);
+            RaiseEditStateChanged();
+            SetStatus(l => l.Format("Status_Saved", saved.FileName));
+        }
+        catch (DeviceDocumentException ex)
+        {
+            ReportFailure(ex, Path.GetFileName(path));
+        }
+        catch (InvalidOperationException ex)
+        {
+            // The document carries no text to update (a file that could not be read back after it was created).
+            ReportFailure(new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex), Path.GetFileName(path));
+        }
+    }
+
+    /// <summary>
+    /// Takes back the last change of the document in front, or, while a text box has the keyboard
+    /// focus, that text box's last change.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanUndo))]
+    private void Undo()
+    {
+        if (TextEditorUndoRedo?.Invoke(false) != true)
+        {
+            ActiveDocument?.Undo();
+        }
+    }
+
+    /// <summary>Makes the last change that was taken back again; see <see cref="UndoCommand"/>.</summary>
+    [RelayCommand(CanExecute = nameof(CanRedo))]
+    private void Redo()
+    {
+        if (TextEditorUndoRedo?.Invoke(true) != true)
+        {
+            ActiveDocument?.Redo();
+        }
+    }
+
+    /// <summary>Opens the text box of the selected object's default value (its name where there is none); F2.</summary>
+    [RelayCommand]
+    private void EditSelected()
+    {
+        if (ShowDocument && !Palette.IsOpen)
+        {
+            ActiveDocument?.BeginEditSelected();
+        }
+    }
+
+    private bool CanUndo() => ShowDocument && ActiveDocument is { CanUndo: true };
+
+    private bool CanRedo() => ShowDocument && ActiveDocument is { CanRedo: true };
+
+    // What depends on the document in front and on whether it has changes: the save and undo commands, their texts, the window title.
+    private void RaiseEditStateChanged()
+    {
+        OnPropertyChanged(nameof(CanSave));
+        OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(UndoText));
+        OnPropertyChanged(nameof(RedoText));
+        SaveCommand.NotifyCanExecuteChanged();
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>
+    /// Asks, for each document with changes that are not saved (new, or changed since it was
+    /// opened or saved), whether it may be lost. The window calls this before it closes.
+    /// </summary>
+    /// <returns><see langword="true"/> when the window may close; <see langword="false"/> as soon as the user keeps a document.</returns>
+    public async Task<bool> ConfirmCloseWindowAsync()
+    {
+        foreach (DocumentViewModel document in Documents.Where(d => d.HasUnsavedChanges).ToArray())
+        {
+            // The document the question is about is in front, so that the user sees what they are asked about.
+            if (Documents.Contains(document))
+            {
+                Activate(document);
+            }
+
+            if (!await _confirmation.ConfirmCloseUnsavedAsync(document.Title))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -835,8 +971,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>
     /// Closes <paramref name="document"/>, or what is in front when none is given: in the folder
     /// view the folder summary (which stays in front and shows its empty state), in the documents
-    /// view the New page or the document in front. A document that was never saved is closed
-    /// only after the user agreed to lose it.
+    /// view the New page or the document in front. A document that was never saved, or was changed
+    /// since it was opened or saved, is closed only after the user agreed to lose that.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanCloseDocument))]
     private async Task CloseDocumentAsync(DocumentViewModel? document)
@@ -859,7 +995,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        if (document.IsNew && !await _confirmation.ConfirmCloseUnsavedAsync(document.Title))
+        if (document.HasUnsavedChanges && !await _confirmation.ConfirmCloseUnsavedAsync(document.Title))
         {
             return;
         }
@@ -917,8 +1053,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         => Documents.FirstOrDefault(d => d.Document.FilePath is { } path
             && RecentFileList.PathComparer.Equals(Path.GetFullPath(path), fullPath));
 
+    partial void OnActiveViewChanged(ShellView value) => RaiseEditStateChanged();
+
+    partial void OnIsCreatingChanged(bool value) => RaiseEditStateChanged();
+
     partial void OnActiveDocumentChanged(DocumentViewModel? value)
     {
+        RaiseEditStateChanged();
         SaveSession();
         if (value is null)
         {
@@ -951,11 +1092,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions, _rulesLoader) { ValidationSettings = Settings };
         opened.RevealRequested += (_, entry) => RevealRequested?.Invoke(this, entry);
         opened.SourceRevealRequested += (sender, line) => SourceRevealRequested?.Invoke(sender, line);
-        opened.PropertyChanged += (_, e) =>
+        opened.PropertyChanged += (sender, e) =>
         {
             if (e.PropertyName == nameof(DocumentViewModel.IsTableView))
             {
                 SaveSession();
+            }
+            else if (ReferenceEquals(sender, ActiveDocument)
+                && e.PropertyName is nameof(DocumentViewModel.IsModified) or nameof(DocumentViewModel.CanUndo) or nameof(DocumentViewModel.CanRedo) or nameof(DocumentViewModel.IsNew))
+            {
+                RaiseEditStateChanged();
             }
         };
         Documents.Add(opened);
@@ -1025,6 +1171,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_New"], () => NewCommand.Execute(null), shortcut: ShortcutText.Command("N")),
             new(l => l["Action_Open"], () => OpenCommand.Execute(null), shortcut: ShortcutText.Command("O")),
             new(l => l["Action_Save"], () => SaveCommand.Execute(null), () => SaveCommand.CanExecute(null), ShortcutText.Command("S")),
+
+            // Straight to the document: the palette's own text box has the focus while it runs, and its undo is not meant.
+            new(_ => UndoText, () => document?.Undo(), CanUndo, ShortcutText.Command("Z")),
+            new(_ => RedoText, () => document?.Redo(), CanRedo, ShortcutText.Redo()),
             new(l => l["Palette_CloseDocument"], () => CloseDocumentCommand.Execute(null), () => CloseDocumentCommand.CanExecute(null), ShortcutText.Command("W")),
             new(l => l["Action_Validate"], () => document?.Validate(), () => document is not null),
             new(l => l["Action_ExportReport"], () => ExportReportCommand.Execute(null), () => document is not null && ExportReportCommand.CanExecute(null)),
@@ -1068,6 +1218,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         FolderSummary?.Relocalize();
         StatusText = _status(_localizer);
         OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(UndoText));
+        OnPropertyChanged(nameof(RedoText));
         OnPropertyChanged(nameof(DocumentsRailTooltip));
         OnPropertyChanged(nameof(FolderRailTooltip));
     }

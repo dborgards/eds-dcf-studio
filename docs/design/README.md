@@ -129,7 +129,9 @@ separate regions; there are no drop shadows except under menus and popovers. Spa
 
 **Command bar.** Mark and name; file commands with icon and label (New, Open, then Save and
 Validate when they apply); search; the three global controls. Save appears as the primary button
-only when there is something to save. It stays across both views of the activity rail; what needs a
+only when there is something to save — a new document, or an opened EDS or DCF with changes. Undo
+and Redo are two icon buttons beside Validate while a document is in front; their tooltips name the
+change ("Undo: Change DefaultValue of 0x1017"). It stays across both views of the activity rail; what needs a
 document — Save, Validate, the search box — is not shown while the folder validation is in front,
 as it is not shown without a document.
 
@@ -169,7 +171,17 @@ colours, and the supported formats. The whole window accepts a dropped file.
 order, the same one in front, each as tree or table as it was left. A file that has moved or
 cannot be read is skipped without a dialog; the status bar says once how many. A file handed over
 by the system ("Open with") opens after the session and stays in front. Documents that were never
-saved are not part of it, and neither is the list of recent files touched by coming back.
+saved are not part of it, and neither is the list of recent files touched by coming back. A file
+with changes that were not saved comes back as it is on disk.
+
+**Unsaved changes.** A new document carries the "not saved" badge and a dot on its tab. A file that
+was opened or saved and has changed since carries the same dot, in the warning colour, on its tab
+(tooltip: "unsaved changes") and a "● " in front of its name in the window title. The mark is a
+fact about the history, not about whether anything was ever typed: undoing back to what is on disk
+removes it, saving removes it, and a change made after undoing past the saved state keeps it.
+Closing the tab, and closing the window, ask once for every document with such changes — new or
+changed — and one "no" keeps everything open. The question is the same for both ("Close without
+saving?").
 
 **New.** A page, not a dialog: selectable cards for the device specifications (the specification
 number as a chip, then what kind of device, then what the template contains), vendor and product
@@ -230,6 +242,27 @@ node-ID; in an EDS it stays as written and no number is invented. Values of othe
 strings, DOMAIN) are shown as written only. Below the chips, the data type adds its bit length
 and, for BOOLEAN, INTEGER and UNSIGNED types, the range of values (`0 … 65535`); REAL types show
 the bit length only, strings and DOMAIN neither.
+
+**Editing.** The details panel of an EDS, a DCF or a new document is where values are changed; an
+opened XDD or XDC shows a short note instead ("XDD and XDC files cannot be saved in place yet, so
+they are shown read-only") and no pencil, no choice box and no check box. Every attribute that can
+be edited shows its value as text with a small pencil at the end of the row. The pencil, Enter on
+the row and a double click open a text box in the row's place, with all text selected; F2 anywhere
+in the document opens the text box of the selected object's default value (its name where it has
+none). Enter applies and closes it, Esc closes it and drops the text, leaving the text box applies
+what is valid and drops what is not. Text the data type does not allow does not close the text box:
+a message in the error colour appears under it ("The value does not fit the data type. Allowed:
+0 … 65535."), and Enter tries again. An unchanged text makes no history entry. What the user typed
+is stored as typed, only trimmed — `0x10` stays `0x10`, never `16`; an empty text removes an
+optional value, and the name cannot be emptied. The attributes are the name, the default value, the
+low and high limit and, in a DCF, the configured value; the access type is a choice box (`ro`, `wo`,
+`rw`, `rwr`, `rww`, `const`) and the PDO mapping a check box, both applying at once. An object that
+has sub-objects has only a name to edit. After each change, undo and redo the tree, the table, the
+details, the findings and the tab are updated, and undo and redo select the object the change was
+made on. The source pane shows the file as it is on disk — a muted line says so while there are
+unsaved changes — and follows only when the file is saved; for a new document, whose text is a
+preview of what saving would write, it follows every change. The rules and the reasons are in
+[ADR 0016](../decisions/0016-edit-history.md).
 
 **Copy as.** A right click on an object in the tree or the table, and a copy button in the detail
 header, offer: the index (`0x1018`), index and sub-index (`0x1018:01`; for an object without a
@@ -318,7 +351,8 @@ first, then indices that start with the input, then names — up to 50 of them; 
 it in the tree or the table, whichever shows, and brings it into sight. An object the search or the
 filter hides is shown by clearing whichever of the two hides it; one that is shown does not cost
 the user their search or filter. Below the objects come the commands whose title contains the
-input, each with its shortcut where it has one: New, Open, Save, Close, Validate, go to the documents
+input, each with its shortcut where it has one: New, Open, Save, Undo and Redo (named after the change
+they take back or make again), Close, Validate, go to the documents
 or the folder validation (whichever is not in front), tree and table view, clear filter, the copy-as commands for the selected object, the other themes, and one entry
 per recent file. A command that cannot run now is not listed. With no input only the commands are
 shown. Esc, a click on the backdrop or running a result closes the palette, and the focus returns to
@@ -373,6 +407,9 @@ and warnings, or that the run was cancelled. The decision behind the view and it
 | New | Ctrl+N | ⌘N |
 | Open | Ctrl+O | ⌘O |
 | Save | Ctrl+S | ⌘S |
+| Undo the last change | Ctrl+Z | ⌘Z |
+| Redo | Ctrl+Y or Ctrl+Shift+Z | ⇧⌘Z |
+| Edit the selected object (default value, else name) | F2 | F2 |
 | Close the document in front | Ctrl+W | ⌘W |
 | Command palette, go to index | Ctrl+K | ⌘K |
 | Search: focus the search box and select its text | Ctrl+F | ⌘F |
@@ -381,8 +418,12 @@ and warnings, or that the run was cancelled. The decision behind the view and it
 | Next finding | F8 | F8 |
 | Previous finding | Shift+F8 | Shift+F8 |
 
+While a text box has the keyboard focus — the edit box, the search box, the palette — Undo and Redo
+belong to that text box and the document's history is left alone, so typing is never undone by
+accident. Enter and Esc in the edit box are listed under Editing above.
+
 On macOS the same actions are also in the menu bar, as **File** (New, Open, Open Recent, Save,
-Close), **View** (Documents, Folder validation, Tree, Table, Source, Command palette, Search, Theme, Language),
+Close), **Edit** (Undo, Redo — their titles name the change), **View** (Documents, Folder validation, Tree, Table, Source, Command palette, Search, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu

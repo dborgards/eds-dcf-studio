@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
+             x:Class="EdsDcfStudio.App.Views.FieldView"
+             x:DataType="vm:ObjectFieldViewModel">
+  <!-- One attribute of the selected object: its value as text, and where the document can be edited
+       a pencil that opens a text box in its place. Enter or F2 on the row does the same; in the text box
+       Enter applies and Esc cancels; text the data type does not allow stays open with a message. -->
+  <UserControl.Styles>
+    <!-- Values are protocol text and set in the monospaced face; a name is set larger, in the text face. -->
+    <Style Selector="UserControl SelectableTextBlock#ValueText">
+      <Setter Property="FontFamily" Value="{StaticResource StudioMonoFont}" />
+    </Style>
+    <Style Selector="UserControl TextBox#EditBox">
+      <Setter Property="FontFamily" Value="{StaticResource StudioMonoFont}" />
+    </Style>
+    <Style Selector="UserControl.name SelectableTextBlock#ValueText">
+      <Setter Property="FontFamily" Value="{x:Static FontFamily.Default}" />
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="UserControl.name TextBox#EditBox">
+      <Setter Property="FontFamily" Value="{x:Static FontFamily.Default}" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Grid Name="ShowPanel" ColumnDefinitions="*,Auto" IsVisible="{Binding !IsEditing}" Background="Transparent">
+      <WrapPanel Orientation="Horizontal" ItemSpacing="10" VerticalAlignment="Center">
+        <SelectableTextBlock Name="ValueText" Classes="value" Text="{Binding Text}" />
+        <SelectableTextBlock Name="OtherText" Classes="muted mono" Text="{Binding Other}"
+                             IsVisible="{Binding Other, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </WrapPanel>
+      <Button Name="EditButton" Grid.Column="1" Classes="tool" Padding="4" VerticalAlignment="Top"
+              Command="{Binding BeginEditCommand}" IsVisible="{Binding CanEdit}"
+              ToolTip.Tip="{l:Tr Edit_Begin}" AutomationProperties.Name="{l:Tr Edit_Begin}">
+        <c:StrokeIcon Width="13" Height="13" Data="{StaticResource Icon.Edit}" />
+      </Button>
+    </Grid>
+    <StackPanel Name="EditPanel" Spacing="4" IsVisible="{Binding IsEditing}">
+      <TextBox Name="EditBox" Text="{Binding EditText}"
+               AutomationProperties.Name="{l:Tr Edit_Begin}" />
+      <TextBlock Name="ErrorLabel" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                 Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
+      <TextBlock Name="HintLabel" Classes="label" Text="{l:Tr Edit_Hint}" IsVisible="{Binding !HasError}" />
+    </StackPanel>
+  </Panel>
+</UserControl>
