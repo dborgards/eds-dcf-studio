@@ -1001,6 +1001,9 @@ public sealed partial class DocumentViewModel : ObservableObject
         UpdateIssueSummary();
     }
 
+    // Set while the object of a chosen finding is being selected: that selection is the finding's own.
+    private bool _goingToIssue;
+
     private void GoToIssue(ValidationIssueViewModel? issue)
     {
         if (issue is null)
@@ -1013,7 +1016,15 @@ public sealed partial class DocumentViewModel : ObservableObject
         if (issue.ObjectIndex is { } index)
         {
             // A sub-object the document does not have (the finding may be about its absence) falls back to its object.
-            _ = GoTo(index, issue.SubIndex) || (issue.SubIndex is not null && GoTo(index, null));
+            _goingToIssue = true;
+            try
+            {
+                _ = GoTo(index, issue.SubIndex) || (issue.SubIndex is not null && GoTo(index, null));
+            }
+            finally
+            {
+                _goingToIssue = false;
+            }
         }
 
         // The finding's own line, when the text is in sight; a finding of no object still shows where it is.
@@ -1151,6 +1162,14 @@ public sealed partial class DocumentViewModel : ObservableObject
         if (value is ObjectEntryViewModel { Parent: { } parent })
         {
             parent.IsExpanded = true;
+        }
+
+        // The card of a finding stands above the details of its object. Going on to another object
+        // takes it away: it would otherwise head details it does not belong to.
+        if (!_refreshing && !_goingToIssue && value is ObjectEntryViewModel entry
+            && SelectedIssue is { } chosen && chosen.ObjectIndex != entry.Index)
+        {
+            SelectedIssue = null;
         }
 
         if (!_refreshing)

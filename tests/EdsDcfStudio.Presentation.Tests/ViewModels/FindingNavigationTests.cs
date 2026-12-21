@@ -143,11 +143,36 @@ public sealed class FindingNavigationTests
             Error("ObjectDictionary.Objects[0x1018]"),
             Warning("ObjectDictionary.Objects[0x6040]"));
         document.SelectedIssue = document.Issues[0];
-        document.GoTo(0x6040, null);
+        document.GoTo(0x1018, 0x01);
 
         document.GoToSelectedIssue();
 
         document.SelectedEntry!.FullAddress.Should().Be("0x1018");
+    }
+
+    [Fact]
+    public async Task Going_on_to_another_object_closes_the_card_of_the_finding()
+    {
+        (_, DocumentViewModel document) = await OpenAsync(
+            Error("ObjectDictionary.Objects[0x1018]"),
+            Warning("ObjectDictionary.Objects[0x6040]"));
+        document.SelectedIssue = document.Issues[0];
+        document.SelectedEntry!.FullAddress.Should().Be("0x1018");
+
+        document.GoTo(0x1018, 0x01);
+        document.SelectedIssue.Should().BeSameAs(document.Issues[0], "a sub-object of the finding's object is still its place");
+
+        document.GoTo(0x6040, null);
+        document.SelectedIssue.Should().BeNull("the card would head the details of another object");
+
+        // Choosing the other finding selects its object, and that selection keeps the card.
+        document.SelectedIssue = document.Issues[1];
+        document.SelectedEntry!.FullAddress.Should().Be("0x6040");
+        document.SelectedIssue.Should().BeSameAs(document.Issues[1]);
+
+        document.SelectedIssue = document.Issues[0];
+        document.SelectedEntry!.FullAddress.Should().Be("0x1018");
+        document.SelectedIssue.Should().BeSameAs(document.Issues[0]);
     }
 
     [Fact]
