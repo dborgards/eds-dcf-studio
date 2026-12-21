@@ -806,6 +806,10 @@
                 <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.ChevronUp}" />
               </Button>
             </Grid>
+            <!-- The unsaved changes cannot be written as they are: never to be missed. -->
+            <TextBlock DockPanel.Dock="Top" Name="SaveNotice" Margin="18,0,16,8" TextWrapping="Wrap"
+                       Foreground="{DynamicResource StudioWarningBrush}" Text="{Binding SaveNotice}"
+                       IsVisible="{Binding HasSaveNotice}" />
             <!-- The configuration could not be used, or it excludes this file: never to be missed. -->
             <TextBlock DockPanel.Dock="Top" Name="RulesNotice" Margin="18,0,16,8" TextWrapping="Wrap"
                        Foreground="{DynamicResource StudioWarningBrush}" Text="{Binding ProjectRulesState.Notice}"
@@ -854,7 +858,13 @@
                                  ToolTip.Tip="{Binding DisplayTitle}" />
                       <TextBlock Grid.Column="2" Classes="mono muted" VerticalAlignment="Center" Text="{Binding Location}" ToolTip.Tip="{Binding Path}" />
                       <TextBlock Grid.Column="3" Classes="label" VerticalAlignment="Center" IsVisible="{Binding HasLine}" Text="{Binding LineText}" />
-                      <TextBlock Grid.Column="4" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Message}" />
+                      <DockPanel Grid.Column="4">
+                        <Border DockPanel.Dock="Left" Classes="chip accent newfinding" Padding="6,0" Margin="0,0,10,0"
+                                VerticalAlignment="Center" IsVisible="{Binding IsNewSinceSave}" ToolTip.Tip="{l:Tr Finding_NewSinceSave}">
+                          <TextBlock Text="{l:Tr Finding_New}" />
+                        </Border>
+                        <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Message}" />
+                      </DockPanel>
                     </Grid>
                   </DataTemplate>
                   <DataTemplate DataType="vm:ProblemGroupViewModel" x:DataType="vm:ProblemGroupViewModel">
@@ -949,6 +959,14 @@
                       <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Close}" />
                     </Button>
                   </Grid>
+
+                  <!-- The finding was not there when the file was last saved. -->
+                  <StackPanel Name="FindingNewMark" Orientation="Horizontal" Spacing="8" IsVisible="{Binding SelectedIssue.IsNewSinceSave}">
+                    <Border Classes="chip accent" Padding="6,0" VerticalAlignment="Center">
+                      <TextBlock Text="{l:Tr Finding_New}" />
+                    </Border>
+                    <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Finding_NewSinceSave}" />
+                  </StackPanel>
 
                   <!-- The studio's plain-language texts; a finding the studio has no text for goes without them. -->
                   <StackPanel Spacing="8" IsVisible="{Binding SelectedIssue.HasPlainText}">

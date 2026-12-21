@@ -888,7 +888,7 @@
     <value>{0} wurde nicht gespeichert: Der Text enthält ein Zeichen, das der Zeichensatz der Datei nicht darstellen kann. {1}</value>
   </data>
   <data name="Source_Stale" xml:space="preserve">
-    <value>Zeigt die gespeicherte Datei. Änderungen erscheinen hier nach dem Speichern.</value>
+    <value>Zeigt die letzten Änderungen nicht: Ihr Text kann nicht erzeugt werden.</value>
   </data>
   <data name="Action_AddObject" xml:space="preserve">
     <value>Objekt hinzufügen…</value>
@@ -1010,5 +1010,20 @@
   </data>
   <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
     <value>Keine Probleme gefunden. Das Geräteprofil CiA {0} wurde nicht geprüft.</value>
+  </data>
+  <data name="Finding_New" xml:space="preserve">
+    <value>Neu</value>
+  </data>
+  <data name="Finding_NewSinceSave" xml:space="preserve">
+    <value>seit dem letzten Speichern</value>
+  </data>
+  <data name="Problems_SummaryNew" xml:space="preserve">
+    <value>{0}; neu seit dem letzten Speichern: {1}</value>
+  </data>
+  <data name="Problems_CannotSave" xml:space="preserve">
+    <value>Diese Änderungen lassen sich so nicht speichern: {0}</value>
+  </data>
+  <data name="Problems_CannotSaveCharacter" xml:space="preserve">
+    <value>Der Zeichensatz der Datei kann ein Zeichen nicht darstellen. {0}</value>
   </data>
 </root>

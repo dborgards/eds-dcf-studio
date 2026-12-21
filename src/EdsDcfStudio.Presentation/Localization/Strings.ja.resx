@@ -888,7 +888,7 @@
     <value>{0} は保存されませんでした。ファイルの文字セットで保存できない文字が含まれています。{1}</value>
   </data>
   <data name="Source_Stale" xml:space="preserve">
-    <value>保存済みのファイルを表示しています。変更は保存後に反映されます。</value>
+    <value>最新の変更は表示されていません。そのテキストを生成できません。</value>
   </data>
   <data name="Action_AddObject" xml:space="preserve">
     <value>オブジェクトを追加…</value>
@@ -1010,5 +1010,20 @@
   </data>
   <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
     <value>問題は見つかりませんでした。デバイスプロファイル CiA {0} は確認されていません。</value>
+  </data>
+  <data name="Finding_New" xml:space="preserve">
+    <value>新規</value>
+  </data>
+  <data name="Finding_NewSinceSave" xml:space="preserve">
+    <value>前回の保存以降</value>
+  </data>
+  <data name="Problems_SummaryNew" xml:space="preserve">
+    <value>{0}、前回の保存以降の新規: {1} 件</value>
+  </data>
+  <data name="Problems_CannotSave" xml:space="preserve">
+    <value>この変更はこのままでは保存できません: {0}</value>
+  </data>
+  <data name="Problems_CannotSaveCharacter" xml:space="preserve">
+    <value>ファイルの文字セットで保存できない文字があります。{0}</value>
   </data>
 </root>

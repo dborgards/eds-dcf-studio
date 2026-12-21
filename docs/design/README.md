@@ -216,8 +216,8 @@ comments) only becomes the chosen line and leaves the selection alone. Findings 
 validator that name a line carry an error or warning mark in the gutter, with the rule code and
 message as tooltip; the same findings are listed in the problems panel, and choosing one there
 marks its line here. For an XDD or XDC the text is shown
-and a note says that the selection is not linked. A new document shows what saving would write,
-labelled as a preview, and the file's text once it is saved.
+and a note says that the selection is not linked. A new document, and an EDS or DCF with unsaved changes, show what saving would
+write, labelled as a preview, and the file's text once it is saved.
 
 **Filter.** One button beside the switch opens the choices: access type, object type, area,
 PDO-mappable, configured value. Only values the file contains are offered. Choices within a group
@@ -262,10 +262,11 @@ low and high limit and, in a DCF, the configured value; the access type is a cho
 `rw`, `rwr`, `rww`, `const`) and the PDO mapping a check box, both applying at once. An object that
 has sub-objects has only a name to edit. After each change, undo and redo the tree, the table, the
 details, the findings and the tab are updated, and undo and redo select the object the change was
-made on. The source pane shows the file as it is on disk — a muted line says so while there are
-unsaved changes — and follows only when the file is saved; for a new document, whose text is a
-preview of what saving would write, it follows every change. The rules and the reasons are in
-[ADR 0016](../decisions/0016-edit-history.md).
+made on. The source pane follows every change: while there are unsaved changes it shows what saving
+would write, labelled as a preview like the text of a new document, and the file again after a save
+or an undo back to the saved state. The rules and the reasons are in
+[ADR 0016](../decisions/0016-edit-history.md) and
+[ADR 0018](../decisions/0018-findings-follow-unsaved-changes.md).
 
 **Adding and removing.** In a document that can be edited, a "+" button in the header of the object
 dictionary adds an object, and the context menu of a row in the tree or table adds a sub-object to
@@ -355,6 +356,16 @@ object. F8 and Shift+F8 step through the findings that are shown, in the order s
 headers, and wrap around at the ends. What CiA 306 makes mandatory is checked too: the objects
 1000h, 1001h and 1018h, a name for every object and sub-object, a data type for every VAR, the file,
 vendor and product name, and for a DCF its node-ID and bit rate.
+
+**Unsaved changes in the panel.** The findings and their line numbers belong to the text a save
+would write, so a change that makes the file invalid shows before it is saved. A finding that was
+not there at the last open or save carries a chip "New" in the list (tooltip "since the last save")
+and on its card (the chip with that text beside it), and the summary ends with "new since the last
+save: n". The count includes findings the filter hides. When the changes cannot be written (the
+library refuses the text, or the file's character set cannot hold a character), a notice in the
+warning colour at the top of the panel says why; without a text to show, the source pane keeps the
+last one and says so. Save stays available: there is no question and no block
+([ADR 0018](../decisions/0018-findings-follow-unsaved-changes.md)).
 
 **Report export.** A button at the right of the panel's header, next to the options button, the
 command "Export report…" in the command palette and in the macOS File menu write the findings of

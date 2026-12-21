@@ -888,7 +888,7 @@
     <value>{0} n’a pas été enregistré : il contient un caractère que le jeu de caractères du fichier ne peut pas stocker. {1}</value>
   </data>
   <data name="Source_Stale" xml:space="preserve">
-    <value>Affiche le fichier enregistré. Les modifications apparaissent ici après l’enregistrement.</value>
+    <value>N’affiche pas les dernières modifications : leur texte ne peut pas être produit.</value>
   </data>
   <data name="Action_AddObject" xml:space="preserve">
     <value>Ajouter un objet…</value>
@@ -1010,5 +1010,20 @@
   </data>
   <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
     <value>Aucun problème détecté. Le profil d'appareil CiA {0} n'a pas été vérifié.</value>
+  </data>
+  <data name="Finding_New" xml:space="preserve">
+    <value>Nouveau</value>
+  </data>
+  <data name="Finding_NewSinceSave" xml:space="preserve">
+    <value>depuis le dernier enregistrement</value>
+  </data>
+  <data name="Problems_SummaryNew" xml:space="preserve">
+    <value>{0} ; nouveaux depuis le dernier enregistrement : {1}</value>
+  </data>
+  <data name="Problems_CannotSave" xml:space="preserve">
+    <value>Ces modifications ne peuvent pas être enregistrées telles quelles : {0}</value>
+  </data>
+  <data name="Problems_CannotSaveCharacter" xml:space="preserve">
+    <value>le jeu de caractères du fichier ne peut pas stocker un caractère. {0}</value>
   </data>
 </root>

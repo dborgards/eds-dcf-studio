@@ -42,6 +42,19 @@ public sealed partial class DocumentViewModel : ObservableObject
     // The text of the file, its map and the raw-text findings; computed with each validation.
     private SourceAnalysis _analysis = SourceAnalysis.Empty;
 
+    // What a save would write; computed once for each change of the model, null until asked for.
+    private PendingText? _pending;
+
+    // The last text that could be shown: what stays on screen when the current one cannot be produced.
+    private string? _lastText;
+    private bool _isTextStale;
+
+    // The findings of the saved state, to tell which the unsaved changes brought.
+    private (DeviceDocument Document, string Judgement, IReadOnlyList<DocumentFinding> Findings)? _saved;
+
+    // Why the changes cannot be written; kept so it follows a language change.
+    private Func<ILocalizer, string> _saveNotice = _ => string.Empty;
+
     // What the raw-text validation reports beyond its base rules; follows the user's settings.
     private SourceValidationOptions _validationOptions;
 
@@ -88,6 +101,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         ProfileText = string.Empty;
         ProfileTooltip = string.Empty;
         IssueSummary = string.Empty;
+        SaveNotice = string.Empty;
         RowSummary = string.Empty;
         Rows = [];
         Issues = [];
@@ -258,14 +272,12 @@ public sealed partial class DocumentViewModel : ObservableObject
         OnPropertyChanged(nameof(IsModified));
         OnPropertyChanged(nameof(HasUnsavedChanges));
         OnPropertyChanged(nameof(ShowModifiedMark));
-        Source?.IsBehindEdits = ShowModifiedMark;
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
     }
 
-    // The model changed: show the new values everywhere and validate again. The text of an opened
-    // file stays what is on disk until it is saved; a new document has no file, so its preview is
-    // rendered again.
+    // The model changed: show the new values everywhere and validate again, against the text a
+    // save would write now.
     private void OnEditApplied(object? sender, EditAppliedEventArgs e)
     {
         // The form was filled in for the dictionary as it was.
@@ -295,20 +307,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         // A mapping entry names another object, which may be the one that changed.
         SelectedEntry?.RefreshMapping();
 
-        _applyingToSource = true;
-        try
-        {
-            Validate(reloadSource: IsNew);
-        }
-        finally
-        {
-            _applyingToSource = false;
-        }
-
-        if (IsNew)
-        {
-            ApplySelectionToSource(reveal: false);
-        }
+        _pending = null;
+        Validate();
 
         if (e.Command.Structure is { } selection)
         {
@@ -331,6 +331,13 @@ public sealed partial class DocumentViewModel : ObservableObject
     {
         _cardFields.Reload();
         RefreshSections();
+
+        // A change made while the file was written was checked with the date of the failed save in it.
+        if (_pending is { } shown && _documents.GetPendingText(Document) is var now && now != shown)
+        {
+            _pending = now;
+            Validate();
+        }
     }
 
     private void RefreshSections()
@@ -682,6 +689,17 @@ public sealed partial class DocumentViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsProfileUnchecked { get; private set; }
 
+    /// <summary>
+    /// Why the changes cannot be saved as they are: the library refuses to produce the text, or
+    /// the file's character set cannot hold it. Empty otherwise.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSaveNotice))]
+    public partial string SaveNotice { get; private set; }
+
+    /// <summary><see langword="true"/> when <see cref="SaveNotice"/> says something.</summary>
+    public bool HasSaveNotice => SaveNotice.Length > 0;
+
     /// <summary>"n errors, m warnings", or "No issues found."; "x of y shown" while a filter is active.</summary>
     [ObservableProperty]
     public partial string IssueSummary { get; set; }
@@ -706,26 +724,29 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// Runs the CiA 306 / CiA 311 model validation and, for an EDS or DCF, the raw-text validator,
     /// and merges the findings into one list.
     /// </summary>
-    public void Validate() => Validate(reloadSource: false);
-
-    private void Validate(bool reloadSource)
+    public void Validate()
     {
         // The same path the folder summary takes: model validation, text analysis, one merged list.
         // The text is read and checked once; the panel and the source pane share the result.
         // The configuration is looked up and read here, at every validation: an edited file takes effect at the next "Validate".
-        DocumentCheck check = DocumentChecker.Check(Document, _documents, _validationOptions, _rulesResolver);
-        _analysis = SourceAnalysis.From(check.Analysis);
+        // While there are unsaved changes, the text is what a save would write, not the file.
+        bool modified = !IsReadOnly && History.IsModified;
+        PendingText? pending = Document.IsNew || modified ? _pending ??= _documents.GetPendingText(Document) : null;
+        string? text = pending is null ? _documents.GetSourceText(Document) : pending.Text ?? _lastText;
+        _lastText = text;
+        _isTextStale = pending is { Text: null, Error: not null };
+        UpdateSaveNotice(pending);
+
+        ProjectRules rules = _rulesResolver.Resolve(Document.FilePath);
+        DocumentCheck check = DocumentChecker.CheckText(Document, _documents, text, _validationOptions, rules);
+        _analysis = SourceAnalysis.From(check.Analysis, isPreview: (Document.IsNew || modified) && !_isTextStale);
+        HashSet<DocumentFinding> introduced = new(IntroducedByChanges(check), ReferenceEqualityComparer.Instance);
         _projectRules = check.Rules;
         _effectiveOptions = check.Options;
         ProjectRulesState.Update(check.Rules);
         UpdateProfileChip();
-        if (Source is not null)
-        {
-            Source.ValidationOptions = _effectiveOptions;
-        }
-
         SelectedIssue = null;
-        IReadOnlyList<ValidationIssueViewModel> merged = [.. check.Findings.Select(f => new ValidationIssueViewModel(f, _analysis.Profile))];
+        IReadOnlyList<ValidationIssueViewModel> merged = [.. check.Findings.Select(f => new ValidationIssueViewModel(f, _analysis.Profile) { IsNewSinceSave = introduced.Contains(f) })];
         foreach (ValidationIssueViewModel issue in merged)
         {
             issue.Relocalize(_localizer);
@@ -735,14 +756,83 @@ public sealed partial class DocumentViewModel : ObservableObject
         ApplyFindings();
         RebuildProblems();
 
-        if (reloadSource)
+        UpdateSource();
+    }
+
+    // The pane shows the text that was just checked. Its lines are built again only when the text
+    // differs, and then the selected object's section is brought back into sight.
+    private void UpdateSource()
+    {
+        if (Source is not { } source)
         {
-            Source?.Load(Document, _analysis);
+            return;
         }
-        else
+
+        bool reloaded;
+        _applyingToSource = true;
+        try
         {
-            Source?.Mark(_analysis);
+            source.ValidationOptions = _effectiveOptions;
+            source.IsBehindEdits = _isTextStale;
+            reloaded = source.Show(Document, _analysis);
         }
+        finally
+        {
+            _applyingToSource = false;
+        }
+
+        if (reloaded)
+        {
+            ApplySelectionToSource(reveal: true);
+        }
+    }
+
+    // The findings the unsaved changes brought. A new document has no saved state, and a read-only
+    // one no changes. The findings of the saved state are those of the last check without changes
+    // (made at the open and after each save); when they cannot be that any more, because the file
+    // was saved while the user went on editing or because the checks asked for differ, the saved
+    // text is read and checked again.
+    private IReadOnlyList<DocumentFinding> IntroducedByChanges(DocumentCheck check)
+    {
+        if (Document.IsNew || IsReadOnly)
+        {
+            return [];
+        }
+
+        string judgement = string.Join(
+            '|',
+            [_validationOptions.ToString(), check.Rules.Status.ToString(), check.Rules.ConfigurationPath ?? string.Empty,
+                check.Rules.IsExcluded.ToString(), .. check.Rules.Changes.Select(c => c.ToString())]);
+        if (!History.IsModified)
+        {
+            _saved = (Document, judgement, check.Findings);
+            return [];
+        }
+
+        if (_saved is not { } saved || !ReferenceEquals(saved.Document, Document) || saved.Judgement != judgement)
+        {
+            if (_documents.ReadSavedState(Document) is not { } state)
+            {
+                return [];
+            }
+
+            IReadOnlyList<DocumentFinding> findings = DocumentChecker.CheckText(state, _documents, state.SourceText, _validationOptions, check.Rules).Findings;
+            _saved = saved = (Document, judgement, findings);
+        }
+
+        return FindingChanges.Introduced(check.Findings, saved.Findings);
+    }
+
+    private void UpdateSaveNotice(PendingText? pending)
+    {
+        string reason = pending?.Reason ?? string.Empty;
+        _saveNotice = pending?.Error switch
+        {
+            null => _ => string.Empty,
+            DeviceDocumentError.UnencodableText => l => l.Format("Problems_CannotSave", l.Format("Problems_CannotSaveCharacter", reason)),
+            _ => l => l.Format("Problems_CannotSave", reason),
+        };
+        SaveNotice = _saveNotice(_localizer);
     }
 
     // Hands every entry the findings that belong to it, and the areas their sums, in place: the
@@ -1108,18 +1198,11 @@ public sealed partial class DocumentViewModel : ObservableObject
             Sections = FileSectionBuilder.Build(saved, _cardFields, _localizer);
         }
 
-        // What the pane shows is the file now, not the preview of it, and so are the lines of the findings.
-        _applyingToSource = true;
-        try
-        {
-            Validate(reloadSource: true);
-        }
-        finally
-        {
-            _applyingToSource = false;
-        }
-
-        ApplySelectionToSource(reveal: false);
+        // What the pane shows is the file now, not the preview of it, and so are the lines of the
+        // findings, and their saved state is this one.
+        _pending = null;
+        _saved = null;
+        Validate();
     }
 
     /// <summary>Renders the translated parts again after the language changed.</summary>
@@ -1165,6 +1248,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         ProfileTooltip = _profileTip(_localizer);
         ProjectRulesState.Relocalize();
+        SaveNotice = _saveNotice(_localizer);
 
         // The headers of the groups are made again, in the new language.
         RebuildProblems();
@@ -1213,7 +1297,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         if (Source is null)
         {
-            Source = new SourceViewModel(Document, _documents, _localizer, _analysis) { ValidationOptions = _effectiveOptions, IsBehindEdits = ShowModifiedMark };
+            Source = new SourceViewModel(Document, _documents, _localizer, _analysis) { ValidationOptions = _effectiveOptions, IsBehindEdits = _isTextStale };
             Source.PropertyChanged += OnSourcePropertyChanged;
             Source.RevealRequested += (_, line) => SourceRevealRequested?.Invoke(this, line);
         }
@@ -1443,5 +1527,10 @@ public sealed partial class DocumentViewModel : ObservableObject
             : IsProblemFilterActive
                 ? _localizer.Format("Problems_SummaryFiltered", VisibleIssues.Count, Issues.Count, errors, warnings)
                 : _localizer.Format("Issues_Summary", errors, warnings);
+
+        if (Issues.Count(i => i.IsNewSinceSave) is var introduced and > 0)
+        {
+            IssueSummary = _localizer.Format("Problems_SummaryNew", IssueSummary, introduced);
+        }
     }
 }

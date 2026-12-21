@@ -82,6 +82,7 @@ public sealed partial class SourceViewModel : ObservableObject
     private readonly ILocalizer _localizer;
     private DeviceDocument _document;
     private SourceMap _map = SourceMap.Empty;
+    private string? _text;
     private SourceLineViewModel[] _lines = [];
     private (int First, int Last) _highlighted;
     private Func<ILocalizer, string> _summary = _ => string.Empty;
@@ -128,15 +129,15 @@ public sealed partial class SourceViewModel : ObservableObject
     public bool IsEmpty => !HasText;
 
     /// <summary>
-    /// <see langword="true"/> for a new document: the text is what saving would write, not a file
-    /// that exists.
+    /// <see langword="true"/> for a new document and for one with changes that are not saved: the
+    /// text is what saving would write, not a file that exists.
     /// </summary>
     [ObservableProperty]
     public partial bool IsPreview { get; private set; }
 
     /// <summary>
-    /// <see langword="true"/> while the document has changes that are not saved: the lines are the
-    /// file as it is on disk, and the changes show here after the next save.
+    /// <see langword="true"/> while the text of the document as it is now cannot be produced: the
+    /// lines are the last text that could be.
     /// </summary>
     [ObservableProperty]
     public partial bool IsBehindEdits { get; internal set; }
@@ -239,8 +240,9 @@ public sealed partial class SourceViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(analysis);
 
         _document = document;
+        _text = analysis.Text;
         HasText = analysis.Text is not null;
-        IsPreview = document.IsNew;
+        IsPreview = IsPreviewOf(document, analysis);
         IsLinked = analysis.IsLinked;
         _highlighted = (0, 0);
         SelectedLine = null;
@@ -262,8 +264,38 @@ public sealed partial class SourceViewModel : ObservableObject
         Mark(analysis);
     }
 
-    /// <summary>Asks the validator again and moves the markers accordingly.</summary>
-    public void Revalidate() => Mark(SourceAnalysis.Of(_document, _documents, ValidationOptions));
+    /// <summary>
+    /// Shows <paramref name="analysis"/>: the lines are built again when its text differs from the
+    /// one shown, otherwise only the markers move, so that the pane keeps its place.
+    /// </summary>
+    /// <returns><see langword="true"/> when the lines were built again.</returns>
+    internal bool Show(DeviceDocument document, SourceAnalysis analysis)
+    {
+        if (string.Equals(_text, analysis.Text, StringComparison.Ordinal) && IsLinked == analysis.IsLinked)
+        {
+            _document = document;
+            IsPreview = IsPreviewOf(document, analysis);
+            Mark(analysis);
+            return false;
+        }
+
+        Load(document, analysis);
+        return true;
+    }
+
+    private bool IsPreviewOf(DeviceDocument document, SourceAnalysis analysis) => !IsBehindEdits && (document.IsNew || analysis.IsPreview);
+
+    // A text that is behind the edits is not what saving would write.
+    partial void OnIsBehindEditsChanged(bool value)
+    {
+        if (value)
+        {
+            IsPreview = false;
+        }
+    }
+
+    /// <summary>Asks the validator again about the text shown and moves the markers accordingly.</summary>
+    public void Revalidate() => Mark(SourceAnalysis.From(DocumentAnalysis.OfText(_document, _documents, _text, ValidationOptions)));
 
     /// <summary>Moves the markers to the findings of <paramref name="analysis"/>, which must describe the text shown.</summary>
     public void Mark(SourceAnalysis analysis)

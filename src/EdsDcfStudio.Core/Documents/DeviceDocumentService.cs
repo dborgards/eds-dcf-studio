@@ -370,25 +370,96 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        if (document.SourceText is not null || document.DataSheet is not { } dataSheet)
+        if (document.SourceText is not null || document.DataSheet is null)
         {
             return document.SourceText;
         }
 
+        return Render(document).Text;
+    }
+
+    /// <inheritdoc />
+    public PendingText GetPendingText(DeviceDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        if (document.SourceText is not { } originalText)
+        {
+            return document.DataSheet is null ? new PendingText(null) : Render(document);
+        }
+
+        if (!document.Format.IsIni())
+        {
+            return new PendingText(originalText); // Read-only: nothing can have changed.
+        }
+
+        // No StampModification here: a save records the date and time of the save, which would make
+        // every pending text differ from the one before and from the file, without a change of the user's.
+        string text;
         try
         {
-            // A new document, which is an EDS, or one that was saved and could not be read back:
-            // the text in the format the document has.
-            return document.Format switch
+            text = Update(document, originalText);
+        }
+        catch (DeviceDocumentException ex)
+        {
+            return new PendingText(null, ex.Error, ex.Message);
+        }
+
+        // The save encodes the text in the file's encoding, and fails where that cannot be done.
+        try
+        {
+            if (document.SourceEncoding is { } encoding)
+            {
+                _ = encoding.Encoding.GetByteCount(text);
+            }
+        }
+        catch (EncoderFallbackException ex)
+        {
+            return new PendingText(text, DeviceDocumentError.UnencodableText, ex.Message);
+        }
+
+        return new PendingText(text);
+    }
+
+    /// <inheritdoc />
+    public DeviceDocument? ReadSavedState(DeviceDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        if (document is not { FilePath: { } path, SourceText: { } text } || !document.Format.IsIni())
+        {
+            return null;
+        }
+
+        try
+        {
+            return document.Format == DeviceDescriptionFormat.Dcf
+                ? DeviceDocument.ForConfiguration(path, document.Format, CanOpenFile.Dcf.ReadString(text), text, document.SourceEncoding)
+                : DeviceDocument.ForDataSheet(path, document.Format, CanOpenFile.Eds.ReadString(text), text, document.SourceEncoding);
+        }
+        catch (Exception ex) when (ex is EdsParseException or FormatException)
+        {
+            return null;
+        }
+    }
+
+    // A document without text of its own (a new one, or one that was saved and could not be read
+    // back): what the library writes for it, in the format the document has.
+    private static PendingText Render(DeviceDocument document)
+    {
+        ElectronicDataSheet dataSheet = document.DataSheet!;
+        try
+        {
+            return new PendingText(document.Format switch
             {
                 DeviceDescriptionFormat.Eds => CanOpenFile.Eds.WriteToString(dataSheet),
                 DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.WriteToString(dataSheet),
                 _ => null,
-            };
+            });
         }
         catch (Exception ex) when (ex is WriteException or ModelValidationException)
         {
-            return null;
+            return new PendingText(null, DeviceDocumentError.Unwritable, ex.Message);
         }
     }
 

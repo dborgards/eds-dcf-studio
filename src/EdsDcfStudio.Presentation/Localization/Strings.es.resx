@@ -888,7 +888,7 @@
     <value>{0} no se guardó: contiene un carácter que el juego de caracteres del archivo no puede almacenar. {1}</value>
   </data>
   <data name="Source_Stale" xml:space="preserve">
-    <value>Muestra el archivo guardado. Los cambios aparecen aquí al guardar.</value>
+    <value>No muestra los últimos cambios: no se puede generar su texto.</value>
   </data>
   <data name="Action_AddObject" xml:space="preserve">
     <value>Añadir objeto…</value>
@@ -1010,5 +1010,20 @@
   </data>
   <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
     <value>No se encontraron problemas. El perfil de dispositivo CiA {0} no se comprobó.</value>
+  </data>
+  <data name="Finding_New" xml:space="preserve">
+    <value>Nuevo</value>
+  </data>
+  <data name="Finding_NewSinceSave" xml:space="preserve">
+    <value>desde el último guardado</value>
+  </data>
+  <data name="Problems_SummaryNew" xml:space="preserve">
+    <value>{0}; nuevos desde el último guardado: {1}</value>
+  </data>
+  <data name="Problems_CannotSave" xml:space="preserve">
+    <value>Estos cambios no se pueden guardar tal como están: {0}</value>
+  </data>
+  <data name="Problems_CannotSaveCharacter" xml:space="preserve">
+    <value>el juego de caracteres del archivo no puede almacenar un carácter. {0}</value>
   </data>
 </root>
