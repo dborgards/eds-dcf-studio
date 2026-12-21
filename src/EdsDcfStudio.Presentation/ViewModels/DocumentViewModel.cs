@@ -35,6 +35,10 @@ public sealed partial class DocumentViewModel : ObservableObject
     // The editors of [FileInfo]; the cards that show them are built from these.
     private readonly FileFields _fileFields;
 
+    // The cards were kept through a save because a text box of theirs was open; they are built
+    // anew when it closes.
+    private bool _sectionsOutdated;
+
     // Set while the problems panel gets new rows: the list drops its selection then, which is not a choice.
     private bool _rebuildingProblems;
 
@@ -113,7 +117,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         _fileFields = new FileFields(() => Document.FileInfo, document.Configuration is not null, History, localizer)
         {
             CommitOtherEditing = CommitEditing,
-            EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
+            EditingChanged = OnFileEditingChanged,
         };
         _objects = [.. document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).Select(o => new ObjectEntryViewModel(o, context))];
         _entries = [.. _objects.SelectMany(o => o.Children.OfType<ObjectEntryViewModel>().Prepend(o))];
@@ -288,6 +292,32 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             GoTo(entry);
         }
+    }
+
+    private void RebuildSections()
+    {
+        _sectionsOutdated = false;
+        Sections = FileSectionBuilder.Build(Document, _fileFields, _localizer);
+    }
+
+    private void OnFileEditingChanged()
+    {
+        OnPropertyChanged(nameof(IsEditingValue));
+        if (_sectionsOutdated && !_fileFields.IsEditing)
+        {
+            RebuildSections();
+        }
+    }
+
+    /// <summary>
+    /// Shows <c>[FileInfo]</c> as the model has it again after a save that did not write the file:
+    /// the save had set the modification date and, for another path, the file name, and took them
+    /// back; an edit applied in between may have rendered them.
+    /// </summary>
+    internal void SaveFailed()
+    {
+        _fileFields.Reload();
+        RefreshSections();
     }
 
     private void RefreshSections()
@@ -1010,11 +1040,14 @@ public sealed partial class DocumentViewModel : ObservableObject
         // their new values: replacing them would take the box away.
         if (_fileFields.IsEditing)
         {
+            // A row the save brought (a file name, a modification date the file did not have)
+            // appears when the box closes.
+            _sectionsOutdated = true;
             RefreshSections();
         }
         else
         {
-            Sections = FileSectionBuilder.Build(saved, _fileFields, _localizer);
+            RebuildSections();
         }
 
         // What the pane shows is the file now, not the preview of it, and so are the lines of the findings.

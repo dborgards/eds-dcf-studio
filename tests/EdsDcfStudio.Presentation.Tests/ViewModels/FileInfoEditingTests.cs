@@ -288,6 +288,54 @@ public sealed class FileInfoEditingTests : IDisposable
     }
 
     [Fact]
+    public async Task A_row_that_the_save_brings_appears_when_the_open_box_closes()
+    {
+        string path = _files.Copy("sample-device.eds");
+        string[] lines = await File.ReadAllLinesAsync(path, TestContext.Current.CancellationToken);
+        await File.WriteAllLinesAsync(path, lines.Where(l => !l.StartsWith("Modification", StringComparison.Ordinal)), TestContext.Current.CancellationToken);
+        var gate = new TaskCompletionSource();
+        var documents = new ScriptedDocuments { BeforeSave = (_, _) => gate.Task };
+        var harness = new Harness(documents: documents);
+        await harness.Main.OpenFileAsync(path);
+        Type(harness, "Description", "Saved").Commit();
+
+        Task saving = harness.Main.SaveCommand.ExecuteAsync(null);
+        FileFieldViewModel field = Type(harness, "Created by", "still typing");
+        gate.SetResult();
+        await saving;
+
+        harness.Document.Sections.Single(s => s.Id == "File").Rows.Should().NotContain(r => r.Label == "Modified");
+        field.Cancel();
+
+        Row(harness, "Modified").Value.Should().NotBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_save_that_fails_leaves_the_card_as_the_model_is()
+    {
+        Harness? harness = null;
+        var documents = new ScriptedDocuments
+        {
+            // What the real save does before it writes, with an edit applied in between, and then the failure.
+            BeforeSave = (document, _) =>
+            {
+                string date = document.FileInfo.ModificationDate;
+                document.FileInfo.ModificationDate = "01-01-2000";
+                Type(harness!, "Created by", "someone").Commit();
+                document.FileInfo.ModificationDate = date;
+                throw new DeviceDocumentException(DeviceDocumentError.Unwritable, "The disk is full.");
+            },
+        };
+        (harness, _) = await OpenCopyAsync(documents: documents);
+        Type(harness, "Description", "Changed").Commit();
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        Row(harness, "Modified").Value.Should().StartWith("12-20-2026");
+        harness.Document.IsModified.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Save_as_shows_the_new_file_name_in_the_card()
     {
         string target = Path.Join(_files.Directory, "copy.eds");
