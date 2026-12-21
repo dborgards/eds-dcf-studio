@@ -290,7 +290,9 @@ A section the file lacks, or that has nothing to show, has no card, and a row wi
 not shown. Headings are translated; keywords of the file format (`Granularity`, `Dummy0001`) are
 shown as written, in the monospaced face. Values can be selected and copied.
 
-**Validation.** The problems panel is always visible below the document. A one-line summary
+**Validation.** The problems panel is always visible below the document. A chevron in its header
+folds it down to that header, for a small screen: the summary, the chips and the buttons stay, the
+toolbar and the list go. The choice applies to every document and is remembered. A one-line summary
 ("n errors, m warnings") is followed by a toolbar: an Errors and a Warnings toggle (both on), a text
 box that narrows the list by rule code, location or message, ignoring case, and a choice of
 grouping — none, severity, rule or object. While a filter is active the summary says how many

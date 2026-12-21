@@ -564,6 +564,12 @@
   <data name="Problems_ValidationOptions" xml:space="preserve">
     <value>検証オプション</value>
   </data>
+  <data name="Problems_Collapse" xml:space="preserve">
+    <value>検出項目の一覧を折りたたむ</value>
+  </data>
+  <data name="Problems_Expand" xml:space="preserve">
+    <value>検出項目の一覧を展開する</value>
+  </data>
   <data name="Problems_OptionsHeader" xml:space="preserve">
     <value>検証</value>
   </data>

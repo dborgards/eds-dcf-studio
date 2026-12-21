@@ -564,6 +564,12 @@
   <data name="Problems_ValidationOptions" xml:space="preserve">
     <value>검증 옵션</value>
   </data>
+  <data name="Problems_Collapse" xml:space="preserve">
+    <value>발견 사항 목록 접기</value>
+  </data>
+  <data name="Problems_Expand" xml:space="preserve">
+    <value>발견 사항 목록 펼치기</value>
+  </data>
   <data name="Problems_OptionsHeader" xml:space="preserve">
     <value>검증</value>
   </data>

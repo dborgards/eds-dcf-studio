@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
@@ -84,6 +85,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         SelectedTheme = Themes.First(t => t.Preference == _settings.Theme);
         CheckDeviceProfile = _settings.CheckDeviceProfile;
         ShowReaderDiagnostics = _settings.ShowReaderDiagnostics;
+        ProblemsCollapsed = _settings.ProblemsCollapsed;
 
         _localizer.LanguageChanged += (_, _) => RefreshDisplayNames();
     }
@@ -108,6 +110,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowReaderDiagnostics { get; set; }
 
+    /// <summary>
+    /// Whether the problems panel shows only its header. It applies to every document and is
+    /// remembered, so a small screen stays the way it was arranged.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool ProblemsCollapsed { get; set; }
+
     /// <summary>What the two validation settings ask the raw-text validation to report.</summary>
     public SourceValidationOptions ValidationOptions => new(CheckDeviceProfile, ShowReaderDiagnostics);
 
@@ -129,6 +138,18 @@ public sealed partial class SettingsViewModel : ObservableObject
             PersistValidation();
         }
     }
+
+    partial void OnProblemsCollapsedChanged(bool value)
+    {
+        if (value != _settings.ProblemsCollapsed)
+        {
+            Persist(_settings with { ProblemsCollapsed = value });
+        }
+    }
+
+    /// <summary>Folds the problems panel down to its header, or opens it again.</summary>
+    [RelayCommand]
+    private void ToggleProblems() => ProblemsCollapsed = !ProblemsCollapsed;
 
     private void PersistValidation()
     {
@@ -169,6 +190,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             Theme = settings.Theme,
             CheckDeviceProfile = settings.CheckDeviceProfile,
             ShowReaderDiagnostics = settings.ShowReaderDiagnostics,
+            ProblemsCollapsed = settings.ProblemsCollapsed,
         };
         _store.Save(_settings);
     }

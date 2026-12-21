@@ -564,6 +564,12 @@
   <data name="Problems_ValidationOptions" xml:space="preserve">
     <value>Validierungsoptionen</value>
   </data>
+  <data name="Problems_Collapse" xml:space="preserve">
+    <value>Befundliste einklappen</value>
+  </data>
+  <data name="Problems_Expand" xml:space="preserve">
+    <value>Befundliste ausklappen</value>
+  </data>
   <data name="Problems_OptionsHeader" xml:space="preserve">
     <value>Validierung</value>
   </data>

@@ -282,6 +282,42 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_problems_panel_folds_down_to_its_header_and_opens_again()
+    {
+        string file = Path.Join(_settingsDirectory, "folded.eds");
+        Directory.CreateDirectory(_settingsDirectory);
+        string text = File.ReadAllText(TestFile("sample-device.eds")).ReplaceLineEndings("\n");
+        int cut = text.IndexOf("[1018sub0]", StringComparison.Ordinal);
+        File.WriteAllText(file, text[..cut] + text[text.IndexOf("[OptionalObjects]", StringComparison.Ordinal)..]);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+        Button collapse = window.FindControl<Button>("CollapseProblemsButton")!;
+        Button expand = window.FindControl<Button>("ExpandProblemsButton")!;
+        Control body = window.FindControl<Control>("ProblemBody")!;
+        Control panel = body.FindAncestorOfType<Border>()!;
+        body.IsEffectivelyVisible.Should().BeTrue();
+        expand.IsEffectivelyVisible.Should().BeFalse();
+        double open = panel.Bounds.Height;
+
+        collapse.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.Settings.ProblemsCollapsed.Should().BeTrue();
+        body.IsEffectivelyVisible.Should().BeFalse();
+        collapse.IsEffectivelyVisible.Should().BeFalse();
+        expand.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<Control>("IssueSummary")!.IsEffectivelyVisible.Should().BeTrue("the count stays in sight");
+        panel.Bounds.Height.Should().BeLessThan(open);
+
+        expand.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        body.IsEffectivelyVisible.Should().BeTrue();
+        panel.Bounds.Height.Should().Be(open);
+    }
+
+    [AvaloniaFact]
     public async Task The_problems_panel_groups_and_filters_and_its_headers_cannot_be_chosen()
     {
         string file = Path.Join(_settingsDirectory, "problems.eds");

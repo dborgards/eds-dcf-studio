@@ -179,4 +179,19 @@ public sealed class JsonSettingsStoreTests : IDisposable
         loaded.ShowReaderDiagnostics.Should().BeTrue();
         loaded.Should().NotBe(settings with { ShowReaderDiagnostics = false });
     }
+
+    [Fact]
+    public void The_folded_problems_panel_is_saved_and_loaded_again()
+    {
+        var store = new JsonSettingsStore(FilePath);
+        var settings = new AppSettings { ProblemsCollapsed = true };
+
+        store.Save(settings);
+
+        AppSettings loaded = new JsonSettingsStore(FilePath).Load();
+        loaded.ProblemsCollapsed.Should().BeTrue();
+        loaded.Should().Be(settings);
+        loaded.Should().NotBe(settings with { ProblemsCollapsed = false });
+        new AppSettings().ProblemsCollapsed.Should().BeFalse("the panel is open until it is folded");
+    }
 }
