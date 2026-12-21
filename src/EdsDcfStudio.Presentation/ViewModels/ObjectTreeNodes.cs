@@ -504,7 +504,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     private string MappingText(string? raw)
     {
-        if (SubIndex is null or 0 || !PdoMappingEntry.IsMappingParameter(Index) || PdoMappingEntry.Parse(raw) is not { } entry)
+        if (SubIndex is null or 0 || !PdoMappingEntry.IsMappingParameter(Index) || PdoMappingEntry.Parse(raw, _context.NodeId) is not { } entry)
         {
             return string.Empty;
         }

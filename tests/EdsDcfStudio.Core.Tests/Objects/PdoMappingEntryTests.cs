@@ -26,6 +26,13 @@ public sealed class PdoMappingEntryTests
         => PdoMappingEntry.Parse(raw).Should().BeNull();
 
     [Fact]
+    public void An_expression_with_the_node_id_is_resolved_when_the_node_id_is_known()
+    {
+        PdoMappingEntry.Parse("$NODEID+0x60410010", 2).Should().Be(new PdoMappingEntry(0x6041, 0x00, 0x12));
+        PdoMappingEntry.Parse("$NODEID+0x60410010").Should().BeNull("without a node-ID no number is invented");
+    }
+
+    [Fact]
     public void A_data_type_fills_a_gap()
     {
         PdoMappingEntry.Parse("0x00050008")!.Value.IsDummy.Should().BeTrue();

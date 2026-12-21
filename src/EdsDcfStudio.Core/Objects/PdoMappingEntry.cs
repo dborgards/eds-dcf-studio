@@ -1,4 +1,5 @@
 using System.Numerics;
+using EdsDcfNet;
 
 namespace EdsDcfStudio.Core.Objects;
 
@@ -22,9 +23,22 @@ public readonly record struct PdoMappingEntry(ushort Index, byte SubIndex, byte 
     /// Reads the value of a mapping entry; <see langword="null"/> for no value, for 0 (an unused
     /// entry) and for text that is not a 32-bit number.
     /// </summary>
-    public static PdoMappingEntry? Parse(string? raw)
+    /// <param name="raw">The value as the file writes it.</param>
+    /// <param name="nodeId">
+    /// The node-ID of a commissioned DCF, with which a <c>$NODEID</c> expression is resolved;
+    /// without it such an expression maps nothing that could be named.
+    /// </param>
+    public static PdoMappingEntry? Parse(string? raw, byte? nodeId = null)
     {
-        if (!ValueNotation.TryParseInteger(raw, out BigInteger number) || number <= 0 || number > uint.MaxValue)
+        // An expression is read as the number the details show beside it.
+        if (!ValueNotation.TryParseInteger(raw, out BigInteger number))
+        {
+            number = raw is not null && nodeId is { } id
+                ? ValueNotation.ResolveNodeIdNumber(raw.Trim(), CanOpenDataType.Unsigned32, id) ?? BigInteger.Zero
+                : BigInteger.Zero;
+        }
+
+        if (number <= 0 || number > uint.MaxValue)
         {
             return null;
         }
