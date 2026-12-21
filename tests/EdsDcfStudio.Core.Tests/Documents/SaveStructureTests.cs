@@ -334,14 +334,16 @@ public sealed class SaveStructureTests : IDisposable
         byte[] before = await File.ReadAllBytesAsync(opened.FilePath!, TestContext.Current.CancellationToken);
         CanOpenObject identity = opened.ObjectDictionary.Objects[0x1018];
         List<StructureChange> changes = [];
-        foreach (Func<StructureChange> make in new Func<StructureChange>[]
-        {
+        Func<StructureChange>[] steps =
+        [
             () => ObjectStructure.MoveObject(opened, 0x1017, 0x2017),
             () => ObjectStructure.MoveSubObject(opened, identity, 1, 7),
             () => ObjectStructure.DuplicateSubObject(opened, identity, 2),
-        })
+        ];
+
+        // Each change is made only once the one before it is applied.
+        foreach (StructureChange change in steps.Select(make => make()))
         {
-            StructureChange change = make();
             change.Apply();
             changes.Add(change);
         }
