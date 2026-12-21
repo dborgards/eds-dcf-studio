@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -111,7 +112,55 @@ public sealed class EditingViewTests : IDisposable
         CardFields(window).Should().Contain(field, "the card was not rebuilt");
         field.FindControl<SelectableTextBlock>("ValueText")!.Text.Should().Be("Edited in the card");
         field.FindControl<Button>("EditButton")!.IsFocused.Should().BeTrue();
-        CardFields(window).Should().HaveCount(5);
+        CardFields(window).Where(f => f.DataContext is FileFieldViewModel).Should().HaveCount(5);
+    }
+
+    private static readonly string[] DeviceCardFields = ["ProductNameField", "VendorNameField", "RevisionNumberField", "OrderCodeField"];
+
+    private static bool HasPencil(FieldView field) => field.FindControl<Button>("EditButton")!.IsEffectivelyVisible;
+
+    [AvaloniaFact]
+    public async Task The_device_card_and_the_device_details_have_editors_for_an_EDS()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        Dispatcher.UIThread.RunJobs();
+
+        DeviceCardFields.Should().OnlyContain(name => HasPencil(Field(window, name)));
+        Field(window, "ProductNameField").FindControl<SelectableTextBlock>("ValueText")!.FontSize.Should().Be(20, "the styles of FieldView reach it");
+        ItemsControl cards = window.FindControl<ItemsControl>("SectionCards")!;
+        cards.GetVisualDescendants().OfType<CheckBox>().Where(c => c.IsEffectivelyVisible).Should().HaveCount(4);
+        ToggleButton rate = cards.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.IsEffectivelyVisible && t.Content as string == "800 kbit/s");
+        rate.IsChecked.Should().BeFalse();
+
+        rate.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.ActiveDocument!.Document.DeviceInfo.SupportedBaudRates.BaudRate800.Should().BeTrue();
+        viewModel.ActiveDocument.Undo();
+        Dispatcher.UIThread.RunJobs();
+        rate.IsChecked.Should().BeFalse("the same control shows the model again");
+
+        FieldView name = Field(window, "ProductNameField");
+        Begin(name);
+        name.FindControl<TextBox>("EditBox")!.Text = "Edited at the head";
+        Press(window, Key.Enter);
+
+        viewModel.ActiveDocument.Document.DeviceInfo.ProductName.Should().Be("Edited at the head");
+        name.FindControl<SelectableTextBlock>("ValueText")!.Text.Should().Be("Edited at the head");
+    }
+
+    [AvaloniaFact]
+    public async Task The_device_card_and_the_device_details_have_no_editor_for_an_XDD()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("roundtrip/lf.xdd"));
+        Dispatcher.UIThread.RunJobs();
+
+        DeviceCardFields.Should().NotContain(name => HasPencil(Field(window, name)));
+        ItemsControl cards = window.FindControl<ItemsControl>("SectionCards")!;
+        cards.GetVisualDescendants().OfType<CheckBox>().Where(c => c.IsEffectivelyVisible).Should().BeEmpty();
+        cards.GetVisualDescendants().OfType<ToggleButton>().Where(c => c.IsEffectivelyVisible).Should().BeEmpty();
     }
 
     [AvaloniaFact]

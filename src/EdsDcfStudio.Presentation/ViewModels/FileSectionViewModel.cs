@@ -109,10 +109,19 @@ public sealed partial class FileRowViewModel : ObservableObject
     }
 
     /// <summary>A row with a translated label whose value can be edited in place.</summary>
-    public static FileRowViewModel Edit(string labelKey, FileFieldViewModel field, bool isProtocolValue = false)
+    public static FileRowViewModel Edit(string labelKey, SectionFieldViewModel field, bool isProtocolValue = false)
     {
         ArgumentNullException.ThrowIfNull(field);
         FileRowViewModel row = Text(labelKey, _ => field.Text ?? string.Empty, isProtocolValue);
+        row.Field = field;
+        return row;
+    }
+
+    /// <summary>A row labelled with the keyword of its entry whose value can be edited in place.</summary>
+    public static FileRowViewModel EditKeyword(SectionFieldViewModel field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        FileRowViewModel row = Keyword(field.Keyword, _ => field.Text ?? string.Empty);
         row.Field = field;
         return row;
     }
@@ -151,13 +160,31 @@ public sealed partial class FileRowViewModel : ObservableObject
     public partial bool IsVisible { get; private set; } = true;
 
     /// <summary>The editor of the value, or <see langword="null"/> for a row that is only shown.</summary>
-    public FileFieldViewModel? Field { get; private set; }
+    public SectionFieldViewModel? Field { get; private set; }
 
-    /// <summary><see langword="true"/> when the value can be edited; <see cref="Field"/> shows it then.</summary>
-    public bool IsEditable => Field is not null;
+    /// <summary>The check box shown instead of the value, or <see langword="null"/>.</summary>
+    public DeviceToggleViewModel? Toggle { get; internal set; }
+
+    /// <summary>The toggles shown instead of the chips, or empty.</summary>
+    public IReadOnlyList<DeviceToggleViewModel> Toggles { get; internal set; } = [];
+
+    /// <summary><see langword="true"/> when <see cref="Field"/> shows the value.</summary>
+    public bool HasField => Field is not null;
+
+    /// <summary><see langword="true"/> when the row has a check box.</summary>
+    public bool HasToggle => Toggle is not null;
+
+    /// <summary><see langword="true"/> when the row has toggles.</summary>
+    public bool HasToggles => Toggles.Count > 0;
+
+    /// <summary><see langword="true"/> when the row can be edited, by its field or its toggles.</summary>
+    public bool IsEditable => HasField || HasToggle || HasToggles;
 
     /// <summary><see langword="true"/> when <see cref="Value"/> is shown as plain text.</summary>
     public bool ShowText => HasValue && !IsEditable;
+
+    /// <summary><see langword="true"/> when <see cref="Chips"/> are shown.</summary>
+    public bool ShowChips => HasChips && !IsEditable;
 
     internal void Relocalize(ILocalizer localizer)
     {

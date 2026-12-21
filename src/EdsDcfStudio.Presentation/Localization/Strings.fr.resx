@@ -837,6 +837,12 @@
   <data name="Edit_Error_FileNumber" xml:space="preserve">
     <value>Saisissez un nombre entier de 0 à 255.</value>
   </data>
+  <data name="Edit_Error_Unsigned" xml:space="preserve">
+    <value>Saisissez un nombre entier dans la plage {0}, sans zéros non significatifs.</value>
+  </data>
+  <data name="Edit_Error_UnsignedHex" xml:space="preserve">
+    <value>Saisissez un nombre entier dans la plage {0} : décimal sans zéros non significatifs ou hexadécimal avec 0x.</value>
+  </data>
   <data name="Detail_ReadOnly" xml:space="preserve">
     <value>Les fichiers XDD et XDC ne peuvent pas encore être enregistrés sur place ; ils sont donc affichés en lecture seule.</value>
   </data>

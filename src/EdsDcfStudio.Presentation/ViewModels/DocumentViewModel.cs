@@ -32,8 +32,8 @@ public sealed partial class DocumentViewModel : ObservableObject
     private bool _navigatingFromSource;
     private bool _refreshing;
 
-    // The editors of [FileInfo]; the cards that show them are built from these.
-    private readonly FileFields _fileFields;
+    // The editors of [FileInfo] and [DeviceInfo]; the cards that show them are built from these.
+    private readonly CardFields _cardFields;
 
     // Set while the problems panel gets new rows: the list drops its selection then, which is not a choice.
     private bool _rebuildingProblems;
@@ -110,7 +110,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
             CommitOtherEditing = CommitEditing,
         };
-        _fileFields = new FileFields(() => Document.FileInfo, document.Configuration is not null, History, localizer)
+        _cardFields = new CardFields(() => Document.FileInfo, () => Document.DeviceInfo, document.Configuration is not null, History, localizer)
         {
             CommitOtherEditing = CommitEditing,
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
@@ -126,7 +126,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             column.Title = localizer[column.TitleKey];
         }
 
-        Sections = FileSectionBuilder.Build(document, _fileFields, localizer);
+        Sections = FileSectionBuilder.Build(document, _cardFields, localizer);
         SelectedGrouping = GroupingChoices[0];
         UpdateSortMarks();
         Refresh();
@@ -211,10 +211,10 @@ public sealed partial class DocumentViewModel : ObservableObject
     }
 
     /// <summary>
-    /// <see langword="true"/> while a text box of the selected entry or of the file card is open:
+    /// <see langword="true"/> while a text box of the selected entry or of the overview is open:
     /// there is typed text that is not applied yet.
     /// </summary>
-    public bool IsEditingValue => SelectedEntry?.IsEditing == true || _fileFields.IsEditing;
+    public bool IsEditingValue => SelectedEntry?.IsEditing == true || _cardFields.IsEditing;
 
     /// <summary>
     /// Applies what an open text box holds, as Enter would; saving and closing do this first, so
@@ -224,21 +224,21 @@ public sealed partial class DocumentViewModel : ObservableObject
     public bool CommitEditing()
     {
         bool entryClosed = SelectedEntry?.CommitEditing() != false;
-        bool fileClosed = _fileFields.Commit();
-        if (!fileClosed)
+        bool cardsClosed = _cardFields.Commit();
+        if (!cardsClosed)
         {
-            // The message must be in sight: the table or the source may stand where the file card is.
+            // The message must be in sight: the table or the source may stand where the cards are.
             IsTableView = false;
             ShowSource = false;
         }
 
-        return entryClosed && fileClosed;
+        return entryClosed && cardsClosed;
     }
 
     /// <summary>Closes the text boxes without applying what was typed.</summary>
     public void CancelEditing()
     {
-        _fileFields.Cancel();
+        _cardFields.Cancel();
         foreach (ObjectEntryViewModel entry in _entries)
         {
             entry.CancelEditing();
@@ -261,7 +261,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     private void OnEditApplied(object? sender, EditAppliedEventArgs e)
     {
         e.Command.Entry?.Reload();
-        _fileFields.Reload();
+        _cardFields.Reload();
 
         // In place: rebuilding the cards would take the keyboard focus away from them.
         RefreshSections();
@@ -291,13 +291,13 @@ public sealed partial class DocumentViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Shows <c>[FileInfo]</c> as the model has it again after a save that did not write the file:
+    /// Shows the cards as the model has them again after a save that did not write the file:
     /// the save had set the modification date and, for another path, the file name, and took them
     /// back; an edit applied in between may have rendered them.
     /// </summary>
     internal void SaveFailed()
     {
-        _fileFields.Reload();
+        _cardFields.Reload();
         RefreshSections();
     }
 
@@ -336,6 +336,18 @@ public sealed partial class DocumentViewModel : ObservableObject
     public string FormatName => NameOf(Document.Format);
 
     public int ObjectCount => Document.ObjectDictionary.Objects.Count;
+
+    /// <summary><c>ProductName</c> as the device card shows and edits it.</summary>
+    public DeviceFieldViewModel ProductNameField => _cardFields.Device(DeviceField.ProductName);
+
+    /// <summary><c>VendorName</c> as the device card shows and edits it.</summary>
+    public DeviceFieldViewModel VendorNameField => _cardFields.Device(DeviceField.VendorName);
+
+    /// <summary><c>RevisionNumber</c> as the device card shows and edits it.</summary>
+    public DeviceFieldViewModel RevisionNumberField => _cardFields.Device(DeviceField.RevisionNumber);
+
+    /// <summary><c>OrderCode</c> as the device card shows and edits it.</summary>
+    public DeviceFieldViewModel OrderCodeField => _cardFields.Device(DeviceField.OrderCode);
 
     /// <summary>
     /// The cards of the file overview: one for each section the file contains and has something
@@ -1014,19 +1026,19 @@ public sealed partial class DocumentViewModel : ObservableObject
             entry.Reload();
         }
 
-        _fileFields.Reload();
+        _cardFields.Reload();
 
         // A save changes what the file says about itself. While a text box of the cards is open
         // (typed into while the file was written) the cards stay and show their new values:
         // replacing them would take the box away. The rows of [FileInfo] that a save can bring are
         // there from the start, hidden while they are empty.
-        if (_fileFields.IsEditing)
+        if (_cardFields.IsEditing)
         {
             RefreshSections();
         }
         else
         {
-            Sections = FileSectionBuilder.Build(saved, _fileFields, _localizer);
+            Sections = FileSectionBuilder.Build(saved, _cardFields, _localizer);
         }
 
         // What the pane shows is the file now, not the preview of it, and so are the lines of the findings.
@@ -1056,7 +1068,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             column.Title = _localizer[column.TitleKey];
         }
 
-        _fileFields.Relocalize();
+        _cardFields.Relocalize();
         RefreshSections();
 
         foreach (ObjectEntryViewModel entry in _objects)

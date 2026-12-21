@@ -837,6 +837,12 @@
   <data name="Edit_Error_FileNumber" xml:space="preserve">
     <value>Geben Sie eine ganze Zahl von 0 bis 255 ein.</value>
   </data>
+  <data name="Edit_Error_Unsigned" xml:space="preserve">
+    <value>Geben Sie eine ganze Zahl im Bereich {0} ein, ohne führende Nullen.</value>
+  </data>
+  <data name="Edit_Error_UnsignedHex" xml:space="preserve">
+    <value>Geben Sie eine ganze Zahl im Bereich {0} ein: dezimal ohne führende Nullen oder hexadezimal mit 0x.</value>
+  </data>
   <data name="Detail_ReadOnly" xml:space="preserve">
     <value>XDD- und XDC-Dateien lassen sich noch nicht an Ort und Stelle speichern und werden daher schreibgeschützt angezeigt.</value>
   </data>
