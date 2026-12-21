@@ -130,6 +130,17 @@ localizable rule texts (open — findings are English-only today, see
 - [ ] **Lossless round trip**: saving an unchanged file changes nothing; saving a changed file
       changes only what was edited — comments, order, unknown sections and formatting survive
 - [ ] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save
+- [ ] Line endings and character set survive a save: a file is written back with the line ending
+      (CRLF, LF) and the encoding (ASCII, UTF-8, Latin-1, UTF-16; byte-order mark only if it had
+      one) it was read with, on every platform. A file with mixed line endings keeps them where
+      nothing was edited
+- [ ] New files are written the same way on Windows, macOS and Linux: CRLF and UTF-8 without a
+      byte-order mark for EDS and DCF (plain ASCII as long as the text allows it), UTF-8 for XDD
+      and XDC
+- [ ] Read Windows-1252 where a file is neither ASCII nor UTF-8 (today: Latin-1, which shows `€`
+      and typographic quotes wrongly); say which encoding was assumed
+- [ ] Round-trip corpus with CRLF, LF, mixed endings, byte-order marks and Latin-1 files, kept
+      as binary in Git so that normalisation cannot hide a difference
 
 **0.5 — Edit structure**
 
@@ -147,7 +158,11 @@ localizable rule texts (open — findings are English-only today, see
 - [ ] Edit configured values of a DCF/XDC against the limits of the underlying description
 
 Depends on EdsDcfNet: round-trip fidelity of the writers (the application's test corpus will find
-the gaps), change tracking hooks if needed.
+the gaps), change tracking hooks if needed. The writers do not keep the line ending or the encoding
+of what was read: with 1.18.0 on Linux an EDS read with CRLF is written with LF, and non-ASCII text
+as UTF-8 without a byte-order mark; XDD is written as UTF-8 with LF. What they write on Windows is
+not verified yet. Either the library takes line ending and encoding as options, or the application
+converts the text it gets from `WriteToString` before it writes the file.
 
 ## M4 — Compare
 
