@@ -357,10 +357,16 @@ public static class ObjectStructure
     // [1018SUB0a].
     internal static HashSet<int> UnloadedSubIndexes(DeviceDocument document, ushort index)
     {
-        string prefix = string.Create(CultureInfo.InvariantCulture, $"{index:X}sub");
-        return [.. SectionsOf(document).Keys
-            .Where(section => section.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-            .Select(section => int.TryParse(section.AsSpan(prefix.Length), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int number) ? number : -1)];
+        var used = new HashSet<int>();
+        foreach (string section in SectionsOf(document).Keys)
+        {
+            if (TryGetRest(section, index, out ReadOnlySpan<char> rest) && TryParseSubSuffix(rest, out byte subIndex))
+            {
+                used.Add(subIndex);
+            }
+        }
+
+        return used;
     }
 
     /// <summary>
@@ -535,8 +541,40 @@ public static class ObjectStructure
         => document.DataSheet?.AdditionalSections ?? document.Configuration!.AdditionalSections;
 
     // Whether a section the library keeps as raw text is one of the object's: [1018], [1018sub1],
-    // [1018Name], [1018Value], [1018Denotation] or [1018ObjectLinks], in any case.
+    // [1018Name], [1018Value], [1018Denotation] or [1018ObjectLinks], in any case. A name that only
+    // begins like one of them ([1018Subnet], [1018Names]) is someone else's and is left alone.
     internal static bool BelongsTo(string section, ushort index)
+    {
+        if (!TryGetRest(section, index, out ReadOnlySpan<char> rest))
+        {
+            // "1018Denotation": "De" is hexadecimal as well, so look for the suffix from the end too.
+            return HasSuffix(section, index, "Denotation");
+        }
+
+        return rest.IsEmpty
+            || TryParseSubSuffix(rest, out _)
+            || rest.Equals("Name", StringComparison.OrdinalIgnoreCase)
+            || rest.Equals("Value", StringComparison.OrdinalIgnoreCase)
+            || rest.Equals("ObjectLinks", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Reads what follows the index in the name of a sub-object's section: <c>sub</c> and one or two
+    /// hexadecimal digits, in any case, and nothing else.
+    /// </summary>
+    /// <param name="rest">The section name without its index.</param>
+    /// <param name="subIndex">The sub-index the name stands for.</param>
+    internal static bool TryParseSubSuffix(ReadOnlySpan<char> rest, out byte subIndex)
+    {
+        subIndex = 0;
+        return rest.Length is 4 or 5
+            && rest.StartsWith("sub", StringComparison.OrdinalIgnoreCase)
+            // AllowHexSpecifier takes hexadecimal digits only: no sign and no white space.
+            && byte.TryParse(rest[3..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out subIndex);
+    }
+
+    // What follows the index in a section name that begins with it.
+    private static bool TryGetRest(string section, ushort index, out ReadOnlySpan<char> rest)
     {
         int digits = 0;
         while (digits < section.Length && char.IsAsciiHexDigit(section[digits]))
@@ -544,20 +582,10 @@ public static class ObjectStructure
             digits++;
         }
 
-        if (digits == 0
-            || !ushort.TryParse(section.AsSpan(0, digits), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort found)
-            || found != index)
-        {
-            // "1018Denotation": "De" is hexadecimal as well, so look for the suffix from the end too.
-            return HasSuffix(section, index, "Denotation");
-        }
-
-        string rest = section[digits..];
-        return rest.Length == 0
-            || rest.StartsWith("sub", StringComparison.OrdinalIgnoreCase)
-            || rest.Equals("Name", StringComparison.OrdinalIgnoreCase)
-            || rest.Equals("Value", StringComparison.OrdinalIgnoreCase)
-            || rest.Equals("ObjectLinks", StringComparison.OrdinalIgnoreCase);
+        rest = section.AsSpan(digits);
+        return digits > 0
+            && ushort.TryParse(section.AsSpan(0, digits), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort found)
+            && found == index;
     }
 
     private static bool HasSuffix(string section, ushort index, string suffix)
