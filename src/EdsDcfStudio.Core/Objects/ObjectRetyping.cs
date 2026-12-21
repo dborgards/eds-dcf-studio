@@ -164,7 +164,9 @@ public static class ObjectRetyping
     {
         if (target.ObjectType == CanOpenObjectType.Var)
         {
-            return target.DataType is not null && target.SubObjects.Count == 0 && !HasSubSections(document, target.Index);
+            // The new object is made as a new one is, and that needs a name.
+            return target.DataType is not null && target.SubObjects.Count == 0 && !HasSubSections(document, target.Index)
+                && !string.IsNullOrWhiteSpace(target.ParameterName);
         }
 
         if (objectType == CanOpenObjectType.Var)
@@ -332,6 +334,17 @@ public static class ObjectRetyping
         if (variable.ObjFlags == 0)
         {
             variable.ObjFlags = element.ObjFlags;
+        }
+
+        // What only the element says is kept; what the object says itself stays.
+        if (string.IsNullOrEmpty(variable.Denotation))
+        {
+            variable.Denotation = element.Denotation;
+        }
+
+        if (string.IsNullOrEmpty(variable.UniqueIdRef))
+        {
+            variable.UniqueIdRef = element.UniqueIdRef;
         }
 
         foreach (KeyValuePair<string, string> entry in element.RemainingEntries)

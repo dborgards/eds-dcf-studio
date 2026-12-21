@@ -124,6 +124,8 @@ public sealed class ObjectRetypingTests
         element.ParameterValue = "2";
         element.PdoMapping = true;
         element.AccessType = AccessType.ReadOnly;
+        element.Denotation = "Valve 3";
+        element.UniqueIdRef = "UID_3";
         Add(document, type, element);
         RevertRestores(document, ObjectRetyping.ChangeObjectType(document, 0x2100, CanOpenObjectType.Var));
 
@@ -138,8 +140,26 @@ public sealed class ObjectRetypingTests
         changed.HighLimit.Should().Be("5");
         changed.ParameterValue.Should().Be("2");
         changed.PdoMapping.Should().BeTrue();
+        changed.Denotation.Should().Be("Valve 3", "what only the element says is kept");
+        changed.UniqueIdRef.Should().Be("UID_3");
         changed.SubNumber.Should().BeNull();
         changed.SubObjects.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task The_denotation_of_the_object_wins_over_the_element_s_and_a_VAR_without_a_name_is_not_converted()
+    {
+        DeviceDocument document = await Open("lf.dcf");
+        CanOpenSubObject element = Sub(1, CanOpenDataType.Integer8);
+        element.Denotation = "Element";
+        Add(document, CanOpenObjectType.Record, element).Denotation = "Object";
+
+        ObjectRetyping.ChangeObjectType(document, 0x2100, CanOpenObjectType.Var).Apply();
+
+        Object(document, 0x2100).Denotation.Should().Be("Object");
+
+        Object(document, 0x2000).ParameterName = " ";
+        ObjectRetyping.ObjectTypeChoices(document, Object(document, 0x2000)).Should().BeEmpty("a new ARRAY or RECORD needs a name");
     }
 
     [Theory]
