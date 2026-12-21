@@ -117,6 +117,9 @@
   <data name="Detail_ValueRange" xml:space="preserve">
     <value>값 범위</value>
   </data>
+  <data name="Detail_MappingMissing" xml:space="preserve">
+    <value>객체 사전에 없음</value>
+  </data>
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} 비트</value>
   </data>

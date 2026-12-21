@@ -144,6 +144,10 @@
     <value>Value range</value>
     <comment>Detail pane: smallest and largest value the data type can hold, e.g. 0 … 65535.</comment>
   </data>
+  <data name="Detail_MappingMissing" xml:space="preserve">
+    <value>not in the object dictionary</value>
+    <comment>Stands in place of the name in the line below the value of a PDO mapping entry when the mapped object does not exist, e.g. "0x6041:00 · not in the object dictionary · 16 bit".</comment>
+  </data>
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} bit</value>
     <comment>The bit length of a data type. {0} = number of bits.</comment>

@@ -109,6 +109,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         var context = new ObjectEntryContext(localizer, clipboard, nodeId, History, document.Configuration is not null)
         {
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
+            NameOf = NameOf,
             CommitOtherEditing = CommitBeforeOpeningAField,
             Allows = Allows,
             Structure = Run,
@@ -291,6 +292,9 @@ public sealed partial class DocumentViewModel : ObservableObject
             Refresh(keepCollapsedAreas: true);
         }
 
+        // A mapping entry names another object, which may be the one that changed.
+        SelectedEntry?.RefreshMapping();
+
         _applyingToSource = true;
         try
         {
@@ -338,6 +342,24 @@ public sealed partial class DocumentViewModel : ObservableObject
     }
 
     // The table is sorted and the tree and table are filtered by attributes that an edit changes.
+    // The name a reference to an object shows: the object's, and for one of its sub-objects both.
+    private string? NameOf(ushort index, byte subIndex)
+    {
+        if (!Document.ObjectDictionary.Objects.TryGetValue(index, out EdsDcfNet.Models.CanOpenObject? found))
+        {
+            return null;
+        }
+
+        if (found.SubObjects.Count == 0)
+        {
+            return subIndex == 0 ? found.ParameterName : null;
+        }
+
+        return found.SubObjects.TryGetValue(subIndex, out EdsDcfNet.Models.CanOpenSubObject? sub)
+            ? $"{found.ParameterName}: {sub.ParameterName}"
+            : null;
+    }
+
     private void RefreshAfterEdit()
     {
         if (Filter.IsActive || !string.IsNullOrWhiteSpace(SearchText))
@@ -1005,6 +1027,9 @@ public sealed partial class DocumentViewModel : ObservableObject
         UpdateIssueSummary();
     }
 
+    // Set while the object of a chosen finding is being selected: that selection is the finding's own.
+    private bool _goingToIssue;
+
     private void GoToIssue(ValidationIssueViewModel? issue)
     {
         if (issue is null)
@@ -1017,7 +1042,15 @@ public sealed partial class DocumentViewModel : ObservableObject
         if (issue.ObjectIndex is { } index)
         {
             // A sub-object the document does not have (the finding may be about its absence) falls back to its object.
-            _ = GoTo(index, issue.SubIndex) || (issue.SubIndex is not null && GoTo(index, null));
+            _goingToIssue = true;
+            try
+            {
+                _ = GoTo(index, issue.SubIndex) || (issue.SubIndex is not null && GoTo(index, null));
+            }
+            finally
+            {
+                _goingToIssue = false;
+            }
         }
 
         // The finding's own line, when the text is in sight; a finding of no object still shows where it is.
@@ -1155,6 +1188,14 @@ public sealed partial class DocumentViewModel : ObservableObject
         if (value is ObjectEntryViewModel { Parent: { } parent })
         {
             parent.IsExpanded = true;
+        }
+
+        // The card of a finding stands above the details of its object. Going on to another object
+        // takes it away: it would otherwise head details it does not belong to.
+        if (!_refreshing && !_goingToIssue && value is ObjectEntryViewModel entry
+            && SelectedIssue is { } chosen && chosen.ObjectIndex != entry.Index)
+        {
+            SelectedIssue = null;
         }
 
         if (!_refreshing)

@@ -1034,9 +1034,10 @@
                       <StackPanel Orientation="Horizontal">
                         <SelectableTextBlock Classes="mono" FontSize="20" FontWeight="SemiBold" ToolTip.Tip="{l:Tr Detail_Index}"
                                              Foreground="{DynamicResource StudioAccentBrush}" Text="{Binding IndexText}" />
-                        <SelectableTextBlock Classes="mono" FontSize="20" Foreground="{DynamicResource StudioMutedBrush}"
+                        <!-- Together they read as the address is copied: 0x1018:01. -->
+                        <SelectableTextBlock Name="DetailSubIndex" Classes="mono" FontSize="20" Foreground="{DynamicResource StudioMutedBrush}"
                                              ToolTip.Tip="{l:Tr Detail_SubIndex}"
-                                             Text="{Binding SubIndexText, StringFormat=':{0}'}"
+                                             Text="{Binding SubIndexSuffix}"
                                              IsVisible="{Binding IsSubObject}" />
                       </StackPanel>
                       <Button Name="CopyMenuButton" Grid.Column="1" Classes="tool" Padding="6" ToolTip.Tip="{l:Tr Copy_Tooltip}">
@@ -1105,9 +1106,12 @@
                   <Border Height="1" Background="{DynamicResource StudioLineBrush}" IsVisible="{Binding ShowValues}" />
 
                   <StackPanel Spacing="8" IsVisible="{Binding ShowValues}">
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding DefaultValueField.IsVisible}">
+                    <!-- An entry of a PDO mapping parameter says below its value which object that maps. -->
+                    <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto" IsVisible="{Binding DefaultValueField.IsVisible}">
                       <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_DefaultValue}" />
                       <views:FieldView Name="DefaultValueField" Grid.Column="1" DataContext="{Binding DefaultValueField}" />
+                      <TextBlock Name="DefaultMapping" Grid.Row="1" Grid.Column="1" Classes="label" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"
+                                 Text="{Binding DefaultMappingText}" IsVisible="{Binding HasDefaultMapping}" />
                     </Grid>
                     <Grid ColumnDefinitions="130,*" IsVisible="{Binding LowLimitField.IsVisible}">
                       <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_LowLimit}" />
@@ -1118,9 +1122,11 @@
                       <views:FieldView Name="HighLimitField" Grid.Column="1" DataContext="{Binding HighLimitField}" />
                     </Grid>
                     <!-- ParameterValue exists in configurations only, and not for every object. -->
-                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding ValueField.IsVisible}">
+                    <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto" IsVisible="{Binding ValueField.IsVisible}">
                       <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_Value}" />
                       <views:FieldView Name="ValueField" Grid.Column="1" DataContext="{Binding ValueField}" />
+                      <TextBlock Name="ValueMapping" Grid.Row="1" Grid.Column="1" Classes="label" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"
+                                 Text="{Binding ValueMappingText}" IsVisible="{Binding HasValueMapping}" />
                     </Grid>
                   </StackPanel>
                 </StackPanel>
