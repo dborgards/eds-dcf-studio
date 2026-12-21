@@ -251,6 +251,25 @@ headers, and wrap around at the ends. What CiA 306 makes mandatory is checked to
 1000h, 1001h and 1018h, a name for every object and sub-object, a data type for every VAR, the file,
 vendor and product name, and for a DCF its node-ID and bit rate.
 
+**Report export.** A button at the right of the panel's header, next to the options button, the
+command "Export report…" in the command palette and in the macOS File menu write the findings of
+the document in front to a file. A save dialog offers HTML (`.html`), Markdown (`.md`), SARIF
+(`.sarif`) and JSON (`.json`); the extension of the chosen file decides the format, and a file
+without one of these extensions is refused with a message in the status line. The report holds
+**all** findings of the document, not only those the panel's filter shows, and says which checks ran
+(model validation, text validation, device profile, reader diagnostics) and which profile the file
+declares; the button's tooltip says so too. A document without findings gets a report that says
+so. Success and failure are reported in the status line like those of other commands; a failure
+to write never ends the application. The target can never be a device description that is open:
+the application writes reports, not device descriptions, and says so when the chosen file is one
+of the open documents. The report's text is English and is not translated, whatever the language
+of the interface: it is an artefact for pipelines and bug trackers, and the library's messages are
+English anyway; only the dialog and the status line are localized. HTML is one file with inline
+style, no script and nothing loaded from elsewhere; it follows the reader's light or dark
+preference and prints black on white. Files are UTF-8 without a byte order mark, with `\n` line
+endings. The formats are described in [reports.md](../reports.md) and the decision in
+[ADR 0009](../decisions/0009-reports-as-plain-model-and-four-writers.md).
+
 **Finding card.** Choosing a finding also opens a card above the object's details in the inspector:
 the severity mark, the rule code in the monospaced face with the rule's title, the message, the
 requirement (the clause of CiA 306 / 311 / 301 the rule comes from, when the catalogue names one),

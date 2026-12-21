@@ -30,8 +30,16 @@ internal sealed class RecordingThemeService : IThemeService
     public void Apply(ThemePreference preference) => Applied.Add(preference);
 }
 
-internal sealed class StubFilePicker(string? openPath = null, string? savePath = null) : IFilePickerService
+internal sealed class StubFilePicker(string? openPath = null, string? savePath = null, string? reportPath = null) : IFilePickerService
 {
+    public string? SuggestedReportName { get; private set; }
+
+    public Task<string?> PickReportLocationAsync(string suggestedFileName)
+    {
+        SuggestedReportName = suggestedFileName;
+        return Task.FromResult(reportPath);
+    }
+
     public string? SuggestedFileName { get; private set; }
 
     public Task<string?> PickDeviceDescriptionAsync() => Task.FromResult(openPath);
@@ -85,17 +93,19 @@ internal sealed class Harness
         AppSettings? stored = null,
         string? pickedFile = null,
         string? saveTo = null,
-        AppInfo? info = null)
+        AppInfo? info = null,
+        string? reportTo = null,
+        TimeProvider? time = null)
     {
         Localizer = new Localizer(CultureInfo.GetCultureInfo(systemCulture));
         Store = new InMemorySettingsStore(stored);
         Theme = new RecordingThemeService();
-        FilePicker = new StubFilePicker(pickedFile, saveTo);
+        FilePicker = new StubFilePicker(pickedFile, saveTo, reportTo);
         Settings = new SettingsViewModel(Store, Localizer, Theme);
         About = new AboutViewModel(info ?? Info, Localizer);
         Confirmation = new StubConfirmation();
         Clipboard = new FakeClipboard();
-        Main = new MainWindowViewModel(new DeviceDocumentService(), FilePicker, Confirmation, Clipboard, Store, Localizer, Settings, About);
+        Main = new MainWindowViewModel(new DeviceDocumentService(), FilePicker, Confirmation, Clipboard, Store, Localizer, Settings, About, time);
     }
 
     public StubFilePicker FilePicker { get; }

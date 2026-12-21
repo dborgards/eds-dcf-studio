@@ -57,7 +57,7 @@ public sealed class MainMenuTests : IDisposable
 
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "View", "Go");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save…", "Close document");
+            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save…", "Export report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
@@ -76,6 +76,7 @@ public sealed class MainMenuTests : IDisposable
         Item(file, "New…").Command.Should().BeSameAs(viewModel.NewCommand);
         Item(file, "Open…").Command.Should().BeSameAs(viewModel.OpenCommand);
         Item(file, "Save…").Command.Should().BeSameAs(viewModel.SaveCommand);
+        Item(file, "Export report…").Command.Should().BeSameAs(viewModel.ExportReportCommand);
         Item(file, "Close document").Command.Should().BeSameAs(viewModel.CloseDocumentCommand);
         Item(view, "Command palette").Command.Should().BeSameAs(viewModel.OpenPaletteCommand);
         Item(view, "Search").Command.Should().BeSameAs(viewModel.FocusSearchCommand);

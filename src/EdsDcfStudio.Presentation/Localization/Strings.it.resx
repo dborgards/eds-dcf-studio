@@ -594,4 +594,25 @@
   <data name="Palette_ReaderDiagnosticsOff" xml:space="preserve">
     <value>Nascondi ciò che il lettore ha tollerato</value>
   </data>
+  <data name="Action_ExportReport" xml:space="preserve">
+    <value>Esporta rapporto…</value>
+  </data>
+  <data name="Problems_ExportReport" xml:space="preserve">
+    <value>Esporta tutti i rilievi come rapporto (HTML, Markdown, SARIF o JSON), anche quelli nascosti dal filtro</value>
+  </data>
+  <data name="ReportDialog_Title" xml:space="preserve">
+    <value>Esporta rapporto</value>
+  </data>
+  <data name="Status_ReportExported" xml:space="preserve">
+    <value>Rapporto scritto in {0}</value>
+  </data>
+  <data name="Status_ReportFailed" xml:space="preserve">
+    <value>Impossibile scrivere il rapporto {0}: {1}</value>
+  </data>
+  <data name="Status_ReportFormatUnknown" xml:space="preserve">
+    <value>Rapporto non scritto: {0} deve terminare con .html, .md, .sarif o .json</value>
+  </data>
+  <data name="Status_ReportIsDocument" xml:space="preserve">
+    <value>Rapporto non scritto: {0} è una descrizione di dispositivo aperta. Scegli un altro file.</value>
+  </data>
 </root>

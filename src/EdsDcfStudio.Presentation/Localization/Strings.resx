@@ -771,4 +771,32 @@
     <value>Hide what the reader tolerated</value>
     <comment>Command palette entry: stop listing what the reader tolerated.</comment>
   </data>
+  <data name="Action_ExportReport" xml:space="preserve">
+    <value>Export report…</value>
+    <comment>Menu entry and command palette entry: write the findings of the open document to a report file (HTML, Markdown, SARIF or JSON).</comment>
+  </data>
+  <data name="Problems_ExportReport" xml:space="preserve">
+    <value>Export all findings as a report (HTML, Markdown, SARIF or JSON), including those hidden by the filter</value>
+    <comment>Tooltip and accessible name of the button in the problems panel that exports a report. Say that all findings are exported, also those the filter hides. Format names are not translated.</comment>
+  </data>
+  <data name="ReportDialog_Title" xml:space="preserve">
+    <value>Export report</value>
+    <comment>Title of the save-file dialog for a validation report.</comment>
+  </data>
+  <data name="Status_ReportExported" xml:space="preserve">
+    <value>Report written to {0}</value>
+    <comment>Status line after a report was written. {0} = file name.</comment>
+  </data>
+  <data name="Status_ReportFailed" xml:space="preserve">
+    <value>Could not write the report {0}: {1}</value>
+    <comment>Status line when a report could not be written. {0} = file name, {1} = the system's reason (English).</comment>
+  </data>
+  <data name="Status_ReportFormatUnknown" xml:space="preserve">
+    <value>Report not written: {0} must end in .html, .md, .sarif or .json</value>
+    <comment>Status line when the chosen report file has an extension that is no report format. {0} = file name. Keep the extensions .html, .md, .sarif and .json as they are.</comment>
+  </data>
+  <data name="Status_ReportIsDocument" xml:space="preserve">
+    <value>Report not written: {0} is an open device description. Choose another file.</value>
+    <comment>Status line when the chosen report file is a device description that is open in the application. {0} = file name.</comment>
+  </data>
 </root>

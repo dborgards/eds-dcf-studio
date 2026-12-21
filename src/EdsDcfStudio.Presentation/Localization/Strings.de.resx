@@ -594,4 +594,25 @@
   <data name="Palette_ReaderDiagnosticsOff" xml:space="preserve">
     <value>Ausblenden, was der Leser toleriert hat</value>
   </data>
+  <data name="Action_ExportReport" xml:space="preserve">
+    <value>Bericht exportieren…</value>
+  </data>
+  <data name="Problems_ExportReport" xml:space="preserve">
+    <value>Alle Befunde als Bericht exportieren (HTML, Markdown, SARIF oder JSON), auch die vom Filter ausgeblendeten</value>
+  </data>
+  <data name="ReportDialog_Title" xml:space="preserve">
+    <value>Bericht exportieren</value>
+  </data>
+  <data name="Status_ReportExported" xml:space="preserve">
+    <value>Bericht nach {0} geschrieben</value>
+  </data>
+  <data name="Status_ReportFailed" xml:space="preserve">
+    <value>Der Bericht {0} konnte nicht geschrieben werden: {1}</value>
+  </data>
+  <data name="Status_ReportFormatUnknown" xml:space="preserve">
+    <value>Bericht nicht geschrieben: {0} muss auf .html, .md, .sarif oder .json enden</value>
+  </data>
+  <data name="Status_ReportIsDocument" xml:space="preserve">
+    <value>Bericht nicht geschrieben: {0} ist eine geöffnete Gerätebeschreibung. Bitte eine andere Datei wählen.</value>
+  </data>
 </root>

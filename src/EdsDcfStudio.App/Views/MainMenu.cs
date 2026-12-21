@@ -60,6 +60,7 @@ internal sealed class MainMenu
                 Titled(_openRecent, "Menu_OpenRecent"),
                 new NativeMenuItemSeparator(),
                 Entry("Action_Save", viewModel.SaveCommand, new KeyGesture(Key.S, _command)),
+                Entry("Action_ExportReport", viewModel.ExportReportCommand),
                 Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))),
             Submenu("Menu_View",
                 Titled(_tree, "View_Tree"),

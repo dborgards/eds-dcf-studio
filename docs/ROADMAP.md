@@ -112,7 +112,7 @@ likely to bring people to the application.
 - [ ] Profile checks for further profiles, as EdsDcfNet gains rule sets for them
 - [x] Validation as you go: findings shown on the object in the tree and in the details
 - [x] Parse diagnostics next to model findings — tolerated deviations in the file's text
-- [ ] Report export: HTML and Markdown for humans, SARIF and JSON for pipelines
+- [x] Report export: HTML and Markdown for humans, SARIF and JSON for pipelines ([formats](reports.md))
 - [ ] Per-project rule configuration, shared with `edsdcf-check` so the application and CI agree
 - [ ] Validate a folder: one summary across many files
 

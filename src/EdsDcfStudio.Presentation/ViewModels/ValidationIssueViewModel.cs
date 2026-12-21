@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 
@@ -195,6 +196,16 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
             Environment.NewLine,
             new[] { Code, Location, string.IsNullOrEmpty(LineText) ? null : LineText, Message, SpecReference }
                 .Where(part => !string.IsNullOrEmpty(part)));
+
+    /// <summary>The finding as the plain, language-neutral line of a report.</summary>
+    public ReportFinding ToReportFinding()
+        => ReportFinding.Create(
+            IsError ? ReportSeverity.Error : ReportSeverity.Warning,
+            Code,
+            Message,
+            Location,
+            Line,
+            Origin);
 
     /// <summary>The address of an object or sub-object as the interface writes it.</summary>
     public static string FormatAddress(ushort index, byte? subIndex)
