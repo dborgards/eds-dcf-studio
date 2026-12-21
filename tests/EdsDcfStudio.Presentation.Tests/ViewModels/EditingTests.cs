@@ -298,12 +298,13 @@ public sealed class EditingTests
         ObjectEntryViewModel entry = Select(harness, 0x1017);
         int before = harness.Document.Issues.Count;
 
-        // CiA 306 allows 241 characters for a name: the model validation says so, as it would after loading the file.
+        // CiA 306 allows 241 characters for a name: the model validation and the validator of the text the
+        // file would hold say so, as both would after loading it.
         Type(entry.NameField, new string('x', 300));
 
-        harness.Document.Issues.Count.Should().Be(before + 1);
+        harness.Document.Issues.Count.Should().Be(before + 2);
         entry.HasFindings.Should().BeTrue();
-        harness.Document.SelectedEntryIssues.Should().ContainSingle().Which.Message.Should().Contain("241");
+        harness.Document.SelectedEntryIssues.Should().HaveCount(2).And.OnlyContain(i => i.Message.Contains("241"));
         harness.Document.Areas.Cast<ObjectAreaViewModel>().Should().Contain(a => a.HasFindings, "the area counts follow");
 
         harness.Document.Undo();
@@ -442,7 +443,7 @@ public sealed class EditingTests
     }
 
     [Fact]
-    public async Task The_source_of_an_opened_file_stays_the_text_on_disk_and_says_so()
+    public async Task The_source_of_an_opened_file_shows_what_saving_would_write_while_it_is_changed()
     {
         Harness harness = await OpenAsync("sample-device.eds");
         harness.Document.ShowSource = true;
@@ -450,12 +451,14 @@ public sealed class EditingTests
 
         Type(entry.NameField, "Heartbeat");
 
-        harness.Document.Source!.Lines.Select(l => l.Text).Should().NotContain("ParameterName=Heartbeat");
-        harness.Document.Source.Lines.Select(l => l.Text).Should().Contain("ParameterName=Producer Heartbeat Time");
-        harness.Document.Source.IsBehindEdits.Should().BeTrue();
+        harness.Document.Source!.Lines.Select(l => l.Text).Should().Contain("ParameterName=Heartbeat")
+            .And.NotContain("ParameterName=Producer Heartbeat Time");
+        harness.Document.Source.IsPreview.Should().BeTrue();
+        harness.Document.Source.IsBehindEdits.Should().BeFalse();
 
         harness.Document.Undo();
-        harness.Document.Source.IsBehindEdits.Should().BeFalse();
+        harness.Document.Source.Lines.Select(l => l.Text).Should().Contain("ParameterName=Producer Heartbeat Time");
+        harness.Document.Source.IsPreview.Should().BeFalse();
     }
     [Fact]
     public async Task The_heading_of_a_sub_object_reads_as_its_address_is_copied()

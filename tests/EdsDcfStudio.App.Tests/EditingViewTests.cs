@@ -85,6 +85,62 @@ public sealed class EditingViewTests : IDisposable
 
     private static FieldView Field(Window window, string name) => window.FindControl<FieldView>(name)!;
 
+    private static void Change(ObjectFieldViewModel field, string text)
+    {
+        field.BeginEdit();
+        field.EditText = text;
+        field.Commit().Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    // The mark "New" of the rows of the problems panel that are in sight.
+    private static IEnumerable<Border> NewMarks(Window window)
+        => window.FindControl<ListBox>("IssueList")!.GetVisualDescendants().OfType<Border>()
+            .Where(b => b.Classes.Contains("newfinding") && b.IsEffectivelyVisible);
+
+    [AvaloniaFact]
+    public async Task A_finding_of_the_unsaved_changes_is_marked_in_the_list_and_on_its_card()
+    {
+        // A copy, because the test saves it.
+        Directory.CreateDirectory(_settingsDirectory);
+        string path = Path.Join(_settingsDirectory, "sample-device.eds");
+        File.Copy(TestFile("sample-device.eds"), path);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(path);
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.GoTo(0x2000, null).Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+
+        Change(document.SelectedEntry!.DefaultValueField, "2000");
+        document.ChooseIssue(document.Issues.Single());
+        Dispatcher.UIThread.RunJobs();
+
+        NewMarks(window).Should().ContainSingle();
+        window.FindControl<StackPanel>("FindingNewMark")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<TextBlock>("IssueSummary")!.Text.Should().EndWith("new since the last save: 1");
+
+        await viewModel.SaveCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+        document.ChooseIssue(document.Issues.Single());
+        Dispatcher.UIThread.RunJobs();
+
+        NewMarks(window).Should().BeEmpty();
+        window.FindControl<StackPanel>("FindingNewMark")!.IsEffectivelyVisible.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task The_panel_says_when_the_changes_cannot_be_written()
+    {
+        (MainWindow window, _, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        TextBlock notice = window.FindControl<TextBlock>("SaveNotice")!;
+        notice.IsEffectivelyVisible.Should().BeFalse();
+
+        Change(entry.NameField, "Heart\u0001beat");
+
+        notice.IsEffectivelyVisible.Should().BeTrue();
+        notice.Text.Should().StartWith("These changes cannot be saved as they are: ");
+    }
+
     private static void Begin(FieldView field)
     {
         field.FindControl<Button>("EditButton")!.Command!.Execute(null);

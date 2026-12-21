@@ -189,6 +189,10 @@ internal sealed class HookedDocuments(Func<int, string, CancellationToken, Task>
 
     public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
 
+    public PendingText GetPendingText(DeviceDocument document) => _inner.GetPendingText(document);
+
+    public DeviceDocument? ReadSavedState(DeviceDocument document) => _inner.ReadSavedState(document);
+
     public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null)
         => _inner.ValidateSource(document, sourceText, options);
 }
@@ -205,6 +209,11 @@ internal sealed class ScriptedDocuments : IDeviceDocumentService
 
     public int Saves { get; private set; }
 
+    public int PendingTexts { get; private set; }
+
+    /// <summary>Runs after the real save has written the file, before the caller hears of it.</summary>
+    public Func<Task>? AfterSave { get; set; }
+
     /// <summary>Runs before the real save; may wait, or throw what the test wants the save to fail with.</summary>
     public Func<DeviceDocument, string, Task>? BeforeSave { get; set; }
 
@@ -220,7 +229,13 @@ internal sealed class ScriptedDocuments : IDeviceDocumentService
             await BeforeSave(document, filePath);
         }
 
-        return await _inner.SaveAsync(document, filePath, cancellationToken);
+        DeviceDocument saved = await _inner.SaveAsync(document, filePath, cancellationToken);
+        if (AfterSave is not null)
+        {
+            await AfterSave();
+        }
+
+        return saved;
     }
 
     public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document)
@@ -230,6 +245,14 @@ internal sealed class ScriptedDocuments : IDeviceDocumentService
     }
 
     public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
+
+    public PendingText GetPendingText(DeviceDocument document)
+    {
+        PendingTexts++;
+        return _inner.GetPendingText(document);
+    }
+
+    public DeviceDocument? ReadSavedState(DeviceDocument document) => _inner.ReadSavedState(document);
 
     public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null)
         => _inner.ValidateSource(document, sourceText, options);

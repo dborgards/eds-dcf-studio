@@ -350,6 +350,10 @@ public sealed class FolderValidatorTests : IDisposable
 
         public string? GetSourceText(DeviceDocument document) => throw new NotSupportedException();
 
+        public PendingText GetPendingText(DeviceDocument document) => throw new NotSupportedException();
+
+        public DeviceDocument? ReadSavedState(DeviceDocument document) => throw new NotSupportedException();
+
         public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null) => throw new NotSupportedException();
     }
 }

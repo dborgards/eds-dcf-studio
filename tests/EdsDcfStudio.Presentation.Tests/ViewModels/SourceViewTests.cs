@@ -365,6 +365,10 @@ public sealed class SourceViewTests
 
         public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
 
+        public PendingText GetPendingText(DeviceDocument document) => _inner.GetPendingText(document);
+
+        public DeviceDocument? ReadSavedState(DeviceDocument document) => _inner.ReadSavedState(document);
+
         // The real service never lets this escape; a stand-in that returns nothing is what the view model sees then.
         public IReadOnlyList<EdsDcfNet.Validation.IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null) => [];
     }

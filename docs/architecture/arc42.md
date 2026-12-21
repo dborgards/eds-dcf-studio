@@ -476,8 +476,9 @@ the input (`Core.Objects.ValueInput`) and hand an `EditCommand` to the document'
 which applies it. After every apply, undo and redo `DocumentViewModel` reads the entry again from the
 model, validates the document again with the same path as after loading (`DocumentChecker`, so the
 problems panel, the marks in the tree and the table, and the details follow), re-sorts and
-re-filters the table, and — for a new document, whose source pane is a preview — renders the text
-again. An opened file's source pane stays the text on disk until the file is saved.
+re-filters the table. While a document is new or modified, the text that is checked and shown is the
+one a save would write (`GetPendingText`), and findings that the saved state did not have are marked
+([ADR 0018](../decisions/0018-findings-follow-unsaved-changes.md)).
 
 "Modified" is "the history is not at the position of the last save" (`EditHistory.IsModified`):
 undoing back to the saved state clears it, saving marks the current position clean, and a change
@@ -520,6 +521,7 @@ edit affordance and says why.
 | [0015](../decisions/0015-lossless-save-through-updatestring.md) | Opened EDS/DCF are saved through the library's `UpdateString`; the studio owns encoding and byte-order mark; temporary file plus `.bak`; no fallback to the rewriting writer; XDD/XDC read-only for now |
 | [0016](../decisions/0016-edit-history.md) | Edits are commands on a per-document history in Presentation; "modified" is the position against the saved position; the model is changed in place and everything that shows it is refreshed |
 | [0017](../decisions/0017-object-lists-and-structure-changes.md) | The studio maintains the object lists, `SubNumber` and sub-index 0 when objects and sub-objects are added or removed; no sub-object changes on compact objects |
+| [0018](../decisions/0018-findings-follow-unsaved-changes.md) | While there are unsaved changes, findings, line numbers and the source pane follow the text a save would write; findings new since the last save are marked; Save is never blocked |
 
 ---
 

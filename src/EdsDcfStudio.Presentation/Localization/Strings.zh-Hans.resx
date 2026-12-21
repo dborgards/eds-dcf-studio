@@ -888,7 +888,7 @@
     <value>{0} 未保存:其中包含文件字符集无法存储的字符。{1}</value>
   </data>
   <data name="Source_Stale" xml:space="preserve">
-    <value>显示的是已保存的文件。更改会在保存后出现在这里。</value>
+    <value>未显示最新更改：无法生成其文本。</value>
   </data>
   <data name="Action_AddObject" xml:space="preserve">
     <value>添加对象…</value>
@@ -1010,5 +1010,20 @@
   </data>
   <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
     <value>未发现问题。设备配置文件 CiA {0} 未检查。</value>
+  </data>
+  <data name="Finding_New" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="Finding_NewSinceSave" xml:space="preserve">
+    <value>自上次保存以来</value>
+  </data>
+  <data name="Problems_SummaryNew" xml:space="preserve">
+    <value>{0}；自上次保存以来新增：{1}</value>
+  </data>
+  <data name="Problems_CannotSave" xml:space="preserve">
+    <value>这些更改无法按原样保存：{0}</value>
+  </data>
+  <data name="Problems_CannotSaveCharacter" xml:space="preserve">
+    <value>文件的字符集无法存储某个字符。{0}</value>
   </data>
 </root>

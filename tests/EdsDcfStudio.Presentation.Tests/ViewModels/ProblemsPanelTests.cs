@@ -27,6 +27,10 @@ public sealed class ProblemsPanelTests
 
         public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
 
+        public PendingText GetPendingText(DeviceDocument document) => _inner.GetPendingText(document);
+
+        public DeviceDocument? ReadSavedState(DeviceDocument document) => _inner.ReadSavedState(document);
+
         public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null)
         {
             SourceValidations++;

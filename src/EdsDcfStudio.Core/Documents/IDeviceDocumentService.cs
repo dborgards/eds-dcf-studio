@@ -72,6 +72,24 @@ public interface IDeviceDocumentService
     string? GetSourceText(DeviceDocument document);
 
     /// <summary>
+    /// The text a save would write for <paramref name="document"/> as its model is now, without
+    /// touching the file: for an opened EDS or DCF the text it was read from, updated through
+    /// <c>UpdateString</c>; for a new document what <see cref="GetSourceText"/> gives. The
+    /// modification date and time that <see cref="SaveAsync"/> records are not in it. When nothing
+    /// was changed, the text of an opened file is <see cref="DeviceDocument.SourceText"/>.
+    /// </summary>
+    /// <returns>The text, or the reason why it cannot be produced or written; this method does not throw for either.</returns>
+    PendingText GetPendingText(DeviceDocument document);
+
+    /// <summary>
+    /// The document as the last open or save left it, read again from
+    /// <see cref="DeviceDocument.SourceText"/>, whatever was changed in <paramref name="document"/>
+    /// since. Only for EDS and DCF.
+    /// </summary>
+    /// <returns><see langword="null"/> when there is no such text or it cannot be read.</returns>
+    DeviceDocument? ReadSavedState(DeviceDocument document);
+
+    /// <summary>
     /// Checks the raw EDS or DCF text with <c>CanOpenIniValidator</c>. The base rules yield the
     /// findings that name a line (the model validation reports the others); profile findings and
     /// reader diagnostics are kept with or without a line. Other formats, and text the validator

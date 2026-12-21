@@ -70,6 +70,12 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
         LineText = string.Empty;
     }
 
+    /// <summary>
+    /// <see langword="true"/> when the finding has no counterpart among the findings of the saved
+    /// state: the changes that are not saved yet brought it (see <see cref="FindingChanges"/>).
+    /// </summary>
+    public bool IsNewSinceSave { get; init; }
+
     /// <summary>The finding as the shared validation path produced it.</summary>
     public DocumentFinding Finding { get; }
 
