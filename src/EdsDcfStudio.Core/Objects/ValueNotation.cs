@@ -141,6 +141,15 @@ public sealed record ValueNotation(string Written, string? Other)
     }
 
     private static string? ResolveNodeId(string expression, ushort? dataType, byte nodeId)
+        => ResolveNodeIdNumber(expression, dataType, nodeId) is { } value
+            ? (value.Sign < 0 ? Decimal(value) : $"{Hex(value)} · {Decimal(value)}")
+            : null;
+
+    /// <summary>
+    /// The number a <c>$NODEID</c> expression stands for with this node-ID; <see langword="null"/>
+    /// for one the library cannot evaluate.
+    /// </summary>
+    internal static BigInteger? ResolveNodeIdNumber(string expression, ushort? dataType, byte nodeId)
     {
         try
         {
@@ -148,7 +157,7 @@ public sealed record ValueNotation(string Written, string? Other)
                 ? CanOpenValueConverter.Parse(expression, type, nodeId)
                 : ValueConverter.ParseInteger(expression, nodeId);
 
-            BigInteger? number = result switch
+            return result switch
             {
                 ulong u => u,
                 long l => l,
@@ -156,10 +165,6 @@ public sealed record ValueNotation(string Written, string? Other)
                 IConvertible c => c.ToInt64(CultureInfo.InvariantCulture),
                 _ => null,
             };
-
-            return number is { } value
-                ? (value.Sign < 0 ? Decimal(value) : $"{Hex(value)} · {Decimal(value)}")
-                : null;
         }
         catch (Exception ex) when (ex is EdsParseException or FormatException or OverflowException or ArgumentException or InvalidCastException)
         {

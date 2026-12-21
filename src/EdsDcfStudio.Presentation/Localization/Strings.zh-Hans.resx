@@ -117,6 +117,9 @@
   <data name="Detail_ValueRange" xml:space="preserve">
     <value>值范围</value>
   </data>
+  <data name="Detail_MappingMissing" xml:space="preserve">
+    <value>不在对象字典中</value>
+  </data>
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} 位</value>
   </data>

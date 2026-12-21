@@ -114,6 +114,12 @@ public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService 
     /// </summary>
     public Func<bool>? CommitOtherEditing { get; init; }
 
+    /// <summary>
+    /// The name of an object of the document, for an entry that refers to it;
+    /// <see langword="null"/> when the dictionary has no such object.
+    /// </summary>
+    public Func<ushort, byte, string?>? NameOf { get; init; }
+
     /// <summary>Whether an entry can be given a sub-object, duplicated or removed.</summary>
     public Func<ObjectEntryViewModel, StructureAction, bool>? Allows { get; init; }
 
@@ -478,6 +484,45 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         _ => Value,
     };
 
+    /// <summary>
+    /// For an entry of a PDO mapping parameter, what its default value maps: the address, the name
+    /// of the object and the bit length, e.g. <c>0x6041:00 · Statusword · 16 bit</c>. Empty otherwise.
+    /// </summary>
+    public string DefaultMappingText => MappingText(DefaultValue);
+
+    /// <summary><see langword="true"/> when <see cref="DefaultMappingText"/> has something to show.</summary>
+    public bool HasDefaultMapping => DefaultMappingText.Length > 0;
+
+    /// <summary>The same as <see cref="DefaultMappingText"/> for the configured value of a DCF.</summary>
+    public string ValueMappingText => MappingText(Value);
+
+    /// <summary><see langword="true"/> when <see cref="ValueMappingText"/> has something to show.</summary>
+    public bool HasValueMapping => ValueMappingText.Length > 0;
+
+    /// <summary>Reads the mapped names again: another object was renamed, added or removed, or the language changed.</summary>
+    internal void RefreshMapping()
+    {
+        OnPropertyChanged(nameof(DefaultMappingText));
+        OnPropertyChanged(nameof(HasDefaultMapping));
+        OnPropertyChanged(nameof(ValueMappingText));
+        OnPropertyChanged(nameof(HasValueMapping));
+    }
+
+    private string MappingText(string? raw)
+    {
+        if (SubIndex is null or 0 || !PdoMappingEntry.IsMappingParameter(Index) || PdoMappingEntry.Parse(raw, _context.NodeId) is not { } entry)
+        {
+            return string.Empty;
+        }
+
+        ILocalizer localizer = _context.Localizer;
+        string address = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{ObjectDescriptions.Index(entry.Index)}:{entry.SubIndex:X2}");
+        string name = entry.IsDummy
+            ? ObjectDescriptions.DataType(entry.Index)
+            : _context.NameOf?.Invoke(entry.Index, entry.SubIndex) ?? localizer["Detail_MappingMissing"];
+        return $"{address} · {name} · {localizer.Format("Detail_BitLengthValue", entry.BitLength)}";
+    }
+
     internal string? OtherNotation(string? raw) => ValueNotation.Describe(raw, DataTypeIndex, _context.NodeId)?.Other;
 
     // Whether an attribute can be edited here: the document must be editable; the name always, the
@@ -607,6 +652,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         }
 
         BitLengthText = _limits is { } limits ? _context.Localizer.Format("Detail_BitLengthValue", limits.BitLength) : string.Empty;
+        RefreshMapping();
         foreach (ObjectEntryViewModel child in Children.OfType<ObjectEntryViewModel>())
         {
             child.Relocalize();

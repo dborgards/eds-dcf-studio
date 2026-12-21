@@ -109,6 +109,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         var context = new ObjectEntryContext(localizer, clipboard, nodeId, History, document.Configuration is not null)
         {
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
+            NameOf = NameOf,
             CommitOtherEditing = CommitBeforeOpeningAField,
             Allows = Allows,
             Structure = Run,
@@ -287,6 +288,9 @@ public sealed partial class DocumentViewModel : ObservableObject
             Refresh(keepCollapsedAreas: true);
         }
 
+        // A mapping entry names another object, which may be the one that changed.
+        SelectedEntry?.RefreshMapping();
+
         _applyingToSource = true;
         try
         {
@@ -334,6 +338,24 @@ public sealed partial class DocumentViewModel : ObservableObject
     }
 
     // The table is sorted and the tree and table are filtered by attributes that an edit changes.
+    // The name a reference to an object shows: the object's, and for one of its sub-objects both.
+    private string? NameOf(ushort index, byte subIndex)
+    {
+        if (!Document.ObjectDictionary.Objects.TryGetValue(index, out EdsDcfNet.Models.CanOpenObject? found))
+        {
+            return null;
+        }
+
+        if (found.SubObjects.Count == 0)
+        {
+            return subIndex == 0 ? found.ParameterName : null;
+        }
+
+        return found.SubObjects.TryGetValue(subIndex, out EdsDcfNet.Models.CanOpenSubObject? sub)
+            ? $"{found.ParameterName}: {sub.ParameterName}"
+            : null;
+    }
+
     private void RefreshAfterEdit()
     {
         if (Filter.IsActive || !string.IsNullOrWhiteSpace(SearchText))
