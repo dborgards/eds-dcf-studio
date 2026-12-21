@@ -1053,9 +1053,10 @@
                     </Grid>
                     <views:FieldView Name="NameField" Classes="name" ToolTip.Tip="{l:Tr Detail_Name}" DataContext="{Binding NameField}" />
                     <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
-                      <Border Classes="chip" ToolTip.Tip="{l:Tr Detail_ObjectType}"><TextBlock Classes="mono" Text="{Binding ObjectType}" /></Border>
-                      <Border Classes="chip" ToolTip.Tip="{l:Tr Detail_DataType}"
-                              IsVisible="{Binding DataType, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Border Name="ObjectTypeChip" Classes="chip" ToolTip.Tip="{l:Tr Detail_ObjectType}" IsVisible="{Binding ShowObjectTypeChip}">
+                        <TextBlock Classes="mono" Text="{Binding ObjectType}" />
+                      </Border>
+                      <Border Name="DataTypeChip" Classes="chip" ToolTip.Tip="{l:Tr Detail_DataType}" IsVisible="{Binding ShowDataTypeChip}">
                         <TextBlock Classes="mono" Text="{Binding DataType}" />
                       </Border>
                       <Border Name="AccessChip" Classes="chip" ToolTip.Tip="{l:Tr Detail_Access}" IsVisible="{Binding ShowAccessChip}">
@@ -1065,6 +1066,17 @@
                         <TextBlock Text="{l:Tr Detail_PdoMapping}" />
                       </Border>
                     </WrapPanel>
+                    <!-- Where the types can be changed they are rows with a pencil instead of chips. -->
+                    <StackPanel Name="TypeEditors" Spacing="8" IsVisible="{Binding ShowTypeEditors}">
+                      <Grid ColumnDefinitions="130,*" IsVisible="{Binding ObjectTypeField.CanEdit}">
+                        <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Detail_ObjectType}" />
+                        <views:ChoiceFieldView Name="ObjectTypeField" Grid.Column="1" DataContext="{Binding ObjectTypeField}" />
+                      </Grid>
+                      <Grid ColumnDefinitions="130,*" IsVisible="{Binding DataTypeField.CanEdit}">
+                        <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Detail_DataType}" />
+                        <views:ChoiceFieldView Name="DataTypeField" Grid.Column="1" DataContext="{Binding DataTypeField}" />
+                      </Grid>
+                    </StackPanel>
                     <!-- Where the document can be edited the two flags are controls instead of chips. -->
                     <StackPanel Name="FlagEditors" Orientation="Horizontal" Spacing="18" IsVisible="{Binding CanEditFlags}">
                       <StackPanel Spacing="4">

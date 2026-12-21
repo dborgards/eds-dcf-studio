@@ -837,6 +837,14 @@
   <data name="Edit_Change" xml:space="preserve">
     <value>Cambiar {0} de {1}</value>
   </data>
+  <data name="Edit_ChangeDataType" xml:space="preserve">
+    <value>Cambiar el tipo de datos de {0}</value>
+    <comment>Description of one edit in the undo history. {0} = address of the object (0x2000 or 0x1018:01).</comment>
+  </data>
+  <data name="Edit_ChangeObjectType" xml:space="preserve">
+    <value>Cambiar el tipo de objeto de {0}</value>
+    <comment>Description of one edit in the undo history. {0} = index of the object, e.g. 0x2000.</comment>
+  </data>
   <data name="Edit_Begin" xml:space="preserve">
     <value>Editar (Intro o F2)</value>
   </data>

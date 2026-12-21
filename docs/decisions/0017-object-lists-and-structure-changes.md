@@ -55,3 +55,28 @@ not read again. `SubNumber`, too, is written as stored.
   numbered list line stays on that line when the numbers move.
 - Other references to a removed object (PDO mappings, the object links of another object) are not
   changed; the validation reports what it checks of them.
+
+## Addendum: what follows a change of the object type or data type
+
+`Core.Objects.ObjectRetyping` changes the object type (VAR, ARRAY, RECORD) and the data type.
+
+- **A change replaces the object in the dictionary** with a new one; the old one is not touched, so a
+  revert is exact, including what the model remembers beyond its values (whether a key was given).
+  Sub-objects that do not change are the same instances in both. The index, and so the object lists,
+  stay.
+- **Data type** of a VAR, of a sub-object of a RECORD, or of all elements of an ARRAY together.
+  Default value, limits and configured value stay as written where `ValueInput` takes them for the new
+  type and are removed where it does not; no notation is converted. Access type and PDO mapping stay.
+- **VAR to ARRAY or RECORD:** the object is made as a new one is, and the VAR becomes the element at
+  sub-index 1, under the same name, with data type, access, values, limits and flags.
+- **ARRAY or RECORD to VAR:** only with at most one sub-object besides sub-index 0 (FFh counts
+  against it); its attributes move to the object and its name is dropped. Without one the VAR is
+  `UNSIGNED32`, `rw`.
+- **ARRAY and RECORD** change into each other with their sub-objects; a RECORD of different data
+  types does not become an ARRAY.
+- **Not offered:** compact objects, other object types, a VAR without a data type, and a VAR whose
+  index has sub-object sections the library did not load (the new element would overwrite them).
+
+A revert after a save writes the earlier content anew, in the library's spelling
+(`DataType=0x3` where the file said `0x0003`), as for any section that has to be written again.
+Undoing before the save leaves the file byte for byte as it was (`SaveRetypingTests`).

@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
+             x:Class="EdsDcfStudio.App.Views.ChoiceFieldView"
+             x:DataType="vm:ChoiceFieldViewModel">
+  <!-- An attribute that is chosen from a list: its value as text and a pencil that opens the list in its place.
+       Enter or F2 on the row does the same; choosing an entry applies it, Esc closes without a change. -->
+  <Panel>
+    <Grid Name="ShowPanel" ColumnDefinitions="*,Auto" IsVisible="{Binding !IsEditing}" Background="Transparent">
+      <SelectableTextBlock Name="ValueText" Classes="value mono" VerticalAlignment="Center" Text="{Binding Text}" />
+      <Button Name="EditButton" Grid.Column="1" Classes="tool" Padding="4" VerticalAlignment="Top"
+              Command="{Binding BeginEditCommand}" IsVisible="{Binding CanEdit}"
+              ToolTip.Tip="{l:Tr Edit_Begin}" AutomationProperties.Name="{l:Tr Edit_Begin}">
+        <c:StrokeIcon Width="13" Height="13" Data="{StaticResource Icon.Edit}" />
+      </Button>
+    </Grid>
+    <ComboBox Name="ChoiceBox" HorizontalAlignment="Stretch" FontFamily="{StaticResource StudioMonoFont}"
+              ItemsSource="{Binding Choices}" IsVisible="{Binding IsEditing}"
+              AutomationProperties.Name="{l:Tr Edit_Begin}" />
+  </Panel>
+</UserControl>

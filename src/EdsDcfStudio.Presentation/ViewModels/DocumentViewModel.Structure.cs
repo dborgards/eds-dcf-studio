@@ -6,7 +6,7 @@ using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
-/// <content>Adding, duplicating and removing objects and sub-objects.</content>
+/// <content>Adding, duplicating, removing and retyping objects and sub-objects.</content>
 public sealed partial class DocumentViewModel
 {
     private readonly ObjectEntryContext _entryContext;
@@ -124,6 +124,35 @@ public sealed partial class DocumentViewModel
             CloseStructureForm);
     }
 
+    private IReadOnlyList<byte> ObjectTypeChoices(ObjectEntryViewModel entry)
+        => entry.IsSubObject ? [] : ObjectRetyping.ObjectTypeChoices(Document, entry.Model);
+
+    private void ChangeObjectType(ObjectEntryViewModel entry, byte objectType)
+    {
+        if (!History.IsEditable || !CommitEditing())
+        {
+            return;
+        }
+
+        string address = entry.FullAddress;
+        Retype(ObjectRetyping.ChangeObjectType(Document, entry.Index, objectType), l => l.Format("Edit_ChangeObjectType", address), entry);
+    }
+
+    private void ChangeDataType(ObjectEntryViewModel entry, ushort dataType)
+    {
+        if (!History.IsEditable || !CommitEditing())
+        {
+            return;
+        }
+
+        string address = entry.FullAddress;
+        Retype(ObjectRetyping.ChangeDataType(Document, entry.Index, entry.SubIndex, dataType), l => l.Format("Edit_ChangeDataType", address), entry);
+    }
+
+    // The entry stays selected, before and after: its address does not change.
+    private void Retype(StructureChange change, Func<ILocalizer, string> description, ObjectEntryViewModel entry)
+        => Execute(change, description, Address(entry), Address(entry));
+
     // The three submits: check the input in Core, apply what is typed elsewhere, make the change.
     private void AddObject(StructureFormViewModel form)
     {
@@ -233,6 +262,7 @@ public sealed partial class DocumentViewModel
     private void SyncEntries(ushort? changed)
     {
         HashSet<ObjectEntryViewModel> before = [.. _objects];
+        Dictionary<ushort, bool> expanded = _objects.ToDictionary(o => o.Index, o => o.IsExpanded);
         _objects.Clear();
         foreach (CanOpenObject source in Document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index))
         {
@@ -250,6 +280,12 @@ public sealed partial class DocumentViewModel
                 }
 
                 entry.Relocalize();
+            }
+
+            // A change of the type puts another object, and so another entry, in the place of one.
+            if (expanded.TryGetValue(source.Index, out bool open))
+            {
+                entry.IsExpanded = open;
             }
 
             _objects.Add(entry);

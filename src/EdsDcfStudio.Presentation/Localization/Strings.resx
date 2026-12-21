@@ -1091,6 +1091,14 @@
     <value>Change {0} of {1}</value>
     <comment>Description of one edit in the undo history. {0} = attribute keyword as the file writes it (DefaultValue, LowLimit, ParameterName …; never translated), {1} = address of the object (0x1017 or 0x1018:01) or the section ([FileInfo]).</comment>
   </data>
+  <data name="Edit_ChangeDataType" xml:space="preserve">
+    <value>Change data type of {0}</value>
+    <comment>Description of one edit in the undo history. {0} = address of the object (0x2000 or 0x1018:01).</comment>
+  </data>
+  <data name="Edit_ChangeObjectType" xml:space="preserve">
+    <value>Change object type of {0}</value>
+    <comment>Description of one edit in the undo history. {0} = index of the object, e.g. 0x2000.</comment>
+  </data>
   <data name="Edit_Begin" xml:space="preserve">
     <value>Edit (Enter or F2)</value>
     <comment>Tooltip of the edit button beside a value in the details panel.</comment>
