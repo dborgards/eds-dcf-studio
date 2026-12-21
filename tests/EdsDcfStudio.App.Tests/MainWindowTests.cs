@@ -1211,4 +1211,30 @@ public sealed class MainWindowTests : IDisposable
         }
     }
 
+    [AvaloniaFact]
+    public async Task The_inspector_leaves_room_for_the_table_and_the_source_beside_it()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.IsTableView = true;
+        document.ShowSource = true;
+        Dispatcher.UIThread.RunJobs();
+        Border inspector = window.FindControl<Border>("Inspector")!;
+        Border splitter = window.FindControl<Border>("InspectorSplitter")!;
+        Border pane = window.FindControl<Border>("SourcePane")!;
+        Border table = window.FindControl<Border>("ObjectDictionary")!;
+
+        Point at = splitter.TranslatePoint(new Point(2, 100), window)!.Value;
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseMove(new Point(at.X - 5000, at.Y));
+        window.MouseUp(new Point(at.X - 5000, at.Y), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        table.Bounds.Width.Should().BeGreaterThanOrEqualTo(320);
+        pane.Bounds.Width.Should().BeGreaterThanOrEqualTo(220);
+        Point right = inspector.TranslatePoint(new Point(inspector.Bounds.Width, 0), window)!.Value;
+        right.X.Should().BeLessThanOrEqualTo(window.ClientSize.Width, "the inspector stays inside the window");
+    }
+
 }

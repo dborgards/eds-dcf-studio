@@ -294,9 +294,21 @@ public sealed partial class MainWindow : Window
     private void SetInspectorWidth(double width)
     {
         ColumnDefinitions columns = DocumentGrid.ColumnDefinitions;
+
+        // Something left of the inspector has to give and take the room: the centre, unless the
+        // source column does.
+        if (!columns[2].Width.IsStar && !columns[4].Width.IsStar)
+        {
+            columns[2].Width = new GridLength(1, GridUnitType.Star);
+        }
+
+        // What stays for the others: the splitters, the tree beside the centre (the table lies over
+        // both), the centre, and the source column while it is shown.
         double others = columns[1].ActualWidth + columns[3].ActualWidth + columns[5].ActualWidth
-            + (ViewModel?.ActiveDocument?.IsTableView == true ? 0 : columns[0].ActualWidth);
-        double most = Math.Max(InspectorMinWidth, DocumentGrid.Bounds.Width - others - CentreMinWidth);
+            + (ViewModel?.ActiveDocument?.IsTableView == true ? 0 : columns[0].ActualWidth)
+            + CentreMinWidth
+            + (columns[4].Width.Value > 0 ? columns[4].MinWidth : 0);
+        double most = Math.Max(InspectorMinWidth, DocumentGrid.Bounds.Width - others);
         columns[6].Width = new GridLength(Math.Clamp(width, InspectorMinWidth, most));
     }
 
