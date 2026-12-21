@@ -17,14 +17,15 @@ workflow: GitHubFlow/v1
 mode: ContinuousDelivery
 tag-prefix: '[vV]?'
 
-# Where versioning starts while no `vX.Y.Z` tag exists. The first tag outranks this, after which
-# the line is inert. It is not a way to steer releases — semantic-release decides those.
-next-version: 0.1.0
+# Where versioning starts until the first release tag: the first release is 1.0.0 (the seed tag
+# `v0.0.0` is lower and does not count). The first release tag outranks this, after which the
+# line is inert. It is not a way to steer releases — semantic-release decides those.
+next-version: 1.0.0
 
 branches:
   main:
-    # `label: ci` rather than '': a CI build of main is not a release, and a bare `0.2.1+12` in an
-    # artifact list reads exactly like one. With the label it is `0.2.1-ci.12` and says so.
+    # `label: ci` rather than '': a CI build of main is not a release, and a bare `1.2.1+12` in an
+    # artifact list reads exactly like one. With the label it is `1.2.1-ci.12` and says so.
     label: ci
     increment: Patch
   pull-request:

@@ -17,12 +17,12 @@ version number, and no version number is stored in the repository.
 
 | Commit | Example | Effect |
 | --- | --- | --- |
-| `feat` | `feat(editor): undo and redo` | minor: 0.3.1 → 0.4.0 |
-| `fix`, `perf`, `revert` | `fix(app): keep the selection` | patch: 0.3.1 → 0.3.2 |
+| `feat` | `feat(editor): undo and redo` | minor: 1.3.1 → 1.4.0 |
+| `fix`, `perf`, `revert` | `fix(app): keep the selection` | patch: 1.3.1 → 1.3.2 |
 | `build(deps)` for a shipped dependency | `build(deps): Bump Avalonia from 12.2.2 to 12.2.3` | patch |
 | `build(deps)` of the `test-tooling` / `repo-tooling` groups | `build(deps): Bump the test-tooling group…` | none |
 | `docs`, `test`, `refactor`, `chore`, `ci`, `style` | `docs: describe the release process` | none |
-| any type with `!` and a `BREAKING CHANGE:` footer | `feat(core)!: store settings per workspace` | **below 1.0.0: minor**; from 1.0.0: major |
+| any type with `!` and a `BREAKING CHANGE:` footer | `feat(core)!: store settings per workspace` | major: 1.3.1 → 2.0.0 |
 
 The highest effect among the commits since the last tag wins. Commits that release nothing are
 still listed in the changelog where the configuration says so (`docs`, `refactor`).
@@ -30,10 +30,7 @@ still listed in the changelog where the configuration says so (`docs`, `refactor
 The table is executable: `eng/verify-release-config.mjs` runs the repository's rules over sample
 commits of each kind, in CI and before every release.
 
-The "breaking → minor" rule is the first entry of `releaseRules` in `.releaserc.json`. It exists
-because SemVer treats 0.x as unstable and semantic-release has no built-in notion of that. **When
-1.0.0 is due, that entry is changed to `"release": "major"`** in the pull request that declares
-1.0 — see [Going to 1.0](#going-to-10).
+The first release is 1.0.0 — see [The first release](#the-first-release).
 
 ## Builds that are not releases
 
@@ -41,9 +38,9 @@ A release version comes from semantic-release. Everything else needs a name too:
 
 | Build | Version | From |
 | --- | --- | --- |
-| Release | `0.4.0` | semantic-release, passed as `-p:Version` |
-| CI build of `main` | `0.4.1-ci.7` | GitVersion (`version` job in `ci.yml`) |
-| Branch or pull-request build | e.g. `0.4.1-feat-undo.1+3` | GitVersion |
+| Release | `1.4.0` | semantic-release, passed as `-p:Version` |
+| CI build of `main` | `1.4.1-ci.7` | GitVersion (`version` job in `ci.yml`) |
+| Branch or pull-request build | e.g. `1.4.1-feat-undo.1+3` | GitVersion |
 | Local build, IDE | `0.0.0` | `VersionPrefix` in `Directory.Build.props` |
 
 GitVersion only *names* builds; it never decides a release. It runs once per pipeline as a dotnet
@@ -58,16 +55,15 @@ dotnet gitversion
 
 Needed once, after the repository's first commit is on GitHub.
 
-1. **Seed tag.** Without any release tag semantic-release starts at 1.0.0. To start in the 0.x
-   range, tag the first commit:
+1. **Seed tag.** semantic-release and GitVersion count from a tag on the first commit:
 
    ```bash
    git tag v0.0.0 "$(git rev-list --max-parents=0 HEAD)"
    git push origin v0.0.0
    ```
 
-   The first `feat` after that becomes 0.1.0. The *Release* workflow refuses to run while no `v*`
-   tag exists, so this cannot be forgotten silently.
+   The *Release* workflow refuses to run while no `v*` tag exists, so this cannot be forgotten
+   silently. It is the only tag anyone creates by hand.
 
 2. **`RELEASE_TOKEN` secret.** A fine-grained personal access token for this repository with
    *Contents: Read and write*, stored as the repository secret `RELEASE_TOKEN`. semantic-release
@@ -146,10 +142,11 @@ carries the icon; `eng/package-release.sh` assembles it on the Linux build agent
   ```
 - **Windows**: the archive registers nothing; "Open with" on a file works. The Store package
   ([below](#microsoft-store)) registers the four file types and the `edsdcf-studio` command; the
-  installer planned for [1.0](ROADMAP.md#10) will do the same for the direct download.
+  installer planned with [M7](ROADMAP.md#m7--distribution) will do the same for the direct
+  download.
 
-**Not there yet** (planned for [1.0](ROADMAP.md#10)): the executables are **not code-signed**.
-Windows SmartScreen and macOS Gatekeeper will warn on first start, and on macOS the quarantine
+**Not there yet** (planned with [M7](ROADMAP.md#m7--distribution)): the executables are **not
+code-signed**. Windows SmartScreen and macOS Gatekeeper will warn on first start, and on macOS the quarantine
 attribute has to be removed by hand (`xattr -dr com.apple.quarantine "EdsDcf Studio.app"`). The
 macOS executable has only the ad-hoc signature the .NET SDK adds, which Apple silicon needs to
 run it at all; the bundle around it is not signed or notarized. There is no installer and no
@@ -184,22 +181,21 @@ are installed once and need no extraction at start, which a single-file executab
 
 ### Version of the package
 
-The Store accepts a version of four numbers whose first is not 0 and whose fourth is 0, and the
-application is in the 0.x range. The package version is therefore derived:
+The Store accepts a version of four numbers whose first is not 0 and whose fourth is 0. That is
+why the application's releases start at 1.0.0, and the package version is simply:
 
-> **package major = application major + 1**; minor and patch are copied; fourth part 0; a
-> pre-release label is dropped.
+> **the application's version with a fourth part of 0**; a pre-release label is dropped.
 
 | Application | Package |
 | --- | --- |
-| `0.3.0` | `1.3.0.0` |
-| `0.3.1-beta.2` | `1.3.1.0` |
-| `1.0.0` | `2.0.0.0` |
+| `1.0.0` | `1.0.0.0` |
+| `1.3.1-beta.2` | `1.3.1.0` |
+| `0.3.0` | rejected: a package version cannot start with 0 |
 
 The rule is `storePackageVersion` in `eng/msix/msix.mjs`, the only place; `eng/verify-msix.mjs`
-tests it and CI runs that. The reasoning, and what to change if the rule is replaced, is in
+tests it and CI runs that. The reasoning is in
 [ADR 0013](decisions/0013-store-package-version.md). The file name carries the application
-version (`EdsDcfStudio-0.3.0-win-x64.msix`), the manifest inside the package version.
+version (`EdsDcfStudio-1.3.0-win-x64.msix`), the manifest inside the package version.
 
 ### Where the bundle comes from
 
@@ -250,7 +246,7 @@ Submit after the release workflow has succeeded, with the bundle of that run.
 sha256sum --check --ignore-missing SHA256SUMS.txt
 
 # 2. Provenance: the archive was built by this repository's release workflow.
-gh attestation verify EdsDcfStudio-0.4.0-linux-x64.tar.gz --repo dborgards/eds-dcf-studio
+gh attestation verify EdsDcfStudio-1.4.0-linux-x64.tar.gz --repo dborgards/eds-dcf-studio
 ```
 
 The SBOM lists every NuGet package inside the executable with version, licence and hash, for
@@ -266,26 +262,20 @@ vulnerability scanners and for the documentation duties of the EU Cyber Resilien
 | `release` fails with `EGITNOPERMISSION` or `EINVALIDGHTOKEN` | `RELEASE_TOKEN` missing, expired or without *Contents: write* | Renew the token; re-run the failed job |
 | `release` fails after the tag was pushed | GitHub Release creation failed | Re-run the failed job; semantic-release picks up from the existing tag |
 | `attest` fails | Attestation service hiccup | *Re-run failed jobs* repeats `attest` alone against the retained files |
-| The version is 1.0.0 too early | A `v*` tag was deleted, or the 0.x rule was removed | Never delete release tags; restore the tag |
+| The dry run announces a major version nobody planned | A commit since the last tag has `!` or a `BREAKING CHANGE:` footer | Intended if a user has to act after updating. Find out before the real run; a published version is not taken back |
 
 A published release is not deleted or replaced. If a release is bad, the fix is the next patch
 release.
 
-## Going to 1.0
+## The first release
 
-1.0.0 is a decision, not a consequence of a commit. In one pull request:
+The first release is 1.0.0. The project was set up to start in the 0.x range, with a seed tag
+`v0.0.0`; the Microsoft Store accepts no version that starts with 0, so that was given up before
+anything was published ([ADR 0013](decisions/0013-store-package-version.md)).
 
-1. In `.releaserc.json`, change `{ "breaking": true, "release": "minor" }` to
-   `{ "breaking": true, "release": "major" }`, and the matching expectation in
-   `eng/verify-release-config.mjs` — CI fails until both agree.
-2. Update this page, `CONTRIBUTING.md` and ADR 0002.
-3. Merge with a commit that declares it:
+Nothing is done by hand for it. The commit that changed the rule carries a `BREAKING CHANGE:`
+footer, and a breaking change after `v0.0.0` is 1.0.0. The dry run of the *Release* workflow
+shows that number before anything is published.
 
-   ```
-   feat!: EdsDcf Studio 1.0
-
-   BREAKING CHANGE: first stable release. From here on, settings and project files keep working
-   across all 1.x versions.
-   ```
-
-The next release run then publishes 1.0.0.
+1.0.0 therefore means "first release", not "feature-complete": the
+[roadmap](ROADMAP.md) says what each version can do.

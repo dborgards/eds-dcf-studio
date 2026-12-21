@@ -14,21 +14,21 @@ const check = (condition, message) => {
   if (!condition) failures.push(message);
 };
 
-// package major = application major + 1; fourth part 0; pre-release label dropped.
+// The application's version with a fourth part of 0; pre-release label dropped.
 const versions = [
-  ['0.3.0', '1.3.0.0'],
-  ['0.3.1-beta.2', '1.3.1.0'],
-  ['0.3.1-ci.7', '1.3.1.0'],
-  ['0.4.1-feat-undo.1+3', '1.4.1.0'],
-  ['1.0.0', '2.0.0.0'],
-  ['0.0.0', '1.0.0.0'],
-  ['0.0.0-unversioned.12', '1.0.0.0'],
-  ['12.34.56', '13.34.56.0'],
+  ['1.0.0', '1.0.0.0'],
+  ['1.3.0', '1.3.0.0'],
+  ['1.3.1-beta.2', '1.3.1.0'],
+  ['1.3.1-ci.7', '1.3.1.0'],
+  ['1.4.1-feat-undo.1+3', '1.4.1.0'],
+  ['1.0.0-unversioned.12', '1.0.0.0'],
+  ['2.0.0', '2.0.0.0'],
+  ['12.34.56', '12.34.56.0'],
 ];
 for (const [application, expected] of versions) {
   check(storePackageVersion(application) === expected, `${application} should map to ${expected}, not ${storePackageVersion(application)}.`);
 }
-for (const bad of ['', '1', '1.2', '1.2.3.4', 'v1.2.3', '01.2.3', '1.2.3-', '65535.0.0', '0.65536.0']) {
+for (const bad of ['', '1', '1.2', '1.2.3.4', 'v1.2.3', '01.2.3', '1.2.3-', '65536.0.0', '1.65536.0', '0.3.0', '0.0.0', '0.0.0-unversioned.12']) {
   let threw = false;
   try {
     storePackageVersion(bad);
@@ -45,14 +45,14 @@ for (const [, mapped] of versions) {
 
 const template = readFileSync(templatePath, 'utf8');
 for (const architecture of ['x64', 'arm64']) {
-  const manifest = renderManifest(template, '0.3.1-beta.2', architecture);
+  const manifest = renderManifest(template, '1.3.1-beta.2', architecture);
   check(manifest.includes('Version="1.3.1.0"'), `The ${architecture} manifest has no Version="1.3.1.0".`);
   check(manifest.includes(`ProcessorArchitecture="${architecture}"`), `The ${architecture} manifest has the wrong ProcessorArchitecture.`);
   check(!manifest.includes('{{'), `The ${architecture} manifest still has a placeholder.`);
 }
 let rejected = false;
 try {
-  renderManifest(template, '0.3.0', 'x86');
+  renderManifest(template, '1.3.0', 'x86');
 } catch {
   rejected = true;
 }

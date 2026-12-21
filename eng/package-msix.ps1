@@ -4,12 +4,12 @@
     Builds the Microsoft Store package (MSIX) of EdsDcf Studio for one Windows architecture.
 
 .EXAMPLE
-    pwsh eng/package-msix.ps1 -Version 0.3.0 -Rid win-x64
+    pwsh eng/package-msix.ps1 -Version 1.3.0 -Rid win-x64
 
 .DESCRIPTION
     Output: <OutputDirectory>/EdsDcfStudio-<Version>-<Rid>.msix. The file name carries the
     application's version; the manifest inside carries the Store's package version, which
-    eng/msix/msix.mjs derives from it (0.3.0 -> 1.3.0.0, docs/release-process.md).
+    eng/msix/msix.mjs derives from it (1.3.0 -> 1.3.0.0, docs/release-process.md).
 
     The package is unsigned on purpose: the Store signs what is uploaded. Nobody can install it
     from the file. Use eng/bundle-msix.ps1 afterwards to bundle both architectures for upload.
@@ -23,7 +23,7 @@
 #>
 [CmdletBinding()]
 param(
-    # The application version, e.g. 0.3.0 or 0.3.1-ci.7.
+    # The application version, e.g. 1.3.0 or 1.3.1-ci.7. Not below 1.0.0: a package version cannot start with 0.
     [Parameter(Mandatory)][string]$Version,
     [Parameter(Mandatory)][ValidateSet('win-x64', 'win-arm64')][string]$Rid,
     [string]$OutputDirectory = 'artifacts/release',

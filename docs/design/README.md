@@ -99,8 +99,8 @@ wherever objects are listed — tree, tables, PDO blocks, legends:
 
 Colour never carries meaning alone: an area bar sits next to the area's name or an index that
 shows the range; errors and warnings differ in position and wording as well as hue. Text colours
-are chosen for WCAG AA contrast (4.5:1) in both themes; a full audit is part of the 1.0
-accessibility pass.
+are chosen for WCAG AA contrast (4.5:1) in both themes; a full audit is part of the
+accessibility pass in M7.
 
 ### Type
 

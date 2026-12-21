@@ -54,10 +54,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # Without any release tag semantic-release starts at 1.0.0, whatever the commits say. The
-      # project starts in the 0.x range instead, which takes a seed tag on the first commit
-      # (docs/release-process.md, "One-time setup"). Failing here beats publishing 1.0.0 by
-      # accident.
+      # The first commit carries a seed tag, v0.0.0; semantic-release and GitVersion count from it
+      # (docs/release-process.md, "One-time setup"). No reachable v* tag means the tags were
+      # deleted or not fetched, and a release would be cut from the wrong base.
       - name: Require the seed tag
         run: |
           if [ -z "$(git tag --list 'v*' --merged HEAD)" ]; then

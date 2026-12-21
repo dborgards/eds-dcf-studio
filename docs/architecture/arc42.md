@@ -369,8 +369,8 @@ flowchart TB
 | Installation | None. Unpack and run; delete to remove. Settings live in the per-user configuration directory. |
 | Prerequisites | None beyond the operating system. The .NET runtime is inside the executable. |
 | Build | All six on Linux agents — a self-contained publish needs only the target's runtime pack. |
-| Updates | Manual in 0.x. An opt-in update *notification* is planned for 1.0. |
-| Not yet | Code signing, notarization, installers, `.app` bundle, package-manager distribution — [1.0](../ROADMAP.md#10). |
+| Updates | Manual. An opt-in update *notification* is planned with [M7](../ROADMAP.md#m7--distribution). |
+| Not yet | Code signing, notarization, installers, `.app` bundle, package-manager distribution — [M7](../ROADMAP.md#m7--distribution). |
 
 The release process is described in [release-process.md](../release-process.md).
 
@@ -483,7 +483,7 @@ of the test suite before the first feature that writes an opened file ships. Unt
 | [0010](../decisions/0010-shared-validation-path-and-folder-summary.md) | One Core path from a document to its findings, shared by the document tab and the folder scan; the folder summary has its own report shapes (its place in the window: ADR 0011) |
 | [0011](../decisions/0011-one-active-view.md) | One active view (documents or folder validation) instead of parallel page flags; the activity rail switches it |
 | [0012](../decisions/0012-rule-configuration-from-the-library.md) | The per-project rule configuration comes from EdsDcfNet's own reader; the application adds no parser or glob matcher |
-| [0013](../decisions/0013-store-package-version.md) | The Microsoft Store package's version is the application's major plus one, computed in one function |
+| [0013](../decisions/0013-store-package-version.md) | The first release is 1.0.0; the Microsoft Store package carries the application's version, computed in one function |
 
 ---
 
@@ -549,7 +549,7 @@ mindmap
 | R5 | **Large object dictionaries.** Tree and table are recomputed on every search keystroke and filter change; the entry view models are created once per document. | Sluggish with thousands of objects (QS-8). | The table is virtualized and reuses the entries; debounce the search if measurements ask for it; measure with a generated 5 000-object file. |
 | R6 | **Avalonia major versions.** The UI framework ships breaking changes between majors. | Migration effort, usually confined to the App project. | The layering keeps Avalonia out of two of three projects; views are thin. |
 | R7 | **The object table is a plain list.** It has no column resizing or reordering ([ADR 0006](../decisions/0006-object-table-without-a-data-grid.md)). | Long names and values are cut off with an ellipsis; the full text is in the inspector. | Move to the open `DataGrid` when resizing is asked for; sorting, filtering and selection live in the view model and stay as they are. |
-| R8 | **Unsigned executables.** | SmartScreen and Gatekeeper warnings deter exactly the cautious users the tool is for. | Documented work-around; signing and notarization for 1.0. Checksums and provenance are available from the first release. |
+| R8 | **Unsigned executables.** | SmartScreen and Gatekeeper warnings deter exactly the cautious users the tool is for. | Documented work-around; signing and notarization with M7 (Distribution). Checksums and provenance are available from the first release. |
 | R9 | **EdsDcfNet 2.0.** A major version of the library is in beta. | API changes in the type the whole application is built on (ADR 3). | Stay on the stable 1.x line; migrate once in a dedicated pull request when 2.0 is stable. Core is the only project that calls the library's entry points. |
 | R10 | **No crash reporting.** | An unexpected exception ends the process without a trace for the user. | Global handler with a local crash report in M1 (section 8.5). |
 | R11 | **Name proximity** to "Open EDS Studio", an unrelated project in the same field. | Confusion in search results. | Always write "EdsDcf Studio"; the tie to EdsDcfNet in name and description. See [COMPARISON.md](../COMPARISON.md). |

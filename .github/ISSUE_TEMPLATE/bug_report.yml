@@ -16,7 +16,7 @@ body:
       description: >
         Open the About panel (the ⓘ button at the top right), choose "Copy details" and paste here.
         It contains the version, the commit, the runtime and the platform.
-      placeholder: "EdsDcf Studio 0.1.0 …"
+      placeholder: "EdsDcf Studio 1.0.0 …"
     validations:
       required: true
 

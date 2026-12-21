@@ -158,10 +158,20 @@ jobs:
       # The Microsoft Store package: one MSIX per architecture, bundled the way it is uploaded to
       # Partner Center. Windows only, because makeappx.exe and makepri.exe come with the Windows
       # SDK. The package is unsigned; the Store signs it.
-      - name: Package win-x64 and win-arm64, then bundle
+      #
+      # A package version cannot start with 0. Builds are named 1.x by GitVersion; only a build
+      # it could not name is 0.0.0-unversioned.N, and the dry run packages that one as 1.0.0-….
+      - name: Pick the version to package
         shell: pwsh
         env:
-          VERSION: ${{ needs.version.outputs.semver }}
+          SEMVER: ${{ needs.version.outputs.semver }}
+        run: |
+          $version = $env:SEMVER -replace '^0\.\d+\.\d+', '1.0.0'
+          "VERSION=$version" >> $env:GITHUB_ENV
+          Write-Host "Packaging as $version"
+
+      - name: Package win-x64 and win-arm64, then bundle
+        shell: pwsh
         run: |
           ./eng/package-msix.ps1 -Version $env:VERSION -Rid win-x64
           ./eng/package-msix.ps1 -Version $env:VERSION -Rid win-arm64
@@ -171,8 +181,6 @@ jobs:
       # manifest have to be inside.
       - name: List the bundle
         shell: pwsh
-        env:
-          VERSION: ${{ needs.version.outputs.semver }}
         run: |
           $ErrorActionPreference = 'Stop'
           Add-Type -AssemblyName System.IO.Compression.FileSystem

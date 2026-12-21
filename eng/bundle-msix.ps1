@@ -4,7 +4,7 @@
     Bundles the x64 and arm64 packages of EdsDcf Studio into the file that is uploaded to Partner Center.
 
 .EXAMPLE
-    pwsh eng/bundle-msix.ps1 -Version 0.3.0
+    pwsh eng/bundle-msix.ps1 -Version 1.3.0
 
 .DESCRIPTION
     Takes <OutputDirectory>/EdsDcfStudio-<Version>-win-x64.msix and ...-win-arm64.msix (from

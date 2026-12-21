@@ -31,9 +31,11 @@ Two tools can turn a git history into a version, and they answer different quest
 3. **The build never computes a version; it receives one** (`-p:Version=…`). A plain local build
    is `0.0.0`.
 4. **Releases are started by hand** (`workflow_dispatch`, dry run by default), not on every merge.
-5. **The project starts in the 0.x range.** A seed tag `v0.0.0` on the first commit anchors it,
-   and while the version is below 1.0.0 a breaking change raises the minor version. Going to
-   1.0.0 is an explicit change of that rule.
+5. **The first release is 1.0.0, and a breaking change raises the major version.** A seed tag
+   `v0.0.0` on the first commit is where semantic-release and GitVersion count from.
+   *(Changed on 2026-12-21, before any release: the project was to start in the 0.x range, with
+   breaking changes raising the minor version. The Microsoft Store accepts no version that
+   starts with 0 — [ADR 0013](0013-store-package-version.md).)*
 6. **The application is distributed as GitHub Release assets**: six self-contained single-file
    archives, SHA-256 checksums, a CycloneDX SBOM, and SLSA build provenance.
 
@@ -50,7 +52,7 @@ publishing) replaced by application packaging.
 | **Release on every merge to `main`** | One release per pull request: noisy for users who install by hand, and the version is only known after the fact. Batching is the natural rhythm for a desktop application. |
 | **release-please** | Comparable result through a release pull request. No advantage that outweighs keeping one setup across the maintainer's projects. |
 | **Manual versions and changelog** | The cost this decision exists to avoid. |
-| **Start at 1.0.0** (semantic-release's default) | The first releases will be a viewer without editing. 1.0 should mean the product described in the roadmap. |
+| **Start in the 0.x range** | The original choice, so that 1.0 would mean the product described in the roadmap. Given up for the Microsoft Store, which accepts no version that starts with 0 ([ADR 0013](0013-store-package-version.md)). |
 
 ## Consequences
 
@@ -67,11 +69,13 @@ publishing) replaced by application packaging.
   changelog entry; the fix is a follow-up commit, not a rewrite of `main`.
 - Node.js tooling (`package.json`, `package-lock.json`) in a .NET repository, for release only.
 - A personal access token (`RELEASE_TOKEN`) has to be created and renewed.
-- The 0.x rule is a deliberate deviation from the default configuration and must be removed when
-  1.0 is declared — documented in the release process; `eng/verify-release-config.mjs` pins the
-  current behaviour so the change is a deliberate one.
+- 1.0.0 says "first release", not "feature-complete": the first releases are a viewer and a
+  validator without editing. The roadmap says what each version can do.
+- A breaking change costs a major version from the start. `eng/verify-release-config.mjs` pins
+  the rules, so changing them is a deliberate act.
 - Two tools produce version numbers. They cannot contradict each other on a release, because
   GitVersion reads the tags semantic-release writes, but contributors have to know which one to
   ask: "what will the next release be?" → semantic-release; "what is this build called?" →
   GitVersion.
-- Executables are unsigned until 1.0.
+- Executables are unsigned until the distribution milestone (roadmap, M7); the Store package is
+  signed by the Store.

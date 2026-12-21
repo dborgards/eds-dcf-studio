@@ -105,8 +105,8 @@ Existing preferences are not migrated; language and theme have to be chosen once
 For an application, "breaking" means a user has to do something after updating: a file the
 previous version wrote no longer opens, a setting is lost, a command-line option changes.
 
-While the version is below 1.0.0, a breaking change raises the **minor** version (0.4.0 → 0.5.0)
-instead of the major one; see
+A breaking change raises the **major** version (1.4.0 → 2.0.0), so it is worth asking first
+whether the change can be made without one; see
 [docs/decisions/0002-versioning-and-releases.md](docs/decisions/0002-versioning-and-releases.md).
 
 Types that never release on their own: `docs`, `test`, `chore`, `ci`, `style`, `refactor`. Use

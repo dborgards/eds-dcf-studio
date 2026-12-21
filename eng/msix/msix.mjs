@@ -4,8 +4,8 @@
 // eng/package-msix.ps1 calls the command line below; eng/verify-msix.mjs imports the functions.
 // Keeping them here, in one place, is what lets both the package and its tests agree.
 //
-//   node eng/msix/msix.mjs version 0.3.1-beta.2                       -> 1.3.1.0
-//   node eng/msix/msix.mjs manifest 0.3.1 x64 path/to/AppxManifest.xml   (writes the file)
+//   node eng/msix/msix.mjs version 1.3.1-beta.2                       -> 1.3.1.0
+//   node eng/msix/msix.mjs manifest 1.3.1 x64 path/to/AppxManifest.xml   (writes the file)
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,15 +16,14 @@ export const architectures = ['x64', 'arm64'];
  * The version a Store package gets for an application version.
  *
  * The Store accepts only `Major.Minor.Build.Revision` with a first part above 0 and a fourth part
- * of 0 (the Store reserves the fourth for itself). The application is in the 0.x range, so the
- * application's version cannot be used as it is. Rule: **package major = application major + 1**;
- * minor and patch are copied; the fourth part is 0; a pre-release label is dropped.
+ * of 0 (the Store reserves the fourth for itself). The application's releases start at 1.0.0 for
+ * that reason, so the rule is: **the application's version with a fourth part of 0**; a
+ * pre-release label is dropped. A version below 1.0.0 has no package version and is rejected.
  *
- *   0.3.0 -> 1.3.0.0    0.3.1-beta.2 -> 1.3.1.0    1.0.0 -> 2.0.0.0
+ *   1.0.0 -> 1.0.0.0    1.3.1-beta.2 -> 1.3.1.0    0.3.0 -> error
  *
- * The result increases whenever the application version does, which is all the Store asks of it.
- * To choose differently, change this function and the examples in docs/release-process.md and
- * docs/decisions/0013-store-package-version.md; the tests in eng/verify-msix.mjs follow.
+ * The reasoning is in docs/decisions/0013-store-package-version.md; the tests are in
+ * eng/verify-msix.mjs.
  */
 export function storePackageVersion(applicationVersion) {
   const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.exec(applicationVersion);
@@ -32,11 +31,14 @@ export function storePackageVersion(applicationVersion) {
     throw new Error(`"${applicationVersion}" is not a semantic version (Major.Minor.Patch[-label][+build]).`);
   }
   const [major, minor, patch] = match.slice(1).map(Number);
+  if (major === 0) {
+    throw new Error(`"${applicationVersion}" cannot be packaged for the Store: a package version must not start with 0.`);
+  }
   // Each part of a package version is a 16-bit number.
-  if ([major + 1, minor, patch].some((part) => part > 65535)) {
+  if ([major, minor, patch].some((part) => part > 65535)) {
     throw new Error(`"${applicationVersion}" does not fit into a package version (each part is at most 65535).`);
   }
-  return `${major + 1}.${minor}.${patch}.0`;
+  return `${major}.${minor}.${patch}.0`;
 }
 
 /** The manifest template with the package version and the processor architecture filled in. */

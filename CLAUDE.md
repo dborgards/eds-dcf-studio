@@ -26,7 +26,7 @@ dotnet run --project src/EdsDcfStudio.App -- tests/EdsDcfStudio.Core.Tests/TestD
 ## Conventions
 
 - English everywhere: code, comments, commits, docs.
-- Conventional Commits; they decide the release. Scopes and the 0.x rule are in CONTRIBUTING.md.
+- Conventional Commits; they decide the release. Scopes and what counts as breaking are in CONTRIBUTING.md.
 - Commit, tag and push only when asked. Never create or move `v*` tags — semantic-release owns them.
 - One pull request per concern; behaviour changes come with a test in the lowest layer that can
   express them (Core → Presentation → App).
