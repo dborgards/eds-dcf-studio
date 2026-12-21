@@ -285,6 +285,12 @@ are check boxes and the bit rates toggle buttons, one for each rate EDS and DCF 
 (10 to 1000 kbit/s, without 100 and automatic detection); both apply at once. A read-only file
 shows the chips of its supported rates instead.
 
+Below the vendor number stands who holds it ("Registered to"), from the list of CANopen vendor-IDs
+that CAN in Automation publishes. When the vendor name in the file shares nothing with that
+company, the row says so; it is a note, not a finding. A number the list lacks has no such row.
+The list ships inside the application (the About dialog names its source and the day of the
+copy) and is never fetched at run time.
+
 **Copy as.** A right click on an object in the tree or the table, and a copy button in the detail
 header, offer: the index (`0x1018`), index and sub-index (`0x1018:01`; for an object without a
 sub-index, the index), one CSV row and one Markdown table row. Both rows carry the columns of the

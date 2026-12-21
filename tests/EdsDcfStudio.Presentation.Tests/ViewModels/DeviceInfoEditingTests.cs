@@ -51,7 +51,10 @@ public sealed class DeviceInfoEditingTests : IDisposable
     {
         (Harness harness, _) = await OpenCopyAsync();
 
-        Rows(harness).Should().OnlyContain(r => r.IsEditable && !r.ShowText && !r.ShowChips);
+        // The holder of the vendor number comes from CiA's list, not from the file.
+        string holder = harness.Localizer["Device_VendorHolder"];
+        Rows(harness).Where(r => r.Label != holder).Should().OnlyContain(r => r.IsEditable && !r.ShowText && !r.ShowChips);
+        Rows(harness).Single(r => r.Label == holder).IsEditable.Should().BeFalse();
         Rows(harness).SelectMany(r => r.Toggles).Select(t => t.Label).Should().Equal(
             "10 kbit/s", "20 kbit/s", "50 kbit/s", "125 kbit/s", "250 kbit/s", "500 kbit/s", "800 kbit/s", "1000 kbit/s");
         new[] { "ProductName", "VendorName", "RevisionNumber", "OrderCode" }.Should().OnlyContain(k => Field(harness, k).CanEdit);
@@ -326,5 +329,61 @@ public sealed class DeviceInfoEditingTests : IDisposable
         await harness.Main.SaveCommand.ExecuteAsync(null);
 
         (await LinesAsync(target)).Should().Contain(["BaudRate_800=1", "VendorNumber=0x1234"]);
+    }
+
+    private static FileRowViewModel Holder(Harness harness)
+    {
+        IReadOnlyList<FileRowViewModel> rows = Rows(harness);
+        int number = rows.ToList().FindIndex(r => r.Label == harness.Localizer["Device_VendorNumber"]);
+        FileRowViewModel holder = rows[number + 1];
+        holder.Label.Should().Be(harness.Localizer["Device_VendorHolder"]);
+        return holder;
+    }
+
+    [Fact]
+    public async Task The_holder_of_the_vendor_number_stands_below_it_and_says_when_the_file_names_another()
+    {
+        (Harness harness, _) = await OpenCopyAsync();
+
+        FileRowViewModel holder = Holder(harness);
+
+        holder.IsVisible.Should().BeTrue();
+        holder.Value.Should().Be(harness.Localizer.Format("Device_VendorHolderDiffers", "CiA, Headquarters"), "the file says 'Example Vendor'");
+    }
+
+    [Fact]
+    public async Task The_holder_follows_an_edit_of_the_number_and_of_the_name_without_a_new_card()
+    {
+        (Harness harness, _) = await OpenCopyAsync();
+        FileRowViewModel holder = Holder(harness);
+
+        Type(harness, "VendorNumber", "0x2").Commit();
+
+        Holder(harness).Should().BeSameAs(holder, "an edit does not rebuild the card");
+        holder.Value.Should().Be(harness.Localizer.Format("Device_VendorHolderDiffers", "Beckhoff Automation GmbH"));
+
+        Type(harness, "VendorName", "Beckhoff").Commit();
+
+        holder.Value.Should().Be("Beckhoff Automation GmbH");
+
+        Type(harness, "VendorNumber", "0xFFFFFFFF").Commit();
+
+        holder.IsVisible.Should().BeFalse("the list does not know the number");
+
+        harness.Document.Undo();
+
+        holder.IsVisible.Should().BeTrue();
+        holder.Value.Should().Be("Beckhoff Automation GmbH");
+    }
+
+    [Fact]
+    public async Task The_note_about_another_name_follows_the_language()
+    {
+        (Harness harness, _) = await OpenCopyAsync();
+        FileRowViewModel holder = Holder(harness);
+
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
+
+        holder.Value.Should().StartWith("CiA, Headquarters").And.Contain("Herstellernamen");
     }
 }

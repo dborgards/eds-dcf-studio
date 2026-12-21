@@ -1,6 +1,7 @@
 using System.Globalization;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Vendors;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -80,6 +81,18 @@ internal static class FileSectionBuilder
         }
     }
 
+    private static string? VendorHolder(DeviceInfo info, ILocalizer localizer)
+    {
+        IReadOnlyList<VendorEntry> holders = VendorDirectory.Bundled.Find(info.VendorNumber);
+        if (holders.Count == 0)
+        {
+            return null;
+        }
+
+        string names = string.Join(" / ", holders.Select(h => h.Department is null ? h.Company : $"{h.Company}, {h.Department}"));
+        return VendorDirectory.NameFits(info.VendorName, holders) ? names : localizer.Format("Device_VendorHolderDiffers", names);
+    }
+
     private static void Live(List<FileRowViewModel> rows, string key, Func<string?> value, bool isProtocolValue = false)
     {
         if (!string.IsNullOrWhiteSpace(value()))
@@ -96,6 +109,9 @@ internal static class FileSectionBuilder
         bool editable = fields.History.IsEditable;
         List<FileRowViewModel> rows = [];
         rows.Add(Identity("Device_VendorNumber", DeviceField.VendorNumber, () => info.VendorNumber));
+        // Who holds the vendor-ID according to CiA's list; the row is there from the start and shows
+        // while the list knows the number, so that an edit never has to rebuild the card.
+        rows.Add(FileRowViewModel.Optional("Device_VendorHolder", l => VendorHolder(info, l), localizer));
         rows.Add(Identity("Device_ProductNumber", DeviceField.ProductNumber, () => info.ProductNumber));
 
         BaudRates rates = info.SupportedBaudRates;

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfStudio.Core.Diagnostics;
+using EdsDcfStudio.Core.Vendors;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -18,7 +19,12 @@ public sealed partial class AboutViewModel : ObservableObject
         _info = info;
         _localizer = localizer;
         Commit = CommitText();
-        _localizer.LanguageChanged += (_, _) => Commit = CommitText();
+        VendorList = VendorListText();
+        _localizer.LanguageChanged += (_, _) =>
+        {
+            Commit = CommitText();
+            VendorList = VendorListText();
+        };
     }
 
     public string Version => _info.Version;
@@ -43,6 +49,13 @@ public sealed partial class AboutViewModel : ObservableObject
     public Uri IssuesUrl => ProjectLinks.Issues;
 
     public Uri SponsorUrl => ProjectLinks.Sponsor;
+
+    /// <summary>Where the vendor names come from and how old the copy is.</summary>
+    [ObservableProperty]
+    public partial string VendorList { get; set; }
+
+    private string VendorListText()
+        => _localizer.Format("About_VendorList", VendorDirectory.Bundled.AsOf?.ToString("d", _localizer.Culture) ?? _localizer["About_Unknown"]);
 
     private string CommitText() => _info.ShortCommit ?? _localizer["About_Unknown"];
 }

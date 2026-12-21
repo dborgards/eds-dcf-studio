@@ -475,6 +475,10 @@
     <value>MIT License · © 2026 Dietmar Borgards</value>
     <comment>Licence line. Do not translate.</comment>
   </data>
+  <data name="About_VendorList" xml:space="preserve">
+    <value>Vendor names: list of CANopen vendor-IDs of CAN in Automation (can-cia.org), as of {0}.</value>
+    <comment>Note in the About dialog. {0} = the date of the bundled copy of the list.</comment>
+  </data>
   <data name="Menu_About" xml:space="preserve">
     <value>About EdsDcf Studio</value>
     <comment>The first entry of the application menu on macOS. Opens the About panel.</comment>
@@ -622,6 +626,14 @@
   <data name="Device_VendorNumber" xml:space="preserve">
     <value>Vendor number</value>
     <comment>Label in the device details card.</comment>
+  </data>
+  <data name="Device_VendorHolder" xml:space="preserve">
+    <value>Registered to</value>
+    <comment>Label in the device details card: the company that holds the vendor number according to the list of CAN in Automation.</comment>
+  </data>
+  <data name="Device_VendorHolderDiffers" xml:space="preserve">
+    <value>{0} · differs from the vendor name in the file</value>
+    <comment>Value in the device details card. {0} = company name(s) from the list of CAN in Automation; the file names another vendor.</comment>
   </data>
   <data name="Device_ProductNumber" xml:space="preserve">
     <value>Product number</value>

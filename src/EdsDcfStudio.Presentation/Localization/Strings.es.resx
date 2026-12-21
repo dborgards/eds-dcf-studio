@@ -375,6 +375,9 @@
   <data name="About_License" xml:space="preserve">
     <value>MIT License · © 2026 Dietmar Borgards</value>
   </data>
+  <data name="About_VendorList" xml:space="preserve">
+    <value>Nombres de fabricantes: lista de vendor-ID de CANopen de CAN in Automation (can-cia.org), a fecha de {0}.</value>
+  </data>
   <data name="Menu_About" xml:space="preserve">
     <value>Acerca de EdsDcf Studio</value>
   </data>
@@ -485,6 +488,12 @@
   </data>
   <data name="Device_VendorNumber" xml:space="preserve">
     <value>Número de fabricante</value>
+  </data>
+  <data name="Device_VendorHolder" xml:space="preserve">
+    <value>Registrado a nombre de</value>
+  </data>
+  <data name="Device_VendorHolderDiffers" xml:space="preserve">
+    <value>{0} · difiere del nombre del fabricante en el archivo</value>
   </data>
   <data name="Device_ProductNumber" xml:space="preserve">
     <value>Número de producto</value>
