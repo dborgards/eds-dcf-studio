@@ -211,7 +211,11 @@ device type, object 1000h (`DeviceProfiles`).
       ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* the remaining
       attributes; other object types (DOMAIN, DEFTYPE, …); objects stored with `CompactSubObj`;
       ARRAY or RECORD with more than one element to VAR; the command palette
-- [ ] Guard rails: a change that would make the file invalid is shown as such before it is saved
+- [x] Guard rails: a change that would make the file invalid is shown as such before it is saved —
+      findings, line numbers and the source pane follow the text a save would write, findings new
+      since the last save are marked, and a change that cannot be written is announced
+      ([ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)). Save is not blocked. *Open:* a
+      report of a modified document does not say that it has unsaved changes
 - [ ] Quick fixes from the Problems panel for findings with one obvious repair
 - [ ] Multi-select editing: set access type or PDO mapping for many objects at once
 

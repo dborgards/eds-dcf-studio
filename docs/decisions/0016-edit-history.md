@@ -43,6 +43,8 @@ data type does not allow. The model is EdsDcfNet's, and it is changed in place
    on disk (and says so while there are unsaved changes) until the file is saved and the returned
    document replaces it; the raw-text findings and their line numbers belong to that text. A new
    document's pane is a preview that follows every change.
+   *Replaced by [ADR 0018](0018-findings-follow-unsaved-changes.md): an opened document with unsaved
+   changes now shows, and is checked against, the text a save would write.*
 6. **Input knows the data type** (`ValueInput`): integers in decimal, `0x` hexadecimal and octal with
    a leading `0`, `$NODEID…` expressions, the range of the type; REAL literals; any single line for
    strings and other types; an empty text removes an optional value; the name cannot be empty. The

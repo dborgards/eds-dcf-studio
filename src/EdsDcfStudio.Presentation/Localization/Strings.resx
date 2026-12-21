@@ -733,7 +733,7 @@
   </data>
   <data name="Source_Preview" xml:space="preserve">
     <value>Preview: this is what saving would write to the file.</value>
-    <comment>Note above the text of a document that has not been saved yet.</comment>
+    <comment>Note above the text of a document that has not been saved yet or has unsaved changes.</comment>
   </data>
   <data name="Source_NotLinked" xml:space="preserve">
     <value>The selection is not linked to the text of XML files.</value>
@@ -1156,8 +1156,8 @@
     <comment>{0} = file name, {1} = reason reported by the encoder (English).</comment>
   </data>
   <data name="Source_Stale" xml:space="preserve">
-    <value>Shows the saved file. Changes appear here after you save.</value>
-    <comment>Muted line above the source pane while the document has changes that are not saved: the pane shows the file on disk.</comment>
+    <value>Does not show the latest changes: their text cannot be produced.</value>
+    <comment>Muted line above the source pane while the text of the unsaved changes cannot be produced: the pane shows the last text that could be.</comment>
   </data>
   <data name="Action_AddObject" xml:space="preserve">
     <value>Add object…</value>
@@ -1301,5 +1301,29 @@
   <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
     <value>No issues found. Device profile CiA {0} was not checked.</value>
     <comment>Summary of the problems panel when nothing was found but the device profile the file names was not checked. {0} is the profile number, e.g. 408.</comment>
+  </data>
+  <data name="Finding_New" xml:space="preserve">
+    <value>New</value>
+    <comment>Short mark on a finding that the unsaved changes brought.</comment>
+  </data>
+  <data name="Finding_NewSinceSave" xml:space="preserve">
+    <value>since the last save</value>
+    <comment>Explains the mark "New" on a finding: tooltip in the list, text beside the mark on the finding card.</comment>
+  </data>
+  <data name="Problems_SummaryNew" xml:space="preserve">
+    <value>{0}; new since the last save: {1}</value>
+    <comment>Problems panel summary with findings that the unsaved changes brought. {0} = the usual summary, {1} = number of new findings.</comment>
+  </data>
+  <data name="Problems_CannotSave" xml:space="preserve">
+    <value>These changes cannot be saved as they are: {0}</value>
+    <comment>Notice at the top of the problems panel. {0} = the reason, a sentence of the library or of Problems_CannotSaveCharacter.</comment>
+  </data>
+  <data name="Problems_CannotSaveNoSource" xml:space="preserve">
+    <value>the file was saved but could not be read back. Close it and open it again.</value>
+    <comment>Reason inside Problems_CannotSave: the document has a file but not the text it was read from.</comment>
+  </data>
+  <data name="Problems_CannotSaveCharacter" xml:space="preserve">
+    <value>the file’s character set cannot store a character. {0}</value>
+    <comment>Reason inside Problems_CannotSave. {0} = message of the encoder (English).</comment>
   </data>
 </root>

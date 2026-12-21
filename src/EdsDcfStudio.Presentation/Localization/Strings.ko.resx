@@ -888,7 +888,7 @@
     <value>{0}은(는) 저장되지 않았습니다. 파일의 문자 집합으로 저장할 수 없는 문자가 포함되어 있습니다. {1}</value>
   </data>
   <data name="Source_Stale" xml:space="preserve">
-    <value>저장된 파일을 표시합니다. 변경 사항은 저장한 후에 나타납니다.</value>
+    <value>최신 변경 사항이 표시되지 않습니다. 해당 텍스트를 만들 수 없습니다.</value>
   </data>
   <data name="Action_AddObject" xml:space="preserve">
     <value>오브젝트 추가…</value>
@@ -1010,5 +1010,23 @@
   </data>
   <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
     <value>문제가 발견되지 않았습니다. 장치 프로파일 CiA {0}은(는) 확인하지 않았습니다.</value>
+  </data>
+  <data name="Finding_New" xml:space="preserve">
+    <value>신규</value>
+  </data>
+  <data name="Finding_NewSinceSave" xml:space="preserve">
+    <value>마지막 저장 이후</value>
+  </data>
+  <data name="Problems_SummaryNew" xml:space="preserve">
+    <value>{0}; 마지막 저장 이후 신규: {1}개</value>
+  </data>
+  <data name="Problems_CannotSave" xml:space="preserve">
+    <value>이 변경 사항은 현재 상태로는 저장할 수 없습니다: {0}</value>
+  </data>
+  <data name="Problems_CannotSaveNoSource" xml:space="preserve">
+    <value>파일은 저장되었지만 다시 읽을 수 없었습니다. 닫은 후 다시 여십시오.</value>
+  </data>
+  <data name="Problems_CannotSaveCharacter" xml:space="preserve">
+    <value>파일의 문자 집합에 저장할 수 없는 문자가 있습니다. {0}</value>
   </data>
 </root>

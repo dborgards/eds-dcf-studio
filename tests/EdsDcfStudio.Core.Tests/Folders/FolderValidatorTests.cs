@@ -338,6 +338,21 @@ public sealed class FolderValidatorTests : IDisposable
         merged[1].Line.Should().NotBeNull("a model finding gets the first line of its object when the object is in the text");
     }
 
+    [Fact]
+    public void Merging_with_a_text_older_than_the_model_keeps_every_finding_of_the_model()
+    {
+        var map = SourceMap.Parse(File.ReadAllText(TestFiles.SampleEds));
+        map.TryGetLines(0x1000, null, out int line, out _).Should().BeTrue();
+
+        IReadOnlyList<DocumentFinding> merged = DocumentFindings.Merge(
+            [new ValidationIssue("ObjectDictionary.Objects[0x1000]", "as the model is now", "OBJ005", ValidationSeverity.Error)],
+            [new IniValidationIssue(IniValidationSeverity.Error, "OBJ005", "file.eds", line, "1000", null, null, "as the text was")],
+            map,
+            textIsCurrent: false);
+
+        merged.Select(f => f.Message).Should().BeEquivalentTo("as the text was", "as the model is now");
+    }
+
     private sealed class ThrowingDocumentService(Exception exception) : IDeviceDocumentService
     {
         public Task<DeviceDocument> OpenAsync(string filePath, CancellationToken cancellationToken = default) => Task.FromException<DeviceDocument>(exception);
@@ -349,6 +364,10 @@ public sealed class FolderValidatorTests : IDisposable
         public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document) => throw new NotSupportedException();
 
         public string? GetSourceText(DeviceDocument document) => throw new NotSupportedException();
+
+        public PendingText GetPendingText(DeviceDocument document) => throw new NotSupportedException();
+
+        public DeviceDocument? ReadSavedState(DeviceDocument document) => throw new NotSupportedException();
 
         public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null) => throw new NotSupportedException();
     }

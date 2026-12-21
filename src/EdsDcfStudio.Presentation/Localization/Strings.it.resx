@@ -888,7 +888,7 @@
     <value>{0} non è stato salvato: contiene un carattere che il set di caratteri del file non può memorizzare. {1}</value>
   </data>
   <data name="Source_Stale" xml:space="preserve">
-    <value>Mostra il file salvato. Le modifiche compaiono qui dopo il salvataggio.</value>
+    <value>Non mostra le ultime modifiche: il loro testo non può essere prodotto.</value>
   </data>
   <data name="Action_AddObject" xml:space="preserve">
     <value>Aggiungi oggetto…</value>
@@ -1010,5 +1010,23 @@
   </data>
   <data name="Issues_NoneProfileUnchecked" xml:space="preserve">
     <value>Nessun problema rilevato. Il profilo del dispositivo CiA {0} non è stato verificato.</value>
+  </data>
+  <data name="Finding_New" xml:space="preserve">
+    <value>Nuovo</value>
+  </data>
+  <data name="Finding_NewSinceSave" xml:space="preserve">
+    <value>dall’ultimo salvataggio</value>
+  </data>
+  <data name="Problems_SummaryNew" xml:space="preserve">
+    <value>{0}; nuovi dall’ultimo salvataggio: {1}</value>
+  </data>
+  <data name="Problems_CannotSave" xml:space="preserve">
+    <value>Queste modifiche non possono essere salvate così come sono: {0}</value>
+  </data>
+  <data name="Problems_CannotSaveNoSource" xml:space="preserve">
+    <value>il file è stato salvato, ma non è stato possibile rileggerlo. Chiuderlo e riaprirlo.</value>
+  </data>
+  <data name="Problems_CannotSaveCharacter" xml:space="preserve">
+    <value>il set di caratteri del file non può memorizzare un carattere. {0}</value>
   </data>
 </root>

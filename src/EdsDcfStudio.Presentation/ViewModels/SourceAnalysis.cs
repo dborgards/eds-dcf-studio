@@ -21,6 +21,12 @@ public sealed class SourceAnalysis
         Profile = profile;
     }
 
+    /// <summary>
+    /// <see langword="true"/> when <see cref="Text"/> is what a save would write rather than the
+    /// text of a file.
+    /// </summary>
+    public bool IsPreview { get; private init; }
+
     /// <summary>A document without text.</summary>
     public static SourceAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null);
 
@@ -58,12 +64,13 @@ public sealed class SourceAnalysis
 
     /// <summary>Wraps an analysis the Core made, so that the panel and the source pane share it.</summary>
     /// <param name="analysis">The analysis of the document's text.</param>
-    public static SourceAnalysis From(DocumentAnalysis analysis)
+    /// <param name="isPreview">Whether the text is what a save would write; see <see cref="IsPreview"/>.</param>
+    public static SourceAnalysis From(DocumentAnalysis analysis, bool isPreview = false)
     {
         ArgumentNullException.ThrowIfNull(analysis);
 
         return ReferenceEquals(analysis, DocumentAnalysis.Empty)
             ? Empty
-            : new SourceAnalysis(analysis.Text, analysis.Lines, analysis.IsLinked, analysis.Map, analysis.Findings, analysis.Profile);
+            : new SourceAnalysis(analysis.Text, analysis.Lines, analysis.IsLinked, analysis.Map, analysis.Findings, analysis.Profile) { IsPreview = isPreview };
     }
 }

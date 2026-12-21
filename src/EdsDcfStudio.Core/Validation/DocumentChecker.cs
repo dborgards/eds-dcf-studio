@@ -58,7 +58,19 @@ public sealed class DocumentAnalysis
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
 
-        string? text = documents.GetSourceText(document);
+        return OfText(document, documents, documents.GetSourceText(document), options);
+    }
+
+    /// <summary>Maps and validates <paramref name="text"/> as the text of <paramref name="document"/>.</summary>
+    /// <param name="document">The document the text belongs to.</param>
+    /// <param name="documents">The service that validates the text.</param>
+    /// <param name="text">The text, for instance what a save would write; <see langword="null"/> for none.</param>
+    /// <param name="options">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
+    public static DocumentAnalysis OfText(DeviceDocument document, IDeviceDocumentService documents, string? text, SourceValidationOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(documents);
+
         if (text is null)
         {
             return Empty;
@@ -134,12 +146,35 @@ public static class DocumentChecker
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
+
+        return CheckText(document, documents, documents.GetSourceText(document), options, rules);
+    }
+
+    /// <summary>
+    /// <see cref="Check(DeviceDocument, IDeviceDocumentService, SourceValidationOptions?, ProjectRules)"/>
+    /// with the text given: the model is validated as it is, the text validation, the map and the
+    /// line numbers follow <paramref name="text"/>, for instance what a save would write.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="documents">The service that validates.</param>
+    /// <param name="text">The text of the document; <see langword="null"/> for none.</param>
+    /// <param name="options">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
+    /// <param name="rules">The project configuration for the document's file.</param>
+    /// <param name="textIsCurrent">
+    /// <see langword="false"/> when <paramref name="text"/> is older than the model, because the
+    /// text of the model as it is cannot be produced: every finding of the model is kept then.
+    /// </param>
+    public static DocumentCheck CheckText(
+        DeviceDocument document, IDeviceDocumentService documents, string? text, SourceValidationOptions? options, ProjectRules rules, bool textIsCurrent = true)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(rules);
 
         SourceValidationOptions effective = (options ?? SourceValidationOptions.BaseRules) with { Rules = rules };
         IReadOnlyList<ValidationIssue> issues = documents.Validate(document);
-        DocumentAnalysis analysis = DocumentAnalysis.Of(document, documents, effective);
-        return new DocumentCheck(analysis, DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null), rules, effective);
+        DocumentAnalysis analysis = DocumentAnalysis.OfText(document, documents, text, effective);
+        return new DocumentCheck(analysis, DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null, textIsCurrent), rules, effective);
     }
 
     /// <summary>Checks <paramref name="document"/> and describes the result as a report.</summary>
