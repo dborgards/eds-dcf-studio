@@ -219,6 +219,12 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     public string? SubIndexText => SubIndex is { } sub ? ObjectDescriptions.SubIndex(sub) : null;
 
+    /// <summary>
+    /// What follows the index in the heading of the details, so that both read as
+    /// <see cref="FullAddress"/>: <c>:01</c> for a sub-object, nothing for an object.
+    /// </summary>
+    public string SubIndexSuffix => SubIndex is { } sub ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $":{sub:X2}") : string.Empty;
+
     /// <summary>The CiA 301 data type index, or <see langword="null"/> when the entry has none; values are checked against it.</summary>
     public ushort? DataTypeIndex { get; }
 
