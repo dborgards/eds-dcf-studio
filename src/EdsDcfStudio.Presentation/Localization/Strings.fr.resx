@@ -264,7 +264,10 @@
     <value>Nouveau…</value>
   </data>
   <data name="Action_Save" xml:space="preserve">
-    <value>Enregistrer…</value>
+    <value>Enregistrer</value>
+  </data>
+  <data name="Action_SaveAs" xml:space="preserve">
+    <value>Enregistrer sous…</value>
   </data>
   <data name="Action_About" xml:space="preserve">
     <value>À propos</value>
@@ -319,6 +322,10 @@
   </data>
   <data name="Status_Saved" xml:space="preserve">
     <value>{0} enregistré</value>
+  </data>
+  <data name="Status_SaveAsKeepsFormat" xml:space="preserve">
+    <value>Non enregistré : le fichier conserve son format, le nom doit se terminer par {0}.</value>
+    <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>Fichiers de la dernière session impossibles à ouvrir : {0}.</value>

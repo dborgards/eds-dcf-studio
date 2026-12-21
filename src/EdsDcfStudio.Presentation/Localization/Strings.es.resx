@@ -264,7 +264,10 @@
     <value>Nuevo…</value>
   </data>
   <data name="Action_Save" xml:space="preserve">
-    <value>Guardar…</value>
+    <value>Guardar</value>
+  </data>
+  <data name="Action_SaveAs" xml:space="preserve">
+    <value>Guardar como…</value>
   </data>
   <data name="Action_About" xml:space="preserve">
     <value>Acerca de</value>
@@ -319,6 +322,10 @@
   </data>
   <data name="Status_Saved" xml:space="preserve">
     <value>{0} guardado</value>
+  </data>
+  <data name="Status_SaveAsKeepsFormat" xml:space="preserve">
+    <value>No se ha guardado: el archivo conserva su formato, el nombre debe terminar en {0}.</value>
+    <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>Archivos de la última sesión que no se pudieron abrir: {0}.</value>

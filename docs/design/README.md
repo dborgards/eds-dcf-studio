@@ -410,6 +410,7 @@ and warnings, or that the run was cancelled. The decision behind the view and it
 | New | Ctrl+N | ⌘N |
 | Open | Ctrl+O | ⌘O |
 | Save | Ctrl+S | ⌘S |
+| Save As | Ctrl+Shift+S | ⇧⌘S |
 | Undo the last change | Ctrl+Z | ⌘Z |
 | Redo | Ctrl+Y or Ctrl+Shift+Z | ⇧⌘Z |
 | Edit the selected object (default value, else name) | F2 | F2 |
@@ -425,7 +426,7 @@ While a text box has the keyboard focus — the edit box, the search box, the pa
 belong to that text box and the document's history is left alone, so typing is never undone by
 accident. Enter and Esc in the edit box are listed under Editing above.
 
-On macOS the same actions are also in the menu bar, as **File** (New, Open, Open Recent, Save,
+On macOS the same actions are also in the menu bar, as **File** (New, Open, Open Recent, Save, Save As,
 Close), **Edit** (Undo, Redo — their titles name the change), **View** (Documents, Folder validation, Tree, Table, Source, Command palette, Search, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no

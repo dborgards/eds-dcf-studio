@@ -54,6 +54,10 @@ public static class ShortcutText
         return macOS ?? OperatingSystem.IsMacOS() ? $"⌘{key}" : $"Ctrl+{key}";
     }
 
+    /// <summary><c>Ctrl+Shift+S</c> on Windows and Linux, <c>⇧⌘S</c> on macOS.</summary>
+    /// <param name="macOS">Whether the shortcut is for macOS; the running platform when omitted.</param>
+    public static string SaveAs(bool? macOS = null) => macOS ?? OperatingSystem.IsMacOS() ? "⇧⌘S" : "Ctrl+Shift+S";
+
     /// <summary><c>Ctrl+Y</c> on Windows and Linux (Ctrl+Shift+Z works too), <c>⇧⌘Z</c> on macOS.</summary>
     /// <param name="macOS">Whether the shortcut is for macOS; the running platform when omitted.</param>
     public static string Redo(bool? macOS = null) => macOS ?? OperatingSystem.IsMacOS() ? "⇧⌘Z" : "Ctrl+Y";

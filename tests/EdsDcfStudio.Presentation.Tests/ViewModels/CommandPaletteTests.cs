@@ -270,7 +270,7 @@ public sealed class CommandPaletteTests
         palette.Open();
 
         Titles(palette).Should().Contain(["New…", "Open…"])
-            .And.NotContain(["Validate", "Save…", "Close document", "Tree", "Table", "Clear filter", "Copy index"]);
+            .And.NotContain(["Validate", "Save", "Save As…", "Close document", "Tree", "Table", "Clear filter", "Copy index"]);
     }
 
     [Fact]
@@ -280,8 +280,8 @@ public sealed class CommandPaletteTests
         CommandPaletteViewModel palette = harness.Main.Palette;
 
         palette.Open();
-        Titles(palette).Should().Contain(["Validate", "Close document", "Table"])
-            .And.NotContain(["Tree", "Save…", "Clear filter", "Copy index", "Copy index:sub-index"], "a DCF cannot be saved, the tree shows already, nothing is selected or filtered");
+        Titles(palette).Should().Contain(["Validate", "Close document", "Table", "Save As…"])
+            .And.NotContain(["Tree", "Save", "Clear filter", "Copy index", "Copy index:sub-index"], "an unchanged DCF has nothing to save, the tree shows already, nothing is selected or filtered");
 
         harness.Document.IsTableView = true;
         harness.Document.Filter.PdoMappableOnly = true;
@@ -301,7 +301,7 @@ public sealed class CommandPaletteTests
 
         palette.Open();
 
-        Titles(palette).Should().Contain("Save…");
+        Titles(palette).Should().Contain(["Save", "Save As…"]);
     }
 
     [Fact]

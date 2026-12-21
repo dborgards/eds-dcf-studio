@@ -58,7 +58,7 @@ public sealed class MainMenuTests : IDisposable
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
         Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save…", "Export report…", "Export folder report…", "Close document");
+            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save", "Save As…", "Export report…", "Export folder report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Documents", "Folder validation", "-", "Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
@@ -76,7 +76,8 @@ public sealed class MainMenuTests : IDisposable
 
         Item(file, "New…").Command.Should().BeSameAs(viewModel.NewCommand);
         Item(file, "Open…").Command.Should().BeSameAs(viewModel.OpenCommand);
-        Item(file, "Save…").Command.Should().BeSameAs(viewModel.SaveCommand);
+        Item(file, "Save").Command.Should().BeSameAs(viewModel.SaveCommand);
+        Item(file, "Save As…").Command.Should().BeSameAs(viewModel.SaveAsCommand);
         Item(file, "Export report…").Command.Should().BeSameAs(viewModel.ExportReportCommand);
         Item(file, "Close document").Command.Should().BeSameAs(viewModel.CloseDocumentCommand);
         Item(view, "Command palette").Command.Should().BeSameAs(viewModel.OpenPaletteCommand);
@@ -87,7 +88,8 @@ public sealed class MainMenuTests : IDisposable
 
         Item(file, "New…").Gesture.Should().Be(new KeyGesture(Key.N, KeyModifiers.Meta));
         Item(file, "Open…").Gesture.Should().Be(new KeyGesture(Key.O, KeyModifiers.Meta));
-        Item(file, "Save…").Gesture.Should().Be(new KeyGesture(Key.S, KeyModifiers.Meta));
+        Item(file, "Save").Gesture.Should().Be(new KeyGesture(Key.S, KeyModifiers.Meta));
+        Item(file, "Save As…").Gesture.Should().Be(new KeyGesture(Key.S, KeyModifiers.Meta | KeyModifiers.Shift));
         Item(file, "Close document").Gesture.Should().Be(new KeyGesture(Key.W, KeyModifiers.Meta));
         Item(view, "Command palette").Gesture.Should().Be(new KeyGesture(Key.K, KeyModifiers.Meta));
         Item(view, "Search").Gesture.Should().Be(new KeyGesture(Key.F, KeyModifiers.Meta));
@@ -136,7 +138,7 @@ public sealed class MainMenuTests : IDisposable
     {
         (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
         MainMenu menu = Build(viewModel, localizer);
-        NativeMenuItem save = Item(Top(menu, "File"), "Save…");
+        NativeMenuItem save = Item(Top(menu, "File"), "Save");
         NativeMenuItem validate = Item(Top(menu, "Go"), "Validate");
 
         save.Command!.CanExecute(null).Should().BeFalse();
@@ -316,15 +318,15 @@ public sealed class MainMenuTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         KeyGesture[] gestures = [.. window.KeyBindings.Select(b => b.Gesture)];
-        gestures.Should().HaveCount(14);
+        gestures.Should().HaveCount(15);
         gestures.Should().Contain(new KeyGesture(Key.F8)).And.Contain(new KeyGesture(Key.F8, KeyModifiers.Shift));
-        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.W, Key.Z, Key.Y, Key.Z, Key.F2, Key.K, Key.F, Key.D1, Key.D2, Key.F8, Key.F8]);
+        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.S, Key.W, Key.Z, Key.Y, Key.Z, Key.F2, Key.K, Key.F, Key.D1, Key.D2, Key.F8, Key.F8]);
 
         window.MenuOwnsShortcuts = true;
         window.KeyBindings.Should().BeEmpty("the menu's key equivalents carry every one of them, F8 included");
 
         window.MenuOwnsShortcuts = false;
-        window.KeyBindings.Should().HaveCount(14);
+        window.KeyBindings.Should().HaveCount(15);
     }
 
     [AvaloniaFact]

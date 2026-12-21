@@ -330,8 +330,12 @@
     <comment>Toolbar and welcome button: start a new device description.</comment>
   </data>
   <data name="Action_Save" xml:space="preserve">
-    <value>Save…</value>
-    <comment>Save: toolbar button, menu entry and palette command. A new device description asks where to save it; an opened EDS or DCF is saved in place.</comment>
+    <value>Save</value>
+    <comment>Save: toolbar button, menu entry and palette command. A new device description asks where to save it; an opened EDS or DCF is saved in place. No ellipsis: it usually asks nothing.</comment>
+  </data>
+  <data name="Action_SaveAs" xml:space="preserve">
+    <value>Save As…</value>
+    <comment>Menu entry and palette command: save the document to another file, chosen in a dialog.</comment>
   </data>
   <data name="Action_About" xml:space="preserve">
     <value>About</value>
@@ -403,6 +407,10 @@
   <data name="Status_Saved" xml:space="preserve">
     <value>Saved {0}</value>
     <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_SaveAsKeepsFormat" xml:space="preserve">
+    <value>Not saved: the file keeps its format, so the name must end in {0}.</value>
+    <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>Files from the last session that could not be opened: {0}.</value>

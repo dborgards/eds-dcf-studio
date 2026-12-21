@@ -150,11 +150,14 @@ device type, object 1000h (`DeviceProfiles`).
       in the details panel; opened XDD and XDC stay read-only. Other attributes of an object
       (object type, data type, `ObjFlags`, denotation, …) are not editable yet
 - [x] Undo and redo for every change, unlimited within a session ([ADR 0016](decisions/0016-edit-history.md))
-- [ ] Save and Save As; unsaved-changes indicator; never overwrite without a backup — Core
+- [x] Save and Save As; unsaved-changes indicator; never overwrite without a backup — Core
       writes through a temporary file and keeps the previous content as `<name>.bak`
       (`SaveAsync`). *Done:* Save for an opened EDS or DCF (Ctrl/⌘ S, button, palette), the mark on
       the tab and in the window title, and the question before a changed or new document is closed,
-      also when the window closes. *Open:* Save As — an opened file is saved to its own path only
+      also when the window closes; Save As (Ctrl+Shift+S / ⇧⌘S, menu, palette) for a new document
+      and for an opened EDS or DCF, lossless and leaving the original untouched. *Open:* Save As
+      keeps the format; opened XDD and XDC cannot be saved; the `FileName` entry in `[FileInfo]` is
+      not adjusted yet (comes with editing `FileInfo`)
 - [ ] **Lossless round trip**: saving an unchanged file changes nothing; saving a changed file
       changes only what was edited — comments, order, unknown sections and formatting survive.
       *Done in Core for EDS and DCF* (`UpdateString` of EdsDcfNet 1.20.0, checked against the whole

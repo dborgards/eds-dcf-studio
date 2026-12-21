@@ -264,7 +264,10 @@
     <value>新建…</value>
   </data>
   <data name="Action_Save" xml:space="preserve">
-    <value>保存…</value>
+    <value>保存</value>
+  </data>
+  <data name="Action_SaveAs" xml:space="preserve">
+    <value>另存为…</value>
   </data>
   <data name="Action_About" xml:space="preserve">
     <value>关于</value>
@@ -319,6 +322,10 @@
   </data>
   <data name="Status_Saved" xml:space="preserve">
     <value>已保存 {0}</value>
+  </data>
+  <data name="Status_SaveAsKeepsFormat" xml:space="preserve">
+    <value>未保存：文件格式保持不变，名称必须以 {0} 结尾。</value>
+    <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>无法打开上次会话中的 {0} 个文件。</value>

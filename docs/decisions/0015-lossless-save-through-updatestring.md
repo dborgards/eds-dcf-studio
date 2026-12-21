@@ -35,7 +35,7 @@ carry the model, they throw. They work on text only. XDD and XDC have no such fu
    bytes, nothing is touched and no backup is made. New documents use the same replace, so saving
    over an existing file leaves a backup too.
 4. **`SaveAsync` stays one method.** An opened document is saved to its own path; another path is
-   an `InvalidOperationException` (Save As is not offered yet).
+   an `InvalidOperationException` (Save As is not offered yet; see the addendum of 2026-12-21).
 5. **Opened XDD and XDC are read-only** until #763 is solved.
 6. **New EDS files** are written with CRLF and UTF-8 without a byte-order mark on every platform;
    a new XDD stays as the library writes it.
@@ -59,3 +59,11 @@ carry the model, they throw. They work on text only. XDD and XDC have no such fu
   are not preserved. A symbolic link is followed: the file it points to is replaced, the link stays.
 - Files changed on disk by another program since they were opened are overwritten (the `.bak`
   keeps what was there); detecting that is future work.
+
+## Addendum 2026-12-21 — Save As
+
+Point 4 no longer refuses another path. An opened EDS or DCF may be saved to another file **of the
+same format**, by the same mechanics as saving in place (`UpdateString` on the text that was read,
+the remembered encoding, safe replace); the original is not touched. Another format is
+`DeviceDocumentError.UnsupportedFormat`; converting is a later step. The model is not changed, so
+`[FileInfo]` keeps its `FileName` for now. Opened XDD and XDC stay read-only.
