@@ -602,6 +602,73 @@ public sealed class MainWindowTests : IDisposable
         button.Flyout.Hide();
     }
 
+    // The sample node without vendor and product name, in a folder of its own, with a configuration file beside it when asked.
+    private string BrokenNodeWithConfiguration(string? json)
+    {
+        string folder = Path.Join(_settingsDirectory, "project");
+        Directory.CreateDirectory(folder);
+        string file = Path.Join(folder, "node.dcf");
+        File.WriteAllLines(
+            file,
+            File.ReadLines(TestFile("sample-node.dcf"))
+                .Where(l => !l.StartsWith("VendorName=", StringComparison.Ordinal) && !l.StartsWith("ProductName=", StringComparison.Ordinal)));
+        if (json is not null)
+        {
+            File.WriteAllText(Path.Join(folder, "edsdcf-check.json"), json);
+        }
+
+        return file;
+    }
+
+    [AvaloniaFact]
+    public async Task The_problems_panel_shows_no_configuration_chip_when_there_is_none()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(BrokenNodeWithConfiguration(null));
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<Button>("RulesChipButton")!.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<TextBlock>("RulesNotice")!.IsEffectivelyVisible.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task The_problems_panel_names_the_project_configuration_and_lists_the_rules_it_changes()
+    {
+        string file = BrokenNodeWithConfiguration("""{ "severity": { "MND002": "none", "OBJ010": "error" } }""");
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+
+        Button button = window.FindControl<Button>("RulesChipButton")!;
+        button.IsEffectivelyVisible.Should().BeTrue();
+        button.GetVisualDescendants().OfType<TextBlock>().Single().Text.Should().Be("edsdcf-check.json");
+        ToolTip.GetTip(button).Should().Be("Project configuration: " + Path.Join(Path.GetDirectoryName(file)!, "edsdcf-check.json"));
+        window.FindControl<TextBlock>("RulesNotice")!.IsEffectivelyVisible.Should().BeFalse();
+
+        button.Flyout!.ShowAt(button);
+        Dispatcher.UIThread.RunJobs();
+        Control content = button.Flyout.Should().BeOfType<Flyout>().Subject.Content.Should().BeAssignableTo<Control>().Subject;
+        content.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "RulesSummary").Text.Should().Be("Rules changed for this file: 2");
+        content.GetVisualDescendants().OfType<ItemsControl>().Single(c => c.Name == "RuleChangeList").ItemCount.Should().Be(2);
+        string[] texts = [.. content.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? string.Empty)];
+        texts.Should().Contain(["MND002", "OBJ010", "off", "error"]);
+        button.Flyout.Hide();
+    }
+
+    [AvaloniaFact]
+    public async Task The_problems_panel_announces_an_invalid_configuration_in_plain_sight()
+    {
+        string file = BrokenNodeWithConfiguration("{ broken");
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+
+        TextBlock notice = window.FindControl<TextBlock>("RulesNotice")!;
+        notice.IsEffectivelyVisible.Should().BeTrue();
+        notice.Text.Should().Contain(Path.Join(Path.GetDirectoryName(file)!, "edsdcf-check.json")).And.Contain(viewModel.ActiveDocument!.ProjectRulesState.Notice.Split("Reason: ")[1]);
+        window.FindControl<Border>("RulesChip")!.Classes.Should().Contain("warning");
+    }
+
     [AvaloniaFact]
     public void New_leads_through_the_specification_page_to_an_unsaved_device()
     {

@@ -729,4 +729,52 @@
   <data name="Palette_ValidateFolderAgain" xml:space="preserve">
     <value>フォルダーを再検証</value>
   </data>
+  <data name="Rules_FlyoutHeader" xml:space="preserve">
+    <value>プロジェクト設定</value>
+  </data>
+  <data name="Rules_ChipTooltip" xml:space="preserve">
+    <value>プロジェクト設定: {0}</value>
+  </data>
+  <data name="Rules_SummaryNone" xml:space="preserve">
+    <value>この設定は、このファイルのルールを変更しません。</value>
+  </data>
+  <data name="Rules_SummaryChanged" xml:space="preserve">
+    <value>このファイルで変更されたルール: {0}</value>
+  </data>
+  <data name="Rules_SummaryInvalid" xml:space="preserve">
+    <value>この設定は使用できませんでした。ファイルは設定なしで検証されました。</value>
+  </data>
+  <data name="Rules_SettingOff" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="Rules_SettingError" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="Rules_SettingWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="Rules_NoticeInvalid" xml:space="preserve">
+    <value>プロジェクト設定 {0} は使用できず、無視されました。このファイルは設定なしで検証されました。理由: {1}</value>
+  </data>
+  <data name="Rules_NoticeExcluded" xml:space="preserve">
+    <value>プロジェクト設定 {0} はこのファイルを除外しているため、edsdcf-check では検証されません。ここでは、開いたファイルなので検証されます。</value>
+  </data>
+  <data name="Rules_Scope" xml:space="preserve">
+    <value>検証のたびに読み直されます。EDS と DCF のテキスト検証のルールの重大度を変更します。XDD と XDC のファイル、およびルールコードのない検出事項は対象外です。</value>
+  </data>
+  <data name="Rules_ChangesHeader" xml:space="preserve">
+    <value>変更されたルール</value>
+  </data>
+  <data name="Folder_FilesExcluded" xml:space="preserve">
+    <value>除外</value>
+  </data>
+  <data name="Folder_ExcludedBy" xml:space="preserve">
+    <value>プロジェクト設定 {0} により除外。検証されません</value>
+  </data>
+  <data name="Folder_RulesApplied" xml:space="preserve">
+    <value>プロジェクト設定 {0} — 対象ファイル数: {1}</value>
+  </data>
+  <data name="Folder_RulesInvalid" xml:space="preserve">
+    <value>プロジェクト設定 {0} は使用できず、無視されました (影響を受けたファイル数: {1})。理由: {2}</value>
+  </data>
 </root>

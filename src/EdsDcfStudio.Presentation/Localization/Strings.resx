@@ -951,4 +951,68 @@
     <value>Validate folder again</value>
     <comment>Palette command: scan the folder of the folder summary again.</comment>
   </data>
+  <data name="Rules_FlyoutHeader" xml:space="preserve">
+    <value>Project configuration</value>
+    <comment>Heading of the flyout that explains the project configuration (edsdcf-check.json) in force for the document.</comment>
+  </data>
+  <data name="Rules_ChipTooltip" xml:space="preserve">
+    <value>Project configuration: {0}</value>
+    <comment>Tooltip of the chip in the problems panel that names the project configuration file. {0} is the full path of the file.</comment>
+  </data>
+  <data name="Rules_SummaryNone" xml:space="preserve">
+    <value>This configuration changes no rules for this file.</value>
+    <comment>Flyout text when the project configuration applies but changes no rule for the file in front.</comment>
+  </data>
+  <data name="Rules_SummaryChanged" xml:space="preserve">
+    <value>Rules changed for this file: {0}</value>
+    <comment>Flyout text: how many rules the project configuration turns off or changes for the file in front. {0} = number.</comment>
+  </data>
+  <data name="Rules_SummaryInvalid" xml:space="preserve">
+    <value>This configuration could not be used. The file was checked without it.</value>
+    <comment>Flyout text when the project configuration file was found but is invalid or unreadable.</comment>
+  </data>
+  <data name="Rules_SettingOff" xml:space="preserve">
+    <value>off</value>
+    <comment>Setting of a rule in the project configuration: the rule is turned off ("none" in the file). Shown next to the rule code.</comment>
+  </data>
+  <data name="Rules_SettingError" xml:space="preserve">
+    <value>error</value>
+    <comment>Setting of a rule in the project configuration: findings of the rule count as errors. Shown next to the rule code.</comment>
+  </data>
+  <data name="Rules_SettingWarning" xml:space="preserve">
+    <value>warning</value>
+    <comment>Setting of a rule in the project configuration: findings of the rule count as warnings. Shown next to the rule code.</comment>
+  </data>
+  <data name="Rules_NoticeInvalid" xml:space="preserve">
+    <value>The project configuration {0} could not be used and was ignored: this file was checked without it. Reason: {1}</value>
+    <comment>Notice in the problems panel when the project configuration is invalid. {0} = full path of the file; {1} = the library's own (English) message, shown as it is.</comment>
+  </data>
+  <data name="Rules_NoticeExcluded" xml:space="preserve">
+    <value>The project configuration {0} excludes this file, so edsdcf-check does not check it. It is checked here because you opened it.</value>
+    <comment>Notice in the problems panel when the project configuration excludes the opened file. {0} = full path of the file. edsdcf-check is the command-line tool and is not translated.</comment>
+  </data>
+  <data name="Rules_Scope" xml:space="preserve">
+    <value>Read again at every validation. It changes the severity of the rules of the text check of EDS and DCF files; XDD and XDC files and findings without a rule code are not affected.</value>
+    <comment>Flyout hint about what the project configuration does and does not reach. The rule codes' scope is the raw-text pass for EDS and DCF only.</comment>
+  </data>
+  <data name="Rules_ChangesHeader" xml:space="preserve">
+    <value>Changed rules</value>
+    <comment>Heading of the list of rules the project configuration turns off or changes for the file in front.</comment>
+  </data>
+  <data name="Folder_FilesExcluded" xml:space="preserve">
+    <value>Excluded</value>
+    <comment>Label of the number of files the project configuration excludes; also the state of such a file in the table.</comment>
+  </data>
+  <data name="Folder_ExcludedBy" xml:space="preserve">
+    <value>Excluded by the project configuration {0}; not checked</value>
+    <comment>Reason shown under an excluded file in the folder table. {0} = full path of the configuration file.</comment>
+  </data>
+  <data name="Folder_RulesApplied" xml:space="preserve">
+    <value>Project configuration {0} — files covered: {1}</value>
+    <comment>Line on the folder page for a project configuration that judged files. {0} = full path; {1} = number of files.</comment>
+  </data>
+  <data name="Folder_RulesInvalid" xml:space="preserve">
+    <value>Project configuration {0} could not be used and was ignored (files affected: {1}). Reason: {2}</value>
+    <comment>Line on the folder page for an invalid project configuration. {0} = full path; {1} = number of files; {2} = the library's own (English) message, shown as it is.</comment>
+  </data>
 </root>

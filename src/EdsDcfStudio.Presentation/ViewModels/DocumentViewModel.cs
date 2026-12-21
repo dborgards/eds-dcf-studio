@@ -41,6 +41,15 @@ public sealed partial class DocumentViewModel : ObservableObject
     // What the raw-text validation reports beyond its base rules; follows the user's settings.
     private SourceValidationOptions _validationOptions;
 
+    // The options of the last validation with the project configuration it found; the source pane validates with them.
+    private SourceValidationOptions _effectiveOptions;
+
+    // Looks the project configuration up anew at every validation, so that an edited file takes effect.
+    private readonly ProjectRulesResolver _rulesResolver;
+
+    // The configuration of the last validation; the report names it.
+    private ProjectRules _projectRules = ProjectRules.None;
+
     // How the profile chip's tooltip is written; kept so it follows a language change.
     private Func<ILocalizer, string> _profileTip = _ => string.Empty;
 
@@ -50,12 +59,14 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <param name="localizer">Renders the translated texts.</param>
     /// <param name="clipboard">Copies text.</param>
     /// <param name="validationOptions">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
+    /// <param name="rulesLoader">Finds and reads the project configuration (<c>edsdcf-check.json</c>); <see langword="null"/> means EdsDcfNet's own.</param>
     public DocumentViewModel(
         DeviceDocument document,
         IDeviceDocumentService documents,
         ILocalizer localizer,
         IClipboardService clipboard,
-        SourceValidationOptions? validationOptions = null)
+        SourceValidationOptions? validationOptions = null,
+        IProjectRulesLoader? rulesLoader = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
@@ -66,6 +77,9 @@ public sealed partial class DocumentViewModel : ObservableObject
         _localizer = localizer;
         _clipboard = clipboard;
         _validationOptions = validationOptions ?? SourceValidationOptions.BaseRules;
+        _effectiveOptions = _validationOptions;
+        _rulesResolver = new ProjectRulesResolver(rulesLoader);
+        ProjectRulesState = new ProjectRulesViewModel(localizer);
         Document = document;
         ProfileText = string.Empty;
         ProfileTooltip = string.Empty;
@@ -383,6 +397,12 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     public SettingsViewModel? ValidationSettings { get; init; }
 
+    /// <summary>
+    /// What the problems panel says about the project configuration (<c>edsdcf-check.json</c>) of
+    /// this document: the chip, the flyout and the notice. Nothing is visible when none was found.
+    /// </summary>
+    public ProjectRulesViewModel ProjectRulesState { get; }
+
     /// <summary>"CiA 401": the device profile the document declares, a protocol term. Empty when there is none.</summary>
     [ObservableProperty]
     public partial string ProfileText { get; private set; }
@@ -429,12 +449,16 @@ public sealed partial class DocumentViewModel : ObservableObject
     {
         // The same path the folder summary takes: model validation, text analysis, one merged list.
         // The text is read and checked once; the panel and the source pane share the result.
-        DocumentCheck check = DocumentChecker.Check(Document, _documents, _validationOptions);
+        // The configuration is looked up and read here, at every validation: an edited file takes effect at the next "Validate".
+        DocumentCheck check = DocumentChecker.Check(Document, _documents, _validationOptions, _rulesResolver);
         _analysis = SourceAnalysis.From(check.Analysis);
+        _projectRules = check.Rules;
+        _effectiveOptions = check.Options;
+        ProjectRulesState.Update(check.Rules);
         UpdateProfileChip();
         if (Source is not null)
         {
-            Source.ValidationOptions = _validationOptions;
+            Source.ValidationOptions = _effectiveOptions;
         }
 
         SelectedIssue = null;
@@ -836,6 +860,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         ProfileTooltip = _profileTip(_localizer);
+        ProjectRulesState.Relocalize();
 
         // The headers of the groups are made again, in the new language.
         RebuildProblems();
@@ -866,7 +891,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         if (Source is null)
         {
-            Source = new SourceViewModel(Document, _documents, _localizer, _analysis) { ValidationOptions = _validationOptions };
+            Source = new SourceViewModel(Document, _documents, _localizer, _analysis) { ValidationOptions = _effectiveOptions };
             Source.PropertyChanged += OnSourcePropertyChanged;
             Source.RevealRequested += (_, line) => SourceRevealRequested?.Invoke(this, line);
         }
@@ -1040,7 +1065,8 @@ public sealed partial class DocumentViewModel : ObservableObject
             _validationOptions,
             [.. Issues.Select(i => i.ToReportFinding())],
             toolVersion,
-            generatedAt);
+            generatedAt,
+            _projectRules);
     }
 
     private void UpdateProfileChip()

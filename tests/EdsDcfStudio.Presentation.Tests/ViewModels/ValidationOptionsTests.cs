@@ -34,6 +34,9 @@ public sealed class ValidationOptionsTests
         }
     }
 
+    // The options as the user's settings give them: the project configuration the checker adds is not part of them.
+    private static SourceValidationOptions? WithoutRules(SourceValidationOptions? options) => options is null ? null : options with { Rules = null };
+
     private static DeviceDocument Template(string id)
         => new DeviceDocumentService().CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == id), new NewDeviceOptions("Vendor", "Product"));
 
@@ -124,11 +127,11 @@ public sealed class ValidationOptionsTests
         var service = new Recording([]);
         var document = new DocumentViewModel(Template("cia401"), service, harness.Localizer, harness.Clipboard, SourceValidationOptions.All);
 
-        service.LastOptions.Should().Be(SourceValidationOptions.All);
+        WithoutRules(service.LastOptions).Should().Be(SourceValidationOptions.All);
 
         document.ValidationOptions = new SourceValidationOptions(false, true);
 
-        service.LastOptions.Should().Be(new SourceValidationOptions(false, true));
+        WithoutRules(service.LastOptions).Should().Be(new SourceValidationOptions(false, true));
     }
 
     [Fact]
@@ -139,7 +142,7 @@ public sealed class ValidationOptionsTests
 
         _ = new DocumentViewModel(Template("cia401"), service, harness.Localizer, harness.Clipboard);
 
-        service.LastOptions.Should().Be(SourceValidationOptions.BaseRules);
+        WithoutRules(service.LastOptions).Should().Be(SourceValidationOptions.BaseRules);
     }
 
     [Theory]

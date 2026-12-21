@@ -9,7 +9,8 @@ namespace EdsDcfStudio.Core.Folders;
 /// (<see cref="DocumentChecker"/>), without opening any as a tab.
 /// </summary>
 /// <param name="documents">Opens and validates the files.</param>
-public sealed class FolderValidator(IDeviceDocumentService documents)
+/// <param name="rulesLoader">Finds and reads the project configurations (<c>edsdcf-check.json</c>); <see langword="null"/> means EdsDcfNet's own lookup.</param>
+public sealed class FolderValidator(IDeviceDocumentService documents, IProjectRulesLoader? rulesLoader = null)
 {
     /// <summary>
     /// Finds the device descriptions in <paramref name="folderPath"/> and its subfolders: files
@@ -87,12 +88,22 @@ public sealed class FolderValidator(IDeviceDocumentService documents)
     /// <param name="options">The validation options; <see langword="null"/> means the base rules only.</param>
     /// <param name="toolVersion">The version of the application, for the report's tool entry.</param>
     /// <param name="generatedAt">The time to stamp the file's report with.</param>
+    /// <param name="rules">
+    /// Finds the project configuration of the file; <see langword="null"/> looks it up and reads it
+    /// anew. A run passes one resolver that caches, so that a configuration is read once.
+    /// </param>
     /// <param name="cancellationToken">Stops reading the file.</param>
+    /// <remarks>
+    /// A file the project configuration excludes is not opened and not checked, like
+    /// <c>edsdcf-check</c> does; its result says so. A configuration that cannot be used does not
+    /// stop the check: the file is checked without it and the report says that it was found invalid.
+    /// </remarks>
     public async Task<FolderFileResult> CheckFileAsync(
         FolderFile file,
         SourceValidationOptions? options,
         string toolVersion,
         DateTimeOffset generatedAt,
+        ProjectRulesResolver? rules = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(file);
@@ -100,20 +111,26 @@ public sealed class FolderValidator(IDeviceDocumentService documents)
 
         // The listing only returns files with a known extension.
         DeviceDescriptionFormats.TryFromPath(file.FullPath, out DeviceDescriptionFormat format);
+        ProjectRules projectRules = (rules ?? new ProjectRulesResolver(rulesLoader)).Resolve(file.FullPath);
+        if (projectRules.IsExcluded)
+        {
+            return FolderFileResult.Excluded(file, format, projectRules);
+        }
+
         try
         {
             DeviceDocument document = await documents.OpenAsync(file.FullPath, cancellationToken).ConfigureAwait(false);
-            return FolderFileResult.Read(file, format, DocumentChecker.CreateReport(document, documents, options, toolVersion, generatedAt));
+            return FolderFileResult.Read(file, format, DocumentChecker.CreateReport(document, documents, options, toolVersion, generatedAt, projectRules));
         }
         catch (DeviceDocumentException ex)
         {
-            return FolderFileResult.Unreadable(file, format, ex.Error, ex.Message);
+            return FolderFileResult.Unreadable(file, format, ex.Error, ex.Message, projectRules);
         }
 #pragma warning disable CA1031 // A parser meets arbitrary files: one that fails in a way the library did not foresee must become a row, not end a scan of thousands of files.
         catch (Exception ex) when (ex is not (OperationCanceledException or OutOfMemoryException))
 #pragma warning restore CA1031
         {
-            return FolderFileResult.Unreadable(file, format, DeviceDocumentError.Malformed, ex.Message);
+            return FolderFileResult.Unreadable(file, format, DeviceDocumentError.Malformed, ex.Message, projectRules);
         }
     }
 
@@ -138,12 +155,15 @@ public sealed class FolderValidator(IDeviceDocumentService documents)
         ArgumentNullException.ThrowIfNull(listing);
         ArgumentNullException.ThrowIfNull(toolVersion);
 
+        // One resolver for the run: a configuration file is read once, however many files it covers,
+        // and the next run reads it again, so that an edited file takes effect.
+        var rules = new ProjectRulesResolver(rulesLoader, cache: true);
         foreach (FolderFile file in listing.Files)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             // The parsing and the validation are work for the pool, not for the UI thread that consumes the results.
-            yield return await Task.Run(() => CheckFileAsync(file, options, toolVersion, generatedAt, cancellationToken), cancellationToken).ConfigureAwait(false);
+            yield return await Task.Run(() => CheckFileAsync(file, options, toolVersion, generatedAt, rules, cancellationToken), cancellationToken).ConfigureAwait(false);
         }
     }
 

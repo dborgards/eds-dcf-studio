@@ -729,4 +729,52 @@
   <data name="Palette_ValidateFolderAgain" xml:space="preserve">
     <value>重新验证文件夹</value>
   </data>
+  <data name="Rules_FlyoutHeader" xml:space="preserve">
+    <value>项目配置</value>
+  </data>
+  <data name="Rules_ChipTooltip" xml:space="preserve">
+    <value>项目配置：{0}</value>
+  </data>
+  <data name="Rules_SummaryNone" xml:space="preserve">
+    <value>此配置不会更改该文件的任何规则。</value>
+  </data>
+  <data name="Rules_SummaryChanged" xml:space="preserve">
+    <value>此文件已更改的规则：{0}</value>
+  </data>
+  <data name="Rules_SummaryInvalid" xml:space="preserve">
+    <value>无法使用此配置。该文件在没有它的情况下完成了检查。</value>
+  </data>
+  <data name="Rules_SettingOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Rules_SettingError" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="Rules_SettingWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="Rules_NoticeInvalid" xml:space="preserve">
+    <value>无法使用项目配置 {0}，已将其忽略：此文件在没有它的情况下完成了检查。原因：{1}</value>
+  </data>
+  <data name="Rules_NoticeExcluded" xml:space="preserve">
+    <value>项目配置 {0} 排除了此文件，因此 edsdcf-check 不会检查它。因为您打开了它，所以这里仍会检查。</value>
+  </data>
+  <data name="Rules_Scope" xml:space="preserve">
+    <value>每次验证时都会重新读取。它会更改 EDS 和 DCF 文件文本检查规则的严重程度；XDD 和 XDC 文件以及没有规则代码的发现不受影响。</value>
+  </data>
+  <data name="Rules_ChangesHeader" xml:space="preserve">
+    <value>已更改的规则</value>
+  </data>
+  <data name="Folder_FilesExcluded" xml:space="preserve">
+    <value>已排除</value>
+  </data>
+  <data name="Folder_ExcludedBy" xml:space="preserve">
+    <value>被项目配置 {0} 排除；未检查</value>
+  </data>
+  <data name="Folder_RulesApplied" xml:space="preserve">
+    <value>项目配置 {0} — 涵盖的文件：{1}</value>
+  </data>
+  <data name="Folder_RulesInvalid" xml:space="preserve">
+    <value>无法使用项目配置 {0}，已将其忽略（受影响的文件：{1}）。原因：{2}</value>
+  </data>
 </root>

@@ -729,4 +729,52 @@
   <data name="Palette_ValidateFolderAgain" xml:space="preserve">
     <value>Valider à nouveau le dossier</value>
   </data>
+  <data name="Rules_FlyoutHeader" xml:space="preserve">
+    <value>Configuration du projet</value>
+  </data>
+  <data name="Rules_ChipTooltip" xml:space="preserve">
+    <value>Configuration du projet : {0}</value>
+  </data>
+  <data name="Rules_SummaryNone" xml:space="preserve">
+    <value>Cette configuration ne modifie aucune règle pour ce fichier.</value>
+  </data>
+  <data name="Rules_SummaryChanged" xml:space="preserve">
+    <value>Règles modifiées pour ce fichier : {0}</value>
+  </data>
+  <data name="Rules_SummaryInvalid" xml:space="preserve">
+    <value>Cette configuration n'a pas pu être utilisée. Le fichier a été vérifié sans elle.</value>
+  </data>
+  <data name="Rules_SettingOff" xml:space="preserve">
+    <value>désactivée</value>
+  </data>
+  <data name="Rules_SettingError" xml:space="preserve">
+    <value>erreur</value>
+  </data>
+  <data name="Rules_SettingWarning" xml:space="preserve">
+    <value>avertissement</value>
+  </data>
+  <data name="Rules_NoticeInvalid" xml:space="preserve">
+    <value>La configuration du projet {0} n'a pas pu être utilisée et a été ignorée : ce fichier a été vérifié sans elle. Raison : {1}</value>
+  </data>
+  <data name="Rules_NoticeExcluded" xml:space="preserve">
+    <value>La configuration du projet {0} exclut ce fichier ; edsdcf-check ne le vérifie donc pas. Il est vérifié ici parce que vous l'avez ouvert.</value>
+  </data>
+  <data name="Rules_Scope" xml:space="preserve">
+    <value>Relue à chaque validation. Elle modifie la gravité des règles de la vérification du texte des fichiers EDS et DCF ; les fichiers XDD et XDC et les constats sans code de règle ne sont pas concernés.</value>
+  </data>
+  <data name="Rules_ChangesHeader" xml:space="preserve">
+    <value>Règles modifiées</value>
+  </data>
+  <data name="Folder_FilesExcluded" xml:space="preserve">
+    <value>Exclus</value>
+  </data>
+  <data name="Folder_ExcludedBy" xml:space="preserve">
+    <value>Exclu par la configuration du projet {0} ; non vérifié</value>
+  </data>
+  <data name="Folder_RulesApplied" xml:space="preserve">
+    <value>Configuration du projet {0} — fichiers couverts : {1}</value>
+  </data>
+  <data name="Folder_RulesInvalid" xml:space="preserve">
+    <value>La configuration du projet {0} n'a pas pu être utilisée et a été ignorée (fichiers concernés : {1}). Raison : {2}</value>
+  </data>
 </root>

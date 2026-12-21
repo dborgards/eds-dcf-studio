@@ -115,10 +115,8 @@ likely to bring people to the application.
 - [x] Validation as you go: findings shown on the object in the tree and in the details
 - [x] Parse diagnostics next to model findings — tolerated deviations in the file's text
 - [x] Report export: HTML and Markdown for humans, SARIF and JSON for pipelines ([formats](reports.md))
-- [ ] Per-project rule configuration, shared with `edsdcf-check` so the application and CI agree
-      (waits for EdsDcfNet: reading the configuration file, its globs and overrides, and finding
-      the file for a device description are in the `edsdcf-check` tool today, not in the
-      library; a second reader here would let the two drift apart)
+- [x] Per-project rule configuration, shared with `edsdcf-check` so the application and CI agree
+      ([ADR 0012](decisions/0012-rule-configuration-from-the-library.md))
 - [x] Validate a folder: one summary across many files ([ADR 0010](decisions/0010-shared-validation-path-and-folder-summary.md)).
       The summary is the folder validation view, one of the two views of the activity rail
 
@@ -241,8 +239,9 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 
 - [ ] Windows, Microsoft Store: an MSIX package (`runFullTrust`) with the file associations for
       `.eds`, `.dcf`, `.xdd` and `.xdc` and an execution alias. The Store signs the package, so
-      this needs no certificate; registration is free for individual developers. Can come before
-      1.0 if someone needs it
+      this needs no certificate; registration is free for individual developers. Brought forward:
+      it is built right after M2, before the editor, for a first Store submission. The name
+      "EdsDcf Studio" is reserved in Partner Center
 - [ ] Windows, direct download and winget: the archive and a later installer signed through the
       SignPath Foundation's programme for open-source projects, which signs what the release
       workflow built. Depends on the project being accepted

@@ -19,6 +19,7 @@ public static partial class MarkdownReportWriter
         text.Append("- **Format:** ").Append(report.FormatName).Append('\n');
         text.Append("- **Device profile:** ").Append(Escape(report.ProfileStatus)).Append('\n');
         text.Append("- **Checks:** ").Append(string.Join(", ", report.ChecksRun)).Append('\n');
+        AppendProjectRules(text, report.ProjectRules);
         text.Append("- **Tool:** ").Append(Escape(report.ToolName)).Append(' ').Append(Escape(report.ToolVersion)).Append('\n');
         text.Append("- **Generated:** ").Append(report.GeneratedAtText).Append("\n\n");
 
@@ -35,6 +36,21 @@ public static partial class MarkdownReportWriter
         AppendFindingsTable(text, report.Findings);
 
         return text.ToString();
+    }
+
+    /// <summary>Appends the facts about the project configuration; nothing when there is none.</summary>
+    internal static void AppendProjectRules(StringBuilder text, Validation.ProjectRules rules)
+    {
+        if (!rules.Found)
+        {
+            return;
+        }
+
+        text.Append("- **Project configuration:** ").Append(Escape(ProjectRulesText.Describe(rules))).Append('\n');
+        if (rules.Changes.Count > 0)
+        {
+            text.Append("- **Rule changes:** ").Append(Escape(ProjectRulesText.Changes(rules))).Append('\n');
+        }
     }
 
     /// <summary>Appends the table of findings that both the single and the folder report use.</summary>

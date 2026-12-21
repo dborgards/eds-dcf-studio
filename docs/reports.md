@@ -32,6 +32,7 @@ The code is in `EdsDcfStudio.Core/Reports`: `ValidationReport` and `ReportFindin
 | format | `EDS`, `DCF`, `XDD` or `XDC` |
 | device profile | The profile the file declares (`CiA 401`), whether EdsDcfNet has rules for it, and whether the profile check ran |
 | checks | `model validation` always; `text validation` for EDS and DCF; `device profile` and `reader diagnostics` when the options are on (EDS and DCF only) |
+| project configuration | The `edsdcf-check.json` that judged the file: its path, whether it was applied or found invalid (and why), whether it excludes the file, and the rules it changes for this file. Absent when none was found ([rule configuration](#project-configuration)) |
 | tool, version, time | `EdsDcf Studio`, the application's version, when the report was made |
 | findings | Severity, rule code (may be empty), message, location, line (may be absent), origin, rule title and reference |
 
@@ -55,6 +56,13 @@ not there.
   "document": { "fileName": "node.dcf", "filePath": "/home/me/node.dcf", "format": "DCF" },
   "profile": { "declared": 401, "name": "CiA 401", "hasRules": true, "checked": true },
   "checks": { "model": true, "text": true, "profile": true, "readerDiagnostics": false },
+  "projectConfiguration": {
+    "status": "applied",
+    "path": "/home/me/edsdcf-check.json",
+    "error": null,
+    "excludesFile": false,
+    "ruleChanges": [ { "code": "MND002", "severity": "none" } ]
+  },
   "summary": { "errors": 1, "warnings": 1, "total": 2 },
   "findings": [
     {
@@ -77,6 +85,11 @@ not there.
 | `profile.hasRules` | bool | EdsDcfNet has a rule set for the declared profile |
 | `profile.checked` | bool | The profile check ran and there were rules for the profile |
 | `checks.*` | bool | Which checks ran; `model` is always true |
+| `projectConfiguration.status` | `"none"`, `"applied"` or `"invalid"` | `none`: no configuration found (`path` and `error` are null); `invalid`: found but not usable, the file was checked without it |
+| `projectConfiguration.path` | string or null | The full path of the configuration file |
+| `projectConfiguration.error` | string or null | For `invalid`: the reason, in the library's or the system's English |
+| `projectConfiguration.excludesFile` | bool | The configuration excludes this file (`edsdcf-check` would not check it) |
+| `projectConfiguration.ruleChanges[]` | `{ code, severity }` | The rules it turns off (`"none"`) or sets to `"error"` or `"warning"` for this file, ordered by code |
 | `findings[].severity` | `"error"` or `"warning"` | |
 | `findings[].code` | string or null | |
 | `findings[].location` | string | May be empty |
@@ -105,7 +118,7 @@ reflection).
 | `results[].properties.origin` | `model`, `text`, `profile` or `reader` |
 | `artifacts[0].location.uri` | the same URI |
 | `invocations[0]` | `executionSuccessful: true` and `endTimeUtc` = the report's time |
-| `properties` of the run | `format` and, when declared, `deviceProfile` |
+| `properties` of the run | `format`, when declared `deviceProfile`, and when a configuration was found `projectConfiguration`: `path`, `status` (`applied` or `invalid`), `error` (invalid only), `excludesFile`, and `ruleChanges` as an object of rule code to `none`, `error` or `warning` |
 
 **The URI.** A document with a file gets the file URI of its full path, escaped by .NET's `Uri`:
 `/home/me/Meine Geräte/node #1.dcf` becomes `file:///home/me/Meine%20Ger%C3%A4te/node%20%231.dcf`
@@ -121,7 +134,7 @@ with its `id` only.
 
 ## Markdown and HTML
 
-Both show the same: heading, the facts (file, format, device profile, checks, tool, time), a
+Both show the same: heading, the facts (file, format, device profile, checks, the project configuration and its rule changes when one was found, tool, time), a
 summary line (`2 errors, 1 warning.`, or `No findings.`) and a table with severity, rule (code and
 title), location, line, message and reference. Everything that comes from the file is made safe:
 in Markdown `\`, `` ` ``, `*`, `_` and `|` are escaped, `&`, `<` and `>` become entities and line
@@ -150,11 +163,18 @@ What a folder report holds:
   are those of EDS and DCF files; XDD and XDC files get the model validation only.
 - A file that cannot be read (malformed, I/O error) as an entry of its own with the reason, in
   every format. It counts as *unreadable* in the totals, not as an error.
+- A file the project configuration **excludes** as an entry of its own (state *Excluded*): it is
+  neither opened nor checked, like `edsdcf-check` does it, and it is counted in `files` and in
+  `excludedFiles`, not as an error and not as unreadable.
+- The **configuration files** that judged the files, each with the number of files it covered;
+  different files of one scan can have different ones (the nearest wins for each file). One that
+  was found invalid is named with the reason; the files below it were checked without it.
 - The target is never an open document and never one of the device files the scan read.
 
 **Markdown and HTML** show the facts (folder, checks, tool, time, skipped folders, "cancelled" when
 it was), a summary line (`5 files: 1 with errors, 1 with warnings only, 1 clean, 2 unreadable. 3
-errors, 4 warnings.`), a table with one row per file (file, format, device profile, errors,
+errors, 4 warnings.`; `, 1 excluded` follows the unreadable count when files were excluded), one
+"Project configuration" fact for each configuration file that was used, a table with one row per file (file, format, device profile, errors,
 warnings, state) and then one section for every file that has findings or could not be read, with
 the findings table of the single report. Clean files appear in the table only. File names and
 messages are escaped as in the single report.
@@ -174,8 +194,11 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
   "checks": { "model": true, "text": true, "profile": true, "readerDiagnostics": false },
   "summary": {
     "files": 5, "filesWithErrors": 1, "filesWithWarningsOnly": 1, "cleanFiles": 1,
-    "unreadableFiles": 2, "errors": 3, "warnings": 4
+    "unreadableFiles": 2, "excludedFiles": 0, "errors": 3, "warnings": 4
   },
+  "projectConfigurations": [
+    { "path": "/home/me/devices/edsdcf-check.json", "status": "applied", "error": null, "files": 5 }
+  ],
   "files": [
     {
       "path": "sub dir/node.dcf",
@@ -202,10 +225,12 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
 | `folder.complete` | bool | `false` when the scan was cancelled |
 | `folder.skippedFolders` | number | Subfolders that were not entered: links (never followed) and folders that may not be read |
 | `checks.*` | bool | What ran on EDS and DCF files; `profile` and `readerDiagnostics` follow the options of the run |
-| `summary.*` | number | `files` = `filesWithErrors` + `filesWithWarningsOnly` + `cleanFiles` + `unreadableFiles`; `errors` and `warnings` add up the findings of the files that were read |
+| `summary.*` | number | `files` = `filesWithErrors` + `filesWithWarningsOnly` + `cleanFiles` + `unreadableFiles` + `excludedFiles`; `errors` and `warnings` add up the findings of the files that were read |
+| `projectConfigurations[]` | `{ path, status, error, files }` | The configuration files that judged files of the scan, ordered by path; `status` is `"applied"` or `"invalid"`, `files` the number of files it covered |
 | `files[].path` | string | Relative to the folder, `/` separated, ordinal order |
-| `files[].status` | `"clean"`, `"warnings"`, `"errors"`, `"unreadable"` | |
+| `files[].status` | `"clean"`, `"warnings"`, `"errors"`, `"unreadable"`, `"excluded"` | |
 | `files[]` (read) | | `document`, `profile`, `checks`, `summary`, `findings` as in the single-file shape |
+| `files[]` (excluded) | | `document` and `projectConfiguration` (as in the single-file shape, with `excludesFile: true`); no `error`, no findings |
 | `files[].error` | object | Only for `"unreadable"`: `kind` is `"malformed"` or `"unreadable"` (I/O), `message` the reason in the library's or the system's English |
 
 ### Folder SARIF
@@ -220,10 +245,29 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
 | `results[]` of a finding | As in the single-file mapping: `ruleId`, `ruleIndex`, `level`, `message`, `region.startLine`, `logicalLocations`, `properties.origin` |
 | `results[]` of an unreadable file | `ruleId` `FOLDER-MALFORMED` (not a valid device description) or `FOLDER-UNREADABLE` (I/O error), level `error`, the reason as the message, no region. Such rules come after the rules of the findings in `driver.rules` |
 | `invocations[0].executionSuccessful` | `false` when the scan was cancelled |
-| `properties` of the run | `scanComplete`, `skippedFolders` |
+| `artifacts[i].properties` of an excluded file | `excludedByProjectConfiguration: true`; the file has no result |
+| `properties` of the run | `scanComplete`, `skippedFolders`, `excludedFiles` and `projectConfigurations`: an array of `path`, `status` (`applied` or `invalid`), `error` (invalid only) and `files` |
 
 **The URIs.** Each segment of the relative path is percent-encoded as UTF-8 and the segments are
 joined with `/`: `sub dir/nöde #1.dcf` becomes `sub%20dir/n%C3%B6de%20%231.dcf` (a space, `#`, `%`,
 `+`, `&` and every non-ASCII letter are encoded). A consumer resolves a result's URI against
 `originalUriBaseIds.SCANROOT`. Rules without a code are grouped as `NOCODE-…` exactly as in the
 single-file mapping.
+
+## Project configuration
+
+The application reads the same `edsdcf-check.json` as the command-line tool `edsdcf-check --config`
+([how the rules are configured](../README.md#project-rules-edsdcf-checkjson)), through EdsDcfNet's
+`CanOpenValidationConfiguration`, so a report from the application and a CI run judge a file the
+same way. The reports say which configuration was in force, because without it a report cannot be
+compared with a CI run:
+
+- **Applied:** the path of the file, and the rules it turns off or changes for this file.
+- **Found, but invalid or unreadable:** the path and the library's message. The file was checked
+  *without* the configuration; a report never suggests that rules were applied which were not.
+- **None found:** nothing extra in Markdown, HTML and SARIF; `projectConfiguration.status` is
+  `"none"` in JSON.
+
+Severity changes reach only the findings of the raw-text validator that have a rule code (EDS and
+DCF). The findings of the model validation have no rule code and XDD and XDC files have no
+raw-text pass, so the configuration does not change them.

@@ -666,11 +666,43 @@
               <TextBlock Grid.Column="1" Classes="heading" VerticalAlignment="Center" Text="{l:Tr Issues_Header}" />
               <TextBlock Name="IssueSummary" Grid.Column="2" Classes="label" VerticalAlignment="Center" Text="{Binding IssueSummary}" />
               <!-- The device profile the file declares; muted when EdsDcfNet has no rules for it. -->
-              <Border Name="ProfileChip" Grid.Column="3" Classes="chip" Classes.accent="{Binding !IsProfileUnchecked}"
-                      Classes.muted="{Binding IsProfileUnchecked}" IsVisible="{Binding ShowProfileChip}"
-                      ToolTip.Tip="{Binding ProfileTooltip}">
-                <TextBlock Classes="mono" Text="{Binding ProfileText}" />
-              </Border>
+              <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8">
+                <!-- The project configuration (edsdcf-check.json) in force: the file name, the path as tooltip, the rules it changes in a flyout. -->
+                <Button Name="RulesChipButton" Classes="tool" Padding="0" VerticalAlignment="Center"
+                        IsVisible="{Binding ProjectRulesState.IsVisible}"
+                        ToolTip.Tip="{Binding ProjectRulesState.ChipTooltip}"
+                        AutomationProperties.Name="{Binding ProjectRulesState.ChipTooltip}">
+                  <Border Name="RulesChip" Classes="chip" Classes.warning="{Binding ProjectRulesState.IsWarning}">
+                    <TextBlock Classes="mono" Text="{Binding ProjectRulesState.FileName}" />
+                  </Border>
+                  <Button.Flyout>
+                    <Flyout Placement="TopEdgeAlignedLeft">
+                      <StackPanel Spacing="6" MinWidth="280" MaxWidth="480" x:DataType="vm:DocumentViewModel">
+                        <TextBlock Classes="heading" Margin="0,2,0,0" Text="{l:Tr Rules_FlyoutHeader}" />
+                        <SelectableTextBlock Name="RulesPath" Classes="label mono" TextWrapping="Wrap" Text="{Binding ProjectRulesState.Path}" />
+                        <TextBlock Name="RulesSummary" TextWrapping="Wrap" Text="{Binding ProjectRulesState.Summary}" />
+                        <TextBlock Name="RulesChangesHeader" Classes="label" Text="{l:Tr Rules_ChangesHeader}" IsVisible="{Binding ProjectRulesState.HasChanges}" />
+                        <ItemsControl Name="RuleChangeList" ItemsSource="{Binding ProjectRulesState.Changes}" IsVisible="{Binding ProjectRulesState.HasChanges}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RuleChangeViewModel">
+                              <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Classes="mono" MinWidth="64" Text="{Binding Code}" ToolTip.Tip="{Binding RuleTitle}" />
+                                <TextBlock Text="{Binding SettingText}" />
+                              </StackPanel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Name="RulesScope" Classes="label" TextWrapping="Wrap" Text="{l:Tr Rules_Scope}" />
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                <Border Name="ProfileChip" Classes="chip" Classes.accent="{Binding !IsProfileUnchecked}"
+                        Classes.muted="{Binding IsProfileUnchecked}" IsVisible="{Binding ShowProfileChip}"
+                        ToolTip.Tip="{Binding ProfileTooltip}">
+                  <TextBlock Classes="mono" Text="{Binding ProfileText}" />
+                </Border>
+              </StackPanel>
               <!-- Writes all findings, also those the filter hides, to a report file. -->
               <Button Name="ExportReportButton" Grid.Column="5" Classes="tool" Padding="4" VerticalAlignment="Center"
                       ToolTip.Tip="{l:Tr Problems_ExportReport}" AutomationProperties.Name="{l:Tr Problems_ExportReport}"
@@ -694,6 +726,10 @@
                 </Button.Flyout>
               </Button>
             </Grid>
+            <!-- The configuration could not be used, or it excludes this file: never to be missed. -->
+            <TextBlock DockPanel.Dock="Top" Name="RulesNotice" Margin="18,0,16,8" TextWrapping="Wrap"
+                       Foreground="{DynamicResource StudioWarningBrush}" Text="{Binding ProjectRulesState.Notice}"
+                       IsVisible="{Binding ProjectRulesState.HasNotice}" />
             <Grid DockPanel.Dock="Top" Name="ProblemToolbar" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" Margin="18,0,16,8"
                   IsVisible="{Binding HasIssues}">
               <ToggleButton Name="ErrorsToggle" Classes="option" Margin="0" Padding="8,3" IsChecked="{Binding ShowErrors}">

@@ -69,6 +69,7 @@ public sealed partial class FolderRowViewModel : ObservableObject
         Result = result;
         StateText = string.Empty;
         ProfileCheckText = string.Empty;
+        Reason = string.Empty;
         Relocalize(localizer);
     }
 
@@ -102,14 +103,20 @@ public sealed partial class FolderRowViewModel : ObservableObject
     /// <summary><see langword="true"/> for a file with warnings and no errors.</summary>
     public bool IsWarningState => Status == FolderFileStatus.WarningsOnly;
 
-    /// <summary><see langword="true"/> for a file that has findings or could not be read.</summary>
-    public bool HasFindings => Status != FolderFileStatus.Clean;
+    /// <summary><see langword="true"/> for a file that has findings or could not be read; an excluded file was not checked and has none.</summary>
+    public bool HasFindings => Status is not (FolderFileStatus.Clean or FolderFileStatus.Excluded);
 
     /// <summary>Why the file could not be read (the parser's or the system's English text); empty for a file that was read.</summary>
-    public string Reason => Result.FailureMessage ?? string.Empty;
+    /// <remarks>For an excluded file: that the project configuration excludes it, and which.</remarks>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReason))]
+    public partial string Reason { get; private set; }
 
     /// <summary><see langword="true"/> when <see cref="Reason"/> says something.</summary>
     public bool HasReason => Reason.Length > 0;
+
+    /// <summary><see langword="true"/> for a file the project configuration excludes; it is shown muted.</summary>
+    public bool IsExcludedState => Status == FolderFileStatus.Excluded;
 
     /// <summary>The state in words, in the current UI language.</summary>
     [ObservableProperty]
@@ -129,8 +136,13 @@ public sealed partial class FolderRowViewModel : ObservableObject
             FolderFileStatus.Clean => "Folder_FilesClean",
             FolderFileStatus.WarningsOnly => "Problems_Warnings",
             FolderFileStatus.Errors => "Problems_Errors",
+            FolderFileStatus.Excluded => "Folder_FilesExcluded",
             _ => "Folder_FilesUnreadable",
         }];
+
+        Reason = Result.IsExcluded
+            ? localizer.Format("Folder_ExcludedBy", Result.ProjectRules.ConfigurationPath ?? string.Empty)
+            : Result.FailureMessage ?? string.Empty;
 
         ProfileCheckText = Result.Report is { DeviceProfile: not null, TextValidationRan: true } report
             ? localizer[report.ProfileCheckRan && report.ProfileHasRules ? "Folder_ProfileChecked" : "Folder_ProfileNotChecked"]
@@ -157,6 +169,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     private CancellationTokenSource? _running;
     private Func<ILocalizer, string> _progress = l => l["Folder_Listing"];
     private int _skippedFolders;
+    private IReadOnlyList<ProjectConfigurationUse> _configurations = [];
 
     /// <summary>Creates the page for <paramref name="folderPath"/>; call <see cref="RunAsync"/> to fill it.</summary>
     /// <param name="folderPath">The folder to validate.</param>
@@ -167,6 +180,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     /// <param name="time">The clock; reports carry its time.</param>
     /// <param name="openFile">Opens a file as a document tab; <see langword="true"/> when it is open afterwards.</param>
     /// <param name="setStatus">Tells the status line what happened, as a recipe that can be rendered again.</param>
+    /// <param name="rulesLoader">Finds and reads the project configurations; <see langword="null"/> means EdsDcfNet's own.</param>
     public FolderSummaryViewModel(
         string folderPath,
         IDeviceDocumentService documents,
@@ -175,7 +189,8 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         string toolVersion,
         TimeProvider time,
         Func<string, Task<bool>> openFile,
-        Action<Func<ILocalizer, string>> setStatus)
+        Action<Func<ILocalizer, string>> setStatus,
+        IProjectRulesLoader? rulesLoader = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
         ArgumentNullException.ThrowIfNull(documents);
@@ -187,7 +202,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(setStatus);
 
         FolderPath = Path.GetFullPath(folderPath);
-        _validator = new FolderValidator(documents);
+        _validator = new FolderValidator(documents, rulesLoader);
         _localizer = localizer;
         _options = options;
         _toolVersion = toolVersion;
@@ -196,6 +211,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         _setStatus = setStatus;
         ProgressText = _progress(localizer);
         SkippedText = string.Empty;
+        ConfigurationText = string.Empty;
         Rows.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ShowNoMatches));
     }
 
@@ -250,6 +266,17 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasSkipped))]
     public partial string SkippedText { get; private set; }
 
+    /// <summary>
+    /// The project configuration files that judged the files so far, one line each (path, files
+    /// covered; for an invalid one the library's message); empty when none was found.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasConfiguration))]
+    public partial string ConfigurationText { get; private set; }
+
+    /// <summary><see langword="true"/> when a project configuration judged any file of the run.</summary>
+    public bool HasConfiguration => ConfigurationText.Length > 0;
+
     /// <summary><see langword="true"/> when subfolders were not entered.</summary>
     public bool HasSkipped => _skippedFolders > 0;
 
@@ -287,6 +314,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         Total = 0;
         OnPropertyChanged(nameof(ProgressMaximum));
         Totals = FolderTotals.None;
+        SetConfigurations([]);
         SetSkipped(0);
         SetProgress(l => l["Folder_Listing"]);
         State = FolderRunState.Listing;
@@ -402,6 +430,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         _all.Add(row);
         Done = _all.Count;
         Totals = FolderTotals.Of(_all.Select(r => r.Result));
+        SetConfigurations(ProjectConfigurationUse.Of(_all.Select(r => r.Result)));
         SetProgress(ValidatingText);
         if (!OnlyWithFindings || row.HasFindings)
         {
@@ -428,6 +457,17 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         ProgressText = recipe(_localizer);
     }
 
+    private void SetConfigurations(IReadOnlyList<ProjectConfigurationUse> uses)
+    {
+        _configurations = uses;
+        ConfigurationText = RenderConfigurations();
+    }
+
+    private string RenderConfigurations()
+        => string.Join('\n', _configurations.Select(use => use.Status == ProjectRulesStatus.Invalid
+            ? _localizer.Format("Folder_RulesInvalid", use.Path, use.Files, use.Error ?? string.Empty)
+            : _localizer.Format("Folder_RulesApplied", use.Path, use.Files)));
+
     private void SetSkipped(int count)
     {
         _skippedFolders = count;
@@ -443,5 +483,6 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
 
         ProgressText = _progress(_localizer);
         SkippedText = _skippedFolders > 0 ? _localizer.Format("Folder_Skipped", _skippedFolders) : string.Empty;
+        ConfigurationText = RenderConfigurations();
     }
 }

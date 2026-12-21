@@ -14,6 +14,13 @@ namespace EdsDcfStudio.Core.Validation;
 /// </param>
 public sealed record SourceValidationOptions(bool CheckProfile = false, bool IncludeReaderDiagnostics = false)
 {
+    /// <summary>
+    /// The project configuration that judges the document, as <see cref="DocumentChecker"/>
+    /// resolved it for this one validation; <see langword="null"/> for none. It changes the
+    /// severity of the rules of the raw-text pass (EDS and DCF) and nothing else.
+    /// </summary>
+    public ProjectRules? Rules { get; init; }
+
     /// <summary>Base rules only; what the validation reported before the options existed.</summary>
     public static SourceValidationOptions BaseRules { get; } = new();
 

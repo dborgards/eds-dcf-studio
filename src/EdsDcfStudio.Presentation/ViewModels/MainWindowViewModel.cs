@@ -7,6 +7,7 @@ using EdsDcfStudio.Core.Folders;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Templates;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
 
@@ -44,6 +45,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// </summary>
     private Func<ILocalizer, string> _status = l => l["Status_Ready"];
 
+    private readonly IProjectRulesLoader? _rulesLoader;
+
     public MainWindowViewModel(
         IDeviceDocumentService documents,
         IFilePickerService filePicker,
@@ -53,7 +56,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ILocalizer localizer,
         SettingsViewModel settings,
         AboutViewModel about,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IProjectRulesLoader? rulesLoader = null)
     {
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(filePicker);
@@ -74,6 +78,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         About = about;
         _about = about;
         _time = timeProvider ?? TimeProvider.System;
+        _rulesLoader = rulesLoader;
         NewDevice = new NewDeviceViewModel(localizer, CreateFromTemplate, () => IsCreating = false);
         Palette = new CommandPaletteViewModel(localizer, () => ShowDocument ? ActiveDocument : null, PaletteCommands);
 
@@ -768,7 +773,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 {
                     SetStatus(status);
                 }
-            });
+            },
+            _rulesLoader);
         created.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(FolderSummaryViewModel.CanExport))
@@ -942,7 +948,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void Show(DeviceDocument document)
     {
-        var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions) { ValidationSettings = Settings };
+        var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions, _rulesLoader) { ValidationSettings = Settings };
         opened.RevealRequested += (_, entry) => RevealRequested?.Invoke(this, entry);
         opened.SourceRevealRequested += (sender, line) => SourceRevealRequested?.Invoke(sender, line);
         opened.PropertyChanged += (_, e) =>

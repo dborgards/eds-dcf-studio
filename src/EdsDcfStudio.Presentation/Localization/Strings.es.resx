@@ -729,4 +729,52 @@
   <data name="Palette_ValidateFolderAgain" xml:space="preserve">
     <value>Validar la carpeta de nuevo</value>
   </data>
+  <data name="Rules_FlyoutHeader" xml:space="preserve">
+    <value>Configuración del proyecto</value>
+  </data>
+  <data name="Rules_ChipTooltip" xml:space="preserve">
+    <value>Configuración del proyecto: {0}</value>
+  </data>
+  <data name="Rules_SummaryNone" xml:space="preserve">
+    <value>Esta configuración no cambia ninguna regla para este archivo.</value>
+  </data>
+  <data name="Rules_SummaryChanged" xml:space="preserve">
+    <value>Reglas cambiadas para este archivo: {0}</value>
+  </data>
+  <data name="Rules_SummaryInvalid" xml:space="preserve">
+    <value>No se pudo usar esta configuración. El archivo se comprobó sin ella.</value>
+  </data>
+  <data name="Rules_SettingOff" xml:space="preserve">
+    <value>desactivada</value>
+  </data>
+  <data name="Rules_SettingError" xml:space="preserve">
+    <value>error</value>
+  </data>
+  <data name="Rules_SettingWarning" xml:space="preserve">
+    <value>advertencia</value>
+  </data>
+  <data name="Rules_NoticeInvalid" xml:space="preserve">
+    <value>La configuración del proyecto {0} no se pudo usar y se ignoró: este archivo se comprobó sin ella. Motivo: {1}</value>
+  </data>
+  <data name="Rules_NoticeExcluded" xml:space="preserve">
+    <value>La configuración del proyecto {0} excluye este archivo, por lo que edsdcf-check no lo comprueba. Aquí se comprueba porque lo ha abierto.</value>
+  </data>
+  <data name="Rules_Scope" xml:space="preserve">
+    <value>Se vuelve a leer en cada validación. Cambia la gravedad de las reglas de la comprobación de texto de archivos EDS y DCF; los archivos XDD y XDC y los hallazgos sin código de regla no se ven afectados.</value>
+  </data>
+  <data name="Rules_ChangesHeader" xml:space="preserve">
+    <value>Reglas cambiadas</value>
+  </data>
+  <data name="Folder_FilesExcluded" xml:space="preserve">
+    <value>Excluidos</value>
+  </data>
+  <data name="Folder_ExcludedBy" xml:space="preserve">
+    <value>Excluido por la configuración del proyecto {0}; no se comprueba</value>
+  </data>
+  <data name="Folder_RulesApplied" xml:space="preserve">
+    <value>Configuración del proyecto {0} — archivos cubiertos: {1}</value>
+  </data>
+  <data name="Folder_RulesInvalid" xml:space="preserve">
+    <value>La configuración del proyecto {0} no se pudo usar y se ignoró (archivos afectados: {1}). Motivo: {2}</value>
+  </data>
 </root>

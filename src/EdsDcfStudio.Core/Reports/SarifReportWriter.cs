@@ -88,6 +88,13 @@ public static class SarifReportWriter
                 json.WriteString("deviceProfile", profile);
             }
 
+            if (report.ProjectRules.Found)
+            {
+                json.WriteStartObject("projectConfiguration");
+                WriteProjectRulesProperties(json, report.ProjectRules);
+                json.WriteEndObject();
+            }
+
             json.WriteEndObject();
 
             json.WriteEndObject();
@@ -96,6 +103,30 @@ public static class SarifReportWriter
         }
 
         return Encoding.UTF8.GetString(buffer.WrittenSpan) + "\n";
+    }
+
+    /// <summary>
+    /// Writes the members of a <c>projectConfiguration</c> property bag: <c>path</c>, <c>status</c>
+    /// (<c>applied</c> or <c>invalid</c>), <c>error</c> when invalid, whether it <c>excludesFile</c>
+    /// and the <c>ruleChanges</c> as an object of rule code to setting.
+    /// </summary>
+    internal static void WriteProjectRulesProperties(Utf8JsonWriter json, Validation.ProjectRules rules)
+    {
+        json.WriteString("path", rules.ConfigurationPath ?? string.Empty);
+        json.WriteString("status", ProjectRulesText.StatusName(rules.Status));
+        if (rules.Error is { } error)
+        {
+            json.WriteString("error", error);
+        }
+
+        json.WriteBoolean("excludesFile", rules.IsExcluded);
+        json.WriteStartObject("ruleChanges");
+        foreach (Validation.RuleChange change in rules.Changes)
+        {
+            json.WriteString(change.Code, change.SettingName);
+        }
+
+        json.WriteEndObject();
     }
 
     /// <summary>Writes the <c>tool</c> object with the rules that occur; <paramref name="extraRules"/> writes further rules after them.</summary>
