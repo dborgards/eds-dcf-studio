@@ -114,10 +114,10 @@ public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService 
     /// </summary>
     public Func<bool>? CommitOtherEditing { get; init; }
 
-    /// <summary>Whether an entry can be given a sub-object, duplicated or removed.</summary>
+    /// <summary>Whether an entry can be given a sub-object, duplicated, moved or removed.</summary>
     public Func<ObjectEntryViewModel, StructureAction, bool>? Allows { get; init; }
 
-    /// <summary>Gives an entry a sub-object, duplicates or removes it.</summary>
+    /// <summary>Gives an entry a sub-object, duplicates, moves or removes it.</summary>
     public Action<ObjectEntryViewModel, StructureAction>? Structure { get; init; }
 
     /// <summary>The object types an entry can be given; empty when its type cannot be changed.</summary>
@@ -139,8 +139,11 @@ public enum StructureAction
     /// <summary>Add a sub-object to the entry's object.</summary>
     AddSubObject,
 
-    /// <summary>Copy the object to another index.</summary>
+    /// <summary>Copy the object to another index, or the sub-object to the next free sub-index.</summary>
     Duplicate,
+
+    /// <summary>Move the object to another index, or the sub-object to another sub-index.</summary>
+    Move,
 
     /// <summary>Remove the object or the sub-object.</summary>
     Remove,
@@ -326,8 +329,11 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>Whether a sub-object can be added to the entry's object (an ARRAY or RECORD).</summary>
     public bool CanAddSubObject => _context.Allows?.Invoke(this, StructureAction.AddSubObject) == true;
 
-    /// <summary>Whether the entry can be copied to another index; objects only.</summary>
+    /// <summary>Whether the entry can be copied; sub-index 0 cannot.</summary>
     public bool CanDuplicate => _context.Allows?.Invoke(this, StructureAction.Duplicate) == true;
+
+    /// <summary>Whether the entry can be moved; the mandatory objects and sub-index 0 cannot.</summary>
+    public bool CanMove => _context.Allows?.Invoke(this, StructureAction.Move) == true;
 
     /// <summary>Whether the entry can be removed; sub-index 0 cannot on its own.</summary>
     public bool CanRemove => _context.Allows?.Invoke(this, StructureAction.Remove) == true;
@@ -340,6 +346,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     [RelayCommand]
     private void Duplicate() => _context.Structure?.Invoke(this, StructureAction.Duplicate);
+
+    [RelayCommand]
+    private void Move() => _context.Structure?.Invoke(this, StructureAction.Move);
 
     [RelayCommand]
     private void Remove() => _context.Structure?.Invoke(this, StructureAction.Remove);

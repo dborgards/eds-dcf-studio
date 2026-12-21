@@ -80,3 +80,22 @@ not read again. `SubNumber`, too, is written as stored.
 A revert after a save writes the earlier content anew, in the library's spelling
 (`DataType=0x3` where the file said `0x0003`), as for any section that has to be written again.
 Undoing before the save leaves the file byte for byte as it was (`SaveRetypingTests`).
+
+## Addendum: moving, and duplicating a sub-object
+
+- **Moving an object** to another index is its removal and the addition of a copy, as one change:
+  lists and raw sections follow the rules above, so the object goes to the end of the list of the new
+  index. A copy (`ObjectCopy`), not the same instance with another index, because the history and the
+  view models hold the instance with its old address; a revert puts exactly that one back. 1000h,
+  1001h and 1018h are not moved.
+- **Sections the library keeps as text** do not move by themselves. EdsDcfNet writes
+  `[xxxxObjectLinks]` anew from the object; an object for whose index there is any other such section,
+  or a key in that one which is not a link, is not offered for a move, because it would be left
+  behind or lost. `SaveStructureTests` notices when the library changes.
+- **What a move rewrites:** the sections appear in the library's spelling and order. Comment lines
+  inside them are lost; a comment in front of a section header stays where it is.
+- **References are not changed:** PDO mappings and object links of other objects keep the old index.
+- **Moving a sub-object** replaces it with a copy at a free sub-index of the same object (01h to FEh,
+  no unloaded section in the way). `SubNumber` stays as the file has it; sub-index 0's default value
+  follows as above. **Duplicating** one puts a copy at the next free sub-index, as adding does.
+  Neither is offered for sub-index 0, FFh or compact objects.

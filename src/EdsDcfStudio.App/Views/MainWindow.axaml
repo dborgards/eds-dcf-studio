@@ -391,7 +391,7 @@
                 </StackPanel>
               </ToggleButton>
             </Grid>
-            <!-- What a new object, sub-object or duplicate needs; a new view for every form. -->
+            <!-- What a new object, sub-object, duplicate or move needs; a new view for every form. -->
             <ContentControl DockPanel.Dock="Top" Name="StructureFormHost" Content="{Binding StructureForm}"
                             IsVisible="{Binding HasStructureForm}">
               <ContentControl.ContentTemplate>
@@ -523,6 +523,7 @@
                             <Separator IsVisible="{Binding ShowStructureActions}" />
                             <MenuItem Header="{l:Tr Action_AddSubObject}" Command="{Binding AddSubObjectCommand}" IsVisible="{Binding CanAddSubObject}" />
                             <MenuItem Header="{l:Tr Action_Duplicate}" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDuplicate}" />
+                            <MenuItem Header="{l:Tr Action_Move}" Command="{Binding MoveCommand}" IsVisible="{Binding CanMove}" />
                             <MenuItem Header="{l:Tr Action_Remove}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" />
                           </ContextMenu>
                         </Grid.ContextMenu>
@@ -569,6 +570,7 @@
                           <Separator IsVisible="{Binding ShowStructureActions}" />
                           <MenuItem Header="{l:Tr Action_AddSubObject}" Command="{Binding AddSubObjectCommand}" IsVisible="{Binding CanAddSubObject}" />
                           <MenuItem Header="{l:Tr Action_Duplicate}" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDuplicate}" />
+                          <MenuItem Header="{l:Tr Action_Move}" Command="{Binding MoveCommand}" IsVisible="{Binding CanMove}" />
                           <MenuItem Header="{l:Tr Action_Remove}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" />
                         </ContextMenu>
                       </StackPanel.ContextMenu>

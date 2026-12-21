@@ -221,6 +221,203 @@ public sealed class SaveStructureTests : IDisposable
         CanOpenFile.Eds.UpdateString(text, model).Should().Be(text);
     }
 
+    [Theory]
+    [MemberData(nameof(IniNames))]
+    public async Task A_moved_object_is_written_at_the_new_index_and_gone_from_the_old_one(string name)
+    {
+        (DeviceDocument opened, string before) = await Open(name);
+        bool hasSection = before.Contains("[1017]", StringComparison.Ordinal);
+        ObjectStructure.MoveObject(opened, 0x1017, 0x2017).Apply();
+
+        string after = await SaveAndReadBack(opened, name);
+
+        (List<string> removed, List<string> added) = Differences(before, after);
+        removed.Where(l => l.StartsWith('[')).Should().HaveCount(hasSection ? 1 : 0);
+        added.Where(l => l.StartsWith('[')).Should().Equal("[2017]");
+        (List<string> changedFrom, List<string> changedTo) = Differences(
+            WithoutSectionsOf(before, "1017"), WithoutSectionsOf(after, "2017"));
+
+        // Apart from the sections of the object, only the two lists and the stamp change.
+        changedFrom.Where(l => l.Length > 0).Should().OnlyContain(l =>
+            l.StartsWith("SupportedObjects=", StringComparison.Ordinal) || l.Contains("=0x", StringComparison.Ordinal)
+            || l.StartsWith("Modification", StringComparison.Ordinal));
+        changedTo.Where(l => l.Length > 0).Select(l => l.TrimEnd()).Should().OnlyContain(l =>
+            l == "SupportedObjects=2" || l == "1=0x6000" || l == "2=0x6040" || l == "2=0x2017" || l == DateLine || l == TimeLine);
+        added.Select(l => l.TrimEnd()).Should().Contain(["SupportedObjects=2", "2=0x2017", DateLine, TimeLine]);
+    }
+
+    [Theory]
+    [InlineData("lf.eds")]
+    [InlineData("lf.dcf")]
+    public async Task A_moved_object_with_sub_objects_takes_its_sections_along_and_leaves_every_other_line(string name)
+    {
+        (DeviceDocument opened, string before) = await OpenText(name, await TextWithRecord(name));
+        ObjectStructure.MoveObject(opened, 0x2100, 0x6100).Apply();
+
+        string after = await SaveAndReadBack(opened, name);
+
+        // Apart from the sections of the object, only the list lines and the stamp change.
+        (List<string> removed, List<string> added) = Differences(WithoutSectionsOf(before, "2100"), WithoutSectionsOf(after, "6100"));
+        removed.Where(l => l.Length > 0).Should().BeEquivalentTo(
+            "SupportedObjects=3", "SupportedObjects=2", "2=0x2100",
+            Stamp(before, "ModificationDate="), Stamp(before, "ModificationTime="));
+        added.Where(l => l.Length > 0).Should().BeEquivalentTo("SupportedObjects=4", "4=0x6100", "SupportedObjects=1", DateLine, TimeLine);
+        after.Should().NotContain("[2100");
+        SplitLines(after).Where(l => l.StartsWith("[61", StringComparison.Ordinal))
+            .Should().Equal("[6100]", "[6100sub0]", "[6100sub1]", "[6100sub2]", "[6100ObjectLinks]");
+        SplitLines(after).Should().Contain(["VendorKey=kept", "Unknown=2", "1=0x1017"]);
+        CanOpenObject moved = (await _service.OpenAsync(opened.FilePath!, TestContext.Current.CancellationToken)).ObjectDictionary.Objects[0x6100];
+        moved.ObjectLinks.Should().Equal((ushort)0x1017);
+        moved.SubObjects.Keys.Should().BeEquivalentTo([(byte)0, (byte)1, (byte)2]);
+    }
+
+    [Theory]
+    [InlineData("compact.eds", false)]
+    [InlineData("compact.dcf", true)]
+    public async Task A_moved_compact_object_keeps_what_its_extra_sections_say(string name, bool isConfiguration)
+    {
+        (DeviceDocument opened, _) = await OpenText(name, await TextWithCompact(isConfiguration));
+        ObjectStructure.MoveObject(opened, 0x2100, 0x2101).Apply();
+
+        string after = await SaveAndReadBack(opened, name);
+
+        after.Should().Contain("[2101]").And.Contain("[2101Name]").And.NotContain("2100");
+        CanOpenObject moved = (await _service.OpenAsync(opened.FilePath!, TestContext.Current.CancellationToken)).ObjectDictionary.Objects[0x2101];
+        moved.SubObjects[1].ParameterName.Should().Be("first");
+        if (isConfiguration)
+        {
+            moved.SubObjects[2].ParameterValue.Should().Be("42");
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(IniNames))]
+    public async Task A_moved_sub_object_changes_its_section_and_sub_index_0_only(string name)
+    {
+        (DeviceDocument opened, string before) = await Open(name);
+        ObjectStructure.MoveSubObject(opened, opened.ObjectDictionary.Objects[0x1018], 2, 0xFE).Apply();
+
+        (List<string> removed, List<string> added) = Differences(before, await SaveAndReadBack(opened, name));
+
+        removed.Where(l => l.StartsWith('[')).Should().ContainSingle().Which.Should().BeEquivalentTo("[1018sub2]");
+        added.Where(l => l.StartsWith('[')).Should().ContainSingle().Which.Should().BeEquivalentTo("[1018subFE]");
+        removed.Where(l => l.Length > 0 && !l.StartsWith('[')).Should().OnlyContain(l =>
+            SectionLines(before, "1018sub2").Contains(l) || l.StartsWith("DefaultValue=", StringComparison.Ordinal) || l.StartsWith("Modification", StringComparison.Ordinal));
+        added.Select(l => l.TrimEnd()).Should().Contain("DefaultValue=254").And.NotContain(l => l.StartsWith("SubNumber", StringComparison.Ordinal));
+        (await _service.OpenAsync(opened.FilePath!, TestContext.Current.CancellationToken))
+            .ObjectDictionary.Objects[0x1018].SubObjects.Keys.Should().BeEquivalentTo([(byte)0, (byte)1, (byte)0xFE]);
+    }
+
+    [Theory]
+    [MemberData(nameof(IniNames))]
+    public async Task A_duplicated_sub_object_adds_its_section_and_changes_the_counts(string name)
+    {
+        (DeviceDocument opened, string before) = await Open(name);
+        ObjectStructure.DuplicateSubObject(opened, opened.ObjectDictionary.Objects[0x1018], 1).Apply();
+
+        (List<string> removed, List<string> added) = Differences(before, await SaveAndReadBack(opened, name));
+
+        removed.Where(l => l.Length > 0).Select(l => l.Split('=')[0]).Should().BeEquivalentTo(
+            "SubNumber", "DefaultValue", "ModificationDate", "ModificationTime");
+        added.Where(l => l.StartsWith('[')).Should().ContainSingle().Which.Should().BeEquivalentTo("[1018sub3]");
+        added.Select(l => l.TrimEnd()).Should().Contain(["SubNumber=4", "DefaultValue=3", DateLine, TimeLine]);
+        CanOpenObject identity = (await _service.OpenAsync(opened.FilePath!, TestContext.Current.CancellationToken)).ObjectDictionary.Objects[0x1018];
+        identity.SubObjects[3].ParameterName.Should().Be(identity.SubObjects[1].ParameterName);
+        identity.SubObjects[3].DefaultValue.Should().Be(identity.SubObjects[1].DefaultValue);
+    }
+
+    [Theory]
+    [MemberData(nameof(IniNames))]
+    public async Task Taking_a_move_or_a_duplicate_of_a_sub_object_back_saves_nothing(string name)
+    {
+        (DeviceDocument opened, _) = await Open(name);
+        byte[] before = await File.ReadAllBytesAsync(opened.FilePath!, TestContext.Current.CancellationToken);
+        CanOpenObject identity = opened.ObjectDictionary.Objects[0x1018];
+        List<StructureChange> changes = [];
+        foreach (Func<StructureChange> make in new Func<StructureChange>[]
+        {
+            () => ObjectStructure.MoveObject(opened, 0x1017, 0x2017),
+            () => ObjectStructure.MoveSubObject(opened, identity, 1, 7),
+            () => ObjectStructure.DuplicateSubObject(opened, identity, 2),
+        })
+        {
+            StructureChange change = make();
+            change.Apply();
+            changes.Add(change);
+        }
+
+        foreach (StructureChange change in Enumerable.Reverse(changes))
+        {
+            change.Revert();
+        }
+
+        await _service.SaveAsync(opened, opened.FilePath!, TestContext.Current.CancellationToken);
+
+        (await File.ReadAllBytesAsync(opened.FilePath!, TestContext.Current.CancellationToken)).Should().Equal(before);
+    }
+
+    // The two library behaviours behind ObjectStructure.CanMoveObject. When one of these fails,
+    // more objects can be allowed to move.
+    [Fact]
+    public void EdsDcfNet_leaves_the_sections_it_keeps_as_text_behind_when_an_object_gets_another_index()
+    {
+        string text = Lf() + "\n[2000Name]\nNrOfEntries=0\n";
+        ElectronicDataSheet model = CanOpenFile.Eds.ReadString(text);
+        CanOpenObject original = model.ObjectDictionary.Objects[0x2000];
+        model.ObjectDictionary.Objects.Remove(0x2000);
+        model.ObjectDictionary.Objects.Add(0x2001, ObjectCopy.To(original, 0x2001));
+        model.ObjectDictionary.ManufacturerObjects[0] = 0x2001;
+
+        CanOpenFile.Eds.UpdateString(text, model).Should().Contain("[2001]").And.Contain("[2000Name]");
+    }
+
+    [Fact]
+    public void EdsDcfNet_drops_an_unknown_key_of_an_ObjectLinks_section_it_writes_anew()
+    {
+        string text = Lf().Replace("[2000]\n", "[2000ObjectLinks]\nObjectLinks=1\n1=0x1017\nVendor=x\n\n[2000]\n", StringComparison.Ordinal);
+        ElectronicDataSheet model = CanOpenFile.Eds.ReadString(text);
+        CanOpenObject original = model.ObjectDictionary.Objects[0x2000];
+        model.ObjectDictionary.Objects.Remove(0x2000);
+        model.ObjectDictionary.Objects.Add(0x2001, ObjectCopy.To(original, 0x2001));
+        model.ObjectDictionary.ManufacturerObjects[0] = 0x2001;
+        model.AdditionalSections.Remove("2000ObjectLinks");
+
+        CanOpenFile.Eds.UpdateString(text, model).Should().Contain("[2001ObjectLinks]").And.NotContain("Vendor=x");
+    }
+
+    // A moved section is a removed and a new one to the library. What the model holds goes with it,
+    // comments are not part of the model.
+    [Fact]
+    public async Task EdsDcfNet_writes_a_moved_section_anew_without_the_comment_lines_inside_it()
+    {
+        (DeviceDocument opened, _) = await OpenText("comment.eds", Lf().Replace(
+            "[2000]\n", "; in front\n[2000]\n; inside\n", StringComparison.Ordinal));
+        ObjectStructure.MoveObject(opened, 0x2000, 0x2001).Apply();
+
+        (await SaveAndReadBack(opened, "comment.eds")).Should().Contain("; in front").And.NotContain("; inside");
+    }
+
+    // A RECORD with keys the studio does not know and object links, as sections of lf.eds or lf.dcf.
+    private const string Record =
+        "[2100]\nParameterName=Pair\nObjectType=0x9\nSubNumber=3\nVendorKey=kept\n\n"
+        + "[2100sub0]\nParameterName=Count\nObjectType=0x7\nDataType=0x0005\nAccessType=ro\nDefaultValue=2\nPDOMapping=0\n\n"
+        + "[2100sub1]\nParameterName=Left\nObjectType=0x7\nDataType=0x0007\nAccessType=rw\nPDOMapping=0\n\n"
+        + "[2100sub2]\nParameterName=Right\nObjectType=0x7\nDataType=0x0007\nAccessType=rw\nPDOMapping=0\nUnknown=2\n\n"
+        + "[2100ObjectLinks]\nObjectLinks=1\n1=0x1017\n";
+
+    private static async Task<string> TextWithRecord(string name)
+        => (await File.ReadAllTextAsync(RoundTripCorpus.Get(name).Path, TestContext.Current.CancellationToken))
+            .Replace("SupportedObjects=1\n1=0x2000", "SupportedObjects=2\n1=0x2000\n2=0x2100", StringComparison.Ordinal)
+            + "\n" + Record;
+
+    private static async Task<string> TextWithCompact(bool isConfiguration)
+        => (await File.ReadAllTextAsync(
+                RoundTripCorpus.Get(isConfiguration ? "lf.dcf" : "lf.eds").Path, TestContext.Current.CancellationToken))
+            .Replace("SupportedObjects=1\n1=0x2000", "SupportedObjects=2\n1=0x2000\n2=0x2100", StringComparison.Ordinal)
+            + "\n[2100]\nParameterName=Compact\nObjectType=0x8\nDataType=0x0007\nAccessType=rw\nPDOMapping=0\nCompactSubObj=2\n"
+            + "\n[2100Name]\nNrOfEntries=1\n1=first\n"
+            + (isConfiguration ? "\n[2100Value]\nNrOfEntries=1\n2=42\n" : string.Empty);
+
     private static string Lf() => File.ReadAllText(RoundTripCorpus.Get("lf.eds").Path);
 
     private async Task<(DeviceDocument Document, string Text)> Open(string name)
@@ -278,6 +475,21 @@ public sealed class SaveStructureTests : IDisposable
         }
 
         return lines;
+    }
+
+    // The text without the sections of one object: what a move must leave as it was.
+    private static string WithoutSectionsOf(string text, string index)
+    {
+        bool inside = false;
+        return string.Concat(SplitKeepingEndings(text).Where(line =>
+        {
+            if (line.TrimStart().StartsWith('['))
+            {
+                inside = line.TrimStart().StartsWith("[" + index, StringComparison.OrdinalIgnoreCase);
+            }
+
+            return !inside;
+        }));
     }
 
     private static string Stamp(string text, string key) => SplitLines(text).Single(l => l.StartsWith(key, StringComparison.Ordinal));

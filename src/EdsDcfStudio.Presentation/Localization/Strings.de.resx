@@ -896,6 +896,9 @@
   <data name="Action_Duplicate" xml:space="preserve">
     <value>Duplizieren…</value>
   </data>
+  <data name="Action_Move" xml:space="preserve">
+    <value>Verschieben…</value>
+  </data>
   <data name="Action_Remove" xml:space="preserve">
     <value>Entfernen</value>
   </data>
@@ -932,6 +935,33 @@
   <data name="Form_Error_IndexInFile" xml:space="preserve">
     <value>Die Datei enthält zu diesem Index Abschnitte, die in keiner Objektliste stehen. Ein Objekt an dieser Stelle würde sie überschreiben.</value>
   </data>
+  <data name="Form_Move" xml:space="preserve">
+    <value>{0} verschieben</value>
+  </data>
+  <data name="Form_MoveSubObject" xml:space="preserve">
+    <value>Subobjekt {0} verschieben</value>
+  </data>
+  <data name="Form_MoveButton" xml:space="preserve">
+    <value>Verschieben</value>
+  </data>
+  <data name="Form_SubIndex" xml:space="preserve">
+    <value>Neuer Subindex</value>
+  </data>
+  <data name="Form_SubIndexPlaceholder" xml:space="preserve">
+    <value>Hexadezimal, 01 bis FE</value>
+  </data>
+  <data name="Form_Error_NotASubIndex" xml:space="preserve">
+    <value>Geben Sie einen hexadezimalen Subindex ein, zum Beispiel 01 oder 0x01.</value>
+  </data>
+  <data name="Form_Error_SubIndexRange" xml:space="preserve">
+    <value>Der Subindex muss zwischen 0x01 und 0xFE liegen.</value>
+  </data>
+  <data name="Form_Error_SubIndexExists" xml:space="preserve">
+    <value>An diesem Subindex gibt es bereits ein Subobjekt.</value>
+  </data>
+  <data name="Form_Error_SubIndexInFile" xml:space="preserve">
+    <value>Die Datei enthält zu diesem Subindex einen Abschnitt, der nicht als Subobjekt gelesen wurde. Ein Subobjekt an dieser Stelle würde ihn überschreiben.</value>
+  </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>Objekt {0} hinzufügen</value>
   </data>
@@ -940,6 +970,15 @@
   </data>
   <data name="Edit_Duplicate" xml:space="preserve">
     <value>{0} nach {1} duplizieren</value>
+  </data>
+  <data name="Edit_MoveObject" xml:space="preserve">
+    <value>{0} nach {1} verschieben</value>
+  </data>
+  <data name="Edit_MoveSubObject" xml:space="preserve">
+    <value>Subobjekt {0} nach {1} verschieben</value>
+  </data>
+  <data name="Edit_DuplicateSubObject" xml:space="preserve">
+    <value>Subobjekt {0} nach {1} duplizieren</value>
   </data>
   <data name="Edit_RemoveObject" xml:space="preserve">
     <value>Objekt {0} entfernen</value>

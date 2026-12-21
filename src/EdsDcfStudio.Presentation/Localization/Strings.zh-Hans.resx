@@ -896,6 +896,9 @@
   <data name="Action_Duplicate" xml:space="preserve">
     <value>复制对象…</value>
   </data>
+  <data name="Action_Move" xml:space="preserve">
+    <value>移动…</value>
+  </data>
   <data name="Action_Remove" xml:space="preserve">
     <value>删除</value>
   </data>
@@ -932,6 +935,33 @@
   <data name="Form_Error_IndexInFile" xml:space="preserve">
     <value>文件中有该索引的节，但任何对象列表都未列出它们。在此添加对象会覆盖这些节。</value>
   </data>
+  <data name="Form_Move" xml:space="preserve">
+    <value>移动 {0}</value>
+  </data>
+  <data name="Form_MoveSubObject" xml:space="preserve">
+    <value>移动子对象 {0}</value>
+  </data>
+  <data name="Form_MoveButton" xml:space="preserve">
+    <value>移动</value>
+  </data>
+  <data name="Form_SubIndex" xml:space="preserve">
+    <value>新子索引</value>
+  </data>
+  <data name="Form_SubIndexPlaceholder" xml:space="preserve">
+    <value>十六进制，01 到 FE</value>
+  </data>
+  <data name="Form_Error_NotASubIndex" xml:space="preserve">
+    <value>请输入十六进制子索引，例如 01 或 0x01。</value>
+  </data>
+  <data name="Form_Error_SubIndexRange" xml:space="preserve">
+    <value>子索引必须在 0x01 到 0xFE 之间。</value>
+  </data>
+  <data name="Form_Error_SubIndexExists" xml:space="preserve">
+    <value>该子索引处已有子对象。</value>
+  </data>
+  <data name="Form_Error_SubIndexInFile" xml:space="preserve">
+    <value>文件中有该子索引的节，但未作为子对象读取。在此放置子对象会覆盖该节。</value>
+  </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>添加对象 {0}</value>
   </data>
@@ -940,6 +970,15 @@
   </data>
   <data name="Edit_Duplicate" xml:space="preserve">
     <value>将 {0} 复制到 {1}</value>
+  </data>
+  <data name="Edit_MoveObject" xml:space="preserve">
+    <value>将 {0} 移动到 {1}</value>
+  </data>
+  <data name="Edit_MoveSubObject" xml:space="preserve">
+    <value>将子对象 {0} 移动到 {1}</value>
+  </data>
+  <data name="Edit_DuplicateSubObject" xml:space="preserve">
+    <value>将子对象 {0} 复制到 {1}</value>
   </data>
   <data name="Edit_RemoveObject" xml:space="preserve">
     <value>删除对象 {0}</value>

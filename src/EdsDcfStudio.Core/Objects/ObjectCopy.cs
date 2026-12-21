@@ -2,7 +2,7 @@ using EdsDcfNet.Models;
 
 namespace EdsDcfStudio.Core.Objects;
 
-/// <summary>Copies an object of the dictionary, with everything it says, to another index.</summary>
+/// <summary>Copies objects and sub-objects, with everything they say, to another index or sub-index.</summary>
 /// <remarks>
 /// EdsDcfNet has no public copy. A test compares every public property, so that one a new library
 /// version adds cannot be forgotten.
@@ -51,17 +51,20 @@ public static class ObjectCopy
 
         foreach ((byte subIndex, CanOpenSubObject sub) in source.SubObjects)
         {
-            copy.SubObjects.Add(subIndex, Copy(sub));
+            copy.SubObjects.Add(subIndex, To(sub, subIndex));
         }
 
         return copy;
     }
 
-    private static CanOpenSubObject Copy(CanOpenSubObject source)
+    /// <summary>A copy of <paramref name="source"/> with the given sub-index.</summary>
+    public static CanOpenSubObject To(CanOpenSubObject source, byte subIndex)
     {
+        ArgumentNullException.ThrowIfNull(source);
+
         var copy = new CanOpenSubObject
         {
-            SubIndex = source.SubIndex,
+            SubIndex = subIndex,
             ParameterName = source.ParameterName,
             ObjectType = source.ObjectType,
             DataType = source.DataType,

@@ -1167,6 +1167,9 @@
     <value>Duplicate…</value>
     <comment>Command: copy the selected object to another index; opens a form.</comment>
   </data>
+  <data name="Action_Move" xml:space="preserve">
+    <value>Move…</value>
+  </data>
   <data name="Action_Remove" xml:space="preserve">
     <value>Remove</value>
     <comment>Command: remove the selected object or sub-object.</comment>
@@ -1215,6 +1218,33 @@
     <value>The file has sections for this index that no object list names. An object here would overwrite them.</value>
     <comment>Message in the form when the file holds sections of the index outside the object lists.</comment>
   </data>
+  <data name="Form_Move" xml:space="preserve">
+    <value>Move {0}</value>
+  </data>
+  <data name="Form_MoveSubObject" xml:space="preserve">
+    <value>Move sub-object {0}</value>
+  </data>
+  <data name="Form_MoveButton" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="Form_SubIndex" xml:space="preserve">
+    <value>New sub-index</value>
+  </data>
+  <data name="Form_SubIndexPlaceholder" xml:space="preserve">
+    <value>Hexadecimal, 01 to FE</value>
+  </data>
+  <data name="Form_Error_NotASubIndex" xml:space="preserve">
+    <value>Enter a hexadecimal sub-index, for example 01 or 0x01.</value>
+  </data>
+  <data name="Form_Error_SubIndexRange" xml:space="preserve">
+    <value>The sub-index must be from 0x01 to 0xFE.</value>
+  </data>
+  <data name="Form_Error_SubIndexExists" xml:space="preserve">
+    <value>There is a sub-object at this sub-index already.</value>
+  </data>
+  <data name="Form_Error_SubIndexInFile" xml:space="preserve">
+    <value>The file has a section for this sub-index that was not read as a sub-object. A sub-object here would overwrite it.</value>
+  </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>Add object {0}</value>
     <comment>Description of one edit in the undo history. {0} = index, e.g. 0x2000.</comment>
@@ -1226,6 +1256,15 @@
   <data name="Edit_Duplicate" xml:space="preserve">
     <value>Duplicate {0} to {1}</value>
     <comment>Description of one edit in the undo history. {0} = index of the object copied, {1} = index of the copy.</comment>
+  </data>
+  <data name="Edit_MoveObject" xml:space="preserve">
+    <value>Move {0} to {1}</value>
+  </data>
+  <data name="Edit_MoveSubObject" xml:space="preserve">
+    <value>Move sub-object {0} to {1}</value>
+  </data>
+  <data name="Edit_DuplicateSubObject" xml:space="preserve">
+    <value>Duplicate sub-object {0} to {1}</value>
   </data>
   <data name="Edit_RemoveObject" xml:space="preserve">
     <value>Remove object {0}</value>

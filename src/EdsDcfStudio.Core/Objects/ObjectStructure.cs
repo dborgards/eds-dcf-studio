@@ -7,8 +7,8 @@ using EdsDcfStudio.Core.Documents;
 namespace EdsDcfStudio.Core.Objects;
 
 /// <summary>
-/// Adds and removes objects and sub-objects in the object dictionary of a document, keeping what
-/// follows from it up to date: the object lists (<c>[MandatoryObjects]</c>,
+/// Adds, moves, duplicates and removes objects and sub-objects in the object dictionary of a
+/// document, keeping what follows from it up to date: the object lists (<c>[MandatoryObjects]</c>,
 /// <c>[OptionalObjects]</c>, <c>[ManufacturerObjects]</c>), <c>SubNumber</c> and the default value
 /// of sub-index 0. EdsDcfNet derives none of these
 /// (docs/decisions/0017-object-lists-and-structure-changes.md).
@@ -177,6 +177,133 @@ public static class ObjectStructure
     }
 
     /// <summary>
+    /// Whether the object can be moved to another index: not one of the mandatory objects 1000h,
+    /// 1001h and 1018h, and without sections of the file that would not go with it. The library
+    /// writes the sections of the object anew under the new index, and of those it keeps as raw text
+    /// only <c>[xxxxObjectLinks]</c> with nothing but the links
+    /// (docs/decisions/0017-object-lists-and-structure-changes.md).
+    /// </summary>
+    public static bool CanMoveObject(DeviceDocument document, ushort index)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return !MandatoryIndexes.Contains(index)
+            && document.ObjectDictionary.Objects.TryGetValue(index, out CanOpenObject? moved)
+            && SectionsOf(document).Where(s => BelongsTo(s.Key, index)).All(s => IsWrittenFromObject(s.Key, s.Value, moved));
+    }
+
+    /// <summary>
+    /// Moves the object at <paramref name="index"/> with everything it says to
+    /// <paramref name="newIndex"/>: it leaves the dictionary, the lists and the sections of the file
+    /// as <see cref="RemoveObject"/> does, and a copy is added as <see cref="AddObject"/> does.
+    /// References to the old index (PDO mappings, object links) are not changed.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The object cannot be moved; see <see cref="CanMoveObject"/>.</exception>
+    /// <exception cref="ArgumentException">The new index is taken, by an object or by sections of the file, or below 1000h.</exception>
+    public static StructureChange MoveObject(DeviceDocument document, ushort index, ushort newIndex)
+    {
+        if (!CanMoveObject(document, index))
+        {
+            throw new InvalidOperationException($"Object {ObjectDescriptions.Index(index)} cannot be moved.");
+        }
+
+        if (newIndex < LowestIndex || SectionsOf(document).Keys.Any(s => BelongsTo(s, newIndex)))
+        {
+            throw new ArgumentException($"Index {ObjectDescriptions.Index(newIndex)} cannot be used.", nameof(newIndex));
+        }
+
+        // A copy, not the same instance with another index: whoever holds the object, or an entry
+        // made for it, keeps one with the old address for the time after a revert.
+        CanOpenObject moved = ObjectCopy.To(document.ObjectDictionary.Objects[index], newIndex);
+        StructureChange add = AddObject(document, moved);
+        StructureChange remove = RemoveObject(document, index);
+        return new StructureChange(
+            newIndex,
+            null,
+            () =>
+            {
+                remove.Apply();
+                add.Apply();
+            },
+            () =>
+            {
+                add.Revert();
+                remove.Revert();
+            });
+    }
+
+    /// <summary>
+    /// Whether the sub-object can be moved to another sub-index of its object: not sub-index 0 or
+    /// FFh, not in the compact form, and there is a free sub-index.
+    /// </summary>
+    public static bool CanMoveSubObject(DeviceDocument document, CanOpenObject target, byte subIndex)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return IsMovableSubObject(target, subIndex) && NextFreeSubIndex(document, target) is not null;
+    }
+
+    /// <summary>
+    /// Moves a sub-object to another, free sub-index of its object. <c>SubNumber</c> stays, as the
+    /// count does; sub-index 0 follows the highest sub-index.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The sub-object cannot be moved; see <see cref="CanMoveSubObject"/>.</exception>
+    /// <exception cref="ArgumentException">The new sub-index is not in 01h … FEh or not free.</exception>
+    public static StructureChange MoveSubObject(DeviceDocument document, CanOpenObject target, byte subIndex, byte newSubIndex)
+    {
+        if (!CanMoveSubObject(document, target, subIndex))
+        {
+            throw new InvalidOperationException($"Sub-index {subIndex} of {ObjectDescriptions.Index(target.Index)} cannot be moved.");
+        }
+
+        if (newSubIndex is 0 or > HighestSubIndex
+            || target.SubObjects.ContainsKey(newSubIndex)
+            || UnloadedSubIndexes(document, target.Index).Contains(newSubIndex))
+        {
+            throw new ArgumentException($"Sub-index {newSubIndex} of {ObjectDescriptions.Index(target.Index)} cannot be used.", nameof(newSubIndex));
+        }
+
+        CanOpenSubObject original = target.SubObjects[subIndex];
+        CanOpenSubObject moved = ObjectCopy.To(original, newSubIndex);
+        return SubObjectChange(
+            target,
+            newSubIndex,
+            () =>
+            {
+                target.SubObjects.Remove(subIndex);
+                target.SubObjects.Add(newSubIndex, moved);
+            },
+            () =>
+            {
+                target.SubObjects.Remove(newSubIndex);
+                target.SubObjects.Add(subIndex, original);
+            },
+            recount: false);
+    }
+
+    /// <summary>
+    /// Whether the sub-object can be copied to another sub-index: not sub-index 0 or FFh, and the
+    /// object takes another sub-object (<see cref="CanAddSubObject"/>).
+    /// </summary>
+    public static bool CanDuplicateSubObject(DeviceDocument document, CanOpenObject target, byte subIndex)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return IsMovableSubObject(target, subIndex) && CanAddSubObject(document, target);
+    }
+
+    /// <summary>Puts a copy of the sub-object, with the same name and attributes, at the next free sub-index.</summary>
+    /// <exception cref="InvalidOperationException">The sub-object cannot be duplicated; see <see cref="CanDuplicateSubObject"/>.</exception>
+    public static StructureChange DuplicateSubObject(DeviceDocument document, CanOpenObject target, byte subIndex)
+    {
+        if (!CanDuplicateSubObject(document, target, subIndex))
+        {
+            throw new InvalidOperationException($"Sub-index {subIndex} of {ObjectDescriptions.Index(target.Index)} cannot be duplicated.");
+        }
+
+        byte free = NextFreeSubIndex(document, target)!.Value;
+        CanOpenSubObject copy = ObjectCopy.To(target.SubObjects[subIndex], free);
+        return SubObjectChange(target, free, () => target.SubObjects.Add(free, copy), () => target.SubObjects.Remove(free));
+    }
+
+    /// <summary>
     /// Whether sub-objects can be added to the object: an ARRAY or RECORD that is not stored in the
     /// compact form and has a free sub-index.
     /// </summary>
@@ -213,13 +340,7 @@ public static class ObjectStructure
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(target);
-        // A section the reader did not load (above SubNumber) is in the way as much as a sub-object,
-        // however its number is written: [1018sub1], [1018sub01], [1018SUB0a].
-        string prefix = string.Create(CultureInfo.InvariantCulture, $"{target.Index:X}sub");
-        HashSet<int> unloaded = [.. SectionsOf(document).Keys
-            .Where(section => section.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-            .Select(section => int.TryParse(section.AsSpan(prefix.Length), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int number) ? number : -1)];
-
+        HashSet<int> unloaded = UnloadedSubIndexes(document, target.Index);
         for (int i = 1; i <= HighestSubIndex; i++)
         {
             if (!target.SubObjects.ContainsKey((byte)i) && !unloaded.Contains(i))
@@ -229,6 +350,17 @@ public static class ObjectStructure
         }
 
         return null;
+    }
+
+    // The sub-indices that only the text of the file uses. A section the reader did not load is in
+    // the way as much as a sub-object, however its number is written: [1018sub1], [1018sub01],
+    // [1018SUB0a].
+    internal static HashSet<int> UnloadedSubIndexes(DeviceDocument document, ushort index)
+    {
+        string prefix = string.Create(CultureInfo.InvariantCulture, $"{index:X}sub");
+        return [.. SectionsOf(document).Keys
+            .Where(section => section.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            .Select(section => int.TryParse(section.AsSpan(prefix.Length), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int number) ? number : -1)];
     }
 
     /// <summary>
@@ -288,8 +420,20 @@ public static class ObjectStructure
         return SubObjectChange(target, subIndex, () => target.SubObjects.Remove(subIndex), () => target.SubObjects.Add(subIndex, removed));
     }
 
+    private static bool IsMovableSubObject(CanOpenObject target, byte subIndex)
+        => subIndex is not (0 or 0xFF) && !IsCompact(target) && target.SubObjects.ContainsKey(subIndex);
+
+    // Whether the writer makes the whole section up again from the object: an ObjectLinks section
+    // that says nothing but the object's links.
+    private static bool IsWrittenFromObject(string section, Dictionary<string, string> values, CanOpenObject owner)
+        => section.Equals(string.Create(CultureInfo.InvariantCulture, $"{owner.Index:X}ObjectLinks"), StringComparison.OrdinalIgnoreCase)
+            && values.Keys.All(key => key.Equals("ObjectLinks", StringComparison.OrdinalIgnoreCase)
+                || (int.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out int number)
+                    && number >= 1 && number <= owner.ObjectLinks.Count));
+
     // Around a change of the sub-objects: SubNumber counts them, and sub-index 0 names the highest one.
-    private static StructureChange SubObjectChange(CanOpenObject target, byte subIndex, Action change, Action undo)
+    // A move leaves SubNumber as the file has it, since the count stays.
+    private static StructureChange SubObjectChange(CanOpenObject target, byte subIndex, Action change, Action undo, bool recount = true)
     {
         byte? subNumber = null;
         CanOpenSubObject? zero = null;
@@ -307,7 +451,7 @@ public static class ObjectStructure
                 change();
 
                 // FFh is not counted (CiA 306).
-                if (subNumber is not null)
+                if (recount && subNumber is not null)
                 {
                     target.SubNumber = (byte)target.SubObjects.Keys.Count(k => k != 0xFF);
                 }

@@ -2,7 +2,7 @@ namespace EdsDcfStudio.Core.Objects;
 
 /// <summary>
 /// A change to the structure of an object dictionary that can be made and taken back exactly: an
-/// object or a sub-object added or removed, with everything that follows from it.
+/// object or a sub-object added, moved or removed, with everything that follows from it.
 /// </summary>
 /// <remarks>
 /// <see cref="Apply"/> and <see cref="Revert"/> are called alternately, starting with
@@ -22,10 +22,10 @@ public sealed class StructureChange
         _revert = revert;
     }
 
-    /// <summary>The index of the object that is added, removed or changed.</summary>
+    /// <summary>The index of the object that is added, removed or changed; for a move the new one.</summary>
     public ushort Index { get; }
 
-    /// <summary>The sub-index that is added or removed; <see langword="null"/> when a whole object is.</summary>
+    /// <summary>The sub-index that is added, removed or moved to; <see langword="null"/> when a whole object is.</summary>
     public byte? SubIndex { get; }
 
     /// <summary>Makes the change.</summary>
