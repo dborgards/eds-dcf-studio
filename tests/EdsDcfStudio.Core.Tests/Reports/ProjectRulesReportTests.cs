@@ -64,7 +64,9 @@ public sealed class ProjectRulesReportTests
 
         string text = ReportFormats.Render(report, format);
 
-        text.Should().Contain("Project configuration").And.Contain(ConfigPath.Replace("&", "&amp;")).And.Contain("applied, 2 rules changed for this file");
+        // Each writer escapes the path its own way; on Windows the Markdown writer doubles every backslash.
+        string path = format == ReportFormat.Markdown ? MarkdownReportWriter.Escape(ConfigPath) : System.Net.WebUtility.HtmlEncode(ConfigPath);
+        text.Should().Contain("Project configuration").And.Contain(path).And.Contain("applied, 2 rules changed for this file");
         text.Should().Contain("INI003=error, VAL005=none");
     }
 
