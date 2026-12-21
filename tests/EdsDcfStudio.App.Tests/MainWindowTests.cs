@@ -1180,4 +1180,62 @@ public sealed class MainWindowTests : IDisposable
         window.FindControl<TextBlock>("SourcePreviewNote")!.IsEffectivelyVisible.Should().BeTrue();
         window.FindControl<ListBox>("SourceLines")!.ItemCount.Should().BeGreaterThan(20);
     }
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Dragging_the_edge_of_the_inspector_resizes_it_and_leaves_no_gap(bool table)
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.IsTableView = table;
+        Dispatcher.UIThread.RunJobs();
+        Border inspector = window.FindControl<Border>("Inspector")!;
+        Control splitter = window.FindControl<Control>("InspectorSplitter")!;
+        Control centre = table ? window.FindControl<Border>("ObjectDictionary")! : window.FindControl<ScrollViewer>("DeviceSummary")!;
+
+        foreach (double by in new[] { 90d, -150d, 5000d, -5000d })
+        {
+            double before = inspector.Bounds.Width;
+            Point at = splitter.TranslatePoint(new Point(2, 100), window)!.Value;
+            window.MouseDown(at, MouseButton.Left);
+            window.MouseMove(new Point(at.X + by, at.Y));
+            window.MouseUp(new Point(at.X + by, at.Y), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            (by > 0 ? before - inspector.Bounds.Width : inspector.Bounds.Width - before).Should().BeGreaterThan(0, "the inspector follows the pointer");
+            inspector.Bounds.Width.Should().BeGreaterThanOrEqualTo(260);
+            Point right = centre.TranslatePoint(new Point(centre.Bounds.Width, 0), window)!.Value;
+            Point left = inspector.TranslatePoint(new Point(0, 0), window)!.Value;
+            (left.X - right.X).Should().BeInRange(0, 9, "only the splitters are between the centre and the inspector");
+            centre.Bounds.Width.Should().BeGreaterThanOrEqualTo(300);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task The_inspector_leaves_room_for_the_table_and_the_source_beside_it()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.IsTableView = true;
+        document.ShowSource = true;
+        Dispatcher.UIThread.RunJobs();
+        Border inspector = window.FindControl<Border>("Inspector")!;
+        Border splitter = window.FindControl<Border>("InspectorSplitter")!;
+        Border pane = window.FindControl<Border>("SourcePane")!;
+        Border table = window.FindControl<Border>("ObjectDictionary")!;
+
+        Point at = splitter.TranslatePoint(new Point(2, 100), window)!.Value;
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseMove(new Point(at.X - 5000, at.Y));
+        window.MouseUp(new Point(at.X - 5000, at.Y), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        table.Bounds.Width.Should().BeGreaterThanOrEqualTo(320);
+        pane.Bounds.Width.Should().BeGreaterThanOrEqualTo(220);
+        Point right = inspector.TranslatePoint(new Point(inspector.Bounds.Width, 0), window)!.Value;
+        right.X.Should().BeLessThanOrEqualTo(window.ClientSize.Width, "the inspector stays inside the window");
+    }
+
 }

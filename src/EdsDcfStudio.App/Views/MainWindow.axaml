@@ -914,7 +914,12 @@
           </DockPanel>
         </Border>
 
-        <GridSplitter Grid.Column="5" Grid.RowSpan="2" Width="4" Background="Transparent" ResizeDirection="Columns" />
+        <!-- Not a GridSplitter: that one resizes both of its neighbours, and the one on the left is
+             the source column, which has no width while the source is hidden. -->
+        <Border Grid.Column="5" Grid.RowSpan="2" Name="InspectorSplitter" Width="4" Background="Transparent"
+                Cursor="SizeWestEast" Focusable="True"
+                PointerPressed="OnInspectorSplitterPressed" PointerMoved="OnInspectorSplitterMoved"
+                PointerReleased="OnInspectorSplitterReleased" KeyDown="OnInspectorSplitterKeyDown" />
 
         <!-- Inspector: the selected object -->
         <Border Grid.Column="6" Grid.RowSpan="2" Name="Inspector" Classes="panel" BorderThickness="1,0,0,0">
