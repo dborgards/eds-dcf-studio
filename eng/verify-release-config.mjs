@@ -32,13 +32,14 @@ for (const [name] of plugins) {
 const analyzer = plugins.find(([name]) => name === '@semantic-release/commit-analyzer');
 check(analyzer, '@semantic-release/commit-analyzer is not configured.');
 
-// Below 1.0.0 a breaking change raises the minor version. When 1.0 is declared, the rule in
-// .releaserc.json and the expectation here change together (docs/release-process.md).
+// A breaking change raises the major version, whatever the commit's type; the first release is
+// 1.0.0 (docs/release-process.md, docs/decisions/0013-store-package-version.md).
 const expectations = [
   ['feat(editor): undo and redo', 'minor'],
   ['fix(app): keep the selection when the language changes', 'patch'],
   ['perf(core): open large files faster', 'patch'],
-  ['feat(core)!: store settings per workspace\n\nBREAKING CHANGE: settings moved.', 'minor'],
+  ['feat(core)!: store settings per workspace\n\nBREAKING CHANGE: settings moved.', 'major'],
+  ['build!: drop the 32-bit Windows archive\n\nBREAKING CHANGE: win-x86 is no longer published.', 'major'],
   ['docs: describe the release process', null],
   ['refactor(presentation): split the main view model', null],
   ['test: cover the new device page', null],

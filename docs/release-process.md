@@ -17,12 +17,12 @@ version number, and no version number is stored in the repository.
 
 | Commit | Example | Effect |
 | --- | --- | --- |
-| `feat` | `feat(editor): undo and redo` | minor: 0.3.1 → 0.4.0 |
-| `fix`, `perf`, `revert` | `fix(app): keep the selection` | patch: 0.3.1 → 0.3.2 |
+| `feat` | `feat(editor): undo and redo` | minor: 1.3.1 → 1.4.0 |
+| `fix`, `perf`, `revert` | `fix(app): keep the selection` | patch: 1.3.1 → 1.3.2 |
 | `build(deps)` for a shipped dependency | `build(deps): Bump Avalonia from 12.2.2 to 12.2.3` | patch |
 | `build(deps)` of the `test-tooling` / `repo-tooling` groups | `build(deps): Bump the test-tooling group…` | none |
 | `docs`, `test`, `refactor`, `chore`, `ci`, `style` | `docs: describe the release process` | none |
-| any type with `!` and a `BREAKING CHANGE:` footer | `feat(core)!: store settings per workspace` | **below 1.0.0: minor**; from 1.0.0: major |
+| any type with `!` and a `BREAKING CHANGE:` footer | `feat(core)!: store settings per workspace` | major: 1.3.1 → 2.0.0 |
 
 The highest effect among the commits since the last tag wins. Commits that release nothing are
 still listed in the changelog where the configuration says so (`docs`, `refactor`).
@@ -30,10 +30,7 @@ still listed in the changelog where the configuration says so (`docs`, `refactor
 The table is executable: `eng/verify-release-config.mjs` runs the repository's rules over sample
 commits of each kind, in CI and before every release.
 
-The "breaking → minor" rule is the first entry of `releaseRules` in `.releaserc.json`. It exists
-because SemVer treats 0.x as unstable and semantic-release has no built-in notion of that. **When
-1.0.0 is due, that entry is changed to `"release": "major"`** in the pull request that declares
-1.0 — see [Going to 1.0](#going-to-10).
+The first release is 1.0.0 — see [The first release](#the-first-release).
 
 ## Builds that are not releases
 
@@ -41,9 +38,9 @@ A release version comes from semantic-release. Everything else needs a name too:
 
 | Build | Version | From |
 | --- | --- | --- |
-| Release | `0.4.0` | semantic-release, passed as `-p:Version` |
-| CI build of `main` | `0.4.1-ci.7` | GitVersion (`version` job in `ci.yml`) |
-| Branch or pull-request build | e.g. `0.4.1-feat-undo.1+3` | GitVersion |
+| Release | `1.4.0` | semantic-release, passed as `-p:Version` |
+| CI build of `main` | `1.4.1-ci.7` | GitVersion (`version` job in `ci.yml`) |
+| Branch or pull-request build | e.g. `1.4.1-feat-undo.1+3` | GitVersion |
 | Local build, IDE | `0.0.0` | `VersionPrefix` in `Directory.Build.props` |
 
 GitVersion only *names* builds; it never decides a release. It runs once per pipeline as a dotnet
@@ -58,16 +55,15 @@ dotnet gitversion
 
 Needed once, after the repository's first commit is on GitHub.
 
-1. **Seed tag.** Without any release tag semantic-release starts at 1.0.0. To start in the 0.x
-   range, tag the first commit:
+1. **Seed tag.** semantic-release and GitVersion count from a tag on the first commit:
 
    ```bash
    git tag v0.0.0 "$(git rev-list --max-parents=0 HEAD)"
    git push origin v0.0.0
    ```
 
-   The first `feat` after that becomes 0.1.0. The *Release* workflow refuses to run while no `v*`
-   tag exists, so this cannot be forgotten silently.
+   The *Release* workflow refuses to run while no `v*` tag exists, so this cannot be forgotten
+   silently. It is the only tag anyone creates by hand.
 
 2. **`RELEASE_TOKEN` secret.** A fine-grained personal access token for this repository with
    *Contents: Read and write*, stored as the repository secret `RELEASE_TOKEN`. semantic-release
@@ -96,7 +92,9 @@ What the workflow does:
 ```mermaid
 flowchart LR
     V["verify<br/>next version · build · test · SBOM"] --> P["package ×6<br/>publish · archive"]
+    V --> M["package msix<br/>Windows · Store bundle"]
     P --> R["release<br/>checksums · semantic-release"]
+    M --> R
     R --> A["attest<br/>build provenance"]
 ```
 
@@ -104,13 +102,14 @@ flowchart LR
 | --- | --- | --- |
 | `verify` | resolves the next version, builds, runs all tests, writes the SBOM | no secret |
 | `package` | one self-contained single-file publish per platform, archived | no secret |
+| `package msix` | the Microsoft Store package, both Windows architectures, bundled — see [Microsoft Store](#microsoft-store) | no secret |
 | `release` | collects the files, writes `SHA256SUMS.txt`, runs semantic-release | `RELEASE_TOKEN` |
 | `attest` | signs SLSA build provenance for every archive | OIDC identity, no secret |
 
 The split is deliberate: every step that compiles or executes project code runs in a job without
 credentials, and the one job with the release token runs none.
 
-If nothing releasable was merged since the last tag, `package` is skipped and semantic-release
+If nothing releasable was merged since the last tag, `package` and `package msix` are skipped and semantic-release
 reports that there is nothing to publish.
 
 ### What a release contains
@@ -141,15 +140,104 @@ carries the icon; `eng/package-release.sh` assembles it on the Linux build agent
   desktop-file-install --dir ~/.local/share/applications eds-dcf-studio.desktop   # or copy it there
   update-desktop-database ~/.local/share/applications
   ```
-- **Windows**: there is no installer yet, so nothing is registered. "Open with" on a file already
-  works. The association comes with the installer planned for [1.0](ROADMAP.md#10).
+- **Windows**: the archive registers nothing; "Open with" on a file works. The Store package
+  ([below](#microsoft-store)) registers the four file types and the `edsdcf-studio` command; the
+  installer planned with [M7](ROADMAP.md#m7--distribution) will do the same for the direct
+  download.
 
-**Not there yet** (planned for [1.0](ROADMAP.md#10)): the executables are **not code-signed**.
-Windows SmartScreen and macOS Gatekeeper will warn on first start, and on macOS the quarantine
+**Not there yet** (planned with [M7](ROADMAP.md#m7--distribution)): the executables are **not
+code-signed**. Windows SmartScreen and macOS Gatekeeper will warn on first start, and on macOS the quarantine
 attribute has to be removed by hand (`xattr -dr com.apple.quarantine "EdsDcf Studio.app"`). The
 macOS executable has only the ad-hoc signature the .NET SDK adds, which Apple silicon needs to
 run it at all; the bundle around it is not signed or notarized. There is no installer and no
 auto-update.
+
+## Microsoft Store
+
+*The package is built by CI and by every release. The first submission to the Store has not been
+made yet.*
+
+### What the package is
+
+An MSIX package for Windows 10 (2004, build 19041) and later, in two architectures (x64, arm64),
+bundled into one `EdsDcfStudio-<version>.msixbundle`. It holds the same application as the zip
+archive — self-contained, so no .NET runtime is needed — but as loose files: inside a package they
+are installed once and need no extraction at start, which a single-file executable would.
+`LICENSE` and `THIRD-PARTY-NOTICES.md` are in the package root.
+
+- **Identity** (from Partner Center, public): name `borgards.biz.EdsDcfStudio`, publisher
+  `CN=997C7644-0C9A-4EF7-8665-453A2908D707`, publisher display name `borgards.biz`.
+- **Full trust** (`runFullTrust`): the application is an ordinary desktop program, not sandboxed in
+  an AppContainer. It reads and writes the files the user picks, as it does outside the Store.
+- **File associations** for `.eds`, `.dcf`, `.xdd` and `.xdc`, and the **execution alias**
+  `edsdcf-studio` (`edsdcf-studio file.eds` in any terminal) come with the package; installing
+  registers them and uninstalling removes them. Windows still lets the user choose the default
+  application for a type.
+- **Unsigned.** The Store signs the package when it is published. Nobody can install the file
+  from the workflow run, which is why it is not attached to the GitHub Release.
+- **Settings** are written to `%AppData%\EdsDcfStudio\settings.json` as for any other install; for a
+  packaged application Windows redirects that folder into the package's private data, and removes
+  it on uninstall. Nothing is written next to the executable, which in a package is read-only.
+
+### Version of the package
+
+The Store accepts a version of four numbers whose first is not 0 and whose fourth is 0. That is
+why the application's releases start at 1.0.0, and the package version is simply:
+
+> **the application's version with a fourth part of 0**; a pre-release label is dropped.
+
+| Application | Package |
+| --- | --- |
+| `1.0.0` | `1.0.0.0` |
+| `1.3.1-beta.2` | `1.3.1.0` |
+| `0.3.0` | rejected: a package version cannot start with 0 |
+
+The rule is `storePackageVersion` in `eng/msix/msix.mjs`, the only place; `eng/verify-msix.mjs`
+tests it and CI runs that. The reasoning is in
+[ADR 0013](decisions/0013-store-package-version.md). The file name carries the application
+version (`EdsDcfStudio-1.3.0-win-x64.msix`), the manifest inside the package version.
+
+### Where the bundle comes from
+
+| Source | Artifact | Use |
+| --- | --- | --- |
+| *CI*, job `package msix (dry run)` | `msix-bundle`, kept 7 days | check that the package can be built |
+| *Release* workflow, job `package msix` | `store-msixbundle` | **the file to submit** |
+
+Download `store-msixbundle` from the run of the *Release* workflow that published the version.
+It is not attached to the GitHub Release, and the `release-*` artifacts the release job collects
+do not include it.
+
+How it is built, in `eng/package-msix.ps1` (per architecture) and `eng/bundle-msix.ps1`:
+`dotnet publish` (self-contained, not single-file, no debug symbols) → files and logos
+(`eng/msix/Assets`, generated from the icon by `eng/generate-app-icon.py`) → manifest from
+`eng/msix/AppxManifest.xml` → `makepri` builds `resources.pri`, which selects the logo for the
+display scale and the taskbar size → `makeappx pack` → `makeappx bundle`. Both tools are found
+under `Windows Kits\10\bin\<newest version>\x64`; they come with the Windows SDK on the
+`windows-latest` image.
+
+### Submitting to the Store
+
+Done by hand in [Partner Center](https://partner.microsoft.com/dashboard/apps-and-games/overview).
+*These steps are taken from Microsoft's documentation; this project has not been through them
+yet. Correct this list after the first submission.*
+
+1. **Reserve the name** "EdsDcf Studio" (done). A reservation lapses after **three months**
+   without a submission; if it does, reserve it again.
+2. In the app's overview, **start a submission**.
+3. **Packages**: upload `EdsDcfStudio-<version>.msixbundle`. Partner Center checks identity and
+   version against the reservation and the earlier submissions; a version has to be higher than
+   the last published one, which the rule above guarantees.
+4. **Store listing**, per language: description, screenshots, the application's icon and a short
+   "what's new". The package declares the application's eight languages; a listing in each is
+   optional.
+5. **Properties** and **age rating**: category (developer tools), the questionnaire.
+6. **Pricing and availability**: free, markets, visibility.
+7. **Submit for certification.** Microsoft's review takes anything from hours to a few days; the
+   package is signed after it passes.
+
+A Store version is not a GitHub release: it is the same code, published separately and later.
+Submit after the release workflow has succeeded, with the bundle of that run.
 
 ## Verifying a download
 
@@ -158,7 +246,7 @@ auto-update.
 sha256sum --check --ignore-missing SHA256SUMS.txt
 
 # 2. Provenance: the archive was built by this repository's release workflow.
-gh attestation verify EdsDcfStudio-0.4.0-linux-x64.tar.gz --repo dborgards/eds-dcf-studio
+gh attestation verify EdsDcfStudio-1.4.0-linux-x64.tar.gz --repo dborgards/eds-dcf-studio
 ```
 
 The SBOM lists every NuGet package inside the executable with version, licence and hash, for
@@ -170,29 +258,24 @@ vulnerability scanners and for the documentation duties of the EU Cyber Resilien
 | --- | --- | --- |
 | *No v\* tag is reachable from main* | Seed tag missing | [One-time setup](#one-time-setup), step 1 |
 | `verify` says *No release pending* but changes were merged | Only non-releasing commit types since the last tag | Intended. If a change was mislabelled, add a correctly typed commit |
+| `package msix` fails in `makeappx` or `makepri` | The manifest or the package layout, which only the Windows job can check | Read the tool's message in the log; `eng/verify-msix.mjs` and `StorePackageManifestTests` cover what can be checked elsewhere |
 | `release` fails with `EGITNOPERMISSION` or `EINVALIDGHTOKEN` | `RELEASE_TOKEN` missing, expired or without *Contents: write* | Renew the token; re-run the failed job |
 | `release` fails after the tag was pushed | GitHub Release creation failed | Re-run the failed job; semantic-release picks up from the existing tag |
 | `attest` fails | Attestation service hiccup | *Re-run failed jobs* repeats `attest` alone against the retained files |
-| The version is 1.0.0 too early | A `v*` tag was deleted, or the 0.x rule was removed | Never delete release tags; restore the tag |
+| The dry run announces a major version nobody planned | A commit since the last tag has `!` or a `BREAKING CHANGE:` footer | Intended if a user has to act after updating. Find out before the real run; a published version is not taken back |
 
 A published release is not deleted or replaced. If a release is bad, the fix is the next patch
 release.
 
-## Going to 1.0
+## The first release
 
-1.0.0 is a decision, not a consequence of a commit. In one pull request:
+The first release is 1.0.0. The project was set up to start in the 0.x range, with a seed tag
+`v0.0.0`; the Microsoft Store accepts no version that starts with 0, so that was given up before
+anything was published ([ADR 0013](decisions/0013-store-package-version.md)).
 
-1. In `.releaserc.json`, change `{ "breaking": true, "release": "minor" }` to
-   `{ "breaking": true, "release": "major" }`, and the matching expectation in
-   `eng/verify-release-config.mjs` — CI fails until both agree.
-2. Update this page, `CONTRIBUTING.md` and ADR 0002.
-3. Merge with a commit that declares it:
+Nothing is done by hand for it. The commit that changed the rule carries a `BREAKING CHANGE:`
+footer, and a breaking change after `v0.0.0` is 1.0.0. The dry run of the *Release* workflow
+shows that number before anything is published.
 
-   ```
-   feat!: EdsDcf Studio 1.0
-
-   BREAKING CHANGE: first stable release. From here on, settings and project files keep working
-   across all 1.x versions.
-   ```
-
-The next release run then publishes 1.0.0.
+1.0.0 therefore means "first release", not "feature-complete": the
+[roadmap](ROADMAP.md) says what each version can do.

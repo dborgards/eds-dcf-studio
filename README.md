@@ -16,7 +16,7 @@ start a new device from a device profile. Editing, comparing and PDO mapping are
 Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 [Avalonia](https://avaloniaui.net/) for the UI. Runs on Windows, Linux and macOS. MIT licensed.
 
-> **Status: early development (0.x).** The foundation is in place: opening all four formats,
+> **Status: early development.** The foundation is in place: opening all four formats,
 > creating a device from a profile, the object dictionary tree, object details, validation, eight
 > UI languages and light/dark themes. There are no releases yet.
 
@@ -135,7 +135,7 @@ website/                       static homepage for GitHub Pages
 
 | | |
 | --- | --- |
-| [Roadmap](docs/ROADMAP.md) | Milestones from the current foundation to 1.0 |
+| [Roadmap](docs/ROADMAP.md) | Milestones from the current foundation onwards |
 | [Scope and comparison](docs/COMPARISON.md) | What this is, what it is not, and the alternatives (as of December 2026) |
 | [Architecture](docs/architecture/arc42.md) | arc42 documentation with the decisions behind it |
 | [Design](docs/design/README.md) | UI principles and the target design |

@@ -54,5 +54,5 @@ installer.
   not available under a permissive licence — the object table of milestone M1 needs its own
   decision (arc42, R7).
 - Accessibility support is less mature than in native toolkits and has to be verified per
-  platform before 1.0.
+  platform (roadmap, M7).
 - A self-contained executable is about 100 MB unpacked.

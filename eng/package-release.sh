@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publishes EdsDcf Studio for one runtime identifier and archives it.
 #
-#   eng/package-release.sh <version> <rid>          e.g.  eng/package-release.sh 0.1.0 win-x64
+#   eng/package-release.sh <version> <rid>          e.g.  eng/package-release.sh 1.0.0 win-x64
 #
 # Output: artifacts/release/EdsDcfStudio-<version>-<rid>.zip (Windows) or .tar.gz (Linux, macOS;
 # tar keeps the executable bit, zip tooling on those platforms often does not).

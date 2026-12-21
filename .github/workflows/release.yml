@@ -54,10 +54,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # Without any release tag semantic-release starts at 1.0.0, whatever the commits say. The
-      # project starts in the 0.x range instead, which takes a seed tag on the first commit
-      # (docs/release-process.md, "One-time setup"). Failing here beats publishing 1.0.0 by
-      # accident.
+      # The first commit carries a seed tag, v0.0.0; semantic-release and GitVersion count from it
+      # (docs/release-process.md, "One-time setup"). No reachable v* tag means the tags were
+      # deleted or not fetched, and a release would be cut from the wrong base.
       - name: Require the seed tag
         run: |
           if [ -z "$(git tag --list 'v*' --merged HEAD)" ]; then
@@ -99,6 +98,9 @@ jobs:
       # from a commit no pull request ever built.
       - name: Verify release configuration
         run: node eng/verify-release-config.mjs
+
+      - name: Verify the Store package rules
+        run: node eng/verify-msix.mjs
 
       - name: Restore
         run: dotnet restore EdsDcfStudio.slnx
@@ -161,12 +163,57 @@ jobs:
             artifacts/release/*.tar.gz
           if-no-files-found: error
 
+  # The Microsoft Store package: one MSIX per Windows architecture and the bundle of both. No
+  # secret: the package is unsigned, the Store signs it on submission. It is deliberately NOT
+  # uploaded as `release-*`: that pattern is what the `release` job attaches to the GitHub
+  # Release, and an unsigned package cannot be installed by users. The maintainer downloads
+  # `store-msixbundle` from this workflow run and uploads it to Partner Center
+  # (docs/release-process.md, "Microsoft Store"). Windows only: makeappx.exe and makepri.exe
+  # come with the Windows SDK.
+  package-msix:
+    name: package msix
+    needs: verify
+    if: needs.verify.outputs.version != ''
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      # The package scripts use Node for the version rule (eng/msix/msix.mjs).
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Package win-x64 and win-arm64, then bundle
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          ./eng/package-msix.ps1 -Version $env:VERSION -Rid win-x64
+          ./eng/package-msix.ps1 -Version $env:VERSION -Rid win-arm64
+          ./eng/bundle-msix.ps1 -Version $env:VERSION
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-msixbundle
+          path: artifacts/release/*.msixbundle
+          if-no-files-found: error
+
   release:
     name: semantic-release
-    needs: [verify, package]
-    # `package` is skipped when nothing is pending; the release job still runs then, so that a
+    needs: [verify, package, package-msix]
+    # `package` and `package-msix` are skipped when nothing is pending; the release job still runs then, so that a
     # dry run reports "no release" instead of ending in a skipped job.
-    if: ${{ always() && needs.verify.result == 'success' && (needs.package.result == 'success' || needs.package.result == 'skipped') && github.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.verify.result == 'success' && (needs.package.result == 'success' || needs.package.result == 'skipped') && (needs.package-msix.result == 'success' || needs.package-msix.result == 'skipped') && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     # The only job that sees RELEASE_TOKEN. It runs no project code: no restore, no build, no
     # test. It installs the release tooling without lifecycle scripts, collects the archives the

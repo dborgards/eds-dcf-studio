@@ -66,7 +66,7 @@ belongs to.
 | **Code generation** | none at present; C# through CanKit.Pro is a candidate | CANopenNode | CANopenNode (`eds2c`) | Lely, CANopenNode | MicroCANopen Plus | no |
 | **Documentation export** | [planned, M6](ROADMAP.md#m6--create) | yes | Markdown, reStructuredText | n/s | Word | n/s |
 | **UI languages** | 8, switchable at run time | n/s | n/s | n/s | n/s | n/s |
-| **Maturity** | 0.x, pre-release | established | small project | alpha (0.2.0), new | established product | established product |
+| **Maturity** | new, before its first release | established | small project | alpha (0.2.0), new | established product | established product |
 
 Notes on the individual tools:
 

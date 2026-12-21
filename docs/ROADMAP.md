@@ -5,18 +5,21 @@ product a user can tell apart from the previous one — not a time box. There ar
 purpose: this is a single-maintainer project, and a date nobody can vouch for is worse than none.
 
 Version numbers follow from the commits ([ADR 0002](decisions/0002-versioning-and-releases.md));
-the ones below are targets, not promises.
+the ones below are targets, not promises. The first release is 1.0.0, because the Microsoft Store
+accepts no version that starts with 0 ([ADR 0013](decisions/0013-store-package-version.md)): 1.0
+means "first release", not "everything on this page". From it on, a change that makes a user act
+after updating raises the major version.
 
 | Milestone | Target | The user can… | Status |
 | --- | --- | --- | --- |
-| [M0 Foundation](#m0--foundation) | 0.1 | open a file or start a new device, and look at it in their language | **done** |
-| [M1 Viewer](#m1--viewer) | 0.2 | answer any question about a file without a text editor | **done** |
-| [M2 Validator](#m2--validator) | 0.3 | find out what is wrong with a file, and why | in progress |
-| [M3 Editor](#m3--editor) | 0.4 – 0.6 | change a file and trust the result | next |
-| [M4 Compare](#m4--compare) | 0.7 | see what differs between two files | planned |
-| [M5 PDO mapping](#m5--pdo-mapping) | 0.8 | build and check PDO mappings visually | planned |
-| [M6 Create](#m6--create) | 0.9 | build a complete new device, guided, from a profile or an existing device | planned |
-| [1.0](#10) | 1.0 | install it like any other application and rely on it | planned |
+| [M0 Foundation](#m0--foundation) | 1.0 | open a file or start a new device, and look at it in their language | **done** |
+| [M1 Viewer](#m1--viewer) | 1.0 | answer any question about a file without a text editor | **done** |
+| [M2 Validator](#m2--validator) | 1.0 | find out what is wrong with a file, and why | **done** but for what waits on EdsDcfNet |
+| [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | next |
+| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | planned |
+| [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | planned |
+| [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | planned |
+| [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | Store package built |
 
 What is deliberately *not* on this list is in
 [COMPARISON.md](COMPARISON.md#what-edsdcf-studio-is-not).
@@ -83,7 +86,7 @@ The shell and navigation of the [target design](design/README.md) arrive here.
 - [x] Mandatory-object check: 1000h, 1001h and 1018h, names, data types and the mandatory file
       and device entries are part of validation
 - [x] Platform polish: native menu bar on macOS; file associations for the macOS bundle and, as
-      files to register, for Linux. The Windows association comes with the installer (1.0);
+      files to register, for Linux. The Windows association comes with the Store package and the installer (M7);
       "Open with" works already
 - [x] Bundled monospaced typeface, so indices look the same on every platform
 
@@ -136,7 +139,7 @@ device type, object 1000h (`DeviceProfiles`).
 
 *Goal: change a file and trust the result.* The largest milestone; it ships in three steps.
 
-**0.4 — Edit values**
+**1.1 — Edit values**
 
 - [ ] Edit object and sub-object attributes in place, with input that knows the data type
 - [ ] Undo and redo for every change, unlimited within a session
@@ -156,7 +159,7 @@ device type, object 1000h (`DeviceProfiles`).
 - [ ] Round-trip corpus with CRLF, LF, mixed endings, byte-order marks and Latin-1 files, kept
       as binary in Git so that normalisation cannot hide a difference
 
-**0.5 — Edit structure**
+**1.2 — Edit structure**
 
 - [ ] Add, duplicate, move and remove objects and sub-objects; the `MandatoryObjects`,
       `OptionalObjects` and `ManufacturerObjects` lists follow automatically
@@ -164,7 +167,7 @@ device type, object 1000h (`DeviceProfiles`).
 - [ ] Quick fixes from the Problems panel for findings with one obvious repair
 - [ ] Multi-select editing: set access type or PDO mapping for many objects at once
 
-**0.6 — Convert and configure**
+**1.3 — Convert and configure**
 
 - [ ] EDS → DCF: node-ID, bit rate, node name; `$NODEID` expressions evaluated
 - [ ] Convert between INI and XML formats (EDS ↔ XDD, DCF ↔ XDC), with a report of what the
@@ -233,7 +236,7 @@ application connects to it and does not generate code of its own.
 An optional module, so that Core and Presentation stay free of CanKit.Pro and of Roslyn. Depends on
 CanKit.Pro: a generator package that can be loaded and run as a library.
 
-## 1.0
+## M7 — Distribution
 
 *Goal: install it like any other application, and rely on it.*
 
@@ -241,7 +244,10 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       `.eds`, `.dcf`, `.xdd` and `.xdc` and an execution alias. The Store signs the package, so
       this needs no certificate; registration is free for individual developers. Brought forward:
       it is built right after M2, before the editor, for a first Store submission. The name
-      "EdsDcf Studio" is reserved in Partner Center
+      "EdsDcf Studio" is reserved in Partner Center. **What exists:** CI and the release workflow
+      build the package for x64 and arm64 and bundle it for upload
+      ([release process](release-process.md#microsoft-store)). **Still to do:** the first
+      submission — listing, age rating, certification
 - [ ] Windows, direct download and winget: the archive and a later installer signed through the
       SignPath Foundation's programme for open-source projects, which signs what the release
       workflow built. Depends on the project being accepted
@@ -255,9 +261,8 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [ ] Translations reviewed by native speakers; Traditional Chinese if there is a reviewer
 - [ ] User documentation site
 - [ ] Performance budget met: a 5 000-object file opens in under a second and scrolls smoothly
-- [ ] The compatibility promise starts: settings and project files keep working across 1.x
 
-## After 1.0 — candidates, not commitments
+## Later — candidates, not commitments
 
 - Nodelist projects (CPJ, CiA 306-3): several devices as one network, node-ID and COB-ID conflicts
 - CANopen FD device descriptions (CiA 1311), once EdsDcfNet supports them

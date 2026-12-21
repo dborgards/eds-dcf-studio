@@ -136,6 +136,71 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  package-msix:
+    name: package msix (dry run)
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      # The package scripts use Node for the version rule (eng/msix/msix.mjs).
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # The Microsoft Store package: one MSIX per architecture, bundled the way it is uploaded to
+      # Partner Center. Windows only, because makeappx.exe and makepri.exe come with the Windows
+      # SDK. The package is unsigned; the Store signs it.
+      #
+      # A package version cannot start with 0. Builds are named 1.x by GitVersion; only a build
+      # it could not name is 0.0.0-unversioned.N, and the dry run packages that one as 1.0.0-….
+      - name: Pick the version to package
+        shell: pwsh
+        env:
+          SEMVER: ${{ needs.version.outputs.semver }}
+        run: |
+          $version = $env:SEMVER -replace '^0\.\d+\.\d+', '1.0.0'
+          "VERSION=$version" >> $env:GITHUB_ENV
+          Write-Host "Packaging as $version"
+
+      - name: Package win-x64 and win-arm64, then bundle
+        shell: pwsh
+        run: |
+          ./eng/package-msix.ps1 -Version $env:VERSION -Rid win-x64
+          ./eng/package-msix.ps1 -Version $env:VERSION -Rid win-arm64
+          ./eng/bundle-msix.ps1 -Version $env:VERSION
+
+      # Lists the bundle without unpacking it (a bundle is a zip): the two packages and the bundle
+      # manifest have to be inside.
+      - name: List the bundle
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $path = (Resolve-Path "artifacts/release/EdsDcfStudio-$env:VERSION.msixbundle").Path
+          $zip = [IO.Compression.ZipFile]::OpenRead($path)
+          try {
+            $entries = $zip.Entries | ForEach-Object { "{0,12:N0}  {1}" -f $_.Length, $_.FullName }
+          } finally { $zip.Dispose() }
+          $entries
+          if (@($entries | Where-Object { $_ -match '\.msix$' }).Count -ne 2) { throw 'The bundle should hold exactly two .msix packages.' }
+          if (-not ($entries | Where-Object { $_ -match 'AppxMetadata/AppxBundleManifest\.xml$' })) { throw 'The bundle has no AppxBundleManifest.xml.' }
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: msix-bundle
+          path: artifacts/release/*.msixbundle
+          if-no-files-found: error
+          retention-days: 7
+
   release-config:
     name: validate release config
     runs-on: ubuntu-latest
@@ -157,6 +222,11 @@ jobs:
       # broke it, instead of on the day of a release.
       - name: Verify release configuration
         run: node eng/verify-release-config.mjs
+
+      # The version rule and the images of the Microsoft Store package, which are built on
+      # Windows only; this part needs no Windows.
+      - name: Verify the Store package rules
+        run: node eng/verify-msix.mjs
 
   format:
     name: format
