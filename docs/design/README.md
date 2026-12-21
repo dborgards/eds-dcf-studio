@@ -204,6 +204,21 @@ turns the order round on the second click; an arrow marks the sorted column. Tre
 the same entries and share the selection, so switching never loses the place. The mark of an entry
 with findings sits at the end of the name cell; the table has no column for it and does not sort by it.
 
+**Several rows.** The table, unlike the tree, selects several rows: Shift and Ctrl (⌘) clicks,
+Shift+arrows, and Ctrl+A (⌘A) in the table. The row selected last is the primary entry, which the
+source pane follows. Rows that the search, the filter or a change takes out of the table leave the
+selection; sorting keeps it; switching to the tree, or going to an entry (go to index, a finding, a
+line of the source), leaves one entry selected. While several rows are selected the inspector shows
+one card instead of details and findings of an entry: the number of objects selected, the access
+type as a choice box (the common value, or "Mixed") and the PDO mapping as a check box (checked,
+unchecked or mixed; a click on a mixed box switches all on). The rows that can take the change are
+those whose details offer the two controls, so an ARRAY or RECORD with sub-objects is skipped, and a
+line says for how many of the selected rows the change applies; its sub-objects change only when
+they are selected themselves. A change is one step of the history. A read-only document shows the
+count and the note that it is read-only. Commands that need one entry (edit with F2, remove, duplicate, move, add sub-object) are off while
+several rows are selected; copying index and sub-index, and Ctrl+C (⌘C) in the table, copy the
+addresses of all selected rows, one on each line. The other copy commands stay with one entry.
+
 **Raw view.** A toggle above the object dictionary ("Source"; also in the macOS View menu and the
 command palette) shows the file's text. Beside the tree it takes the place of the file overview,
 which says the same thing in cards; beside the table it has a pane of its own to the right, with a
@@ -476,6 +491,8 @@ and warnings, or that the run was cancelled. The decision behind the view and it
 | Redo | Ctrl+Y or Ctrl+Shift+Z | ⇧⌘Z |
 | Edit the selected object (default value, else name) | F2 | F2 |
 | Remove the selected object or sub-object (tree or table focused) | Del | ⌘⌫ (or Del) |
+| Select several rows (table focused): extend, add, all | Shift+arrows or click, Ctrl+click, Ctrl+A | ⇧arrows or click, ⌘click, ⌘A |
+| Copy the addresses of the selected rows (table focused) | Ctrl+C | ⌘C |
 | Close the document in front | Ctrl+W | ⌘W |
 | Command palette, go to index | Ctrl+K | ⌘K |
 | Search: focus the search box and select its text | Ctrl+F | ⌘F |

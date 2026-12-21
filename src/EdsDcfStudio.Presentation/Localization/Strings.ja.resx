@@ -1026,4 +1026,24 @@
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>ファイルの文字セットで保存できない文字があります。{0}</value>
   </data>
+  <data name="Selection_Heading" xml:space="preserve">
+    <value>{0} 個のオブジェクトを選択中</value>
+    <comment>Heading of the inspector when several rows of the object table are selected. {0} = their number, always 2 or more; sub-objects count.</comment>
+  </data>
+  <data name="Selection_Mixed" xml:space="preserve">
+    <value>混在</value>
+    <comment>Shown in a choice box when the selected rows have different values.</comment>
+  </data>
+  <data name="Selection_AppliesTo" xml:space="preserve">
+    <value>選択した {1} 行のうち {0} 行に適用されます。サブオブジェクトを持つ ARRAY や RECORD には、独自のアクセス種別と PDO マッピングはありません。</value>
+    <comment>{0} = number of selected rows that can take the change, {1} = number of selected rows. ARRAY, RECORD are protocol terms.</comment>
+  </data>
+  <data name="Edit_SetAccess" xml:space="preserve">
+    <value>{0} 個のオブジェクトのアクセス種別を設定</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more.</comment>
+  </data>
+  <data name="Edit_SetPdoMapping" xml:space="preserve">
+    <value>{0} 個のオブジェクトの PDO マッピングを設定</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. PDO is a protocol term.</comment>
+  </data>
 </root>

@@ -1254,7 +1254,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 SaveSession();
             }
-            else if (ReferenceEquals(sender, ActiveDocument) && e.PropertyName == nameof(DocumentViewModel.SelectedNode))
+            else if (ReferenceEquals(sender, ActiveDocument) && e.PropertyName is nameof(DocumentViewModel.SelectedNode) or nameof(DocumentViewModel.SelectedRows))
             {
                 RaiseStructureStateChanged();
             }

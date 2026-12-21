@@ -1026,4 +1026,24 @@
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>文件的字符集无法存储某个字符。{0}</value>
   </data>
+  <data name="Selection_Heading" xml:space="preserve">
+    <value>已选择 {0} 个对象</value>
+    <comment>Heading of the inspector when several rows of the object table are selected. {0} = their number, always 2 or more; sub-objects count.</comment>
+  </data>
+  <data name="Selection_Mixed" xml:space="preserve">
+    <value>混合</value>
+    <comment>Shown in a choice box when the selected rows have different values.</comment>
+  </data>
+  <data name="Selection_AppliesTo" xml:space="preserve">
+    <value>适用于所选 {1} 行中的 {0} 行。带子对象的 ARRAY 或 RECORD 没有自己的访问类型和 PDO 映射。</value>
+    <comment>{0} = number of selected rows that can take the change, {1} = number of selected rows. ARRAY, RECORD are protocol terms.</comment>
+  </data>
+  <data name="Edit_SetAccess" xml:space="preserve">
+    <value>设置 {0} 个对象的访问类型</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more.</comment>
+  </data>
+  <data name="Edit_SetPdoMapping" xml:space="preserve">
+    <value>设置 {0} 个对象的 PDO 映射</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. PDO is a protocol term.</comment>
+  </data>
 </root>
