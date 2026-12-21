@@ -22,12 +22,10 @@ public sealed class RuleTextTests
         get
         {
             var data = new TheoryData<string>();
-            foreach (string tag in AppLanguages.All.Select(l => l.Tag).Where(t => t != "en"))
+            foreach (string tag in AppLanguages.All.Select(l => l.Tag)
+                         .Where(t => t != "en" && Localizer.ReadRuleKeys(CultureInfo.GetCultureInfo(t)).Count > 0))
             {
-                if (Localizer.ReadRuleKeys(CultureInfo.GetCultureInfo(tag)).Count > 0)
-                {
-                    data.Add(tag);
-                }
+                data.Add(tag);
             }
 
             return data;
