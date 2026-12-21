@@ -1023,6 +1023,9 @@
   <data name="Problems_CannotSave" xml:space="preserve">
     <value>Queste modifiche non possono essere salvate così come sono: {0}</value>
   </data>
+  <data name="Problems_CannotSaveNoSource" xml:space="preserve">
+    <value>il file è stato salvato, ma non è stato possibile rileggerlo. Chiuderlo e riaprirlo.</value>
+  </data>
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>il set di caratteri del file non può memorizzare un carattere. {0}</value>
   </data>

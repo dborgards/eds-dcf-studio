@@ -160,7 +160,12 @@ public static class DocumentChecker
     /// <param name="text">The text of the document; <see langword="null"/> for none.</param>
     /// <param name="options">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
     /// <param name="rules">The project configuration for the document's file.</param>
-    public static DocumentCheck CheckText(DeviceDocument document, IDeviceDocumentService documents, string? text, SourceValidationOptions? options, ProjectRules rules)
+    /// <param name="textIsCurrent">
+    /// <see langword="false"/> when <paramref name="text"/> is older than the model, because the
+    /// text of the model as it is cannot be produced: every finding of the model is kept then.
+    /// </param>
+    public static DocumentCheck CheckText(
+        DeviceDocument document, IDeviceDocumentService documents, string? text, SourceValidationOptions? options, ProjectRules rules, bool textIsCurrent = true)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
@@ -169,7 +174,7 @@ public static class DocumentChecker
         SourceValidationOptions effective = (options ?? SourceValidationOptions.BaseRules) with { Rules = rules };
         IReadOnlyList<ValidationIssue> issues = documents.Validate(document);
         DocumentAnalysis analysis = DocumentAnalysis.OfText(document, documents, text, effective);
-        return new DocumentCheck(analysis, DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null), rules, effective);
+        return new DocumentCheck(analysis, DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null, textIsCurrent), rules, effective);
     }
 
     /// <summary>Checks <paramref name="document"/> and describes the result as a report.</summary>

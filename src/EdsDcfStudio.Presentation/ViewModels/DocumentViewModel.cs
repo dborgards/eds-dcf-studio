@@ -738,7 +738,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         UpdateSaveNotice(pending);
 
         ProjectRules rules = _rulesResolver.Resolve(Document.FilePath);
-        DocumentCheck check = DocumentChecker.CheckText(Document, _documents, text, _validationOptions, rules);
+        DocumentCheck check = DocumentChecker.CheckText(Document, _documents, text, _validationOptions, rules, textIsCurrent: !_isTextStale);
         _analysis = SourceAnalysis.From(check.Analysis, isPreview: (Document.IsNew || modified) && !_isTextStale);
         HashSet<DocumentFinding> introduced = new(IntroducedByChanges(check), ReferenceEqualityComparer.Instance);
         _projectRules = check.Rules;
@@ -830,6 +830,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             null => _ => string.Empty,
             DeviceDocumentError.UnencodableText => l => l.Format("Problems_CannotSave", l.Format("Problems_CannotSaveCharacter", reason)),
+            DeviceDocumentError.SourceTextMissing => l => l.Format("Problems_CannotSave", l["Problems_CannotSaveNoSource"]),
             _ => l => l.Format("Problems_CannotSave", reason),
         };
         SaveNotice = _saveNotice(_localizer);

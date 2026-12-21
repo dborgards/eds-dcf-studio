@@ -49,6 +49,18 @@ public sealed class PendingTextTests
     }
 
     [Fact]
+    public async Task A_saved_document_without_the_text_it_was_read_from_is_shown_and_cannot_be_saved()
+    {
+        DeviceDocument opened = await OpenAsync("sample-device.eds");
+        DeviceDocument document = DeviceDocument.ForDataSheet(opened.FilePath!, opened.Format, opened.DataSheet!);
+
+        PendingText pending = _service.GetPendingText(document);
+
+        pending.Text.Should().Contain("[1018]");
+        pending.Error.Should().Be(DeviceDocumentError.SourceTextMissing, "a save updates the text the file was read from");
+    }
+
+    [Fact]
     public async Task A_text_the_library_refuses_to_produce_is_reported_not_thrown()
     {
         DeviceDocument document = await OpenAsync("sample-device.eds");

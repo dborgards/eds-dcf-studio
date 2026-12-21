@@ -1023,6 +1023,9 @@
   <data name="Problems_CannotSave" xml:space="preserve">
     <value>Ces modifications ne peuvent pas être enregistrées telles quelles : {0}</value>
   </data>
+  <data name="Problems_CannotSaveNoSource" xml:space="preserve">
+    <value>le fichier a été enregistré, mais n’a pas pu être relu. Fermez-le et rouvrez-le.</value>
+  </data>
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>le jeu de caractères du fichier ne peut pas stocker un caractère. {0}</value>
   </data>
