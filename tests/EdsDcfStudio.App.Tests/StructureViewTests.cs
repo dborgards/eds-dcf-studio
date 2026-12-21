@@ -158,6 +158,53 @@ public sealed class StructureViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_context_menu_moves_an_object_through_the_form()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        document.GoTo(0x1017, null).Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+        Control row = window.FindControl<TreeView>("ObjectTree")!.TreeContainerFromItem(document.SelectedEntry!)!;
+        StackPanel content = row.GetVisualDescendants().OfType<StackPanel>().First(p => p.ContextMenu is not null);
+        content.ContextMenu!.Open(content);
+        Dispatcher.UIThread.RunJobs();
+        content.ContextMenu.Items.OfType<MenuItem>().Where(i => i.IsVisible).Select(i => i.Header as string)
+            .Should().ContainInOrder("Duplicate…", "Move…", "Remove");
+
+        content.ContextMenu.Items.OfType<MenuItem>().Single(i => i.Header as string == "Move…").Command!.Execute(null);
+        content.ContextMenu.Close();
+        Dispatcher.UIThread.RunJobs();
+
+        StructureFormView form = Form(window);
+        form.FindControl<TextBlock>("IndexLabel")!.Text.Should().Be("New index");
+        form.FindControl<Button>("FormSubmitButton")!.Content.Should().Be("Move");
+        TextBox index = form.FindControl<TextBox>("IndexBox")!;
+        index.IsFocused.Should().BeTrue();
+        index.Text = "2017";
+        Press(window, Key.Enter, PhysicalKey.Enter);
+
+        document.SelectedEntry!.FullAddress.Should().Be("0x2017");
+        document.Entries.Should().NotContain(e => e.Index == 0x1017);
+    }
+
+    [AvaloniaFact]
+    public async Task The_context_menu_offers_what_the_entry_allows_for_a_sub_object()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        document.GoTo(0x1018, 1).Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+        document.SelectedEntry!.CanMove.Should().BeTrue();
+        Control row = window.FindControl<TreeView>("ObjectTree")!.GetVisualDescendants().OfType<TreeViewItem>()
+            .Single(i => ReferenceEquals(i.DataContext, document.SelectedEntry));
+        StackPanel content = row.GetVisualDescendants().OfType<StackPanel>().First(p => p.ContextMenu is not null);
+
+        content.ContextMenu!.Open(content);
+        Dispatcher.UIThread.RunJobs();
+
+        content.ContextMenu.Items.OfType<MenuItem>().Where(i => i.IsVisible).Select(i => i.Header as string)
+            .Should().ContainInOrder("Duplicate…", "Move…", "Remove");
+    }
+
+    [AvaloniaFact]
     public async Task The_context_menu_of_a_row_offers_what_the_entry_allows()
     {
         (MainWindow window, DocumentViewModel document) = await OpenAsync();
@@ -171,6 +218,8 @@ public sealed class StructureViewTests : IDisposable
 
         content.ContextMenu.Items.OfType<MenuItem>().Where(i => i.IsVisible).Select(i => i.Header as string)
             .Should().ContainInOrder("Add sub-object…", "Duplicate…", "Remove");
+        content.ContextMenu.Items.OfType<MenuItem>().Where(i => i.IsVisible).Select(i => i.Header as string)
+            .Should().NotContain("Move…", "1018h is mandatory");
         MenuItem remove = content.ContextMenu.Items.OfType<MenuItem>().Single(i => i.Header as string == "Remove");
         remove.Command!.Execute(null);
         Dispatcher.UIThread.RunJobs();

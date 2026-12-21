@@ -899,6 +899,9 @@
   <data name="Action_Duplicate" xml:space="preserve">
     <value>Dupliquer…</value>
   </data>
+  <data name="Action_Move" xml:space="preserve">
+    <value>Déplacer…</value>
+  </data>
   <data name="Action_Remove" xml:space="preserve">
     <value>Supprimer</value>
   </data>
@@ -935,6 +938,33 @@
   <data name="Form_Error_IndexInFile" xml:space="preserve">
     <value>Le fichier contient des sections pour cet index qu’aucune liste d’objets ne mentionne. Un objet à cet endroit les écraserait.</value>
   </data>
+  <data name="Form_Move" xml:space="preserve">
+    <value>Déplacer {0}</value>
+  </data>
+  <data name="Form_MoveSubObject" xml:space="preserve">
+    <value>Déplacer le sous-objet {0}</value>
+  </data>
+  <data name="Form_MoveButton" xml:space="preserve">
+    <value>Déplacer</value>
+  </data>
+  <data name="Form_SubIndex" xml:space="preserve">
+    <value>Nouveau sous-index</value>
+  </data>
+  <data name="Form_SubIndexPlaceholder" xml:space="preserve">
+    <value>Hexadécimal, de 01 à FE</value>
+  </data>
+  <data name="Form_Error_NotASubIndex" xml:space="preserve">
+    <value>Saisissez un sous-index hexadécimal, par exemple 01 ou 0x01.</value>
+  </data>
+  <data name="Form_Error_SubIndexRange" xml:space="preserve">
+    <value>Le sous-index doit être compris entre 0x01 et 0xFE.</value>
+  </data>
+  <data name="Form_Error_SubIndexExists" xml:space="preserve">
+    <value>Un sous-objet existe déjà à ce sous-index.</value>
+  </data>
+  <data name="Form_Error_SubIndexInFile" xml:space="preserve">
+    <value>Le fichier contient pour ce sous-index une section qui n’a pas été lue comme sous-objet. Un sous-objet à cet endroit l’écraserait.</value>
+  </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>Ajouter l’objet {0}</value>
   </data>
@@ -943,6 +973,15 @@
   </data>
   <data name="Edit_Duplicate" xml:space="preserve">
     <value>Dupliquer {0} vers {1}</value>
+  </data>
+  <data name="Edit_MoveObject" xml:space="preserve">
+    <value>Déplacer {0} vers {1}</value>
+  </data>
+  <data name="Edit_MoveSubObject" xml:space="preserve">
+    <value>Déplacer le sous-objet {0} vers {1}</value>
+  </data>
+  <data name="Edit_DuplicateSubObject" xml:space="preserve">
+    <value>Dupliquer le sous-objet {0} vers {1}</value>
   </data>
   <data name="Edit_RemoveObject" xml:space="preserve">
     <value>Supprimer l’objet {0}</value>

@@ -899,6 +899,9 @@
   <data name="Action_Duplicate" xml:space="preserve">
     <value>複製…</value>
   </data>
+  <data name="Action_Move" xml:space="preserve">
+    <value>移動…</value>
+  </data>
   <data name="Action_Remove" xml:space="preserve">
     <value>削除</value>
   </data>
@@ -935,6 +938,33 @@
   <data name="Form_Error_IndexInFile" xml:space="preserve">
     <value>このファイルには、どのオブジェクトリストにも含まれないこのインデックスのセクションがあります。ここにオブジェクトを追加すると上書きされます。</value>
   </data>
+  <data name="Form_Move" xml:space="preserve">
+    <value>{0} の移動</value>
+  </data>
+  <data name="Form_MoveSubObject" xml:space="preserve">
+    <value>サブオブジェクト {0} の移動</value>
+  </data>
+  <data name="Form_MoveButton" xml:space="preserve">
+    <value>移動</value>
+  </data>
+  <data name="Form_SubIndex" xml:space="preserve">
+    <value>新しいサブインデックス</value>
+  </data>
+  <data name="Form_SubIndexPlaceholder" xml:space="preserve">
+    <value>16進数、01～FE</value>
+  </data>
+  <data name="Form_Error_NotASubIndex" xml:space="preserve">
+    <value>16進数のサブインデックスを入力してください（例: 01 または 0x01）。</value>
+  </data>
+  <data name="Form_Error_SubIndexRange" xml:space="preserve">
+    <value>サブインデックスは 0x01 から 0xFE の範囲で指定してください。</value>
+  </data>
+  <data name="Form_Error_SubIndexExists" xml:space="preserve">
+    <value>このサブインデックスにはすでにサブオブジェクトがあります。</value>
+  </data>
+  <data name="Form_Error_SubIndexInFile" xml:space="preserve">
+    <value>このファイルには、サブオブジェクトとして読み込まれなかったこのサブインデックスのセクションがあります。ここにサブオブジェクトを置くと上書きされます。</value>
+  </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>オブジェクト {0} を追加</value>
   </data>
@@ -943,6 +973,15 @@
   </data>
   <data name="Edit_Duplicate" xml:space="preserve">
     <value>{0} を {1} に複製</value>
+  </data>
+  <data name="Edit_MoveObject" xml:space="preserve">
+    <value>{0} を {1} に移動</value>
+  </data>
+  <data name="Edit_MoveSubObject" xml:space="preserve">
+    <value>サブオブジェクト {0} を {1} に移動</value>
+  </data>
+  <data name="Edit_DuplicateSubObject" xml:space="preserve">
+    <value>サブオブジェクト {0} を {1} に複製</value>
   </data>
   <data name="Edit_RemoveObject" xml:space="preserve">
     <value>オブジェクト {0} を削除</value>

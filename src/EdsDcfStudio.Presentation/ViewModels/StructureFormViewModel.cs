@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfNet;
+using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
@@ -18,10 +19,16 @@ public enum StructureFormKind
 
     /// <summary>A copy of an object: the index it goes to.</summary>
     Duplicate,
+
+    /// <summary>An object moved: the index it goes to.</summary>
+    Move,
+
+    /// <summary>A sub-object moved: the sub-index it goes to.</summary>
+    MoveSubObject,
 }
 
 /// <summary>
-/// The form in the object dictionary that asks for what a new object, sub-object or duplicate
+/// The form in the object dictionary that asks for what a new object, sub-object, duplicate or move
 /// needs. The document that opens it makes the change.
 /// </summary>
 public sealed partial class StructureFormViewModel : ObservableObject
@@ -67,14 +74,31 @@ public sealed partial class StructureFormViewModel : ObservableObject
     [ObservableProperty]
     public partial string Title { get; private set; }
 
-    /// <summary>Whether the form copies an object; its index and button are labelled for that.</summary>
-    public bool IsDuplicate => Kind == StructureFormKind.Duplicate;
+    /// <summary>The label of the index box: an index, a new index or a new sub-index.</summary>
+    public string IndexLabel => _localizer[Kind switch
+    {
+        StructureFormKind.AddObject => "Detail_Index",
+        StructureFormKind.MoveSubObject => "Form_SubIndex",
+        _ => "Form_NewIndex",
+    }];
 
-    /// <summary>Whether the form asks for an index.</summary>
+    /// <summary>What the empty index box says can be typed.</summary>
+    public string IndexPlaceholder
+        => _localizer[Kind == StructureFormKind.MoveSubObject ? "Form_SubIndexPlaceholder" : "Form_IndexPlaceholder"];
+
+    /// <summary>The text of the button that confirms.</summary>
+    public string SubmitText => _localizer[Kind switch
+    {
+        StructureFormKind.Duplicate => "Form_DuplicateButton",
+        StructureFormKind.Move or StructureFormKind.MoveSubObject => "Form_MoveButton",
+        _ => "Form_Add",
+    }];
+
+    /// <summary>Whether the form asks for an index or a sub-index.</summary>
     public bool ShowIndex => Kind != StructureFormKind.AddSubObject;
 
     /// <summary>Whether the form asks for a name.</summary>
-    public bool ShowName => Kind != StructureFormKind.Duplicate;
+    public bool ShowName => Kind is StructureFormKind.AddObject or StructureFormKind.AddSubObject;
 
     /// <summary>Whether the form asks for the object type.</summary>
     public bool ShowObjectType => Kind == StructureFormKind.AddObject;
@@ -86,7 +110,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
     /// <summary><see langword="false"/> for an element of an ARRAY, which has the data type of the others.</summary>
     public bool CanChooseDataType { get; }
 
-    /// <summary>The index as typed, hexadecimal.</summary>
+    /// <summary>The index, or for a moved sub-object the sub-index, as typed, hexadecimal.</summary>
     [ObservableProperty]
     public partial string IndexText { get; set; } = string.Empty;
 
@@ -137,6 +161,20 @@ public sealed partial class StructureFormViewModel : ObservableObject
         return problem == IndexProblem.None;
     }
 
+    internal bool TryGetSubIndex(DeviceDocument document, CanOpenObject target, out byte subIndex)
+    {
+        (SubIndexProblem problem, subIndex) = StructureInput.CheckSubIndex(IndexText, document, target);
+        SetError(problem switch
+        {
+            SubIndexProblem.None => null,
+            SubIndexProblem.NotASubIndex => l => l["Form_Error_NotASubIndex"],
+            SubIndexProblem.OutOfRange => l => l["Form_Error_SubIndexRange"],
+            SubIndexProblem.Exists => l => l["Form_Error_SubIndexExists"],
+            _ => l => l["Form_Error_SubIndexInFile"],
+        });
+        return problem == SubIndexProblem.None;
+    }
+
     internal bool TryGetName(out string name)
     {
         ValueInputResult result = StructureInput.CheckName(Name);
@@ -153,6 +191,9 @@ public sealed partial class StructureFormViewModel : ObservableObject
     internal void Relocalize()
     {
         Title = _title(_localizer);
+        OnPropertyChanged(nameof(IndexLabel));
+        OnPropertyChanged(nameof(IndexPlaceholder));
+        OnPropertyChanged(nameof(SubmitText));
         SetError(_error);
     }
 
