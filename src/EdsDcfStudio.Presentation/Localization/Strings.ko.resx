@@ -791,6 +791,9 @@
   <data name="Action_Redo" xml:space="preserve">
     <value>다시 실행</value>
   </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>값 편집</value>
+  </data>
   <data name="Menu_Edit" xml:space="preserve">
     <value>편집</value>
   </data>

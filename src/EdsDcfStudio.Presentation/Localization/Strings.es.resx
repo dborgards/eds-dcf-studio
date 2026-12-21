@@ -791,6 +791,9 @@
   <data name="Action_Redo" xml:space="preserve">
     <value>Rehacer</value>
   </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>Editar valor</value>
+  </data>
   <data name="Menu_Edit" xml:space="preserve">
     <value>Edición</value>
   </data>

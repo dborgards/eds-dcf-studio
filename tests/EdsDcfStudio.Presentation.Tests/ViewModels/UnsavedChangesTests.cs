@@ -251,4 +251,136 @@ public sealed class UnsavedChangesTests : IDisposable
         ShortcutText.Redo(macOS: true).Should().Be("⇧⌘Z");
         ShortcutText.Command("Z", macOS: true).Should().Be("⌘Z");
     }
+
+    private static ObjectFieldViewModel Type(Harness harness, string text)
+    {
+        harness.Document.GoTo(0x1017, null);
+        ObjectFieldViewModel field = harness.Document.SelectedEntry!.DefaultValueField;
+        field.BeginEdit();
+        field.EditText = text;
+        return field;
+    }
+
+    [Fact]
+    public async Task Saving_applies_the_text_that_is_typed_but_not_yet_applied()
+    {
+        string path = _files.Copy("sample-device.eds");
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(path);
+        ObjectFieldViewModel field = Type(harness, "0x1234");
+
+        harness.Main.CanSave.Should().BeTrue("there is typed text to save");
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        field.IsEditing.Should().BeFalse();
+        File.ReadAllText(path).Should().Contain("DefaultValue=0x1234");
+        harness.Document.IsModified.Should().BeFalse();
+        harness.Main.CanSave.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Saving_stops_at_typed_text_that_is_invalid_and_writes_nothing()
+    {
+        string path = _files.Copy("sample-device.eds");
+        byte[] before = File.ReadAllBytes(path);
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(path);
+        ObjectFieldViewModel field = Type(harness, "not a number");
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        field.IsEditing.Should().BeTrue();
+        field.HasError.Should().BeTrue();
+        File.ReadAllBytes(path).Should().Equal(before);
+    }
+
+    [Fact]
+    public async Task Closing_with_typed_text_applies_it_and_asks()
+    {
+        Harness harness = await OpenAsync();
+        Type(harness, "5");
+        harness.Confirmation.Answer = false;
+
+        await harness.Main.CloseDocumentCommand.ExecuteAsync(null);
+
+        harness.Confirmation.Asked.Should().Equal("sample-device.eds");
+        harness.Main.Documents.Should().HaveCount(1);
+        harness.Document.IsModified.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Closing_the_window_with_typed_text_that_is_invalid_asks_too()
+    {
+        Harness harness = await OpenAsync();
+        Type(harness, "not a number");
+        harness.Confirmation.Answer = false;
+
+        (await harness.Main.ConfirmCloseWindowAsync()).Should().BeFalse();
+
+        harness.Confirmation.Asked.Should().Equal("sample-device.eds");
+    }
+
+    [Fact]
+    public async Task Choosing_another_object_applies_the_typed_text()
+    {
+        Harness harness = await OpenAsync();
+        Type(harness, "5");
+
+        harness.Document.GoTo(0x1000, null);
+
+        harness.Document.History.Position.Should().Be(1);
+        harness.Document.GoTo(0x1017, null);
+        harness.Document.SelectedEntry!.DefaultValueField.Text.Should().Be("5");
+        harness.Document.SelectedEntry!.DefaultValueField.IsEditing.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_new_document_saved_as_xdd_is_read_only_and_offers_no_undo()
+    {
+        var harness = new Harness(saveTo: Path.Join(_files.Directory, "created.xdd"));
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        Change(harness, "7");
+        harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.Document.IsReadOnly.Should().BeTrue();
+        harness.Document.CanUndo.Should().BeFalse();
+        harness.Main.UndoCommand.CanExecute(null).Should().BeFalse();
+        harness.Main.RedoCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Saving_a_new_document_over_a_file_whose_tab_has_changes_asks_first()
+    {
+        string path = _files.Copy("sample-device.eds");
+        byte[] before = File.ReadAllBytes(path);
+        var harness = new Harness(saveTo: path);
+        await harness.Main.OpenFileAsync(path);
+        Change(harness);
+        DocumentViewModel opened = harness.Document;
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        harness.Confirmation.Answer = false;
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.Confirmation.Asked.Should().Equal("sample-device.eds");
+        harness.Main.Documents.Should().Contain(opened);
+        opened.IsModified.Should().BeTrue();
+        File.ReadAllBytes(path).Should().Equal(before);
+    }
+
+    [Fact]
+    public async Task A_text_box_with_the_focus_makes_undo_and_redo_available()
+    {
+        Harness harness = await OpenAsync();
+        harness.Main.UndoCommand.CanExecute(null).Should().BeFalse();
+
+        harness.Main.IsTextEditorFocused = true;
+
+        harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
+        harness.Main.RedoCommand.CanExecute(null).Should().BeTrue();
+    }
 }

@@ -791,6 +791,9 @@
   <data name="Action_Redo" xml:space="preserve">
     <value>Ripeti</value>
   </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>Modifica valore</value>
+  </data>
   <data name="Menu_Edit" xml:space="preserve">
     <value>Modifica</value>
   </data>

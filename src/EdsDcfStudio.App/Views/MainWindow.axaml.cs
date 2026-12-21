@@ -15,6 +15,8 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        AddHandler(GotFocusEvent, OnFocusMoved, RoutingStrategies.Bubble, handledEventsToo: true);
+        AddHandler(LostFocusEvent, OnFocusMoved, RoutingStrategies.Bubble, handledEventsToo: true);
 
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
@@ -119,6 +121,10 @@ public sealed partial class MainWindow : Window
         UpdateSourceColumn();
     }
 
+    // Undo and Redo are offered while a text box has the focus, also when the document has nothing to undo.
+    private void OnFocusMoved(object? sender, RoutedEventArgs e)
+        => ViewModel?.IsTextEditorFocused = FocusManager?.GetFocusedElement() is TextBox { IsReadOnly: false };
+
     // While a text box has the focus, Ctrl+Z is about what is typed there: the text box takes the
     // undo, also when it has nothing to undo, and the document's history is left alone.
     private bool UndoRedoInFocusedTextBox(bool redo)
@@ -146,7 +152,7 @@ public sealed partial class MainWindow : Window
     {
         base.OnClosing(e);
 
-        if (e.Cancel || _closeConfirmed || ViewModel is not { } viewModel || !viewModel.Documents.Any(d => d.HasUnsavedChanges))
+        if (e.Cancel || _closeConfirmed || ViewModel is not { } viewModel || !viewModel.Documents.Any(d => d.HasUnsavedChanges || d.IsEditingValue))
         {
             return;
         }

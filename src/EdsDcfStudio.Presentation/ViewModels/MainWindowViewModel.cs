@@ -254,7 +254,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <see langword="true"/> when the document in front can be saved now: it is new, or it is an
     /// opened EDS or DCF that was changed since it was opened or last saved.
     /// </summary>
-    public bool CanSave => IsShowingDocuments && ActiveDocument is { IsReadOnly: false } active && (active.IsNew || active.IsModified);
+    public bool CanSave => IsShowingDocuments && ActiveDocument is { IsReadOnly: false } active && (active.IsNew || active.IsModified || active.IsEditingValue);
 
     /// <summary>
     /// The title of the Undo command: "Undo", or "Undo: Change DefaultValue of 0x1017" while there
@@ -275,6 +275,23 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// the user types, the text box's own history wins over the document's.
     /// </summary>
     public Func<bool, bool>? TextEditorUndoRedo { get; set; }
+
+    /// <summary>
+    /// Set by the window while a text box that can be edited has the keyboard focus: Undo and Redo
+    /// are available then, for the text box (<see cref="TextEditorUndoRedo"/>).
+    /// </summary>
+    public bool IsTextEditorFocused
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                UndoCommand.NotifyCanExecuteChanged();
+                RedoCommand.NotifyCanExecuteChanged();
+            }
+        }
+    }
 
     /// <summary>
     /// What the rail's folder button shows while another view is in front: an activity mark while
@@ -651,7 +668,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
     {
-        if (ActiveDocument is not { } active)
+        // Text that is typed but not applied belongs into the file; an invalid one stops the save, with its message.
+        if (ActiveDocument is not { } active || !active.CommitEditing())
         {
             return;
         }
@@ -660,7 +678,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             await SaveNewAsync(active);
         }
-        else if (!active.IsReadOnly && active.Document.FilePath is { } path)
+        else if (active is { IsReadOnly: false, IsModified: true } && active.Document.FilePath is { } path)
         {
             await SaveOpenedAsync(active, path);
         }
@@ -669,6 +687,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private async Task SaveNewAsync(DocumentViewModel active)
     {
         if (await _filePicker.PickSaveLocationAsync(active.Title) is not { } path)
+        {
+            return;
+        }
+
+        // Another tab shows the file that is about to be overwritten and has changes of its own: they would be lost.
+        if (FindOpen(Path.GetFullPath(path)) is { HasUnsavedChanges: true } other
+            && !ReferenceEquals(other, active)
+            && !await _confirmation.ConfirmCloseUnsavedAsync(other.Title))
         {
             return;
         }
@@ -763,9 +789,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    private bool CanUndo() => ShowDocument && ActiveDocument is { CanUndo: true };
+    // A text box with the focus takes undo and redo itself, whatever the document's history holds.
+    private bool CanUndo() => IsTextEditorFocused || (ShowDocument && ActiveDocument is { CanUndo: true });
 
-    private bool CanRedo() => ShowDocument && ActiveDocument is { CanRedo: true };
+    private bool CanRedo() => IsTextEditorFocused || (ShowDocument && ActiveDocument is { CanRedo: true });
 
     // What depends on the document in front and on whether it has changes: the save and undo commands, their texts, the window title.
     private void RaiseEditStateChanged()
@@ -786,8 +813,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <returns><see langword="true"/> when the window may close; <see langword="false"/> as soon as the user keeps a document.</returns>
     public async Task<bool> ConfirmCloseWindowAsync()
     {
-        foreach (DocumentViewModel document in Documents.Where(d => d.HasUnsavedChanges).ToArray())
+        foreach (DocumentViewModel document in Documents.ToArray())
         {
+            // Typed text that is valid becomes a change; one that is invalid would be lost as well.
+            bool pending = !document.CommitEditing();
+            if (!pending && !document.HasUnsavedChanges)
+            {
+                continue;
+            }
+
             // The document the question is about is in front, so that the user sees what they are asked about.
             if (Documents.Contains(document))
             {
@@ -995,7 +1029,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        if (document.HasUnsavedChanges && !await _confirmation.ConfirmCloseUnsavedAsync(document.Title))
+        // Typed text that is valid becomes a change; one that is invalid would be lost as well.
+        bool pending = !document.CommitEditing();
+        if ((pending || document.HasUnsavedChanges) && !await _confirmation.ConfirmCloseUnsavedAsync(document.Title))
         {
             return;
         }
@@ -1099,7 +1135,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 SaveSession();
             }
             else if (ReferenceEquals(sender, ActiveDocument)
-                && e.PropertyName is nameof(DocumentViewModel.IsModified) or nameof(DocumentViewModel.CanUndo) or nameof(DocumentViewModel.CanRedo) or nameof(DocumentViewModel.IsNew))
+                && e.PropertyName is nameof(DocumentViewModel.IsModified) or nameof(DocumentViewModel.IsEditingValue) or nameof(DocumentViewModel.CanUndo) or nameof(DocumentViewModel.CanRedo) or nameof(DocumentViewModel.IsNew))
             {
                 RaiseEditStateChanged();
             }

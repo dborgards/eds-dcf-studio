@@ -791,6 +791,9 @@
   <data name="Action_Redo" xml:space="preserve">
     <value>やり直し</value>
   </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>値を編集</value>
+  </data>
   <data name="Menu_Edit" xml:space="preserve">
     <value>編集</value>
   </data>

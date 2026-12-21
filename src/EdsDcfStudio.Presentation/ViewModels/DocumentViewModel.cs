@@ -102,7 +102,10 @@ public sealed partial class DocumentViewModel : ObservableObject
         History = new EditHistory { IsEditable = document.Format.IsIni() };
         History.Applied += OnEditApplied;
         History.Changed += (_, _) => RaiseHistoryChanged();
-        var context = new ObjectEntryContext(localizer, clipboard, nodeId, History, document.Configuration is not null);
+        var context = new ObjectEntryContext(localizer, clipboard, nodeId, History, document.Configuration is not null)
+        {
+            EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
+        };
         _objects = [.. document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).Select(o => new ObjectEntryViewModel(o, context))];
         _entries = [.. _objects.SelectMany(o => o.Children.OfType<ObjectEntryViewModel>().Prepend(o))];
         _byAddress = _entries.ToDictionary(e => (e.Index, e.SubIndex));
@@ -197,6 +200,16 @@ public sealed partial class DocumentViewModel : ObservableObject
         field.BeginEdit();
         return field.IsEditing ? field : null;
     }
+
+    /// <summary><see langword="true"/> while a text box of the selected entry is open: there is typed text that is not applied yet.</summary>
+    public bool IsEditingValue => SelectedEntry?.IsEditing == true;
+
+    /// <summary>
+    /// Applies what an open text box holds, as Enter would; saving and closing do this first, so
+    /// that typed text is neither left out of the file nor lost without a question.
+    /// </summary>
+    /// <returns><see langword="false"/> when a text box stays open because its text is invalid.</returns>
+    public bool CommitEditing() => SelectedEntry?.CommitEditing() != false;
 
     /// <summary>Closes the text boxes of the entries without applying what was typed.</summary>
     public void CancelEditing()
@@ -1023,7 +1036,8 @@ public sealed partial class DocumentViewModel : ObservableObject
     partial void OnSelectedNodeChanging(ObjectTreeNodeViewModel? value)
     {
         // A text box that stays open on an entry the user has left would be there when they come back.
-        if (SelectedEntry is { } leaving && !ReferenceEquals(leaving, value))
+        // What was typed is applied, as when the text box loses the focus; an invalid text is dropped.
+        if (SelectedEntry is { IsEditing: true } leaving && !ReferenceEquals(leaving, value) && !leaving.CommitEditing())
         {
             leaving.CancelEditing();
         }

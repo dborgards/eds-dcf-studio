@@ -100,6 +100,8 @@ public sealed partial class ObjectFieldViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsEditing { get; private set; }
 
+    partial void OnIsEditingChanged(bool value) => _entry.RaiseEditingChanged();
+
     /// <summary>What the text box holds.</summary>
     [ObservableProperty]
     public partial string EditText { get; set; } = string.Empty;

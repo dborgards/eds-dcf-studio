@@ -1031,6 +1031,10 @@
     <value>Redo</value>
     <comment>Command: make the last change that was taken back again.</comment>
   </data>
+  <data name="Action_EditValue" xml:space="preserve">
+    <value>Edit Value</value>
+    <comment>Command in the Edit menu: opens the text box of the selected object's value (F2).</comment>
+  </data>
   <data name="Menu_Edit" xml:space="preserve">
     <value>Edit</value>
     <comment>Title of the Edit menu (macOS menu bar).</comment>

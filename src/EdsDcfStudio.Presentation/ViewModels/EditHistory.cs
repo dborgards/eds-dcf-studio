@@ -86,10 +86,10 @@ public sealed class EditHistory
     public int Position => _done.Count;
 
     /// <summary><see langword="true"/> when there is a change to take back.</summary>
-    public bool CanUndo => _done.Count > 0;
+    public bool CanUndo => IsEditable && _done.Count > 0;
 
     /// <summary><see langword="true"/> when there is a change that was taken back and can be made again.</summary>
-    public bool CanRedo => _undone.Count > 0;
+    public bool CanRedo => IsEditable && _undone.Count > 0;
 
     /// <summary>The description of the change <see cref="Undo"/> takes back; <see langword="null"/> when there is none.</summary>
     public Func<ILocalizer, string>? UndoDescription => CanUndo ? _done[^1].Description : null;

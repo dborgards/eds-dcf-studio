@@ -103,7 +103,11 @@ public sealed partial class ObjectAreaViewModel : ObjectTreeNodeViewModel
 /// is <see langword="false"/> (an opened XDD or XDC), and always when this is <see langword="null"/>.
 /// </param>
 /// <param name="IsConfiguration">Whether the document is a DCF or XDC, whose entries carry a configured value.</param>
-public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService Clipboard, byte? NodeId, EditHistory? History = null, bool IsConfiguration = false);
+public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService Clipboard, byte? NodeId, EditHistory? History = null, bool IsConfiguration = false)
+{
+    /// <summary>Called when a text box of an entry opens or closes.</summary>
+    public Action? EditingChanged { get; init; }
+}
 
 /// <summary>One object or sub-object, with its attributes rendered for display and, where allowed, for editing.</summary>
 public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
@@ -329,6 +333,27 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
             field.Cancel();
         }
     }
+
+    /// <summary><see langword="true"/> while one of this entry's text boxes is open.</summary>
+    public bool IsEditing => Fields.Any(f => f.IsEditing);
+
+    /// <summary>
+    /// Applies what the open text boxes hold, as Enter would. A text that is invalid keeps its
+    /// text box open with the message.
+    /// </summary>
+    /// <returns><see langword="true"/> when no text box is open any more.</returns>
+    public bool CommitEditing()
+    {
+        bool closed = true;
+        foreach (ObjectFieldViewModel field in Fields)
+        {
+            closed &= field.Commit();
+        }
+
+        return closed;
+    }
+
+    internal void RaiseEditingChanged() => _context.EditingChanged?.Invoke();
 
     private ObjectFieldViewModel[] CreateFields()
         => [.. Enum.GetValues<ObjectField>().Select(f => new ObjectFieldViewModel(this, f, _context.Localizer))];
