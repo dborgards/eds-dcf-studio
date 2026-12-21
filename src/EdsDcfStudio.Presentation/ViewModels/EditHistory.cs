@@ -38,10 +38,27 @@ public sealed class EditCommand
     /// <summary>The entry the change belongs to; <see langword="null"/> when it belongs to none.</summary>
     public ObjectEntryViewModel? Entry { get; }
 
+    /// <summary>
+    /// Set for a change that adds or removes objects or sub-objects: the document then builds its
+    /// entries again. <see langword="null"/> for a change of values.
+    /// </summary>
+    public StructureSelection? Structure { get; init; }
+
     internal void Apply() => _apply();
 
     internal void Revert() => _revert();
 }
+
+/// <summary>The address of an object or sub-object.</summary>
+/// <param name="Index">The index.</param>
+/// <param name="SubIndex">The sub-index; <see langword="null"/> for the object itself.</param>
+public readonly record struct EntryAddress(ushort Index, byte? SubIndex);
+
+/// <summary>What a change of the object dictionary's structure affects and what is selected after it.</summary>
+/// <param name="Index">The object that was added, removed or changed.</param>
+/// <param name="AfterApply">The entry to select after the change was made or made again; <see langword="null"/> for none.</param>
+/// <param name="AfterRevert">The entry to select after the change was taken back; <see langword="null"/> for none.</param>
+public sealed record StructureSelection(ushort Index, EntryAddress? AfterApply, EntryAddress? AfterRevert);
 
 /// <summary>How a change reached the document.</summary>
 public enum EditKind

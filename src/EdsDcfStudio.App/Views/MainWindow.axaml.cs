@@ -21,6 +21,9 @@ public sealed partial class MainWindow : Window
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
 
+        ObjectTree.AddHandler(KeyDownEvent, OnObjectKeyDown);
+        ObjectRows.AddHandler(KeyDownEvent, OnObjectKeyDown);
+
         // Tunnelling, so that Up, Down, Enter and Esc reach the palette before the text box uses them.
         PaletteOverlay.AddHandler(KeyDownEvent, OnPaletteKeyDown, RoutingStrategies.Tunnel);
     }
@@ -120,6 +123,33 @@ public sealed partial class MainWindow : Window
 
         WatchDocument();
         UpdateSourceColumn();
+    }
+
+    // Del removes the selected object or sub-object while the tree or the table has the focus; on
+    // macOS, where the menu owns the shortcuts, ⌘⌫ as well. Not while typed text is not applied.
+    private void OnObjectKeyDown(object? sender, KeyEventArgs e)
+    {
+        bool remove = (e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None)
+            || (MenuOwnsShortcuts && e.Key == Key.Back && e.KeyModifiers == KeyModifiers.Meta);
+        if (!remove || e.Source is TextBox
+            || ViewModel is not { ActiveDocument: { IsEditingValue: false } document } viewModel
+            || !viewModel.RemoveEntryCommand.CanExecute(null))
+        {
+            return;
+        }
+
+        viewModel.RemoveEntryCommand.Execute(null);
+        e.Handled = true;
+
+        // The rows are new: the focus goes to the neighbour, so that the keys keep working.
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (document.SelectedEntry is { } entry)
+            {
+                Control? row = document.IsTableView ? ObjectRows.ContainerFromItem(entry) : ObjectTree.TreeContainerFromItem(entry);
+                row?.Focus();
+            }
+        }, DispatcherPriority.Background);
     }
 
     // Undo and Redo are offered while a text box has the focus, also when the document has nothing to undo.

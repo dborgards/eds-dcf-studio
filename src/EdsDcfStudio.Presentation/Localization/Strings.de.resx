@@ -879,4 +879,64 @@
   <data name="Source_Stale" xml:space="preserve">
     <value>Zeigt die gespeicherte Datei. Änderungen erscheinen hier nach dem Speichern.</value>
   </data>
+  <data name="Action_AddObject" xml:space="preserve">
+    <value>Objekt hinzufügen…</value>
+  </data>
+  <data name="Action_AddSubObject" xml:space="preserve">
+    <value>Subobjekt hinzufügen…</value>
+  </data>
+  <data name="Action_Duplicate" xml:space="preserve">
+    <value>Duplizieren…</value>
+  </data>
+  <data name="Action_Remove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Form_AddObject" xml:space="preserve">
+    <value>Objekt hinzufügen</value>
+  </data>
+  <data name="Form_AddSubObject" xml:space="preserve">
+    <value>Subobjekt zu {0} hinzufügen</value>
+  </data>
+  <data name="Form_Duplicate" xml:space="preserve">
+    <value>{0} duplizieren</value>
+  </data>
+  <data name="Form_Add" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="Form_DuplicateButton" xml:space="preserve">
+    <value>Duplizieren</value>
+  </data>
+  <data name="Form_NewIndex" xml:space="preserve">
+    <value>Neuer Index</value>
+  </data>
+  <data name="Form_IndexPlaceholder" xml:space="preserve">
+    <value>Hexadezimal, 1000 bis FFFF</value>
+  </data>
+  <data name="Form_Error_NotAnIndex" xml:space="preserve">
+    <value>Geben Sie einen hexadezimalen Index ein, zum Beispiel 2000 oder 0x2000.</value>
+  </data>
+  <data name="Form_Error_IndexRange" xml:space="preserve">
+    <value>Der Index muss zwischen 0x1000 und 0xFFFF liegen.</value>
+  </data>
+  <data name="Form_Error_IndexExists" xml:space="preserve">
+    <value>An diesem Index gibt es bereits ein Objekt.</value>
+  </data>
+  <data name="Form_Error_IndexInFile" xml:space="preserve">
+    <value>Die Datei enthält zu diesem Index Abschnitte, die in keiner Objektliste stehen. Ein Objekt an dieser Stelle würde sie überschreiben.</value>
+  </data>
+  <data name="Edit_AddObject" xml:space="preserve">
+    <value>Objekt {0} hinzufügen</value>
+  </data>
+  <data name="Edit_AddSubObject" xml:space="preserve">
+    <value>Subobjekt {0} hinzufügen</value>
+  </data>
+  <data name="Edit_Duplicate" xml:space="preserve">
+    <value>{0} nach {1} duplizieren</value>
+  </data>
+  <data name="Edit_RemoveObject" xml:space="preserve">
+    <value>Objekt {0} entfernen</value>
+  </data>
+  <data name="Edit_RemoveSubObject" xml:space="preserve">
+    <value>Subobjekt {0} entfernen</value>
+  </data>
 </root>

@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             x:Class="EdsDcfStudio.App.Views.StructureFormView"
+             x:DataType="vm:StructureFormViewModel">
+  <!-- What a new object, sub-object or duplicate needs. Enter confirms, Esc closes the form. -->
+  <Border Classes="card" Margin="12,0,12,12">
+    <StackPanel Spacing="8">
+      <TextBlock Name="FormTitle" Classes="heading" TextWrapping="Wrap" Text="{Binding Title}" />
+      <StackPanel Spacing="4" IsVisible="{Binding ShowIndex}">
+        <TextBlock Classes="label" Text="{l:Tr Detail_Index}" IsVisible="{Binding !IsDuplicate}" />
+        <TextBlock Classes="label" Text="{l:Tr Form_NewIndex}" IsVisible="{Binding IsDuplicate}" />
+        <TextBox Name="IndexBox" Classes="mono" Text="{Binding IndexText}" PlaceholderText="{l:Tr Form_IndexPlaceholder}"
+                 AutomationProperties.Name="{l:Tr Detail_Index}" />
+      </StackPanel>
+      <StackPanel Spacing="4" IsVisible="{Binding ShowName}">
+        <TextBlock Classes="label" Text="{l:Tr Detail_Name}" />
+        <TextBox Name="NameBox" Text="{Binding Name}" AutomationProperties.Name="{l:Tr Detail_Name}" />
+      </StackPanel>
+      <StackPanel Spacing="4" IsVisible="{Binding ShowObjectType}">
+        <TextBlock Classes="label" Text="{l:Tr Detail_ObjectType}" />
+        <ComboBox Name="ObjectTypeBox" HorizontalAlignment="Stretch" ItemsSource="{Binding ObjectTypes}"
+                  SelectedItem="{Binding SelectedObjectType}" AutomationProperties.Name="{l:Tr Detail_ObjectType}" />
+      </StackPanel>
+      <StackPanel Spacing="4" IsVisible="{Binding ShowDataType}">
+        <TextBlock Classes="label" Text="{l:Tr Detail_DataType}" />
+        <ComboBox Name="DataTypeBox" HorizontalAlignment="Stretch" ItemsSource="{Binding DataTypes}"
+                  SelectedItem="{Binding SelectedDataType}" IsEnabled="{Binding CanChooseDataType}"
+                  AutomationProperties.Name="{l:Tr Detail_DataType}" />
+      </StackPanel>
+      <TextBlock Name="FormError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                 Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
+      <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+        <Button Name="FormCancelButton" Classes="command quiet" Command="{Binding CancelCommand}" Content="{l:Tr Common_Cancel}" />
+        <Button Name="FormSubmitButton" Classes="command accent" Command="{Binding SubmitCommand}">
+          <Panel>
+            <TextBlock Text="{l:Tr Form_Add}" IsVisible="{Binding !IsDuplicate}" />
+            <TextBlock Text="{l:Tr Form_DuplicateButton}" IsVisible="{Binding IsDuplicate}" />
+          </Panel>
+        </Button>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

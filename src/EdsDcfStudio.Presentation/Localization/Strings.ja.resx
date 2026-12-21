@@ -879,4 +879,64 @@
   <data name="Source_Stale" xml:space="preserve">
     <value>保存済みのファイルを表示しています。変更は保存後に反映されます。</value>
   </data>
+  <data name="Action_AddObject" xml:space="preserve">
+    <value>オブジェクトを追加…</value>
+  </data>
+  <data name="Action_AddSubObject" xml:space="preserve">
+    <value>サブオブジェクトを追加…</value>
+  </data>
+  <data name="Action_Duplicate" xml:space="preserve">
+    <value>複製…</value>
+  </data>
+  <data name="Action_Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Form_AddObject" xml:space="preserve">
+    <value>オブジェクトの追加</value>
+  </data>
+  <data name="Form_AddSubObject" xml:space="preserve">
+    <value>{0} にサブオブジェクトを追加</value>
+  </data>
+  <data name="Form_Duplicate" xml:space="preserve">
+    <value>{0} の複製</value>
+  </data>
+  <data name="Form_Add" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="Form_DuplicateButton" xml:space="preserve">
+    <value>複製</value>
+  </data>
+  <data name="Form_NewIndex" xml:space="preserve">
+    <value>新しいインデックス</value>
+  </data>
+  <data name="Form_IndexPlaceholder" xml:space="preserve">
+    <value>16進数、1000～FFFF</value>
+  </data>
+  <data name="Form_Error_NotAnIndex" xml:space="preserve">
+    <value>16進数のインデックスを入力してください（例: 2000 または 0x2000）。</value>
+  </data>
+  <data name="Form_Error_IndexRange" xml:space="preserve">
+    <value>インデックスは 0x1000 から 0xFFFF の範囲で指定してください。</value>
+  </data>
+  <data name="Form_Error_IndexExists" xml:space="preserve">
+    <value>このインデックスにはすでにオブジェクトがあります。</value>
+  </data>
+  <data name="Form_Error_IndexInFile" xml:space="preserve">
+    <value>このファイルには、どのオブジェクトリストにも含まれないこのインデックスのセクションがあります。ここにオブジェクトを追加すると上書きされます。</value>
+  </data>
+  <data name="Edit_AddObject" xml:space="preserve">
+    <value>オブジェクト {0} を追加</value>
+  </data>
+  <data name="Edit_AddSubObject" xml:space="preserve">
+    <value>サブオブジェクト {0} を追加</value>
+  </data>
+  <data name="Edit_Duplicate" xml:space="preserve">
+    <value>{0} を {1} に複製</value>
+  </data>
+  <data name="Edit_RemoveObject" xml:space="preserve">
+    <value>オブジェクト {0} を削除</value>
+  </data>
+  <data name="Edit_RemoveSubObject" xml:space="preserve">
+    <value>サブオブジェクト {0} を削除</value>
+  </data>
 </root>

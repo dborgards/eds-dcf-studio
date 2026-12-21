@@ -113,6 +113,25 @@ public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService 
     /// <see langword="false"/> when it stays open because its text is invalid.
     /// </summary>
     public Func<bool>? CommitOtherEditing { get; init; }
+
+    /// <summary>Whether an entry can be given a sub-object, duplicated or removed.</summary>
+    public Func<ObjectEntryViewModel, StructureAction, bool>? Allows { get; init; }
+
+    /// <summary>Gives an entry a sub-object, duplicates or removes it.</summary>
+    public Action<ObjectEntryViewModel, StructureAction>? Structure { get; init; }
+}
+
+/// <summary>What can be done with an entry of the object dictionary besides changing its values.</summary>
+public enum StructureAction
+{
+    /// <summary>Add a sub-object to the entry's object.</summary>
+    AddSubObject,
+
+    /// <summary>Copy the object to another index.</summary>
+    Duplicate,
+
+    /// <summary>Remove the object or the sub-object.</summary>
+    Remove,
 }
 
 /// <summary>One object or sub-object, with its attributes rendered for display and, where allowed, for editing.</summary>
@@ -134,6 +153,10 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     private readonly CanOpenSubObject? _sub;
     private readonly DataTypeLimits? _limits;
 
+    // Kept by sub-object, so that one that is taken out and put back keeps its view model: the
+    // history's changes hold on to it.
+    private readonly Dictionary<CanOpenSubObject, ObjectEntryViewModel> _subEntries = new(ReferenceEqualityComparer.Instance);
+
     /// <summary>Creates the entry for an object and, below it, one for each of its sub-objects.</summary>
     public ObjectEntryViewModel(CanOpenObject source, ObjectEntryContext context)
     {
@@ -151,10 +174,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         Reload();
         Relocalize();
 
-        foreach (CanOpenSubObject sub in source.SubObjects.Values.OrderBy(s => s.SubIndex))
-        {
-            Children.Add(new ObjectEntryViewModel(this, sub));
-        }
+        SyncChildren();
     }
 
     private ObjectEntryViewModel(ObjectEntryViewModel parent, CanOpenSubObject source)
@@ -174,6 +194,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     }
 
     public ushort Index { get; }
+
+    /// <summary>The model object of the entry, or of the object a sub-object belongs to.</summary>
+    internal CanOpenObject Model => _object ?? Parent!.Model;
 
     /// <summary><see langword="null"/> for an object, the sub-index for a sub-object.</summary>
     public byte? SubIndex { get; }
@@ -267,6 +290,60 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// XDD or XDC); the details panel says so.
     /// </summary>
     public bool IsReadOnly => !IsEditable;
+
+    /// <summary>Whether a sub-object can be added to the entry's object (an ARRAY or RECORD).</summary>
+    public bool CanAddSubObject => _context.Allows?.Invoke(this, StructureAction.AddSubObject) == true;
+
+    /// <summary>Whether the entry can be copied to another index; objects only.</summary>
+    public bool CanDuplicate => _context.Allows?.Invoke(this, StructureAction.Duplicate) == true;
+
+    /// <summary>Whether the entry can be removed; sub-index 0 cannot on its own.</summary>
+    public bool CanRemove => _context.Allows?.Invoke(this, StructureAction.Remove) == true;
+
+    /// <summary>Whether the context menu offers changes of the structure at all: not in a read-only document.</summary>
+    public bool ShowStructureActions => IsEditable;
+
+    [RelayCommand]
+    private void AddSubObject() => _context.Structure?.Invoke(this, StructureAction.AddSubObject);
+
+    [RelayCommand]
+    private void Duplicate() => _context.Structure?.Invoke(this, StructureAction.Duplicate);
+
+    [RelayCommand]
+    private void Remove() => _context.Structure?.Invoke(this, StructureAction.Remove);
+
+    // Brings the entries below an object in line with its sub-objects, moving as little as possible.
+    internal void SyncChildren()
+    {
+        ObjectEntryViewModel[] wanted =
+        [
+            .. _object!.SubObjects.Values.OrderBy(s => s.SubIndex).Select(s =>
+            {
+                if (!_subEntries.TryGetValue(s, out ObjectEntryViewModel? entry))
+                {
+                    _subEntries.Add(s, entry = new ObjectEntryViewModel(this, s));
+                }
+
+                return entry;
+            }),
+        ];
+
+        for (int i = Children.Count - 1; i >= 0; i--)
+        {
+            if (!wanted.Contains(Children[i]))
+            {
+                Children.RemoveAt(i);
+            }
+        }
+
+        for (int i = 0; i < wanted.Length; i++)
+        {
+            if (i >= Children.Count || !ReferenceEquals(Children[i], wanted[i]))
+            {
+                Children.Insert(i, wanted[i]);
+            }
+        }
+    }
 
     private bool IsEditable => _context.History is { IsEditable: true };
 

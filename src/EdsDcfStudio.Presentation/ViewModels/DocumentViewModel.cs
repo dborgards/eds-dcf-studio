@@ -22,10 +22,11 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     // Built once: the tree and the table show the same entries, so a selection made in one is the
     // selection in the other.
-    private readonly ObjectEntryViewModel[] _objects;
-    private readonly ObjectEntryViewModel[] _entries;
+    // Changed in place when objects are added or removed; the filter holds the list of entries.
+    private readonly List<ObjectEntryViewModel> _objects = [];
+    private readonly List<ObjectEntryViewModel> _entries = [];
     private readonly IClipboardService _clipboard;
-    private readonly Dictionary<(ushort Index, byte? SubIndex), ObjectEntryViewModel> _byAddress;
+    private readonly Dictionary<(ushort Index, byte? SubIndex), ObjectEntryViewModel> _byAddress = [];
 
     // Guards against the two directions of the source link calling each other.
     private bool _applyingToSource;
@@ -108,17 +109,23 @@ public sealed partial class DocumentViewModel : ObservableObject
         var context = new ObjectEntryContext(localizer, clipboard, nodeId, History, document.Configuration is not null)
         {
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
-            CommitOtherEditing = CommitEditing,
+            CommitOtherEditing = () =>
+            {
+                // One text box at a time: the form of a new object makes way for the one that opens.
+                CloseStructureForm();
+                return CommitEditing();
+            },
+            Allows = Allows,
+            Structure = Run,
         };
+        _entryContext = context;
         _cardFields = new CardFields(() => Document.FileInfo, () => Document.DeviceInfo, document.Configuration is not null, History, localizer)
         {
             CommitOtherEditing = CommitEditing,
             SourceEncoding = () => Document.SourceEncoding,
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
         };
-        _objects = [.. document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).Select(o => new ObjectEntryViewModel(o, context))];
-        _entries = [.. _objects.SelectMany(o => o.Children.OfType<ObjectEntryViewModel>().Prepend(o))];
-        _byAddress = _entries.ToDictionary(e => (e.Index, e.SubIndex));
+        SyncEntries(changed: null);
         Filter = new ObjectFilterViewModel(_entries, localizer);
         Filter.Changed += (_, _) => Refresh();
         Columns = [.. Enum.GetValues<ObjectTableColumn>().Select(c => new ObjectTableColumnViewModel(c, SortBy))];
@@ -261,13 +268,29 @@ public sealed partial class DocumentViewModel : ObservableObject
     // rendered again.
     private void OnEditApplied(object? sender, EditAppliedEventArgs e)
     {
+        // The form was filled in for the dictionary as it was.
+        CloseStructureForm();
+
         e.Command.Entry?.Reload();
+        if (e.Command.Structure is { } structure)
+        {
+            SyncEntries(structure.Index);
+            OnPropertyChanged(nameof(ObjectCount));
+        }
+
         _cardFields.Reload();
 
         // In place: rebuilding the cards would take the keyboard focus away from them.
         RefreshSections();
         Filter.UpdateOffers();
-        RefreshAfterEdit();
+        if (e.Command.Structure is null)
+        {
+            RefreshAfterEdit();
+        }
+        else
+        {
+            Refresh(keepCollapsedAreas: true);
+        }
 
         _applyingToSource = true;
         try
@@ -284,8 +307,13 @@ public sealed partial class DocumentViewModel : ObservableObject
             ApplySelectionToSource(reveal: false);
         }
 
+        if (e.Command.Structure is { } selection)
+        {
+            SelectAfterStructureChange(e.Kind == EditKind.Undo ? selection.AfterRevert : selection.AfterApply);
+        }
+
         // Taking a change back or making it again shows where it happened.
-        if (e.Kind != EditKind.Do && e.Command.Entry is { } entry)
+        else if (e.Kind != EditKind.Do && e.Command.Entry is { } entry)
         {
             GoTo(entry);
         }
@@ -1022,6 +1050,12 @@ public sealed partial class DocumentViewModel : ObservableObject
         Document = saved;
         History.IsEditable = saved.Format.IsIni();
         History.MarkClean(point);
+        if (!History.IsEditable)
+        {
+            CloseStructureForm();
+        }
+
+        OnPropertyChanged(nameof(CanAddObject));
         foreach (ObjectEntryViewModel entry in _entries)
         {
             entry.Reload();
@@ -1083,6 +1117,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         Filter.Relocalize(_localizer);
+        StructureForm?.Relocalize();
         Source?.Relocalize();
         UpdateRowSummary();
 
@@ -1213,14 +1248,21 @@ public sealed partial class DocumentViewModel : ObservableObject
     // exactly those; the tree shows an object when it, or one of its sub-objects, is among them.
     private bool Passes(ObjectEntryViewModel entry) => entry.MatchesAlone(SearchText) && Filter.Matches(entry);
 
-    private void Refresh()
+    private void Refresh(bool keepCollapsedAreas = false)
     {
+        HashSet<ObjectArea> collapsed = keepCollapsedAreas
+            ? [.. Areas.OfType<ObjectAreaViewModel>().Where(a => !a.IsExpanded).Select(a => a.Area)]
+            : [];
         // Clearing the tree takes the selection with it; it is put back when its object is still shown.
         ObjectEntryViewModel? selected = SelectedEntry;
         _refreshing = true;
         try
         {
             RefreshCore(selected);
+            foreach (ObjectAreaViewModel area in Areas.OfType<ObjectAreaViewModel>().Where(a => collapsed.Contains(a.Area)))
+            {
+                area.IsExpanded = false;
+            }
         }
         finally
         {
@@ -1259,7 +1301,12 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         IsTreeEmpty = Areas.Count == 0;
-        SelectedNode = selected is not null && shown.Contains(selected.Parent ?? selected) ? selected : null;
+        // A removed entry is not there to stay selected.
+        SelectedNode = selected is not null
+            && shown.Contains(selected.Parent ?? selected)
+            && _byAddress.GetValueOrDefault((selected.Index, selected.SubIndex)) == selected
+            ? selected
+            : null;
 
         // A list that gets new rows drops its selection; this makes it ask for the row again.
         OnPropertyChanged(nameof(SelectedRow));
@@ -1338,7 +1385,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         ProfileTooltip = _profileTip(_localizer);
     }
 
-    private void UpdateRowSummary() => RowSummary = _localizer.Format("Table_Summary", Rows.Count, _entries.Length);
+    private void UpdateRowSummary() => RowSummary = _localizer.Format("Table_Summary", Rows.Count, _entries.Count);
 
     private void UpdateIssueSummary()
     {

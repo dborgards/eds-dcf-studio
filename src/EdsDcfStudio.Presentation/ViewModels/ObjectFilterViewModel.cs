@@ -39,6 +39,7 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
     private bool _suspended;
 
     private readonly IReadOnlyCollection<ObjectEntryViewModel> _entries;
+    private ILocalizer _localizer;
 
     /// <summary>Creates the filter for the given entries — objects and sub-objects alike.</summary>
     public ObjectFilterViewModel(IReadOnlyCollection<ObjectEntryViewModel> entries, ILocalizer localizer)
@@ -47,16 +48,10 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(localizer);
 
         _entries = entries;
+        _localizer = localizer;
         AccessTypes = new ObservableCollection<FilterOptionViewModel>(Options(UsedAccessTypes()));
-        ObjectTypes = Options(entries
-            .Select(e => e.ObjectType)
-            .Distinct(StringComparer.Ordinal)
-            .OrderBy(t => t, StringComparer.Ordinal));
-        Areas = Options(entries
-            .Select(e => e.Area)
-            .Distinct()
-            .Order()
-            .Select(a => a.ToString()));
+        ObjectTypes = new ObservableCollection<FilterOptionViewModel>(Options(UsedObjectTypes()));
+        Areas = new ObservableCollection<FilterOptionViewModel>(Options(UsedAreas()));
         OffersPdoMapping = entries.Any(e => e.PdoMapping);
         OffersConfiguredValue = entries.Any(e => e.HasConfiguredValue);
 
@@ -70,10 +65,10 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
     public ObservableCollection<FilterOptionViewModel> AccessTypes { get; }
 
     /// <summary><c>VAR</c>, <c>ARRAY</c>, … as far as the document uses them.</summary>
-    public IReadOnlyList<FilterOptionViewModel> ObjectTypes { get; }
+    public ObservableCollection<FilterOptionViewModel> ObjectTypes { get; }
 
     /// <summary>The areas of the object dictionary that hold objects.</summary>
-    public IReadOnlyList<FilterOptionViewModel> Areas { get; }
+    public ObservableCollection<FilterOptionViewModel> Areas { get; }
 
     /// <summary>Whether any entry can be mapped into a PDO; without one the choice is not offered.</summary>
     [ObservableProperty]
@@ -156,6 +151,7 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
     /// <summary>Renders the area names again after the language changed.</summary>
     internal void Relocalize(ILocalizer localizer)
     {
+        _localizer = localizer;
         foreach (FilterOptionViewModel area in Areas)
         {
             area.Label = localizer[$"Area_{area.Key}"];
@@ -173,27 +169,44 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Takes note of an edit: an access type that now occurs is offered, one that no longer occurs
-    /// and is not chosen is taken away, and the PDO and configured-value choices follow the entries.
+    /// Takes note of an edit: an access type, object type or area that now occurs is offered, one
+    /// that no longer occurs and is not chosen is taken away, and the PDO and configured-value
+    /// choices follow the entries.
     /// </summary>
     internal void UpdateOffers()
     {
-        string[] used = [.. UsedAccessTypes()];
-        foreach (FilterOptionViewModel gone in AccessTypes.Where(o => !o.IsSelected && !used.Contains(o.Key)).ToArray())
-        {
-            AccessTypes.Remove(gone);
-        }
-
-        foreach (string key in used.Where(k => AccessTypes.All(o => o.Key != k)))
-        {
-            FilterOptionViewModel added = Options([key])[0];
-            int position = AccessTypes.Count(o => AccessRank(o.Key) <= AccessRank(key));
-            AccessTypes.Insert(position, added);
-        }
+        Offer(AccessTypes, [.. UsedAccessTypes()], AccessRank);
+        Offer(ObjectTypes, [.. UsedObjectTypes()], null);
+        Offer(Areas, [.. UsedAreas()], key => (int)Enum.Parse<ObjectArea>(key));
+        Relocalize(_localizer);
 
         OffersPdoMapping = PdoMappableOnly || _entries.Any(e => e.PdoMapping);
         OffersConfiguredValue = ConfiguredOnly || _entries.Any(e => e.HasConfiguredValue);
     }
+
+    // Keeps the options of one group in step with what occurs, in the group's order (by name without a rank).
+    private void Offer(ObservableCollection<FilterOptionViewModel> options, string[] used, Func<string, int>? rank)
+    {
+        foreach (FilterOptionViewModel gone in options.Where(o => !o.IsSelected && !used.Contains(o.Key)).ToArray())
+        {
+            options.Remove(gone);
+        }
+
+        foreach (string key in used.Where(k => options.All(o => o.Key != k)))
+        {
+            FilterOptionViewModel added = Options([key])[0];
+            int position = options.Count(o => rank is null
+                ? string.CompareOrdinal(o.Key, key) <= 0
+                : rank(o.Key) <= rank(key));
+            options.Insert(position, added);
+        }
+    }
+
+    private IEnumerable<string> UsedObjectTypes()
+        => _entries.Select(e => e.ObjectType).Distinct(StringComparer.Ordinal).OrderBy(t => t, StringComparer.Ordinal);
+
+    private IEnumerable<string> UsedAreas()
+        => _entries.Select(e => e.Area).Distinct().Order().Select(a => a.ToString());
 
     private IEnumerable<string> UsedAccessTypes()
         => _entries

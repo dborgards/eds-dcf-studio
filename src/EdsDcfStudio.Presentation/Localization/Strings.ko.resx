@@ -879,4 +879,64 @@
   <data name="Source_Stale" xml:space="preserve">
     <value>저장된 파일을 표시합니다. 변경 사항은 저장한 후에 나타납니다.</value>
   </data>
+  <data name="Action_AddObject" xml:space="preserve">
+    <value>오브젝트 추가…</value>
+  </data>
+  <data name="Action_AddSubObject" xml:space="preserve">
+    <value>서브오브젝트 추가…</value>
+  </data>
+  <data name="Action_Duplicate" xml:space="preserve">
+    <value>복제…</value>
+  </data>
+  <data name="Action_Remove" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="Form_AddObject" xml:space="preserve">
+    <value>오브젝트 추가</value>
+  </data>
+  <data name="Form_AddSubObject" xml:space="preserve">
+    <value>{0}에 서브오브젝트 추가</value>
+  </data>
+  <data name="Form_Duplicate" xml:space="preserve">
+    <value>{0} 복제</value>
+  </data>
+  <data name="Form_Add" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="Form_DuplicateButton" xml:space="preserve">
+    <value>복제</value>
+  </data>
+  <data name="Form_NewIndex" xml:space="preserve">
+    <value>새 인덱스</value>
+  </data>
+  <data name="Form_IndexPlaceholder" xml:space="preserve">
+    <value>16진수, 1000~FFFF</value>
+  </data>
+  <data name="Form_Error_NotAnIndex" xml:space="preserve">
+    <value>16진수 인덱스를 입력하세요(예: 2000 또는 0x2000).</value>
+  </data>
+  <data name="Form_Error_IndexRange" xml:space="preserve">
+    <value>인덱스는 0x1000에서 0xFFFF 사이여야 합니다.</value>
+  </data>
+  <data name="Form_Error_IndexExists" xml:space="preserve">
+    <value>이 인덱스에는 이미 오브젝트가 있습니다.</value>
+  </data>
+  <data name="Form_Error_IndexInFile" xml:space="preserve">
+    <value>파일에 어떤 오브젝트 목록에도 없는 이 인덱스의 섹션이 있습니다. 여기에 오브젝트를 만들면 해당 섹션을 덮어씁니다.</value>
+  </data>
+  <data name="Edit_AddObject" xml:space="preserve">
+    <value>오브젝트 {0} 추가</value>
+  </data>
+  <data name="Edit_AddSubObject" xml:space="preserve">
+    <value>서브오브젝트 {0} 추가</value>
+  </data>
+  <data name="Edit_Duplicate" xml:space="preserve">
+    <value>{0}을(를) {1}(으)로 복제</value>
+  </data>
+  <data name="Edit_RemoveObject" xml:space="preserve">
+    <value>오브젝트 {0} 삭제</value>
+  </data>
+  <data name="Edit_RemoveSubObject" xml:space="preserve">
+    <value>서브오브젝트 {0} 삭제</value>
+  </data>
 </root>
