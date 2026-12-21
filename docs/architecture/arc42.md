@@ -34,7 +34,7 @@ The essential features, in the order they are built ([roadmap](../ROADMAP.md)):
 | F6 | Compare two device descriptions semantically | M4 |
 | F7 | Visualize and edit PDO mappings | M5 |
 
-Scope boundaries — no code generation, no bus access — are set out in
+Scope boundaries — at present no code generation for third-party stacks, no bus access — are set out in
 [COMPARISON.md](../COMPARISON.md#what-edsdcf-studio-is-not).
 
 ### 1.2 Quality goals

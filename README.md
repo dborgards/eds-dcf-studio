@@ -52,7 +52,8 @@ Not yet: editing a file that was opened. Until that is proven lossless
 
 ## What it is not
 
-Not a CANopen stack configurator and not a code generator; it does not talk to a CAN bus. See
+Not a CANopen stack configurator and, at present, not a code generator for third-party stacks; it
+does not talk to a CAN bus. See
 [how it compares to other tools](docs/COMPARISON.md).
 
 ## Build and run
