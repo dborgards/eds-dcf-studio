@@ -96,12 +96,9 @@ internal static partial class RoundTripDifferencesFinder
         }
 
         string[] writtenLines = Lines(w.Text).Select(l => l.Trim()).ToArray();
-        foreach (string preserved in file.Preserved)
+        foreach (string gone in file.Preserved.Where(p => !writtenLines.Contains(p)))
         {
-            if (!writtenLines.Contains(preserved))
-            {
-                result |= IsComment(preserved) ? WriteDifferences.Comments : WriteDifferences.UnknownContent;
-            }
+            result |= IsComment(gone) ? WriteDifferences.Comments : WriteDifferences.UnknownContent;
         }
 
         List<Entry> oe = Entries(o.Text, file.IsXml);
