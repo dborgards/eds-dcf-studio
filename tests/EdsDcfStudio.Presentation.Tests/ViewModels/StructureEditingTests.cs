@@ -304,6 +304,20 @@ public sealed class StructureEditingTests : IDisposable
     }
 
     [Fact]
+    public async Task A_text_box_in_a_card_of_the_overview_closes_the_form_too()
+    {
+        Harness harness = await OpenAsync();
+        harness.Main.AddObjectCommand.Execute(null);
+        harness.Document.StructureForm.Should().NotBeNull();
+
+        FileRowViewModel row = harness.Document.Sections.SelectMany(s => s.Rows).First(r => r.HasField);
+        row.Field!.BeginEdit();
+
+        harness.Document.StructureForm.Should().BeNull();
+        row.Field.IsEditing.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task A_new_entry_the_search_would_hide_clears_the_search()
     {
         Harness harness = await OpenAsync();

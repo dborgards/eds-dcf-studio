@@ -276,6 +276,33 @@ public sealed class ObjectStructureTests
     }
 
     [Theory]
+    [InlineData("1018sub3")]
+    [InlineData("1018sub03")]
+    [InlineData("1018SUB003")]
+    public async Task A_sub_object_section_the_reader_left_out_is_not_free_however_its_number_is_written(string section)
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject identity = document.ObjectDictionary.Objects[0x1018];
+        byte free = ObjectStructure.NextFreeSubIndex(document, identity)!.Value;
+        free.Should().Be(3);
+
+        document.DataSheet!.AdditionalSections[section] = [];
+
+        ObjectStructure.NextFreeSubIndex(document, identity).Should().Be((byte)4);
+    }
+
+    [Fact]
+    public void The_element_type_of_an_array_comes_from_its_lowest_element_when_sub_index_1_is_gone()
+    {
+        CanOpenObject array = ObjectStructure.CreateObject(0x2100, "Values", CanOpenObjectType.Array, CanOpenDataType.Unsigned32);
+        array.SubObjects[2] = new CanOpenSubObject { SubIndex = 2, ParameterName = "b", ObjectType = CanOpenObjectType.Var, DataType = CanOpenDataType.Integer16 };
+        array.SubObjects[3] = new CanOpenSubObject { SubIndex = 3, ParameterName = "c", ObjectType = CanOpenObjectType.Var, DataType = CanOpenDataType.Integer16 };
+        array.SubObjects.Remove(1);
+
+        ObjectStructure.ElementDataType(array).Should().Be(CanOpenDataType.Integer16);
+    }
+
+    [Theory]
     [InlineData("  Speed ", ValueInputProblem.None, "Speed")]
     [InlineData("   ", ValueInputProblem.Required, null)]
     [InlineData("a\nb", ValueInputProblem.NotSingleLine, null)]

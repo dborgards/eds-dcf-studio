@@ -109,19 +109,14 @@ public sealed partial class DocumentViewModel : ObservableObject
         var context = new ObjectEntryContext(localizer, clipboard, nodeId, History, document.Configuration is not null)
         {
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
-            CommitOtherEditing = () =>
-            {
-                // One text box at a time: the form of a new object makes way for the one that opens.
-                CloseStructureForm();
-                return CommitEditing();
-            },
+            CommitOtherEditing = CommitBeforeOpeningAField,
             Allows = Allows,
             Structure = Run,
         };
         _entryContext = context;
         _cardFields = new CardFields(() => Document.FileInfo, () => Document.DeviceInfo, document.Configuration is not null, History, localizer)
         {
-            CommitOtherEditing = CommitEditing,
+            CommitOtherEditing = CommitBeforeOpeningAField,
             SourceEncoding = () => Document.SourceEncoding,
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
         };

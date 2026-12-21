@@ -213,12 +213,22 @@ public static class ObjectStructure
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(target);
-        Dictionary<string, Dictionary<string, string>> sections = SectionsOf(document);
+        // A section the reader did not load (above SubNumber) is in the way as much as a sub-object,
+        // however its number is written: [1018sub1], [1018sub01], [1018SUB0a].
+        HashSet<int> unloaded = [];
+        string prefix = string.Create(CultureInfo.InvariantCulture, $"{target.Index:X}sub");
+        foreach (string section in SectionsOf(document).Keys)
+        {
+            if (section.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                && int.TryParse(section.AsSpan(prefix.Length), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int number))
+            {
+                unloaded.Add(number);
+            }
+        }
+
         for (int i = 1; i <= HighestSubIndex; i++)
         {
-            // A section the reader did not load (above SubNumber) is in the way as much as a sub-object.
-            string name = string.Create(CultureInfo.InvariantCulture, $"{target.Index:X}sub{i:X}");
-            if (!target.SubObjects.ContainsKey((byte)i) && !sections.Keys.Contains(name, StringComparer.OrdinalIgnoreCase))
+            if (!target.SubObjects.ContainsKey((byte)i) && !unloaded.Contains(i))
             {
                 return (byte)i;
             }
@@ -228,15 +238,24 @@ public static class ObjectStructure
     }
 
     /// <summary>
-    /// The data type the sub-objects of an ARRAY have, taken from sub-index 1;
-    /// <see langword="null"/> for another object type or an ARRAY without sub-index 1.
+    /// The data type the sub-objects of an ARRAY have, taken from its lowest element (the first
+    /// sub-index above 0 that names a type); <see langword="null"/> for another object type or an
+    /// ARRAY without such an element.
     /// </summary>
     public static ushort? ElementDataType(CanOpenObject target)
     {
         ArgumentNullException.ThrowIfNull(target);
-        return target.ObjectType == CanOpenObjectType.Array && target.SubObjects.TryGetValue(1, out CanOpenSubObject? first) && first.DataType != 0
-            ? first.DataType
-            : null;
+        if (target.ObjectType != CanOpenObjectType.Array)
+        {
+            return null;
+        }
+
+        CanOpenSubObject? first = target.SubObjects
+            .Where(s => s.Key != 0 && s.Value.DataType != 0)
+            .OrderBy(s => s.Key)
+            .Select(s => s.Value)
+            .FirstOrDefault();
+        return first?.DataType;
     }
 
     /// <summary>Adds a sub-object with access <c>rw</c> at the next free sub-index of an ARRAY or RECORD.</summary>

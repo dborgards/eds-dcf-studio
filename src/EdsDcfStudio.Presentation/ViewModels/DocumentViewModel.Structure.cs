@@ -92,6 +92,14 @@ public sealed partial class DocumentViewModel
     /// <summary>Closes the form without doing anything.</summary>
     public void CloseStructureForm() => StructureForm = null;
 
+    // One text box at a time: the form of a new object makes way for the field that opens, in the
+    // object details as much as in the cards of the overview.
+    private bool CommitBeforeOpeningAField()
+    {
+        CloseStructureForm();
+        return CommitEditing();
+    }
+
     private void OpenAddSubObject(ObjectEntryViewModel target)
     {
         ushort? elementType = ObjectStructure.ElementDataType(target.Model);
