@@ -207,7 +207,7 @@ predecessor project, where it kept the view models buildable on machines without
 | --- | --- |
 | `Documents.DeviceDocument` | An open device description: the EdsDcfNet model (`ElectronicDataSheet` *or* `DeviceConfigurationFile`), its path and its format, with uniform access to the parts both kinds share. |
 | `Documents.DeviceDescriptionFormat(s)` | The four formats; format from file extension. |
-| `Documents.IDeviceDocumentService` / `DeviceDocumentService` | Opens (reading the file once: text and model from the same bytes), creates from a template, saves new documents, validates the model, renders the text of a new document and validates raw EDS/DCF text (`CanOpenIniValidator`, findings with line numbers). Translates every I/O, parser and writer failure into one exception type with a reason code, so callers never depend on EdsDcfNet's exception types. |
+| `Documents.IDeviceDocumentService` / `DeviceDocumentService` | Opens (reading the file once: text and model from the same bytes), creates from a template, saves documents (new ones with the library writer, opened EDS/DCF losslessly through `UpdateString`, ADR 15), validates the model, renders the text of a new document and validates raw EDS/DCF text (`CanOpenIniValidator`, findings with line numbers). Translates every I/O, parser and writer failure into one exception type with a reason code, so callers never depend on EdsDcfNet's exception types. |
 | `Documents.SourceMap` | Scans EDS/DCF text once into sections with their line ranges and maps them to objects and sub-objects (`[1018]`, `[1018sub1]`, `[1018Name]`, `[1018Value]` …) and back: lines of an object, object of a line. Pure and tolerant of comments, blank lines, line endings and case. |
 | `Documents.SourceTextDecoder` | Decodes the bytes of a file the way EdsDcfNet does, so the text kept in `DeviceDocument.SourceText` and the model come from the same bytes. |
 | `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one each for CiA 401, 402 and 408. |
@@ -296,7 +296,9 @@ A failed open never discards the document the user was looking at.
 chosen template and the names to `DeviceDocumentService.CreateFromTemplate`, which parses the
 embedded template with EdsDcfNet, sets identity and file information, and returns a document
 without a path. The tree is built and the document validated exactly as for an opened file. Only
-such a document can be saved (`SaveAsync`), as EDS or XDD.
+such a document is written by the library (`SaveAsync`) as EDS (CRLF, UTF-8 without a byte-order
+mark on every platform) or XDD. A document read from an EDS or DCF file is saved to that file by
+`SaveAsync` as well, but losslessly (section 8.8); an opened XDD or XDC cannot be saved.
 
 ### 6.2 Switching the language at run time
 
@@ -456,14 +458,20 @@ arguments. The composition root sets it to the same instance it registers for in
 
 Tests are named as sentences describing behaviour. CI runs them on Windows, Linux and macOS.
 
-### 8.8 Undo/redo, dirty tracking, round trip *(planned, M3)*
+### 8.8 Undo/redo, dirty tracking, round trip *(round trip: Core done for EDS/DCF; undo and dirty: planned, M3)*
 
 Editing will be implemented as reversible **commands** applied to the EdsDcfNet model, kept on an
-undo stack per document; "dirty" is "the undo stack is not at its saved position". Saving relies on
-EdsDcfNet's round-trip support (retained unknown entries, section order, preserved XML content).
-A corpus of real-world files that must survive open → save unchanged, byte for byte, becomes part
-of the test suite before the first feature that writes an opened file ships. Until then
-`SaveAsync` accepts only documents created by the application.
+undo stack per document; "dirty" is "the undo stack is not at its saved position".
+
+**Saving an opened EDS or DCF** is in Core already ([ADR 0015](../decisions/0015-lossless-save-through-updatestring.md)).
+`DeviceDocument` keeps the text it was read from and a `SourceEncoding` (encoding, byte-order
+mark). `SaveAsync` asks EdsDcfNet 1.20.0 for `UpdateString(originalText, model)`, which changes only
+the lines that carry a difference, encodes the result with the remembered encoding (a character it
+cannot hold is `DeviceDocumentError.UnencodableText`; nothing is written), writes it to a temporary
+file beside the target and replaces the target, which stays as `<name>.bak`. Identical bytes: no
+write, no backup. The corpus (`TestData/roundtrip`) proves it for every EDS and DCF in it. The
+rewriting writer is never a fallback. Opened XDD and XDC are read-only until
+dborgards/eds-dcf-net#763.
 
 ---
 
@@ -485,6 +493,7 @@ of the test suite before the first feature that writes an opened file ships. Unt
 | [0012](../decisions/0012-rule-configuration-from-the-library.md) | The per-project rule configuration comes from EdsDcfNet's own reader; the application adds no parser or glob matcher |
 | [0013](../decisions/0013-store-package-version.md) | The first release is 1.0.0; the Microsoft Store package carries the application's version, computed in one function |
 | [0014](../decisions/0014-plain-language-rule-texts.md) | Plain-language texts for findings live in the studio, per rule code, in their own resource family; fallback to the catalogue's title and the raw message; a tripwire test against the catalogue |
+| [0015](../decisions/0015-lossless-save-through-updatestring.md) | Opened EDS/DCF are saved through the library's `UpdateString`; the studio owns encoding and byte-order mark; temporary file plus `.bak`; no fallback to the rewriting writer; XDD/XDC read-only for now |
 
 ---
 
@@ -544,7 +553,7 @@ mindmap
 | # | Risk or debt | Consequence | Mitigation |
 | --- | --- | --- | --- |
 | R1 | **Single maintainer.** | Progress and fixes depend on one person's spare time. | Small scope; automated releases; documentation and guard rails that let others — and coding agents — contribute safely. |
-| R2 | **Round-trip fidelity is unproven.** Lossless saving (Q2) depends on EdsDcfNet's writers preserving everything across the variety of real-world files. | The central promise of the editor could fail on some files. | Build the round-trip corpus *before* opened files can be written (section 8.8); fix gaps in the library; until then the application writes only devices it created itself, where there is nothing to lose. |
+| R2 | **Round-trip fidelity beyond the corpus is unproven.** Lossless saving (Q2) depends on `UpdateString` across the variety of real-world files; XDD and XDC have no such function yet. | The central promise of the editor could fail on some files. | The corpus is in place and every EDS/DCF in it round-trips (section 8.8); `UpdateString` checks itself and throws instead of writing a wrong file; grow the corpus with real files, fix gaps in the library; opened XDD/XDC stay read-only. |
 | R3 | **Validation messages are English-only.** They come from EdsDcfNet as finished sentences. | The most text-heavy part of the UI is untranslated for seven of eight languages. | Stable rule codes exist; translate by code in the application, or add message resources to the library (decide in M2; ADR 4). |
 | R4 | **Translations are unreviewed.** All non-English text was drafted with AI assistance. | Wrong or unidiomatic terms, especially for CANopen vocabulary in Chinese, Korean and Japanese. | Native-speaker review before 1.0; easy correction path (`fix(i18n)`). |
 | R5 | **Large object dictionaries.** Tree and table are recomputed on every search keystroke and filter change; the entry view models are created once per document. | Sluggish with thousands of objects (QS-8). | The table is virtualized and reuses the entries; debounce the search if measurements ask for it; measure with a generated 5 000-object file. |

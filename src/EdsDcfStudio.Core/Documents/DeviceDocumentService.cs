@@ -36,17 +36,19 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         {
             // The file is read once. The model and the text shown beside it come from the same bytes.
             byte[] bytes = await File.ReadAllBytesAsync(filePath, cancellationToken).ConfigureAwait(false);
-            string text = SourceTextDecoder.Decode(bytes, isXml: !format.IsIni());
+            DecodedSource decoded = SourceTextDecoder.Decode(bytes, isXml: !format.IsIni());
+            string text = decoded.Text;
+            SourceEncoding encoding = decoded.Encoding;
             using var stream = new MemoryStream(bytes, writable: false);
 
             return format switch
             {
-                DeviceDescriptionFormat.Eds => DeviceDocument.ForDataSheet(filePath, format, CanOpenFile.Eds.ReadString(text), text),
-                DeviceDescriptionFormat.Dcf => DeviceDocument.ForConfiguration(filePath, format, CanOpenFile.Dcf.ReadString(text), text),
+                DeviceDescriptionFormat.Eds => DeviceDocument.ForDataSheet(filePath, format, CanOpenFile.Eds.ReadString(text), text, encoding),
+                DeviceDescriptionFormat.Dcf => DeviceDocument.ForConfiguration(filePath, format, CanOpenFile.Dcf.ReadString(text), text, encoding),
                 DeviceDescriptionFormat.Xdd => DeviceDocument.ForDataSheet(
-                    filePath, format, await CanOpenFile.Xdd.ReadStreamAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false), text),
+                    filePath, format, await CanOpenFile.Xdd.ReadStreamAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false), text, encoding),
                 DeviceDescriptionFormat.Xdc => DeviceDocument.ForConfiguration(
-                    filePath, format, await CanOpenFile.Xdc.ReadStreamAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false), text),
+                    filePath, format, await CanOpenFile.Xdc.ReadStreamAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false), text, encoding),
                 _ => throw UnsupportedFormat(filePath),
             };
         }
@@ -90,9 +92,16 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
-        if (!document.IsNew || document.DataSheet is not { } dataSheet)
+        return document.IsNew
+            ? await SaveNewAsync(document, filePath, cancellationToken).ConfigureAwait(false)
+            : await SaveOpenedAsync(document, filePath, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<DeviceDocument> SaveNewAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken)
+    {
+        if (document.DataSheet is not { } dataSheet)
         {
-            throw new InvalidOperationException("Only a new document can be saved; see IDeviceDocumentService.SaveAsync.");
+            throw new InvalidOperationException("A new document is always an EDS data sheet.");
         }
 
         if (!DeviceDescriptionFormats.TryFromPath(filePath, out DeviceDescriptionFormat format) || format.IsConfiguration())
@@ -103,16 +112,25 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         dataSheet.FileInfo.FileName = Path.GetFileName(filePath);
         StampModification(dataSheet.FileInfo);
 
+        // The same bytes on every platform: the library's default line ending is the platform's.
+        var edsOptions = new CanOpenWriteOptions { Encoding = NewEdsEncoding, NewLine = "\r\n" };
+
         try
         {
-            if (format == DeviceDescriptionFormat.Eds)
-            {
-                await CanOpenFile.Eds.WriteFileAsync(dataSheet, filePath, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                await CanOpenFile.Xdd.WriteFileAsync(dataSheet, filePath, cancellationToken).ConfigureAwait(false);
-            }
+            await ReplaceFileAsync(
+                filePath,
+                async (temporaryPath, token) =>
+                {
+                    if (format == DeviceDescriptionFormat.Eds)
+                    {
+                        await CanOpenFile.Eds.WriteFileAsync(dataSheet, temporaryPath, edsOptions, token).ConfigureAwait(false);
+                    }
+                    else
+                    {
+                        await CanOpenFile.Xdd.WriteFileAsync(dataSheet, temporaryPath, cancellationToken: token).ConfigureAwait(false);
+                    }
+                },
+                cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WriteException or ModelValidationException)
         {
@@ -122,17 +140,161 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         // What the file holds now, as the next open would read it. The file is written at this
         // point: when it cannot be read back, the document is saved all the same and shows the
         // text the library renders instead.
-        string? written = null;
+        DecodedSource? written = await TryReadBackAsync(filePath, isXml: format == DeviceDescriptionFormat.Xdd, cancellationToken).ConfigureAwait(false);
+        return DeviceDocument.ForDataSheet(filePath, format, dataSheet, written?.Text, written?.Encoding);
+    }
+
+    private static async Task<DeviceDocument> SaveOpenedAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken)
+    {
+        if (document.Format.IsIni() is false)
+        {
+            throw new InvalidOperationException(
+                $"{document.Format.ToString().ToUpperInvariant()} files are read-only: EdsDcfNet cannot update them in place yet (dborgards/eds-dcf-net#763).");
+        }
+
+        if (document.FilePath is not { } openedPath || !IsSameFile(openedPath, filePath))
+        {
+            throw new InvalidOperationException("An opened document is saved to the file it was read from; 'Save as' is not offered yet.");
+        }
+
+        if (document.SourceText is not { } originalText || document.SourceEncoding is not { } encoding)
+        {
+            throw new InvalidOperationException("The document does not carry the text and encoding it was read with.");
+        }
+
+        byte[] bytes;
+        string newText;
         try
         {
-            written = SourceTextDecoder.Decode(await File.ReadAllBytesAsync(filePath, cancellationToken).ConfigureAwait(false), isXml: format == DeviceDescriptionFormat.Xdd);
+            // Only the lines that carry a change are touched; never the rewriting writer, which
+            // would drop comments, ordering and spelling.
+            newText = document.DataSheet is { } dataSheet
+                ? CanOpenFile.Eds.UpdateString(originalText, dataSheet)
+                : CanOpenFile.Dcf.UpdateString(originalText, document.Configuration!);
+            bytes = encoding.GetBytes(newText);
+        }
+        catch (EncoderFallbackException ex)
+        {
+            throw new DeviceDocumentException(
+                DeviceDocumentError.UnencodableText,
+                $"The text contains a character that the file's encoding ({encoding.Encoding.WebName}) cannot represent: {ex.Message}",
+                ex);
+        }
+        catch (Exception ex) when (ex is WriteException or ModelValidationException or ArgumentException)
+        {
+            throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
+        }
+
+        try
+        {
+            await ReplaceFileAsync(
+                filePath,
+                (temporaryPath, token) => File.WriteAllBytesAsync(temporaryPath, bytes, token),
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
+        }
+
+        // The file holds exactly this text in exactly this encoding. It is not read back: detecting
+        // the encoding again could decide differently (Latin-1 bytes that happen to be valid UTF-8).
+        return document.DataSheet is { } sheet
+            ? DeviceDocument.ForDataSheet(filePath, document.Format, sheet, newText, encoding)
+            : DeviceDocument.ForConfiguration(filePath, document.Format, document.Configuration!, newText, encoding);
+    }
+
+    private static bool IsSameFile(string a, string b)
+        => string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
+
+    private static async Task<DecodedSource?> TryReadBackAsync(string filePath, bool isXml, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return SourceTextDecoder.Decode(await File.ReadAllBytesAsync(filePath, cancellationToken).ConfigureAwait(false), isXml);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
         {
-            // Nothing to add: the save itself succeeded.
+            return null; // The save itself succeeded.
+        }
+    }
+
+    private static readonly UTF8Encoding NewEdsEncoding = new(encoderShouldEmitUTF8Identifier: false);
+
+    /// <summary>
+    /// Puts the file that <paramref name="writeTemporary"/> writes at <paramref name="targetPath"/> without ever
+    /// leaving a half-written target: the content goes to a temporary file in the same folder
+    /// first, and then replaces the target, which survives as <c>&lt;name&gt;.bak</c>. When the
+    /// target already holds exactly these bytes, nothing is touched and no backup is made.
+    /// </summary>
+    private static async Task ReplaceFileAsync(string targetPath, Func<string, CancellationToken, Task> writeTemporary, CancellationToken cancellationToken)
+    {
+        string fullPath = Path.GetFullPath(targetPath);
+        if (new FileInfo(fullPath).LinkTarget is not null && File.ResolveLinkTarget(fullPath, returnFinalTarget: true) is { } linked)
+        {
+            // A link stays a link: the file it points to is replaced, and the backup lies beside that file.
+            fullPath = linked.FullName;
         }
 
-        return DeviceDocument.ForDataSheet(filePath, format, dataSheet, written);
+        string directory = Path.GetDirectoryName(fullPath)!;
+        string temporaryPath = Path.Join(directory, $".{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp");
+
+        try
+        {
+            await writeTemporary(temporaryPath, cancellationToken).ConfigureAwait(false);
+
+            if (File.Exists(fullPath))
+            {
+                if (await HaveSameBytesAsync(temporaryPath, fullPath, cancellationToken).ConfigureAwait(false))
+                {
+                    return;
+                }
+
+                if (File.GetAttributes(fullPath).HasFlag(FileAttributes.ReadOnly))
+                {
+                    // Replacing needs write access to the folder only; a write-protected file stays as it is.
+                    throw new UnauthorizedAccessException($"'{fullPath}' is read-only.");
+                }
+
+                if (!OperatingSystem.IsWindows())
+                {
+                    // The replacement is a new file; it keeps the permissions of the one it replaces.
+                    File.SetUnixFileMode(temporaryPath, File.GetUnixFileMode(fullPath));
+                }
+
+                // The previous content survives as "<name>.bak", an older backup is overwritten.
+                File.Replace(temporaryPath, fullPath, fullPath + ".bak", ignoreMetadataErrors: true);
+            }
+            else
+            {
+                File.Move(temporaryPath, fullPath);
+            }
+        }
+        finally
+        {
+            // After a successful replace the temporary file is gone; after a failure, or when nothing
+            // had to be written, it is removed here.
+            try
+            {
+                File.Delete(temporaryPath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Not worth hiding the result of the save behind a leftover.
+            }
+        }
+    }
+
+    private static async Task<bool> HaveSameBytesAsync(string a, string b, CancellationToken cancellationToken)
+    {
+        if (new FileInfo(a).Length != new FileInfo(b).Length)
+        {
+            return false;
+        }
+
+        byte[] first = await File.ReadAllBytesAsync(a, cancellationToken).ConfigureAwait(false);
+        byte[] second = await File.ReadAllBytesAsync(b, cancellationToken).ConfigureAwait(false);
+        return first.AsSpan().SequenceEqual(second);
     }
 
     /// <inheritdoc />

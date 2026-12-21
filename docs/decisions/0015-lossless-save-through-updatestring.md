@@ -1,0 +1,61 @@
+# ADR 0015 — Opened EDS and DCF files are saved through the library's `UpdateString`
+
+| | |
+| --- | --- |
+| Status | Accepted |
+| Date | 2026-12-21 |
+| Quality goals | Q2 Correctness |
+| See also | [ADR 0003](0003-edsdcfnet-as-domain-model.md), [round-trip corpus](../../tests/EdsDcfStudio.Core.Tests/TestData/roundtrip/README.md) |
+
+## Context
+
+The writers of EdsDcfNet render a model from scratch: comments, key order, hex spelling, vendor
+sections, line endings and the byte-order mark are lost. That is fine for a new device and wrong
+for a file somebody else wrote. Until now the studio therefore saved only documents it had created.
+EdsDcfNet 1.20.0 adds `CanOpenFile.Eds.UpdateString` and `Dcf.UpdateString` (and `Cpj`): they take
+the original text and the model, compute what the model changes semantically, and apply only that
+to the original lines. An unchanged model returns the original string; if the result would not
+carry the model, they throw. They work on text only. XDD and XDC have no such function yet
+(dborgards/eds-dcf-net#763).
+
+## Decision
+
+1. **Opened EDS and DCF are saved with `UpdateString`**, on the text the document was read from.
+   The rewriting writer is never used as a fallback: when `UpdateString` throws, the save fails with
+   `DeviceDocumentError.Unwritable`, because a silent rewrite would destroy the formatting.
+2. **The studio owns encoding and byte-order mark.** `SourceTextDecoder` returns the text with a
+   `SourceEncoding` (the encoding that decoded the file, and whether a mark was present), stored on
+   `DeviceDocument`. A save encodes with that, so UTF-8, Latin-1 and UTF-16 files come back in their
+   own encoding. A character the encoding cannot represent fails with
+   `DeviceDocumentError.UnencodableText` and writes nothing; converting a file to UTF-8 is a later,
+   explicit UI decision.
+3. **Safe replace.** The bytes go to a temporary file in the target's folder, then `File.Replace`
+   makes it the target and keeps the previous content as `<name>.bak` (an older `.bak` is
+   overwritten); the temporary file is removed on failure. If the target already holds the same
+   bytes, nothing is touched and no backup is made. New documents use the same replace, so saving
+   over an existing file leaves a backup too.
+4. **`SaveAsync` stays one method.** An opened document is saved to its own path; another path is
+   an `InvalidOperationException` (Save As is not offered yet).
+5. **Opened XDD and XDC are read-only** until #763 is solved.
+6. **New EDS files** are written with CRLF and UTF-8 without a byte-order mark on every platform;
+   a new XDD stays as the library writes it.
+7. Saving does not stamp the modification date or revision; an unchanged save must be byte-identical.
+   Maintaining them is a later step of the editor.
+
+## Alternatives considered
+
+| Option | Why not |
+| --- | --- |
+| Rewrite with `WriteToString` and repair line endings and encoding | Cannot restore comments, order or spelling. |
+| Fall back to the rewriting writer when `UpdateString` throws | Silent loss of formatting is the failure the editor must not have. |
+| Write in place without a temporary file | A crash leaves a half-written file. |
+
+## Consequences
+
+- The round-trip corpus now tests behaviour: every EDS and DCF in it saves unchanged byte for byte,
+  and a one-value change alters one line.
+- The application needs the original text for every opened document, as it already keeps it.
+- Replacing a file creates a new file: Unix permission bits are copied over; ownership and ACLs
+  are not preserved. A symbolic link is followed: the file it points to is replaced, the link stays.
+- Files changed on disk by another program since they were opened are overwritten (the `.bak`
+  keeps what was there); detecting that is future work.

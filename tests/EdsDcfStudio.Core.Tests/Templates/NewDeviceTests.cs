@@ -119,13 +119,13 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Fact]
-    public async Task A_document_that_was_read_from_a_file_is_not_written()
+    public async Task A_document_that_was_read_from_a_file_is_not_saved_to_another_path()
     {
         DeviceDocument opened = await _service.OpenAsync(TestFiles.SampleEds, TestContext.Current.CancellationToken);
 
         Func<Task> save = () => _service.SaveAsync(opened, Path.Join(_directory, "copy.eds"), TestContext.Current.CancellationToken);
 
-        await save.Should().ThrowAsync<InvalidOperationException>("writing existing files waits for the round-trip guarantee of milestone M3");
+        await save.Should().ThrowAsync<InvalidOperationException>("'Save as' for an opened file is not offered yet; see SaveOpenedDocumentTests for saving it in place");
     }
 
     private DeviceDocument Create(string id)
