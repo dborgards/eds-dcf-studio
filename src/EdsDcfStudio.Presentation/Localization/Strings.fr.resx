@@ -965,6 +965,22 @@
   <data name="Form_Error_SubIndexInFile" xml:space="preserve">
     <value>Le fichier contient pour ce sous-index une section qui n’a pas été lue comme sous-objet. Un sous-objet à cet endroit l’écraserait.</value>
   </data>
+  <data name="Form_AddIndexPlaceholder" xml:space="preserve">
+    <value>0x2000 ou 0x2000:01</value>
+    <comment>Placeholder of the index field of a new object: an index, or index:sub-index for a sub-object.</comment>
+  </data>
+  <data name="Form_Error_NoObject" xml:space="preserve">
+    <value>Il n’existe aucun objet {0} auquel ajouter un sous-objet.</value>
+    <comment>Message in the form when index:sub-index names no object. {0} = index, e.g. 0x2000.</comment>
+  </data>
+  <data name="Form_Error_NoSubObjects" xml:space="preserve">
+    <value>{0} est un {1} et n’a pas de sous-objets.</value>
+    <comment>Message in the form when index:sub-index names an object without sub-objects. {0} = index, {1} = object type, a protocol term such as VAR.</comment>
+  </data>
+  <data name="Form_Error_CompactObject" xml:space="preserve">
+    <value>{0} est enregistré avec CompactSubObj. Impossible d’y ajouter des sous-objets.</value>
+    <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
+  </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>Ajouter l’objet {0}</value>
   </data>

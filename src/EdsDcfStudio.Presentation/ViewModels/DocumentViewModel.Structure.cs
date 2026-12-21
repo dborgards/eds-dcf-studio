@@ -95,8 +95,19 @@ public sealed partial class DocumentViewModel
             return;
         }
 
-        StructureForm = new StructureFormViewModel(StructureFormKind.AddObject, _localizer, l => l["Form_AddObject"], AddObject, CloseStructureForm);
+        StructureForm = new StructureFormViewModel(
+            StructureFormKind.AddObject,
+            _localizer,
+            l => l["Form_AddObject"],
+            AddObject,
+            CloseStructureForm,
+            elementTypeOf: ElementTypeAt);
     }
+
+    private ushort? ElementTypeAt(string indexText)
+        => StructureInput.CheckTarget(indexText, Document) is { Problem: TargetProblem.None, Target: { } target }
+            ? ObjectStructure.ElementDataType(target)
+            : null;
 
     /// <summary>Closes the form without doing anything.</summary>
     public void CloseStructureForm() => StructureForm = null;
@@ -183,6 +194,13 @@ public sealed partial class DocumentViewModel
     // The submits: check the input in Core, apply what is typed elsewhere, make the change.
     private void AddObject(StructureFormViewModel form)
     {
+        // index:sub-index adds a sub-object; the object type, chosen or not, plays no part then.
+        if (StructureInput.SplitAddress(form.IndexText) is { } address)
+        {
+            AddSubObjectAt(form, address.Index, address.SubIndex);
+            return;
+        }
+
         if (!form.TryGetIndex(Document, out ushort index) || !form.TryGetName(out string name) || !CommitEditing())
         {
             return;
@@ -190,6 +208,19 @@ public sealed partial class DocumentViewModel
 
         CanOpenObject added = ObjectStructure.CreateObject(index, name, form.ObjectType, form.DataType);
         Add(added, l => l.Format("Edit_AddObject", ObjectDescriptions.Index(index)));
+    }
+
+    private void AddSubObjectAt(StructureFormViewModel form, string indexText, string subIndexText)
+    {
+        if (!form.TryGetNewSubObject(Document, indexText, subIndexText, out CanOpenObject? target, out byte subIndex)
+            || !form.TryGetName(out string name) || !CommitEditing())
+        {
+            return;
+        }
+
+        ushort dataType = ObjectStructure.ElementDataType(target) ?? form.DataType;
+        StructureChange change = ObjectStructure.AddSubObject(Document, target, name, dataType, subIndex);
+        ExecuteAddedSubObject(change, _byAddress[(target.Index, null)]);
     }
 
     private void Duplicate(StructureFormViewModel form, ObjectEntryViewModel source)
@@ -256,7 +287,11 @@ public sealed partial class DocumentViewModel
             return;
         }
 
-        StructureChange change = ObjectStructure.AddSubObject(Document, target.Model, name, form.DataType);
+        ExecuteAddedSubObject(ObjectStructure.AddSubObject(Document, target.Model, name, form.DataType), target);
+    }
+
+    private void ExecuteAddedSubObject(StructureChange change, ObjectEntryViewModel target)
+    {
         string address = SubAddress(target, change.SubIndex!.Value);
         Execute(change, l => l.Format("Edit_AddSubObject", address), new EntryAddress(change.Index, change.SubIndex), Address(SelectedEntry));
     }

@@ -1,3 +1,4 @@
+using EdsDcfNet;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -139,6 +140,135 @@ public sealed class StructureEditingTests : IDisposable
         Selected(harness).Should().Be("0x6100:01");
         array.Children.Should().HaveCount(2);
         array.Children.OfType<ObjectEntryViewModel>().First().DefaultValue.Should().Be("1");
+    }
+
+    [Fact]
+    public async Task An_index_with_a_sub_index_adds_a_sub_object_and_selects_it()
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel identity = Select(harness, 0x1018);
+        int count = harness.Document.ObjectCount;
+        StructureFormViewModel form = AddObjectForm(harness, "0x1018:05", "Extra");
+        form.SelectedDataType = "INTEGER8";
+
+        form.SubmitCommand.Execute(null);
+
+        harness.Document.StructureForm.Should().BeNull();
+        ObjectEntryViewModel added = harness.Document.SelectedEntry!;
+        added.FullAddress.Should().Be("0x1018:05");
+        added.Parent.Should().BeSameAs(identity);
+        added.Name.Should().Be("Extra");
+        added.DataType.Should().Be("INTEGER8");
+        harness.Document.ObjectCount.Should().Be(count);
+        harness.Main.UndoText.Should().Be("Undo: Add sub-object 0x1018:05");
+
+        harness.Main.UndoCommand.Execute(null);
+
+        identity.Children.OfType<ObjectEntryViewModel>().Should().NotContain(added);
+        harness.Document.SelectedEntry.Should().BeSameAs(identity);
+        harness.Document.IsModified.Should().BeFalse();
+
+        harness.Main.RedoCommand.Execute(null);
+
+        harness.Document.SelectedEntry.Should().BeSameAs(added);
+    }
+
+    [Theory]
+    [InlineData("ARRAY")]
+    [InlineData("RECORD")]
+    public async Task An_object_type_chosen_before_the_colon_was_typed_is_not_used(string type)
+    {
+        Harness harness = await OpenAsync();
+        int count = harness.Document.ObjectCount;
+        StructureFormViewModel form = AddObjectForm(harness, "1018", "Extra", type);
+        form.ShowObjectType.Should().BeTrue();
+        form.ShowDataType.Should().BeFalse();
+
+        form.IndexText = "1018:";
+
+        form.ShowObjectType.Should().BeFalse();
+        form.ShowDataType.Should().BeTrue();
+
+        form.IndexText = "1018:5";
+        form.SubmitCommand.Execute(null);
+
+        ObjectEntryViewModel added = harness.Document.SelectedEntry!;
+        added.FullAddress.Should().Be("0x1018:05");
+        added.Model.SubObjects[5].ObjectType.Should().Be(CanOpenObjectType.Var);
+        added.Model.SubObjects[5].DataType.Should().Be(CanOpenDataType.Unsigned32);
+        harness.Document.ObjectCount.Should().Be(count);
+    }
+
+    [Fact]
+    public async Task The_object_type_comes_back_when_the_colon_goes()
+    {
+        Harness harness = await OpenAsync();
+        StructureFormViewModel form = AddObjectForm(harness, "1018:1", "n", "ARRAY");
+
+        form.IndexText = "2001";
+
+        form.ShowObjectType.Should().BeTrue();
+        form.ShowDataType.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_sub_object_typed_into_an_ARRAY_gets_the_data_type_of_its_elements()
+    {
+        Harness harness = await OpenAsync();
+        AddObjectForm(harness, "6100", "Speeds", "ARRAY").SubmitCommand.Execute(null);
+
+        // Without an element yet, the choice is free.
+        StructureFormViewModel first = AddObjectForm(harness, "6100:05", "Speed 5");
+        first.CanChooseDataType.Should().BeTrue();
+        first.SelectedDataType = "INTEGER16";
+        first.SubmitCommand.Execute(null);
+        Selected(harness).Should().Be("0x6100:05");
+
+        StructureFormViewModel second = AddObjectForm(harness, "6100", "Speed 2");
+        second.SelectedDataType = "BOOLEAN";
+
+        second.IndexText = "6100:02";
+
+        second.CanChooseDataType.Should().BeFalse();
+        second.SelectedDataType.Should().Be("INTEGER16");
+
+        second.IndexText = "2001";
+
+        second.CanChooseDataType.Should().BeTrue();
+        second.SelectedDataType.Should().Be("BOOLEAN", "the own choice is kept");
+
+        second.IndexText = "6100:02";
+        second.SubmitCommand.Execute(null);
+
+        Selected(harness).Should().Be("0x6100:02");
+        harness.Document.SelectedEntry!.DataType.Should().Be("INTEGER16");
+    }
+
+    [Theory]
+    [InlineData("zz:1", "Enter a hexadecimal index, for example 2000 or 0x2000.")]
+    [InlineData("10000:1", "The index must be from 0x1000 to 0xFFFF.")]
+    [InlineData("0x1234:12", "There is no object 0x1234 to add a sub-object to.")]
+    [InlineData("1017:1", "0x1017 is a VAR and has no sub-objects.")]
+    [InlineData("1018:", "Enter a hexadecimal sub-index, for example 01 or 0x01.")]
+    [InlineData("1018:xy", "Enter a hexadecimal sub-index, for example 01 or 0x01.")]
+    [InlineData("1018:0", "The sub-index must be from 0x01 to 0xFE.")]
+    [InlineData("1018:FF", "The sub-index must be from 0x01 to 0xFE.")]
+    [InlineData("1018:100", "The sub-index must be from 0x01 to 0xFE.")]
+    [InlineData("1018:01", "There is a sub-object at this sub-index already.")]
+    public async Task A_sub_object_that_cannot_be_added_keeps_the_form_open_with_a_message(string address, string message)
+    {
+        Harness harness = await OpenAsync();
+        StructureFormViewModel form = AddObjectForm(harness, address, "n");
+
+        form.SubmitCommand.Execute(null);
+
+        harness.Document.StructureForm.Should().BeSameAs(form);
+        form.ErrorText.Should().Be(message);
+        harness.Document.History.CanUndo.Should().BeFalse();
+
+        harness.Localizer.SetLanguage("de");
+
+        form.ErrorText.Should().NotBe(message).And.NotBeEmpty();
     }
 
     [Fact]

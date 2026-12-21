@@ -965,6 +965,22 @@
   <data name="Form_Error_SubIndexInFile" xml:space="preserve">
     <value>文件中有该子索引的节，但未作为子对象读取。在此放置子对象会覆盖该节。</value>
   </data>
+  <data name="Form_AddIndexPlaceholder" xml:space="preserve">
+    <value>0x2000 或 0x2000:01</value>
+    <comment>Placeholder of the index field of a new object: an index, or index:sub-index for a sub-object.</comment>
+  </data>
+  <data name="Form_Error_NoObject" xml:space="preserve">
+    <value>没有可添加子对象的对象 {0}。</value>
+    <comment>Message in the form when index:sub-index names no object. {0} = index, e.g. 0x2000.</comment>
+  </data>
+  <data name="Form_Error_NoSubObjects" xml:space="preserve">
+    <value>{0} 是 {1}，没有子对象。</value>
+    <comment>Message in the form when index:sub-index names an object without sub-objects. {0} = index, {1} = object type, a protocol term such as VAR.</comment>
+  </data>
+  <data name="Form_Error_CompactObject" xml:space="preserve">
+    <value>{0} 以 CompactSubObj 方式存储，无法向其添加子对象。</value>
+    <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
+  </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>添加对象 {0}</value>
   </data>

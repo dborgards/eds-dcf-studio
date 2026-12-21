@@ -194,7 +194,8 @@ device type, object 1000h (`DeviceProfiles`).
 - [ ] Add, duplicate, move and remove objects and sub-objects; the `MandatoryObjects`,
       `OptionalObjects` and `ManufacturerObjects` lists follow automatically. *Done:* add,
       duplicate, move and remove objects, and the same for sub-objects (a sub-object is moved to
-      another sub-index of its object, and duplicated to the next free one), with undo and lossless
+      another sub-index of its object, and duplicated to the next free one; a sub-object can also be
+      added at a chosen sub-index by typing `index:sub-index` into the add form), with undo and lossless
       save of an opened EDS or DCF; the lists, `SubNumber` and sub-index 0 follow
       ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* adding,
       duplicating, moving or removing sub-objects of an object stored with `CompactSubObj`; moving an

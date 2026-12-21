@@ -1249,6 +1249,22 @@
   <data name="Form_Error_SubIndexInFile" xml:space="preserve">
     <value>The file has a section for this sub-index that was not read as a sub-object. A sub-object here would overwrite it.</value>
   </data>
+  <data name="Form_AddIndexPlaceholder" xml:space="preserve">
+    <value>0x2000 or 0x2000:01</value>
+    <comment>Placeholder of the index field of a new object: an index, or index:sub-index for a sub-object.</comment>
+  </data>
+  <data name="Form_Error_NoObject" xml:space="preserve">
+    <value>There is no object {0} to add a sub-object to.</value>
+    <comment>Message in the form when index:sub-index names no object. {0} = index, e.g. 0x2000.</comment>
+  </data>
+  <data name="Form_Error_NoSubObjects" xml:space="preserve">
+    <value>{0} is a {1} and has no sub-objects.</value>
+    <comment>Message in the form when index:sub-index names an object without sub-objects. {0} = index, {1} = object type, a protocol term such as VAR.</comment>
+  </data>
+  <data name="Form_Error_CompactObject" xml:space="preserve">
+    <value>{0} is stored with CompactSubObj. Sub-objects cannot be added to it.</value>
+    <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
+  </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>Add object {0}</value>
     <comment>Description of one edit in the undo history. {0} = index, e.g. 0x2000.</comment>

@@ -965,6 +965,22 @@
   <data name="Form_Error_SubIndexInFile" xml:space="preserve">
     <value>파일에 서브오브젝트로 읽히지 않은 이 서브인덱스의 섹션이 있습니다. 여기에 서브오브젝트를 두면 해당 섹션을 덮어씁니다.</value>
   </data>
+  <data name="Form_AddIndexPlaceholder" xml:space="preserve">
+    <value>0x2000 또는 0x2000:01</value>
+    <comment>Placeholder of the index field of a new object: an index, or index:sub-index for a sub-object.</comment>
+  </data>
+  <data name="Form_Error_NoObject" xml:space="preserve">
+    <value>서브오브젝트를 추가할 오브젝트 {0}이(가) 없습니다.</value>
+    <comment>Message in the form when index:sub-index names no object. {0} = index, e.g. 0x2000.</comment>
+  </data>
+  <data name="Form_Error_NoSubObjects" xml:space="preserve">
+    <value>{0}은(는) {1}이므로 서브오브젝트가 없습니다.</value>
+    <comment>Message in the form when index:sub-index names an object without sub-objects. {0} = index, {1} = object type, a protocol term such as VAR.</comment>
+  </data>
+  <data name="Form_Error_CompactObject" xml:space="preserve">
+    <value>{0}은(는) CompactSubObj로 저장되어 있습니다. 서브오브젝트를 추가할 수 없습니다.</value>
+    <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
+  </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>오브젝트 {0} 추가</value>
   </data>
