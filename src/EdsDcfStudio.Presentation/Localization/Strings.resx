@@ -727,6 +727,14 @@
     <value>Validation options</value>
     <comment>Tooltip and accessible name of the button in the problems panel that opens the validation options.</comment>
   </data>
+  <data name="Problems_Collapse" xml:space="preserve">
+    <value>Hide the list of findings</value>
+    <comment>Tooltip and accessible name of the button that folds the problems panel down to its header.</comment>
+  </data>
+  <data name="Problems_Expand" xml:space="preserve">
+    <value>Show the list of findings</value>
+    <comment>Tooltip and accessible name of the button that opens the folded problems panel again.</comment>
+  </data>
   <data name="Problems_OptionsHeader" xml:space="preserve">
     <value>Validation</value>
     <comment>Heading of the validation options flyout.</comment>

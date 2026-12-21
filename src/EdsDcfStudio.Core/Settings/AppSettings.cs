@@ -44,6 +44,9 @@ public sealed record AppSettings
     public bool ShowReaderDiagnostics { get; set; } = true;
 
     /// <summary>Full paths of the files opened or saved last, most recent first.</summary>
+    /// <summary>Whether the problems panel shows only its header, to leave the room to the document.</summary>
+    public bool ProblemsCollapsed { get; init; }
+
     public IReadOnlyList<string> RecentFiles { get; init; } = [];
 
     /// <summary>
@@ -59,8 +62,9 @@ public sealed record AppSettings
             && Theme == other.Theme
             && CheckDeviceProfile == other.CheckDeviceProfile
             && ShowReaderDiagnostics == other.ShowReaderDiagnostics
+            && ProblemsCollapsed == other.ProblemsCollapsed
             && RecentFiles.SequenceEqual(other.RecentFiles, StringComparer.Ordinal)
             && Equals(Session, other.Session);
 
-    public override int GetHashCode() => HashCode.Combine(Language, Theme, RecentFiles.Count, CheckDeviceProfile, ShowReaderDiagnostics);
+    public override int GetHashCode() => HashCode.Combine(Language, Theme, RecentFiles.Count, CheckDeviceProfile, ShowReaderDiagnostics, ProblemsCollapsed);
 }
