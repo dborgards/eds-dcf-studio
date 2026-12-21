@@ -32,8 +32,10 @@ dotnet run --project src/EdsDcfStudio.App -- tests/EdsDcfStudio.Core.Tests/TestD
   express them (Core → Presentation → App).
 - No user-visible text in code or XAML. Protocol terms (`VAR`, `UNSIGNED32`, `rww`, EDS, CiA 306)
   are never translated; they come from `ObjectDescriptions`.
-- The application writes only documents it created itself (`DeviceDocument.IsNew`). Do not add
-  saving for opened files before milestone M3's round-trip corpus exists.
+- Opened EDS and DCF files are saved only through `CanOpenFile.Eds/Dcf.UpdateString` on the text
+  they were read from, in their own encoding (`SourceEncoding`), via a temporary file and a `.bak`;
+  never through the rewriting writer (`WriteToString`/`WriteFile`), which loses formatting. Opened
+  XDD and XDC are read-only until dborgards/eds-dcf-net#763. New documents use the writer.
 - Device templates for "New" are EDS files in `src/EdsDcfStudio.Core/Templates/`; each must pass
   validation without errors (`NewDeviceTests`).
 - Icons are stroke geometries in `Styles/Icons.axaml`, drawn by `StrokeIcon`; colours come from the

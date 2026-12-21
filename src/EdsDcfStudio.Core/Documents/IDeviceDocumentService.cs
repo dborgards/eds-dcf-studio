@@ -22,16 +22,38 @@ public interface IDeviceDocumentService
     DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options);
 
     /// <summary>
-    /// Writes a <em>new</em> document to <paramref name="filePath"/> — as EDS or XDD, by
-    /// extension — and returns the document that now belongs to that file.
+    /// Saves <paramref name="document"/> to <paramref name="filePath"/> and returns the document
+    /// that now belongs to that file.
     /// </summary>
     /// <remarks>
-    /// Only documents created by <see cref="CreateFromTemplate"/> can be saved. Writing a document
-    /// that was read from a file is not offered until lossless round trips are proven
-    /// (docs/ROADMAP.md, milestone M3).
+    /// <para>
+    /// <b>A new document</b> (<see cref="CreateFromTemplate"/>) is written as EDS or XDD, by
+    /// extension. An EDS is written with CR LF line endings and UTF-8 without a byte-order mark on
+    /// every platform; an XDD is written as EdsDcfNet writes it (UTF-8, the platform's line ending).
+    /// </para>
+    /// <para>
+    /// <b>An opened EDS or DCF</b> is saved to the file it was read from, losslessly: the original
+    /// text is updated through <c>CanOpenFile.Eds.UpdateString</c> / <c>Dcf.UpdateString</c>, so
+    /// only the lines that carry a change differ, and it is written in the encoding, with the
+    /// byte-order mark and the line endings it had. An unchanged document yields the same bytes. The
+    /// rewriting writer is never used as a fallback. <c>ModificationDate</c> and the like are not
+    /// touched. A new document and an opened one are both written to a temporary file first; the
+    /// target is then replaced and its previous content stays beside it as <c>&lt;name&gt;.bak</c>
+    /// (an older backup is overwritten). When the file already holds exactly the bytes to write, it
+    /// is left alone: no write, no backup, and the call still succeeds.
+    /// </para>
+    /// <para>
+    /// An opened XDD or XDC is read-only until EdsDcfNet can update XML in place
+    /// (dborgards/eds-dcf-net#763).
+    /// </para>
     /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    /// The document is an opened XDD or XDC, or an opened document is to be saved to another path.
+    /// </exception>
     /// <exception cref="DeviceDocumentException">
-    /// The extension does not fit the document, or the file cannot be written.
+    /// The extension does not fit the document (<see cref="DeviceDocumentError.UnsupportedFormat"/>),
+    /// the file cannot be written (<see cref="DeviceDocumentError.Unwritable"/>), or the text holds a
+    /// character the file's encoding cannot represent (<see cref="DeviceDocumentError.UnencodableText"/>).
     /// </exception>
     Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default);
 

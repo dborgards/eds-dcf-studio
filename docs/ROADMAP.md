@@ -44,7 +44,7 @@ Three rules decide what comes before what:
 - [x] Open EDS, DCF, XDD and XDC — file dialog, drag and drop, command-line argument
 - [x] **New** from a device specification: CiA 301 generic device, CiA 401 I/O module, CiA 402
       drive, CiA 408 hydraulic valve — each a valid device with the objects the profile requires
-- [x] Save a new device as EDS or XDD (files that were opened are not written yet — see M3)
+- [x] Save a new device as EDS or XDD (opened EDS and DCF files are saved by M3's lossless path in Core; XDD and XDC stay read-only)
 - [x] Object dictionary tree grouped by CiA 301 area, with sub-objects
 - [x] Search by index, name and sub-object name
 - [x] Object details; device summary; commissioning data for DCF and XDC
@@ -147,17 +147,22 @@ device type, object 1000h (`DeviceProfiles`).
 
 - [ ] Edit object and sub-object attributes in place, with input that knows the data type
 - [ ] Undo and redo for every change, unlimited within a session
-- [ ] Save and Save As; unsaved-changes indicator; never overwrite without a backup
+- [ ] Save and Save As; unsaved-changes indicator; never overwrite without a backup — Core
+      writes through a temporary file and keeps the previous content as `<name>.bak`
+      (`SaveAsync`); there is no Save command for opened files, no Save As and no indicator yet
 - [ ] **Lossless round trip**: saving an unchanged file changes nothing; saving a changed file
-      changes only what was edited — comments, order, unknown sections and formatting survive
+      changes only what was edited — comments, order, unknown sections and formatting survive.
+      *Done in Core for EDS and DCF* (`UpdateString` of EdsDcfNet 1.20.0, checked against the whole
+      corpus); open for XDD and XDC (dborgards/eds-dcf-net#763) and until the editor uses it
 - [ ] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save
-- [ ] Line endings and character set survive a save: a file is written back with the line ending
+- [x] Line endings and character set survive a save (EDS and DCF; XDD and XDC are not saved yet): a file is written back with the line ending
       (CRLF, LF) and the encoding (ASCII, UTF-8, Latin-1, UTF-16; byte-order mark only if it had
       one) it was read with, on every platform. A file with mixed line endings keeps them where
       nothing was edited
 - [ ] New files are written the same way on Windows, macOS and Linux: CRLF and UTF-8 without a
       byte-order mark for EDS and DCF (plain ASCII as long as the text allows it), UTF-8 for XDD
-      and XDC
+      and XDC. *EDS is done* (CRLF, UTF-8 without a mark, tested on bytes); a new XDD still gets the
+      platform's line ending, and a new DCF cannot be created yet
 - [ ] Read Windows-1252 where a file is neither ASCII nor UTF-8 (today: Latin-1, which shows `€`
       and typographic quotes wrongly); say which encoding was assumed
 - [x] Round-trip corpus with CRLF, LF, mixed endings, byte-order marks and Latin-1 files, kept
@@ -180,12 +185,12 @@ device type, object 1000h (`DeviceProfiles`).
       target format cannot express
 - [ ] Edit configured values of a DCF/XDC against the limits of the underlying description
 
-Depends on EdsDcfNet: round-trip fidelity of the writers (the application's test corpus will find
-the gaps), change tracking hooks if needed. The writers do not keep the line ending or the encoding
-of what was read: with 1.18.0 on Linux an EDS read with CRLF is written with LF, and non-ASCII text
-as UTF-8 without a byte-order mark; XDD is written as UTF-8 with LF. What they write on Windows is
-not verified yet. Either the library takes line ending and encoding as options, or the application
-converts the text it gets from `WriteToString` before it writes the file.
+Depends on EdsDcfNet: since 1.20.0 `CanOpenFile.Eds.UpdateString` and `Dcf.UpdateString` apply
+only the semantic difference of the model to the original text, so comments, order, spelling and
+mixed line endings survive. They work on text; the studio owns encoding and byte-order mark
+([ADR 0015](decisions/0015-lossless-save-through-updatestring.md)). XDD and XDC have no such
+function yet (dborgards/eds-dcf-net#763), so opened XDD and XDC are read-only until it exists. The
+rewriting writers (`WriteToString`) are used for new files only.
 
 ## M4 — Compare
 
