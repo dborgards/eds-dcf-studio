@@ -39,42 +39,6 @@ public static class DeviceProfiles
         return FromDeviceType(value);
     }
 
-    /// <summary>
-    /// The device profile EDS or DCF text declares: the low word of <c>DefaultValue</c> in its
-    /// <c>[1000]</c> section. <see langword="null"/> when the section or the entry is missing,
-    /// the value is no number, or the profile number is 0.
-    /// </summary>
-    /// <param name="sourceText">The text of an EDS or DCF file.</param>
-    public static ushort? GetDeviceProfile(string sourceText)
-    {
-        ArgumentNullException.ThrowIfNull(sourceText);
-
-        const string Key = "DefaultValue";
-        bool inDeviceType = false;
-        foreach (string raw in SourceMap.SplitLines(sourceText))
-        {
-            ReadOnlySpan<char> line = raw.AsSpan().Trim();
-            if (line.StartsWith("["))
-            {
-                if (inDeviceType)
-                {
-                    break;
-                }
-
-                inDeviceType = line.Equals("[1000]", StringComparison.OrdinalIgnoreCase);
-            }
-            else if (inDeviceType && line.StartsWith(Key, StringComparison.OrdinalIgnoreCase)
-                && line[Key.Length..].TrimStart() is { Length: > 0 } rest && rest[0] == '=')
-            {
-                return ValueNotation.TryParseInteger(rest[1..].Trim().ToString(), out BigInteger value) && value.Sign >= 0 && value <= uint.MaxValue
-                    ? FromDeviceType(value)
-                    : null;
-            }
-        }
-
-        return null;
-    }
-
     private static ushort? FromDeviceType(BigInteger value)
     {
         ushort profile = (ushort)(value & 0xFFFF);

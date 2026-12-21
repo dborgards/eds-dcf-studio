@@ -59,14 +59,17 @@ public sealed class SourceAnalysis
         ArgumentNullException.ThrowIfNull(documents);
 
         string? text = documents.GetSourceText(document);
-        ushort? profile = DeviceProfiles.GetDeviceProfile(document);
         if (text is null)
         {
-            return profile is null ? Empty : new SourceAnalysis(null, [], false, SourceMap.Empty, [], profile);
+            return Empty;
         }
 
         string[] lines = SourceMap.SplitLines(text);
         bool linked = document.Format.IsIni();
+
+        // The profile rules run on EDS and DCF text only. An XDD or XDC, or a document without
+        // text, was not checked against its profile, so it names none.
+        ushort? profile = linked ? DeviceProfiles.GetDeviceProfile(document) : null;
         return new SourceAnalysis(
             text,
             lines,

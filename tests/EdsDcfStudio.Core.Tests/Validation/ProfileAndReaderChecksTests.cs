@@ -20,6 +20,14 @@ public sealed class ProfileAndReaderChecksTests
         return (document, _service.GetSourceText(document)!);
     }
 
+    // The document and its text, both with another device type in object 1000h.
+    private (DeviceDocument Document, string Text) WithDeviceType(string id, string from, string to)
+    {
+        (DeviceDocument document, string text) = Template(id);
+        document.ObjectDictionary.Objects[0x1000].DefaultValue = to;
+        return (document, ChangeFirstAfter(text, "[1000]", $"DefaultValue={from}", $"DefaultValue={to}"));
+    }
+
     private static string ChangeFirstAfter(string text, string marker, string from, string to)
     {
         int start = text.IndexOf(marker, StringComparison.Ordinal);
@@ -46,8 +54,7 @@ public sealed class ProfileAndReaderChecksTests
     [InlineData("0x0002019A")]
     public void A_profile_without_rule_set_yields_no_finding_at_all(string deviceType)
     {
-        (DeviceDocument document, string text) = Template("cia402");
-        text = ChangeFirstAfter(text, "[1000]", "DefaultValue=0x00020192", $"DefaultValue={deviceType}");
+        (DeviceDocument document, string text) = WithDeviceType("cia402", "0x00020192", deviceType);
 
         _service.ValidateSource(document, text, SourceValidationOptions.All)
             .Should().NotContain(i => i.Code == "PRF004", "the library's 'not checked' note is the panel's chip, not a finding");
@@ -102,17 +109,40 @@ public sealed class ProfileAndReaderChecksTests
     [Fact]
     public void A_valve_with_an_unknown_control_mode_is_told_what_was_not_checked()
     {
-        (DeviceDocument document, string text) = Template("cia408");
-        text = ChangeFirstAfter(text, "[1000]", "DefaultValue=0x20800198", "DefaultValue=0x00000198");
+        (DeviceDocument document, string text) = WithDeviceType("cia408", "0x20800198", "0x00000198");
 
         _service.ValidateSource(document, text, ProfileOnly)
             .Should().Contain(i => i.Code == "PRF004" && i.Line > 0, "CiA 408 is checked, and this is what the check could not decide");
     }
 
     [Fact]
+    public async Task What_a_file_declares_is_what_the_reader_read_from_it()
+    {
+        // A header with a comment and a second, later device type: the reader decides what counts.
+        string text = Template("cia408").Text;
+        text = text.Replace("[1000]", "[1000] ; device type", StringComparison.Ordinal);
+        text = ChangeFirstAfter(text, "[1000]", "DefaultValue=0x20800198", "DefaultValue=0x0002019A\nDefaultValue=0x00000198");
+        string path = Path.Join(Path.GetTempPath(), $"studio-{Guid.NewGuid():N}.eds");
+        try
+        {
+            await File.WriteAllTextAsync(path, text, TestContext.Current.CancellationToken);
+            DeviceDocument document = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+
+            DeviceProfiles.GetDeviceProfile(document).Should().Be(408);
+            _service.ValidateSource(document, _service.GetSourceText(document)!, ProfileOnly)
+                .Should().Contain(i => i.Code == "PRF004", "the profile the reader found is checked, so its notes stay");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void A_device_type_that_is_no_number_yields_no_profile_finding_and_no_note()
     {
         (DeviceDocument document, string text) = Template("cia401");
+        document.ObjectDictionary.Objects[0x1000].DefaultValue = "zz0x00010191";
         string broken = ChangeFirstAfter(text, "[1000]", "DefaultValue=", "DefaultValue=zz");
 
         _service.ValidateSource(document, broken, ProfileOnly).Should().NotContain(i => FindingOrigins.OfRaw(i.Code) == FindingOrigin.Profile);
@@ -178,16 +208,6 @@ public sealed class ProfileAndReaderChecksTests
     [InlineData("cia408", 408)]
     public void The_profile_of_a_document_is_the_low_word_of_its_device_type(string id, int? expected)
         => DeviceProfiles.GetDeviceProfile(Template(id).Document).Should().Be(expected is { } n ? (ushort)n : null);
-
-    [Theory]
-    [InlineData("[1000]\nParameterName=Device type\nDefaultValue=0x00020192\n[1001]\nDefaultValue=401", 402)]
-    [InlineData("[FileInfo]\nDefaultValue=401\n[1000]\ndefaultvalue = 401\n", 401)]
-    [InlineData("[1000]\r\nDefaultValue=0x00000000\r\n", null)]
-    [InlineData("[1000]\nDefaultValue=zz\n", null)]
-    [InlineData("[1000]\nParameterName=Device type\n[1001]\nDefaultValue=401\n", null)]
-    [InlineData("[1001]\nDefaultValue=401\n", null)]
-    public void The_profile_of_a_text_is_the_low_word_of_the_default_value_in_its_section_1000(string text, int? expected)
-        => DeviceProfiles.GetDeviceProfile(text).Should().Be(expected is { } n ? (ushort)n : null);
 
     [Fact]
     public async Task A_document_without_a_profile_has_none()
