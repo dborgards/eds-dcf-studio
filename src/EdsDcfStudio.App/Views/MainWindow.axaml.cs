@@ -252,6 +252,54 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    // The inspector's edge moves the inspector alone; the columns left of it share what remains,
+    // whichever of them are shown. The centre always keeps room to work in.
+    private const double InspectorMinWidth = 260;
+    private const double CentreMinWidth = 320;
+    private (double X, double Width)? _inspectorDrag;
+
+    private void OnInspectorSplitterPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            _inspectorDrag = (e.GetPosition(this).X, DocumentGrid.ColumnDefinitions[6].ActualWidth);
+            e.Pointer.Capture(InspectorSplitter);
+            e.Handled = true;
+        }
+    }
+
+    private void OnInspectorSplitterMoved(object? sender, PointerEventArgs e)
+    {
+        if (_inspectorDrag is { } start)
+        {
+            SetInspectorWidth(start.Width - (e.GetPosition(this).X - start.X));
+        }
+    }
+
+    private void OnInspectorSplitterReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        _inspectorDrag = null;
+        e.Pointer.Capture(null);
+    }
+
+    private void OnInspectorSplitterKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Left or Key.Right)
+        {
+            SetInspectorWidth(DocumentGrid.ColumnDefinitions[6].ActualWidth + (e.Key == Key.Left ? 16 : -16));
+            e.Handled = true;
+        }
+    }
+
+    private void SetInspectorWidth(double width)
+    {
+        ColumnDefinitions columns = DocumentGrid.ColumnDefinitions;
+        double others = columns[1].ActualWidth + columns[3].ActualWidth + columns[5].ActualWidth
+            + (ViewModel?.ActiveDocument?.IsTableView == true ? 0 : columns[0].ActualWidth);
+        double most = Math.Max(InspectorMinWidth, DocumentGrid.Bounds.Width - others - CentreMinWidth);
+        columns[6].Width = new GridLength(Math.Clamp(width, InspectorMinWidth, most));
+    }
+
     private void OnSourceRevealRequested(object? sender, int line)
     {
         if (sender is DocumentViewModel document && ReferenceEquals(document, ViewModel?.ActiveDocument))
