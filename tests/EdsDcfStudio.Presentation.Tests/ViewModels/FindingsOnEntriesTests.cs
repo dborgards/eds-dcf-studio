@@ -227,7 +227,7 @@ public sealed class FindingsOnEntriesTests
 
         document.Filter.FindingsOnly = true;
 
-        document.Rows.Select(r => (r.Index, r.SubIndex)).Should().Equal(((ushort)0x1018, (byte?)null), ((ushort)0x1018, (byte?)1));
+        document.Rows.Select(r => (r.Index, r.SubIndex)).Should().Equal(((ushort)0x1018, null), ((ushort)0x1018, 1));
         document.Filter.ActiveCount.Should().Be(1);
         document.Areas.OfType<ObjectAreaViewModel>().Should().ContainSingle().Which.Children.Should().ContainSingle();
 
