@@ -117,6 +117,9 @@
   <data name="Detail_ValueRange" xml:space="preserve">
     <value>Rango de valores</value>
   </data>
+  <data name="Detail_MappingMissing" xml:space="preserve">
+    <value>no está en el diccionario de objetos</value>
+  </data>
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} bits</value>
   </data>
