@@ -457,4 +457,16 @@ public sealed class EditingTests
         harness.Document.Undo();
         harness.Document.Source.IsBehindEdits.Should().BeFalse();
     }
+    [Fact]
+    public async Task The_heading_of_a_sub_object_reads_as_its_address_is_copied()
+    {
+        Harness harness = await OpenAsync("sample-device.eds");
+
+        ObjectEntryViewModel sub = Select(harness, 0x1018, 0x01);
+        (sub.IndexText + sub.SubIndexSuffix).Should().Be("0x1018:01").And.Be(sub.FullAddress);
+
+        ObjectEntryViewModel record = Select(harness, 0x1018);
+        (record.IndexText + record.SubIndexSuffix).Should().Be("0x1018");
+    }
+
 }

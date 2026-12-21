@@ -1034,9 +1034,10 @@
                       <StackPanel Orientation="Horizontal">
                         <SelectableTextBlock Classes="mono" FontSize="20" FontWeight="SemiBold" ToolTip.Tip="{l:Tr Detail_Index}"
                                              Foreground="{DynamicResource StudioAccentBrush}" Text="{Binding IndexText}" />
-                        <SelectableTextBlock Classes="mono" FontSize="20" Foreground="{DynamicResource StudioMutedBrush}"
+                        <!-- Together they read as the address is copied: 0x1018:01. -->
+                        <SelectableTextBlock Name="DetailSubIndex" Classes="mono" FontSize="20" Foreground="{DynamicResource StudioMutedBrush}"
                                              ToolTip.Tip="{l:Tr Detail_SubIndex}"
-                                             Text="{Binding SubIndexText, StringFormat=':{0}'}"
+                                             Text="{Binding SubIndexSuffix}"
                                              IsVisible="{Binding IsSubObject}" />
                       </StackPanel>
                       <Button Name="CopyMenuButton" Grid.Column="1" Classes="tool" Padding="6" ToolTip.Tip="{l:Tr Copy_Tooltip}">
