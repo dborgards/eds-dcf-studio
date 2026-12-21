@@ -124,7 +124,7 @@ internal static partial class RoundTripDifferencesFinder
         }
 
         bool spelled = oe.Any(e => wr.TryGetValue(e.Canon, out string? raw) && raw != e.Raw);
-        bool blanks = !file.IsXml && Lines(o.Text).Count(string.IsNullOrWhiteSpace) != Lines(w.Text).Count(string.IsNullOrWhiteSpace);
+        bool blanks = !file.IsXml && BlankLines(o.Text) != BlankLines(w.Text);
         if (spelled || blanks)
         {
             result |= WriteDifferences.Formatting;
@@ -172,6 +172,10 @@ internal static partial class RoundTripDifferencesFinder
     private static bool EndsWithNewline(string text) => text.EndsWith('\n') || text.EndsWith('\r');
 
     private static bool IsComment(string line) => line.StartsWith(';') || line.StartsWith("<!--", StringComparison.Ordinal);
+
+    // The empty piece after a final line ending is not a blank line; the final newline has its own flag.
+    private static int BlankLines(string text)
+        => Lines(text).Count(string.IsNullOrWhiteSpace) - (EndsWithNewline(text) ? 1 : 0);
 
     private static string[] Lines(string text) => text.Split(["\r\n", "\n", "\r"], StringSplitOptions.None);
 
