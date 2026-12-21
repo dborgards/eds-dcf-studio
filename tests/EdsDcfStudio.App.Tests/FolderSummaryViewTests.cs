@@ -166,10 +166,13 @@ public sealed class FolderSummaryViewTests : IDisposable
     // Opening a file is asynchronous; the commands of the view start it and do not return the task.
     private static async Task WaitForTabAsync(MainWindowViewModel viewModel, int count)
     {
-        for (int attempt = 0; attempt < 200 && viewModel.Documents.Count < count; attempt++)
+        // Bounded by time, not by a number of turns: how many turns an open takes depends on the
+        // machine, and a slow runner needs more of them than a fast one.
+        long deadline = Environment.TickCount64 + 20_000;
+        while (viewModel.Documents.Count < count && Environment.TickCount64 < deadline)
         {
             Dispatcher.UIThread.RunJobs();
-            await Task.Yield();
+            await Task.Delay(5);
         }
 
         Dispatcher.UIThread.RunJobs();
