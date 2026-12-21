@@ -174,40 +174,217 @@ public sealed class SaveAsTests : IDisposable
         harness.Document.IsNew.Should().BeFalse();
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Overwriting_a_file_that_is_open_with_changes_asks_first(bool agree)
+    // A is "sample-device.eds" in front, B is "other.eds", open in the tab before it.
+    private async Task<(Harness Harness, DocumentViewModel A, DocumentViewModel B, string Other)> OpenTwoAsync(
+        ScriptedDocuments? documents = null, string? saveTo = null, bool openOther = true)
     {
         string source = _files.Copy("sample-device.eds");
         string other = Target("other.eds");
         File.Copy(source, other);
-        byte[] before = await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken);
-        var harness = new Harness(saveTo: other);
-        await harness.Main.OpenFileAsync(other);
-        Type(harness, "7").Commit().Should().BeTrue();
-        DocumentViewModel overwritten = harness.Document;
-        await harness.Main.OpenFileAsync(source);
-        DocumentViewModel saving = harness.Document;
-        Type(harness, "500");
-        harness.Confirmation.Answer = agree;
-
-        await harness.Main.SaveAsCommand.ExecuteAsync(null);
-
-        harness.Confirmation.Asked.Should().Equal("other.eds");
-        if (agree)
+        var harness = new Harness(saveTo: saveTo ?? other, documents: documents);
+        DocumentViewModel? second = null;
+        if (openOther)
         {
-            harness.Main.Documents.Should().Equal(saving);
-            saving.Title.Should().Be("other.eds");
-            (await File.ReadAllTextAsync(other, TestContext.Current.CancellationToken)).Should().Contain("DefaultValue=500");
-            (await File.ReadAllBytesAsync(other + ".bak", TestContext.Current.CancellationToken)).Should().Equal(before);
+            await harness.Main.OpenFileAsync(other);
+            second = harness.Document;
+        }
+
+        await harness.Main.OpenFileAsync(source);
+        return (harness, harness.Document, second!, other);
+    }
+
+    private static (ScriptedDocuments Documents, TaskCompletionSource Gate) Gated()
+    {
+        var gate = new TaskCompletionSource();
+        return (new ScriptedDocuments { BeforeSave = (_, _) => gate.Task }, gate);
+    }
+
+    [Theory]
+    [InlineData("changed")]
+    [InlineData("typed")]
+    [InlineData("invalid")]
+    [InlineData("form")]
+    public async Task It_does_not_overwrite_a_file_that_is_open_with_changes(string what)
+    {
+        (Harness harness, DocumentViewModel a, DocumentViewModel b, string other) = await OpenTwoAsync();
+        byte[] before = await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken);
+        harness.Main.SelectedTab = b;
+        ObjectFieldViewModel? field = null;
+        if (what == "form")
+        {
+            b.BeginAddObject();
+            b.StructureForm!.Name = "half typed";
         }
         else
         {
-            harness.Main.Documents.Should().Equal(overwritten, saving);
-            (await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken)).Should().Equal(before);
-            saving.Title.Should().Be("sample-device.eds");
+            field = Type(harness, what == "invalid" ? "not a number" : "7");
+            if (what == "changed")
+            {
+                field.Commit().Should().BeTrue();
+            }
         }
+
+        harness.Main.SelectedTab = a;
+        Type(harness, "500");
+
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+
+        harness.Main.StatusText.Should().Be("Not saved: other.eds is open with changes that are not saved. Save or close it first, or choose another name.");
+        harness.Confirmation.Asked.Should().BeEmpty();
+        harness.Main.Documents.Should().Equal(b, a);
+        (await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken)).Should().Equal(before);
+        a.Title.Should().Be("sample-device.eds");
+        a.IsModified.Should().BeTrue();
+        if (field is not null && what != "changed")
+        {
+            field.EditText.Should().Be(what == "invalid" ? "not a number" : "7");
+        }
+    }
+
+    [Fact]
+    public async Task A_clean_tab_of_the_overwritten_file_gives_way()
+    {
+        (Harness harness, DocumentViewModel a, DocumentViewModel b, string other) = await OpenTwoAsync();
+        Type(harness, "500");
+
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+
+        harness.Confirmation.Asked.Should().BeEmpty();
+        harness.Main.Documents.Should().Equal(a);
+        a.Document.FilePath.Should().Be(other);
+        (await File.ReadAllTextAsync(other, TestContext.Current.CancellationToken)).Should().Contain("DefaultValue=500");
+    }
+
+    [Fact]
+    public async Task The_tab_of_the_target_cannot_be_changed_while_the_file_is_written()
+    {
+        (ScriptedDocuments documents, TaskCompletionSource gate) = Gated();
+        (Harness harness, DocumentViewModel a, DocumentViewModel b, string other) = await OpenTwoAsync(documents);
+
+        Task saving = harness.Main.SaveAsCommand.ExecuteAsync(null);
+        harness.Main.SelectedTab = b;
+        ObjectFieldViewModel field = Type(harness, "321");
+        field.Commit();
+
+        field.IsEditing.Should().BeFalse();
+        field.CanEdit.Should().BeFalse();
+        b.IsModified.Should().BeFalse();
+        b.CanAddObject.Should().BeFalse();
+        harness.Main.AddObjectCommand.CanExecute(null).Should().BeFalse();
+        harness.Main.RemoveEntryCommand.CanExecute(null).Should().BeFalse();
+        b.ProductNameField.CanEdit.Should().BeFalse();
+
+        gate.SetResult();
+        await saving;
+
+        harness.Main.Documents.Should().Equal(a);
+        harness.Main.ActiveDocument.Should().BeSameAs(a);
+        a.Document.FilePath.Should().Be(other);
+    }
+
+    [Fact]
+    public async Task The_tab_of_the_target_is_editable_again_when_the_save_fails()
+    {
+        var gate = new TaskCompletionSource();
+        var documents = new ScriptedDocuments
+        {
+            BeforeSave = async (_, _) =>
+            {
+                await gate.Task;
+                throw new DeviceDocumentException(DeviceDocumentError.Unwritable, "The disk is full.");
+            },
+        };
+        (Harness harness, DocumentViewModel a, DocumentViewModel b, _) = await OpenTwoAsync(documents);
+        Type(harness, "500").Commit();
+
+        Task saving = harness.Main.SaveAsCommand.ExecuteAsync(null);
+        harness.Main.SelectedTab = b;
+        gate.SetResult();
+        await saving;
+
+        harness.Main.Documents.Should().Equal(b, a);
+        ObjectFieldViewModel field = Type(harness, "321");
+        field.Commit().Should().BeTrue();
+        b.IsModified.Should().BeTrue();
+        harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
+        harness.Main.AddObjectCommand.CanExecute(null).Should().BeTrue();
+        a.IsModified.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_target_that_is_opened_while_the_file_is_written_gets_no_second_tab(bool fails)
+    {
+        var gate = new TaskCompletionSource();
+        var documents = new ScriptedDocuments
+        {
+            BeforeSave = async (_, _) =>
+            {
+                await gate.Task;
+                if (fails)
+                {
+                    throw new DeviceDocumentException(DeviceDocumentError.Unwritable, "The disk is full.");
+                }
+            },
+        };
+        (Harness harness, DocumentViewModel a, _, string other) = await OpenTwoAsync(documents, openOther: false);
+        Type(harness, "500").Commit();
+
+        Task saving = harness.Main.SaveAsCommand.ExecuteAsync(null);
+        Task<bool> opening = harness.Main.OpenFileAsync(other);
+        // Long enough for a load of this small file, which must not happen: nobody could tell what it read.
+        await Task.WhenAny(opening, Task.Delay(TimeSpan.FromMilliseconds(500), TestContext.Current.CancellationToken));
+        opening.IsCompleted.Should().BeFalse("the file is not read while it is written");
+        harness.Main.Documents.Should().Equal(a);
+        gate.SetResult();
+        await saving;
+        (await opening).Should().BeTrue();
+
+        if (fails)
+        {
+            harness.Main.Documents.Should().HaveCount(2);
+            harness.Document.Title.Should().Be("other.eds");
+        }
+        else
+        {
+            harness.Main.Documents.Should().Equal(a);
+            a.Document.FilePath.Should().Be(other);
+        }
+    }
+
+    [Fact]
+    public async Task A_link_to_an_open_file_is_that_file()
+    {
+        string link = Target("link.eds");
+        (Harness harness, DocumentViewModel a, DocumentViewModel b, string other) = await OpenTwoAsync(saveTo: link);
+        try
+        {
+            File.CreateSymbolicLink(link, other);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Assert.Skip("This account cannot create symbolic links: " + ex.Message);
+        }
+
+        byte[] before = await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken);
+        harness.Main.SelectedTab = b;
+        Type(harness, "7").Commit();
+        harness.Main.SelectedTab = a;
+
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+
+        (await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken)).Should().Equal(before);
+        harness.Main.Documents.Should().Equal(b, a);
+
+        b.Undo();
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+
+        harness.Main.Documents.Should().Equal(a);
+
+        // And opening the file under its own name finds the tab that now holds the link.
+        await harness.Main.OpenFileAsync(other);
+        harness.Main.Documents.Should().Equal(a);
     }
 
     [Fact]

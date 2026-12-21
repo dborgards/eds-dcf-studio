@@ -330,6 +330,10 @@
     <value>Non salvato: il file mantiene il suo formato, il nome deve terminare con {0}.</value>
     <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
+  <data name="Status_SaveAsTargetUnsaved" xml:space="preserve">
+    <value>Non salvato: {0} è aperto con modifiche non salvate. Salvarlo o chiuderlo prima, oppure scegliere un altro nome.</value>
+    <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
+  </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>Impossibile aprire {0} file dell’ultima sessione.</value>
   </data>

@@ -60,6 +60,8 @@ internal sealed class CardFields
     /// <summary>The switch of an entry of <c>[DeviceInfo]</c>.</summary>
     public DeviceToggleViewModel Toggle(DeviceToggle toggle) => _toggles[(int)toggle];
 
+    public bool HasTypedText => _fields.Any(f => f.HasTypedText);
+
     public bool Commit()
     {
         bool closed = true;

@@ -257,6 +257,36 @@ public sealed partial class DocumentViewModel : ObservableObject
         return entryClosed && cardsClosed;
     }
 
+    // Something was typed, into a text box or the form of the object dictionary, that is not applied.
+    internal bool HasTypedText
+        => _cardFields.HasTypedText || StructureForm?.HasTypedText == true || _entries.Any(e => e.HasTypedText);
+
+    /// <summary>
+    /// Keeps the document as it is while its file is overwritten from another tab, and releases it
+    /// again. Call it only for a document without typed text: open text boxes are closed.
+    /// </summary>
+    internal void SetLocked(bool locked)
+    {
+        History.IsEditable = !locked && Document.Format.IsIni();
+        CancelEditing();
+        CloseStructureForm();
+        ReloadEditors();
+        RefreshSections();
+        RaiseHistoryChanged();
+    }
+
+    // Reads everything that can be edited again, with whether it can be.
+    private void ReloadEditors()
+    {
+        OnPropertyChanged(nameof(CanAddObject));
+        foreach (ObjectEntryViewModel entry in _entries)
+        {
+            entry.Reload();
+        }
+
+        _cardFields.Reload();
+    }
+
     /// <summary>Closes the text boxes without applying what was typed.</summary>
     public void CancelEditing()
     {
@@ -1182,13 +1212,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             CloseStructureForm();
         }
 
-        OnPropertyChanged(nameof(CanAddObject));
-        foreach (ObjectEntryViewModel entry in _entries)
-        {
-            entry.Reload();
-        }
-
-        _cardFields.Reload();
+        ReloadEditors();
 
         // A save changes what the file says about itself. While a text box of the cards is open
         // (typed into while the file was written) the cards stay and show their new values:

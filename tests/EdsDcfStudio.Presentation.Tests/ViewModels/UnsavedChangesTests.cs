@@ -352,7 +352,7 @@ public sealed class UnsavedChangesTests : IDisposable
     }
 
     [Fact]
-    public async Task Saving_a_new_document_over_a_file_whose_tab_has_changes_asks_first()
+    public async Task Saving_a_new_document_over_a_file_whose_tab_has_changes_is_refused()
     {
         string path = _files.Copy("sample-device.eds");
         byte[] before = File.ReadAllBytes(path);
@@ -362,11 +362,11 @@ public sealed class UnsavedChangesTests : IDisposable
         DocumentViewModel opened = harness.Document;
         harness.Main.NewCommand.Execute(null);
         harness.Main.NewDevice.CreateCommand.Execute(null);
-        harness.Confirmation.Answer = false;
 
         await harness.Main.SaveCommand.ExecuteAsync(null);
 
-        harness.Confirmation.Asked.Should().Equal("sample-device.eds");
+        harness.Confirmation.Asked.Should().BeEmpty();
+        harness.Main.StatusText.Should().StartWith("Not saved: sample-device.eds is open");
         harness.Main.Documents.Should().Contain(opened);
         opened.IsModified.Should().BeTrue();
         File.ReadAllBytes(path).Should().Equal(before);
@@ -406,7 +406,7 @@ public sealed class UnsavedChangesTests : IDisposable
     }
 
     [Fact]
-    public async Task Saving_a_new_document_over_a_file_whose_tab_holds_invalid_typed_text_asks_first()
+    public async Task Saving_a_new_document_over_a_file_whose_tab_holds_invalid_typed_text_is_refused()
     {
         string path = _files.Copy("sample-device.eds");
         var harness = new Harness(saveTo: path);
@@ -415,11 +415,11 @@ public sealed class UnsavedChangesTests : IDisposable
         DocumentViewModel opened = harness.Document;
         harness.Main.NewCommand.Execute(null);
         harness.Main.NewDevice.CreateCommand.Execute(null);
-        harness.Confirmation.Answer = false;
 
         await harness.Main.SaveCommand.ExecuteAsync(null);
 
-        harness.Confirmation.Asked.Should().Equal("sample-device.eds");
+        harness.Confirmation.Asked.Should().BeEmpty();
+        harness.Main.StatusText.Should().StartWith("Not saved: sample-device.eds is open");
         harness.Main.Documents.Should().Contain(opened);
     }
 
