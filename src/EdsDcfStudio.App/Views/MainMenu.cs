@@ -64,6 +64,9 @@ internal sealed class MainMenu
                 Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
                 Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))),
             Submenu("Menu_View",
+                Entry("Rail_Documents", viewModel.SwitchViewCommand, new KeyGesture(Key.D1, _command), ShellView.Documents),
+                Entry("Rail_Folder", viewModel.SwitchViewCommand, new KeyGesture(Key.D2, _command), ShellView.Folder),
+                new NativeMenuItemSeparator(),
                 Titled(_tree, "View_Tree"),
                 Titled(_table, "View_Table"),
                 new NativeMenuItemSeparator(),
@@ -79,8 +82,7 @@ internal sealed class MainMenu
                 Entry("Menu_PreviousFinding", viewModel.PreviousFindingCommand, new KeyGesture(Key.F8, KeyModifiers.Shift)),
                 new NativeMenuItemSeparator(),
                 Entry("Action_Validate", viewModel.ValidateCommand),
-                Entry("Action_ValidateFolder", viewModel.ValidateFolderCommand),
-                Entry("Palette_ShowFolderSummary", viewModel.ShowFolderSummaryCommand)),
+                Entry("Action_ValidateFolder", viewModel.ValidateFolderCommand)),
         ];
 
         if (showAbout is not null)
@@ -144,8 +146,8 @@ internal sealed class MainMenu
         return Titled(new NativeMenuItem { Menu = menu }, titleKey);
     }
 
-    private NativeMenuItem Entry(string headerKey, System.Windows.Input.ICommand command, KeyGesture? gesture = null)
-        => Titled(new NativeMenuItem { Command = command, Gesture = gesture }, headerKey);
+    private NativeMenuItem Entry(string headerKey, System.Windows.Input.ICommand command, KeyGesture? gesture = null, object? parameter = null)
+        => Titled(new NativeMenuItem { Command = command, CommandParameter = parameter, Gesture = gesture }, headerKey);
 
     private NativeMenuItem Titled(NativeMenuItem item, string headerKey)
     {

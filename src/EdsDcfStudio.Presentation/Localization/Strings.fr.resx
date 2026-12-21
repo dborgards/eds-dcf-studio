@@ -705,8 +705,23 @@
   <data name="Status_ReportIsScannedFile" xml:space="preserve">
     <value>Rapport non écrit : {0} est l'une des descriptions d'appareil validées. Choisissez un autre fichier.</value>
   </data>
-  <data name="Palette_ShowFolderSummary" xml:space="preserve">
-    <value>Afficher le résumé du dossier</value>
+  <data name="Rail_Documents" xml:space="preserve">
+    <value>Documents</value>
+  </data>
+  <data name="Rail_Folder" xml:space="preserve">
+    <value>Validation de dossier</value>
+  </data>
+  <data name="Rail_FolderErrors" xml:space="preserve">
+    <value>La dernière validation de dossier a trouvé des fichiers avec des erreurs.</value>
+  </data>
+  <data name="Palette_GoDocuments" xml:space="preserve">
+    <value>Aller aux documents</value>
+  </data>
+  <data name="Palette_GoFolder" xml:space="preserve">
+    <value>Aller à la validation de dossier</value>
+  </data>
+  <data name="Folder_NoRun" xml:space="preserve">
+    <value>Valide toutes les descriptions d'appareil d'un dossier et de ses sous-dossiers, et montre au même endroit quels fichiers ont des erreurs, lesquels n'ont que des avertissements et lesquels sont illisibles.</value>
   </data>
   <data name="Palette_ExportFolderReport" xml:space="preserve">
     <value>Exporter le rapport du dossier…</value>

@@ -313,7 +313,7 @@ public sealed class CommandPaletteTests
 
         palette.Query = "VALID";
 
-        Titles(palette).Should().Equal("Validate", "Validate folder…");
+        Titles(palette).Should().Equal("Validate", "Validate folder…", "Go to folder validation");
         palette.Query = "copy";
         Titles(palette).Should().BeEmpty("nothing is selected, so there is nothing to copy");
         palette.IsEmptyResult.Should().BeTrue();
@@ -452,7 +452,7 @@ public sealed class CommandPaletteTests
         CommandPaletteViewModel palette = harness.Main.Palette;
         palette.Open();
         palette.Query = "valid";
-        Titles(palette).Should().Equal("Validate", "Validate folder…");
+        Titles(palette).Should().Equal("Validate", "Validate folder…", "Go to folder validation");
 
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
 

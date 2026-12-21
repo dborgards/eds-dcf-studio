@@ -705,8 +705,23 @@
   <data name="Status_ReportIsScannedFile" xml:space="preserve">
     <value>レポートは書き込まれませんでした: {0} は検証したデバイス記述ファイルの 1 つです。別のファイルを選んでください。</value>
   </data>
-  <data name="Palette_ShowFolderSummary" xml:space="preserve">
-    <value>フォルダーの概要を表示</value>
+  <data name="Rail_Documents" xml:space="preserve">
+    <value>ドキュメント</value>
+  </data>
+  <data name="Rail_Folder" xml:space="preserve">
+    <value>フォルダーの検証</value>
+  </data>
+  <data name="Rail_FolderErrors" xml:space="preserve">
+    <value>前回のフォルダー検証でエラーのあるファイルが見つかりました。</value>
+  </data>
+  <data name="Palette_GoDocuments" xml:space="preserve">
+    <value>ドキュメントへ移動</value>
+  </data>
+  <data name="Palette_GoFolder" xml:space="preserve">
+    <value>フォルダーの検証へ移動</value>
+  </data>
+  <data name="Folder_NoRun" xml:space="preserve">
+    <value>フォルダーとそのサブフォルダーにあるすべてのデバイス記述ファイルを検証し、エラーのあるファイル、警告のみのファイル、読み取れないファイルを一か所で確認できます。</value>
   </data>
   <data name="Palette_ExportFolderReport" xml:space="preserve">
     <value>フォルダーのレポートをエクスポート…</value>

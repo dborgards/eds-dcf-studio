@@ -93,8 +93,8 @@ already.
 The raw view takes its line findings from EdsDcfNet's `CanOpenIniValidator`, the line-aware pass
 behind `edsdcf-check`. XDD and XDC have no line information yet.
 
-M1 is complete apart from the activity rail, which moved to M2: it needs a second view to switch
-to, and the first one arrives with the validator.
+The activity rail, planned for M1, waited for a second view to switch to; it arrived with the
+validator, in M2 ([ADR 0011](decisions/0011-one-active-view.md)).
 
 ## M2 — Validator
 
@@ -104,7 +104,8 @@ do about it.*
 Since the CiA EDS checker is no longer available as a stand-alone tool, this is the feature most
 likely to bring people to the application.
 
-- [ ] Activity rail, once there is a second view to switch to (moved from M1)
+- [x] Activity rail, once there is a second view to switch to (moved from M1): documents and folder
+      validation ([ADR 0011](decisions/0011-one-active-view.md))
 - [x] Problems panel: group by severity, rule or object; filter; jump to the object and to the line
 - [x] Each finding explains itself: the rule it comes from and the clause of CiA 306 / 311 / 301
 - [ ] What would fix a finding (needs fix texts in EdsDcfNet's rule catalogue; findings of the model
@@ -115,9 +116,11 @@ likely to bring people to the application.
 - [x] Parse diagnostics next to model findings — tolerated deviations in the file's text
 - [x] Report export: HTML and Markdown for humans, SARIF and JSON for pipelines ([formats](reports.md))
 - [ ] Per-project rule configuration, shared with `edsdcf-check` so the application and CI agree
+      (waits for EdsDcfNet: reading the configuration file, its globs and overrides, and finding
+      the file for a device description are in the `edsdcf-check` tool today, not in the
+      library; a second reader here would let the two drift apart)
 - [x] Validate a folder: one summary across many files ([ADR 0010](decisions/0010-shared-validation-path-and-folder-summary.md)).
-      The summary is a page in the main area, like New — not yet an entry of the activity rail,
-      which stays open above until there is a second view to switch to
+      The summary is the folder validation view, one of the two views of the activity rail
 
 Depends on EdsDcfNet: rule catalogue with stable codes and references (largely present),
 localizable rule texts (open — findings are English-only today, see

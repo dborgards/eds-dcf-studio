@@ -705,8 +705,23 @@
   <data name="Status_ReportIsScannedFile" xml:space="preserve">
     <value>보고서를 쓰지 않았습니다: {0}은(는) 검증한 디바이스 설명 파일 중 하나입니다. 다른 파일을 선택하세요.</value>
   </data>
-  <data name="Palette_ShowFolderSummary" xml:space="preserve">
-    <value>폴더 요약 표시</value>
+  <data name="Rail_Documents" xml:space="preserve">
+    <value>문서</value>
+  </data>
+  <data name="Rail_Folder" xml:space="preserve">
+    <value>폴더 검증</value>
+  </data>
+  <data name="Rail_FolderErrors" xml:space="preserve">
+    <value>마지막 폴더 검증에서 오류가 있는 파일이 발견되었습니다.</value>
+  </data>
+  <data name="Palette_GoDocuments" xml:space="preserve">
+    <value>문서로 이동</value>
+  </data>
+  <data name="Palette_GoFolder" xml:space="preserve">
+    <value>폴더 검증으로 이동</value>
+  </data>
+  <data name="Folder_NoRun" xml:space="preserve">
+    <value>폴더와 그 하위 폴더에 있는 모든 디바이스 설명 파일을 검증하고, 오류가 있는 파일, 경고만 있는 파일, 읽을 수 없는 파일을 한곳에서 보여 줍니다.</value>
   </data>
   <data name="Palette_ExportFolderReport" xml:space="preserve">
     <value>폴더 보고서 내보내기…</value>

@@ -705,8 +705,23 @@
   <data name="Status_ReportIsScannedFile" xml:space="preserve">
     <value>Informe no escrito: {0} es una de las descripciones de dispositivo validadas. Elija otro archivo.</value>
   </data>
-  <data name="Palette_ShowFolderSummary" xml:space="preserve">
-    <value>Mostrar el resumen de la carpeta</value>
+  <data name="Rail_Documents" xml:space="preserve">
+    <value>Documentos</value>
+  </data>
+  <data name="Rail_Folder" xml:space="preserve">
+    <value>Validación de carpeta</value>
+  </data>
+  <data name="Rail_FolderErrors" xml:space="preserve">
+    <value>La última validación de carpeta encontró archivos con errores.</value>
+  </data>
+  <data name="Palette_GoDocuments" xml:space="preserve">
+    <value>Ir a los documentos</value>
+  </data>
+  <data name="Palette_GoFolder" xml:space="preserve">
+    <value>Ir a la validación de carpeta</value>
+  </data>
+  <data name="Folder_NoRun" xml:space="preserve">
+    <value>Valida todas las descripciones de dispositivos de una carpeta y sus subcarpetas, y muestra en un solo lugar qué archivos tienen errores, cuáles solo advertencias y cuáles no se pueden leer.</value>
   </data>
   <data name="Palette_ExportFolderReport" xml:space="preserve">
     <value>Exportar informe de la carpeta…</value>

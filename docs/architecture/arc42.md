@@ -226,7 +226,7 @@ They belong in Core because they are independent of presentation.
 
 | Element | Responsibility |
 | --- | --- |
-| `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which page shows (welcome, new device, folder summary, document). |
+| `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which view is in front (`ActiveView`: documents or folder validation, [ADR 0011](../decisions/0011-one-active-view.md)) and, from that, which page shows (welcome, new device, document, folder summary or its empty state); the rail's marks. |
 | `ViewModels.DocumentViewModel` | One open document, one per tab: the object dictionary as a tree and as a sortable table, the search and the filter that narrow both, the selection they share, validation results. Switching tabs loses none of them. |
 | `ViewModels.SourceViewModel`, `SourceLineViewModel` | The file's text beside the structured view: one light row for each line, the section of the selected object marked, the findings of the raw-text validator in the gutter (the same ones the problems panel lists); built when the source is first shown ([ADR 0007](../decisions/0007-source-pane-as-a-line-list.md)). `DocumentViewModel` links it to the selection in both directions. |
 | `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name. |
@@ -245,7 +245,7 @@ They belong in Core because they are independent of presentation.
 | Element | Responsibility |
 | --- | --- |
 | `Program`, `App` | Start-up; `App.ConfigureServices` is the composition root. `App` also receives file activation: macOS delivers Finder's "open with" as an `IActivatableLifetime.Activated` event (`FileActivatedEventArgs`) instead of command-line arguments; the files open after the session was restored. |
-| `Views.MainWindow` | The one window of M0: command bar, welcome page, tree, details, validation, status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu). |
+| `Views.MainWindow` | The one window: command bar, activity rail at the left edge (one button for each `ShellView`), then the view in front — tabs, welcome page, tree, details, validation, or the folder validation — and the status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu). |
 | `Views.MainMenu` | The native menu bar of the main window (File, View, Go, Help), built from `MainWindowViewModel`'s commands and the `ILocalizer`; attached on macOS only, where its key equivalents replace the window's key bindings (`MainWindow.MenuOwnsShortcuts`). Buildable and testable on every platform. |
 | `Views.NewDeviceView`, `Views.FolderSummaryView`, `Views.AboutView` | The New page, the folder summary page and the About panel. |
 | `Controls.StrokeIcon`, `Controls.LanguageFlag` | Line icons drawn in the text colour; the flags of the language menu, drawn in code. |
@@ -478,7 +478,8 @@ of the test suite before the first feature that writes an opened file ships. Unt
 | [0007](../decisions/0007-source-pane-as-a-line-list.md) | The source pane is a virtualized list of lines, not a text editor control; selection is linked by a section map |
 | [0008](../decisions/0008-problems-panel-one-list.md) | The problems panel is one list of findings from the model validation and the raw-text validator, computed once per validation; grouping is a flat list with header rows |
 | [0009](../decisions/0009-reports-as-plain-model-and-four-writers.md) | A report is a plain model plus four pure writers in Core; the format is chosen by the file extension; reports are English and never touch device files |
-| [0010](../decisions/0010-shared-validation-path-and-folder-summary.md) | One Core path from a document to its findings, shared by the document tab and the folder scan; the folder summary is a page, with its own report shapes |
+| [0010](../decisions/0010-shared-validation-path-and-folder-summary.md) | One Core path from a document to its findings, shared by the document tab and the folder scan; the folder summary has its own report shapes (its place in the window: ADR 0011) |
+| [0011](../decisions/0011-one-active-view.md) | One active view (documents or folder validation) instead of parallel page flags; the activity rail switches it |
 
 ---
 

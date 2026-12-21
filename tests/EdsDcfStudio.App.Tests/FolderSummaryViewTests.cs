@@ -57,7 +57,7 @@ public sealed class FolderSummaryViewTests : IDisposable
     private static string? Text(Window window, string name) => Part<TextBlock>(window, name).Text;
 
     [AvaloniaFact]
-    public async Task The_page_replaces_the_welcome_page_and_shows_the_totals_and_one_row_for_each_file()
+    public async Task The_folder_view_replaces_the_welcome_page_and_shows_the_totals_and_one_row_for_each_file()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
         window.FindControl<Button>("ValidateFolderButton")!.IsEffectivelyVisible.Should().BeTrue("the toolbar offers the command before any file is open");
@@ -118,7 +118,7 @@ public sealed class FolderSummaryViewTests : IDisposable
         window.FindControl<FolderSummaryView>("FolderPanel")!.IsEffectivelyVisible.Should().BeFalse();
         window.FindControl<Grid>("DocumentPanel")!.IsEffectivelyVisible.Should().BeTrue();
 
-        viewModel.ShowFolderSummaryCommand.Execute(null);
+        viewModel.SwitchViewCommand.Execute(ShellView.Folder);
         Dispatcher.UIThread.RunJobs();
         Button open = window.FindControl<FolderSummaryView>("FolderPanel")!.GetVisualDescendants().OfType<Button>()
             .First(b => b.CommandParameter is FolderRowViewModel { RelativePath: "broken-node.dcf" });
@@ -152,6 +152,7 @@ public sealed class FolderSummaryViewTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         window.FindControl<FolderSummaryView>("FolderPanel")!.IsEffectivelyVisible.Should().BeFalse();
-        window.FindControl<Grid>("WelcomePanel")!.IsVisible.Should().BeTrue();
+        window.FindControl<Grid>("FolderEmptyPanel")!.IsEffectivelyVisible.Should().BeTrue("the folder view stays in front and shows its empty state");
+        window.FindControl<Grid>("WelcomePanel")!.IsEffectivelyVisible.Should().BeFalse();
     }
 }

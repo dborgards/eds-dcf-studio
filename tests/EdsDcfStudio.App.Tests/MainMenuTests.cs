@@ -59,9 +59,9 @@ public sealed class MainMenuTests : IDisposable
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("New…", "Open…", "Open Recent", "-", "Save…", "Export report…", "Export folder report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Theme", "Language");
+            .Should().Equal("Documents", "Folder validation", "-", "Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("Next Issue", "Previous Issue", "-", "Validate", "Validate folder…", "Show folder summary");
+            .Should().Equal("Next Issue", "Previous Issue", "-", "Validate", "Validate folder…");
     }
 
     [AvaloniaFact]
@@ -102,8 +102,32 @@ public sealed class MainMenuTests : IDisposable
 
         Item(Top(menu, "File"), "Export folder report…").Command.Should().BeSameAs(viewModel.ExportFolderReportCommand);
         Item(Top(menu, "Go"), "Validate folder…").Command.Should().BeSameAs(viewModel.ValidateFolderCommand);
-        Item(Top(menu, "Go"), "Show folder summary").Command.Should().BeSameAs(viewModel.ShowFolderSummaryCommand);
         Item(Top(menu, "File"), "Export folder report…").Command!.CanExecute(null).Should().BeFalse("there is no summary yet");
+    }
+
+    [AvaloniaFact]
+    public void The_view_entries_switch_the_view_with_Cmd_1_and_Cmd_2()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem view = Top(menu, "View");
+        NativeMenuItem documents = Item(view, "Documents");
+        NativeMenuItem folder = Item(view, "Folder validation");
+
+        documents.Command.Should().BeSameAs(viewModel.SwitchViewCommand);
+        folder.Command.Should().BeSameAs(viewModel.SwitchViewCommand);
+        documents.CommandParameter.Should().Be(ShellView.Documents);
+        folder.CommandParameter.Should().Be(ShellView.Folder);
+        documents.Gesture.Should().Be(new KeyGesture(Key.D1, KeyModifiers.Meta));
+        folder.Gesture.Should().Be(new KeyGesture(Key.D2, KeyModifiers.Meta));
+
+        folder.Command!.Execute(folder.CommandParameter);
+
+        viewModel.ActiveView.Should().Be(ShellView.Folder);
+
+        documents.Command!.Execute(documents.CommandParameter);
+
+        viewModel.ActiveView.Should().Be(ShellView.Documents);
     }
 
     [AvaloniaFact]
@@ -291,14 +315,14 @@ public sealed class MainMenuTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         KeyGesture[] gestures = [.. window.KeyBindings.Select(b => b.Gesture)];
-        gestures.Should().HaveCount(8);
+        gestures.Should().HaveCount(10);
         gestures.Should().Contain(new KeyGesture(Key.F8)).And.Contain(new KeyGesture(Key.F8, KeyModifiers.Shift));
-        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.W, Key.K, Key.F, Key.F8, Key.F8]);
+        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.W, Key.K, Key.F, Key.D1, Key.D2, Key.F8, Key.F8]);
 
         window.MenuOwnsShortcuts = true;
         window.KeyBindings.Should().BeEmpty("the menu's key equivalents carry every one of them, F8 included");
 
         window.MenuOwnsShortcuts = false;
-        window.KeyBindings.Should().HaveCount(8);
+        window.KeyBindings.Should().HaveCount(10);
     }
 }
