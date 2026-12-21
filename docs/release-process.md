@@ -167,6 +167,10 @@ are installed once and need no extraction at start, which a single-file executab
 
 - **Identity** (from Partner Center, public): name `borgards.biz.EdsDcfStudio`, publisher
   `CN=997C7644-0C9A-4EF7-8665-453A2908D707`, publisher display name `borgards.biz`.
+- **Store listing** (live once the first submission has passed certification): Store ID
+  `9P1F1LP0388K`, <https://apps.microsoft.com/detail/9P1F1LP0388K>, and the protocol link
+  `ms-windows-store://pdp/?productid=9P1F1LP0388K`. The README links it with Microsoft's Store
+  badge.
 - **Full trust** (`runFullTrust`): the application is an ordinary desktop program, not sandboxed in
   an AppContainer. It reads and writes the files the user picks, as it does outside the Store.
 - **File associations** for `.eds`, `.dcf`, `.xdd` and `.xdc`, and the **execution alias**
