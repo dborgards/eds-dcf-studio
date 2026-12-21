@@ -540,4 +540,22 @@ public sealed class EditingViewTests : IDisposable
         value.SelectionBrush.Should().BeSameAs(accent);
         value.SelectionForegroundBrush.Should().BeSameAs(onAccent);
     }
+
+    [AvaloniaFact]
+    public async Task Selected_text_in_a_text_box_is_drawn_in_the_colours_made_for_it()
+    {
+        (MainWindow window, _, _) = await OpenAndSelectAsync();
+        Begin(Field(window, "DefaultValueField"));
+        Dispatcher.UIThread.RunJobs();
+
+        window.TryFindResource("StudioAccentBrush", window.ActualThemeVariant, out object? accent).Should().BeTrue();
+        window.TryFindResource("StudioOnAccentBrush", window.ActualThemeVariant, out object? onAccent).Should().BeTrue();
+        TextBox[] boxes = [.. window.GetVisualDescendants().OfType<TextBox>()];
+        boxes.Select(box => box.Name).Should().Contain(["EditBox", "SearchBox"]);
+        boxes.Should().AllSatisfy(box =>
+        {
+            box.SelectionBrush.Should().BeSameAs(accent, "{0} marks text with the accent", box.Name);
+            box.SelectionForegroundBrush.Should().BeSameAs(onAccent, "{0} writes marked text in the colour for the accent", box.Name);
+        });
+    }
 }
