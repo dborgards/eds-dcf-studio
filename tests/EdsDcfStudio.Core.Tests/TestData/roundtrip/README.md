@@ -19,7 +19,7 @@ is a test failure (`RoundTripCorpusTests`, integrity), which is the point.
 | `mixed-endings.eds` | CRLF in every other section, LF in the rest |
 | `cr-only.eds` | classic Mac line endings (bare CR) |
 | `utf8-no-bom.eds`, `utf8-bom.eds` | UTF-8 with non-ASCII text ("Größe"), without and with a byte-order mark |
-| `latin1.eds` | the same text as ISO-8859-1 bytes (not valid UTF-8) |
+| `latin1.eds` | the same text as ISO-8859-1 bytes (not valid UTF-8); the studio reads them as Windows-1252, which gives the same characters |
 | `utf16le-bom.eds` | UTF-16 little endian with byte-order mark |
 | `comments.eds` | `;` comments before sections, between keys, indented, at the end |
 | `unknown-section.eds` | vendor sections and unknown keys in known sections |

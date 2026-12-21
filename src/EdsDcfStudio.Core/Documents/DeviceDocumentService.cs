@@ -117,8 +117,9 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         dataSheet.FileInfo.FileName = Path.GetFileName(filePath);
         StampModification(dataSheet.FileInfo);
 
-        // The same bytes on every platform: the library's default line ending is the platform's.
-        var edsOptions = new CanOpenWriteOptions { Encoding = NewEdsEncoding, NewLine = "\r\n" };
+        // The same bytes on every platform, for EDS and XDD alike: the library's default line
+        // ending is the platform's.
+        var options = new CanOpenWriteOptions { Encoding = NewEdsEncoding, NewLine = "\r\n" };
 
         bool isWritten = false;
         try
@@ -129,11 +130,11 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                 {
                     if (format == DeviceDescriptionFormat.Eds)
                     {
-                        await CanOpenFile.Eds.WriteFileAsync(dataSheet, temporaryPath, edsOptions, token).ConfigureAwait(false);
+                        await CanOpenFile.Eds.WriteFileAsync(dataSheet, temporaryPath, options, token).ConfigureAwait(false);
                     }
                     else
                     {
-                        await CanOpenFile.Xdd.WriteFileAsync(dataSheet, temporaryPath, cancellationToken: token).ConfigureAwait(false);
+                        await CanOpenFile.Xdd.WriteFileAsync(dataSheet, temporaryPath, options, token).ConfigureAwait(false);
                     }
                 },
                 cancellationToken).ConfigureAwait(false);

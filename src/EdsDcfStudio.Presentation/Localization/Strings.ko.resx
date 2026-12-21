@@ -459,6 +459,15 @@
   <data name="File_Name" xml:space="preserve">
     <value>파일 이름</value>
   </data>
+  <data name="File_Encoding" xml:space="preserve">
+    <value>인코딩</value>
+  </data>
+  <data name="File_EncodingWithMark" xml:space="preserve">
+    <value>{0}(바이트 순서 표시 포함)</value>
+  </data>
+  <data name="File_EncodingAssumed" xml:space="preserve">
+    <value>{0}(추정: 파일에 인코딩이 지정되어 있지 않고 UTF-8도 아님)</value>
+  </data>
   <data name="File_Version" xml:space="preserve">
     <value>파일 버전</value>
   </data>

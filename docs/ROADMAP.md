@@ -175,15 +175,15 @@ device type, object 1000h (`DeviceProfiles`).
       with a note when the file names another vendor. The list ships with the application and is
       refreshed by `eng/update-vendor-list.mjs`; the application does not fetch it.
 - [x] Line endings and character set survive a save (EDS and DCF; XDD and XDC are not saved yet): a file is written back with the line ending
-      (CRLF, LF) and the encoding (ASCII, UTF-8, Latin-1, UTF-16; byte-order mark only if it had
+      (CRLF, LF) and the encoding (ASCII, UTF-8, Windows-1252, UTF-16; byte-order mark only if it had
       one) it was read with, on every platform. A file with mixed line endings keeps them where
       nothing was edited
-- [ ] New files are written the same way on Windows, macOS and Linux: CRLF and UTF-8 without a
-      byte-order mark for EDS and DCF (plain ASCII as long as the text allows it), UTF-8 for XDD
-      and XDC. *EDS is done* (CRLF, UTF-8 without a mark, tested on bytes); a new XDD still gets the
-      platform's line ending, and a new DCF cannot be created yet
-- [ ] Read Windows-1252 where a file is neither ASCII nor UTF-8 (today: Latin-1, which shows `€`
-      and typographic quotes wrongly); say which encoding was assumed
+- [x] New files are written the same way on Windows, macOS and Linux: CRLF and UTF-8 without a
+      byte-order mark, for EDS and for XDD (plain ASCII as long as the text allows it), tested on
+      bytes. A new DCF or XDC cannot be created yet; they come with "EDS → DCF" in 1.3
+- [x] Read Windows-1252 where an EDS or DCF is neither marked nor UTF-8, so that `€` and
+      typographic quotes show as they were meant; the file card names the encoding a file was
+      read with and says when it was assumed
 - [x] Round-trip corpus with CRLF, LF, mixed endings, byte-order marks and Latin-1 files, kept
       as binary in Git so that normalisation cannot hide a difference — in
       `tests/EdsDcfStudio.Core.Tests/TestData/roundtrip/`, with a table of what the library's writer

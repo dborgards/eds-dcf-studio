@@ -459,6 +459,15 @@
   <data name="File_Name" xml:space="preserve">
     <value>文件名</value>
   </data>
+  <data name="File_Encoding" xml:space="preserve">
+    <value>编码</value>
+  </data>
+  <data name="File_EncodingWithMark" xml:space="preserve">
+    <value>{0}（带字节顺序标记）</value>
+  </data>
+  <data name="File_EncodingAssumed" xml:space="preserve">
+    <value>{0}（推定：文件未指明编码，且不是 UTF-8）</value>
+  </data>
   <data name="File_Version" xml:space="preserve">
     <value>文件版本</value>
   </data>

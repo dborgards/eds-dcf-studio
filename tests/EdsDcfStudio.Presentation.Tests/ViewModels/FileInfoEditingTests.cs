@@ -40,7 +40,7 @@ public sealed class FileInfoEditingTests : IDisposable
         IReadOnlyList<FileRowViewModel> rows = harness.Document.Sections.Single(s => s.Id == "File").Rows;
 
         rows.Where(r => r.IsEditable).Select(r => r.Label).Should().Equal(editable);
-        rows.Where(r => !r.IsEditable).Select(r => r.Label).Should().Equal("File name", "EDS version", "Created", "Modified");
+        rows.Where(r => !r.IsEditable).Select(r => r.Label).Should().Equal("File name", "Encoding", "EDS version", "Created", "Modified");
     }
 
     [Theory]
@@ -345,5 +345,26 @@ public sealed class FileInfoEditingTests : IDisposable
 
         Row(harness, "File name").Value.Should().Be("copy.eds");
         (await File.ReadAllLinesAsync(target, TestContext.Current.CancellationToken)).Should().Contain("FileName=copy.eds");
+    }
+
+    [Theory]
+    [InlineData("sample-device.eds", "UTF-8")]
+    [InlineData("roundtrip/latin1.eds", "Windows-1252 (assumed: the file names no encoding and is not UTF-8)")]
+    [InlineData("roundtrip/utf8-bom.eds", "UTF-8 with byte-order mark")]
+    public async Task The_file_card_says_how_the_file_was_read(string file, string expected)
+    {
+        (Harness harness, _) = await OpenCopyAsync(file);
+
+        harness.Document.Sections.Single(s => s.Id == "File").Rows.Single(r => r.Label == "Encoding").Value.Should().Be(expected);
+    }
+
+    [Fact]
+    public void A_new_document_has_no_encoding_row_yet()
+    {
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+
+        harness.Document.Sections.Single(s => s.Id == "File").Rows.Single(r => r.Label == "Encoding").IsVisible.Should().BeFalse();
     }
 }

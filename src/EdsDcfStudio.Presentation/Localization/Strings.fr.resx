@@ -459,6 +459,15 @@
   <data name="File_Name" xml:space="preserve">
     <value>Nom du fichier</value>
   </data>
+  <data name="File_Encoding" xml:space="preserve">
+    <value>Encodage</value>
+  </data>
+  <data name="File_EncodingWithMark" xml:space="preserve">
+    <value>{0} avec marque d’ordre d’octets</value>
+  </data>
+  <data name="File_EncodingAssumed" xml:space="preserve">
+    <value>{0} (supposé : le fichier n’indique aucun encodage et n’est pas en UTF-8)</value>
+  </data>
   <data name="File_Version" xml:space="preserve">
     <value>Version du fichier</value>
   </data>
