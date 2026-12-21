@@ -7,6 +7,13 @@ namespace EdsDcfStudio.Core.Tests.Reports;
 
 public sealed class ReportWritersTests
 {
+    // A rooted path of the platform the tests run on, and the file URI it must become: a path
+    // that is rooted on Linux is not a file path on Windows.
+    private static readonly string Root = OperatingSystem.IsWindows() ? @"C:\tmp" : "/tmp";
+    private static readonly string RootUri = OperatingSystem.IsWindows() ? "file:///C:/tmp" : "file:///tmp";
+
+    private static string Rooted(params string[] segments) => Path.Join([Root, .. segments]);
+
     private static readonly DateTimeOffset Stamp = new(2026, 12, 21, 9, 30, 15, TimeSpan.FromHours(2));
 
     private static ValidationReport Report(string? filePath, params ReportFinding[] findings)
@@ -202,7 +209,7 @@ public sealed class ReportWritersTests
     [Fact]
     public void Sarif_has_the_structure_of_version_2_1_0()
     {
-        string text = SarifReportWriter.Write(Report("/tmp/node.dcf", SomeFindings()));
+        string text = SarifReportWriter.Write(Report(Rooted("node.dcf"), SomeFindings()));
 
         using JsonDocument document = JsonDocument.Parse(text);
         JsonElement root = document.RootElement;
@@ -229,7 +236,7 @@ public sealed class ReportWritersTests
         physical[0].GetProperty("region").GetProperty("startLine").GetInt32().Should().Be(42);
         physical[1].TryGetProperty("region", out _).Should().BeFalse("a finding without a line has no region");
         physical[2].GetProperty("region").GetProperty("startLine").GetInt32().Should().Be(7);
-        physical[0].GetProperty("artifactLocation").GetProperty("uri").GetString().Should().Be("file:///tmp/node.dcf");
+        physical[0].GetProperty("artifactLocation").GetProperty("uri").GetString().Should().Be(RootUri + "/node.dcf");
         results[0].GetProperty("locations")[0].GetProperty("logicalLocations")[0].GetProperty("fullyQualifiedName").GetString().Should().Be("0x1018");
     }
 
@@ -254,12 +261,12 @@ public sealed class ReportWritersTests
     [Fact]
     public void The_sarif_uri_of_a_path_with_spaces_and_non_ASCII_characters_is_escaped()
     {
-        string path = "/tmp/Meine Geräte/Größe #1 100%.dcf";
+        string path = Rooted("Meine Geräte", "Größe #1 100%.dcf");
         ValidationReport report = Report(path, SomeFindings()[0]);
 
         string uri = SarifReportWriter.ArtifactUri(report);
 
-        uri.Should().Be("file:///tmp/Meine%20Ger%C3%A4te/Gr%C3%B6%C3%9Fe%20%231%20100%25.dcf");
+        uri.Should().Be(RootUri + "/Meine%20Ger%C3%A4te/Gr%C3%B6%C3%9Fe%20%231%20100%25.dcf");
         new Uri(uri).LocalPath.Should().Be(path);
         using JsonDocument document = JsonDocument.Parse(SarifReportWriter.Write(report));
         document.RootElement.GetProperty("runs")[0].GetProperty("artifacts")[0].GetProperty("location").GetProperty("uri").GetString().Should().Be(uri);
