@@ -177,7 +177,7 @@ public sealed class SaveOpenedTests : IDisposable
     {
         (Harness harness, string path) = await OpenCopyAsync("roundtrip/latin1.eds");
         byte[] before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
-        Edit(harness, 0x1017, ObjectField.Name, "Price in € per unit");
+        Edit(harness, 0x1017, ObjectField.Name, "Ventil 日本語");
 
         await harness.Main.SaveCommand.ExecuteAsync(null);
 

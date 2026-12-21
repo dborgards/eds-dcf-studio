@@ -40,7 +40,7 @@ public sealed class FileInfoEditingTests : IDisposable
         IReadOnlyList<FileRowViewModel> rows = harness.Document.Sections.Single(s => s.Id == "File").Rows;
 
         rows.Where(r => r.IsEditable).Select(r => r.Label).Should().Equal(editable);
-        rows.Where(r => !r.IsEditable).Select(r => r.Label).Should().Equal("File name", "EDS version", "Created", "Modified");
+        rows.Where(r => !r.IsEditable).Select(r => r.Label).Should().Equal("File name", "Encoding", "EDS version", "Created", "Modified");
     }
 
     [Theory]
@@ -311,6 +311,27 @@ public sealed class FileInfoEditingTests : IDisposable
     }
 
     [Fact]
+    public async Task The_encoding_of_a_new_document_shows_after_its_first_save_although_a_box_is_open()
+    {
+        string target = Path.Join(_files.Directory, "created.eds");
+        var gate = new TaskCompletionSource();
+        var documents = new ScriptedDocuments { BeforeSave = (_, _) => gate.Task };
+        var harness = new Harness(saveTo: target, documents: documents);
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        Row(harness, "Encoding").IsVisible.Should().BeFalse();
+
+        Task saving = harness.Main.SaveCommand.ExecuteAsync(null);
+        FileFieldViewModel field = Type(harness, "Created by", "still typing");
+        gate.SetResult();
+        await saving;
+
+        field.IsEditing.Should().BeTrue();
+        Row(harness, "Encoding").IsVisible.Should().BeTrue();
+        Row(harness, "Encoding").Value.Should().Be("UTF-8");
+    }
+
+    [Fact]
     public async Task A_save_that_fails_leaves_the_card_as_the_model_is()
     {
         Harness? harness = null;
@@ -345,5 +366,26 @@ public sealed class FileInfoEditingTests : IDisposable
 
         Row(harness, "File name").Value.Should().Be("copy.eds");
         (await File.ReadAllLinesAsync(target, TestContext.Current.CancellationToken)).Should().Contain("FileName=copy.eds");
+    }
+
+    [Theory]
+    [InlineData("sample-device.eds", "UTF-8")]
+    [InlineData("roundtrip/latin1.eds", "Windows-1252 (assumed: the file names no encoding and is not UTF-8)")]
+    [InlineData("roundtrip/utf8-bom.eds", "UTF-8 with byte-order mark")]
+    public async Task The_file_card_says_how_the_file_was_read(string file, string expected)
+    {
+        (Harness harness, _) = await OpenCopyAsync(file);
+
+        harness.Document.Sections.Single(s => s.Id == "File").Rows.Single(r => r.Label == "Encoding").Value.Should().Be(expected);
+    }
+
+    [Fact]
+    public void A_new_document_has_no_encoding_row_yet()
+    {
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+
+        harness.Document.Sections.Single(s => s.Id == "File").Rows.Single(r => r.Label == "Encoding").IsVisible.Should().BeFalse();
     }
 }

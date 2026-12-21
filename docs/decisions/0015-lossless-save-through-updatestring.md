@@ -84,3 +84,16 @@ editable. (A new device still starts with the tool's name in `ModifiedBy`.)
 without that section gets a whole one appended at its end, with the other keys of the section as
 the model holds them.
 
+## Addendum, 2026-12-21: Windows-1252, and new XDD files
+
+An EDS or DCF names no encoding. One that has no byte-order mark and is not valid UTF-8 is now
+read as Windows-1252 instead of ISO-8859-1. The two differ only in 0x80 to 0x9F, where ISO-8859-1
+has control characters that no description contains and Windows-1252 has the euro sign,
+typographic quotes and dashes; the tools that write such files are Windows tools. Every byte still
+decodes and encodes back to itself (also the five Windows-1252 leaves undefined), so the round
+trip of decision 2 holds, and a character outside the code page is refused as before.
+`SourceEncoding.IsAssumed` records that the encoding was a guess, and the file card shows the
+encoding with that remark. XML files are read with the encoding they declare, as before.
+
+Decision 6 is extended: a new XDD is written like a new EDS, with CRLF and UTF-8 without a
+byte-order mark on every platform (`CanOpenWriteOptions.NewLine` and `Encoding` apply to XDD too).

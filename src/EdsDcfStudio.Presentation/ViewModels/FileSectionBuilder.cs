@@ -54,6 +54,10 @@ internal static class FileSectionBuilder
     {
         List<FileRowViewModel> rows = [];
         rows.Add(FileRowViewModel.Optional("File_Name", _ => info.FileName, localizer));
+
+        // How the bytes of an opened file were read, and with it how they are written back; a new
+        // document has no encoding until it is saved, so the row asks each time it is rendered.
+        rows.Add(FileRowViewModel.Optional("File_Encoding", l => EncodingText(fields.SourceEncoding(), l), localizer, isProtocolValue: true));
         Editable(rows, "File_Version", fields, FileField.Version, () => info.FileVersionText ?? info.FileVersion.ToString(CultureInfo.InvariantCulture), true);
         Editable(rows, "File_Revision", fields, FileField.Revision, () => info.FileRevision.ToString(CultureInfo.InvariantCulture), true);
         Live(rows, "File_EdsVersion", () => info.EdsVersion, true);
@@ -79,6 +83,17 @@ internal static class FileSectionBuilder
         {
             Live(rows, key, value, isProtocolValue);
         }
+    }
+
+    private static string? EncodingText(SourceEncoding? encoding, ILocalizer localizer)
+    {
+        if (encoding is null)
+        {
+            return null;
+        }
+
+        string name = encoding.HasByteOrderMark ? localizer.Format("File_EncodingWithMark", encoding.Name) : encoding.Name;
+        return encoding.IsAssumed ? localizer.Format("File_EncodingAssumed", name) : name;
     }
 
     private static string? VendorHolder(DeviceInfo info, ILocalizer localizer)

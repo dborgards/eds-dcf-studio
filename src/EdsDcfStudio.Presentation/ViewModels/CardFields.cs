@@ -1,4 +1,5 @@
 using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -16,6 +17,12 @@ internal sealed class CardFields
     private readonly DeviceFieldViewModel[] _device;
     private readonly DeviceToggleViewModel[] _toggles;
     private readonly SectionFieldViewModel[] _fields;
+
+    /// <summary>
+    /// How the document's file was read, asked each time the card is rendered: a save gives a new
+    /// document its encoding, and the card is not always rebuilt then.
+    /// </summary>
+    public Func<SourceEncoding?> SourceEncoding { get; init; } = () => null;
 
     public CardFields(Func<EdsFileInfo> fileInfo, Func<DeviceInfo> deviceInfo, bool isConfiguration, EditHistory history, ILocalizer localizer)
     {

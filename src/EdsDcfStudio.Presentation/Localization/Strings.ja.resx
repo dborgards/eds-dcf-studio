@@ -459,6 +459,15 @@
   <data name="File_Name" xml:space="preserve">
     <value>ファイル名</value>
   </data>
+  <data name="File_Encoding" xml:space="preserve">
+    <value>文字コード</value>
+  </data>
+  <data name="File_EncodingWithMark" xml:space="preserve">
+    <value>{0}（バイト順マーク付き）</value>
+  </data>
+  <data name="File_EncodingAssumed" xml:space="preserve">
+    <value>{0}（推定: ファイルに文字コードの指定がなく、UTF-8 でもありません）</value>
+  </data>
   <data name="File_Version" xml:space="preserve">
     <value>ファイルバージョン</value>
   </data>

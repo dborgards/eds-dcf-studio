@@ -33,13 +33,22 @@ internal static partial class SourceTextDecoder
             }
             catch (DecoderFallbackException)
             {
-                return new(Encoding.Latin1.GetString(bytes), new SourceEncoding(Encoding.Latin1, hasByteOrderMark: false));
+                // Neither marked nor UTF-8: a single-byte code page. Windows-1252 is what the tools
+                // of this field write, and it equals ISO-8859-1 except for 0x80 to 0x9F, where
+                // ISO-8859-1 has control characters that no description holds and Windows-1252
+                // has the euro sign, typographic quotes and dashes. Every byte decodes and encodes
+                // back to itself, so an unchanged file is still written as it was read.
+                return new(Windows1252.GetString(bytes), new SourceEncoding(Windows1252, hasByteOrderMark: false, isAssumed: true));
             }
         }
 
         Encoding declared = DeclaredEncoding(bytes);
         return new(declared.GetString(bytes), new SourceEncoding(declared, hasByteOrderMark: false));
     }
+
+    // Code pages are not built into .NET; the provider ships with the runtime.
+    private static Encoding Windows1252 { get; } = CodePagesEncodingProvider.Instance.GetEncoding(1252)
+        ?? throw new InvalidOperationException("The runtime has no Windows-1252 code page.");
 
     private static bool TryFindMark(byte[] bytes, out Encoding encoding, out int length)
     {

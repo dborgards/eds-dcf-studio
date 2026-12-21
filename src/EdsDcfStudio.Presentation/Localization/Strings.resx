@@ -587,6 +587,18 @@
     <value>File name</value>
     <comment>Label in the file card.</comment>
   </data>
+  <data name="File_Encoding" xml:space="preserve">
+    <value>Encoding</value>
+    <comment>Label in the file card: the character encoding the file was read with.</comment>
+  </data>
+  <data name="File_EncodingWithMark" xml:space="preserve">
+    <value>{0} with byte-order mark</value>
+    <comment>Value in the file card. {0} = name of the encoding, for example UTF-8.</comment>
+  </data>
+  <data name="File_EncodingAssumed" xml:space="preserve">
+    <value>{0} (assumed: the file names no encoding and is not UTF-8)</value>
+    <comment>Value in the file card. {0} = name of the encoding that was assumed, for example Windows-1252.</comment>
+  </data>
   <data name="File_Version" xml:space="preserve">
     <value>File version</value>
     <comment>Label in the file card: version of the file's contents.</comment>

@@ -488,7 +488,7 @@ public sealed class SaveOpenedDocumentTests : IDisposable
         DeviceDocument saved = await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
 
         saved.SourceText.Should().Contain("ParameterName=\u00C3\u00A9");
-        saved.SourceEncoding!.Encoding.WebName.Should().Be("iso-8859-1");
+        saved.SourceEncoding!.Name.Should().Be("Windows-1252", "which writes these characters as ISO-8859-1 does");
         (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(Encoding.Latin1.GetBytes(saved.SourceText!));
     }
 
@@ -510,14 +510,19 @@ public sealed class SaveOpenedDocumentTests : IDisposable
     }
 
     [Fact]
-    public async Task A_new_xdd_keeps_the_library_default_line_ending_which_is_the_platforms()
+    public async Task A_new_xdd_is_written_with_crlf_and_utf8_without_a_mark_on_every_platform()
     {
         DeviceDocument created = _service.CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia301"), new NewDeviceOptions("Vendor", "Device"));
         string path = Path.Join(_directory, "new.xdd");
 
         await _service.SaveAsync(created, path, TestContext.Current.CancellationToken);
 
-        RoundTripCorpus.KindOf(await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)).Should().Be(RoundTripCorpus.PlatformLineEnding);
+        byte[] bytes = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+        bytes.Take(5).Should().Equal("<?xml"u8.ToArray(), "no byte-order mark");
+        string text = new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(bytes);
+        text.Should().StartWith("<?xml version=\"1.0\" encoding=\"utf-8\"", "the declaration names the encoding the bytes have");
+        RoundTripCorpus.KindOf(text).Should().Be(CorpusLineEnding.Crlf);
+        (await _service.OpenAsync(path, TestContext.Current.CancellationToken)).DeviceInfo.ProductName.Should().Be("Device");
     }
 
     [Fact]
