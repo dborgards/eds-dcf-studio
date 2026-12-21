@@ -175,4 +175,24 @@ public sealed class ValueInputTests
     [InlineData(CanOpenDataType.Real64, "0x10000000000000000", false)]
     public void A_real_may_be_written_as_its_bit_pattern_in_hexadecimal(ushort dataType, string input, bool valid)
         => ValueInput.Check(input, dataType).IsValid.Should().Be(valid);
+
+    [Theory]
+    [InlineData("0", "0")]
+    [InlineData(" 255 ", "255")]
+    [InlineData("010", "010")]
+    public void A_file_number_is_a_decimal_byte(string input, string stored)
+        => ValueInput.CheckFileNumber(input).Should().Be(new ValueInputResult(ValueInputProblem.None, stored));
+
+    [Theory]
+    [InlineData("", ValueInputProblem.NotAnInteger)]
+    [InlineData(null, ValueInputProblem.NotAnInteger)]
+    [InlineData("0x10", ValueInputProblem.NotAnInteger)]
+    [InlineData("$NODEID", ValueInputProblem.NotAnInteger)]
+    [InlineData("-1", ValueInputProblem.NotAnInteger)]
+    [InlineData("1.0", ValueInputProblem.NotAnInteger)]
+    [InlineData("one", ValueInputProblem.NotAnInteger)]
+    [InlineData("256", ValueInputProblem.OutOfRange)]
+    [InlineData("300", ValueInputProblem.OutOfRange)]
+    public void Anything_else_is_no_file_number(string? input, ValueInputProblem problem)
+        => ValueInput.CheckFileNumber(input).Problem.Should().Be(problem);
 }

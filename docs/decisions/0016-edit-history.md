@@ -75,4 +75,5 @@ data type does not allow. The model is EdsDcfNet's, and it is changed in place
   whose object has no `AccessType` after a choice and an undo and finds it byte for byte unchanged.
 - The history is lost when the document is closed; a modified file that is still open at the end of
   the session comes back from disk (what it was when last saved).
-- Editing never stamps `ModificationDate` or the revision; maintaining them is a later step of 1.1.
+- Editing never stamps `ModificationDate` or the revision; what a save maintains is in the addenda
+  of [ADR 0015](0015-lossless-save-through-updatestring.md).

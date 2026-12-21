@@ -834,6 +834,9 @@
   <data name="Edit_Error_NameRequired" xml:space="preserve">
     <value>名称不能为空。</value>
   </data>
+  <data name="Edit_Error_FileNumber" xml:space="preserve">
+    <value>请输入 0 到 255 之间的整数。</value>
+  </data>
   <data name="Detail_ReadOnly" xml:space="preserve">
     <value>XDD 和 XDC 文件目前还不能原位保存,因此以只读方式显示。</value>
   </data>

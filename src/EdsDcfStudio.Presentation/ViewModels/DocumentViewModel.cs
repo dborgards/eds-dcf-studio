@@ -32,6 +32,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     private bool _navigatingFromSource;
     private bool _refreshing;
 
+    // The editors of [FileInfo]; the cards that show them are built from these.
+    private readonly FileFields _fileFields;
+
     // Set while the problems panel gets new rows: the list drops its selection then, which is not a choice.
     private bool _rebuildingProblems;
 
@@ -105,6 +108,12 @@ public sealed partial class DocumentViewModel : ObservableObject
         var context = new ObjectEntryContext(localizer, clipboard, nodeId, History, document.Configuration is not null)
         {
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
+            CommitOtherEditing = CommitEditing,
+        };
+        _fileFields = new FileFields(() => Document.FileInfo, document.Configuration is not null, History, localizer)
+        {
+            CommitOtherEditing = CommitEditing,
+            EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
         };
         _objects = [.. document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).Select(o => new ObjectEntryViewModel(o, context))];
         _entries = [.. _objects.SelectMany(o => o.Children.OfType<ObjectEntryViewModel>().Prepend(o))];
@@ -117,7 +126,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             column.Title = localizer[column.TitleKey];
         }
 
-        Sections = FileSectionBuilder.Build(document, localizer);
+        Sections = FileSectionBuilder.Build(document, _fileFields, localizer);
         SelectedGrouping = GroupingChoices[0];
         UpdateSortMarks();
         Refresh();
@@ -201,19 +210,35 @@ public sealed partial class DocumentViewModel : ObservableObject
         return field.IsEditing ? field : null;
     }
 
-    /// <summary><see langword="true"/> while a text box of the selected entry is open: there is typed text that is not applied yet.</summary>
-    public bool IsEditingValue => SelectedEntry?.IsEditing == true;
+    /// <summary>
+    /// <see langword="true"/> while a text box of the selected entry or of the file card is open:
+    /// there is typed text that is not applied yet.
+    /// </summary>
+    public bool IsEditingValue => SelectedEntry?.IsEditing == true || _fileFields.IsEditing;
 
     /// <summary>
     /// Applies what an open text box holds, as Enter would; saving and closing do this first, so
     /// that typed text is neither left out of the file nor lost without a question.
     /// </summary>
     /// <returns><see langword="false"/> when a text box stays open because its text is invalid.</returns>
-    public bool CommitEditing() => SelectedEntry?.CommitEditing() != false;
+    public bool CommitEditing()
+    {
+        bool entryClosed = SelectedEntry?.CommitEditing() != false;
+        bool fileClosed = _fileFields.Commit();
+        if (!fileClosed)
+        {
+            // The message must be in sight: the table or the source may stand where the file card is.
+            IsTableView = false;
+            ShowSource = false;
+        }
 
-    /// <summary>Closes the text boxes of the entries without applying what was typed.</summary>
+        return entryClosed && fileClosed;
+    }
+
+    /// <summary>Closes the text boxes without applying what was typed.</summary>
     public void CancelEditing()
     {
+        _fileFields.Cancel();
         foreach (ObjectEntryViewModel entry in _entries)
         {
             entry.CancelEditing();
@@ -236,6 +261,10 @@ public sealed partial class DocumentViewModel : ObservableObject
     private void OnEditApplied(object? sender, EditAppliedEventArgs e)
     {
         e.Command.Entry?.Reload();
+        _fileFields.Reload();
+
+        // In place: rebuilding the cards would take the keyboard focus away from them.
+        RefreshSections();
         Filter.UpdateOffers();
         RefreshAfterEdit();
 
@@ -258,6 +287,25 @@ public sealed partial class DocumentViewModel : ObservableObject
         if (e.Kind != EditKind.Do && e.Command.Entry is { } entry)
         {
             GoTo(entry);
+        }
+    }
+
+    /// <summary>
+    /// Shows <c>[FileInfo]</c> as the model has it again after a save that did not write the file:
+    /// the save had set the modification date and, for another path, the file name, and took them
+    /// back; an edit applied in between may have rendered them.
+    /// </summary>
+    internal void SaveFailed()
+    {
+        _fileFields.Reload();
+        RefreshSections();
+    }
+
+    private void RefreshSections()
+    {
+        foreach (FileSectionViewModel section in Sections)
+        {
+            section.Relocalize(_localizer);
         }
     }
 
@@ -966,7 +1014,20 @@ public sealed partial class DocumentViewModel : ObservableObject
             entry.Reload();
         }
 
-        Sections = FileSectionBuilder.Build(saved, _localizer);
+        _fileFields.Reload();
+
+        // A save changes what the file says about itself. While a text box of the cards is open
+        // (typed into while the file was written) the cards stay and show their new values:
+        // replacing them would take the box away. The rows of [FileInfo] that a save can bring are
+        // there from the start, hidden while they are empty.
+        if (_fileFields.IsEditing)
+        {
+            RefreshSections();
+        }
+        else
+        {
+            Sections = FileSectionBuilder.Build(saved, _fileFields, _localizer);
+        }
 
         // What the pane shows is the file now, not the preview of it, and so are the lines of the findings.
         _applyingToSource = true;
@@ -995,10 +1056,8 @@ public sealed partial class DocumentViewModel : ObservableObject
             column.Title = _localizer[column.TitleKey];
         }
 
-        foreach (FileSectionViewModel section in Sections)
-        {
-            section.Relocalize(_localizer);
-        }
+        _fileFields.Relocalize();
+        RefreshSections();
 
         foreach (ObjectEntryViewModel entry in _objects)
         {

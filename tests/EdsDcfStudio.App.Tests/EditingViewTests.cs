@@ -90,6 +90,41 @@ public sealed class EditingViewTests : IDisposable
         Dispatcher.UIThread.RunJobs();
     }
 
+    private static List<FieldView> CardFields(Window window)
+        => [.. window.FindControl<ItemsControl>("SectionCards")!.GetVisualDescendants().OfType<FieldView>().Where(f => f.IsEffectivelyVisible)];
+
+    [AvaloniaFact]
+    public async Task The_file_card_edits_in_place_and_keeps_the_focus_on_the_pencil()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        Dispatcher.UIThread.RunJobs();
+        FieldView field = CardFields(window).Single(f => f.DataContext is FileFieldViewModel { Field: FileField.Description });
+
+        Begin(field);
+        TextBox box = field.FindControl<TextBox>("EditBox")!;
+        box.IsFocused.Should().BeTrue();
+        box.Text = "Edited in the card";
+        Press(window, Key.Enter);
+
+        viewModel.ActiveDocument!.Document.FileInfo.Description.Should().Be("Edited in the card");
+        CardFields(window).Should().Contain(field, "the card was not rebuilt");
+        field.FindControl<SelectableTextBlock>("ValueText")!.Text.Should().Be("Edited in the card");
+        field.FindControl<Button>("EditButton")!.IsFocused.Should().BeTrue();
+        CardFields(window).Should().HaveCount(5);
+    }
+
+    [AvaloniaFact]
+    public async Task A_read_only_document_has_no_field_in_its_cards()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("roundtrip/lf.xdd"));
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<ItemsControl>("SectionCards")!.GetVisualDescendants().OfType<TextBlock>().Should().NotBeEmpty();
+        CardFields(window).Should().BeEmpty();
+    }
+
     [AvaloniaFact]
     public async Task The_pencil_opens_a_text_box_with_the_value_and_Enter_applies_it()
     {

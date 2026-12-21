@@ -107,6 +107,12 @@ public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService 
 {
     /// <summary>Called when a text box of an entry opens or closes.</summary>
     public Action? EditingChanged { get; init; }
+
+    /// <summary>
+    /// Applies the text box that is open elsewhere in the document, before one of an entry opens;
+    /// <see langword="false"/> when it stays open because its text is invalid.
+    /// </summary>
+    public Func<bool>? CommitOtherEditing { get; init; }
 }
 
 /// <summary>One object or sub-object, with its attributes rendered for display and, where allowed, for editing.</summary>
@@ -354,6 +360,8 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     }
 
     internal void RaiseEditingChanged() => _context.EditingChanged?.Invoke();
+
+    internal bool CommitOtherEditing() => _context.CommitOtherEditing?.Invoke() != false;
 
     private ObjectFieldViewModel[] CreateFields()
         => [.. Enum.GetValues<ObjectField>().Select(f => new ObjectFieldViewModel(this, f, _context.Localizer))];

@@ -267,6 +267,13 @@ unsaved changes — and follows only when the file is saved; for a new document,
 preview of what saving would write, it follows every change. The rules and the reasons are in
 [ADR 0016](../decisions/0016-edit-history.md).
 
+The file card of the overview works the same way for `[FileInfo]`: description, created by,
+modified by, version and revision (a number from 0 to 255) and, in a DCF, the EDS it is based on
+have the pencil, and are shown even when empty so that they can be filled in. File name, EDS
+version and the dates are text: saving maintains them. One text box is open at a time, in the card
+or in the details; when a save or a close meets invalid text in the card while the table or the
+source covers it, the overview comes back to show the message.
+
 **Copy as.** A right click on an object in the tree or the table, and a copy button in the detail
 header, offer: the index (`0x1018`), index and sub-index (`0x1018:01`; for an object without a
 sub-index, the index), one CSV row and one Markdown table row. Both rows carry the columns of the

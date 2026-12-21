@@ -8,13 +8,14 @@ using EdsDcfStudio.Presentation.ViewModels;
 namespace EdsDcfStudio.App.Views;
 
 /// <summary>
-/// One attribute of the selected object in the details panel, with its in-place editor. What may
-/// be typed, and what a change does, is decided by <see cref="ObjectFieldViewModel"/>; this view
+/// One value with its in-place editor: an attribute of the selected object in the details panel,
+/// or an entry of the file card. What may be typed, and what a change does, is decided by
+/// <see cref="EditableFieldViewModel"/>; this view
 /// opens and closes the text box, moves the focus and passes the keys on.
 /// </summary>
 public sealed partial class FieldView : UserControl
 {
-    private ObjectFieldViewModel? _observed;
+    private EditableFieldViewModel? _observed;
 
     /// <summary>Creates the view.</summary>
     public FieldView()
@@ -31,7 +32,7 @@ public sealed partial class FieldView : UserControl
         };
     }
 
-    private ObjectFieldViewModel? ViewModel => DataContext as ObjectFieldViewModel;
+    private EditableFieldViewModel? ViewModel => DataContext as EditableFieldViewModel;
 
     protected override void OnDataContextChanged(EventArgs e)
     {
@@ -63,7 +64,7 @@ public sealed partial class FieldView : UserControl
 
     private void OnFieldChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ObjectFieldViewModel.IsEditing) && ViewModel is { IsEditing: true })
+        if (e.PropertyName == nameof(EditableFieldViewModel.IsEditing) && ViewModel is { IsEditing: true })
         {
             // The text box exists in the layout only after this change has been handled.
             Dispatcher.UIThread.Post(() =>

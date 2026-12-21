@@ -217,9 +217,9 @@ public sealed class SaveOpenedTests : IDisposable
     }
 
     [Fact]
-    public async Task One_edited_value_changes_exactly_one_line_of_the_file_on_disk()
+    public async Task One_edited_value_changes_its_line_and_the_modification_date_and_time_of_the_file()
     {
-        (Harness harness, string path) = await OpenCopyAsync("roundtrip/comments.eds");
+        (Harness harness, string path) = await OpenCopyAsync("roundtrip/comments.eds", new DeviceDocumentService(new FrozenTime()));
         byte[] before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
         Edit(harness, 0x1017, ObjectField.DefaultValue, "0x1F4");
 
@@ -230,9 +230,8 @@ public sealed class SaveOpenedTests : IDisposable
         List<string> afterLines = Lines(after);
         afterLines.Should().HaveCount(beforeLines.Count);
         var changed = beforeLines.Zip(afterLines).Where(p => p.First != p.Second).ToList();
-        changed.Should().ContainSingle();
-        changed[0].First.Should().Be("DefaultValue=0\r\n".Replace("\r\n", Terminator(before)));
-        changed[0].Second.Should().Be("DefaultValue=0x1F4" + Terminator(before));
+        changed.Select(p => p.Second).Should().BeEquivalentTo(
+            [FrozenTime.TimeLine + Terminator(before), FrozenTime.DateLine + Terminator(before), "DefaultValue=0x1F4" + Terminator(before)]);
     }
 
     [Fact]

@@ -794,10 +794,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (DeviceDocumentException ex)
         {
+            active.SaveFailed();
             ReportFailure(ex, Path.GetFileName(path));
         }
         catch (InvalidOperationException ex)
         {
+            active.SaveFailed();
             ReportNoText(ex, path);
         }
     }
@@ -815,10 +817,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
         catch (DeviceDocumentException ex)
         {
+            active.SaveFailed();
             ReportFailure(ex, Path.GetFileName(path));
         }
         catch (InvalidOperationException ex)
         {
+            active.SaveFailed();
             ReportNoText(ex, path);
         }
     }

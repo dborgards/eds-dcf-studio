@@ -834,6 +834,9 @@
   <data name="Edit_Error_NameRequired" xml:space="preserve">
     <value>Il nome non può essere vuoto.</value>
   </data>
+  <data name="Edit_Error_FileNumber" xml:space="preserve">
+    <value>Immettere un numero intero da 0 a 255.</value>
+  </data>
   <data name="Detail_ReadOnly" xml:space="preserve">
     <value>I file XDD e XDC non possono ancora essere salvati sul posto, quindi sono mostrati in sola lettura.</value>
   </data>

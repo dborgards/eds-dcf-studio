@@ -67,3 +67,20 @@ same format**, by the same mechanics as saving in place (`UpdateString` on the t
 the remembered encoding, safe replace); the original is not touched. Another format is
 `DeviceDocumentError.UnsupportedFormat`; converting is a later step. The model is not changed, so
 `[FileInfo]` keeps its `FileName` for now. Opened XDD and XDC stay read-only.
+
+## Addendum 2026-12-21 — What a save maintains in `[FileInfo]`
+
+This replaces point 7 and the last sentence of the Save As addendum. A save of an opened EDS or DCF
+first makes the text from the model as it is. When that is the text that was read and the target is
+the document's own file, nothing is stamped and nothing changes: an unchanged file stays
+byte-identical, and a save must not be the only reason a file differs. Otherwise the model gets
+`ModificationDate` and `ModificationTime` of now, a Save As to another path also the target's
+`FileName`, and the text is made again. A save that fails or is cancelled puts the three values
+back. `ModifiedBy`, `FileVersion` and `FileRevision` are never set by a save: which person changed
+a file and whether that makes a new version is for whoever maintains it to say, and they are
+editable. (A new device still starts with the tool's name in `ModifiedBy`.)
+
+`UpdateString` adds what the file lacks: missing keys go to the end of `[FileInfo]`, and a file
+without that section gets a whole one appended at its end, with the other keys of the section as
+the model holds them.
+

@@ -11,7 +11,13 @@ public sealed class SaveOpenedDocumentTests : IDisposable
     private const string NewName = "Renamed device type";
 
     private readonly string _directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
-    private readonly DeviceDocumentService _service = new();
+    // Later than, and different from, every date and time the corpus files state.
+    private static readonly DateTimeOffset Now = new(2027, 3, 4, 15, 6, 0, TimeSpan.Zero);
+
+    private const string DateLine = "ModificationDate=03-04-2027";
+    private const string TimeLine = "ModificationTime=03:06PM";
+
+    private readonly DeviceDocumentService _service = new(new FixedTime(Now));
 
     public SaveOpenedDocumentTests() => Directory.CreateDirectory(_directory);
 
@@ -46,7 +52,7 @@ public sealed class SaveOpenedDocumentTests : IDisposable
 
     [Theory]
     [MemberData(nameof(IniNames))]
-    public async Task One_changed_value_changes_one_line_and_nothing_else(string name)
+    public async Task One_changed_value_changes_its_line_and_the_modification_date_and_time(string name)
     {
         string path = Copy(name);
         CorpusFile corpus = RoundTripCorpus.Get(name);
@@ -70,28 +76,149 @@ public sealed class SaveOpenedDocumentTests : IDisposable
             after.Should().Contain(b => b >= 0x80, "the Latin-1 bytes are still Latin-1");
         }
 
-        List<string> beforeLines = SplitKeepingTerminators(beforeText);
-        List<string> afterLines = SplitKeepingTerminators(afterText);
-        afterLines.Should().HaveCount(beforeLines.Count);
-        int differing = 0;
-        for (int i = 0; i < beforeLines.Count; i++)
-        {
-            if (beforeLines[i] == afterLines[i])
-            {
-                continue;
-            }
-
-            differing++;
-            afterLines[i].TrimEnd('\r', '\n').Should().EndWith(NewName);
-            LineTerminator(afterLines[i]).Should().Be(LineTerminator(beforeLines[i]), "the line keeps its own terminator");
-        }
-
-        differing.Should().Be(1);
+        ChangedLines(beforeText, afterText).Should().BeEquivalentTo([ParameterNameLine(beforeText), TimeLine, DateLine]);
 
         DeviceDocument reopened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
         reopened.ObjectDictionary.Objects[0x1000].ParameterName.Should().Be(NewName);
         saved.SourceText.Should().Be(reopened.SourceText);
         saved.SourceEncoding!.HasByteOrderMark.Should().Be(corpus.HasBom);
+    }
+
+    [Theory]
+    [InlineData("lf.eds")]
+    [InlineData("lf.dcf")]
+    public async Task A_save_leaves_who_modified_the_file_and_its_version_and_revision_to_the_user(string name)
+    {
+        string path = Path.Join(_directory, name);
+        string text = (await File.ReadAllTextAsync(RoundTripCorpus.Get(name).Path, TestContext.Current.CancellationToken))
+            .Replace("ModifiedBy=EdsDcf Studio", "ModifiedBy=Somebody", StringComparison.Ordinal)
+            .Replace("FileRevision=0", "FileRevision=7", StringComparison.Ordinal);
+        await File.WriteAllTextAsync(path, text, TestContext.Current.CancellationToken);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        opened.ObjectDictionary.Objects[0x1000].ParameterName = NewName;
+
+        DeviceDocument saved = await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+
+        saved.SourceText.Should().Contain("ModifiedBy=Somebody\n").And.Contain("FileRevision=7\n").And.Contain("FileVersion=1\n")
+            .And.Contain(DateLine).And.Contain(TimeLine);
+        saved.FileInfo.ModificationDate.Should().Be("03-04-2027");
+    }
+
+    [Fact]
+    public async Task A_save_after_a_save_without_a_further_change_changes_nothing()
+    {
+        string path = Copy("lf.eds");
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        opened.ObjectDictionary.Objects[0x1000].ParameterName = NewName;
+        DeviceDocument saved = await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+        byte[] first = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+        var later = new DeviceDocumentService(new FixedTime(Now.AddDays(1)));
+
+        await later.SaveAsync(saved, path, TestContext.Current.CancellationToken);
+
+        (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(first);
+    }
+
+    [Fact]
+    public async Task A_file_without_modification_date_and_time_gets_them_at_the_end_of_FileInfo()
+    {
+        string path = Path.Join(_directory, "bare.eds");
+        string text = (await File.ReadAllTextAsync(RoundTripCorpus.Get("lf.eds").Path, TestContext.Current.CancellationToken))
+            .Replace("ModificationTime=10:00AM\n", string.Empty, StringComparison.Ordinal)
+            .Replace("ModificationDate=12-20-2026\n", string.Empty, StringComparison.Ordinal);
+        await File.WriteAllTextAsync(path, text, TestContext.Current.CancellationToken);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        opened.ObjectDictionary.Objects[0x1000].ParameterName = NewName;
+
+        DeviceDocument saved = await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+
+        List<string> added = [.. SplitKeepingTerminators(saved.SourceText!).Except(SplitKeepingTerminators(text))];
+        added.Select(l => l.TrimEnd()).Should().BeEquivalentTo([$"ParameterName={NewName}", TimeLine, DateLine]);
+        saved.SourceText!.IndexOf(DateLine, StringComparison.Ordinal).Should().BeLessThan(saved.SourceText.IndexOf("[DeviceInfo]", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("crlf.eds")]
+    [InlineData("crlf.dcf")]
+    public async Task A_failed_replace_leaves_the_modification_date_time_and_file_name_of_the_model(string name)
+    {
+        string path = Copy(name);
+        string other = Path.Join(_directory, "other" + Path.GetExtension(name));
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        opened.ObjectDictionary.Objects[0x1000].ParameterName = NewName;
+        var before = (opened.FileInfo.ModificationDate, opened.FileInfo.ModificationTime, opened.FileInfo.FileName);
+
+        foreach (string target in new[] { path, other })
+        {
+            // A target that is a folder cannot be written; neither can a file whose backup is a non-empty folder.
+            Directory.CreateDirectory(target == path ? path + ".bak" : other);
+            await File.WriteAllTextAsync(Path.Join(target == path ? path + ".bak" : other, "keep.txt"), "x", TestContext.Current.CancellationToken);
+
+            Func<Task> save = () => _service.SaveAsync(opened, target, TestContext.Current.CancellationToken);
+
+            (await save.Should().ThrowAsync<DeviceDocumentException>()).Which.Error.Should().Be(DeviceDocumentError.Unwritable);
+            (opened.FileInfo.ModificationDate, opened.FileInfo.ModificationTime, opened.FileInfo.FileName).Should().Be(before);
+        }
+    }
+
+    [Fact]
+    public async Task A_cancelled_save_leaves_the_model_as_it_was()
+    {
+        string path = Copy("lf.eds");
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        opened.ObjectDictionary.Objects[0x1000].ParameterName = NewName;
+        using var cancelled = new CancellationTokenSource();
+        await cancelled.CancelAsync();
+
+        Func<Task> save = () => _service.SaveAsync(opened, Path.Join(_directory, "other.eds"), cancelled.Token);
+
+        await save.Should().ThrowAsync<OperationCanceledException>();
+        opened.FileInfo.FileName.Should().Be("sample-device.eds");
+        opened.FileInfo.ModificationDate.Should().Be("12-20-2026");
+        opened.FileInfo.ModificationTime.Should().Be("10:00AM");
+    }
+
+    [Fact]
+    public async Task A_file_name_the_encoding_cannot_hold_is_refused_and_the_model_keeps_its_own()
+    {
+        DeviceDocument opened = await _service.OpenAsync(Copy("latin1.eds"), TestContext.Current.CancellationToken);
+        string other = Path.Join(_directory, "日本.eds");
+
+        Func<Task> save = () => _service.SaveAsync(opened, other, TestContext.Current.CancellationToken);
+
+        (await save.Should().ThrowAsync<DeviceDocumentException>()).Which.Error.Should().Be(DeviceDocumentError.UnencodableText);
+        opened.FileInfo.FileName.Should().Be("sample-device.eds");
+        opened.FileInfo.ModificationDate.Should().Be("12-20-2026");
+        File.Exists(other).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("1.0", 2)]
+    [InlineData("010", 11)]
+    public async Task A_changed_file_version_is_written_as_the_number_whatever_the_file_spelled(string spelled, byte version)
+    {
+        string path = Path.Join(_directory, "version.eds");
+        string text = (await File.ReadAllTextAsync(RoundTripCorpus.Get("lf.eds").Path, TestContext.Current.CancellationToken))
+            .Replace("FileVersion=1\n", $"FileVersion={spelled}\n", StringComparison.Ordinal);
+        await File.WriteAllTextAsync(path, text, TestContext.Current.CancellationToken);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        opened.FileInfo.FileVersion = version;
+
+        DeviceDocument saved = await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+
+        saved.SourceText.Should().Contain($"FileVersion={version}\n");
+    }
+
+    [Fact]
+    public async Task A_new_device_keeps_who_the_user_says_modified_it()
+    {
+        DeviceDocument created = _service.CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia301"), new NewDeviceOptions("Vendor", "Device"));
+        created.FileInfo.ModifiedBy.Should().Be(DeviceDocumentService.ToolName);
+        created.FileInfo.ModifiedBy = "Somebody";
+
+        DeviceDocument saved = await _service.SaveAsync(created, Path.Join(_directory, "new.eds"), TestContext.Current.CancellationToken);
+
+        saved.SourceText.Should().Contain("ModifiedBy=Somebody");
     }
 
     [Fact]
@@ -160,7 +287,7 @@ public sealed class SaveOpenedDocumentTests : IDisposable
 
     [Theory]
     [MemberData(nameof(IniNames))]
-    public async Task Save_as_of_an_unchanged_document_copies_it_byte_for_byte(string name)
+    public async Task Save_as_of_an_unchanged_document_changes_the_file_name_and_the_modification_date_and_time(string name)
     {
         string path = Copy(name);
         string other = Path.Join(_directory, "other" + Path.GetExtension(name));
@@ -169,18 +296,23 @@ public sealed class SaveOpenedDocumentTests : IDisposable
 
         DeviceDocument saved = await _service.SaveAsync(opened, other, TestContext.Current.CancellationToken);
 
-        (await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken)).Should().Equal(before);
+        CorpusFile corpus = RoundTripCorpus.Get(name);
+        byte[] after = await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken);
+        after.Take(corpus.Bom.Length).Should().Equal(corpus.Bom);
+        ChangedLines(Decode(corpus, before), Decode(corpus, after)).Should().BeEquivalentTo(
+            [FileNameLine(Decode(corpus, before), Path.GetFileName(other)), TimeLine, DateLine]);
         (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(before);
         Directory.GetFiles(_directory).Should().BeEquivalentTo([path, other], "no backup and no temporary file");
         saved.FilePath.Should().Be(other);
         saved.FileName.Should().Be(Path.GetFileName(other));
-        saved.SourceText.Should().Be(opened.SourceText);
+        saved.SourceText.Should().Be(Decode(corpus, after));
+        saved.FileInfo.FileName.Should().Be(Path.GetFileName(other));
         saved.SourceEncoding.Should().Be(opened.SourceEncoding);
     }
 
     [Theory]
     [MemberData(nameof(IniNames))]
-    public async Task Save_as_of_a_changed_document_differs_in_one_line_and_keeps_the_encoding(string name)
+    public async Task Save_as_of_a_changed_document_adds_only_the_changed_value_to_that_and_keeps_the_encoding(string name)
     {
         string path = Copy(name);
         string other = Path.Join(_directory, "other" + Path.GetExtension(name));
@@ -196,11 +328,9 @@ public sealed class SaveOpenedDocumentTests : IDisposable
         byte[] after = await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken);
         after.Take(corpus.Bom.Length).Should().Equal(corpus.Bom);
         Encoding encoding = corpus.TextEncoding;
-        List<string> beforeLines = SplitKeepingTerminators(encoding.GetString(before, corpus.Bom.Length, before.Length - corpus.Bom.Length));
-        List<string> afterLines = SplitKeepingTerminators(encoding.GetString(after, corpus.Bom.Length, after.Length - corpus.Bom.Length));
-        afterLines.Should().HaveCount(beforeLines.Count);
-        beforeLines.Zip(afterLines).Where(p => p.First != p.Second).Should().ContainSingle()
-            .Which.Second.Should().Contain(NewName);
+        string beforeText = Decode(corpus, before);
+        ChangedLines(beforeText, encoding.GetString(after, corpus.Bom.Length, after.Length - corpus.Bom.Length)).Should().BeEquivalentTo(
+            [ParameterNameLine(beforeText), FileNameLine(beforeText, "other" + Path.GetExtension(name)), TimeLine, DateLine]);
         if (corpus.Encoding == CorpusEncoding.Latin1)
         {
             after.Should().Contain(b => b >= 0x80, "the Latin-1 bytes are still Latin-1");
@@ -215,11 +345,10 @@ public sealed class SaveOpenedDocumentTests : IDisposable
         await File.WriteAllTextAsync(other, "old", TestContext.Current.CancellationToken);
         DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
 
-        await _service.SaveAsync(opened, other, TestContext.Current.CancellationToken);
+        DeviceDocument saved = await _service.SaveAsync(opened, other, TestContext.Current.CancellationToken);
 
         (await File.ReadAllTextAsync(other + ".bak", TestContext.Current.CancellationToken)).Should().Be("old");
-        (await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken))
-            .Should().Equal(await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+        (await File.ReadAllTextAsync(other, TestContext.Current.CancellationToken)).Should().Be(saved.SourceText);
     }
 
     [Theory]
@@ -438,4 +567,48 @@ public sealed class SaveOpenedDocumentTests : IDisposable
     }
 
     private static string LineTerminator(string line) => line[line.TrimEnd('\r', '\n').Length..];
+
+    private static string Decode(CorpusFile corpus, byte[] bytes)
+        => corpus.TextEncoding.GetString(bytes, corpus.Bom.Length, bytes.Length - corpus.Bom.Length);
+
+    // The new content of every line that differs; no line may appear, disappear or change its terminator.
+    private static List<string> ChangedLines(string before, string after)
+    {
+        List<string> beforeLines = SplitKeepingTerminators(before);
+        List<string> afterLines = SplitKeepingTerminators(after);
+        afterLines.Should().HaveCount(beforeLines.Count);
+        var changed = beforeLines.Zip(afterLines).Where(p => p.First != p.Second).ToList();
+        changed.Should().OnlyContain(p => LineTerminator(p.First) == LineTerminator(p.Second), "each line keeps its own terminator");
+        return [.. changed.Select(p => p.Second.TrimEnd('\r', '\n'))];
+    }
+
+    // The line of object 0x1000's name, and of FileName, as the file spells its key.
+    private static string ParameterNameLine(string before)
+    {
+        int section = before.IndexOf("[1000]", StringComparison.OrdinalIgnoreCase);
+        return LineWithValue(before[section..], "ParameterName", NewName);
+    }
+
+    private static string FileNameLine(string before, string fileName) => LineWithValue(before, "FileName", fileName);
+
+    private static string LineWithValue(string text, string key, string value)
+    {
+        string line = SplitKeepingTerminators(text)
+            .Select(l => l.TrimEnd('\r', '\n'))
+            .First(l => l.TrimStart().StartsWith(key, StringComparison.OrdinalIgnoreCase));
+        int at = line.IndexOf('=', StringComparison.Ordinal) + 1;
+        while (at < line.Length && line[at] == ' ')
+        {
+            at++;
+        }
+
+        return line[..at] + value;
+    }
+
+    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+    }
 }
