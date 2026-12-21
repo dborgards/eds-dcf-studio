@@ -11,11 +11,11 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 /// </summary>
 internal static class FileSectionBuilder
 {
-    public static IReadOnlyList<FileSectionViewModel> Build(DeviceDocument document, FileFields fields, ILocalizer localizer)
+    public static IReadOnlyList<FileSectionViewModel> Build(DeviceDocument document, CardFields fields, ILocalizer localizer)
     {
         List<FileSectionViewModel> sections = [];
         Add(sections, "File", "Overview_File", "FileInfo", FileRows(document.FileInfo, fields, localizer), localizer);
-        Add(sections, "Device", "Overview_DeviceDetails", "DeviceInfo", DeviceRows(document.DeviceInfo), localizer);
+        Add(sections, "Device", "Overview_DeviceDetails", "DeviceInfo", DeviceRows(document.DeviceInfo, fields, localizer), localizer);
         Add(sections, "DummyUsage", "Overview_DummyUsage", "DummyUsage", DummyRows(document.ObjectDictionary), localizer);
         Add(sections, "Comments", "Overview_Comments", "Comments", CommentRows(document.Comments), localizer);
         Add(sections, "Modules", "Overview_Modules", "SupportedModules", ModuleRows(document.SupportedModules), localizer);
@@ -49,7 +49,7 @@ internal static class FileSectionBuilder
     // rendered again after a save without rebuilding the card (see DocumentViewModel.Saved).
     // The file name and the dates are rows from the start, hidden while they are empty: a save
     // writes them, and they must be able to show without the card being rebuilt under an open text box.
-    private static List<FileRowViewModel> FileRows(EdsFileInfo info, FileFields fields, ILocalizer localizer)
+    private static List<FileRowViewModel> FileRows(EdsFileInfo info, CardFields fields, ILocalizer localizer)
     {
         List<FileRowViewModel> rows = [];
         rows.Add(FileRowViewModel.Optional("File_Name", _ => info.FileName, localizer));
@@ -68,7 +68,7 @@ internal static class FileSectionBuilder
     }
 
     // A row the user can fill in is there even when it is empty; the others only with a value.
-    private static void Editable(List<FileRowViewModel> rows, string key, FileFields fields, FileField id, Func<string?> value, bool isProtocolValue = false)
+    private static void Editable(List<FileRowViewModel> rows, string key, CardFields fields, FileField id, Func<string?> value, bool isProtocolValue = false)
     {
         if (fields.Editable(id) is { } field)
         {
@@ -89,34 +89,70 @@ internal static class FileSectionBuilder
     }
 
 
-    private static List<FileRowViewModel> DeviceRows(DeviceInfo info)
+    // In a document that can be edited every entry is a row with its editor, also an empty one; the
+    // rows of a read-only document are what they always were.
+    private static List<FileRowViewModel> DeviceRows(DeviceInfo info, CardFields fields, ILocalizer localizer)
     {
+        bool editable = fields.History.IsEditable;
         List<FileRowViewModel> rows = [];
-        rows.Add(FileRowViewModel.Text("Device_VendorNumber", Hex(info.VendorNumber), true));
-        rows.Add(FileRowViewModel.Text("Device_ProductNumber", Hex(info.ProductNumber), true));
+        rows.Add(Identity("Device_VendorNumber", DeviceField.VendorNumber, () => info.VendorNumber));
+        rows.Add(Identity("Device_ProductNumber", DeviceField.ProductNumber, () => info.ProductNumber));
 
         BaudRates rates = info.SupportedBaudRates;
-        string[] baud = [.. new (bool Supported, string Text)[]
+        if (editable || Rates(rates).Length > 0 || rates.AutoBaudRate)
+        {
+            FileRowViewModel baud = FileRowViewModel.Chip("Device_BaudRates", l => rates.AutoBaudRate ? [.. Rates(rates), l["Device_AutoBaudRate"]] : Rates(rates));
+            if (editable)
+            {
+                baud.Toggles = [.. Enum.GetValues<DeviceToggle>().Where(t => t <= DeviceToggle.BaudRate1000).Select(fields.Toggle)];
+            }
+
+            rows.Add(baud);
+        }
+
+        rows.Add(Switch(DeviceToggle.SimpleBootUpMaster, () => info.SimpleBootUpMaster));
+        rows.Add(Switch(DeviceToggle.SimpleBootUpSlave, () => info.SimpleBootUpSlave));
+        rows.Add(Number(DeviceField.Granularity, () => info.Granularity));
+        rows.Add(Number(DeviceField.DynamicChannelsSupported, () => info.DynamicChannelsSupported));
+        rows.Add(Switch(DeviceToggle.GroupMessaging, () => info.GroupMessaging));
+        rows.Add(Number(DeviceField.NrOfRxPdo, () => info.NrOfRxPdo));
+        rows.Add(Number(DeviceField.NrOfTxPdo, () => info.NrOfTxPdo));
+        rows.Add(Switch(DeviceToggle.LssSupported, () => info.LssSupported));
+        return rows;
+
+        FileRowViewModel Identity(string labelKey, DeviceField id, Func<uint> value)
+            => editable
+                ? FileRowViewModel.Edit(labelKey, fields.Device(id), true)
+                : FileRowViewModel.Text(labelKey, _ => Hex(value()), true);
+
+        FileRowViewModel Number(DeviceField id, Func<int> value)
+        {
+            DeviceFieldViewModel field = fields.Device(id);
+            return editable
+                ? FileRowViewModel.EditKeyword(field)
+                : FileRowViewModel.Keyword(field.Keyword, _ => value().ToString(CultureInfo.InvariantCulture));
+        }
+
+        FileRowViewModel Switch(DeviceToggle id, Func<bool> value)
+        {
+            DeviceToggleViewModel toggle = fields.Toggle(id);
+            FileRowViewModel row = FileRowViewModel.Keyword(toggle.Keyword, l => YesNo(l, value()), false);
+            if (editable)
+            {
+                row.Toggle = toggle;
+            }
+
+            return row;
+        }
+    }
+
+    private static string[] Rates(BaudRates rates)
+        => [.. new (bool Supported, string Text)[]
         {
             (rates.BaudRate10, "10"), (rates.BaudRate20, "20"), (rates.BaudRate50, "50"), (rates.BaudRate100, "100"),
             (rates.BaudRate125, "125"), (rates.BaudRate250, "250"), (rates.BaudRate500, "500"),
             (rates.BaudRate800, "800"), (rates.BaudRate1000, "1000"),
         }.Where(r => r.Supported).Select(r => $"{r.Text} kbit/s")];
-        if (baud.Length > 0 || rates.AutoBaudRate)
-        {
-            rows.Add(FileRowViewModel.Chip("Device_BaudRates", l => rates.AutoBaudRate ? [.. baud, l["Device_AutoBaudRate"]] : baud));
-        }
-
-        rows.Add(FileRowViewModel.Keyword("SimpleBootUpMaster", l => YesNo(l, info.SimpleBootUpMaster), false));
-        rows.Add(FileRowViewModel.Keyword("SimpleBootUpSlave", l => YesNo(l, info.SimpleBootUpSlave), false));
-        rows.Add(FileRowViewModel.Keyword("Granularity", info.Granularity.ToString(CultureInfo.InvariantCulture)));
-        rows.Add(FileRowViewModel.Keyword("DynamicChannelsSupported", info.DynamicChannelsSupported.ToString(CultureInfo.InvariantCulture)));
-        rows.Add(FileRowViewModel.Keyword("GroupMessaging", l => YesNo(l, info.GroupMessaging), false));
-        rows.Add(FileRowViewModel.Keyword("NrOfRXPDO", info.NrOfRxPdo.ToString(CultureInfo.InvariantCulture)));
-        rows.Add(FileRowViewModel.Keyword("NrOfTXPDO", info.NrOfTxPdo.ToString(CultureInfo.InvariantCulture)));
-        rows.Add(FileRowViewModel.Keyword("LSS_Supported", l => YesNo(l, info.LssSupported), false));
-        return rows;
-    }
 
     private static List<FileRowViewModel> DummyRows(EdsDcfNet.Models.ObjectDictionary dictionary)
         => [.. dictionary.DummyUsage

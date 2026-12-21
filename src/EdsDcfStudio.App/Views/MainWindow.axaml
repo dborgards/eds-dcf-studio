@@ -575,8 +575,8 @@
               <StackPanel Spacing="14">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                   <StackPanel Spacing="2">
-                    <SelectableTextBlock Classes="value" FontSize="20" FontWeight="SemiBold" Text="{Binding Document.DeviceInfo.ProductName}" />
-                    <SelectableTextBlock Classes="value" Foreground="{DynamicResource StudioMutedBrush}" Text="{Binding Document.DeviceInfo.VendorName}" />
+                    <views:FieldView Name="ProductNameField" Classes="title" DataContext="{Binding ProductNameField}" />
+                    <views:FieldView Name="VendorNameField" Classes="subtitle text" DataContext="{Binding VendorNameField}" />
                   </StackPanel>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
                     <Border Name="UnsavedBadge" Classes="chip warning" IsVisible="{Binding IsNew}">
@@ -592,12 +592,12 @@
                   <Grid ColumnSpacing="20">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_Revision}" />
-                    <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Document.DeviceInfo.RevisionNumber, StringFormat='0x{0:X8}'}" />
+                    <views:FieldView Name="RevisionNumberField" Grid.Column="1" DataContext="{Binding RevisionNumberField}" />
                   </Grid>
                   <Grid ColumnSpacing="20">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_OrderCode}" />
-                    <SelectableTextBlock Grid.Column="1" Classes="value" Text="{Binding Document.DeviceInfo.OrderCode}" />
+                    <views:FieldView Name="OrderCodeField" Classes="text" Grid.Column="1" DataContext="{Binding OrderCodeField}" />
                   </Grid>
                   <!-- Only DCF and XDC files describe a configured node. -->
                   <Grid ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -644,14 +644,36 @@
                               <SelectableTextBlock Grid.Column="1" Classes="value" Classes.mono="{Binding IsProtocolValue}"
                                                    TextWrapping="Wrap" Text="{Binding Value}" IsVisible="{Binding ShowText}" />
                               <!-- The editor exists only for a row that has one. -->
-                              <ContentControl Grid.Column="1" Content="{Binding Field}" IsVisible="{Binding IsEditable}">
+                              <ContentControl Grid.Column="1" Content="{Binding Field}" IsVisible="{Binding HasField}">
                                 <ContentControl.ContentTemplate>
-                                  <DataTemplate x:DataType="vm:FileFieldViewModel">
+                                  <DataTemplate x:DataType="vm:SectionFieldViewModel">
                                     <views:FieldView Classes.text="{Binding IsFreeText}" />
                                   </DataTemplate>
                                 </ContentControl.ContentTemplate>
                               </ContentControl>
-                              <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" IsVisible="{Binding HasChips}">
+                              <!-- A yes-or-no entry and the bit rates of a document that can be edited: applied at once. -->
+                              <ContentControl Grid.Column="1" Content="{Binding Toggle}" IsVisible="{Binding HasToggle}">
+                                <ContentControl.ContentTemplate>
+                                  <DataTemplate x:DataType="vm:DeviceToggleViewModel">
+                                    <CheckBox MinHeight="0" IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanEdit}"
+                                              AutomationProperties.Name="{Binding Label}" />
+                                  </DataTemplate>
+                                </ContentControl.ContentTemplate>
+                              </ContentControl>
+                              <ItemsControl Grid.Column="1" ItemsSource="{Binding Toggles}" IsVisible="{Binding HasToggles}">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                  </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:DeviceToggleViewModel">
+                                    <ToggleButton Classes="option mono" Content="{Binding Label}" IsChecked="{Binding IsChecked}"
+                                                  IsEnabled="{Binding CanEdit}" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                              <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" IsVisible="{Binding ShowChips}">
                                 <ItemsControl.ItemsPanel>
                                   <ItemsPanelTemplate>
                                     <WrapPanel />

@@ -9,7 +9,7 @@ namespace EdsDcfStudio.App.Views;
 
 /// <summary>
 /// One value with its in-place editor: an attribute of the selected object in the details panel,
-/// or an entry of the file card. What may be typed, and what a change does, is decided by
+/// or an entry of an overview card. What may be typed, and what a change does, is decided by
 /// <see cref="EditableFieldViewModel"/>; this view
 /// opens and closes the text box, moves the focus and passes the keys on.
 /// </summary>

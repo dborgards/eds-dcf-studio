@@ -163,12 +163,14 @@ device type, object 1000h (`DeviceProfiles`).
       corpus) and used by the editor's Save; a test checks that one edited value changes its line and
       the modification date and time, and nothing else. Open for XDD and XDC
       (dborgards/eds-dcf-net#763)
-- [ ] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save.
-      *Done:* `Description`, `CreatedBy`, `ModifiedBy`, `FileVersion`, `FileRevision` and, in a DCF,
-      `LastEDS` are edited in the file card; a save that writes a change records
+- [x] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save.
+      `Description`, `CreatedBy`, `ModifiedBy`, `FileVersion`, `FileRevision` and, in a DCF,
+      `LastEDS` are edited in the file card; vendor and product name, revision number and order code
+      in the device card; vendor and product number, the bit rates, the boot-up and PDO
+      capabilities and `LSS_Supported` in the device details. A save that writes a change records
       `ModificationDate` and `ModificationTime`, and Save As records `FileName`. `ModifiedBy`,
       `FileVersion` and `FileRevision` are never changed automatically: whoever maintains the file
-      sets them. *Open:* `[DeviceInfo]`
+      sets them. Not editable: `CompactPDO`, the CiA 302 flags and `[DeviceComissioning]`
 - [x] Line endings and character set survive a save (EDS and DCF; XDD and XDC are not saved yet): a file is written back with the line ending
       (CRLF, LF) and the encoding (ASCII, UTF-8, Latin-1, UTF-16; byte-order mark only if it had
       one) it was read with, on every platform. A file with mixed line endings keeps them where
