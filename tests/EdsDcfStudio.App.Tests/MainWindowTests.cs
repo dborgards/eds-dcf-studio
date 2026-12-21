@@ -501,6 +501,31 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_finding_chosen_in_the_panel_stays_chosen_when_the_filter_takes_its_row_away()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenBrokenAsync("kept.eds");
+        ListBox list = window.FindControl<ListBox>("IssueList")!;
+        ValidationIssueViewModel chosen = document.VisibleIssues[0];
+        ValidationIssueViewModel other = document.VisibleIssues.First(i => i.Message != chosen.Message);
+        list.SelectedItem = chosen;
+        Dispatcher.UIThread.RunJobs();
+        document.SelectedIssue.Should().BeSameAs(chosen);
+
+        // The list keeps rows, but not the chosen one.
+        document.ProblemFilterText = other.Message;
+        Dispatcher.UIThread.RunJobs();
+
+        document.VisibleIssues.Should().NotBeEmpty().And.NotContain(chosen);
+        document.SelectedIssue.Should().BeSameAs(chosen, "a row that leaves the list is not a choice of the user");
+        window.FindControl<Control>("FindingCard")!.IsEffectivelyVisible.Should().BeTrue();
+
+        document.ProblemFilterText = string.Empty;
+        Dispatcher.UIThread.RunJobs();
+
+        list.SelectedItem.Should().BeSameAs(chosen, "the row is back and marked again");
+    }
+
+    [AvaloniaFact]
     public async Task The_filter_offers_entries_with_findings_when_the_validation_found_some()
     {
         (MainWindow window, DocumentViewModel document) = await OpenBrokenAsync("filter.eds");

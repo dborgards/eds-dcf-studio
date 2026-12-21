@@ -296,7 +296,26 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// shows its line when the source is shown.
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PanelSelectedIssue))]
     public partial ValidationIssueViewModel? SelectedIssue { get; set; }
+
+    /// <summary>
+    /// The selection of the problems panel: the chosen finding while the panel lists it, otherwise
+    /// none. A finding set here is chosen; <see langword="null"/> is ignored, because a list
+    /// reports it whenever the chosen row leaves it through a filter or a new grouping, which is
+    /// not a choice of the user. The choice is given up with <see cref="DismissIssue"/>.
+    /// </summary>
+    public ValidationIssueViewModel? PanelSelectedIssue
+    {
+        get => SelectedIssue is { } chosen && IndexOf(VisibleIssues, chosen) >= 0 ? chosen : null;
+        set
+        {
+            if (value is not null)
+            {
+                SelectedIssue = value;
+            }
+        }
+    }
 
     /// <summary>Every object and sub-object of the document, in the order of the object dictionary.</summary>
     public IReadOnlyList<ObjectEntryViewModel> Entries => _entries;
@@ -648,7 +667,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         // A list that gets new rows drops its selection; this makes it ask for the row again.
-        OnPropertyChanged(nameof(SelectedIssue));
+        OnPropertyChanged(nameof(PanelSelectedIssue));
         UpdateIssueSummary();
     }
 

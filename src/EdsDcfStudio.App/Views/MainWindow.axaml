@@ -640,7 +640,7 @@
             <TextBlock DockPanel.Dock="Top" Name="ProblemNoMatch" Classes="muted" Margin="18,0,16,8" TextWrapping="Wrap"
                        Text="{l:Tr Problems_NoMatch}" IsVisible="{Binding NoProblemMatches}" />
             <!-- One light row for each finding or group header; only the rows in sight exist. -->
-            <ListBox Name="IssueList" ItemsSource="{Binding Problems}" SelectedItem="{Binding SelectedIssue}" Background="Transparent"
+            <ListBox Name="IssueList" ItemsSource="{Binding Problems}" SelectedItem="{Binding PanelSelectedIssue}" Background="Transparent"
                      Tapped="OnIssueTapped"
                      IsVisible="{Binding HasProblemRows}">
               <ListBox.DataTemplates>
