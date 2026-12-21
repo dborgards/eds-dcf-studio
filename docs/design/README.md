@@ -176,7 +176,8 @@ line to its last entry) is marked and brought into sight, and a click on a line 
 or sub-object that owns it, in the tree or the table; a line that belongs to no object (`[FileInfo]`,
 comments) only becomes the chosen line and leaves the selection alone. Findings of the raw-text
 validator that name a line carry an error or warning mark in the gutter, with the rule code and
-message as tooltip; they are separate from the problems panel. For an XDD or XDC the text is shown
+message as tooltip; the same findings are listed in the problems panel, and choosing one there
+marks its line here. For an XDD or XDC the text is shown
 and a note says that the selection is not linked. A new document shows what saving would write,
 labelled as a preview, and the file's text once it is saved.
 
@@ -212,12 +213,23 @@ A section the file lacks, or that has nothing to show, has no card, and a row wi
 not shown. Headings are translated; keywords of the file format (`Granularity`, `Dummy0001`) are
 shown as written, in the monospaced face. Values can be selected and copied.
 
-**Validation.** Always visible below the document: a one-line summary, then findings with
-severity, location and message. F8 and Shift+F8 step through the findings, wrapping around at the
-ends; a finding that names an object selects it, and so does a click on the finding. What
-CiA 306 makes mandatory is checked too: the objects 1000h, 1001h and 1018h, a name for every
-object and sub-object, a data type for every VAR, the file, vendor and product name, and for a DCF
-its node-ID and bit rate.
+**Validation.** The problems panel is always visible below the document. A one-line summary
+("n errors, m warnings") is followed by a toolbar: an Errors and a Warnings toggle (both on), a text
+box that narrows the list by rule code, location or message, ignoring case, and a choice of
+grouping — none, severity, rule or object. While a filter is active the summary says how many
+findings are shown of how many there are. One list holds the findings of the model validation and
+those of the raw-text validator (EDS and DCF); where both report the same rule at the same object,
+the one with the line is kept. Each row shows a severity mark, the rule code in the monospaced face
+(when the rule has one), the location — the object's address such as `0x1018:01`, else the path or
+`[Section] key` — the line number when there is one, and the message. Without grouping the list is
+flat, errors first, then by location; a group has a header with its name and count, and the
+panel stays a plain virtualized list (no data grid, [ADR 0008](../decisions/0008-problems-panel-one-list.md)).
+Choosing a finding, by click or with F8 / Shift+F8, selects its object in the tree or the table; when
+the source is shown it also marks the finding's line there, also for a finding that belongs to no
+object. F8 and Shift+F8 step through the findings that are shown, in the order shown, skipping
+headers, and wrap around at the ends. What CiA 306 makes mandatory is checked too: the objects
+1000h, 1001h and 1018h, a name for every object and sub-object, a data type for every VAR, the file,
+vendor and product name, and for a DCF its node-ID and bit rate.
 
 **Command palette.** Ctrl/⌘ K opens a card near the top of the window, over a dimmed backdrop: one
 text box and the results below it. Typing an index (`1018`, `0x1018`, `1018:1`, `0x1018:01`) or part

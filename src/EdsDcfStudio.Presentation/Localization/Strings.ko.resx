@@ -162,6 +162,45 @@
   <data name="Issues_Summary" xml:space="preserve">
     <value>오류 {0}개, 경고 {1}개</value>
   </data>
+  <data name="Problems_Line" xml:space="preserve">
+    <value>{0}번째 줄</value>
+  </data>
+  <data name="Problems_Errors" xml:space="preserve">
+    <value>오류</value>
+  </data>
+  <data name="Problems_Warnings" xml:space="preserve">
+    <value>경고</value>
+  </data>
+  <data name="Problems_FilterPlaceholder" xml:space="preserve">
+    <value>코드, 위치 또는 메시지로 필터링</value>
+  </data>
+  <data name="Problems_GroupBy" xml:space="preserve">
+    <value>결과 그룹화 기준</value>
+  </data>
+  <data name="Problems_GroupNone" xml:space="preserve">
+    <value>그룹화 안 함</value>
+  </data>
+  <data name="Problems_GroupSeverity" xml:space="preserve">
+    <value>심각도</value>
+  </data>
+  <data name="Problems_GroupRule" xml:space="preserve">
+    <value>규칙</value>
+  </data>
+  <data name="Problems_GroupObject" xml:space="preserve">
+    <value>오브젝트</value>
+  </data>
+  <data name="Problems_NoRule" xml:space="preserve">
+    <value>규칙 코드 없음</value>
+  </data>
+  <data name="Problems_NoObject" xml:space="preserve">
+    <value>오브젝트에 속하지 않음</value>
+  </data>
+  <data name="Problems_SummaryFiltered" xml:space="preserve">
+    <value>{1}개 중 {0}개 표시 (오류 {2}개, 경고 {3}개)</value>
+  </data>
+  <data name="Problems_NoMatch" xml:space="preserve">
+    <value>필터와 일치하는 항목이 없습니다.</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>준비</value>
   </data>

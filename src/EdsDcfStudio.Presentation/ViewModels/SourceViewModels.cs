@@ -87,7 +87,14 @@ public sealed partial class SourceViewModel : ObservableObject
 
     /// <summary>Builds the lines of <paramref name="document"/>'s text and marks what the validator finds in it.</summary>
     public SourceViewModel(DeviceDocument document, IDeviceDocumentService documents, ILocalizer localizer)
+        : this(document, documents, localizer, SourceAnalysis.Of(document, documents))
     {
+    }
+
+    /// <summary>Builds the lines of <paramref name="document"/> from an analysis that was made already.</summary>
+    public SourceViewModel(DeviceDocument document, IDeviceDocumentService documents, ILocalizer localizer, SourceAnalysis analysis)
+    {
+        ArgumentNullException.ThrowIfNull(analysis);
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(localizer);
@@ -97,7 +104,7 @@ public sealed partial class SourceViewModel : ObservableObject
         _localizer = localizer;
         Summary = string.Empty;
         Lines = [];
-        Load(document);
+        Load(document, analysis);
     }
 
     /// <summary>One entry for each line of the text.</summary>
@@ -183,6 +190,22 @@ public sealed partial class SourceViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Makes <paramref name="line"/> the chosen line and asks the view to scroll it into sight.
+    /// Does nothing for a line the text does not have.
+    /// </summary>
+    /// <param name="line">A 1-based line number.</param>
+    public void RevealLine(int line)
+    {
+        if (line < 1 || line > _lines.Length)
+        {
+            return;
+        }
+
+        SelectedLine = _lines[line - 1];
+        RevealRequested?.Invoke(this, line);
+    }
+
     /// <summary>Removes the section mark.</summary>
     public void ClearHighlight() => SetHighlight(0, 0);
 
@@ -191,55 +214,66 @@ public sealed partial class SourceViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(document);
 
+        Load(document, SourceAnalysis.Of(document, _documents));
+    }
+
+    /// <summary>Shows the text of <paramref name="document"/> as <paramref name="analysis"/> found it.</summary>
+    public void Load(DeviceDocument document, SourceAnalysis analysis)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(analysis);
+
         _document = document;
-        string? text = _documents.GetSourceText(document);
-        HasText = text is not null;
+        HasText = analysis.Text is not null;
         IsPreview = document.IsNew;
-        IsLinked = text is not null && document.Format.IsIni();
+        IsLinked = analysis.IsLinked;
         _highlighted = (0, 0);
         SelectedLine = null;
 
-        string[] split = text is null ? [] : SourceMap.SplitLines(text);
-        int width = split.Length.ToString(System.Globalization.CultureInfo.InvariantCulture).Length;
-        _lines = new SourceLineViewModel[split.Length];
-        for (int i = 0; i < split.Length; i++)
+        IReadOnlyList<string> split = analysis.Lines;
+        int width = split.Count.ToString(System.Globalization.CultureInfo.InvariantCulture).Length;
+        _lines = new SourceLineViewModel[split.Count];
+        for (int i = 0; i < split.Count; i++)
         {
             string number = (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
             _lines[i] = new SourceLineViewModel(i + 1, number.PadLeft(width), split[i]);
         }
 
         Lines = _lines;
-        _map = IsLinked ? SourceMap.Parse(split) : SourceMap.Empty;
-        _summary = l => l.Format("Source_Summary", split.Length);
+        _map = analysis.Map;
+        int lineCount = split.Count;
+        _summary = l => l.Format("Source_Summary", lineCount);
         Summary = _summary(_localizer);
-        Revalidate(text);
+        Mark(analysis);
     }
 
     /// <summary>Asks the validator again and moves the markers accordingly.</summary>
-    public void Revalidate() => Revalidate(_documents.GetSourceText(_document));
+    public void Revalidate() => Mark(SourceAnalysis.Of(_document, _documents));
 
-    internal void Relocalize() => Summary = _summary(_localizer);
-
-    private void Revalidate(string? text)
+    /// <summary>Moves the markers to the findings of <paramref name="analysis"/>, which must describe the text shown.</summary>
+    public void Mark(SourceAnalysis analysis)
     {
+        ArgumentNullException.ThrowIfNull(analysis);
+
         foreach (SourceLineViewModel line in _lines.Where(l => l.HasMarker))
         {
             line.SetFindings([]);
         }
 
         MarkedLineCount = 0;
-        if (!IsLinked || text is null)
+        if (!IsLinked)
         {
             return;
         }
 
-        IReadOnlyList<IniValidationIssue> issues = _documents.ValidateSource(_document, text);
-        foreach (IGrouping<int, IniValidationIssue> atLine in issues.Where(i => i.Line is { } n && n >= 1 && n <= _lines.Length).GroupBy(i => i.Line!.Value))
+        foreach (IGrouping<int, IniValidationIssue> atLine in analysis.Findings.Where(i => i.Line is { } n && n >= 1 && n <= _lines.Length).GroupBy(i => i.Line!.Value))
         {
             _lines[atLine.Key - 1].SetFindings([.. atLine]);
             MarkedLineCount++;
         }
     }
+
+    internal void Relocalize() => Summary = _summary(_localizer);
 
     private void SetHighlight(int first, int last)
     {

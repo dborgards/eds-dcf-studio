@@ -187,18 +187,32 @@ public sealed partial class MainWindow : Window
     {
         if (sender is DocumentViewModel document && ReferenceEquals(document, ViewModel?.ActiveDocument))
         {
-            PostRevealSource(document);
+            PostRevealSource(document, line);
         }
     }
 
     // The rows exist only after the layout has caught up. The end of the section is scrolled to
     // first, then its header, so that a short section is seen whole and a long one starts at its header.
-    private void PostRevealSource(DocumentViewModel document)
+    // A line that is not the header of the marked section (a finding's line) is scrolled to as it is.
+    private void PostRevealSource(DocumentViewModel document, int? line = null)
         => Dispatcher.UIThread.Post(() =>
         {
             // By now another tab may be in front or the pane hidden; the list then shows other lines.
-            if (ViewModel is { ShowDocument: true } viewModel && ReferenceEquals(viewModel.ActiveDocument, document) && document.ShowSource
-                && document.Source is { } source && source.HighlightedLines is var (first, last) && first >= 1)
+            if (ViewModel is not { ShowDocument: true } viewModel || !ReferenceEquals(viewModel.ActiveDocument, document)
+                || !document.ShowSource || document.Source is not { } source)
+            {
+                return;
+            }
+
+            (int first, int last) = source.HighlightedLines;
+            if (line is { } requested && (first != requested || first < 1))
+            {
+                if (requested >= 1 && requested <= source.Lines.Count)
+                {
+                    SourceLines.ScrollIntoView(requested - 1);
+                }
+            }
+            else if (first >= 1)
             {
                 SourceLines.ScrollIntoView(Math.Min(last, source.Lines.Count) - 1);
                 SourceLines.ScrollIntoView(first - 1);

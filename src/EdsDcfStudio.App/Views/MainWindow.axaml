@@ -27,6 +27,11 @@
       <Setter Property="Grid.ColumnSpan" Value="3" />
       <Setter Property="Grid.RowSpan" Value="1" />
     </Style>
+    <!-- A group header is not a finding: it cannot be chosen, and the arrow keys pass it by. -->
+    <Style Selector="ListBox#IssueList ListBoxItem" x:DataType="vm:ProblemRowViewModel">
+      <Setter Property="Focusable" Value="{Binding IsFinding}" />
+      <Setter Property="IsHitTestVisible" Value="{Binding IsFinding}" />
+    </Style>
     <Style Selector="Border.findings">
       <Setter Property="Grid.Column" Value="2" />
       <Setter Property="Grid.ColumnSpan" Value="1" />
@@ -589,30 +594,71 @@
           </StackPanel>
         </ScrollViewer>
 
-      <!-- Validation -->
+      <!-- Problems: the findings of the model and of the raw text, filtered and grouped -->
         <Border Grid.Row="1" Classes="panel findings" Classes.table="{Binding IsTableView}" BorderThickness="0,1,0,0">
-          <DockPanel MaxHeight="210">
+          <DockPanel MaxHeight="260">
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="18,10,16,8">
               <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Validate}"
                             TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
               <TextBlock Classes="heading" VerticalAlignment="Center" Text="{l:Tr Issues_Header}" />
-              <TextBlock Name="IssueSummary" Classes="label" Text="{Binding IssueSummary}" />
+              <TextBlock Name="IssueSummary" Classes="label" VerticalAlignment="Center" Text="{Binding IssueSummary}" />
             </StackPanel>
-            <ListBox Name="IssueList" ItemsSource="{Binding Issues}" SelectedItem="{Binding SelectedIssue}" Background="Transparent"
+            <Grid DockPanel.Dock="Top" Name="ProblemToolbar" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" Margin="18,0,16,8"
+                  IsVisible="{Binding HasIssues}">
+              <ToggleButton Name="ErrorsToggle" Classes="option" Margin="0" Padding="8,3" IsChecked="{Binding ShowErrors}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource StudioErrorBrush}" />
+                  <TextBlock Text="{l:Tr Problems_Errors}" />
+                </StackPanel>
+              </ToggleButton>
+              <ToggleButton Name="WarningsToggle" Grid.Column="1" Classes="option" Margin="0" Padding="8,3" IsChecked="{Binding ShowWarnings}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}" />
+                  <TextBlock Text="{l:Tr Problems_Warnings}" />
+                </StackPanel>
+              </ToggleButton>
+              <TextBox Name="ProblemFilterBox" Grid.Column="2" MinWidth="120" CornerRadius="8" Text="{Binding ProblemFilterText}"
+                       PlaceholderText="{l:Tr Problems_FilterPlaceholder}" AutomationProperties.Name="{l:Tr Problems_FilterPlaceholder}" />
+              <ComboBox Name="GroupingBox" Grid.Column="3" MinWidth="130" ItemsSource="{Binding GroupingChoices}"
+                        SelectedItem="{Binding SelectedGrouping}" ToolTip.Tip="{l:Tr Problems_GroupBy}"
+                        AutomationProperties.Name="{l:Tr Problems_GroupBy}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ProblemGroupingOptionViewModel">
+                    <TextBlock Text="{Binding Title}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </Grid>
+            <TextBlock DockPanel.Dock="Top" Name="ProblemNoMatch" Classes="muted" Margin="18,0,16,8" TextWrapping="Wrap"
+                       Text="{l:Tr Problems_NoMatch}" IsVisible="{Binding NoProblemMatches}" />
+            <!-- One light row for each finding or group header; only the rows in sight exist. -->
+            <ListBox Name="IssueList" ItemsSource="{Binding Problems}" SelectedItem="{Binding SelectedIssue}" Background="Transparent"
                      Tapped="OnIssueTapped"
-                     IsVisible="{Binding Issues.Count}">
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:ValidationIssueViewModel">
-                  <Grid ColumnDefinitions="14,Auto,*" ColumnSpacing="10">
+                     IsVisible="{Binding HasProblemRows}">
+              <ListBox.DataTemplates>
+                <DataTemplate DataType="vm:ValidationIssueViewModel" x:DataType="vm:ValidationIssueViewModel">
+                  <Grid ColumnDefinitions="14,Auto,Auto,Auto,*" ColumnSpacing="10">
                     <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                              Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsError}" />
                     <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                              Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarning}" />
-                    <TextBlock Grid.Column="1" Classes="mono muted" Text="{Binding Path}" />
-                    <TextBlock Grid.Column="2" TextWrapping="Wrap" Text="{Binding Message}" />
+                    <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasCode}" Text="{Binding Code}" />
+                    <TextBlock Grid.Column="2" Classes="mono muted" VerticalAlignment="Center" Text="{Binding Location}" ToolTip.Tip="{Binding Path}" />
+                    <TextBlock Grid.Column="3" Classes="label" VerticalAlignment="Center" IsVisible="{Binding HasLine}" Text="{Binding LineText}" />
+                    <TextBlock Grid.Column="4" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Message}" />
                   </Grid>
                 </DataTemplate>
-              </ListBox.ItemTemplate>
+                <DataTemplate DataType="vm:ProblemGroupViewModel" x:DataType="vm:ProblemGroupViewModel">
+                  <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                    <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                             Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsErrorGroup}" />
+                    <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                             Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarningGroup}" />
+                    <TextBlock Classes="heading" Classes.mono="{Binding IsCode}" VerticalAlignment="Center" Text="{Binding Title}" />
+                    <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Count}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.DataTemplates>
             </ListBox>
           </DockPanel>
         </Border>

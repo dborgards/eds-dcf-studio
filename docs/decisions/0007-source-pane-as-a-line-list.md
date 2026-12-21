@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Accepted |
+| Status | Accepted; point 4 amended by [ADR 0008](0008-problems-panel-one-list.md) |
 | Date | 2026-12-20 |
 | Quality goals | Q1 Usability, Q5 Maintainability |
 
@@ -28,8 +28,8 @@ which line was clicked, and mark lines with findings of the raw-text validator.
    (`ReadString` for INI, `ReadStreamAsync` for XML); the text is kept in
    `DeviceDocument.SourceText`.
 4. **Findings come from `CanOpenIniValidator`,** behind `IDeviceDocumentService`, and only the
-   ones with a line number are shown, in the gutter. They stay apart from the model findings
-   panel; merging the two lists is milestone M2.
+   ones with a line number are shown, in the gutter. They stayed apart from the model findings
+   panel at first; ADR 0008 merges the two lists.
 5. **XDD and XDC show their text without a link.** XML has no sections to map; nothing is faked.
 
 ## Alternatives considered

@@ -27,6 +27,12 @@ public sealed partial class DocumentViewModel : ObservableObject
     private bool _navigatingFromSource;
     private bool _refreshing;
 
+    // Set while the problems panel gets new rows: the list drops its selection then, which is not a choice.
+    private bool _rebuildingProblems;
+
+    // The text of the file, its map and the raw-text findings; computed with each validation.
+    private SourceAnalysis _analysis = SourceAnalysis.Empty;
+
     /// <summary>Creates the view model of an open document.</summary>
     public DocumentViewModel(DeviceDocument document, IDeviceDocumentService documents, ILocalizer localizer, IClipboardService clipboard)
     {
@@ -41,6 +47,16 @@ public sealed partial class DocumentViewModel : ObservableObject
         IssueSummary = string.Empty;
         RowSummary = string.Empty;
         Rows = [];
+        Issues = [];
+        Problems = [];
+        VisibleIssues = [];
+        GroupingChoices =
+        [
+            new ProblemGroupingOptionViewModel(ProblemGrouping.None, "Problems_GroupNone", localizer),
+            new ProblemGroupingOptionViewModel(ProblemGrouping.Severity, "Problems_GroupSeverity", localizer),
+            new ProblemGroupingOptionViewModel(ProblemGrouping.Rule, "Problems_GroupRule", localizer),
+            new ProblemGroupingOptionViewModel(ProblemGrouping.Object, "Problems_GroupObject", localizer),
+        ];
 
         // A node-ID of 0 stands for "not commissioned" (CiA 306); only a real one resolves $NODEID.
         byte? nodeId = document.Commissioning is { NodeId: > 0 and var id } ? id : null;
@@ -56,6 +72,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         Sections = FileSectionBuilder.Build(document, localizer);
+        SelectedGrouping = GroupingChoices[0];
         UpdateSortMarks();
         Refresh();
         Validate();
@@ -194,12 +211,73 @@ public sealed partial class DocumentViewModel : ObservableObject
     [ObservableProperty]
     public partial string RowSummary { get; set; }
 
-    /// <summary>The findings of the last validation, errors first.</summary>
-    public ObservableCollection<ValidationIssueViewModel> Issues { get; } = [];
+    /// <summary>
+    /// All findings of the last validation — those of the model and those of the raw text, merged —
+    /// errors first, then in the order of their location. What the panel shows is
+    /// <see cref="Problems"/>, after the filter and the grouping.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasIssues))]
+    public partial IReadOnlyList<ValidationIssueViewModel> Issues { get; private set; }
+
+    /// <summary><see langword="true"/> when the last validation found anything.</summary>
+    public bool HasIssues => Issues.Count > 0;
+
+    /// <summary>
+    /// The rows of the problems panel: the findings that pass the filter, with a header before each
+    /// group when they are grouped.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasProblemRows))]
+    [NotifyPropertyChangedFor(nameof(NoProblemMatches))]
+    public partial IReadOnlyList<ProblemRowViewModel> Problems { get; private set; }
+
+    /// <summary><see langword="true"/> when the panel has rows to show.</summary>
+    public bool HasProblemRows => Problems.Count > 0;
+
+    /// <summary><see langword="true"/> when there are findings and the filter hides all of them.</summary>
+    public bool NoProblemMatches => HasIssues && Problems.Count == 0;
+
+    /// <summary>
+    /// The findings the panel shows, in the order it shows them and without group headers. F8 and
+    /// Shift+F8 step through these.
+    /// </summary>
+    public IReadOnlyList<ValidationIssueViewModel> VisibleIssues { get; private set; }
+
+    /// <summary>The ways to group the findings, for the choice in the panel.</summary>
+    public IReadOnlyList<ProblemGroupingOptionViewModel> GroupingChoices { get; }
+
+    /// <summary>The way the findings are grouped now.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Grouping))]
+    public partial ProblemGroupingOptionViewModel SelectedGrouping { get; set; }
+
+    /// <summary>The way the findings are grouped now.</summary>
+    public ProblemGrouping Grouping
+    {
+        get => SelectedGrouping.Grouping;
+        set => SelectedGrouping = GroupingChoices.First(c => c.Grouping == value);
+    }
+
+    /// <summary>Whether findings of severity error are listed.</summary>
+    [ObservableProperty]
+    public partial bool ShowErrors { get; set; } = true;
+
+    /// <summary>Whether findings of severity warning are listed.</summary>
+    [ObservableProperty]
+    public partial bool ShowWarnings { get; set; } = true;
+
+    /// <summary>Narrows the findings to those whose code, location or message contains this text, ignoring case.</summary>
+    [ObservableProperty]
+    public partial string ProblemFilterText { get; set; } = string.Empty;
+
+    /// <summary><see langword="true"/> when a severity is switched off or the filter text is not empty.</summary>
+    public bool IsProblemFilterActive => !ShowErrors || !ShowWarnings || !string.IsNullOrWhiteSpace(ProblemFilterText);
 
     /// <summary>
     /// The finding last chosen, by a click or by F8; <see langword="null"/> before one was and
-    /// after a new validation. Choosing one selects the object it belongs to, if it names one.
+    /// after a new validation. Choosing one selects the object it belongs to, if it names one, and
+    /// shows its line when the source is shown.
     /// </summary>
     [ObservableProperty]
     public partial ValidationIssueViewModel? SelectedIssue { get; set; }
@@ -216,7 +294,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <summary>Raised with a 1-based line number when the source pane should scroll that line into sight.</summary>
     public event EventHandler<int>? SourceRevealRequested;
 
-    /// <summary>"n errors, m warnings", or "No issues found."</summary>
+    /// <summary>"n errors, m warnings", or "No issues found."; "x of y shown" while a filter is active.</summary>
     [ObservableProperty]
     public partial string IssueSummary { get; set; }
 
@@ -236,22 +314,37 @@ public sealed partial class DocumentViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedRow));
     }
 
-    /// <summary>Runs the CiA 306 / CiA 311 model validation.</summary>
-    public void Validate()
+    /// <summary>
+    /// Runs the CiA 306 / CiA 311 model validation and, for an EDS or DCF, the raw-text validator,
+    /// and merges the findings into one list.
+    /// </summary>
+    public void Validate() => Validate(reloadSource: false);
+
+    private void Validate(bool reloadSource)
     {
         IReadOnlyList<ValidationIssue> issues = _documents.Validate(Document);
 
+        // The text is read and checked once; the panel and the source pane share the result.
+        _analysis = SourceAnalysis.Of(Document, _documents);
+
         SelectedIssue = null;
-        Issues.Clear();
-        foreach (ValidationIssue issue in issues.OrderBy(i => i.Severity).ThenBy(i => i.Path, StringComparer.Ordinal))
+        IReadOnlyList<ValidationIssueViewModel> merged = ProblemList.Merge(issues, _analysis);
+        foreach (ValidationIssueViewModel issue in merged)
         {
-            Issues.Add(new ValidationIssueViewModel(issue));
+            issue.Relocalize(_localizer);
         }
 
-        UpdateIssueSummary();
+        Issues = merged;
+        RebuildProblems();
 
-        // The source pane's markers come from the same moment; a pane never shown has none to update.
-        Source?.Revalidate();
+        if (reloadSource)
+        {
+            Source?.Load(Document, _analysis);
+        }
+        else
+        {
+            Source?.Mark(_analysis);
+        }
     }
 
     /// <summary>
@@ -312,25 +405,39 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     private void StepIssue(int step)
     {
-        if (Issues.Count == 0)
+        IReadOnlyList<ValidationIssueViewModel> shown = VisibleIssues;
+        if (shown.Count == 0)
         {
             return;
         }
 
-        int current = SelectedIssue is null ? -1 : Issues.IndexOf(SelectedIssue);
+        int current = SelectedIssue is null ? -1 : IndexOf(shown, SelectedIssue);
         int target = current < 0
-            ? (step > 0 ? 0 : Issues.Count - 1)
-            : (current + step + Issues.Count) % Issues.Count;
+            ? (step > 0 ? 0 : shown.Count - 1)
+            : (current + step + shown.Count) % shown.Count;
 
-        if (ReferenceEquals(SelectedIssue, Issues[target]))
+        if (ReferenceEquals(SelectedIssue, shown[target]))
         {
             // The only finding: the user may have selected something else since, so go there again.
-            GoToIssue(Issues[target]);
+            GoToIssue(shown[target]);
         }
         else
         {
-            SelectedIssue = Issues[target];
+            SelectedIssue = shown[target];
         }
+    }
+
+    private static int IndexOf(IReadOnlyList<ValidationIssueViewModel> list, ValidationIssueViewModel item)
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (ReferenceEquals(list[i], item))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>
@@ -339,14 +446,80 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     public void GoToSelectedIssue() => GoToIssue(SelectedIssue);
 
-    partial void OnSelectedIssueChanged(ValidationIssueViewModel? value) => GoToIssue(value);
+    partial void OnSelectedIssueChanged(ValidationIssueViewModel? value)
+    {
+        if (!_rebuildingProblems)
+        {
+            GoToIssue(value);
+        }
+    }
+
+    partial void OnSelectedGroupingChanged(ProblemGroupingOptionViewModel value) => RebuildProblems();
+
+    partial void OnShowErrorsChanged(bool value) => FilterChanged();
+
+    partial void OnShowWarningsChanged(bool value) => FilterChanged();
+
+    partial void OnProblemFilterTextChanged(string value) => FilterChanged();
+
+    private void FilterChanged()
+    {
+        OnPropertyChanged(nameof(IsProblemFilterActive));
+        RebuildProblems();
+    }
+
+    // The rows of the panel: the findings that pass the filter, grouped. The chosen finding stays
+    // chosen while it is still listed, and without a navigation: the user did not choose it again.
+    private void RebuildProblems()
+    {
+        ValidationIssueViewModel[] passing = [.. Issues.Where(i => ProblemList.Matches(i, ShowErrors, ShowWarnings, ProblemFilterText))];
+        Dictionary<ushort, string> names = _objects.ToDictionary(o => o.Index, o => o.Name);
+        IReadOnlyList<ProblemRowViewModel> rows = ProblemList.Arrange(passing, Grouping, _localizer, i => names.GetValueOrDefault(i));
+        ValidationIssueViewModel[] visible = [.. rows.OfType<ValidationIssueViewModel>()];
+        VisibleIssues = visible;
+
+        ValidationIssueViewModel? kept = SelectedIssue is { } chosen && IndexOf(visible, chosen) >= 0 ? chosen : null;
+        _rebuildingProblems = true;
+        try
+        {
+            Problems = rows;
+            SelectedIssue = kept;
+        }
+        finally
+        {
+            _rebuildingProblems = false;
+        }
+
+        // A list that gets new rows drops its selection; this makes it ask for the row again.
+        OnPropertyChanged(nameof(SelectedIssue));
+        UpdateIssueSummary();
+    }
 
     private void GoToIssue(ValidationIssueViewModel? issue)
     {
-        if (issue?.ObjectIndex is { } index)
+        if (issue is null)
+        {
+            return;
+        }
+
+        if (issue.ObjectIndex is { } index)
         {
             // A sub-object the document does not have (the finding may be about its absence) falls back to its object.
             _ = GoTo(index, issue.SubIndex) || (issue.SubIndex is not null && GoTo(index, null));
+        }
+
+        // The finding's own line, when the text is in sight; a finding of no object still shows where it is.
+        if (issue.Line is { } line && ShowSource && Source is { } source)
+        {
+            _applyingToSource = true;
+            try
+            {
+                source.RevealLine(line);
+            }
+            finally
+            {
+                _applyingToSource = false;
+            }
         }
     }
 
@@ -359,21 +532,18 @@ public sealed partial class DocumentViewModel : ObservableObject
         Document = saved;
         Sections = FileSectionBuilder.Build(saved, _localizer);
 
-        if (Source is { } source)
+        // What the pane shows is the file now, not the preview of it, and so are the lines of the findings.
+        _applyingToSource = true;
+        try
         {
-            // What the pane shows is the file now, not the preview of it.
-            _applyingToSource = true;
-            try
-            {
-                source.Load(saved);
-            }
-            finally
-            {
-                _applyingToSource = false;
-            }
-
-            ApplySelectionToSource(reveal: false);
+            Validate(reloadSource: true);
         }
+        finally
+        {
+            _applyingToSource = false;
+        }
+
+        ApplySelectionToSource(reveal: false);
     }
 
     /// <summary>Renders the translated parts again after the language changed.</summary>
@@ -402,7 +572,19 @@ public sealed partial class DocumentViewModel : ObservableObject
         Filter.Relocalize(_localizer);
         Source?.Relocalize();
         UpdateRowSummary();
-        UpdateIssueSummary();
+
+        foreach (ValidationIssueViewModel issue in Issues)
+        {
+            issue.Relocalize(_localizer);
+        }
+
+        foreach (ProblemGroupingOptionViewModel choice in GroupingChoices)
+        {
+            choice.Relocalize(_localizer);
+        }
+
+        // The headers of the groups are made again, in the new language.
+        RebuildProblems();
     }
 
     partial void OnSearchTextChanged(string value) => Refresh();
@@ -430,7 +612,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         if (Source is null)
         {
-            Source = new SourceViewModel(Document, _documents, _localizer);
+            Source = new SourceViewModel(Document, _documents, _localizer, _analysis);
             Source.PropertyChanged += OnSourcePropertyChanged;
             Source.RevealRequested += (_, line) => SourceRevealRequested?.Invoke(this, line);
         }
@@ -593,8 +775,11 @@ public sealed partial class DocumentViewModel : ObservableObject
     private void UpdateIssueSummary()
     {
         int errors = Issues.Count(i => i.IsError);
+        int warnings = Issues.Count - errors;
         IssueSummary = Issues.Count == 0
             ? _localizer["Issues_None"]
-            : _localizer.Format("Issues_Summary", errors, Issues.Count - errors);
+            : IsProblemFilterActive
+                ? _localizer.Format("Problems_SummaryFiltered", VisibleIssues.Count, Issues.Count, errors, warnings)
+                : _localizer.Format("Issues_Summary", errors, warnings);
     }
 }

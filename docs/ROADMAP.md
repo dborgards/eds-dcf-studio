@@ -68,7 +68,6 @@ The shell and navigation of the [target design](design/README.md) arrive here.
 - [x] Application shell from the design: document tabs, inspector, status bar
 - [x] Several documents open at once; recent files
 - [x] Reopen the last session: open files, the one in front and tree or table per file
-- [ ] Activity rail, once there is a second view to switch to
 - [x] Object table as an alternative to the tree: sortable columns, multi-column filter
 - [x] Filters: access type, PDO-mappable, object type, "has a configured value", area
 - [x] Every section of the file is visible: `FileInfo`, `DeviceInfo` (incl. baud rates and boot-up
@@ -94,6 +93,9 @@ already.
 The raw view takes its line findings from EdsDcfNet's `CanOpenIniValidator`, the line-aware pass
 behind `edsdcf-check`. XDD and XDC have no line information yet.
 
+M1 is complete apart from the activity rail, which moved to M2: it needs a second view to switch
+to, and the first one arrives with the validator.
+
 ## M2 — Validator
 
 *Goal: the fastest way to learn what is wrong with a device description — and what to do about it.*
@@ -101,7 +103,8 @@ behind `edsdcf-check`. XDD and XDC have no line information yet.
 Since the CiA EDS checker is no longer available as a stand-alone tool, this is the feature most
 likely to bring people to the application.
 
-- [ ] Problems panel: group by severity, rule or object; filter; jump to the object and to the line
+- [ ] Activity rail, once there is a second view to switch to (moved from M1)
+- [x] Problems panel: group by severity, rule or object; filter; jump to the object and to the line
 - [ ] Each finding explains itself: what the rule requires, the clause of CiA 306 / 311 / 301 it
       comes from, and what would fix it
 - [ ] Profile checks (CiA 401, 402, 408, …) as offered by EdsDcfNet's checker profiles

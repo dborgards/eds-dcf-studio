@@ -162,6 +162,45 @@
   <data name="Issues_Summary" xml:space="preserve">
     <value>{0} errores, {1} advertencias</value>
   </data>
+  <data name="Problems_Line" xml:space="preserve">
+    <value>Línea {0}</value>
+  </data>
+  <data name="Problems_Errors" xml:space="preserve">
+    <value>Errores</value>
+  </data>
+  <data name="Problems_Warnings" xml:space="preserve">
+    <value>Advertencias</value>
+  </data>
+  <data name="Problems_FilterPlaceholder" xml:space="preserve">
+    <value>Filtrar por código, ubicación o mensaje</value>
+  </data>
+  <data name="Problems_GroupBy" xml:space="preserve">
+    <value>Agrupar hallazgos por</value>
+  </data>
+  <data name="Problems_GroupNone" xml:space="preserve">
+    <value>Sin agrupar</value>
+  </data>
+  <data name="Problems_GroupSeverity" xml:space="preserve">
+    <value>Gravedad</value>
+  </data>
+  <data name="Problems_GroupRule" xml:space="preserve">
+    <value>Regla</value>
+  </data>
+  <data name="Problems_GroupObject" xml:space="preserve">
+    <value>Objeto</value>
+  </data>
+  <data name="Problems_NoRule" xml:space="preserve">
+    <value>Sin código de regla</value>
+  </data>
+  <data name="Problems_NoObject" xml:space="preserve">
+    <value>Sin objeto asociado</value>
+  </data>
+  <data name="Problems_SummaryFiltered" xml:space="preserve">
+    <value>{0} de {1} mostrados ({2} errores, {3} advertencias)</value>
+  </data>
+  <data name="Problems_NoMatch" xml:space="preserve">
+    <value>Ningún hallazgo coincide con el filtro.</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>Listo</value>
   </data>

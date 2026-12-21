@@ -324,8 +324,8 @@ public sealed class SourceViewTests
             document.Source.Lines.Where(l => l.IsError).Should().Contain(marked);
             document.Source.Lines[0].HasMarker.Should().BeFalse();
 
-            // The panel of model findings is a different list and is not touched.
-            document.Issues.Should().NotBeNull();
+            // The same findings are in the problems panel, with their line.
+            document.Issues.Should().Contain(i => i.IsFromSource && i.Line == line && i.IsError);
 
             // Validating again keeps the markers.
             document.Validate();

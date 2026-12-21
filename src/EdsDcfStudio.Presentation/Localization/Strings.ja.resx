@@ -162,6 +162,45 @@
   <data name="Issues_Summary" xml:space="preserve">
     <value>エラー {0} 件、警告 {1} 件</value>
   </data>
+  <data name="Problems_Line" xml:space="preserve">
+    <value>{0} 行目</value>
+  </data>
+  <data name="Problems_Errors" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="Problems_Warnings" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="Problems_FilterPlaceholder" xml:space="preserve">
+    <value>コード、場所、メッセージで絞り込み</value>
+  </data>
+  <data name="Problems_GroupBy" xml:space="preserve">
+    <value>検出事項のグループ化</value>
+  </data>
+  <data name="Problems_GroupNone" xml:space="preserve">
+    <value>グループ化しない</value>
+  </data>
+  <data name="Problems_GroupSeverity" xml:space="preserve">
+    <value>重大度</value>
+  </data>
+  <data name="Problems_GroupRule" xml:space="preserve">
+    <value>ルール</value>
+  </data>
+  <data name="Problems_GroupObject" xml:space="preserve">
+    <value>オブジェクト</value>
+  </data>
+  <data name="Problems_NoRule" xml:space="preserve">
+    <value>ルールコードなし</value>
+  </data>
+  <data name="Problems_NoObject" xml:space="preserve">
+    <value>オブジェクトに属さない</value>
+  </data>
+  <data name="Problems_SummaryFiltered" xml:space="preserve">
+    <value>{1} 件中 {0} 件を表示（エラー {2} 件、警告 {3} 件）</value>
+  </data>
+  <data name="Problems_NoMatch" xml:space="preserve">
+    <value>フィルターに一致する検出事項はありません。</value>
+  </data>
   <data name="Status_Ready" xml:space="preserve">
     <value>準備完了</value>
   </data>
