@@ -59,6 +59,7 @@ public sealed partial class FileRowViewModel : ObservableObject
     private readonly Func<ILocalizer, string> _label;
     private readonly Func<ILocalizer, string>? _value;
     private readonly Func<ILocalizer, IReadOnlyList<string>>? _chips;
+    private bool _hidesWhenEmpty;
 
     private FileRowViewModel(
         Func<ILocalizer, string> label,
@@ -92,6 +93,19 @@ public sealed partial class FileRowViewModel : ObservableObject
     /// <summary>A row with a translated label and a fixed value.</summary>
     public static FileRowViewModel Text(string labelKey, string value, bool isProtocolValue = false)
         => Text(labelKey, _ => value, isProtocolValue);
+
+    /// <summary>
+    /// A row with a translated label whose value is read whenever the row is rendered, and that
+    /// is hidden while the value is empty: a save can bring the value without the card being rebuilt.
+    /// </summary>
+    public static FileRowViewModel Optional(string labelKey, Func<string?> value, bool isProtocolValue = false)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        FileRowViewModel row = Text(labelKey, _ => value() ?? string.Empty, isProtocolValue);
+        row._hidesWhenEmpty = true;
+        row.IsVisible = !string.IsNullOrWhiteSpace(value());
+        return row;
+    }
 
     /// <summary>A row with a translated label whose value can be edited in place.</summary>
     public static FileRowViewModel Edit(string labelKey, FileFieldViewModel field, bool isProtocolValue = false)
@@ -131,6 +145,10 @@ public sealed partial class FileRowViewModel : ObservableObject
     /// <summary><see langword="true"/> when the row shows <see cref="Value"/>.</summary>
     public bool HasValue => _value is not null;
 
+    /// <summary><see langword="false"/> for a row that has nothing to show at the moment.</summary>
+    [ObservableProperty]
+    public partial bool IsVisible { get; private set; } = true;
+
     /// <summary>The editor of the value, or <see langword="null"/> for a row that is only shown.</summary>
     public FileFieldViewModel? Field { get; private set; }
 
@@ -150,6 +168,10 @@ public sealed partial class FileRowViewModel : ObservableObject
         else
         {
             Value = _value!(localizer);
+            if (_hidesWhenEmpty)
+            {
+                IsVisible = !string.IsNullOrWhiteSpace(Value);
+            }
         }
     }
 }

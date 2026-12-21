@@ -638,7 +638,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FileRowViewModel">
-                            <Grid ColumnSpacing="20">
+                            <Grid ColumnSpacing="20" IsVisible="{Binding IsVisible}">
                               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                               <TextBlock Classes="label" Classes.mono="{Binding IsKeyword}" Text="{Binding Label}" />
                               <SelectableTextBlock Grid.Column="1" Classes="value" Classes.mono="{Binding IsProtocolValue}"

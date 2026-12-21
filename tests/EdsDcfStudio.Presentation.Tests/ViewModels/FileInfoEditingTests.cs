@@ -288,7 +288,7 @@ public sealed class FileInfoEditingTests : IDisposable
     }
 
     [Fact]
-    public async Task A_row_that_the_save_brings_appears_when_the_open_box_closes()
+    public async Task A_row_that_the_save_brings_shows_although_a_box_is_open()
     {
         string path = _files.Copy("sample-device.eds");
         string[] lines = await File.ReadAllLinesAsync(path, TestContext.Current.CancellationToken);
@@ -297,6 +297,7 @@ public sealed class FileInfoEditingTests : IDisposable
         var documents = new ScriptedDocuments { BeforeSave = (_, _) => gate.Task };
         var harness = new Harness(documents: documents);
         await harness.Main.OpenFileAsync(path);
+        Row(harness, "Modified").IsVisible.Should().BeFalse();
         Type(harness, "Description", "Saved").Commit();
 
         Task saving = harness.Main.SaveCommand.ExecuteAsync(null);
@@ -304,9 +305,8 @@ public sealed class FileInfoEditingTests : IDisposable
         gate.SetResult();
         await saving;
 
-        harness.Document.Sections.Single(s => s.Id == "File").Rows.Should().NotContain(r => r.Label == "Modified");
-        field.Cancel();
-
+        field.IsEditing.Should().BeTrue();
+        Row(harness, "Modified").IsVisible.Should().BeTrue();
         Row(harness, "Modified").Value.Should().NotBeEmpty();
     }
 

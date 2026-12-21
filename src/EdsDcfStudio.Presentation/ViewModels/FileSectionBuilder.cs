@@ -39,7 +39,7 @@ internal static class FileSectionBuilder
 
     private static void Add(List<FileSectionViewModel> sections, string id, string titleKey, string keyword, List<FileRowViewModel> rows, ILocalizer localizer)
     {
-        if (rows.Count > 0)
+        if (rows.Exists(r => r.IsVisible))
         {
             sections.Add(new FileSectionViewModel(id, l => l[titleKey], keyword, rows, localizer));
         }
@@ -50,7 +50,7 @@ internal static class FileSectionBuilder
     private static List<FileRowViewModel> FileRows(EdsFileInfo info, FileFields fields)
     {
         List<FileRowViewModel> rows = [];
-        Live(rows, "File_Name", () => info.FileName);
+        Maintained(rows, "File_Name", () => info.FileName);
         Editable(rows, "File_Version", fields, FileField.Version, () => info.FileVersionText ?? info.FileVersion.ToString(CultureInfo.InvariantCulture), true);
         Editable(rows, "File_Revision", fields, FileField.Revision, () => info.FileRevision.ToString(CultureInfo.InvariantCulture), true);
         Live(rows, "File_EdsVersion", () => info.EdsVersion, true);
@@ -58,7 +58,7 @@ internal static class FileSectionBuilder
         Editable(rows, "File_CreatedBy", fields, FileField.CreatedBy, () => info.CreatedBy);
         Live(rows, "File_Created", () => When(info.CreationDate, info.CreationTime), true);
         Editable(rows, "File_ModifiedBy", fields, FileField.ModifiedBy, () => info.ModifiedBy);
-        Live(rows, "File_Modified", () => When(info.ModificationDate, info.ModificationTime), true);
+        Maintained(rows, "File_Modified", () => When(info.ModificationDate, info.ModificationTime), true);
         Editable(rows, "File_LastEds", fields, FileField.LastEds, () => info.LastEds);
         return rows;
     }
@@ -83,6 +83,11 @@ internal static class FileSectionBuilder
             rows.Add(FileRowViewModel.Text(key, _ => value() ?? string.Empty, isProtocolValue));
         }
     }
+
+    // What a save writes by itself: the row is there from the start and hidden while it is empty,
+    // so that it can show without the card being rebuilt under an open text box.
+    private static void Maintained(List<FileRowViewModel> rows, string key, Func<string?> value, bool isProtocolValue = false)
+        => rows.Add(FileRowViewModel.Optional(key, value, isProtocolValue));
 
     private static List<FileRowViewModel> DeviceRows(DeviceInfo info)
     {

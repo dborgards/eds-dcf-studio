@@ -35,10 +35,6 @@ public sealed partial class DocumentViewModel : ObservableObject
     // The editors of [FileInfo]; the cards that show them are built from these.
     private readonly FileFields _fileFields;
 
-    // The cards were kept through a save because a text box of theirs was open; they are built
-    // anew when it closes.
-    private bool _sectionsOutdated;
-
     // Set while the problems panel gets new rows: the list drops its selection then, which is not a choice.
     private bool _rebuildingProblems;
 
@@ -117,7 +113,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         _fileFields = new FileFields(() => Document.FileInfo, document.Configuration is not null, History, localizer)
         {
             CommitOtherEditing = CommitEditing,
-            EditingChanged = OnFileEditingChanged,
+            EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
         };
         _objects = [.. document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).Select(o => new ObjectEntryViewModel(o, context))];
         _entries = [.. _objects.SelectMany(o => o.Children.OfType<ObjectEntryViewModel>().Prepend(o))];
@@ -291,21 +287,6 @@ public sealed partial class DocumentViewModel : ObservableObject
         if (e.Kind != EditKind.Do && e.Command.Entry is { } entry)
         {
             GoTo(entry);
-        }
-    }
-
-    private void RebuildSections()
-    {
-        _sectionsOutdated = false;
-        Sections = FileSectionBuilder.Build(Document, _fileFields, _localizer);
-    }
-
-    private void OnFileEditingChanged()
-    {
-        OnPropertyChanged(nameof(IsEditingValue));
-        if (_sectionsOutdated && !_fileFields.IsEditing)
-        {
-            RebuildSections();
         }
     }
 
@@ -1035,19 +1016,17 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         _fileFields.Reload();
 
-        // A save changes what the file says about itself, and with it which rows there are. While a
-        // text box of the cards is open (typed into while the file was written) they stay, with
-        // their new values: replacing them would take the box away.
+        // A save changes what the file says about itself. While a text box of the cards is open
+        // (typed into while the file was written) the cards stay and show their new values:
+        // replacing them would take the box away. The rows of [FileInfo] that a save can bring are
+        // there from the start, hidden while they are empty.
         if (_fileFields.IsEditing)
         {
-            // A row the save brought (a file name, a modification date the file did not have)
-            // appears when the box closes.
-            _sectionsOutdated = true;
             RefreshSections();
         }
         else
         {
-            RebuildSections();
+            Sections = FileSectionBuilder.Build(saved, _fileFields, _localizer);
         }
 
         // What the pane shows is the file now, not the preview of it, and so are the lines of the findings.
