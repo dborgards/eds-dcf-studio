@@ -217,6 +217,74 @@ public sealed class SaveOpenedDocumentTests : IDisposable
     }
 
     [Fact]
+    public async Task A_link_whose_file_is_gone_stays_a_link_and_the_file_is_written_again()
+    {
+        string target = Copy(RoundTripCorpus.All.First(f => f.Format.IsIni()).Name);
+        byte[] before = await File.ReadAllBytesAsync(target, TestContext.Current.CancellationToken);
+        string links = Directory.CreateDirectory(Path.Join(_directory, "links")).FullName;
+        string link = Path.Join(links, "link" + Path.GetExtension(target));
+        try
+        {
+            File.CreateSymbolicLink(link, target);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Assert.Skip("This account cannot create symbolic links: " + ex.Message);
+        }
+
+        DeviceDocument opened = await _service.OpenAsync(link, TestContext.Current.CancellationToken);
+        File.Delete(target);
+
+        await _service.SaveAsync(opened, link, TestContext.Current.CancellationToken);
+
+        new FileInfo(link).LinkTarget.Should().Be(target);
+        (await File.ReadAllBytesAsync(target, TestContext.Current.CancellationToken)).Should().Equal(before);
+    }
+
+    [Fact]
+    public async Task A_write_protected_file_is_not_replaced()
+    {
+        string path = Copy(RoundTripCorpus.All.First(f => f.Format.IsIni()).Name);
+        byte[] before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        opened.ObjectDictionary.Objects[0x1000].ParameterName = NewName;
+        File.SetAttributes(path, File.GetAttributes(path) | FileAttributes.ReadOnly);
+        try
+        {
+            Func<Task> save = () => _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+
+            (await save.Should().ThrowAsync<DeviceDocumentException>()).Which.Error.Should().Be(DeviceDocumentError.Unwritable);
+            (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(before);
+            Directory.GetFiles(_directory).Should().HaveCount(1, "neither a backup nor a temporary file is left");
+        }
+        finally
+        {
+            File.SetAttributes(path, File.GetAttributes(path) & ~FileAttributes.ReadOnly);
+        }
+    }
+
+    [Fact]
+    public async Task Latin1_text_that_would_also_be_valid_utf8_is_kept_as_it_was_written()
+    {
+        // "Ã©" in ISO-8859-1 is the byte pair that UTF-8 reads as "é". Once it is the only
+        // non-ASCII text in the file, detecting the encoding again would decide for UTF-8.
+        string path = Path.Join(_directory, "latin1.eds");
+        string ascii = Encoding.ASCII.GetString(File.ReadAllBytes(RoundTripCorpus.Get("crlf.eds").Path));
+        string name = CanOpenFile.Eds.ReadString(ascii).ObjectDictionary.Objects[0x1000].ParameterName;
+        int at = ascii.IndexOf("ParameterName=" + name, ascii.IndexOf("[1000]", StringComparison.Ordinal), StringComparison.Ordinal);
+        string latin1 = ascii[..at] + "ParameterName=Gr\u00F6\u00DFe" + ascii[(at + "ParameterName=".Length + name.Length)..];
+        await File.WriteAllBytesAsync(path, Encoding.Latin1.GetBytes(latin1), TestContext.Current.CancellationToken);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        opened.ObjectDictionary.Objects[0x1000].ParameterName = "\u00C3\u00A9";
+
+        DeviceDocument saved = await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+
+        saved.SourceText.Should().Contain("ParameterName=\u00C3\u00A9");
+        saved.SourceEncoding!.Encoding.WebName.Should().Be("iso-8859-1");
+        (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(Encoding.Latin1.GetBytes(saved.SourceText!));
+    }
+
+    [Fact]
     public async Task A_new_eds_is_written_with_crlf_and_without_a_byte_order_mark()
     {
         DeviceDocument created = _service.CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia301"), new NewDeviceOptions("Vendor", "Größe"));

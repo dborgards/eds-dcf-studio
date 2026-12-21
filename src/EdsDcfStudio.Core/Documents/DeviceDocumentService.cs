@@ -197,12 +197,11 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
         }
 
-        // What is on disk now. The remembered encoding stays: it is what the bytes were written with.
-        DecodedSource? written = await TryReadBackAsync(filePath, isXml: false, cancellationToken).ConfigureAwait(false);
-        string text = written?.Text ?? newText;
+        // The file holds exactly this text in exactly this encoding. It is not read back: detecting
+        // the encoding again could decide differently (Latin-1 bytes that happen to be valid UTF-8).
         return document.DataSheet is { } sheet
-            ? DeviceDocument.ForDataSheet(filePath, document.Format, sheet, text, encoding)
-            : DeviceDocument.ForConfiguration(filePath, document.Format, document.Configuration!, text, encoding);
+            ? DeviceDocument.ForDataSheet(filePath, document.Format, sheet, newText, encoding)
+            : DeviceDocument.ForConfiguration(filePath, document.Format, document.Configuration!, newText, encoding);
     }
 
     private static bool IsSameFile(string a, string b)
@@ -231,7 +230,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     private static async Task ReplaceFileAsync(string targetPath, Func<string, CancellationToken, Task> writeTemporary, CancellationToken cancellationToken)
     {
         string fullPath = Path.GetFullPath(targetPath);
-        if (File.Exists(fullPath) && File.ResolveLinkTarget(fullPath, returnFinalTarget: true) is { } linked)
+        if (new FileInfo(fullPath).LinkTarget is not null && File.ResolveLinkTarget(fullPath, returnFinalTarget: true) is { } linked)
         {
             // A link stays a link: the file it points to is replaced, and the backup lies beside that file.
             fullPath = linked.FullName;
@@ -249,6 +248,12 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                 if (await HaveSameBytesAsync(temporaryPath, fullPath, cancellationToken).ConfigureAwait(false))
                 {
                     return;
+                }
+
+                if (File.GetAttributes(fullPath).HasFlag(FileAttributes.ReadOnly))
+                {
+                    // Replacing needs write access to the folder only; a write-protected file stays as it is.
+                    throw new UnauthorizedAccessException($"'{fullPath}' is read-only.");
                 }
 
                 if (!OperatingSystem.IsWindows())
