@@ -33,6 +33,20 @@ asks for one problems panel — grouped, filtered, and linked to objects and to 
    headers; stepping works on it. The summary and the group headers keep their recipes
    (`Func<ILocalizer, string>`) and are rendered again when the language changes.
 
+6. **Profile findings and reader diagnostics join the raw findings (amendment, M2 block 4).**
+   `ValidateSource` takes `SourceValidationOptions` (check the device profile; include the reader's
+   diagnostics), both on by default in the application and switched in its settings. The base rules
+   keep only findings with a line, because the model validation reports the same facts without one.
+   Findings of the profile rules (`PRFnnn`) and the reader's diagnostics (`INVALID_NODE_ID`,
+   `INI_…`, `LIB001`, `LIB002`) have no counterpart in the model validation, so they are kept with
+   or without a line. The exception is `PRF004` for a profile the library has no rules for ("no
+   implemented rule set" — also for profile 0): it says nothing about the file, and the panel's
+   profile chip conveys it. For a profile it does check, `PRF004` names what could not be checked
+   in this file, and stays. `FindingOrigins`
+   tells the origin from the code (`Model`, `Text`, `Profile`, `Reader`); the finding card shows it.
+   A reader diagnostic and a base rule may name the same defect under different codes
+   (`INI003` and `INI_DUPLICATE_KEY`); by the rule in 1 both stay.
+
 ## Alternatives considered
 
 | Option | Why not |

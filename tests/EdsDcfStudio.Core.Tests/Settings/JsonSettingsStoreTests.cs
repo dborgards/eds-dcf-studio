@@ -149,4 +149,34 @@ public sealed class JsonSettingsStoreTests : IDisposable
             Session = new SessionState { Documents = [new SessionDocument { FilePath = "/devices/valve.eds" }], ActiveFile = "/devices/node5.dcf" },
         });
     }
+
+    [Theory]
+    [InlineData("""{ "language": "de" }""")]
+    [InlineData("""{ "language": "de", "theme": "Dark", "recentFiles": ["/a.eds"] }""")]
+    [InlineData("{}")]
+    public void Settings_from_before_the_validation_options_load_with_both_on(string json)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, json);
+
+        AppSettings settings = new JsonSettingsStore(FilePath).Load();
+
+        settings.CheckDeviceProfile.Should().BeTrue();
+        settings.ShowReaderDiagnostics.Should().BeTrue();
+    }
+
+    [Fact]
+    public void The_validation_options_are_saved_and_loaded_again()
+    {
+        var store = new JsonSettingsStore(FilePath);
+        var settings = new AppSettings { CheckDeviceProfile = false, ShowReaderDiagnostics = true };
+
+        store.Save(settings);
+
+        AppSettings loaded = new JsonSettingsStore(FilePath).Load();
+        loaded.Should().Be(settings);
+        loaded.CheckDeviceProfile.Should().BeFalse();
+        loaded.ShowReaderDiagnostics.Should().BeTrue();
+        loaded.Should().NotBe(settings with { ShowReaderDiagnostics = false });
+    }
 }

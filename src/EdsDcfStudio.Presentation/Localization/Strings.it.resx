@@ -546,4 +546,52 @@
   <data name="Palette_HideSource" xml:space="preserve">
     <value>Nascondi sorgente</value>
   </data>
+  <data name="Problems_ValidationOptions" xml:space="preserve">
+    <value>Opzioni di convalida</value>
+  </data>
+  <data name="Problems_OptionsHeader" xml:space="preserve">
+    <value>Convalida</value>
+  </data>
+  <data name="Problems_CheckProfile" xml:space="preserve">
+    <value>Verifica il profilo del dispositivo</value>
+  </data>
+  <data name="Problems_ReaderDiagnostics" xml:space="preserve">
+    <value>Mostra ciò che il lettore ha tollerato</value>
+  </data>
+  <data name="Problems_ProfileChecked" xml:space="preserve">
+    <value>Verificato rispetto al profilo del dispositivo CiA {0}</value>
+  </data>
+  <data name="Problems_ProfileNotChecked" xml:space="preserve">
+    <value>Il profilo del dispositivo CiA {0} non viene verificato: EdsDcfNet non ha ancora regole per esso</value>
+  </data>
+  <data name="Finding_Source" xml:space="preserve">
+    <value>Origine</value>
+  </data>
+  <data name="Finding_Origin_Model" xml:space="preserve">
+    <value>Modello</value>
+  </data>
+  <data name="Finding_Origin_Text" xml:space="preserve">
+    <value>Testo del file</value>
+  </data>
+  <data name="Finding_Origin_Reader" xml:space="preserve">
+    <value>Lettore</value>
+  </data>
+  <data name="Finding_Origin_Profile" xml:space="preserve">
+    <value>Profilo del dispositivo CiA {0}</value>
+  </data>
+  <data name="Finding_Origin_ProfileUnknown" xml:space="preserve">
+    <value>Profilo del dispositivo</value>
+  </data>
+  <data name="Palette_ProfileCheckOn" xml:space="preserve">
+    <value>Verifica il profilo del dispositivo</value>
+  </data>
+  <data name="Palette_ProfileCheckOff" xml:space="preserve">
+    <value>Non verificare il profilo del dispositivo</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOn" xml:space="preserve">
+    <value>Mostra ciò che il lettore ha tollerato</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOff" xml:space="preserve">
+    <value>Nascondi ciò che il lettore ha tollerato</value>
+  </data>
 </root>

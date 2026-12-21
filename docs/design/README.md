@@ -232,7 +232,13 @@ box that narrows the list by rule code, location or message, ignoring case, and 
 grouping — none, severity, rule or object. While a filter is active the summary says how many
 findings are shown of how many there are. One list holds the findings of the model validation and
 those of the raw-text validator (EDS and DCF); where both report the same rule at the same object,
-the one with the line is kept. Each row shows a severity mark, the rule code in the monospaced face
+the one with the line is kept. The raw-text validator also checks the device profile the file declares
+(CiA 401, CiA 408) and lists what the reader tolerated in the file's text (a node-ID it replaced, a
+duplicate key it ignored); both are options, on by default, offered in a flyout behind the options
+button at the right of the panel's header and in the command palette, and stored with the settings.
+The header names the profile the file declares in a small chip ("CiA 401") while profile checking is
+on; for a profile EdsDcfNet has no rules for (CiA 410, say) the chip is muted and its tooltip says so. A
+change of an option validates the open documents again. Each row shows a severity mark, the rule code in the monospaced face
 (when the rule has one), the location — the object's address such as `0x1018:01`, else the path or
 `[Section] key` — the line number when there is one, and the message. Without grouping the list is
 flat, errors first, then by location; a group has a header with its name and count, and the
@@ -250,8 +256,9 @@ requirement (the clause of CiA 306 / 311 / 301 the rule comes from, when the cat
 the location with the line, and the value the raw text quotes. A button shows the finding in the
 source (it turns the source on and brings the line into sight; it is absent for a finding without a
 line, as in XDD and XDC), another copies the finding as text, and a link opens the rule's help page
-when the rule has one. A finding of the model without a rule code shows only message, location and
-line. The card closes with its close button or when the findings are validated again; choosing
+when the rule has one. The card also says where the finding comes from — the model, the file's text, the reader, or the
+device profile with its number. A finding of the model without a rule code shows only message,
+location and line. The card closes with its close button or when the findings are validated again; choosing
 another object does not close it. Rule titles and references are EdsDcfNet's English text and are
 not translated ([ADR 0004](../decisions/0004-localization.md)); hovering a rule code in the
 problems panel shows the title, and a group by rule names the rule after its code. What would fix a

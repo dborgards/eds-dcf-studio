@@ -546,4 +546,52 @@
   <data name="Palette_HideSource" xml:space="preserve">
     <value>Quelltext ausblenden</value>
   </data>
+  <data name="Problems_ValidationOptions" xml:space="preserve">
+    <value>Validierungsoptionen</value>
+  </data>
+  <data name="Problems_OptionsHeader" xml:space="preserve">
+    <value>Validierung</value>
+  </data>
+  <data name="Problems_CheckProfile" xml:space="preserve">
+    <value>Geräteprofil prüfen</value>
+  </data>
+  <data name="Problems_ReaderDiagnostics" xml:space="preserve">
+    <value>Anzeigen, was der Leser toleriert hat</value>
+  </data>
+  <data name="Problems_ProfileChecked" xml:space="preserve">
+    <value>Gegen das Geräteprofil CiA {0} geprüft</value>
+  </data>
+  <data name="Problems_ProfileNotChecked" xml:space="preserve">
+    <value>Das Geräteprofil CiA {0} wird nicht geprüft: EdsDcfNet hat dafür noch keine Regeln</value>
+  </data>
+  <data name="Finding_Source" xml:space="preserve">
+    <value>Quelle</value>
+  </data>
+  <data name="Finding_Origin_Model" xml:space="preserve">
+    <value>Modell</value>
+  </data>
+  <data name="Finding_Origin_Text" xml:space="preserve">
+    <value>Dateitext</value>
+  </data>
+  <data name="Finding_Origin_Reader" xml:space="preserve">
+    <value>Leser</value>
+  </data>
+  <data name="Finding_Origin_Profile" xml:space="preserve">
+    <value>Geräteprofil CiA {0}</value>
+  </data>
+  <data name="Finding_Origin_ProfileUnknown" xml:space="preserve">
+    <value>Geräteprofil</value>
+  </data>
+  <data name="Palette_ProfileCheckOn" xml:space="preserve">
+    <value>Geräteprofil prüfen</value>
+  </data>
+  <data name="Palette_ProfileCheckOff" xml:space="preserve">
+    <value>Geräteprofil nicht prüfen</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOn" xml:space="preserve">
+    <value>Anzeigen, was der Leser toleriert hat</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOff" xml:space="preserve">
+    <value>Ausblenden, was der Leser toleriert hat</value>
+  </data>
 </root>

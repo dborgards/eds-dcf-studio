@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -206,6 +207,13 @@ public sealed partial class SourceViewModel : ObservableObject
         RevealRequested?.Invoke(this, line);
     }
 
+    /// <summary>
+    /// What the validation reports beyond its base rules when this view model has to analyse the
+    /// text itself (<see cref="Revalidate"/>, <see cref="Load(DeviceDocument)"/>); <see langword="null"/>
+    /// means the base rules only. A view model given an analysis shows what that analysis found.
+    /// </summary>
+    public SourceValidationOptions? ValidationOptions { get; set; }
+
     /// <summary>Removes the section mark.</summary>
     public void ClearHighlight() => SetHighlight(0, 0);
 
@@ -214,7 +222,7 @@ public sealed partial class SourceViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        Load(document, SourceAnalysis.Of(document, _documents));
+        Load(document, SourceAnalysis.Of(document, _documents, ValidationOptions));
     }
 
     /// <summary>Shows the text of <paramref name="document"/> as <paramref name="analysis"/> found it.</summary>
@@ -248,7 +256,7 @@ public sealed partial class SourceViewModel : ObservableObject
     }
 
     /// <summary>Asks the validator again and moves the markers accordingly.</summary>
-    public void Revalidate() => Mark(SourceAnalysis.Of(_document, _documents));
+    public void Revalidate() => Mark(SourceAnalysis.Of(_document, _documents, ValidationOptions));
 
     /// <summary>Moves the markers to the findings of <paramref name="analysis"/>, which must describe the text shown.</summary>
     public void Mark(SourceAnalysis analysis)

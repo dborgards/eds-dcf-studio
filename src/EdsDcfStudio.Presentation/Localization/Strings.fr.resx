@@ -546,4 +546,52 @@
   <data name="Palette_HideSource" xml:space="preserve">
     <value>Masquer la source</value>
   </data>
+  <data name="Problems_ValidationOptions" xml:space="preserve">
+    <value>Options de validation</value>
+  </data>
+  <data name="Problems_OptionsHeader" xml:space="preserve">
+    <value>Validation</value>
+  </data>
+  <data name="Problems_CheckProfile" xml:space="preserve">
+    <value>Vérifier le profil d'appareil</value>
+  </data>
+  <data name="Problems_ReaderDiagnostics" xml:space="preserve">
+    <value>Afficher ce que le lecteur a toléré</value>
+  </data>
+  <data name="Problems_ProfileChecked" xml:space="preserve">
+    <value>Vérifié selon le profil d'appareil CiA {0}</value>
+  </data>
+  <data name="Problems_ProfileNotChecked" xml:space="preserve">
+    <value>Le profil d'appareil CiA {0} n'est pas vérifié : EdsDcfNet n'a pas encore de règles pour lui</value>
+  </data>
+  <data name="Finding_Source" xml:space="preserve">
+    <value>Origine</value>
+  </data>
+  <data name="Finding_Origin_Model" xml:space="preserve">
+    <value>Modèle</value>
+  </data>
+  <data name="Finding_Origin_Text" xml:space="preserve">
+    <value>Texte du fichier</value>
+  </data>
+  <data name="Finding_Origin_Reader" xml:space="preserve">
+    <value>Lecteur</value>
+  </data>
+  <data name="Finding_Origin_Profile" xml:space="preserve">
+    <value>Profil d'appareil CiA {0}</value>
+  </data>
+  <data name="Finding_Origin_ProfileUnknown" xml:space="preserve">
+    <value>Profil d'appareil</value>
+  </data>
+  <data name="Palette_ProfileCheckOn" xml:space="preserve">
+    <value>Vérifier le profil d'appareil</value>
+  </data>
+  <data name="Palette_ProfileCheckOff" xml:space="preserve">
+    <value>Ne pas vérifier le profil d'appareil</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOn" xml:space="preserve">
+    <value>Afficher ce que le lecteur a toléré</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOff" xml:space="preserve">
+    <value>Masquer ce que le lecteur a toléré</value>
+  </data>
 </root>

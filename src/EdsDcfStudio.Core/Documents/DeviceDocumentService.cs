@@ -6,6 +6,7 @@ using EdsDcfNet.Exceptions;
 using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Templates;
+using EdsDcfStudio.Core.Validation;
 
 namespace EdsDcfStudio.Core.Documents;
 
@@ -162,7 +163,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     }
 
     /// <inheritdoc />
-    public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText)
+    public IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(sourceText);
@@ -173,9 +174,18 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         }
 
         CanOpenIniFormat format = document.Format == DeviceDescriptionFormat.Dcf ? CanOpenIniFormat.Dcf : CanOpenIniFormat.Eds;
+        options ??= SourceValidationOptions.BaseRules;
+        var validatorOptions = new CanOpenIniValidationOptions
+        {
+            IncludeProfileValidation = options.CheckProfile,
+            IncludeReaderDiagnostics = options.IncludeReaderDiagnostics,
+        };
+        // From the text, not from the model: the text is what the library checks.
+        bool profileHasRules = DeviceProfiles.GetDeviceProfile(sourceText) is { } profile && DeviceProfiles.IsChecked(profile);
         try
         {
-            return [.. CanOpenIniValidator.ValidateString(sourceText, format, document.FileName).Where(i => i.Line is > 0)];
+            return [.. CanOpenIniValidator.ValidateString(sourceText, format, document.FileName, validatorOptions, CancellationToken.None)
+                .Where(i => IsWorthShowing(i, profileHasRules))];
         }
 #pragma warning disable CA1031 // A finding that cannot be computed must never take the source view down with it.
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -184,6 +194,18 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             return [];
         }
     }
+
+    // The base rules report facts the model validation reports as well (a missing mandatory
+    // object), and the panel would show them twice; only those with a line are kept, because the
+    // line is what the model's finding lacks. Profile findings and reader diagnostics have no
+    // counterpart in the model validation, so they stay with or without a line. The exception is
+    // PRF004 for a profile the library has no rules for (profile 0 is the common case): "no
+    // implemented rule set" says nothing about the file, and the panel's profile chip tells the
+    // same without counting as a warning. For a profile it does check, PRF004 names what could
+    // not be checked in this file (an unknown control mode of a CiA 408 device), and stays.
+    internal static bool IsWorthShowing(IniValidationIssue issue, bool profileHasRules)
+        => (profileHasRules || !string.Equals(issue.Code, "PRF004", StringComparison.OrdinalIgnoreCase))
+            && (issue.Line is > 0 || FindingOrigins.OfRaw(issue.Code) is FindingOrigin.Profile or FindingOrigin.Reader);
 
     // Beyond the library's defaults: what CiA 306 makes mandatory must be there. That is the
     // objects 1000h, 1001h and 1018h, a name for every object, a data type for every VAR, the

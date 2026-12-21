@@ -37,6 +37,8 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
         Message = issue.Message;
         Code = issue.Code;
         Rule = RuleCatalog.Find(issue.Code);
+        Origin = FindingOrigin.Model;
+        OriginText = string.Empty;
         if (ObjectPath.TryParse(issue.Path, out ushort index, out byte? subIndex))
         {
             ObjectIndex = index;
@@ -54,9 +56,14 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
     /// <summary>Creates the view model of a finding of the raw-text validator.</summary>
     /// <param name="issue">The finding.</param>
     /// <param name="map">The text's map, to find the object the line belongs to; <see langword="null"/> when the text is not linked.</param>
-    public ValidationIssueViewModel(IniValidationIssue issue, SourceMap? map)
+    /// <param name="profile">The device profile the document declares; named on the card for a finding of the profile rules.</param>
+    public ValidationIssueViewModel(IniValidationIssue issue, SourceMap? map, ushort? profile = null)
     {
         ArgumentNullException.ThrowIfNull(issue);
+
+        _profile = profile;
+        Origin = FindingOrigins.OfRaw(issue.Code);
+        OriginText = string.Empty;
 
         IsError = issue.Severity == IniValidationSeverity.Error;
         Message = issue.Message;
@@ -81,6 +88,18 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
         Location = Address ?? (key.Length == 0 ? where : $"{where} {key}".TrimStart());
         LineText = string.Empty;
     }
+
+    private readonly ushort? _profile;
+
+    /// <summary>Which pass of the validation found the finding.</summary>
+    public FindingOrigin Origin { get; }
+
+    /// <summary>
+    /// Where the finding comes from, in words: "Model", "File text", "Reader" or "Device profile CiA 401".
+    /// Rendered again when the language changes.
+    /// </summary>
+    [ObservableProperty]
+    public partial string OriginText { get; private set; }
 
     /// <summary>The index of the object the finding belongs to; <see langword="null"/> when it names none.</summary>
     public ushort? ObjectIndex { get; }
@@ -184,7 +203,17 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
             : string.Create(CultureInfo.InvariantCulture, $"0x{index:X4}");
 
     internal void Relocalize(ILocalizer localizer)
-        => LineText = Line is { } line ? localizer.Format("Problems_Line", line) : string.Empty;
+    {
+        LineText = Line is { } line ? localizer.Format("Problems_Line", line) : string.Empty;
+        OriginText = Origin switch
+        {
+            FindingOrigin.Profile when _profile is { } profile => localizer.Format("Finding_Origin_Profile", profile),
+            FindingOrigin.Profile => localizer["Finding_Origin_ProfileUnknown"],
+            FindingOrigin.Reader => localizer["Finding_Origin_Reader"],
+            FindingOrigin.Text => localizer["Finding_Origin_Text"],
+            _ => localizer["Finding_Origin_Model"],
+        };
+    }
 
     private static string FormatPath(ushort index, byte? subIndex)
         => subIndex is { } sub

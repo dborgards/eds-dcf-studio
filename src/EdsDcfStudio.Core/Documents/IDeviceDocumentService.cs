@@ -1,5 +1,6 @@
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Templates;
+using EdsDcfStudio.Core.Validation;
 
 namespace EdsDcfStudio.Core.Documents;
 
@@ -46,10 +47,13 @@ public interface IDeviceDocumentService
     string? GetSourceText(DeviceDocument document);
 
     /// <summary>
-    /// Checks the raw EDS or DCF text with <c>CanOpenIniValidator</c> and returns the findings
-    /// that name a line. Other formats, and text the validator cannot check, yield none.
+    /// Checks the raw EDS or DCF text with <c>CanOpenIniValidator</c>. The base rules yield the
+    /// findings that name a line (the model validation reports the others); profile findings and
+    /// reader diagnostics are kept with or without a line. Other formats, and text the validator
+    /// cannot check, yield none.
     /// </summary>
     /// <param name="document">The document the text belongs to; decides the INI dialect.</param>
     /// <param name="sourceText">The text, as returned by <see cref="GetSourceText"/>.</param>
-    IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText);
+    /// <param name="options">What to report beyond the base rules; <see langword="null"/> means the base rules only.</param>
+    IReadOnlyList<IniValidationIssue> ValidateSource(DeviceDocument document, string sourceText, SourceValidationOptions? options = null);
 }

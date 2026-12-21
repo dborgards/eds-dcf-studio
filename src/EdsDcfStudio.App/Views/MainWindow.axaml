@@ -605,12 +605,34 @@
       <!-- Problems: the findings of the model and of the raw text, filtered and grouped -->
         <Border Grid.Row="1" Classes="panel findings" Classes.table="{Binding IsTableView}" BorderThickness="0,1,0,0">
           <DockPanel MaxHeight="260">
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="18,10,16,8">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="10" Margin="18,10,16,8">
               <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Validate}"
                             TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
-              <TextBlock Classes="heading" VerticalAlignment="Center" Text="{l:Tr Issues_Header}" />
-              <TextBlock Name="IssueSummary" Classes="label" VerticalAlignment="Center" Text="{Binding IssueSummary}" />
-            </StackPanel>
+              <TextBlock Grid.Column="1" Classes="heading" VerticalAlignment="Center" Text="{l:Tr Issues_Header}" />
+              <TextBlock Name="IssueSummary" Grid.Column="2" Classes="label" VerticalAlignment="Center" Text="{Binding IssueSummary}" />
+              <!-- The device profile the file declares; muted when EdsDcfNet has no rules for it. -->
+              <Border Name="ProfileChip" Grid.Column="3" Classes="chip" Classes.accent="{Binding !IsProfileUnchecked}"
+                      Classes.muted="{Binding IsProfileUnchecked}" IsVisible="{Binding ShowProfileChip}"
+                      ToolTip.Tip="{Binding ProfileTooltip}">
+                <TextBlock Classes="mono" Text="{Binding ProfileText}" />
+              </Border>
+              <Button Name="ValidationOptionsButton" Grid.Column="5" Classes="tool" Padding="4" VerticalAlignment="Center"
+                      ToolTip.Tip="{l:Tr Problems_ValidationOptions}" AutomationProperties.Name="{l:Tr Problems_ValidationOptions}"
+                      IsVisible="{Binding ValidationSettings, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Options}" />
+                <Button.Flyout>
+                  <Flyout Placement="TopEdgeAlignedRight">
+                    <StackPanel Spacing="6" MinWidth="240" x:DataType="vm:DocumentViewModel">
+                      <TextBlock Classes="heading" Margin="0,2,0,0" Text="{l:Tr Problems_OptionsHeader}" />
+                      <CheckBox Name="CheckProfileOption" Content="{l:Tr Problems_CheckProfile}"
+                                IsChecked="{Binding ValidationSettings.CheckDeviceProfile}" />
+                      <CheckBox Name="ReaderDiagnosticsOption" Content="{l:Tr Problems_ReaderDiagnostics}"
+                                IsChecked="{Binding ValidationSettings.ShowReaderDiagnostics}" />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+            </Grid>
             <Grid DockPanel.Dock="Top" Name="ProblemToolbar" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" Margin="18,0,16,8"
                   IsVisible="{Binding HasIssues}">
               <ToggleButton Name="ErrorsToggle" Classes="option" Margin="0" Padding="8,3" IsChecked="{Binding ShowErrors}">
@@ -755,6 +777,11 @@
                   <Grid ColumnDefinitions="100,*" IsVisible="{Binding SelectedIssue.HasSpecReference}">
                     <TextBlock Classes="label" Text="{l:Tr Finding_Requirement}" />
                     <SelectableTextBlock Name="FindingReference" Grid.Column="1" Classes="value" Text="{Binding SelectedIssue.SpecReference}" />
+                  </Grid>
+
+                  <Grid ColumnDefinitions="100,*">
+                    <TextBlock Classes="label" Text="{l:Tr Finding_Source}" />
+                    <SelectableTextBlock Name="FindingOrigin" Grid.Column="1" Classes="value" Text="{Binding SelectedIssue.OriginText}" />
                   </Grid>
 
                   <Grid ColumnDefinitions="100,*">

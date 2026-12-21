@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfStudio.Core.Settings;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
 
@@ -44,7 +45,7 @@ public sealed partial class ThemeOptionViewModel : ObservableObject
 }
 
 /// <summary>
-/// Language and theme. A change takes effect immediately and is stored, so it is still in place
+/// Language, theme and what the validation reports. A change takes effect immediately and is stored, so it is still in place
 /// after a restart. Both default to following the operating system.
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject
@@ -81,6 +82,8 @@ public sealed partial class SettingsViewModel : ObservableObject
             ? Languages[0]
             : Languages.First(l => l.Tag == _localizer.Language.Tag);
         SelectedTheme = Themes.First(t => t.Preference == _settings.Theme);
+        CheckDeviceProfile = _settings.CheckDeviceProfile;
+        ShowReaderDiagnostics = _settings.ShowReaderDiagnostics;
 
         _localizer.LanguageChanged += (_, _) => RefreshDisplayNames();
     }
@@ -96,6 +99,42 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial ThemeOptionViewModel SelectedTheme { get; set; }
+
+    /// <summary>Whether the device profile a file declares (CiA 401, 408) is checked. On by default.</summary>
+    [ObservableProperty]
+    public partial bool CheckDeviceProfile { get; set; }
+
+    /// <summary>Whether what the reader tolerated in a file's text is listed as findings. On by default.</summary>
+    [ObservableProperty]
+    public partial bool ShowReaderDiagnostics { get; set; }
+
+    /// <summary>What the two validation settings ask the raw-text validation to report.</summary>
+    public SourceValidationOptions ValidationOptions => new(CheckDeviceProfile, ShowReaderDiagnostics);
+
+    /// <summary>Raised after <see cref="ValidationOptions"/> changed and was stored, so that open documents validate again.</summary>
+    public event EventHandler? ValidationOptionsChanged;
+
+    partial void OnCheckDeviceProfileChanged(bool value)
+    {
+        if (value != _settings.CheckDeviceProfile)
+        {
+            PersistValidation();
+        }
+    }
+
+    partial void OnShowReaderDiagnosticsChanged(bool value)
+    {
+        if (value != _settings.ShowReaderDiagnostics)
+        {
+            PersistValidation();
+        }
+    }
+
+    private void PersistValidation()
+    {
+        Persist(_settings with { CheckDeviceProfile = CheckDeviceProfile, ShowReaderDiagnostics = ShowReaderDiagnostics });
+        ValidationOptionsChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     partial void OnSelectedLanguageChanged(LanguageOptionViewModel value)
     {
@@ -123,8 +162,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void Persist(AppSettings settings)
     {
         // Other parts of the application keep their own values in the same store (the recent
-        // files); read what is stored and change only language and theme.
-        _settings = _store.Load() with { Language = settings.Language, Theme = settings.Theme };
+        // files); read what is stored and change only these.
+        _settings = _store.Load() with
+        {
+            Language = settings.Language,
+            Theme = settings.Theme,
+            CheckDeviceProfile = settings.CheckDeviceProfile,
+            ShowReaderDiagnostics = settings.ShowReaderDiagnostics,
+        };
         _store.Save(_settings);
     }
 

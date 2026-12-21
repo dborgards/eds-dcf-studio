@@ -707,4 +707,68 @@
     <value>Hide source</value>
     <comment>Command palette entry: hide the text of the file again.</comment>
   </data>
+  <data name="Problems_ValidationOptions" xml:space="preserve">
+    <value>Validation options</value>
+    <comment>Tooltip and accessible name of the button in the problems panel that opens the validation options.</comment>
+  </data>
+  <data name="Problems_OptionsHeader" xml:space="preserve">
+    <value>Validation</value>
+    <comment>Heading of the validation options flyout.</comment>
+  </data>
+  <data name="Problems_CheckProfile" xml:space="preserve">
+    <value>Check the device profile</value>
+    <comment>Check box: also check the device profile the file declares (CiA 401, CiA 408).</comment>
+  </data>
+  <data name="Problems_ReaderDiagnostics" xml:space="preserve">
+    <value>Show what the reader tolerated</value>
+    <comment>Check box: also list deviations in the file's text that the EdsDcfNet reader tolerated.</comment>
+  </data>
+  <data name="Problems_ProfileChecked" xml:space="preserve">
+    <value>Checked against device profile CiA {0}</value>
+    <comment>Tooltip of the profile chip in the problems panel. {0} is the profile number, e.g. 401.</comment>
+  </data>
+  <data name="Problems_ProfileNotChecked" xml:space="preserve">
+    <value>Device profile CiA {0} is not checked: EdsDcfNet has no rules for it yet</value>
+    <comment>Tooltip of the muted profile chip in the problems panel. {0} is the profile number, e.g. 402.</comment>
+  </data>
+  <data name="Finding_Source" xml:space="preserve">
+    <value>Source</value>
+    <comment>Finding card: label of the row that says which check found the finding.</comment>
+  </data>
+  <data name="Finding_Origin_Model" xml:space="preserve">
+    <value>Model</value>
+    <comment>Finding card: the finding comes from the validation of the object model.</comment>
+  </data>
+  <data name="Finding_Origin_Text" xml:space="preserve">
+    <value>File text</value>
+    <comment>Finding card: the finding comes from the check of the file's text.</comment>
+  </data>
+  <data name="Finding_Origin_Reader" xml:space="preserve">
+    <value>Reader</value>
+    <comment>Finding card: the finding is something the EdsDcfNet reader tolerated or could not read.</comment>
+  </data>
+  <data name="Finding_Origin_Profile" xml:space="preserve">
+    <value>Device profile CiA {0}</value>
+    <comment>Finding card: the finding comes from the device profile rules. {0} is the profile number, e.g. 401.</comment>
+  </data>
+  <data name="Finding_Origin_ProfileUnknown" xml:space="preserve">
+    <value>Device profile</value>
+    <comment>Finding card: the finding comes from the device profile rules, the profile number is not known.</comment>
+  </data>
+  <data name="Palette_ProfileCheckOn" xml:space="preserve">
+    <value>Check the device profile</value>
+    <comment>Command palette entry: turn the device profile check on.</comment>
+  </data>
+  <data name="Palette_ProfileCheckOff" xml:space="preserve">
+    <value>Do not check the device profile</value>
+    <comment>Command palette entry: turn the device profile check off.</comment>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOn" xml:space="preserve">
+    <value>Show what the reader tolerated</value>
+    <comment>Command palette entry: list what the reader tolerated as findings.</comment>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOff" xml:space="preserve">
+    <value>Hide what the reader tolerated</value>
+    <comment>Command palette entry: stop listing what the reader tolerated.</comment>
+  </data>
 </root>

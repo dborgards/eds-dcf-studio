@@ -25,7 +25,7 @@ public static class ProblemList
         ArgumentNullException.ThrowIfNull(analysis);
 
         EdsDcfStudio.Core.Documents.SourceMap? map = analysis.IsLinked ? analysis.Map : null;
-        ValidationIssueViewModel[] raw = [.. analysis.Findings.Select(f => new ValidationIssueViewModel(f, map))];
+        ValidationIssueViewModel[] raw = [.. analysis.Findings.Select(f => new ValidationIssueViewModel(f, map, analysis.Profile))];
         HashSet<(string Code, ushort Index, byte? SubIndex)> located = [.. raw
             .Where(r => r.HasCode && r.ObjectIndex is not null)
             .Select(r => (r.Code!, r.ObjectIndex!.Value, r.SubIndex))];

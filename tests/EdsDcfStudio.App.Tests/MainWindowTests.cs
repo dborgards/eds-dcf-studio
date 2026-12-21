@@ -547,6 +547,44 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_problems_panel_names_the_device_profile_and_offers_the_validation_options()
+    {
+        var service = new EdsDcfStudio.Core.Documents.DeviceDocumentService();
+        EdsDcfStudio.Core.Documents.DeviceDocument created = service.CreateFromTemplate(
+            EdsDcfStudio.Core.Templates.DeviceTemplates.All.Single(t => t.Id == "cia401"),
+            new EdsDcfStudio.Core.Templates.NewDeviceOptions("Vendor", "Product"));
+        string file = Path.Join(_settingsDirectory, "io.eds");
+        Directory.CreateDirectory(_settingsDirectory);
+        File.WriteAllText(file, service.GetSourceText(created));
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+
+        Border chip = window.FindControl<Border>("ProfileChip")!;
+        chip.IsEffectivelyVisible.Should().BeTrue();
+        chip.GetVisualDescendants().OfType<TextBlock>().Single().Text.Should().Be("CiA 401");
+        ToolTip.GetTip(chip).Should().Be("Checked against device profile CiA 401");
+
+        Button button = window.FindControl<Button>("ValidationOptionsButton")!;
+        button.IsEffectivelyVisible.Should().BeTrue();
+        button.Flyout!.ShowAt(button);
+        Dispatcher.UIThread.RunJobs();
+        Control content = button.Flyout.Should().BeOfType<Flyout>().Subject.Content.Should().BeAssignableTo<Control>().Subject;
+        CheckBox profile = content.GetVisualDescendants().OfType<CheckBox>().Single(c => c.Name == "CheckProfileOption");
+        CheckBox reader = content.GetVisualDescendants().OfType<CheckBox>().Single(c => c.Name == "ReaderDiagnosticsOption");
+        profile.IsChecked.Should().BeTrue();
+        reader.IsChecked.Should().BeTrue();
+
+        profile.IsChecked = false;
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.Settings.CheckDeviceProfile.Should().BeFalse();
+        viewModel.ActiveDocument!.ValidationOptions.CheckProfile.Should().BeFalse();
+        chip.IsEffectivelyVisible.Should().BeFalse("without profile checking the profile is not named");
+        button.Flyout.Hide();
+    }
+
+    [AvaloniaFact]
     public void New_leads_through_the_specification_page_to_an_unsaved_device()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();

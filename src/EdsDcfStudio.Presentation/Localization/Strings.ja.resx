@@ -546,4 +546,52 @@
   <data name="Palette_HideSource" xml:space="preserve">
     <value>ソースを非表示</value>
   </data>
+  <data name="Problems_ValidationOptions" xml:space="preserve">
+    <value>検証オプション</value>
+  </data>
+  <data name="Problems_OptionsHeader" xml:space="preserve">
+    <value>検証</value>
+  </data>
+  <data name="Problems_CheckProfile" xml:space="preserve">
+    <value>デバイスプロファイルを確認する</value>
+  </data>
+  <data name="Problems_ReaderDiagnostics" xml:space="preserve">
+    <value>リーダーが許容した内容を表示する</value>
+  </data>
+  <data name="Problems_ProfileChecked" xml:space="preserve">
+    <value>デバイスプロファイル CiA {0} に照らして確認済み</value>
+  </data>
+  <data name="Problems_ProfileNotChecked" xml:space="preserve">
+    <value>デバイスプロファイル CiA {0} は確認されません。EdsDcfNet にはまだこのプロファイルの規則がありません</value>
+  </data>
+  <data name="Finding_Source" xml:space="preserve">
+    <value>由来</value>
+  </data>
+  <data name="Finding_Origin_Model" xml:space="preserve">
+    <value>モデル</value>
+  </data>
+  <data name="Finding_Origin_Text" xml:space="preserve">
+    <value>ファイルのテキスト</value>
+  </data>
+  <data name="Finding_Origin_Reader" xml:space="preserve">
+    <value>リーダー</value>
+  </data>
+  <data name="Finding_Origin_Profile" xml:space="preserve">
+    <value>デバイスプロファイル CiA {0}</value>
+  </data>
+  <data name="Finding_Origin_ProfileUnknown" xml:space="preserve">
+    <value>デバイスプロファイル</value>
+  </data>
+  <data name="Palette_ProfileCheckOn" xml:space="preserve">
+    <value>デバイスプロファイルを確認する</value>
+  </data>
+  <data name="Palette_ProfileCheckOff" xml:space="preserve">
+    <value>デバイスプロファイルを確認しない</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOn" xml:space="preserve">
+    <value>リーダーが許容した内容を表示する</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOff" xml:space="preserve">
+    <value>リーダーが許容した内容を非表示にする</value>
+  </data>
 </root>

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
 
@@ -36,8 +37,24 @@ public sealed partial class DocumentViewModel : ObservableObject
     // The text of the file, its map and the raw-text findings; computed with each validation.
     private SourceAnalysis _analysis = SourceAnalysis.Empty;
 
+    // What the raw-text validation reports beyond its base rules; follows the user's settings.
+    private SourceValidationOptions _validationOptions;
+
+    // How the profile chip's tooltip is written; kept so it follows a language change.
+    private Func<ILocalizer, string> _profileTip = _ => string.Empty;
+
     /// <summary>Creates the view model of an open document.</summary>
-    public DocumentViewModel(DeviceDocument document, IDeviceDocumentService documents, ILocalizer localizer, IClipboardService clipboard)
+    /// <param name="document">The document.</param>
+    /// <param name="documents">Validates and renders the document.</param>
+    /// <param name="localizer">Renders the translated texts.</param>
+    /// <param name="clipboard">Copies text.</param>
+    /// <param name="validationOptions">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
+    public DocumentViewModel(
+        DeviceDocument document,
+        IDeviceDocumentService documents,
+        ILocalizer localizer,
+        IClipboardService clipboard,
+        SourceValidationOptions? validationOptions = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
@@ -47,7 +64,10 @@ public sealed partial class DocumentViewModel : ObservableObject
         _documents = documents;
         _localizer = localizer;
         _clipboard = clipboard;
+        _validationOptions = validationOptions ?? SourceValidationOptions.BaseRules;
         Document = document;
+        ProfileText = string.Empty;
+        ProfileTooltip = string.Empty;
         IssueSummary = string.Empty;
         RowSummary = string.Empty;
         Rows = [];
@@ -335,6 +355,49 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     public event EventHandler<ValidationIssueViewModel>? IssueChosen;
 
+    /// <summary>
+    /// What the validation reports beyond its base rules. Setting a different value validates the
+    /// document again, so that the panel shows what the user's settings ask for.
+    /// </summary>
+    public SourceValidationOptions ValidationOptions
+    {
+        get => _validationOptions;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (_validationOptions == value)
+            {
+                return;
+            }
+
+            _validationOptions = value;
+            OnPropertyChanged();
+            Validate();
+        }
+    }
+
+    /// <summary>
+    /// The settings that choose <see cref="ValidationOptions"/>, for the options flyout of the
+    /// problems panel; <see langword="null"/> when the document is shown without them.
+    /// </summary>
+    public SettingsViewModel? ValidationSettings { get; init; }
+
+    /// <summary>"CiA 401": the device profile the document declares, a protocol term. Empty when there is none.</summary>
+    [ObservableProperty]
+    public partial string ProfileText { get; private set; }
+
+    /// <summary>"Checked against device profile CiA 401", or the note that the profile is not checked.</summary>
+    [ObservableProperty]
+    public partial string ProfileTooltip { get; private set; }
+
+    /// <summary><see langword="true"/> when the document declares a profile and profile checking is on.</summary>
+    [ObservableProperty]
+    public partial bool ShowProfileChip { get; private set; }
+
+    /// <summary><see langword="true"/> when the chip names a profile EdsDcfNet has no rule set for; it is shown muted.</summary>
+    [ObservableProperty]
+    public partial bool IsProfileUnchecked { get; private set; }
+
     /// <summary>"n errors, m warnings", or "No issues found."; "x of y shown" while a filter is active.</summary>
     [ObservableProperty]
     public partial string IssueSummary { get; set; }
@@ -366,7 +429,12 @@ public sealed partial class DocumentViewModel : ObservableObject
         IReadOnlyList<ValidationIssue> issues = _documents.Validate(Document);
 
         // The text is read and checked once; the panel and the source pane share the result.
-        _analysis = SourceAnalysis.Of(Document, _documents);
+        _analysis = SourceAnalysis.Of(Document, _documents, _validationOptions);
+        UpdateProfileChip();
+        if (Source is not null)
+        {
+            Source.ValidationOptions = _validationOptions;
+        }
 
         SelectedIssue = null;
         IReadOnlyList<ValidationIssueViewModel> merged = ProblemList.Merge(issues, _analysis);
@@ -766,6 +834,8 @@ public sealed partial class DocumentViewModel : ObservableObject
             choice.Relocalize(_localizer);
         }
 
+        ProfileTooltip = _profileTip(_localizer);
+
         // The headers of the groups are made again, in the new language.
         RebuildProblems();
     }
@@ -795,7 +865,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         if (Source is null)
         {
-            Source = new SourceViewModel(Document, _documents, _localizer, _analysis);
+            Source = new SourceViewModel(Document, _documents, _localizer, _analysis) { ValidationOptions = _validationOptions };
             Source.PropertyChanged += OnSourcePropertyChanged;
             Source.RevealRequested += (_, line) => SourceRevealRequested?.Invoke(this, line);
         }
@@ -952,6 +1022,28 @@ public sealed partial class DocumentViewModel : ObservableObject
             column.IsAscending = column.Column == SortColumn && !SortDescending;
             column.IsDescending = column.Column == SortColumn && SortDescending;
         }
+    }
+
+    private void UpdateProfileChip()
+    {
+        ushort? profile = _analysis.Profile;
+        ShowProfileChip = profile is not null && _validationOptions.CheckProfile;
+        if (profile is not { } number)
+        {
+            ProfileText = string.Empty;
+            _profileTip = _ => string.Empty;
+            IsProfileUnchecked = false;
+            ProfileTooltip = string.Empty;
+            return;
+        }
+
+        bool known = DeviceProfiles.IsChecked(number);
+        ProfileText = $"CiA {number}";
+        IsProfileUnchecked = !known;
+        _profileTip = known
+            ? l => l.Format("Problems_ProfileChecked", number)
+            : l => l.Format("Problems_ProfileNotChecked", number);
+        ProfileTooltip = _profileTip(_localizer);
     }
 
     private void UpdateRowSummary() => RowSummary = _localizer.Format("Table_Summary", Rows.Count, _entries.Length);

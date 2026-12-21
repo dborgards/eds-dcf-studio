@@ -546,4 +546,52 @@
   <data name="Palette_HideSource" xml:space="preserve">
     <value>소스 숨기기</value>
   </data>
+  <data name="Problems_ValidationOptions" xml:space="preserve">
+    <value>검증 옵션</value>
+  </data>
+  <data name="Problems_OptionsHeader" xml:space="preserve">
+    <value>검증</value>
+  </data>
+  <data name="Problems_CheckProfile" xml:space="preserve">
+    <value>장치 프로파일 확인</value>
+  </data>
+  <data name="Problems_ReaderDiagnostics" xml:space="preserve">
+    <value>리더가 허용한 내용 표시</value>
+  </data>
+  <data name="Problems_ProfileChecked" xml:space="preserve">
+    <value>장치 프로파일 CiA {0} 기준으로 확인됨</value>
+  </data>
+  <data name="Problems_ProfileNotChecked" xml:space="preserve">
+    <value>장치 프로파일 CiA {0}은(는) 확인하지 않습니다. EdsDcfNet에 아직 이 프로파일의 규칙이 없습니다</value>
+  </data>
+  <data name="Finding_Source" xml:space="preserve">
+    <value>출처</value>
+  </data>
+  <data name="Finding_Origin_Model" xml:space="preserve">
+    <value>모델</value>
+  </data>
+  <data name="Finding_Origin_Text" xml:space="preserve">
+    <value>파일 텍스트</value>
+  </data>
+  <data name="Finding_Origin_Reader" xml:space="preserve">
+    <value>리더</value>
+  </data>
+  <data name="Finding_Origin_Profile" xml:space="preserve">
+    <value>장치 프로파일 CiA {0}</value>
+  </data>
+  <data name="Finding_Origin_ProfileUnknown" xml:space="preserve">
+    <value>장치 프로파일</value>
+  </data>
+  <data name="Palette_ProfileCheckOn" xml:space="preserve">
+    <value>장치 프로파일 확인</value>
+  </data>
+  <data name="Palette_ProfileCheckOff" xml:space="preserve">
+    <value>장치 프로파일 확인 안 함</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOn" xml:space="preserve">
+    <value>리더가 허용한 내용 표시</value>
+  </data>
+  <data name="Palette_ReaderDiagnosticsOff" xml:space="preserve">
+    <value>리더가 허용한 내용 숨기기</value>
+  </data>
 </root>

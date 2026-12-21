@@ -108,9 +108,10 @@ likely to bring people to the application.
 - [x] Each finding explains itself: the rule it comes from and the clause of CiA 306 / 311 / 301
 - [ ] What would fix a finding (needs fix texts in EdsDcfNet's rule catalogue; findings of the model
       validation need rule codes)
-- [ ] Profile checks (CiA 401, 402, 408, …) as offered by EdsDcfNet's checker profiles
+- [x] Profile checks for CiA 401, 402, 404, 406 and 408, as offered by EdsDcfNet's checker profiles
+- [ ] Profile checks for further profiles, as EdsDcfNet gains rule sets for them
 - [x] Validation as you go: findings shown on the object in the tree and in the details
-- [ ] Parse diagnostics next to model findings — tolerated deviations in the file's text
+- [x] Parse diagnostics next to model findings — tolerated deviations in the file's text
 - [ ] Report export: HTML and Markdown for humans, SARIF and JSON for pipelines
 - [ ] Per-project rule configuration, shared with `edsdcf-check` so the application and CI agree
 - [ ] Validate a folder: one summary across many files
@@ -120,7 +121,12 @@ localizable rule texts (open — findings are English-only today, see
 [ADR 0004](decisions/0004-localization.md)). Two gaps limit "each finding explains itself": the
 catalogue has no text on how to fix a finding, and most findings of the model validation carry no
 rule code, so they cannot be looked up. `HelpUri` is empty for all rules today; the application
-shows a help link as soon as a rule has one, and 27 rules have no `SpecReference` yet.
+shows a help link as soon as a rule has one, and 27 rules have no `SpecReference` yet. The profile
+checks cover CiA 401, 402, 404, 406 and 408 (the rule sets of EdsDcfNet 1.19.0; for any other profile
+the library says "not checked"), and the library does not tell which profiles it can check or which
+profile it detected, so the application keeps the numbers itself, with a test that notices when the
+library's list changes, and reads the profile from the
+device type, object 1000h (`DeviceProfiles`).
 
 ## M3 — Editor
 
