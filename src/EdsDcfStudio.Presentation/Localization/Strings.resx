@@ -257,6 +257,14 @@
     <value>Finding</value>
     <comment>Heading of the finding card in the inspector.</comment>
   </data>
+  <data name="Finding_Action" xml:space="preserve">
+    <value>What to do</value>
+    <comment>Finding card: small label above the advice on what to do about the finding.</comment>
+  </data>
+  <data name="Finding_Details" xml:space="preserve">
+    <value>Details</value>
+    <comment>Finding card: heading of the collapsible area with the technical details (rule code, message, clause, source, location).</comment>
+  </data>
   <data name="Finding_Requirement" xml:space="preserve">
     <value>Requirement</value>
     <comment>Finding card: label of the row with the clause of the standard (e.g. CiA 306-1 Table 7) the rule comes from.</comment>

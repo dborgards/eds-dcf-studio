@@ -4,12 +4,16 @@ using System.Resources;
 namespace EdsDcfStudio.Presentation.Localization;
 
 /// <summary>
-/// <see cref="ILocalizer"/> over the <c>Strings*.resx</c> files in this folder.
+/// <see cref="ILocalizer"/> over the <c>Strings*.resx</c> files in this folder; the plain-language
+/// texts of the validation rules come from <c>RuleTexts*.resx</c> (ADR 0014).
 /// </summary>
 public sealed class Localizer : ILocalizer
 {
     private static readonly ResourceManager Resources =
         new("EdsDcfStudio.Presentation.Localization.Strings", typeof(Localizer).Assembly);
+
+    private static readonly ResourceManager RuleResources =
+        new("EdsDcfStudio.Presentation.Localization.RuleTexts", typeof(Localizer).Assembly);
 
     private readonly CultureInfo _systemCulture;
 
@@ -61,6 +65,20 @@ public sealed class Localizer : ILocalizer
     public string Format(string key, params object?[] args) => string.Format(Culture, this[key], args);
 
     /// <inheritdoc />
+    public RuleText? FindRuleText(string? code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            return null;
+        }
+
+        string? title = RuleResources.GetString(code + "_Title", Culture);
+        string? explanation = RuleResources.GetString(code + "_Explanation", Culture);
+        string? action = RuleResources.GetString(code + "_Action", Culture);
+        return title is null || explanation is null || action is null ? null : new RuleText(title, explanation, action);
+    }
+
+    /// <inheritdoc />
     public void SetLanguage(string? tag)
     {
         AppLanguage? chosen = AppLanguages.Find(tag);
@@ -80,6 +98,15 @@ public sealed class Localizer : ILocalizer
         CultureInfo.DefaultThreadCurrentUICulture = next.Culture;
 
         LanguageChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Returns the keys of <c>RuleTexts</c> that have a value of their own in <paramref name="culture"/>.</summary>
+    internal static IReadOnlyCollection<string> ReadRuleKeys(CultureInfo culture)
+    {
+        ResourceSet? set = RuleResources.GetResourceSet(culture, createIfNotExists: true, tryParents: false);
+        return set is null
+            ? []
+            : [.. set.Cast<System.Collections.DictionaryEntry>().Select(e => (string)e.Key).Order(StringComparer.Ordinal)];
     }
 
     /// <summary>Returns the keys that have a value of their own in <paramref name="culture"/>.</summary>

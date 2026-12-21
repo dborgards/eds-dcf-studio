@@ -18,7 +18,7 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 
 > **Status: early development.** The foundation is in place: opening all four formats,
 > creating a device from a profile, the object dictionary tree, object details, validation, eight
-> UI languages and light/dark themes. There are no releases yet.
+> UI languages and light/dark themes. See [Get it](#get-it) for downloads.
 
 ![The welcome page](docs/design/screenshots/welcome-light.png)
 
@@ -93,6 +93,19 @@ the configuration file. The application does not read this format itself: it use
 Not a CANopen stack configurator and, at present, not a code generator for third-party stacks; it
 does not talk to a CAN bus. See
 [how it compares to other tools](docs/COMPARISON.md).
+
+## Get it
+
+<a href="https://apps.microsoft.com/detail/9P1F1LP0388K?referrer=appbadge&mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Download from the Microsoft Store"></a>
+
+- **Windows** — from the [Microsoft Store](https://apps.microsoft.com/detail/9P1F1LP0388K)
+  (Store ID `9P1F1LP0388K`, or `ms-windows-store://pdp/?productid=9P1F1LP0388K` on a Windows
+  machine). The Store installs updates, registers the four file types and adds the
+  `edsdcf-studio` command. The page is live once the first submission has passed certification.
+- **Windows, Linux and macOS** — archives for x64 and arm64 on the
+  [releases page](https://github.com/dborgards/eds-dcf-studio/releases). They are self-contained
+  and not code-signed; [verifying a download](docs/release-process.md) is described in the
+  release process.
 
 ## Build and run
 

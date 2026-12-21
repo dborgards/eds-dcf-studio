@@ -111,8 +111,12 @@ likely to bring people to the application.
       validation ([ADR 0011](decisions/0011-one-active-view.md))
 - [x] Problems panel: group by severity, rule or object; filter; jump to the object and to the line
 - [x] Each finding explains itself: the rule it comes from and the clause of CiA 306 / 311 / 301
-- [ ] What would fix a finding (needs fix texts in EdsDcfNet's rule catalogue; findings of the model
-      validation need rule codes)
+- [x] What would fix a finding: plain title, explanation and advice for every rule of the catalogue,
+      kept in the studio ([ADR 0014](decisions/0014-plain-language-rule-texts.md)); English and German
+- [ ] Translate the rule texts into French, Spanish, Italian, Chinese, Korean and Japanese (English
+      is shown meanwhile)
+- [ ] Texts per cause instead of per rule code, and rule codes for the findings of the model validation
+      that have none (waits for [dborgards/eds-dcf-net#762](https://github.com/dborgards/eds-dcf-net/issues/762))
 - [x] Profile checks for CiA 401, 402, 404, 406 and 408, as offered by EdsDcfNet's checker profiles
 - [ ] Profile checks for further profiles, as EdsDcfNet gains rule sets for them
 - [x] Validation as you go: findings shown on the object in the tree and in the details
@@ -125,9 +129,9 @@ likely to bring people to the application.
 
 Depends on EdsDcfNet: rule catalogue with stable codes and references (largely present),
 localizable rule texts (open — findings are English-only today, see
-[ADR 0004](decisions/0004-localization.md)). Two gaps limit "each finding explains itself": the
-catalogue has no text on how to fix a finding, and most findings of the model validation carry no
-rule code, so they cannot be looked up. `HelpUri` is empty for all rules today; the application
+[ADR 0004](decisions/0004-localization.md)). One gap limits "each finding explains itself": most findings
+of the model validation carry no rule code, so the studio's plain texts cannot be looked up for them,
+and a text per code cannot tell the causes of one code apart (dborgards/eds-dcf-net#762). `HelpUri` is empty for all rules today; the application
 shows a help link as soon as a rule has one, and 27 rules have no `SpecReference` yet. The profile
 checks cover CiA 401, 402, 404, 406 and 408 (the rule sets of EdsDcfNet 1.19.0; for any other profile
 the library says "not checked"), and the library does not tell which profiles it can check or which

@@ -9,6 +9,7 @@
 //   node eng/verify-release-config.mjs
 
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { analyzeCommits } from '@semantic-release/commit-analyzer';
 
 const config = JSON.parse(readFileSync(new URL('../.releaserc.json', import.meta.url), 'utf8'));
@@ -19,6 +20,16 @@ const check = (condition, message) => {
 
 check(JSON.stringify(config.branches) === '["main"]', 'branches must be ["main"]: releases are cut from main only.');
 check(config.tagFormat === 'v${version}', 'tagFormat must be v${version}: GitVersion and the release workflow read these tags.');
+
+// The semantic-release command refuses to start on a Node.js older than its package asks for; the
+// scripts here use its API, which does not look. So look here, where CI and the release workflow's
+// first job run: a release tooling update that needs a newer Node.js fails on its pull request.
+const requireFromRelease = createRequire(import.meta.resolve('semantic-release'));
+const nodeRange = requireFromRelease('semantic-release/package.json').engines?.node;
+check(
+  !nodeRange || requireFromRelease('semver').satisfies(process.versions.node, nodeRange),
+  `semantic-release needs Node.js ${nodeRange}, this is ${process.versions.node}. Raise node-version in .github/workflows/.`,
+);
 
 const plugins = (config.plugins ?? []).map((entry) => (Array.isArray(entry) ? entry : [entry, {}]));
 for (const [name] of plugins) {
