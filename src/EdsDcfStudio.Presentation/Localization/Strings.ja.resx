@@ -615,4 +615,103 @@
   <data name="Status_ReportIsDocument" xml:space="preserve">
     <value>レポートを書き込みませんでした: {0} は開いているデバイス記述です。別のファイルを選んでください。</value>
   </data>
+  <data name="Action_ValidateFolder" xml:space="preserve">
+    <value>フォルダーを検証…</value>
+  </data>
+  <data name="Folder_PickerTitle" xml:space="preserve">
+    <value>デバイス記述ファイルのあるフォルダーを選択</value>
+  </data>
+  <data name="Folder_Title" xml:space="preserve">
+    <value>フォルダーの検証</value>
+  </data>
+  <data name="Folder_Files" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Folder_FilesWithErrors" xml:space="preserve">
+    <value>エラーあり</value>
+  </data>
+  <data name="Folder_FilesWithWarnings" xml:space="preserve">
+    <value>警告のみ</value>
+  </data>
+  <data name="Folder_FilesClean" xml:space="preserve">
+    <value>問題なし</value>
+  </data>
+  <data name="Folder_FilesUnreadable" xml:space="preserve">
+    <value>読み取り不可</value>
+  </data>
+  <data name="Folder_Skipped" xml:space="preserve">
+    <value>スキップしたフォルダー: {0}</value>
+  </data>
+  <data name="Folder_ColFile" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Folder_ColFormat" xml:space="preserve">
+    <value>形式</value>
+  </data>
+  <data name="Folder_ColProfile" xml:space="preserve">
+    <value>デバイスプロファイル</value>
+  </data>
+  <data name="Folder_ColState" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="Folder_OnlyFindings" xml:space="preserve">
+    <value>検出項目のあるファイルのみ</value>
+  </data>
+  <data name="Folder_ValidateAgain" xml:space="preserve">
+    <value>再検証</value>
+  </data>
+  <data name="Folder_OpenFile" xml:space="preserve">
+    <value>このファイルを開く</value>
+  </data>
+  <data name="Folder_ProfileChecked" xml:space="preserve">
+    <value>チェック済み</value>
+  </data>
+  <data name="Folder_ProfileNotChecked" xml:space="preserve">
+    <value>未チェック</value>
+  </data>
+  <data name="Folder_Listing" xml:space="preserve">
+    <value>フォルダーを読み込み中…</value>
+  </data>
+  <data name="Folder_Validating" xml:space="preserve">
+    <value>検証中: {0} / {1}</value>
+  </data>
+  <data name="Folder_Done" xml:space="preserve">
+    <value>完了。検証したファイル: {0}</value>
+  </data>
+  <data name="Folder_Cancelled" xml:space="preserve">
+    <value>キャンセルしました: {0} / {1} ファイルを検証</value>
+  </data>
+  <data name="Folder_Failed" xml:space="preserve">
+    <value>フォルダーを読み取れません: {0}</value>
+  </data>
+  <data name="Folder_Empty" xml:space="preserve">
+    <value>このフォルダーにデバイス記述ファイルはありません。</value>
+  </data>
+  <data name="Folder_NoFindings" xml:space="preserve">
+    <value>検出項目のあるファイルはありません。</value>
+  </data>
+  <data name="Status_FolderValidating" xml:space="preserve">
+    <value>フォルダー {0} を検証中…</value>
+  </data>
+  <data name="Status_FolderValidated" xml:space="preserve">
+    <value>{0} – ファイル: {1}、エラー: {2}、警告: {3}</value>
+  </data>
+  <data name="Status_FolderCancelled" xml:space="preserve">
+    <value>{0} の検証をキャンセルしました – {1} / {2} ファイルを検証</value>
+  </data>
+  <data name="Status_FolderFailed" xml:space="preserve">
+    <value>フォルダー {0} を読み取れません: {1}</value>
+  </data>
+  <data name="Status_ReportIsScannedFile" xml:space="preserve">
+    <value>レポートは書き込まれませんでした: {0} は検証したデバイス記述ファイルの 1 つです。別のファイルを選んでください。</value>
+  </data>
+  <data name="Palette_ShowFolderSummary" xml:space="preserve">
+    <value>フォルダーの概要を表示</value>
+  </data>
+  <data name="Palette_ExportFolderReport" xml:space="preserve">
+    <value>フォルダーのレポートをエクスポート…</value>
+  </data>
+  <data name="Palette_ValidateFolderAgain" xml:space="preserve">
+    <value>フォルダーを再検証</value>
+  </data>
 </root>

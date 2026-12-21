@@ -114,7 +114,9 @@ likely to bring people to the application.
 - [x] Parse diagnostics next to model findings — tolerated deviations in the file's text
 - [x] Report export: HTML and Markdown for humans, SARIF and JSON for pipelines ([formats](reports.md))
 - [ ] Per-project rule configuration, shared with `edsdcf-check` so the application and CI agree
-- [ ] Validate a folder: one summary across many files
+- [x] Validate a folder: one summary across many files ([ADR 0010](decisions/0010-shared-validation-path-and-folder-summary.md)).
+      The summary is a page in the main area, like New — not yet an entry of the activity rail,
+      which stays open above until there is a second view to switch to
 
 Depends on EdsDcfNet: rule catalogue with stable codes and references (largely present),
 localizable rule texts (open — findings are English-only today, see

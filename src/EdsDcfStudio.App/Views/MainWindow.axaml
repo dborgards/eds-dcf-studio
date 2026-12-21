@@ -107,6 +107,11 @@
               <TextBlock Text="{l:Tr Action_Validate}" />
             </StackPanel>
           </Button>
+          <!-- Validates a whole folder; icon only, because the bar has no room for a fifth caption. -->
+          <Button Name="ValidateFolderButton" Classes="tool" Command="{Binding ValidateFolderCommand}"
+                  ToolTip.Tip="{l:Tr Action_ValidateFolder}" AutomationProperties.Name="{l:Tr Action_ValidateFolder}">
+            <c:StrokeIcon Data="{StaticResource Icon.Folder}" />
+          </Button>
         </StackPanel>
 
         <!-- Search -->
@@ -295,6 +300,11 @@
     <views:NewDeviceView Grid.Row="2" Name="NewDevicePanel"
                          DataContext="{Binding NewDevice}"
                          IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsCreating}" />
+
+    <!-- ═══ Folder summary ════════════════════════════════════════════════════════════════ -->
+    <views:FolderSummaryView Grid.Row="2" Name="FolderPanel"
+                             DataContext="{Binding FolderSummary}"
+                             IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsShowingFolder}" />
 
     <!-- ═══ Document ══════════════════════════════════════════════════════════════════════ -->
     <!-- Tree · device summary and validation · inspector. Everything inside is the document in front. -->

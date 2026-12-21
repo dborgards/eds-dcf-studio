@@ -15,7 +15,7 @@ public static class ProblemList
     /// Joins the findings of the model validation with those of the raw text. A finding of the model
     /// is dropped when the raw text reports the same rule code at the same object, because the raw
     /// one also knows its line. The result has errors first, then the findings in the order of their
-    /// location.
+    /// location. The rule itself is <see cref="DocumentFindings.Merge"/>, which the folder summary uses too.
     /// </summary>
     /// <param name="model">The findings of the model validation.</param>
     /// <param name="analysis">The text of the document, its map and the findings of the raw text.</param>
@@ -25,20 +25,7 @@ public static class ProblemList
         ArgumentNullException.ThrowIfNull(analysis);
 
         EdsDcfStudio.Core.Documents.SourceMap? map = analysis.IsLinked ? analysis.Map : null;
-        ValidationIssueViewModel[] raw = [.. analysis.Findings.Select(f => new ValidationIssueViewModel(f, map, analysis.Profile))];
-        HashSet<(string Code, ushort Index, byte? SubIndex)> located = [.. raw
-            .Where(r => r.HasCode && r.ObjectIndex is not null)
-            .Select(r => (r.Code!, r.ObjectIndex!.Value, r.SubIndex))];
-
-        IEnumerable<ValidationIssueViewModel> fromModel = model
-            .Select(i => new ValidationIssueViewModel(i, map))
-            .Where(m => !(m.HasCode && m.ObjectIndex is { } index && located.Contains((m.Code!, index, m.SubIndex))));
-
-        return [.. raw.Concat(fromModel)
-            .OrderByDescending(i => i.IsError)
-            .ThenBy(i => i.Path, StringComparer.Ordinal)
-            .ThenBy(i => i.Line ?? int.MaxValue)
-            .ThenBy(i => i.Code, StringComparer.Ordinal)];
+        return [.. DocumentFindings.Merge(model, analysis.Findings, map).Select(f => new ValidationIssueViewModel(f, analysis.Profile))];
     }
 
     /// <summary>

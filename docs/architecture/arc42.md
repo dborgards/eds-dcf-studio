@@ -27,7 +27,7 @@ The essential features, in the order they are built ([roadmap](../ROADMAP.md)):
 | --- | --- | --- |
 | F1 | Open all four formats; show the object dictionary, device information and commissioning data | M0 ✔ |
 | F1a | Create a new device from a device specification (CiA 301, 401, 402, 408) and save it | M0 ✔ (templates), M6 (guided) |
-| F2 | Validate against CiA 306 / 311 / 301 rules and explain the findings | M0 ✔ (basic), M2 |
+| F2 | Validate against CiA 306 / 311 / 301 rules and explain the findings; export a report; validate a whole folder | M0 ✔ (basic), M2 |
 | F3 | Operate in the user's language and theme, switchable at run time | M0 ✔ |
 | F4 | Show every part of a file, including what the tool does not interpret | M1 |
 | F5 | Edit with undo/redo and save without losing anything that was in the file | M3 |
@@ -215,6 +215,8 @@ predecessor project, where it kept the view models buildable on machines without
 | `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
 | `Objects.ObjectDescriptions` | Renders protocol terms (`0x1018`, `RECORD`, `UNSIGNED32`, `rww`). These are deliberately not localized. |
 | `Reports.ValidationReport`, `ReportFinding`, `ReportFormats`, `HtmlReportWriter`, `MarkdownReportWriter`, `SarifReportWriter`, `JsonReportWriter` | A plain, culture-free model of the findings of one document and four pure writers that turn it into a string: HTML and Markdown for people, SARIF 2.1.0 and an own JSON shape for pipelines ([ADR 0009](../decisions/0009-reports-as-plain-model-and-four-writers.md), [reports](../reports.md)). |
+| `Validation.DocumentFinding`, `DocumentFindings`, `DocumentAnalysis`, `DocumentChecker` | The one path from an opened document to its findings: the model validation, the analysis of the text and the raw-text validation, merged by one rule. The document tab and the folder summary both use it ([ADR 0010](../decisions/0010-shared-validation-path-and-folder-summary.md)). |
+| `Folders.FolderValidator`, `FolderListing`, `FolderFileResult`, `FolderTotals`, `FolderReport` | Validates a folder: lazy, link-safe listing in ordinal order; each file read and checked off the caller's thread with `DocumentChecker`, results delivered one by one and cancellable; a file that cannot be read is a result with its reason. `Reports.FolderReportFormats` and the four `Folder…ReportWriter`s write the result as one report file, reusing the building blocks of the single-file writers. |
 | `Settings.AppSettings`, `ISettingsStore`, `JsonSettingsStore` | Language, theme and the recent files, persisted as JSON; never fails the application. |
 
 *Planned:* `Editing` (commands with undo/redo, M3), `Comparison` (M4), `Mapping` (PDO model, M5).
@@ -224,10 +226,11 @@ They belong in Core because they are independent of presentation.
 
 | Element | Responsibility |
 | --- | --- |
-| `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which page shows (welcome, new device, document). |
+| `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which page shows (welcome, new device, folder summary, document). |
 | `ViewModels.DocumentViewModel` | One open document, one per tab: the object dictionary as a tree and as a sortable table, the search and the filter that narrow both, the selection they share, validation results. Switching tabs loses none of them. |
 | `ViewModels.SourceViewModel`, `SourceLineViewModel` | The file's text beside the structured view: one light row for each line, the section of the selected object marked, the findings of the raw-text validator in the gutter (the same ones the problems panel lists); built when the source is first shown ([ADR 0007](../decisions/0007-source-pane-as-a-line-list.md)). `DocumentViewModel` links it to the selection in both directions. |
 | `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name. |
+| `ViewModels.FolderSummaryViewModel`, `FolderRowViewModel` | The folder summary page: runs a folder validation, keeps one row for each file, the totals, progress and filter; opens a row's file through the main view model. One exists at a time. |
 | `ViewModels.AboutViewModel` | The About panel: build information and project links. |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |
 | `ViewModels.SettingsViewModel` | Language and theme choice; applies and persists a change. |
@@ -244,7 +247,7 @@ They belong in Core because they are independent of presentation.
 | `Program`, `App` | Start-up; `App.ConfigureServices` is the composition root. `App` also receives file activation: macOS delivers Finder's "open with" as an `IActivatableLifetime.Activated` event (`FileActivatedEventArgs`) instead of command-line arguments; the files open after the session was restored. |
 | `Views.MainWindow` | The one window of M0: command bar, welcome page, tree, details, validation, status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu). |
 | `Views.MainMenu` | The native menu bar of the main window (File, View, Go, Help), built from `MainWindowViewModel`'s commands and the `ILocalizer`; attached on macOS only, where its key equivalents replace the window's key bindings (`MainWindow.MenuOwnsShortcuts`). Buildable and testable on every platform. |
-| `Views.NewDeviceView`, `Views.AboutView` | The New page and the About panel. |
+| `Views.NewDeviceView`, `Views.FolderSummaryView`, `Views.AboutView` | The New page, the folder summary page and the About panel. |
 | `Controls.StrokeIcon`, `Controls.LanguageFlag` | Line icons drawn in the text colour; the flags of the language menu, drawn in code. |
 | `Converters` | Presentation-only mappings (theme choice → icon). |
 | `Localization.TrExtension` | `{l:Tr Key}` — binds a control property to a text that follows the language. |
@@ -475,6 +478,7 @@ of the test suite before the first feature that writes an opened file ships. Unt
 | [0007](../decisions/0007-source-pane-as-a-line-list.md) | The source pane is a virtualized list of lines, not a text editor control; selection is linked by a section map |
 | [0008](../decisions/0008-problems-panel-one-list.md) | The problems panel is one list of findings from the model validation and the raw-text validator, computed once per validation; grouping is a flat list with header rows |
 | [0009](../decisions/0009-reports-as-plain-model-and-four-writers.md) | A report is a plain model plus four pure writers in Core; the format is chosen by the file extension; reports are English and never touch device files |
+| [0010](../decisions/0010-shared-validation-path-and-folder-summary.md) | One Core path from a document to its findings, shared by the document tab and the folder scan; the folder summary is a page, with its own report shapes |
 
 ---
 

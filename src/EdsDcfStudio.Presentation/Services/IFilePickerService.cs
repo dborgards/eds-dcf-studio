@@ -19,4 +19,11 @@ public interface IFilePickerService
     /// <param name="suggestedFileName">The file name, without extension, the dialog starts with.</param>
     /// <returns>The chosen path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickReportLocationAsync(string suggestedFileName);
+
+    /// <summary>
+    /// Lets the user choose a folder whose device descriptions are to be validated. Nothing in the
+    /// folder is written.
+    /// </summary>
+    /// <returns>The chosen folder's path, or <see langword="null"/> if the user cancelled.</returns>
+    Task<string?> PickFolderAsync();
 }

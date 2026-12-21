@@ -3,6 +3,7 @@ using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Folders;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Templates;
@@ -141,6 +142,24 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
     public partial DocumentViewModel? ActiveDocument { get; set; }
 
+    /// <summary>The folder summary: the result of the last "Validate folder", or <see langword="null"/> when there is none. There is at most one; validating another folder replaces it.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ShowFolderSummaryCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportFolderReportCommand))]
+    public partial FolderSummaryViewModel? FolderSummary { get; private set; }
+
+    /// <summary>
+    /// <see langword="true"/> while the folder summary page is shown instead of a document. Like the
+    /// New page it is a page, not a document: it has no tab, and choosing a tab leaves it.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowWelcome))]
+    [NotifyPropertyChangedFor(nameof(ShowDocument))]
+    [NotifyPropertyChangedFor(nameof(SelectedTab))]
+    [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ShowFolderSummaryCommand))]
+    public partial bool IsShowingFolder { get; private set; }
+
     /// <summary><see langword="true"/> while the New page is shown instead of a document.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWelcome))]
@@ -150,12 +169,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public partial bool IsCreating { get; set; }
 
     /// <summary>
-    /// The highlighted tab: the document in front, or none while the New page covers it, so that
+    /// The highlighted tab: the document in front, or none while the New page or the folder summary covers it, so that
     /// choosing that same tab again is a change and leaves the New page.
     /// </summary>
     public DocumentViewModel? SelectedTab
     {
-        get => IsCreating ? null : ActiveDocument;
+        get => IsCreating || IsShowingFolder ? null : ActiveDocument;
         set
         {
             if (value is not null)
@@ -174,9 +193,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool IsDocumentNew => ActiveDocument?.IsNew == true;
 
     /// <summary>The welcome page shows while there is nothing else to show.</summary>
-    public bool ShowWelcome => !HasDocuments && !IsCreating;
+    public bool ShowWelcome => !HasDocuments && !IsCreating && !IsShowingFolder;
 
-    public bool ShowDocument => HasDocument && !IsCreating;
+    public bool ShowDocument => HasDocument && !IsCreating && !IsShowingFolder;
 
     public string WindowTitle => ActiveDocument is null
         ? _localizer["App_Title"]
@@ -240,6 +259,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void New()
     {
         NewDevice.Reset();
+        IsShowingFolder = false;
         IsCreating = true;
     }
 
@@ -561,6 +581,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        await WriteReportAsync(
+            path,
+            format =>
+            {
+                ValidationReport report = active.CreateReport(_about.Version, _time.GetUtcNow());
+                return (ReportFormats.Render(report, format), report.Findings.Count);
+            });
+    }
+
+    // Writes a report to the file the user chose: never over an open document or one of the device
+    // files the report is about, only in a format the extension names, and a failure is reported in
+    // the status line, not thrown. The report is rendered after the checks, so that nothing is built for a refused target.
+    private async Task WriteReportAsync(string path, Func<ReportFormat, (string Text, int Findings)> render, Func<string, bool>? isScannedFile = null)
+    {
         string fileName = Path.GetFileName(path);
         try
         {
@@ -573,16 +607,21 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 return;
             }
 
+            if (isScannedFile?.Invoke(fullPath) == true)
+            {
+                SetStatus(l => l.Format("Status_ReportIsScannedFile", fileName));
+                return;
+            }
+
             if (!ReportFormats.TryFromPath(fullPath, out ReportFormat format))
             {
                 SetStatus(l => l.Format("Status_ReportFormatUnknown", fileName));
                 return;
             }
 
-            ValidationReport report = active.CreateReport(_about.Version, _time.GetUtcNow());
-            string text = ReportFormats.Render(report, format);
+            (string text, int findings) = render(format);
             await File.WriteAllTextAsync(fullPath, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-            SetStatus(l => l.Format("Status_ReportExported", fileName, report.Findings.Count));
+            SetStatus(l => l.Format("Status_ReportExported", fileName, findings));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
@@ -592,13 +631,105 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Asks for a folder and validates every device description in it, with the options a document
+    /// tab uses. The result is the folder summary page; no file is opened as a tab. Asking again
+    /// replaces the summary. The command ends when the run has.
+    /// </summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task ValidateFolderAsync()
+    {
+        if (await _filePicker.PickFolderAsync() is { } path)
+        {
+            await ValidateFolderAsync(path);
+        }
+    }
+
+    /// <summary>
+    /// Validates the device descriptions in <paramref name="folderPath"/> and shows the summary. A
+    /// summary that is still running is cancelled and replaced.
+    /// </summary>
+    /// <param name="folderPath">The folder.</param>
+    /// <returns>A task that ends when the run has ended: completed, cancelled or failed.</returns>
+    public Task ValidateFolderAsync(string folderPath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
+
+        FolderSummary?.Cancel();
+        FolderSummaryViewModel? created = null;
+        created = new FolderSummaryViewModel(
+            folderPath,
+            _documents,
+            _localizer,
+            () => Settings.ValidationOptions,
+            _about.Version,
+            _time,
+            OpenFileAsync,
+            status =>
+            {
+                // A summary that was replaced meanwhile must not speak any more.
+                if (ReferenceEquals(FolderSummary, created))
+                {
+                    SetStatus(status);
+                }
+            });
+        created.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(FolderSummaryViewModel.CanExport))
+            {
+                ExportFolderReportCommand.NotifyCanExecuteChanged();
+            }
+        };
+
+        FolderSummary = created;
+        IsCreating = false;
+        IsShowingFolder = true;
+        return created.RunAsync();
+    }
+
+    /// <summary>Brings the folder summary page back after a tab was chosen.</summary>
+    [RelayCommand(CanExecute = nameof(CanShowFolderSummary))]
+    private void ShowFolderSummary()
+    {
+        IsCreating = false;
+        IsShowingFolder = true;
+    }
+
+    private bool CanShowFolderSummary() => FolderSummary is not null && !IsShowingFolder;
+
+    /// <summary>
+    /// Writes the folder summary as one report file, in the format the chosen file's extension names,
+    /// with every file the run reached, whatever the page's filter shows. The target must be neither
+    /// an open document nor one of the device descriptions of the folder.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanExportFolderReport))]
+    private async Task ExportFolderReportAsync()
+    {
+        if (FolderSummary is not { } summary
+            || await _filePicker.PickReportLocationAsync(summary.FolderName + "-report") is not { } path)
+        {
+            return;
+        }
+
+        await WriteReportAsync(
+            path,
+            format =>
+            {
+                FolderReport report = summary.CreateReport(_about.Version, _time.GetUtcNow());
+                return (FolderReportFormats.Render(report, format), report.Totals.Errors + report.Totals.Warnings);
+            },
+            summary.IsScannedFile);
+    }
+
+    private bool CanExportFolderReport() => FolderSummary is { CanExport: true };
+
     /// <summary>Runs the CiA 306 / CiA 311 model validation on the document in front.</summary>
     [RelayCommand(CanExecute = nameof(HasDocument))]
     private void Validate() => ActiveDocument?.Validate();
 
     /// <summary>
     /// Closes <paramref name="document"/>, or what is in front when none is given: the New page
-    /// while it shows, otherwise the document in front. A document that was never saved is closed
+    /// or the folder summary while one shows, otherwise the document in front. A document that was never saved is closed
     /// only after the user agreed to lose it.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanCloseDocument))]
@@ -607,6 +738,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (document is null && IsCreating)
         {
             IsCreating = false;
+            return;
+        }
+
+        if (document is null && IsShowingFolder)
+        {
+            // Closing the page ends the summary: a run that is still going is stopped, the results are gone.
+            FolderSummary?.Cancel();
+            FolderSummary = null;
+            IsShowingFolder = false;
             return;
         }
 
@@ -644,7 +784,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     // A document given as the parameter (the tab's close button) can always be closed; without
     // one the command needs the New page or a document in front.
-    private bool CanCloseDocument(DocumentViewModel? document) => document is not null || IsCreating || HasDocument;
+    private bool CanCloseDocument(DocumentViewModel? document) => document is not null || IsCreating || IsShowingFolder || HasDocument;
 
     private DocumentViewModel? FindOpen(string fullPath)
         => Documents.FirstOrDefault(d => d.Document.FilePath is { } path
@@ -658,8 +798,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        // Choosing a tab leaves the New page; the status line describes what is in front.
+        // Choosing a tab leaves the New page and the folder summary (which stays available);
+        // the status line describes what is in front.
         IsCreating = false;
+        IsShowingFolder = false;
         SetStatus(l => l.Format("Status_Loaded", value.Title, value.ObjectCount));
     }
 
@@ -753,6 +895,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Palette_CloseDocument"], () => CloseDocumentCommand.Execute(null), () => CloseDocumentCommand.CanExecute(null), ShortcutText.Command("W")),
             new(l => l["Action_Validate"], () => document?.Validate(), () => document is not null),
             new(l => l["Action_ExportReport"], () => ExportReportCommand.Execute(null), () => document is not null && ExportReportCommand.CanExecute(null)),
+            new(l => l["Action_ValidateFolder"], () => ValidateFolderCommand.Execute(null)),
+            new(l => l["Palette_ShowFolderSummary"], () => ShowFolderSummaryCommand.Execute(null), () => ShowFolderSummaryCommand.CanExecute(null)),
+            new(l => l["Palette_ValidateFolderAgain"], () => FolderSummary?.ValidateAgainCommand.Execute(null), () => FolderSummary?.ValidateAgainCommand.CanExecute(null) == true),
+            new(l => l["Palette_ExportFolderReport"], () => ExportFolderReportCommand.Execute(null), () => ExportFolderReportCommand.CanExecute(null)),
             new(l => l["View_Tree"], () => document!.IsTableView = false, () => document is not null && tableView),
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
             new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),
@@ -785,6 +931,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             document.Relocalize();
         }
 
+        FolderSummary?.Relocalize();
         StatusText = _status(_localizer);
         OnPropertyChanged(nameof(WindowTitle));
     }

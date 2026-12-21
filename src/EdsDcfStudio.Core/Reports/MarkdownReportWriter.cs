@@ -32,9 +32,17 @@ public static partial class MarkdownReportWriter
 
         text.Append("**Summary:** ")
             .Append(Count(errors, "error")).Append(", ").Append(Count(warnings, "warning")).Append(".\n\n");
+        AppendFindingsTable(text, report.Findings);
+
+        return text.ToString();
+    }
+
+    /// <summary>Appends the table of findings that both the single and the folder report use.</summary>
+    internal static void AppendFindingsTable(StringBuilder text, IReadOnlyList<ReportFinding> findings)
+    {
         text.Append("| Severity | Rule | Location | Line | Message | Reference |\n");
         text.Append("| --- | --- | --- | --- | --- | --- |\n");
-        foreach (ReportFinding finding in report.Findings)
+        foreach (ReportFinding finding in findings)
         {
             text.Append("| ").Append(finding.Severity == ReportSeverity.Error ? "Error" : "Warning")
                 .Append(" | ").Append(RuleCell(finding))
@@ -44,8 +52,6 @@ public static partial class MarkdownReportWriter
                 .Append(" | ").Append(Escape(finding.SpecReference ?? string.Empty))
                 .Append(" |\n");
         }
-
-        return text.ToString();
     }
 
     /// <summary>
@@ -106,7 +112,7 @@ public static partial class MarkdownReportWriter
         return finding.RuleTitle is { } title ? $"{code} {Escape(title)}" : code;
     }
 
-    private static string Count(int count, string noun)
+    internal static string Count(int count, string noun)
         => string.Create(CultureInfo.InvariantCulture, $"{count} {noun}{(count == 1 ? string.Empty : "s")}");
 
     [GeneratedRegex("^[A-Za-z0-9_.-]+$")]

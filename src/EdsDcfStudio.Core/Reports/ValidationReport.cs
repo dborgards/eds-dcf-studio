@@ -99,6 +99,45 @@ public sealed record ValidationReport(
     /// <summary>The name the tools use for themselves in reports.</summary>
     public const string DefaultToolName = "EdsDcf Studio";
 
+    /// <summary>
+    /// Describes <paramref name="document"/> and its findings: the profile it declares, and which
+    /// checks <paramref name="options"/> let run. The one place that decides this, for the document
+    /// tab and the folder summary alike.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="options">The validation options in force; <see langword="null"/> means the base rules only.</param>
+    /// <param name="findings">All findings of the document.</param>
+    /// <param name="toolVersion">The version of the application, for the report's tool entry.</param>
+    /// <param name="generatedAt">The time to stamp the report with.</param>
+    public static ValidationReport Create(
+        DeviceDocument document,
+        SourceValidationOptions? options,
+        IReadOnlyList<ReportFinding> findings,
+        string toolVersion,
+        DateTimeOffset generatedAt)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(findings);
+        ArgumentNullException.ThrowIfNull(toolVersion);
+
+        options ??= SourceValidationOptions.BaseRules;
+        ushort? profile = DeviceProfiles.GetDeviceProfile(document);
+        bool text = document.Format.IsIni();
+        return new ValidationReport(
+            document.FileName,
+            document.FilePath is { } path ? Path.GetFullPath(path) : null,
+            document.Format,
+            profile,
+            profile is { } number && DeviceProfiles.IsChecked(number),
+            text,
+            text && options.CheckProfile,
+            text && options.IncludeReaderDiagnostics,
+            DefaultToolName,
+            toolVersion,
+            generatedAt,
+            findings);
+    }
+
     /// <summary>The number of findings of severity error.</summary>
     public int ErrorCount => Findings.Count(f => f.Severity == ReportSeverity.Error);
 

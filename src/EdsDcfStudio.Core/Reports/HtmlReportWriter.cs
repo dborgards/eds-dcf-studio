@@ -11,7 +11,7 @@ namespace EdsDcfStudio.Core.Reports;
 /// </summary>
 public static class HtmlReportWriter
 {
-    private const string Style = """
+    internal const string Style = """
         :root { color-scheme: light dark; --bg: #ffffff; --fg: #1b1f24; --muted: #59636e; --line: #d1d9e0; --head: #f3f5f7; --error: #b3261e; --warning: #8a5a00; }
         @media (prefers-color-scheme: dark) { :root { --bg: #14171a; --fg: #e6e9ec; --muted: #9aa4af; --line: #343b43; --head: #1d2227; --error: #ff8a80; --warning: #f2c14e; } }
         body { margin: 2rem auto; max-width: 72rem; padding: 0 1rem; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -62,8 +62,16 @@ public static class HtmlReportWriter
 
         html.Append("<p class=\"summary\">").Append(Count(report.ErrorCount, "error")).Append(", ")
             .Append(Count(report.WarningCount, "warning")).Append(".</p>\n");
+        AppendFindingsTable(html, report.Findings);
+        html.Append("</body>\n</html>\n");
+        return html.ToString();
+    }
+
+    /// <summary>Appends the table of findings that both the single and the folder report use.</summary>
+    internal static void AppendFindingsTable(StringBuilder html, IReadOnlyList<ReportFinding> findings)
+    {
         html.Append("<table>\n<thead>\n<tr><th>Severity</th><th>Rule</th><th>Location</th><th>Line</th><th>Message</th><th>Reference</th></tr>\n</thead>\n<tbody>\n");
-        foreach (ReportFinding finding in report.Findings)
+        foreach (ReportFinding finding in findings)
         {
             bool error = finding.Severity == ReportSeverity.Error;
             html.Append("<tr><td class=\"").Append(error ? "error" : "warning").Append("\">").Append(error ? "Error" : "Warning").Append("</td>");
@@ -83,15 +91,14 @@ public static class HtmlReportWriter
             html.Append("<td>").Append(Encode(finding.SpecReference ?? string.Empty)).Append("</td></tr>\n");
         }
 
-        html.Append("</tbody>\n</table>\n</body>\n</html>\n");
-        return html.ToString();
+        html.Append("</tbody>\n</table>\n");
     }
 
-    private static void Fact(StringBuilder html, string name, string value)
+    internal static void Fact(StringBuilder html, string name, string value)
         => html.Append("<dt>").Append(name).Append("</dt><dd>").Append(Encode(value)).Append("</dd>\n");
 
-    private static string Encode(string text) => WebUtility.HtmlEncode(text);
+    internal static string Encode(string text) => WebUtility.HtmlEncode(text);
 
-    private static string Count(int count, string noun)
+    internal static string Count(int count, string noun)
         => string.Create(CultureInfo.InvariantCulture, $"{count} {noun}{(count == 1 ? string.Empty : "s")}");
 }

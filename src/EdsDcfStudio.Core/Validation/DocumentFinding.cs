@@ -1,0 +1,170 @@
+using System.Globalization;
+using EdsDcfNet.Validation;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Core.Reports;
+
+namespace EdsDcfStudio.Core.Validation;
+
+/// <summary>
+/// One finding of a document, from either validator, with what is known about where it is: the
+/// object, the line, the section and key. A plain value without a culture and without a UI type;
+/// the problems panel and the folder summary are both built from it
+/// (docs/decisions/0010-shared-validation-path-and-folder-summary.md).
+/// </summary>
+/// <param name="IsError"><see langword="true"/> for severity error, <see langword="false"/> for a warning.</param>
+/// <param name="Path">Where in the model the finding is (<c>ObjectDictionary.Objects[0x1018]</c>), or the section and key of the text.</param>
+/// <param name="Message">The validator's message; English, as the library writes it.</param>
+/// <param name="Code">The stable rule code, when the finding has one.</param>
+/// <param name="ObjectIndex">The index of the object the finding belongs to, when it names one.</param>
+/// <param name="SubIndex">The sub-index, when the finding belongs to a sub-object.</param>
+/// <param name="Line">The 1-based line in the file's text, when the finding has one.</param>
+/// <param name="Section">The section of the raw text the finding is in.</param>
+/// <param name="Key">The key of the raw text the finding is about.</param>
+/// <param name="Value">The value the raw-text validator quotes.</param>
+/// <param name="Origin">Which pass of the validation found the finding.</param>
+/// <param name="Location">The object's address, else the path of the model, else the section and key of the text.</param>
+/// <param name="IsFromSource"><see langword="true"/> when the raw-text validator found it.</param>
+public sealed record DocumentFinding(
+    bool IsError,
+    string Path,
+    string Message,
+    string? Code,
+    ushort? ObjectIndex,
+    byte? SubIndex,
+    int? Line,
+    string? Section,
+    string? Key,
+    string? Value,
+    FindingOrigin Origin,
+    string Location,
+    bool IsFromSource)
+{
+    /// <summary><see langword="true"/> when the rule has a code.</summary>
+    public bool HasCode => !string.IsNullOrEmpty(Code);
+
+    /// <summary>Describes a finding of the model validation.</summary>
+    /// <param name="issue">The finding.</param>
+    /// <param name="map">The text's map, to find the line of the finding's object; <see langword="null"/> when the text is not linked.</param>
+    public static DocumentFinding FromModel(ValidationIssue issue, SourceMap? map = null)
+    {
+        ArgumentNullException.ThrowIfNull(issue);
+
+        ushort? objectIndex = null;
+        byte? subIndex = null;
+        int? line = null;
+        if (ObjectPath.TryParse(issue.Path, out ushort index, out byte? sub))
+        {
+            objectIndex = index;
+            subIndex = sub;
+            if (map is not null && map.TryGetLines(index, sub, out int first, out _))
+            {
+                line = first;
+            }
+        }
+
+        return new DocumentFinding(
+            issue.Severity == ValidationSeverity.Error,
+            issue.Path,
+            issue.Message,
+            issue.Code,
+            objectIndex,
+            subIndex,
+            line,
+            null,
+            null,
+            null,
+            FindingOrigin.Model,
+            objectIndex is { } shown ? FormatAddress(shown, subIndex) : issue.Path,
+            false);
+    }
+
+    /// <summary>Describes a finding of the raw-text validator.</summary>
+    /// <param name="issue">The finding.</param>
+    /// <param name="map">The text's map, to find the object the line belongs to; <see langword="null"/> when the text is not linked.</param>
+    public static DocumentFinding FromText(IniValidationIssue issue, SourceMap? map)
+    {
+        ArgumentNullException.ThrowIfNull(issue);
+
+        ushort? objectIndex = null;
+        byte? subIndex = null;
+        if (issue.Line is { } line && map is not null && map.TryGetObject(line, out SourceObject address))
+        {
+            objectIndex = address.Index;
+            subIndex = address.SubIndex;
+        }
+
+        string where = string.IsNullOrEmpty(issue.Section) ? string.Empty : $"[{issue.Section}]";
+        string key = string.IsNullOrEmpty(issue.Key) ? string.Empty : issue.Key;
+        string path = objectIndex is { } index
+            ? FormatPath(index, subIndex)
+            : key.Length == 0 ? issue.Section ?? string.Empty : $"{issue.Section}.{key}";
+        string location = objectIndex is { } shown
+            ? FormatAddress(shown, subIndex)
+            : key.Length == 0 ? where : $"{where} {key}".TrimStart();
+
+        return new DocumentFinding(
+            issue.Severity == IniValidationSeverity.Error,
+            path,
+            issue.Message,
+            issue.Code,
+            objectIndex,
+            subIndex,
+            issue.Line,
+            issue.Section,
+            issue.Key,
+            string.IsNullOrEmpty(issue.Value) ? null : issue.Value,
+            FindingOrigins.OfRaw(issue.Code),
+            location,
+            true);
+    }
+
+    /// <summary>The finding as the plain, language-neutral entry of a report.</summary>
+    public ReportFinding ToReportFinding()
+        => ReportFinding.Create(IsError ? ReportSeverity.Error : ReportSeverity.Warning, Code, Message, Location, Line, Origin);
+
+    /// <summary>The address of an object or sub-object as the interface writes it: <c>0x1018</c>, <c>0x1018:01</c>.</summary>
+    public static string FormatAddress(ushort index, byte? subIndex)
+        => subIndex is { } sub
+            ? string.Create(CultureInfo.InvariantCulture, $"0x{index:X4}:{sub:X2}")
+            : string.Create(CultureInfo.InvariantCulture, $"0x{index:X4}");
+
+    private static string FormatPath(ushort index, byte? subIndex)
+        => subIndex is { } sub
+            ? string.Create(CultureInfo.InvariantCulture, $"ObjectDictionary.Objects[0x{index:X4}].SubObjects[0x{sub:X2}]")
+            : string.Create(CultureInfo.InvariantCulture, $"ObjectDictionary.Objects[0x{index:X4}]");
+}
+
+/// <summary>The one rule that joins the findings of the two validators into the list a document shows.</summary>
+public static class DocumentFindings
+{
+    /// <summary>
+    /// Joins the findings of the model validation with those of the raw text. A finding of the model
+    /// is dropped when the raw text reports the same rule code at the same object, because the raw
+    /// one also knows its line. The result has errors first, then the findings in the order of their
+    /// location.
+    /// </summary>
+    /// <param name="model">The findings of the model validation.</param>
+    /// <param name="text">The findings of the raw-text validator.</param>
+    /// <param name="map">The text's map; <see langword="null"/> when the text is not linked (XDD, XDC).</param>
+    public static IReadOnlyList<DocumentFinding> Merge(IEnumerable<ValidationIssue> model, IEnumerable<IniValidationIssue> text, SourceMap? map)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(text);
+
+        DocumentFinding[] raw = [.. text.Select(f => DocumentFinding.FromText(f, map))];
+        HashSet<(string Code, ushort Index, byte? SubIndex)> located = [.. raw
+            .Where(r => r.HasCode && r.ObjectIndex is not null)
+            .Select(r => (r.Code!, r.ObjectIndex!.Value, r.SubIndex))];
+
+        IEnumerable<DocumentFinding> fromModel = model
+            .Select(i => DocumentFinding.FromModel(i, map))
+            .Where(m => !(m.HasCode && m.ObjectIndex is { } index && located.Contains((m.Code!, index, m.SubIndex))));
+
+        return [.. raw.Concat(fromModel)
+            .OrderByDescending(i => i.IsError)
+            .ThenBy(i => i.Path, StringComparer.Ordinal)
+            .ThenBy(i => i.Line ?? int.MaxValue)
+            .ThenBy(i => i.Code, StringComparer.Ordinal)];
+    }
+}
