@@ -1,0 +1,474 @@
+using System.Buffers;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Folders;
+
+namespace EdsDcfStudio.Core.Reports;
+
+/// <summary>
+/// Renders a <see cref="FolderReport"/> — one file for a whole folder — in one of the four report
+/// formats. The writers reuse the building blocks of the single-file writers; the shapes are
+/// documented in docs/reports.md.
+/// </summary>
+public static class FolderReportFormats
+{
+    /// <summary>Renders <paramref name="report"/> in <paramref name="format"/>: text with <c>\n</c> line endings.</summary>
+    public static string Render(FolderReport report, ReportFormat format)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        return format switch
+        {
+            ReportFormat.Html => FolderHtmlReportWriter.Write(report),
+            ReportFormat.Markdown => FolderMarkdownReportWriter.Write(report),
+            ReportFormat.Sarif => FolderSarifReportWriter.Write(report),
+            ReportFormat.Json => FolderJsonReportWriter.Write(report),
+            _ => throw new ArgumentOutOfRangeException(nameof(format), format, null),
+        };
+    }
+
+    /// <summary>The state of a file as the reports word it.</summary>
+    internal static string StatusText(FolderFileStatus status) => status switch
+    {
+        FolderFileStatus.Clean => "Clean",
+        FolderFileStatus.WarningsOnly => "Warnings",
+        FolderFileStatus.Errors => "Errors",
+        _ => "Unreadable",
+    };
+
+    /// <summary>The state of a file as the JSON shape names it.</summary>
+    internal static string StatusName(FolderFileStatus status) => status switch
+    {
+        FolderFileStatus.Clean => "clean",
+        FolderFileStatus.WarningsOnly => "warnings",
+        FolderFileStatus.Errors => "errors",
+        _ => "unreadable",
+    };
+
+    /// <summary>What is said of the device profile of a file: the report's status, or the reason there is none.</summary>
+    internal static string ProfileText(FolderFileResult file)
+        => file.Report?.ProfileStatus ?? "unknown (file not read)";
+
+    /// <summary>The kind of failure as the JSON shape names it: <c>unreadable</c> or <c>malformed</c>.</summary>
+    internal static string FailureKind(FolderFileResult file) => (file.Failure ?? DeviceDocumentError.Malformed).ToString().ToLowerInvariant();
+
+    /// <summary>The sentence of the reports for the totals line.</summary>
+    internal static string TotalsLine(FolderTotals totals)
+        => string.Create(
+            CultureInfo.InvariantCulture,
+            $"{Plural(totals.Files, "file")}: {totals.FilesWithErrors} with errors, {totals.FilesWithWarningsOnly} with warnings only, {totals.CleanFiles} clean, {totals.UnreadableFiles} unreadable. {Plural(totals.Errors, "error")}, {Plural(totals.Warnings, "warning")}.");
+
+    private static string Plural(int count, string noun)
+        => string.Create(CultureInfo.InvariantCulture, $"{count} {noun}{(count == 1 ? string.Empty : "s")}");
+}
+
+/// <summary>Writes a <see cref="FolderReport"/> as Markdown: the facts, a table with one row per file, and the findings of each file.</summary>
+public static class FolderMarkdownReportWriter
+{
+    /// <summary>Renders the report. The text uses <c>\n</c> line endings and is English.</summary>
+    public static string Write(FolderReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        var text = new StringBuilder();
+        text.Append("# Validation report: folder ").Append(MarkdownReportWriter.Escape(report.FolderName)).Append("\n\n");
+        text.Append("- **Folder:** ").Append(MarkdownReportWriter.Escape(report.FolderPath)).Append('\n');
+        text.Append("- **Checks:** ").Append(string.Join(", ", report.ChecksRun)).Append('\n');
+        text.Append("- **Tool:** ").Append(MarkdownReportWriter.Escape(report.ToolName)).Append(' ').Append(MarkdownReportWriter.Escape(report.ToolVersion)).Append('\n');
+        text.Append("- **Generated:** ").Append(report.GeneratedAtText).Append('\n');
+        if (report.SkippedFolders > 0)
+        {
+            text.Append("- **Skipped folders:** ").Append(report.SkippedFolders.ToString(CultureInfo.InvariantCulture)).Append(" (links, or not readable)\n");
+        }
+
+        if (!report.IsComplete)
+        {
+            text.Append("- **Scan:** cancelled; the files below are those reached so far\n");
+        }
+
+        text.Append('\n');
+        if (report.Files.Count == 0)
+        {
+            text.Append("**Summary:** No device descriptions found.\n");
+            return text.ToString();
+        }
+
+        text.Append("**Summary:** ").Append(FolderReportFormats.TotalsLine(report.Totals)).Append("\n\n");
+        text.Append("| File | Format | Device profile | Errors | Warnings | State |\n");
+        text.Append("| --- | --- | --- | --- | --- | --- |\n");
+        foreach (FolderFileResult file in report.Files)
+        {
+            text.Append("| ").Append(MarkdownReportWriter.Escape(file.File.RelativePath))
+                .Append(" | ").Append(file.Format.ToString().ToUpperInvariant())
+                .Append(" | ").Append(MarkdownReportWriter.Escape(FolderReportFormats.ProfileText(file)))
+                .Append(" | ").Append(file.ErrorCount.ToString(CultureInfo.InvariantCulture))
+                .Append(" | ").Append(file.WarningCount.ToString(CultureInfo.InvariantCulture))
+                .Append(" | ").Append(FolderReportFormats.StatusText(file.Status))
+                .Append(" |\n");
+        }
+
+        foreach (FolderFileResult file in report.Files.Where(f => f.Status != FolderFileStatus.Clean))
+        {
+            text.Append("\n## ").Append(MarkdownReportWriter.Escape(file.File.RelativePath)).Append("\n\n");
+            if (file.Report is not { } single)
+            {
+                text.Append("Could not be read (").Append(FolderReportFormats.FailureKind(file)).Append("): ")
+                    .Append(MarkdownReportWriter.Escape(file.FailureMessage ?? string.Empty)).Append('\n');
+                continue;
+            }
+
+            text.Append("**Summary:** ")
+                .Append(MarkdownReportWriter.Count(single.ErrorCount, "error")).Append(", ")
+                .Append(MarkdownReportWriter.Count(single.WarningCount, "warning")).Append(".\n\n");
+            MarkdownReportWriter.AppendFindingsTable(text, single.Findings);
+        }
+
+        return text.ToString();
+    }
+}
+
+/// <summary>Writes a <see cref="FolderReport"/> as one self-contained HTML page, in the style of the single-file report.</summary>
+public static class FolderHtmlReportWriter
+{
+    /// <summary>Renders the report. The text uses <c>\n</c> line endings and is English.</summary>
+    public static string Write(FolderReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        var html = new StringBuilder();
+        html.Append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n");
+        html.Append("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n");
+        html.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+        html.Append("<title>Validation report: folder ").Append(HtmlReportWriter.Encode(report.FolderName)).Append("</title>\n");
+        html.Append("<style>\n").Append(HtmlReportWriter.Style.ReplaceLineEndings("\n")).Append("\n</style>\n</head>\n<body>\n");
+        html.Append("<h1>Validation report: folder ").Append(HtmlReportWriter.Encode(report.FolderName)).Append("</h1>\n");
+
+        html.Append("<dl>\n");
+        HtmlReportWriter.Fact(html, "Folder", report.FolderPath);
+        HtmlReportWriter.Fact(html, "Checks", string.Join(", ", report.ChecksRun));
+        HtmlReportWriter.Fact(html, "Tool", $"{report.ToolName} {report.ToolVersion}");
+        HtmlReportWriter.Fact(html, "Generated", report.GeneratedAtText);
+        if (report.SkippedFolders > 0)
+        {
+            HtmlReportWriter.Fact(html, "Skipped folders", string.Create(CultureInfo.InvariantCulture, $"{report.SkippedFolders} (links, or not readable)"));
+        }
+
+        if (!report.IsComplete)
+        {
+            HtmlReportWriter.Fact(html, "Scan", "cancelled; the files below are those reached so far");
+        }
+
+        html.Append("</dl>\n");
+
+        if (report.Files.Count == 0)
+        {
+            html.Append("<p class=\"summary\">No device descriptions found.</p>\n</body>\n</html>\n");
+            return html.ToString();
+        }
+
+        html.Append("<p class=\"summary\">").Append(HtmlReportWriter.Encode(FolderReportFormats.TotalsLine(report.Totals))).Append("</p>\n");
+        html.Append("<table>\n<thead>\n<tr><th>File</th><th>Format</th><th>Device profile</th><th>Errors</th><th>Warnings</th><th>State</th></tr>\n</thead>\n<tbody>\n");
+        foreach (FolderFileResult file in report.Files)
+        {
+            string cssClass = file.Status switch
+            {
+                FolderFileStatus.Errors or FolderFileStatus.Unreadable => "error",
+                FolderFileStatus.WarningsOnly => "warning",
+                _ => string.Empty,
+            };
+            html.Append("<tr><td><code>").Append(HtmlReportWriter.Encode(file.File.RelativePath)).Append("</code></td>")
+                .Append("<td>").Append(file.Format.ToString().ToUpperInvariant()).Append("</td>")
+                .Append("<td>").Append(HtmlReportWriter.Encode(FolderReportFormats.ProfileText(file))).Append("</td>")
+                .Append("<td class=\"num\">").Append(file.ErrorCount.ToString(CultureInfo.InvariantCulture)).Append("</td>")
+                .Append("<td class=\"num\">").Append(file.WarningCount.ToString(CultureInfo.InvariantCulture)).Append("</td>")
+                .Append("<td class=\"").Append(cssClass).Append("\">").Append(FolderReportFormats.StatusText(file.Status)).Append("</td></tr>\n");
+        }
+
+        html.Append("</tbody>\n</table>\n");
+
+        foreach (FolderFileResult file in report.Files.Where(f => f.Status != FolderFileStatus.Clean))
+        {
+            html.Append("<h2>").Append(HtmlReportWriter.Encode(file.File.RelativePath)).Append("</h2>\n");
+            if (file.Report is not { } single)
+            {
+                html.Append("<p class=\"error\">Could not be read (").Append(FolderReportFormats.FailureKind(file)).Append("): ")
+                    .Append(HtmlReportWriter.Encode(file.FailureMessage ?? string.Empty)).Append("</p>\n");
+                continue;
+            }
+
+            html.Append("<p class=\"summary\">").Append(HtmlReportWriter.Count(single.ErrorCount, "error")).Append(", ")
+                .Append(HtmlReportWriter.Count(single.WarningCount, "warning")).Append(".</p>\n");
+            HtmlReportWriter.AppendFindingsTable(html, single.Findings);
+        }
+
+        html.Append("</body>\n</html>\n");
+        return html.ToString();
+    }
+}
+
+/// <summary>
+/// Writes a <see cref="FolderReport"/> in the application's own JSON shape: the totals, and for
+/// every file the shape of a single report (<see cref="JsonReportWriter"/>) under its relative path.
+/// </summary>
+public static class FolderJsonReportWriter
+{
+    /// <summary>The version of the shape, written as <c>schemaVersion</c>.</summary>
+    public const int SchemaVersion = 1;
+
+    /// <summary>Renders the report. The text uses <c>\n</c> line endings and ends with one.</summary>
+    public static string Write(FolderReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer, JsonReportWriter.Options))
+        {
+            json.WriteStartObject();
+            json.WriteNumber("schemaVersion", SchemaVersion);
+            json.WriteString("kind", "folder");
+
+            json.WriteStartObject("tool");
+            json.WriteString("name", report.ToolName);
+            json.WriteString("version", report.ToolVersion);
+            json.WriteEndObject();
+
+            json.WriteString("generatedAt", report.GeneratedAtText);
+
+            json.WriteStartObject("folder");
+            json.WriteString("path", report.FolderPath);
+            json.WriteBoolean("complete", report.IsComplete);
+            json.WriteNumber("skippedFolders", report.SkippedFolders);
+            json.WriteEndObject();
+
+            json.WriteStartObject("checks");
+            json.WriteBoolean("model", true);
+            json.WriteBoolean("text", true);
+            json.WriteBoolean("profile", report.ProfileCheckRan);
+            json.WriteBoolean("readerDiagnostics", report.ReaderDiagnosticsRan);
+            json.WriteEndObject();
+
+            FolderTotals totals = report.Totals;
+            json.WriteStartObject("summary");
+            json.WriteNumber("files", totals.Files);
+            json.WriteNumber("filesWithErrors", totals.FilesWithErrors);
+            json.WriteNumber("filesWithWarningsOnly", totals.FilesWithWarningsOnly);
+            json.WriteNumber("cleanFiles", totals.CleanFiles);
+            json.WriteNumber("unreadableFiles", totals.UnreadableFiles);
+            json.WriteNumber("errors", totals.Errors);
+            json.WriteNumber("warnings", totals.Warnings);
+            json.WriteEndObject();
+
+            json.WriteStartArray("files");
+            foreach (FolderFileResult file in report.Files)
+            {
+                json.WriteStartObject();
+                json.WriteString("path", file.File.RelativePath);
+                json.WriteString("status", FolderReportFormats.StatusName(file.Status));
+                if (file.Report is { } single)
+                {
+                    JsonReportWriter.WriteDocumentParts(json, single);
+                }
+                else
+                {
+                    json.WriteStartObject("document");
+                    json.WriteString("fileName", Path.GetFileName(file.File.FullPath));
+                    json.WriteString("filePath", file.File.FullPath);
+                    json.WriteString("format", file.Format.ToString().ToUpperInvariant());
+                    json.WriteEndObject();
+                    json.WriteStartObject("error");
+                    json.WriteString("kind", FolderReportFormats.FailureKind(file));
+                    json.WriteString("message", file.FailureMessage ?? string.Empty);
+                    json.WriteEndObject();
+                }
+
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+            json.WriteEndObject();
+        }
+
+        return Encoding.UTF8.GetString(buffer.WrittenSpan) + "\n";
+    }
+}
+
+/// <summary>
+/// Writes a <see cref="FolderReport"/> as one SARIF 2.1.0 run. Results point to the individual
+/// files by URIs relative to the folder, which the run names in <c>originalUriBaseIds</c>.
+/// </summary>
+public static class FolderSarifReportWriter
+{
+    /// <summary>The symbolic name of the scanned folder in <c>originalUriBaseIds</c> and <c>uriBaseId</c>.</summary>
+    public const string BaseId = "SCANROOT";
+
+    /// <summary>The rule id of a file that is not a valid device description.</summary>
+    public const string MalformedRuleId = "FOLDER-MALFORMED";
+
+    /// <summary>The rule id of a file that could not be read.</summary>
+    public const string UnreadableRuleId = "FOLDER-UNREADABLE";
+
+    /// <summary>
+    /// The URI of the folder for <c>originalUriBaseIds</c>: a file URI that ends with a slash, every
+    /// part percent-encoded as UTF-8. <see langword="null"/> when the path cannot be written as one.
+    /// </summary>
+    public static string? BaseUri(string folderPath)
+    {
+        ArgumentNullException.ThrowIfNull(folderPath);
+
+        string withSeparator = Path.EndsInDirectorySeparator(folderPath) ? folderPath : folderPath + Path.DirectorySeparatorChar;
+        return Path.IsPathRooted(withSeparator) && Uri.TryCreate(withSeparator, UriKind.Absolute, out Uri? uri) && uri.IsFile
+            ? uri.AbsoluteUri
+            : null;
+    }
+
+    /// <summary>
+    /// The URI of a file relative to the folder: the segments of <paramref name="relativePath"/>
+    /// (separated by <c>/</c>), each percent-encoded as UTF-8, so that spaces, <c>#</c>, <c>%</c> and
+    /// non-ASCII letters survive.
+    /// </summary>
+    public static string RelativeUri(string relativePath)
+    {
+        ArgumentNullException.ThrowIfNull(relativePath);
+
+        return string.Join('/', relativePath.Split('/').Select(Uri.EscapeDataString));
+    }
+
+    /// <summary>Renders the report. The text uses <c>\n</c> line endings and ends with one.</summary>
+    public static string Write(FolderReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        string? baseUri = BaseUri(report.FolderPath);
+        string? baseId = baseUri is null ? null : BaseId;
+        IReadOnlyList<ReportFinding> findings = [.. report.Files.Where(f => f.Report is not null).SelectMany(f => f.Report!.Findings)];
+        List<string> ruleIds = SarifReportWriter.RuleIdsOf(findings);
+        string[] failureRules = [.. report.Files.Where(f => f.Report is null).Select(FailureRuleId).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer, JsonReportWriter.Options))
+        {
+            json.WriteStartObject();
+            json.WriteString("$schema", SarifReportWriter.SchemaUri);
+            json.WriteString("version", "2.1.0");
+            json.WriteStartArray("runs");
+            json.WriteStartObject();
+
+            SarifReportWriter.WriteDriver(json, report.ToolName, report.ToolVersion, ruleIds, findings, w => WriteFailureRules(w, failureRules));
+
+            if (baseUri is not null)
+            {
+                json.WriteStartObject("originalUriBaseIds");
+                json.WriteStartObject(BaseId);
+                json.WriteString("uri", baseUri);
+                json.WriteEndObject();
+                json.WriteEndObject();
+            }
+
+            json.WriteStartArray("artifacts");
+            foreach (FolderFileResult file in report.Files)
+            {
+                json.WriteStartObject();
+                json.WriteStartObject("location");
+                json.WriteString("uri", ArtifactUri(file, baseUri));
+                if (baseId is not null)
+                {
+                    json.WriteString("uriBaseId", baseId);
+                }
+
+                json.WriteEndObject();
+                json.WriteStartObject("properties");
+                json.WriteString("format", file.Format.ToString().ToUpperInvariant());
+                if (file.Report?.ProfileName is { } profile)
+                {
+                    json.WriteString("deviceProfile", profile);
+                }
+
+                json.WriteEndObject();
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+
+            json.WriteStartArray("invocations");
+            json.WriteStartObject();
+            json.WriteBoolean("executionSuccessful", report.IsComplete);
+            json.WriteString("endTimeUtc", report.GeneratedAtText);
+            json.WriteEndObject();
+            json.WriteEndArray();
+
+            json.WriteStartArray("results");
+            for (int index = 0; index < report.Files.Count; index++)
+            {
+                FolderFileResult file = report.Files[index];
+                var artifact = new SarifReportWriter.ArtifactReference(ArtifactUri(file, baseUri), baseId, index);
+                if (file.Report is { } single)
+                {
+                    foreach (ReportFinding finding in single.Findings)
+                    {
+                        SarifReportWriter.WriteResult(json, finding, artifact, ruleIds.IndexOf(SarifReportWriter.RuleId(finding)));
+                    }
+                }
+                else
+                {
+                    WriteFailureResult(json, file, artifact, ruleIds.Count + Array.IndexOf(failureRules, FailureRuleId(file)));
+                }
+            }
+
+            json.WriteEndArray();
+
+            json.WriteStartObject("properties");
+            json.WriteBoolean("scanComplete", report.IsComplete);
+            json.WriteNumber("skippedFolders", report.SkippedFolders);
+            json.WriteEndObject();
+
+            json.WriteEndObject();
+            json.WriteEndArray();
+            json.WriteEndObject();
+        }
+
+        return Encoding.UTF8.GetString(buffer.WrittenSpan) + "\n";
+    }
+
+    // Relative to the base when there is one; otherwise the file's own URI, which every consumer can resolve.
+    private static string ArtifactUri(FolderFileResult file, string? baseUri)
+        => baseUri is not null
+            ? RelativeUri(file.File.RelativePath)
+            : Uri.TryCreate(file.File.FullPath, UriKind.Absolute, out Uri? uri) && uri.IsFile ? uri.AbsoluteUri : RelativeUri(file.File.RelativePath);
+
+    private static string FailureRuleId(FolderFileResult file)
+        => file.Failure == DeviceDocumentError.Malformed ? MalformedRuleId : UnreadableRuleId;
+
+    private static void WriteFailureRules(Utf8JsonWriter json, IEnumerable<string> ids)
+    {
+        foreach (string id in ids)
+        {
+            json.WriteStartObject();
+            json.WriteString("id", id);
+            json.WriteStartObject("shortDescription");
+            json.WriteString("text", id == MalformedRuleId ? "The file is not a valid device description" : "The file could not be read");
+            json.WriteEndObject();
+            json.WriteEndObject();
+        }
+    }
+
+    private static void WriteFailureResult(Utf8JsonWriter json, FolderFileResult file, SarifReportWriter.ArtifactReference artifact, int ruleIndex)
+    {
+        json.WriteStartObject();
+        json.WriteString("ruleId", FailureRuleId(file));
+        json.WriteNumber("ruleIndex", ruleIndex);
+        json.WriteString("level", "error");
+        json.WriteStartObject("message");
+        json.WriteString("text", file.FailureMessage ?? string.Empty);
+        json.WriteEndObject();
+        json.WriteStartArray("locations");
+        json.WriteStartObject();
+        json.WriteStartObject("physicalLocation");
+        SarifReportWriter.WriteArtifactLocation(json, artifact);
+        json.WriteEndObject();
+        json.WriteEndObject();
+        json.WriteEndArray();
+        json.WriteEndObject();
+    }
+}

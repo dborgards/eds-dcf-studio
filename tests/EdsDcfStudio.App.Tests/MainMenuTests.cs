@@ -57,11 +57,11 @@ public sealed class MainMenuTests : IDisposable
 
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "View", "Go");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save…", "Export report…", "Close document");
+            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save…", "Export report…", "Export folder report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("Next Issue", "Previous Issue", "-", "Validate");
+            .Should().Equal("Next Issue", "Previous Issue", "-", "Validate", "Validate folder…", "Show folder summary");
     }
 
     [AvaloniaFact]
@@ -92,6 +92,18 @@ public sealed class MainMenuTests : IDisposable
         Item(view, "Search").Gesture.Should().Be(new KeyGesture(Key.F, KeyModifiers.Meta));
         Item(go, "Next Issue").Gesture.Should().Be(new KeyGesture(Key.F8));
         Item(go, "Previous Issue").Gesture.Should().Be(new KeyGesture(Key.F8, KeyModifiers.Shift));
+    }
+
+    [AvaloniaFact]
+    public void The_folder_entries_run_the_commands_for_folders()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+
+        Item(Top(menu, "File"), "Export folder report…").Command.Should().BeSameAs(viewModel.ExportFolderReportCommand);
+        Item(Top(menu, "Go"), "Validate folder…").Command.Should().BeSameAs(viewModel.ValidateFolderCommand);
+        Item(Top(menu, "Go"), "Show folder summary").Command.Should().BeSameAs(viewModel.ShowFolderSummaryCommand);
+        Item(Top(menu, "File"), "Export folder report…").Command!.CanExecute(null).Should().BeFalse("there is no summary yet");
     }
 
     [AvaloniaFact]

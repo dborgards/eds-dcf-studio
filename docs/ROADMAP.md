@@ -10,9 +10,9 @@ the ones below are targets, not promises.
 | Milestone | Target | The user can… | Status |
 | --- | --- | --- | --- |
 | [M0 Foundation](#m0--foundation) | 0.1 | open a file or start a new device, and look at it in their language | **done** |
-| [M1 Viewer](#m1--viewer) | 0.2 | answer any question about a file without a text editor | next |
-| [M2 Validator](#m2--validator) | 0.3 | find out what is wrong with a file, and why | planned |
-| [M3 Editor](#m3--editor) | 0.4 – 0.6 | change a file and trust the result | planned |
+| [M1 Viewer](#m1--viewer) | 0.2 | answer any question about a file without a text editor | **done** |
+| [M2 Validator](#m2--validator) | 0.3 | find out what is wrong with a file, and why | in progress |
+| [M3 Editor](#m3--editor) | 0.4 – 0.6 | change a file and trust the result | next |
 | [M4 Compare](#m4--compare) | 0.7 | see what differs between two files | planned |
 | [M5 PDO mapping](#m5--pdo-mapping) | 0.8 | build and check PDO mappings visually | planned |
 | [M6 Create](#m6--create) | 0.9 | build a complete new device, guided, from a profile or an existing device | planned |
@@ -61,7 +61,7 @@ Three rules decide what comes before what:
 
 ## M1 — Viewer
 
-*Goal: nobody needs to open the file in a text editor to answer a question about it.*
+*Done. Goal: nobody needs to open the file in a text editor to answer a question about it.*
 
 The shell and navigation of the [target design](design/README.md) arrive here.
 
@@ -98,7 +98,8 @@ to, and the first one arrives with the validator.
 
 ## M2 — Validator
 
-*Goal: the fastest way to learn what is wrong with a device description — and what to do about it.*
+*In progress. Goal: the fastest way to learn what is wrong with a device description — and what to
+do about it.*
 
 Since the CiA EDS checker is no longer available as a stand-alone tool, this is the feature most
 likely to bring people to the application.
@@ -114,7 +115,9 @@ likely to bring people to the application.
 - [x] Parse diagnostics next to model findings — tolerated deviations in the file's text
 - [x] Report export: HTML and Markdown for humans, SARIF and JSON for pipelines ([formats](reports.md))
 - [ ] Per-project rule configuration, shared with `edsdcf-check` so the application and CI agree
-- [ ] Validate a folder: one summary across many files
+- [x] Validate a folder: one summary across many files ([ADR 0010](decisions/0010-shared-validation-path-and-folder-summary.md)).
+      The summary is a page in the main area, like New — not yet an entry of the activity rail,
+      which stays open above until there is a second view to switch to
 
 Depends on EdsDcfNet: rule catalogue with stable codes and references (largely present),
 localizable rule texts (open — findings are English-only today, see
@@ -233,8 +236,18 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 
 *Goal: install it like any other application, and rely on it.*
 
-- [ ] Signed installers: MSIX / winget on Windows, notarized `.app` in a `.dmg` on macOS,
-      AppImage and Flatpak on Linux
+- [ ] Windows, Microsoft Store: an MSIX package (`runFullTrust`) with the file associations for
+      `.eds`, `.dcf`, `.xdd` and `.xdc` and an execution alias. The Store signs the package, so
+      this needs no certificate; registration is free for individual developers. Can come before
+      1.0 if someone needs it
+- [ ] Windows, direct download and winget: the archive and a later installer signed through the
+      SignPath Foundation's programme for open-source projects, which signs what the release
+      workflow built. Depends on the project being accepted
+- [ ] macOS: Developer ID signature and notarization of the `.app` in a `.dmg`. Needs the Apple
+      Developer Program (paid, yearly); until then the bundle stays ad-hoc signed and the
+      download needs the documented `xattr` step
+- [ ] Linux: AppImage and Flatpak. Provenance is already covered: every released archive has a
+      build attestation (`gh attestation verify`), so no separate signature is planned
 - [ ] Update notification (opt-in; the only network access, and off by default)
 - [ ] Accessibility pass: screen readers, full keyboard operation, contrast in both themes
 - [ ] Translations reviewed by native speakers; Traditional Chinese if there is a reviewer

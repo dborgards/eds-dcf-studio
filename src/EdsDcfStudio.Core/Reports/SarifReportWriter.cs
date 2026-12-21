@@ -45,7 +45,7 @@ public static class SarifReportWriter
         ArgumentNullException.ThrowIfNull(report);
 
         string artifact = ArtifactUri(report);
-        List<string> ruleIds = [.. report.Findings.Select(RuleId).Distinct(StringComparer.Ordinal)];
+        List<string> ruleIds = RuleIdsOf(report.Findings);
 
         var buffer = new ArrayBufferWriter<byte>();
         using (var json = new Utf8JsonWriter(buffer, JsonReportWriter.Options))
@@ -56,20 +56,7 @@ public static class SarifReportWriter
             json.WriteStartArray("runs");
             json.WriteStartObject();
 
-            json.WriteStartObject("tool");
-            json.WriteStartObject("driver");
-            json.WriteString("name", report.ToolName);
-            json.WriteString("version", report.ToolVersion);
-            json.WriteString("informationUri", ProjectLinks.Repository.AbsoluteUri);
-            json.WriteStartArray("rules");
-            foreach (string id in ruleIds)
-            {
-                WriteRule(json, id, report.Findings.First(f => RuleId(f) == id));
-            }
-
-            json.WriteEndArray();
-            json.WriteEndObject();
-            json.WriteEndObject();
+            WriteDriver(json, report.ToolName, report.ToolVersion, ruleIds, report.Findings, null);
 
             json.WriteStartArray("artifacts");
             json.WriteStartObject();
@@ -89,7 +76,7 @@ public static class SarifReportWriter
             json.WriteStartArray("results");
             foreach (ReportFinding finding in report.Findings)
             {
-                WriteResult(json, finding, artifact, ruleIds.IndexOf(RuleId(finding)));
+                WriteResult(json, finding, new ArtifactReference(artifact, null, 0), ruleIds.IndexOf(RuleId(finding)));
             }
 
             json.WriteEndArray();
@@ -111,9 +98,39 @@ public static class SarifReportWriter
         return Encoding.UTF8.GetString(buffer.WrittenSpan) + "\n";
     }
 
-    private static string RuleId(ReportFinding finding) => finding.HasCode ? finding.Code : PlaceholderRuleId(finding.Origin);
+    /// <summary>Writes the <c>tool</c> object with the rules that occur; <paramref name="extraRules"/> writes further rules after them.</summary>
+    internal static void WriteDriver(
+        Utf8JsonWriter json,
+        string toolName,
+        string toolVersion,
+        IReadOnlyList<string> ruleIds,
+        IReadOnlyList<ReportFinding> findings,
+        Action<Utf8JsonWriter>? extraRules)
+    {
+        json.WriteStartObject("tool");
+        json.WriteStartObject("driver");
+        json.WriteString("name", toolName);
+        json.WriteString("version", toolVersion);
+        json.WriteString("informationUri", ProjectLinks.Repository.AbsoluteUri);
+        json.WriteStartArray("rules");
+        foreach (string id in ruleIds)
+        {
+            WriteRule(json, id, findings.First(f => RuleId(f) == id));
+        }
 
-    private static void WriteRule(Utf8JsonWriter json, string id, ReportFinding example)
+        extraRules?.Invoke(json);
+        json.WriteEndArray();
+        json.WriteEndObject();
+        json.WriteEndObject();
+    }
+
+    /// <summary>The rule ids of <paramref name="findings"/>, each once, in order of first appearance.</summary>
+    internal static List<string> RuleIdsOf(IEnumerable<ReportFinding> findings)
+        => [.. findings.Select(RuleId).Distinct(StringComparer.Ordinal)];
+
+    internal static string RuleId(ReportFinding finding) => finding.HasCode ? finding.Code : PlaceholderRuleId(finding.Origin);
+
+    internal static void WriteRule(Utf8JsonWriter json, string id, ReportFinding example)
     {
         json.WriteStartObject();
         json.WriteString("id", id);
@@ -152,7 +169,23 @@ public static class SarifReportWriter
         json.WriteEndObject();
     }
 
-    private static void WriteResult(Utf8JsonWriter json, ReportFinding finding, string artifact, int ruleIndex)
+    /// <summary>Where a result's file is: a URI, relative to a named base when <paramref name="UriBaseId"/> is set, and its place in <c>artifacts</c>.</summary>
+    internal readonly record struct ArtifactReference(string Uri, string? UriBaseId, int Index);
+
+    internal static void WriteArtifactLocation(Utf8JsonWriter json, ArtifactReference artifact)
+    {
+        json.WriteStartObject("artifactLocation");
+        json.WriteString("uri", artifact.Uri);
+        if (artifact.UriBaseId is { } baseId)
+        {
+            json.WriteString("uriBaseId", baseId);
+        }
+
+        json.WriteNumber("index", artifact.Index);
+        json.WriteEndObject();
+    }
+
+    internal static void WriteResult(Utf8JsonWriter json, ReportFinding finding, ArtifactReference artifact, int ruleIndex)
     {
         json.WriteStartObject();
         json.WriteString("ruleId", RuleId(finding));
@@ -165,10 +198,7 @@ public static class SarifReportWriter
         json.WriteStartArray("locations");
         json.WriteStartObject();
         json.WriteStartObject("physicalLocation");
-        json.WriteStartObject("artifactLocation");
-        json.WriteString("uri", artifact);
-        json.WriteNumber("index", 0);
-        json.WriteEndObject();
+        WriteArtifactLocation(json, artifact);
         if (finding.Line is { } line and > 0)
         {
             json.WriteStartObject("region");

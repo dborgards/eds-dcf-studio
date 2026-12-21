@@ -41,75 +41,85 @@ public static class JsonReportWriter
 
             json.WriteString("generatedAt", report.GeneratedAtText);
 
-            json.WriteStartObject("document");
-            json.WriteString("fileName", report.FileName);
-            WriteNullable(json, "filePath", report.FilePath);
-            json.WriteString("format", report.FormatName);
-            json.WriteEndObject();
-
-            json.WriteStartObject("profile");
-            if (report.DeviceProfile is { } profile)
-            {
-                json.WriteNumber("declared", profile);
-            }
-            else
-            {
-                json.WriteNull("declared");
-            }
-
-            WriteNullable(json, "name", report.ProfileName);
-            json.WriteBoolean("hasRules", report.ProfileHasRules);
-            json.WriteBoolean("checked", report.ProfileCheckRan && report.DeviceProfile is not null && report.ProfileHasRules);
-            json.WriteEndObject();
-
-            json.WriteStartObject("checks");
-            json.WriteBoolean("model", true);
-            json.WriteBoolean("text", report.TextValidationRan);
-            json.WriteBoolean("profile", report.ProfileCheckRan);
-            json.WriteBoolean("readerDiagnostics", report.ReaderDiagnosticsRan);
-            json.WriteEndObject();
-
-            json.WriteStartObject("summary");
-            json.WriteNumber("errors", report.ErrorCount);
-            json.WriteNumber("warnings", report.WarningCount);
-            json.WriteNumber("total", report.Findings.Count);
-            json.WriteEndObject();
-
-            json.WriteStartArray("findings");
-            foreach (ReportFinding finding in report.Findings)
-            {
-                json.WriteStartObject();
-                json.WriteString("severity", SeverityName(finding.Severity));
-                WriteNullable(json, "code", finding.HasCode ? finding.Code : null);
-                json.WriteString("message", finding.Message);
-                json.WriteString("location", finding.Location);
-                if (finding.Line is { } line)
-                {
-                    json.WriteNumber("line", line);
-                }
-                else
-                {
-                    json.WriteNull("line");
-                }
-
-                json.WriteString("origin", OriginName(finding));
-                WriteNullable(json, "ruleTitle", finding.RuleTitle);
-                WriteNullable(json, "specReference", finding.SpecReference);
-                json.WriteEndObject();
-            }
-
-            json.WriteEndArray();
+            WriteDocumentParts(json, report);
             json.WriteEndObject();
         }
 
         return Encoding.UTF8.GetString(buffer.WrittenSpan) + "\n";
     }
 
+    /// <summary>
+    /// Writes what a single report says about its document — <c>document</c>, <c>profile</c>,
+    /// <c>checks</c>, <c>summary</c> and <c>findings</c> — into the object that is open. The
+    /// folder report writes the same shape for every file.
+    /// </summary>
+    internal static void WriteDocumentParts(Utf8JsonWriter json, ValidationReport report)
+    {
+        json.WriteStartObject("document");
+        json.WriteString("fileName", report.FileName);
+        WriteNullable(json, "filePath", report.FilePath);
+        json.WriteString("format", report.FormatName);
+        json.WriteEndObject();
+
+        json.WriteStartObject("profile");
+        if (report.DeviceProfile is { } profile)
+        {
+            json.WriteNumber("declared", profile);
+        }
+        else
+        {
+            json.WriteNull("declared");
+        }
+
+        WriteNullable(json, "name", report.ProfileName);
+        json.WriteBoolean("hasRules", report.ProfileHasRules);
+        json.WriteBoolean("checked", report.ProfileCheckRan && report.DeviceProfile is not null && report.ProfileHasRules);
+        json.WriteEndObject();
+
+        json.WriteStartObject("checks");
+        json.WriteBoolean("model", true);
+        json.WriteBoolean("text", report.TextValidationRan);
+        json.WriteBoolean("profile", report.ProfileCheckRan);
+        json.WriteBoolean("readerDiagnostics", report.ReaderDiagnosticsRan);
+        json.WriteEndObject();
+
+        json.WriteStartObject("summary");
+        json.WriteNumber("errors", report.ErrorCount);
+        json.WriteNumber("warnings", report.WarningCount);
+        json.WriteNumber("total", report.Findings.Count);
+        json.WriteEndObject();
+
+        json.WriteStartArray("findings");
+        foreach (ReportFinding finding in report.Findings)
+        {
+            json.WriteStartObject();
+            json.WriteString("severity", SeverityName(finding.Severity));
+            WriteNullable(json, "code", finding.HasCode ? finding.Code : null);
+            json.WriteString("message", finding.Message);
+            json.WriteString("location", finding.Location);
+            if (finding.Line is { } line)
+            {
+                json.WriteNumber("line", line);
+            }
+            else
+            {
+                json.WriteNull("line");
+            }
+
+            json.WriteString("origin", OriginName(finding));
+            WriteNullable(json, "ruleTitle", finding.RuleTitle);
+            WriteNullable(json, "specReference", finding.SpecReference);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+    }
+
     internal static string SeverityName(ReportSeverity severity) => severity == ReportSeverity.Error ? "error" : "warning";
 
     internal static string OriginName(ReportFinding finding) => finding.Origin.ToString().ToLowerInvariant();
 
-    private static void WriteNullable(Utf8JsonWriter json, string name, string? value)
+    internal static void WriteNullable(Utf8JsonWriter json, string name, string? value)
     {
         if (value is null)
         {

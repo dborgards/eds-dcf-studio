@@ -1,0 +1,157 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Presentation.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace EdsDcfStudio.App.Tests;
+
+public sealed class FolderSummaryViewTests : IDisposable
+{
+    private readonly string _root = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_root))
+        {
+            Directory.Delete(_root, recursive: true);
+        }
+    }
+
+    private (MainWindow Window, MainWindowViewModel ViewModel) ShowWindow()
+    {
+        ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_root, "settings", "settings.json")).BuildServiceProvider();
+        MainWindowViewModel viewModel = services.GetRequiredService<MainWindowViewModel>();
+        viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == "en");
+
+        var window = new MainWindow { DataContext = viewModel };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return (window, viewModel);
+    }
+
+    // Two files of the sample data: one that is clean and one with findings (the sample node without its names), and a malformed one.
+    private string MakeFolder()
+    {
+        string folder = Path.Join(_root, "devices");
+        Directory.CreateDirectory(Path.Join(folder, "sub"));
+        File.Copy(Path.Join(AppContext.BaseDirectory, "TestData", "sample-device.eds"), Path.Join(folder, "sample-device.eds"));
+        File.Copy(Path.Join(AppContext.BaseDirectory, "TestData", "malformed.xdd"), Path.Join(folder, "sub", "malformed.xdd"));
+        File.WriteAllLines(
+            Path.Join(folder, "broken-node.dcf"),
+            File.ReadLines(Path.Join(AppContext.BaseDirectory, "TestData", "sample-node.dcf"))
+                .Where(l => !l.StartsWith("VendorName=", StringComparison.Ordinal) && !l.StartsWith("ProductName=", StringComparison.Ordinal)));
+        return folder;
+    }
+
+    // The page is a user control with a name scope of its own.
+    private static T Part<T>(Window window, string name)
+        where T : Control
+        => window.FindControl<FolderSummaryView>("FolderPanel")!.FindControl<T>(name)!;
+
+    private static string? Text(Window window, string name) => Part<TextBlock>(window, name).Text;
+
+    [AvaloniaFact]
+    public async Task The_page_replaces_the_welcome_page_and_shows_the_totals_and_one_row_for_each_file()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        window.FindControl<Button>("ValidateFolderButton")!.IsEffectivelyVisible.Should().BeTrue("the toolbar offers the command before any file is open");
+        window.FindControl<Button>("ValidateFolderButton")!.Command.Should().BeSameAs(viewModel.ValidateFolderCommand);
+        window.FindControl<FolderSummaryView>("FolderPanel")!.IsVisible.Should().BeFalse();
+
+        await viewModel.ValidateFolderAsync(MakeFolder());
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<FolderSummaryView>("FolderPanel")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<Grid>("WelcomePanel")!.IsVisible.Should().BeFalse();
+        window.FindControl<Grid>("DocumentPanel")!.IsVisible.Should().BeFalse();
+        Text(window, "FolderTitle").Should().Be("devices");
+        Text(window, "TotalFiles").Should().Be("3");
+        Text(window, "TotalFilesWithErrors").Should().Be("1");
+        Text(window, "TotalClean").Should().Be("1");
+        Text(window, "TotalUnreadable").Should().Be("1");
+        Text(window, "TotalErrors").Should().Be(viewModel.FolderSummary!.Totals.Errors.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Text(window, "ProgressLabel").Should().Be("Done. Files checked: 3");
+        Part<ProgressBar>(window, "FolderProgress")!.IsVisible.Should().BeFalse("the run is over");
+        Part<Button>(window, "CancelFolderButton")!.IsVisible.Should().BeFalse();
+        Part<Button>(window, "ExportFolderButton")!.Command!.CanExecute(null).Should().BeTrue();
+
+        ListBox rows = Part<ListBox>(window, "FolderRows")!;
+        rows.ItemCount.Should().Be(3);
+        string[] texts = [.. rows.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text ?? string.Empty)];
+        texts.Should().Contain(["broken-node.dcf", "sample-device.eds", "sub/malformed.xdd", "Unreadable", "Errors", "Clean", "XDD", "EDS", "DCF"]);
+        Part<TextBlock>(window, "EmptyLabel")!.IsVisible.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task The_filter_hides_the_files_without_findings()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.ValidateFolderAsync(MakeFolder());
+
+        Part<CheckBox>(window, "OnlyFindingsCheck")!.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+
+        Part<ListBox>(window, "FolderRows")!.ItemCount.Should().Be(2);
+        viewModel.FolderSummary!.Rows.Should().OnlyContain(r => r.HasFindings);
+    }
+
+    [AvaloniaFact]
+    public async Task Enter_and_the_button_of_a_row_open_the_file_as_a_tab_and_the_page_gives_way()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.ValidateFolderAsync(MakeFolder());
+        Dispatcher.UIThread.RunJobs();
+        ListBox rows = Part<ListBox>(window, "FolderRows")!;
+        rows.SelectedItem = viewModel.FolderSummary!.Rows.Single(r => r.RelativePath == "sample-device.eds");
+        Dispatcher.UIThread.RunJobs();
+
+        rows.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter, PhysicalKey = PhysicalKey.Enter });
+        await WaitForTabAsync(viewModel, 1);
+
+        viewModel.Documents.Should().ContainSingle().Which.Title.Should().Be("sample-device.eds");
+        window.FindControl<FolderSummaryView>("FolderPanel")!.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<Grid>("DocumentPanel")!.IsEffectivelyVisible.Should().BeTrue();
+
+        viewModel.ShowFolderSummaryCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Button open = window.FindControl<FolderSummaryView>("FolderPanel")!.GetVisualDescendants().OfType<Button>()
+            .First(b => b.CommandParameter is FolderRowViewModel { RelativePath: "broken-node.dcf" });
+        open.Command!.Execute(open.CommandParameter);
+        await WaitForTabAsync(viewModel, 2);
+
+        viewModel.Documents.Select(d => d.Title).Should().Equal("sample-device.eds", "broken-node.dcf");
+    }
+
+    // Opening a file is asynchronous; the commands of the view start it and do not return the task.
+    private static async Task WaitForTabAsync(MainWindowViewModel viewModel, int count)
+    {
+        for (int attempt = 0; attempt < 200 && viewModel.Documents.Count < count; attempt++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Yield();
+        }
+
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public async Task The_close_button_ends_the_page()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.ValidateFolderAsync(MakeFolder());
+        Dispatcher.UIThread.RunJobs();
+
+        Button close = Part<Button>(window, "CloseFolderButton")!;
+        close.Command!.Execute(close.CommandParameter);
+        Dispatcher.UIThread.RunJobs();
+
+        window.FindControl<FolderSummaryView>("FolderPanel")!.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<Grid>("WelcomePanel")!.IsVisible.Should().BeTrue();
+    }
+}

@@ -17,6 +17,7 @@ tool gets a useful answer from a file within a minute, without documentation.
 | ![Welcome page](screenshots/welcome-light.png) Welcome: the two ways in | ![New device](screenshots/new-device-light.png) New: start from a device specification |
 | ![Document, light](screenshots/document-light.png) A new CiA 408 device, not saved yet | ![Document, dark, German](screenshots/document-dark-de.png) A DCF in the dark theme, in German |
 | ![Object table](screenshots/table-light.png) The object dictionary as a table | ![Filter, dark, German](screenshots/filter-dark-de.png) The filter, in the dark theme, in German |
+| ![Folder summary](screenshots/folder-light-de.png) The folder summary page, in German | ![Folder summary, dark, German](screenshots/folder-dark-de.png) The folder summary in the dark theme, in German |
 
 **Target design** — the screens the roadmap builds towards are designed as artboards (workspace
 with table, inspector and problems panel; PDO mapping; menus and About). They are working
@@ -297,6 +298,43 @@ view, clear filter, the copy-as commands for the selected object, the other them
 per recent file. A command that cannot run now is not listed. With no input only the commands are
 shown. Esc, a click on the backdrop or running a result closes the palette, and the focus returns to
 where it was. It is an overlay in the window, not a window of its own.
+
+**Folder summary.** "Validate folder…" validates every device description in a folder and shows
+one summary. It is offered as an icon button (a folder with a check mark) in the command bar next to
+Validate — the bar has no room for a fifth caption — in the command palette, and in the macOS Go
+menu; it needs no open document. A folder dialog asks for the folder; the scan covers `.eds`,
+`.dcf`, `.xdd` and `.xdc` (any case) in the folder and all subfolders, in ordinal order of the
+relative paths. The result is a **page** in the main area, like the New page: it has no tab, covers
+the document in front, closes with its close button (or Ctrl/⌘ W) and is replaced by the next
+folder; only one exists at a time. Choosing a tab, or opening a file from the page, leaves it
+without closing it; "Show folder summary" (palette, Go menu) brings it back. The files are
+read and checked exactly the way an opened document is — the same findings, with the same options
+(profile check, reader diagnostics) — but never opened as tabs. From top to bottom the page shows:
+
+- a **header** with the folder's name and path and the buttons Validate again, Export report… and
+  Close;
+- **totals** as seven small cards: files, files with errors, files with warnings only, clean files,
+  unreadable files, errors, warnings — numbers in the monospaced face, coloured only through the
+  semantic error, warning and success brushes;
+- a **progress line**: a progress bar and a sentence ("Validating: 12 of 480") with a Cancel button
+  while the run goes, the sentence alone afterwards ("Done. Files checked: 480", or "Cancelled: 12
+  of 480 files checked"); the scan runs off the UI thread, the page fills as files are done;
+  cancelling keeps the rows found so far;
+- a **filter**, "Only files with findings", and a note "Skipped folders: n" when folders were not
+  entered (links to folders are never followed, so a link cannot make a scan endless; folders the
+  user may not read are skipped and counted);
+- the **table**, one row per file: path relative to the folder, format, the device profile the file
+  declares with "checked" / "not checked" (EDS and DCF only; XDD and XDC have no profile check),
+  errors, warnings, state (Clean, Warnings, Errors, Unreadable) and a button that opens the file. A
+  file that cannot be read (malformed, I/O error) is a row of its own, state Unreadable, with the
+  reason under its path. Double click, Enter or the button opens the file as a normal tab.
+
+The table is a plain virtualized list ([ADR 0006](../decisions/0006-object-table-without-a-data-grid.md))
+and copes with thousands of files. "Export report…" writes one file for the whole folder in the four
+formats of [reports.md](../reports.md#folder-reports); the target can be neither an open document
+nor one of the scanned device files. Status line: "Validating folder x…", then the files, errors
+and warnings, or that the run was cancelled. The page is a page, not yet an entry of an activity
+rail; that waits for a second view to switch to ([roadmap](../ROADMAP.md)).
 
 **Status bar.** What just happened, in a sentence; the version at the right.
 

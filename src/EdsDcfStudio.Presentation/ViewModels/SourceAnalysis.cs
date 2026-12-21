@@ -11,7 +11,7 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 /// </summary>
 public sealed class SourceAnalysis
 {
-    private SourceAnalysis(string? text, string[] lines, bool isLinked, SourceMap map, IReadOnlyList<IniValidationIssue> findings, ushort? profile)
+    private SourceAnalysis(string? text, IReadOnlyList<string> lines, bool isLinked, SourceMap map, IReadOnlyList<IniValidationIssue> findings, ushort? profile)
     {
         Text = text;
         Lines = lines;
@@ -54,28 +54,16 @@ public sealed class SourceAnalysis
     /// <param name="documents">The service that reads and validates the text.</param>
     /// <param name="options">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
     public static SourceAnalysis Of(DeviceDocument document, IDeviceDocumentService documents, SourceValidationOptions? options = null)
+        => From(DocumentAnalysis.Of(document, documents, options));
+
+    /// <summary>Wraps an analysis the Core made, so that the panel and the source pane share it.</summary>
+    /// <param name="analysis">The analysis of the document's text.</param>
+    public static SourceAnalysis From(DocumentAnalysis analysis)
     {
-        ArgumentNullException.ThrowIfNull(document);
-        ArgumentNullException.ThrowIfNull(documents);
+        ArgumentNullException.ThrowIfNull(analysis);
 
-        string? text = documents.GetSourceText(document);
-        if (text is null)
-        {
-            return Empty;
-        }
-
-        string[] lines = SourceMap.SplitLines(text);
-        bool linked = document.Format.IsIni();
-
-        // The profile rules run on EDS and DCF text only. An XDD or XDC, or a document without
-        // text, was not checked against its profile, so it names none.
-        ushort? profile = linked ? DeviceProfiles.GetDeviceProfile(document) : null;
-        return new SourceAnalysis(
-            text,
-            lines,
-            linked,
-            linked ? SourceMap.Parse(lines) : SourceMap.Empty,
-            linked ? documents.ValidateSource(document, text, options) : [],
-            profile);
+        return ReferenceEquals(analysis, DocumentAnalysis.Empty)
+            ? Empty
+            : new SourceAnalysis(analysis.Text, analysis.Lines, analysis.IsLinked, analysis.Map, analysis.Findings, analysis.Profile);
     }
 }

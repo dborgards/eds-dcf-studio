@@ -615,4 +615,103 @@
   <data name="Status_ReportIsDocument" xml:space="preserve">
     <value>Rapporto non scritto: {0} è una descrizione di dispositivo aperta. Scegli un altro file.</value>
   </data>
+  <data name="Action_ValidateFolder" xml:space="preserve">
+    <value>Convalida cartella…</value>
+  </data>
+  <data name="Folder_PickerTitle" xml:space="preserve">
+    <value>Scegli una cartella con descrizioni di dispositivo</value>
+  </data>
+  <data name="Folder_Title" xml:space="preserve">
+    <value>Convalida della cartella</value>
+  </data>
+  <data name="Folder_Files" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Folder_FilesWithErrors" xml:space="preserve">
+    <value>Con errori</value>
+  </data>
+  <data name="Folder_FilesWithWarnings" xml:space="preserve">
+    <value>Solo avvisi</value>
+  </data>
+  <data name="Folder_FilesClean" xml:space="preserve">
+    <value>Senza rilevamenti</value>
+  </data>
+  <data name="Folder_FilesUnreadable" xml:space="preserve">
+    <value>Non leggibili</value>
+  </data>
+  <data name="Folder_Skipped" xml:space="preserve">
+    <value>Cartelle saltate: {0}</value>
+  </data>
+  <data name="Folder_ColFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Folder_ColFormat" xml:space="preserve">
+    <value>Formato</value>
+  </data>
+  <data name="Folder_ColProfile" xml:space="preserve">
+    <value>Profilo del dispositivo</value>
+  </data>
+  <data name="Folder_ColState" xml:space="preserve">
+    <value>Stato</value>
+  </data>
+  <data name="Folder_OnlyFindings" xml:space="preserve">
+    <value>Solo file con rilevamenti</value>
+  </data>
+  <data name="Folder_ValidateAgain" xml:space="preserve">
+    <value>Convalida di nuovo</value>
+  </data>
+  <data name="Folder_OpenFile" xml:space="preserve">
+    <value>Apri questo file</value>
+  </data>
+  <data name="Folder_ProfileChecked" xml:space="preserve">
+    <value>verificato</value>
+  </data>
+  <data name="Folder_ProfileNotChecked" xml:space="preserve">
+    <value>non verificato</value>
+  </data>
+  <data name="Folder_Listing" xml:space="preserve">
+    <value>Lettura della cartella…</value>
+  </data>
+  <data name="Folder_Validating" xml:space="preserve">
+    <value>Convalida: {0} di {1}</value>
+  </data>
+  <data name="Folder_Done" xml:space="preserve">
+    <value>Completato. File verificati: {0}</value>
+  </data>
+  <data name="Folder_Cancelled" xml:space="preserve">
+    <value>Annullato: {0} di {1} file verificati</value>
+  </data>
+  <data name="Folder_Failed" xml:space="preserve">
+    <value>Impossibile leggere la cartella: {0}</value>
+  </data>
+  <data name="Folder_Empty" xml:space="preserve">
+    <value>Nessuna descrizione di dispositivo in questa cartella.</value>
+  </data>
+  <data name="Folder_NoFindings" xml:space="preserve">
+    <value>Nessun file ha rilevamenti.</value>
+  </data>
+  <data name="Status_FolderValidating" xml:space="preserve">
+    <value>Convalida della cartella {0}…</value>
+  </data>
+  <data name="Status_FolderValidated" xml:space="preserve">
+    <value>{0} – file: {1}, errori: {2}, avvisi: {3}</value>
+  </data>
+  <data name="Status_FolderCancelled" xml:space="preserve">
+    <value>Convalida di {0} annullata – {1} di {2} file verificati</value>
+  </data>
+  <data name="Status_FolderFailed" xml:space="preserve">
+    <value>Impossibile leggere la cartella {0}: {1}</value>
+  </data>
+  <data name="Status_ReportIsScannedFile" xml:space="preserve">
+    <value>Rapporto non scritto: {0} è una delle descrizioni di dispositivo convalidate. Scegli un altro file.</value>
+  </data>
+  <data name="Palette_ShowFolderSummary" xml:space="preserve">
+    <value>Mostra il riepilogo della cartella</value>
+  </data>
+  <data name="Palette_ExportFolderReport" xml:space="preserve">
+    <value>Esporta rapporto della cartella…</value>
+  </data>
+  <data name="Palette_ValidateFolderAgain" xml:space="preserve">
+    <value>Convalida di nuovo la cartella</value>
+  </data>
 </root>

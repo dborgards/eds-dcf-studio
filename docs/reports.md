@@ -128,3 +128,102 @@ in Markdown `\`, `` ` ``, `*`, `_` and `|` are escaped, `&`, `<` and `>` become 
 breaks become `<br>` so that a cell stays on one line; in HTML every text is encoded with
 `WebUtility.HtmlEncode`. The HTML declares a Content-Security-Policy that allows inline style and
 nothing else.
+
+## Folder reports
+
+*Validate folder* (see [the design](design/README.md)) can write its summary as **one file for the
+whole folder**, in the same four formats and with the same rules: the file extension chooses the
+format, everything is English, UTF-8 without a byte order mark, `\n` line endings, a final line feed,
+UTC time from the report model. The model is `FolderReport` (folder, checks, time, whether the scan
+was complete, skipped folders, one `FolderFileResult` per file) in `EdsDcfStudio.Core/Folders`;
+`FolderReportFormats.Render(report, format)` picks the writer. The writers reuse the building
+blocks of the single-file ones (the findings table, the per-file JSON parts, the SARIF rule and
+result writers).
+
+What a folder report holds:
+
+- **Every file the scan reached**, in ordinal order of the path relative to the folder (`/` as the
+  separator on every platform), whatever filter the page shows. A scan that was cancelled says so
+  (`complete: false`) and holds the files reached by then.
+- For each file what a single report says — findings, device profile, checks — because each file was
+  checked exactly like an opened document with the options of the run. The `checks` of the folder
+  are those of EDS and DCF files; XDD and XDC files get the model validation only.
+- A file that cannot be read (malformed, I/O error) as an entry of its own with the reason, in
+  every format. It counts as *unreadable* in the totals, not as an error.
+- The target is never an open document and never one of the device files the scan read.
+
+**Markdown and HTML** show the facts (folder, checks, tool, time, skipped folders, "cancelled" when
+it was), a summary line (`5 files: 1 with errors, 1 with warnings only, 1 clean, 2 unreadable. 3
+errors, 4 warnings.`), a table with one row per file (file, format, device profile, errors,
+warnings, state) and then one section for every file that has findings or could not be read, with
+the findings table of the single report. Clean files appear in the table only. File names and
+messages are escaped as in the single report.
+
+### Folder JSON
+
+`FolderJsonReportWriter`, `schemaVersion` 1, `kind` `"folder"`. A file's entry reuses the per-file
+shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its path and status.
+
+```json
+{
+  "schemaVersion": 1,
+  "kind": "folder",
+  "tool": { "name": "EdsDcf Studio", "version": "0.4.0" },
+  "generatedAt": "2026-12-21T09:30:15Z",
+  "folder": { "path": "/home/me/devices", "complete": true, "skippedFolders": 0 },
+  "checks": { "model": true, "text": true, "profile": true, "readerDiagnostics": false },
+  "summary": {
+    "files": 5, "filesWithErrors": 1, "filesWithWarningsOnly": 1, "cleanFiles": 1,
+    "unreadableFiles": 2, "errors": 3, "warnings": 4
+  },
+  "files": [
+    {
+      "path": "sub dir/node.dcf",
+      "status": "errors",
+      "document": { "fileName": "node.dcf", "filePath": "/home/me/devices/sub dir/node.dcf", "format": "DCF" },
+      "profile": { "declared": 401, "name": "CiA 401", "hasRules": true, "checked": true },
+      "checks": { "model": true, "text": true, "profile": true, "readerDiagnostics": false },
+      "summary": { "errors": 1, "warnings": 1, "total": 2 },
+      "findings": [ { "severity": "error", "code": "OBJ005", "message": "…", "location": "0x1018", "line": 42, "origin": "text", "ruleTitle": "…", "specReference": "…" } ]
+    },
+    {
+      "path": "broken.xdd",
+      "status": "unreadable",
+      "document": { "fileName": "broken.xdd", "filePath": "/home/me/devices/broken.xdd", "format": "XDD" },
+      "error": { "kind": "malformed", "message": "…" }
+    }
+  ]
+}
+```
+
+| Property | Type | Notes |
+| --- | --- | --- |
+| `folder.path` | string | The full path of the scanned folder |
+| `folder.complete` | bool | `false` when the scan was cancelled |
+| `folder.skippedFolders` | number | Subfolders that were not entered: links (never followed) and folders that may not be read |
+| `checks.*` | bool | What ran on EDS and DCF files; `profile` and `readerDiagnostics` follow the options of the run |
+| `summary.*` | number | `files` = `filesWithErrors` + `filesWithWarningsOnly` + `cleanFiles` + `unreadableFiles`; `errors` and `warnings` add up the findings of the files that were read |
+| `files[].path` | string | Relative to the folder, `/` separated, ordinal order |
+| `files[].status` | `"clean"`, `"warnings"`, `"errors"`, `"unreadable"` | |
+| `files[]` (read) | | `document`, `profile`, `checks`, `summary`, `findings` as in the single-file shape |
+| `files[].error` | object | Only for `"unreadable"`: `kind` is `"malformed"` or `"unreadable"` (I/O), `message` the reason in the library's or the system's English |
+
+### Folder SARIF
+
+`FolderSarifReportWriter` writes **one run** for the whole folder.
+
+| SARIF | From |
+| --- | --- |
+| `runs[0].originalUriBaseIds.SCANROOT.uri` | The folder as a file URI that ends with a slash (`file:///home/me/my%20devices/`); omitted when the path cannot be written as one |
+| `runs[0].artifacts[i]` | One for each file, in the order of the report: `location.uri` is the path relative to the folder with `location.uriBaseId` `SCANROOT`; `properties.format` and, when declared, `properties.deviceProfile` |
+| `results[].locations[0].physicalLocation.artifactLocation` | The same relative `uri`, `uriBaseId` `SCANROOT`, and `index` into `artifacts` |
+| `results[]` of a finding | As in the single-file mapping: `ruleId`, `ruleIndex`, `level`, `message`, `region.startLine`, `logicalLocations`, `properties.origin` |
+| `results[]` of an unreadable file | `ruleId` `FOLDER-MALFORMED` (not a valid device description) or `FOLDER-UNREADABLE` (I/O error), level `error`, the reason as the message, no region. Such rules come after the rules of the findings in `driver.rules` |
+| `invocations[0].executionSuccessful` | `false` when the scan was cancelled |
+| `properties` of the run | `scanComplete`, `skippedFolders` |
+
+**The URIs.** Each segment of the relative path is percent-encoded as UTF-8 and the segments are
+joined with `/`: `sub dir/nöde #1.dcf` becomes `sub%20dir/n%C3%B6de%20%231.dcf` (a space, `#`, `%`,
+`+`, `&` and every non-ASCII letter are encoded). A consumer resolves a result's URI against
+`originalUriBaseIds.SCANROOT`. Rules without a code are grouped as `NOCODE-…` exactly as in the
+single-file mapping.

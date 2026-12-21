@@ -615,4 +615,103 @@
   <data name="Status_ReportIsDocument" xml:space="preserve">
     <value>Rapport non écrit : {0} est une description d’appareil ouverte. Choisissez un autre fichier.</value>
   </data>
+  <data name="Action_ValidateFolder" xml:space="preserve">
+    <value>Valider un dossier…</value>
+  </data>
+  <data name="Folder_PickerTitle" xml:space="preserve">
+    <value>Choisir un dossier contenant des descriptions d'appareil</value>
+  </data>
+  <data name="Folder_Title" xml:space="preserve">
+    <value>Validation de dossier</value>
+  </data>
+  <data name="Folder_Files" xml:space="preserve">
+    <value>Fichiers</value>
+  </data>
+  <data name="Folder_FilesWithErrors" xml:space="preserve">
+    <value>Avec erreurs</value>
+  </data>
+  <data name="Folder_FilesWithWarnings" xml:space="preserve">
+    <value>Avertissements seuls</value>
+  </data>
+  <data name="Folder_FilesClean" xml:space="preserve">
+    <value>Sans constat</value>
+  </data>
+  <data name="Folder_FilesUnreadable" xml:space="preserve">
+    <value>Illisibles</value>
+  </data>
+  <data name="Folder_Skipped" xml:space="preserve">
+    <value>Dossiers ignorés : {0}</value>
+  </data>
+  <data name="Folder_ColFile" xml:space="preserve">
+    <value>Fichier</value>
+  </data>
+  <data name="Folder_ColFormat" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="Folder_ColProfile" xml:space="preserve">
+    <value>Profil d'appareil</value>
+  </data>
+  <data name="Folder_ColState" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="Folder_OnlyFindings" xml:space="preserve">
+    <value>Uniquement les fichiers avec constats</value>
+  </data>
+  <data name="Folder_ValidateAgain" xml:space="preserve">
+    <value>Valider à nouveau</value>
+  </data>
+  <data name="Folder_OpenFile" xml:space="preserve">
+    <value>Ouvrir ce fichier</value>
+  </data>
+  <data name="Folder_ProfileChecked" xml:space="preserve">
+    <value>vérifié</value>
+  </data>
+  <data name="Folder_ProfileNotChecked" xml:space="preserve">
+    <value>non vérifié</value>
+  </data>
+  <data name="Folder_Listing" xml:space="preserve">
+    <value>Lecture du dossier…</value>
+  </data>
+  <data name="Folder_Validating" xml:space="preserve">
+    <value>Validation : {0} sur {1}</value>
+  </data>
+  <data name="Folder_Done" xml:space="preserve">
+    <value>Terminé. Fichiers vérifiés : {0}</value>
+  </data>
+  <data name="Folder_Cancelled" xml:space="preserve">
+    <value>Annulé : {0} fichiers vérifiés sur {1}</value>
+  </data>
+  <data name="Folder_Failed" xml:space="preserve">
+    <value>Le dossier ne peut pas être lu : {0}</value>
+  </data>
+  <data name="Folder_Empty" xml:space="preserve">
+    <value>Aucune description d'appareil dans ce dossier.</value>
+  </data>
+  <data name="Folder_NoFindings" xml:space="preserve">
+    <value>Aucun fichier n'a de constats.</value>
+  </data>
+  <data name="Status_FolderValidating" xml:space="preserve">
+    <value>Validation du dossier {0}…</value>
+  </data>
+  <data name="Status_FolderValidated" xml:space="preserve">
+    <value>{0} – fichiers : {1}, erreurs : {2}, avertissements : {3}</value>
+  </data>
+  <data name="Status_FolderCancelled" xml:space="preserve">
+    <value>Validation de {0} annulée – {1} fichiers vérifiés sur {2}</value>
+  </data>
+  <data name="Status_FolderFailed" xml:space="preserve">
+    <value>Le dossier {0} ne peut pas être lu : {1}</value>
+  </data>
+  <data name="Status_ReportIsScannedFile" xml:space="preserve">
+    <value>Rapport non écrit : {0} est l'une des descriptions d'appareil validées. Choisissez un autre fichier.</value>
+  </data>
+  <data name="Palette_ShowFolderSummary" xml:space="preserve">
+    <value>Afficher le résumé du dossier</value>
+  </data>
+  <data name="Palette_ExportFolderReport" xml:space="preserve">
+    <value>Exporter le rapport du dossier…</value>
+  </data>
+  <data name="Palette_ValidateFolderAgain" xml:space="preserve">
+    <value>Valider à nouveau le dossier</value>
+  </data>
 </root>

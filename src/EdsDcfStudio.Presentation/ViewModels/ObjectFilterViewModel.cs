@@ -120,12 +120,22 @@ public sealed partial class ObjectFilterViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(entry);
 
-        return Passes(AccessTypes, entry.Access)
+        return PassesGroups(entry) && PassesSwitches(entry);
+    }
+
+    // The groups: within one, any selected option is enough; none selected lets everything pass.
+    private bool PassesGroups(ObjectEntryViewModel entry)
+        => Passes(AccessTypes, entry.Access)
             && Passes(ObjectTypes, entry.ObjectType)
-            && Passes(Areas, entry.AreaName)
-            && (!PdoMappableOnly || entry.PdoMapping)
-            && (!ConfiguredOnly || entry.HasConfiguredValue)
-            && (!FindingsOnly || entry.HasFindings);
+            && Passes(Areas, entry.AreaName);
+
+    // The switches: each one that is on must hold for the entry.
+    private bool PassesSwitches(ObjectEntryViewModel entry)
+    {
+        bool pdoMappable = !PdoMappableOnly || entry.PdoMapping;
+        bool configured = !ConfiguredOnly || entry.HasConfiguredValue;
+        bool findings = !FindingsOnly || entry.HasFindings;
+        return pdoMappable && configured && findings;
     }
 
     /// <summary>Takes every choice back.</summary>

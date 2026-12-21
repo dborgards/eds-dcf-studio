@@ -61,6 +61,7 @@ internal sealed class MainMenu
                 new NativeMenuItemSeparator(),
                 Entry("Action_Save", viewModel.SaveCommand, new KeyGesture(Key.S, _command)),
                 Entry("Action_ExportReport", viewModel.ExportReportCommand),
+                Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
                 Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))),
             Submenu("Menu_View",
                 Titled(_tree, "View_Tree"),
@@ -77,7 +78,9 @@ internal sealed class MainMenu
                 Entry("Menu_NextFinding", viewModel.NextFindingCommand, new KeyGesture(Key.F8)),
                 Entry("Menu_PreviousFinding", viewModel.PreviousFindingCommand, new KeyGesture(Key.F8, KeyModifiers.Shift)),
                 new NativeMenuItemSeparator(),
-                Entry("Action_Validate", viewModel.ValidateCommand)),
+                Entry("Action_Validate", viewModel.ValidateCommand),
+                Entry("Action_ValidateFolder", viewModel.ValidateFolderCommand),
+                Entry("Palette_ShowFolderSummary", viewModel.ShowFolderSummaryCommand)),
         ];
 
         if (showAbout is not null)

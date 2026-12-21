@@ -1,0 +1,126 @@
+using EdsDcfNet.Validation;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
+
+namespace EdsDcfStudio.Core.Validation;
+
+/// <summary>
+/// What is known about the text of one document: its lines, the map from lines to objects and the
+/// findings of the raw-text validator. Computed once per validation and shared by everything that
+/// needs the text: the problems panel, the source pane and the folder summary.
+/// </summary>
+public sealed class DocumentAnalysis
+{
+    private DocumentAnalysis(string? text, string[] lines, bool isLinked, SourceMap map, IReadOnlyList<IniValidationIssue> findings, ushort? profile)
+    {
+        Text = text;
+        Lines = lines;
+        IsLinked = isLinked;
+        Map = map;
+        Findings = findings;
+        Profile = profile;
+    }
+
+    /// <summary>A document without text.</summary>
+    public static DocumentAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null);
+
+    /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
+    public string? Text { get; }
+
+    /// <summary>The text split into lines, without line endings.</summary>
+    public IReadOnlyList<string> Lines { get; }
+
+    /// <summary><see langword="true"/> for EDS and DCF text, which is mapped to objects; XML text is not.</summary>
+    public bool IsLinked { get; }
+
+    /// <summary>Lines and objects; <see cref="SourceMap.Empty"/> when the text is not linked.</summary>
+    public SourceMap Map { get; }
+
+    /// <summary>
+    /// The findings of the raw-text validator: those of the base rules that have a line, and the
+    /// profile findings and reader diagnostics the options asked for, with or without a line
+    /// (see <see cref="IDeviceDocumentService.ValidateSource"/>). None for XDD and XDC.
+    /// </summary>
+    public IReadOnlyList<IniValidationIssue> Findings { get; }
+
+    /// <summary>
+    /// The device profile the document declares (CiA 401 → 401); <see langword="null"/> when it
+    /// declares none or the document was not checked against profiles (XDD, XDC).
+    /// </summary>
+    public ushort? Profile { get; }
+
+    /// <summary>Reads the text of <paramref name="document"/>, maps it and validates it.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="documents">The service that reads and validates the text.</param>
+    /// <param name="options">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
+    public static DocumentAnalysis Of(DeviceDocument document, IDeviceDocumentService documents, SourceValidationOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(documents);
+
+        string? text = documents.GetSourceText(document);
+        if (text is null)
+        {
+            return Empty;
+        }
+
+        string[] lines = SourceMap.SplitLines(text);
+        bool linked = document.Format.IsIni();
+
+        // The profile rules run on EDS and DCF text only. An XDD or XDC, or a document without
+        // text, was not checked against its profile, so it names none.
+        ushort? profile = linked ? DeviceProfiles.GetDeviceProfile(document) : null;
+        return new DocumentAnalysis(
+            text,
+            lines,
+            linked,
+            linked ? SourceMap.Parse(lines) : SourceMap.Empty,
+            linked ? documents.ValidateSource(document, text, options) : [],
+            profile);
+    }
+}
+
+/// <summary>The outcome of checking one document: its text analysis and the merged findings.</summary>
+/// <param name="Analysis">The text, its map and the raw findings.</param>
+/// <param name="Findings">Model and text findings as one list, in display order.</param>
+public sealed record DocumentCheck(DocumentAnalysis Analysis, IReadOnlyList<DocumentFinding> Findings)
+{
+    /// <summary>The findings as report entries.</summary>
+    public IReadOnlyList<ReportFinding> ToReportFindings() => [.. Findings.Select(f => f.ToReportFinding())];
+}
+
+/// <summary>
+/// The one path from an opened document to its list of findings: model validation, text analysis
+/// and text validation, merged by <see cref="DocumentFindings.Merge"/>. The document tab and the
+/// folder summary both call it, so a file shows the same findings in either place.
+/// </summary>
+public static class DocumentChecker
+{
+    /// <summary>Validates <paramref name="document"/> and merges the findings of both validators.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="documents">The service that validates.</param>
+    /// <param name="options">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
+    public static DocumentCheck Check(DeviceDocument document, IDeviceDocumentService documents, SourceValidationOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(documents);
+
+        IReadOnlyList<ValidationIssue> issues = documents.Validate(document);
+        DocumentAnalysis analysis = DocumentAnalysis.Of(document, documents, options);
+        return new DocumentCheck(analysis, DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null));
+    }
+
+    /// <summary>Checks <paramref name="document"/> and describes the result as a report.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="documents">The service that validates.</param>
+    /// <param name="options">The validation options; <see langword="null"/> means the base rules only.</param>
+    /// <param name="toolVersion">The version of the application, for the report's tool entry.</param>
+    /// <param name="generatedAt">The time to stamp the report with.</param>
+    public static ValidationReport CreateReport(
+        DeviceDocument document,
+        IDeviceDocumentService documents,
+        SourceValidationOptions? options,
+        string toolVersion,
+        DateTimeOffset generatedAt)
+        => ValidationReport.Create(document, options, Check(document, documents, options).ToReportFindings(), toolVersion, generatedAt);
+}

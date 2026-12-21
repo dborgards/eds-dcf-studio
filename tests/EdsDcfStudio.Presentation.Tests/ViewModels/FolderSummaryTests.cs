@@ -1,0 +1,699 @@
+using System.Text;
+using System.Text.Json;
+using EdsDcfNet.Validation;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Folders;
+using EdsDcfStudio.Core.Reports;
+using EdsDcfStudio.Core.Templates;
+using EdsDcfStudio.Core.Validation;
+using EdsDcfStudio.Presentation.ViewModels;
+
+namespace EdsDcfStudio.Presentation.Tests.ViewModels;
+
+public sealed class FolderSummaryTests : IDisposable
+{
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+
+    private static readonly DateTimeOffset Now = new(2026, 12, 21, 8, 0, 0, TimeSpan.Zero);
+
+    private readonly string _root = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_root))
+        {
+            Directory.Delete(_root, recursive: true);
+        }
+    }
+
+    // A folder with the sample files: two with findings (one is the sample node without its names), clean ones, and a malformed XDD.
+    private string MakeFolder(string name, params string[] testFiles)
+    {
+        string folder = Path.Join(_root, name);
+        Directory.CreateDirectory(folder);
+        foreach (string testFile in testFiles)
+        {
+            Copy(folder, testFile, testFile);
+        }
+
+        return folder;
+    }
+
+    private static void Copy(string folder, string testFile, string relativePath)
+    {
+        string target = Path.Join(folder, relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Copy(Harness.TestFile(testFile), target);
+    }
+
+    private static void WriteBrokenNode(string folder, string relativePath)
+    {
+        string target = Path.Join(folder, relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.WriteAllLines(
+            target,
+            File.ReadLines(Harness.TestFile("sample-node.dcf"))
+                .Where(l => !l.StartsWith("VendorName=", StringComparison.Ordinal) && !l.StartsWith("ProductName=", StringComparison.Ordinal)));
+    }
+
+    private string MixedFolder()
+    {
+        string folder = MakeFolder("mixed", "sample-device.eds", "sample-nodeid.dcf", "malformed.xdd");
+        WriteBrokenNode(folder, "sub/broken-node.dcf");
+        return folder;
+    }
+
+    private static async Task<Harness> ValidatedAsync(string folder, IDeviceDocumentService? documents = null, string? reportTo = null, string? language = null)
+    {
+        var harness = new Harness(folder: folder, documents: documents, reportTo: reportTo, time: new FixedClock(Now));
+        if (language is not null)
+        {
+            harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == language);
+        }
+
+        await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
+        return harness;
+    }
+
+    [Fact]
+    public async Task Validating_a_folder_shows_the_page_with_one_row_for_each_file_and_opens_no_tab()
+    {
+        string folder = MixedFolder();
+
+        Harness harness = await ValidatedAsync(folder);
+
+        harness.FilePicker.FolderPicks.Should().Be(1);
+        harness.Main.IsShowingFolder.Should().BeTrue();
+        harness.Main.ShowDocument.Should().BeFalse();
+        harness.Main.ShowWelcome.Should().BeFalse();
+        harness.Main.SelectedTab.Should().BeNull();
+        harness.Main.Documents.Should().BeEmpty("a folder scan never opens the files as tabs");
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+        summary.State.Should().Be(FolderRunState.Completed);
+        summary.FolderPath.Should().Be(folder);
+        summary.FolderName.Should().Be("mixed");
+        summary.Rows.Select(r => r.RelativePath).Should().Equal("malformed.xdd", "sample-device.eds", "sample-nodeid.dcf", "sub/broken-node.dcf");
+        summary.Done.Should().Be(4);
+        summary.Total.Should().Be(4);
+        summary.ProgressText.Should().Be("Done. Files checked: 4");
+        harness.Main.StatusText.Should().StartWith("mixed – files: 4, errors: ");
+    }
+
+    [Fact]
+    public async Task A_cancelled_folder_dialog_changes_nothing()
+    {
+        var harness = new Harness(folder: null);
+
+        await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
+
+        harness.FilePicker.FolderPicks.Should().Be(1);
+        harness.Main.FolderSummary.Should().BeNull();
+        harness.Main.IsShowingFolder.Should().BeFalse();
+        harness.Main.ShowWelcome.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task The_totals_count_the_files_by_state_and_add_up_the_findings()
+    {
+        Harness harness = await ValidatedAsync(MixedFolder());
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+
+        FolderTotals totals = summary.Totals;
+        totals.Files.Should().Be(4);
+        totals.UnreadableFiles.Should().Be(1);
+        totals.FilesWithErrors.Should().Be(summary.Rows.Count(r => r.Status == FolderFileStatus.Errors)).And.BeGreaterThanOrEqualTo(1);
+        totals.FilesWithWarningsOnly.Should().Be(summary.Rows.Count(r => r.Status == FolderFileStatus.WarningsOnly));
+        totals.CleanFiles.Should().Be(summary.Rows.Count(r => r.Status == FolderFileStatus.Clean));
+        (totals.FilesWithErrors + totals.FilesWithWarningsOnly + totals.CleanFiles + totals.UnreadableFiles).Should().Be(4);
+        totals.Errors.Should().Be(summary.Rows.Sum(r => r.ErrorCount));
+        totals.Warnings.Should().Be(summary.Rows.Sum(r => r.WarningCount));
+        harness.Main.StatusText.Should().Be($"mixed – files: 4, errors: {totals.Errors}, warnings: {totals.Warnings}");
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task A_row_has_the_findings_a_document_tab_shows_for_the_same_file_and_options(bool checkProfile, bool readerDiagnostics)
+    {
+        string folder = MixedFolder();
+        Copy(folder, "sample-node.dcf", "sample-node.dcf");
+        Copy(folder, "sample-sections.eds", "sample-sections.eds");
+        var harness = new Harness(folder: folder);
+        harness.Settings.CheckDeviceProfile = checkProfile;
+        harness.Settings.ShowReaderDiagnostics = readerDiagnostics;
+        await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
+        var documents = new DeviceDocumentService();
+
+        FolderRowViewModel[] rows = [.. harness.Main.FolderSummary!.Rows.Where(r => r.Result.Report is not null)];
+
+        rows.Should().HaveCountGreaterThanOrEqualTo(5);
+        foreach (FolderRowViewModel row in rows)
+        {
+            DeviceDocument document = await documents.OpenAsync(row.FullPath, TestContext.Current.CancellationToken);
+            var tab = new DocumentViewModel(document, documents, harness.Localizer, harness.Clipboard, harness.Settings.ValidationOptions);
+
+            row.Result.Report!.Findings.Should().Equal([.. tab.Issues.Select(i => i.ToReportFinding())], row.RelativePath);
+            row.ErrorCount.Should().Be(tab.Issues.Count(i => i.IsError));
+            row.WarningCount.Should().Be(tab.Issues.Count(i => i.IsWarning));
+            row.Result.Report.ProfileCheckRan.Should().Be(document.Format.IsIni() && checkProfile);
+            row.Result.Report.ReaderDiagnosticsRan.Should().Be(document.Format.IsIni() && readerDiagnostics);
+        }
+    }
+
+    [Fact]
+    public async Task The_report_of_a_row_equals_the_report_the_tab_of_that_file_exports()
+    {
+        string folder = MakeFolder("one", "sample-node.dcf");
+        Harness harness = await ValidatedAsync(folder);
+        FolderRowViewModel row = harness.Main.FolderSummary!.Rows.Single();
+
+        await harness.Main.FolderSummary.OpenRowCommand.ExecuteAsync(row);
+
+        ValidationReport fromTab = harness.Document.CreateReport(Harness.Info.Version, Now);
+        row.Result.Report!.Should().BeEquivalentTo(fromTab, o => o.Excluding(r => r.GeneratedAt));
+        row.Result.Report.Findings.Should().Equal(fromTab.Findings);
+    }
+
+    [Fact]
+    public async Task A_file_with_only_warnings_counts_as_warnings_only()
+    {
+        string folder = MakeFolder("warnings");
+        File.WriteAllText(Path.Join(folder, "template.eds"), ReadTemplate("cia301"));
+
+        Harness harness = await ValidatedAsync(folder);
+
+        FolderRowViewModel row = harness.Main.FolderSummary!.Rows.Single();
+        row.Status.Should().Be(FolderFileStatus.WarningsOnly);
+        row.StateText.Should().Be("Warnings");
+        row.IsWarningState.Should().BeTrue();
+        row.IsErrorState.Should().BeFalse();
+        harness.Main.FolderSummary.Totals.Should().Be(new FolderTotals(1, 0, 1, 0, 0, 0, row.WarningCount));
+    }
+
+    [Fact]
+    public async Task A_malformed_file_is_a_row_with_its_reason_and_the_others_still_run()
+    {
+        Harness harness = await ValidatedAsync(MixedFolder());
+
+        FolderRowViewModel row = harness.Main.FolderSummary!.Rows.Single(r => r.RelativePath == "malformed.xdd");
+
+        row.Status.Should().Be(FolderFileStatus.Unreadable);
+        row.StateText.Should().Be("Unreadable");
+        row.IsErrorState.Should().BeTrue();
+        row.HasReason.Should().BeTrue();
+        row.Reason.Should().NotBeNullOrWhiteSpace();
+        row.FormatName.Should().Be("XDD");
+        row.ProfileText.Should().BeEmpty();
+        harness.Main.FolderSummary.Rows.Should().Contain(r => r.RelativePath == "sample-device.eds" && r.Status != FolderFileStatus.Unreadable);
+    }
+
+    [Fact]
+    public async Task A_row_names_the_declared_profile_and_whether_it_was_checked_for_EDS_and_DCF_only()
+    {
+        string folder = MakeFolder("profiles", "sample-device.eds");
+        Directory.CreateDirectory(Path.Join(folder, "cia"));
+        File.WriteAllText(Path.Join(folder, "cia", "device.eds"), ReadTemplate("cia401"));
+        File.WriteAllText(Path.Join(folder, "cia", "device.xdd"), new DeviceDocumentService().GetSourceText(
+            new DeviceDocumentService().CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia401"), new NewDeviceOptions("V", "P")))!);
+        Harness harness = await ValidatedAsync(folder);
+
+        FolderRowViewModel eds = harness.Main.FolderSummary!.Rows.Single(r => r.RelativePath == "cia/device.eds");
+
+        eds.ProfileText.Should().Be("CiA 401");
+        eds.ProfileCheckText.Should().Be("checked");
+
+        harness.Settings.CheckDeviceProfile = false;
+        await harness.Main.FolderSummary.ValidateAgainCommand.ExecuteAsync(null);
+
+        harness.Main.FolderSummary.Rows.Single(r => r.RelativePath == "cia/device.eds").ProfileCheckText.Should().Be("not checked");
+    }
+
+    private static string ReadTemplate(string id)
+        => DeviceTemplates.All.Single(t => t.Id == id).ReadContent();
+
+    [Fact]
+    public async Task Cancelling_stops_the_run_and_keeps_the_rows_found_so_far()
+    {
+        string folder = MakeFolder("cancel", "sample-device.eds", "sample-nodeid.dcf", "sample-nodeid.eds");
+        Harness? harness = null;
+        var documents = new HookedDocuments((number, _, _) =>
+        {
+            if (number == 2)
+            {
+                harness!.Main.FolderSummary!.CancelCommand.CanExecute(null).Should().BeTrue();
+                harness.Main.FolderSummary.CancelCommand.Execute(null);
+            }
+
+            return Task.CompletedTask;
+        });
+        harness = new Harness(folder: folder, documents: documents);
+
+        await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
+
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+        summary.State.Should().Be(FolderRunState.Cancelled);
+        summary.Rows.Select(r => r.RelativePath).Should().Equal("sample-device.eds");
+        summary.Done.Should().Be(1);
+        summary.Total.Should().Be(3);
+        summary.ProgressText.Should().Be("Cancelled: 1 of 3 files checked");
+        summary.IsRunning.Should().BeFalse();
+        summary.CancelCommand.CanExecute(null).Should().BeFalse();
+        summary.ValidateAgainCommand.CanExecute(null).Should().BeTrue();
+        harness.Main.StatusText.Should().Be("Validation of cancel cancelled – 1 of 3 files checked");
+        documents.Opens.Should().Be(2, "the third file is never touched");
+    }
+
+    [Fact]
+    public async Task Progress_is_reported_while_the_files_are_validated()
+    {
+        string folder = MakeFolder("progress", "sample-device.eds", "sample-nodeid.dcf", "sample-nodeid.eds");
+        Harness? harness = null;
+        var seen = new List<(int Number, FolderRunState State, int Done, int Total, bool Indeterminate, string Text)>();
+        var documents = new HookedDocuments((number, _, _) =>
+        {
+            FolderSummaryViewModel summary = harness!.Main.FolderSummary!;
+            seen.Add((number, summary.State, summary.Done, summary.Total, summary.IsIndeterminate, summary.ProgressText));
+            return Task.CompletedTask;
+        });
+        harness = new Harness(folder: folder, documents: documents);
+
+        await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
+
+        seen.Should().Equal(
+            (1, FolderRunState.Validating, 0, 3, false, "Validating: 0 of 3"),
+            (2, FolderRunState.Validating, 1, 3, false, "Validating: 1 of 3"),
+            (3, FolderRunState.Validating, 2, 3, false, "Validating: 2 of 3"));
+        harness.Main.FolderSummary!.Done.Should().Be(3);
+        harness.Main.FolderSummary.ProgressMaximum.Should().Be(3);
+    }
+
+    [Fact]
+    public async Task A_second_run_replaces_the_first_and_validating_again_scans_the_folder_again()
+    {
+        string first = MakeFolder("first", "sample-device.eds", "sample-nodeid.dcf");
+        string second = MakeFolder("second", "sample-nodeid.eds");
+        Harness harness = await ValidatedAsync(first);
+        FolderSummaryViewModel firstSummary = harness.Main.FolderSummary!;
+
+        await harness.Main.ValidateFolderAsync(second);
+
+        harness.Main.FolderSummary.Should().NotBeSameAs(firstSummary);
+        harness.Main.FolderSummary!.FolderName.Should().Be("second");
+        harness.Main.FolderSummary.Rows.Select(r => r.RelativePath).Should().Equal("sample-nodeid.eds");
+
+        Copy(second, "sample-device.eds", "added.eds");
+        await harness.Main.FolderSummary.ValidateAgainCommand.ExecuteAsync(null);
+
+        harness.Main.FolderSummary.Rows.Select(r => r.RelativePath).Should().Equal("added.eds", "sample-nodeid.eds");
+        harness.Main.FolderSummary.Done.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Validating_another_folder_while_one_runs_cancels_it_and_only_the_new_one_speaks()
+    {
+        string slow = MakeFolder("slow", "sample-device.eds", "sample-nodeid.dcf");
+        string fast = MakeFolder("fast", "sample-nodeid.eds");
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var documents = new HookedDocuments(async (_, path, _) =>
+        {
+            if (path.StartsWith(slow, StringComparison.Ordinal))
+            {
+                entered.TrySetResult();
+                await release.Task;
+            }
+        });
+        var harness = new Harness(documents: documents);
+
+        Task slowRun = harness.Main.ValidateFolderAsync(slow);
+        await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
+        FolderSummaryViewModel replaced = harness.Main.FolderSummary!;
+        replaced.IsRunning.Should().BeTrue();
+
+        await harness.Main.ValidateFolderAsync(fast);
+        release.SetResult();
+        await slowRun;
+
+        replaced.State.Should().Be(FolderRunState.Cancelled);
+        harness.Main.FolderSummary.Should().NotBeSameAs(replaced);
+        harness.Main.FolderSummary!.FolderName.Should().Be("fast");
+        harness.Main.FolderSummary.State.Should().Be(FolderRunState.Completed);
+        harness.Main.StatusText.Should().StartWith("fast – files: 1");
+    }
+
+    [Fact]
+    public async Task Activating_a_row_opens_the_file_as_a_normal_tab_and_the_summary_stays_available()
+    {
+        Harness harness = await ValidatedAsync(MixedFolder());
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+        FolderRowViewModel row = summary.Rows.Single(r => r.RelativePath == "sample-device.eds");
+
+        await summary.OpenRowCommand.ExecuteAsync(row);
+
+        harness.Main.Documents.Should().ContainSingle().Which.Title.Should().Be("sample-device.eds");
+        harness.Main.ActiveDocument!.Document.FilePath.Should().Be(row.FullPath);
+        harness.Main.IsShowingFolder.Should().BeFalse("the opened document is in front");
+        harness.Main.ShowDocument.Should().BeTrue();
+        harness.Main.FolderSummary.Should().BeSameAs(summary);
+        harness.Main.ShowFolderSummaryCommand.CanExecute(null).Should().BeTrue();
+
+        harness.Main.ShowFolderSummaryCommand.Execute(null);
+
+        harness.Main.IsShowingFolder.Should().BeTrue();
+        harness.Main.ShowDocument.Should().BeFalse();
+        harness.Main.SelectedTab.Should().BeNull();
+        harness.Main.ShowFolderSummaryCommand.CanExecute(null).Should().BeFalse();
+
+        harness.Main.SelectedTab = harness.Main.Documents[0];
+
+        harness.Main.IsShowingFolder.Should().BeFalse("choosing a tab leaves the page");
+    }
+
+    [Fact]
+    public async Task The_open_command_works_on_the_chosen_row_and_a_file_that_is_open_already_just_comes_to_the_front()
+    {
+        Harness harness = await ValidatedAsync(MakeFolder("two", "sample-device.eds", "sample-nodeid.dcf"));
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+
+        summary.SelectedRow = summary.Rows[1];
+        await summary.OpenRowCommand.ExecuteAsync(null);
+        harness.Main.ShowFolderSummaryCommand.Execute(null);
+        await summary.OpenRowCommand.ExecuteAsync(summary.Rows[1]);
+
+        harness.Main.Documents.Should().ContainSingle().Which.Title.Should().Be("sample-nodeid.dcf");
+    }
+
+    [Fact]
+    public async Task The_filter_shows_only_files_with_findings_and_back()
+    {
+        Harness harness = await ValidatedAsync(MixedFolder());
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+        string[] all = [.. summary.Rows.Select(r => r.RelativePath)];
+        string[] withFindings = [.. summary.Rows.Where(r => r.HasFindings).Select(r => r.RelativePath)];
+        withFindings.Should().Contain("malformed.xdd").And.Contain("sub/broken-node.dcf");
+
+        summary.OnlyWithFindings = true;
+
+        summary.Rows.Select(r => r.RelativePath).Should().Equal(withFindings);
+        summary.Totals.Files.Should().Be(all.Length, "the totals are those of the run, not of the filter");
+
+        summary.OnlyWithFindings = false;
+
+        summary.Rows.Select(r => r.RelativePath).Should().Equal(all);
+    }
+
+    [Fact]
+    public async Task The_filter_also_applies_to_rows_that_arrive_while_it_is_on()
+    {
+        string folder = MakeFolder("late", "sample-device.eds", "malformed.xdd", "sample-nodeid.dcf");
+        Harness? harness = null;
+        var documents = new HookedDocuments((number, _, _) =>
+        {
+            if (number == 1)
+            {
+                harness!.Main.FolderSummary!.OnlyWithFindings = true;
+            }
+
+            return Task.CompletedTask;
+        });
+        harness = new Harness(folder: folder, documents: documents);
+
+        await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
+
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+        summary.Rows.Should().OnlyContain(r => r.HasFindings);
+        summary.Totals.Files.Should().Be(3);
+    }
+
+    [Fact]
+    public async Task A_filter_that_leaves_nothing_says_so_and_an_empty_folder_says_that()
+    {
+        string clean = MakeFolder("clean", "sample-device.eds");
+        Harness harness = await ValidatedAsync(clean);
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+        summary.Rows.Single().Status.Should().Be(FolderFileStatus.Clean);
+
+        summary.OnlyWithFindings = true;
+
+        summary.Rows.Should().BeEmpty();
+        summary.ShowNoMatches.Should().BeTrue();
+        summary.ShowEmpty.Should().BeFalse();
+
+        string empty = MakeFolder("empty");
+        await harness.Main.ValidateFolderAsync(empty);
+
+        harness.Main.FolderSummary!.ShowEmpty.Should().BeTrue();
+        harness.Main.FolderSummary.State.Should().Be(FolderRunState.Completed);
+    }
+
+    [Fact]
+    public async Task A_folder_that_cannot_be_read_is_reported_and_cannot_be_exported()
+    {
+        var harness = new Harness();
+
+        await harness.Main.ValidateFolderAsync(Path.Join(_root, "missing"));
+
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+        summary.State.Should().Be(FolderRunState.Failed);
+        summary.ProgressText.Should().StartWith("The folder cannot be read: ");
+        harness.Main.StatusText.Should().StartWith("Folder missing cannot be read: ");
+        harness.Main.ExportFolderReportCommand.CanExecute(null).Should().BeFalse();
+        summary.ValidateAgainCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Closing_the_page_ends_the_summary()
+    {
+        Harness harness = await ValidatedAsync(MixedFolder());
+
+        harness.Main.CloseDocumentCommand.CanExecute(null).Should().BeTrue();
+        harness.Main.CloseDocumentCommand.Execute(null);
+
+        harness.Main.FolderSummary.Should().BeNull();
+        harness.Main.IsShowingFolder.Should().BeFalse();
+        harness.Main.ShowWelcome.Should().BeTrue();
+        harness.Main.ShowFolderSummaryCommand.CanExecute(null).Should().BeFalse();
+        harness.Main.ExportFolderReportCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Closing_the_page_during_a_run_says_that_the_validation_was_cancelled()
+    {
+        string folder = MakeFolder("closing", "sample-device.eds", "sample-nodeid.dcf", "sample-nodeid.eds");
+        Harness? harness = null;
+        var documents = new HookedDocuments((number, _, _) =>
+        {
+            if (number == 2)
+            {
+                harness!.Main.CloseDocumentCommand.Execute(null);
+            }
+
+            return Task.CompletedTask;
+        });
+        harness = new Harness(folder: folder, documents: documents);
+
+        await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
+
+        harness.Main.FolderSummary.Should().BeNull();
+        harness.Main.StatusText.Should().Be("Validation of closing cancelled – 1 of 3 files checked");
+        documents.Opens.Should().Be(2, "the third file is never touched");
+    }
+
+    [Fact]
+    public async Task The_New_page_and_the_folder_page_replace_each_other()
+    {
+        Harness harness = await ValidatedAsync(MixedFolder());
+
+        harness.Main.NewCommand.Execute(null);
+
+        harness.Main.IsCreating.Should().BeTrue();
+        harness.Main.IsShowingFolder.Should().BeFalse();
+
+        harness.Main.ShowFolderSummaryCommand.Execute(null);
+
+        harness.Main.IsCreating.Should().BeFalse();
+        harness.Main.IsShowingFolder.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task The_texts_follow_the_language()
+    {
+        Harness harness = await ValidatedAsync(MixedFolder());
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+        summary.Rows.Single(r => r.RelativePath == "malformed.xdd").StateText.Should().Be("Unreadable");
+
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
+
+        summary.ProgressText.Should().Be("Fertig. Geprüfte Dateien: 4");
+        summary.Rows.Single(r => r.RelativePath == "malformed.xdd").StateText.Should().Be("Nicht lesbar");
+        harness.Main.StatusText.Should().Contain("Dateien: 4");
+    }
+
+    [Fact]
+    public async Task The_palette_offers_the_folder_commands_when_they_can_run()
+    {
+        var harness = new Harness(folder: MixedFolder());
+        harness.Main.Palette.Open();
+        harness.Main.Palette.Results.Select(r => r.Title).Should().Contain("Validate folder…")
+            .And.NotContain("Show folder summary").And.NotContain("Export folder report…").And.NotContain("Validate folder again");
+
+        await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
+        harness.Main.Palette.Close();
+        harness.Main.Palette.Open();
+
+        harness.Main.Palette.Results.Select(r => r.Title).Should().Contain(["Validate folder…", "Export folder report…", "Validate folder again"])
+            .And.NotContain("Show folder summary", "the page is showing");
+    }
+
+    [Theory]
+    [InlineData("folder.html", "<!DOCTYPE html>")]
+    [InlineData("folder.md", "# Validation report: folder mixed")]
+    [InlineData("folder.sarif", "\"originalUriBaseIds\"")]
+    [InlineData("folder.json", "\"kind\": \"folder\"")]
+    public async Task The_summary_is_exported_as_one_file_in_the_format_of_the_extension(string fileName, string expected)
+    {
+        string folder = MixedFolder();
+        string target = Path.Join(_root, fileName);
+        Harness harness = await ValidatedAsync(folder, reportTo: target);
+
+        await harness.Main.ExportFolderReportCommand.ExecuteAsync(null);
+
+        string text = File.ReadAllText(target);
+        text.Should().Contain(expected);
+        text.Should().Contain(fileName.EndsWith(".sarif", StringComparison.Ordinal) ? "sample-device.eds" : "sub/broken-node.dcf");
+        text.Should().NotContain("\r");
+        File.ReadAllBytes(target).Take(3).Should().NotEqual(Encoding.UTF8.GetPreamble());
+        harness.FilePicker.SuggestedReportName.Should().Be("mixed-report");
+        harness.Main.StatusText.Should().Be($"Report written to {fileName}");
+    }
+
+    [Fact]
+    public async Task The_exported_json_holds_the_totals_and_every_file_whatever_the_filter_shows()
+    {
+        string target = Path.Join(_root, "all.json");
+        Harness harness = await ValidatedAsync(MixedFolder(), reportTo: target);
+        harness.Main.FolderSummary!.OnlyWithFindings = true;
+
+        await harness.Main.ExportFolderReportCommand.ExecuteAsync(null);
+
+        JsonElement root = JsonDocument.Parse(File.ReadAllText(target)).RootElement;
+        root.GetProperty("generatedAt").GetString().Should().Be("2026-12-21T08:00:00Z");
+        root.GetProperty("tool").GetProperty("version").GetString().Should().Be(Harness.Info.Version);
+        root.GetProperty("folder").GetProperty("complete").GetBoolean().Should().BeTrue();
+        root.GetProperty("summary").GetProperty("files").GetInt32().Should().Be(4);
+        root.GetProperty("files").GetArrayLength().Should().Be(4);
+        root.GetProperty("summary").GetProperty("errors").GetInt32().Should().Be(harness.Main.FolderSummary.Totals.Errors);
+    }
+
+    [Fact]
+    public async Task A_cancelled_run_exports_the_files_reached_and_says_it_is_incomplete()
+    {
+        string folder = MakeFolder("partial", "sample-device.eds", "sample-nodeid.dcf");
+        string target = Path.Join(_root, "partial.json");
+        Harness? harness = null;
+        var documents = new HookedDocuments((number, _, _) =>
+        {
+            if (number == 2)
+            {
+                harness!.Main.FolderSummary!.Cancel();
+            }
+
+            return Task.CompletedTask;
+        });
+        harness = new Harness(folder: folder, documents: documents, reportTo: target);
+        await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
+
+        harness.Main.ExportFolderReportCommand.CanExecute(null).Should().BeTrue();
+        await harness.Main.ExportFolderReportCommand.ExecuteAsync(null);
+
+        JsonElement root = JsonDocument.Parse(File.ReadAllText(target)).RootElement;
+        root.GetProperty("folder").GetProperty("complete").GetBoolean().Should().BeFalse();
+        root.GetProperty("files").GetArrayLength().Should().Be(1);
+    }
+
+    [Fact]
+    public async Task The_export_waits_for_the_run_to_end()
+    {
+        string folder = MakeFolder("wait", "sample-device.eds");
+        Harness? harness = null;
+        bool? couldExport = null;
+        var documents = new HookedDocuments((_, _, _) =>
+        {
+            couldExport = harness!.Main.ExportFolderReportCommand.CanExecute(null);
+            return Task.CompletedTask;
+        });
+        harness = new Harness(folder: folder, documents: documents);
+
+        await harness.Main.ValidateFolderCommand.ExecuteAsync(null);
+
+        couldExport.Should().BeFalse();
+        harness.Main.ExportFolderReportCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_report_is_never_written_over_an_open_document()
+    {
+        string folder = MixedFolder();
+        string open = Path.Join(folder, "sample-device.eds");
+        Harness harness = await ValidatedAsync(folder, reportTo: open);
+        await harness.Main.OpenFileAsync(open);
+        harness.Main.ShowFolderSummaryCommand.Execute(null);
+        byte[] before = File.ReadAllBytes(open);
+
+        await harness.Main.ExportFolderReportCommand.ExecuteAsync(null);
+
+        File.ReadAllBytes(open).Should().Equal(before);
+        harness.Main.StatusText.Should().Be("Report not written: sample-device.eds is an open device description. Choose another file.");
+    }
+
+    [Fact]
+    public async Task A_report_is_never_written_over_a_device_file_the_run_read()
+    {
+        string folder = MixedFolder();
+        string scanned = Path.Join(folder, "sub", "broken-node.dcf");
+        Harness harness = await ValidatedAsync(folder, reportTo: scanned);
+        byte[] before = File.ReadAllBytes(scanned);
+
+        await harness.Main.ExportFolderReportCommand.ExecuteAsync(null);
+
+        File.ReadAllBytes(scanned).Should().Equal(before);
+        harness.Main.StatusText.Should().Be("Report not written: broken-node.dcf is one of the validated device descriptions. Choose another file.");
+    }
+
+    [Fact]
+    public async Task A_target_with_an_unknown_extension_or_that_cannot_be_written_is_reported_not_thrown()
+    {
+        string folder = MixedFolder();
+        Harness harness = await ValidatedAsync(folder, reportTo: Path.Join(_root, "folder.txt"));
+
+        await harness.Main.ExportFolderReportCommand.ExecuteAsync(null);
+
+        harness.Main.StatusText.Should().Be("Report not written: folder.txt must end in .html, .md, .sarif or .json");
+        File.Exists(Path.Join(_root, "folder.txt")).Should().BeFalse();
+
+        var missingTarget = await ValidatedAsync(folder, reportTo: Path.Join(_root, "no such folder", "x.json"));
+        await missingTarget.Main.ExportFolderReportCommand.ExecuteAsync(null);
+
+        missingTarget.Main.StatusText.Should().StartWith("Could not write the report x.json: ");
+    }
+
+    [Fact]
+    public async Task The_export_is_off_without_a_summary_and_the_dialog_can_be_cancelled()
+    {
+        var none = new Harness();
+        none.Main.ExportFolderReportCommand.CanExecute(null).Should().BeFalse();
+
+        Harness harness = await ValidatedAsync(MixedFolder(), reportTo: null);
+        string status = harness.Main.StatusText;
+
+        await harness.Main.ExportFolderReportCommand.ExecuteAsync(null);
+
+        harness.Main.StatusText.Should().Be(status);
+    }
+}

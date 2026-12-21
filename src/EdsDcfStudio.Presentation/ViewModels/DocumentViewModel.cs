@@ -427,10 +427,10 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     private void Validate(bool reloadSource)
     {
-        IReadOnlyList<ValidationIssue> issues = _documents.Validate(Document);
-
+        // The same path the folder summary takes: model validation, text analysis, one merged list.
         // The text is read and checked once; the panel and the source pane share the result.
-        _analysis = SourceAnalysis.Of(Document, _documents, _validationOptions);
+        DocumentCheck check = DocumentChecker.Check(Document, _documents, _validationOptions);
+        _analysis = SourceAnalysis.From(check.Analysis);
         UpdateProfileChip();
         if (Source is not null)
         {
@@ -438,7 +438,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         SelectedIssue = null;
-        IReadOnlyList<ValidationIssueViewModel> merged = ProblemList.Merge(issues, _analysis);
+        IReadOnlyList<ValidationIssueViewModel> merged = [.. check.Findings.Select(f => new ValidationIssueViewModel(f, _analysis.Profile))];
         foreach (ValidationIssueViewModel issue in merged)
         {
             issue.Relocalize(_localizer);
@@ -1035,21 +1035,12 @@ public sealed partial class DocumentViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(toolVersion);
 
-        ushort? profile = DeviceProfiles.GetDeviceProfile(Document);
-        bool text = Document.Format.IsIni();
-        return new ValidationReport(
-            Document.FileName,
-            Document.FilePath is { } path ? Path.GetFullPath(path) : null,
-            Document.Format,
-            profile,
-            profile is { } number && DeviceProfiles.IsChecked(number),
-            text,
-            text && _validationOptions.CheckProfile,
-            text && _validationOptions.IncludeReaderDiagnostics,
-            ValidationReport.DefaultToolName,
+        return ValidationReport.Create(
+            Document,
+            _validationOptions,
+            [.. Issues.Select(i => i.ToReportFinding())],
             toolVersion,
-            generatedAt,
-            [.. Issues.Select(i => i.ToReportFinding())]);
+            generatedAt);
     }
 
     private void UpdateProfileChip()

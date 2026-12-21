@@ -615,4 +615,103 @@
   <data name="Status_ReportIsDocument" xml:space="preserve">
     <value>未写入报告：{0} 是已打开的设备描述。请选择其他文件。</value>
   </data>
+  <data name="Action_ValidateFolder" xml:space="preserve">
+    <value>验证文件夹…</value>
+  </data>
+  <data name="Folder_PickerTitle" xml:space="preserve">
+    <value>选择包含设备描述文件的文件夹</value>
+  </data>
+  <data name="Folder_Title" xml:space="preserve">
+    <value>文件夹验证</value>
+  </data>
+  <data name="Folder_Files" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="Folder_FilesWithErrors" xml:space="preserve">
+    <value>有错误</value>
+  </data>
+  <data name="Folder_FilesWithWarnings" xml:space="preserve">
+    <value>仅有警告</value>
+  </data>
+  <data name="Folder_FilesClean" xml:space="preserve">
+    <value>无问题</value>
+  </data>
+  <data name="Folder_FilesUnreadable" xml:space="preserve">
+    <value>无法读取</value>
+  </data>
+  <data name="Folder_Skipped" xml:space="preserve">
+    <value>已跳过的文件夹：{0}</value>
+  </data>
+  <data name="Folder_ColFile" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="Folder_ColFormat" xml:space="preserve">
+    <value>格式</value>
+  </data>
+  <data name="Folder_ColProfile" xml:space="preserve">
+    <value>设备行规</value>
+  </data>
+  <data name="Folder_ColState" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Folder_OnlyFindings" xml:space="preserve">
+    <value>仅显示有发现项的文件</value>
+  </data>
+  <data name="Folder_ValidateAgain" xml:space="preserve">
+    <value>重新验证</value>
+  </data>
+  <data name="Folder_OpenFile" xml:space="preserve">
+    <value>打开此文件</value>
+  </data>
+  <data name="Folder_ProfileChecked" xml:space="preserve">
+    <value>已检查</value>
+  </data>
+  <data name="Folder_ProfileNotChecked" xml:space="preserve">
+    <value>未检查</value>
+  </data>
+  <data name="Folder_Listing" xml:space="preserve">
+    <value>正在读取文件夹…</value>
+  </data>
+  <data name="Folder_Validating" xml:space="preserve">
+    <value>正在验证：{0} / {1}</value>
+  </data>
+  <data name="Folder_Done" xml:space="preserve">
+    <value>已完成。已检查的文件：{0}</value>
+  </data>
+  <data name="Folder_Cancelled" xml:space="preserve">
+    <value>已取消：已检查 {0} / {1} 个文件</value>
+  </data>
+  <data name="Folder_Failed" xml:space="preserve">
+    <value>无法读取该文件夹：{0}</value>
+  </data>
+  <data name="Folder_Empty" xml:space="preserve">
+    <value>此文件夹中没有设备描述文件。</value>
+  </data>
+  <data name="Folder_NoFindings" xml:space="preserve">
+    <value>没有文件存在发现项。</value>
+  </data>
+  <data name="Status_FolderValidating" xml:space="preserve">
+    <value>正在验证文件夹 {0}…</value>
+  </data>
+  <data name="Status_FolderValidated" xml:space="preserve">
+    <value>{0} – 文件：{1}，错误：{2}，警告：{3}</value>
+  </data>
+  <data name="Status_FolderCancelled" xml:space="preserve">
+    <value>已取消验证 {0} – 已检查 {1} / {2} 个文件</value>
+  </data>
+  <data name="Status_FolderFailed" xml:space="preserve">
+    <value>无法读取文件夹 {0}：{1}</value>
+  </data>
+  <data name="Status_ReportIsScannedFile" xml:space="preserve">
+    <value>未写入报告：{0} 是已验证的设备描述文件之一。请选择其他文件。</value>
+  </data>
+  <data name="Palette_ShowFolderSummary" xml:space="preserve">
+    <value>显示文件夹摘要</value>
+  </data>
+  <data name="Palette_ExportFolderReport" xml:space="preserve">
+    <value>导出文件夹报告…</value>
+  </data>
+  <data name="Palette_ValidateFolderAgain" xml:space="preserve">
+    <value>重新验证文件夹</value>
+  </data>
 </root>

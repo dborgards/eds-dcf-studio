@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
+             x:Class="EdsDcfStudio.App.Views.FolderSummaryView"
+             x:DataType="vm:FolderSummaryViewModel">
+
+  <UserControl.Styles>
+    <!-- The sums at the top: a label above a monospaced number. -->
+    <Style Selector="TextBlock.stat">
+      <Setter Property="FontFamily" Value="{StaticResource StudioMonoFont}" />
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource StudioTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.stat.error">
+      <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+    </Style>
+    <Style Selector="TextBlock.stat.warning">
+      <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
+    </Style>
+    <Style Selector="TextBlock.stat.success">
+      <Setter Property="Foreground" Value="{DynamicResource StudioSuccessBrush}" />
+    </Style>
+    <!-- The state of a file in the table. -->
+    <Style Selector="TextBlock.state.error">
+      <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+    </Style>
+    <Style Selector="TextBlock.state.warning">
+      <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+
+    <!-- ═══ Header: folder and actions ═══════════════════════════════════════════════════ -->
+    <Border Grid.Row="0" Classes="panel" BorderThickness="0,0,0,1" Padding="24,18,24,16">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="heading" Text="{l:Tr Folder_Title}" />
+          <TextBlock Name="FolderTitle" Classes="title" TextTrimming="CharacterEllipsis" Text="{Binding FolderName}" />
+          <TextBlock Name="FolderPathText" Classes="label mono" Text="{Binding FolderPath}" ToolTip.Tip="{Binding FolderPath}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+          <Button Name="ValidateAgainButton" Classes="command" Command="{Binding ValidateAgainCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:StrokeIcon Data="{StaticResource Icon.Validate}" />
+              <TextBlock Text="{l:Tr Folder_ValidateAgain}" />
+            </StackPanel>
+          </Button>
+          <Button Name="ExportFolderButton" Classes="command"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportFolderReportCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:StrokeIcon Data="{StaticResource Icon.Export}" />
+              <TextBlock Text="{l:Tr Action_ExportReport}" />
+            </StackPanel>
+          </Button>
+          <Button Name="CloseFolderButton" Classes="tool" ToolTip.Tip="{l:Tr Tab_Close}" AutomationProperties.Name="{l:Tr Tab_Close}"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseDocumentCommand}">
+            <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Close}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ═══ Totals ═══════════════════════════════════════════════════════════════════════ -->
+    <Grid Grid.Row="1" Name="TotalsPanel" Margin="24,16,24,0" ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="12">
+      <Border Classes="card" Padding="14,10">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="label" Text="{l:Tr Folder_Files}" />
+          <TextBlock Name="TotalFiles" Classes="stat" Text="{Binding Totals.Files}" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Classes="card" Padding="14,10">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="label" Text="{l:Tr Folder_FilesWithErrors}" />
+          <TextBlock Name="TotalFilesWithErrors" Classes="stat error" Text="{Binding Totals.FilesWithErrors}" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Classes="card" Padding="14,10">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="label" Text="{l:Tr Folder_FilesWithWarnings}" />
+          <TextBlock Name="TotalFilesWithWarnings" Classes="stat warning" Text="{Binding Totals.FilesWithWarningsOnly}" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="3" Classes="card" Padding="14,10">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="label" Text="{l:Tr Folder_FilesClean}" />
+          <TextBlock Name="TotalClean" Classes="stat success" Text="{Binding Totals.CleanFiles}" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="4" Classes="card" Padding="14,10">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="label" Text="{l:Tr Folder_FilesUnreadable}" />
+          <TextBlock Name="TotalUnreadable" Classes="stat" Text="{Binding Totals.UnreadableFiles}" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="5" Classes="card" Padding="14,10">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="label" Text="{l:Tr Problems_Errors}" />
+          <TextBlock Name="TotalErrors" Classes="stat error" Text="{Binding Totals.Errors}" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="6" Classes="card" Padding="14,10">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="label" Text="{l:Tr Problems_Warnings}" />
+          <TextBlock Name="TotalWarnings" Classes="stat warning" Text="{Binding Totals.Warnings}" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ═══ Progress ═════════════════════════════════════════════════════════════════════ -->
+    <Grid Grid.Row="2" Margin="24,14,24,0" ColumnDefinitions="*,Auto" ColumnSpacing="14" MinHeight="32">
+      <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+        <ProgressBar Name="FolderProgress" Width="240" VerticalAlignment="Center" IsVisible="{Binding IsRunning}"
+                     Minimum="0" Maximum="{Binding ProgressMaximum}" Value="{Binding Done}" IsIndeterminate="{Binding IsIndeterminate}" />
+        <TextBlock Name="ProgressLabel" Classes="label" Text="{Binding ProgressText}" />
+      </StackPanel>
+      <Button Grid.Column="1" Name="CancelFolderButton" Classes="command" IsVisible="{Binding IsRunning}" Command="{Binding CancelCommand}"
+              Content="{l:Tr Common_Cancel}" />
+    </Grid>
+
+    <!-- ═══ Filter ═══════════════════════════════════════════════════════════════════════ -->
+    <Grid Grid.Row="3" Margin="24,4,24,8" ColumnDefinitions="Auto,*">
+      <CheckBox Name="OnlyFindingsCheck" Content="{l:Tr Folder_OnlyFindings}" IsChecked="{Binding OnlyWithFindings}" />
+      <TextBlock Grid.Column="1" Name="SkippedLabel" Classes="label" HorizontalAlignment="Right" Text="{Binding SkippedText}"
+                 IsVisible="{Binding HasSkipped}" />
+    </Grid>
+
+    <!-- ═══ Table ════════════════════════════════════════════════════════════════════════ -->
+    <DockPanel Grid.Row="4" Name="FolderTable">
+      <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StudioLineBrush}" BorderThickness="0,1,0,1"
+              Background="{DynamicResource StudioSunkenBrush}" Padding="24,0,24,0">
+        <Grid Name="FolderTableHeader" ColumnDefinitions="*,64,210,70,90,110,32" ColumnSpacing="8">
+          <TextBlock Classes="heading" Margin="0,8" Text="{l:Tr Folder_ColFile}" />
+          <TextBlock Grid.Column="1" Classes="heading" Margin="0,8" Text="{l:Tr Folder_ColFormat}" />
+          <TextBlock Grid.Column="2" Classes="heading" Margin="0,8" Text="{l:Tr Folder_ColProfile}" />
+          <TextBlock Grid.Column="3" Classes="heading" Margin="0,8" HorizontalAlignment="Right" Text="{l:Tr Problems_Errors}" />
+          <TextBlock Grid.Column="4" Classes="heading" Margin="0,8" HorizontalAlignment="Right" Text="{l:Tr Problems_Warnings}" />
+          <TextBlock Grid.Column="5" Classes="heading" Margin="0,8" Text="{l:Tr Folder_ColState}" />
+        </Grid>
+      </Border>
+      <Panel>
+        <ListBox Name="FolderRows" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                 DoubleTapped="OnRowDoubleTapped" KeyDown="OnRowKeyDown">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:FolderRowViewModel">
+              <!-- The list's items have 18 and 16 pixels of padding; the margin brings the columns in line with the header's 24. -->
+              <Grid ColumnDefinitions="*,64,210,70,90,110,32" ColumnSpacing="8" Margin="6,0,8,0" ToolTip.Tip="{Binding FullPath}">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Classes="mono" TextTrimming="CharacterEllipsis" Text="{Binding RelativePath}" />
+                  <TextBlock Classes="label" TextTrimming="CharacterEllipsis" Text="{Binding Reason}" IsVisible="{Binding HasReason}" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" Text="{Binding FormatName}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <TextBlock Classes="mono" Text="{Binding ProfileText}" />
+                  <TextBlock Classes="label" Text="{Binding ProfileCheckText}" />
+                </StackPanel>
+                <TextBlock Grid.Column="3" Classes="mono" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding ErrorCount}" />
+                <TextBlock Grid.Column="4" Classes="mono" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding WarningCount}" />
+                <TextBlock Grid.Column="5" Classes="state" VerticalAlignment="Center" Text="{Binding StateText}"
+                           Classes.error="{Binding IsErrorState}" Classes.warning="{Binding IsWarningState}" />
+                <Button Grid.Column="6" Classes="tool" Padding="4" ToolTip.Tip="{l:Tr Folder_OpenFile}" AutomationProperties.Name="{l:Tr Folder_OpenFile}"
+                        Command="{Binding $parent[UserControl].((vm:FolderSummaryViewModel)DataContext).OpenRowCommand}"
+                        CommandParameter="{Binding}">
+                  <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.Open}" />
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Name="EmptyLabel" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,32,0,0"
+                   Text="{l:Tr Folder_Empty}" IsVisible="{Binding ShowEmpty}" />
+        <TextBlock Name="NoMatchesLabel" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,32,0,0"
+                   Text="{l:Tr Folder_NoFindings}" IsVisible="{Binding ShowNoMatches}" />
+      </Panel>
+    </DockPanel>
+  </Grid>
+</UserControl>

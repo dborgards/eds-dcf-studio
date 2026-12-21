@@ -30,28 +30,8 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
     /// <param name="issue">The finding.</param>
     /// <param name="map">The text's map, to find the line of the finding's object; <see langword="null"/> when the text is not linked.</param>
     public ValidationIssueViewModel(ValidationIssue issue, SourceMap? map = null)
+        : this(DocumentFinding.FromModel(issue, map), null)
     {
-        ArgumentNullException.ThrowIfNull(issue);
-
-        IsError = issue.Severity == ValidationSeverity.Error;
-        Path = issue.Path;
-        Message = issue.Message;
-        Code = issue.Code;
-        Rule = RuleCatalog.Find(issue.Code);
-        Origin = FindingOrigin.Model;
-        OriginText = string.Empty;
-        if (ObjectPath.TryParse(issue.Path, out ushort index, out byte? subIndex))
-        {
-            ObjectIndex = index;
-            SubIndex = subIndex;
-            if (map is not null && map.TryGetLines(index, subIndex, out int first, out _))
-            {
-                Line = first;
-            }
-        }
-
-        Location = Address ?? issue.Path;
-        LineText = string.Empty;
     }
 
     /// <summary>Creates the view model of a finding of the raw-text validator.</summary>
@@ -59,36 +39,39 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
     /// <param name="map">The text's map, to find the object the line belongs to; <see langword="null"/> when the text is not linked.</param>
     /// <param name="profile">The device profile the document declares; named on the card for a finding of the profile rules.</param>
     public ValidationIssueViewModel(IniValidationIssue issue, SourceMap? map, ushort? profile = null)
+        : this(DocumentFinding.FromText(issue, map), profile)
     {
-        ArgumentNullException.ThrowIfNull(issue);
+    }
+
+    /// <summary>Creates the view model of a finding the shared validation path produced.</summary>
+    /// <param name="finding">The finding, from <see cref="DocumentChecker"/> or <see cref="DocumentFindings.Merge"/>.</param>
+    /// <param name="profile">The device profile the document declares; named on the card for a finding of the profile rules.</param>
+    public ValidationIssueViewModel(DocumentFinding finding, ushort? profile = null)
+    {
+        ArgumentNullException.ThrowIfNull(finding);
 
         _profile = profile;
-        Origin = FindingOrigins.OfRaw(issue.Code);
+        Finding = finding;
+        IsError = finding.IsError;
+        Path = finding.Path;
+        Message = finding.Message;
+        Code = finding.Code;
+        Rule = RuleCatalog.Find(finding.Code);
+        Origin = finding.Origin;
         OriginText = string.Empty;
-
-        IsError = issue.Severity == IniValidationSeverity.Error;
-        Message = issue.Message;
-        Code = issue.Code;
-        Rule = RuleCatalog.Find(issue.Code);
-        Value = string.IsNullOrEmpty(issue.Value) ? null : issue.Value;
-        Line = issue.Line;
-        Section = issue.Section;
-        Key = issue.Key;
-        IsFromSource = true;
-        if (issue.Line is { } line && map is not null && map.TryGetObject(line, out SourceObject address))
-        {
-            ObjectIndex = address.Index;
-            SubIndex = address.SubIndex;
-        }
-
-        string where = string.IsNullOrEmpty(issue.Section) ? string.Empty : $"[{issue.Section}]";
-        string key = string.IsNullOrEmpty(issue.Key) ? string.Empty : issue.Key;
-        Path = ObjectIndex is { } index
-            ? FormatPath(index, SubIndex)
-            : string.IsNullOrEmpty(key) ? issue.Section ?? string.Empty : $"{issue.Section}.{key}";
-        Location = Address ?? (key.Length == 0 ? where : $"{where} {key}".TrimStart());
+        ObjectIndex = finding.ObjectIndex;
+        SubIndex = finding.SubIndex;
+        Line = finding.Line;
+        Section = finding.Section;
+        Key = finding.Key;
+        Value = finding.Value;
+        IsFromSource = finding.IsFromSource;
+        Location = finding.Location;
         LineText = string.Empty;
     }
+
+    /// <summary>The finding as the shared validation path produced it.</summary>
+    public DocumentFinding Finding { get; }
 
     private readonly ushort? _profile;
 
@@ -198,20 +181,10 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
                 .Where(part => !string.IsNullOrEmpty(part)));
 
     /// <summary>The finding as the plain, language-neutral line of a report.</summary>
-    public ReportFinding ToReportFinding()
-        => ReportFinding.Create(
-            IsError ? ReportSeverity.Error : ReportSeverity.Warning,
-            Code,
-            Message,
-            Location,
-            Line,
-            Origin);
+    public ReportFinding ToReportFinding() => Finding.ToReportFinding();
 
     /// <summary>The address of an object or sub-object as the interface writes it.</summary>
-    public static string FormatAddress(ushort index, byte? subIndex)
-        => subIndex is { } sub
-            ? string.Create(CultureInfo.InvariantCulture, $"0x{index:X4}:{sub:X2}")
-            : string.Create(CultureInfo.InvariantCulture, $"0x{index:X4}");
+    public static string FormatAddress(ushort index, byte? subIndex) => DocumentFinding.FormatAddress(index, subIndex);
 
     internal void Relocalize(ILocalizer localizer)
     {
@@ -225,9 +198,4 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
             _ => localizer["Finding_Origin_Model"],
         };
     }
-
-    private static string FormatPath(ushort index, byte? subIndex)
-        => subIndex is { } sub
-            ? string.Create(CultureInfo.InvariantCulture, $"ObjectDictionary.Objects[0x{index:X4}].SubObjects[0x{sub:X2}]")
-            : string.Create(CultureInfo.InvariantCulture, $"ObjectDictionary.Objects[0x{index:X4}]");
 }
