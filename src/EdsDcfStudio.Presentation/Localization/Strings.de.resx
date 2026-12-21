@@ -207,6 +207,14 @@
   <data name="Finding_Header" xml:space="preserve">
     <value>Befund</value>
   </data>
+  <data name="Finding_Action" xml:space="preserve">
+    <value>Was zu tun ist</value>
+    <comment>Finding card: small label above the advice on what to do about the finding.</comment>
+  </data>
+  <data name="Finding_Details" xml:space="preserve">
+    <value>Details</value>
+    <comment>Finding card: heading of the collapsible area with the technical details (rule code, message, clause, source, location).</comment>
+  </data>
   <data name="Finding_Requirement" xml:space="preserve">
     <value>Anforderung</value>
   </data>

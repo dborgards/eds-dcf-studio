@@ -289,20 +289,27 @@ preference and prints black on white. Files are UTF-8 without a byte order mark,
 endings. The formats are described in [reports.md](../reports.md) and the decision in
 [ADR 0009](../decisions/0009-reports-as-plain-model-and-four-writers.md).
 
-**Finding card.** Choosing a finding also opens a card above the object's details in the inspector:
-the severity mark, the rule code in the monospaced face with the rule's title, the message, the
-requirement (the clause of CiA 306 / 311 / 301 the rule comes from, when the catalogue names one),
-the location with the line, and the value the raw text quotes. A button shows the finding in the
-source (it turns the source on and brings the line into sight; it is absent for a finding without a
-line, as in XDD and XDC), another copies the finding as text, and a link opens the rule's help page
-when the rule has one. The card also says where the finding comes from — the model, the file's text, the reader, or the
-device profile with its number. A finding of the model without a rule code shows only message,
-location and line. The card closes with its close button or when the findings are validated again; choosing
-another object does not close it. Rule titles and references are EdsDcfNet's English text and are
-not translated ([ADR 0004](../decisions/0004-localization.md)); hovering a rule code in the
-problems panel shows the title, and a group by rule names the rule after its code. What would fix a
-finding is not shown: the library's catalogue has no such text, and the application does not invent
-it.
+**Finding card.** Choosing a finding also opens a card above the object's details in the inspector.
+On top it speaks plainly, in the studio's own words for the rule: a prominent title saying what is
+wrong, an explanation, and under the small label "What to do" the advice
+([ADR 0014](../decisions/0014-plain-language-rule-texts.md)). Below the buttons a "Details" area,
+closed at first, holds the technical facts: the rule code in the monospaced face with the
+catalogue's title, the library's raw message, the requirement (the clause of CiA 306 / 311 / 301
+the rule comes from, when the catalogue names one), where the finding comes from — the model, the
+file's text, the reader, or the device profile with its number — the location with the line, and the
+value the raw text quotes. The buttons stay visible outside the details: one shows the finding in
+the source (it turns the source on and brings the line into sight; it is absent for a finding
+without a line, as in XDD and XDC), another copies the finding as text (plain title, explanation
+and advice first, then code, location, line, message and reference), and a link opens the rule's
+help page when the rule has one. A finding the studio has no text for — a code it does not know, or
+a finding of the model without a code — looks as it did before: the catalogue's title, if any, and
+the raw message on top, and the details open so that nothing is hidden. The card closes with its
+close button or when the findings are validated again; choosing another object does not close it.
+The plain texts exist in English and German; the other languages show the English text until they
+are translated. The catalogue's titles and references stay EdsDcfNet's English text
+([ADR 0004](../decisions/0004-localization.md)); hovering a rule code in the problems panel shows
+the plain title (the catalogue's title without one), and a group by rule names the rule after its
+code.
 
 **Command palette.** Ctrl/⌘ K opens a card near the top of the window, over a dimmed backdrop: one
 text box and the results below it. Typing an index (`1018`, `0x1018`, `1018:1`, `0x1018:01`) or part

@@ -24,6 +24,13 @@ public interface ILocalizer
     string Format(string key, params object?[] args);
 
     /// <summary>
+    /// Returns the plain-language texts of the validation rule <paramref name="code"/> in the
+    /// current language, or <see langword="null"/> when the studio has no text for that code
+    /// (an unknown code, or none). Languages without a translation fall back to English.
+    /// </summary>
+    RuleText? FindRuleText(string? code);
+
+    /// <summary>
     /// Switches the language. <see langword="null"/> (or an unknown tag) follows the operating
     /// system's UI language again.
     /// </summary>

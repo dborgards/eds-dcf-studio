@@ -686,7 +686,7 @@
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RuleChangeViewModel">
                               <StackPanel Orientation="Horizontal" Spacing="10">
-                                <TextBlock Classes="mono" MinWidth="64" Text="{Binding Code}" ToolTip.Tip="{Binding RuleTitle}" />
+                                <TextBlock Classes="mono" MinWidth="64" Text="{Binding Code}" ToolTip.Tip="{Binding DisplayTitle}" />
                                 <TextBlock Text="{Binding SettingText}" />
                               </StackPanel>
                             </DataTemplate>
@@ -770,7 +770,7 @@
                     <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                              Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarning}" />
                     <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasCode}" Text="{Binding Code}"
-                               ToolTip.Tip="{Binding RuleTitle}" />
+                               ToolTip.Tip="{Binding DisplayTitle}" />
                     <TextBlock Grid.Column="2" Classes="mono muted" VerticalAlignment="Center" Text="{Binding Location}" ToolTip.Tip="{Binding Path}" />
                     <TextBlock Grid.Column="3" Classes="label" VerticalAlignment="Center" IsVisible="{Binding HasLine}" Text="{Binding LineText}" />
                     <TextBlock Grid.Column="4" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Message}" />
@@ -861,39 +861,21 @@
                     </Button>
                   </Grid>
 
-                  <!-- Rule code and title; a finding of the model without a code has neither. -->
-                  <StackPanel Spacing="2" IsVisible="{Binding SelectedIssue.HasCode}">
-                    <SelectableTextBlock Name="FindingRuleCode" Classes="mono" FontWeight="SemiBold"
-                                         Foreground="{DynamicResource StudioAccentBrush}" Text="{Binding SelectedIssue.Code}" />
-                    <SelectableTextBlock Name="FindingRuleTitle" Classes="value" Text="{Binding SelectedIssue.RuleTitle}"
-                                         IsVisible="{Binding SelectedIssue.HasRule}" />
-                  </StackPanel>
-
-                  <SelectableTextBlock Name="FindingMessage" Classes="value" Text="{Binding SelectedIssue.Message}" />
-
-                  <Grid ColumnDefinitions="100,*" IsVisible="{Binding SelectedIssue.HasSpecReference}">
-                    <TextBlock Classes="label" Text="{l:Tr Finding_Requirement}" />
-                    <SelectableTextBlock Name="FindingReference" Grid.Column="1" Classes="value" Text="{Binding SelectedIssue.SpecReference}" />
-                  </Grid>
-
-                  <Grid ColumnDefinitions="100,*">
-                    <TextBlock Classes="label" Text="{l:Tr Finding_Source}" />
-                    <SelectableTextBlock Name="FindingOrigin" Grid.Column="1" Classes="value" Text="{Binding SelectedIssue.OriginText}" />
-                  </Grid>
-
-                  <Grid ColumnDefinitions="100,*">
-                    <TextBlock Classes="label" Text="{l:Tr Finding_Location}" />
-                    <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
-                      <SelectableTextBlock Name="FindingLocation" Classes="value mono" Text="{Binding SelectedIssue.Location}"
-                                           ToolTip.Tip="{Binding SelectedIssue.Path}" />
-                      <TextBlock Name="FindingLine" Classes="label" Text="{Binding SelectedIssue.LineText}" IsVisible="{Binding SelectedIssue.HasLine}" />
+                  <!-- The studio's plain-language texts; a finding the studio has no text for goes without them. -->
+                  <StackPanel Spacing="8" IsVisible="{Binding SelectedIssue.HasPlainText}">
+                    <SelectableTextBlock Name="FindingPlainTitle" Classes="value" FontSize="16" FontWeight="SemiBold"
+                                         Text="{Binding SelectedIssue.PlainTitle}" />
+                    <!-- Where it is, so the general text above has its subject. -->
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="10">
+                      <SelectableTextBlock Name="FindingPlainLocation" Classes="value mono" Text="{Binding SelectedIssue.Location}" />
+                      <TextBlock Classes="label" Text="{Binding SelectedIssue.LineText}" IsVisible="{Binding SelectedIssue.HasLine}" />
                     </WrapPanel>
-                  </Grid>
-
-                  <Grid ColumnDefinitions="100,*" IsVisible="{Binding SelectedIssue.HasValue}">
-                    <TextBlock Classes="label" Text="{l:Tr Finding_Value}" />
-                    <SelectableTextBlock Name="FindingValue" Grid.Column="1" Classes="value mono" Text="{Binding SelectedIssue.Value}" />
-                  </Grid>
+                    <SelectableTextBlock Name="FindingExplanation" Classes="value" Text="{Binding SelectedIssue.Explanation}" />
+                    <StackPanel Spacing="2">
+                      <TextBlock Classes="label" Text="{l:Tr Finding_Action}" />
+                      <SelectableTextBlock Name="FindingAction" Classes="value" Text="{Binding SelectedIssue.Action}" />
+                    </StackPanel>
+                  </StackPanel>
 
                   <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
                     <Button Name="ShowInSourceButton" Classes="command quiet" Command="{Binding ShowIssueInSourceCommand}"
@@ -908,6 +890,47 @@
                       <TextBlock Text="{l:Tr Finding_Help}" />
                     </HyperlinkButton>
                   </WrapPanel>
+
+                  <!-- The technical facts; closed when there is plain text above, open when there is not. -->
+                  <Expander Name="FindingDetails" Header="{l:Tr Finding_Details}" Padding="0,8,0,0"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            IsExpanded="{Binding SelectedIssue.DetailsExpanded, Mode=TwoWay}">
+                    <StackPanel Spacing="10">
+                      <!-- Rule code and title; a finding of the model without a code has neither. -->
+                      <StackPanel Spacing="2" IsVisible="{Binding SelectedIssue.HasCode}">
+                        <SelectableTextBlock Name="FindingRuleCode" Classes="mono" FontWeight="SemiBold"
+                                             Foreground="{DynamicResource StudioAccentBrush}" Text="{Binding SelectedIssue.Code}" />
+                        <SelectableTextBlock Name="FindingRuleTitle" Classes="value" Text="{Binding SelectedIssue.RuleTitle}"
+                                             IsVisible="{Binding SelectedIssue.HasRule}" />
+                      </StackPanel>
+
+                      <SelectableTextBlock Name="FindingMessage" Classes="value" Text="{Binding SelectedIssue.Message}" />
+
+                      <Grid ColumnDefinitions="100,*" IsVisible="{Binding SelectedIssue.HasSpecReference}">
+                        <TextBlock Classes="label" Text="{l:Tr Finding_Requirement}" />
+                        <SelectableTextBlock Name="FindingReference" Grid.Column="1" Classes="value" Text="{Binding SelectedIssue.SpecReference}" />
+                      </Grid>
+
+                      <Grid ColumnDefinitions="100,*">
+                        <TextBlock Classes="label" Text="{l:Tr Finding_Source}" />
+                        <SelectableTextBlock Name="FindingOrigin" Grid.Column="1" Classes="value" Text="{Binding SelectedIssue.OriginText}" />
+                      </Grid>
+
+                      <Grid ColumnDefinitions="100,*">
+                        <TextBlock Classes="label" Text="{l:Tr Finding_Location}" />
+                        <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="10">
+                          <SelectableTextBlock Name="FindingLocation" Classes="value mono" Text="{Binding SelectedIssue.Location}"
+                                               ToolTip.Tip="{Binding SelectedIssue.Path}" />
+                          <TextBlock Name="FindingLine" Classes="label" Text="{Binding SelectedIssue.LineText}" IsVisible="{Binding SelectedIssue.HasLine}" />
+                        </WrapPanel>
+                      </Grid>
+
+                      <Grid ColumnDefinitions="100,*" IsVisible="{Binding SelectedIssue.HasValue}">
+                        <TextBlock Classes="label" Text="{l:Tr Finding_Value}" />
+                        <SelectableTextBlock Name="FindingValue" Grid.Column="1" Classes="value mono" Text="{Binding SelectedIssue.Value}" />
+                      </Grid>
+                    </StackPanel>
+                  </Expander>
                 </StackPanel>
               </Border>
 
@@ -1027,7 +1050,7 @@
                           <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                                    Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarning}" />
                           <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasCode}" Text="{Binding Code}"
-                                     ToolTip.Tip="{Binding RuleTitle}" />
+                                     ToolTip.Tip="{Binding DisplayTitle}" />
                           <TextBlock Grid.Column="2" Classes="mono muted" VerticalAlignment="Center"
                                      IsVisible="{Binding SubIndex, Converter={x:Static ObjectConverters.IsNotNull}}"
                                      Text="{Binding SubIndex, StringFormat=':{0:X2}'}" />
