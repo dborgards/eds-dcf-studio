@@ -128,13 +128,16 @@ separate regions; there are no drop shadows except under menus and popovers. Spa
 
 ## Components and behaviour
 
-**Command bar.** Mark and name; file commands with icon and label (New, Open, then Save and
-Validate when they apply); search; the three global controls. Save appears as the primary button
-only when there is something to save — a new document, or an opened EDS or DCF with changes. Undo
+**Command bar.** Mark and name; file commands with icon and label (New, Open, Save, then Validate
+when it applies); search; the three global controls. Save is the primary button and is always
+there, so it keeps one place; it is enabled only when there is something to save — a new document,
+or an opened EDS or DCF with changes (or typed text that is not applied yet) — and greyed out
+otherwise: with nothing open, on a clean or read-only file, on the New and Create DCF pages, in
+the folder validation and while a save is running. Undo
 and Redo are two icon buttons beside Validate while a document is in front; their tooltips name the
 change ("Undo: Change DefaultValue of 0x1017"). It stays across both views of the activity rail; what needs a
-document — Save, Validate, the search box — is not shown while the folder validation is in front,
-as it is not shown without a document.
+document — Validate, the search box — is not shown while the folder validation is in front, as it
+is not shown without a document.
 
 **Small windows.** The window can be as small as 900 × 560, and nothing in it overlaps or breaks a
 word apart there. The command bar gives up the name beside the mark first (below about 1120 px),

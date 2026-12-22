@@ -69,6 +69,38 @@ public sealed class EditingViewTests : IDisposable
         return (window, viewModel, viewModel.ActiveDocument.SelectedEntry!);
     }
 
+    // The button is always there; whether it can be pressed follows the command.
+    private static void AssertSaveButton(Window window, bool enabled)
+    {
+        Button save = window.FindControl<Button>("SaveButton")!;
+        save.IsEffectivelyVisible.Should().BeTrue();
+        save.IsEffectivelyEnabled.Should().Be(enabled);
+    }
+
+    [AvaloniaFact]
+    public async Task Saving_greys_the_save_button_out_again()
+    {
+        Directory.CreateDirectory(_settingsDirectory);
+        string path = Path.Join(_settingsDirectory, "save.eds");
+        File.Copy(TestFile("sample-device.eds"), path);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(path);
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.GoTo(0x1017, null).Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+        AssertSaveButton(window, enabled: false);
+
+        document.SelectedEntry!.DefaultValueField.BeginEdit();
+        Dispatcher.UIThread.RunJobs();
+        AssertSaveButton(window, enabled: true);
+
+        document.SelectedEntry.DefaultValueField.EditText = "5";
+        await viewModel.SaveCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        AssertSaveButton(window, enabled: false);
+    }
+
     private static void Press(Window window, Key key, RawInputModifiers modifiers = RawInputModifiers.None)
     {
         window.KeyPress(key, modifiers, key switch
@@ -424,7 +456,7 @@ public sealed class EditingViewTests : IDisposable
         Press(window, Key.F2);
 
         viewModel.ActiveDocument.SelectedEntry!.NameField.IsEditing.Should().BeFalse();
-        window.FindControl<Button>("SaveButton")!.IsVisible.Should().BeFalse();
+        AssertSaveButton(window, enabled: false);
     }
 
     [AvaloniaFact]
@@ -441,7 +473,7 @@ public sealed class EditingViewTests : IDisposable
         (MainWindow window, MainWindowViewModel viewModel, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
         Ellipse[] Marks() => [.. window.FindControl<ListBox>("DocumentTabs")!.GetVisualDescendants().OfType<Ellipse>().Where(e => e.Name == "ModifiedDot")];
         Marks().Should().ContainSingle().Which.IsEffectivelyVisible.Should().BeFalse();
-        window.FindControl<Button>("SaveButton")!.IsVisible.Should().BeFalse();
+        AssertSaveButton(window, enabled: false);
 
         entry.DefaultValueField.BeginEdit();
         entry.DefaultValueField.EditText = "5";
@@ -449,14 +481,14 @@ public sealed class EditingViewTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Marks().Single().IsEffectivelyVisible.Should().BeTrue();
-        window.FindControl<Button>("SaveButton")!.IsVisible.Should().BeTrue("a modified file can be saved");
+        AssertSaveButton(window, enabled: true);
         window.Title.Should().Be("● sample-device.eds – EdsDcf Studio");
 
         viewModel.ActiveDocument!.Undo();
         Dispatcher.UIThread.RunJobs();
 
         Marks().Single().IsEffectivelyVisible.Should().BeFalse("back at what is on disk");
-        window.FindControl<Button>("SaveButton")!.IsVisible.Should().BeFalse();
+        AssertSaveButton(window, enabled: false);
         window.Title.Should().Be("sample-device.eds – EdsDcf Studio");
     }
 
