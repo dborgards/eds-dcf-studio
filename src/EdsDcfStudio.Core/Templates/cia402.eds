@@ -118,7 +118,7 @@ SupportedObjects=13
 [6040]
 ParameterName=Controlword
 DataType=6
-AccessType=rww
+AccessType=rw
 PDOMapping=1
 DefaultValue=0
 
@@ -157,7 +157,7 @@ DefaultValue=0
 [6502]
 ParameterName=Supported drive modes
 DataType=7
-AccessType=const
+AccessType=ro
 DefaultValue=1
 PDOMapping=0
 
@@ -181,7 +181,7 @@ SubNumber=3
 [1400sub0]
 ParameterName=Highest sub-index
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=2
 
 [1400sub1]
@@ -221,7 +221,7 @@ SubNumber=3
 [1800sub0]
 ParameterName=Highest sub-index
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=2
 
 [1800sub1]

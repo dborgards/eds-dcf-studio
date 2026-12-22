@@ -54,6 +54,20 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Theory]
+    [InlineData("cia402")]
+    [InlineData("cia402-velocity")]
+    [InlineData("cia402-torque")]
+    public void A_drive_has_the_access_types_of_the_profile(string id)
+    {
+        ObjectDictionary dictionary = Create(id).ObjectDictionary;
+
+        dictionary.Objects[0x6040].AccessType.Should().Be(AccessType.ReadWrite);
+        dictionary.Objects[0x6502].AccessType.Should().Be(AccessType.ReadOnly);
+        dictionary.Objects[0x1400].SubObjects[0].AccessType.Should().Be(AccessType.Constant);
+        dictionary.Objects[0x1800].SubObjects[0].AccessType.Should().Be(AccessType.Constant);
+    }
+
+    [Theory]
     [MemberData(nameof(TemplateIds))]
     public void Every_template_yields_a_device_without_validation_errors(string id)
     {
