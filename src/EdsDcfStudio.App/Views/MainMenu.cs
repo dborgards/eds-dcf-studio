@@ -59,6 +59,7 @@ internal sealed class MainMenu
         [
             Submenu("Menu_File",
                 Entry("Action_New", viewModel.NewCommand, new KeyGesture(Key.N, _command)),
+                Entry("Action_NewFromDevice", viewModel.NewFromDeviceCommand),
                 Entry("Action_Open", viewModel.OpenCommand, new KeyGesture(Key.O, _command)),
                 Titled(_openRecent, "Menu_OpenRecent"),
                 new NativeMenuItemSeparator(),
@@ -67,6 +68,7 @@ internal sealed class MainMenu
                 Entry("Action_CreateDcf", viewModel.CreateDcfCommand),
                 Dynamic(viewModel.ConvertFormatCommand, null, () => viewModel.ConvertText),
                 Entry("Action_ExportReport", viewModel.ExportReportCommand),
+                Entry("Palette_ExportDictionary", viewModel.ExportDictionaryCommand),
                 Entry("Palette_ExportPdoTable", viewModel.ExportPdoTableCommand),
                 Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
                 Entry("Palette_ExportCompareReport", viewModel.ExportCompareReportCommand),

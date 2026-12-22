@@ -61,6 +61,31 @@ public sealed class NewDeviceTests : IDisposable
         (value & 0xFFFF).Should().Be(expectedProfile, "the low word of object 1000h is the device profile number");
     }
 
+    // The mandatory application objects of the device each template claims to be, as the profiles
+    // list them: CiA 404 for one analogue input channel with its default TPDO, CiA 406 (annex A)
+    // for a class C2 rotary encoder, with the alarms and warnings it says it supports.
+    [Theory]
+    [InlineData("cia404", new[] { 0x1800, 0x1A00, 0x6131, 0x6132, 0x6150, 0x9130 })]
+    [InlineData("cia406", new[]
+    {
+        0x1010, 0x1800, 0x1801, 0x1A00, 0x1A01,
+        0x6000, 0x6001, 0x6002, 0x6003, 0x6004, 0x6200,
+        0x6500, 0x6501, 0x6502, 0x6503, 0x6504, 0x6505, 0x6506, 0x6507, 0x6508, 0x6509, 0x650A, 0x650B,
+    })]
+    public void A_profile_template_has_the_mandatory_objects_of_the_device_it_claims_to_be(string id, int[] mandatory)
+        => Create(id).ObjectDictionary.Objects.Keys.Should().Contain(mandatory.Select(i => (ushort)i));
+
+    [Fact]
+    public void The_encoder_supports_an_alarm_and_a_warning_and_ties_the_cyclic_timer_to_the_event_timer()
+    {
+        var objects = Create("cia406").ObjectDictionary.Objects;
+
+        Convert.ToUInt32(objects[0x6504].DefaultValue, 16).Should().NotBe(0u);
+        Convert.ToUInt32(objects[0x6506].DefaultValue, 16).Should().NotBe(0u);
+        objects[0x6200].DefaultValue.Should().Be(objects[0x1800].SubObjects[5].DefaultValue);
+        objects[0x1018].SubObjects.Should().ContainKey(4, "object 650Bh is hard-wired to the serial number of the identity");
+    }
+
     [Fact]
     public void A_new_device_carries_the_given_identity_and_fresh_file_information()
     {
@@ -164,6 +189,38 @@ public sealed class NewDeviceTests : IDisposable
         _service.Validate(reopened).Should().BeEmpty();
         _service.ValidateSource(reopened, reopened.SourceText!, SourceValidationOptions.All)
             .Where(i => i.Severity == IniValidationSeverity.Error).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task An_existing_device_as_it_is_now_becomes_the_starting_point_of_a_new_one()
+    {
+        DeviceDocument source = await _service.OpenAsync(TestFiles.SampleEds, TestContext.Current.CancellationToken);
+        source.ObjectDictionary.Objects[0x1001].ParameterName = "Changed, not saved";
+        DeviceTemplate template = DeviceTemplate.FromDataSheet(source, _service.GetPendingText(source).Text!);
+        source.ObjectDictionary.Objects[0x1001].ParameterName = "Changed later";
+        uint revision = source.DeviceInfo.RevisionNumber;
+
+        DeviceDocument created = _service.CreateFromTemplate(
+            template, new NewDeviceOptions("Test Vendor", "Successor") { RevisionNumber = revision + 1, RxPdos = source.DeviceInfo.NrOfRxPdo + 1 });
+
+        created.IsNew.Should().BeTrue();
+        created.FileName.Should().Be("successor.eds");
+        created.FileInfo.CreationDate.Should().Be("12-20-2026");
+        created.DeviceInfo.RevisionNumber.Should().Be(revision + 1);
+        created.ObjectDictionary.Objects[0x1001].ParameterName.Should().Be("Changed, not saved");
+        created.ObjectDictionary.Objects.Keys.Except(source.ObjectDictionary.Objects.Keys).Should().HaveCount(2, "one PDO was added");
+        source.ObjectDictionary.Objects.Keys.Except(created.ObjectDictionary.Objects.Keys).Should().BeEmpty();
+        source.DeviceInfo.RevisionNumber.Should().Be(revision, "the source stays as it is");
+    }
+
+    [Fact]
+    public async Task Only_an_EDS_can_be_the_starting_point()
+    {
+        DeviceDocument node = await _service.OpenAsync(Path.Join(AppContext.BaseDirectory, "TestData", "sample-node.dcf"), TestContext.Current.CancellationToken);
+
+        Action use = () => DeviceTemplate.FromDataSheet(node, node.SourceText!);
+
+        use.Should().Throw<ArgumentException>();
     }
 
     [Fact]

@@ -35,3 +35,14 @@ file at every step.
 - The entries are not linked after creation: whoever edits `VendorNumber` later has to edit object
   1018h too.
 - An added TPDO has inhibit time and event timer; an RPDO has the two required sub-objects only.
+
+## Addendum (2026-12-22): an existing EDS as the starting point
+
+- An EDS of the user's is a template like those of the application: the text a save would write now
+  is copied, and the same path makes the new device from it. The EDS itself is not touched.
+- Its identity fills the form where the user has typed nothing else, and a line names the file it
+  came from. Nothing is counted up or cleared: whether the successor keeps the product number and
+  raises the revision is the maker's decision.
+- PDOs the EDS states to have are not completed; only those beyond its count are created.
+- Only an EDS is accepted. An XDD goes through the conversion first, because that reports what an
+  EDS cannot express ([ADR 0022](0022-conversion-reports-its-losses.md)).
