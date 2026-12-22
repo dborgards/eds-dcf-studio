@@ -154,7 +154,7 @@ public sealed class ObjectGroupTests : IDisposable
         int before = harness.Document.ObjectCount;
         harness.Main.InsertObjectsCommand.Execute(null);
         InsertObjectsViewModel page = Page(harness);
-        page.SelectedSource = page.Sources.Single(s => s.Name.StartsWith("CiA 402", StringComparison.Ordinal));
+        page.SelectedSource = page.Sources.First(s => s.Name.StartsWith("CiA 402", StringComparison.Ordinal));
         page.Objects.Single(o => o.IndexText == "0x6060").IsSelected = true;
         page.InsertCommand.Execute(null);
 
