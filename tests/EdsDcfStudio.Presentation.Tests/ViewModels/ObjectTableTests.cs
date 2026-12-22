@@ -194,6 +194,23 @@ public sealed class ObjectTableTests
     }
 
     [Fact]
+    public async Task A_sub_object_searched_by_address_opens_its_object_also_when_a_filter_hid_it_first()
+    {
+        Harness harness = await WithNodeAsync();
+        DocumentViewModel document = harness.Document;
+        ObjectEntryViewModel identity = document.Rows.Single(r => r.Name == "Identity Object");
+        document.Filter.Areas.First(a => a.Key != "Communication").IsSelected = true;
+        document.SearchText = "0x1018:01";
+        document.Rows.Should().BeEmpty();
+        identity.IsExpanded.Should().BeFalse();
+
+        document.Filter.ClearCommand.Execute(null);
+
+        document.Rows.Should().ContainSingle(r => r.FullAddress == "0x1018:01");
+        identity.IsExpanded.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Selecting_a_sub_object_in_the_table_opens_its_object_in_the_tree()
     {
         Harness harness = await WithNodeAsync();

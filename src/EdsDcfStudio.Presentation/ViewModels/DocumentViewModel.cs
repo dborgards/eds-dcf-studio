@@ -141,7 +141,11 @@ public sealed partial class DocumentViewModel : ObservableObject
         };
         SyncEntries(changed: null);
         Filter = new ObjectFilterViewModel(_entries, localizer);
-        Filter.Changed += (_, _) => Refresh();
+        Filter.Changed += (_, _) =>
+        {
+            Refresh();
+            ExpandAddressed();
+        };
         Columns = [.. Enum.GetValues<ObjectTableColumn>().Select(c => new ObjectTableColumnViewModel(c, SortBy))];
         foreach (ObjectTableColumnViewModel column in Columns)
         {
@@ -1262,9 +1266,14 @@ public sealed partial class DocumentViewModel : ObservableObject
     partial void OnSearchTextChanged(string value)
     {
         Refresh();
+        ExpandAddressed();
+    }
 
-        // A sub-object asked for by its address must be seen in the tree too: its object opens.
-        ObjectQuery search = ObjectQuery.Parse(value);
+    // A sub-object asked for by its address must be seen in the tree too: its object opens. Also when
+    // a filter that hid it is taken away later.
+    private void ExpandAddressed()
+    {
+        ObjectQuery search = ObjectQuery.Parse(SearchText);
         if (search.HasSubIndex)
         {
             foreach (ObjectEntryViewModel row in Rows.Where(r => r.IsSubObject && search.AddressRank(r.Index, r.SubIndex) is not null))
