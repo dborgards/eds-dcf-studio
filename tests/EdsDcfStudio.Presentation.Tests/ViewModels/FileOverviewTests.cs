@@ -120,6 +120,7 @@ public sealed class FileOverviewTests
         Directory.CreateDirectory(directory);
         var harness = new Harness(saveTo: saveTo);
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         DocumentViewModel created = harness.Main.ActiveDocument!;
         IReadOnlyList<FileSectionViewModel> before = created.Sections;

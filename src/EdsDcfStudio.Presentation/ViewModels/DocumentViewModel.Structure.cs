@@ -32,7 +32,8 @@ public sealed partial class DocumentViewModel
     /// <summary>Whether <paramref name="entry"/> can be given a sub-object, duplicated, moved or removed.</summary>
     public bool Allows(ObjectEntryViewModel? entry, StructureAction action)
     {
-        if (entry is null || !History.IsEditable)
+        // With several rows selected, a change of the structure would single one of them out.
+        if (entry is null || !History.IsEditable || IsOneOfSeveral(entry))
         {
             return false;
         }

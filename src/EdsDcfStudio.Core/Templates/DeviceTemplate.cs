@@ -43,6 +43,15 @@ public static class DeviceTemplates
 }
 
 /// <summary>What the user states about a new device.</summary>
-/// <param name="VendorName">The manufacturer's name (<c>VendorName</c>).</param>
-/// <param name="ProductName">The product's name (<c>ProductName</c>).</param>
-public sealed record NewDeviceOptions(string VendorName, string ProductName);
+/// <param name="VendorName">
+/// The manufacturer's name (<c>VendorName</c>). CiA 306 requires it: a device created without one
+/// does not pass validation.
+/// </param>
+/// <param name="ProductName">
+/// The product's name (<c>ProductName</c>); <see cref="DefaultProductName"/> when empty.
+/// </param>
+public sealed record NewDeviceOptions(string VendorName, string ProductName)
+{
+    /// <summary>What the file names a product that was given no name. File content, not translated.</summary>
+    public const string DefaultProductName = "New device";
+}

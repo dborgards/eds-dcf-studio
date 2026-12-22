@@ -397,7 +397,9 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(fullPath);
 
-        return _all.Any(r => RecentFileList.PathComparer.Equals(r.FullPath, fullPath));
+        // By the file, not the spelling of its path: a link to a scanned file is that file.
+        string target = FilePaths.Resolve(fullPath);
+        return _all.Any(r => RecentFileList.PathComparer.Equals(FilePaths.Resolve(r.FullPath), target));
     }
 
     /// <summary>

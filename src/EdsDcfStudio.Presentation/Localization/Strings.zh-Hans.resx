@@ -290,6 +290,18 @@
   <data name="New_ProductName" xml:space="preserve">
     <value>产品名称</value>
   </data>
+  <data name="New_Required" xml:space="preserve">
+    <value>（必填）</value>
+    <comment>Shown after the label of a field of the New page that must be filled in.</comment>
+  </data>
+  <data name="New_VendorNameRequired" xml:space="preserve">
+    <value>请输入供应商名称。CiA 306 要求文件中必须包含该项。</value>
+    <comment>Message below the vendor name field of the New page when Create is chosen with the field empty.</comment>
+  </data>
+  <data name="New_ProductNameHint" xml:space="preserve">
+    <value>留空时，文件中的产品名称为“{0}”。</value>
+    <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>创建</value>
   </data>
@@ -1028,5 +1040,25 @@
   </data>
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>文件的字符集无法存储某个字符。{0}</value>
+  </data>
+  <data name="Selection_Heading" xml:space="preserve">
+    <value>已选择 {0} 个对象</value>
+    <comment>Heading of the inspector when several rows of the object table are selected. {0} = their number, always 2 or more; sub-objects count.</comment>
+  </data>
+  <data name="Selection_Mixed" xml:space="preserve">
+    <value>混合</value>
+    <comment>Shown in a choice box when the selected rows have different values.</comment>
+  </data>
+  <data name="Selection_AppliesTo" xml:space="preserve">
+    <value>适用于所选 {1} 行中的 {0} 行。带子对象的 ARRAY 或 RECORD 没有自己的访问类型和 PDO 映射。</value>
+    <comment>{0} = number of selected rows that can take the change, {1} = number of selected rows. ARRAY, RECORD are protocol terms.</comment>
+  </data>
+  <data name="Edit_SetAccess" xml:space="preserve">
+    <value>设置 {0} 个对象的访问类型</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more.</comment>
+  </data>
+  <data name="Edit_SetPdoMapping" xml:space="preserve">
+    <value>设置 {0} 个对象的 PDO 映射</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. PDO is a protocol term.</comment>
   </data>
 </root>
