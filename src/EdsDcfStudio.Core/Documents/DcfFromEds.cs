@@ -112,12 +112,12 @@ public static class DcfFromEds
                 continue;
             }
 
-            foreach (CanOpenSubObject sub in entry.SubObjects.Values)
+            foreach ((CanOpenSubObject sub, string value) in entry.SubObjects.Values
+                .Select(sub => (sub, Value: Evaluate(sub.ParameterValue, sub.DefaultValue, sub.DataType, nodeId)))
+                .Where(pair => pair.Value is not null)
+                .Select(pair => (pair.sub, pair.Value!)))
             {
-                if (Evaluate(sub.ParameterValue, sub.DefaultValue, sub.DataType, nodeId) is { } value)
-                {
-                    sub.ParameterValue = value;
-                }
+                sub.ParameterValue = value;
             }
         }
     }
