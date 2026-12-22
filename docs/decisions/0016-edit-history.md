@@ -50,7 +50,8 @@ data type does not allow. The model is EdsDcfNet's, and it is changed in place
    strings and other types; an empty text removes an optional value; the name cannot be empty. The
    text is stored **as typed, trimmed** — never re-spelled — because the file's spelling is the
    user's.
-7. **Read-only means no history.** An opened XDD or XDC cannot be saved ([ADR 0015](0015-lossless-save-through-updatestring.md)),
+7. **Read-only means no history.** *Replaced by the addendum on XDD and XDC of
+   [ADR 0015](0015-lossless-save-through-updatestring.md): every format can be edited.* An opened XDD or XDC cannot be saved ([ADR 0015](0015-lossless-save-through-updatestring.md)),
    so editing it would only create changes that cannot leave the program: its history is not
    editable, entries are read-only, and the details panel says why. A new document saved as XDD
    becomes such a document.
@@ -83,11 +84,8 @@ data type does not allow. The model is EdsDcfNet's, and it is changed in place
 ## Addendum, 2026-12-21: edits while a file is written
 
 Editing is not blocked while a save is in flight, in any format; what is changed then is not in
-the file and stays unsaved. A first save as XDD would turn the new document into an opened,
-read-only one (point 7) and strand such a change. So when something was changed, or typed and not
-applied, while it was written, the document does not move to the file: it stays the new, editable
-document, the status line says the file is behind, and the next save asks for a place again and
-writes it with the writer.
+the file and stays unsaved. (A first save as XDD used to leave such a document new, because an
+opened XDD was read-only; it moves to the file like any other now.)
 
 ## Addendum: an editor only where a save writes the change in place
 

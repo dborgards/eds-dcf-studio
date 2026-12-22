@@ -109,11 +109,12 @@ public sealed class AttributeViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task An_opened_XDD_shows_no_flag_boxes()
+    public async Task An_opened_XDD_shows_the_flag_boxes()
     {
         (MainWindow window, _) = await OpenAsync("roundtrip/crlf.xdd", 0x2000);
 
-        Shown(window, "ObjFlagEditors").Should().BeFalse();
+        Shown(window, "ObjFlagEditors").Should().BeTrue();
+        Shown(window, "DenotationField").Should().BeFalse();
     }
 
     [AvaloniaFact]

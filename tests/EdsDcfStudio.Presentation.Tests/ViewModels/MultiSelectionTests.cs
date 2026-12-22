@@ -339,12 +339,12 @@ public sealed class MultiSelectionTests : IDisposable
     }
 
     [Fact]
-    public async Task A_read_only_document_shows_the_count_only()
+    public async Task A_locked_document_shows_the_count_only()
     {
         Harness harness = await OpenAsync("roundtrip/lf.xdd");
+        harness.Document.SetLocked(true);
         harness.Document.SelectRows(harness.Document.Rows.Take(2));
 
-        harness.Document.MultiSelection.IsReadOnly.Should().BeTrue();
         harness.Document.MultiSelection.CanChange.Should().BeFalse();
         harness.Document.MultiSelection.HasAppliesText.Should().BeFalse();
         harness.Document.MultiSelection.Heading.Should().Be("2 objects selected");

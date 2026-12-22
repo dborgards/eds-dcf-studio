@@ -509,9 +509,9 @@ the lines that carry a difference, encodes the result with the remembered encodi
 cannot hold is `DeviceDocumentError.UnencodableText`; nothing is written), writes it to a temporary
 file beside the target and replaces the target, which stays as `<name>.bak`. Identical bytes: no
 write, no backup. The corpus (`TestData/roundtrip`) proves it for every EDS and DCF in it. The
-rewriting writer is never a fallback. Opened XDD and XDC are read-only (the studio does not use the
-library's XML update yet, dborgards/eds-dcf-net#763); their `EditHistory` is not editable, so the
-details panel shows no edit affordance and says why.
+rewriting writer is never a fallback. Opened XDD and XDC go the same way; their updated text is
+read back and compared with the model before it is written, and `EditRules` withholds the editors
+whose change XML would not keep.
 
 ---
 
@@ -533,12 +533,12 @@ details panel shows no edit affordance and says why.
 | [0012](../decisions/0012-rule-configuration-from-the-library.md) | The per-project rule configuration comes from EdsDcfNet's own reader; the application adds no parser or glob matcher |
 | [0013](../decisions/0013-store-package-version.md) | The first release is 1.0.0; the Microsoft Store package carries the application's version, computed in one function |
 | [0014](../decisions/0014-plain-language-rule-texts.md) | Plain-language texts for findings live in the studio, per rule code, in their own resource family; fallback to the catalogue's title and the raw message; a tripwire test against the catalogue |
-| [0015](../decisions/0015-lossless-save-through-updatestring.md) | Opened EDS/DCF are saved through the library's `UpdateString`; the studio owns encoding and byte-order mark; temporary file plus `.bak`; no fallback to the rewriting writer; XDD/XDC read-only for now |
+| [0015](../decisions/0015-lossless-save-through-updatestring.md) | Opened files are saved through the library's `UpdateString`; the studio owns encoding and byte-order mark; temporary file plus `.bak`; no fallback to the rewriting writer; XDD/XDC updated text is read back and compared |
 | [0016](../decisions/0016-edit-history.md) | Edits are commands on a per-document history in Presentation; "modified" is the position against the saved position; the model is changed in place and everything that shows it is refreshed |
 | [0017](../decisions/0017-object-lists-and-structure-changes.md) | The studio maintains the object lists, `SubNumber` and sub-index 0 when objects and sub-objects are added or removed; sub-objects of a compact object are changed after an explicit expansion |
 | [0018](../decisions/0018-findings-follow-unsaved-changes.md) | While there are unsaved changes, findings, line numbers and the source pane follow the text a save would write; findings new since the last save are marked; Save is never blocked |
 | [0023](../decisions/0023-comparison-by-meaning.md) | Two files are compared by meaning, not by line: objects on the model, other sections in canonical text; what a format cannot say is no difference; a third view of the rail |
-| [0024](../decisions/0024-differences-taken-over-and-checked.md) | A difference is taken over as an edit of the document that changes, after trying that a save would keep it; undo from the comparison; read-only XDD/XDC only give |
+| [0024](../decisions/0024-differences-taken-over-and-checked.md) | A difference is taken over as an edit of the document that changes, after trying that a save would keep it; undo from the comparison; XDD/XDC take objects only |
 
 ---
 
@@ -598,7 +598,7 @@ mindmap
 | # | Risk or debt | Consequence | Mitigation |
 | --- | --- | --- | --- |
 | R1 | **Single maintainer.** | Progress and fixes depend on one person's spare time. | Small scope; automated releases; documentation and guard rails that let others — and coding agents — contribute safely. |
-| R2 | **Round-trip fidelity beyond the corpus is unproven.** Lossless saving (Q2) depends on `UpdateString` across the variety of real-world files; The studio does not update XDD and XDC in place yet. | The central promise of the editor could fail on some files. | The corpus is in place and every EDS/DCF in it round-trips (section 8.8); `UpdateString` checks itself and throws instead of writing a wrong file; grow the corpus with real files, fix gaps in the library; opened XDD/XDC stay read-only. |
+| R2 | **Round-trip fidelity beyond the corpus is unproven.** Lossless saving (Q2) depends on `UpdateString` across the variety of real-world files; `UpdateString` of XDD and XDC can leave a value out without an error. | The central promise of the editor could fail on some files. | The corpus is in place and every file in it round-trips (section 8.8); `UpdateString` checks itself and throws instead of writing a wrong file; grow the corpus with real files, fix gaps in the library; XML text is read back and compared before it is written. |
 | R3 | **Validation messages are English-only.** They come from EdsDcfNet as finished sentences. | The most text-heavy part of the UI is untranslated for seven of eight languages. | Stable rule codes exist; translate by code in the application, or add message resources to the library (decide in M2; ADR 4). |
 | R4 | **Translations are unreviewed.** All non-English text was drafted with AI assistance. | Wrong or unidiomatic terms, especially for CANopen vocabulary in Chinese, Korean and Japanese. | Native-speaker review before 1.0; easy correction path (`fix(i18n)`). |
 | R5 | **Large object dictionaries.** Tree and table are recomputed on every search keystroke and filter change; the entry view models are created once per document. | Sluggish with thousands of objects (QS-8). | The table is virtualized and reuses the entries; debounce the search if measurements ask for it; measure with a generated 5 000-object file. |

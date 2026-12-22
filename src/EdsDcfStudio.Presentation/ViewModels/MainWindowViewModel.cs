@@ -296,13 +296,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <see cref="ShowDocument"/>) and is new, or an opened EDS or DCF that was changed since it was
     /// opened or last saved.
     /// </summary>
-    public bool CanSave => ShowDocument && ActiveDocument is { IsReadOnly: false } active && (active.IsNew || active.IsModified || active.IsEditingValue);
+    public bool CanSave => ShowDocument && ActiveDocument is { } active && (active.IsNew || active.IsModified || active.IsEditingValue);
 
     /// <summary>
     /// <see langword="true"/> when the document in front can be saved under another name: it shows
     /// (see <see cref="ShowDocument"/>) and is new or an opened EDS or DCF, changed or not.
     /// </summary>
-    public bool CanSaveAs => ShowDocument && ActiveDocument is { IsReadOnly: false };
+    public bool CanSaveAs => ShowDocument && ActiveDocument is not null;
 
     /// <summary>The Undo and Redo buttons show: over a document, and over the comparison once something was taken over there.</summary>
     public bool ShowUndoRedo => ShowDocument || (IsShowingCompare && (Compare.CanUndo || Compare.CanRedo));
@@ -894,7 +894,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 await SaveToChosenFileAsync(active);
             }
-            else if (active is { IsReadOnly: false, IsModified: true } && active.Document.FilePath is { } path)
+            else if (active is { IsModified: true } && active.Document.FilePath is { } path)
             {
                 await SaveOpenedAsync(active, path);
             }
@@ -907,13 +907,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>
     /// Saves the document in front to a file the user chooses; the tab belongs to that file
-    /// afterwards. An opened EDS or DCF keeps its format and is written losslessly, and the file it
+    /// afterwards. An opened file keeps its format and is written losslessly, and the file it
     /// was read from stays as it is; choosing that very file is a plain save.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanSaveAs))]
     private async Task SaveAsAsync()
     {
-        if (_isSaving || ActiveDocument is not { IsReadOnly: false } active || !active.CommitEditing())
+        if (_isSaving || ActiveDocument is not { } active || !active.CommitEditing())
         {
             return;
         }
@@ -993,11 +993,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 Remove(replaced);
             }
 
-            string status = active.Saved(saved, point) ? "Status_Saved" : "Status_SavedWithoutLaterChanges";
+            active.Saved(saved, point);
             OnPropertyChanged(nameof(IsDocumentNew));
             RaiseEditStateChanged();
             Remember(fullPath);
-            SetStatus(l => l.Format(status, saved.FileName));
+            SetStatus(l => l.Format("Status_Saved", saved.FileName));
             SaveSession();
         }
         catch (DeviceDocumentException ex)

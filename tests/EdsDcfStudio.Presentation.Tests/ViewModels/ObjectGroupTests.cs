@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -140,15 +141,24 @@ public sealed class ObjectGroupTests : IDisposable
     }
 
     [Fact]
-    public async Task A_read_only_document_takes_no_objects_but_gives_some()
+    public async Task An_XDD_gives_objects_and_takes_some_that_a_save_keeps()
     {
         string path = Target("group.eds");
         Harness harness = await OpenAsync("convert-device.xdd", path);
-        harness.Main.InsertObjectsCommand.CanExecute(null).Should().BeFalse();
         harness.Document.SelectedNode = harness.Document.Rows[0];
 
         await harness.Main.SaveObjectGroupCommand.ExecuteAsync(null);
 
         File.Exists(path).Should().BeTrue();
+
+        int before = harness.Document.ObjectCount;
+        harness.Main.InsertObjectsCommand.Execute(null);
+        InsertObjectsViewModel page = Page(harness);
+        page.SelectedSource = page.Sources.First(s => s.Name.StartsWith("CiA 402", StringComparison.Ordinal));
+        page.Objects.Single(o => o.IndexText == "0x6060").IsSelected = true;
+        page.InsertCommand.Execute(null);
+
+        harness.Document.ObjectCount.Should().Be(before + 1);
+        new DeviceDocumentService().GetPendingText(harness.Document.Document).Error.Should().BeNull("the XML file can hold the object");
     }
 }

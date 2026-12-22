@@ -222,15 +222,15 @@ public sealed class StructureViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task A_read_only_document_has_no_button_and_Delete_does_nothing()
+    public async Task An_XDD_has_the_button_and_Delete_removes_the_object()
     {
         (MainWindow window, DocumentViewModel document) = await OpenAsync("roundtrip/lf.xdd");
-        AddButton(window).IsEffectivelyVisible.Should().BeFalse();
+        AddButton(window).IsEffectivelyVisible.Should().BeTrue();
         SelectWithFocus(window, document, 0x1017);
 
         Press(window, Key.Delete, PhysicalKey.Delete);
 
-        document.Entries.Should().Contain(e => e.Index == 0x1017);
+        document.Entries.Should().NotContain(e => e.Index == 0x1017);
     }
 
     [AvaloniaFact]

@@ -14,7 +14,7 @@ public sealed partial class DocumentViewModel
             ApplySoughtFix = ApplyFix,
         };
 
-    // None for a read-only document, and none while the text cannot be produced: the findings of
+    // None for a document that cannot be changed, and none while the text cannot be produced: the findings of
     // the text are then older than the model.
     private QuickFix? FindFix(DocumentFinding finding)
         => History.IsEditable && !_isTextStale

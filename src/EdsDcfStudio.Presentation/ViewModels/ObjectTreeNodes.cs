@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
@@ -100,14 +101,17 @@ public sealed partial class ObjectAreaViewModel : ObjectTreeNodeViewModel
 /// needed, because it can be changed.
 /// </param>
 /// <param name="History">
-/// Where the entry's changes go. The entry is read-only while <see cref="EditHistory.IsEditable"/>
-/// is <see langword="false"/> (an opened XDD or XDC), and always when this is <see langword="null"/>.
+/// Where the entry's changes go. The entry cannot be changed while <see cref="EditHistory.IsEditable"/>
+/// is <see langword="false"/> (another tab overwrites its file), and never when this is <see langword="null"/>.
 /// </param>
 /// <param name="IsConfiguration">Whether the document is a DCF or XDC, whose entries carry a configured value.</param>
 public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService Clipboard, Func<byte?> NodeId, EditHistory? History = null, bool IsConfiguration = false)
 {
-    /// <summary>Whether the document is a DCF, whose entries take a <c>Denotation</c> and, for DOMAIN, files.</summary>
-    public bool IsDcf { get; init; }
+    /// <summary>
+    /// What a save of the document writes, by its format; asked each time, as a new EDS can become
+    /// an XDD. Those of an EDS unless set.
+    /// </summary>
+    public Func<EditRules> Rules { get; init; } = () => EditRules.For(DeviceDescriptionFormat.Eds);
 
     /// <summary>Called when a text box of an entry opens or closes.</summary>
     public Action? EditingChanged { get; init; }
@@ -360,12 +364,6 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>The download file of a DOMAIN object of a DCF.</summary>
     public ObjectFieldViewModel DownloadFileField => Fields[(int)ObjectField.DownloadFile];
 
-    /// <summary>
-    /// <see langword="true"/> when the document the entry belongs to cannot be edited (an opened
-    /// XDD or XDC); the details panel says so.
-    /// </summary>
-    public bool IsReadOnly => !IsEditable;
-
     /// <summary>Whether a sub-object can be added to the entry's object (an ARRAY or RECORD).</summary>
     public bool CanAddSubObject => _context.Allows?.Invoke(this, StructureAction.AddSubObject) == true;
 
@@ -385,8 +383,8 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     public bool CanExpand => _context.Allows?.Invoke(this, StructureAction.Expand) == true;
 
     /// <summary>
-    /// Whether the context menu offers changes of the structure at all: not in a read-only
-    /// document, and not for one of several selected rows, which such a change would single out.
+    /// Whether the context menu offers changes of the structure at all: not while the document
+    /// cannot be changed, and not for one of several selected rows, which such a change would single out.
     /// </summary>
     public bool ShowStructureActions => IsEditable && _context.IsOneOfSeveral?.Invoke(this) != true;
 
@@ -463,7 +461,10 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>Whether the PDO mapping can be changed: as <see cref="CanEditFlags"/>, and a save writes it for the object type.</summary>
     public bool CanEditPdoMapping => CanEditAttribute(EntryAttribute.PdoMapping);
 
-    private bool CanEditAttribute(EntryAttribute attribute) => CanEditFlags && ObjectAttributes.CanEdit(Model, SubIndex, attribute);
+    /// <summary>Whether one of the two is offered: an XML file leaves an access type of <c>rwr</c> or <c>rww</c> alone and still takes the PDO mapping.</summary>
+    public bool ShowFlagEditors => CanEditAccess || CanEditPdoMapping;
+
+    private bool CanEditAttribute(EntryAttribute attribute) => CanEditFlags && Rules.CanEdit(Model, SubIndex, attribute);
 
     // The model's answer, not the tree's: the sub-objects are added after the first Reload.
     private bool HasSubObjects => _object is { SubObjects.Count: > 0 };
@@ -476,6 +477,18 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     /// <summary>The access types to choose from (<c>ro</c>, <c>wo</c>, <c>rw</c>, <c>rwr</c>, <c>rww</c>, <c>const</c>), protocol terms that are never translated.</summary>
     public static IReadOnlyList<string> AccessChoices { get; } = [.. AccessChoiceTable.Select(c => c.Keyword)];
+
+    /// <summary>The choices of <see cref="AccessChoices"/> a save of this document can write.</summary>
+    public IReadOnlyList<string> OfferedAccessChoices => ChoicesFor(Rules);
+
+    // The same list each time: a box whose items are replaced loses its selection.
+    private static IReadOnlyList<string> ChoicesFor(EditRules rules)
+        => rules.AccessTypes.Count == AccessChoiceTable.Length ? AccessChoices : XmlAccessChoices;
+
+    private static IReadOnlyList<string> XmlAccessChoices { get; } =
+        [.. AccessChoiceTable.Where(c => EditRules.For(DeviceDescriptionFormat.Xdd).AccessTypes.Contains(c.Type)).Select(c => c.Keyword)];
+
+    private EditRules Rules => _context.Rules();
 
     /// <summary>
     /// The access type for the choice box; setting another one changes the entry, setting the one it
@@ -515,7 +528,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// Whether the two bits of <c>ObjFlags</c> can be changed: the document is editable and a save
     /// can write them in place. Unlike <see cref="CanEditFlags"/>, an object with sub-objects has them too.
     /// </summary>
-    public bool CanEditObjFlags => IsEditable && ObjectAttributes.CanEditObjFlags(Model, SubIndex);
+    public bool CanEditObjFlags => IsEditable && Rules.CanEditObjFlags(Model, SubIndex);
 
     /// <summary><c>ObjFlags</c> bit 0 for the check box; setting another value changes the entry.</summary>
     public bool RefusesWriteOnDownload
@@ -735,8 +748,8 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
             {
                 ObjectField.Name => true,
                 ObjectField.Value => _context.IsConfiguration && CanEditFlags,
-                ObjectField.Denotation => _context.IsDcf && ObjectAttributes.CanEditDenotation(Model, SubIndex),
-                ObjectField.UploadFile or ObjectField.DownloadFile => _context.IsDcf && _object is not null && ObjectAttributes.TakesTransferFiles(_object),
+                ObjectField.Denotation => Rules.CanEditDenotation(Model, SubIndex),
+                ObjectField.UploadFile or ObjectField.DownloadFile => _object is not null && Rules.CanEditTransferFiles(_object),
                 ObjectField.DefaultValue => CanEditAttribute(EntryAttribute.DefaultValue),
                 ObjectField.LowLimit => CanEditAttribute(EntryAttribute.LowLimit),
                 ObjectField.HighLimit => CanEditAttribute(EntryAttribute.HighLimit),
@@ -761,8 +774,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     internal (Action Apply, Action Revert) PdoMappingChange(bool value)
     {
-        bool previous = PdoMapping;
-        return (() => SetPdoMapping(value), () => SetPdoMapping(previous));
+        // The mode, not the yes or no: XDD and XDC tell TPDO, RPDO and optional apart.
+        PdoMappingMode previous = _object?.PdoMappingMode ?? _sub!.PdoMappingMode;
+        return (() => SetPdoMapping(value), () => SetPdoMappingMode(previous));
     }
 
     internal (Action Apply, Action Revert) ObjFlagChange(uint bit, bool set)
@@ -871,6 +885,18 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         else
         {
             _sub!.AccessType = type;
+        }
+    }
+
+    private void SetPdoMappingMode(PdoMappingMode mode)
+    {
+        if (_object is not null)
+        {
+            _object.PdoMappingMode = mode;
+        }
+        else
+        {
+            _sub!.PdoMappingMode = mode;
         }
     }
 

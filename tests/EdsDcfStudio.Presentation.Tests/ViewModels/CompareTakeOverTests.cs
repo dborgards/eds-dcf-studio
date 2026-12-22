@@ -151,7 +151,7 @@ public sealed class CompareTakeOverTests : IDisposable
     }
 
     [Fact]
-    public async Task An_opened_XDD_only_gives()
+    public async Task An_opened_XDD_takes_over_objects_like_any_document()
     {
         var harness = new Harness();
         await harness.Main.OpenFileAsync(Harness.TestFile("convert-device.xdd"));
@@ -160,9 +160,9 @@ public sealed class CompareTakeOverTests : IDisposable
         CompareViewModel compare = harness.Main.Compare;
         await compare.Running;
 
-        compare.Rows.Where(r => r.IsObject).Should().NotBeEmpty().And.OnlyContain(r => r.CanTakeToRight && !r.CanTakeToLeft);
-        compare.Rows.Where(r => !r.IsObject).Should().OnlyContain(r => !r.CanTakeToLeft);
-        compare.CanTakeSeveralToLeft.Should().BeFalse();
+        compare.Rows.Where(r => r.IsObject).Should().NotBeEmpty().And.OnlyContain(r => r.CanTakeToRight && r.CanTakeToLeft);
+        compare.Rows.Where(r => !r.IsObject).Should().OnlyContain(r => !r.CanTakeToLeft, "sections are taken over into EDS and DCF only");
+        compare.CanTakeSeveralToLeft.Should().BeTrue();
         compare.CanTakeSeveralToRight.Should().BeTrue();
     }
 

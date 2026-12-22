@@ -161,7 +161,7 @@ public sealed class QuickFixCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task A_read_only_document_offers_no_fix()
+    public async Task A_locked_document_offers_no_fix()
     {
         Harness harness = await OpenWrongSubNumberAsync();
         harness.Document.History.IsEditable = false;

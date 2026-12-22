@@ -18,7 +18,7 @@ public abstract class SectionFieldViewModel : EditableFieldViewModel
     private protected CardFields Owner { get; }
 
     // Whether this entry can be changed at all in an editable document.
-    private protected virtual bool CanChange => true;
+    private protected virtual bool CanChange => Owner.Rules().Keeps(Keyword);
 
     // The section as the description of a change names it.
     private protected abstract string SectionName { get; }

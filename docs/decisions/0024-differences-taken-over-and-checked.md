@@ -25,7 +25,7 @@ has not. A change that disappears with the next save would be worse than none.
    the library can and cannot write to keep up to date.
 3. **It is an edit like any other** (ADR 0016): in the history of the document that changes, marked
    as unsaved, saved by the user. A side that is only a file is opened as a document first; no file is
-   written. An opened XDD or XDC can give, but not take, because it is read-only.
+   written. An opened XDD or XDC takes objects, not sections.
 4. **Undo and Redo work in the comparison**, for what was taken over there and only while it is the
    document's last change. Other edits of a document that does not show are left alone.
 5. **Between a device type and a configuration**, an added object gets the configured value the node

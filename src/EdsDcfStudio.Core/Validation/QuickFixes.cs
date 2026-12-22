@@ -41,7 +41,7 @@ public static partial class QuickFixes
         ArgumentNullException.ThrowIfNull(finding);
         ArgumentNullException.ThrowIfNull(documents);
 
-        // Opened XDD and XDC cannot be saved; every fix answers a rule of the file's text.
+        // Every fix answers a rule of the INI text, which XDD and XDC do not have.
         if (!document.Format.IsIni() || !finding.IsFromSource || Candidate(document, finding) is not { } fix)
         {
             return null;

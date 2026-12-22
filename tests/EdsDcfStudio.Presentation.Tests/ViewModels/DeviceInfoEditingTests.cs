@@ -63,13 +63,15 @@ public sealed class DeviceInfoEditingTests : IDisposable
     [Theory]
     [InlineData("roundtrip/lf.xdd")]
     [InlineData("roundtrip/crlf.xdc")]
-    public async Task A_read_only_document_has_no_editor(string file)
+    public async Task An_xml_file_offers_no_editor_for_what_a_save_would_not_change(string file)
     {
         (Harness harness, _) = await OpenCopyAsync(file);
 
-        Rows(harness).Should().OnlyContain(r => !r.IsEditable);
-        foreach (DeviceFieldViewModel field in new[] { harness.Document.ProductNameField, harness.Document.VendorNameField, harness.Document.RevisionNumberField, harness.Document.OrderCodeField })
+        harness.Document.ProductNameField.CanEdit.Should().BeTrue();
+        harness.Document.VendorNameField.CanEdit.Should().BeTrue();
+        foreach (DeviceFieldViewModel field in new[] { harness.Document.RevisionNumberField, harness.Document.OrderCodeField })
         {
+            field.Text.Should().NotBeNullOrEmpty("the value is still shown");
             field.CanEdit.Should().BeFalse();
             field.BeginEdit();
             field.IsEditing.Should().BeFalse();

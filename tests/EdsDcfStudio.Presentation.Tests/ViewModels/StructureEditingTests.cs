@@ -844,11 +844,11 @@ public sealed class StructureEditingTests : IDisposable
 
     [Theory]
     [InlineData("roundtrip/lf.xdd")]
-    public async Task A_read_only_document_offers_none_of_it(string file)
+    public async Task A_locked_document_offers_none_of_it(string file)
     {
         var harness = new Harness();
         await harness.Main.OpenFileAsync(Harness.TestFile(file));
-        harness.Document.IsReadOnly.Should().BeTrue();
+        harness.Document.SetLocked(true);
         ObjectEntryViewModel entry = Select(harness, 0x1018);
 
         harness.Document.CanAddObject.Should().BeFalse();

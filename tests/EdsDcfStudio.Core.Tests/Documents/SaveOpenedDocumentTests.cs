@@ -273,16 +273,16 @@ public sealed class SaveOpenedDocumentTests : IDisposable
     [Theory]
     [InlineData("lf.xdd")]
     [InlineData("crlf.xdc")]
-    public async Task An_opened_xml_document_is_refused_and_the_message_names_the_library_issue(string name)
+    public async Task An_unchanged_opened_xml_document_saves_to_the_same_bytes(string name)
     {
         string path = Copy(name);
         byte[] before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
         DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
 
-        Func<Task> save = () => _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+        await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
 
-        (await save.Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Contain("dborgards/eds-dcf-net#763");
         (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(before);
+        Directory.GetFiles(_directory).Should().Equal([path]);
     }
 
     [Theory]
@@ -367,15 +367,19 @@ public sealed class SaveOpenedDocumentTests : IDisposable
     }
 
     [Fact]
-    public async Task An_opened_xml_document_is_not_saved_under_another_name_either()
+    public async Task An_opened_xml_document_is_saved_under_another_name_and_leaves_the_original()
     {
-        DeviceDocument opened = await _service.OpenAsync(Copy("lf.xdd"), TestContext.Current.CancellationToken);
+        string path = Copy("lf.xdd");
+        byte[] before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
         string other = Path.Join(_directory, "other.xdd");
 
-        Func<Task> save = () => _service.SaveAsync(opened, other, TestContext.Current.CancellationToken);
+        DeviceDocument saved = await _service.SaveAsync(opened, other, TestContext.Current.CancellationToken);
 
-        await save.Should().ThrowAsync<InvalidOperationException>();
-        File.Exists(other).Should().BeFalse();
+        saved.FilePath.Should().Be(other);
+        saved.FileInfo.FileName.Should().Be("other.xdd");
+        (await File.ReadAllTextAsync(other, TestContext.Current.CancellationToken)).Should().Contain("fileName=\"other.xdd\"");
+        (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(before);
     }
 
     [Fact]

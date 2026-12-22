@@ -184,15 +184,14 @@ public sealed class CommissioningEditingTests : IDisposable
 
     [Theory]
     [InlineData("roundtrip/crlf.xdc")]
-    public async Task An_opened_xdc_shows_the_entries_without_editors(string file)
+    public async Task An_opened_xdc_offers_the_entries_xml_keeps(string file)
     {
         (Harness harness, _) = await OpenCopyAsync(file);
 
-        harness.Document.NodeIdField.CanEdit.Should().BeFalse();
-        harness.Document.NodeNameField.CanEdit.Should().BeFalse();
-        harness.Document.BitRateField.CanEdit.Should().BeFalse();
-        harness.Document.NodeIdField.Text.Should().NotBeNullOrEmpty();
-        harness.Document.Sections.Where(s => s.Id == "Commissioning").SelectMany(s => s.Rows).Should().OnlyContain(r => !r.IsEditable);
+        harness.Document.NodeIdField.CanEdit.Should().BeTrue();
+        harness.Document.NodeNameField.CanEdit.Should().BeTrue();
+        harness.Document.BitRateField.CanEdit.Should().BeTrue();
+        Rows(harness).Select(r => r.Field?.Keyword ?? r.Label).Should().NotContain("LSS_SerialNumber");
     }
 
     [Fact]

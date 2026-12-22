@@ -57,9 +57,8 @@ public sealed class CommissioningFieldViewModel : SectionFieldViewModel
 
     private DeviceCommissioning Commissioning => Owner.Configuration!.DeviceCommissioning;
 
-    // An XDC is written without the serial number (CiA 311 has none), so it is not offered there.
     private protected override bool CanChange
-        => Owner.Configuration is not null && !(Owner.IsXml && Field == CommissioningField.LssSerialNumber);
+        => Owner.Configuration is not null && Owner.Rules().Keeps(Keyword);
 
     private protected override string? Read()
     {

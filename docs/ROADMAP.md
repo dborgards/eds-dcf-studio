@@ -44,7 +44,7 @@ Three rules decide what comes before what:
 - [x] Open EDS, DCF, XDD and XDC — file dialog, drag and drop, command-line argument
 - [x] **New** from a device specification: CiA 301 generic device, CiA 401 I/O module, CiA 402
       drive, CiA 404 measuring device, CiA 406 encoder, CiA 408 hydraulic valve — each a valid device with the objects the profile requires
-- [x] Save a new device as EDS or XDD (opened EDS and DCF files are saved by M3's lossless path in Core; XDD and XDC stay read-only)
+- [x] Save a new device as EDS or XDD (opened files are saved by M3's lossless path in Core)
 - [x] Object dictionary tree grouped by CiA 301 area, with sub-objects
 - [x] Search by index, name and sub-object name
 - [x] Object details; device summary; commissioning data for DCF and XDC
@@ -146,7 +146,7 @@ device type, object 1000h (`DeviceProfiles`).
 
 - [x] Edit object and sub-object attributes in place, with input that knows the data type —
       name, default value, limits, access type, PDO mapping and, in a DCF, the configured value,
-      in the details panel; opened XDD and XDC stay read-only. Object type and data type came with
+      in the details panel. Object type and data type came with
       step 1.2, `ObjFlags` and, in a DCF, `Denotation`, `UploadFile` and `DownloadFile` too
 - [x] Undo and redo for every change, unlimited within a session ([ADR 0016](decisions/0016-edit-history.md))
 - [x] Save and Save As; unsaved-changes indicator; never overwrite without a backup — Core
@@ -154,14 +154,16 @@ device type, object 1000h (`DeviceProfiles`).
       (`SaveAsync`). *Done:* Save for an opened EDS or DCF (Ctrl/⌘ S, button, palette), the mark on
       the tab and in the window title, and the question before a changed or new document is closed,
       also when the window closes; Save As (Ctrl+Shift+S / ⇧⌘S, menu, palette) for a new document
-      and for an opened EDS or DCF, lossless and leaving the original untouched. *Open:* Save As
-      keeps the format; opened XDD and XDC cannot be saved
-- [ ] **Lossless round trip**: saving an unchanged file changes nothing; saving a changed file
+      and for an opened file, lossless and leaving the original untouched. *Open:* Save As
+      keeps the format
+- [x] **Lossless round trip**: saving an unchanged file changes nothing; saving a changed file
       changes only what was edited — comments, order, unknown sections and formatting survive.
-      *Done in Core for EDS and DCF* (`UpdateString` of EdsDcfNet 1.20.0, checked against the whole
-      corpus) and used by the editor's Save; a test checks that one edited value changes its line and
-      the modification date and time, and nothing else. Open for XDD and XDC:
-      EdsDcfNet 1.21 can update them in place (dborgards/eds-dcf-net#763), the studio does not yet
+      *Done* (`UpdateString` of EdsDcfNet, checked against the whole corpus) and used by the
+      editor's Save; tests check that one edited value changes its line and the modification date
+      and time, and nothing else. *Not editable in XDD and XDC:* order code and revision number (the
+      library leaves the change out), file revision, description, `LastEDS` and `LSS_SerialNumber`,
+      `rwr`/`rww`, upload and download files, `Denotation` in an XDD, sections taken over in a
+      comparison; new lines the library inserts into an XML file are indented as its writer does
 - [x] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save.
       `Description`, `CreatedBy`, `ModifiedBy`, `FileVersion`, `FileRevision` and, in a DCF,
       `LastEDS` are edited in the file card; vendor and product name, revision number and order code
@@ -252,8 +254,7 @@ device type, object 1000h (`DeviceProfiles`).
       ([ADR 0021](decisions/0021-dcf-derived-as-a-new-document.md)). `[DeviceComissioning]` of a
       DCF can be edited afterwards (node-ID, bit rate, node name, network name and number,
       `CANopenManager`, `LSS_SerialNumber`), and configured values computed from `$NODEID` follow a
-      new node-ID. *Open:* `NodeRefd` and `NetRefd` are shown only; XDC, which is read-only when
-      opened; a value whose default cannot be evaluated with the new node-ID keeps the old number
+      new node-ID. *Open:* `NodeRefd` and `NetRefd` are shown only; a value whose default cannot be evaluated with the new node-ID keeps the old number
       without a word about it; a DCF without a `[DeviceComissioning]` section gets a whole one,
       with `Baudrate=0` unless a rate is chosen, on the first change to it; `;` comment lines of
       the EDS are not carried into the DCF
@@ -272,7 +273,7 @@ device type, object 1000h (`DeviceProfiles`).
       DCF has them, copied from its EDS) is taken with a warning under the field, which names the
       range ([addendum of ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)); it is also
       reported as a finding (VAL004); a hint for a value on a `ro` or `const` entry.
-      *Open:* XDC, which is read-only when opened; the EDS file itself is
+      XDC too. *Open:* the EDS file itself is
       not read again; `$NODEID` limits in a DCF without node-ID are not applied; a configured value
       is removed by emptying its text box, with no command of its own; configured values are set one
       entry at a time
@@ -281,7 +282,7 @@ Depends on EdsDcfNet: since 1.20.0 `CanOpenFile.Eds.UpdateString` and `Dcf.Updat
 only the semantic difference of the model to the original text, so comments, order, spelling and
 mixed line endings survive. They work on text; the studio owns encoding and byte-order mark
 ([ADR 0015](decisions/0015-lossless-save-through-updatestring.md)). Since 1.21 XDD and XDC have such
-a function too (dborgards/eds-dcf-net#763); until the studio uses it, opened XDD and XDC are read-only. The
+a function too (dborgards/eds-dcf-net#763), used the same way. The
 rewriting writers (`WriteToString`) are used for new files only.
 
 ## M4 — Compare

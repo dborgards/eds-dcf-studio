@@ -24,11 +24,8 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     /// <summary>"3 objects selected"; sub-objects count as objects here.</summary>
     public string Heading { get; private set; } = string.Empty;
 
-    /// <summary>Whether the document can be changed; a read-only one shows the count and a note only.</summary>
+    /// <summary>Whether the document can be changed; while it cannot, only the count shows.</summary>
     public bool IsEditable { get; private set; }
-
-    /// <summary>The opposite of <see cref="IsEditable"/>.</summary>
-    public bool IsReadOnly => !IsEditable;
 
     /// <summary>Whether any selected row can take a change of the access type; without one none can take the PDO mapping either.</summary>
     public bool CanChange { get; private set; }
@@ -52,6 +49,9 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
             }
         }
     }
+
+    /// <summary>The access types to choose from: those a save of the document can write.</summary>
+    public IReadOnlyList<string> AccessChoices { get; private set; } = ObjectEntryViewModel.AccessChoices;
 
     /// <summary>
     /// "The access type applies to 1 of 2 selected rows …"; empty unless rows without sub-objects
@@ -139,6 +139,8 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     private void ReloadAccess(IReadOnlyList<ObjectEntryViewModel> rows, int withFlags)
     {
         ObjectEntryViewModel[] able = [.. rows.Where(r => r.CanEditAccess)];
+        AccessChoices = rows.Count > 0 ? rows[0].OfferedAccessChoices : ObjectEntryViewModel.AccessChoices;
+        OnPropertyChanged(nameof(AccessChoices));
         CanChange = able.Length > 0;
         _access = able.Select(r => r.Access).Distinct(StringComparer.Ordinal).ToArray() is [{ Length: > 0 } access] ? access : null;
         AccessAppliesText = IsEditable && able.Length < withFlags ? _localizer.Format("Selection_AccessAppliesTo", able.Length, rows.Count) : string.Empty;

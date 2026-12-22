@@ -46,11 +46,12 @@ public sealed class FileInfoEditingTests : IDisposable
     [Theory]
     [InlineData("roundtrip/lf.xdd")]
     [InlineData("roundtrip/crlf.xdc")]
-    public async Task A_read_only_document_has_no_editable_row(string file)
+    public async Task An_xml_file_offers_what_XML_keeps(string file)
     {
         (Harness harness, _) = await OpenCopyAsync(file);
 
-        harness.Document.Sections.SelectMany(s => s.Rows).Should().NotBeEmpty().And.OnlyContain(r => !r.IsEditable && r.ShowText != r.HasChips);
+        harness.Document.Sections.Single(s => s.Id == "File").Rows.Where(r => r.IsEditable).Select(r => r.Label)
+            .Should().Equal("File version", "Created by", "Modified by");
     }
 
     [Fact]

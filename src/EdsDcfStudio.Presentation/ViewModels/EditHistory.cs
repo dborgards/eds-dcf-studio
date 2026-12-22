@@ -116,8 +116,7 @@ public sealed class EditHistory
     private readonly List<EditCommand> _undone = [];
 
     /// <summary>
-    /// Whether the document can be changed at all. An opened XDD or XDC cannot be saved yet, so its
-    /// history stays empty and its entries are read-only.
+    /// Whether the document can be changed at the moment; not while another tab overwrites its file.
     /// </summary>
     public bool IsEditable { get; internal set; } = true;
 

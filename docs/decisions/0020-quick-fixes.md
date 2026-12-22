@@ -31,7 +31,7 @@ model as it is now. What the text says and the model does not carry, the library
    panel: it costs about as much as one edit.
 5. **Applying is one command of the history** with the fix's label as its text. It follows the
    rules of the other changes: typed text is applied first and invalid text stops it, an open
-   form closes, a read-only document offers nothing, and the object concerned is selected. The
+   form closes, a document that cannot be changed offers nothing, and the object concerned is selected. The
    fix is sought again after the typed text was applied.
 6. **The label says what is written**, with the values ("Set SubNumber of 0x1018 to 3").
 

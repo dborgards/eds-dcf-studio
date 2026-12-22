@@ -32,10 +32,11 @@ dotnet run --project src/EdsDcfStudio.App -- tests/EdsDcfStudio.Core.Tests/TestD
   express them (Core → Presentation → App).
 - No user-visible text in code or XAML. Protocol terms (`VAR`, `UNSIGNED32`, `rww`, EDS, CiA 306)
   are never translated; they come from `ObjectDescriptions`.
-- Opened EDS and DCF files are saved only through `CanOpenFile.Eds/Dcf.UpdateString` on the text
+- Opened files are saved only through `CanOpenFile.Eds/Dcf/Xdd/Xdc.UpdateString` on the text
   they were read from, in their own encoding (`SourceEncoding`), via a temporary file and a `.bak`;
-  never through the rewriting writer (`WriteToString`/`WriteFile`), which loses formatting. Opened
-  XDD and XDC are read-only until dborgards/eds-dcf-net#763. New documents use the writer.
+  never through the rewriting writer (`WriteToString`/`WriteFile`), which loses formatting. XML is
+  read back and compared before it is written; offer an editor only where `EditRules` says a save
+  writes it (ADR 0015). New documents use the writer.
 - Device templates for "New" are EDS files in `src/EdsDcfStudio.Core/Templates/`; each must pass
   validation without errors (`NewDeviceTests`).
 - Icons are stroke geometries in `Styles/Icons.axaml`, drawn by `StrokeIcon`; colours come from the

@@ -62,7 +62,6 @@ public sealed class ConvertFormatTests : IDisposable
         converted.Title.Should().Be("convert-device.xdd");
         converted.IsNew.Should().BeTrue();
         converted.FormatName.Should().Be("XDD");
-        converted.IsReadOnly.Should().BeFalse("it is written by the library's writer, not updated in place");
         converted.History.IsEditable.Should().BeTrue();
         converted.ConvertText.Should().Be("Convert to EDS…");
         converted.CanCreateDcf.Should().BeFalse();
@@ -161,20 +160,17 @@ public sealed class ConvertFormatTests : IDisposable
     }
 
     [Fact]
-    public async Task An_opened_read_only_XDD_converts()
+    public async Task An_opened_XDD_converts()
     {
         Harness harness = await Opened("convert-device.xdd");
-        harness.Document.IsReadOnly.Should().BeTrue();
-
         harness.Main.ConvertFormatCommand.Execute(null);
 
         harness.Document.Title.Should().Be("convert-device.eds");
-        harness.Document.IsReadOnly.Should().BeFalse();
         harness.Document.Conversion!.Entries.Should().Contain(e => e.Place == "ProfileBody ApplicationProcess");
     }
 
     [Fact]
-    public async Task A_converted_XDD_can_be_edited_saved_and_is_read_only_like_any_opened_one_afterwards()
+    public async Task A_converted_XDD_can_be_saved_and_edited_like_any_opened_one_afterwards()
     {
         string target = Path.Join(_directory, "out.xdd");
         Harness harness = await Opened(saveTo: target);
@@ -184,7 +180,7 @@ public sealed class ConvertFormatTests : IDisposable
 
         File.Exists(target).Should().BeTrue();
         harness.Document.Title.Should().Be("out.xdd");
-        harness.Document.IsReadOnly.Should().BeTrue();
+        harness.Document.History.IsEditable.Should().BeTrue();
         harness.Document.Conversion.Should().NotBeNull("the report lives while the document is open");
     }
 

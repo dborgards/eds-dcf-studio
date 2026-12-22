@@ -53,15 +53,16 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
   bundle and Linux, “Open with” everywhere ([how to register them](docs/release-process.md#file-associations)).
 - **Stays on your machine** — no network access, no telemetry, no account.
 
-On `main`, ahead of the next release: editing values of an opened EDS or DCF, saved losslessly —
-only the edited lines change ([milestone M3](docs/ROADMAP.md#m3--editor)), and creating a DCF for
+On `main`, ahead of the next release: editing an opened EDS, DCF, XDD or XDC, saved losslessly —
+only what was edited changes ([milestone M3](docs/ROADMAP.md#m3--editor)), and creating a DCF for
 one node from an EDS, with its node-ID, bit rate, node name and evaluated `$NODEID` values, and
 converting between EDS and XDD or DCF and XDC, with a list of what the other format does not carry.
 Two files of any of the four formats can be compared, object by object, also from git
 ([as a difftool](#compare-as-a-git-difftool)).
 The PDOs of a device are shown in one view, with the mapped objects drawn to scale in the 64 bits of
 the frame, and objects are mapped by dragging them from the tree or table onto a PDO.
-Opened XDD and XDC files are read-only for now.
+An XDD or XDC offers no editor for what it cannot keep, such as the order code, the revision number
+or upload and download files ([ADR 0015](docs/decisions/0015-lossless-save-through-updatestring.md)).
 
 ## Project rules (`edsdcf-check.json`)
 

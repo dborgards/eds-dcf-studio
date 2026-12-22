@@ -442,10 +442,6 @@
     <value>保存していません: {0} は未保存の変更がある状態で開かれています。先に保存するか閉じるか、別の名前を選んでください。</value>
     <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
   </data>
-  <data name="Status_SavedWithoutLaterChanges" xml:space="preserve">
-    <value>{0} を保存しましたが、保存中の変更は含まれていません。もう一度保存してください。</value>
-    <comment>Status line after the first save of a new device as XDD when it was edited while the file was written, so that the file lacks those edits. {0} = file name.</comment>
-  </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>前回のセッションの {0} 個のファイルを開けませんでした。</value>
   </data>
@@ -993,9 +989,6 @@
   </data>
   <data name="Edit_Error_UnsignedHex" xml:space="preserve">
     <value>{0} の範囲の整数を入力してください。10 進数（先頭の 0 なし）または 0x を付けた 16 進数で入力します。</value>
-  </data>
-  <data name="Detail_ReadOnly" xml:space="preserve">
-    <value>XDD / XDC ファイルはまだ上書き保存できないため、読み取り専用で表示されます。</value>
   </data>
   <data name="Document_Modified" xml:space="preserve">
     <value>未保存の変更</value>

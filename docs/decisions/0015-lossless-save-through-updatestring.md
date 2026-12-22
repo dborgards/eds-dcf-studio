@@ -37,7 +37,7 @@ carry the model, they throw. They work on text only. XDD and XDC had no such fun
 4. **`SaveAsync` stays one method.** An opened document is saved to its own path; another path is
    an `InvalidOperationException` (Save As is not offered yet; see the addendum of 2026-12-21).
 5. **Opened XDD and XDC are read-only** until they are saved through an update in place as well
-   (#763).
+   (#763). *Replaced by the addendum on XDD and XDC below.*
 6. **New EDS files** are written with CRLF and UTF-8 without a byte-order mark on every platform;
    a new XDD stays as the library writes it.
 7. Saving does not stamp the modification date or revision; an unchanged save must be byte-identical.
@@ -107,3 +107,41 @@ without them cannot be edited while the file is written and closes when it is, o
 the save fails. A request to open the target meanwhile waits for the save, so a file never has two
 tabs. Whether two paths are one file is decided by the file they lead to (symbolic links, relative
 segments, case where the file system ignores it), not by their spelling.
+
+## Addendum, 2026-12-22: XDD and XDC are saved in place
+
+This replaces point 5. With EdsDcfNet 1.21 an opened XDD or XDC is edited and saved like an EDS or
+DCF: `CanOpenFile.Xdd.UpdateString` and `Xdc.UpdateString` on the text that was read, the
+remembered encoding, temporary file and `.bak`, Save As within the format. A save that writes a
+change sets `fileModificationDate` and `fileModificationTime` (as `xs:date` and `xs:time`), a Save As
+also `fileName`.
+
+**Encoding.** An XML file names its encoding: a byte-order mark, else UTF-16 when the bytes begin
+like it, else the XML declaration, else UTF-8. The text is written back in that encoding, so it
+keeps matching the declaration. Bytes that are not valid in the encoding are refused at opening.
+
+**What is checked.** `UpdateString` compares what the library's writer writes. A value the writer
+ignores, or takes from another part of the file, is left out without an error. So after every
+update the studio reads the new text and compares it with the model, property by property
+(`XmlSaveCheck`); a difference fails the save with `DeviceDocumentError.Unwritable`, as a refusal of
+the library does. A new EDS saved as XDD keeps a model that says more than XML can hold; what
+differs right after that first save is remembered and not taken for a lost change.
+
+**What is offered.** `EditRules` says by format what a save writes. Compared with EDS and DCF, an
+XDD or XDC does not offer:
+
+| Not offered | Why |
+| --- | --- |
+| `OrderCode`, `RevisionNumber` | `UpdateString` leaves the change of a file that was read as XML out without an error |
+| `FileRevision`, `Description`, `LastEDS` | CiA 311 has no place for them |
+| `LSS_SerialNumber` | not written |
+| access types `rwr` and `rww`; the access type of an entry that has one | the writer writes `rw`, so a change to `rw` would be lost |
+| `UploadFile`, `DownloadFile` | not written |
+| `Denotation` in an XDD | written in an XDC only |
+| taking over sections in a comparison | sections are INI text |
+
+`ObjFlags`, and the access type, default, limits and PDO mapping of every object type, are written
+in XML, so the restrictions of ADR 0016 for DOMAIN, ARRAY and RECORD do not apply. A change that
+cannot be foreseen (removing a default value that comes from the `ApplicationProcess`, for
+example) is caught by the check above. The source pane shows XML text without line findings, as
+before.

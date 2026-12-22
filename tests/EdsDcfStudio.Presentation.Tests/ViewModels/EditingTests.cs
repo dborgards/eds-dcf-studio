@@ -375,46 +375,24 @@ public sealed class EditingTests
         record.NameField.IsEditing.Should().BeTrue();
     }
 
-    [Fact]
-    public async Task An_opened_xdd_is_read_only_and_says_why()
+    [Theory]
+    [InlineData("roundtrip/crlf.xdd")]
+    [InlineData("roundtrip/crlf.xdc")]
+    public async Task An_opened_xml_file_can_be_edited(string file)
     {
-        Harness harness = await OpenAsync("roundtrip/crlf.xdd");
-        ObjectEntryViewModel entry = harness.Document.Entries.First(e => !e.IsSubObject && e.Children.Count == 0);
-        harness.Document.GoTo(entry).Should().BeTrue();
+        Harness harness = await OpenAsync(file);
+        ObjectEntryViewModel entry = Select(harness, 0x1017);
 
-        harness.Document.IsReadOnly.Should().BeTrue();
-        entry.IsReadOnly.Should().BeTrue("the details panel shows the hint");
-        entry.CanEditFlags.Should().BeFalse();
-        entry.NameField.CanEdit.Should().BeFalse();
-        entry.DefaultValueField.CanEdit.Should().BeFalse();
-        entry.NameField.BeginEdit();
-        entry.NameField.IsEditing.Should().BeFalse();
+        entry.CanEditFlags.Should().BeTrue();
+        entry.NameField.CanEdit.Should().BeTrue();
+        entry.DefaultValueField.CanEdit.Should().BeTrue();
+        entry.ValueField.CanEdit.Should().Be(file.EndsWith(".xdc", StringComparison.Ordinal));
+        harness.Main.CanSave.Should().BeFalse("nothing was changed yet");
+
         entry.SelectedAccess = "wo";
-        entry.IsPdoMapped = !entry.PdoMapping;
-        harness.Document.BeginEditSelected().Should().BeNull();
-        harness.Document.History.CanUndo.Should().BeFalse();
-        harness.Document.IsModified.Should().BeFalse();
-        harness.Main.CanSave.Should().BeFalse();
-    }
 
-    [Fact]
-    public async Task An_opened_xdc_is_read_only_too()
-    {
-        Harness harness = await OpenAsync("roundtrip/crlf.xdc");
-
-        harness.Document.IsReadOnly.Should().BeTrue();
-        harness.Document.Entries.Should().OnlyContain(e => e.IsReadOnly && !e.NameField.CanEdit);
-    }
-
-    [Fact]
-    public async Task An_eds_and_a_dcf_show_no_read_only_hint()
-    {
-        Harness eds = await OpenAsync("sample-device.eds");
-        Harness dcf = await OpenAsync("sample-node.dcf");
-
-        eds.Document.IsReadOnly.Should().BeFalse();
-        dcf.Document.IsReadOnly.Should().BeFalse();
-        Select(eds, 0x1017).IsReadOnly.Should().BeFalse();
+        harness.Document.IsModified.Should().BeTrue();
+        harness.Main.CanSave.Should().BeTrue();
     }
 
     [Fact]

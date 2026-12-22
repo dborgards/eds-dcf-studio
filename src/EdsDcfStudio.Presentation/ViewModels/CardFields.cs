@@ -1,6 +1,7 @@
 using System.Globalization;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -28,18 +29,18 @@ internal sealed class CardFields
     public Func<SourceEncoding?> SourceEncoding { get; init; } = () => null;
 
     /// <summary>
-    /// Whether the document is written as XML (XDD, XDC). CiA 311 has no place for the description,
-    /// the revision and the name of the EDS, so they are shown and not offered for editing there:
-    /// a text typed into them would be gone with the save.
+    /// What a save of the document writes, by its format; asked each time, as a new EDS can become
+    /// an XDD. An entry it does not keep is shown and not offered: a text typed into it would be
+    /// gone with the save.
     /// </summary>
-    public bool IsXml { get; }
+    public Func<EditRules> Rules { get; }
 
-    public CardFields(Func<EdsFileInfo> fileInfo, Func<DeviceInfo> deviceInfo, Func<DeviceConfigurationFile?> configuration, bool isXml, EditHistory history, ILocalizer localizer)
+    public CardFields(Func<EdsFileInfo> fileInfo, Func<DeviceInfo> deviceInfo, Func<DeviceConfigurationFile?> configuration, Func<EditRules> rules, EditHistory history, ILocalizer localizer)
     {
         _fileInfo = fileInfo;
         _deviceInfo = deviceInfo;
         _configuration = configuration;
-        IsXml = isXml;
+        Rules = rules;
         History = history;
         bool isConfiguration = configuration() is not null;
         _file = [.. Enum.GetValues<FileField>()
@@ -82,9 +83,7 @@ internal sealed class CardFields
 
     /// <summary>The field to edit, or <see langword="null"/> when the document has none for it or cannot be edited.</summary>
     public FileFieldViewModel? Editable(FileField field)
-        => IsXml && field is FileField.Revision or FileField.Description or FileField.LastEds
-            ? null
-            : Array.Find(_file, f => f.Field == field && f.CanEdit);
+        => Array.Find(_file, f => f.Field == field && f.CanEdit);
 
     /// <summary>The editor of an entry of <c>[DeviceInfo]</c>; it only shows the value when the document cannot be edited.</summary>
     public DeviceFieldViewModel Device(DeviceField field) => _device[(int)field];

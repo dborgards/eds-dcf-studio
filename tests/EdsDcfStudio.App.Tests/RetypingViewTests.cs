@@ -151,12 +151,10 @@ public sealed class RetypingViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task A_read_only_document_shows_the_chips_and_no_pencil()
+    public async Task An_XDD_offers_the_types_like_an_EDS()
     {
         (MainWindow window, _) = await OpenAsync("roundtrip/lf.xdd");
 
-        window.FindControl<Border>("ObjectTypeChip")!.IsEffectivelyVisible.Should().BeTrue();
-        window.FindControl<Border>("DataTypeChip")!.IsEffectivelyVisible.Should().BeTrue();
-        window.FindControl<StackPanel>("TypeEditors")!.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<StackPanel>("TypeEditors")!.IsEffectivelyVisible.Should().BeTrue();
     }
 }

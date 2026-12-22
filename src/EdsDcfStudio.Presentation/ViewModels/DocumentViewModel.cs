@@ -115,12 +115,12 @@ public sealed partial class DocumentViewModel : ObservableObject
             new ProblemGroupingOptionViewModel(ProblemGrouping.Object, "Problems_GroupObject", localizer),
         ];
 
-        History = new EditHistory { IsEditable = CanBeEdited(document) };
+        History = new EditHistory();
         History.Applied += OnEditApplied;
         History.Changed += (_, _) => RaiseHistoryChanged();
         var context = new ObjectEntryContext(localizer, clipboard, CommissionedNodeId, History, document.Configuration is not null)
         {
-            IsDcf = document.Format == DeviceDescriptionFormat.Dcf,
+            Rules = () => EditRules.For(Document.Format),
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
             NameOf = NameOf,
             CommitOtherEditing = CommitBeforeOpeningAField,
@@ -134,7 +134,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             SelectedAddresses = SelectedAddressesFor,
         };
         _entryContext = context;
-        _cardFields = new CardFields(() => Document.FileInfo, () => Document.DeviceInfo, () => Document.Configuration, document.Format is DeviceDescriptionFormat.Xdd or DeviceDescriptionFormat.Xdc, History, localizer)
+        _cardFields = new CardFields(() => Document.FileInfo, () => Document.DeviceInfo, () => Document.Configuration, () => EditRules.For(Document.Format), History, localizer)
         {
             CommitOtherEditing = CommitBeforeOpeningAField,
             SourceEncoding = () => Document.SourceEncoding,
@@ -171,7 +171,6 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(FormatName))]
     [NotifyPropertyChangedFor(nameof(HasUnsavedChanges))]
     [NotifyPropertyChangedFor(nameof(ShowModifiedMark))]
-    [NotifyPropertyChangedFor(nameof(IsReadOnly))]
     [NotifyPropertyChangedFor(nameof(CanCreateDcf))]
     [NotifyPropertyChangedFor(nameof(ConvertText))]
     public partial DeviceDocument Document { get; private set; }
@@ -182,17 +181,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     public EditHistory History { get; }
 
-    /// <summary>
-    /// <see langword="true"/> when the document cannot be edited: an opened XDD or XDC, which
-    /// cannot be saved in place yet (docs/decisions/0015-lossless-save-through-updatestring.md).
-    /// A new one, converted from an EDS or DCF, is written by the library's writer and can be.
-    /// </summary>
-    public bool IsReadOnly => !CanBeEdited(Document);
 
     // A node-ID of 0 stands for "not commissioned" (CiA 306); only a real one resolves $NODEID.
     private byte? CommissionedNodeId() => Document.Commissioning is { NodeId: > 0 and var id } ? id : null;
-
-    private static bool CanBeEdited(DeviceDocument document) => document.IsNew || document.Format.IsIni();
 
     /// <summary>"Convert to XDD…": the command, naming the format this document converts to.</summary>
     public string ConvertText => _localizer.Format("Action_Convert", NameOf(FormatConversion.CounterpartOf(Document.Format)));
@@ -296,7 +287,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     internal void SetLocked(bool locked)
     {
-        History.IsEditable = !locked && !IsReadOnly;
+        History.IsEditable = !locked;
         CancelEditing();
         CloseStructureForm();
         ReloadEditors();
@@ -861,10 +852,10 @@ public sealed partial class DocumentViewModel : ObservableObject
         // The text is read and checked once; the panel and the source pane share the result.
         // The configuration is looked up and read here, at every validation: an edited file takes effect at the next "Validate".
         // While there are unsaved changes, the text is what a save would write, not the file.
-        bool modified = !IsReadOnly && History.IsModified;
+        bool modified = History.IsModified;
         // A saved document that lost the text it was read from has no file text to show either, and
         // says so whether it is changed or not.
-        bool lostText = !Document.IsNew && !IsReadOnly && Document.SourceText is null;
+        bool lostText = !Document.IsNew && Document.SourceText is null;
         PendingText? pending = Document.IsNew || modified || lostText ? _pending ??= _documents.GetPendingText(Document) : null;
         string? text = pending is null ? _documents.GetSourceText(Document) : pending.Text ?? _lastText;
         _lastText = text;
@@ -922,14 +913,13 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
     }
 
-    // The findings the unsaved changes brought. A new document has no saved state, and a read-only
-    // one no changes. The findings of the saved state are those of the last check without changes
+    // The findings the unsaved changes brought. A new document has no saved state. The findings of the saved state are those of the last check without changes
     // (made at the open and after each save); when they cannot be that any more, because the file
     // was saved while the user went on editing or because the checks asked for differ, the saved
     // text is read and checked again.
     private IReadOnlyList<DocumentFinding> IntroducedByChanges(DocumentCheck check)
     {
-        if (Document.IsNew || IsReadOnly)
+        if (Document.IsNew)
         {
             return [];
         }
@@ -1304,31 +1294,12 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// The point of the history the written text was made at, taken before the file was written;
     /// the current position when omitted. The user may have gone on editing while the file was written.
     /// </param>
-    /// <returns>
-    /// <see langword="false"/> when the document did not move to the file: the file's format cannot
-    /// be edited once it is opened, and something was changed or typed while it was written. The
-    /// document then stays the new one it was, so that nothing is stranded; the file is behind it.
-    /// </returns>
-    internal bool Saved(DeviceDocument saved, EditPoint? point = null)
+    internal void Saved(DeviceDocument saved, EditPoint? point = null)
     {
-        if (!saved.Format.IsIni() && ((point is { } writtenAt && History.Snapshot() != writtenAt) || HasTypedText))
-        {
-            // The save wrote the file name and date into the model, and findings saw them.
-            _cardFields.Reload();
-            RefreshSections();
-            _pending = null;
-            Validate();
-            return false;
-        }
-
         Document = saved;
-        History.IsEditable = saved.Format.IsIni();
         History.MarkClean(point);
-        if (!History.IsEditable)
-        {
-            CloseStructureForm();
-        }
 
+        // The format can be another one now (a new EDS saved as XDD), and with it what can be edited.
         ReloadEditors();
 
         // A save changes what the file says about itself. While a text box of the cards is open
@@ -1349,7 +1320,6 @@ public sealed partial class DocumentViewModel : ObservableObject
         _pending = null;
         _saved = null;
         Validate();
-        return true;
     }
 
     /// <summary>Renders the translated parts again after the language changed.</summary>
