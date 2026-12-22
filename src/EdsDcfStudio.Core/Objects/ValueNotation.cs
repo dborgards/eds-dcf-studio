@@ -107,15 +107,17 @@ public sealed record ValueNotation(string Written, string? Other)
 
         if (literalBase == LiteralBase.Octal)
         {
-            string octal = string.Empty;
+            // Lowest digit first, turned round at the end.
+            var octal = new List<char>();
             do
             {
-                octal = (char)('0' + (int)(pattern % 8)) + octal;
+                octal.Add((char)('0' + (int)(pattern % 8)));
                 pattern /= 8;
             }
             while (pattern > BigInteger.Zero);
 
-            return "0" + octal.PadLeft(text.Length - 1, '0');
+            octal.Reverse();
+            return "0" + new string([.. octal]).PadLeft(text.Length - 1, '0');
         }
 
         string before = text[2..];
