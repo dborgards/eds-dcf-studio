@@ -21,6 +21,11 @@ public sealed partial class DocumentViewModel
     /// <summary><see langword="true"/> while more than one row is selected.</summary>
     public bool HasMultiSelection => SelectedRows.Count > 1;
 
+    /// <summary>The indexes of the selected objects; a selected sub-object stands for its object.</summary>
+    public IReadOnlyList<ushort> SelectedIndexes
+        => HasMultiSelection ? [.. SelectedRows.Select(r => r.Index).Distinct()]
+            : SelectedEntry is { } entry ? [entry.Index] : [];
+
     /// <summary>Whether the details of <see cref="SelectedEntry"/> are shown: there is one, and it is not one of several.</summary>
     public bool ShowDetails => SelectedEntry is not null && !HasMultiSelection;
 

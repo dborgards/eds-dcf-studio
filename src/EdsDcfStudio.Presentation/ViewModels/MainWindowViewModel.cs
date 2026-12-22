@@ -192,6 +192,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowDocument))]
     [NotifyPropertyChangedFor(nameof(ShowNewPage))]
     [NotifyPropertyChangedFor(nameof(ShowDcfPage))]
+    [NotifyPropertyChangedFor(nameof(ShowInsertPage))]
     [NotifyPropertyChangedFor(nameof(ShowTabs))]
     [NotifyPropertyChangedFor(nameof(ShowFolderPage))]
     [NotifyPropertyChangedFor(nameof(ShowFolderEmpty))]
@@ -262,7 +263,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>The welcome page shows while the documents are in front and there is nothing else to show.</summary>
     public bool ShowWelcome => IsShowingDocuments && !HasDocuments && !IsCreating;
 
-    /// <summary>The document in front shows: the documents are in front and no page (New, Create DCF) covers it.</summary>
+    /// <summary>The document in front shows: the documents are in front and no page (New, Create DCF, Insert objects) covers it.</summary>
     public bool ShowDocument => IsShowingDocuments && HasDocument && !IsPageOpen;
 
     /// <summary>The New page shows.</summary>
@@ -272,7 +273,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool ShowDcfPage => IsShowingDocuments && DcfForm is not null;
 
     // A page that covers the document in front is in progress.
-    private bool IsPageOpen => IsCreating || DcfForm is not null;
+    private bool IsPageOpen => IsCreating || DcfForm is not null || InsertForm is not null;
 
     /// <summary>The tab strip shows: it belongs to the documents view and needs a document.</summary>
     public bool ShowTabs => IsShowingDocuments && HasDocuments;
@@ -451,6 +452,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         NewDevice.Reset();
         DcfForm = null;
+        InsertForm = null;
         ActiveView = ShellView.Documents;
         IsCreating = true;
     }
@@ -1150,6 +1152,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void RaiseStructureStateChanged()
     {
         AddObjectCommand.NotifyCanExecuteChanged();
+        InsertObjectsCommand.NotifyCanExecuteChanged();
+        SaveObjectGroupCommand.NotifyCanExecuteChanged();
         AddSubObjectCommand.NotifyCanExecuteChanged();
         DuplicateObjectCommand.NotifyCanExecuteChanged();
         MoveEntryCommand.NotifyCanExecuteChanged();
@@ -1469,6 +1473,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             IsCreating = false;
             DcfForm = null;
+            InsertForm = null;
             return;
         }
 
@@ -1566,6 +1571,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         // The page was about the document that was in front.
         DcfForm = null;
+        InsertForm = null;
         if (value is null)
         {
             return;
@@ -1697,6 +1703,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(_ => UndoText, UndoInFront, CanUndoInFront, ShortcutText.Command("Z")),
             new(_ => RedoText, RedoInFront, CanRedoInFront, ShortcutText.Redo()),
             new(l => l["Action_AddObject"], () => document?.BeginAddObject(), () => document is { CanAddObject: true }),
+            new(l => l["Action_InsertObjects"], () => InsertObjectsCommand.Execute(null), () => InsertObjectsCommand.CanExecute(null)),
+            new(l => l["Action_SaveObjectGroup"], () => SaveObjectGroupCommand.Execute(null), () => SaveObjectGroupCommand.CanExecute(null)),
             new(l => l["Action_AddSubObject"], () => document?.Run(StructureAction.AddSubObject), () => document?.Allows(entry, StructureAction.AddSubObject) == true),
             new(l => l["Action_Duplicate"], () => document?.Run(StructureAction.Duplicate), () => document?.Allows(entry, StructureAction.Duplicate) == true),
             new(l => l["Action_Move"], () => document?.Run(StructureAction.Move), () => document?.Allows(entry, StructureAction.Move) == true),
@@ -1752,6 +1760,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         FolderSummary?.Relocalize();
         Compare.Relocalize();
         DcfForm?.Relocalize();
+        InsertForm?.Relocalize();
         StatusText = _status(_localizer);
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(UndoText));

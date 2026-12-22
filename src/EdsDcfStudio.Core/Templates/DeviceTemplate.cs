@@ -53,6 +53,9 @@ public sealed record DeviceTemplate(string Id, int? DeviceProfile)
         return reader.ReadToEnd();
     }
 
+    /// <summary>The template as a document, to take objects from.</summary>
+    public DeviceDocument ReadDocument() => DeviceDocument.ForNewDataSheet($"{Id}.eds", CanOpenFile.Eds.ReadString(ReadContent()));
+
     /// <summary>What a device made from the template has unless the user states otherwise.</summary>
     public DeviceTemplateDefaults ReadDefaults()
     {
