@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfNet.Models;
@@ -100,14 +101,10 @@ public sealed partial class DocumentViewModel
             _localizer,
             l => l["Form_AddObject"],
             AddObject,
+            CheckNewObject,
             CloseStructureForm,
-            elementTypeOf: ElementTypeAt);
+            addingTo: Document);
     }
-
-    private ushort? ElementTypeAt(string indexText)
-        => StructureInput.CheckTarget(indexText, Document) is { Problem: TargetProblem.None, Target: { } target }
-            ? ObjectStructure.ElementDataType(target)
-            : null;
 
     /// <summary>Closes the form without doing anything.</summary>
     public void CloseStructureForm() => StructureForm = null;
@@ -129,6 +126,7 @@ public sealed partial class DocumentViewModel
             _localizer,
             l => l.Format("Form_AddSubObject", address),
             form => AddSubObject(form, target),
+            form => form.TryGetName(out _),
             CloseStructureForm,
             elementType);
     }
@@ -141,6 +139,7 @@ public sealed partial class DocumentViewModel
             _localizer,
             l => l.Format("Form_Duplicate", address),
             form => Duplicate(form, source),
+            form => form.TryGetIndex(Document, out _),
             CloseStructureForm);
     }
 
@@ -153,12 +152,14 @@ public sealed partial class DocumentViewModel
                 _localizer,
                 l => l.Format("Form_MoveSubObject", address),
                 form => MoveSubObject(form, source),
+                form => form.TryGetSubIndex(Document, source.Model, out _),
                 CloseStructureForm)
             : new StructureFormViewModel(
                 StructureFormKind.Move,
                 _localizer,
                 l => l.Format("Form_Move", address),
                 form => Move(form, source),
+                form => form.TryGetIndex(Document, out _),
                 CloseStructureForm);
     }
 
@@ -201,7 +202,7 @@ public sealed partial class DocumentViewModel
             return;
         }
 
-        if (!form.TryGetIndex(Document, out ushort index) || !form.TryGetName(out string name) || !CommitEditing())
+        if (!TryGetNewObject(form, out ushort index, out string name) || !CommitEditing())
         {
             return;
         }
@@ -212,8 +213,8 @@ public sealed partial class DocumentViewModel
 
     private void AddSubObjectAt(StructureFormViewModel form, string indexText, string subIndexText)
     {
-        if (!form.TryGetNewSubObject(Document, indexText, subIndexText, out CanOpenObject? target, out byte subIndex)
-            || !form.TryGetName(out string name) || !CommitEditing())
+        if (!TryGetNewSubObject(form, indexText, subIndexText, out CanOpenObject? target, out byte subIndex, out string name)
+            || !CommitEditing())
         {
             return;
         }
@@ -221,6 +222,33 @@ public sealed partial class DocumentViewModel
         ushort dataType = ObjectStructure.ElementDataType(target) ?? form.DataType;
         StructureChange change = ObjectStructure.AddSubObject(Document, target, name, dataType, subIndex);
         ExecuteAddedSubObject(change, _byAddress[(target.Index, null)]);
+    }
+
+    // The checks of the form of a new object, the same while typing as on submit.
+    private void CheckNewObject(StructureFormViewModel form)
+    {
+        if (StructureInput.SplitAddress(form.IndexText) is { } address)
+        {
+            TryGetNewSubObject(form, address.Index, address.SubIndex, out _, out _, out _);
+        }
+        else
+        {
+            TryGetNewObject(form, out _, out _);
+        }
+    }
+
+    private bool TryGetNewObject(StructureFormViewModel form, out ushort index, out string name)
+    {
+        name = string.Empty;
+        return form.TryGetIndex(Document, out index) && form.TryGetName(out name);
+    }
+
+    private bool TryGetNewSubObject(
+        StructureFormViewModel form, string indexText, string subIndexText,
+        [NotNullWhen(true)] out CanOpenObject? target, out byte subIndex, out string name)
+    {
+        name = string.Empty;
+        return form.TryGetNewSubObject(Document, indexText, subIndexText, out target, out subIndex) && form.TryGetName(out name);
     }
 
     private void Duplicate(StructureFormViewModel form, ObjectEntryViewModel source)
