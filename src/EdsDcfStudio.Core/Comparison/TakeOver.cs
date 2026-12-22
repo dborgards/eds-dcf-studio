@@ -298,9 +298,15 @@ public static class TakeOver
 
         if (theirs is not null)
         {
-            return ObjectStructure.CanInsertSubObject(target, owner, subIndex)
-                ? ObjectStructure.InsertSubObject(target, owner, Adapted(theirs, source, target))
-                : null;
+            if (!ObjectStructure.CanInsertSubObject(target, owner, subIndex))
+            {
+                return null;
+            }
+
+            // With the limits that hold for it in the source, which a compact array states once for all.
+            CanOpenSubObject inserted = Adapted(theirs, source, target);
+            (inserted.LowLimit, inserted.HighLimit) = ObjectComparison.Limits(sourceOwner, subIndex, theirs);
+            return ObjectStructure.InsertSubObject(target, owner, inserted);
         }
 
         return ours is not null && ObjectStructure.CanRemoveSubObject(owner, subIndex)

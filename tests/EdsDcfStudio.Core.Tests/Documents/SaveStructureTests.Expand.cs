@@ -159,6 +159,31 @@ public sealed partial class SaveStructureTests
     [Theory]
     [InlineData("compact.eds", false)]
     [InlineData("compact.dcf", true)]
+    public async Task A_sub_object_taken_over_from_a_compact_object_arrives_with_the_limits_stated_for_all(string name, bool isConfiguration)
+    {
+        string text = await TextWithTwoCompact(isConfiguration, more: "LowLimit=1\nHighLimit=0xFF\n");
+        (DeviceDocument compact, _) = await OpenText("kept-" + name, text);
+        (DeviceDocument opened, _) = await OpenText(name, text);
+        ObjectStructure.ExpandCompactObject(opened, 0x2100).Apply();
+        await SaveAndReadBack(opened, name);
+        DeviceDocument target = await _service.OpenAsync(opened.FilePath!, TestContext.Current.CancellationToken);
+        CanOpenObject owner = target.ObjectDictionary.Objects[0x2100];
+        byte last = owner.SubObjects.Keys.Max();
+        ObjectStructure.RemoveSubObject(target, owner, last).Apply();
+
+        ComparisonEntry entry = DocumentComparison.Compare(target, compact).Single(e => e.Index == 0x2100 && e.SubIndex == last);
+        TakeOverChange change = TakeOver.Prepare(target, compact, [entry], _service.GetPendingText);
+        change.Taken.Should().ContainSingle();
+        change.Apply();
+
+        CanOpenSubObject arrived = target.ObjectDictionary.Objects[0x2100].SubObjects[last];
+        (arrived.LowLimit, arrived.HighLimit).Should().Be(("1", "0xFF"));
+        DocumentComparison.Compare(target, compact).Where(e => e.Index == 0x2100 && e.SubIndex == last).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("compact.eds", false)]
+    [InlineData("compact.dcf", true)]
     public async Task The_sub_objects_of_an_expanded_object_can_be_changed(string name, bool isConfiguration)
     {
         (DeviceDocument opened, _) = await OpenText(name, await TextWithTwoCompact(isConfiguration));
