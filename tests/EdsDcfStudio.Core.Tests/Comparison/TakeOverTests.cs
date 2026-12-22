@@ -136,6 +136,29 @@ public sealed class TakeOverTests
     }
 
     [Fact]
+    public async Task What_a_sub_object_loses_only_because_of_its_object_is_no_reason_against_it()
+    {
+        DeviceDocument target = await OpenAsync("sample-device.eds");
+        DeviceDocument source = await OpenAsync("sample-device.eds");
+        source.ObjectDictionary.Objects[0x1018].ParameterName = "Other object";
+        source.ObjectDictionary.Objects[0x1018].SubObjects[1].ParameterName = "Other sub-object";
+
+        TakeOverChange change = TakeOver.Prepare(target, source, DocumentComparison.Compare(target, source), Render);
+
+        change.Refused.Select(e => e.Address).Should().Equal("0x1018");
+        change.Taken.Select(e => e.Address).Should().Equal("0x1018:01");
+
+        // With the other object both names are lost.
+        PendingText Render(DeviceDocument document)
+        {
+            PendingText pending = _service.GetPendingText(document);
+            return pending.Text!.Contains("Other object", StringComparison.Ordinal)
+                ? pending with { Text = pending.Text.Replace("=Other ", "=Lost ", StringComparison.Ordinal) }
+                : pending;
+        }
+    }
+
+    [Fact]
     public async Task Of_two_that_do_not_go_together_one_is_taken_and_the_others_are_not_touched_by_it()
     {
         DeviceDocument target = await OpenAsync("sample-device.eds");

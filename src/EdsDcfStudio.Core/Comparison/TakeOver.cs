@@ -78,8 +78,7 @@ public static class TakeOver
                 return;
             }
 
-            // Trying again is of no use for one alone, nor when each of them loses what it brings itself.
-            if (candidates.Count == 1 || (lost is not null && candidates.All(e => lost.Any(l => l.IsBroughtBy(e)))))
+            if (candidates.Count == 1)
             {
                 return;
             }
@@ -89,6 +88,18 @@ public static class TakeOver
             if (groups.Count == 1)
             {
                 groups = candidates.ToLookup(e => lost?.Any(l => l.IsBroughtBy(e)) == true);
+            }
+
+            if (groups.Count == 1 && groups.Contains(true))
+            {
+                // Each of them loses what it brings itself. Only an object can be the reason why its
+                // sub-objects do; without one there is no use in trying again.
+                HashSet<ushort?> objects = [.. candidates.Where(e => e.SubIndex is null && e.Index is not null).Select(e => e.Index)];
+                groups = candidates.ToLookup(e => e.SubIndex is not null && objects.Contains(e.Index));
+                if (groups.Count == 1)
+                {
+                    return;
+                }
             }
 
             if (groups.Count == 1)
