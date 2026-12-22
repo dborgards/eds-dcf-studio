@@ -356,18 +356,11 @@ public static class ObjectStructure
     // the way as much as a sub-object, however its number is written: [1018sub1], [1018sub01],
     // [1018SUB0a].
     internal static HashSet<int> UnloadedSubIndexes(DeviceDocument document, ushort index)
-    {
-        var used = new HashSet<int>();
-        foreach (string section in SectionsOf(document).Keys)
-        {
-            if (TryGetRest(section, index, out ReadOnlySpan<char> rest) && TryParseSubSuffix(rest, out byte subIndex))
-            {
-                used.Add(subIndex);
-            }
-        }
+        => [.. SectionsOf(document).Keys.Select(section => SubIndexOf(section, index)).Where(subIndex => subIndex >= 0)];
 
-        return used;
-    }
+    // The sub-index a section of this object is for; -1 for any other section.
+    private static int SubIndexOf(string section, ushort index)
+        => TryGetRest(section, index, out ReadOnlySpan<char> rest) && TryParseSubSuffix(rest, out byte subIndex) ? subIndex : -1;
 
     /// <summary>
     /// The data type the sub-objects of an ARRAY have, taken from its lowest element (the first
