@@ -26,6 +26,15 @@ public sealed partial class MainWindow : Window
         ObjectRows.AddHandler(KeyDownEvent, OnRowsCopyKeyDown);
         _rowSelection = new RowSelectionSync(ObjectRows);
 
+        DocumentGrid.SizeChanged += (_, e) =>
+        {
+            FitColumns();
+            FitProblems(e.NewSize.Height);
+        };
+        ObjectRows.SizeChanged += (_, e) => FitTable(e.NewSize.Width);
+        ObjectRows.AddHandler(ScrollViewer.ScrollChangedEvent, (_, e) => FollowTableScroll(e.Source, ObjectTableHeaderScroll));
+        ObjectTableHeaderScroll.ScrollChanged += (_, e) => FollowTableScroll(e.Source, ObjectRows.Scroll as ScrollViewer);
+
         // Tunnelling, so that Up, Down, Enter and Esc reach the palette before the text box uses them.
         PaletteOverlay.AddHandler(KeyDownEvent, OnPaletteKeyDown, RoutingStrategies.Tunnel);
     }
@@ -126,6 +135,7 @@ public sealed partial class MainWindow : Window
 
         WatchDocument();
         UpdateSourceColumn();
+        FitColumns();
     }
 
     // Del removes the selected object or sub-object while the tree or the table has the focus; on
@@ -223,6 +233,7 @@ public sealed partial class MainWindow : Window
         {
             WatchDocument();
             UpdateSourceColumn();
+            FitColumns();
             if (ViewModel is { ShowDocument: true, ActiveDocument: { ShowSource: true } shown })
             {
                 // Another document's lines are in the list now, at the top.
@@ -258,7 +269,91 @@ public sealed partial class MainWindow : Window
         if (e.PropertyName is nameof(DocumentViewModel.ShowSource) or nameof(DocumentViewModel.IsTableView))
         {
             UpdateSourceColumn();
+            FitColumns();
         }
+    }
+
+    // The table's columns have minimum widths. Where the list is narrower than their sum, the table keeps a
+    // width that lets the values be read and scrolls sideways; the header and every row get the same width,
+    // so that their columns line up.
+    private const double TablePadding = 34;
+    private const double TableFitWidth = 846;
+    private const double TableScrollWidth = 940;
+
+    private void FitTable(double viewport)
+    {
+        if (viewport > 0)
+        {
+            double width = (viewport >= TableFitWidth ? viewport : TableScrollWidth) - TablePadding;
+            ObjectTableHeader.Width = width;
+            ObjectTable.Resources["ObjectRowWidth"] = width;
+        }
+    }
+
+    // Widths and offsets are compared as the layout rounds them, not bit by bit.
+    private static bool Same(double a, double b) => Math.Abs(a - b) < 0.5;
+
+    private static void FollowTableScroll(object? source, ScrollViewer? follower)
+    {
+        if (source is ScrollViewer leader && follower is not null && !Same(follower.Offset.X, leader.Offset.X))
+        {
+            follower.Offset = follower.Offset.WithX(leader.Offset.X);
+        }
+    }
+
+    // In a low window the problems panel leaves the larger part of the height to what is above it.
+    private const double ProblemsMaxHeight = 260;
+    private const double ProblemsLeastHeight = 180;
+
+    private void FitProblems(double height)
+        => ProblemPanel.MaxHeight = Math.Clamp(height * 0.42, ProblemsLeastHeight, ProblemsMaxHeight);
+
+    // The tree and the inspector keep the width the user gave them as long as the window has room for it
+    // and for the centre; in a smaller window the inspector gives way first, then the tree, each down to its
+    // minimum. A width that differs from the one set here was dragged, and is the new wish.
+    private const double TreeMinWidth = 220;
+    private const double TableCentreMinWidth = 100;
+    private double _treeWish = 320;
+    private double _treeSet = 320;
+    private double _inspectorWish = 340;
+    private double _inspectorSet = 340;
+
+    private void FitColumns()
+    {
+        ColumnDefinitions columns = DocumentGrid.ColumnDefinitions;
+        double total = DocumentGrid.Bounds.Width;
+        if (total <= 0)
+        {
+            return;
+        }
+
+        if (columns[0].Width.IsAbsolute && !Same(columns[0].Width.Value, _treeSet))
+        {
+            _treeWish = columns[0].Width.Value;
+        }
+
+        if (columns[6].Width.IsAbsolute && !Same(columns[6].Width.Value, _inspectorSet))
+        {
+            _inspectorWish = columns[6].Width.Value;
+        }
+
+        bool table = ViewModel?.ActiveDocument?.IsTableView == true;
+        bool sourceColumn = columns[4].Width.Value > 0;
+        double centre = table ? TableCentreMinWidth : CentreMinWidth;
+        double splitters = InspectorSplitterWidth + (GridSplitterWidth * (sourceColumn ? 2 : 1));
+        double over = _treeWish + centre + _inspectorWish + splitters + (sourceColumn ? columns[4].MinWidth : 0) - total;
+
+        double inspector = Math.Max(InspectorMinWidth, _inspectorWish - Math.Max(0, over));
+        over -= _inspectorWish - inspector;
+        double tree = Math.Max(TreeMinWidth, _treeWish - Math.Max(0, over));
+
+        columns[0].MinWidth = TreeMinWidth;
+        columns[2].MinWidth = table ? 0 : CentreMinWidth;
+        columns[6].MinWidth = InspectorMinWidth;
+        _treeSet = tree;
+        _inspectorSet = inspector;
+        columns[0].Width = new GridLength(tree);
+        columns[6].Width = new GridLength(inspector);
     }
 
     // The card of the chosen finding is the first thing in the inspector; an inspector that was
@@ -299,8 +394,11 @@ public sealed partial class MainWindow : Window
 
     // The inspector's edge moves the inspector alone; the columns left of it share what remains,
     // whichever of them are shown. The centre always keeps room to work in.
-    private const double InspectorMinWidth = 260;
-    private const double CentreMinWidth = 320;
+    private const double InspectorMinWidth = 280;
+    private const double CentreMinWidth = 300;
+    // The two grid splitters are as wide as the theme makes them at least; the inspector's edge is what it says.
+    private const double GridSplitterWidth = 6;
+    private const double InspectorSplitterWidth = 4;
     private (double X, double Width)? _inspectorDrag;
 
     private void OnInspectorSplitterPressed(object? sender, PointerPressedEventArgs e)
@@ -350,11 +448,14 @@ public sealed partial class MainWindow : Window
         // What stays for the others: the splitters, the tree beside the centre (the table lies over
         // both), the centre, and the source column while it is shown.
         double others = columns[1].ActualWidth + columns[3].ActualWidth + columns[5].ActualWidth
-            + (ViewModel?.ActiveDocument?.IsTableView == true ? 0 : columns[0].ActualWidth)
-            + CentreMinWidth
+            // The table lies over the tree's column and the centre, and cannot be narrower than that column.
+            + (ViewModel?.ActiveDocument?.IsTableView == true
+                ? Math.Max(columns[0].ActualWidth, CentreMinWidth)
+                : columns[0].ActualWidth + CentreMinWidth)
             + (columns[4].Width.Value > 0 ? columns[4].MinWidth : 0);
         double most = Math.Max(InspectorMinWidth, DocumentGrid.Bounds.Width - others);
-        columns[6].Width = new GridLength(Math.Clamp(width, InspectorMinWidth, most));
+        _inspectorWish = _inspectorSet = Math.Clamp(width, InspectorMinWidth, most);
+        columns[6].Width = new GridLength(_inspectorSet);
     }
 
     private void OnSourceRevealRequested(object? sender, int line)

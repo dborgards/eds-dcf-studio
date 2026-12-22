@@ -29,7 +29,9 @@
       <Setter Property="FontFamily" Value="{x:Static FontFamily.Default}" />
       <Setter Property="FontSize" Value="20" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="TextWrapping" Value="NoWrap" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="ToolTip.Tip" Value="{Binding Text}" />
     </Style>
     <Style Selector=":is(UserControl).title TextBox#EditBox">
       <Setter Property="FontFamily" Value="{x:Static FontFamily.Default}" />
@@ -44,6 +46,12 @@
     </Style>
     <Style Selector=":is(UserControl).text TextBox#EditBox">
       <Setter Property="FontFamily" Value="{x:Static FontFamily.Default}" />
+    </Style>
+    <!-- The vendor name is a heading too: one line, the rest in the tooltip. After .text, which it overrides. -->
+    <Style Selector=":is(UserControl).subtitle SelectableTextBlock#ValueText">
+      <Setter Property="TextWrapping" Value="NoWrap" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="ToolTip.Tip" Value="{Binding Text}" />
     </Style>
   </UserControl.Styles>
   <Panel>

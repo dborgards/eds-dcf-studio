@@ -51,6 +51,58 @@
       <Setter Property="Grid.RowSpan" Value="1" />
       <Setter Property="BorderThickness" Value="0" />
     </Style>
+
+    <!-- A small window. The command bar gives up the name beside the mark first, then the captions of
+         New, Open and Validate (their tooltips stay); the search box takes what is left. -->
+    <ContainerQuery Name="commandbar" Query="max-width:1096">
+      <Style Selector="TextBlock#BrandName">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="commandbar" Query="max-width:966">
+      <Style Selector="TextBlock.caption">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+
+    <!-- A finding's row: code, location and line beside the message, or above it where there is no room. -->
+    <Style Selector="DockPanel.findingtext">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <ContainerQuery Name="problems" Query="max-width:519">
+      <Style Selector="DockPanel.findingtext">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+    </ContainerQuery>
+
+    <!-- A narrow table has its row count beside the switch: the filter button keeps its icon, its count and
+         its tooltip. -->
+    <ContainerQuery Name="dictionary" Query="max-width:390">
+      <Style Selector="DockPanel.table TextBlock#FilterCaption">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+
+    <!-- A row of the overview's cards: label and value side by side, or the value below where the cards are
+         narrow, so that no label can squeeze a value until it breaks letter by letter. -->
+    <Style Selector="Grid.fieldrow > :is(Control)">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="Grid.fieldrow > TextBlock.label">
+      <Setter Property="Grid.Column" Value="0" />
+    </Style>
+    <ContainerQuery Name="overview" Query="max-width:420">
+      <Style Selector="Grid.fieldrow > :is(Control)">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.fieldrow > TextBlock.label">
+        <Setter Property="Grid.Row" Value="0" />
+      </Style>
+    </ContainerQuery>
   </Window.Styles>
 
   <Window.DataTemplates>
@@ -70,26 +122,37 @@
 
     <!-- ═══ Command bar ═══════════════════════════════════════════════════════════════════ -->
     <Border Grid.Row="0" Grid.ColumnSpan="2" Classes="bar" BorderThickness="0,0,0,1">
-      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+      <!-- The search takes the room up to its largest width and stays beside the file commands;
+           what is left over lies between it and the controls on the right. -->
+      <Grid Name="CommandBar" Container.Name="commandbar" Container.Sizing="Width">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="1000*" MaxWidth="464" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
 
         <!-- Brand -->
         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="2,0,18,0" VerticalAlignment="Center">
           <Image Name="BrandMark" Classes="mark" Source="{StaticResource Brand.Mark}" />
-          <TextBlock FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Text="{l:Tr App_Title}" />
+          <TextBlock Name="BrandName" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Text="{l:Tr App_Title}" />
         </StackPanel>
 
         <!-- File commands -->
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-          <Button Name="NewButton" Classes="command quiet" Command="{Binding NewCommand}">
+          <Button Name="NewButton" Classes="command quiet" Command="{Binding NewCommand}"
+                  ToolTip.Tip="{l:Tr Action_New}" AutomationProperties.Name="{l:Tr Action_New}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:StrokeIcon Data="{StaticResource Icon.New}" />
-              <TextBlock Text="{l:Tr Action_New}" />
+              <TextBlock Classes="caption" Text="{l:Tr Action_New}" />
             </StackPanel>
           </Button>
-          <Button Name="OpenButton" Classes="command quiet" Command="{Binding OpenCommand}">
+          <Button Name="OpenButton" Classes="command quiet" Command="{Binding OpenCommand}"
+                  ToolTip.Tip="{l:Tr Action_Open}" AutomationProperties.Name="{l:Tr Action_Open}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:StrokeIcon Data="{StaticResource Icon.Open}" />
-              <TextBlock Name="OpenButtonText" Text="{l:Tr Action_Open}" />
+              <TextBlock Name="OpenButtonText" Classes="caption" Text="{l:Tr Action_Open}" />
             </StackPanel>
           </Button>
           <!-- A new document, or an opened EDS or DCF with changes, can be saved; the button appears with one. -->
@@ -110,10 +173,11 @@
             <c:StrokeIcon Data="{StaticResource Icon.Redo}" />
           </Button>
           <Button Name="ValidateButton" Classes="command quiet" Command="{Binding ValidateCommand}"
-                  IsVisible="{Binding ShowDocument}">
+                  IsVisible="{Binding ShowDocument}" ToolTip.Tip="{l:Tr Action_Validate}"
+                  AutomationProperties.Name="{l:Tr Action_Validate}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:StrokeIcon Data="{StaticResource Icon.Validate}" />
-              <TextBlock Text="{l:Tr Action_Validate}" />
+              <TextBlock Classes="caption" Text="{l:Tr Action_Validate}" />
             </StackPanel>
           </Button>
           <!-- Validates a whole folder; icon only, because the bar has no room for a fifth caption. -->
@@ -124,7 +188,7 @@
         </StackPanel>
 
         <!-- Search -->
-        <TextBox Grid.Column="2" Name="SearchBox" Margin="20,0" MaxWidth="440" MinWidth="240" HorizontalAlignment="Left"
+        <TextBox Grid.Column="2" Name="SearchBox" Margin="12,0" MinWidth="120"
                  VerticalAlignment="Center" CornerRadius="8"
                  Text="{Binding ActiveDocument.SearchText}" PlaceholderText="{l:Tr Search_Placeholder}"
                  IsVisible="{Binding ShowDocument}">
@@ -135,7 +199,7 @@
         </TextBox>
 
         <!-- Theme · language · about -->
-        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2">
+        <StackPanel Grid.Column="4" Name="GlobalControls" Orientation="Horizontal" Spacing="2">
 
           <Button Name="ThemeButton" Classes="tool" ToolTip.Tip="{l:Tr Settings_Theme}">
             <c:StrokeIcon Data="{Binding Settings.SelectedTheme.Preference, Converter={x:Static conv:ThemeIconConverter.Instance}}" />
@@ -241,7 +305,8 @@
               <Border Classes="chip accent">
                 <TextBlock Classes="mono" FontSize="11" Text="{Binding FormatName}" />
               </Border>
-              <TextBlock VerticalAlignment="Center" Text="{Binding Title}" />
+              <TextBlock VerticalAlignment="Center" MaxWidth="240" TextTrimming="CharacterEllipsis" Text="{Binding Title}"
+                         ToolTip.Tip="{Binding Title}" />
               <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}"
                        IsVisible="{Binding IsNew}" ToolTip.Tip="{l:Tr Document_Unsaved}" />
               <!-- A file that was opened or saved and has changed since. -->
@@ -303,7 +368,8 @@
                     <Border Classes="chip accent" HorizontalAlignment="Left">
                       <TextBlock Classes="mono" FontSize="11" Text="{Binding FormatName}" />
                     </Border>
-                    <TextBlock Grid.Column="1" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding FileName}" />
+                    <TextBlock Grid.Column="1" FontWeight="SemiBold" VerticalAlignment="Center" MaxWidth="360" TextTrimming="CharacterEllipsis"
+                               Text="{Binding FileName}" ToolTip.Tip="{Binding FileName}" />
                     <TextBlock Grid.Column="2" Classes="label" TextTrimming="CharacterEllipsis" Text="{Binding Directory}" />
                   </Grid>
                 </Button>
@@ -372,9 +438,10 @@
       <!-- Object dictionary: as a tree beside the device summary, or as a table in their place -->
         <Border Grid.Column="0" Name="ObjectDictionary" Classes="panel navigation" Classes.table="{Binding IsTableView}"
                 BorderThickness="0,0,1,0">
-          <DockPanel>
+          <DockPanel Container.Name="dictionary" Container.Sizing="Width">
             <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="18,16,10,8">
-              <TextBlock Classes="heading" VerticalAlignment="Center" Text="{l:Tr Tree_Header}" />
+              <TextBlock Classes="heading" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{l:Tr Tree_Header}"
+                         ToolTip.Tip="{l:Tr Tree_Header}" />
               <!-- A new object; only a document that can be edited offers it. -->
               <Button Grid.Column="1" Name="AddObjectButton" Classes="tool" Padding="5" Command="{Binding BeginAddObjectCommand}"
                       IsVisible="{Binding CanAddObject}" ToolTip.Tip="{l:Tr Action_AddObject}"
@@ -400,7 +467,11 @@
                 </DataTemplate>
               </ContentControl.ContentTemplate>
             </ContentControl>
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10" Margin="18,0,16,10">
+            <DockPanel DockPanel.Dock="Top" Classes.table="{Binding IsTableView}" Margin="18,0,4,10">
+              <!-- The count stands at the right; the switch and the filter wrap where the pane is narrow. -->
+              <TextBlock DockPanel.Dock="Right" Name="RowSummary" Classes="label" VerticalAlignment="Center" Margin="4,0,12,0"
+                         Text="{Binding RowSummary}" IsVisible="{Binding IsTableView}" />
+              <WrapPanel Name="ViewTools" ItemSpacing="6" LineSpacing="6">
               <StackPanel Orientation="Horizontal">
                 <RadioButton Name="TreeViewButton" Classes="segment first" GroupName="ObjectView"
                              Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsTreeView}">
@@ -418,10 +489,11 @@
                 </RadioButton>
               </StackPanel>
 
-              <Button Grid.Column="1" Name="FilterButton" Padding="9,5,11,5" CornerRadius="8" FontSize="12" VerticalAlignment="Center">
+              <Button Name="FilterButton" Padding="9,5,11,5" CornerRadius="8" FontSize="12" VerticalAlignment="Center"
+                      ToolTip.Tip="{l:Tr Filter_Button}" AutomationProperties.Name="{l:Tr Filter_Button}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Filter}" />
-                  <TextBlock Text="{l:Tr Filter_Button}" />
+                  <TextBlock Name="FilterCaption" Text="{l:Tr Filter_Button}" />
                   <Border Name="FilterCount" Classes="chip accent" Padding="6,0" IsVisible="{Binding Filter.IsActive}">
                     <TextBlock Classes="mono" FontSize="11" Text="{Binding Filter.ActiveCount}" />
                   </Border>
@@ -491,14 +563,21 @@
                 </Button.Flyout>
               </Button>
 
-              <TextBlock Grid.Column="2" Name="RowSummary" Classes="label" VerticalAlignment="Center" HorizontalAlignment="Right"
-                         Text="{Binding RowSummary}" IsVisible="{Binding IsTableView}" />
-            </Grid>
+              </WrapPanel>
+            </DockPanel>
             <Panel>
               <DockPanel Name="ObjectTable" IsVisible="{Binding IsTableView}">
                 <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StudioLineBrush}" BorderThickness="0,1,0,1"
-                        Background="{DynamicResource StudioSunkenBrush}" Padding="18,0,16,0">
-                  <Grid Name="ObjectTableHeader" ColumnDefinitions="14,70,66,3*,76,2.2*,58,88,2*,2*" ColumnSpacing="8">
+                        Background="{DynamicResource StudioSunkenBrush}">
+                  <!-- The header scrolls sideways with the rows (the code-behind keeps the two offsets equal). -->
+                  <ScrollViewer Name="ObjectTableHeaderScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                  <Grid Name="ObjectTableHeader" ColumnSpacing="8" Margin="18,0,16,0" HorizontalAlignment="Left">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="14" /><ColumnDefinition Width="70" /><ColumnDefinition Width="66" />
+                      <ColumnDefinition Width="3*" MinWidth="140" /><ColumnDefinition Width="76" /><ColumnDefinition Width="2.2*" MinWidth="92" />
+                      <ColumnDefinition Width="58" /><ColumnDefinition Width="88" />
+                      <ColumnDefinition Width="2*" MinWidth="68" /><ColumnDefinition Width="2*" MinWidth="68" />
+                    </Grid.ColumnDefinitions>
                     <Button Grid.Column="1" Classes="column" Content="{Binding Columns[0]}" Command="{Binding Columns[0].SortCommand}" />
                     <Button Grid.Column="2" Classes="column" Content="{Binding Columns[1]}" Command="{Binding Columns[1].SortCommand}" />
                     <Button Grid.Column="3" Classes="column" Content="{Binding Columns[2]}" Command="{Binding Columns[2].SortCommand}" />
@@ -509,15 +588,23 @@
                     <Button Grid.Column="8" Classes="column" Content="{Binding Columns[7]}" Command="{Binding Columns[7].SortCommand}" />
                     <Button Grid.Column="9" Classes="column" Content="{Binding Columns[8]}" Command="{Binding Columns[8].SortCommand}" />
                   </Grid>
+                  </ScrollViewer>
                 </Border>
                 <!-- Below the headers: they stay while the search and the filter leave no row. -->
                 <TextBlock Name="TableEmpty" DockPanel.Dock="Top" Classes="muted" Margin="18,16" TextWrapping="Wrap"
                            IsVisible="{Binding IsTreeEmpty}" Text="{l:Tr Tree_Empty}" />
                 <!-- The rows and the selection are set by RowSelectionSync: several can be selected. -->
-                <ListBox Name="ObjectRows" Classes="rows" SelectionMode="Multiple">
+                <ListBox Name="ObjectRows" Classes="rows" SelectionMode="Multiple"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:ObjectEntryViewModel">
-                      <Grid ColumnDefinitions="14,70,66,3*,76,2.2*,58,88,2*,2*" ColumnSpacing="8">
+                      <Grid ColumnSpacing="8" HorizontalAlignment="Left" Width="{DynamicResource ObjectRowWidth}">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="14" /><ColumnDefinition Width="70" /><ColumnDefinition Width="66" />
+                          <ColumnDefinition Width="3*" MinWidth="140" /><ColumnDefinition Width="76" /><ColumnDefinition Width="2.2*" MinWidth="92" />
+                          <ColumnDefinition Width="58" /><ColumnDefinition Width="88" />
+                          <ColumnDefinition Width="2*" MinWidth="68" /><ColumnDefinition Width="2*" MinWidth="68" />
+                        </Grid.ColumnDefinitions>
                         <Grid.ContextMenu>
                           <ContextMenu x:DataType="vm:ObjectEntryViewModel">
                             <MenuItem Header="{l:Tr Copy_Index}" Command="{Binding CopyIndexCommand}" />
@@ -536,16 +623,16 @@
                                    Text="{Binding IndexText}" />
                         <TextBlock Grid.Column="2" Classes="mono muted" Text="{Binding SubIndexText}" />
                         <Grid Grid.Column="3" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
                           <views:FindingMark Grid.Column="1" VerticalAlignment="Center" />
                         </Grid>
                         <TextBlock Grid.Column="4" Classes="mono" Text="{Binding ObjectType}" />
-                        <TextBlock Grid.Column="5" Classes="mono" Text="{Binding DataType}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="5" Classes="mono" Text="{Binding DataType}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DataType}" />
                         <TextBlock Grid.Column="6" Classes="mono" Text="{Binding Access}" />
                         <c:StrokeIcon Grid.Column="7" Width="14" Height="14" HorizontalAlignment="Left" Data="{StaticResource Icon.Check}"
                                       IsVisible="{Binding PdoMapping}" TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
-                        <TextBlock Grid.Column="8" Classes="mono" Text="{Binding DefaultValue}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="9" Classes="mono" Text="{Binding Value}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="8" Classes="mono" Text="{Binding DefaultValue}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DefaultValue}" />
+                        <TextBlock Grid.Column="9" Classes="mono" Text="{Binding Value}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Value}" />
                       </Grid>
                     </DataTemplate>
                   </ListBox.ItemTemplate>
@@ -594,11 +681,12 @@
           </DockPanel>
         </Border>
 
-        <GridSplitter Grid.Column="1" Grid.RowSpan="2" Width="4" Background="Transparent" ResizeDirection="Columns"
+        <GridSplitter Grid.Column="1" Grid.RowSpan="2" Name="TreeSplitter" Width="4" Background="Transparent" ResizeDirection="Columns"
                       IsVisible="{Binding IsTreeView}" />
 
         <!-- Device summary -->
-        <ScrollViewer Grid.Column="2" Grid.Row="0" Name="DeviceSummary" IsVisible="{Binding ShowOverview}">
+        <ScrollViewer Grid.Column="2" Grid.Row="0" Name="DeviceSummary" IsVisible="{Binding ShowOverview}"
+                      Container.Name="overview" Container.Sizing="Width">
           <StackPanel Margin="24,20" Spacing="10" MaxWidth="820" HorizontalAlignment="Left">
             <TextBlock Classes="heading" Margin="2,0" Text="{l:Tr Device_Header}" />
           <!-- Device -->
@@ -620,26 +708,26 @@
                 </Grid>
 
                 <StackPanel Spacing="8" Grid.IsSharedSizeScope="True">
-                  <Grid ColumnSpacing="20">
+                  <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_Revision}" />
-                    <views:FieldView Name="RevisionNumberField" Grid.Column="1" DataContext="{Binding RevisionNumberField}" />
+                    <views:FieldView Name="RevisionNumberField" DataContext="{Binding RevisionNumberField}" />
                   </Grid>
-                  <Grid ColumnSpacing="20">
+                  <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_OrderCode}" />
-                    <views:FieldView Name="OrderCodeField" Classes="text" Grid.Column="1" DataContext="{Binding OrderCodeField}" />
+                    <views:FieldView Name="OrderCodeField" Classes="text" DataContext="{Binding OrderCodeField}" />
                   </Grid>
                   <!-- Only DCF and XDC files describe a configured node. -->
-                  <Grid ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_NodeId}" />
-                    <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Document.Commissioning.NodeId}" />
+                    <SelectableTextBlock Classes="value mono" Text="{Binding Document.Commissioning.NodeId}" />
                   </Grid>
-                  <Grid ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_BitRate}" />
-                    <SelectableTextBlock Grid.Column="1" Classes="value mono" Text="{Binding Document.Commissioning.Baudrate, StringFormat='{}{0} kbit/s'}" />
+                    <SelectableTextBlock Classes="value mono" Text="{Binding Document.Commissioning.Baudrate, StringFormat='{}{0} kbit/s'}" />
                   </Grid>
                 </StackPanel>
               </StackPanel>
@@ -669,13 +757,13 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FileRowViewModel">
-                            <Grid ColumnSpacing="20" IsVisible="{Binding IsVisible}">
+                            <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding IsVisible}">
                               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                              <TextBlock Classes="label" Classes.mono="{Binding IsKeyword}" Text="{Binding Label}" />
-                              <SelectableTextBlock Grid.Column="1" Classes="value" Classes.mono="{Binding IsProtocolValue}"
+                              <TextBlock Classes="label" Classes.mono="{Binding IsKeyword}" Text="{Binding Label}" ToolTip.Tip="{Binding Label}" />
+                              <SelectableTextBlock Classes="value" Classes.mono="{Binding IsProtocolValue}"
                                                    TextWrapping="Wrap" Text="{Binding Value}" IsVisible="{Binding ShowText}" />
                               <!-- The editor exists only for a row that has one. -->
-                              <ContentControl Grid.Column="1" Content="{Binding Field}" IsVisible="{Binding HasField}">
+                              <ContentControl Content="{Binding Field}" IsVisible="{Binding HasField}">
                                 <ContentControl.ContentTemplate>
                                   <DataTemplate x:DataType="vm:SectionFieldViewModel">
                                     <views:FieldView Classes.text="{Binding IsFreeText}" />
@@ -683,7 +771,7 @@
                                 </ContentControl.ContentTemplate>
                               </ContentControl>
                               <!-- A yes-or-no entry and the bit rates of a document that can be edited: applied at once. -->
-                              <ContentControl Grid.Column="1" Content="{Binding Toggle}" IsVisible="{Binding HasToggle}">
+                              <ContentControl Content="{Binding Toggle}" IsVisible="{Binding HasToggle}">
                                 <ContentControl.ContentTemplate>
                                   <DataTemplate x:DataType="vm:DeviceToggleViewModel">
                                     <CheckBox MinHeight="0" IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanEdit}"
@@ -691,7 +779,7 @@
                                   </DataTemplate>
                                 </ContentControl.ContentTemplate>
                               </ContentControl>
-                              <ItemsControl Grid.Column="1" ItemsSource="{Binding Toggles}" IsVisible="{Binding HasToggles}">
+                              <ItemsControl ItemsSource="{Binding Toggles}" IsVisible="{Binding HasToggles}">
                                 <ItemsControl.ItemsPanel>
                                   <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -704,7 +792,7 @@
                                   </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                               </ItemsControl>
-                              <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" IsVisible="{Binding ShowChips}">
+                              <ItemsControl ItemsSource="{Binding Chips}" IsVisible="{Binding ShowChips}">
                                 <ItemsControl.ItemsPanel>
                                   <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -732,21 +820,63 @@
 
       <!-- Problems: the findings of the model and of the raw text, filtered and grouped -->
         <Border Grid.Row="1" Classes="panel findings" Classes.table="{Binding IsTableView}" BorderThickness="0,1,0,0">
-          <DockPanel MaxHeight="260">
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="10" Margin="18,10,16,8">
-              <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Validate}"
-                            TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
-              <TextBlock Grid.Column="1" Classes="heading" VerticalAlignment="Center" Text="{l:Tr Issues_Header}" />
-              <TextBlock Name="IssueSummary" Grid.Column="2" Classes="label" VerticalAlignment="Center" Text="{Binding IssueSummary}" />
+          <DockPanel Name="ProblemPanel" MaxHeight="260" Container.Name="problems" Container.Sizing="Width">
+            <!-- The buttons stay at the right; heading, summary and chips wrap in the room beside them. -->
+            <DockPanel Name="ProblemHeader" DockPanel.Dock="Top" Margin="18,10,16,8">
+              <StackPanel Name="ProblemButtons" DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0"
+                          VerticalAlignment="Top">
+              <!-- Writes all findings, also those the filter hides, to a report file. -->
+              <Button Name="ExportReportButton" Classes="tool" Padding="4" VerticalAlignment="Center"
+                      ToolTip.Tip="{l:Tr Problems_ExportReport}" AutomationProperties.Name="{l:Tr Problems_ExportReport}"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportReportCommand}">
+                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Export}" />
+              </Button>
+              <Button Name="ValidationOptionsButton" Classes="tool" Padding="4" VerticalAlignment="Center"
+                      ToolTip.Tip="{l:Tr Problems_ValidationOptions}" AutomationProperties.Name="{l:Tr Problems_ValidationOptions}"
+                      IsVisible="{Binding ValidationSettings, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Options}" />
+                <Button.Flyout>
+                  <Flyout Placement="TopEdgeAlignedRight">
+                    <StackPanel Spacing="6" MinWidth="240" x:DataType="vm:DocumentViewModel">
+                      <TextBlock Classes="heading" Margin="0,2,0,0" Text="{l:Tr Problems_OptionsHeader}" />
+                      <CheckBox Name="CheckProfileOption" Content="{l:Tr Problems_CheckProfile}"
+                                IsChecked="{Binding ValidationSettings.CheckDeviceProfile}" />
+                      <CheckBox Name="ReaderDiagnosticsOption" Content="{l:Tr Problems_ReaderDiagnostics}"
+                                IsChecked="{Binding ValidationSettings.ShowReaderDiagnostics}" />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <!-- Folds the panel down to this header, for a small screen; the summary stays in sight. -->
+              <Button Name="CollapseProblemsButton" Classes="tool" Padding="4" VerticalAlignment="Center"
+                      ToolTip.Tip="{l:Tr Problems_Collapse}" AutomationProperties.Name="{l:Tr Problems_Collapse}"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ToggleProblemsCommand}"
+                      IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ProblemsCollapsed}">
+                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.ChevronDown}" />
+              </Button>
+              <Button Name="ExpandProblemsButton" Classes="tool" Padding="4" VerticalAlignment="Center"
+                      ToolTip.Tip="{l:Tr Problems_Expand}" AutomationProperties.Name="{l:Tr Problems_Expand}"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ToggleProblemsCommand}"
+                      IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ProblemsCollapsed}">
+                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.ChevronUp}" />
+              </Button>
+              </StackPanel>
+              <WrapPanel Name="ProblemTitle" ItemSpacing="10" LineSpacing="4" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Validate}"
+                              TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
+                <TextBlock Classes="heading" VerticalAlignment="Center" Text="{l:Tr Issues_Header}" />
+              </StackPanel>
+              <TextBlock Name="IssueSummary" Classes="label" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding IssueSummary}" />
               <!-- The device profile the file declares; muted when EdsDcfNet has no rules for it. -->
-              <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
                 <!-- The project configuration (edsdcf-check.json) in force: the file name, the path as tooltip, the rules it changes in a flyout. -->
                 <Button Name="RulesChipButton" Classes="tool" Padding="0" VerticalAlignment="Center"
                         IsVisible="{Binding ProjectRulesState.IsVisible}"
                         ToolTip.Tip="{Binding ProjectRulesState.ChipTooltip}"
                         AutomationProperties.Name="{Binding ProjectRulesState.ChipTooltip}">
                   <Border Name="RulesChip" Classes="chip" Classes.warning="{Binding ProjectRulesState.IsWarning}">
-                    <TextBlock Classes="mono" Text="{Binding ProjectRulesState.FileName}" />
+                    <TextBlock Classes="mono" MaxWidth="200" TextTrimming="CharacterEllipsis" Text="{Binding ProjectRulesState.FileName}" />
                   </Border>
                   <Button.Flyout>
                     <Flyout Placement="TopEdgeAlignedLeft">
@@ -776,42 +906,8 @@
                   <TextBlock Classes="mono" Text="{Binding ProfileText}" />
                 </Border>
               </StackPanel>
-              <!-- Writes all findings, also those the filter hides, to a report file. -->
-              <Button Name="ExportReportButton" Grid.Column="5" Classes="tool" Padding="4" VerticalAlignment="Center"
-                      ToolTip.Tip="{l:Tr Problems_ExportReport}" AutomationProperties.Name="{l:Tr Problems_ExportReport}"
-                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportReportCommand}">
-                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Export}" />
-              </Button>
-              <Button Name="ValidationOptionsButton" Grid.Column="6" Classes="tool" Padding="4" VerticalAlignment="Center"
-                      ToolTip.Tip="{l:Tr Problems_ValidationOptions}" AutomationProperties.Name="{l:Tr Problems_ValidationOptions}"
-                      IsVisible="{Binding ValidationSettings, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Options}" />
-                <Button.Flyout>
-                  <Flyout Placement="TopEdgeAlignedRight">
-                    <StackPanel Spacing="6" MinWidth="240" x:DataType="vm:DocumentViewModel">
-                      <TextBlock Classes="heading" Margin="0,2,0,0" Text="{l:Tr Problems_OptionsHeader}" />
-                      <CheckBox Name="CheckProfileOption" Content="{l:Tr Problems_CheckProfile}"
-                                IsChecked="{Binding ValidationSettings.CheckDeviceProfile}" />
-                      <CheckBox Name="ReaderDiagnosticsOption" Content="{l:Tr Problems_ReaderDiagnostics}"
-                                IsChecked="{Binding ValidationSettings.ShowReaderDiagnostics}" />
-                    </StackPanel>
-                  </Flyout>
-                </Button.Flyout>
-              </Button>
-              <!-- Folds the panel down to this header, for a small screen; the summary stays in sight. -->
-              <Button Name="CollapseProblemsButton" Grid.Column="7" Classes="tool" Padding="4" VerticalAlignment="Center"
-                      ToolTip.Tip="{l:Tr Problems_Collapse}" AutomationProperties.Name="{l:Tr Problems_Collapse}"
-                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ToggleProblemsCommand}"
-                      IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ProblemsCollapsed}">
-                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.ChevronDown}" />
-              </Button>
-              <Button Name="ExpandProblemsButton" Grid.Column="7" Classes="tool" Padding="4" VerticalAlignment="Center"
-                      ToolTip.Tip="{l:Tr Problems_Expand}" AutomationProperties.Name="{l:Tr Problems_Expand}"
-                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ToggleProblemsCommand}"
-                      IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ProblemsCollapsed}">
-                <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.ChevronUp}" />
-              </Button>
-            </Grid>
+              </WrapPanel>
+            </DockPanel>
             <!-- The unsaved changes cannot be written as they are: never to be missed. -->
             <TextBlock DockPanel.Dock="Top" Name="SaveNotice" Margin="18,0,16,8" TextWrapping="Wrap"
                        Foreground="{DynamicResource StudioWarningBrush}" Text="{Binding SaveNotice}"
@@ -821,32 +917,33 @@
                        Foreground="{DynamicResource StudioWarningBrush}" Text="{Binding ProjectRulesState.Notice}"
                        IsVisible="{Binding ProjectRulesState.HasNotice}" />
             <DockPanel Name="ProblemBody" IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).Settings.ProblemsCollapsed}">
-              <Grid DockPanel.Dock="Top" Name="ProblemToolbar" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" Margin="18,0,16,8"
-                    IsVisible="{Binding HasIssues}">
+              <c:FilterBarPanel DockPanel.Dock="Top" x:Name="ProblemToolbar" Margin="18,0,16,8" IsVisible="{Binding HasIssues}">
+                <StackPanel Name="SeverityToggles" Orientation="Horizontal" Spacing="8">
                 <ToggleButton Name="ErrorsToggle" Classes="option" Margin="0" Padding="8,3" IsChecked="{Binding ShowErrors}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource StudioErrorBrush}" />
                     <TextBlock Text="{l:Tr Problems_Errors}" />
                   </StackPanel>
                 </ToggleButton>
-                <ToggleButton Name="WarningsToggle" Grid.Column="1" Classes="option" Margin="0" Padding="8,3" IsChecked="{Binding ShowWarnings}">
+                <ToggleButton Name="WarningsToggle" Classes="option" Margin="0" Padding="8,3" IsChecked="{Binding ShowWarnings}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}" />
                     <TextBlock Text="{l:Tr Problems_Warnings}" />
                   </StackPanel>
                 </ToggleButton>
-                <TextBox Name="ProblemFilterBox" Grid.Column="2" MinWidth="120" CornerRadius="8" Text="{Binding ProblemFilterText}"
+                </StackPanel>
+                <TextBox Name="ProblemFilterBox" CornerRadius="8" Text="{Binding ProblemFilterText}"
                          PlaceholderText="{l:Tr Problems_FilterPlaceholder}" AutomationProperties.Name="{l:Tr Problems_FilterPlaceholder}" />
-                <ComboBox Name="GroupingBox" Grid.Column="3" MinWidth="130" ItemsSource="{Binding GroupingChoices}"
+                <ComboBox Name="GroupingBox" ItemsSource="{Binding GroupingChoices}"
                           SelectedItem="{Binding SelectedGrouping}" ToolTip.Tip="{l:Tr Problems_GroupBy}"
                           AutomationProperties.Name="{l:Tr Problems_GroupBy}">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:ProblemGroupingOptionViewModel">
-                      <TextBlock Text="{Binding Title}" />
+                      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
-              </Grid>
+              </c:FilterBarPanel>
               <TextBlock DockPanel.Dock="Top" Name="ProblemNoMatch" Classes="muted" Margin="18,0,16,8" TextWrapping="Wrap"
                          Text="{l:Tr Problems_NoMatch}" IsVisible="{Binding NoProblemMatches}" />
               <!-- One light row for each finding or group header; only the rows in sight exist. -->
@@ -855,7 +952,7 @@
                        IsVisible="{Binding HasProblemRows}">
                 <ListBox.DataTemplates>
                   <DataTemplate DataType="vm:ValidationIssueViewModel" x:DataType="vm:ValidationIssueViewModel">
-                    <Grid ColumnDefinitions="14,Auto,Auto,Auto,*" ColumnSpacing="10" Background="Transparent"
+                    <Grid ColumnDefinitions="14,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" Background="Transparent"
                           ContextRequested="OnFindingContextRequested">
                       <Grid.ContextMenu>
                         <!-- Opens only for a finding with a quick fix; see OnFindingContextRequested. -->
@@ -871,11 +968,14 @@
                                Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsError}" />
                       <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                                Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarning}" />
-                      <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasCode}" Text="{Binding Code}"
+                      <WrapPanel Grid.Column="1" ItemSpacing="10">
+                        <TextBlock Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasCode}" Text="{Binding Code}"
                                  ToolTip.Tip="{Binding DisplayTitle}" />
-                      <TextBlock Grid.Column="2" Classes="mono muted" VerticalAlignment="Center" Text="{Binding Location}" ToolTip.Tip="{Binding Path}" />
-                      <TextBlock Grid.Column="3" Classes="label" VerticalAlignment="Center" IsVisible="{Binding HasLine}" Text="{Binding LineText}" />
-                      <DockPanel Grid.Column="4">
+                      <TextBlock Classes="mono muted" VerticalAlignment="Center" Text="{Binding Location}" TextTrimming="CharacterEllipsis"
+                                 ToolTip.Tip="{Binding Path}" />
+                      <TextBlock Classes="label" VerticalAlignment="Center" IsVisible="{Binding HasLine}" Text="{Binding LineText}" />
+                      </WrapPanel>
+                      <DockPanel Classes="findingtext">
                         <Border DockPanel.Dock="Left" Classes="chip accent newfinding" Padding="6,0" Margin="0,0,10,0"
                                 VerticalAlignment="Center" IsVisible="{Binding IsNewSinceSave}" ToolTip.Tip="{l:Tr Finding_NewSinceSave}">
                           <TextBlock Text="{l:Tr Finding_New}" />
@@ -1147,14 +1247,14 @@
                       </Grid>
                     </StackPanel>
                     <!-- Where the document can be edited the two flags are controls instead of chips. -->
-                    <StackPanel Name="FlagEditors" Orientation="Horizontal" Spacing="18" IsVisible="{Binding CanEditFlags}">
+                    <WrapPanel Name="FlagEditors" Orientation="Horizontal" ItemSpacing="18" LineSpacing="8" IsVisible="{Binding CanEditFlags}">
                       <StackPanel Spacing="4">
                         <TextBlock Classes="label" Text="{l:Tr Detail_Access}" />
                         <ComboBox Name="AccessChoice" MinWidth="96" ItemsSource="{x:Static vm:ObjectEntryViewModel.AccessChoices}"
                                   SelectedItem="{Binding SelectedAccess}" AutomationProperties.Name="{l:Tr Detail_Access}" />
                       </StackPanel>
                       <CheckBox Name="PdoChoice" VerticalAlignment="Bottom" Content="{l:Tr Detail_PdoMapping}" IsChecked="{Binding IsPdoMapped}" />
-                    </StackPanel>
+                    </WrapPanel>
                     <!-- An opened XDD or XDC cannot be saved in place yet; it is shown read-only. -->
                     <TextBlock Name="ReadOnlyNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_ReadOnly}" IsVisible="{Binding IsReadOnly}" />
                   </StackPanel>

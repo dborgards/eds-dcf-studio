@@ -7,9 +7,17 @@
              x:DataType="vm:ChoiceFieldViewModel">
   <!-- An attribute that is chosen from a list: its value as text and a pencil that opens the list in its place.
        Enter or F2 on the row does the same; choosing an entry applies it, Esc closes without a change. -->
+  <UserControl.Styles>
+    <Style Selector="SelectableTextBlock.value.oneline">
+      <Setter Property="TextWrapping" Value="NoWrap" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+  </UserControl.Styles>
   <Panel>
     <Grid Name="ShowPanel" ColumnDefinitions="*,Auto" IsVisible="{Binding !IsEditing}" Background="Transparent">
-      <SelectableTextBlock Name="ValueText" Classes="value mono" VerticalAlignment="Center" Text="{Binding Text}" />
+      <!-- A type name is one word: it is cut with an ellipsis rather than broken. -->
+      <SelectableTextBlock Name="ValueText" Classes="value mono oneline" VerticalAlignment="Center" Text="{Binding Text}"
+                           ToolTip.Tip="{Binding Text}" />
       <Button Name="EditButton" Grid.Column="1" Classes="tool" Padding="4" VerticalAlignment="Top"
               Command="{Binding BeginEditCommand}" IsVisible="{Binding CanEdit}"
               ToolTip.Tip="{l:Tr Edit_Begin}" AutomationProperties.Name="{l:Tr Edit_Begin}">
