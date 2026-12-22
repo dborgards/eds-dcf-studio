@@ -225,11 +225,11 @@ predecessor project, where it kept the view models buildable on machines without
 | `Comparison.DocumentComparison`, `ComparisonEntry`, `ComparisonFilter` | Compares two documents of any format by meaning: objects attribute by attribute on the model, every other section in the canonical text of the library's writers; the filter keeps differences of values, structure or descriptive text ([ADR 0023](../decisions/0023-comparison-by-meaning.md)). |
 | `Comparison.TakeOver` | Prepares the change that makes one document say what the other says about one or several differences, and keeps only those about which the text a save would write says the same ([ADR 0024](../decisions/0024-differences-taken-over-and-checked.md)). |
 | `Reports.ComparisonReport`, `ComparisonReportFormats` | The differences the filter lets through, with the facts about both files, as an HTML or Markdown report ([Reports](../reports.md#comparison-reports)). |
+| `Mapping.PdoReader`, `Pdo`, `PdoEntry` | The PDOs of a document as CiA 301 defines them: COB-ID, transmission type and times from the communication parameter, and which bits of the frame each mapping entry takes. Reads only; what is wrong with a mapping, the validation says. |
 | `Settings.AppSettings`, `ISettingsStore`, `JsonSettingsStore` | Language, theme and the recent files, persisted as JSON; never fails the application. |
 
-*Planned:* `Mapping` (PDO model, M5). It belongs in Core because it is
-independent of presentation. The edit history does not: it holds view models and
-localized descriptions, so it lives in Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
+The edit history is not in Core: it holds view models and localized descriptions, so it lives in
+Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 
 ### 5.3 Level 2 — EdsDcfStudio.Presentation
 
