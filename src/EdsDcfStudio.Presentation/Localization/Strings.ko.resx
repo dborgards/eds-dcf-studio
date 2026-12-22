@@ -1221,4 +1221,12 @@
     <value>{0}을(를) 변환할 수 없습니다: {1}</value>
     <comment>Status line. {0} = file name of the source, {1} = reason reported by the writer.</comment>
   </data>
+  <data name="Overview_Commissioning" xml:space="preserve">
+    <value>커미셔닝</value>
+    <comment>Heading of the card with the network and the other entries of the CiA 306 section DeviceComissioning of a DCF.</comment>
+  </data>
+  <data name="Status_NodeIdChanged" xml:space="preserve">
+    <value>노드 ID를 {0}(으)로 변경했습니다. 함께 변경된 설정값: {1}.</value>
+    <comment>Status line after the node-ID of a DCF was changed, or the change was undone or redone. {0} = the node-ID now, {1} = number of configured values that were changed along with it because they were computed from $NODEID.</comment>
+  </data>
 </root>

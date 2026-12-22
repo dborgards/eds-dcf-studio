@@ -17,6 +17,11 @@ internal static class FileSectionBuilder
         List<FileSectionViewModel> sections = [];
         Add(sections, "File", "Overview_File", "FileInfo", FileRows(document.FileInfo, fields, localizer), localizer);
         Add(sections, "Device", "Overview_DeviceDetails", "DeviceInfo", DeviceRows(document.DeviceInfo, fields, localizer), localizer);
+        if (document.Commissioning is { } commissioning)
+        {
+            Add(sections, "Commissioning", "Overview_Commissioning", "DeviceComissioning", CommissioningRows(commissioning, fields), localizer);
+        }
+
         Add(sections, "DummyUsage", "Overview_DummyUsage", "DummyUsage", DummyRows(document.ObjectDictionary), localizer);
         Add(sections, "Comments", "Overview_Comments", "Comments", CommentRows(document.Comments), localizer);
         Add(sections, "Modules", "Overview_Modules", "SupportedModules", ModuleRows(document.SupportedModules), localizer);
@@ -174,6 +179,61 @@ internal static class FileSectionBuilder
             }
 
             return row;
+        }
+    }
+
+    // The entries of [DeviceComissioning] that the device card does not show. In a document that can
+    // be edited each editable one is a row, also while it is empty; the others only with a value.
+    private static List<FileRowViewModel> CommissioningRows(DeviceCommissioning commissioning, CardFields fields)
+    {
+        bool editable = fields.History.IsEditable;
+        List<FileRowViewModel> rows = [];
+        Field("Dcf_NetworkName", CommissioningField.NetworkName, () => commissioning.NetworkName);
+        Field("Dcf_NetNumber", CommissioningField.NetNumber, () => fields.Commissioning(CommissioningField.NetNumber).Text, true);
+
+        if (editable || commissioning.CANopenManager)
+        {
+            FileRowViewModel manager = FileRowViewModel.Keyword(fields.Manager.Keyword, l => YesNo(l, commissioning.CANopenManager), false);
+            if (editable)
+            {
+                manager.Toggle = fields.Manager;
+            }
+
+            rows.Add(manager);
+        }
+
+        CommissioningFieldViewModel serial = fields.Commissioning(CommissioningField.LssSerialNumber);
+        if (serial.CanEdit)
+        {
+            rows.Add(FileRowViewModel.EditKeyword(serial));
+        }
+        else
+        {
+            Keyword(serial.Keyword, () => serial.Text);
+        }
+
+        Keyword("NodeRefd", () => commissioning.NodeRefd);
+        Keyword("NetRefd", () => commissioning.NetRefd);
+        return rows;
+
+        void Field(string labelKey, CommissioningField id, Func<string?> value, bool isProtocolValue = false)
+        {
+            if (editable)
+            {
+                rows.Add(FileRowViewModel.Edit(labelKey, fields.Commissioning(id), isProtocolValue));
+            }
+            else
+            {
+                Live(rows, labelKey, value, isProtocolValue);
+            }
+        }
+
+        void Keyword(string keyword, Func<string?> value)
+        {
+            if (!string.IsNullOrWhiteSpace(value()))
+            {
+                rows.Add(FileRowViewModel.Keyword(keyword, _ => value() ?? string.Empty));
+            }
         }
     }
 

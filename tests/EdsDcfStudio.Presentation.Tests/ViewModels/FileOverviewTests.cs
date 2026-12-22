@@ -93,7 +93,7 @@ public sealed class FileOverviewTests
     {
         Harness harness = await OpenAsync("sample-node.dcf");
 
-        harness.Document.Sections.Select(s => s.Id).Should().Equal("File", "Device", "DummyUsage");
+        harness.Document.Sections.Select(s => s.Id).Should().Equal("File", "Device", "Commissioning", "DummyUsage");
         ValueOf(harness.Document.Sections[0], "Based on").Should().Be("sample-device.eds");
     }
 

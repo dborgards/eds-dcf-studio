@@ -1,4 +1,3 @@
-using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfNet.Models;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -48,11 +47,12 @@ public enum DeviceToggle
 }
 
 /// <summary>A check box or toggle of the device details; setting it changes the document at once.</summary>
-public sealed class DeviceToggleViewModel : ObservableObject
+public sealed class DeviceToggleViewModel : ToggleViewModel
 {
     private readonly CardFields _owner;
 
     internal DeviceToggleViewModel(CardFields owner, DeviceToggle toggle)
+        : base(owner.History)
     {
         _owner = owner;
         Toggle = toggle;
@@ -61,8 +61,8 @@ public sealed class DeviceToggleViewModel : ObservableObject
     /// <summary>Which entry this is.</summary>
     public DeviceToggle Toggle { get; }
 
-    /// <summary>The key as the file writes it, a protocol term that is never translated.</summary>
-    public string Keyword => Toggle switch
+    /// <inheritdoc/>
+    public override string Keyword => Toggle switch
     {
         DeviceToggle.LssSupported => "LSS_Supported",
         <= DeviceToggle.BaudRate1000 => $"BaudRate_{Rate}",
@@ -70,37 +70,15 @@ public sealed class DeviceToggleViewModel : ObservableObject
     };
 
     /// <summary>What the control says: the bit rate for a rate, the keyword otherwise.</summary>
-    public string Label => Toggle <= DeviceToggle.BaudRate1000 ? $"{Rate} kbit/s" : Keyword;
+    public override string Label => Toggle <= DeviceToggle.BaudRate1000 ? $"{Rate} kbit/s" : Keyword;
 
-    /// <summary>Whether the entry can be changed here.</summary>
-    public bool CanEdit => _owner.History.IsEditable;
-
-    /// <summary>The value; setting another one is a change of the document, which can be undone.</summary>
-    public bool IsChecked
-    {
-        get => Read(_owner.DeviceInfo);
-        set
-        {
-            if (!CanEdit || value == IsChecked)
-            {
-                return;
-            }
-
-            string keyword = Keyword;
-            _owner.History.Execute(new EditCommand(
-                l => l.Format("Edit_Change", keyword, "[DeviceInfo]"),
-                () => Write(_owner.DeviceInfo, value),
-                () => Write(_owner.DeviceInfo, !value)));
-        }
-    }
+    private protected override string SectionName => "[DeviceInfo]";
 
     private string Rate => Toggle.ToString()["BaudRate".Length..];
 
-    internal void Reload()
-    {
-        OnPropertyChanged(nameof(IsChecked));
-        OnPropertyChanged(nameof(CanEdit));
-    }
+    private protected override bool Read() => Read(_owner.DeviceInfo);
+
+    private protected override void Write(bool value) => Write(_owner.DeviceInfo, value);
 
     private bool Read(DeviceInfo info) => Toggle switch
     {

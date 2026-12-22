@@ -392,6 +392,21 @@ company, the row says so; it is a note, not a finding. A number the list lacks h
 The list ships inside the application (the About dialog names its source and the day of the
 copy) and is never fetched at run time.
 
+**The node of a DCF.** `[DeviceComissioning]` is edited in the overview too, in a DCF (opened, or
+new from "Create DCF…"); an opened XDC shows it and offers nothing. The device card has node-ID
+(1 to 127, decimal or `0x`), bit rate and node name. The bit rate is chosen from a list: the rates
+the DCF's `[DeviceInfo]` marks as supported (all of CiA 306 when it marks none), and always the
+rate the node has, supported or not, so that opening the list changes nothing. A card of its own,
+"Commissioning" `[DeviceComissioning]`, has network name and network number, a check box for
+`CANopenManager`, `LSS_SerialNumber` (shown as hexadecimal, decimal or `0x` typed; emptying it
+removes the key; read-only in an XDC, which has no place for it), and `NodeRefd` and `NetRefd`
+read-only when set. The rules and messages are those of the "Create DCF" page; a text left as it
+was is never refused. Each change is one undo step. A new node-ID is used at once wherever
+`$NODEID` is evaluated (notations, ranges, mapping names), and the configured values that were
+computed from it follow in the same step
+([addendum of ADR 0021](../decisions/0021-dcf-derived-as-a-new-document.md)); the status line
+says how many.
+
 **Copy as.** A right click on an object in the tree or the table, and a copy button in the detail
 header, offer: the index (`0x1018`), index and sub-index (`0x1018:01`; for an object without a
 sub-index, the index), one CSV row and one Markdown table row. Both rows carry the columns of the

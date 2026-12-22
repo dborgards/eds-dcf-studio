@@ -17,6 +17,9 @@ public abstract class SectionFieldViewModel : EditableFieldViewModel
 
     private protected CardFields Owner { get; }
 
+    // Whether this entry can be changed at all in an editable document.
+    private protected virtual bool CanChange => true;
+
     // The section as the description of a change names it.
     private protected abstract string SectionName { get; }
 
@@ -29,21 +32,24 @@ public abstract class SectionFieldViewModel : EditableFieldViewModel
     internal void Reload()
     {
         Text = Read();
-        CanEdit = Owner.History.IsEditable;
+        CanEdit = Owner.History.IsEditable && CanChange;
         if (!CanEdit)
         {
             Cancel();
         }
     }
 
-    private protected sealed override bool CommitOtherEditors() => Owner.CommitOtherEditing();
-
-    private protected sealed override void Apply(string? value)
+    // The change as the history takes it.
+    private protected virtual EditCommand Command(string? value)
     {
         (Action apply, Action revert) = Change(value);
         string keyword = Keyword, section = SectionName;
-        Owner.History.Execute(new EditCommand(l => l.Format("Edit_Change", keyword, section), apply, revert));
+        return new EditCommand(l => l.Format("Edit_Change", keyword, section), apply, revert);
     }
+
+    private protected sealed override bool CommitOtherEditors() => Owner.CommitOtherEditing();
+
+    private protected sealed override void Apply(string? value) => Owner.History.Execute(Command(value));
 
     private protected sealed override void OnEditingChanged() => Owner.RaiseEditingChanged();
 }

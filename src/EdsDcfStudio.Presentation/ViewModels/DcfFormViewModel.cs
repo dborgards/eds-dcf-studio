@@ -1,8 +1,6 @@
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Documents;
-using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -134,10 +132,10 @@ public sealed partial class DcfFormViewModel : ObservableObject
         }
 
         _create(new DcfOptions(
-            (byte)ParseNumber(NodeIdText),
+            CommissioningInput.NodeId(NodeIdText)!.Value,
             SelectedBitRate,
             NodeName.Trim(),
-            NetNumberText.Trim().Length == 0 ? 0 : ParseNumber(NetNumberText),
+            CommissioningInput.NetNumber(NetNumberText)!.Value,
             NetworkName.Trim()));
     }
 
@@ -159,23 +157,12 @@ public sealed partial class DcfFormViewModel : ObservableObject
             return;
         }
 
-        ValueInputResult nodeId = ValueInput.CheckUnsigned(NodeIdText, 127, allowHexadecimal: true);
-        NodeIdError = nodeId is { IsValid: true, Value: not "0" } ? string.Empty : _localizer["Dcf_NodeIdInvalid"];
-        NetNumberError = NetNumberText.Trim().Length == 0 || ValueInput.CheckUnsigned(NetNumberText, uint.MaxValue, allowHexadecimal: true).IsValid
-            ? string.Empty
-            : _localizer["Dcf_NetNumberInvalid"];
+        NodeIdError = CommissioningInput.NodeId(NodeIdText) is not null ? string.Empty : _localizer["Dcf_NodeIdInvalid"];
+        NetNumberError = CommissioningInput.NetNumber(NetNumberText) is not null ? string.Empty : _localizer["Dcf_NetNumberInvalid"];
         NodeNameError = CheckName(NodeName, DcfFromEds.MaxNodeNameLength);
         NetworkNameError = CheckName(NetworkName, DcfFromEds.MaxNetworkNameLength);
     }
 
-    // The writers refuse control characters; CiA 306 limits the length.
     private string CheckName(string name, int maximum)
-    {
-        string text = name.Trim();
-        return text.Any(char.IsControl) || text.Length > maximum ? _localizer.Format("Dcf_NameInvalid", maximum) : string.Empty;
-    }
-
-    // Only for input that ShowErrors accepted.
-    private static uint ParseNumber(string text)
-        => uint.Parse(ValueInput.CheckUnsigned(text, uint.MaxValue, allowHexadecimal: true).Value!, CultureInfo.InvariantCulture);
+        => CommissioningInput.IsName(name, maximum) ? string.Empty : _localizer.Format("Dcf_NameInvalid", maximum);
 }

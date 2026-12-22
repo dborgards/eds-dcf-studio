@@ -32,3 +32,21 @@ network "CANopen Network" with number 1, replaces the description and raises the
   text are.
 - A DCF holds the numbers, not a link: a later change of the node-ID has to evaluate them again,
   which is for the step that makes the commissioning editable.
+
+## Addendum (2026-12-22): configured values follow the node-ID
+
+The commissioning is now edited in the DCF. A change of the node-ID re-renders everything that
+evaluates `$NODEID`, but a `ParameterValue` is a number in the file.
+
+- When the node-ID changes, a `ParameterValue` follows when the entry's `DefaultValue` contains
+  `$NODEID` and the configured value is, as a number, that default with the **old** node-ID: it is
+  what this decision's point 3 filled in (or what a user typed to the same effect) and nobody has
+  moved it since. It gets the default with the new node-ID, in the base it is written in
+  (hexadecimal stays hexadecimal, with its leading zeros).
+- Any other configured value is the user's and stays, as does one that is an expression itself.
+- The values follow in the same undo step as the node-ID, and the status line says how many did.
+- Nothing follows from a DCF without a node-ID (0), since nothing was evaluated for it, nor where
+  the default cannot be evaluated with the new node-ID; there the old number stays.
+
+The rule is judged from the file alone, without a record of where a value came from: a value the
+user typed that happens to equal the evaluated default follows too.
