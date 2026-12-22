@@ -16,21 +16,7 @@ public sealed class RuleTextTests
 
     private static string[] NeutralKeys => [.. Localizer.ReadRuleKeys(CultureInfo.InvariantCulture)];
 
-    /// <summary>The cultures of the <c>RuleTexts.*.resx</c> files that exist next to the neutral one.</summary>
-    public static TheoryData<string> TranslatedCultures
-    {
-        get
-        {
-            var data = new TheoryData<string>();
-            foreach (string tag in AppLanguages.All.Select(l => l.Tag)
-                         .Where(t => t != "en" && Localizer.ReadRuleKeys(CultureInfo.GetCultureInfo(t)).Count > 0))
-            {
-                data.Add(tag);
-            }
-
-            return data;
-        }
-    }
+    public static TheoryData<string> Languages => TranslationTests.Languages;
 
     [Fact]
     public void Every_rule_of_the_catalogue_has_a_title_an_explanation_and_an_action()
@@ -63,13 +49,26 @@ public sealed class RuleTextTests
     }
 
     [Theory]
-    [MemberData(nameof(TranslatedCultures))]
-    public void A_translation_has_exactly_the_keys_of_the_english_texts(string tag)
+    [MemberData(nameof(Languages))]
+    public void Every_language_translates_every_rule_text(string tag)
         => Localizer.ReadRuleKeys(CultureInfo.GetCultureInfo(tag)).Should().BeEquivalentTo(NeutralKeys);
 
-    [Fact]
-    public void German_is_translated()
-        => Localizer.ReadRuleKeys(CultureInfo.GetCultureInfo("de")).Should().NotBeEmpty();
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void Every_translated_rule_text_keeps_the_placeholders_of_the_english_text(string tag)
+    {
+        CultureInfo culture = CultureInfo.GetCultureInfo(tag);
+
+        foreach (string key in NeutralKeys)
+        {
+            string english = Localizer.ReadRuleValue(key, CultureInfo.InvariantCulture)!;
+            string? translated = Localizer.ReadRuleValue(key, culture);
+
+            translated.Should().NotBeNullOrWhiteSpace($"'{key}' needs a text in {tag}");
+            TranslationTests.Placeholders(translated!).Should()
+                .BeEquivalentTo(TranslationTests.Placeholders(english), $"'{key}' in {tag} must use the same placeholders");
+        }
+    }
 
     [Fact]
     public void An_unknown_code_has_no_text()
@@ -79,16 +78,6 @@ public sealed class RuleTextTests
         localizer.FindRuleText("NOPE999").Should().BeNull();
         localizer.FindRuleText("").Should().BeNull();
         localizer.FindRuleText(null).Should().BeNull();
-    }
-
-    [Fact]
-    public void A_language_without_rule_texts_falls_back_to_english()
-    {
-        var english = new Localizer(CultureInfo.GetCultureInfo("en-US"));
-        var french = new Localizer(CultureInfo.GetCultureInfo("fr-FR"));
-        string code = CatalogueCodes[0];
-
-        french.FindRuleText(code).Should().Be(english.FindRuleText(code));
     }
 
     [Fact]

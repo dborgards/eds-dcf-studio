@@ -214,7 +214,7 @@ public sealed class DeviceInfoEditingTests : IDisposable
 
         harness.Localizer.SetLanguage("de");
 
-        field.ErrorText.Should().Be("Geben Sie eine ganze Zahl im Bereich 0 … 64 ein, ohne führende Nullen.");
+        field.ErrorText.Should().Be("Gib eine ganze Zahl im Bereich 0 … 64 ein, ohne führende Nullen.");
         Field(harness, "Granularity").Should().BeSameAs(field);
     }
 

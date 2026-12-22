@@ -109,6 +109,10 @@ public sealed class Localizer : ILocalizer
             : [.. set.Cast<System.Collections.DictionaryEntry>().Select(e => (string)e.Key).Order(StringComparer.Ordinal)];
     }
 
+    /// <summary>Returns the rule text of <paramref name="key"/> in <paramref name="culture"/> without falling back.</summary>
+    internal static string? ReadRuleValue(string key, CultureInfo culture)
+        => RuleResources.GetResourceSet(culture, createIfNotExists: true, tryParents: false)?.GetString(key);
+
     /// <summary>Returns the keys that have a value of their own in <paramref name="culture"/>.</summary>
     internal static IReadOnlyCollection<string> ReadKeys(CultureInfo culture)
     {

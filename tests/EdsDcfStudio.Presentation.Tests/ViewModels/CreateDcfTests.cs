@@ -113,7 +113,7 @@ public sealed class CreateDcfTests : IDisposable
         form.NodeIdError.Should().Be("Enter a node-ID from 1 to 127.");
 
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
-        form.NodeIdError.Should().Be("Geben Sie eine Node-ID von 1 bis 127 ein.");
+        form.NodeIdError.Should().Be("Gib eine Node-ID von 1 bis 127 ein.");
 
         form.NodeIdText = "0x7F";
         form.HasNodeIdError.Should().BeFalse("the message follows what is typed once it was shown");

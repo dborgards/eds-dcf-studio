@@ -74,7 +74,7 @@ public sealed class NewDeviceTests : IDisposable
         page.VendorNameError.Should().Be("Enter the vendor name. CiA 306 requires it in the file.");
 
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
-        page.VendorNameError.Should().Be("Geben Sie den Herstellernamen ein. CiA 306 verlangt ihn in der Datei.");
+        page.VendorNameError.Should().Be("Gib den Herstellernamen ein. CiA 306 verlangt ihn in der Datei.");
 
         page.VendorName = "Example Hydraulics";
         page.HasVendorNameError.Should().BeFalse();

@@ -112,9 +112,8 @@ likely to bring people to the application.
 - [x] Problems panel: group by severity, rule or object; filter; jump to the object and to the line
 - [x] Each finding explains itself: the rule it comes from and the clause of CiA 306 / 311 / 301
 - [x] What would fix a finding: plain title, explanation and advice for every rule of the catalogue,
-      kept in the studio ([ADR 0014](decisions/0014-plain-language-rule-texts.md)); English and German
-- [ ] Translate the rule texts into French, Spanish, Italian, Chinese, Korean and Japanese (English
-      is shown meanwhile)
+      kept in the studio ([ADR 0014](decisions/0014-plain-language-rule-texts.md)); in all eight
+      languages
 - [ ] Texts per cause instead of per rule code, and rule codes for the findings of the model validation
       that have none (waits for [dborgards/eds-dcf-net#762](https://github.com/dborgards/eds-dcf-net/issues/762))
 - [x] Profile checks for CiA 401, 402, 404, 406 and 408, as offered by EdsDcfNet's checker profiles
