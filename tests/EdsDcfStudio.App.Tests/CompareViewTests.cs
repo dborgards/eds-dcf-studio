@@ -57,6 +57,7 @@ public sealed class CompareViewTests : IDisposable
         view.IsEffectivelyVisible.Should().BeTrue();
         window.FindControl<Grid>("DocumentPanel")!.IsEffectivelyVisible.Should().BeFalse();
         window.FindControl<Button>("RailCompareButton")!.Classes.Should().Contain("active");
+        view.FindControl<Button>("ExportCompareButton")!.Command.Should().BeSameAs(viewModel.ExportCompareReportCommand);
         view.FindControl<ComboBox>("LeftBox")!.SelectedItem.Should().BeSameAs(viewModel.Compare.Left).And.NotBeNull();
         view.FindControl<ComboBox>("RightBox")!.SelectedItem.Should().BeSameAs(viewModel.Compare.Right).And.NotBeNull();
         string?[] texts = [.. view.FindControl<ListBox>("CompareRows")!.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text)];

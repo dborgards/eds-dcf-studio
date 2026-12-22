@@ -58,7 +58,7 @@ public sealed class MainMenuTests : IDisposable
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
         Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Add object…", "Add sub-object…", "Duplicate…", "Move…", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Convert…", "Export report…", "Export folder report…", "Close document");
+            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Convert…", "Export report…", "Export folder report…", "Export comparison report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Documents", "Folder validation", "Compare", "-", "Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
@@ -120,6 +120,7 @@ public sealed class MainMenuTests : IDisposable
         MainMenu menu = Build(viewModel, localizer);
 
         Item(Top(menu, "File"), "Export folder report…").Command.Should().BeSameAs(viewModel.ExportFolderReportCommand);
+        Item(Top(menu, "File"), "Export comparison report…").Command.Should().BeSameAs(viewModel.ExportCompareReportCommand);
         Item(Top(menu, "Go"), "Validate folder…").Command.Should().BeSameAs(viewModel.ValidateFolderCommand);
         Item(Top(menu, "File"), "Export folder report…").Command!.CanExecute(null).Should().BeFalse("there is no summary yet");
     }

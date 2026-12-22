@@ -1379,4 +1379,12 @@
     <value>ファイルを比較できません: {0}</value>
     <comment>{0} = the reason, in English.</comment>
   </data>
+  <data name="Palette_ExportCompareReport" xml:space="preserve">
+    <value>比較レポートをエクスポート…</value>
+    <comment>Menu and command palette: writes the comparison of two files to a report file.</comment>
+  </data>
+  <data name="Status_CompareReportFormatUnknown" xml:space="preserve">
+    <value>レポートを書き込みませんでした: {0} の拡張子は .html または .md にしてください</value>
+    <comment>{0} = file name.</comment>
+  </data>
 </root>

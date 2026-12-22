@@ -38,12 +38,7 @@ public static class HtmlReportWriter
         ArgumentNullException.ThrowIfNull(report);
 
         var html = new StringBuilder();
-        html.Append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n");
-        html.Append("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n");
-        html.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-        html.Append("<title>Validation report: ").Append(Encode(report.FileName)).Append("</title>\n");
-        html.Append("<style>\n").Append(Style.ReplaceLineEndings("\n")).Append("\n</style>\n</head>\n<body>\n");
-        html.Append("<h1>Validation report: ").Append(Encode(report.FileName)).Append("</h1>\n");
+        AppendStart(html, $"Validation report: {report.FileName}");
 
         html.Append("<dl>\n");
         Fact(html, "File", report.FilePath ?? report.FileName);
@@ -66,6 +61,17 @@ public static class HtmlReportWriter
         AppendFindingsTable(html, report.Findings);
         html.Append("</body>\n</html>\n");
         return html.ToString();
+    }
+
+    /// <summary>Appends everything up to and including the heading, which is also the page's title.</summary>
+    internal static void AppendStart(StringBuilder html, string title)
+    {
+        html.Append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n");
+        html.Append("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n");
+        html.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+        html.Append("<title>").Append(Encode(title)).Append("</title>\n");
+        html.Append("<style>\n").Append(Style.ReplaceLineEndings("\n")).Append("\n</style>\n</head>\n<body>\n");
+        html.Append("<h1>").Append(Encode(title)).Append("</h1>\n");
     }
 
     /// <summary>Appends the table of findings that both the single and the folder report use.</summary>

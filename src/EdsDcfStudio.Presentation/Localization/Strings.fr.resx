@@ -1379,4 +1379,12 @@
     <value>Les fichiers ne peuvent pas être comparés : {0}</value>
     <comment>{0} = the reason, in English.</comment>
   </data>
+  <data name="Palette_ExportCompareReport" xml:space="preserve">
+    <value>Exporter le rapport de comparaison…</value>
+    <comment>Menu and command palette: writes the comparison of two files to a report file.</comment>
+  </data>
+  <data name="Status_CompareReportFormatUnknown" xml:space="preserve">
+    <value>Rapport non écrit : {0} doit se terminer par .html ou .md</value>
+    <comment>{0} = file name.</comment>
+  </data>
 </root>
