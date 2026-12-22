@@ -168,9 +168,8 @@
               <TextBlock Name="OpenButtonText" Classes="caption" Text="{l:Tr Action_Open}" />
             </StackPanel>
           </Button>
-          <!-- A new document, or an opened EDS or DCF with changes, can be saved; the button appears with one. -->
-          <Button Name="SaveButton" Classes="command accent" Command="{Binding SaveCommand}"
-                  IsVisible="{Binding CanSave}">
+          <!-- Always there, so it has one place; the command enables it while there is something to save. -->
+          <Button Name="SaveButton" Classes="command accent" Command="{Binding SaveCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:StrokeIcon Data="{StaticResource Icon.Save}" />
               <TextBlock Text="{l:Tr Action_Save}" />
