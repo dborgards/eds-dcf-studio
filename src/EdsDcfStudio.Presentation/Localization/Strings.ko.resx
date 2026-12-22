@@ -1229,4 +1229,12 @@
     <value>노드 ID를 {0}(으)로 변경했습니다. 함께 변경된 설정값: {1}.</value>
     <comment>Status line after the node-ID of a DCF was changed, or the change was undone or redone. {0} = the node-ID now, {1} = number of configured values that were changed along with it because they were computed from $NODEID.</comment>
   </data>
+  <data name="Status_Moved" xml:space="preserve">
+    <value>{0}을(를) {1}(으)로 이동했습니다.</value>
+    <comment>Status line after an object or sub-object was moved, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, e.g. 0x6000 and 0x6100.</comment>
+  </data>
+  <data name="Status_MovedWithReferences" xml:space="preserve">
+    <value>{0}을(를) {1}(으)로 이동했습니다. 함께 갱신된 참조: {2}.</value>
+    <comment>Status line after an object or sub-object was moved and PDO mapping entries or object links followed, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, {2} = number of mapping entries and links that were changed with it.</comment>
+  </data>
 </root>

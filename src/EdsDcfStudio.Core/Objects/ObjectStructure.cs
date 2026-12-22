@@ -195,7 +195,8 @@ public static class ObjectStructure
     /// Moves the object at <paramref name="index"/> with everything it says to
     /// <paramref name="newIndex"/>: it leaves the dictionary, the lists and the sections of the file
     /// as <see cref="RemoveObject"/> does, and a copy is added as <see cref="AddObject"/> does.
-    /// References to the old index (PDO mappings, object links) are not changed.
+    /// PDO mapping entries and object links that name the old index follow, as part of the same
+    /// change; <see cref="StructureChange.ReferencesFollowed"/> counts them.
     /// </summary>
     /// <exception cref="InvalidOperationException">The object cannot be moved; see <see cref="CanMoveObject"/>.</exception>
     /// <exception cref="ArgumentException">The new index is taken, by an object or by sections of the file, or below 1000h.</exception>
@@ -216,6 +217,7 @@ public static class ObjectStructure
         CanOpenObject moved = ObjectCopy.To(document.ObjectDictionary.Objects[index], newIndex);
         StructureChange add = AddObject(document, moved);
         StructureChange remove = RemoveObject(document, index);
+        MoveReferences references = MoveReferences.OfObject(document, index, moved);
         return new StructureChange(
             newIndex,
             null,
@@ -223,12 +225,17 @@ public static class ObjectStructure
             {
                 remove.Apply();
                 add.Apply();
+                references.Apply();
             },
             () =>
             {
+                references.Revert();
                 add.Revert();
                 remove.Revert();
-            });
+            })
+        {
+            ReferencesFollowed = references.Count,
+        };
     }
 
     /// <summary>
@@ -243,7 +250,8 @@ public static class ObjectStructure
 
     /// <summary>
     /// Moves a sub-object to another, free sub-index of its object. <c>SubNumber</c> stays, as the
-    /// count does; sub-index 0 follows the highest sub-index.
+    /// count does; sub-index 0 follows the highest sub-index. PDO mapping entries that name the old
+    /// sub-index follow, as part of the same change.
     /// </summary>
     /// <exception cref="InvalidOperationException">The sub-object cannot be moved; see <see cref="CanMoveSubObject"/>.</exception>
     /// <exception cref="ArgumentException">The new sub-index is not in 01h … FEh or not free.</exception>
@@ -263,7 +271,7 @@ public static class ObjectStructure
 
         CanOpenSubObject original = target.SubObjects[subIndex];
         CanOpenSubObject moved = ObjectCopy.To(original, newSubIndex);
-        return SubObjectChange(
+        StructureChange move = SubObjectChange(
             target,
             newSubIndex,
             () =>
@@ -277,6 +285,23 @@ public static class ObjectStructure
                 target.SubObjects.Add(subIndex, original);
             },
             recount: false);
+        MoveReferences references = MoveReferences.OfSubObject(document, target, subIndex, moved);
+        return new StructureChange(
+            target.Index,
+            newSubIndex,
+            () =>
+            {
+                move.Apply();
+                references.Apply();
+            },
+            () =>
+            {
+                references.Revert();
+                move.Revert();
+            })
+        {
+            ReferencesFollowed = references.Count,
+        };
     }
 
     /// <summary>

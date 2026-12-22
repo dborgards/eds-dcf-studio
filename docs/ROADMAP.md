@@ -201,9 +201,17 @@ device type, object 1000h (`DeviceProfiles`).
       ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* adding,
       duplicating, moving or removing sub-objects of an object stored with `CompactSubObj`; moving an
       object for whose index the file has sections that EdsDcfNet keeps as text (other than plain
-      object links); comment lines inside a moved section are not carried to its new place; PDO
-      mappings and object links that name a moved index are not updated. 1000h, 1001h and 1018h
-      cannot be moved, on purpose
+      object links); comment lines inside a moved section are not carried to its new place.
+      1000h, 1001h and 1018h cannot be moved, on purpose. *Done as well:* PDO mapping entries
+      (1600h–17FFh, 1A00h–1BFFh) and object links that name a moved object or sub-object follow in
+      the same step ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* a
+      link that the file does not write as `0x` and four upper-case digits (`8192`, `0x200a`), and
+      the links of a section with a gap in its numbers or an entry EdsDcfNet cannot read, are not
+      updated, because `UpdateString` writes a changed link only in that spelling and cannot write
+      such a section at all; default values of a mapping parameter stored with `CompactSubObj`;
+      `$NODEID` expressions; other places that name an index (SRDO mappings 1381h–13C0h, MPDO
+      lists 1FA0h–1FFFh, `[DynamicChannels]` ranges, the sections of modules). The status line
+      counts what followed and says nothing about what did not
 - [ ] Change the object type and the data type of an object, and its remaining attributes
       (`ObjFlags`, denotation, …): sub-objects appear or go with the object type, and default
       value and limits must fit the new data type. *Done:* the data type of a VAR, of the elements

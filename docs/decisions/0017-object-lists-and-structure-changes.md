@@ -94,7 +94,7 @@ Undoing before the save leaves the file byte for byte as it was (`SaveRetypingTe
   behind or lost. `SaveStructureTests` notices when the library changes.
 - **What a move rewrites:** the sections appear in the library's spelling and order. Comment lines
   inside them are lost; a comment in front of a section header stays where it is.
-- **References are not changed:** PDO mappings and object links of other objects keep the old index.
+- **References** follow, see the addendum below.
 - **Moving a sub-object** replaces it with a copy at a free sub-index of the same object (01h to FEh,
   no unloaded section in the way). `SubNumber` stays as the file has it; sub-index 0's default value
   follows as above. **Duplicating** one puts a copy at the next free sub-index, as adding does.
@@ -113,3 +113,26 @@ common data type.
 Because a sub-index is hexadecimal here, `1018:12` is sub-index 18. The form therefore says what will
 be added before it is: its title names the object, and a line below the box gives the address and,
 from 0x0A up, the sub-index in decimal.
+
+## Addendum: references follow a move
+
+`Core.Objects.MoveReferences` is part of the `StructureChange` of a move, so one undo step takes back
+both. Removing and duplicating change no reference.
+
+- **PDO mapping entries:** sub-indices 01h–FEh of 1600h–17FFh and 1A00h–1BFFh, their default value
+  and, in a DCF, their configured value. Index or sub-index is replaced, the bit length stays, and the
+  number is written in the notation it had (`ValueNotation.WriteLike`). `$NODEID` expressions and
+  text that is no number are left alone.
+- **Compact mapping parameters:** configured values follow (`[xxxxValue]`). The default values are
+  the object's own; another one for an entry would make `UpdateString` add a section for it.
+- **Object links** follow a move of the whole object. The model (`ObjectLinks`) is what EdsDcfNet
+  writes; the raw section that it keeps of an EDS, but not of a DCF, is ignored for writing and only
+  kept in step. A changed link is always written as `0x` and four upper-case digits, so a link of
+  another object follows only if the text a save would write now has it in that spelling. A section
+  whose entries the model does not hold one by one (a gap, `6000h`, a comment after a value) is left
+  whole: `UpdateString` refuses to write it when a link of it changes. The moved object's own section
+  is written anew anyway.
+- The status line says how many mapping entries and links followed.
+
+Not followed, and not offered as a choice: what names an index elsewhere (SRDO mappings, MPDO lists,
+`[DynamicChannels]`, module sections, comments).

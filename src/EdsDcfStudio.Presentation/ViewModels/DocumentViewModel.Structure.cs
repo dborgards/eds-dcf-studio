@@ -293,9 +293,12 @@ public sealed partial class DocumentViewModel
         }
 
         string from = source.FullAddress;
-        Execute(
+        string target = ObjectDescriptions.Index(index);
+        ExecuteMove(
             ObjectStructure.MoveObject(Document, source.Index, index),
-            l => l.Format("Edit_MoveObject", from, ObjectDescriptions.Index(index)),
+            l => l.Format("Edit_MoveObject", from, target),
+            from,
+            target,
             new EntryAddress(index, null),
             Address(source));
     }
@@ -310,11 +313,28 @@ public sealed partial class DocumentViewModel
 
         string from = source.FullAddress;
         string target = SubAddress(source, to);
-        Execute(
+        ExecuteMove(
             ObjectStructure.MoveSubObject(Document, source.Model, sub, to),
             l => l.Format("Edit_MoveSubObject", from, target),
+            from,
+            target,
             new EntryAddress(source.Index, to),
             Address(source));
+    }
+
+    // A move says where to, and how many references followed; taken back, it says the way back.
+    private void ExecuteMove(
+        StructureChange change, Func<ILocalizer, string> description, string from, string to,
+        EntryAddress afterApply, EntryAddress? afterRevert)
+    {
+        int followed = change.ReferencesFollowed;
+        Execute(change, description, afterApply, afterRevert, kind =>
+        {
+            (string source, string target) = kind == EditKind.Undo ? (to, from) : (from, to);
+            return followed > 0
+                ? l => l.Format("Status_MovedWithReferences", source, target, followed)
+                : l => l.Format("Status_Moved", source, target);
+        });
     }
 
     private void DuplicateSubObject(ObjectEntryViewModel source, byte subIndex)
@@ -361,10 +381,13 @@ public sealed partial class DocumentViewModel
         }
     }
 
-    private void Execute(StructureChange change, Func<ILocalizer, string> description, EntryAddress? afterApply, EntryAddress? afterRevert)
+    private void Execute(
+        StructureChange change, Func<ILocalizer, string> description, EntryAddress? afterApply, EntryAddress? afterRevert,
+        Func<EditKind, Func<ILocalizer, string>>? report = null)
         => History.Execute(new EditCommand(description, change.Apply, change.Revert)
         {
             Structure = new StructureSelection(change.Index, afterApply, afterRevert),
+            Report = report,
         });
 
     private static EntryAddress? Address(ObjectEntryViewModel? entry)
@@ -410,6 +433,16 @@ public sealed partial class DocumentViewModel
         else
         {
             SelectedNode = null;
+        }
+    }
+
+    // After a change of the structure: a move rewrites mapping values of other objects, and any
+    // change may add, remove or rename what an entry maps.
+    private void ReloadMappingEntries()
+    {
+        foreach (ObjectEntryViewModel entry in _entries.Where(e => PdoMappingEntry.IsMappingParameter(e.Index)))
+        {
+            entry.Reload();
         }
     }
 
