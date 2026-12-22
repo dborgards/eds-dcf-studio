@@ -39,7 +39,7 @@
       </StackPanel>
 
       <!-- Identity -->
-      <Grid ColumnDefinitions="*,16,*" Width="640" HorizontalAlignment="Left">
+      <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto" RowSpacing="14" Width="640" HorizontalAlignment="Left">
         <StackPanel Spacing="6">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock Classes="label" Text="{l:Tr New_VendorName}" />
@@ -54,6 +54,10 @@
           <TextBlock Classes="label" Text="{l:Tr New_ProductName}" />
           <TextBox Name="ProductNameBox" Text="{Binding ProductName}" AutomationProperties.Name="{l:Tr New_ProductName}" />
           <TextBlock Name="ProductNameHint" Classes="label" TextWrapping="Wrap" Text="{Binding ProductNameHint}" />
+        </StackPanel>
+        <StackPanel Grid.Row="1" Spacing="6">
+          <TextBlock Classes="label" Text="{l:Tr Device_OrderCode}" />
+          <TextBox Name="OrderCodeBox" Text="{Binding OrderCode}" AutomationProperties.Name="{l:Tr Device_OrderCode}" />
         </StackPanel>
       </Grid>
 

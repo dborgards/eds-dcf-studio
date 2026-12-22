@@ -50,7 +50,11 @@ public static class DeviceTemplates
 /// <param name="ProductName">
 /// The product's name (<c>ProductName</c>); <see cref="DefaultProductName"/> when empty.
 /// </param>
-public sealed record NewDeviceOptions(string VendorName, string ProductName)
+/// <param name="OrderCode">
+/// The product's order code (<c>OrderCode</c>). Optional: left empty, the file has an empty entry,
+/// which validation warns about.
+/// </param>
+public sealed record NewDeviceOptions(string VendorName, string ProductName, string OrderCode = "")
 {
     /// <summary>What the file names a product that was given no name. File content, not translated.</summary>
     public const string DefaultProductName = "New device";
