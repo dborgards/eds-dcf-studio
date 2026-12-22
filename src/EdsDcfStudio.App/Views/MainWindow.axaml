@@ -19,6 +19,14 @@
     <Style Selector="TreeViewItem" x:DataType="vm:ObjectTreeNodeViewModel">
       <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
     </Style>
+    <!-- The objects of an area: thousands in a large file. Only the rows in sight are created. -->
+    <Style Selector="TreeView#ObjectTree > TreeViewItem">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <c:ObjectTreePanel />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
     <!-- The table takes the place of the tree and the device summary; the findings follow it. -->
     <Style Selector="Border.navigation">
       <Setter Property="Grid.ColumnSpan" Value="1" />
@@ -734,9 +742,9 @@
                         </ListBox.ItemTemplate>
                       </ListBox>
                     </DockPanel>
-                    <TreeView Name="ObjectTree" IsVisible="{Binding IsTreeView}"
-                              ItemsSource="{Binding Areas}"
-                              SelectedItem="{Binding SelectedNode}">
+                    <c:ObjectTreeView Name="ObjectTree" IsVisible="{Binding IsTreeView}"
+                                      ItemsSource="{Binding Areas}"
+                                      SelectedItem="{Binding SelectedNode}">
                       <TreeView.DataTemplates>
                         <TreeDataTemplate DataType="vm:ObjectAreaViewModel" ItemsSource="{Binding Children}">
                           <StackPanel Orientation="Horizontal" Spacing="10">
@@ -769,7 +777,7 @@
                           </StackPanel>
                         </TreeDataTemplate>
                       </TreeView.DataTemplates>
-                    </TreeView>
+                    </c:ObjectTreeView>
                     <Panel IsVisible="{Binding IsTreeView}">
                       <TextBlock Name="TreeEmpty" Classes="muted" Margin="18,16" TextWrapping="Wrap" VerticalAlignment="Top"
                                  IsVisible="{Binding IsTreeEmpty}" Text="{l:Tr Tree_Empty}" />

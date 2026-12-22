@@ -1,0 +1,50 @@
+# ADR 0030 — The tree creates only the rows in sight, and a file is shown before it is checked
+
+| | |
+| --- | --- |
+| Status | Accepted |
+| Date | 2026-12-22 |
+| Quality goals | Q1 Usability |
+| See also | [ADR 0006](0006-object-table-without-a-data-grid.md), [ADR 0007](0007-source-pane-as-a-line-list.md), [ADR 0018](0018-findings-follow-unsaved-changes.md) |
+
+## Context
+
+The budget is a file with 5 000 objects that is visible in under a second and scrolls smoothly
+(QS-8). Measured for the first time with a generated EDS of that size (14 000 entries with the
+sub-objects, 1.9 MB), it took 15.8 s from the open to the first picture. Three things took the time:
+
+- Avalonia's `TreeView` does not virtualize: it creates a row for every object of an expanded area.
+- Every entry had its ten editors for the details panel, although only a selected one shows them.
+- The whole file was validated before anything of it was shown.
+
+Avalonia's `VirtualizingStackPanel` inside the tree was tried. It estimates the length of the list
+from the average height of the rows it has. One expanded object with many sub-objects shifts all
+others, the arrow keys got stuck at the edge of the view, and a key took up to 0.8 s.
+
+## Decision
+
+1. The objects of an area are laid out by `ObjectTreePanel`, a virtualizing panel of our own. All
+   rows are equally high, and an expanded object is as high as itself and its sub-objects, so every
+   position is calculated and none is estimated. Rows exist for what is in sight and a few beyond
+   it. The row with the keyboard focus stays.
+2. `ObjectTreeView`, a `TreeView`, does what the original does by going through the rows: it brings
+   the selected entry into sight, creates the neighbour before an arrow key moves there, and applies
+   the keys that expand or collapse all to the objects rather than to their rows.
+3. The editors of an entry are created when its details are asked for.
+4. An opened file is shown first. Its first validation starts on another thread once the view has
+   drawn, and "Checking…" stands where the number of findings will be. Whatever validates the
+   document meanwhile (an edit, a changed setting, the report, the source pane) counts instead, and
+   the late result is dropped. All later validations stay as they were.
+
+## Consequences
+
+- The same file shows after 0.9 to 1.2 s as EDS or DCF and after 0.7 to 1.0 s as XDD or XDC, on a
+  cloud machine with four cores; the findings follow 0.1 to 1.1 s later. In the tree a scroll step
+  takes about 30 ms and an arrow key 20 to 30 ms.
+- Code that needs the row of an entry asks `ObjectTreeView.Reveal`; looking for the container of an
+  entry out of sight finds nothing.
+- The row height of the tree is fixed in units. A template that makes one row higher than the others
+  breaks the calculation.
+- Assistive technology sees the rows that exist, as with every virtualized list.
+- Not improved: a change of an EDS of this size takes over a second and saving it about three,
+  because the library makes and checks the whole text (`UpdateString`). That is for EdsDcfNet.

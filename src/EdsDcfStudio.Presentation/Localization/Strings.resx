@@ -210,6 +210,10 @@
     <value>Validation</value>
     <comment>Header of the validation pane.</comment>
   </data>
+  <data name="Issues_Checking" xml:space="preserve">
+    <value>Checking…</value>
+    <comment>In place of the number of findings, while a file that was just opened is being checked.</comment>
+  </data>
   <data name="Issues_None" xml:space="preserve">
     <value>No issues found.</value>
   </data>

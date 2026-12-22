@@ -211,8 +211,6 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         Index = source.Index;
         ObjectType = ObjectDescriptions.ObjectType(source.ObjectType);
         DataType = ObjectDescriptions.DataType(source.DataType);
-        Fields = CreateFields();
-        (ObjectTypeField, DataTypeField) = CreateChoiceFields();
         Reload();
         Relocalize();
 
@@ -230,8 +228,6 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         SubIndex = source.SubIndex;
         ObjectType = ObjectDescriptions.ObjectType(source.ObjectType);
         DataType = ObjectDescriptions.DataType(source.DataType);
-        Fields = CreateFields();
-        (ObjectTypeField, DataTypeField) = CreateChoiceFields();
         Reload();
         Relocalize();
     }
@@ -320,13 +316,31 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>The configured value in the other notation; see <see cref="DefaultValueOther"/>.</summary>
     public string? ValueOther => ValueField.Other;
 
-    private ObjectFieldViewModel[] Fields { get; }
+    // Made when first asked for, which is when the entry's details are shown: a file has thousands of
+    // entries, and all but a few are only ever listed.
+    private EntryEditors? _editors;
+
+    private EntryEditors Editable
+    {
+        get
+        {
+            if (_editors is null)
+            {
+                _editors = CreateEditors();
+                ReloadChoices(_editors);
+            }
+
+            return _editors;
+        }
+    }
+
+    private ObjectFieldViewModel[] Fields => Editable.Fields;
 
     /// <summary>The object type, as the details panel shows and changes it.</summary>
-    public ChoiceFieldViewModel ObjectTypeField { get; }
+    public ChoiceFieldViewModel ObjectTypeField => Editable.ObjectType;
 
     /// <summary>The data type, as the details panel shows and changes it; for an ARRAY the one of its elements.</summary>
-    public ChoiceFieldViewModel DataTypeField { get; }
+    public ChoiceFieldViewModel DataTypeField => Editable.DataType;
 
     /// <summary>The object type shows as a chip: it cannot be changed here.</summary>
     public bool ShowObjectTypeChip => !ObjectTypeField.CanEdit;
@@ -337,8 +351,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>Whether the object type or the data type can be changed.</summary>
     public bool ShowTypeEditors => ObjectTypeField.CanEdit || DataTypeField.CanEdit;
 
-    // Everything that can be open on this entry.
-    private IEnumerable<EditableFieldViewModel> Editors => [.. Fields, ObjectTypeField, DataTypeField];
+    // Everything that can be open on this entry; nothing while its details were never shown.
+    private IEnumerable<EditableFieldViewModel> Editors
+        => _editors is { } made ? [.. made.Fields, made.ObjectType, made.DataType] : [];
 
     /// <summary>The name, as the details panel shows and edits it.</summary>
     public ObjectFieldViewModel NameField => Fields[(int)ObjectField.Name];
@@ -563,8 +578,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     public bool HasOtherObjFlags => OtherObjFlagsText.Length > 0;
 
     /// <summary>"16 bit" for a data type of a fixed width; empty otherwise.</summary>
-    [ObservableProperty]
-    public partial string BitLengthText { get; private set; } = string.Empty;
+    public string BitLengthText => _limits is { } limits ? _context.Localizer.Format("Detail_BitLengthValue", limits.BitLength) : string.Empty;
 
     /// <summary><c>0 … 65535</c> for UNSIGNED16; empty when the data type has no integer range.</summary>
     public string ValueRangeText => _limits?.Range ?? string.Empty;
@@ -649,12 +663,22 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     internal bool CommitOtherEditing() => _context.CommitOtherEditing?.Invoke() != false;
 
-    private ObjectFieldViewModel[] CreateFields()
-        => [.. Enum.GetValues<ObjectField>().Select(f => new ObjectFieldViewModel(this, f, _context.Localizer))];
-
-    private (ChoiceFieldViewModel ObjectType, ChoiceFieldViewModel DataType) CreateChoiceFields()
-        => (new ChoiceFieldViewModel(this, (e, code) => _context.ChangeObjectType?.Invoke(e, (byte)code), _context.Localizer),
+    private EntryEditors CreateEditors()
+        => new(
+            [.. Enum.GetValues<ObjectField>().Select(f => new ObjectFieldViewModel(this, f, _context.Localizer))],
+            new ChoiceFieldViewModel(this, (e, code) => _context.ChangeObjectType?.Invoke(e, (byte)code), _context.Localizer),
             new ChoiceFieldViewModel(this, (e, code) => _context.ChangeDataType?.Invoke(e, code), _context.Localizer));
+
+    private void ReloadChoices(EntryEditors editors)
+    {
+        IReadOnlyList<byte> objectTypes = IsEditable ? _context.ObjectTypeChoices?.Invoke(this) ?? [] : [];
+        editors.ObjectType.Reload(ObjectType, objectTypes.Select(t => (ObjectDescriptions.ObjectType(t), (ushort)t)));
+        IReadOnlyList<ushort> dataTypes = IsEditable ? _context.DataTypeChoices?.Invoke(this) ?? [] : [];
+        string shown = dataTypes.Count > 0 ? ObjectDescriptions.DataType(ObjectRetyping.CurrentDataType(Model, SubIndex)) : DataType;
+        editors.DataType.Reload(shown, dataTypes.Select(t => (ObjectDescriptions.DataType(t), t)));
+    }
+
+    private sealed record EntryEditors(ObjectFieldViewModel[] Fields, ChoiceFieldViewModel ObjectType, ChoiceFieldViewModel DataType);
 
     // Reads every attribute from the model again: after a change, an undo or a redo.
     internal void Reload()
@@ -671,16 +695,13 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
             ? ValueLimits.Of(DataTypeIndex, LowLimit, HighLimit, _context.NodeId())
             : null;
 
-        IReadOnlyList<byte> objectTypes = IsEditable ? _context.ObjectTypeChoices?.Invoke(this) ?? [] : [];
-        ObjectTypeField.Reload(ObjectType, objectTypes.Select(t => (ObjectDescriptions.ObjectType(t), (ushort)t)));
-        IReadOnlyList<ushort> dataTypes = IsEditable ? _context.DataTypeChoices?.Invoke(this) ?? [] : [];
-        string shown = dataTypes.Count > 0 ? ObjectDescriptions.DataType(ObjectRetyping.CurrentDataType(Model, SubIndex)) : DataType;
-        DataTypeField.Reload(shown, dataTypes.Select(t => (ObjectDescriptions.DataType(t), t)));
-
-        // The fields exist from the first Reload on; the constructor creates them before it.
-        foreach (ObjectFieldViewModel field in Fields)
+        if (_editors is { } editors)
         {
-            field.Reload();
+            ReloadChoices(editors);
+            foreach (ObjectFieldViewModel field in editors.Fields)
+            {
+                field.Reload();
+            }
         }
 
         OnPropertyChanged(string.Empty);
@@ -935,7 +956,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
             field.Relocalize();
         }
 
-        BitLengthText = _limits is { } limits ? _context.Localizer.Format("Detail_BitLengthValue", limits.BitLength) : string.Empty;
+        OnPropertyChanged(nameof(BitLengthText));
         OnPropertyChanged(nameof(ConfiguredRangeText));
         OnPropertyChanged(nameof(ConfiguredAccessHint));
         RefreshMapping();

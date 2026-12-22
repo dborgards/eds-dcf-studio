@@ -52,6 +52,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     // The findings of the saved state, to tell which the unsaved changes brought.
     private (DeviceDocument Document, string Judgement, IReadOnlyList<DocumentFinding> Findings)? _saved;
 
+    // Set until the first validation of a document that was shown before it.
+    private bool _isUnchecked;
+
     // Why the changes cannot be written; kept so it follows a language change.
     private Func<ILocalizer, string> _saveNotice = _ => string.Empty;
 
@@ -77,13 +80,18 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <param name="clipboard">Copies text.</param>
     /// <param name="validationOptions">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
     /// <param name="rulesLoader">Finds and reads the project configuration (<c>edsdcf-check.json</c>); <see langword="null"/> means EdsDcfNet's own.</param>
+    /// <param name="checksLater">
+    /// <see langword="true"/> to leave the first validation to <see cref="CheckAsync"/>, so that a
+    /// large file can be shown before its findings are known.
+    /// </param>
     public DocumentViewModel(
         DeviceDocument document,
         IDeviceDocumentService documents,
         ILocalizer localizer,
         IClipboardService clipboard,
         SourceValidationOptions? validationOptions = null,
-        IProjectRulesLoader? rulesLoader = null)
+        IProjectRulesLoader? rulesLoader = null,
+        bool checksLater = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
@@ -158,7 +166,15 @@ public sealed partial class DocumentViewModel : ObservableObject
         SelectedGrouping = GroupingChoices[0];
         UpdateSortMarks();
         Refresh();
-        Validate();
+        if (checksLater)
+        {
+            _isUnchecked = true;
+            UpdateIssueSummary();
+        }
+        else
+        {
+            Validate();
+        }
     }
 
     /// <summary>Raised with what the status line should say about a change that was made, taken back or made again.</summary>
@@ -867,8 +883,58 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         ProjectRules rules = _rulesResolver.Resolve(Document.FilePath);
         DocumentCheck check = DocumentChecker.CheckText(Document, _documents, text, _validationOptions, rules, textIsCurrent: !_isTextStale);
+        Apply(check, isPreview: (Document.IsNew || modified) && !lostText && !_isTextStale);
+    }
+
+    /// <summary>
+    /// Makes the first validation of a document that was created without one, away from the UI
+    /// thread. The document can be used meanwhile: a validation made in between, by an edit or a
+    /// changed setting, counts instead. Does nothing when the document was validated already.
+    /// </summary>
+    public async Task CheckAsync()
+    {
+        // Only the text of a file can be checked as it is; for anything else it is made from the model first.
+        if (!_isUnchecked || History.IsModified || Document is not { IsNew: false, SourceText: { } text } document)
+        {
+            EnsureChecked();
+            return;
+        }
+
+        SourceValidationOptions options = _validationOptions;
+        ProjectRules rules = _rulesResolver.Resolve(document.FilePath);
+        DocumentCheck check;
+        try
+        {
+            check = await Task.Run(() => DocumentChecker.CheckText(document, _documents, text, options, rules));
+        }
+#pragma warning disable CA1031 // Whatever an edit made while the model was read caused: the validation that followed the edit counts.
+        catch (Exception) when (!_isUnchecked)
+#pragma warning restore CA1031
+        {
+            return;
+        }
+
+        if (_isUnchecked)
+        {
+            _lastText = text;
+            Apply(check, isPreview: false);
+        }
+    }
+
+    // For what needs the findings or the text now.
+    private void EnsureChecked()
+    {
+        if (_isUnchecked)
+        {
+            Validate();
+        }
+    }
+
+    private void Apply(DocumentCheck check, bool isPreview)
+    {
+        _isUnchecked = false;
         // The text of a document that lost its own is a reconstruction, not what a save would write: it cannot be saved.
-        _analysis = SourceAnalysis.From(check.Analysis, isPreview: (Document.IsNew || modified) && !lostText && !_isTextStale);
+        _analysis = SourceAnalysis.From(check.Analysis, isPreview);
         HashSet<DocumentFinding> introduced = new(IntroducedByChanges(check), ReferenceEqualityComparer.Instance);
         _projectRules = check.Rules;
         _effectiveOptions = check.Options;
@@ -1478,6 +1544,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         ShowPdos = false;
         ShowProfile = false;
+        EnsureChecked();
         if (Source is null)
         {
             Source = new SourceViewModel(Document, _documents, _localizer, _analysis) { ValidationOptions = _effectiveOptions, IsBehindEdits = _isTextStale };
@@ -1592,8 +1659,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         UpdateRowSummary();
 
         Areas.Clear();
-        HashSet<ObjectEntryViewModel> shown = [.. _objects
-            .Where(o => passing.Contains(o) || o.Children.OfType<ObjectEntryViewModel>().Any(passing.Contains))];
+        HashSet<ObjectEntryViewModel> shown = [.. passing.Select(e => e.Parent ?? e)];
         IEnumerable<IGrouping<ObjectArea, ObjectEntryViewModel>> groups = _objects
             .Where(shown.Contains)
             .GroupBy(e => e.Area)
@@ -1663,6 +1729,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(toolVersion);
 
+        EnsureChecked();
         return ValidationReport.Create(
             Document,
             _validationOptions,
@@ -1703,6 +1770,12 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     private void UpdateIssueSummary()
     {
+        if (_isUnchecked)
+        {
+            IssueSummary = _localizer["Issues_Checking"];
+            return;
+        }
+
         int errors = Issues.Count(i => i.IsError);
         int warnings = Issues.Count - errors;
         IssueSummary = Issues.Count == 0
