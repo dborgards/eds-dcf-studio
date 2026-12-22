@@ -27,7 +27,8 @@ public static class ObjectRetyping
     /// ARRAY and RECORD. A VAR needs a data type, which its element takes over, and a file without
     /// sub-object sections of its index that the library did not load. A RECORD becomes an ARRAY
     /// only when its elements have one data type, and an ARRAY or RECORD becomes a VAR only with
-    /// at most one sub-object besides sub-index 0.
+    /// at most one sub-object besides sub-index 0 and without a default value or limit of its own
+    /// (<see cref="ObjectAttributes.StatesUnwrittenValue"/>).
     /// </remarks>
     public static IReadOnlyList<byte> ObjectTypeChoices(DeviceDocument document, CanOpenObject target)
     {
@@ -40,6 +41,19 @@ public static class ObjectRetyping
 
         byte[] choices = [.. ObjectStructure.NewObjectTypes.Where(t => t == target.ObjectType || CanBecome(document, target, t))];
         return choices.Length > 1 ? choices : [];
+    }
+
+    /// <summary>
+    /// Whether an ARRAY or RECORD could become a VAR by its sub-objects and is not offered that
+    /// only because of a default value or limit of its own, which a save could not remove.
+    /// </summary>
+    public static bool IsVarWithheld(CanOpenObject target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return target.ObjectType is CanOpenObjectType.Array or CanOpenObjectType.Record
+            && !ObjectStructure.IsCompact(target)
+            && FitsInAVar(target)
+            && ObjectAttributes.StatesUnwrittenValue(target);
     }
 
     /// <summary>
@@ -142,11 +156,6 @@ public static class ObjectRetyping
                 changed.SubObjects[element] = Retyped(original, element, dataType);
             }
 
-            // Not every file states a data type at the ARRAY itself; one that does keeps it in step.
-            if (changed.DataType is not null)
-            {
-                changed.DataType = dataType;
-            }
         }
         else
         {
@@ -171,11 +180,14 @@ public static class ObjectRetyping
 
         if (objectType == CanOpenObjectType.Var)
         {
-            return !target.SubObjects.ContainsKey(StructureSubIndex) && target.SubObjects.Keys.Count(k => k != 0) <= 1;
+            return FitsInAVar(target) && !ObjectAttributes.StatesUnwrittenValue(target);
         }
 
         return objectType != CanOpenObjectType.Array || Elements(target).Select(e => e.Value.DataType).Distinct().Count() <= 1;
     }
+
+    private static bool FitsInAVar(CanOpenObject target)
+        => !target.SubObjects.ContainsKey(StructureSubIndex) && target.SubObjects.Keys.Count(k => k != 0) <= 1;
 
     // Whether a value of this place has a data type of its own to change.
     private static bool HasDataType(CanOpenObject target, byte? subIndex)
@@ -198,7 +210,10 @@ public static class ObjectRetyping
             return target.SubObjects.Count == 0;
         }
 
+        // UpdateString does not write the DataType of an ARRAY: a line the ARRAY has would keep
+        // the old type beside elements of the new one.
         return target.ObjectType == CanOpenObjectType.Array
+            && target.DataType is null
             && Elements(target).Any()
             && Elements(target).All(e => e.Value.ObjectType == CanOpenObjectType.Var);
     }

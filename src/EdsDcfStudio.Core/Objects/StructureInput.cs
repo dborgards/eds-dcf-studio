@@ -22,6 +22,13 @@ public enum IndexProblem
 
     /// <summary>The file has sections of this index that no object list names; an object there would overwrite them.</summary>
     UsedByFile,
+
+    /// <summary>
+    /// The file, as last read or saved, has an object here with a default value or limit of its
+    /// own that a save could not remove (<see cref="ObjectAttributes.StatesUnwrittenValue"/>);
+    /// it was removed or moved away since.
+    /// </summary>
+    KeepsValues,
 }
 
 /// <summary>Why a typed sub-index was not accepted for a sub-object.</summary>
@@ -91,8 +98,13 @@ public static class StructureInput
             return (IndexProblem.Exists, 0);
         }
 
-        return ObjectStructure.SectionsOf(document).Keys.Any(s => ObjectStructure.BelongsTo(s, index))
-            ? (IndexProblem.UsedByFile, (ushort)0)
+        if (ObjectStructure.SectionsOf(document).Keys.Any(s => ObjectStructure.BelongsTo(s, index)))
+        {
+            return (IndexProblem.UsedByFile, 0);
+        }
+
+        return ObjectInFile(document, index) is { } written && ObjectAttributes.StatesUnwrittenValue(written)
+            ? (IndexProblem.KeepsValues, (ushort)0)
             : (IndexProblem.None, index);
     }
 
@@ -176,6 +188,23 @@ public static class StructureInput
     {
         ValueInputResult result = ValueInput.Check(input, null);
         return result is { IsValid: true, Value: null } ? new ValueInputResult(ValueInputProblem.Required, null) : result;
+    }
+
+    // The object the text of an opened EDS or DCF has at the index, whatever the model has there now.
+    private static CanOpenObject? ObjectInFile(DeviceDocument document, ushort index)
+    {
+        if (document.SourceText is not { } text)
+        {
+            return null;
+        }
+
+        EdsDcfNet.Models.ObjectDictionary? written = document.Format switch
+        {
+            DeviceDescriptionFormat.Eds => CanOpenFile.Eds.ReadString(text).ObjectDictionary,
+            DeviceDescriptionFormat.Dcf => CanOpenFile.Dcf.ReadString(text).ObjectDictionary,
+            _ => null,
+        };
+        return written?.Objects.GetValueOrDefault(index);
     }
 
     // The digits of a hexadecimal number as typed, without 0x; null when it is none.

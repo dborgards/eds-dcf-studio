@@ -1329,6 +1329,8 @@
                         <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Detail_ObjectType}" />
                         <views:ChoiceFieldView Name="ObjectTypeField" Grid.Column="1" DataContext="{Binding ObjectTypeField}" />
                       </Grid>
+                      <TextBlock Name="VarWithheldNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_VarWithheld}"
+                                 IsVisible="{Binding ShowVarWithheld}" />
                       <Grid ColumnDefinitions="130,*" IsVisible="{Binding DataTypeField.CanEdit}">
                         <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Detail_DataType}" />
                         <views:ChoiceFieldView Name="DataTypeField" Grid.Column="1" DataContext="{Binding DataTypeField}" />

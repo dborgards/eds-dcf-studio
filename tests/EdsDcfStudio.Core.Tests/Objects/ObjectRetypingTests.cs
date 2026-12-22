@@ -321,12 +321,11 @@ public sealed class ObjectRetypingTests
         DeviceDocument document = await Open();
         CanOpenObject array = Add(
             document, CanOpenObjectType.Array, Sub(1, CanOpenDataType.Unsigned16, "1000"), Sub(5, CanOpenDataType.Unsigned16, "7"));
-        array.DataType = CanOpenDataType.Unsigned16;
         RevertRestores(document, ObjectRetyping.ChangeDataType(document, 0x2100, null, CanOpenDataType.Unsigned8));
 
         CanOpenObject changed = Object(document, 0x2100);
 
-        changed.DataType.Should().Be(CanOpenDataType.Unsigned8);
+        changed.DataType.Should().BeNull();
         changed.SubObjects[0].Should().BeSameAs(array.SubObjects[0]);
         changed.SubObjects[1].DataType.Should().Be(CanOpenDataType.Unsigned8);
         changed.SubObjects[1].DefaultValue.Should().BeNull();

@@ -131,6 +131,9 @@
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} 位</value>
   </data>
+  <data name="Detail_VarWithheld" xml:space="preserve">
+    <value>未提供 VAR：该对象自身带有 DefaultValue、LowLimit 或 HighLimit，保存时无法删除。</value>
+  </data>
   <data name="Detail_Findings" xml:space="preserve">
     <value>发现项</value>
   </data>
@@ -969,6 +972,9 @@
   </data>
   <data name="Form_Error_IndexInFile" xml:space="preserve">
     <value>文件中有该索引的节，但任何对象列表都未列出它们。在此添加对象会覆盖这些节。</value>
+  </data>
+  <data name="Form_Error_IndexKeepsValues" xml:space="preserve">
+    <value>文件中该索引处的对象带有保存时无法删除的默认值或限值。请先在不含该对象的情况下保存，之后即可使用此索引。</value>
   </data>
   <data name="Form_Move" xml:space="preserve">
     <value>移动 {0}</value>
