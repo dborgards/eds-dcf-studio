@@ -85,6 +85,15 @@ public sealed class PdoReportTests
     }
 
     [Fact]
+    public void A_number_of_entries_that_is_not_defined_is_not_a_missing_one()
+    {
+        ElectronicDataSheet sheet = Drive();
+        sheet.ObjectDictionary.Objects[0x1600].SubObjects[0].DefaultValue = "65";
+
+        Render(sheet, ReportFormat.Markdown).Should().Contain("| – | invalid number of entries |");
+    }
+
+    [Fact]
     public void There_are_no_formats_for_machines()
         => FluentActions.Invoking(() => Render(Drive(), ReportFormat.Json)).Should().Throw<ArgumentOutOfRangeException>();
 }

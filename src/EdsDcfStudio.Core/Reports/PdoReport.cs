@@ -124,6 +124,7 @@ public sealed class PdoReport(DeviceDocument document, bool hasUnsavedChanges, s
         PdoMappingState.Mapped => string.Create(CultureInfo.InvariantCulture, $"{pdo.UsedBits} of {Pdo.FrameBits} bits"),
         PdoMappingState.Off => "nothing",
         PdoMappingState.Multiplexed => "multiplexed (MPDO)",
+        PdoMappingState.Invalid => "invalid number of entries",
         _ => "not stated",
     };
 
