@@ -9,17 +9,15 @@
 [![Sponsor](https://img.shields.io/github/sponsors/dborgards?label=sponsor&logo=githubsponsors&color=c2317a)](https://github.com/sponsors/dborgards)
 
 A modern, cross-platform desktop application for **CANopen device descriptions** — EDS and DCF
-(CiA 306), XDD and XDC (CiA 311). Open a file, see what is in it, find what is wrong with it — or
-start a new device from a device profile. Editing, comparing and PDO mapping are built and come with
-the next release ([roadmap](docs/ROADMAP.md)).
+(CiA 306), XDD and XDC (CiA 311). Open a file, see what is in it, find what is wrong with it, change
+it, compare it with another, map its PDOs — or start a new device from a device profile
+([roadmap](docs/ROADMAP.md)).
 
 Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 [Avalonia](https://avaloniaui.net/) for the UI. Runs on Windows, Linux and macOS. MIT licensed.
 
-> **Status: version 1.0.0 is released** as a viewer and validator: opening all four formats, the
-> object dictionary as tree and table, validation, reports, and new devices from a profile. The
-> editor, the comparison and the PDO view are on `main`, not released yet. See [Get it](#get-it) for
-> downloads.
+> **Status: version 1.1.0 is released.** It adds the editor, the comparison and the PDO view to the
+> viewer and validator of 1.0.0. See [Get it](#get-it) for downloads.
 
 ![The welcome page](docs/design/screenshots/welcome-light.png)
 
@@ -27,7 +25,7 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 | --- | --- |
 | ![A new device from the CiA 408 profile](docs/design/screenshots/document-light.png) | ![A DCF in the dark theme, in German](docs/design/screenshots/document-dark-de.png) |
 
-## What version 1.0.0 does
+## What it does
 
 - **Opens EDS, DCF, XDD and XDC** — by file dialog, drag and drop, or as a command-line argument.
 - **Creates a new device from a device specification** — a generic CiA 301 device, or a CiA 401
@@ -53,7 +51,7 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
   bundle and Linux, “Open with” everywhere ([how to register them](docs/release-process.md#file-associations)).
 - **Stays on your machine** — no network access, no telemetry, no account.
 
-## On `main`, ahead of the next release
+## New in version 1.1.0
 
 - **Editing** an opened EDS, DCF, XDD or XDC, with undo, saved losslessly — only what was edited
   changes ([milestone M3](docs/ROADMAP.md#m3--editor)): values, and adding, duplicating, moving and
@@ -110,7 +108,7 @@ the configuration file. The application does not read this format itself: it use
 
 ## Compare as a git difftool
 
-*On `main`, not in 1.0.0.* `EdsDcfStudio --diff LEFT RIGHT` starts the application as a comparison
+*Since 1.1.0.* `EdsDcfStudio --diff LEFT RIGHT` starts the application as a comparison
 of two files. To see what a commit changed in a device description, object by object, register it
 once:
 
