@@ -1651,6 +1651,12 @@
   <data name="Edit_MoveMapping" xml:space="preserve">
     <value>{1}에서 {0} 이동</value>
   </data>
+  <data name="Palette_ExportDictionary" xml:space="preserve">
+    <value>오브젝트 딕셔너리 내보내기…</value>
+  </data>
+  <data name="Status_DictionaryFormatUnknown" xml:space="preserve">
+    <value>보고서를 작성하지 않았습니다: {0}의 확장자는 .html, .md 또는 .csv여야 합니다</value>
+  </data>
   <data name="Palette_ExportPdoTable" xml:space="preserve">
     <value>PDO 표 내보내기…</value>
   </data>

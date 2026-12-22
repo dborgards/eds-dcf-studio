@@ -59,7 +59,7 @@ public sealed class MainMenuTests : IDisposable
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
         Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Add object…", "Add sub-object…", "Duplicate…", "Move…", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "New from this device…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Convert…", "Export report…", "Export PDO table…", "Export folder report…", "Export comparison report…", "Close document");
+            .Should().Equal("New…", "New from this device…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export folder report…", "Export comparison report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Documents", "Folder validation", "Compare", "-", "Tree", "Table", "-", "Source", "PDOs", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)

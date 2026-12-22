@@ -173,6 +173,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
@@ -203,6 +204,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
@@ -1185,6 +1187,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ValidateCommand.NotifyCanExecuteChanged();
         ExportReportCommand.NotifyCanExecuteChanged();
         ExportPdoTableCommand.NotifyCanExecuteChanged();
+        ExportDictionaryCommand.NotifyCanExecuteChanged();
         RaiseStructureStateChanged();
     }
 
@@ -1264,6 +1267,31 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 PdoReportFormats.All,
                 "Status_CompareReportFormatUnknown",
                 format => (PdoReportFormats.Render(report, format), report.Pdos.Count));
+        }
+    }
+
+    /// <summary>
+    /// Writes the object dictionary of the document in front for a documentation, in HTML, Markdown
+    /// or CSV as the chosen file's extension says. All objects are in it, whatever the search and
+    /// the filter show.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
+    private async Task ExportDictionaryAsync()
+    {
+        if (ActiveDocument is not { } active)
+        {
+            return;
+        }
+
+        // Made before the dialog opens, like the PDO table.
+        DictionaryReport report = new(active.Document, active.HasUnsavedChanges, ValidationReport.DefaultToolName, _about.Version, _time.GetUtcNow());
+        if (await _filePicker.PickReportLocationAsync(Path.GetFileNameWithoutExtension(active.Title) + "-object-dictionary", DictionaryReportFormats.All) is { } path)
+        {
+            await WriteReportAsync(
+                path,
+                DictionaryReportFormats.All,
+                "Status_DictionaryFormatUnknown",
+                format => (DictionaryReportFormats.Render(report, format), report.ObjectCount));
         }
     }
 
@@ -1687,6 +1715,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
             new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),
             new(l => l[showingPdos ? "Palette_HidePdos" : "Palette_ShowPdos"], () => document!.ShowPdos = !document.ShowPdos, () => document is not null),
+            new(l => l["Palette_ExportDictionary"], () => ExportDictionaryCommand.Execute(null), () => document is not null && ExportDictionaryCommand.CanExecute(null)),
             new(l => l["Palette_ExportPdoTable"], () => ExportPdoTableCommand.Execute(null), () => document is not null && ExportPdoTableCommand.CanExecute(null)),
             new(l => l["Filter_Clear"], () => document!.Filter.ClearCommand.Execute(null), () => document?.Filter.ClearCommand.CanExecute(null) == true),
             new(l => l["Copy_Index"], () => entry!.CopyIndexCommand.Execute(null), () => entry is not null),

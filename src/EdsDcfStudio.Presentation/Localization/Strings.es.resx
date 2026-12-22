@@ -1651,6 +1651,12 @@
   <data name="Edit_MoveMapping" xml:space="preserve">
     <value>Mover {0} en {1}</value>
   </data>
+  <data name="Palette_ExportDictionary" xml:space="preserve">
+    <value>Exportar el diccionario de objetos…</value>
+  </data>
+  <data name="Status_DictionaryFormatUnknown" xml:space="preserve">
+    <value>Informe no escrito: {0} debe terminar en .html, .md o .csv</value>
+  </data>
   <data name="Palette_ExportPdoTable" xml:space="preserve">
     <value>Exportar la tabla de PDO…</value>
   </data>

@@ -1651,6 +1651,12 @@
   <data name="Edit_MoveMapping" xml:space="preserve">
     <value>{1} 内で {0} を移動</value>
   </data>
+  <data name="Palette_ExportDictionary" xml:space="preserve">
+    <value>オブジェクトディクショナリをエクスポート…</value>
+  </data>
+  <data name="Status_DictionaryFormatUnknown" xml:space="preserve">
+    <value>レポートを書き込みませんでした: {0} の拡張子は .html、.md または .csv にしてください</value>
+  </data>
   <data name="Palette_ExportPdoTable" xml:space="preserve">
     <value>PDO 表をエクスポート…</value>
   </data>
