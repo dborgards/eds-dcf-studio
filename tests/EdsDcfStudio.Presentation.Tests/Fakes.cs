@@ -249,6 +249,9 @@ internal sealed class ScriptedDocuments : IDeviceDocumentService
     /// <summary>Runs after a file was read, before the caller hears of it; may wait.</summary>
     public Func<string, Task>? AfterRead { get; set; }
 
+    /// <summary>Runs before the model is validated, on the thread that validates; may block.</summary>
+    public Action? BeforeValidation { get; set; }
+
     public async Task<DeviceDocument> OpenAsync(string filePath, CancellationToken cancellationToken = default)
     {
         DeviceDocument opened = await _inner.OpenAsync(filePath, cancellationToken);
@@ -286,6 +289,7 @@ internal sealed class ScriptedDocuments : IDeviceDocumentService
     public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document)
     {
         Validations++;
+        BeforeValidation?.Invoke();
         return _inner.Validate(document);
     }
 

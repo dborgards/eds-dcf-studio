@@ -128,6 +128,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public CommandPaletteViewModel Palette { get; }
 
     /// <summary>
+    /// Completes when the view has shown what changed; set by the view. An opened file is checked
+    /// after that, because the check would compete with the drawing for the processor.
+    /// </summary>
+    public Func<Task>? ViewUpdated { get; set; }
+
+    /// <summary>
     /// Raised when the search box should take the focus (Ctrl/⌘ F). The view moves the focus; the
     /// view model has no controls.
     /// </summary>
@@ -848,12 +854,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 return true;
             }
 
-            Show(document);
+            // The file is shown before its findings are known; a large one takes a while to check.
+            DocumentViewModel opened = Show(document, checksLater: true);
             if (!restoring)
             {
                 Remember(fullPath);
             }
 
+            await (ViewUpdated?.Invoke() ?? Task.CompletedTask);
+            await opened.CheckAsync();
             return true;
         }
         catch (DeviceDocumentException) when (IsBeingWritten(fullPath) || _writesEnded != writesEnded)
@@ -1618,9 +1627,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SetStatus(l => l.Format("Status_Created", document.FileName, source ?? l[$"Template_{template.Template.Id}_Title"]));
     }
 
-    private void Show(DeviceDocument document)
+    private DocumentViewModel Show(DeviceDocument document, bool checksLater = false)
     {
-        var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions, _rulesLoader) { ValidationSettings = Settings };
+        var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions, _rulesLoader, checksLater) { ValidationSettings = Settings };
         opened.RevealRequested += (_, entry) => RevealRequested?.Invoke(this, entry);
         opened.Reported += (_, report) => SetStatus(report);
         opened.SourceRevealRequested += (sender, line) => SourceRevealRequested?.Invoke(sender, line);
@@ -1642,6 +1651,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         };
         Documents.Add(opened);
         Activate(opened);
+        return opened;
     }
 
     private void Activate(DocumentViewModel document)

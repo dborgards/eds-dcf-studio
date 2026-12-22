@@ -85,6 +85,7 @@ public sealed partial class MainWindow : Window
         base.OnDataContextChanged(e);
 
         Observe(ViewModel);
+        ViewModel?.ViewUpdated = async () => await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
         RegisterKeyBindings();
     }
 
@@ -259,7 +260,7 @@ public sealed partial class MainWindow : Window
         {
             if (document.SelectedEntry is { } entry)
             {
-                Control? row = document.IsTableView ? ObjectRows.ContainerFromItem(entry) : ObjectTree.TreeContainerFromItem(entry);
+                Control? row = document.IsTableView ? ObjectRows.ContainerFromItem(entry) : ObjectTree.Reveal(entry);
                 row?.Focus();
             }
         }, DispatcherPriority.Background);
@@ -758,7 +759,7 @@ public sealed partial class MainWindow : Window
             }
             else
             {
-                ObjectTree.TreeContainerFromItem(entry)?.BringIntoView();
+                ObjectTree.Reveal(entry);
             }
         }, DispatcherPriority.Loaded);
 
