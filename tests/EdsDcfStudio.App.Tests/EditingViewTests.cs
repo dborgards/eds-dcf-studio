@@ -333,7 +333,7 @@ public sealed class EditingViewTests : IDisposable
     public async Task The_name_the_access_type_and_the_pdo_mapping_are_edited_in_the_same_panel()
     {
         (MainWindow window, _, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
-        window.FindControl<StackPanel>("FlagEditors")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<WrapPanel>("FlagEditors")!.IsEffectivelyVisible.Should().BeTrue();
         window.FindControl<Border>("AccessChip")!.IsEffectivelyVisible.Should().BeFalse("the choice box takes its place");
 
         FieldView name = Field(window, "NameField");
@@ -384,7 +384,7 @@ public sealed class EditingViewTests : IDisposable
 
         window.FindControl<TextBlock>("ReadOnlyNote")!.IsEffectivelyVisible.Should().BeTrue();
         window.FindControl<TextBlock>("ReadOnlyNote")!.Text.Should().Be("XDD and XDC files cannot be saved in place yet, so they are shown read-only.");
-        window.FindControl<StackPanel>("FlagEditors")!.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<WrapPanel>("FlagEditors")!.IsEffectivelyVisible.Should().BeFalse();
         window.GetVisualDescendants().OfType<Button>().Where(b => b.Name == "EditButton").Should().OnlyContain(b => !b.IsEffectivelyVisible);
 
         Press(window, Key.F2);

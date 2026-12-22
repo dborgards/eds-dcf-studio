@@ -117,7 +117,8 @@ accessibility pass in M7.
 Line icons on a 24 × 24 grid with round caps and a 2-unit stroke, drawn in the surrounding text
 colour (`StrokeIcon`). Outlines come from [Lucide](https://lucide.dev). Icons accompany a text
 label on commands; icon-only buttons are reserved for the three global controls at the top right
-— theme, language, About — and always have a tooltip and an accessible name.
+— theme, language, About — and for places where a small window has no room for the label (see
+"Small windows"), and always have a tooltip and an accessible name.
 
 ### Shape and space
 
@@ -134,6 +135,18 @@ and Redo are two icon buttons beside Validate while a document is in front; thei
 change ("Undo: Change DefaultValue of 0x1017"). It stays across both views of the activity rail; what needs a
 document — Save, Validate, the search box — is not shown while the folder validation is in front,
 as it is not shown without a document.
+
+**Small windows.** The window can be as small as 900 × 560, and nothing in it overlaps or breaks a
+word apart there. The command bar gives up the name beside the mark first (below about 1120 px),
+then the captions of New, Open and Validate (below about 990 px; Save keeps its caption); the
+search box takes what is left. These two widths are container queries, chosen with the bundled
+typeface in all languages. The tree and the inspector keep the width the user gave them while there
+is room; otherwise the inspector gives way first (down to 280 px), then the tree (down to 220 px),
+and both return when the window grows. The problems panel takes less height in a low window; its
+heading, summary and chips wrap, and its toolbar puts the text box and the grouping on a second
+(if need be a third) row. In a narrow panel a finding's message stands below its code and location,
+and in narrow overview cards a value stands below its label. Headings that can be long — product
+and vendor name, tab titles — are one line with an ellipsis and the full text in a tooltip.
 
 **Activity rail.** A narrow vertical strip (48 px) at the left edge of the window, between the
 command bar and the status bar, with one icon button per view, top-aligned: Documents (stacked
@@ -200,7 +213,9 @@ on an object the file lacks shows only in the problems panel.
 **Object table.** The alternative to the tree, chosen with a two-part switch above the object
 dictionary. One row per object and sub-object, with the attributes as columns; it takes the place
 of the tree and the device summary, the inspector stays. A column header sorts by that column and
-turns the order round on the second click; an arrow marks the sorted column. Tree and table show
+turns the order round on the second click; an arrow marks the sorted column. The columns have
+minimum widths; where the pane is narrower than their sum, the table scrolls sideways, header and
+rows together. Tree and table show
 the same entries and share the selection, so switching never loses the place. The mark of an entry
 with findings sits at the end of the name cell; the table has no column for it and does not sort by it.
 
