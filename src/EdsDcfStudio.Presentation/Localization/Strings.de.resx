@@ -1576,6 +1576,36 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>Auch in {0}</value>
   </data>
+  <data name="Pdo_Map" xml:space="preserve">
+    <value>{0} mappen</value>
+  </data>
+  <data name="Pdo_MapNoRoom" xml:space="preserve">
+    <value>{0} braucht mehr Bits, als frei sind</value>
+  </data>
+  <data name="Pdo_MapNoEntry" xml:space="preserve">
+    <value>Für {0} ist kein Eintrag des Mappings mehr frei</value>
+  </data>
+  <data name="Pdo_MapFixed" xml:space="preserve">
+    <value>Das Gerät lässt dieses Mapping nicht ändern</value>
+  </data>
+  <data name="Pdo_Unmap" xml:space="preserve">
+    <value>Aus dem PDO entfernen</value>
+  </data>
+  <data name="Pdo_MoveUp" xml:space="preserve">
+    <value>Weiter nach vorn</value>
+  </data>
+  <data name="Pdo_MoveDown" xml:space="preserve">
+    <value>Weiter nach hinten</value>
+  </data>
+  <data name="Edit_MapObject" xml:space="preserve">
+    <value>{0} in {1} mappen</value>
+  </data>
+  <data name="Edit_UnmapObject" xml:space="preserve">
+    <value>{0} aus {1} entfernen</value>
+  </data>
+  <data name="Edit_MoveMapping" xml:space="preserve">
+    <value>{0} in {1} verschieben</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>Die Datei enthält keinen Mapping-Parameter {0} für dieses PDO.</value>
   </data>

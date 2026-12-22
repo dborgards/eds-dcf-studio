@@ -1576,6 +1576,36 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>{0}에도 있음</value>
   </data>
+  <data name="Pdo_Map" xml:space="preserve">
+    <value>{0} 매핑</value>
+  </data>
+  <data name="Pdo_MapNoRoom" xml:space="preserve">
+    <value>{0}에 필요한 비트가 남은 비트보다 많습니다</value>
+  </data>
+  <data name="Pdo_MapNoEntry" xml:space="preserve">
+    <value>{0}에 사용할 수 있는 매핑 항목이 없습니다</value>
+  </data>
+  <data name="Pdo_MapFixed" xml:space="preserve">
+    <value>장치가 이 매핑의 변경을 허용하지 않습니다</value>
+  </data>
+  <data name="Pdo_Unmap" xml:space="preserve">
+    <value>PDO에서 제거</value>
+  </data>
+  <data name="Pdo_MoveUp" xml:space="preserve">
+    <value>앞으로 이동</value>
+  </data>
+  <data name="Pdo_MoveDown" xml:space="preserve">
+    <value>뒤로 이동</value>
+  </data>
+  <data name="Edit_MapObject" xml:space="preserve">
+    <value>{0}을(를) {1}에 매핑</value>
+  </data>
+  <data name="Edit_UnmapObject" xml:space="preserve">
+    <value>{1}에서 {0} 제거</value>
+  </data>
+  <data name="Edit_MoveMapping" xml:space="preserve">
+    <value>{1}에서 {0} 이동</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>이 PDO의 매핑 파라미터 {0}이(가) 파일에 없습니다.</value>
   </data>

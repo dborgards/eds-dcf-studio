@@ -305,6 +305,16 @@ finding itself is in the problems panel. An object that several PDOs of one dire
 else, in muted text, because drives do that on purpose; twice in the same PDO is in the warning
 colour. Neither is a finding: CiA 301 does not forbid it.
 
+An object is mapped by dragging it from the tree or table onto a PDO; dropped on an entry, it goes
+before that one. Only an object that some PDO can take starts a drag, and only the PDOs that can take
+it light up. The same works without dragging: the object that is selected has a button on every PDO
+that can take it. Where only room or a free entry is missing, a line says so instead; a PDO of the
+other direction says nothing. The selected entry has three buttons: towards the start, towards the
+end, out of the PDO. The entries always follow one another, and every change is one step of the
+history. In an EDS the default values change, in a DCF the configured ones. No sub-object is added to
+a mapping parameter for it, since how many entries there are is a property of the device, and a
+mapping that a DCF finds read-only stays as it is.
+
 **Search.** The box in the command bar narrows tree and table to the entries whose name or index
 contains what was typed. It reads an address as the command palette does (`1018`, `0x1018`,
 `1018h`, `0x1018:01`, `1018:1`), so what "Copy as" puts on the clipboard can be pasted back: an

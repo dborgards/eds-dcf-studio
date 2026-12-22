@@ -1,7 +1,6 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
@@ -14,23 +13,15 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 /// </summary>
 public sealed partial class PdoMapViewModel : ObservableObject
 {
-    private readonly Func<DeviceDocument> _document;
-    private readonly Func<ushort, byte, string?> _nameOf;
-    private readonly Func<ushort, byte?, bool> _goTo;
-    private readonly Func<ushort, byte?, ObjectEntryViewModel?> _objectAt;
+    private readonly IPdoHost _host;
     private readonly ILocalizer _localizer;
     private (ushort Index, byte? SubIndex)? _selected;
 
-    /// <param name="document">The document as it is now.</param>
-    /// <param name="nameOf">The name of an object or sub-object of the document; <see langword="null"/> when it has none.</param>
-    /// <param name="goTo">Selects an object or sub-object in the document.</param>
-    /// <param name="objectAt">The object or sub-object in the tree, which knows its findings.</param>
+    /// <param name="host">The document that is shown.</param>
     /// <param name="localizer">Renders the texts.</param>
-    internal PdoMapViewModel(
-        Func<DeviceDocument> document, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo,
-        Func<ushort, byte?, ObjectEntryViewModel?> objectAt, ILocalizer localizer)
+    internal PdoMapViewModel(IPdoHost host, ILocalizer localizer)
     {
-        (_document, _nameOf, _goTo, _objectAt, _localizer) = (document, nameOf, goTo, objectAt, localizer);
+        (_host, _localizer) = (host, localizer);
         Reload();
     }
 
@@ -45,7 +36,7 @@ public sealed partial class PdoMapViewModel : ObservableObject
     /// <summary>Reads the document again: it was changed or saved, or the language is another.</summary>
     internal void Reload()
     {
-        IReadOnlyList<Pdo> pdos = PdoReader.Read(_document());
+        IReadOnlyList<Pdo> pdos = PdoReader.Read(_host.Document);
         var repeats = PdoRepeats.Find(pdos);
         Groups =
         [
@@ -53,7 +44,7 @@ public sealed partial class PdoMapViewModel : ObservableObject
                 .GroupBy(p => p.Direction)
                 .Select(g => new PdoGroupViewModel(
                     _localizer[g.Key == PdoDirection.Receive ? "Pdo_Receive" : "Pdo_Transmit"],
-                    [.. g.Select(p => new PdoViewModel(p, repeats, _nameOf, _goTo, _localizer))])),
+                    [.. g.Select(p => new PdoViewModel(p, repeats, _host, _localizer))])),
         ];
         LinkObjects();
         MarkSelected();
@@ -64,14 +55,18 @@ public sealed partial class PdoMapViewModel : ObservableObject
     {
         foreach (PdoViewModel pdo in Groups.SelectMany(g => g.Pdos))
         {
-            pdo.Communication = _objectAt(pdo.CommunicationIndex, null);
-            pdo.Mapping = _objectAt(pdo.MappingIndex, null);
+            pdo.Communication = _host.ObjectAt(pdo.CommunicationIndex, null);
+            pdo.Mapping = _host.ObjectAt(pdo.MappingIndex, null);
             foreach (PdoEntryViewModel entry in pdo.Entries)
             {
-                entry.Object = _objectAt(pdo.MappingIndex, entry.SubIndex);
+                entry.Object = _host.ObjectAt(pdo.MappingIndex, entry.SubIndex);
             }
         }
     }
+
+    /// <summary>Whether one of the PDOs can take <paramref name="entry"/>.</summary>
+    /// <param name="entry">An object or sub-object of the same document.</param>
+    public bool Accepts(ObjectEntryViewModel entry) => Groups.SelectMany(g => g.Pdos).Any(p => p.Accepts(entry));
 
     /// <summary>Marks the entry that is selected in the document.</summary>
     internal void Select(ushort? index, byte? subIndex)
@@ -88,6 +83,8 @@ public sealed partial class PdoMapViewModel : ObservableObject
             {
                 entry.IsSelected = _selected == (pdo.MappingIndex, entry.SubIndex);
             }
+
+            pdo.Offer(_selected);
         }
     }
 }
@@ -144,14 +141,17 @@ public sealed record PdoByteViewModel(int StartBit, string Text) : IBitRange
 public sealed partial class PdoViewModel : ObservableObject
 {
     private readonly Pdo _pdo;
-    private readonly Func<ushort, byte?, bool> _goTo;
+    private readonly IPdoHost _host;
     private readonly ILocalizer _localizer;
+    private (ushort Index, byte SubIndex)? _offered;
 
     internal PdoViewModel(
-        Pdo pdo, IReadOnlyDictionary<(ushort MappingIndex, byte SubIndex), PdoRepeat> repeats, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo, ILocalizer localizer)
+        Pdo pdo, IReadOnlyDictionary<(ushort MappingIndex, byte SubIndex), PdoRepeat> repeats, IPdoHost host, ILocalizer localizer)
     {
-        (_pdo, _goTo, _localizer) = (pdo, goTo, localizer);
-        Entries = [.. pdo.Entries.Where(e => e.IsActive || e.Target is not null).Select(e => new PdoEntryViewModel(pdo.MappingIndex, e, repeats.GetValueOrDefault((pdo.MappingIndex, e.SubIndex)), nameOf, goTo, localizer))];
+        (_pdo, _host, _localizer) = (pdo, host, localizer);
+        CanChange = host.CanEdit && PdoMapping.WhyFixed(host.Document, pdo) == PdoMappingRefusal.None;
+        int active = pdo.Entries.Count(e => e.IsActive);
+        Entries = [.. pdo.Entries.Where(e => e.IsActive || e.Target is not null).Select(e => new PdoEntryViewModel(this, e, repeats.GetValueOrDefault((pdo.MappingIndex, e.SubIndex)), CanChange ? active : 0, host, localizer))];
         Facts = [.. ReadFacts()];
         Blocks = [.. ReadBlocks()];
         Note = StateNote();
@@ -227,11 +227,136 @@ public sealed partial class PdoViewModel : ObservableObject
 
     /// <summary>Selects the communication parameter in the document.</summary>
     [RelayCommand]
-    private void GoToCommunication() => _goTo(_pdo.CommunicationIndex, null);
+    private void GoToCommunication() => _host.GoTo(_pdo.CommunicationIndex, null);
 
     /// <summary>Selects the mapping parameter in the document.</summary>
     [RelayCommand]
-    private void GoToMapping() => _goTo(_pdo.MappingIndex, null);
+    private void GoToMapping() => _host.GoTo(_pdo.MappingIndex, null);
+
+    /// <summary>Whether the mapping can be changed here.</summary>
+    public bool CanChange { get; }
+
+    /// <summary>The object that can be mapped into this PDO, <c>Map 0x6060:00</c>; empty when none is offered.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOffer))]
+    [NotifyCanExecuteChangedFor(nameof(MapOfferedCommand))]
+    public partial string OfferText { get; private set; } = string.Empty;
+
+    /// <summary>Whether the object selected in the document can be mapped into this PDO.</summary>
+    public bool HasOffer => OfferText.Length > 0;
+
+    /// <summary>Why the selected object, which would suit the PDO, cannot be mapped into it; empty when there is nothing to say.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOfferNote))]
+    public partial string OfferNote { get; private set; } = string.Empty;
+
+    /// <summary><see langword="true"/> when <see cref="OfferNote"/> has something to say.</summary>
+    public bool HasOfferNote => OfferNote.Length > 0;
+
+    /// <summary>Whether an object that can be mapped here is being dragged over the PDO.</summary>
+    [ObservableProperty]
+    public partial bool IsDropTarget { get; set; }
+
+    // The selected object is tried on every PDO, so that nobody has to look up what suits it. One
+    // that cannot be mapped at all, or goes the other way, is not mentioned.
+    internal void Offer((ushort Index, byte? SubIndex)? selected)
+    {
+        _offered = null;
+        (string text, string note) = (string.Empty, string.Empty);
+        if (_host.CanEdit && selected is { } s && SubIndexToMap(s.Index, s.SubIndex) is { } subIndex)
+        {
+            string address = PdoEntryViewModel.AddressOf(s.Index, subIndex);
+            switch (PdoMapping.WhyNot(_host.Document, _pdo, s.Index, subIndex))
+            {
+                case PdoMappingRefusal.None:
+                    _offered = (s.Index, subIndex);
+                    text = _localizer.Format("Pdo_Map", address);
+                    break;
+                case PdoMappingRefusal.NoRoom:
+                    note = _localizer.Format("Pdo_MapNoRoom", address);
+                    break;
+                case PdoMappingRefusal.NoEntryLeft:
+                    note = _localizer.Format("Pdo_MapNoEntry", address);
+                    break;
+                case PdoMappingRefusal.Fixed when PdoMapping.IsMappable(_host.Document, s.Index, subIndex):
+                    note = _localizer["Pdo_MapFixed"];
+                    break;
+            }
+        }
+
+        (OfferText, OfferNote) = (text, note);
+    }
+
+    /// <summary>Whether <paramref name="entry"/> can be mapped into this PDO.</summary>
+    /// <param name="entry">An object or sub-object of the same document.</param>
+    public bool Accepts(ObjectEntryViewModel? entry)
+        => entry is not null && _host.CanEdit && ReferenceEquals(_host.ObjectAt(entry.Index, entry.SubIndex), entry)
+            && SubIndexToMap(entry.Index, entry.SubIndex) is { } subIndex
+            && PdoMapping.WhyNot(_host.Document, _pdo, entry.Index, subIndex) == PdoMappingRefusal.None;
+
+    // An object without sub-objects is mapped as its sub-index 0. One with sub-objects is not mapped
+    // itself, and must not stand for its first one.
+    private byte? SubIndexToMap(ushort index, byte? subIndex)
+        => subIndex ?? (_host.Document.ObjectDictionary.Objects.GetValueOrDefault(index) is { SubObjects.Count: 0 } ? (byte)0 : null);
+
+    /// <summary>Maps an object into this PDO; does nothing when it cannot be mapped.</summary>
+    /// <param name="entry">The object or sub-object.</param>
+    /// <param name="before">The entry it goes before; <see langword="null"/> puts it at the end.</param>
+    public void Map(ObjectEntryViewModel entry, PdoEntryViewModel? before = null)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        if (Accepts(entry))
+        {
+            Map(entry.Index, entry.SubIndex ?? 0, before is { IsActive: true } ? before.SubIndex : null);
+        }
+    }
+
+    /// <summary>Maps the object selected in the document.</summary>
+    [RelayCommand(CanExecute = nameof(HasOffer))]
+    private void MapOffered()
+    {
+        if (_offered is { } offered)
+        {
+            Map(offered.Index, offered.SubIndex, null);
+        }
+    }
+
+    private void Map(ushort index, byte subIndex, byte? before)
+    {
+        string address = PdoEntryViewModel.AddressOf(index, subIndex);
+        _host.Change(
+            () => Current() is { } pdo && PdoMapping.WhyNot(_host.Document, pdo, index, subIndex) == PdoMappingRefusal.None
+                ? PdoMapping.Add(_host.Document, pdo, index, subIndex, before)
+                : null,
+            l => l.Format("Edit_MapObject", address, Title));
+    }
+
+    internal void Remove(PdoEntryViewModel entry)
+        => _host.Change(
+            () => Changeable(entry) is { } pdo ? PdoMapping.Remove(_host.Document, pdo, entry.SubIndex) : null,
+            l => l.Format("Edit_UnmapObject", entry.Address, Title));
+
+    internal void Move(PdoEntryViewModel entry, int by)
+    {
+        PdoMappingChange? change = _host.Change(
+            () => Changeable(entry) is { } pdo ? PdoMapping.Move(_host.Document, pdo, entry.SubIndex, (byte)(entry.SubIndex + by)) : null,
+            l => l.Format("Edit_MoveMapping", entry.Address, Title));
+        if (change is not null)
+        {
+            // The selection goes with the object.
+            _host.GoTo(change.MappingIndex, change.SubIndex);
+        }
+    }
+
+    // Text that was still being typed may have changed the mapping just now.
+    private Pdo? Current() => PdoReader.Read(_host.Document).FirstOrDefault(p => p.MappingIndex == _pdo.MappingIndex);
+
+    private Pdo? Changeable(PdoEntryViewModel entry)
+        => Current() is { } pdo
+            && PdoMapping.WhyFixed(_host.Document, pdo) == PdoMappingRefusal.None
+            && pdo.Entries.Any(e => e.IsActive && e.SubIndex == entry.SubIndex)
+                ? pdo
+                : null;
 
     private IEnumerable<PdoFactViewModel> ReadFacts()
     {
@@ -310,13 +435,22 @@ public sealed partial class PdoViewModel : ObservableObject
 /// <summary>One entry of a PDO mapping, as a row below the frame and as a block in it.</summary>
 public sealed partial class PdoEntryViewModel : ObservableObject
 {
-    private readonly ushort _mappingIndex;
-    private readonly Func<ushort, byte?, bool> _goTo;
+    private readonly PdoViewModel _pdo;
+    private readonly IPdoHost _host;
+    private readonly bool _canMoveUp;
+    private readonly bool _canMoveDown;
 
-    internal PdoEntryViewModel(
-        ushort mappingIndex, PdoEntry entry, PdoRepeat? repeat, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo, ILocalizer localizer)
+    /// <param name="pdo">The PDO.</param>
+    /// <param name="entry">The entry.</param>
+    /// <param name="repeat">Where else its object is mapped.</param>
+    /// <param name="last">The last entry that can be changed; 0 when none can.</param>
+    /// <param name="host">The document.</param>
+    /// <param name="localizer">Renders the texts.</param>
+    internal PdoEntryViewModel(PdoViewModel pdo, PdoEntry entry, PdoRepeat? repeat, int last, IPdoHost host, ILocalizer localizer)
     {
-        (_mappingIndex, _goTo) = (mappingIndex, goTo);
+        (_pdo, _host) = (pdo, host);
+        CanChange = entry.IsActive && last > 0;
+        (_canMoveUp, _canMoveDown) = (CanChange && entry.SubIndex > 1, CanChange && entry.SubIndex < last);
         SubIndex = entry.SubIndex;
         StartBit = entry.StartBit;
         BitLength = entry.BitLength;
@@ -337,12 +471,12 @@ public sealed partial class PdoEntryViewModel : ObservableObject
         };
         if (entry.Target is { } target)
         {
-            Address = string.Create(CultureInfo.InvariantCulture, $"{ObjectDescriptions.Index(target.Index)}:{target.SubIndex:X2}");
+            Address = AddressOf(target.Index, target.SubIndex);
             AreaName = ObjectAreas.Of(target.Index).ToString();
-            IsMissing = !target.IsDummy && nameOf(target.Index, target.SubIndex) is null;
+            IsMissing = !target.IsDummy && host.NameOf(target.Index, target.SubIndex) is null;
             Name = target.IsDummy
                 ? localizer.Format("Pdo_Gap", ObjectDescriptions.DataType(target.Index))
-                : nameOf(target.Index, target.SubIndex) ?? localizer["Detail_MappingMissing"];
+                : host.NameOf(target.Index, target.SubIndex) ?? localizer["Detail_MappingMissing"];
         }
         else
         {
@@ -353,6 +487,9 @@ public sealed partial class PdoEntryViewModel : ObservableObject
     }
 
     internal byte SubIndex { get; }
+
+    internal static string AddressOf(ushort index, byte subIndex)
+        => string.Create(CultureInfo.InvariantCulture, $"{ObjectDescriptions.Index(index)}:{subIndex:X2}");
 
     /// <summary>The number of the entry in the mapping parameter.</summary>
     public string Number => SubIndex.ToString("X2", CultureInfo.InvariantCulture);
@@ -396,9 +533,32 @@ public sealed partial class PdoEntryViewModel : ObservableObject
 
     /// <summary>Whether the entry is the one selected in the document.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowActions))]
     public partial bool IsSelected { get; internal set; }
+
+    /// <summary>Whether the entry can be moved or taken out here.</summary>
+    public bool CanChange { get; }
+
+    /// <summary>Whether the buttons that change the entry are shown: beside the selected one only.</summary>
+    public bool ShowActions => IsSelected && CanChange;
+
+    private bool CanMoveUp() => _canMoveUp;
+
+    private bool CanMoveDown() => _canMoveDown;
+
+    /// <summary>Moves the entry one place towards the start of the frame.</summary>
+    [RelayCommand(CanExecute = nameof(CanMoveUp))]
+    private void MoveUp() => _pdo.Move(this, -1);
+
+    /// <summary>Moves the entry one place towards the end of the frame.</summary>
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
+    private void MoveDown() => _pdo.Move(this, 1);
+
+    /// <summary>Takes the entry out of the PDO.</summary>
+    [RelayCommand(CanExecute = nameof(CanChange))]
+    private void Remove() => _pdo.Remove(this);
 
     /// <summary>Selects the entry of the mapping parameter in the document.</summary>
     [RelayCommand]
-    private void GoTo() => _goTo(_mappingIndex, SubIndex);
+    private void GoTo() => _host.GoTo(_pdo.MappingIndex, SubIndex);
 }

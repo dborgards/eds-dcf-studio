@@ -25,6 +25,8 @@ public sealed partial class MainWindow : Window
 
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
+        ObjectDrag.Attach(ObjectTree, () => ViewModel?.ActiveDocument);
+        ObjectDrag.Attach(ObjectRows, () => ViewModel?.ActiveDocument);
 
         ObjectTree.AddHandler(KeyDownEvent, OnObjectKeyDown);
         ObjectRows.AddHandler(KeyDownEvent, OnObjectKeyDown);

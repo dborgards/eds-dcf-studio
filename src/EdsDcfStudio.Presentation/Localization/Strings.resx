@@ -1881,6 +1881,46 @@
     <value>Also in {0}</value>
     <comment>PDO view, below an entry: {0} = the other PDOs that map the same object, e.g. "RPDO 2, RPDO 3".</comment>
   </data>
+  <data name="Pdo_Map" xml:space="preserve">
+    <value>Map {0}</value>
+    <comment>PDO view, button on a PDO: maps the selected object into it, as in PDO mapping. {0} = address of the object, 0x6060:00.</comment>
+  </data>
+  <data name="Pdo_MapNoRoom" xml:space="preserve">
+    <value>{0} needs more bits than are free</value>
+    <comment>PDO view, instead of the button. {0} = address of the object.</comment>
+  </data>
+  <data name="Pdo_MapNoEntry" xml:space="preserve">
+    <value>No entry of the mapping is left for {0}</value>
+    <comment>PDO view, instead of the button: all sub-indices of the mapping parameter are in use. {0} = address of the object.</comment>
+  </data>
+  <data name="Pdo_MapFixed" xml:space="preserve">
+    <value>The device does not let this mapping be changed</value>
+    <comment>PDO view of a DCF, instead of the button: the mapping parameter is read-only.</comment>
+  </data>
+  <data name="Pdo_Unmap" xml:space="preserve">
+    <value>Remove from the PDO</value>
+    <comment>PDO view, tooltip of the button that takes an entry out.</comment>
+  </data>
+  <data name="Pdo_MoveUp" xml:space="preserve">
+    <value>Move towards the start</value>
+    <comment>PDO view, tooltip: the entry changes places with the one before it.</comment>
+  </data>
+  <data name="Pdo_MoveDown" xml:space="preserve">
+    <value>Move towards the end</value>
+    <comment>PDO view, tooltip: the entry changes places with the one behind it.</comment>
+  </data>
+  <data name="Edit_MapObject" xml:space="preserve">
+    <value>Map {0} into {1}</value>
+    <comment>Undo step. {0} = address of the object, {1} = the PDO, RPDO 1.</comment>
+  </data>
+  <data name="Edit_UnmapObject" xml:space="preserve">
+    <value>Remove {0} from {1}</value>
+    <comment>Undo step. {0} = address of the object, {1} = the PDO, RPDO 1.</comment>
+  </data>
+  <data name="Edit_MoveMapping" xml:space="preserve">
+    <value>Move {0} in {1}</value>
+    <comment>Undo step: another place in the same PDO. {0} = address of the object, {1} = the PDO, RPDO 1.</comment>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>The file has no mapping parameter {0} for this PDO.</value>
   </data>

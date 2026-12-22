@@ -48,6 +48,10 @@
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
+    <Style Selector="Button.entryaction">
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="MinWidth" Value="0" />
+    </Style>
     <Style Selector="Button.entry.selected">
       <Setter Property="Background" Value="{DynamicResource StudioAccentSoftBrush}" />
     </Style>
@@ -70,6 +74,35 @@
         <Setter Property="Grid.Row" Value="2" />
       </Style>
     </ContainerQuery>
+    <!-- Beside the table the pane can be as narrow as 220: every pixel goes to the entries. -->
+    <Style Selector="StackPanel.pdos">
+      <Setter Property="Margin" Value="24,20" />
+    </Style>
+    <Style Selector="TextBlock.target">
+      <Setter Property="MinWidth" Value="98" />
+    </Style>
+    <Style Selector="StackPanel.actions">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <ContainerQuery Name="pdos" Query="max-width:320">
+      <Style Selector="StackPanel.actions">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+      </Style>
+      <Style Selector="StackPanel.pdos">
+        <Setter Property="Margin" Value="8,12" />
+      </Style>
+      <Style Selector="Border.pdo">
+        <Setter Property="Padding" Value="10" />
+      </Style>
+      <Style Selector="Button.entry">
+        <Setter Property="Padding" Value="0,3" />
+      </Style>
+      <Style Selector="TextBlock.target">
+        <Setter Property="MinWidth" Value="0" />
+      </Style>
+    </ContainerQuery>
     <Style Selector="TextBlock.missing">
       <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
     </Style>
@@ -79,6 +112,10 @@
     </Style>
     <Style Selector="TextBlock.twice">
       <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
+    </Style>
+    <Style Selector="Border.pdo.droptarget">
+      <Setter Property="BorderBrush" Value="{DynamicResource StudioAccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource StudioAccentSoftBrush}" />
     </Style>
     <Style Selector="Button.index">
       <Setter Property="Padding" Value="4,1" />
@@ -90,8 +127,8 @@
     </Style>
   </UserControl.Styles>
 
-  <ScrollViewer Name="PdoScroll">
-    <StackPanel Margin="24,20" Spacing="10" MaxWidth="980" HorizontalAlignment="Stretch">
+  <ScrollViewer Name="PdoScroll" Container.Name="pdos" Container.Sizing="Width">
+    <StackPanel Classes="pdos" Spacing="10" MaxWidth="980" HorizontalAlignment="Stretch">
       <TextBlock Name="PdoEmpty" Classes="muted" TextWrapping="Wrap" Text="{l:Tr Pdo_Empty}" IsVisible="{Binding IsEmpty}" />
       <ItemsControl Name="PdoGroups" ItemsSource="{Binding Groups}">
         <ItemsControl.ItemTemplate>
@@ -104,7 +141,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:PdoViewModel">
-                    <Border Classes="card pdo" Container.Name="pdo" Container.Sizing="Width">
+                    <Border Classes="card pdo" Classes.droptarget="{Binding IsDropTarget}" DragDrop.AllowDrop="True" Container.Name="pdo" Container.Sizing="Width">
                       <StackPanel Spacing="10">
                         <WrapPanel ItemSpacing="8" LineSpacing="4">
                           <TextBlock FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" Text="{Binding Title}" />
@@ -200,23 +237,49 @@
                         <ItemsControl Classes="entries" ItemsSource="{Binding Entries}" IsVisible="{Binding Entries.Count}">
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:PdoEntryViewModel">
-                              <Button Classes="entry" Classes.selected="{Binding IsSelected}" Command="{Binding GoToCommand}">
-                                <Grid ColumnDefinitions="24,12,Auto,*,Auto,14" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6">
-                                  <TextBlock Classes="label mono" VerticalAlignment="Center" Text="{Binding Number}" />
-                                  <Border Grid.Column="1" Classes="area" Tag="{Binding AreaName}" HorizontalAlignment="Left" />
-                                  <TextBlock Grid.Column="2" Classes="mono" MinWidth="98" VerticalAlignment="Center" Text="{Binding Address}" />
-                                  <TextBlock Classes="name" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Name}"
-                                             ToolTip.Tip="{Binding Name}" Classes.missing="{Binding IsMissing}" />
-                                  <TextBlock Classes="label place" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Bits}" />
-                                  <ContentControl Grid.Column="5" Classes="findings" Focusable="False" Content="{Binding Object}"
-                                                  ContentTemplate="{StaticResource Findings}" />
-                                  <TextBlock Grid.Column="2" Grid.Row="3" Grid.ColumnSpan="3" Classes="label repeat" TextWrapping="Wrap"
-                                             Text="{Binding Repeat}" IsVisible="{Binding HasRepeat}" Classes.twice="{Binding IsTwice}" />
-                                </Grid>
-                              </Button>
+                              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <Button Classes="entry" Classes.selected="{Binding IsSelected}" Command="{Binding GoToCommand}">
+                                  <Grid ColumnDefinitions="24,12,Auto,*,Auto,14" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                                    <TextBlock Classes="label mono" VerticalAlignment="Center" Text="{Binding Number}" />
+                                    <Border Grid.Column="1" Classes="area" Tag="{Binding AreaName}" HorizontalAlignment="Left" />
+                                    <TextBlock Grid.Column="2" Classes="mono target" VerticalAlignment="Center" Text="{Binding Address}" />
+                                    <TextBlock Classes="name" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Name}"
+                                               ToolTip.Tip="{Binding Name}" Classes.missing="{Binding IsMissing}" />
+                                    <TextBlock Classes="label place" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Bits}" />
+                                    <ContentControl Grid.Column="5" Classes="findings" Focusable="False" Content="{Binding Object}"
+                                                    ContentTemplate="{StaticResource Findings}" />
+                                    <TextBlock Grid.Column="2" Grid.Row="3" Grid.ColumnSpan="3" Classes="label repeat" TextWrapping="Wrap"
+                                               Text="{Binding Repeat}" IsVisible="{Binding HasRepeat}" Classes.twice="{Binding IsTwice}" />
+                                  </Grid>
+                                </Button>
+                                <!-- What can be done with the selected entry. -->
+                                <StackPanel Classes="actions" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0" IsVisible="{Binding ShowActions}">
+                                  <Button Classes="tool entryaction" Command="{Binding MoveUpCommand}" ToolTip.Tip="{l:Tr Pdo_MoveUp}"
+                                          AutomationProperties.Name="{l:Tr Pdo_MoveUp}">
+                                    <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.ChevronUp}" />
+                                  </Button>
+                                  <Button Classes="tool entryaction" Command="{Binding MoveDownCommand}" ToolTip.Tip="{l:Tr Pdo_MoveDown}"
+                                          AutomationProperties.Name="{l:Tr Pdo_MoveDown}">
+                                    <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.ChevronDown}" />
+                                  </Button>
+                                  <Button Classes="tool entryaction" Command="{Binding RemoveCommand}" ToolTip.Tip="{l:Tr Pdo_Unmap}"
+                                          AutomationProperties.Name="{l:Tr Pdo_Unmap}">
+                                    <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Close}" />
+                                  </Button>
+                                </StackPanel>
+                              </Grid>
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
+
+                        <!-- The object selected in the tree or table, where this PDO can take it. -->
+                        <Button Classes="map" HorizontalAlignment="Left" Command="{Binding MapOfferedCommand}" IsVisible="{Binding HasOffer}">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Add}" />
+                            <TextBlock Text="{Binding OfferText}" />
+                          </StackPanel>
+                        </Button>
+                        <TextBlock Classes="label offernote" TextWrapping="Wrap" Text="{Binding OfferNote}" IsVisible="{Binding HasOfferNote}" />
                       </StackPanel>
                     </Border>
                   </DataTemplate>
