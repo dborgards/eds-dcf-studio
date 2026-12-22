@@ -1257,6 +1257,10 @@
     <value>{0} 個のオブジェクトの ObjFlags を設定</value>
     <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. ObjFlags is a protocol term.</comment>
   </data>
+  <data name="Selection_PdoAppliesTo" xml:space="preserve">
+    <value>PDO マッピングは選択した {1} 行のうち {0} 行に適用されます。DOMAIN、DEFSTRUCT、およびサブオブジェクトのない ARRAY や RECORD では変更できません。</value>
+    <comment>{0} = number of selected rows that can take the change of the PDO mapping, {1} = number of selected rows. DOMAIN, DEFSTRUCT, ARRAY, RECORD are protocol terms.</comment>
+  </data>
   <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
     <value>ObjFlags は選択した {1} 行のうち {0} 行に適用されます。CompactSubObj で格納されたオブジェクトのサブオブジェクトは、それぞれの値のままです。</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>

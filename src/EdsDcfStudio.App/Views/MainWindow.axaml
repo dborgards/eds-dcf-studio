@@ -1235,10 +1235,13 @@
                       </StackPanel>
                       <!-- Shows the mixed state but is never clicked into it: the command says what a click does. -->
                       <CheckBox Name="SelectionPdoChoice" VerticalAlignment="Bottom" Content="{l:Tr Detail_PdoMapping}"
-                                IsChecked="{Binding PdoMapping, Mode=OneWay}" Command="{Binding TogglePdoMappingCommand}" />
+                                IsChecked="{Binding PdoMapping, Mode=OneWay}" Command="{Binding TogglePdoMappingCommand}"
+                                IsEnabled="{Binding CanChangePdoMapping}" />
                     </StackPanel>
                     <TextBlock Name="SelectionApplies" Classes="label" TextWrapping="Wrap" Text="{Binding AppliesText}"
                                IsVisible="{Binding HasAppliesText}" />
+                    <TextBlock Name="SelectionPdoApplies" Classes="label" TextWrapping="Wrap" Text="{Binding PdoAppliesText}"
+                               IsVisible="{Binding HasPdoAppliesText}" />
                     <StackPanel Name="SelectionObjFlagEditors" Spacing="4" IsVisible="{Binding IsEditable}" IsEnabled="{Binding CanChangeObjFlags}">
                       <TextBlock Classes="label mono" Text="{x:Static objects:ObjectDescriptions.ObjFlagsKeyword}" />
                       <CheckBox Name="SelectionRefuseWriteChoice" IsChecked="{Binding RefusesWriteOnDownload, Mode=OneWay}"
@@ -1323,7 +1326,8 @@
                         <ComboBox Name="AccessChoice" MinWidth="96" ItemsSource="{x:Static vm:ObjectEntryViewModel.AccessChoices}"
                                   SelectedItem="{Binding SelectedAccess}" AutomationProperties.Name="{l:Tr Detail_Access}" />
                       </StackPanel>
-                      <CheckBox Name="PdoChoice" VerticalAlignment="Bottom" Content="{l:Tr Detail_PdoMapping}" IsChecked="{Binding IsPdoMapped}" />
+                      <CheckBox Name="PdoChoice" VerticalAlignment="Bottom" Content="{l:Tr Detail_PdoMapping}" IsChecked="{Binding IsPdoMapped}"
+                                IsVisible="{Binding CanEditPdoMapping}" />
                     </WrapPanel>
                     <!-- The two bits of ObjFlags; an object with sub-objects has them too. Other bits stay as they are. -->
                     <StackPanel Name="ObjFlagEditors" Spacing="4" IsVisible="{Binding CanEditObjFlags}">

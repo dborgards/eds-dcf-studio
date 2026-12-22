@@ -211,6 +211,45 @@ public sealed class AttributeEditingTests : IDisposable
         Object(harness, 0x1003).SubObjects[1].ObjFlags.Should().Be(0);
     }
 
+    // A save writes no PDOMapping for a DOMAIN object (0x1F50).
+    [Fact]
+    public async Task A_DOMAIN_object_offers_no_PDO_mapping_but_shows_the_one_it_has()
+    {
+        Harness harness = await OpenAsync("convert-node.dcf");
+        ObjectEntryViewModel program = Select(harness, 0x1F50);
+        program.CanEditFlags.Should().BeTrue();
+        program.CanEditPdoMapping.Should().BeFalse();
+        program.ShowPdoChip.Should().BeFalse();
+
+        program.IsPdoMapped = true;
+
+        Object(harness, 0x1F50).PdoMapping.Should().BeFalse();
+        harness.Document.CanUndo.Should().BeFalse();
+
+        Object(harness, 0x1F50).PdoMapping = true;
+        program.Reload();
+        program.ShowPdoChip.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Several_rows_set_the_PDO_mapping_only_where_a_save_writes_it()
+    {
+        Harness harness = await OpenAsync("convert-node.dcf");
+        harness.Document.IsTableView = true;
+        harness.Document.SelectRows(harness.Document.Rows.Where(r => r.FullAddress is "0x1014" or "0x1F50").ToArray());
+        MultiSelectionViewModel card = harness.Document.MultiSelection;
+
+        card.HasAppliesText.Should().BeFalse("both rows have an access type");
+        card.CanChangePdoMapping.Should().BeTrue();
+        card.PdoAppliesText.Should().StartWith("PDO mapping applies to 1 of 2 selected rows.");
+
+        card.TogglePdoMappingCommand.Execute(null);
+
+        Object(harness, 0x1014).PdoMapping.Should().BeTrue();
+        Object(harness, 0x1F50).PdoMapping.Should().BeFalse();
+        card.PdoMapping.Should().BeTrue();
+    }
+
     [Fact]
     public async Task A_finding_about_ObjFlags_goes_when_the_value_is_written_anew_and_comes_back_on_undo()
     {

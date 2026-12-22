@@ -56,6 +56,18 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     /// <summary>The PDO mapping all rows that have one share; <see langword="null"/> when they differ or none has one.</summary>
     public bool? PdoMapping { get; private set; }
 
+    /// <summary>Whether any selected row can take a change of the PDO mapping.</summary>
+    public bool CanChangePdoMapping { get; private set; }
+
+    /// <summary>
+    /// "PDO mapping applies to 1 of 2 selected rows …"; empty unless rows that take an access type
+    /// cannot take the PDO mapping.
+    /// </summary>
+    public string PdoAppliesText { get; private set; } = string.Empty;
+
+    /// <summary>Whether <see cref="PdoAppliesText"/> has something to say.</summary>
+    public bool HasPdoAppliesText => PdoAppliesText.Length > 0;
+
     /// <summary>"Applies to 2 of 3 selected rows …"; empty while every selected row can take the change.</summary>
     public string AppliesText { get; private set; } = string.Empty;
 
@@ -110,10 +122,18 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
         CanChange = able.Length > 0;
         Heading = _localizer.Format("Selection_Heading", rows.Count);
         _access = able.Select(r => r.Access).Distinct(StringComparer.Ordinal).ToArray() is [{ Length: > 0 } access] ? access : null;
-        PdoMapping = Common(able.Select(r => r.PdoMapping));
+        ReloadPdoMapping(rows, able.Length);
         AppliesText = IsEditable && able.Length < rows.Count ? _localizer.Format("Selection_AppliesTo", able.Length, rows.Count) : string.Empty;
         ReloadObjFlags(rows);
         OnPropertyChanged(string.Empty);
+    }
+
+    private void ReloadPdoMapping(IReadOnlyList<ObjectEntryViewModel> rows, int withFlags)
+    {
+        ObjectEntryViewModel[] able = [.. rows.Where(r => r.CanEditPdoMapping)];
+        CanChangePdoMapping = able.Length > 0;
+        PdoMapping = Common(able.Select(r => r.PdoMapping));
+        PdoAppliesText = IsEditable && able.Length < withFlags ? _localizer.Format("Selection_PdoAppliesTo", able.Length, rows.Count) : string.Empty;
     }
 
     private void ReloadObjFlags(IReadOnlyList<ObjectEntryViewModel> rows)
