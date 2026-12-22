@@ -384,7 +384,7 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [ ] Translations reviewed by native speakers; Traditional Chinese if there is a reviewer
 - [ ] User documentation site
 - [ ] Performance budget met: a 5 000-object file opens in under a second and scrolls smoothly
-- [ ] Local crash report: an unexpected error leaves a report on the user's computer that they can
+- [x] Local crash report: an unexpected error leaves a report on the user's computer that they can
       inspect; nothing is sent by itself
 - [x] A regression test that an XDD or XDC with a reference to an external entity causes no file or
       network access

@@ -696,6 +696,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             SetStatus(failure);
         }
+        else if (atStartup && About.HasCrashReport)
+        {
+            SetStatus(l => l["Status_CrashReport"]);
+        }
         else if (atStartup && _sessionSkipped > 0)
         {
             int skipped = _sessionSkipped;

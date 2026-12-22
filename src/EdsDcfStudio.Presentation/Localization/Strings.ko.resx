@@ -490,6 +490,18 @@
   <data name="About_License" xml:space="preserve">
     <value>MIT License · © 2026 Dietmar Borgards</value>
   </data>
+  <data name="About_CrashNote" xml:space="preserve">
+    <value>EdsDcf Studio가 {0}에 예기치 않게 종료되었습니다. 보고서는 이 컴퓨터에만 있으며 전송되지 않습니다. 파일과 폴더 이름이 포함될 수 있으므로 문제 신고에 첨부하기 전에 읽어 보세요.</value>
+  </data>
+  <data name="About_CrashCopy" xml:space="preserve">
+    <value>충돌 보고서 복사</value>
+  </data>
+  <data name="About_CrashDelete" xml:space="preserve">
+    <value>보고서 삭제</value>
+  </data>
+  <data name="Status_CrashReport" xml:space="preserve">
+    <value>EdsDcf Studio가 예기치 않게 종료되었습니다. 보고서는 정보 패널에 있습니다.</value>
+  </data>
   <data name="About_VendorList" xml:space="preserve">
     <value>제조사 이름: CAN in Automation(can-cia.org)의 CANopen 벤더 ID 목록, {0} 기준.</value>
   </data>

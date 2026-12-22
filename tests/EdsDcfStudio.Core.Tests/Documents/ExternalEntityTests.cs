@@ -66,6 +66,9 @@ public sealed class ExternalEntityTests : IDisposable
 
         refused.Error.Should().Be(DeviceDocumentError.Malformed);
         server.Pending().Should().BeFalse("nothing connected to the server the document names");
+
+        // An attempt that a proxy took elsewhere would not reach the server, but it would fail with one of these.
+        Causes(refused).Should().NotContain(e => e is HttpRequestException || e is SocketException || e is IOException);
     }
 
     [Theory]

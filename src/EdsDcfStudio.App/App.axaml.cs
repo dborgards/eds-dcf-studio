@@ -86,6 +86,9 @@ public sealed partial class App : Application
         }
     }
 
+    /// <summary>The running build, for the About panel and a crash report.</summary>
+    internal static AppInfo ReadInfo() => AppInfo.FromAssembly(typeof(App).Assembly, uiFramework: typeof(Application).Assembly);
+
     /// <summary>The composition root: every service the application consists of is wired here.</summary>
     /// <param name="application">The running application, for theme switching.</param>
     /// <param name="mainWindow">Returns the main window, for dialogs; it does not exist yet when this runs.</param>
@@ -104,7 +107,8 @@ public sealed partial class App : Application
             .AddSingleton<IConfirmationService>(new ConfirmationService(mainWindow, localizer))
             .AddSingleton<IClipboardService>(new ClipboardService(mainWindow))
             .AddSingleton<IDeviceDocumentService, DeviceDocumentService>()
-            .AddSingleton(AppInfo.FromAssembly(typeof(App).Assembly, uiFramework: typeof(Application).Assembly))
+            .AddSingleton(ReadInfo())
+            .AddSingleton(CrashReportFile.Beside(settingsFilePath))
             .AddSingleton<SettingsViewModel>()
             .AddSingleton<AboutViewModel>()
             .AddSingleton<MainWindowViewModel>();

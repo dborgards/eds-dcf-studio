@@ -132,14 +132,15 @@ internal sealed class Harness
         TimeProvider? time = null,
         string? folder = null,
         IDeviceDocumentService? documents = null,
-        IProjectRulesLoader? rulesLoader = null)
+        IProjectRulesLoader? rulesLoader = null,
+        CrashReportFile? crashReportFile = null)
     {
         Localizer = new Localizer(CultureInfo.GetCultureInfo(systemCulture));
         Store = new InMemorySettingsStore(stored);
         Theme = new RecordingThemeService();
         FilePicker = new StubFilePicker(pickedFile, saveTo, reportTo, folder);
         Settings = new SettingsViewModel(Store, Localizer, Theme);
-        About = new AboutViewModel(info ?? Info, Localizer);
+        About = new AboutViewModel(info ?? Info, Localizer, crashReportFile);
         Confirmation = new StubConfirmation();
         Clipboard = new FakeClipboard();
         Main = new MainWindowViewModel(documents ?? new DeviceDocumentService(), FilePicker, Confirmation, Clipboard, Store, Localizer, Settings, About, time, rulesLoader);

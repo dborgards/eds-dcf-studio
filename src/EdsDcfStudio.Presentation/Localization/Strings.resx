@@ -619,6 +619,18 @@
     <value>MIT License · © 2026 Dietmar Borgards</value>
     <comment>Licence line. Do not translate.</comment>
   </data>
+  <data name="About_CrashNote" xml:space="preserve">
+    <value>EdsDcf Studio ended unexpectedly on {0}. The report is only on this computer and is not sent. It can name files and folders: read it before you add it to an issue.</value>
+  </data>
+  <data name="About_CrashCopy" xml:space="preserve">
+    <value>Copy crash report</value>
+  </data>
+  <data name="About_CrashDelete" xml:space="preserve">
+    <value>Delete report</value>
+  </data>
+  <data name="Status_CrashReport" xml:space="preserve">
+    <value>EdsDcf Studio ended unexpectedly. The report is in the About panel.</value>
+  </data>
   <data name="About_VendorList" xml:space="preserve">
     <value>Vendor names: list of CANopen vendor-IDs of CAN in Automation (can-cia.org), as of {0}.</value>
     <comment>Note in the About dialog. {0} = the date of the bundled copy of the list.</comment>
