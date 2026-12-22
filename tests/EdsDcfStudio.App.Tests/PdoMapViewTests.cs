@@ -122,14 +122,13 @@ public sealed class PdoMapViewTests : IDisposable
         document.ShowPdos = true;
         document.GoTo(0x6060, null);
         Dispatcher.UIThread.RunJobs();
-        using DataTransfer data = new();
-        data.Add(DataTransferItem.Create(ObjectDrag.Format, document.SelectedEntry!));
+        using DataTransfer data = ObjectDrag.Data(document.SelectedEntry!);
 
         // One that cannot take it is not marked, and nothing happens there.
-        Point full = Centre(Card(window, "RPDO 1"), window);
+        Point full = Centre(Card(window, "TPDO 1"), window);
         window.DragDrop(full, RawDragEventType.DragEnter, data, DragDropEffects.Link);
         window.DragDrop(full, RawDragEventType.DragOver, data, DragDropEffects.Link);
-        Card(window, "RPDO 1").Classes.Should().NotContain("droptarget");
+        Card(window, "TPDO 1").Classes.Should().NotContain("droptarget");
         window.DragDrop(full, RawDragEventType.Drop, data, DragDropEffects.Link);
         document.IsModified.Should().BeFalse();
 
@@ -142,6 +141,30 @@ public sealed class PdoMapViewTests : IDisposable
 
         document.Pdos!.Groups[0].Pdos[1].Usage.Should().Be("8 of 64 bits used, 56 free");
         Card(window, "RPDO 2").Classes.Should().NotContain("droptarget");
+    }
+
+    // Avalonia hands macOS no type at all for a drag of in-process formats only, and then no window
+    // takes the drop. The headless platform passes the data on as it is and does not show that.
+    [AvaloniaFact]
+    public async Task A_drag_carries_a_format_the_operating_system_sees_but_no_text()
+    {
+        (_, DocumentViewModel document) = await ShowAsync();
+        document.GoTo(0x6060, null);
+
+        using DataTransfer data = ObjectDrag.Data(document.SelectedEntry!);
+
+        data.Items.Should().ContainSingle().Which.Formats.Should().Contain(f => f.Kind == DataFormatKind.Application);
+        data.Formats.Should().Contain(ObjectDrag.Format).And.NotContain(DataFormat.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task The_view_says_how_an_object_is_mapped()
+    {
+        (MainWindow window, DocumentViewModel document) = await ShowAsync();
+        document.ShowPdos = true;
+        Dispatcher.UIThread.RunJobs();
+
+        window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PdoHowToMap").IsEffectivelyVisible.Should().BeTrue();
     }
 
     [AvaloniaTheory]

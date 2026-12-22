@@ -1645,8 +1645,14 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>También en {0}</value>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>Arrastre un objeto del árbol o de la tabla a un PDO, o selecciónelo y pulse «Mapear» en el PDO. Solo se pueden arrastrar objetos mapeables en PDO que aún quepan.</value>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>Mapear {0}</value>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>Mapear {0} (añade la entrada {1})</value>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0} necesita más bits de los que hay libres</value>

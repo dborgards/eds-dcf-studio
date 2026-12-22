@@ -27,11 +27,14 @@ public sealed partial class PdoMapViewModel : ObservableObject
 
     /// <summary>The receive PDOs and the transmit PDOs; a direction without any is left out.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    [NotifyPropertyChangedFor(nameof(IsEmpty), nameof(CanMap))]
     public partial IReadOnlyList<PdoGroupViewModel> Groups { get; private set; } = [];
 
     /// <summary><see langword="true"/> when the file describes no PDO.</summary>
     public bool IsEmpty => Groups.Count == 0;
+
+    /// <summary>Whether objects can be mapped here at all: there is a PDO, and the document can be edited.</summary>
+    public bool CanMap => !IsEmpty && _host.CanEdit;
 
     /// <summary>Reads the document again: it was changed or saved, or the language is another.</summary>
     internal void Reload()
@@ -270,7 +273,9 @@ public sealed partial class PdoViewModel : ObservableObject
             {
                 case PdoMappingRefusal.None:
                     _offered = (s.Index, subIndex);
-                    text = _localizer.Format("Pdo_Map", address);
+                    text = PdoMapping.EntryToAdd(_host.Document, _pdo) is { } added
+                        ? _localizer.Format("Pdo_MapAdding", address, PdoEntryViewModel.AddressOf(_pdo.MappingIndex, added))
+                        : _localizer.Format("Pdo_Map", address);
                     break;
                 case PdoMappingRefusal.NoRoom:
                     note = _localizer.Format("Pdo_MapNoRoom", address);

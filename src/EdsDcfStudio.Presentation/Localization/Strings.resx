@@ -1973,9 +1973,17 @@
     <value>Also in {0}</value>
     <comment>PDO view, below an entry: {0} = the other PDOs that map the same object, e.g. "RPDO 2, RPDO 3".</comment>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>Drag an object from the tree or table onto a PDO, or select it and press “Map” at the PDO. Only PDO-mappable objects that still fit can be dragged.</value>
+    <comment>PDO view, at the top: how to map an object. The quoted word is the start or end of Pdo_Map.</comment>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>Map {0}</value>
     <comment>PDO view, button on a PDO: maps the selected object into it, as in PDO mapping. {0} = address of the object, 0x6060:00.</comment>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>Map {0} (adds entry {1})</value>
+    <comment>PDO view, button on a PDO, as Pdo_Map, when the mapping parameter has no unused entry and gets one more. {0} = address of the object, {1} = address of the new entry, 0x1600:02.</comment>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0} needs more bits than are free</value>

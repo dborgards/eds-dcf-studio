@@ -1645,8 +1645,14 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>Anche in {0}</value>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>Trascina un oggetto dall’albero o dalla tabella su un PDO, oppure selezionalo e premi «Mappa» sul PDO. Si possono trascinare solo gli oggetti mappabili in PDO che ci stanno ancora.</value>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>Mappa {0}</value>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>Mappa {0} (aggiunge la voce {1})</value>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0} richiede più bit di quelli liberi</value>

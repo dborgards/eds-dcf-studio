@@ -1645,8 +1645,14 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>{0}에도 있음</value>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>트리나 표의 오브젝트를 PDO로 끌어다 놓거나, 선택한 다음 PDO에서 "매핑"을 누르세요. PDO에 매핑할 수 있고 남은 공간에 들어가는 오브젝트만 끌 수 있습니다.</value>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>{0} 매핑</value>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>{0} 매핑(항목 {1} 추가)</value>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0}에 필요한 비트가 남은 비트보다 많습니다</value>

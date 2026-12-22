@@ -1645,8 +1645,14 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>Aussi dans {0}</value>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>Faites glisser un objet de l’arborescence ou du tableau sur un PDO, ou sélectionnez-le et cliquez sur « Mapper » dans le PDO. Seuls les objets mappables en PDO qui tiennent encore peuvent être déplacés.</value>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>Mapper {0}</value>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>Mapper {0} (ajoute l’entrée {1})</value>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0} demande plus de bits qu’il n’en reste</value>
