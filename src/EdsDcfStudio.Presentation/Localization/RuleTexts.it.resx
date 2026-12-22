@@ -418,13 +418,13 @@
     <value>Non devi cambiare nulla se il dispositivo usa un modo di controllo proprio. Altrimenti inserisci in 6043h il modo indicato nella documentazione del firmware.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
-    <value>Controllo di pressione e portata a 32 bit verificato solo in parte</value>
+    <value>Controllo pQ a 32 bit verificato solo in parte</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
-    <value>1000h dichiara CiA 408 con valori a 32 bit e controllo combinato di pressione e portata. La norma si contraddice su quali oggetti aggiuntivi siano allora richiesti, perciò Studio non li ha verificati.</value>
+    <value>1000h dichiara CiA 408 con valori a 32 bit e controllo pQ, il controllo combinato di pressione e posizione del cursore. La norma si contraddice su quali oggetti aggiuntivi siano allora richiesti, perciò Studio non li ha verificati.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
-    <value>Non devi cambiare nulla. Controlla nella documentazione del firmware se nel file ci sono gli oggetti per il controllo di pressione e portata di cui il dispositivo ha bisogno.</value>
+    <value>Non devi cambiare nulla. Controlla nella documentazione del firmware se nel file ci sono gli oggetti per il controllo pQ di cui il dispositivo ha bisogno.</value>
   </data>
   <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
     <value>Variante CiA 408 non indicata</value>
