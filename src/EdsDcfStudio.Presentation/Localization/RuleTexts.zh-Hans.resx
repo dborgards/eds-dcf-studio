@@ -418,13 +418,13 @@
     <value>如果设备使用自有控制模式，则无需更改。否则请按固件文档在 6043h 中填写模式。</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
-    <value>32 位压力与流量控制仅部分检查</value>
+    <value>32 位 pQ 控制仅部分检查</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
-    <value>1000h 声明了采用 32 位数值并带压力与流量复合控制的 CiA 408。标准对此时还需要哪些附加对象自相矛盾，因此未检查这些对象。</value>
+    <value>1000h 声明了采用 32 位数值并带 pQ 控制（压力与阀芯位置的复合控制）的 CiA 408。标准对此时还需要哪些附加对象自相矛盾，因此未检查这些对象。</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
-    <value>无需更改。请对照固件文档确认设备所需的压力与流量控制对象是否在文件中。</value>
+    <value>无需更改。请对照固件文档确认设备所需的 pQ 控制对象是否在文件中。</value>
   </data>
   <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
     <value>未说明 CiA 408 变体</value>

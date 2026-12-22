@@ -418,13 +418,13 @@
     <value>장치가 고유한 제어 모드를 사용한다면 바꿀 것이 없습니다. 그렇지 않으면 펌웨어 문서에 적힌 모드를 6043h에 입력하세요.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
-    <value>32비트 압력·유량 제어는 일부만 확인했습니다</value>
+    <value>32비트 pQ 제어는 일부만 확인했습니다</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
-    <value>1000h가 32비트 값과 압력·유량 복합 제어를 갖춘 CiA 408을 선언합니다. 이때 필요한 추가 오브젝트에 대해 표준의 내용이 서로 어긋나므로 해당 오브젝트는 확인하지 않았습니다.</value>
+    <value>1000h가 32비트 값과 pQ 제어(압력과 스풀 위치의 복합 제어)를 갖춘 CiA 408을 선언합니다. 이때 필요한 추가 오브젝트에 대해 표준의 내용이 서로 어긋나므로 해당 오브젝트는 확인하지 않았습니다.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
-    <value>바꿀 것은 없습니다. 장치에 필요한 압력·유량 제어 오브젝트가 파일에 있는지 펌웨어 문서로 확인하세요.</value>
+    <value>바꿀 것은 없습니다. 장치에 필요한 pQ 제어 오브젝트가 파일에 있는지 펌웨어 문서로 확인하세요.</value>
   </data>
   <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
     <value>CiA 408 변형이 지정되지 않았습니다</value>
