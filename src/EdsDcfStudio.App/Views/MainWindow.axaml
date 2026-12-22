@@ -94,7 +94,19 @@
     <Style Selector="Grid.fieldrow > TextBlock.label">
       <Setter Property="Grid.Column" Value="0" />
     </Style>
+    <!-- The head of the device card: the chips beside the name, or above it where there is no room for both. -->
+    <Style Selector="Grid.devicehead > StackPanel.chips">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
     <ContainerQuery Name="overview" Query="max-width:420">
+      <Style Selector="Grid.devicehead > StackPanel.chips">
+        <Setter Property="Grid.Column" Value="0" />
+      </Style>
+      <Style Selector="Grid.devicehead > StackPanel.names">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Margin" Value="0,6,0,0" />
+      </Style>
       <Style Selector="Grid.fieldrow > :is(Control)">
         <Setter Property="Grid.Row" Value="1" />
         <Setter Property="Grid.Column" Value="0" />
@@ -729,12 +741,13 @@
           <!-- Device -->
             <Border Classes="card">
               <StackPanel Spacing="14">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-                  <StackPanel Spacing="2">
+                <Grid Classes="devicehead" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16">
+                  <StackPanel Classes="names" Spacing="2">
                     <views:FieldView Name="ProductNameField" Classes="title" DataContext="{Binding ProductNameField}" />
                     <views:FieldView Name="VendorNameField" Classes="subtitle text" DataContext="{Binding VendorNameField}" />
                   </StackPanel>
-                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                  <StackPanel Classes="chips" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top"
+                              HorizontalAlignment="Left">
                     <Border Name="UnsavedBadge" Classes="chip warning" IsVisible="{Binding IsNew}">
                       <TextBlock Text="{l:Tr Document_Unsaved}" />
                     </Border>
@@ -1414,18 +1427,22 @@
                       <Button Classes="recent" Padding="6,6"
                               Command="{Binding $parent[ItemsControl].((vm:DocumentViewModel)DataContext).ChooseIssueCommand}"
                               CommandParameter="{Binding}">
-                        <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="3">
-                          <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="3">
+                          <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,4,0,0"
                                    Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsError}" />
-                          <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                          <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,4,0,0"
                                    Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsWarning}" />
-                          <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" IsVisible="{Binding HasCode}" Text="{Binding Code}"
-                                     ToolTip.Tip="{Binding DisplayTitle}" />
-                          <TextBlock Grid.Column="2" Classes="mono muted" VerticalAlignment="Center"
-                                     IsVisible="{Binding SubIndex, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                     Text="{Binding SubIndex, StringFormat=':{0:X2}'}" />
-                          <TextBlock Grid.Column="3" Classes="label" VerticalAlignment="Center" IsVisible="{Binding HasLine}" Text="{Binding LineText}" />
-                          <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" TextWrapping="Wrap" Text="{Binding Message}" />
+                          <!-- A long rule code takes a line of its own: the line number goes below it, not out of the pane. -->
+                          <WrapPanel Grid.Column="1" ItemSpacing="8" LineSpacing="3">
+                            <TextBlock Classes="mono" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding HasCode}"
+                                       Text="{Binding Code}" ToolTip.Tip="{Binding DisplayTitle}" />
+                            <TextBlock Classes="mono muted" VerticalAlignment="Center"
+                                       IsVisible="{Binding SubIndex, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                       Text="{Binding SubIndex, StringFormat=':{0:X2}'}" />
+                            <TextBlock Name="EntryFindingLine" Classes="label" VerticalAlignment="Center" IsVisible="{Binding HasLine}"
+                                       Text="{Binding LineText}" />
+                          </WrapPanel>
+                          <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Text="{Binding Message}" />
                         </Grid>
                       </Button>
                     </DataTemplate>

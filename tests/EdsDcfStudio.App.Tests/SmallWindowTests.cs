@@ -142,6 +142,49 @@ public sealed class SmallWindowTests : IDisposable
         Named<TextBox>(window, "SearchBox").Bounds.Width.Should().BeGreaterThanOrEqualTo(120);
     }
 
+    // INI_OBJECT_KEY_NOT_SUPPORTED on 0x1F50: the code alone nearly fills the line, so the line number
+    // had no room beside it and pushed the finding out of the pane.
+    [AvaloniaTheory]
+    [InlineData("de", 1240)]
+    [InlineData("fr", 1240)]
+    [InlineData("de", 900)]
+    public async Task A_finding_with_a_long_rule_code_stays_inside_the_details(string language, int width)
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync(
+            language, width, 800, Path.Join(AppContext.BaseDirectory, "TestData", "convert-node.dcf"));
+
+        document.GoTo(0x1F50, null).Should().BeTrue();
+        Settle();
+
+        TextBlock[] texts = [.. Named<ItemsControl>(window, "EntryFindingList").GetVisualDescendants().OfType<TextBlock>()
+            .Where(t => t.IsEffectivelyVisible)];
+        texts.Should().Contain(t => t.Name == "EntryFindingLine");
+        double edge = Area(Named<ScrollViewer>(window, "InspectorScroll"), window).Right;
+        texts.Should().OnlyContain(t => Area(t, window).Right <= edge);
+    }
+
+    // The two chips of a new document left the name beside them no width at all.
+    [AvaloniaTheory]
+    [InlineData("de")]
+    [InlineData("fr")]
+    public async Task The_name_of_a_new_document_shows_beside_its_chips_in_a_small_window(string language)
+    {
+        (MainWindow window, _) = await OpenAsync(language, 900, 560, Path.Join(AppContext.BaseDirectory, "TestData", "sample-device.eds"));
+        var viewModel = (MainWindowViewModel)window.DataContext!;
+        viewModel.CreateDcfCommand.Execute(null);
+        viewModel.DcfForm!.NodeIdText = "5";
+        viewModel.DcfForm.CreateCommand.Execute(null);
+        Settle();
+
+        SelectableTextBlock name = Named<Views.FieldView>(window, "ProductNameField")
+            .GetVisualDescendants().OfType<SelectableTextBlock>().Single(t => t.Name == "ValueText");
+        Border badge = Named<Border>(window, "UnsavedBadge");
+
+        badge.IsEffectivelyVisible.Should().BeTrue();
+        name.Bounds.Width.Should().BeGreaterThanOrEqualTo(100);
+        Area(name, window).Intersects(Area(badge, window)).Should().BeFalse();
+    }
+
     [AvaloniaFact]
     public async Task A_long_device_name_stays_on_one_line()
     {
