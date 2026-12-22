@@ -90,7 +90,8 @@ public sealed class PdoMappingTests
         PdoMappingChange change = PdoMapping.Remove(document, Pdo(document, PdoDirection.Transmit, 1), 1);
 
         change.Apply();
-        Defaults(document, 0x1A00).Should().Equal(["2", "0x20010008", "0x20020008", "0", "0x20030008"], "what sub-index 0 does not count stays");
+        Defaults(document, 0x1A00).Should().Equal(["2", "0x20010008", "0x20020008", "0x20030008"], "what sub-index 0 does not count moves up too");
+        change.Removed.Should().Be(4);
 
         change.Revert();
         Defaults(document, 0x1A00).Should().Equal("3", "0x20000008", "0x20010008", "0x20020008", "0x20030008");
@@ -123,7 +124,35 @@ public sealed class PdoMappingTests
         Defaults(document, 0x1600).Should().Equal("1", "0x20000008");
 
         PdoMapping.Remove(document, Pdo(document, PdoDirection.Receive, 1), 1).Apply();
-        Defaults(document, 0x1600).Should().Equal("0", "0");
+        Defaults(document, 0x1600).Should().Equal("0");
+    }
+
+    [Fact]
+    public void Taking_an_entry_out_keeps_the_sub_objects_of_a_configuration()
+    {
+        DeviceDocument document = Dcf(Mapping(0x1600, "2", "0x20000008", "0x20010008"));
+
+        PdoMappingChange change = PdoMapping.Remove(document, Pdo(document, PdoDirection.Receive, 1), 1);
+        change.Apply();
+
+        change.Removed.Should().BeNull("the device has them");
+        document.ObjectDictionary.Objects[0x1600].SubObjects.OrderBy(s => s.Key).Select(s => s.Value.ParameterValue).Should().Equal("1", "0x20010008", "0");
+    }
+
+    [Fact]
+    public void Taking_an_entry_out_counts_the_sub_objects_again()
+    {
+        CanOpenObject mapping = Mapping(0x1600, "2", "0x20000008", "0x20010008");
+        mapping.SubNumber = 3;
+        DeviceDocument document = Eds(mapping);
+
+        PdoMappingChange change = PdoMapping.Remove(document, Pdo(document, PdoDirection.Receive, 1), 2);
+        change.Apply();
+        mapping.SubNumber.Should().Be(2);
+
+        change.Revert();
+        mapping.SubNumber.Should().Be(3);
+        Defaults(document, 0x1600).Should().Equal("2", "0x20000008", "0x20010008");
     }
 
     [Fact]
@@ -299,6 +328,9 @@ public sealed class PdoMappingTests
         again.ObjectDictionary.Objects[0x1A00].SubNumber.Should().Be((byte)(empty ? 2 : 3));
     }
 
+    // The sections of the file but those of 0x1A00.
+    private static string[] Outside(string text) => [.. text.Split("\n[").Where(section => !section.StartsWith("1A00", StringComparison.OrdinalIgnoreCase))];
+
     [Fact]
     public void A_save_changes_the_lines_of_the_mapping_only()
     {
@@ -309,9 +341,8 @@ public sealed class PdoMappingTests
 
         string saved = CanOpenFile.Eds.UpdateString(text, sheet);
 
-        string[] before = text.Split('\n'), after = saved.Split('\n');
-        after.Should().HaveSameCount(before);
-        before.Zip(after).Where(l => l.First != l.Second).Select(l => l.Second.Trim()).Should().Equal("DefaultValue=2", "DefaultValue=0");
+        Outside(saved).Should().Equal(Outside(text));
+        saved.Should().NotContain("[1A00sub4]").And.Contain("[1A00sub3]");
         Pdo(DeviceDocument.ForNewDataSheet("pdo-drive.eds", CanOpenFile.Eds.ReadString(saved)), PdoDirection.Transmit, 1).UsedBits.Should().Be(48);
     }
 
