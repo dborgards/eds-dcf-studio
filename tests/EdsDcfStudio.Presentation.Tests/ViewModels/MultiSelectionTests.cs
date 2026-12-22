@@ -255,6 +255,26 @@ public sealed class MultiSelectionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_text_applied_by_selecting_more_rows_that_takes_a_row_out_of_the_search_leaves_it_out()
+    {
+        Harness harness = await OpenAsync();
+        DocumentViewModel document = harness.Document;
+        document.SearchText = "e";
+        ObjectEntryViewModel renamed = Row(harness, "0x1017");
+        ObjectEntryViewModel other = Row(harness, "0x1018");
+        Select(harness, "0x1017");
+        ObjectFieldViewModel field = renamed.NameField;
+        field.BeginEdit();
+        field.EditText = "XYZ";
+
+        document.SelectRows([other, renamed]);
+
+        Object(harness, 0x1017).ParameterName.Should().Be("XYZ");
+        document.Rows.Should().NotContain(r => r.Index == 0x1017 && r.SubIndex == null);
+        document.SelectedRows.Should().OnlyContain(r => document.Rows.Contains(r));
+    }
+
+    [Fact]
     public async Task Commands_for_one_entry_are_off_while_several_rows_are_selected()
     {
         Harness harness = await OpenAsync();
