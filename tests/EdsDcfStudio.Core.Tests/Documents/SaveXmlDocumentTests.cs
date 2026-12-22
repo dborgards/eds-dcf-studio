@@ -318,6 +318,31 @@ public sealed class SaveXmlDocumentTests : IDisposable
         (await _service.OpenAsync(path, Token)).DeviceInfo.ProductName.Should().Be("Another product");
     }
 
+    // XML has no word for "rww", so the file says "rw". That is no change a later save has to
+    // write; one made afterwards is, and is refused instead of lost.
+    [Fact]
+    public async Task What_a_new_XDD_cannot_say_does_not_stop_the_next_save()
+    {
+        DeviceDocument created = _service.CreateFromTemplate(
+            Core.Templates.DeviceTemplates.All.Single(t => t.Id == "cia401"), new Core.Templates.NewDeviceOptions("Vendor", "Product", "Code"));
+        CanOpenObject record = created.ObjectDictionary.Objects[created.ObjectDictionary.OptionalObjects.First(i => i >= 0x6000)];
+        CanOpenSubObject output = record.SubObjects[1];
+        output.AccessType = AccessType.ReadWriteOutput;
+        string path = Path.Join(_directory, "new.xdd");
+        DeviceDocument saved = await _service.SaveAsync(created, path, Token);
+
+        saved.DeviceInfo.ProductName = "Another product";
+        saved = await _service.SaveAsync(saved, path, Token);
+
+        output.AccessType.Should().Be(AccessType.ReadWriteOutput);
+        (await _service.OpenAsync(path, Token)).DeviceInfo.ProductName.Should().Be("Another product");
+
+        output.AccessType = AccessType.ReadWriteInput;
+        Func<Task> save = () => _service.SaveAsync(saved, path, Token);
+        await save.Should().ThrowAsync<DeviceDocumentException>();
+        output.AccessType.Should().Be(AccessType.ReadWriteInput);
+    }
+
     // The document stays editable while its first file is written. What is changed meanwhile is
     // no part of what the format cannot say, whether the file caught it or not.
     [Fact]
