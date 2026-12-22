@@ -97,6 +97,12 @@
         <Setter Property="Margin" Value="0,6,12,0" />
       </Style>
     </ContainerQuery>
+    <!-- At its narrowest the two view buttons are icons only; the tooltip says what they do. -->
+    <ContainerQuery Name="dictionary" Query="max-width:255">
+      <Style Selector="TextBlock.viewcaption">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
 
     <!-- A row of the overview's cards: label and value side by side, or the value below where the cards are
          narrow, so that no label can squeeze a value until it breaks letter by letter. -->
@@ -519,7 +525,7 @@
                                   AutomationProperties.Name="{l:Tr Source_Tooltip}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Source}" />
-                        <TextBlock Text="{l:Tr View_Source}" />
+                        <TextBlock Classes="viewcaption" Text="{l:Tr View_Source}" />
                       </StackPanel>
                     </ToggleButton>
                     <!-- What the PDOs carry, in the same place. -->
@@ -528,7 +534,7 @@
                                   AutomationProperties.Name="{l:Tr Pdo_Tooltip}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Pdo}" />
-                        <TextBlock Text="{l:Tr View_Pdos}" />
+                        <TextBlock Classes="viewcaption" Text="{l:Tr View_Pdos}" />
                       </StackPanel>
                     </ToggleButton>
                   </Grid>
