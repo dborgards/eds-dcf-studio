@@ -189,6 +189,8 @@ public sealed class PdoMappingTests
         PdoMapping.WhyNot(document, first, 0x2004, 0).Should().Be(PdoMappingRefusal.NoRoom);
         PdoMapping.WhyNot(document, first, 0x2005, 0).Should().Be(PdoMappingRefusal.WrongDirection);
         PdoMapping.WhyNot(document, first, 0x3000, 0).Should().Be(PdoMappingRefusal.NotMappable);
+        PdoMapping.WhyNot(document, full, 0x2000, 0).Should().Be(PdoMappingRefusal.None, "it gets another entry");
+        document.ObjectDictionary.Objects[0x1601].SubObjects[0].HighLimit = "1";
         PdoMapping.WhyNot(document, full, 0x2000, 0).Should().Be(PdoMappingRefusal.NoEntryLeft);
         FluentActions.Invoking(() => PdoMapping.Add(document, full, 0x2000, 0)).Should().Throw<InvalidOperationException>();
 
@@ -196,6 +198,86 @@ public sealed class PdoMappingTests
         PdoMapping.IsMappable(document, 0x2002, 0, PdoDirection.Receive).Should().BeFalse("it is read-only");
         PdoMapping.IsMappable(document, 0x2003, 0, PdoDirection.Receive).Should().BeFalse();
         PdoMapping.IsMappable(document, 0x2006, 1, PdoDirection.Receive).Should().BeFalse();
+    }
+
+    [Fact]
+    public void A_mapping_without_an_unused_entry_gets_one_like_the_last()
+    {
+        CanOpenObject mapping = Mapping(0x1600, "1", "0x20000008");
+        mapping.SubNumber = 2;
+        mapping.SubObjects[1].ParameterName = "Mapping entry 1";
+        DeviceDocument document = Eds(mapping, Variable(0x2000), Variable(0x2001));
+        Pdo pdo = Pdo(document, PdoDirection.Receive, 1);
+        PdoMapping.EntryToAdd(document, pdo).Should().Be(2);
+
+        PdoMappingChange change = PdoMapping.Add(document, pdo, 0x2001, 0, before: 1);
+        mapping.SubObjects.Should().HaveCount(2, "nothing happens before it is applied");
+        change.Apply();
+
+        change.Added.Should().Be(2);
+        Defaults(document, 0x1600).Should().Equal("2", "0x20010008", "0x20000008");
+        mapping.SubNumber.Should().Be(3);
+        mapping.SubObjects[2].Should().BeEquivalentTo(new
+        {
+            SubIndex = (byte)2,
+            ParameterName = "Mapping entry 2",
+            ObjectType = CanOpenObjectType.Var,
+            DataType = (ushort?)CanOpenDataType.Unsigned32,
+            AccessType = AccessType.ReadWrite,
+            ParameterValue = (string?)null,
+        });
+
+        change.Revert();
+        Defaults(document, 0x1600).Should().Equal("1", "0x20000008");
+        mapping.SubNumber.Should().Be(2);
+
+        change.Apply();
+        Defaults(document, 0x1600).Should().Equal("2", "0x20010008", "0x20000008");
+    }
+
+    [Fact]
+    public void A_mapping_with_sub_index_0_only_gets_its_first_entry()
+    {
+        DeviceDocument document = Eds(Mapping(0x1A00, "0"), Variable(0x2000));
+
+        PdoMapping.Add(document, Pdo(document, PdoDirection.Transmit, 1), 0x2000, 0).Apply();
+
+        Defaults(document, 0x1A00).Should().Equal("1", "0x20000008");
+        document.ObjectDictionary.Objects[0x1A00].SubObjects[1].ParameterName.Should().Be("Mapped object 1");
+        Pdo(document, PdoDirection.Transmit, 1).UsedBits.Should().Be(8);
+    }
+
+    [Fact]
+    public void A_new_entry_of_a_configuration_maps_nothing_by_default()
+    {
+        DeviceDocument document = Dcf(Mapping(0x1600, "1", "0x20000008"), Variable(0x2000), Variable(0x2001));
+
+        PdoMapping.Add(document, Pdo(document, PdoDirection.Receive, 1), 0x2001, 0).Apply();
+
+        Defaults(document, 0x1600).Should().Equal("1", "0x20000008", "0x00000000");
+        document.ObjectDictionary.Objects[0x1600].SubObjects.OrderBy(s => s.Key).Select(s => s.Value.ParameterValue).Should().Equal("2", null, "0x20010008");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_new_entry_is_there_after_a_save(bool empty)
+    {
+        const string Section = "[1A00sub{0}]\r\nParameterName={1}\r\nObjectType=0x7\r\nDataType={2}\r\nAccessType=rw\r\nDefaultValue={3}\r\nPDOMapping=0\r\n\r\n";
+        string text = "[FileInfo]\r\nFileName=a.eds\r\n\r\n[DeviceInfo]\r\nVendorName=Example\r\n\r\n[OptionalObjects]\r\nSupportedObjects=2\r\n1=0x1A00\r\n2=0x6041\r\n\r\n"
+            + $"[1A00]\r\nParameterName=TPDO mapping\r\nObjectType=0x9\r\nSubNumber={(empty ? 1 : 2)}\r\n\r\n"
+            + string.Format(CultureInfo.InvariantCulture, Section, 0, "Active entries", "0x0005", empty ? "0" : "1")
+            + (empty ? string.Empty : string.Format(CultureInfo.InvariantCulture, Section, 1, "Entry 1", "0x0007", "0x60410010"))
+            + "[6041]\r\nParameterName=Statusword\r\nObjectType=0x7\r\nDataType=0x0006\r\nAccessType=ro\r\nPDOMapping=1\r\n";
+        ElectronicDataSheet sheet = CanOpenFile.Eds.ReadString(text);
+        DeviceDocument document = DeviceDocument.ForNewDataSheet("a.eds", sheet);
+        PdoMapping.Add(document, Pdo(document, PdoDirection.Transmit, 1), 0x6041, 0).Apply();
+
+        string saved = CanOpenFile.Eds.UpdateString(text, sheet);
+
+        DeviceDocument again = DeviceDocument.ForNewDataSheet("a.eds", CanOpenFile.Eds.ReadString(saved));
+        Pdo(again, PdoDirection.Transmit, 1).UsedBits.Should().Be(empty ? 16 : 32);
+        again.ObjectDictionary.Objects[0x1A00].SubNumber.Should().Be((byte)(empty ? 2 : 3));
     }
 
     [Fact]

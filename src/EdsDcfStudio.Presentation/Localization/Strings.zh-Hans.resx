@@ -1621,8 +1621,14 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>也在 {0} 中</value>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>将树或表格中的对象拖到 PDO 上，或选中对象后点击 PDO 上的“映射”。只能拖动可映射到 PDO 且仍放得下的对象。</value>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>映射 {0}</value>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>映射 {0}（新增条目 {1}）</value>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0} 需要的位数超过剩余位数</value>

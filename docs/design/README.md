@@ -315,12 +315,14 @@ entry after the first.
 An object is mapped by dragging it from the tree or table onto a PDO; dropped on an entry, it goes
 before that one. Only an object that some PDO can take starts a drag, and only the PDOs that can take
 it light up. The same works without dragging: the object that is selected has a button on every PDO
-that can take it. Where only room or a free entry is missing, a line says so instead; a PDO of the
+that can take it. A line at the top of the view says both, as long as the document can be edited.
+Where only room or a free entry is missing, a line says so instead; a PDO of the
 other direction says nothing. The selected entry has three buttons: towards the start, towards the
 end, out of the PDO. The entries always follow one another, and every change is one step of the
-history. In an EDS the default values change, in a DCF the configured ones. No sub-object is added to
-a mapping parameter for it, since how many entries there are is a property of the device, and a
-mapping that a DCF finds read-only stays as it is.
+history. In an EDS the default values change, in a DCF the configured ones. When all
+entries of the mapping parameter are in use, or it has none, and bits are still free, mapping gives
+it one more, in the same step; the button says so. In a DCF that entry maps nothing by default. A
+`HighLimit` of sub-index 0 is kept, and a mapping that a DCF finds read-only stays as it is.
 
 The button above the cards writes the mapping as tables ([reports](../reports.md#pdo-tables)).
 

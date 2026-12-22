@@ -1621,8 +1621,14 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>{0} にもあります</value>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>ツリーまたは表のオブジェクトを PDO にドラッグするか、選択して PDO の「マッピング」を押します。ドラッグできるのは、PDO にマッピング可能で、まだ空きに収まるオブジェクトだけです。</value>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>{0} をマッピング</value>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>{0} をマッピング（エントリ {1} を追加）</value>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0} に必要なビット数が空きビット数を超えています</value>

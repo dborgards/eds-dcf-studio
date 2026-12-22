@@ -1621,8 +1621,14 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>Auch in {0}</value>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>Zieh ein Objekt aus Baum oder Tabelle auf ein PDO, oder wähle es aus und klicke am PDO auf „mappen“. Ziehen lassen sich nur PDO-mappbare Objekte, die noch hineinpassen.</value>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>{0} mappen</value>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>{0} mappen (legt Eintrag {1} an)</value>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0} braucht mehr Bits, als frei sind</value>
