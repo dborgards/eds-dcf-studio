@@ -57,7 +57,7 @@ public sealed class ProfileAndReaderChecksTests
             .Should().NotContain(i => FindingOrigins.OfRaw(i.Code) == FindingOrigin.Profile);
     }
 
-    // Every check there is, and only the order code the user may leave empty is left.
+    // Every check there is, and only what the user has to say is left: the order code and the vendor-ID.
     [Theory]
     [InlineData("cia401-analogue")]
     [InlineData("cia402-velocity")]
@@ -65,12 +65,25 @@ public sealed class ProfileAndReaderChecksTests
     [InlineData("cia404")]
     [InlineData("cia406")]
     [InlineData("cia408-pressure")]
-    public void The_measuring_device_the_encoder_and_the_variants_have_no_finding_but_the_empty_order_code(string id)
+    public void The_measuring_device_the_encoder_and_the_variants_have_no_finding_but_the_order_code_and_the_vendor_ID(string id)
     {
         (DeviceDocument document, string text) = Template(id);
 
         _service.ValidateSource(document, text, SourceValidationOptions.All)
-            .Should().OnlyContain(i => i.Key == "OrderCode");
+            .Select(i => (i.Code, i.Key)).Should().BeEquivalentTo([("MND002", "OrderCode"), ("MND006", "VendorNumber")]);
+    }
+
+    [Theory]
+    [InlineData(0u, true)]
+    [InlineData(0x2E1u, false)]
+    public void A_new_device_has_a_warning_until_it_has_a_vendor_ID(uint vendorNumber, bool warns)
+    {
+        DeviceDocument device = _service.CreateFromTemplate(
+            DeviceTemplates.Generic, new NewDeviceOptions("Test Vendor", "Test Device", "TD-1") { VendorNumber = vendorNumber });
+
+        IReadOnlyList<DocumentFinding> findings = DocumentChecker.Check(device, _service, SourceValidationOptions.All).Findings;
+
+        findings.Select(f => (f.Code, f.IsError)).Should().Equal(warns ? [("MND006", false)] : []);
     }
 
     [Theory]
