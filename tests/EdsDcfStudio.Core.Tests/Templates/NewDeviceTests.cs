@@ -41,6 +41,19 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Theory]
+    [InlineData("cia408", 0x6300)]
+    [InlineData("cia408-pressure", 0x6380)]
+    public void A_valve_gets_its_setpoint_and_gives_its_status_by_PDO(string id, int setpoint)
+    {
+        IReadOnlyList<Pdo> pdos = PdoReader.Read(Create(id));
+
+        pdos.Select(p => (p.Direction, p.State)).Should().Equal(
+            (PdoDirection.Receive, PdoMappingState.Mapped), (PdoDirection.Transmit, PdoMappingState.Mapped));
+        pdos[0].Entries.Select(e => e.Raw).Should().Equal("0x60400010", $"0x{setpoint:X4}0110");
+        pdos[1].Entries.Select(e => e.Raw).Should().Equal("0x60410010");
+    }
+
+    [Theory]
     [MemberData(nameof(TemplateIds))]
     public void Every_template_yields_a_device_without_validation_errors(string id)
     {
