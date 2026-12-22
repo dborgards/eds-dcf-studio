@@ -62,7 +62,7 @@ public sealed partial class PdoMapViewModel : ObservableObject
             pdo.Mapping = _host.ObjectAt(pdo.MappingIndex, null);
             foreach (PdoEntryViewModel entry in pdo.Entries)
             {
-                entry.Object = _host.ObjectAt(pdo.MappingIndex, entry.SubIndex);
+                entry.Link(_host.ObjectAt(pdo.MappingIndex, entry.SubIndex));
             }
         }
     }
@@ -534,13 +534,20 @@ public sealed partial class PdoEntryViewModel : ObservableObject
 
     /// <summary>The entry in the tree, with its findings.</summary>
     [ObservableProperty]
-    public partial ObjectEntryViewModel? Object { get; internal set; }
+    public partial ObjectEntryViewModel? Object { get; private set; }
+
+    // Also called when the object is the same and its findings are others.
+    internal void Link(ObjectEntryViewModel? entry)
+    {
+        Object = entry;
+        OnPropertyChanged(nameof(AccessibleName));
+    }
 
     /// <summary>The area of the mapped object, for its colour.</summary>
     public string AreaName { get; }
 
     /// <summary>What a screen reader says for the entry.</summary>
-    public string AccessibleName => SpokenText.Join(Number, Address, Name, Bits, Repeat);
+    public string AccessibleName => SpokenText.Join(Number, Address, Name, Bits, Repeat, Object?.FindingsText);
 
     /// <summary>Whether the entry is the one selected in the document.</summary>
     [ObservableProperty]

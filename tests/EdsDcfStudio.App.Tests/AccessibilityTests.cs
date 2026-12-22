@@ -302,4 +302,24 @@ public sealed class AccessibilityTests
         AccessibilityScenes.Pump();
         (documents.IsChecked, folder.IsChecked).Should().Be((true, false));
     }
+
+    [AvaloniaFact]
+    public async Task A_column_header_and_the_rows_say_the_whole_text_of_their_view_model()
+    {
+        using var scenes = new AccessibilityScenes();
+        await scenes.ShowAsync("table");
+        DocumentViewModel document = scenes.ViewModel.ActiveDocument!;
+        Button name = scenes.Window.GetVisualDescendants().OfType<Button>().Single(b => ReferenceEquals(b.Content, document.Columns[2]));
+
+        document.Columns[2].SortCommand.Execute(null);
+        AccessibilityScenes.Pump();
+        string ascending = Peer(name).GetName();
+        document.Columns[2].SortCommand.Execute(null);
+        AccessibilityScenes.Pump();
+
+        ascending.Should().StartWith("Name, ");
+        Peer(name).GetName().Should().StartWith("Name, ").And.NotBe(ascending);
+        scenes.Window.FindControl<ListBox>("ObjectRows")!.GetVisualDescendants().OfType<ListBoxItem>()
+            .Should().NotBeEmpty().And.OnlyContain(i => Peer(i).GetName() == i.DataContext!.ToString());
+    }
 }

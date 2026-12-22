@@ -50,8 +50,10 @@ public sealed partial class InsertSourceViewModel : ObservableObject
 public sealed partial class InsertObjectViewModel : ObservableObject
 {
     private readonly Action _chosen;
+    private readonly ILocalizer _localizer;
 
-    internal InsertObjectViewModel(InsertableObject model, Action chosen) => (Model, _chosen) = (model, chosen);
+    internal InsertObjectViewModel(InsertableObject model, Action chosen, ILocalizer localizer)
+        => (Model, _chosen, _localizer) = (model, chosen, localizer);
 
     internal InsertableObject Model { get; }
 
@@ -62,7 +64,9 @@ public sealed partial class InsertObjectViewModel : ObservableObject
     public string Name => Model.Name;
 
     /// <summary>What a screen reader says for the check box.</summary>
-    public string AccessibleName => SpokenText.Join(IndexText, Name);
+    public string AccessibleName => SpokenText.Join(IndexText, Name, IsPresent ? _localizer["Insert_Present"] : null);
+
+    internal void Relocalize() => OnPropertyChanged(nameof(AccessibleName));
 
     /// <summary>Whether the document has an object at this index already.</summary>
     public bool IsPresent => Model.IsPresent;
@@ -186,6 +190,11 @@ public sealed partial class InsertObjectsViewModel : ObservableObject
             source.Relocalize(_localizer);
         }
 
+        foreach (InsertObjectViewModel item in Objects)
+        {
+            item.Relocalize();
+        }
+
         SetFileError(_fileError);
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(SubmitText));
@@ -199,7 +208,7 @@ public sealed partial class InsertObjectsViewModel : ObservableObject
             return;
         }
 
-        Objects = [.. ObjectGroup.Offer(_target, value.Document).Select(o => new InsertObjectViewModel(o, OnChosen))];
+        Objects = [.. ObjectGroup.Offer(_target, value.Document).Select(o => new InsertObjectViewModel(o, OnChosen, _localizer))];
 
         // Who chooses a file means its objects; a template has many that a device may do without.
         Tick(value.IsFile);

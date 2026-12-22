@@ -81,6 +81,33 @@ public sealed class SpokenTextTests
         harness.Document.Issues.Should().OnlyContain(i => i.ToString().StartsWith(i.IsError ? "error, " : "warning, ") && i.ToString().EndsWith(i.Message));
     }
 
+    [Fact]
+    public async Task An_entry_of_a_PDO_says_the_findings_its_mark_stands_for()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("pdo-drive.eds"));
+        harness.Document.ShowPdos = true;
+        PdoEntryViewModel[] entries = [.. harness.Document.Pdos!.Groups.SelectMany(g => g.Pdos).SelectMany(p => p.Entries)];
+
+        entries.Single(e => e is { Number: "04", Address: "0x6071:00" }).AccessibleName.Should().EndWith(", 1 errors, 0 warnings");
+        entries.Where(e => e.Object is { HasFindings: false }).Should().NotBeEmpty().And.OnlyContain(e => !e.AccessibleName.Contains("errors"));
+    }
+
+    [Fact]
+    public async Task An_object_that_cannot_be_inserted_says_that_it_is_there_already()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        harness.Main.InsertObjectsCommand.Execute(null);
+        InsertObjectsViewModel page = harness.Main.InsertForm!;
+        page.SelectedSource = page.Sources.First(s => s.Name.StartsWith("CiA 402", StringComparison.Ordinal));
+
+        InsertObjectViewModel present = page.Objects.First(o => o.IsPresent);
+        present.AccessibleName.Should().Be($"{present.IndexText}, {present.Name}, {harness.Localizer["Insert_Present"]}");
+        InsertObjectViewModel missing = page.Objects.First(o => !o.IsPresent);
+        missing.AccessibleName.Should().Be($"{missing.IndexText}, {missing.Name}");
+    }
+
     // Without one a list says the name of the type for every row.
     [Fact]
     public void Every_kind_of_row_has_a_text_of_its_own()
