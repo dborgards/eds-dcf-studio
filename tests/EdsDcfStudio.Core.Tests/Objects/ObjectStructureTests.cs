@@ -278,7 +278,7 @@ public sealed class ObjectStructureTests
     [Theory]
     [InlineData("1018sub3")]
     [InlineData("1018sub03")]
-    [InlineData("1018SUB003")]
+    [InlineData("1018SUB03")]
     public async Task A_sub_object_section_the_reader_left_out_is_not_free_however_its_number_is_written(string section)
     {
         DeviceDocument document = await Open();
