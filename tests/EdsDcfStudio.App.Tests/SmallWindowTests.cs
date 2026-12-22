@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using EdsDcfStudio.App.Controls;
 using EdsDcfStudio.App.Views;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -243,6 +244,63 @@ public sealed class SmallWindowTests : IDisposable
         rows.SelectedIndex = 2;
         Settle();
         scroll.Offset.X.Should().Be(120, "choosing a row must not move the table sideways");
+    }
+
+    // 1240 by 800 is the size the window opens with. A title of several words may wrap, but no word of it
+    // is broken, and every column ends in sight (but for Japanese, see below).
+    [AvaloniaTheory]
+    [InlineData("de")]
+    [InlineData("en")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("it")]
+    [InlineData("ja")]
+    [InlineData("ko")]
+    [InlineData("zh-Hans")]
+    public async Task No_header_of_the_table_is_cut_at_the_opening_size(string language)
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync(language, 1240, 800);
+        document.IsTableView = true;
+        document.ShowSource = false;
+        Settle();
+
+        ListBox rows = Named<ListBox>(window, "ObjectRows");
+        Grid header = Named<Grid>(window, "ObjectTableHeader");
+        Button[] columns = [.. header.Children.OfType<Button>()];
+        columns.Should().HaveCount(9);
+
+        // Each column sorted in turn, so that the arrow is beside every title once.
+        foreach (Button column in columns)
+        {
+            column.Command!.Execute(null);
+            Settle();
+
+            TextBlock title = column.GetVisualDescendants().OfType<TextBlock>().Single();
+            // A title breaks at a space or behind a hyphen only, into two lines at most.
+            string[] lines = [.. title.TextLayout.TextLines.Select(
+                line => title.Text!.Substring(line.FirstTextSourceIndex, Math.Min(line.Length, title.Text.Length - line.FirstTextSourceIndex)))];
+            lines.Length.Should().BeLessThanOrEqualTo(2, title.Text);
+
+            // Chinese, Japanese and Korean text may break between any two characters; which line takes how many
+            // depends on the font the system lends for them.
+            if (language is not ("ja" or "ko" or "zh-Hans"))
+            {
+                lines.SkipLast(1).Should().OnlyContain(
+                    line => line.EndsWith(' ') || line.EndsWith('-'), $"no word of \"{title.Text}\" is broken");
+            }
+
+            title.TextLayout.TextLines.Should().OnlyContain(line => !line.HasCollapsed, title.Text);
+            title.TextLayout.TextLines.Max(line => line.Width).Should().BeLessThanOrEqualTo(title.Bounds.Width + 0.5, title.Text);
+
+            StrokeIcon arrow = column.GetVisualDescendants().OfType<StrokeIcon>().Single(i => i.IsEffectivelyVisible);
+            Area(arrow, window).Right.Should().BeLessThanOrEqualTo(Area(column, window).Right + 0.5, title.Text);
+
+            // Japanese titles have no space to wrap at, so its table is wider than the pane and scrolls.
+            if (language != "ja")
+            {
+                Area(column, window).Right.Should().BeLessThanOrEqualTo(Area(rows, window).Right + 0.5, title.Text);
+            }
+        }
     }
 
     [AvaloniaFact]

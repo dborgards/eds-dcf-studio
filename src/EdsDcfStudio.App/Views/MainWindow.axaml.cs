@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -7,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Presentation.ViewModels;
@@ -35,6 +37,7 @@ public sealed partial class MainWindow : Window
             FitProblems(e.NewSize.Height);
         };
         ObjectRows.SizeChanged += (_, e) => FitTable(e.NewSize.Width);
+        ObjectTableHeader.LayoutUpdated += (_, _) => FitHeaders();
         ObjectRows.AddHandler(ScrollViewer.ScrollChangedEvent, (_, e) => FollowTableScroll(e.Source, ObjectTableHeaderScroll));
         ObjectTableHeaderScroll.ScrollChanged += (_, e) => FollowTableScroll(e.Source, ObjectRows.Scroll as ScrollViewer);
 
@@ -342,21 +345,70 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    // The table's columns have minimum widths. Where the list is narrower than their sum, the table keeps a
-    // width that lets the values be read and scrolls sideways; the header and every row get the same width,
-    // so that their columns line up.
+    // The table's columns have minimum widths: what a cell needs, and at least the longest word of the
+    // header in the language shown. Where the list is narrower than their sum, the table keeps a width that
+    // lets the values be read and scrolls sideways; the header and every row get the same width, so that
+    // their columns line up.
+    private static readonly double[] CellMinimums = [14, 56, 44, 140, 76, 88, 42, 40, 68, 68];
+    private const double ColumnGap = 6;
     private const double TablePadding = 34;
-    private const double TableFitWidth = 846;
-    private const double TableScrollWidth = 940;
+    private const double TableScrollRoom = 94;
+    private const double SortMarkWidth = 15;
+
+    private double[] _columnMinimums = CellMinimums;
+    private string _headerTitles = string.Empty;
 
     private void FitTable(double viewport)
     {
         if (viewport > 0)
         {
-            double width = (viewport >= TableFitWidth ? viewport : TableScrollWidth) - TablePadding;
+            double fit = _columnMinimums.Sum() + (ColumnGap * (_columnMinimums.Length - 1)) + TablePadding;
+            double width = (viewport >= fit - 0.5 ? viewport : fit + TableScrollRoom) - TablePadding;
             ObjectTableHeader.Width = width;
             ObjectTable.Resources["ObjectRowWidth"] = width;
         }
+    }
+
+    // After every layout of the header, because that is when a new language has reached its texts; the
+    // widths are worked out again only when a title differs. One pixel is spare, because the drawn text may be a
+    // fraction wider than the measured one.
+    private void FitHeaders()
+    {
+        (int Column, TextBlock Text)[] headers =
+        [
+            .. ObjectTableHeader.Children.OfType<Button>().SelectMany(
+                button => button.GetVisualDescendants().OfType<TextBlock>(),
+                (button, text) => (Grid.GetColumn(button), text)),
+        ];
+        string titles = string.Join('\n', headers.Select(h => h.Text.Text));
+        if (headers.Length == 0 || titles == _headerTitles)
+        {
+            return;
+        }
+
+        _headerTitles = titles;
+        double[] minimums = [.. CellMinimums];
+        foreach ((int column, TextBlock text) in headers)
+        {
+            minimums[column] = Math.Max(minimums[column], Math.Ceiling(LongestWord(text) + SortMarkWidth) + 1);
+        }
+
+        _columnMinimums = minimums;
+        ObjectTable.Resources["ObjectColumnMinimums"] = minimums;
+        FitTable(ObjectRows.Bounds.Width);
+    }
+
+    // The widest of the pieces a title can be broken into: at a space or behind a hyphen.
+    private static double LongestWord(TextBlock text)
+    {
+        var typeface = new Typeface(text.FontFamily, text.FontStyle, text.FontWeight);
+        return (text.Text ?? string.Empty)
+            .Replace("-", "- ", StringComparison.Ordinal)
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(word => new FormattedText(
+                word, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, typeface, text.FontSize, foreground: null).Width)
+            .DefaultIfEmpty()
+            .Max();
     }
 
     // Widths and offsets are compared as the layout rounds them, not bit by bit.

@@ -26,7 +26,7 @@ The essential features, in the order they are built ([roadmap](../ROADMAP.md)):
 | | Feature | Milestone |
 | --- | --- | --- |
 | F1 | Open all four formats; show the object dictionary, device information and commissioning data | M0 ✔ |
-| F1a | Create a new device from a device specification (CiA 301, 401, 402, 408) and save it | M0 ✔ (templates), M6 (guided) |
+| F1a | Create a new device from a device specification (CiA 301 and device profiles) and save it | M0 ✔ (templates), M6 (guided) |
 | F2 | Validate against CiA 306 / 311 / 301 rules and explain the findings; export a report; validate a whole folder | M0 ✔ (basic), M2 |
 | F3 | Operate in the user's language and theme, switchable at run time | M0 ✔ |
 | F4 | Show every part of a file, including what the tool does not interpret | M1 |

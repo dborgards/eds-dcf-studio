@@ -106,7 +106,7 @@
     <value>上限</value>
   </data>
   <data name="Detail_PdoMapping" xml:space="preserve">
-    <value>PDO マッピング</value>
+    <value>PDOマッピング</value>
   </data>
   <data name="Detail_Value" xml:space="preserve">
     <value>設定値</value>
