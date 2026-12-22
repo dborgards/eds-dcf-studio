@@ -295,7 +295,8 @@ public sealed class AttributeEditingTests : IDisposable
         domain.CanEditAccess.Should().BeTrue();
         domain.DefaultValueField.CanEdit.Should().BeTrue();
         domain.ValueField.CanEdit.Should().BeTrue();
-        foreach (ObjectFieldViewModel limit in (ObjectFieldViewModel[])[domain.LowLimitField, domain.HighLimitField])
+        ObjectFieldViewModel[] limitSet = [domain.LowLimitField, domain.HighLimitField];
+        foreach (ObjectFieldViewModel limit in limitSet)
         {
             limit.CanEdit.Should().BeFalse();
             limit.IsVisible.Should().BeTrue();
@@ -323,7 +324,8 @@ public sealed class AttributeEditingTests : IDisposable
         entry.Access.Should().Be("rw");
         entry.NameField.CanEdit.Should().BeTrue();
         entry.ValueField.CanEdit.Should().BeTrue();
-        foreach (ObjectFieldViewModel field in (ObjectFieldViewModel[])[entry.DefaultValueField, entry.LowLimitField, entry.HighLimitField])
+        ObjectFieldViewModel[] fieldSet = [entry.DefaultValueField, entry.LowLimitField, entry.HighLimitField];
+        foreach (ObjectFieldViewModel field in fieldSet)
         {
             field.CanEdit.Should().BeFalse();
             field.IsVisible.Should().BeTrue();

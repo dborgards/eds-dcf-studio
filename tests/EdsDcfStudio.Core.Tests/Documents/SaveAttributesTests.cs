@@ -84,9 +84,11 @@ public sealed class SaveAttributesTests : IDisposable
     public static TheoryData<string, byte, bool> ObjectTypes()
     {
         var data = new TheoryData<string, byte, bool>();
-        foreach (string name in (string[])["lf.eds", "lf.dcf"])
+        string[] nameSet = ["lf.eds", "lf.dcf"];
+        foreach (string name in nameSet)
         {
-            foreach (byte objectType in (byte[])[0x0, 0x2, 0x5, 0x6, 0x7, 0x8, 0x9])
+            byte[] objectTypeSet = [0x0, 0x2, 0x5, 0x6, 0x7, 0x8, 0x9];
+            foreach (byte objectType in objectTypeSet)
             {
                 data.Add(name, objectType, true);
                 data.Add(name, objectType, false);
