@@ -616,7 +616,7 @@ mindmap
 | QS-9 | Internationalization | A ninth language is added. | Only a new `Strings` and `RuleTexts` file and one line in `AppLanguages`; the tests then enforce its completeness. | M0 ✔ by design |
 | QS-10 | Maintainability | A change makes a view model use an Avalonia type. | The build fails on the pull request. | M0 ✔ |
 | QS-11 | Maintainability | A new UI text is added in English only. | The build fails on the pull request. | M0 ✔ |
-| QS-12 | Security | A crafted XDD references an external entity. | No network or file access happens; the file is reported as malformed. | Relies on EdsDcfNet's hardened XML reader; a regression test in this repository is planned with M7 |
+| QS-12 | Security | A crafted XDD references an external entity. | No network or file access happens; the file is reported as malformed. | Met by EdsDcfNet's hardened XML reader; guarded by `ExternalEntityTests` |
 | QS-13 | Security | A user wants to check a download. | Checksum and provenance verification each take one documented command. | ✔ since 1.0.0 |
 | QS-14 | Accessibility | A user operates the application with keyboard and screen reader. | Every function reachable by keyboard; controls expose names and roles; WCAG AA contrast in both themes. | M7 |
 

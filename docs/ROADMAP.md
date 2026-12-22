@@ -386,7 +386,7 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [ ] Performance budget met: a 5 000-object file opens in under a second and scrolls smoothly
 - [ ] Local crash report: an unexpected error leaves a report on the user's computer that they can
       inspect; nothing is sent by itself
-- [ ] A regression test that an XDD or XDC with a reference to an external entity causes no file or
+- [x] A regression test that an XDD or XDC with a reference to an external entity causes no file or
       network access
 - [ ] A finding for a placeholder identity: vendor-ID 0, as the templates have it
 
