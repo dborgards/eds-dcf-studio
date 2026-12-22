@@ -1981,6 +1981,14 @@
     <value>Move {0} in {1}</value>
     <comment>Undo step: another place in the same PDO. {0} = address of the object, {1} = the PDO, RPDO 1.</comment>
   </data>
+  <data name="Palette_ExportDictionary" xml:space="preserve">
+    <value>Export object dictionary…</value>
+    <comment>Menu and command palette: writes the object dictionary as tables in HTML, Markdown or CSV.</comment>
+  </data>
+  <data name="Status_DictionaryFormatUnknown" xml:space="preserve">
+    <value>Report not written: {0} must end in .html, .md or .csv</value>
+    <comment>Status line after an export of the object dictionary to a file with another extension. {0} = file name.</comment>
+  </data>
   <data name="Palette_ExportPdoTable" xml:space="preserve">
     <value>Export PDO table…</value>
     <comment>Menu, command palette and button in the PDO view: writes the PDO mapping as tables in HTML or Markdown.</comment>

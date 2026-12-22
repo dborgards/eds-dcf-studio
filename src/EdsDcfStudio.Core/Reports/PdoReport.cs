@@ -154,6 +154,8 @@ public sealed class PdoReport(DeviceDocument document, bool hasUnsavedChanges, s
 /// <summary>Renders a <see cref="PdoReport"/> in one of the formats it has.</summary>
 public static class PdoReportFormats
 {
+    private const string Empty = "The file describes no PDO.";
+
     private static readonly string[] PdoHeads = ["PDO", "Parameters", "COB-ID", "Transmission type", "Inhibit time", "Event timer", "Mapped"];
     private static readonly string[] EntryHeads = ["PDO", "Entry", "Bits", "Bytes", "Object", "Name", "Data type", "Access"];
 
@@ -167,96 +169,27 @@ public static class PdoReportFormats
         ArgumentNullException.ThrowIfNull(report);
         return format switch
         {
-            ReportFormat.Html => Html(report),
-            ReportFormat.Markdown => Markdown(report),
+            ReportFormat.Html => TableReportWriter.Html(Title(report), report.Facts, [.. Tables(report)], Empty),
+            ReportFormat.Markdown => TableReportWriter.Markdown(Title(report), report.Facts, [.. Tables(report)], Empty),
             _ => throw new ArgumentOutOfRangeException(nameof(format), format, null),
         };
     }
 
     private static string Title(PdoReport report) => $"PDO mapping: {report.FileName}";
 
-    private static IEnumerable<(string Title, string[] Heads, IEnumerable<string[]> Rows)> Tables(PdoReport report)
+    private static IEnumerable<ReportTable> Tables(PdoReport report)
     {
         if (report.Pdos.Count > 0)
         {
-            yield return ("PDOs", PdoHeads, report.Rows.Select(r => new[] { r.Name, r.Parameters, r.CobId, r.Transmission, r.InhibitTime, r.EventTimer, r.Mapped }));
+            yield return new("PDOs", PdoHeads, report.Rows.Select(r => new[] { r.Name, r.Parameters, r.CobId, r.Transmission, r.InhibitTime, r.EventTimer, r.Mapped }));
         }
 
         if (report.Entries.Count > 0)
         {
-            yield return ("Mapped objects", EntryHeads, report.Entries.Select(e => new[]
+            yield return new("Mapped objects", EntryHeads, report.Entries.Select(e => new[]
             {
                 e.Pdo, e.Entry.ToString(CultureInfo.InvariantCulture), e.Bits, e.Bytes, e.Address, e.Name, e.DataType, e.Access,
             }));
         }
-    }
-
-    private static string Markdown(PdoReport report)
-    {
-        var text = new System.Text.StringBuilder();
-        text.Append("# ").Append(MarkdownReportWriter.Escape(Title(report))).Append("\n\n");
-        foreach ((string name, string value) in report.Facts)
-        {
-            text.Append("- **").Append(name).Append(":** ").Append(MarkdownReportWriter.Escape(value)).Append('\n');
-        }
-
-        if (report.Pdos.Count == 0)
-        {
-            text.Append("\nThe file describes no PDO.\n");
-        }
-
-        foreach ((string title, string[] heads, IEnumerable<string[]> rows) in Tables(report))
-        {
-            text.Append("\n## ").Append(title).Append("\n\n| ").AppendJoin(" | ", heads).Append(" |\n|");
-            text.Insert(text.Length, " --- |", heads.Length).Append('\n');
-            foreach (string[] row in rows)
-            {
-                text.Append("| ").AppendJoin(" | ", row.Select(MarkdownReportWriter.Escape)).Append(" |\n");
-            }
-        }
-
-        return text.ToString();
-    }
-
-    private static string Html(PdoReport report)
-    {
-        var html = new System.Text.StringBuilder();
-        HtmlReportWriter.AppendStart(html, Title(report));
-        html.Append("<dl>\n");
-        foreach ((string name, string value) in report.Facts)
-        {
-            HtmlReportWriter.Fact(html, name, value);
-        }
-
-        html.Append("</dl>\n");
-        if (report.Pdos.Count == 0)
-        {
-            html.Append("<p class=\"summary\">The file describes no PDO.</p>\n");
-        }
-
-        foreach ((string title, string[] heads, IEnumerable<string[]> rows) in Tables(report))
-        {
-            html.Append("<h2>").Append(title).Append("</h2>\n<table>\n<thead>\n<tr>");
-            foreach (string head in heads)
-            {
-                html.Append("<th>").Append(head).Append("</th>");
-            }
-
-            html.Append("</tr>\n</thead>\n<tbody>\n");
-            foreach (string[] row in rows)
-            {
-                html.Append("<tr>");
-                foreach (string cell in row)
-                {
-                    html.Append("<td>").Append(HtmlReportWriter.Encode(cell)).Append("</td>");
-                }
-
-                html.Append("</tr>\n");
-            }
-
-            html.Append("</tbody>\n</table>\n");
-        }
-
-        return html.Append("</body>\n</html>\n").ToString();
     }
 }
