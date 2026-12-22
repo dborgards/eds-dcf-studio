@@ -43,3 +43,21 @@ and the commands all read.
 ## Consequences
 
 - Multi-selection in the tree, and bulk changes of other attributes or of the structure, are open.
+
+## Addendum (2026-12-22): nothing hidden is selected
+
+The primary entry follows the same rule as the other rows. Until now it stayed selected when the
+search or the filter took its row out of the table, so that the details kept showing it, and
+"Remove" or the Delete key changed an entry the user could not see.
+
+- `SelectedEntry` is always an entry the view in front shows, or none: the table lists its row; the
+  tree has its object (the tree shows all sub-objects of an object it shows).
+- What a search, a filter, an edit, a change from tree to table or folding a node hides is given up.
+  The details show their empty state, and the entry does not come back selected when it is shown
+  again. Among several rows the primary entry moves to one that is still listed.
+- The rule is one test in the view model (`IsInSight`), which the selection, the structure commands
+  and an open structure form ask.
+
+Keeping the details and switching every change off was not chosen: the pane would need a state of
+its own that explains why nothing works, and each new command would have to remember it.
+

@@ -153,7 +153,7 @@ public sealed partial class DocumentViewModel
     }
 
     private IReadOnlyList<ObjectEntryViewModel> PrimaryRow()
-        => SelectedEntry is { } entry && (!IsTableView || Rows.Contains(entry)) ? [entry] : [];
+        => SelectedEntry is { } entry ? [entry] : [];
 
     private void SetSelectedRows(IReadOnlyList<ObjectEntryViewModel> rows)
     {
@@ -212,5 +212,59 @@ public sealed partial class DocumentViewModel
     private string? SelectedAddressesFor(ObjectEntryViewModel entry)
         => IsOneOfSeveral(entry) ? string.Join(Environment.NewLine, SelectedRows.Select(r => r.FullAddress)) : null;
 
-    partial void OnIsTableViewChanged(bool value) => SetSelectedRows(PrimaryRow());
+    // Whether the view in front shows the entry: the table lists it, or the tree has its object. The
+    // one rule for what may be selected and what a command may change or remove.
+    private bool IsInSight(ObjectEntryViewModel entry)
+        => _byAddress.GetValueOrDefault((entry.Index, entry.SubIndex)) == entry
+            && (IsTableView
+                ? Rows.Contains(entry)
+                : Areas.Any(a => a.Children.Contains(entry.Parent ?? entry)));
+
+    partial void OnIsTableViewChanged(bool value)
+    {
+        if (SelectedEntry is { } entry)
+        {
+            if (!IsInSight(entry))
+            {
+                SelectedNode = null;
+            }
+            else if (!value)
+            {
+                // The tree may have been folded while the table was in front.
+                Unfold(entry);
+            }
+        }
+
+        SetSelectedRows(PrimaryRow());
+        CloseStructureFormOutOfSight();
+    }
+
+    private void Unfold(ObjectEntryViewModel entry)
+    {
+        ObjectEntryViewModel top = entry.Parent ?? entry;
+        foreach (ObjectAreaViewModel area in Areas.OfType<ObjectAreaViewModel>().Where(a => a.Children.Contains(top)))
+        {
+            area.IsExpanded = true;
+        }
+
+        if (entry.Parent is { } parent)
+        {
+            parent.IsExpanded = true;
+        }
+    }
+
+    // A node the user folds in the tree takes what is below it out of sight, the selection included.
+    private void OnNodeFolded(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (IsTableView || _refreshing || e.PropertyName != nameof(ObjectTreeNodeViewModel.IsExpanded)
+            || sender is not ObjectTreeNodeViewModel { IsExpanded: false } folded || SelectedEntry is not { } entry)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(folded, entry.Parent) || (folded is ObjectAreaViewModel && folded.Children.Contains(entry.Parent ?? entry)))
+        {
+            SelectedNode = null;
+        }
+    }
 }

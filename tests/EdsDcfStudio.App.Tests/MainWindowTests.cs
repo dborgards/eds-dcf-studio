@@ -1039,7 +1039,8 @@ public sealed class MainWindowTests : IDisposable
         document.Filter.AccessTypes[0].IsSelected = false;
         Dispatcher.UIThread.RunJobs();
 
-        rows.SelectedItem.Should().BeSameAs(record, "a row that comes back is highlighted again");
+        rows.SelectedItem.Should().BeNull("the hidden row was given up: it is not a target behind the table");
+        document.SelectedEntry.Should().BeNull();
 
         document.Filter.AccessTypes[0].IsSelected = true;
         document.Filter.PdoMappableOnly = true;

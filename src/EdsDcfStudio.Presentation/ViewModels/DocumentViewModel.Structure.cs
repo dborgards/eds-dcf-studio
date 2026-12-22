@@ -23,6 +23,9 @@ public sealed partial class DocumentViewModel
     [NotifyPropertyChangedFor(nameof(HasStructureForm))]
     public partial StructureFormViewModel? StructureForm { get; private set; }
 
+    // The entry the open form changes or copies; null for the form of a new object.
+    private ObjectEntryViewModel? _formSource;
+
     /// <summary><see langword="true"/> while <see cref="StructureForm"/> is open.</summary>
     public bool HasStructureForm => StructureForm is not null;
 
@@ -32,8 +35,9 @@ public sealed partial class DocumentViewModel
     /// <summary>Whether <paramref name="entry"/> can be given a sub-object, duplicated, moved or removed.</summary>
     public bool Allows(ObjectEntryViewModel? entry, StructureAction action)
     {
-        // With several rows selected, a change of the structure would single one of them out.
-        if (entry is null || !History.IsEditable || IsOneOfSeveral(entry))
+        // With several rows selected, a change of the structure would single one of them out. An
+        // entry that is not shown is not changed: the user would not see what happens to it.
+        if (entry is null || !History.IsEditable || IsOneOfSeveral(entry) || !IsInSight(entry))
         {
             return false;
         }
@@ -60,13 +64,15 @@ public sealed partial class DocumentViewModel
 
     private void Run(ObjectEntryViewModel entry, StructureAction action)
     {
-        // Typed text is applied first; an invalid one stops the action, with its message.
-        if (!Allows(entry, action) || !CommitEditing())
+        // Typed text is applied first; an invalid one stops the action, with its message. What was
+        // applied may have taken the entry out of the search, so it is asked about again.
+        if (!Allows(entry, action) || !CommitEditing() || !Allows(entry, action))
         {
             return;
         }
 
         SelectedNode = entry;
+        _formSource = entry;
         switch (action)
         {
             case StructureAction.AddSubObject:
@@ -96,6 +102,7 @@ public sealed partial class DocumentViewModel
             return;
         }
 
+        _formSource = null;
         StructureForm = new StructureFormViewModel(
             StructureFormKind.AddObject,
             _localizer,
@@ -111,7 +118,19 @@ public sealed partial class DocumentViewModel
             : null;
 
     /// <summary>Closes the form without doing anything.</summary>
-    public void CloseStructureForm() => StructureForm = null;
+    public void CloseStructureForm()
+    {
+        _formSource = null;
+        StructureForm = null;
+    }
+
+    private void CloseStructureFormOutOfSight()
+    {
+        if (_formSource is { } source && !IsInSight(source))
+        {
+            CloseStructureForm();
+        }
+    }
 
     // One text box at a time: the form of a new object makes way for the field that opens, in the
     // object details as much as in the cards of the overview.
@@ -168,7 +187,7 @@ public sealed partial class DocumentViewModel
 
     private void ChangeObjectType(ObjectEntryViewModel entry, byte objectType)
     {
-        if (!History.IsEditable || !CommitEditing())
+        if (!History.IsEditable || !CommitEditing() || !IsInSight(entry))
         {
             return;
         }
@@ -179,7 +198,7 @@ public sealed partial class DocumentViewModel
 
     private void ChangeDataType(ObjectEntryViewModel entry, ushort dataType)
     {
-        if (!History.IsEditable || !CommitEditing())
+        if (!History.IsEditable || !CommitEditing() || !IsInSight(entry))
         {
             return;
         }
@@ -375,6 +394,7 @@ public sealed partial class DocumentViewModel
             if (!_objectEntries.TryGetValue(source, out ObjectEntryViewModel? entry))
             {
                 _objectEntries.Add(source, entry = new ObjectEntryViewModel(source, _entryContext));
+                entry.PropertyChanged += OnNodeFolded;
             }
             else if (source.Index == changed || !before.Contains(entry))
             {
