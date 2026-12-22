@@ -56,7 +56,7 @@
     <main id="main" class="wrap" tabindex="-1">
         <section class="hero" aria-labelledby="headline">
             <div class="intro">
-                <p class="stage">Open source <span>·</span> Early development</p>
+                <p class="stage">Open source <span>·</span> MIT licensed</p>
                 <h1 id="headline">Explore your <em>CANopen</em> files</h1>
                 <p class="lead">Inspect and validate EDS, DCF, XDD and XDC files offline. Browse the object dictionary or create a new device from a profile.</p>
                 <div class="actions">
@@ -128,7 +128,7 @@
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6m-8 3v7m-3.5-3.5h7"/></svg>
                     <h3>Create a device</h3>
-                    <p>Start from a CiA 301, 401, 402 or 408 profile. Save your new device as EDS or XDD. Existing files open read-only.</p>
+                    <p>Start from a CiA 301, 401, 402 or 408 profile. Save your new device as EDS or XDD. In version 1.0.0, files you open are read-only.</p>
                 </article>
             </div>
         </section>
@@ -157,13 +157,16 @@
             <div class="start">
                 <div>
                     <h3 id="downloads">Downloads</h3>
-                    <p>EdsDcf Studio is in early development. The first packaged release is still in preparation. You can run the app from source on Windows, macOS or Linux.</p>
-                    <p><a href="https://github.com/dborgards/eds-dcf-studio/releases">GitHub Releases</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/ROADMAP.md">Roadmap</a></p>
+                    <p>Version 1.0.0 is a viewer and validator. It opens EDS, DCF, XDD and XDC files, validates a file or a whole folder and exports the findings as a report. It also creates a new device from a profile and saves it as EDS or XDD. Files you open are read-only.</p>
+                    <p>Get it from <a href="https://github.com/dborgards/eds-dcf-studio/releases/latest">GitHub Releases</a>: self-contained archives for Windows, macOS and Linux, each for x64 and arm64. They are not code-signed, so Windows and macOS warn at the first start, and macOS needs the quarantine attribute removed by hand.</p>
+                    <p>For Windows there is also the <a href="https://apps.microsoft.com/detail/9P1F1LP0388K">Microsoft Store</a> listing (Store ID <code>9P1F1LP0388K</code>). The page is live once the first submission has passed certification. The Store installs updates, registers the four file types and adds the <code>edsdcf-studio</code> command.</p>
+                    <p><a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/release-process.md#verifying-a-download">Verify a download</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/ROADMAP.md">Roadmap</a></p>
                     <a href="#code-signing-policy">Code signing policy</a>
                 </div>
                 <div>
-                    <h3>Run from source</h3>
-                    <p>Install <a href="https://git-scm.com/downloads">Git</a> and the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>, then run these commands.</p>
+                    <h3>On main, not released yet</h3>
+                    <p>The editor is not part of 1.0.0. On the main branch you can change values in an opened EDS or DCF file, add, duplicate, move and remove objects and sub-objects, undo and redo, and save without rewriting the rest of the file. XDD and XDC files stay read-only.</p>
+                    <p>To use it, build from source. Install <a href="https://git-scm.com/downloads">Git</a> and the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>, then run these commands.</p>
                     <div class="commands">
                         <button type="button" hidden>Copy</button>
                         <pre><code>git clone https://github.com/dborgards/eds-dcf-studio.git
@@ -186,7 +189,7 @@ dotnet run --project src/EdsDcfStudio.App</code></pre>
             </details>
             <details id="code-signing-policy">
                 <summary>Code signing policy</summary>
-                <p>There are no signed releases yet. The project plans to apply to the <a href="https://signpath.org/">SignPath Foundation</a> for Windows code signing. The Foundation has not signed or endorsed this project.</p>
+                <p>The archives on GitHub Releases are not code-signed. The Microsoft Store signs the packages it distributes. The project plans to apply to the <a href="https://signpath.org/">SignPath Foundation</a> for Windows code signing. The Foundation has not signed or endorsed this project.</p>
                 <p><a href="https://github.com/dborgards">Dietmar Borgards</a> maintains the source and build scripts, reviews external contributions and is responsible for release approval. The planned process requires manual approval of each signing request for Windows executables built from the main branch by GitHub Actions.</p>
                 <p><a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/release-process.md">Release process</a> · <a href="#privacy">Privacy policy</a></p>
             </details>
