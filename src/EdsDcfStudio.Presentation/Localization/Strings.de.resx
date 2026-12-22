@@ -347,6 +347,21 @@
   <data name="New_PdoCountInvalid" xml:space="preserve">
     <value>Eine ganze Zahl von {0} bis {1} eingeben.</value>
   </data>
+  <data name="Action_NewFromDevice" xml:space="preserve">
+    <value>Neu aus diesem Gerät…</value>
+  </data>
+  <data name="New_ChooseSource" xml:space="preserve">
+    <value>Aus vorhandener EDS…</value>
+  </data>
+  <data name="New_SourceHint" xml:space="preserve">
+    <value>Die Angaben unten stammen aus {0}. Ändern, was beim neuen Gerät anders ist; die EDS selbst bleibt unverändert.</value>
+  </data>
+  <data name="New_SourceNotEds" xml:space="preserve">
+    <value>{0} ist keine EDS. Ein neues Gerät entsteht aus einer EDS; eine XDD lässt sich nach dem Öffnen in eine umwandeln.</value>
+  </data>
+  <data name="New_SourceBeingEdited" xml:space="preserve">
+    <value>{0} ist geöffnet und enthält eine Eingabe, die sich nicht übernehmen lässt. Diese dort zuerst korrigieren oder verwerfen.</value>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>Erstellen</value>
   </data>
@@ -1635,6 +1650,12 @@
   </data>
   <data name="Edit_MoveMapping" xml:space="preserve">
     <value>{0} in {1} verschieben</value>
+  </data>
+  <data name="Palette_ExportDictionary" xml:space="preserve">
+    <value>Objektverzeichnis exportieren…</value>
+  </data>
+  <data name="Status_DictionaryFormatUnknown" xml:space="preserve">
+    <value>Bericht nicht geschrieben: {0} muss auf .html, .md oder .csv enden</value>
   </data>
   <data name="Palette_ExportPdoTable" xml:space="preserve">
     <value>PDO-Tabelle exportieren…</value>

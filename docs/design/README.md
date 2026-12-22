@@ -209,7 +209,9 @@ order code may stay empty too; the new document then carries the warning about t
 `OrderCode`. No value is made up for the user: identity numbers left empty are 0. A vendor number
 that CiA's list knows names its holder below the field and fills in a vendor name nobody has typed.
 Bit rates and PDO counts start with those of the chosen specification and follow it until the user
-changes them; there are never fewer PDOs than the specification comes with. Create and Cancel stay
+changes them. An existing EDS can be the starting point too, chosen on the page or by "New from
+this device…" for the EDS in front (as it is on screen, unsaved changes included): it becomes one
+more card, its identity fills the form, and a line says whose it is. There are never fewer PDOs than the specification comes with. Create and Cancel stay
 at the bottom while the form scrolls, and a refused Create scrolls to the first message.
 
 **Create DCF.** "Create DCF…" derives the configuration of one node from the EDS in front. It is

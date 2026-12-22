@@ -347,6 +347,21 @@
   <data name="New_PdoCountInvalid" xml:space="preserve">
     <value>请输入 {0} 到 {1} 之间的整数。</value>
   </data>
+  <data name="Action_NewFromDevice" xml:space="preserve">
+    <value>基于此设备新建…</value>
+  </data>
+  <data name="New_ChooseSource" xml:space="preserve">
+    <value>基于现有 EDS…</value>
+  </data>
+  <data name="New_SourceHint" xml:space="preserve">
+    <value>以下信息来自 {0}。请修改新设备的不同之处；该 EDS 本身保持不变。</value>
+  </data>
+  <data name="New_SourceNotEds" xml:space="preserve">
+    <value>{0} 不是 EDS。新设备需基于 EDS 创建；XDD 打开后可转换为 EDS。</value>
+  </data>
+  <data name="New_SourceBeingEdited" xml:space="preserve">
+    <value>{0} 已打开，且包含无法应用的输入。请先在该文档中更正或取消。</value>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>创建</value>
   </data>
@@ -1635,6 +1650,12 @@
   </data>
   <data name="Edit_MoveMapping" xml:space="preserve">
     <value>在 {1} 中移动 {0}</value>
+  </data>
+  <data name="Palette_ExportDictionary" xml:space="preserve">
+    <value>导出对象字典…</value>
+  </data>
+  <data name="Status_DictionaryFormatUnknown" xml:space="preserve">
+    <value>未写入报告：{0} 必须以 .html、.md 或 .csv 结尾</value>
   </data>
   <data name="Palette_ExportPdoTable" xml:space="preserve">
     <value>导出 PDO 表…</value>

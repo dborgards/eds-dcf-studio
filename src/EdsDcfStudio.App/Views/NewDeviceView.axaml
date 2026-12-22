@@ -37,6 +37,17 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+          <Button Name="ChooseSourceButton" Classes="command" HorizontalAlignment="Left" Command="{Binding ChooseSourceCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Open}" />
+              <TextBlock Text="{l:Tr New_ChooseSource}" />
+            </StackPanel>
+          </Button>
+          <TextBlock Name="SourceProblem" Classes="label" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
+                     Foreground="{DynamicResource StudioErrorBrush}"
+                     Text="{Binding SourceError}" IsVisible="{Binding HasSourceError}" />
+          <TextBlock Name="SourceHint" Classes="label" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
+                     Text="{Binding SourceHint}" IsVisible="{Binding HasSourceHint}" />
         </StackPanel>
 
         <!-- Identity -->

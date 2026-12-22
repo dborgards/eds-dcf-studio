@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -58,7 +59,7 @@ public sealed class MainMenuTests : IDisposable
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
         Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Add object…", "Add sub-object…", "Duplicate…", "Move…", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Convert…", "Export report…", "Export PDO table…", "Export folder report…", "Export comparison report…", "Close document");
+            .Should().Equal("New…", "New from this device…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export folder report…", "Export comparison report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Documents", "Folder validation", "Compare", "-", "Tree", "Table", "-", "Source", "PDOs", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
@@ -111,6 +112,7 @@ public sealed class MainMenuTests : IDisposable
         NativeMenuItem go = Top(menu, "Go");
 
         Item(file, "New…").Command.Should().BeSameAs(viewModel.NewCommand);
+        Item(file, "New from this device…").Command.Should().BeSameAs(viewModel.NewFromDeviceCommand);
         Item(file, "Open…").Command.Should().BeSameAs(viewModel.OpenCommand);
         Item(file, "Save").Command.Should().BeSameAs(viewModel.SaveCommand);
         Item(file, "Save As…").Command.Should().BeSameAs(viewModel.SaveAsCommand);
@@ -405,6 +407,31 @@ public sealed class MainMenuTests : IDisposable
 
         window.MenuOwnsShortcuts = false;
         window.KeyBindings.Should().HaveCount(23);
+    }
+
+    // The menu of macOS says "=" for "Zoom in". A German keyboard has a key that says "+" by itself, and an
+    // American one says "+" with Shift: neither press matches the menu, so the window takes it.
+    [AvaloniaTheory]
+    [InlineData(Key.OemCloseBrackets, false)]
+    [InlineData(Key.OemPlus, true)]
+    public void Where_the_menu_owns_the_shortcuts_a_plus_the_menu_does_not_match_still_zooms_in(Key key, bool shift)
+    {
+        (MainWindowViewModel viewModel, _) = Create();
+        var window = new MainWindow { DataContext = viewModel };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        KeyModifiers command = MainMenu.PlatformCommandModifier();
+        KeyModifiers modifiers = shift ? command | KeyModifiers.Shift : command;
+
+        window.MenuOwnsShortcuts = true;
+
+        window.KeyPress(key, (RawInputModifiers)modifiers, PhysicalKey.None, "+");
+        viewModel.Settings.ZoomPercent.Should().Be(110);
+
+        window.KeyPress(key, RawInputModifiers.None, PhysicalKey.None, "+");
+        window.KeyPress(key, (RawInputModifiers)modifiers, PhysicalKey.None, "=");
+        viewModel.Settings.ZoomPercent.Should().Be(110, "a plus without the modifier is typing, and \"=\" is the menu's");
+        window.Close();
     }
 
     [AvaloniaFact]
