@@ -1415,4 +1415,12 @@
     <value>Nessuna modifica riportata: {0} contiene un’immissione non valida. Correggerla prima.</value>
     <comment>Status line. {0} = file name.</comment>
   </data>
+  <data name="Status_DiffOneSided" xml:space="preserve">
+    <value>Non esiste un’altra versione di {0} da confrontare: il file è stato aggiunto o eliminato.</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_DiffUsage" xml:space="preserve">
+    <value>Un confronto richiede due file: {0}</value>
+    <comment>{0} = the command-line option with its arguments.</comment>
+  </data>
 </root>

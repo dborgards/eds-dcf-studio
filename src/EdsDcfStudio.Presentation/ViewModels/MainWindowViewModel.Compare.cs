@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Reports;
+using EdsDcfStudio.Presentation.Services;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
@@ -35,6 +36,46 @@ public sealed partial class MainWindowViewModel
             }
         };
         return compare;
+    }
+
+    /// <summary>
+    /// Starts the application as asked on the command line: with the last session and the files
+    /// named, or as a comparison of two files. A comparison is a run of its own: it does not bring
+    /// the last session back, and it leaves the stored session and the recent files as they are.
+    /// Call it once, at start-up.
+    /// </summary>
+    /// <param name="arguments">The command line.</param>
+    public Task StartAsync(StartupArguments arguments)
+    {
+        ArgumentNullException.ThrowIfNull(arguments);
+        return arguments.IsComparison
+            ? _externalOpens = StartComparisonAsync(arguments.Files)
+            : RestoreSessionAsync(arguments.Files);
+    }
+
+    private async Task StartComparisonAsync(IReadOnlyList<string> files)
+    {
+        _isDiffRun = true;
+        _startupOver = true;
+        string? left = PathOf(0);
+        string? right = PathOf(1);
+        Task compared = Compare.CompareFilesAsync(left, right);
+        ActiveView = ShellView.Compare;
+        if (files.Count != 2)
+        {
+            SetStatus(l => l.Format("Status_DiffUsage", $"{StartupArguments.DiffOption} LEFT RIGHT"));
+        }
+        else if ((left is null) != (right is null))
+        {
+            string name = Path.GetFileName(left ?? right)!;
+            SetStatus(l => l.Format("Status_DiffOneSided", name));
+        }
+
+        await compared;
+        await Compare.Running;
+
+        string? PathOf(int side)
+            => side < files.Count && !StartupArguments.IsNoFile(files[side]) ? FullPathOrNull(files[side]) : null;
     }
 
     private void OnCompareViewChanged()

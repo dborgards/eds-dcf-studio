@@ -56,7 +56,8 @@ On `main`, ahead of the next release: editing values of an opened EDS or DCF, sa
 only the edited lines change ([milestone M3](docs/ROADMAP.md#m3--editor)), and creating a DCF for
 one node from an EDS, with its node-ID, bit rate, node name and evaluated `$NODEID` values, and
 converting between EDS and XDD or DCF and XDC, with a list of what the other format does not carry.
-Two files of any of the four formats can be compared, object by object.
+Two files of any of the four formats can be compared, object by object, also from git
+([as a difftool](#compare-as-a-git-difftool)).
 Opened XDD and XDC files are read-only for now.
 
 ## Project rules (`edsdcf-check.json`)
@@ -91,6 +92,27 @@ the configuration file. The application does not read this format itself: it use
   checked, and the panel says that the configuration excludes it (so CI will not check it).
 - **Reports** name the configuration that was applied, or found invalid, and list excluded files
   ([formats](docs/reports.md#project-configuration)).
+
+## Compare as a git difftool
+
+`EdsDcfStudio --diff LEFT RIGHT` starts the application as a comparison of two files. To see what
+a commit changed in a device description, object by object, register it once:
+
+```bash
+git config --global difftool.edsdcf.cmd 'EdsDcfStudio --diff "$LOCAL" "$REMOTE"'
+
+git difftool -y -t edsdcf -- '*.eds' '*.dcf'               # working tree against the index
+git difftool -y -t edsdcf HEAD~1 HEAD -- '*.xdd' '*.xdc'   # two commits
+```
+
+- **The command** needs the full path when the program is not on the `PATH`; on macOS it is
+  `"/Applications/EdsDcf Studio.app/Contents/MacOS/EdsDcfStudio"`, from the Microsoft Store
+  `edsdcf-studio`.
+- **One window per file:** git waits until the window is closed and then shows the next file.
+- **The left side is the older version,** a temporary file that git deletes afterwards. When the
+  right side is the file in your working tree, differences can be taken over into it and saved.
+- **Added and deleted files** have no second version; the status line says so.
+- **Your last session and the recent files stay as they are.**
 
 ## What it is not
 

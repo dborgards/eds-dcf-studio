@@ -1415,4 +1415,12 @@
     <value>Nichts übernommen: In {0} steht eine ungültige Eingabe. Bitte zuerst korrigieren.</value>
     <comment>Status line. {0} = file name.</comment>
   </data>
+  <data name="Status_DiffOneSided" xml:space="preserve">
+    <value>Zu {0} gibt es keine andere Fassung zum Vergleichen: Die Datei wurde hinzugefügt oder gelöscht.</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_DiffUsage" xml:space="preserve">
+    <value>Ein Vergleich braucht zwei Dateien: {0}</value>
+    <comment>{0} = the command-line option with its arguments.</comment>
+  </data>
 </root>

@@ -1714,4 +1714,12 @@
     <value>Nothing taken over: {0} has an input that is not valid. Correct it first.</value>
     <comment>Status line. {0} = file name.</comment>
   </data>
+  <data name="Status_DiffOneSided" xml:space="preserve">
+    <value>There is no other version of {0} to compare with: the file was added or deleted.</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_DiffUsage" xml:space="preserve">
+    <value>A comparison needs two files: {0}</value>
+    <comment>{0} = the command-line option with its arguments.</comment>
+  </data>
 </root>

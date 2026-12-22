@@ -184,6 +184,20 @@ public sealed partial class CompareViewModel : ObservableObject
         return CompareAsync();
     }
 
+    /// <summary>Puts two files on the sides, without opening them as documents.</summary>
+    /// <param name="left">The full path for the left side; <see langword="null"/> leaves it to be chosen.</param>
+    /// <param name="right">The full path for the right side; <see langword="null"/> leaves it to be chosen.</param>
+    /// <returns>A task that ends when the result shows.</returns>
+    internal Task CompareFilesAsync(string? left, string? right)
+    {
+        Arrange(() =>
+        {
+            Left = left is null ? null : SourceFor(left);
+            Right = right is null ? null : SourceFor(right);
+        });
+        return CompareAsync();
+    }
+
     /// <summary>The report on the comparison that shows, with the differences the filter lets through.</summary>
     /// <param name="toolVersion">The version of the application.</param>
     /// <param name="generatedAt">The time to stamp the report with.</param>
@@ -295,7 +309,11 @@ public sealed partial class CompareViewModel : ObservableObject
             return null;
         }
 
-        string fullPath = Path.GetFullPath(path);
+        return SourceFor(Path.GetFullPath(path));
+    }
+
+    private CompareSourceViewModel SourceFor(string fullPath)
+    {
         if (Sources.FirstOrDefault(s => s.IsFile(fullPath) || IsOpenAt(s, fullPath)) is { } known)
         {
             return known;

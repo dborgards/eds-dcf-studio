@@ -1415,4 +1415,12 @@
     <value>未应用任何内容：{0} 中有无效输入。请先更正。</value>
     <comment>Status line. {0} = file name.</comment>
   </data>
+  <data name="Status_DiffOneSided" xml:space="preserve">
+    <value>{0} 没有可供比较的其他版本：该文件是新增或已删除的。</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_DiffUsage" xml:space="preserve">
+    <value>比较需要两个文件：{0}</value>
+    <comment>{0} = the command-line option with its arguments.</comment>
+  </data>
 </root>

@@ -1415,4 +1415,12 @@
     <value>反映しませんでした: {0} に無効な入力があります。先に修正してください。</value>
     <comment>Status line. {0} = file name.</comment>
   </data>
+  <data name="Status_DiffOneSided" xml:space="preserve">
+    <value>{0} には比較できる別の版がありません。ファイルが追加または削除されています。</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_DiffUsage" xml:space="preserve">
+    <value>比較には 2 つのファイルが必要です: {0}</value>
+    <comment>{0} = the command-line option with its arguments.</comment>
+  </data>
 </root>

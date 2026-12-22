@@ -59,8 +59,8 @@ public sealed partial class App : Application
 
             // The last session comes back first; files passed on the command line ("Open with",
             // file associations on Windows and Linux) are opened after it, the last one in front.
-            string[] startupFiles = [.. (desktop.Args ?? []).Where(arg => !string.IsNullOrWhiteSpace(arg))];
-            _ = viewModel.RestoreSessionAsync(startupFiles);
+            // "--diff LEFT RIGHT" compares two files instead, for example as a git difftool.
+            _ = viewModel.StartAsync(StartupArguments.Parse(desktop.Args ?? []));
 
             // macOS hands Finder's "open with" and double clicks over as an event, not as arguments.
             if (this.TryGetFeature<IActivatableLifetime>() is { } activatable)

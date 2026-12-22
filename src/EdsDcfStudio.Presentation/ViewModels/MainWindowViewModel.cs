@@ -31,6 +31,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // that is done, so a half-restored one is never stored.
     private bool _restoringSession;
 
+    // True when this run is one comparison (--diff): it neither shows nor changes what the
+    // application remembers of its files, which belongs to the user's other window.
+    private bool _isDiffRun;
+
     // Files asked for from outside (command line, the file manager) open one batch after the
     // other, the session restore first; this is the end of that queue.
     private Task _externalOpens = Task.CompletedTask;
@@ -705,7 +709,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// </summary>
     public void SaveSession()
     {
-        if (_restoringSession)
+        if (_restoringSession || _isDiffRun)
         {
             return;
         }
@@ -1511,7 +1515,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     private void Remember(string fullPath)
-        => StoreRecentFiles(RecentFileList.Add(CurrentRecentFiles(), fullPath));
+    {
+        if (!_isDiffRun)
+        {
+            StoreRecentFiles(RecentFileList.Add(CurrentRecentFiles(), fullPath));
+        }
+    }
 
     private IReadOnlyList<string> CurrentRecentFiles() => [.. RecentFiles.Select(r => r.FilePath)];
 
