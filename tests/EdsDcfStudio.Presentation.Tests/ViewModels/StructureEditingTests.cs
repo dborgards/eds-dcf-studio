@@ -354,7 +354,7 @@ public sealed class StructureEditingTests : IDisposable
         form.IndexText = "1018:";
         form.HasTargetText.Should().BeFalse();
 
-        foreach (string refused in (string[])["1234:12", "1017:1", "zz:1"])
+        foreach (string refused in new[] { "1234:12", "1017:1", "zz:1" })
         {
             form.IndexText = refused;
             form.Title.Should().Be("Add object", refused);
