@@ -17,17 +17,20 @@ public sealed partial class PdoMapViewModel : ObservableObject
     private readonly Func<DeviceDocument> _document;
     private readonly Func<ushort, byte, string?> _nameOf;
     private readonly Func<ushort, byte?, bool> _goTo;
+    private readonly Func<ushort, byte?, ObjectEntryViewModel?> _objectAt;
     private readonly ILocalizer _localizer;
     private (ushort Index, byte? SubIndex)? _selected;
 
     /// <param name="document">The document as it is now.</param>
     /// <param name="nameOf">The name of an object or sub-object of the document; <see langword="null"/> when it has none.</param>
     /// <param name="goTo">Selects an object or sub-object in the document.</param>
+    /// <param name="objectAt">The object or sub-object in the tree, which knows its findings.</param>
     /// <param name="localizer">Renders the texts.</param>
     internal PdoMapViewModel(
-        Func<DeviceDocument> document, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo, ILocalizer localizer)
+        Func<DeviceDocument> document, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo,
+        Func<ushort, byte?, ObjectEntryViewModel?> objectAt, ILocalizer localizer)
     {
-        (_document, _nameOf, _goTo, _localizer) = (document, nameOf, goTo, localizer);
+        (_document, _nameOf, _goTo, _objectAt, _localizer) = (document, nameOf, goTo, objectAt, localizer);
         Reload();
     }
 
@@ -42,15 +45,32 @@ public sealed partial class PdoMapViewModel : ObservableObject
     /// <summary>Reads the document again: it was changed or saved, or the language is another.</summary>
     internal void Reload()
     {
+        IReadOnlyList<Pdo> pdos = PdoReader.Read(_document());
+        var repeats = PdoRepeats.Find(pdos);
         Groups =
         [
-            .. PdoReader.Read(_document())
+            .. pdos
                 .GroupBy(p => p.Direction)
                 .Select(g => new PdoGroupViewModel(
                     _localizer[g.Key == PdoDirection.Receive ? "Pdo_Receive" : "Pdo_Transmit"],
-                    [.. g.Select(p => new PdoViewModel(p, _nameOf, _goTo, _localizer))])),
+                    [.. g.Select(p => new PdoViewModel(p, repeats, _nameOf, _goTo, _localizer))])),
         ];
+        LinkObjects();
         MarkSelected();
+    }
+
+    /// <summary>Finds the objects of the tree again, whose findings the view shows: they may be others now.</summary>
+    internal void LinkObjects()
+    {
+        foreach (PdoViewModel pdo in Groups.SelectMany(g => g.Pdos))
+        {
+            pdo.Communication = _objectAt(pdo.CommunicationIndex, null);
+            pdo.Mapping = _objectAt(pdo.MappingIndex, null);
+            foreach (PdoEntryViewModel entry in pdo.Entries)
+            {
+                entry.Object = _objectAt(pdo.MappingIndex, entry.SubIndex);
+            }
+        }
     }
 
     /// <summary>Marks the entry that is selected in the document.</summary>
@@ -127,17 +147,21 @@ public sealed partial class PdoViewModel : ObservableObject
     private readonly Func<ushort, byte?, bool> _goTo;
     private readonly ILocalizer _localizer;
 
-    internal PdoViewModel(Pdo pdo, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo, ILocalizer localizer)
+    internal PdoViewModel(
+        Pdo pdo, IReadOnlyDictionary<(ushort MappingIndex, byte SubIndex), PdoRepeat> repeats, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo, ILocalizer localizer)
     {
         (_pdo, _goTo, _localizer) = (pdo, goTo, localizer);
-        Entries = [.. pdo.Entries.Where(e => e.IsActive || e.Target is not null).Select(e => new PdoEntryViewModel(pdo.MappingIndex, e, nameOf, goTo, localizer))];
+        Entries = [.. pdo.Entries.Where(e => e.IsActive || e.Target is not null).Select(e => new PdoEntryViewModel(pdo.MappingIndex, e, repeats.GetValueOrDefault((pdo.MappingIndex, e.SubIndex)), nameOf, goTo, localizer))];
         Facts = [.. ReadFacts()];
         Blocks = [.. ReadBlocks()];
         Note = StateNote();
     }
 
     /// <summary><c>RPDO 1</c>, <c>TPDO 3</c>; a protocol term, never translated.</summary>
-    public string Title => string.Create(CultureInfo.InvariantCulture, $"{(_pdo.Direction == PdoDirection.Receive ? "RPDO" : "TPDO")} {_pdo.Number}");
+    public string Title => TitleOf(_pdo);
+
+    internal static string TitleOf(Pdo pdo)
+        => string.Create(CultureInfo.InvariantCulture, $"{(pdo.Direction == PdoDirection.Receive ? "RPDO" : "TPDO")} {pdo.Number}");
 
     /// <summary>The index of the communication parameter, <c>0x1800</c>.</summary>
     public string CommunicationAddress => ObjectDescriptions.Index(_pdo.CommunicationIndex);
@@ -145,7 +169,17 @@ public sealed partial class PdoViewModel : ObservableObject
     /// <summary>The index of the mapping parameter, <c>0x1A00</c>.</summary>
     public string MappingAddress => ObjectDescriptions.Index(_pdo.MappingIndex);
 
+    internal ushort CommunicationIndex => _pdo.CommunicationIndex;
+
     internal ushort MappingIndex => _pdo.MappingIndex;
+
+    /// <summary>The communication parameter in the tree, with its findings; <see langword="null"/> when the file lacks it.</summary>
+    [ObservableProperty]
+    public partial ObjectEntryViewModel? Communication { get; internal set; }
+
+    /// <summary>The mapping parameter in the tree, with its findings and those of its entries; <see langword="null"/> when the file lacks it.</summary>
+    [ObservableProperty]
+    public partial ObjectEntryViewModel? Mapping { get; internal set; }
 
     /// <summary>Whether the file has the communication parameter.</summary>
     public bool HasCommunication => _pdo.HasCommunication;
@@ -280,7 +314,7 @@ public sealed partial class PdoEntryViewModel : ObservableObject
     private readonly Func<ushort, byte?, bool> _goTo;
 
     internal PdoEntryViewModel(
-        ushort mappingIndex, PdoEntry entry, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo, ILocalizer localizer)
+        ushort mappingIndex, PdoEntry entry, PdoRepeat? repeat, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo, ILocalizer localizer)
     {
         (_mappingIndex, _goTo) = (mappingIndex, goTo);
         SubIndex = entry.SubIndex;
@@ -294,6 +328,13 @@ public sealed partial class PdoEntryViewModel : ObservableObject
                 1 => localizer.Format("Pdo_Bit", StartBit),
                 _ => localizer.Format("Pdo_Bits", StartBit, StartBit + BitLength - 1, BitLength),
             };
+        IsTwice = repeat is { InSamePdo: true };
+        Repeat = repeat switch
+        {
+            null => string.Empty,
+            { InSamePdo: true } => localizer["Pdo_Twice"],
+            _ => localizer.Format("Pdo_AlsoIn", string.Join(", ", repeat.OtherPdos.Select(PdoViewModel.TitleOf))),
+        };
         if (entry.Target is { } target)
         {
             Address = string.Create(CultureInfo.InvariantCulture, $"{ObjectDescriptions.Index(target.Index)}:{target.SubIndex:X2}");
@@ -336,6 +377,19 @@ public sealed partial class PdoEntryViewModel : ObservableObject
 
     /// <summary>Whether the file lacks the mapped object.</summary>
     public bool IsMissing { get; }
+
+    /// <summary>Where else the object is mapped; empty when it is mapped here only.</summary>
+    public string Repeat { get; }
+
+    /// <summary><see langword="true"/> when <see cref="Repeat"/> has something to say.</summary>
+    public bool HasRepeat => Repeat.Length > 0;
+
+    /// <summary>Whether the same PDO maps the object twice.</summary>
+    public bool IsTwice { get; }
+
+    /// <summary>The entry in the tree, with its findings.</summary>
+    [ObservableProperty]
+    public partial ObjectEntryViewModel? Object { get; internal set; }
 
     /// <summary>The area of the mapped object, for its colour.</summary>
     public string AreaName { get; }

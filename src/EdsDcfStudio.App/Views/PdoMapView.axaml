@@ -2,9 +2,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:EdsDcfStudio.App.Controls"
              xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:v="using:EdsDcfStudio.App.Views"
              xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
              x:Class="EdsDcfStudio.App.Views.PdoMapView"
              x:DataType="vm:PdoMapViewModel">
+  <UserControl.Resources>
+    <!-- The mark of the tree, for the same object. Without one there is nothing to build. -->
+    <DataTemplate x:Key="Findings" x:DataType="vm:ObjectEntryViewModel">
+      <v:FindingMark VerticalAlignment="Center" />
+    </DataTemplate>
+  </UserControl.Resources>
   <UserControl.Styles>
     <Style Selector="ItemsControl.bits > ContentPresenter" x:DataType="vm:IBitRange">
       <Setter Property="c:BitPanel.StartBit" Value="{Binding StartBit}" />
@@ -66,6 +73,13 @@
     <Style Selector="TextBlock.missing">
       <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
     </Style>
+    <!-- By a style: a brush set in the template itself loses against the one of the label. -->
+    <Style Selector="TextBlock.usage.toolong">
+      <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+    </Style>
+    <Style Selector="TextBlock.twice">
+      <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
+    </Style>
     <Style Selector="Button.index">
       <Setter Property="Padding" Value="4,1" />
       <Setter Property="CornerRadius" Value="4" />
@@ -94,17 +108,20 @@
                       <StackPanel Spacing="10">
                         <WrapPanel ItemSpacing="8" LineSpacing="4">
                           <TextBlock FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" Text="{Binding Title}" />
-                          <Button Classes="index" Content="{Binding CommunicationAddress}" Command="{Binding GoToCommunicationCommand}"
-                                  IsVisible="{Binding HasCommunication}" ToolTip.Tip="{l:Tr Pdo_GoToCommunication}" />
-                          <Button Classes="index" Content="{Binding MappingAddress}" Command="{Binding GoToMappingCommand}"
-                                  IsVisible="{Binding HasMapping}" ToolTip.Tip="{l:Tr Pdo_GoToMapping}" />
+                          <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding HasCommunication}">
+                            <Button Classes="index" Content="{Binding CommunicationAddress}" Command="{Binding GoToCommunicationCommand}" ToolTip.Tip="{l:Tr Pdo_GoToCommunication}" />
+                            <ContentControl Classes="findings" Focusable="False" Content="{Binding Communication}" ContentTemplate="{StaticResource Findings}" />
+                          </StackPanel>
+                          <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding HasMapping}">
+                            <Button Classes="index" Content="{Binding MappingAddress}" Command="{Binding GoToMappingCommand}" ToolTip.Tip="{l:Tr Pdo_GoToMapping}" />
+                            <ContentControl Classes="findings" Focusable="False" Content="{Binding Mapping}" ContentTemplate="{StaticResource Findings}" />
+                          </StackPanel>
                           <Border Classes="chip warning" VerticalAlignment="Center" IsVisible="{Binding IsSwitchedOff}"
                                   ToolTip.Tip="{l:Tr Pdo_SwitchedOffHint}">
                             <TextBlock Text="{l:Tr Pdo_SwitchedOff}" />
                           </Border>
-                          <TextBlock Classes="label usage" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Usage}" IsVisible="{Binding !IsTooLong}" />
-                          <TextBlock Classes="label usage" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Usage}" IsVisible="{Binding IsTooLong}"
-                                     Foreground="{DynamicResource StudioErrorBrush}" />
+                          <TextBlock Classes="label usage" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Usage}"
+                                     Classes.toolong="{Binding IsTooLong}" />
                         </WrapPanel>
 
                         <!-- When it is sent. -->
@@ -184,13 +201,17 @@
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:PdoEntryViewModel">
                               <Button Classes="entry" Classes.selected="{Binding IsSelected}" Command="{Binding GoToCommand}">
-                                <Grid ColumnDefinitions="24,12,Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="6">
+                                <Grid ColumnDefinitions="24,12,Auto,*,Auto,14" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6">
                                   <TextBlock Classes="label mono" VerticalAlignment="Center" Text="{Binding Number}" />
                                   <Border Grid.Column="1" Classes="area" Tag="{Binding AreaName}" HorizontalAlignment="Left" />
                                   <TextBlock Grid.Column="2" Classes="mono" MinWidth="98" VerticalAlignment="Center" Text="{Binding Address}" />
                                   <TextBlock Classes="name" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Name}"
                                              ToolTip.Tip="{Binding Name}" Classes.missing="{Binding IsMissing}" />
                                   <TextBlock Classes="label place" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Bits}" />
+                                  <ContentControl Grid.Column="5" Classes="findings" Focusable="False" Content="{Binding Object}"
+                                                  ContentTemplate="{StaticResource Findings}" />
+                                  <TextBlock Grid.Column="2" Grid.Row="3" Grid.ColumnSpan="3" Classes="label repeat" TextWrapping="Wrap"
+                                             Text="{Binding Repeat}" IsVisible="{Binding HasRepeat}" Classes.twice="{Binding IsTwice}" />
                                 </Grid>
                               </Button>
                             </DataTemplate>

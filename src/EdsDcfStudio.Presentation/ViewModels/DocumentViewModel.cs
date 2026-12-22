@@ -1013,6 +1013,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             entry.SetFindings(perEntry.TryGetValue(entry, out List<ValidationIssueViewModel>? found) ? found : []);
         }
 
+        Pdos?.LinkObjects();
         foreach (ObjectAreaViewModel area in Areas.OfType<ObjectAreaViewModel>())
         {
             UpdateAreaFindings(area);
@@ -1487,7 +1488,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         ShowSource = false;
-        Pdos ??= new PdoMapViewModel(() => Document, NameOf, GoTo, _localizer);
+        Pdos ??= new PdoMapViewModel(() => Document, NameOf, GoTo, (index, sub) => _byAddress.GetValueOrDefault((index, sub)), _localizer);
         Pdos.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
     }
 

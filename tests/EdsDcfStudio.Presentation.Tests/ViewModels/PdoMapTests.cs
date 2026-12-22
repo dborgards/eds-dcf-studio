@@ -162,6 +162,53 @@ public sealed class PdoMapTests
     }
 
     [Fact]
+    public async Task Each_entry_carries_the_findings_of_the_validation()
+    {
+        Harness harness = await OpenAsync();
+        PdoViewModel pdo = Pdo(harness, "RPDO 3");
+
+        pdo.Entries.Select(e => e.Object!.HasErrors).Should().Equal(false, false, false, true, false);
+        pdo.Mapping!.HasErrors.Should().BeTrue();
+        pdo.Communication!.HasErrors.Should().BeFalse();
+        Pdo(harness, "TPDO 2").Mapping!.Findings.Select(f => f.Code).Should().Equal("PDO004");
+        Pdo(harness, "TPDO 5").Mapping.Should().BeNull("the file has no such object");
+    }
+
+    [Fact]
+    public async Task The_findings_follow_an_edit()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.GoTo(0x1602, 4);
+        ObjectFieldViewModel field = harness.Document.SelectedEntry!.DefaultValueField;
+        field.BeginEdit();
+        field.EditText = "0x60600008";
+        field.Commit().Should().BeTrue();
+
+        Pdo(harness, "RPDO 3").Entries.Should().OnlyContain(e => !e.Object!.HasErrors);
+
+        harness.Document.Undo();
+
+        Pdo(harness, "RPDO 3").Entries[3].Object!.HasErrors.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task An_object_that_is_mapped_elsewhere_too_says_where()
+    {
+        Harness harness = await OpenAsync();
+
+        Pdo(harness, "TPDO 1").Entries.Select(e => e.Repeat).Should().Equal("Also in TPDO 2", "Also in TPDO 2", string.Empty, string.Empty);
+
+        harness.Document.GoTo(0x1A01, 2);
+        ObjectFieldViewModel field = harness.Document.SelectedEntry!.DefaultValueField;
+        field.BeginEdit();
+        field.EditText = "0x60640020";
+        field.Commit().Should().BeTrue();
+
+        Pdo(harness, "TPDO 2").Entries.Select(e => (e.Repeat, e.IsTwice)).Should().Equal(
+            ("Mapped twice in this PDO", true), ("Mapped twice in this PDO", true), ("Also in TPDO 1", false));
+    }
+
+    [Fact]
     public async Task The_texts_follow_the_language()
     {
         Harness harness = await OpenAsync();
