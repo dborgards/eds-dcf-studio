@@ -119,9 +119,16 @@ internal sealed class RowSelectionSync
 
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        // An empty selection is ignored: the table cannot take the selection away.
-        if (_showing || _document is not { } document || _list.SelectedItems is not { Count: > 0 } selected)
+        if (_showing || _document is not { } document || _list.SelectedItems is not { } selected)
         {
+            return;
+        }
+
+        // The table cannot take the selection away: a click that deselects the last row would leave
+        // the inspector on a row the table no longer marks, so the rows are marked again.
+        if (selected.Count == 0)
+        {
+            ShowSelection();
             return;
         }
 

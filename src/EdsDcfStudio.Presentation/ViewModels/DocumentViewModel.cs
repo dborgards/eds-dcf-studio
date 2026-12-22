@@ -760,7 +760,8 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         ProjectRules rules = _rulesResolver.Resolve(Document.FilePath);
         DocumentCheck check = DocumentChecker.CheckText(Document, _documents, text, _validationOptions, rules, textIsCurrent: !_isTextStale);
-        _analysis = SourceAnalysis.From(check.Analysis, isPreview: (Document.IsNew || modified || lostText) && !_isTextStale);
+        // The text of a document that lost its own is a reconstruction, not what a save would write: it cannot be saved.
+        _analysis = SourceAnalysis.From(check.Analysis, isPreview: (Document.IsNew || modified) && !lostText && !_isTextStale);
         HashSet<DocumentFinding> introduced = new(IntroducedByChanges(check), ReferenceEqualityComparer.Instance);
         _projectRules = check.Rules;
         _effectiveOptions = check.Options;
@@ -1386,7 +1387,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         // A section of a sub-object the model does not have still belongs to its object.
         ObjectEntryViewModel? entry = _entries.FirstOrDefault(e => e.Index == address.Index && e.SubIndex == address.SubIndex)
             ?? (address.SubIndex is null ? null : _entries.FirstOrDefault(e => e.Index == address.Index && e.SubIndex is null));
-        if (entry is null || ReferenceEquals(SelectedEntry, entry))
+        // A line of the primary entry still ends a selection of several rows: the source names one object.
+        if (entry is null || (ReferenceEquals(SelectedEntry, entry) && !HasMultiSelection))
         {
             return;
         }

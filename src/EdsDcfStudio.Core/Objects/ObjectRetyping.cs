@@ -205,8 +205,7 @@ public static class ObjectRetyping
 
     // Stray [2000sub1] sections, which a new element would be written over.
     private static bool HasSubSections(DeviceDocument document, ushort index)
-        => ObjectStructure.SectionsOf(document).Keys.Any(
-            s => ObjectStructure.BelongsTo(s, index) && s.Contains("sub", StringComparison.OrdinalIgnoreCase));
+        => ObjectStructure.UnloadedSubIndexes(document, index).Count > 0;
 
     private static IEnumerable<KeyValuePair<byte, CanOpenSubObject>> Elements(CanOpenObject target)
         => target.SubObjects.Where(s => s.Key is not (0 or StructureSubIndex));

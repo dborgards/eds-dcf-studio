@@ -14,7 +14,9 @@ namespace EdsDcfStudio.Core.Objects;
 /// <param name="Other">
 /// The additional rendering, or <see langword="null"/> when there is none: <c>31</c> for
 /// <c>0x1F</c>, <c>0x1F</c> for <c>31</c>, <c>0x201 · 513</c> for <c>$NODEID+0x200</c> in a DCF with
-/// node-ID 1. Protocol notation, never translated.
+/// node-ID 1. A hexadecimal or octal literal of a signed type is its two's complement bit pattern,
+/// as EdsDcfNet reads it: <c>-1</c> for <c>0xFF</c> of an INTEGER8. Protocol notation, never
+/// translated.
 /// </param>
 public sealed record ValueNotation(string Written, string? Other)
 {
@@ -116,14 +118,32 @@ public sealed record ValueNotation(string Written, string? Other)
         return BigInteger.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out number);
     }
 
+    // The number a hexadecimal or octal literal stands for. For a signed type the literal spells the
+    // bit pattern, in the width of the type; null when it has bits beyond that width, which
+    // EdsDcfNet refuses to read.
+    private static BigInteger? ReadPattern(BigInteger pattern, ushort? dataType)
+    {
+        if (dataType is not { } type || !CanOpenDataType.IsSigned(type) || CanOpenDataType.TryGetBitLength(type) is not { } width)
+        {
+            return pattern;
+        }
+
+        if (pattern >= BigInteger.One << width)
+        {
+            return null;
+        }
+
+        return pattern < BigInteger.One << (width - 1) ? pattern : pattern - (BigInteger.One << width);
+    }
+
     private static string? OtherNotation(BigInteger number, LiteralBase literalBase, ushort? dataType)
     {
         switch (literalBase)
         {
             case LiteralBase.Hexadecimal:
-                return Decimal(number);
+                return ReadPattern(number, dataType) is { } read ? Decimal(read) : null;
             case LiteralBase.Octal:
-                return $"{Decimal(number)} · {Hex(number)}";
+                return ReadPattern(number, dataType) is { } value ? $"{Decimal(value)} · {Hex(number)}" : null;
             default:
                 if (number.Sign < 0)
                 {
@@ -136,7 +156,9 @@ public sealed record ValueNotation(string Written, string? Other)
                         : null;
                 }
 
-                return Hex(number);
+                // Likewise a positive one above the largest of a signed type: its digits in
+                // hexadecimal would read as a negative number.
+                return dataType is { } signed && ReadPattern(number, signed) != number ? null : Hex(number);
         }
     }
 

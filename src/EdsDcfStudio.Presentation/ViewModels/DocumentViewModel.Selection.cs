@@ -43,6 +43,15 @@ public sealed partial class DocumentViewModel
 
         ObjectEntryViewModel[] given = [.. rows];
         HashSet<ObjectEntryViewModel> wanted = [.. given];
+
+        // Several rows hide the details and with them an open text box: what was typed is applied as
+        // when the entry is left, and an invalid text is dropped rather than left to block out of sight.
+        // This comes before the rows are looked up: the applied text may change what the table lists.
+        if (IsTableView && wanted.Count > 1 && SelectedEntry is { IsEditing: true } editing && !editing.CommitEditing())
+        {
+            editing.CancelEditing();
+        }
+
         ObjectEntryViewModel[] listed = [.. Rows.Where(wanted.Contains)];
         if (listed.Length == 0)
         {

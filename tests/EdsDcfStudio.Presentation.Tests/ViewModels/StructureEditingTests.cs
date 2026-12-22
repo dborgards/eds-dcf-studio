@@ -742,6 +742,7 @@ public sealed class StructureEditingTests : IDisposable
     {
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         harness.Document.ShowSource = true;
 

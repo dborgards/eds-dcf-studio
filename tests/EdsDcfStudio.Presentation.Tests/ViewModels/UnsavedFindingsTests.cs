@@ -217,12 +217,15 @@ public sealed class UnsavedFindingsTests : IDisposable
         Harness harness = await OpenAsync(documents: documents);
         DocumentViewModel document = harness.Document;
 
+        document.ShowSource = true;
         document.IsModified.Should().BeFalse();
+        document.Source!.IsPreview.Should().BeFalse("no save would write this text");
         document.SaveNotice.Should().Be(
             "These changes cannot be saved as they are: the file was saved but could not be read back. Close it and open it again.");
 
         Type(Select(harness, 0x1017).NameField, "Heartbeat");
         document.HasSaveNotice.Should().BeTrue();
+        document.Source.IsPreview.Should().BeFalse();
         document.Undo();
 
         document.IsModified.Should().BeFalse();
@@ -254,6 +257,7 @@ public sealed class UnsavedFindingsTests : IDisposable
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
         harness.Main.NewDevice.ProductName = "Valve";
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
 
         Type(Select(harness, 0x1000).NameField, new string('x', 300));

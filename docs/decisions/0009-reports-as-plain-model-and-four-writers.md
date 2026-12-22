@@ -56,3 +56,11 @@ created itself (`DeviceDocument.IsNew`) until M3's round-trip corpus exists.
   needs a `schemaVersion` bump or care.
 - The HTML page has its own small stylesheet that does not share the application's brushes.
 - The refusal of open device files compares paths; a second name for the same file (a link) is not detected.
+
+## Addendum, 2026-12-21: where a report may be written
+
+A report is refused when its path leads to an open device description, or to one the folder
+validation read: symbolic links, relative segments and, where the file system ignores it, case are
+resolved before comparing (`FilePaths`). It is written to a temporary file in the target's folder
+and renamed to the target, so a symbolic link at that path is replaced by the report and never
+followed, and a hard link, which no path reveals, leaves the other name's content alone.

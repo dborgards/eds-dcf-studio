@@ -153,6 +153,7 @@ public sealed class SaveAsTests : IDisposable
         harness.Main.NewCommand.Execute(null);
         harness.Main.SaveAsCommand.CanExecute(null).Should().BeFalse("the New page covers the document");
 
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         harness.Main.SaveAsCommand.CanExecute(null).Should().BeTrue("a new document");
 
@@ -165,6 +166,7 @@ public sealed class SaveAsTests : IDisposable
     {
         var harness = new Harness(saveTo: Target("created.eds"));
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
 
         await harness.Main.SaveAsCommand.ExecuteAsync(null);

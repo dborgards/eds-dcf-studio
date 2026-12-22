@@ -29,6 +29,8 @@ public sealed class ValueInputTests
     [InlineData(CanOpenDataType.Integer8, "0xFF")]
     [InlineData(CanOpenDataType.Integer16, "0x8000")]
     [InlineData(CanOpenDataType.Integer32, "0xFFFFFFFF")]
+    [InlineData(CanOpenDataType.Integer8, "0377")]
+    [InlineData(CanOpenDataType.Integer16, "0177777")]
     public void An_integer_in_range_is_accepted_in_any_notation(ushort dataType, string input)
     {
         ValueInputResult result = ValueInput.Check(input, dataType);
@@ -47,6 +49,7 @@ public sealed class ValueInputTests
     [InlineData(CanOpenDataType.Integer8, "128")]
     [InlineData(CanOpenDataType.Integer8, "-129")]
     [InlineData(CanOpenDataType.Integer8, "0x100")]
+    [InlineData(CanOpenDataType.Integer8, "0400")]
     [InlineData(CanOpenDataType.Integer32, "2147483648")]
     [InlineData(CanOpenDataType.Integer64, "9223372036854775808")]
     [InlineData(CanOpenDataType.Boolean, "2")]
