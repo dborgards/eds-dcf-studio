@@ -418,13 +418,13 @@
     <value>Verwendet das Gerät eine eigene Regelungsart, musst du nichts ändern. Sonst trage in 6043h die Art ein, die in der Firmware-Dokumentation steht.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
-    <value>32-Bit-Druck-/Volumenstromregelung nur teilweise geprüft</value>
+    <value>pQ-Regelung mit 32 Bit nur teilweise geprüft</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
-    <value>1000h deklariert CiA 408 mit 32-Bit-Werten und kombinierter Druck- und Volumenstromregelung. Die Norm widerspricht sich darin, welche zusätzlichen Objekte dann verlangt sind, deshalb hat Studio nicht danach geprüft.</value>
+    <value>1000h deklariert CiA 408 mit 32-Bit-Werten und pQ-Regelung, der kombinierten Regelung von Druck und Schieberposition. Die Norm widerspricht sich darin, welche zusätzlichen Objekte dann verlangt sind, deshalb hat Studio nicht danach geprüft.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
-    <value>Du musst nichts ändern. Prüfe anhand der Firmware-Dokumentation, ob die Objekte für Druck- und Volumenstromregelung, die das Gerät braucht, in der Datei stehen.</value>
+    <value>Du musst nichts ändern. Prüfe anhand der Firmware-Dokumentation, ob die Objekte für die pQ-Regelung, die das Gerät braucht, in der Datei stehen.</value>
   </data>
   <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
     <value>CiA-408-Variante nicht angegeben</value>

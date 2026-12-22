@@ -418,13 +418,13 @@
     <value>Rien n’est à modifier si l’appareil utilise son propre mode de commande. Sinon, saisissez en 6043h le mode indiqué dans la documentation du firmware.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
-    <value>Régulation pression/débit 32 bits vérifiée en partie</value>
+    <value>Régulation pQ 32 bits vérifiée en partie</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
-    <value>1000h déclare CiA 408 avec des valeurs sur 32 bits et une régulation combinée de pression et de débit. La norme se contredit sur les objets supplémentaires alors exigés ; Studio ne les a donc pas vérifiés.</value>
+    <value>1000h déclare CiA 408 avec des valeurs sur 32 bits et une régulation pQ, la régulation combinée de la pression et de la position du tiroir. La norme se contredit sur les objets supplémentaires alors exigés ; Studio ne les a donc pas vérifiés.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
-    <value>Rien n’est à modifier. Vérifiez dans la documentation du firmware que le fichier contient les objets de régulation de pression et de débit dont l’appareil a besoin.</value>
+    <value>Rien n’est à modifier. Vérifiez dans la documentation du firmware que le fichier contient les objets de régulation pQ dont l’appareil a besoin.</value>
   </data>
   <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
     <value>Variante CiA 408 non indiquée</value>

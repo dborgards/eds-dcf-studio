@@ -418,13 +418,13 @@
     <value>デバイスが独自の制御モードを使う場合、変更は不要です。そうでなければ、ファームウェアのドキュメントに記載されたモードを 6043h に入力してください。</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
-    <value>32 ビットの圧力・流量制御は一部のみ確認しました</value>
+    <value>32 ビットの pQ 制御は一部のみ確認しました</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
-    <value>1000h は、32 ビット値と圧力・流量の複合制御を持つ CiA 408 を宣言しています。この場合に必要な追加オブジェクトについて規格の記述が矛盾しているため、それらは確認していません。</value>
+    <value>1000h は、32 ビット値と pQ 制御（圧力とスプール位置の複合制御）を持つ CiA 408 を宣言しています。この場合に必要な追加オブジェクトについて規格の記述が矛盾しているため、それらは確認していません。</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
-    <value>変更は不要です。デバイスに必要な圧力・流量制御のオブジェクトがファイルにあるか、ファームウェアのドキュメントで確認してください。</value>
+    <value>変更は不要です。デバイスに必要な pQ 制御のオブジェクトがファイルにあるか、ファームウェアのドキュメントで確認してください。</value>
   </data>
   <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
     <value>CiA 408 の種類が指定されていません</value>

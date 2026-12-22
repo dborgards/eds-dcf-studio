@@ -418,13 +418,13 @@
     <value>No hay que cambiar nada si el dispositivo usa un modo de control propio. En caso contrario, introduzca en 6043h el modo que indique la documentación del firmware.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
-    <value>Control de presión y caudal de 32 bits comprobado solo en parte</value>
+    <value>Control pQ de 32 bits comprobado solo en parte</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
-    <value>1000h declara CiA 408 con valores de 32 bits y control combinado de presión y caudal. La norma se contradice sobre qué objetos adicionales se exigen entonces, así que Studio no los comprobó.</value>
+    <value>1000h declara CiA 408 con valores de 32 bits y control pQ, el control combinado de presión y posición de la corredera. La norma se contradice sobre qué objetos adicionales se exigen entonces, así que Studio no los comprobó.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
-    <value>No hay que cambiar nada. Compruebe en la documentación del firmware si el archivo contiene los objetos de control de presión y caudal que el dispositivo necesita.</value>
+    <value>No hay que cambiar nada. Compruebe en la documentación del firmware si el archivo contiene los objetos de control pQ que el dispositivo necesita.</value>
   </data>
   <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
     <value>Variante de CiA 408 no indicada</value>

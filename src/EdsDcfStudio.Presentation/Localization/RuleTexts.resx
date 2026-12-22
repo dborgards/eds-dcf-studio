@@ -418,13 +418,13 @@
     <value>Nothing has to be changed if the device uses its own control mode. Otherwise enter the mode in 6043h as the firmware documentation states it.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
-    <value>32-bit pressure and flow control only checked in part</value>
+    <value>32-bit pQ control only checked in part</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
-    <value>1000h declares CiA 408 with 32-bit values and combined pressure and flow control. The standard contradicts itself on which additional objects are then required, so Studio did not check for them.</value>
+    <value>1000h declares CiA 408 with 32-bit values and pQ control, the combined control of pressure and spool position. The standard contradicts itself on which additional objects are then required, so Studio did not check for them.</value>
   </data>
   <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
-    <value>Nothing has to be changed. Check in the firmware documentation whether the objects for pressure and flow control that the device needs are in the file.</value>
+    <value>Nothing has to be changed. Check in the firmware documentation whether the objects for pQ control that the device needs are in the file.</value>
   </data>
   <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
     <value>CiA 408 variant not stated</value>
