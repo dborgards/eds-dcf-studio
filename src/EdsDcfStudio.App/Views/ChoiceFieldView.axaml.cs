@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -18,6 +19,16 @@ public sealed partial class ChoiceFieldView : UserControl
 
     // True while the view itself sets the box: that is not a choice.
     private bool _filling;
+
+    /// <summary>Defines the <see cref="Label"/> property.</summary>
+    public static readonly StyledProperty<string?> LabelProperty = AvaloniaProperty.Register<ChoiceFieldView, string?>(nameof(Label));
+
+    /// <summary>What the value is called: the label beside it, for a screen reader.</summary>
+    public string? Label
+    {
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
 
     /// <summary>Creates the view.</summary>
     public ChoiceFieldView()

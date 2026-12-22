@@ -96,6 +96,9 @@ public sealed class PaletteItemViewModel
     /// <summary><see langword="true"/> for an object, <see langword="false"/> for a command.</summary>
     public bool IsObject => Address is not null;
 
+    /// <summary>What a screen reader says for the row.</summary>
+    public override string ToString() => SpokenText.Join(Address, Title, Detail, Shortcut);
+
     internal static PaletteItemViewModel ForObject(ObjectEntryViewModel entry, Action run)
         => new(entry.Name, run) { Address = entry.FullAddress, AreaName = entry.AreaName };
 

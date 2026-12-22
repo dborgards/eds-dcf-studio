@@ -6,9 +6,9 @@
              x:Class="EdsDcfStudio.App.Views.ProfileView"
              x:DataType="vm:ProfileViewModel">
   <UserControl.Styles>
-    <!-- A heading cannot be chosen, and the arrow keys pass it by; its buttons still work. -->
+    <!-- The arrow keys pass a heading by unless it has a button; Enter does what the button of a row does. -->
     <Style Selector="ListBox#ProfileList ListBoxItem" x:DataType="vm:ProfileRowViewModel">
-      <Setter Property="Focusable" Value="{Binding IsObject}" />
+      <Setter Property="Focusable" Value="{Binding IsReachable}" />
       <Setter Property="Padding" Value="10,3" />
     </Style>
     <Style Selector="TextBlock.name">

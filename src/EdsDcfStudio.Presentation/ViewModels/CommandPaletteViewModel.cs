@@ -55,11 +55,19 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
 
     /// <summary>The highlighted result; Enter runs it.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Announcement))]
     public partial PaletteItemViewModel? SelectedItem { get; set; }
 
     /// <summary><see langword="true"/> when there is input and nothing matches it.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Announcement))]
     public partial bool IsEmptyResult { get; private set; }
+
+    /// <summary>
+    /// What a screen reader is told while the focus stays in the input: the highlighted result, or
+    /// that there is none.
+    /// </summary>
+    public string Announcement => IsEmptyResult ? _localizer["Palette_NoResults"] : SelectedItem?.ToString() ?? string.Empty;
 
     /// <summary>Shows the palette with an empty input and the commands listed.</summary>
     public void Open()

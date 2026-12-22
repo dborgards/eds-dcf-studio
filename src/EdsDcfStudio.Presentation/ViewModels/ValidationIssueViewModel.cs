@@ -283,6 +283,19 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
     /// <summary>The address of an object or sub-object as the interface writes it.</summary>
     public static string FormatAddress(ushort index, byte? subIndex) => DocumentFinding.FormatAddress(index, subIndex);
 
+    /// <summary>What a screen reader says for the finding: its severity, which the row shows by a colour, then its texts.</summary>
+    public string AccessibleName
+        => SpokenText.Join(
+            _localizer?[IsError ? "Rules_SettingError" : "Rules_SettingWarning"],
+            IsNewSinceSave ? _localizer?["Finding_New"] : null,
+            Code,
+            Location,
+            LineText,
+            Message);
+
+    /// <inheritdoc cref="AccessibleName"/>
+    public override string ToString() => AccessibleName;
+
     internal void Relocalize(ILocalizer localizer)
     {
         _localizer = localizer;
@@ -305,5 +318,6 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
             FindingOrigin.Text => localizer["Finding_Origin_Text"],
             _ => localizer["Finding_Origin_Model"],
         };
+        OnPropertyChanged(nameof(AccessibleName));
     }
 }

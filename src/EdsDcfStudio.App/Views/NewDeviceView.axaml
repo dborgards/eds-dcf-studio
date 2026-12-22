@@ -17,7 +17,7 @@
         <!-- The device specification to start from -->
         <StackPanel Spacing="10">
           <TextBlock Classes="heading" Text="{l:Tr New_Template}" />
-          <ListBox Name="TemplateList" Classes="cards"
+          <ListBox Name="TemplateList" AutomationProperties.Name="{l:Tr New_Template}" Classes="cards"
                    ItemsSource="{Binding Templates}"
                    SelectedItem="{Binding SelectedTemplate}">
             <ListBox.ItemsPanel>
@@ -43,8 +43,7 @@
               <TextBlock Text="{l:Tr New_ChooseSource}" />
             </StackPanel>
           </Button>
-          <TextBlock Name="SourceProblem" Classes="label" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
-                     Foreground="{DynamicResource StudioErrorBrush}"
+          <TextBlock Name="SourceProblem" Classes="label error" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
                      Text="{Binding SourceError}" IsVisible="{Binding HasSourceError}" />
           <TextBlock Name="SourceHint" Classes="label" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"
                      Text="{Binding SourceHint}" IsVisible="{Binding HasSourceHint}" />
@@ -57,9 +56,9 @@
               <TextBlock Classes="label" Text="{l:Tr New_VendorName}" />
               <TextBlock Name="VendorNameRequired" Classes="label" Text="{l:Tr New_Required}" />
             </StackPanel>
-            <TextBox Name="VendorNameBox" Text="{Binding VendorName}" AutomationProperties.Name="{l:Tr New_VendorName}"
+            <TextBox Name="VendorNameBox" AutomationProperties.HelpText="{Binding VendorNameError}" Text="{Binding VendorName}" AutomationProperties.Name="{l:Tr New_VendorName}"
                      AutomationProperties.IsRequiredForForm="True" />
-            <TextBlock Name="VendorNameError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+            <TextBlock Name="VendorNameError" Classes="label error" TextWrapping="Wrap"
                        Text="{Binding VendorNameError}" IsVisible="{Binding HasVendorNameError}" />
           </StackPanel>
           <StackPanel Grid.Column="2" Spacing="6">
@@ -79,22 +78,22 @@
           <Grid ColumnDefinitions="*,16,*,16,*">
             <StackPanel Spacing="6">
               <TextBlock Classes="label" Text="{l:Tr Device_VendorNumber}" />
-              <TextBox Name="VendorNumberBox" Classes="mono" Text="{Binding VendorNumberText}" AutomationProperties.Name="{l:Tr Device_VendorNumber}" />
-              <TextBlock Name="VendorNumberError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+              <TextBox Name="VendorNumberBox" AutomationProperties.HelpText="{Binding VendorNumberError}" Classes="mono" Text="{Binding VendorNumberText}" AutomationProperties.Name="{l:Tr Device_VendorNumber}" />
+              <TextBlock Name="VendorNumberError" Classes="label error" TextWrapping="Wrap"
                          Text="{Binding VendorNumberError}" IsVisible="{Binding HasVendorNumberError}" />
               <TextBlock Name="VendorHolder" Classes="label" TextWrapping="Wrap" Text="{Binding VendorHolder}"
                          IsVisible="{Binding HasVendorHolder}" />
             </StackPanel>
             <StackPanel Grid.Column="2" Spacing="6">
               <TextBlock Classes="label" Text="{l:Tr Device_ProductNumber}" />
-              <TextBox Name="ProductNumberBox" Classes="mono" Text="{Binding ProductNumberText}" AutomationProperties.Name="{l:Tr Device_ProductNumber}" />
-              <TextBlock Name="ProductNumberError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+              <TextBox Name="ProductNumberBox" AutomationProperties.HelpText="{Binding ProductNumberError}" Classes="mono" Text="{Binding ProductNumberText}" AutomationProperties.Name="{l:Tr Device_ProductNumber}" />
+              <TextBlock Name="ProductNumberError" Classes="label error" TextWrapping="Wrap"
                          Text="{Binding ProductNumberError}" IsVisible="{Binding HasProductNumberError}" />
             </StackPanel>
             <StackPanel Grid.Column="4" Spacing="6">
               <TextBlock Classes="label" Text="{l:Tr New_RevisionNumber}" />
-              <TextBox Name="RevisionNumberBox" Classes="mono" Text="{Binding RevisionNumberText}" AutomationProperties.Name="{l:Tr New_RevisionNumber}" />
-              <TextBlock Name="RevisionNumberError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+              <TextBox Name="RevisionNumberBox" AutomationProperties.HelpText="{Binding RevisionNumberError}" Classes="mono" Text="{Binding RevisionNumberText}" AutomationProperties.Name="{l:Tr New_RevisionNumber}" />
+              <TextBlock Name="RevisionNumberError" Classes="label error" TextWrapping="Wrap"
                          Text="{Binding RevisionNumberError}" IsVisible="{Binding HasRevisionNumberError}" />
             </StackPanel>
           </Grid>
@@ -115,7 +114,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock Name="BitRatesError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+          <TextBlock Name="BitRatesError" Classes="label error" TextWrapping="Wrap"
                      Text="{Binding BitRatesError}" IsVisible="{Binding HasBitRatesError}" />
         </StackPanel>
 
@@ -124,14 +123,14 @@
           <Grid ColumnDefinitions="*,16,*">
             <StackPanel Spacing="6">
               <TextBlock Classes="label" Text="{l:Tr New_RxPdos}" />
-              <TextBox Name="RxPdosBox" Classes="mono" Text="{Binding RxPdosText}" AutomationProperties.Name="{l:Tr New_RxPdos}" />
-              <TextBlock Name="RxPdosError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+              <TextBox Name="RxPdosBox" AutomationProperties.HelpText="{Binding RxPdosError}" Classes="mono" Text="{Binding RxPdosText}" AutomationProperties.Name="{l:Tr New_RxPdos}" />
+              <TextBlock Name="RxPdosError" Classes="label error" TextWrapping="Wrap"
                          Text="{Binding RxPdosError}" IsVisible="{Binding HasRxPdosError}" />
             </StackPanel>
             <StackPanel Grid.Column="2" Spacing="6">
               <TextBlock Classes="label" Text="{l:Tr New_TxPdos}" />
-              <TextBox Name="TxPdosBox" Classes="mono" Text="{Binding TxPdosText}" AutomationProperties.Name="{l:Tr New_TxPdos}" />
-              <TextBlock Name="TxPdosError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+              <TextBox Name="TxPdosBox" AutomationProperties.HelpText="{Binding TxPdosError}" Classes="mono" Text="{Binding TxPdosText}" AutomationProperties.Name="{l:Tr New_TxPdos}" />
+              <TextBlock Name="TxPdosError" Classes="label error" TextWrapping="Wrap"
                          Text="{Binding TxPdosError}" IsVisible="{Binding HasTxPdosError}" />
             </StackPanel>
           </Grid>

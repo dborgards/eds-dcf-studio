@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -16,6 +17,16 @@ namespace EdsDcfStudio.App.Views;
 public sealed partial class FieldView : UserControl
 {
     private EditableFieldViewModel? _observed;
+
+    /// <summary>Defines the <see cref="Label"/> property.</summary>
+    public static readonly StyledProperty<string?> LabelProperty = AvaloniaProperty.Register<FieldView, string?>(nameof(Label));
+
+    /// <summary>What the value is called: the label beside it, for a screen reader.</summary>
+    public string? Label
+    {
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
 
     /// <summary>Creates the view.</summary>
     public FieldView()

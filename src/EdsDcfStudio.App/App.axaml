@@ -28,18 +28,43 @@
           <SolidColorBrush x:Key="StudioLineBrush" Color="#DCE1DD" />
           <SolidColorBrush x:Key="StudioTextBrush" Color="#14181A" />
           <SolidColorBrush x:Key="StudioMutedBrush" Color="#5C6763" />
-          <SolidColorBrush x:Key="StudioAccentBrush" Color="#0B7A75" />
+          <SolidColorBrush x:Key="StudioAccentBrush" Color="#0A736E" />
           <SolidColorBrush x:Key="StudioAccentSoftBrush" Color="#DDF0EE" />
           <SolidColorBrush x:Key="StudioOnAccentBrush" Color="#FFFFFF" />
           <SolidColorBrush x:Key="StudioErrorBrush" Color="#C22F3B" />
-          <SolidColorBrush x:Key="StudioWarningBrush" Color="#A66A00" />
-          <SolidColorBrush x:Key="StudioSuccessBrush" Color="#1F8A4C" />
+          <SolidColorBrush x:Key="StudioWarningBrush" Color="#8F5B00" />
+          <SolidColorBrush x:Key="StudioSuccessBrush" Color="#1A7540" />
           <SolidColorBrush x:Key="StudioSponsorBrush" Color="#C2317A" />
           <SolidColorBrush x:Key="StudioBackdropBrush" Color="#66141A1C" />
           <SolidColorBrush x:Key="StudioAreaCommunicationBrush" Color="#0B7A75" />
           <SolidColorBrush x:Key="StudioAreaManufacturerBrush" Color="#B7791F" />
           <SolidColorBrush x:Key="StudioAreaDeviceProfileBrush" Color="#3F5BD9" />
           <SolidColorBrush x:Key="StudioAreaOtherBrush" Color="#7A8581" />
+
+          <!-- The theme's own colours where they are too weak to read: hints in empty boxes, and the selected row, whose
+               accent at 40 % left no room for the coloured texts on it. -->
+          <BoxShadows x:Key="StudioSelectionMark">inset 3 0 0 0 #0A736E</BoxShadows>
+          <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+          <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5C6763" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5C6763" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5C6763" />
+          <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#5C6763" />
+          <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" Color="#5C6763" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#DDF0EE" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#DDF0EE" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="#DDF0EE" />
+          <SolidColorBrush x:Key="TreeViewItemBackgroundSelected" Color="#DDF0EE" />
+          <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" Color="#DDF0EE" />
+          <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPressed" Color="#DDF0EE" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#DDF0EE" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#DDF0EE" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="#DDF0EE" />
+          <!-- Under the pointer: the theme lightens the accent until its text is lost. -->
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#086059" />
+          <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#086059" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#086059" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#086059" />
+          <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#053F3C" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="StudioWindowBrush" Color="#0F1213" />
@@ -52,7 +77,7 @@
           <SolidColorBrush x:Key="StudioAccentBrush" Color="#3CC8B4" />
           <SolidColorBrush x:Key="StudioAccentSoftBrush" Color="#173B38" />
           <SolidColorBrush x:Key="StudioOnAccentBrush" Color="#06211E" />
-          <SolidColorBrush x:Key="StudioErrorBrush" Color="#FF6B76" />
+          <SolidColorBrush x:Key="StudioErrorBrush" Color="#FF7A84" />
           <SolidColorBrush x:Key="StudioWarningBrush" Color="#F2B84B" />
           <SolidColorBrush x:Key="StudioSuccessBrush" Color="#5BD08A" />
           <SolidColorBrush x:Key="StudioSponsorBrush" Color="#F778BA" />
@@ -61,6 +86,44 @@
           <SolidColorBrush x:Key="StudioAreaManufacturerBrush" Color="#F2B84B" />
           <SolidColorBrush x:Key="StudioAreaDeviceProfileBrush" Color="#8C9EFF" />
           <SolidColorBrush x:Key="StudioAreaOtherBrush" Color="#7F8A87" />
+
+          <!-- The theme's own colours where they are too weak to read: hints in empty boxes, and the selected row, whose
+               accent at 40 % left no room for the coloured texts on it. -->
+          <BoxShadows x:Key="StudioSelectionMark">inset 3 0 0 0 #3CC8B4</BoxShadows>
+          <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+          <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#96A19E" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#96A19E" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#96A19E" />
+          <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#96A19E" />
+          <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" Color="#96A19E" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#173B38" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#173B38" />
+          <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="#173B38" />
+          <SolidColorBrush x:Key="TreeViewItemBackgroundSelected" Color="#173B38" />
+          <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" Color="#173B38" />
+          <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPressed" Color="#173B38" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#173B38" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#173B38" />
+          <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="#173B38" />
+          <!-- Under the pointer: the theme lightens the accent until its text is lost. -->
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#79D9CB" />
+          <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#79D9CB" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#79D9CB" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#79D9CB" />
+          <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#2D9E8E" />
+          <!-- White, the theme's choice, cannot be read on the light accent of the dark theme. -->
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#06211E" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#06211E" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#06211E" />
+          <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#06211E" />
+          <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#06211E" />
+          <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#06211E" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#06211E" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#06211E" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#06211E" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="#06211E" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" Color="#06211E" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" Color="#06211E" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
@@ -69,7 +132,7 @@
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Light" Accent="#0B7A75" />
+        <ColorPaletteResources x:Key="Light" Accent="#0A736E" />
         <ColorPaletteResources x:Key="Dark" Accent="#3CC8B4" />
       </FluentTheme.Palettes>
     </FluentTheme>

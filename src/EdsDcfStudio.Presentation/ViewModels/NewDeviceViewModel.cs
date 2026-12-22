@@ -58,6 +58,9 @@ public sealed partial class DeviceTemplateViewModel : ObservableObject
     [ObservableProperty]
     public partial string Text { get; set; }
 
+    /// <summary>What a screen reader says for the row.</summary>
+    public override string ToString() => SpokenText.Join(Specification, Title, Text);
+
     internal void Relocalize(ILocalizer localizer)
     {
         if (Identity is not null)

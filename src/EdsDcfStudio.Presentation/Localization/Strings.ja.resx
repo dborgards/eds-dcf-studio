@@ -1843,4 +1843,16 @@
   <data name="Profile_Alternatives" xml:space="preserve">
     <value>または {0}</value>
   </data>
+  <data name="Sort_Ascending" xml:space="preserve">
+    <value>昇順</value>
+  </data>
+  <data name="Sort_Descending" xml:space="preserve">
+    <value>降順</value>
+  </data>
+  <data name="Tabs_Header" xml:space="preserve">
+    <value>開いているドキュメント</value>
+  </data>
+  <data name="Splitter_Name" xml:space="preserve">
+    <value>区切り線：左右の矢印キーで幅を変更</value>
+  </data>
 </root>

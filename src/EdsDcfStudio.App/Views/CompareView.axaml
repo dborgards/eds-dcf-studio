@@ -76,7 +76,7 @@
       <ToggleButton Name="ValuesToggle" Classes="option" Content="{l:Tr Compare_Values}" IsChecked="{Binding ShowValues}" />
       <ToggleButton Name="StructureToggle" Classes="option" Content="{l:Tr Compare_Structure}" IsChecked="{Binding ShowStructure}" />
       <ToggleButton Name="DescriptionsToggle" Classes="option" Content="{l:Tr Compare_Descriptions}" IsChecked="{Binding ShowDescriptions}" />
-      <TextBlock Name="SummaryLabel" Classes="label" Margin="10,4,16,8" VerticalAlignment="Center" Text="{Binding SummaryText}" />
+      <TextBlock Name="SummaryLabel" AutomationProperties.LiveSetting="Polite" Classes="label" Margin="10,4,16,8" VerticalAlignment="Center" Text="{Binding SummaryText}" />
       <Button Name="CompareAgainButton" Classes="command quiet" Padding="8,3" Margin="0,0,0,6" FontSize="12" Command="{Binding CompareAgainCommand}"
               Content="{l:Tr Compare_Again}" />
       <Button Name="ExportCompareButton" Classes="command quiet" Padding="8,3" Margin="0,0,0,6" FontSize="12"
@@ -112,7 +112,7 @@
         </Grid>
       </Border>
       <Panel>
-        <ListBox Name="CompareRows" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+        <ListBox Name="CompareRows" AutomationProperties.Name="{l:Tr Compare_Title}" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                  SelectionMode="Multiple" SelectionChanged="OnSelectionChanged" DoubleTapped="OnRowDoubleTapped" KeyDown="OnRowKeyDown">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:ComparisonRowViewModel">
@@ -174,6 +174,6 @@
       <TextBlock Classes="muted" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Compare_Prompt}" />
     </StackPanel>
     <TextBlock Grid.Row="3" Name="ErrorLabel" HorizontalAlignment="Center" VerticalAlignment="Top" TextAlignment="Center" TextWrapping="Wrap"
-               Margin="24,32,24,0" Foreground="{DynamicResource StudioErrorBrush}" Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
+               Margin="24,32,24,0" AutomationProperties.LiveSetting="Assertive" Foreground="{DynamicResource StudioErrorBrush}" Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
   </Grid>
 </UserControl>

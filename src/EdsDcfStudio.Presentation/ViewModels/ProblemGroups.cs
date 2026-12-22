@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfStudio.Presentation.Localization;
 
@@ -41,6 +42,9 @@ public sealed partial class ProblemGroupingOptionViewModel : ObservableObject
     /// <summary>The translated name.</summary>
     [ObservableProperty]
     public partial string Title { get; private set; }
+
+    /// <summary>The name, which is what the closed box says to a screen reader.</summary>
+    public override string ToString() => Title;
 
     internal void Relocalize(ILocalizer localizer) => Title = localizer[_titleKey];
 }
@@ -87,6 +91,9 @@ public sealed partial class ProblemGroupViewModel : ProblemRowViewModel
 
     /// <summary><see langword="true"/> for the group of warnings, which carries the warning mark.</summary>
     public bool IsWarningGroup { get; }
+
+    /// <summary>What a screen reader says for the row.</summary>
+    public override string ToString() => SpokenText.Join(Title, Count.ToString(CultureInfo.InvariantCulture));
 
     internal void Relocalize(ILocalizer localizer) => Title = _title(localizer);
 }

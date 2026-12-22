@@ -78,10 +78,10 @@ Views use **semantic brushes** only (`App.axaml`); every brush has a light and a
 | Lines | `StudioLineBrush` | `#DCE1DD` | `#2A3135` |
 | Text | `StudioTextBrush` | `#14181A` | `#E6EAEA` |
 | Secondary text | `StudioMutedBrush` | `#5C6763` | `#96A19E` |
-| Accent — primary action, indices, selection | `StudioAccentBrush` | `#0B7A75` | `#3CC8B4` |
+| Accent — primary action, indices, selection | `StudioAccentBrush` | `#0A736E` | `#3CC8B4` |
 | Accent, soft — selected card, chips | `StudioAccentSoftBrush` | `#DDF0EE` | `#173B38` |
-| Error | `StudioErrorBrush` | `#C22F3B` | `#FF6B76` |
-| Warning | `StudioWarningBrush` | `#A66A00` | `#F2B84B` |
+| Error | `StudioErrorBrush` | `#C22F3B` | `#FF7A84` |
+| Warning | `StudioWarningBrush` | `#8F5B00` | `#F2B84B` |
 | Sponsoring | `StudioSponsorBrush` | `#C2317A` | `#F778BA` |
 | Dimmed backdrop behind the command palette | `StudioBackdropBrush` | `#141A1C` at 40 % | `#000000` at 60 % |
 
@@ -100,8 +100,10 @@ wherever objects are listed — tree, tables, PDO blocks, legends:
 
 Colour never carries meaning alone: an area bar sits next to the area's name or an index that
 shows the range; errors and warnings differ in position and wording as well as hue. Text colours
-are chosen for WCAG AA contrast (4.5:1) in both themes; a full audit is part of the
-accessibility pass in M7.
+and icons keep WCAG AA contrast (4.5:1 and 3:1) in both themes, on selected rows too; a test
+measures it on every screen
+([ADR 0030](../decisions/0030-names-keyboard-and-contrast-are-tested.md)). A selected row has the soft
+accent as its background and a bar in the accent at its left.
 
 ### Type
 
@@ -664,6 +666,7 @@ size and the macOS menu are not scaled
 | Remove the selected object or sub-object (tree or table focused) | Del | ⌘⌫ (or Del) |
 | Select several rows (table focused): extend, add, all | Shift+arrows or click, Ctrl+click, Ctrl+A | ⇧arrows or click, ⌘click, ⌘A |
 | Copy the addresses of the selected rows (table focused) | Ctrl+C | ⌘C |
+| Add the missing object, or open the optional ones (profile view) | Enter | Enter |
 | Close the document in front | Ctrl+W | ⌘W |
 | Command palette, go to index | Ctrl+K | ⌘K |
 | Zoom in | Ctrl+Plus (also Ctrl+= and the number pad) | ⌘+ |
@@ -694,7 +697,8 @@ command can run, and they carry the shortcuts above as key equivalents; the wind
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu
 bar: the toolbar and the command palette are the way in.
 
-Inside the command palette: Up and Down move the highlight, Enter runs the result, Esc closes it.
+Inside the command palette: Up and Down move the highlight, Enter runs the result, Esc closes it;
+the Tab key stays inside while it is open.
 
 ## Checklist for a UI change
 
@@ -703,5 +707,7 @@ Inside the command palette: Up and Down move the highlight, Enter runs the resul
 - [ ] No colour values in the view; semantic brushes only
 - [ ] No text in the view; resource keys in all eight languages
 - [ ] Reachable and operable by keyboard; icon-only buttons have a tooltip
+- [ ] A new screen is in `AccessibilityScenes`; a new kind of row says itself in `ToString()`, and what appears
+      without the focus moving there is a live region
 - [ ] Language and theme can be switched while it is on screen without losing state
 - [ ] A view test covers the behaviour that matters
