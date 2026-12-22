@@ -290,9 +290,12 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    // Widths and offsets are compared as the layout rounds them, not bit by bit.
+    private static bool Same(double a, double b) => Math.Abs(a - b) < 0.5;
+
     private static void FollowTableScroll(object? source, ScrollViewer? follower)
     {
-        if (source is ScrollViewer leader && follower is not null && follower.Offset.X != leader.Offset.X)
+        if (source is ScrollViewer leader && follower is not null && !Same(follower.Offset.X, leader.Offset.X))
         {
             follower.Offset = follower.Offset.WithX(leader.Offset.X);
         }
@@ -324,12 +327,12 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (columns[0].Width.IsAbsolute && columns[0].Width.Value != _treeSet)
+        if (columns[0].Width.IsAbsolute && !Same(columns[0].Width.Value, _treeSet))
         {
             _treeWish = columns[0].Width.Value;
         }
 
-        if (columns[6].Width.IsAbsolute && columns[6].Width.Value != _inspectorSet)
+        if (columns[6].Width.IsAbsolute && !Same(columns[6].Width.Value, _inspectorSet))
         {
             _inspectorWish = columns[6].Width.Value;
         }

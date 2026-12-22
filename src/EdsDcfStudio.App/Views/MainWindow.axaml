@@ -122,7 +122,16 @@
 
     <!-- ═══ Command bar ═══════════════════════════════════════════════════════════════════ -->
     <Border Grid.Row="0" Grid.ColumnSpan="2" Classes="bar" BorderThickness="0,0,0,1">
-      <Grid Name="CommandBar" ColumnDefinitions="Auto,Auto,*,Auto" Container.Name="commandbar" Container.Sizing="Width">
+      <!-- The search takes the room up to its largest width and stays beside the file commands;
+           what is left over lies between it and the controls on the right. -->
+      <Grid Name="CommandBar" Container.Name="commandbar" Container.Sizing="Width">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="1000*" MaxWidth="464" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
 
         <!-- Brand -->
         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="2,0,18,0" VerticalAlignment="Center">
@@ -179,7 +188,7 @@
         </StackPanel>
 
         <!-- Search -->
-        <TextBox Grid.Column="2" Name="SearchBox" Margin="12,0" MaxWidth="440" MinWidth="120"
+        <TextBox Grid.Column="2" Name="SearchBox" Margin="12,0" MinWidth="120"
                  VerticalAlignment="Center" CornerRadius="8"
                  Text="{Binding ActiveDocument.SearchText}" PlaceholderText="{l:Tr Search_Placeholder}"
                  IsVisible="{Binding ShowDocument}">
@@ -190,7 +199,7 @@
         </TextBox>
 
         <!-- Theme · language · about -->
-        <StackPanel Grid.Column="3" Name="GlobalControls" Orientation="Horizontal" Spacing="2">
+        <StackPanel Grid.Column="4" Name="GlobalControls" Orientation="Horizontal" Spacing="2">
 
           <Button Name="ThemeButton" Classes="tool" ToolTip.Tip="{l:Tr Settings_Theme}">
             <c:StrokeIcon Data="{Binding Settings.SelectedTheme.Preference, Converter={x:Static conv:ThemeIconConverter.Instance}}" />
