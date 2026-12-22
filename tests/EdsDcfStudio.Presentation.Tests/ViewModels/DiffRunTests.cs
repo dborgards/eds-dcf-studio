@@ -41,7 +41,7 @@ public sealed class DiffRunTests : IDisposable
     }
 
     [Fact]
-    public async Task The_session_and_the_recent_files_are_neither_shown_nor_changed()
+    public async Task The_session_is_not_brought_back_and_what_is_stored_stays()
     {
         var before = new Harness();
         await before.Main.OpenFileAsync(Dcf);
@@ -58,9 +58,24 @@ public sealed class DiffRunTests : IDisposable
         harness.Store.Current.RecentFiles.Should().Equal(stored.RecentFiles);
     }
 
+    [Fact]
+    public async Task A_recent_file_that_is_gone_stays_in_the_stored_list()
+    {
+        string gone = Path.Join(_files.Directory, "gone.eds");
+        var harness = new Harness(stored: new AppSettings { RecentFiles = [gone] });
+        await StartAsync(harness, "--diff", OldVersion(), Eds);
+
+        await harness.Main.OpenRecentCommand.ExecuteAsync(harness.Main.RecentFiles.Single());
+
+        harness.Main.RecentFiles.Should().BeEmpty();
+        harness.Store.Current.RecentFiles.Should().Equal(gone);
+    }
+
     [Theory]
     [InlineData("/dev/null")]
     [InlineData("nul")]
+    [InlineData(@"\\.\NUL")]
+    [InlineData("//./nul")]
     public async Task A_file_that_was_added_or_deleted_has_nothing_to_compare_with(string none)
     {
         var added = new Harness();

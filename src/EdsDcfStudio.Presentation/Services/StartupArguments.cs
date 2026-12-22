@@ -26,5 +26,13 @@ public sealed record StartupArguments(IReadOnlyList<string> Files, bool IsCompar
     /// </summary>
     /// <param name="path">An argument of a comparison.</param>
     public static bool IsNoFile(string path)
-        => path == "/dev/null" || string.Equals(path, "nul", StringComparison.OrdinalIgnoreCase);
+    {
+        ArgumentNullException.ThrowIfNull(path);
+
+        // Windows also spells it as a device path: \\.\nul, or //./nul from a Unix-like shell.
+        string name = path.Replace('\\', '/');
+        return name == "/dev/null"
+            || name.Equals("nul", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("//./nul", StringComparison.OrdinalIgnoreCase);
+    }
 }
