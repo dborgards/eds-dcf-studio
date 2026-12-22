@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
+using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -27,6 +28,13 @@ public sealed class ManualScreenshots
 {
     private static readonly string Out = Environment.GetEnvironmentVariable("EDSDCF_MANUAL_SCREENSHOTS") ?? string.Empty;
     private static readonly string Devices = Environment.GetEnvironmentVariable("EDSDCF_MANUAL_DEVICES") ?? string.Empty;
+    private static readonly string[] Languages = ["de", "en"];
+    private static readonly string[] Scenes =
+    [
+        "welcome", "overview", "tabs", "table", "filter", "search", "palette", "details", "menu", "finding", "problems", "folder", "rules", "new",
+        "edit", "card", "add", "multi", "insert", "pdo", "profile", "dcf", "convert", "compare", "dark", "language", "about", "reports",
+    ];
+
     private string _tag = "en";
     private readonly string _tmp = Directory.CreateTempSubdirectory("shots-").FullName;
 
@@ -66,9 +74,7 @@ public sealed class ManualScreenshots
         string dir = Path.Join(Out, _tag);
         Directory.CreateDirectory(dir);
         using var frame = w.CaptureRenderedFrame()!;
-#pragma warning disable CS0618
-        frame.Save(Path.Join(dir, name + ".png"));
-#pragma warning restore CS0618
+        frame.Save(Path.Join(dir, name + ".png"), new PngBitmapEncoderOptions());
         File.WriteAllLines(Path.Join(dir, name + ".txt"), w.GetVisualDescendants().OfType<Control>()
             .Where(c => !string.IsNullOrEmpty(c.Name) && !c.Name!.StartsWith("PART_", StringComparison.Ordinal) && c.IsEffectivelyVisible && c.TranslatePoint(default, w) is not null)
             .Select(c => { var p = c.TranslatePoint(default, w)!.Value; return FormattableString.Invariant($"{c.Name}\t{p.X:0}\t{p.Y:0}\t{c.Bounds.Width:0}\t{c.Bounds.Height:0}"); }));
@@ -113,10 +119,9 @@ public sealed class ManualScreenshots
     public static TheoryData<string, string> Cases()
     {
         var data = new TheoryData<string, string>();
-        foreach (string tag in (string[])["de", "en"])
+        foreach (string tag in Languages)
         {
-            foreach (string s in (string[])["welcome", "overview", "tabs", "table", "filter", "search", "palette", "details", "menu", "finding", "problems", "folder", "rules",
-                "new", "edit", "card", "add", "multi", "insert", "pdo", "profile", "dcf", "convert", "compare", "dark", "language", "about", "reports"])
+            foreach (string s in Scenes)
             {
                 data.Add(tag, s);
             }
@@ -189,7 +194,7 @@ public sealed class ManualScreenshots
 
             case "palette":
                 w = Show(out vm);
-                d = await Open(vm, TestFile("pdo-drive.eds"));
+                await Open(vm, TestFile("pdo-drive.eds"));
                 vm.OpenPaletteCommand.Execute(null);
                 Pump();
                 vm.Palette!.Query = "export";
@@ -259,7 +264,7 @@ public sealed class ManualScreenshots
             case "rules":
                 w = Show(out vm);
                 MakeFolder();
-                d = await Open(vm, Path.Join(Devices, "drives", "pdo-drive.eds"));
+                await Open(vm, Path.Join(Devices, "drives", "pdo-drive.eds"));
                 OpenFlyout(w, "RulesChipButton");
                 Save(w, scene);
                 break;
@@ -302,7 +307,7 @@ public sealed class ManualScreenshots
 
             case "card":
                 w = Show(out vm);
-                d = await Open(vm, TestFile("sample-node.dcf"));
+                await Open(vm, TestFile("sample-node.dcf"));
                 Save(w, scene);
                 break;
 
@@ -323,7 +328,8 @@ public sealed class ManualScreenshots
                 d.SearchText = "60";
                 {
                     ListBox rows = w.FindControl<ListBox>("ObjectRows")!;
-                    foreach (string a in (string[])["0x6041", "0x6061", "0x6064"])
+                    string[] addresses = ["0x6041", "0x6061", "0x6064"];
+                    foreach (string a in addresses)
                     {
                         var item = d.Rows.Single(r => r.FullAddress == a);
                         rows.ScrollIntoView(item);
@@ -342,7 +348,7 @@ public sealed class ManualScreenshots
 
             case "insert":
                 w = Show(out vm);
-                d = await Open(vm, TestFile("sample-device.eds"));
+                await Open(vm, TestFile("sample-device.eds"));
                 vm.InsertObjectsCommand.Execute(null);
                 vm.InsertForm!.SelectedSource = vm.InsertForm.Sources.First(s => s.Name.StartsWith("CiA 402", StringComparison.Ordinal));
                 Pump();
@@ -387,7 +393,8 @@ public sealed class ManualScreenshots
                 vm.NewDevice.CreateCommand.Execute(null);
                 Pump();
                 d = vm.ActiveDocument!;
-                foreach (ushort i in (ushort[])[0x6064, 0x6081])
+                ushort[] removed = [0x6064, 0x6081];
+                foreach (ushort i in removed)
                 {
                     d.GoTo(i, null);
                     vm.RemoveEntryCommand.Execute(null);
@@ -469,8 +476,9 @@ public sealed class ManualScreenshots
                 w = Show(out vm);
                 MakeFolder();
                 await Open(vm, Path.Join(Devices, "drives", "pdo-drive.eds"));
-                foreach ((string name, IAsyncRelayCommand export) in ((string, IAsyncRelayCommand)[])
-                    [("report-validation", vm.ExportReportCommand), ("report-pdos", vm.ExportPdoTableCommand), ("report-dictionary", vm.ExportDictionaryCommand)])
+                (string, IAsyncRelayCommand)[] exports =
+                    [("report-validation", vm.ExportReportCommand), ("report-pdos", vm.ExportPdoTableCommand), ("report-dictionary", vm.ExportDictionaryCommand)];
+                foreach ((string name, IAsyncRelayCommand export) in exports)
                 {
                     Picker.Path = Path.Join(Out, _tag, name + ".html");
                     await export.ExecuteAsync(null);
@@ -516,7 +524,8 @@ public sealed class ManualScreenshots
             return;
         }
 
-        foreach (string folder in (string[])["drives", "nodes", "vendor"])
+        string[] folders = ["drives", "nodes", "vendor"];
+        foreach (string folder in folders)
         {
             Directory.CreateDirectory(Path.Join(Devices, folder));
         }
