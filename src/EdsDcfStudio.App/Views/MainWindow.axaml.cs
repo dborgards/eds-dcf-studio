@@ -129,6 +129,31 @@ public sealed partial class MainWindow : Window
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.NumPad0, command), Command = settings.ResetZoomCommand });
     }
 
+    // The menu of macOS matches a shortcut by the character of its key, and its "Zoom in" is Cmd and "=". A
+    // keyboard whose plus key says "+" by itself (German and many others) never says "=" with Cmd alone, and one
+    // that needs Shift for "+" does not match either. Whatever the menu leaves arrives here as a key press.
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!e.Handled && IsZoomInOfTheMenu(e) && ViewModel?.Settings.ZoomInCommand is { } zoomIn)
+        {
+            e.Handled = true;
+            if (zoomIn.CanExecute(null))
+            {
+                zoomIn.Execute(null);
+            }
+        }
+    }
+
+    private bool IsZoomInOfTheMenu(KeyEventArgs e)
+    {
+        KeyModifiers command = MainMenu.PlatformCommandModifier();
+        return MenuOwnsShortcuts
+            && e.KeySymbol == "+"
+            && (e.KeyModifiers == command || e.KeyModifiers == (command | KeyModifiers.Shift));
+    }
+
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(SettingsViewModel.ZoomPercent))
