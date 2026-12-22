@@ -48,17 +48,21 @@ public sealed partial class DocumentViewModel : IPdoHost
             return null;
         }
 
-        // With a new entry in the mapping parameter the tree changes too. What is selected stays so,
-        // so that the object can go into the next PDO as well.
+        // With an entry more or less in the mapping parameter the tree changes too. What is selected
+        // stays so, so that the object can go into the next PDO as well; an entry that is gone leaves
+        // the selection to the one before it, or to the mapping parameter.
         EntryAddress? selected = Address(SelectedEntry);
-        History.Execute(change.Added is null
+        EntryAddress? after = change.Removed is { } removed && selected == new EntryAddress(change.MappingIndex, removed)
+            ? new EntryAddress(change.MappingIndex, removed > 1 ? (byte)(removed - 1) : null)
+            : selected;
+        History.Execute(change is { Added: null, Removed: null }
             ? new EditCommand(description, change.Apply, change.Revert)
             {
                 Entries = [.. change.Changed.Order().Select(s => _byAddress[(change.MappingIndex, s)])],
             }
             : new EditCommand(description, change.Apply, change.Revert)
             {
-                Structure = new StructureSelection(change.MappingIndex, selected, selected),
+                Structure = new StructureSelection(change.MappingIndex, after, selected),
             });
         return change;
     }
