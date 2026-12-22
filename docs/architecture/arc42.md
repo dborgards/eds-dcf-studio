@@ -1,13 +1,13 @@
 # EdsDcf Studio — Architecture Documentation
 
-Structured after [arc42](https://arc42.org/), version 8. It describes the architecture **as built**
-at milestone M0 (the foundation) and the direction set for the milestones that follow; statements
-about the future are marked as such.
+Structured after [arc42](https://arc42.org/), version 8. It describes the architecture
+**as built** on `main`; statements about the future are marked as such. The released version 1.0.0 is
+the state after milestone M2: a viewer and validator.
 
 | | |
 | --- | --- |
 | Status | Living document; changed in the pull request that changes the architecture |
-| As of | December 2026, milestone [M0](../ROADMAP.md#m0--foundation) |
+| As of | December 2026: milestones M0 to [M6](../ROADMAP.md#m6--create) but for the open points in the roadmap |
 | Decisions | [docs/decisions/](../decisions/) — referenced below as ADR *n* |
 
 ---
@@ -18,21 +18,21 @@ about the future are marked as such.
 
 EdsDcf Studio is a desktop application for CANopen device descriptions: Electronic Data Sheets
 (EDS) and Device Configuration Files (DCF) per CiA 306, and their XML counterparts XDD and XDC per
-CiA 311. It lets people **view**, **validate**, and — in later milestones — **edit**, **compare**
-and **create** these files.
+CiA 311. It lets people **view**, **validate**, **edit**, **compare** and **create** these files.
 
 The essential features, in the order they are built ([roadmap](../ROADMAP.md)):
 
 | | Feature | Milestone |
 | --- | --- | --- |
 | F1 | Open all four formats; show the object dictionary, device information and commissioning data | M0 ✔ |
-| F1a | Create a new device from a device specification (CiA 301 and device profiles) and save it | M0 ✔ (templates), M6 (guided) |
-| F2 | Validate against CiA 306 / 311 / 301 rules and explain the findings; export a report; validate a whole folder | M0 ✔ (basic), M2 |
+| F1a | Create a new device from a device specification (CiA 301 and device profiles) and save it | M0 ✔ (templates), M6 ✔ (guided) |
+| F2 | Validate against CiA 306 / 311 / 301 rules and explain the findings; export a report; validate a whole folder | M0 ✔ (basic), M2 ✔ |
 | F3 | Operate in the user's language and theme, switchable at run time | M0 ✔ |
-| F4 | Show every part of a file, including what the tool does not interpret | M1 |
-| F5 | Edit with undo/redo and save without losing anything that was in the file | M3 (values: done; structure: 1.2) |
-| F6 | Compare two device descriptions semantically | M4 (view and filter: done) |
-| F7 | Visualize and edit PDO mappings | M5 |
+| F4 | Show every part of a file, including what the tool does not interpret | M1 ✔ |
+| F5 | Edit with undo/redo and save without losing anything that was in the file | M3 ✔ (open points in the roadmap) |
+| F6 | Compare two device descriptions semantically; take differences over | M4 ✔ |
+| F7 | Visualize and edit PDO mappings | M5 ✔ |
+| F8 | Derive a DCF from an EDS; convert between the INI and XML formats | M3 ✔ |
 
 Scope boundaries — at present no code generation for third-party stacks, no bus access — are set out in
 [COMPARISON.md](../COMPARISON.md#what-edsdcf-studio-is-not).
@@ -44,7 +44,7 @@ The top five, most important first. Section 10 makes them measurable.
 | # | Quality | What it means here |
 | --- | --- | --- |
 | Q1 | **Usability** | Someone who has never used a CANopen tool gets a useful answer from a file within a minute, without documentation. |
-| Q2 | **Correctness and losslessness** | The application shows what the file says and, once it can write, changes only what the user changed. |
+| Q2 | **Correctness and losslessness** | The application shows what the file says and, when it saves, changes only what the user changed. |
 | Q3 | **Portability** | One code base; the same behaviour on Windows, Linux and macOS, x64 and arm64. |
 | Q4 | **Internationalization** | Eight UI languages, switchable at run time; adding a ninth is a translation task, not a programming task. |
 | Q5 | **Maintainability by one person** | Rules that matter are enforced by the build, not by review; the project stays workable with AI-assisted development. |
@@ -108,19 +108,20 @@ flowchart LR
     tools["Tools that consume the files<br/>PLC IDEs · configurators · stacks · CI checks"]
 
     vendor -- "publish" --> files
-    user -- "opens, inspects, validates<br/>(later: edits, compares)" --> studio
-    studio -- "reads · writes new files" --> files
+    user -- "opens, inspects, validates<br/>edits, compares, creates" --> studio
+    studio -- "reads · writes" --> files
     files -- "imported by" --> tools
 ```
 
 | Neighbour | Exchange |
 | --- | --- |
 | User | Operates the application with keyboard, mouse and drag and drop. |
-| Device description files | Read from the local file system. Written only for devices the application created itself; files that were opened are written from M3 on. The files are the only business interface the application has. |
+| Device description files | Read from the local file system. Written when the user saves: new documents by the library's writer, opened files by changing only what was edited (section 8.8). Reports and tables are exported as files too. Files are the only business interface the application has. |
 | Device vendors | Indirect: the origin of most files a user opens — which is why file content is treated as untrusted ([SECURITY.md](../../SECURITY.md)). |
 | Consuming tools | Indirect: what the application writes must be accepted by them, which is the practical meaning of Q2. |
 
-The application has **no** interface to a CAN bus, a device, a server or another program.
+The application has **no** interface to a CAN bus, a device, a server or another program; git can
+start it as a difftool with two files.
 
 ### 3.2 Technical context
 
@@ -143,7 +144,7 @@ flowchart TB
 
 | Channel | Technology | Notes |
 | --- | --- | --- |
-| Device description files | `System.IO` through EdsDcfNet readers | Format chosen by file extension. XML read with DTD processing and external entities disabled. |
+| Device description files | `System.IO`; read and written by EdsDcfNet from text the application decodes | Format chosen by file extension. XML read with DTD processing and external entities disabled. |
 | Settings | JSON file, `System.Text.Json` source generation | `%AppData%\EdsDcfStudio` · `~/.config/EdsDcfStudio` · `~/Library/Application Support/EdsDcfStudio` |
 | Windowing and input | Avalonia platform back ends (Win32, X11, macOS native) | Rendering through Skia. |
 | System preferences | Avalonia platform settings; `CultureInfo.CurrentUICulture` | Source of the "System" theme and "System default" language. |
@@ -175,7 +176,7 @@ flowchart TB
     subgraph solution["EdsDcf Studio"]
         App["<b>EdsDcfStudio.App</b><br/>Avalonia views · platform services<br/>composition root"]
         Pres["<b>EdsDcfStudio.Presentation</b><br/>view models · UI text · service interfaces"]
-        Core["<b>EdsDcfStudio.Core</b><br/>documents · file I/O · settings"]
+        Core["<b>EdsDcfStudio.Core</b><br/>documents · file I/O · editing rules<br/>validation · comparison · PDOs · reports"]
     end
     Ava["Avalonia"]
     Mvvm["CommunityToolkit.Mvvm"]
@@ -192,7 +193,7 @@ does not reference Avalonia.
 
 | Building block | Responsibility | Depends on |
 | --- | --- | --- |
-| **EdsDcfStudio.Core** | What a document is; opening and validating files; user settings. The only code that touches the file system. | EdsDcfNet |
+| **EdsDcfStudio.Core** | What a document is; opening, validating, saving and converting files; what an edit may do; comparison, PDO mapping, reports; user settings. The only code that touches the file system. | EdsDcfNet |
 | **EdsDcfStudio.Presentation** | Everything the UI does, expressed without a UI framework: state, commands, filtering, text. Declares the interfaces for what only a platform can do (file dialogs, theme). | Core, CommunityToolkit.Mvvm |
 | **EdsDcfStudio.App** | What the UI looks like: XAML views and styles. Implements the platform interfaces. Wires everything together. | Presentation, Avalonia, Microsoft.Extensions.DependencyInjection |
 
@@ -207,19 +208,27 @@ predecessor project, where it kept the view models buildable on machines without
 | --- | --- |
 | `Documents.DeviceDocument` | An open device description: the EdsDcfNet model (`ElectronicDataSheet` *or* `DeviceConfigurationFile`), its path and its format, with uniform access to the parts both kinds share. |
 | `Documents.DeviceDescriptionFormat(s)` | The four formats; format from file extension. |
-| `Documents.IDeviceDocumentService` / `DeviceDocumentService` | Opens (reading the file once: text and model from the same bytes), creates from a template, saves documents (new ones with the library writer, opened EDS/DCF losslessly through `UpdateString`, ADR 15), validates the model, renders the text of a new document and validates raw EDS/DCF text (`CanOpenIniValidator`, findings with line numbers). Translates every I/O, parser and writer failure into one exception type with a reason code, so callers never depend on EdsDcfNet's exception types. |
+| `Documents.IDeviceDocumentService` / `DeviceDocumentService` | Opens (reading the file once: text and model from the same bytes), creates from a template, saves documents (new ones with the library writer, opened files losslessly through `UpdateString`, ADR 15), validates the model, renders the text of a new document and validates raw EDS/DCF text (`CanOpenIniValidator`, findings with line numbers). Translates every I/O, parser and writer failure into one exception type with a reason code, so callers never depend on EdsDcfNet's exception types. |
 | `Documents.SourceMap` | Scans EDS/DCF text once into sections with their line ranges and maps them to objects and sub-objects (`[1018]`, `[1018sub1]`, `[1018Name]`, `[1018Value]` …) and back: lines of an object, object of a line. Pure and tolerant of comments, blank lines, line endings and case. |
-| `Documents.SourceTextDecoder` | Decodes the bytes of a file the way EdsDcfNet does, so the text kept in `DeviceDocument.SourceText` and the model come from the same bytes. |
+| `Documents.SourceTextDecoder` | Decodes the bytes of a file and remembers the encoding as a `SourceEncoding`, so the text kept in `DeviceDocument.SourceText` and the model come from the same bytes. |
+| `Documents.PendingText`, `XmlSaveCheck` | The text a save would write now, or why it cannot be written ([ADR 0018](../decisions/0018-findings-follow-unsaved-changes.md)); the comparison of an updated XDD or XDC, read back, with the model ([ADR 0015](../decisions/0015-lossless-save-through-updatestring.md)). |
 | `Documents.DcfFromEds`, `DcfOptions` | Derives the configuration of one node from an EDS with EdsDcfNet's converter, fills `ParameterValue` for `$NODEID` expressions and keeps the converter from inventing commissioning data ([ADR 0021](../decisions/0021-dcf-derived-as-a-new-document.md)). |
 | `Documents.FormatConversion` | Converts between EDS and XDD or DCF and XDC by writing the model in the other format and reading it back; `ConversionComparison` compares both written in the source format to report the losses ([ADR 0022](../decisions/0022-conversion-reports-its-losses.md)). |
-| `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one each for CiA 401, 402, 404, 406 and 408. `NewDeviceOptions` is what the user states, `NewDeviceSetup` writes it to every place of the file that repeats it. |
+| `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one or more each for CiA 401, 402, 404, 406 and 408; an EDS of the user's can take their place ([ADR 0026](../decisions/0026-guided-setup-on-one-page.md)). `NewDeviceOptions` is what the user states, `NewDeviceSetup` writes it to every place of the file that repeats it. |
 | `Diagnostics.AppInfo`, `ProjectLinks` | Version, commit, runtime and platform of the running build; where the project lives. |
 | `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
 | `Objects.ValueInput` | Checks a value the user typed (default value, limit, configured value) against the data type of its object: integers in decimal, `0x` or octal, `$NODEID` expressions, the range of the type, REAL literals, any text for strings; empty means "no value". Pure; the text is stored as typed, trimmed ([ADR 0016](../decisions/0016-edit-history.md)). |
-| `Objects.ObjectStructure`, `StructureChange`, `ObjectCopy`, `StructureInput` | Adds, duplicates and removes objects and sub-objects, expands compact objects, and keeps the object lists, `SubNumber` and sub-index 0 in step, each as a change that can be reverted; checks the index and name the user types ([ADR 0017](../decisions/0017-object-lists-and-structure-changes.md)). |
+| `Objects.ObjectStructure`, `StructureChange`, `ObjectCopy`, `StructureInput` | Adds, duplicates, moves and removes objects and sub-objects, expands compact objects, and keeps the object lists, `SubNumber` and sub-index 0 in step, each as a change that can be reverted; checks the index and name the user types ([ADR 0017](../decisions/0017-object-lists-and-structure-changes.md)). |
+| `Objects.ObjectRetyping`, `MoveReferences` | Change the object type or data type with what follows from it; let PDO mapping entries and object links follow a moved object ([ADR 0017](../decisions/0017-object-lists-and-structure-changes.md)). |
+| `Objects.EditRules`, `ObjectAttributes` | Which attributes a save writes, by format and object type; an editor is offered only there ([ADR 0015](../decisions/0015-lossless-save-through-updatestring.md), [ADR 0016](../decisions/0016-edit-history.md)). |
+| `Objects.ObjectGroup` | Saves chosen objects as an EDS of their own and lists what another document can give ([ADR 0027](../decisions/0027-object-groups-are-eds-files.md)). |
+| `Objects.ValueNotation`, `DataTypeLimits`, `ValueLimits`, `ObjectQuery` | Values in context (other notation, `$NODEID`), the range of a data type, the range the limits leave to a configured value; what a typed address or name means. |
+| `Vendors.VendorDirectory` | The bundled copy of CiA's list of CANopen vendor-IDs: who holds a number. Never fetched at run time. |
 | `Objects.ObjectDescriptions` | Renders protocol terms (`0x1018`, `RECORD`, `UNSIGNED32`, `rww`). These are deliberately not localized. |
 | `Reports.ValidationReport`, `ReportFinding`, `ReportFormats`, `HtmlReportWriter`, `MarkdownReportWriter`, `SarifReportWriter`, `JsonReportWriter` | A plain, culture-free model of the findings of one document and four pure writers that turn it into a string: HTML and Markdown for people, SARIF 2.1.0 and an own JSON shape for pipelines ([ADR 0009](../decisions/0009-reports-as-plain-model-and-four-writers.md), [reports](../reports.md)). |
 | `Validation.DocumentFinding`, `DocumentFindings`, `DocumentAnalysis`, `DocumentChecker` | The one path from an opened document to its findings: the model validation, the analysis of the text and the raw-text validation, merged by one rule. The document tab and the folder summary both use it ([ADR 0010](../decisions/0010-shared-validation-path-and-folder-summary.md)). |
+| `Validation.RuleCatalog`, `DeviceProfiles` | The rule behind a finding's code, from the library's catalogue; the profile a document declares and whether it can be checked. |
+| `Validation.QuickFixes`, `FindingChanges` | The one obvious repair of a finding, offered only after it was tried ([ADR 0020](../decisions/0020-quick-fixes.md)); which findings are new since the last save ([ADR 0018](../decisions/0018-findings-follow-unsaved-changes.md)). |
 | `Validation.IProjectRulesLoader`, `LibraryProjectRulesLoader`, `ProjectRulesResolver`, `ProjectRules` | The per-project rule configuration (`edsdcf-check.json`): the loader is the seam to the file system and wraps EdsDcfNet's `CanOpenValidationConfiguration`; the resolver finds the nearest file for a document (read again at every validation, or cached for one folder run) and turns a missing, usable or invalid file into a `ProjectRules` value with the rule changes and the exclusion for that file. `DocumentChecker` passes it to the raw-text validation through `SourceValidationOptions.Rules`. The application adds no reader and no glob matcher ([ADR 0012](../decisions/0012-rule-configuration-from-the-library.md)). |
 | `Folders.FolderValidator`, `FolderListing`, `FolderFileResult`, `FolderTotals`, `FolderReport` | Validates a folder: lazy, link-safe listing in ordinal order; each file read and checked off the caller's thread with `DocumentChecker`, results delivered one by one and cancellable; a file that cannot be read is a result with its reason. `Reports.FolderReportFormats` and the four `Folder…ReportWriter`s write the result as one report file, reusing the building blocks of the single-file writers. |
 | `Comparison.DocumentComparison`, `ComparisonEntry`, `ComparisonFilter` | Compares two documents of any format by meaning: objects attribute by attribute on the model, every other section in the canonical text of the library's writers; the filter keeps differences of values, structure or descriptive text ([ADR 0023](../decisions/0023-comparison-by-meaning.md)). |
@@ -229,7 +238,8 @@ predecessor project, where it kept the view models buildable on machines without
 | `Mapping.PdoReader`, `Pdo`, `PdoEntry` | The PDOs of a document as CiA 301 defines them: COB-ID, transmission type and times from the communication parameter, and which bits of the frame each mapping entry takes. Reads only; what is wrong with a mapping, the validation says. |
 | `Mapping.PdoMapping`, `PdoRepeats` | Changes a mapping: adds, moves and takes out entries as one reversible change of values, or says why an object does not go into a PDO, by the same rules as the validation. `PdoRepeats` finds objects mapped more than once. |
 | `Reports.PdoReport`, `PdoReportFormats` | The mapping as tables for a documentation, in HTML and Markdown. |
-| `Settings.AppSettings`, `ISettingsStore`, `JsonSettingsStore` | Language, theme and the recent files, persisted as JSON; never fails the application. |
+| `Reports.DictionaryReport`, `DictionaryReportFormats` | The object dictionary for a documentation, in HTML, Markdown and CSV ([Reports](../reports.md#object-dictionary)). |
+| `Settings.AppSettings`, `SessionState`, `ISettingsStore`, `JsonSettingsStore` | Language, theme, zoom, validation options, the recent files and the last session, persisted as JSON; never fails the application. |
 
 The edit history is not in Core: it holds view models and localized descriptions, so it lives in
 Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
@@ -252,15 +262,20 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | `ViewModels.AboutViewModel` | The About panel: build information and project links. |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |
 | `ViewModels.EditHistory`, `EditCommand`, `EditPoint` | The undo and redo stacks of one document and its "modified" flag: a command changes the model and knows how to take that back and how to describe itself (a recipe, so it follows the language). Unlimited within a session. Modified means "the history is not at the position of the last save" ([ADR 0016](../decisions/0016-edit-history.md)). |
-| `ViewModels.StructureFormViewModel` | The form for a new object, sub-object or duplicate; `DocumentViewModel` makes the change as one `EditCommand` and builds its entries again, keeping the view models that stay. |
+| `ViewModels.StructureFormViewModel` | The form for a new object or sub-object, a duplicate or a move; `DocumentViewModel` makes the change as one `EditCommand` and builds its entries again, keeping the view models that stay. |
 | `ViewModels.ObjectFieldViewModel` | One text attribute of the selected object in the details panel: the value, its other notation, and the in-place editor (begin, commit with validation by `ValueInput`, cancel). |
-| `ViewModels.SettingsViewModel` | Language and theme choice; applies and persists a change. |
+| `ViewModels.ChoiceFieldViewModel`, `MultiSelectionViewModel` | The choice boxes for access, object and data type; the card for several selected rows ([ADR 0019](../decisions/0019-selected-rows-and-primary-entry.md)). |
+| `ViewModels.FileSectionViewModel`, `SectionFieldViewModel`, `CommissioningFieldViewModel` | The cards of the file overview and the editors for `[FileInfo]`, `[DeviceInfo]` and `[DeviceComissioning]`. |
+| `ViewModels.CommandPaletteViewModel` | The command palette: finds objects and commands. |
+| `ViewModels.SettingsViewModel` | Language, theme, zoom and validation options; applies and persists a change. |
 | `ViewModels.ProjectRulesViewModel`, `RuleChangeViewModel` | What the problems panel says about the project configuration of the document in front: the chip with the file name, the flyout with the rules changed for this file, and the notice for a configuration that is invalid or excludes the file. The texts are recipes, so a language change renders them again. |
 | `ViewModels.ValidationIssueViewModel`, `ProblemGroupViewModel`, `ProblemList`, `SourceAnalysis` | The problems panel: one finding (of the model or of the raw text, with its object and line), a group header, the rules for merging, filtering and grouping, and the text of a document with its map and raw-text findings, computed once per validation and shared with the source pane ([ADR 0008](../decisions/0008-problems-panel-one-list.md)). |
 | `Localization.ILocalizer` / `Localizer` | Text lookup in the current language; language switching with change notification. |
 | `Localization.AppLanguages` | The shipped languages; mapping of an operating-system culture to one of them. |
 | `Localization/Strings*.resx` | The UI text: English (neutral) and seven translations. |
-| `Services.IFilePickerService`, `IThemeService`, `IConfirmationService` | What a view model needs from the platform, as interfaces. |
+| `Localization/RuleTexts*.resx` | The plain-language texts of the validation rules, per rule code and, where needed, per cause, in the same eight languages ([ADR 0014](../decisions/0014-plain-language-rule-texts.md)). |
+| `Services.StartupArguments` | What the command line asks for: files to open, or `--diff LEFT RIGHT`. |
+| `Services.IFilePickerService`, `IThemeService`, `IConfirmationService`, `IClipboardService` | What a view model needs from the platform, as interfaces. |
 
 ### 5.4 Level 2 — EdsDcfStudio.App
 
@@ -270,11 +285,12 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | `Views.MainWindow` | The one window: command bar, activity rail at the left edge (one button for each `ShellView`), then the view in front — tabs, welcome page, tree, details, validation, or the folder validation, or the comparison — and the status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu, the guard when the window closes, handing Ctrl+Z to a focused text box). |
 | `Views.FieldView` | The in-place editor of one attribute in the details panel: value text with a pencil, a text box in its place while editing; opens, closes and focuses, and passes Enter, F2 and Esc on to `ObjectFieldViewModel`. |
 | `Views.MainMenu` | The native menu bar of the main window (File, Edit, View, Go, Help), built from `MainWindowViewModel`'s commands and the `ILocalizer`; attached on macOS only, where its key equivalents replace the window's key bindings (`MainWindow.MenuOwnsShortcuts`). Buildable and testable on every platform. |
-| `Views.NewDeviceView`, `Views.FolderSummaryView`, `Views.CompareView`, `Views.AboutView` | The New page, the folder summary page, the comparison and the About panel. |
+| `Views.NewDeviceView`, `DcfFormView`, `InsertObjectsView`, `StructureFormView` | The New, "Create DCF" and "Insert objects" pages; the form at the top of the object dictionary. |
+| `Views.PdoMapView`, `FolderSummaryView`, `CompareView`, `AboutView` | The PDOs, the folder summary page, the comparison and the About panel. |
 | `Controls.StrokeIcon`, `Controls.LanguageFlag` | Line icons drawn in the text colour; the flags of the language menu, drawn in code. |
 | `Converters` | Presentation-only mappings (theme choice → icon). |
 | `Localization.TrExtension` | `{l:Tr Key}` — binds a control property to a text that follows the language. |
-| `Services.FilePickerService`, `ThemeService` | Platform implementations of the Presentation interfaces. |
+| `Services.FilePickerService`, `ThemeService`, `ConfirmationService`, `ClipboardService` | Platform implementations of the Presentation interfaces. |
 | `Styles/Studio.axaml`, `Styles/Icons.axaml`, resources in `App.axaml` | Semantic colours per theme, typography, surfaces, icon outlines. |
 
 ---
@@ -296,7 +312,8 @@ sequenceDiagram
     VM->>VM: status "Opening …", IsBusy = true
     VM->>S: OpenAsync(path)
     S->>S: format from extension
-    S->>L: CanOpenFile.<Format>.ReadFileAsync(path)
+    S->>S: read the bytes once, decode the text
+    S->>L: CanOpenFile.<Format>.ReadString(text)<br/>(XML: ReadStreamAsync)
     alt success
         L-->>S: model
         S-->>VM: DeviceDocument
@@ -318,10 +335,10 @@ chosen template and the entries of the form to `DeviceDocumentService.CreateFrom
 embedded template with EdsDcfNet, sets identity, bit rates, PDOs and file information, and returns a document
 without a path. The tree is built and the document validated exactly as for an opened file. Only
 such a document is written by the library (`SaveAsync`) as EDS (CRLF, UTF-8 without a byte-order
-mark on every platform) or XDD. A document read from an EDS or DCF file is saved to that file (or, by
-"Save As", to another of the same format) by `SaveAsync` as well, but losslessly (section 8.8) —
-the Save command offers it once the document has been edited; an opened XDD or XDC cannot be saved
-and cannot be edited.
+mark on every platform) or XDD; a DCF derived from an EDS and a converted document are new documents
+too. A document read from a file is saved to that file (or, by "Save As", to another of the same
+format) by `SaveAsync` as well, but losslessly (section 8.8) — the Save command offers it once the
+document has been edited.
 
 ### 6.2 Switching the language at run time
 
@@ -393,12 +410,13 @@ flowchart TB
 
 | Aspect | Decision |
 | --- | --- |
-| Packaging | One self-contained single-file executable per runtime identifier: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. About 45 MB compressed. On macOS it sits in an application bundle, `EdsDcf Studio.app`. |
-| Installation | None. Unpack and run; delete to remove. Settings live in the per-user configuration directory. |
+| Packaging, archives | One self-contained single-file executable per runtime identifier: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. About 45 MB compressed. On macOS it sits in an application bundle, `EdsDcf Studio.app`. |
+| Packaging, Microsoft Store | An MSIX bundle for `win-x64` and `win-arm64`, built by the release workflow and submitted by hand; the Store signs it ([ADR 0013](../decisions/0013-store-package-version.md)). 1.0.0 is submitted; live once certified and published. |
+| Installation | Archives: none. Unpack and run; delete to remove. The Store installs, registers the four file types and adds the `edsdcf-studio` command. Settings live in the per-user configuration directory. |
 | Prerequisites | None beyond the operating system. The .NET runtime is inside the executable. |
-| Build | All six on Linux agents — a self-contained publish needs only the target's runtime pack. |
-| Updates | Manual. An opt-in update *notification* is planned with [M7](../ROADMAP.md#m7--distribution). |
-| Not yet | Code signing, notarization, installers, `.app` bundle, package-manager distribution — [M7](../ROADMAP.md#m7--distribution). |
+| Build | All six archives on Linux agents — a self-contained publish needs only the target's runtime pack. The Store bundle on a Windows agent. |
+| Updates | Archives: manual. The Store updates its package. An opt-in update *notification* is planned with [M7](../ROADMAP.md#m7--distribution). |
+| Not yet | Code signing of the archives, notarization, installers, package-manager distribution — [M7](../ROADMAP.md#m7--distribution). |
 
 The release process is described in [release-process.md](../release-process.md).
 
@@ -427,7 +445,8 @@ a document came from (`DeviceDocument`) and how to present it.
 - **Default:** the operating system's UI language, resolved to the closest shipped one
   (`de-AT` → German, `zh-CN` → Simplified Chinese), English otherwise.
 - **Not translated:** protocol terms and file content. `UNSIGNED32`, `rww`, object names from the
-  file, and — for now — validation messages, which EdsDcfNet produces in English (see section 11).
+  file, exported reports, and the validation messages EdsDcfNet produces in English. In front of
+  those stand the studio's own rule texts, which are translated (`RuleTexts*.resx`, ADR 14).
 - **Guard rails:** every language has every key; placeholders match the English text; every key
   used in XAML exists.
 
@@ -456,12 +475,12 @@ arguments. The composition root sets it to the same instance it registers for in
 ### 8.5 Error handling
 
 - **Expected failures are values of the domain.** A file that cannot be opened yields a
-  `DeviceDocumentException` with a reason (`UnsupportedFormat`, `Unreadable`, `Malformed`); the
-  view model turns the reason into a localized sentence.
+  `DeviceDocumentException` with a reason (`UnsupportedFormat`, `Unreadable`, `Malformed`; for a save also `Unwritable` and
+  `UnencodableText`); the view model turns the reason into a localized sentence.
 - **A failure never costs the user their state** — the open document stays open.
 - **Settings never stop the application.** A missing or damaged settings file means defaults.
-- **Unexpected exceptions** are not swallowed. A global handler with a crash report the user can
-  inspect and choose to send is planned for M1; until then they terminate the process.
+- **Unexpected exceptions** are not swallowed. They terminate the process: there is no global
+  handler. One with a local crash report is planned with [M7](../ROADMAP.md#m7--distribution).
 
 ### 8.6 Security and supply chain
 
@@ -504,13 +523,13 @@ takes a snapshot of the history before it calls the service, so that edits made 
 written are not declared saved. Closing a tab or the window asks for every document that is new or
 modified (`IConfirmationService.ConfirmCloseUnsavedAsync`).
 
-**Saving an opened EDS or DCF** is in Core already ([ADR 0015](../decisions/0015-lossless-save-through-updatestring.md)).
+**Saving an opened file** is in Core ([ADR 0015](../decisions/0015-lossless-save-through-updatestring.md)).
 `DeviceDocument` keeps the text it was read from and a `SourceEncoding` (encoding, byte-order
 mark). `SaveAsync` asks EdsDcfNet for `UpdateString(originalText, model)`, which changes only
 the lines that carry a difference, encodes the result with the remembered encoding (a character it
 cannot hold is `DeviceDocumentError.UnencodableText`; nothing is written), writes it to a temporary
 file beside the target and replaces the target, which stays as `<name>.bak`. Identical bytes: no
-write, no backup. The corpus (`TestData/roundtrip`) proves it for every EDS and DCF in it. The
+write, no backup. The corpus (`TestData/roundtrip`) proves it for every file in it. The
 rewriting writer is never a fallback. Opened XDD and XDC go the same way; their updated text is
 read back and compared with the model before it is written, and `EditRules` withholds the editors
 whose change XML would not keep.
@@ -531,16 +550,24 @@ whose change XML would not keep.
 | [0008](../decisions/0008-problems-panel-one-list.md) | The problems panel is one list of findings from the model validation and the raw-text validator, computed once per validation; grouping is a flat list with header rows |
 | [0009](../decisions/0009-reports-as-plain-model-and-four-writers.md) | A report is a plain model plus four pure writers in Core; the format is chosen by the file extension; reports are English and never touch device files |
 | [0010](../decisions/0010-shared-validation-path-and-folder-summary.md) | One Core path from a document to its findings, shared by the document tab and the folder scan; the folder summary has its own report shapes (its place in the window: ADR 0011) |
-| [0011](../decisions/0011-one-active-view.md) | One active view (documents or folder validation) instead of parallel page flags; the activity rail switches it |
+| [0011](../decisions/0011-one-active-view.md) | One active view (documents, folder validation, later also the comparison) instead of parallel page flags; the activity rail switches it |
 | [0012](../decisions/0012-rule-configuration-from-the-library.md) | The per-project rule configuration comes from EdsDcfNet's own reader; the application adds no parser or glob matcher |
 | [0013](../decisions/0013-store-package-version.md) | The first release is 1.0.0; the Microsoft Store package carries the application's version, computed in one function |
-| [0014](../decisions/0014-plain-language-rule-texts.md) | Plain-language texts for findings live in the studio, per rule code, in their own resource family; fallback to the catalogue's title and the raw message; a tripwire test against the catalogue |
+| [0014](../decisions/0014-plain-language-rule-texts.md) | Plain-language texts for findings live in the studio, per rule code, in their own resource family, with optional texts per cause; fallback to the catalogue's title and the raw message; a tripwire test against the catalogue |
 | [0015](../decisions/0015-lossless-save-through-updatestring.md) | Opened files are saved through the library's `UpdateString`; the studio owns encoding and byte-order mark; temporary file plus `.bak`; no fallback to the rewriting writer; XDD/XDC updated text is read back and compared |
 | [0016](../decisions/0016-edit-history.md) | Edits are commands on a per-document history in Presentation; "modified" is the position against the saved position; the model is changed in place and everything that shows it is refreshed |
 | [0017](../decisions/0017-object-lists-and-structure-changes.md) | The studio maintains the object lists, `SubNumber` and sub-index 0 when objects and sub-objects are added or removed; sub-objects of a compact object are changed after an explicit expansion |
 | [0018](../decisions/0018-findings-follow-unsaved-changes.md) | While there are unsaved changes, findings, line numbers and the source pane follow the text a save would write; findings new since the last save are marked; Save is never blocked |
+| [0019](../decisions/0019-selected-rows-and-primary-entry.md) | The table selects several rows; one of them is the primary entry that everything else follows; a change of several rows is one command |
+| [0020](../decisions/0020-quick-fixes.md) | A quick fix is offered only where one repair is obvious, and only after it was tried on the text a save would write |
+| [0021](../decisions/0021-dcf-derived-as-a-new-document.md) | A DCF is derived from the model of the open EDS as a new document; `$NODEID` values are evaluated and follow a later change of the node-ID |
+| [0022](../decisions/0022-conversion-reports-its-losses.md) | A conversion makes a new document and reports its losses from a read-back comparison, not from a list of rules |
 | [0023](../decisions/0023-comparison-by-meaning.md) | Two files are compared by meaning, not by line: objects on the model, other sections in canonical text; what a format cannot say is no difference; a third view of the rail |
 | [0024](../decisions/0024-differences-taken-over-and-checked.md) | A difference is taken over as an edit of the document that changes, after trying that a save would keep it; undo from the comparison; XDD/XDC take objects only |
+| [0025](../decisions/0025-zoom-of-the-whole-interface.md) | The zoom scales the whole interface by a layout transform, so a large zoom behaves like a smaller window |
+| [0026](../decisions/0026-guided-setup-on-one-page.md) | The guided setup of a new device is one page on which every entry has a valid default; an existing EDS can be the template |
+| [0027](../decisions/0027-object-groups-are-eds-files.md) | An object group is an ordinary EDS file, and inserting objects is a take-over; nothing is replaced |
+| [0028](../decisions/0028-profile-objects-from-the-validation-rules.md) | What a profile requires comes from the library's validation rules, the names of missing objects from the templates |
 
 ---
 
@@ -579,19 +606,19 @@ mindmap
 | ID | Quality | Scenario | Measure | Status |
 | --- | --- | --- | --- | --- |
 | QS-1 | Usability | A first-time user starts the application and wants to see the objects of an EDS they received. | Without instructions: file open and an object's details visible in under 60 s. | M0 ✔ (welcome state, drag and drop) |
-| QS-2 | Usability | An experienced user looks up object 0x6040. | Keyboard only, under 5 s: focus search, type `6040`, read. | M0 partly; M1 (command palette) |
+| QS-2 | Usability | An experienced user looks up object 0x6040. | Keyboard only, under 5 s: focus search, type `6040`, read. | M1 ✔ (command palette, search) |
 | QS-3 | Usability | The user switches the language while a file is open. | All visible text changes at once; document, selection and scroll position are unchanged; no restart. | M0 ✔ (tested) |
-| QS-4 | Correctness | A user opens a file and saves it without changes. | The saved file is byte-identical. | M3 |
-| QS-5 | Correctness | A user changes one default value and saves. | A text diff shows exactly one changed line (plus maintained modification date). | M3 |
-| QS-6 | Correctness | A file has a problem the validator knows. | The finding names the object, states the rule and its source, and suggests a remedy. | M0 basic; M2 |
+| QS-4 | Correctness | A user opens a file and saves it without changes. | The saved file is byte-identical. | M3 ✔ (tested on the corpus) |
+| QS-5 | Correctness | A user changes one default value and saves. | A text diff shows exactly one changed line (plus maintained modification date and time). | M3 ✔ (tested on the corpus) |
+| QS-6 | Correctness | A file has a problem the validator knows. | The finding names the object, states the rule and its source, and suggests a remedy. | M2 ✔ for findings with a rule code; most findings of the model validation have none |
 | QS-7 | Portability | The same file is opened on Windows, Linux and macOS. | Identical content and layout apart from fonts and window chrome; the whole test suite passes on all three. | M0 ✔ (CI) |
-| QS-8 | Performance | A device description with 5 000 objects is opened. | Visible and scrollable in under 1 s on a five-year-old laptop; search results within 100 ms of a keystroke. | Not measured yet; M1 (virtualized table) |
-| QS-9 | Internationalization | A ninth language is added. | Only a new `.resx` file and one line in `AppLanguages`; the tests then enforce its completeness. | M0 ✔ by design |
+| QS-8 | Performance | A device description with 5 000 objects is opened. | Visible and scrollable in under 1 s on a five-year-old laptop; search results within 100 ms of a keystroke. | Table virtualized; opening not measured yet; budget in M7 |
+| QS-9 | Internationalization | A ninth language is added. | Only a new `Strings` and `RuleTexts` file and one line in `AppLanguages`; the tests then enforce its completeness. | M0 ✔ by design |
 | QS-10 | Maintainability | A change makes a view model use an Avalonia type. | The build fails on the pull request. | M0 ✔ |
 | QS-11 | Maintainability | A new UI text is added in English only. | The build fails on the pull request. | M0 ✔ |
-| QS-12 | Security | A crafted XDD references an external entity. | No network or file access happens; the file is reported as malformed. | Relies on EdsDcfNet's hardened XML reader; a regression test in this repository is planned for M1 |
-| QS-13 | Security | A user wants to check a download. | Checksum and provenance verification each take one documented command. | M0 ✔ (pipeline), first release pending |
-| QS-14 | Accessibility | A user operates the application with keyboard and screen reader. | Every function reachable by keyboard; controls expose names and roles; WCAG AA contrast in both themes. | 1.0 |
+| QS-12 | Security | A crafted XDD references an external entity. | No network or file access happens; the file is reported as malformed. | Relies on EdsDcfNet's hardened XML reader; a regression test in this repository is planned with M7 |
+| QS-13 | Security | A user wants to check a download. | Checksum and provenance verification each take one documented command. | ✔ since 1.0.0 |
+| QS-14 | Accessibility | A user operates the application with keyboard and screen reader. | Every function reachable by keyboard; controls expose names and roles; WCAG AA contrast in both themes. | M7 |
 
 ---
 
@@ -601,16 +628,16 @@ mindmap
 | --- | --- | --- | --- |
 | R1 | **Single maintainer.** | Progress and fixes depend on one person's spare time. | Small scope; automated releases; documentation and guard rails that let others — and coding agents — contribute safely. |
 | R2 | **Round-trip fidelity beyond the corpus is unproven.** Lossless saving (Q2) depends on `UpdateString` across the variety of real-world files; `UpdateString` of XDD and XDC can leave a value out without an error. | The central promise of the editor could fail on some files. | The corpus is in place and every file in it round-trips (section 8.8); `UpdateString` checks itself and throws instead of writing a wrong file; grow the corpus with real files, fix gaps in the library; XML text is read back and compared before it is written. |
-| R3 | **Validation messages are English-only.** They come from EdsDcfNet as finished sentences. | The most text-heavy part of the UI is untranslated for seven of eight languages. | Stable rule codes exist; translate by code in the application, or add message resources to the library (decide in M2; ADR 4). |
-| R4 | **Translations are unreviewed.** All non-English text was drafted with AI assistance. | Wrong or unidiomatic terms, especially for CANopen vocabulary in Chinese, Korean and Japanese. | Native-speaker review before 1.0; easy correction path (`fix(i18n)`). |
+| R3 | **Findings without a rule code are English-only.** The studio has plain texts in all eight languages per rule code (ADR 14); most findings of the model validation carry no code. | Those findings show only the library's English sentence, without explanation or advice. | Rule codes for them in EdsDcfNet; the texts then follow in the application. |
+| R4 | **Translations are unreviewed.** All non-English text was drafted with AI assistance. | Wrong or unidiomatic terms, especially for CANopen vocabulary in Chinese, Korean and Japanese. | Native-speaker review, open in M7; easy correction path (`fix(i18n)`). |
 | R5 | **Large object dictionaries.** Tree and table are recomputed on every search keystroke and filter change; the entry view models are created once per document. | Sluggish with thousands of objects (QS-8). | The table is virtualized and reuses the entries; debounce the search if measurements ask for it; measure with a generated 5 000-object file. |
 | R6 | **Avalonia major versions.** The UI framework ships breaking changes between majors. | Migration effort, usually confined to the App project. | The layering keeps Avalonia out of two of three projects; views are thin. |
 | R7 | **The object table is a plain list.** It has no column resizing or reordering ([ADR 0006](../decisions/0006-object-table-without-a-data-grid.md)). | Long names and values are cut off with an ellipsis; the full text is in the inspector. | Move to the open `DataGrid` when resizing is asked for; sorting, filtering and selection live in the view model and stay as they are. |
-| R8 | **Unsigned executables.** | SmartScreen and Gatekeeper warnings deter exactly the cautious users the tool is for. | Documented work-around; signing and notarization with M7 (Distribution). Checksums and provenance are available from the first release. |
+| R8 | **Unsigned executables.** | SmartScreen and Gatekeeper warnings deter exactly the cautious users the tool is for. | Documented work-around; the Microsoft Store package is signed by the Store; signing and notarization of the archives with M7 (Distribution). Checksums and provenance are available since the first release. |
 | R9 | **EdsDcfNet 2.0.** A major version of the library is in beta. | API changes in the type the whole application is built on (ADR 3). | Stay on the stable 1.x line; migrate once in a dedicated pull request when 2.0 is stable. Core is the only project that calls the library's entry points. |
-| R10 | **No crash reporting.** | An unexpected exception ends the process without a trace for the user. | Global handler with a local crash report in M1 (section 8.5). |
+| R10 | **No crash reporting.** | An unexpected exception ends the process without a trace for the user. | Global handler with a local crash report with M7 (section 8.5). |
 | R11 | **Name proximity** to "Open EDS Studio", an unrelated project in the same field. | Confusion in search results. | Always write "EdsDcf Studio"; the tie to EdsDcfNet in name and description. See [COMPARISON.md](../COMPARISON.md). |
-| R12 | **Templates are starting points, not conformance.** The profile templates contain the objects a minimal device of that profile needs; real devices need more, and the identity is a placeholder (vendor-ID 0). | A user could ship a template almost unchanged. | The template text says what it contains; a validation rule for placeholder identities is to be added with M2; the guided setup asks for the identity and names the holder of the vendor-ID; profile awareness comes with M6. |
+| R12 | **Templates are starting points, not conformance.** The profile templates contain the objects a minimal device of that profile needs; real devices need more, and the identity is a placeholder (vendor-ID 0). | A user could ship a template almost unchanged. | The template text says what it contains; the guided setup asks for the identity and names the holder of the vendor-ID; the profile view lists what the profile requires and what is missing. A finding for a placeholder identity is planned with M7. |
 
 ---
 

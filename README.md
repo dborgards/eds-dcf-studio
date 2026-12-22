@@ -10,15 +10,16 @@
 
 A modern, cross-platform desktop application for **CANopen device descriptions** — EDS and DCF
 (CiA 306), XDD and XDC (CiA 311). Open a file, see what is in it, find what is wrong with it — or
-start a new device from a device profile. Editing, comparing and PDO mapping are on the
-[roadmap](docs/ROADMAP.md).
+start a new device from a device profile. Editing, comparing and PDO mapping are built and come with
+the next release ([roadmap](docs/ROADMAP.md)).
 
 Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 [Avalonia](https://avaloniaui.net/) for the UI. Runs on Windows, Linux and macOS. MIT licensed.
 
-> **Status: early development.** The foundation is in place: opening all four formats,
-> creating a device from a profile, the object dictionary tree, object details, validation, eight
-> UI languages and light/dark themes. See [Get it](#get-it) for downloads.
+> **Status: version 1.0.0 is released** as a viewer and validator: opening all four formats, the
+> object dictionary as tree and table, validation, reports, and new devices from a profile. The
+> editor, the comparison and the PDO view are on `main`, not released yet. See [Get it](#get-it) for
+> downloads.
 
 ![The welcome page](docs/design/screenshots/welcome-light.png)
 
@@ -26,20 +27,19 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 | --- | --- |
 | ![A new device from the CiA 408 profile](docs/design/screenshots/document-light.png) | ![A DCF in the dark theme, in German](docs/design/screenshots/document-dark-de.png) |
 
-## What it does today
+## What version 1.0.0 does
 
 - **Opens EDS, DCF, XDD and XDC** — by file dialog, drag and drop, or as a command-line argument.
 - **Creates a new device from a device specification** — a generic CiA 301 device, or a CiA 401
-  I/O module, CiA 402 drive, CiA 404 measuring device, CiA 406 encoder or CiA 408 hydraulic valve
-  with the objects the profile requires, your identity numbers, bit rates and number of PDOs — and
+  I/O module, CiA 402 drive or CiA 408 hydraulic valve with the objects the profile requires — and
   saves it as EDS or XDD.
 - **Object dictionary at a glance** — grouped and colour-coded by CiA 301 area (communication
   profile, manufacturer-specific, device profile), with sub-objects, searchable by index and name.
 - **Object details** — object type, data type, access, default, limits, PDO mapping, and the
   configured value for DCF and XDC files.
 - **Validation** — the CiA 306 / CiA 311 model checks of EdsDcfNet, run on every file, plus the
-  rules of the raw-text validator for EDS and DCF; a folder can be validated in one go and written
-  as a report.
+  rules of the raw-text validator for EDS and DCF, explained in plain language; the findings of a
+  file or a whole folder can be written as a report.
 - **Project rules** — an `edsdcf-check.json` beside your files (or in a parent folder) changes the
   severity of rules or turns them off, and excludes files from a folder run; the application and
   `edsdcf-check` in CI read the same file ([details](#project-rules-edsdcf-checkjson)).
@@ -53,16 +53,27 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
   bundle and Linux, “Open with” everywhere ([how to register them](docs/release-process.md#file-associations)).
 - **Stays on your machine** — no network access, no telemetry, no account.
 
-On `main`, ahead of the next release: editing an opened EDS, DCF, XDD or XDC, saved losslessly —
-only what was edited changes ([milestone M3](docs/ROADMAP.md#m3--editor)), and creating a DCF for
-one node from an EDS, with its node-ID, bit rate, node name and evaluated `$NODEID` values, and
-converting between EDS and XDD or DCF and XDC, with a list of what the other format does not carry.
-Two files of any of the four formats can be compared, object by object, also from git
-([as a difftool](#compare-as-a-git-difftool)).
-The PDOs of a device are shown in one view, with the mapped objects drawn to scale in the 64 bits of
-the frame, and objects are mapped by dragging them from the tree or table onto a PDO.
-An XDD or XDC offers no editor for what it cannot keep, such as the order code, the revision number
-or upload and download files ([ADR 0015](docs/decisions/0015-lossless-save-through-updatestring.md)).
+## On `main`, ahead of the next release
+
+- **Editing** an opened EDS, DCF, XDD or XDC, with undo, saved losslessly — only what was edited
+  changes ([milestone M3](docs/ROADMAP.md#m3--editor)): values, and adding, duplicating, moving and
+  removing objects. An XDD or XDC offers no editor for what it cannot keep, such as the order code,
+  the revision number or upload and download files
+  ([ADR 0015](docs/decisions/0015-lossless-save-through-updatestring.md)).
+- **A DCF for one node** from an EDS, with its node-ID, bit rate, node name and evaluated `$NODEID`
+  values.
+- **Converting** between EDS and XDD or DCF and XDC, with a list of what the other format does not
+  carry.
+- **Comparing** two files of any of the four formats, object by object, taking differences over, also
+  from git ([as a difftool](#compare-as-a-git-difftool)).
+- **PDOs in one view**, with the mapped objects drawn to scale in the 64 bits of the frame; objects
+  are mapped by dragging them from the tree or table onto a PDO.
+- **More ways to a new device**: templates for CiA 404 measuring devices and CiA 406 encoders and
+  variants for CiA 401, 402 and 408; identity numbers, bit rates and number of PDOs on the New page;
+  an existing EDS as the starting point; groups of objects saved and inserted elsewhere;
+  a view of the objects the device profile requires and which are missing.
+- **Object dictionary export** as HTML, Markdown and CSV ([format](docs/reports.md#object-dictionary)).
+- **Zoom** of the whole interface from 50 to 200 %.
 
 ## Project rules (`edsdcf-check.json`)
 
@@ -99,8 +110,9 @@ the configuration file. The application does not read this format itself: it use
 
 ## Compare as a git difftool
 
-`EdsDcfStudio --diff LEFT RIGHT` starts the application as a comparison of two files. To see what
-a commit changed in a device description, object by object, register it once:
+*On `main`, not in 1.0.0.* `EdsDcfStudio --diff LEFT RIGHT` starts the application as a comparison
+of two files. To see what a commit changed in a device description, object by object, register it
+once:
 
 ```bash
 git config --global difftool.edsdcf.cmd 'EdsDcfStudio --diff "$LOCAL" "$REMOTE"'
@@ -158,7 +170,7 @@ dotnet test EdsDcfStudio.slnx    # no display needed
 
 ```
 src/
-  EdsDcfStudio.Core/           documents, file I/O via EdsDcfNet, device templates, settings
+  EdsDcfStudio.Core/           documents, file I/O via EdsDcfNet, editing rules, comparison, reports
   EdsDcfStudio.Presentation/   view models, UI text in eight languages          (no Avalonia)
   EdsDcfStudio.App/            Avalonia views, controls, platform services, composition root
 tests/                         one test project per layer
@@ -168,7 +180,7 @@ docs/
   architecture/arc42.md        architecture documentation (arc42)
   decisions/                   architecture decision records
   design/                      UI design principles, screenshots and the target design
-  reports.md                   the report formats: HTML, Markdown, SARIF and JSON
+  reports.md                   the report formats: HTML, Markdown, SARIF, JSON and CSV
   release-process.md           how a release is cut and how to verify one
 eng/                           build and release scripts
 website/                       static homepage for GitHub Pages
@@ -178,11 +190,11 @@ website/                       static homepage for GitHub Pages
 
 | | |
 | --- | --- |
-| [Roadmap](docs/ROADMAP.md) | Milestones from the current foundation onwards |
+| [Roadmap](docs/ROADMAP.md) | Milestones, what is built and what comes next |
 | [Scope and comparison](docs/COMPARISON.md) | What this is, what it is not, and the alternatives (as of December 2026) |
 | [Architecture](docs/architecture/arc42.md) | arc42 documentation with the decisions behind it |
 | [Design](docs/design/README.md) | UI principles and the target design |
-| [Reports](docs/reports.md) | The exported findings: HTML, Markdown, SARIF 2.1.0 and the JSON shape; the comparison as HTML or Markdown |
+| [Reports](docs/reports.md) | The exported findings: HTML, Markdown, SARIF 2.1.0 and the JSON shape; the comparison, PDO tables and object dictionary |
 | [Release process](docs/release-process.md) | Versioning, cutting a release, verifying a download |
 | [Website](website/README.md) | Previewing and publishing the Studio homepage |
 | [Contributing](CONTRIBUTING.md) | Setup, commit conventions, tests, translations |
@@ -193,7 +205,7 @@ website/                       static homepage for GitHub Pages
 EdsDcf Studio is developed in spare time and is free for everyone, including commercial use. If it
 saves you or your company time, you can support its development through
 [GitHub Sponsors](https://github.com/sponsors/dborgards). Sponsoring pays for the things a hobby
-budget does not: code-signing certificates, test hardware, and time for the editor.
+budget does not: code-signing certificates, test hardware, and time.
 
 ## Related projects
 

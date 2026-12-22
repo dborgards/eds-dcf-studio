@@ -16,7 +16,8 @@ EdsDcfNet 1.20.0 adds `CanOpenFile.Eds.UpdateString` and `Dcf.UpdateString` (and
 the original text and the model, compute what the model changes semantically, and apply only that
 to the original lines. An unchanged model returns the original string; if the result would not
 carry the model, they throw. They work on text only. XDD and XDC had no such function
-(dborgards/eds-dcf-net#763); EdsDcfNet 1.21 adds one, which the studio does not use yet.
+(dborgards/eds-dcf-net#763) when this was decided; EdsDcfNet 1.21 adds one, used since the addendum
+of 2026-12-22 below.
 
 ## Decision
 

@@ -41,8 +41,9 @@ What the application does and does not do:
   (source code, issue tracker, sponsoring) are handed to the operating system and open in your
   browser. XML device descriptions are parsed with external entities and DTD processing disabled
   (EdsDcfNet's secure XML reader).
-- It writes only where the user saves a file — and it only saves files it created itself; a file
-  that was opened is never modified — plus its own settings file in the per-user configuration
-  directory.
+- It writes only where the user saves or exports a file, plus its own settings file in the per-user
+  configuration directory. A file that was opened changes only when the user saves it, and its
+  previous content is kept beside it as `<name>.bak`. Version 1.0.0 cannot save opened files at all;
+  editing them comes with the next release.
 - Release archives come with SHA-256 checksums, a CycloneDX SBOM and SLSA build provenance; see
   [docs/release-process.md](docs/release-process.md) for how to verify a download.

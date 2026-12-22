@@ -15,11 +15,11 @@ after updating raises the major version.
 | [M0 Foundation](#m0--foundation) | 1.0 | open a file or start a new device, and look at it in their language | **done** |
 | [M1 Viewer](#m1--viewer) | 1.0 | answer any question about a file without a text editor | **done** |
 | [M2 Validator](#m2--validator) | 1.0 | find out what is wrong with a file, and why | **done** but for what waits on EdsDcfNet |
-| [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **in progress**: 1.1 and 1.2 built but for the open points listed there; 1.3 next |
-| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **in progress**: the comparison, its filter, its report, taking differences over and the git difftool are built; to be released |
-| [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **in progress**: the view, the checks, mapping by drag and the table export are built; to be released |
+| [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **built** but for the open points listed there; to be released |
+| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **built**; to be released |
+| [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **built**; to be released |
 | [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | **built** but for the open points listed there; to be released |
-| [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | Store package built |
+| [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | **in progress**: 1.0.0 submitted to the Microsoft Store, zoom built |
 
 What is deliberately *not* on this list is in
 [COMPARISON.md](COMPARISON.md#what-edsdcf-studio-is-not).
@@ -101,8 +101,8 @@ validator, in M2 ([ADR 0011](decisions/0011-one-active-view.md)).
 
 ## M2 — Validator
 
-*In progress. Goal: the fastest way to learn what is wrong with a device description — and what to
-do about it.*
+*Done but for what waits on EdsDcfNet. Goal: the fastest way to learn what is wrong with a device
+description — and what to do about it.*
 
 Since the CiA EDS checker is no longer available as a stand-alone tool, this is the feature most
 likely to bring people to the application.
@@ -114,8 +114,11 @@ likely to bring people to the application.
 - [x] What would fix a finding: plain title, explanation and advice for every rule of the catalogue,
       kept in the studio ([ADR 0014](decisions/0014-plain-language-rule-texts.md)); in all eight
       languages
-- [ ] Texts per cause instead of per rule code, and rule codes for the findings of the model validation
-      that have none (waits for [dborgards/eds-dcf-net#762](https://github.com/dborgards/eds-dcf-net/issues/762))
+- [x] Texts per cause where one text per rule code is too vague
+      ([addendum of ADR 0014](decisions/0014-plain-language-rule-texts.md)). *Open:* only the causes of
+      PRF001 and PRF004 have texts of their own; every other cause shows the text of its rule
+- [ ] Rule codes for the findings of the model validation that have none, so that they are explained
+      too (needs EdsDcfNet)
 - [x] Profile checks for CiA 401, 402, 404, 406 and 408, as offered by EdsDcfNet's checker profiles
 - [ ] Profile checks for further profiles, as EdsDcfNet gains rule sets for them
 - [x] Validation as you go: findings shown on the object in the tree and in the details
@@ -124,19 +127,17 @@ likely to bring people to the application.
 - [x] Per-project rule configuration, shared with `edsdcf-check` so the application and CI agree
       ([ADR 0012](decisions/0012-rule-configuration-from-the-library.md))
 - [x] Validate a folder: one summary across many files ([ADR 0010](decisions/0010-shared-validation-path-and-folder-summary.md)).
-      The summary is the folder validation view, one of the two views of the activity rail
+      The summary is the folder validation view, one of the three views of the activity rail
 
-Depends on EdsDcfNet: rule catalogue with stable codes and references (largely present),
-localizable rule texts (open — findings are English-only today, see
-[ADR 0004](decisions/0004-localization.md)). One gap limits "each finding explains itself": most findings
-of the model validation carry no rule code, so the studio's plain texts cannot be looked up for them,
-and a text per code cannot tell the causes of one code apart (dborgards/eds-dcf-net#762). `HelpUri` is empty for all rules today; the application
-shows a help link as soon as a rule has one, and 27 rules have no `SpecReference` yet. The profile
-checks cover CiA 401, 402, 404, 406 and 408 (the rule sets of EdsDcfNet 1.19.0; for any other profile
-the library says "not checked"), and the library does not tell which profiles it can check or which
-profile it detected, so the application keeps the numbers itself, with a test that notices when the
-library's list changes, and reads the profile from the
-device type, object 1000h (`DeviceProfiles`).
+Depends on EdsDcfNet: rule catalogue with stable codes, causes and references. The plain texts are
+the studio's own, in all eight languages; the library's titles and messages stay English
+([ADR 0014](decisions/0014-plain-language-rule-texts.md)). One gap limits "each finding explains
+itself": most findings of the model validation carry no rule code, so the plain texts cannot be
+looked up for them. `HelpUri` is empty for all rules today; the application shows a help link as
+soon as a rule has one, and 28 of the 95 rules have no `SpecReference` yet. The profile checks
+cover the profiles the library lists as supported, today CiA 401, 402, 404, 406 and 408; for any
+other profile it says "not checked". The application reads the profile from the device type, object
+1000h (`DeviceProfiles`).
 
 ## M3 — Editor
 
@@ -175,14 +176,14 @@ device type, object 1000h (`DeviceProfiles`).
 - [x] The holder of the vendor number, from CiA's list of CANopen vendor-IDs, stands beside it,
       with a note when the file names another vendor. The list ships with the application and is
       refreshed by `eng/update-vendor-list.mjs`; the application does not fetch it.
-- [x] Line endings and character set survive a save (EDS and DCF; XDD and XDC are not saved yet): a file is written back with the line ending
-      (CRLF, LF) and the encoding (ASCII, UTF-8, Windows-1252, UTF-16; byte-order mark only if it had
-      one) it was read with, on every platform. A file with mixed line endings keeps them where
-      nothing was edited
+- [x] Line endings and character set survive a save: a file is written back with the line ending
+      (CRLF, LF) and the encoding (ASCII, UTF-8, Windows-1252, UTF-16, or what an XML file declares;
+      byte-order mark only if it had one) it was read with, on every platform. A file with mixed line
+      endings keeps them where nothing was edited
 - [x] New files are written the same way on Windows, macOS and Linux: CRLF and UTF-8 without a
       byte-order mark, for EDS and for XDD (plain ASCII as long as the text allows it), tested on
-      bytes. A new DCF comes from "Create DCF" (1.3) and is written the same way; a new XDC cannot be
-      created yet
+      bytes. A new DCF comes from "Create DCF…" (1.3), a new XDC from converting a DCF; both are
+      written the same way
 - [x] Read Windows-1252 where an EDS or DCF is neither marked nor UTF-8, so that `€` and
       typographic quotes show as they were meant; the file card names the encoding a file was
       read with and says when it was assumed
@@ -193,7 +194,7 @@ device type, object 1000h (`DeviceProfiles`).
 
 **1.2 — Edit structure**
 
-- [ ] Add, duplicate, move and remove objects and sub-objects; the `MandatoryObjects`,
+- [x] Add, duplicate, move and remove objects and sub-objects; the `MandatoryObjects`,
       `OptionalObjects` and `ManufacturerObjects` lists follow automatically. *Done:* add,
       duplicate, move and remove objects, and the same for sub-objects (a sub-object is moved to
       another sub-index of its object, and duplicated to the next free one; a sub-object can also be
@@ -241,9 +242,10 @@ device type, object 1000h (`DeviceProfiles`).
       There is no "fix all"
 - [x] Multi-select editing: set access type or PDO mapping for many objects at once — in the
       object table, as one step of the history
-      ([ADR 0019](decisions/0019-selected-rows-and-primary-entry.md)). *Open:* the tree selects one
-      entry only; no other attribute (names, limits) and no other command (remove, duplicate, move)
-      works on several rows
+      ([ADR 0019](decisions/0019-selected-rows-and-primary-entry.md)). The two bits of `ObjFlags`
+      can be set the same way, and several rows can be saved as an object group (M6). *Open:* the tree
+      selects one entry only; no other attribute (names, limits) and no structure command (remove,
+      duplicate, move) works on several rows
 
 **1.3 — Convert and configure**
 
@@ -268,13 +270,12 @@ device type, object 1000h (`DeviceProfiles`).
       `CompactPDO`, vendor sections and keys, `rwr`/`rww`, the description and the file revision do
       not reach an XDD or XDC, and the application process, device manager and further XDD-only
       content do not reach an EDS or DCF
-- [ ] Edit configured values of a DCF/XDC against the limits of the underlying description.
-      *Done, for a DCF:* a configured value outside the entry's `LowLimit`/`HighLimit` (as the
-      DCF has them, copied from its EDS) is taken with a warning under the field, which names the
+- [x] Edit configured values of a DCF/XDC against the limits of the underlying description.
+      *Done:* a configured value outside the entry's `LowLimit`/`HighLimit` (as the DCF or XDC has
+      them, copied from its EDS or XDD) is taken with a warning under the field, which names the
       range ([addendum of ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)); it is also
-      reported as a finding (VAL004); a hint for a value on a `ro` or `const` entry.
-      XDC too. *Open:* the EDS file itself is
-      not read again; `$NODEID` limits in a DCF without node-ID are not applied; a configured value
+      reported as a finding (VAL004); a hint for a value on a `ro` or `const` entry. *Open:* the
+      EDS or XDD itself is not read again; `$NODEID` limits in a DCF without node-ID are not applied; a configured value
       is removed by emptying its text box, with no command of its own; configured values are set one
       entry at a time
 
@@ -316,7 +317,7 @@ rewriting writers (`WriteToString`) are used for new files only.
 
 *Goal: a complete, correct new device description without starting from someone else's file.*
 
-M0 already creates a device from four templates. This milestone turns that starting point into a
+M0 already creates a device from templates. This milestone turns that starting point into a
 guided path — it needs the editor of M3 to be worth more than a skeleton.
 
 - [x] More templates, and variants within a profile: CiA 401 with analogue channels and outputs,
@@ -361,11 +362,11 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [ ] Windows, Microsoft Store: an MSIX package (`runFullTrust`) with the file associations for
       `.eds`, `.dcf`, `.xdd` and `.xdc` and an execution alias. The Store signs the package, so
       this needs no certificate; registration is free for individual developers. Brought forward:
-      it is built right after M2, before the editor, for a first Store submission. The name
+      it was built right after M2, before the editor, for a first Store submission. The name
       "EdsDcf Studio" is reserved in Partner Center. **What exists:** CI and the release workflow
       build the package for x64 and arm64 and bundle it for upload
-      ([release process](release-process.md#microsoft-store)). **Still to do:** the first
-      submission — listing, age rating, certification
+      ([release process](release-process.md#microsoft-store)); 1.0.0 was submitted on 2026-12-21 with a
+      listing in all eight languages. **Still to do:** passing certification and publishing
 - [ ] Windows, direct download and winget: the archive and a later installer signed through the
       SignPath Foundation's programme for open-source projects, which signs what the release
       workflow built. Depends on the project being accepted
@@ -383,6 +384,11 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [ ] Translations reviewed by native speakers; Traditional Chinese if there is a reviewer
 - [ ] User documentation site
 - [ ] Performance budget met: a 5 000-object file opens in under a second and scrolls smoothly
+- [ ] Local crash report: an unexpected error leaves a report on the user's computer that they can
+      inspect; nothing is sent by itself
+- [ ] A regression test that an XDD or XDC with a reference to an external entity causes no file or
+      network access
+- [ ] A finding for a placeholder identity: vendor-ID 0, as the templates have it
 
 ## Later — candidates, not commitments
 

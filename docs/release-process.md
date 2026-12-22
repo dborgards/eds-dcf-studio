@@ -158,8 +158,8 @@ auto-update.
 
 ## Microsoft Store
 
-*The package is built by CI and by every release. The first submission to the Store has not been
-made yet.*
+*The package is built by CI and by every release. The first submission, version 1.0.0, was made on
+2026-12-21; the listing is live once it has passed certification and is published.*
 
 ### What the package is
 
@@ -227,8 +227,7 @@ under `Windows Kits\10\bin\<newest version>\x64`; they come with the Windows SDK
 ### Submitting to the Store
 
 Done by hand in [Partner Center](https://partner.microsoft.com/dashboard/apps-and-games/overview).
-*These steps are taken from Microsoft's documentation; this project has not been through them
-yet. Correct this list after the first submission.*
+*The project has been through these steps once, with 1.0.0.*
 
 1. **Reserve the name** "EdsDcf Studio" (done). A reservation lapses after **three months**
    without a submission; if it does, reserve it again.
@@ -237,12 +236,15 @@ yet. Correct this list after the first submission.*
    version against the reservation and the earlier submissions; a version has to be higher than
    the last published one, which the rule above guarantees.
 4. **Store listing**, per language: description, screenshots, the application's icon and a short
-   "what's new". The package declares the application's eight languages; a listing in each is
-   optional.
-5. **Properties** and **age rating**: category (developer tools), the questionnaire.
+   "what's new". The package declares the application's eight languages, and 1.0.0 has a listing in
+   each.
+5. **Properties** and **age rating**: category (developer tools), the questionnaire. Partner Center
+   also asks for a privacy policy URL (<https://studio.eds-dcf.net/#privacy>) and for the reason why
+   the package needs `runFullTrust`.
 6. **Pricing and availability**: free, markets, visibility.
 7. **Submit for certification.** Microsoft's review takes anything from hours to a few days; the
-   package is signed after it passes.
+   package is signed after it passes. With manual publishing chosen, as for 1.0.0, it goes live only
+   when *Publish now* is pressed afterwards.
 
 A Store version is not a GitHub release: it is the same code, published separately and later.
 Submit after the release workflow has succeeded, with the bundle of that run.
@@ -277,13 +279,12 @@ release.
 
 ## The first release
 
-The first release is 1.0.0. The project was set up to start in the 0.x range, with a seed tag
+The first release was 1.0.0, on 2026-12-21. The project was set up to start in the 0.x range, with a seed tag
 `v0.0.0`; the Microsoft Store accepts no version that starts with 0, so that was given up before
 anything was published ([ADR 0013](decisions/0013-store-package-version.md)).
 
-Nothing is done by hand for it. The commit that changed the rule carries a `BREAKING CHANGE:`
-footer, and a breaking change after `v0.0.0` is 1.0.0. The dry run of the *Release* workflow
-shows that number before anything is published.
+Nothing was done by hand for it. The commit that changed the rule carries a `BREAKING CHANGE:`
+footer, and a breaking change after `v0.0.0` is 1.0.0.
 
 1.0.0 therefore means "first release", not "feature-complete": the
 [roadmap](ROADMAP.md) says what each version can do.
