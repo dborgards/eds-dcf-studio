@@ -480,7 +480,7 @@ arguments. The composition root sets it to the same instance it registers for in
 - **A failure never costs the user their state** — the open document stays open.
 - **Settings never stop the application.** A missing or damaged settings file means defaults.
 - **Unexpected exceptions** are not swallowed. They terminate the process: there is no global
-  handler. One with a local crash report was meant for M1 and has not been built or scheduled since.
+  handler. One with a local crash report is planned with [M7](../ROADMAP.md#m7--distribution).
 
 ### 8.6 Security and supply chain
 
@@ -616,7 +616,7 @@ mindmap
 | QS-9 | Internationalization | A ninth language is added. | Only a new `Strings` and `RuleTexts` file and one line in `AppLanguages`; the tests then enforce its completeness. | M0 ✔ by design |
 | QS-10 | Maintainability | A change makes a view model use an Avalonia type. | The build fails on the pull request. | M0 ✔ |
 | QS-11 | Maintainability | A new UI text is added in English only. | The build fails on the pull request. | M0 ✔ |
-| QS-12 | Security | A crafted XDD references an external entity. | No network or file access happens; the file is reported as malformed. | Relies on EdsDcfNet's hardened XML reader; a regression test in this repository is still missing |
+| QS-12 | Security | A crafted XDD references an external entity. | No network or file access happens; the file is reported as malformed. | Relies on EdsDcfNet's hardened XML reader; a regression test in this repository is planned with M7 |
 | QS-13 | Security | A user wants to check a download. | Checksum and provenance verification each take one documented command. | ✔ since 1.0.0 |
 | QS-14 | Accessibility | A user operates the application with keyboard and screen reader. | Every function reachable by keyboard; controls expose names and roles; WCAG AA contrast in both themes. | M7 |
 
@@ -635,9 +635,9 @@ mindmap
 | R7 | **The object table is a plain list.** It has no column resizing or reordering ([ADR 0006](../decisions/0006-object-table-without-a-data-grid.md)). | Long names and values are cut off with an ellipsis; the full text is in the inspector. | Move to the open `DataGrid` when resizing is asked for; sorting, filtering and selection live in the view model and stay as they are. |
 | R8 | **Unsigned executables.** | SmartScreen and Gatekeeper warnings deter exactly the cautious users the tool is for. | Documented work-around; the Microsoft Store package is signed by the Store; signing and notarization of the archives with M7 (Distribution). Checksums and provenance are available since the first release. |
 | R9 | **EdsDcfNet 2.0.** A major version of the library is in beta. | API changes in the type the whole application is built on (ADR 3). | Stay on the stable 1.x line; migrate once in a dedicated pull request when 2.0 is stable. Core is the only project that calls the library's entry points. |
-| R10 | **No crash reporting.** | An unexpected exception ends the process without a trace for the user. | Global handler with a local crash report; not scheduled (section 8.5). |
+| R10 | **No crash reporting.** | An unexpected exception ends the process without a trace for the user. | Global handler with a local crash report with M7 (section 8.5). |
 | R11 | **Name proximity** to "Open EDS Studio", an unrelated project in the same field. | Confusion in search results. | Always write "EdsDcf Studio"; the tie to EdsDcfNet in name and description. See [COMPARISON.md](../COMPARISON.md). |
-| R12 | **Templates are starting points, not conformance.** The profile templates contain the objects a minimal device of that profile needs; real devices need more, and the identity is a placeholder (vendor-ID 0). | A user could ship a template almost unchanged. | The template text says what it contains; the guided setup asks for the identity and names the holder of the vendor-ID; the profile view lists what the profile requires and what is missing. A finding for a placeholder identity does not exist yet. |
+| R12 | **Templates are starting points, not conformance.** The profile templates contain the objects a minimal device of that profile needs; real devices need more, and the identity is a placeholder (vendor-ID 0). | A user could ship a template almost unchanged. | The template text says what it contains; the guided setup asks for the identity and names the holder of the vendor-ID; the profile view lists what the profile requires and what is missing. A finding for a placeholder identity is planned with M7. |
 
 ---
 
