@@ -21,6 +21,8 @@ dotnet run --project src/EdsDcfStudio.App -- tests/EdsDcfStudio.Core.Tests/TestD
   references no Avalonia (`ArchitectureTests`).
 - Every UI text is a key in `src/EdsDcfStudio.Presentation/Localization/Strings.resx` and exists in
   **all eight** `Strings*.resx` files with the same `{n}` placeholders (`TranslationTests`).
+- Every rule of EdsDcfNet's catalogue has its plain texts in **all eight** `RuleTexts*.resx`; a library
+  update that adds a rule fails until they are written (`RuleTextTests`, ADR 0014).
 - Every `{l:Tr Key}` in a `.axaml` file exists (`XamlTextKeyTests`).
 
 ## Conventions

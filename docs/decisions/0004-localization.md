@@ -71,10 +71,10 @@ assemblies and culture fallback.
 - **No plural forms.** Text is phrased to avoid them ("Objects: 7" rather than "7 objects" would
   be the safe pattern; where a count is embedded, the wording must work for any number in every
   language). This is a known weakness of `.resx`.
-- **Validation messages are not covered.** EdsDcfNet produces them as English sentences. Until
-  that is solved — by translating per rule code in the application or by message resources in the
-  library — the validation pane mixes a translated frame with English findings. To be decided in
-  milestone M2.
+- **Validation messages are not covered.** EdsDcfNet produces them as English sentences. *Decided in
+  M2 ([ADR 0014](0014-plain-language-rule-texts.md)):* the application has plain texts of its own per
+  rule code, in all eight languages; the library's message stays English and is shown as a detail, and
+  for findings without a rule code it is all there is.
 - The bundled UI font (Inter) has no CJK glyphs; Chinese, Korean and Japanese text is drawn with
   whatever font the operating system substitutes. Acceptable on Windows and macOS; on Linux it
   depends on installed fonts.

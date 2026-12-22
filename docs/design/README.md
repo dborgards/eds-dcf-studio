@@ -10,7 +10,9 @@ tool gets a useful answer from a file within a minute, without documentation.
 
 ## Where things stand
 
-**Implemented (M0 and the finished parts of M1)** — screenshots of the running application:
+**Implemented:** everything under "Components and behaviour" below, on `main`; version 1.0.0 has the
+viewer and the validator. The screenshots of the running application show the state of milestones M0
+to M2; the editor, the comparison, the PDO view and the guided New page have none here yet:
 
 | | |
 | --- | --- |
@@ -19,10 +21,9 @@ tool gets a useful answer from a file within a minute, without documentation.
 | ![Object table](screenshots/table-light.png) The object dictionary as a table | ![Filter, dark, German](screenshots/filter-dark-de.png) The filter, in the dark theme, in German |
 | ![Folder validation](screenshots/folder-light-de.png) The folder validation view, with the activity rail, in German | ![Folder validation, dark, German](screenshots/folder-dark-de.png) The folder validation view in the dark theme, in German |
 
-**Target design** — the screens the roadmap builds towards are designed as artboards (workspace
-with table, inspector and problems panel; PDO mapping; menus and About). They are working
-material and live outside the repository; when a milestone starts, the artboards it implements
-are exported to `docs/design/previews/` and linked from the pull request.
+**Target design** — the screens were designed as artboards before they were built (workspace with
+table, inspector and problems panel; PDO mapping; menus and About). They are working material and live
+outside the repository; where they and this page differ, this page is right.
 
 ## Principles
 
@@ -135,9 +136,9 @@ or an opened file with changes (or typed text that is not applied yet) — and g
 otherwise: with nothing open, on a clean file, on the New and Create DCF pages, in
 the folder validation and while a save is running. Undo
 and Redo are two icon buttons beside Validate while a document is in front; their tooltips name the
-change ("Undo: Change DefaultValue of 0x1017"). It stays across both views of the activity rail; what needs a
-document — Validate, the search box — is not shown while the folder validation is in front, as it
-is not shown without a document.
+change ("Undo: Change DefaultValue of 0x1017"). It stays across all views of the activity rail; what needs a
+document — Validate, the search box — is not shown while the folder validation or the comparison is
+in front, as it is not shown without a document.
 
 **Small windows.** The window can be as small as 900 × 560, and nothing in it overlaps or breaks a
 word apart there. The command bar gives up the name beside the mark first (below about 1120 px),
@@ -161,7 +162,7 @@ page in progress, the folder summary and the sides of the comparison stay as the
 showed before the rail: tab strip, welcome page, New page, document. The **folder validation** view
 is the folder summary page, or — while nothing has been validated, or after the summary was closed —
 an empty state: the folder icon, the heading, one sentence on what the view does and the "Validate
-folder…" button. The tab strip belongs to the documents view and is not shown in the other. The
+folder…" button. The tab strip belongs to the documents view and is not shown in the others. The
 folder button shows what happens behind the view in front, without numbers: a small progress mark
 while a folder is being validated, a small dot in the error colour after a run that found files with
 errors or files that could not be read. Neither shows while the folder view itself is in front, where
@@ -329,6 +330,16 @@ to 0. A
 
 The button above the cards writes the mapping as tables ([reports](../reports.md#pdo-tables)).
 
+**Profile objects.** A toggle beside "Source" and "PDOs" (also in the macOS View menu and the command
+palette) shows which objects the device profile requires and allows. It takes the same place, and only
+one of the three shows. The objects stand in three groups, missing, required and optional, the last
+one folded, because a profile can allow several hundred. A click on an object that is there selects
+it. A missing or optional object can be added: from a template of the application where one has it,
+else through the form for a new object with the index filled in; one button adds all missing objects
+that a template has, as one step of the history. An XDD or XDC, and a file of a profile without rules,
+gets a sentence that says why there is no list
+([ADR 0028](../decisions/0028-profile-objects-from-the-validation-rules.md)).
+
 **Search.** The box in the command bar narrows tree and table to the entries whose name or index
 contains what was typed. It reads an address as the command palette does (`1018`, `0x1018`,
 `1018h`, `0x1018:01`, `1018:1`), so what "Copy as" puts on the clipboard can be pasted back: an
@@ -397,9 +408,9 @@ or an undo back to the saved state. The rules and the reasons are in
 
 **Adding and removing.** In a document that can be edited, a "+" button in the header of the object
 dictionary adds an object, and the context menu of a row in the tree or table adds a sub-object to
-an ARRAY or RECORD, duplicates an object or removes the object or sub-object. The same four
-commands are in the command palette and in the macOS Edit menu. What a command needs is asked for in a form at the top of the object dictionary, not in a
-dialog: index, name, object type and, for a VAR, data type; name and data type for a sub-object
+an ARRAY or RECORD, and duplicates, moves or removes the object or sub-object. The same commands are
+in the command palette and in the macOS Edit menu. What a command needs is asked for in a form at
+the top of the object dictionary, not in a dialog: index, name, object type and, for a VAR, data type; name and data type for a sub-object
 (fixed for an ARRAY that has sub-index 1, whose elements share its type); the new index for a
 duplicate. Enter confirms, Esc closes it; input that cannot be used stays, with a message in the
 error colour. Once input has been refused, the message follows what is typed: it changes while the
@@ -547,9 +558,10 @@ and advice first, then code, location, line, message and reference), and a link 
 help page when the rule has one. A finding the studio has no text for — a code it does not know, or
 a finding of the model without a code — looks as it did before: the catalogue's title, if any, and
 the raw message on top, and the details open so that nothing is hidden. The card closes with its
-close button or when the findings are validated again; choosing another object does not close it.
-The plain texts exist in English and German; the other languages show the English text until they
-are translated. The catalogue's titles and references stay EdsDcfNet's English text
+close button, when the findings are validated again, or when an entry is chosen that the finding is
+not about; a finding about a whole object stays above its sub-objects. The plain texts exist in all
+eight languages, and for some rules there is one per cause. The catalogue's titles and references stay
+EdsDcfNet's English text
 ([ADR 0004](../decisions/0004-localization.md)); hovering a rule code in the problems panel shows
 the plain title (the catalogue's title without one), and a group by rule names the rule after its
 code.
@@ -561,11 +573,13 @@ first, then indices that start with the input, then names — up to 50 of them; 
 it in the tree or the table, whichever shows, and brings it into sight. An object the search or the
 filter hides is shown by clearing whichever of the two hides it; one that is shown does not cost
 the user their search or filter. Below the objects come the commands whose title contains the
-input, each with its shortcut where it has one: New, Open, Save, Undo and Redo (named after the change
-they take back or make again), Close, Validate, go to the documents
-or the folder validation (whichever is not in front), tree and table view, clear filter, the copy-as commands for the selected object, the other themes, and one entry
-per recent file. A command that cannot run now is not listed. With no input only the commands are
-shown. Esc, a click on the backdrop or running a result closes the palette, and the focus returns to
+input, each with its shortcut where it has one: the file commands (New, New from this device,
+Open, Save, Save As, Create DCF, Convert, Close), Undo and Redo (named after the change they take
+back or make again), the commands that change the structure, insert objects and save an object group,
+Validate and the exports, go to the views of the rail that are not in front, tree and table view,
+source, PDOs and profile objects, clear filter, the copy-as commands for the selected object, zoom, the validation
+options, the other themes, and one entry per recent file. A command that cannot run
+now is not listed. With no input only the commands are shown. Esc, a click on the backdrop or running a result closes the palette, and the focus returns to
 where it was. It is an overlay in the window, not a window of its own.
 
 **Folder summary.** "Validate folder…" validates every device description in a folder and shows
@@ -669,8 +683,11 @@ accident. Enter and Esc in the edit box are listed under Editing above. Removing
 while the tree or the table has the focus and no typed text is waiting to be applied; on macOS the
 menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes.
 
-On macOS the same actions are also in the menu bar, as **File** (New, Open, Open Recent, Save, Save As,
-Close), **Edit** (Undo, Redo — their titles name the change — Edit Value, Add object, Add sub-object, Duplicate, Remove), **View** (Documents, Folder validation, Compare, Tree, Table, Source, Command palette, Search, Zoom in, Zoom out, Actual size, Theme, Language),
+On macOS the same actions are also in the menu bar, as **File** (New, New from this device, Open, Open Recent, Save,
+Save As, Create DCF, Convert, the exports, Close), **Edit** (Undo, Redo — their titles name the change —
+Edit Value, Add object, Add sub-object, Insert objects, Save object group, Duplicate, Move, Expand,
+Remove), **View** (Documents, Folder validation, Compare, Tree, Table, Source, PDOs, Profile, Command palette,
+Search, Zoom in, Zoom out, Actual size, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu
