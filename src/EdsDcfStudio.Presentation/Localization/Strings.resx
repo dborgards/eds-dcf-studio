@@ -1786,4 +1786,106 @@
     <value>Nothing taken over into {0}: the changes cannot be made or the file would not keep them.</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="View_Pdos" xml:space="preserve">
+    <value>PDOs</value>
+  </data>
+  <data name="Pdo_Tooltip" xml:space="preserve">
+    <value>Show or hide what the PDOs of the device carry</value>
+  </data>
+  <data name="Palette_ShowPdos" xml:space="preserve">
+    <value>Show PDOs</value>
+  </data>
+  <data name="Palette_HidePdos" xml:space="preserve">
+    <value>Hide PDOs</value>
+  </data>
+  <data name="Pdo_Empty" xml:space="preserve">
+    <value>This file describes no PDO: it has no object from 0x1400 to 0x1BFF.</value>
+  </data>
+  <data name="Pdo_Receive" xml:space="preserve">
+    <value>Received by the device</value>
+  </data>
+  <data name="Pdo_Transmit" xml:space="preserve">
+    <value>Sent by the device</value>
+  </data>
+  <data name="Pdo_GoToCommunication" xml:space="preserve">
+    <value>Go to the communication parameter</value>
+  </data>
+  <data name="Pdo_GoToMapping" xml:space="preserve">
+    <value>Go to the mapping parameter</value>
+  </data>
+  <data name="Pdo_SwitchedOff" xml:space="preserve">
+    <value>Switched off</value>
+  </data>
+  <data name="Pdo_SwitchedOffHint" xml:space="preserve">
+    <value>Bit 31 of the COB-ID is set: the PDO is not used.</value>
+  </data>
+  <data name="Pdo_TransmissionType" xml:space="preserve">
+    <value>Transmission type</value>
+  </data>
+  <data name="Pdo_InhibitTime" xml:space="preserve">
+    <value>Inhibit time</value>
+  </data>
+  <data name="Pdo_EventTimer" xml:space="preserve">
+    <value>Event timer</value>
+  </data>
+  <data name="Pdo_NotUsed" xml:space="preserve">
+    <value>not used</value>
+  </data>
+  <data name="Pdo_TypeSync" xml:space="preserve">
+    <value>with the next SYNC</value>
+  </data>
+  <data name="Pdo_TypeSyncAcyclic" xml:space="preserve">
+    <value>with SYNC, after an event</value>
+  </data>
+  <data name="Pdo_TypeSyncCyclic" xml:space="preserve">
+    <value>with SYNC, cycle: {0}</value>
+  </data>
+  <data name="Pdo_TypeRtr" xml:space="preserve">
+    <value>on request (RTR)</value>
+  </data>
+  <data name="Pdo_TypeEvent" xml:space="preserve">
+    <value>event-driven</value>
+  </data>
+  <data name="Pdo_TypeReserved" xml:space="preserve">
+    <value>reserved value</value>
+  </data>
+  <data name="Pdo_Usage" xml:space="preserve">
+    <value>{0} of 64 bits used, {1} free</value>
+  </data>
+  <data name="Pdo_TooLong" xml:space="preserve">
+    <value>{0} bits mapped, {1} more than a frame carries</value>
+  </data>
+  <data name="Pdo_Free" xml:space="preserve">
+    <value>{0} bits free</value>
+  </data>
+  <data name="Pdo_Bit" xml:space="preserve">
+    <value>Bit {0}</value>
+  </data>
+  <data name="Pdo_Bits" xml:space="preserve">
+    <value>Bits {0} to {1} ({2} bits)</value>
+  </data>
+  <data name="Pdo_NotCounted" xml:space="preserve">
+    <value>not counted by sub-index 0</value>
+  </data>
+  <data name="Pdo_EmptyEntry" xml:space="preserve">
+    <value>no object</value>
+  </data>
+  <data name="Pdo_Gap" xml:space="preserve">
+    <value>Gap ({0})</value>
+  </data>
+  <data name="Pdo_NoMapping" xml:space="preserve">
+    <value>The file has no mapping parameter {0} for this PDO.</value>
+  </data>
+  <data name="Pdo_StateUnknown" xml:space="preserve">
+    <value>Sub-index 0 of the mapping parameter does not say how many entries are mapped.</value>
+  </data>
+  <data name="Pdo_StateOff" xml:space="preserve">
+    <value>The mapping is switched off: sub-index 0 is 0.</value>
+  </data>
+  <data name="Pdo_StateMultiplexed" xml:space="preserve">
+    <value>Multiplexed PDO (MPDO): each frame names the object it carries.</value>
+  </data>
+  <data name="Pdo_StateInvalid" xml:space="preserve">
+    <value>Sub-index 0 of the mapping parameter has a value CiA 301 does not define.</value>
+  </data>
 </root>

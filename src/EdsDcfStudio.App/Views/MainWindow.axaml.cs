@@ -338,7 +338,7 @@ public sealed partial class MainWindow : Window
 
     private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(DocumentViewModel.ShowSource) or nameof(DocumentViewModel.IsTableView))
+        if (e.PropertyName is nameof(DocumentViewModel.PaneBesideTable) or nameof(DocumentViewModel.IsTableView))
         {
             UpdateSourceColumn();
             FitColumns();
@@ -489,7 +489,7 @@ public sealed partial class MainWindow : Window
     private void UpdateSourceColumn()
     {
         ColumnDefinition column = DocumentGrid.ColumnDefinitions[4];
-        bool show = ViewModel is { ShowDocument: true, ActiveDocument.SourceBesideTable: true };
+        bool show = ViewModel is { ShowDocument: true, ActiveDocument.PaneBesideTable: true };
         bool shown = column.Width.Value > 0;
 
         if (show && !shown)

@@ -60,7 +60,7 @@ public sealed class MainMenuTests : IDisposable
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("New…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Convert…", "Export report…", "Export folder report…", "Export comparison report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("Documents", "Folder validation", "Compare", "-", "Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
+            .Should().Equal("Documents", "Folder validation", "Compare", "-", "Tree", "Table", "-", "Source", "PDOs", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Next Issue", "Previous Issue", "-", "Validate", "Validate folder…");
     }

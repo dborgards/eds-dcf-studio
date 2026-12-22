@@ -280,6 +280,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             // The message must be in sight: the table or the source may stand where the cards are.
             IsTableView = false;
             ShowSource = false;
+            ShowPdos = false;
         }
 
         return entryClosed && cardsClosed;
@@ -337,6 +338,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowModifiedMark));
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
+        Pdos?.Reload();
     }
 
     // The model changed: show the new values everywhere and validate again, against the text a
@@ -519,13 +521,34 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowOverview))]
     [NotifyPropertyChangedFor(nameof(SourceReplacesOverview))]
     [NotifyPropertyChangedFor(nameof(SourceBesideTable))]
+    [NotifyPropertyChangedFor(nameof(PaneBesideTable))]
     public partial bool ShowSource { get; set; }
 
     /// <summary>
-    /// <see langword="true"/> while the file overview has the centre: the tree is in front and the
-    /// source is off. The source says what the overview says, so the two are never shown together.
+    /// <see langword="true"/> while the PDOs of the file are shown, in the place the source would
+    /// take: the two are never shown together. Per document, and not kept between sessions.
     /// </summary>
-    public bool ShowOverview => !IsTableView && !ShowSource;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowOverview))]
+    [NotifyPropertyChangedFor(nameof(PdosReplaceOverview))]
+    [NotifyPropertyChangedFor(nameof(PaneBesideTable))]
+    public partial bool ShowPdos { get; set; }
+
+    /// <summary>The PDOs of the file; <see langword="null"/> until they were shown for the first time.</summary>
+    [ObservableProperty]
+    public partial PdoMapViewModel? Pdos { get; private set; }
+
+    /// <summary><see langword="true"/> while the PDOs stand where the file overview was, beside the tree.</summary>
+    public bool PdosReplaceOverview => !IsTableView && ShowPdos;
+
+    /// <summary><see langword="true"/> while the source or the PDOs have a pane of their own, to the right of the table.</summary>
+    public bool PaneBesideTable => IsTableView && (ShowSource || ShowPdos);
+
+    /// <summary>
+    /// <see langword="true"/> while the file overview has the centre: the tree is in front and the
+    /// source and the PDOs are off. The source says what the overview says, so the two are never shown together.
+    /// </summary>
+    public bool ShowOverview => !IsTableView && !ShowSource && !ShowPdos;
 
     /// <summary><see langword="true"/> while the source stands where the file overview was, beside the tree.</summary>
     public bool SourceReplacesOverview => !IsTableView && ShowSource;
@@ -551,6 +574,8 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowOverview))]
     [NotifyPropertyChangedFor(nameof(SourceReplacesOverview))]
     [NotifyPropertyChangedFor(nameof(SourceBesideTable))]
+    [NotifyPropertyChangedFor(nameof(PdosReplaceOverview))]
+    [NotifyPropertyChangedFor(nameof(PaneBesideTable))]
     public partial bool IsTableView { get; set; }
 
     /// <summary>The opposite of <see cref="IsTableView"/>, for the control that switches between the two.</summary>
@@ -1358,6 +1383,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         MultiSelection.Reload();
         StructureForm?.Relocalize();
         Source?.Relocalize();
+        Pdos?.Reload();
         UpdateRowSummary();
 
         foreach (ValidationIssueViewModel issue in Issues)
@@ -1441,6 +1467,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         if (!_refreshing)
         {
             ApplySelectionToSource(reveal: !_navigatingFromSource);
+            Pdos?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
         }
     }
 
@@ -1452,6 +1479,18 @@ public sealed partial class DocumentViewModel : ObservableObject
                 || entry.SubIndex == sub
                 || (entry.SubIndex is null && !_byAddress.ContainsKey((entry.Index, sub))));
 
+    partial void OnShowPdosChanged(bool value)
+    {
+        if (!value)
+        {
+            return;
+        }
+
+        ShowSource = false;
+        Pdos ??= new PdoMapViewModel(() => Document, NameOf, GoTo, _localizer);
+        Pdos.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
+    }
+
     partial void OnShowSourceChanged(bool value)
     {
         if (!value)
@@ -1459,6 +1498,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             return;
         }
 
+        ShowPdos = false;
         if (Source is null)
         {
             Source = new SourceViewModel(Document, _documents, _localizer, _analysis) { ValidationOptions = _effectiveOptions, IsBehindEdits = _isTextStale };

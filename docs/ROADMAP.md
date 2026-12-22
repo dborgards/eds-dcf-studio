@@ -17,7 +17,7 @@ after updating raises the major version.
 | [M2 Validator](#m2--validator) | 1.0 | find out what is wrong with a file, and why | **done** but for what waits on EdsDcfNet |
 | [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **in progress**: 1.1 and 1.2 built but for the open points listed there; 1.3 next |
 | [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **in progress**: the comparison, its filter, its report, taking differences over and the git difftool are built; to be released |
-| [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | planned |
+| [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **in progress**: the view is built; checks in it, mapping by drag and the export are open |
 | [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | planned |
 | [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | Store package built |
 
@@ -301,8 +301,8 @@ rewriting writers (`WriteToString`) are used for new files only.
 
 *Goal: PDO mappings you can see.*
 
-- [ ] All RPDOs and TPDOs in one view: COB-ID, transmission type, inhibit and event timer
-- [ ] The 64 bits of each PDO drawn to scale; mapped objects as blocks; free bits visible
+- [x] All RPDOs and TPDOs in one view: COB-ID, transmission type, inhibit and event timer
+- [x] The 64 bits of each PDO drawn to scale; mapped objects as blocks; free bits visible
 - [ ] Map by dragging an object onto a PDO; only mappable objects are offered
 - [ ] Checks: length overflow, objects mapped twice, access type against direction, dummy mapping
 - [ ] Mapping table export for documentation

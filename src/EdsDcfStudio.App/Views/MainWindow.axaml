@@ -97,6 +97,12 @@
         <Setter Property="Margin" Value="0,6,12,0" />
       </Style>
     </ContainerQuery>
+    <!-- At its narrowest the two view buttons are icons only; the tooltip says what they do. -->
+    <ContainerQuery Name="dictionary" Query="max-width:255">
+      <Style Selector="TextBlock.viewcaption">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
 
     <!-- A row of the overview's cards: label and value side by side, or the value below where the cards are
          narrow, so that no label can squeeze a value until it breaks letter by letter. -->
@@ -504,7 +510,7 @@
               <Border Grid.Column="0" Name="ObjectDictionary" Classes="panel navigation" Classes.table="{Binding IsTableView}"
                       BorderThickness="0,0,1,0">
                 <DockPanel Container.Name="dictionary" Container.Sizing="Width">
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="18,16,10,8">
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4" Margin="18,16,10,8">
                     <TextBlock Classes="heading" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{l:Tr Tree_Header}"
                                ToolTip.Tip="{l:Tr Tree_Header}" />
                     <!-- A new object; only a document that can be edited offers it. -->
@@ -519,7 +525,16 @@
                                   AutomationProperties.Name="{l:Tr Source_Tooltip}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Source}" />
-                        <TextBlock Text="{l:Tr View_Source}" />
+                        <TextBlock Classes="viewcaption" Text="{l:Tr View_Source}" />
+                      </StackPanel>
+                    </ToggleButton>
+                    <!-- What the PDOs carry, in the same place. -->
+                    <ToggleButton Grid.Column="3" Name="PdosButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
+                                  IsChecked="{Binding ShowPdos}" ToolTip.Tip="{l:Tr Pdo_Tooltip}"
+                                  AutomationProperties.Name="{l:Tr Pdo_Tooltip}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Pdo}" />
+                        <TextBlock Classes="viewcaption" Text="{l:Tr View_Pdos}" />
                       </StackPanel>
                     </ToggleButton>
                   </Grid>
@@ -1117,7 +1132,18 @@
 
               <!-- Source: the text of the file, read-only, with the section of the selected object marked -->
               <GridSplitter Grid.Column="3" Grid.RowSpan="2" Width="4" Background="Transparent" ResizeDirection="Columns"
-                            IsVisible="{Binding SourceBesideTable}" />
+                            IsVisible="{Binding PaneBesideTable}" />
+              <!-- The PDOs, in the same place. -->
+              <Border Name="PdoPane" Classes="panel source" Classes.centre="{Binding PdosReplaceOverview}"
+                      IsVisible="{Binding ShowPdos}" ClipToBounds="True">
+                <ContentControl Content="{Binding Pdos}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:PdoMapViewModel">
+                      <views:PdoMapView />
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+              </Border>
               <Border Name="SourcePane" Classes="panel source" Classes.centre="{Binding SourceReplacesOverview}"
                       IsVisible="{Binding ShowSource}" ClipToBounds="True">
                 <DockPanel DataContext="{Binding Source}" x:DataType="vm:SourceViewModel">

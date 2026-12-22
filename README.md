@@ -58,6 +58,8 @@ one node from an EDS, with its node-ID, bit rate, node name and evaluated `$NODE
 converting between EDS and XDD or DCF and XDC, with a list of what the other format does not carry.
 Two files of any of the four formats can be compared, object by object, also from git
 ([as a difftool](#compare-as-a-git-difftool)).
+The PDOs of a device are shown in one view, with the mapped objects drawn to scale in the 64 bits of
+the frame.
 Opened XDD and XDC files are read-only for now.
 
 ## Project rules (`edsdcf-check.json`)

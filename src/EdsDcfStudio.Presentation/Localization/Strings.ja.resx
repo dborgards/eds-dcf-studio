@@ -1483,4 +1483,106 @@
     <value>{0} には何も反映しませんでした: 変更できないか、ファイルに保持されません。</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="View_Pdos" xml:space="preserve">
+    <value>PDOs</value>
+  </data>
+  <data name="Pdo_Tooltip" xml:space="preserve">
+    <value>デバイスの PDO が運ぶ内容の表示を切り替える</value>
+  </data>
+  <data name="Palette_ShowPdos" xml:space="preserve">
+    <value>PDO を表示</value>
+  </data>
+  <data name="Palette_HidePdos" xml:space="preserve">
+    <value>PDO を非表示</value>
+  </data>
+  <data name="Pdo_Empty" xml:space="preserve">
+    <value>このファイルには PDO の記述がありません（0x1400～0x1BFF のオブジェクトなし）。</value>
+  </data>
+  <data name="Pdo_Receive" xml:space="preserve">
+    <value>デバイスが受信</value>
+  </data>
+  <data name="Pdo_Transmit" xml:space="preserve">
+    <value>デバイスが送信</value>
+  </data>
+  <data name="Pdo_GoToCommunication" xml:space="preserve">
+    <value>通信パラメータへ移動</value>
+  </data>
+  <data name="Pdo_GoToMapping" xml:space="preserve">
+    <value>マッピングパラメータへ移動</value>
+  </data>
+  <data name="Pdo_SwitchedOff" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="Pdo_SwitchedOffHint" xml:space="preserve">
+    <value>COB-ID のビット 31 がセットされています。PDO は使用されません。</value>
+  </data>
+  <data name="Pdo_TransmissionType" xml:space="preserve">
+    <value>伝送タイプ</value>
+  </data>
+  <data name="Pdo_InhibitTime" xml:space="preserve">
+    <value>禁止時間</value>
+  </data>
+  <data name="Pdo_EventTimer" xml:space="preserve">
+    <value>イベントタイマ</value>
+  </data>
+  <data name="Pdo_NotUsed" xml:space="preserve">
+    <value>不使用</value>
+  </data>
+  <data name="Pdo_TypeSync" xml:space="preserve">
+    <value>次の SYNC で</value>
+  </data>
+  <data name="Pdo_TypeSyncAcyclic" xml:space="preserve">
+    <value>イベント後の SYNC で</value>
+  </data>
+  <data name="Pdo_TypeSyncCyclic" xml:space="preserve">
+    <value>SYNC 同期、周期: {0}</value>
+  </data>
+  <data name="Pdo_TypeRtr" xml:space="preserve">
+    <value>要求時（RTR）</value>
+  </data>
+  <data name="Pdo_TypeEvent" xml:space="preserve">
+    <value>イベント駆動</value>
+  </data>
+  <data name="Pdo_TypeReserved" xml:space="preserve">
+    <value>予約値</value>
+  </data>
+  <data name="Pdo_Usage" xml:space="preserve">
+    <value>64 ビット中 {0} ビット使用、空き {1} ビット</value>
+  </data>
+  <data name="Pdo_TooLong" xml:space="preserve">
+    <value>{0} ビットをマッピング、1 フレームを {1} ビット超過</value>
+  </data>
+  <data name="Pdo_Free" xml:space="preserve">
+    <value>空き {0} ビット</value>
+  </data>
+  <data name="Pdo_Bit" xml:space="preserve">
+    <value>ビット {0}</value>
+  </data>
+  <data name="Pdo_Bits" xml:space="preserve">
+    <value>ビット {0}～{1}（{2} ビット）</value>
+  </data>
+  <data name="Pdo_NotCounted" xml:space="preserve">
+    <value>サブインデックス 0 の対象外</value>
+  </data>
+  <data name="Pdo_EmptyEntry" xml:space="preserve">
+    <value>オブジェクトなし</value>
+  </data>
+  <data name="Pdo_Gap" xml:space="preserve">
+    <value>空き領域（{0}）</value>
+  </data>
+  <data name="Pdo_NoMapping" xml:space="preserve">
+    <value>この PDO のマッピングパラメータ {0} がファイルにありません。</value>
+  </data>
+  <data name="Pdo_StateUnknown" xml:space="preserve">
+    <value>マッピングパラメータのサブインデックス 0 にエントリ数がありません。</value>
+  </data>
+  <data name="Pdo_StateOff" xml:space="preserve">
+    <value>マッピングは無効です: サブインデックス 0 が 0 です。</value>
+  </data>
+  <data name="Pdo_StateMultiplexed" xml:space="preserve">
+    <value>多重化 PDO（MPDO）: 各フレームが運ぶオブジェクトを示します。</value>
+  </data>
+  <data name="Pdo_StateInvalid" xml:space="preserve">
+    <value>マッピングパラメータのサブインデックス 0 が CiA 301 に定義のない値です。</value>
+  </data>
 </root>

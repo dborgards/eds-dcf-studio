@@ -1483,4 +1483,106 @@
     <value>{0}에 아무것도 반영하지 않았습니다: 변경할 수 없거나 파일에 변경 내용이 유지되지 않습니다.</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="View_Pdos" xml:space="preserve">
+    <value>PDOs</value>
+  </data>
+  <data name="Pdo_Tooltip" xml:space="preserve">
+    <value>장치의 PDO가 전송하는 내용 표시 또는 숨기기</value>
+  </data>
+  <data name="Palette_ShowPdos" xml:space="preserve">
+    <value>PDO 표시</value>
+  </data>
+  <data name="Palette_HidePdos" xml:space="preserve">
+    <value>PDO 숨기기</value>
+  </data>
+  <data name="Pdo_Empty" xml:space="preserve">
+    <value>이 파일에는 PDO가 없습니다. 0x1400~0x1BFF 범위의 오브젝트가 없습니다.</value>
+  </data>
+  <data name="Pdo_Receive" xml:space="preserve">
+    <value>장치가 수신</value>
+  </data>
+  <data name="Pdo_Transmit" xml:space="preserve">
+    <value>장치가 송신</value>
+  </data>
+  <data name="Pdo_GoToCommunication" xml:space="preserve">
+    <value>통신 파라미터로 이동</value>
+  </data>
+  <data name="Pdo_GoToMapping" xml:space="preserve">
+    <value>매핑 파라미터로 이동</value>
+  </data>
+  <data name="Pdo_SwitchedOff" xml:space="preserve">
+    <value>꺼짐</value>
+  </data>
+  <data name="Pdo_SwitchedOffHint" xml:space="preserve">
+    <value>COB-ID의 비트 31이 설정되어 있어 PDO를 사용하지 않습니다.</value>
+  </data>
+  <data name="Pdo_TransmissionType" xml:space="preserve">
+    <value>전송 타입</value>
+  </data>
+  <data name="Pdo_InhibitTime" xml:space="preserve">
+    <value>금지 시간</value>
+  </data>
+  <data name="Pdo_EventTimer" xml:space="preserve">
+    <value>이벤트 타이머</value>
+  </data>
+  <data name="Pdo_NotUsed" xml:space="preserve">
+    <value>사용 안 함</value>
+  </data>
+  <data name="Pdo_TypeSync" xml:space="preserve">
+    <value>다음 SYNC에서</value>
+  </data>
+  <data name="Pdo_TypeSyncAcyclic" xml:space="preserve">
+    <value>이벤트 후 SYNC에서</value>
+  </data>
+  <data name="Pdo_TypeSyncCyclic" xml:space="preserve">
+    <value>SYNC 동기, 주기: {0}</value>
+  </data>
+  <data name="Pdo_TypeRtr" xml:space="preserve">
+    <value>요청 시(RTR)</value>
+  </data>
+  <data name="Pdo_TypeEvent" xml:space="preserve">
+    <value>이벤트 구동</value>
+  </data>
+  <data name="Pdo_TypeReserved" xml:space="preserve">
+    <value>예약된 값</value>
+  </data>
+  <data name="Pdo_Usage" xml:space="preserve">
+    <value>64비트 중 {0}비트 사용, {1}비트 비어 있음</value>
+  </data>
+  <data name="Pdo_TooLong" xml:space="preserve">
+    <value>{0}비트 매핑됨, 한 프레임보다 {1}비트 많음</value>
+  </data>
+  <data name="Pdo_Free" xml:space="preserve">
+    <value>{0}비트 비어 있음</value>
+  </data>
+  <data name="Pdo_Bit" xml:space="preserve">
+    <value>비트 {0}</value>
+  </data>
+  <data name="Pdo_Bits" xml:space="preserve">
+    <value>비트 {0}~{1}({2}비트)</value>
+  </data>
+  <data name="Pdo_NotCounted" xml:space="preserve">
+    <value>서브인덱스 0에서 세지 않음</value>
+  </data>
+  <data name="Pdo_EmptyEntry" xml:space="preserve">
+    <value>오브젝트 없음</value>
+  </data>
+  <data name="Pdo_Gap" xml:space="preserve">
+    <value>빈 자리({0})</value>
+  </data>
+  <data name="Pdo_NoMapping" xml:space="preserve">
+    <value>이 PDO의 매핑 파라미터 {0}이(가) 파일에 없습니다.</value>
+  </data>
+  <data name="Pdo_StateUnknown" xml:space="preserve">
+    <value>매핑 파라미터의 서브인덱스 0에 매핑된 항목 수가 없습니다.</value>
+  </data>
+  <data name="Pdo_StateOff" xml:space="preserve">
+    <value>매핑이 꺼져 있습니다. 서브인덱스 0이 0입니다.</value>
+  </data>
+  <data name="Pdo_StateMultiplexed" xml:space="preserve">
+    <value>다중화 PDO(MPDO): 각 프레임이 전송하는 오브젝트를 나타냅니다.</value>
+  </data>
+  <data name="Pdo_StateInvalid" xml:space="preserve">
+    <value>매핑 파라미터의 서브인덱스 0에 CiA 301에 정의되지 않은 값이 있습니다.</value>
+  </data>
 </root>

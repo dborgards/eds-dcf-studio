@@ -1555,6 +1555,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ObjectEntryViewModel? entry = document?.SelectedEntry;
         bool tableView = document?.IsTableView == true;
         bool showingSource = document?.ShowSource == true;
+        bool showingPdos = document?.ShowPdos == true;
 
         List<PaletteCommand> commands =
         [
@@ -1587,6 +1588,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["View_Tree"], () => document!.IsTableView = false, () => document is not null && tableView),
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
             new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),
+            new(l => l[showingPdos ? "Palette_HidePdos" : "Palette_ShowPdos"], () => document!.ShowPdos = !document.ShowPdos, () => document is not null),
             new(l => l["Filter_Clear"], () => document!.Filter.ClearCommand.Execute(null), () => document?.Filter.ClearCommand.CanExecute(null) == true),
             new(l => l["Copy_Index"], () => entry!.CopyIndexCommand.Execute(null), () => entry is not null),
             new(l => l["Copy_IndexSub"], () => entry!.CopyAddressCommand.Execute(null), () => entry is not null),

@@ -1483,4 +1483,106 @@
     <value>No se ha aplicado nada a {0}: los cambios no son posibles o el archivo no los conservaría.</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="View_Pdos" xml:space="preserve">
+    <value>PDOs</value>
+  </data>
+  <data name="Pdo_Tooltip" xml:space="preserve">
+    <value>Mostrar u ocultar lo que transportan los PDO del dispositivo</value>
+  </data>
+  <data name="Palette_ShowPdos" xml:space="preserve">
+    <value>Mostrar los PDO</value>
+  </data>
+  <data name="Palette_HidePdos" xml:space="preserve">
+    <value>Ocultar los PDO</value>
+  </data>
+  <data name="Pdo_Empty" xml:space="preserve">
+    <value>Este archivo no describe ningún PDO: no tiene ningún objeto de 0x1400 a 0x1BFF.</value>
+  </data>
+  <data name="Pdo_Receive" xml:space="preserve">
+    <value>Recibidos por el dispositivo</value>
+  </data>
+  <data name="Pdo_Transmit" xml:space="preserve">
+    <value>Enviados por el dispositivo</value>
+  </data>
+  <data name="Pdo_GoToCommunication" xml:space="preserve">
+    <value>Ir al parámetro de comunicación</value>
+  </data>
+  <data name="Pdo_GoToMapping" xml:space="preserve">
+    <value>Ir al parámetro de mapeo</value>
+  </data>
+  <data name="Pdo_SwitchedOff" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="Pdo_SwitchedOffHint" xml:space="preserve">
+    <value>El bit 31 del COB-ID está activado: el PDO no se usa.</value>
+  </data>
+  <data name="Pdo_TransmissionType" xml:space="preserve">
+    <value>Tipo de transmisión</value>
+  </data>
+  <data name="Pdo_InhibitTime" xml:space="preserve">
+    <value>Tiempo de inhibición</value>
+  </data>
+  <data name="Pdo_EventTimer" xml:space="preserve">
+    <value>Temporizador de eventos</value>
+  </data>
+  <data name="Pdo_NotUsed" xml:space="preserve">
+    <value>no se usa</value>
+  </data>
+  <data name="Pdo_TypeSync" xml:space="preserve">
+    <value>con el siguiente SYNC</value>
+  </data>
+  <data name="Pdo_TypeSyncAcyclic" xml:space="preserve">
+    <value>con SYNC, tras un evento</value>
+  </data>
+  <data name="Pdo_TypeSyncCyclic" xml:space="preserve">
+    <value>con SYNC, ciclo: {0}</value>
+  </data>
+  <data name="Pdo_TypeRtr" xml:space="preserve">
+    <value>a petición (RTR)</value>
+  </data>
+  <data name="Pdo_TypeEvent" xml:space="preserve">
+    <value>por evento</value>
+  </data>
+  <data name="Pdo_TypeReserved" xml:space="preserve">
+    <value>valor reservado</value>
+  </data>
+  <data name="Pdo_Usage" xml:space="preserve">
+    <value>{0} de 64 bits ocupados, {1} libres</value>
+  </data>
+  <data name="Pdo_TooLong" xml:space="preserve">
+    <value>{0} bits mapeados, {1} más de los que caben en una trama</value>
+  </data>
+  <data name="Pdo_Free" xml:space="preserve">
+    <value>{0} bits libres</value>
+  </data>
+  <data name="Pdo_Bit" xml:space="preserve">
+    <value>Bit {0}</value>
+  </data>
+  <data name="Pdo_Bits" xml:space="preserve">
+    <value>Bits {0} a {1} ({2} bits)</value>
+  </data>
+  <data name="Pdo_NotCounted" xml:space="preserve">
+    <value>no contado por el subíndice 0</value>
+  </data>
+  <data name="Pdo_EmptyEntry" xml:space="preserve">
+    <value>ningún objeto</value>
+  </data>
+  <data name="Pdo_Gap" xml:space="preserve">
+    <value>Hueco ({0})</value>
+  </data>
+  <data name="Pdo_NoMapping" xml:space="preserve">
+    <value>El archivo no tiene el parámetro de mapeo {0} de este PDO.</value>
+  </data>
+  <data name="Pdo_StateUnknown" xml:space="preserve">
+    <value>El subíndice 0 del parámetro de mapeo no indica cuántas entradas están mapeadas.</value>
+  </data>
+  <data name="Pdo_StateOff" xml:space="preserve">
+    <value>El mapeo está desactivado: el subíndice 0 es 0.</value>
+  </data>
+  <data name="Pdo_StateMultiplexed" xml:space="preserve">
+    <value>PDO multiplexado (MPDO): cada trama indica el objeto que transporta.</value>
+  </data>
+  <data name="Pdo_StateInvalid" xml:space="preserve">
+    <value>El subíndice 0 del parámetro de mapeo tiene un valor que CiA 301 no define.</value>
+  </data>
 </root>

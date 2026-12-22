@@ -287,6 +287,21 @@ marks its line here. For an XDD or XDC the text is shown
 and a note says that the selection is not linked. A new document, and an EDS or DCF with unsaved changes, show what saving would
 write, labelled as a preview, and the file's text once it is saved.
 
+**PDOs.** A toggle beside "Source" (also in the macOS View menu and the command palette) shows what
+the PDOs of the file carry. It takes the same place as the source, and switches it off: the tree
+stays beside it, since the objects to map are there. The PDOs are cards, the received ones first,
+then the sent ones: name, the index of the communication and of the mapping parameter (each selects
+the parameter), how many of the 64 bits are used, COB-ID, transmission type, inhibit time and event
+timer as the file writes them, with the meaning below ("event-driven", "10 ms", the plain identifier).
+In a DCF the configured value counts. The frame is drawn to scale under a ruler of its bytes: one
+block for each mapped object, with the colour of its area, and an outlined stretch for the free bits.
+What is mapped beyond 64 bits is drawn as well, with an outline in the error colour, and the ruler
+goes on. The rows below name each entry in words, because a block of one bit has no room for them;
+an entry that sub-index 0 does not count is listed there and has no block. A click on a block or a
+row selects the entry of the mapping parameter, and the selected entry is marked in both. A PDO that
+is switched off (bit 31) carries a chip; a mapping that is off, multiplexed or missing says so in
+place of the frame. The view shows; what is wrong with a mapping, the problems panel says.
+
 **Search.** The box in the command bar narrows tree and table to the entries whose name or index
 contains what was typed. It reads an address as the command palette does (`1018`, `0x1018`,
 `1018h`, `0x1018:01`, `1018:1`), so what "Copy as" puts on the clipboard can be pasted back: an

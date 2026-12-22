@@ -1,0 +1,350 @@
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
+using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Presentation.Localization;
+
+namespace EdsDcfStudio.Presentation.ViewModels;
+
+/// <summary>
+/// All PDOs of one document: what each carries, drawn to scale, and when it is sent. Built when the
+/// view is first shown and read again after every change.
+/// </summary>
+public sealed partial class PdoMapViewModel : ObservableObject
+{
+    private readonly Func<DeviceDocument> _document;
+    private readonly Func<ushort, byte, string?> _nameOf;
+    private readonly Func<ushort, byte?, bool> _goTo;
+    private readonly ILocalizer _localizer;
+    private (ushort Index, byte? SubIndex)? _selected;
+
+    /// <param name="document">The document as it is now.</param>
+    /// <param name="nameOf">The name of an object or sub-object of the document; <see langword="null"/> when it has none.</param>
+    /// <param name="goTo">Selects an object or sub-object in the document.</param>
+    /// <param name="localizer">Renders the texts.</param>
+    internal PdoMapViewModel(
+        Func<DeviceDocument> document, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo, ILocalizer localizer)
+    {
+        (_document, _nameOf, _goTo, _localizer) = (document, nameOf, goTo, localizer);
+        Reload();
+    }
+
+    /// <summary>The receive PDOs and the transmit PDOs; a direction without any is left out.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    public partial IReadOnlyList<PdoGroupViewModel> Groups { get; private set; } = [];
+
+    /// <summary><see langword="true"/> when the file describes no PDO.</summary>
+    public bool IsEmpty => Groups.Count == 0;
+
+    /// <summary>Reads the document again: it was changed or saved, or the language is another.</summary>
+    internal void Reload()
+    {
+        Groups =
+        [
+            .. PdoReader.Read(_document())
+                .GroupBy(p => p.Direction)
+                .Select(g => new PdoGroupViewModel(
+                    _localizer[g.Key == PdoDirection.Receive ? "Pdo_Receive" : "Pdo_Transmit"],
+                    [.. g.Select(p => new PdoViewModel(p, _nameOf, _goTo, _localizer))])),
+        ];
+        MarkSelected();
+    }
+
+    /// <summary>Marks the entry that is selected in the document.</summary>
+    internal void Select(ushort? index, byte? subIndex)
+    {
+        _selected = index is { } i ? (i, subIndex) : null;
+        MarkSelected();
+    }
+
+    private void MarkSelected()
+    {
+        foreach (PdoViewModel pdo in Groups.SelectMany(g => g.Pdos))
+        {
+            foreach (PdoEntryViewModel entry in pdo.Entries)
+            {
+                entry.IsSelected = _selected == (pdo.MappingIndex, entry.SubIndex);
+            }
+        }
+    }
+}
+
+/// <summary>The PDOs of one direction.</summary>
+/// <param name="Title">The heading.</param>
+/// <param name="Pdos">The PDOs in the order of their numbers.</param>
+public sealed record PdoGroupViewModel(string Title, IReadOnlyList<PdoViewModel> Pdos);
+
+/// <summary>One value of the communication parameter, with what it means.</summary>
+/// <param name="Label">What it is.</param>
+/// <param name="Value">The value as the file writes it.</param>
+/// <param name="Meaning">What it stands for; empty when there is nothing to add.</param>
+public sealed record PdoFactViewModel(string Label, string Value, string Meaning)
+{
+    /// <summary><see langword="true"/> when <see cref="Meaning"/> has something to show.</summary>
+    public bool HasMeaning => Meaning.Length > 0;
+}
+
+/// <summary>Something that takes a number of bits of a frame.</summary>
+public interface IBitRange
+{
+    /// <summary>The first bit.</summary>
+    int StartBit { get; }
+
+    /// <summary>How many bits it takes.</summary>
+    int BitLength { get; }
+}
+
+/// <summary>A stretch of the frame: a mapped entry, or the bits that are free.</summary>
+/// <param name="StartBit">The first bit.</param>
+/// <param name="BitLength">How many bits it takes.</param>
+/// <param name="Entry">The entry that takes them; <see langword="null"/> for free bits.</param>
+/// <param name="Tooltip">All there is to say about it.</param>
+public sealed record PdoBlockViewModel(int StartBit, int BitLength, PdoEntryViewModel? Entry, string Tooltip) : IBitRange
+{
+    /// <summary><see langword="true"/> for the bits no entry takes.</summary>
+    public bool IsFree => Entry is null;
+
+    /// <summary><see langword="true"/> when it reaches past the end of a CAN frame.</summary>
+    public bool IsTooLong => StartBit + BitLength > Pdo.FrameBits;
+}
+
+/// <summary>One byte of the frame, for the scale above the blocks.</summary>
+/// <param name="StartBit">The first bit.</param>
+/// <param name="Text">The number of the byte, from 0.</param>
+public sealed record PdoByteViewModel(int StartBit, string Text) : IBitRange
+{
+    /// <summary>A byte has eight bits.</summary>
+    public int BitLength => 8;
+}
+
+/// <summary>One RPDO or TPDO.</summary>
+public sealed partial class PdoViewModel : ObservableObject
+{
+    private readonly Pdo _pdo;
+    private readonly Func<ushort, byte?, bool> _goTo;
+    private readonly ILocalizer _localizer;
+
+    internal PdoViewModel(Pdo pdo, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo, ILocalizer localizer)
+    {
+        (_pdo, _goTo, _localizer) = (pdo, goTo, localizer);
+        Entries = [.. pdo.Entries.Where(e => e.IsActive || e.Target is not null).Select(e => new PdoEntryViewModel(pdo.MappingIndex, e, nameOf, goTo, localizer))];
+        Facts = [.. ReadFacts()];
+        Blocks = [.. ReadBlocks()];
+        Note = StateNote();
+    }
+
+    /// <summary><c>RPDO 1</c>, <c>TPDO 3</c>; a protocol term, never translated.</summary>
+    public string Title => string.Create(CultureInfo.InvariantCulture, $"{(_pdo.Direction == PdoDirection.Receive ? "RPDO" : "TPDO")} {_pdo.Number}");
+
+    /// <summary>The index of the communication parameter, <c>0x1800</c>.</summary>
+    public string CommunicationAddress => ObjectDescriptions.Index(_pdo.CommunicationIndex);
+
+    /// <summary>The index of the mapping parameter, <c>0x1A00</c>.</summary>
+    public string MappingAddress => ObjectDescriptions.Index(_pdo.MappingIndex);
+
+    internal ushort MappingIndex => _pdo.MappingIndex;
+
+    /// <summary>Whether the file has the communication parameter.</summary>
+    public bool HasCommunication => _pdo.HasCommunication;
+
+    /// <summary>Whether the file has the mapping parameter.</summary>
+    public bool HasMapping => _pdo.HasMapping;
+
+    /// <summary>Whether the COB-ID says that the PDO is not used.</summary>
+    public bool IsSwitchedOff => _pdo.CobId is { IsSwitchedOff: true };
+
+    /// <summary>COB-ID, transmission type and times; only what the file states.</summary>
+    public IReadOnlyList<PdoFactViewModel> Facts { get; }
+
+    /// <summary>The entries of the mapping, the ones sub-index 0 does not count included when they map something.</summary>
+    public IReadOnlyList<PdoEntryViewModel> Entries { get; }
+
+    /// <summary>The frame from its first bit to its last: the mapped entries and what is free.</summary>
+    public IReadOnlyList<PdoBlockViewModel> Blocks { get; }
+
+    /// <summary>The bytes the scale shows; more than eight when more is mapped than a frame carries.</summary>
+    public IReadOnlyList<PdoByteViewModel> Bytes
+        => [.. Enumerable.Range(0, TotalBits / 8).Select(b => new PdoByteViewModel(b * 8, b.ToString(CultureInfo.InvariantCulture)))];
+
+    /// <summary>How many bits the drawing is wide: a frame, or whole bytes for what is mapped beyond it.</summary>
+    public int TotalBits => Math.Max(Pdo.FrameBits, (_pdo.UsedBits + 7) / 8 * 8);
+
+    /// <summary>Whether a frame can be drawn: the mapping is one of objects at fixed places.</summary>
+    public bool ShowFrame => _pdo.State == PdoMappingState.Mapped;
+
+    /// <summary>Whether more is mapped than a frame carries.</summary>
+    public bool IsTooLong => _pdo.UsedBits > Pdo.FrameBits;
+
+    /// <summary>How much of the frame is used.</summary>
+    public string Usage => !ShowFrame
+        ? string.Empty
+        : IsTooLong
+            ? _localizer.Format("Pdo_TooLong", _pdo.UsedBits, _pdo.UsedBits - Pdo.FrameBits)
+            : _localizer.Format("Pdo_Usage", _pdo.UsedBits, _pdo.FreeBits);
+
+    /// <summary>Why there is no frame to see; empty when there is one.</summary>
+    public string Note { get; }
+
+    /// <summary><see langword="true"/> when <see cref="Note"/> has something to say.</summary>
+    public bool HasNote => Note.Length > 0;
+
+    /// <summary>Selects the communication parameter in the document.</summary>
+    [RelayCommand]
+    private void GoToCommunication() => _goTo(_pdo.CommunicationIndex, null);
+
+    /// <summary>Selects the mapping parameter in the document.</summary>
+    [RelayCommand]
+    private void GoToMapping() => _goTo(_pdo.MappingIndex, null);
+
+    private IEnumerable<PdoFactViewModel> ReadFacts()
+    {
+        if (_pdo.CobId is { } cobId)
+        {
+            string identifier = cobId.Identifier is { } id ? "0x" + id.ToString("X", CultureInfo.InvariantCulture) : string.Empty;
+            yield return new PdoFactViewModel("COB-ID", cobId.Raw, identifier.Equals(cobId.Raw, StringComparison.OrdinalIgnoreCase) ? string.Empty : identifier);
+        }
+
+        if (_pdo.TransmissionType is { } type)
+        {
+            yield return new PdoFactViewModel(_localizer["Pdo_TransmissionType"], type.Raw, TransmissionMeaning(type.Number));
+        }
+
+        if (_pdo.InhibitTime is { } inhibit)
+        {
+            yield return new PdoFactViewModel(_localizer["Pdo_InhibitTime"], inhibit.Raw, Milliseconds(inhibit.Number / 10m));
+        }
+
+        if (_pdo.EventTimer is { } timer)
+        {
+            yield return new PdoFactViewModel(_localizer["Pdo_EventTimer"], timer.Raw, Milliseconds(timer.Number));
+        }
+    }
+
+    // 0 switches either of the two times off.
+    private string Milliseconds(decimal? time)
+        => time switch
+        {
+            null => string.Empty,
+            0 => _localizer["Pdo_NotUsed"],
+            _ => string.Create(CultureInfo.InvariantCulture, $"{time:0.#} ms"),
+        };
+
+    // CiA 301, transmission type of the PDO communication parameters.
+    private string TransmissionMeaning(uint? type) => (_pdo.Direction, type) switch
+    {
+        (_, null) => string.Empty,
+        (PdoDirection.Receive, <= 240) => _localizer["Pdo_TypeSync"],
+        (PdoDirection.Transmit, 0) => _localizer["Pdo_TypeSyncAcyclic"],
+        (PdoDirection.Transmit, <= 240) => _localizer.Format("Pdo_TypeSyncCyclic", type),
+        (PdoDirection.Transmit, 252 or 253) => _localizer["Pdo_TypeRtr"],
+        (_, 254 or 255) => _localizer["Pdo_TypeEvent"],
+        _ => _localizer["Pdo_TypeReserved"],
+    };
+
+    private IEnumerable<PdoBlockViewModel> ReadBlocks()
+    {
+        if (!ShowFrame)
+        {
+            yield break;
+        }
+
+        foreach (PdoEntryViewModel entry in Entries.Where(e => e.BitLength > 0 && e.StartBit is not null))
+        {
+            yield return new PdoBlockViewModel(entry.StartBit!.Value, entry.BitLength, entry, $"{entry.Address} · {entry.Name}\n{entry.Bits}");
+        }
+
+        if (_pdo.FreeBits > 0)
+        {
+            yield return new PdoBlockViewModel(_pdo.UsedBits, _pdo.FreeBits, null, _localizer.Format("Pdo_Free", _pdo.FreeBits));
+        }
+    }
+
+    private string StateNote() => _pdo switch
+    {
+        { HasMapping: false } => _localizer.Format("Pdo_NoMapping", MappingAddress),
+        { State: PdoMappingState.Unknown } => _localizer["Pdo_StateUnknown"],
+        { State: PdoMappingState.Off } => _localizer["Pdo_StateOff"],
+        { State: PdoMappingState.Multiplexed } => _localizer["Pdo_StateMultiplexed"],
+        { State: PdoMappingState.Invalid } => _localizer["Pdo_StateInvalid"],
+        _ => string.Empty,
+    };
+}
+
+/// <summary>One entry of a PDO mapping, as a row below the frame and as a block in it.</summary>
+public sealed partial class PdoEntryViewModel : ObservableObject
+{
+    private readonly ushort _mappingIndex;
+    private readonly Func<ushort, byte?, bool> _goTo;
+
+    internal PdoEntryViewModel(
+        ushort mappingIndex, PdoEntry entry, Func<ushort, byte, string?> nameOf, Func<ushort, byte?, bool> goTo, ILocalizer localizer)
+    {
+        (_mappingIndex, _goTo) = (mappingIndex, goTo);
+        SubIndex = entry.SubIndex;
+        StartBit = entry.StartBit;
+        BitLength = entry.BitLength;
+        Bits = !entry.IsActive
+            ? localizer["Pdo_NotCounted"]
+            : BitLength switch
+            {
+                0 => string.Empty,
+                1 => localizer.Format("Pdo_Bit", StartBit),
+                _ => localizer.Format("Pdo_Bits", StartBit, StartBit + BitLength - 1, BitLength),
+            };
+        if (entry.Target is { } target)
+        {
+            Address = string.Create(CultureInfo.InvariantCulture, $"{ObjectDescriptions.Index(target.Index)}:{target.SubIndex:X2}");
+            AreaName = ObjectAreas.Of(target.Index).ToString();
+            IsMissing = !target.IsDummy && nameOf(target.Index, target.SubIndex) is null;
+            Name = target.IsDummy
+                ? localizer.Format("Pdo_Gap", ObjectDescriptions.DataType(target.Index))
+                : nameOf(target.Index, target.SubIndex) ?? localizer["Detail_MappingMissing"];
+        }
+        else
+        {
+            Address = entry.Raw;
+            AreaName = string.Empty;
+            Name = localizer["Pdo_EmptyEntry"];
+        }
+    }
+
+    internal byte SubIndex { get; }
+
+    /// <summary>The number of the entry in the mapping parameter.</summary>
+    public string Number => SubIndex.ToString("X2", CultureInfo.InvariantCulture);
+
+    /// <summary>The first bit it takes; <see langword="null"/> when sub-index 0 does not count the entry.</summary>
+    public int? StartBit { get; }
+
+    /// <summary>How many bits it takes.</summary>
+    public int BitLength { get; }
+
+    /// <summary>Which bits it takes, or that it is not counted.</summary>
+    public string Bits { get; }
+
+    /// <summary>Whether the entry is part of the mapping.</summary>
+    public bool IsActive => StartBit is not null;
+
+    /// <summary>The mapped object, <c>0x6041:00</c>.</summary>
+    public string Address { get; }
+
+    /// <summary>The name of the mapped object, or what stands in its place.</summary>
+    public string Name { get; }
+
+    /// <summary>Whether the file lacks the mapped object.</summary>
+    public bool IsMissing { get; }
+
+    /// <summary>The area of the mapped object, for its colour.</summary>
+    public string AreaName { get; }
+
+    /// <summary>Whether the entry is the one selected in the document.</summary>
+    [ObservableProperty]
+    public partial bool IsSelected { get; internal set; }
+
+    /// <summary>Selects the entry of the mapping parameter in the document.</summary>
+    [RelayCommand]
+    private void GoTo() => _goTo(_mappingIndex, SubIndex);
+}
