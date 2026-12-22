@@ -31,7 +31,7 @@ The essential features, in the order they are built ([roadmap](../ROADMAP.md)):
 | F3 | Operate in the user's language and theme, switchable at run time | M0 ✔ |
 | F4 | Show every part of a file, including what the tool does not interpret | M1 |
 | F5 | Edit with undo/redo and save without losing anything that was in the file | M3 (values: done; structure: 1.2) |
-| F6 | Compare two device descriptions semantically | M4 |
+| F6 | Compare two device descriptions semantically | M4 (view and filter: done) |
 | F7 | Visualize and edit PDO mappings | M5 |
 
 Scope boundaries — at present no code generation for third-party stacks, no bus access — are set out in
@@ -222,23 +222,25 @@ predecessor project, where it kept the view models buildable on machines without
 | `Validation.DocumentFinding`, `DocumentFindings`, `DocumentAnalysis`, `DocumentChecker` | The one path from an opened document to its findings: the model validation, the analysis of the text and the raw-text validation, merged by one rule. The document tab and the folder summary both use it ([ADR 0010](../decisions/0010-shared-validation-path-and-folder-summary.md)). |
 | `Validation.IProjectRulesLoader`, `LibraryProjectRulesLoader`, `ProjectRulesResolver`, `ProjectRules` | The per-project rule configuration (`edsdcf-check.json`): the loader is the seam to the file system and wraps EdsDcfNet's `CanOpenValidationConfiguration`; the resolver finds the nearest file for a document (read again at every validation, or cached for one folder run) and turns a missing, usable or invalid file into a `ProjectRules` value with the rule changes and the exclusion for that file. `DocumentChecker` passes it to the raw-text validation through `SourceValidationOptions.Rules`. The application adds no reader and no glob matcher ([ADR 0012](../decisions/0012-rule-configuration-from-the-library.md)). |
 | `Folders.FolderValidator`, `FolderListing`, `FolderFileResult`, `FolderTotals`, `FolderReport` | Validates a folder: lazy, link-safe listing in ordinal order; each file read and checked off the caller's thread with `DocumentChecker`, results delivered one by one and cancellable; a file that cannot be read is a result with its reason. `Reports.FolderReportFormats` and the four `Folder…ReportWriter`s write the result as one report file, reusing the building blocks of the single-file writers. |
+| `Comparison.DocumentComparison`, `ComparisonEntry`, `ComparisonFilter` | Compares two documents of any format by meaning: objects attribute by attribute on the model, every other section in the canonical text of the library's writers; the filter keeps differences of values, structure or descriptive text ([ADR 0023](../decisions/0023-comparison-by-meaning.md)). |
 | `Settings.AppSettings`, `ISettingsStore`, `JsonSettingsStore` | Language, theme and the recent files, persisted as JSON; never fails the application. |
 
-*Planned:* `Comparison` (M4), `Mapping` (PDO model, M5). They belong in Core because they are
-independent of presentation. The edit history is not one of them: it holds view models and
+*Planned:* `Mapping` (PDO model, M5). It belongs in Core because it is
+independent of presentation. The edit history does not: it holds view models and
 localized descriptions, so it lives in Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 
 ### 5.3 Level 2 — EdsDcfStudio.Presentation
 
 | Element | Responsibility |
 | --- | --- |
-| `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which view is in front (`ActiveView`: documents or folder validation, [ADR 0011](../decisions/0011-one-active-view.md)) and, from that, which page shows (welcome, new device, document, folder summary or its empty state); the rail's marks. |
+| `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which view is in front (`ActiveView`: documents, folder validation or comparison, [ADR 0011](../decisions/0011-one-active-view.md)) and, from that, which page shows (welcome, new device, document, folder summary or its empty state); the rail's marks. |
 | `ViewModels.DocumentViewModel` | One open document, one per tab: the object dictionary as a tree and as a sortable table, the search and the filter that narrow both, the selection they share, validation results. Switching tabs loses none of them. |
 | `ViewModels.SourceViewModel`, `SourceLineViewModel` | The file's text beside the structured view: one light row for each line, the section of the selected object marked, the findings of the raw-text validator in the gutter (the same ones the problems panel lists); built when the source is first shown ([ADR 0007](../decisions/0007-source-pane-as-a-line-list.md)). `DocumentViewModel` links it to the selection in both directions. |
 | `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name. |
 | `ViewModels.DcfFormViewModel` | The "Create DCF" page: node-ID, bit rate, node name, network name and number. |
 | `ViewModels.ConversionReportViewModel` | The card of a converted document: how many differences there are and the list, with the jump to the object. |
 | `ViewModels.FolderSummaryViewModel`, `FolderRowViewModel` | The folder summary page: runs a folder validation, keeps one row for each file, the totals, progress and filter; opens a row's file through the main view model. One exists at a time. |
+| `ViewModels.CompareViewModel`, `CompareSourceViewModel`, `ComparisonRowViewModel` | The comparison view: the two sides (an open document or a file), the filter, one row for each difference, the jump to the object. |
 | `ViewModels.AboutViewModel` | The About panel: build information and project links. |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |
 | `ViewModels.EditHistory`, `EditCommand`, `EditPoint` | The undo and redo stacks of one document and its "modified" flag: a command changes the model and knows how to take that back and how to describe itself (a recipe, so it follows the language). Unlimited within a session. Modified means "the history is not at the position of the last save" ([ADR 0016](../decisions/0016-edit-history.md)). |
@@ -257,10 +259,10 @@ localized descriptions, so it lives in Presentation ([ADR 0016](../decisions/001
 | Element | Responsibility |
 | --- | --- |
 | `Program`, `App` | Start-up; `App.ConfigureServices` is the composition root. `App` also receives file activation: macOS delivers Finder's "open with" as an `IActivatableLifetime.Activated` event (`FileActivatedEventArgs`) instead of command-line arguments; the files open after the session was restored. |
-| `Views.MainWindow` | The one window: command bar, activity rail at the left edge (one button for each `ShellView`), then the view in front — tabs, welcome page, tree, details, validation, or the folder validation — and the status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu, the guard when the window closes, handing Ctrl+Z to a focused text box). |
+| `Views.MainWindow` | The one window: command bar, activity rail at the left edge (one button for each `ShellView`), then the view in front — tabs, welcome page, tree, details, validation, or the folder validation, or the comparison — and the status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu, the guard when the window closes, handing Ctrl+Z to a focused text box). |
 | `Views.FieldView` | The in-place editor of one attribute in the details panel: value text with a pencil, a text box in its place while editing; opens, closes and focuses, and passes Enter, F2 and Esc on to `ObjectFieldViewModel`. |
 | `Views.MainMenu` | The native menu bar of the main window (File, Edit, View, Go, Help), built from `MainWindowViewModel`'s commands and the `ILocalizer`; attached on macOS only, where its key equivalents replace the window's key bindings (`MainWindow.MenuOwnsShortcuts`). Buildable and testable on every platform. |
-| `Views.NewDeviceView`, `Views.FolderSummaryView`, `Views.AboutView` | The New page, the folder summary page and the About panel. |
+| `Views.NewDeviceView`, `Views.FolderSummaryView`, `Views.CompareView`, `Views.AboutView` | The New page, the folder summary page, the comparison and the About panel. |
 | `Controls.StrokeIcon`, `Controls.LanguageFlag` | Line icons drawn in the text colour; the flags of the language menu, drawn in code. |
 | `Converters` | Presentation-only mappings (theme choice → icon). |
 | `Localization.TrExtension` | `{l:Tr Key}` — binds a control property to a text that follows the language. |
@@ -526,6 +528,7 @@ edit affordance and says why.
 | [0016](../decisions/0016-edit-history.md) | Edits are commands on a per-document history in Presentation; "modified" is the position against the saved position; the model is changed in place and everything that shows it is refreshed |
 | [0017](../decisions/0017-object-lists-and-structure-changes.md) | The studio maintains the object lists, `SubNumber` and sub-index 0 when objects and sub-objects are added or removed; no sub-object changes on compact objects |
 | [0018](../decisions/0018-findings-follow-unsaved-changes.md) | While there are unsaved changes, findings, line numbers and the source pane follow the text a save would write; findings new since the last save are marked; Save is never blocked |
+| [0023](../decisions/0023-comparison-by-meaning.md) | Two files are compared by meaning, not by line: objects on the model, other sections in canonical text; what a format cannot say is no difference; a third view of the rail |
 
 ---
 

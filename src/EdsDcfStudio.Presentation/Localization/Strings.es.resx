@@ -1275,4 +1275,108 @@
     <value>ObjFlags se aplica a {0} de {1} filas seleccionadas. Un subobjeto de un objeto almacenado con CompactSubObj conserva los suyos.</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>
   </data>
+  <data name="Rail_Compare" xml:space="preserve">
+    <value>Comparación</value>
+    <comment>Label and tooltip of the rail button for the comparison view, and its entry in the View menu. The tooltip adds the shortcut.</comment>
+  </data>
+  <data name="Palette_GoCompare" xml:space="preserve">
+    <value>Comparar dos archivos</value>
+    <comment>Palette command: show the view that compares two device descriptions.</comment>
+  </data>
+  <data name="Compare_Title" xml:space="preserve">
+    <value>Comparar dos descripciones de dispositivo</value>
+    <comment>Heading of the comparison view.</comment>
+  </data>
+  <data name="Compare_Left" xml:space="preserve">
+    <value>Izquierda</value>
+    <comment>Label of the first of the two compared files; also a column heading.</comment>
+  </data>
+  <data name="Compare_Right" xml:space="preserve">
+    <value>Derecha</value>
+    <comment>Label of the second of the two compared files; also a column heading.</comment>
+  </data>
+  <data name="Compare_ChooseDocument" xml:space="preserve">
+    <value>Elegir un documento abierto</value>
+    <comment>Placeholder of the list of open documents on each side.</comment>
+  </data>
+  <data name="Compare_ChooseFile" xml:space="preserve">
+    <value>Elegir archivo…</value>
+    <comment>Button beside the list of open documents: opens the file dialog.</comment>
+  </data>
+  <data name="Compare_Swap" xml:space="preserve">
+    <value>Intercambiar los lados</value>
+    <comment>Tooltip of the button that exchanges the left and the right file.</comment>
+  </data>
+  <data name="Compare_Again" xml:space="preserve">
+    <value>Comparar de nuevo</value>
+    <comment>Button that reads the files again and compares them again.</comment>
+  </data>
+  <data name="Compare_Prompt" xml:space="preserve">
+    <value>Elija dos archivos para ver en qué se diferencian, objeto por objeto. Se pueden combinar EDS, DCF, XDD y XDC.</value>
+    <comment>Shown while a side has not been chosen. EDS, DCF, XDD, XDC are format names.</comment>
+  </data>
+  <data name="Compare_Values" xml:space="preserve">
+    <value>Valores</value>
+    <comment>Filter switch: show differences of default values, limits, configured values and numbers of the device.</comment>
+  </data>
+  <data name="Compare_Structure" xml:space="preserve">
+    <value>Estructura</value>
+    <comment>Filter switch: show added and removed objects and differences of types, access and capabilities.</comment>
+  </data>
+  <data name="Compare_Descriptions" xml:space="preserve">
+    <value>Textos descriptivos</value>
+    <comment>Filter switch: show differences of names, descriptions, file information and comments.</comment>
+  </data>
+  <data name="Compare_OnlyLeft" xml:space="preserve">
+    <value>Solo a la izquierda</value>
+    <comment>State of a row: only the left file has the object.</comment>
+  </data>
+  <data name="Compare_OnlyRight" xml:space="preserve">
+    <value>Solo a la derecha</value>
+    <comment>State of a row: only the right file has the object.</comment>
+  </data>
+  <data name="Compare_Changed" xml:space="preserve">
+    <value>Modificado</value>
+    <comment>State of a row: both files have the object, with different attributes.</comment>
+  </data>
+  <data name="Compare_Summary" xml:space="preserve">
+    <value>Solo a la izquierda: {0} · Solo a la derecha: {1} · Modificados: {2}</value>
+    <comment>{0} = entries only the left file has, {1} = entries only the right file has, {2} = changed entries.</comment>
+  </data>
+  <data name="Compare_Same" xml:space="preserve">
+    <value>Sin diferencias. El orden, la notación de los números y las líneas de comentario no cuentan.</value>
+    <comment>Shown when the two files say the same.</comment>
+  </data>
+  <data name="Compare_NoMatches" xml:space="preserve">
+    <value>Sin diferencias de los tipos mostrados.</value>
+    <comment>Shown when there are differences, but none of the kinds the filter lets through.</comment>
+  </data>
+  <data name="Compare_SubObjects" xml:space="preserve">
+    <value>Subobjetos: {0}</value>
+    <comment>Beside an object only one file has. {0} = number of its sub-objects.</comment>
+  </data>
+  <data name="Compare_ObjectList" xml:space="preserve">
+    <value>Lista de objetos</value>
+    <comment>Name of a difference: the object is in another of the lists MandatoryObjects, OptionalObjects, ManufacturerObjects.</comment>
+  </data>
+  <data name="Compare_NoteFormats" xml:space="preserve">
+    <value>Solo se compara lo que ambos formatos pueden expresar.</value>
+    <comment>Note under the filter when one file is EDS or DCF and the other XDD or XDC.</comment>
+  </data>
+  <data name="Compare_NoteKinds" xml:space="preserve">
+    <value>Los valores configurados se comparan con los valores predeterminados; los datos de puesta en servicio se omiten.</value>
+    <comment>Note under the filter when one file is a device type (EDS, XDD) and the other a configuration (DCF, XDC).</comment>
+  </data>
+  <data name="Compare_ColAttribute" xml:space="preserve">
+    <value>Objeto / atributo</value>
+    <comment>Column heading: the name of the object and, below it, of the attributes that differ.</comment>
+  </data>
+  <data name="Compare_ShowEntry" xml:space="preserve">
+    <value>Mostrar en el documento</value>
+    <comment>Tooltip of the button of a row: opens the document and selects the object.</comment>
+  </data>
+  <data name="Compare_Failed" xml:space="preserve">
+    <value>No se pueden comparar los archivos: {0}</value>
+    <comment>{0} = the reason, in English.</comment>
+  </data>
 </root>

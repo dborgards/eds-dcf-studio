@@ -133,6 +133,23 @@ public static class FormatConversion
         }
     }
 
+    /// <summary>
+    /// The text the library writes for <paramref name="document"/> in its own format: one spelling
+    /// and one order for whatever the file had. Not for saving.
+    /// </summary>
+    /// <exception cref="DeviceDocumentException">The model cannot be written.</exception>
+    internal static string WriteCanonical(DeviceDocument document)
+    {
+        try
+        {
+            return Write(document.DataSheet, document.Configuration, document.Format);
+        }
+        catch (Exception ex) when (ex is WriteException or ModelValidationException)
+        {
+            throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
+        }
+    }
+
     private static string Write(ElectronicDataSheet? dataSheet, DeviceConfigurationFile? configuration, DeviceDescriptionFormat format) => format switch
     {
         DeviceDescriptionFormat.Eds => CanOpenFile.Eds.WriteToString(dataSheet!),

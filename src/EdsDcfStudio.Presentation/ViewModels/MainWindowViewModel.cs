@@ -90,6 +90,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _time = timeProvider ?? TimeProvider.System;
         _rulesLoader = rulesLoader;
         NewDevice = new NewDeviceViewModel(localizer, CreateFromTemplate, () => IsCreating = false);
+        Compare = CreateCompare();
         Palette = new CommandPaletteViewModel(localizer, () => ShowDocument ? ActiveDocument : null, PaletteCommands);
 
         StatusText = _status(_localizer);
@@ -173,7 +174,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public partial DocumentViewModel? ActiveDocument { get; set; }
 
     /// <summary>
-    /// The view in front: the documents or the folder validation. It is the one fact the window's
+    /// The view in front: the documents, the folder validation or the comparison. It is the one fact the window's
     /// layout follows — <see cref="IsShowingDocuments"/>, <see cref="IsShowingFolder"/>,
     /// <see cref="ShowWelcome"/>, <see cref="ShowDocument"/> and the rest are derived from it, so
     /// they cannot contradict each other. Change it with <see cref="SwitchViewCommand"/>.
@@ -1237,9 +1238,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Brings <paramref name="view"/> in front: what the rail's buttons, Ctrl/⌘ 1 and 2 and the
-    /// palette do. Nothing is lost by it — the tabs, the tab in front, the New page in progress
-    /// and the folder summary stay as they are.
+    /// Brings <paramref name="view"/> in front: what the rail's buttons, Ctrl/⌘ 1 to 3 and the
+    /// palette do. Nothing is lost by it — the tabs, the tab in front, the New page in progress,
+    /// the folder summary and the sides of the comparison stay as they are.
     /// </summary>
     /// <param name="view">The view to show.</param>
     [RelayCommand]
@@ -1277,8 +1278,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>
     /// Closes <paramref name="document"/>, or what is in front when none is given: in the folder
-    /// view the folder summary (which stays in front and shows its empty state), in the documents
-    /// view the New page or the document in front. A document that was never saved, or was changed
+    /// view the folder summary (which stays in front and shows its empty state), in the comparison
+    /// its two sides, in the documents view the New page or the document in front. A document that was never saved, or was changed
     /// since it was opened or saved, is closed only after the user agreed to lose that.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanCloseDocument))]
@@ -1287,6 +1288,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (document is null && IsShowingFolder)
         {
             CloseFolderSummary();
+            return;
+        }
+
+        if (document is null && IsShowingCompare)
+        {
+            Compare.Clear();
             return;
         }
 
@@ -1354,10 +1361,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     // A document given as the parameter (the tab's close button) can always be closed; without
-    // one the command needs what is in front: a folder summary in the folder view, the New page
-    // or a document in the documents view.
+    // one the command needs what is in front: a folder summary in the folder view, a side in the
+    // comparison, the New page or a document in the documents view.
     private bool CanCloseDocument(DocumentViewModel? document)
-        => document is not null || (IsShowingFolder ? FolderSummary is not null : IsPageOpen || HasDocument);
+        => document is not null || ActiveView switch
+        {
+            ShellView.Folder => FolderSummary is not null,
+            ShellView.Compare => Compare.HasAnySide,
+            _ => IsPageOpen || HasDocument,
+        };
 
     private DocumentViewModel? FindOpen(string fullPath)
         => Documents.FirstOrDefault(d => IsAt(d, fullPath));
@@ -1369,7 +1381,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool IsBeingWritten(string fullPath)
         => _writing is { } writing && FilePaths.AreSameFile(writing.Path, fullPath);
 
-    partial void OnActiveViewChanged(ShellView value) => RaiseEditStateChanged();
+    partial void OnActiveViewChanged(ShellView value)
+    {
+        RaiseEditStateChanged();
+        OnCompareViewChanged();
+    }
 
     partial void OnIsCreatingChanged(bool value) => RaiseEditStateChanged();
 
@@ -1515,6 +1531,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_ExportReport"], () => ExportReportCommand.Execute(null), () => document is not null && ExportReportCommand.CanExecute(null)),
             new(l => l["Palette_GoDocuments"], () => SwitchViewCommand.Execute(ShellView.Documents), () => !IsShowingDocuments),
             new(l => l["Palette_GoFolder"], () => SwitchViewCommand.Execute(ShellView.Folder), () => !IsShowingFolder),
+            new(l => l["Palette_GoCompare"], () => SwitchViewCommand.Execute(ShellView.Compare), () => !IsShowingCompare),
             new(l => l["Action_ValidateFolder"], () => ValidateFolderCommand.Execute(null)),
             new(l => l["Palette_ValidateFolderAgain"], () => FolderSummary?.ValidateAgainCommand.Execute(null), () => FolderSummary?.ValidateAgainCommand.CanExecute(null) == true),
             new(l => l["Palette_ExportFolderReport"], () => ExportFolderReportCommand.Execute(null), () => ExportFolderReportCommand.CanExecute(null)),
@@ -1551,6 +1568,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         FolderSummary?.Relocalize();
+        Compare.Relocalize();
         DcfForm?.Relocalize();
         StatusText = _status(_localizer);
         OnPropertyChanged(nameof(WindowTitle));
@@ -1559,6 +1577,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(ConvertText));
         OnPropertyChanged(nameof(DocumentsRailTooltip));
         OnPropertyChanged(nameof(FolderRailTooltip));
+        OnPropertyChanged(nameof(CompareRailTooltip));
     }
 
     partial void OnFolderSummaryChanged(FolderSummaryViewModel? value)

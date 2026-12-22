@@ -82,6 +82,7 @@ internal sealed class MainMenu
             Submenu("Menu_View",
                 Entry("Rail_Documents", viewModel.SwitchViewCommand, new KeyGesture(Key.D1, _command), ShellView.Documents),
                 Entry("Rail_Folder", viewModel.SwitchViewCommand, new KeyGesture(Key.D2, _command), ShellView.Folder),
+                Entry("Rail_Compare", viewModel.SwitchViewCommand, new KeyGesture(Key.D3, _command), ShellView.Compare),
                 new NativeMenuItemSeparator(),
                 Titled(_tree, "View_Tree"),
                 Titled(_table, "View_Table"),

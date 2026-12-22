@@ -298,6 +298,11 @@
                    Fill="{DynamicResource StudioErrorBrush}" IsHitTestVisible="False"
                    IsVisible="{Binding ShowFolderErrorMark}" />
         </Panel>
+        <Button Name="RailCompareButton" Classes="rail" Classes.active="{Binding IsShowingCompare}"
+                Command="{Binding SwitchViewCommand}" CommandParameter="{x:Static vm:ShellView.Compare}"
+                ToolTip.Tip="{Binding CompareRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Compare}">
+          <c:StrokeIcon Data="{StaticResource Icon.Compare}" />
+        </Button>
       </StackPanel>
     </Border>
 
@@ -427,6 +432,11 @@
     <views:FolderSummaryView Grid.Row="2" Grid.Column="1" Name="FolderPanel"
                              DataContext="{Binding FolderSummary}"
                              IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowFolderPage}" />
+
+    <!-- ═══ Comparison ════════════════════════════════════════════════════════════════════ -->
+    <views:CompareView Grid.Row="2" Grid.Column="1" Name="ComparePanel"
+                       DataContext="{Binding Compare}"
+                       IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsShowingCompare}" />
 
     <!-- ═══ Folder validation, nothing validated yet ═════════════════════════════════════ -->
     <Grid Grid.Row="2" Grid.Column="1" Name="FolderEmptyPanel" IsVisible="{Binding ShowFolderEmpty}">
