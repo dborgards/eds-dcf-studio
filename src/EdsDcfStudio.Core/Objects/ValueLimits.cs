@@ -68,18 +68,32 @@ public sealed class ValueLimits
     /// </summary>
     public bool Allows(string? value)
     {
-        Number? number = Read(value, _dataType, _nodeId);
-
-        // A formula whose result the data type cannot hold is certainly outside limits that it can.
-        if (number is null && _nodeId is { } id && value is not null && ValueNotation.IsInteger(_dataType)
-            && value.TrimStart().StartsWith(NodeIdMarker, StringComparison.OrdinalIgnoreCase)
-            && ValueNotation.ResolveNodeIdNumber(value.Trim(), null, id) is { } wide)
+        if (Read(value, _dataType, _nodeId) is { } number)
         {
-            number = new Number(wide, 0);
+            return IsWithin(number);
         }
 
-        return number is not { } n
-            || ((_low is not { } low || n.CompareTo(low) >= 0) && (_high is not { } high || n.CompareTo(high) <= 0));
+        // A formula whose result the data type cannot hold is outside the range, also at an end
+        // that has no limit: the range shown ends at the bound of the data type there.
+        return OverflowingFormula(value) is null;
+    }
+
+    private bool IsWithin(Number number)
+        => (_low is not { } low || number.CompareTo(low) >= 0)
+            && (_high is not { } high || number.CompareTo(high) <= 0);
+
+    // The result of a $NODEID formula that Read could not take because the data type cannot hold it.
+    private BigInteger? OverflowingFormula(string? value)
+    {
+        if (_nodeId is not { } id || value is null || !ValueNotation.IsInteger(_dataType))
+        {
+            return null;
+        }
+
+        string text = value.Trim();
+        return text.StartsWith(NodeIdMarker, StringComparison.OrdinalIgnoreCase)
+            ? ValueNotation.ResolveNodeIdNumber(text, null, id)
+            : null;
     }
 
     private static bool IsComparable(ushort type)
@@ -118,7 +132,7 @@ public sealed class ValueLimits
             return CanOpenValueConverter.Parse(text, type, nodeId) switch
             {
                 bool b => new Number(b ? 1 : 0, 0),
-                float f => new Number(null, f),
+                float f => new Number(null, f, Single: true),
                 double d => new Number(null, d),
                 ulong u => new Number(u, 0),
                 IConvertible c => new Number(c.ToInt64(CultureInfo.InvariantCulture), 0),
@@ -150,12 +164,14 @@ public sealed class ValueLimits
     }
 
     // An integer of any CANopen width, or a REAL value.
-    private readonly record struct Number(BigInteger? Integer, double Real) : IComparable<Number>
+    private readonly record struct Number(BigInteger? Integer, double Real, bool Single = false) : IComparable<Number>
     {
         public int CompareTo(Number other)
             => Integer is { } a && other.Integer is { } b ? a.CompareTo(b) : Real.CompareTo(other.Real);
 
         public override string ToString()
-            => Integer?.ToString(CultureInfo.InvariantCulture) ?? Real.ToString(CultureInfo.InvariantCulture);
+            => Integer?.ToString(CultureInfo.InvariantCulture)
+                // A REAL32 is shown as the float it is; widened to double it would grow digits nobody wrote.
+                ?? (Single ? ((float)Real).ToString(CultureInfo.InvariantCulture) : Real.ToString(CultureInfo.InvariantCulture));
     }
 }
