@@ -767,6 +767,37 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Create_stays_in_reach_and_leads_to_the_field_it_refuses()
+    {
+        (MainWindow window, _) = ShowWindow();
+        window.Height = 600;
+        window.FindControl<Button>("NewButton")!.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        NewDeviceView page = window.FindControl<NewDeviceView>("NewDevicePanel")!;
+        Button create = page.FindControl<Button>("CreateButton")!;
+        ScrollViewer scroller = page.FindControl<ScrollViewer>("FormScroller")!;
+        page.FindControl<ItemsControl>("BitRateList")!.ItemCount.Should().Be(8);
+        page.FindControl<TextBox>("TxPdosBox")!.Text.Should().Be("0");
+        scroller.ScrollToEnd();
+        Dispatcher.UIThread.RunJobs();
+        IsInSight(page.FindControl<TextBox>("VendorNameBox")!).Should().BeFalse("the form is longer than the window");
+
+        Point at = create.TranslatePoint(new Point(10, 10), window)!.Value;
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        page.IsVisible.Should().BeTrue();
+        IsInSight(page.FindControl<TextBlock>("VendorNameError")!).Should().BeTrue();
+
+        bool IsInSight(Control control)
+        {
+            double top = control.TranslatePoint(default, scroller)!.Value.Y;
+            return top >= 0 && top + control.Bounds.Height <= scroller.Bounds.Height;
+        }
+    }
+
+    [AvaloniaFact]
     public void New_leads_through_the_specification_page_to_an_unsaved_device()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();

@@ -1,5 +1,7 @@
+using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Core.Validation;
 
@@ -127,6 +129,72 @@ public sealed class NewDeviceTests : IDisposable
         reopened.ObjectDictionary.Objects.Keys.Should().BeEquivalentTo(created.ObjectDictionary.Objects.Keys);
         DeviceProfiles.GetDeviceProfile(reopened).Should().Be(DeviceProfiles.GetDeviceProfile(created));
         _service.Validate(reopened).Where(i => i.Severity == ValidationSeverity.Error).Should().BeEmpty();
+    }
+
+    [Theory]
+    [MemberData(nameof(TemplateIds))]
+    public async Task Identity_bit_rates_and_PDOs_reach_every_place_of_the_file(string id)
+    {
+        DeviceTemplate template = DeviceTemplates.All.Single(t => t.Id == id);
+        DeviceDocument created = _service.CreateFromTemplate(template, new NewDeviceOptions("Test Vendor", "Test Device", "TD-1")
+        {
+            VendorNumber = 0x000002E1,
+            ProductNumber = 4711,
+            RevisionNumber = 0x00010002,
+            BitRates = [125, 1000],
+            RxPdos = 6,
+            TxPdos = 5,
+        });
+
+        DeviceDocument saved = await _service.SaveAsync(created, Path.Join(_directory, "device.eds"), TestContext.Current.CancellationToken);
+        DeviceDocument reopened = await _service.OpenAsync(saved.FilePath!, TestContext.Current.CancellationToken);
+
+        reopened.DeviceInfo.VendorNumber.Should().Be(0x2E1);
+        reopened.DeviceInfo.ProductNumber.Should().Be(4711);
+        reopened.DeviceInfo.RevisionNumber.Should().Be(0x10002);
+        CanOpenObject identity = reopened.ObjectDictionary.Objects[0x1018];
+        new byte[] { 1, 2, 3 }.Select(s => identity.SubObjects[s].DefaultValue).Should().Equal("0x000002E1", "0x00001267", "0x00010002");
+        DcfFromEds.SupportedBitRates(reopened.DeviceInfo.SupportedBaudRates).Should().Equal(125, 1000);
+        reopened.DeviceInfo.NrOfRxPdo.Should().Be(6);
+        reopened.DeviceInfo.NrOfTxPdo.Should().Be(5);
+        IReadOnlyList<Pdo> pdos = PdoReader.Read(reopened);
+        pdos.Where(p => p.Direction == PdoDirection.Receive).Select(p => p.Number).Should().Equal(1, 2, 3, 4, 5, 6);
+        pdos.Where(p => p.Direction == PdoDirection.Transmit).Select(p => p.Number).Should().Equal(1, 2, 3, 4, 5);
+        reopened.ObjectDictionary.OptionalObjects.Should().BeInAscendingOrder();
+        _service.Validate(reopened).Should().BeEmpty();
+        _service.ValidateSource(reopened, reopened.SourceText!, SourceValidationOptions.All)
+            .Where(i => i.Severity == IniValidationSeverity.Error).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Added_PDOs_have_the_identifiers_of_the_predefined_connection_set_and_map_nothing()
+    {
+        DeviceDocument document = _service.CreateFromTemplate(
+            DeviceTemplates.Generic, new NewDeviceOptions("Test Vendor", string.Empty) { RxPdos = 5, TxPdos = 5 });
+
+        IReadOnlyList<Pdo> pdos = PdoReader.Read(document);
+
+        pdos.Select(p => p.CobId!.Raw).Should().Equal(
+            "$NODEID+0x200", "$NODEID+0x300", "$NODEID+0x400", "$NODEID+0x500", "0x80000000",
+            "$NODEID+0x180", "$NODEID+0x280", "$NODEID+0x380", "$NODEID+0x480", "0x80000000");
+        pdos.Where(p => p.CobId!.IsSwitchedOff).Select(p => p.Number).Should().Equal(5, 5);
+        pdos.Should().OnlyContain(p => p.State == PdoMappingState.Off && p.Entries.Count == 8);
+        pdos.Should().OnlyContain(p => PdoMapping.WhyFixed(document, p) == PdoMappingRefusal.None, "objects can be mapped into them");
+    }
+
+    [Theory]
+    [MemberData(nameof(TemplateIds))]
+    public void A_device_keeps_the_PDOs_and_bit_rates_of_its_template_unless_told_otherwise(string id)
+    {
+        DeviceTemplate template = DeviceTemplates.All.Single(t => t.Id == id);
+        DeviceTemplateDefaults defaults = template.ReadDefaults();
+
+        DeviceDocument document = _service.CreateFromTemplate(template, new NewDeviceOptions("Test Vendor", string.Empty) { RxPdos = 0, TxPdos = 0 });
+
+        document.DeviceInfo.NrOfRxPdo.Should().Be((ushort)defaults.RxPdos);
+        document.DeviceInfo.NrOfTxPdo.Should().Be((ushort)defaults.TxPdos);
+        PdoReader.Read(document).Should().HaveCount(defaults.RxPdos + defaults.TxPdos);
+        DcfFromEds.SupportedBitRates(document.DeviceInfo.SupportedBaudRates).Should().Equal(defaults.BitRates).And.NotBeEmpty();
     }
 
     [Fact]

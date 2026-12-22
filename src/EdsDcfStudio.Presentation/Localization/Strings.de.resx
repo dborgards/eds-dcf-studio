@@ -317,6 +317,39 @@
     <value>Bleibt das Feld leer, heißt das Produkt in der Datei „{0}“.</value>
     <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
   </data>
+  <data name="New_Identity" xml:space="preserve">
+    <value>Identität</value>
+  </data>
+  <data name="New_RevisionNumber" xml:space="preserve">
+    <value>Revisionsnummer</value>
+  </data>
+  <data name="New_IdentityHint" xml:space="preserve">
+    <value>Dezimal oder hexadezimal mit 0x. Die Nummern stehen auch in Objekt 0x1018; ein leeres Feld wird als 0 geschrieben.</value>
+  </data>
+  <data name="New_VendorHolder" xml:space="preserve">
+    <value>Registriert auf {0}</value>
+  </data>
+  <data name="New_VendorHolderDiffers" xml:space="preserve">
+    <value>Registriert auf {0}, nicht auf den eingegebenen Herstellernamen</value>
+  </data>
+  <data name="New_BitRatesRequired" xml:space="preserve">
+    <value>Mindestens eine Bitrate auswählen.</value>
+  </data>
+  <data name="New_Pdos" xml:space="preserve">
+    <value>Anzahl der PDOs</value>
+  </data>
+  <data name="New_RxPdos" xml:space="preserve">
+    <value>RPDOs (Empfang)</value>
+  </data>
+  <data name="New_TxPdos" xml:space="preserve">
+    <value>TPDOs (Senden)</value>
+  </data>
+  <data name="New_PdosHint" xml:space="preserve">
+    <value>Hinzugefügte PDOs haben noch keine gemappten Objekte. Ab dem fünften je Richtung sind sie zunächst abgeschaltet, weil CiA 301 dafür keine Standard-COB-ID vorsieht.</value>
+  </data>
+  <data name="New_PdoCountInvalid" xml:space="preserve">
+    <value>Eine ganze Zahl von {0} bis {1} eingeben.</value>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>Erstellen</value>
   </data>

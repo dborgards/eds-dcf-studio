@@ -317,6 +317,39 @@
     <value>空欄の場合、ファイル内の製品名は「{0}」になります。</value>
     <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
   </data>
+  <data name="New_Identity" xml:space="preserve">
+    <value>識別情報</value>
+  </data>
+  <data name="New_RevisionNumber" xml:space="preserve">
+    <value>リビジョン番号</value>
+  </data>
+  <data name="New_IdentityHint" xml:space="preserve">
+    <value>10 進数、または 0x で始まる 16 進数。番号はオブジェクト 0x1018 にも書き込まれ、空欄は 0 と書き込まれます。</value>
+  </data>
+  <data name="New_VendorHolder" xml:space="preserve">
+    <value>登録先: {0}</value>
+  </data>
+  <data name="New_VendorHolderDiffers" xml:space="preserve">
+    <value>登録先は {0} で、入力したベンダー名と異なります</value>
+  </data>
+  <data name="New_BitRatesRequired" xml:space="preserve">
+    <value>ビットレートを 1 つ以上選択してください。</value>
+  </data>
+  <data name="New_Pdos" xml:space="preserve">
+    <value>PDO の数</value>
+  </data>
+  <data name="New_RxPdos" xml:space="preserve">
+    <value>RPDO（受信）</value>
+  </data>
+  <data name="New_TxPdos" xml:space="preserve">
+    <value>TPDO（送信）</value>
+  </data>
+  <data name="New_PdosHint" xml:space="preserve">
+    <value>追加した PDO にはまだオブジェクトがマッピングされていません。各方向の 5 番目以降は、CiA 301 に既定の COB-ID がないため、無効の状態で始まります。</value>
+  </data>
+  <data name="New_PdoCountInvalid" xml:space="preserve">
+    <value>{0} から {1} までの整数を入力してください。</value>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>作成</value>
   </data>

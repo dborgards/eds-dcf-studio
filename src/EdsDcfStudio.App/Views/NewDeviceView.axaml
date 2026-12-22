@@ -5,64 +5,135 @@
              xmlns:c="using:EdsDcfStudio.App.Controls"
              x:Class="EdsDcfStudio.App.Views.NewDeviceView"
              x:DataType="vm:NewDeviceViewModel">
-  <ScrollViewer>
-    <StackPanel Margin="40,36" MaxWidth="900" HorizontalAlignment="Center" Spacing="22">
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer Name="FormScroller">
+      <StackPanel Name="FormContent" Margin="40,36" MaxWidth="900" HorizontalAlignment="Center" Spacing="22">
 
-      <StackPanel Spacing="6">
-        <TextBlock Classes="display" Text="{l:Tr New_Title}" />
-        <TextBlock Classes="muted" FontSize="14" TextWrapping="Wrap" Text="{l:Tr New_Text}" />
-      </StackPanel>
-
-      <!-- The device specification to start from -->
-      <StackPanel Spacing="10">
-        <TextBlock Classes="heading" Text="{l:Tr New_Template}" />
-        <ListBox Name="TemplateList" Classes="cards"
-                 ItemsSource="{Binding Templates}"
-                 SelectedItem="{Binding SelectedTemplate}">
-          <ListBox.ItemsPanel>
-            <ItemsPanelTemplate>
-              <WrapPanel />
-            </ItemsPanelTemplate>
-          </ListBox.ItemsPanel>
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:DeviceTemplateViewModel">
-              <StackPanel Width="172" MinHeight="112" Margin="16,14" Spacing="8">
-                <Border Classes="chip accent" HorizontalAlignment="Left">
-                  <TextBlock Classes="mono" Text="{Binding Specification}" />
-                </Border>
-                <TextBlock FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" />
-                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding Text}" />
-              </StackPanel>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-      </StackPanel>
-
-      <!-- Identity -->
-      <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto" RowSpacing="14" Width="640" HorizontalAlignment="Left">
         <StackPanel Spacing="6">
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <TextBlock Classes="label" Text="{l:Tr New_VendorName}" />
-            <TextBlock Name="VendorNameRequired" Classes="label" Text="{l:Tr New_Required}" />
-          </StackPanel>
-          <TextBox Name="VendorNameBox" Text="{Binding VendorName}" AutomationProperties.Name="{l:Tr New_VendorName}"
-                   AutomationProperties.IsRequiredForForm="True" />
-          <TextBlock Name="VendorNameError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
-                     Text="{Binding VendorNameError}" IsVisible="{Binding HasVendorNameError}" />
+          <TextBlock Classes="display" Text="{l:Tr New_Title}" />
+          <TextBlock Classes="muted" FontSize="14" TextWrapping="Wrap" Text="{l:Tr New_Text}" />
         </StackPanel>
-        <StackPanel Grid.Column="2" Spacing="6">
-          <TextBlock Classes="label" Text="{l:Tr New_ProductName}" />
-          <TextBox Name="ProductNameBox" Text="{Binding ProductName}" AutomationProperties.Name="{l:Tr New_ProductName}" />
-          <TextBlock Name="ProductNameHint" Classes="label" TextWrapping="Wrap" Text="{Binding ProductNameHint}" />
-        </StackPanel>
-        <StackPanel Grid.Row="1" Spacing="6">
-          <TextBlock Classes="label" Text="{l:Tr Device_OrderCode}" />
-          <TextBox Name="OrderCodeBox" Text="{Binding OrderCode}" AutomationProperties.Name="{l:Tr Device_OrderCode}" />
-        </StackPanel>
-      </Grid>
 
-      <StackPanel Orientation="Horizontal" Spacing="10">
-        <Button Name="CreateButton" Classes="accent command" IsDefault="True" Command="{Binding CreateCommand}">
+        <!-- The device specification to start from -->
+        <StackPanel Spacing="10">
+          <TextBlock Classes="heading" Text="{l:Tr New_Template}" />
+          <ListBox Name="TemplateList" Classes="cards"
+                   ItemsSource="{Binding Templates}"
+                   SelectedItem="{Binding SelectedTemplate}">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:DeviceTemplateViewModel">
+                <StackPanel Width="172" MinHeight="112" Margin="16,14" Spacing="8">
+                  <Border Classes="chip accent" HorizontalAlignment="Left">
+                    <TextBlock Classes="mono" Text="{Binding Specification}" />
+                  </Border>
+                  <TextBlock FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" />
+                  <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding Text}" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+
+        <!-- Identity -->
+        <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto" RowSpacing="14" Width="640" HorizontalAlignment="Left">
+          <StackPanel Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="label" Text="{l:Tr New_VendorName}" />
+              <TextBlock Name="VendorNameRequired" Classes="label" Text="{l:Tr New_Required}" />
+            </StackPanel>
+            <TextBox Name="VendorNameBox" Text="{Binding VendorName}" AutomationProperties.Name="{l:Tr New_VendorName}"
+                     AutomationProperties.IsRequiredForForm="True" />
+            <TextBlock Name="VendorNameError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                       Text="{Binding VendorNameError}" IsVisible="{Binding HasVendorNameError}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="6">
+            <TextBlock Classes="label" Text="{l:Tr New_ProductName}" />
+            <TextBox Name="ProductNameBox" Text="{Binding ProductName}" AutomationProperties.Name="{l:Tr New_ProductName}" />
+            <TextBlock Name="ProductNameHint" Classes="label" TextWrapping="Wrap" Text="{Binding ProductNameHint}" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Spacing="6">
+            <TextBlock Classes="label" Text="{l:Tr Device_OrderCode}" />
+            <TextBox Name="OrderCodeBox" Text="{Binding OrderCode}" AutomationProperties.Name="{l:Tr Device_OrderCode}" />
+          </StackPanel>
+        </Grid>
+
+        <!-- The numbers that identify the product on the bus -->
+        <StackPanel Spacing="10" Width="640" HorizontalAlignment="Left">
+          <TextBlock Classes="heading" Text="{l:Tr New_Identity}" />
+          <Grid ColumnDefinitions="*,16,*,16,*">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="label" Text="{l:Tr Device_VendorNumber}" />
+              <TextBox Name="VendorNumberBox" Classes="mono" Text="{Binding VendorNumberText}" AutomationProperties.Name="{l:Tr Device_VendorNumber}" />
+              <TextBlock Name="VendorNumberError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                         Text="{Binding VendorNumberError}" IsVisible="{Binding HasVendorNumberError}" />
+              <TextBlock Name="VendorHolder" Classes="label" TextWrapping="Wrap" Text="{Binding VendorHolder}"
+                         IsVisible="{Binding HasVendorHolder}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="6">
+              <TextBlock Classes="label" Text="{l:Tr Device_ProductNumber}" />
+              <TextBox Name="ProductNumberBox" Classes="mono" Text="{Binding ProductNumberText}" AutomationProperties.Name="{l:Tr Device_ProductNumber}" />
+              <TextBlock Name="ProductNumberError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                         Text="{Binding ProductNumberError}" IsVisible="{Binding HasProductNumberError}" />
+            </StackPanel>
+            <StackPanel Grid.Column="4" Spacing="6">
+              <TextBlock Classes="label" Text="{l:Tr New_RevisionNumber}" />
+              <TextBox Name="RevisionNumberBox" Classes="mono" Text="{Binding RevisionNumberText}" AutomationProperties.Name="{l:Tr New_RevisionNumber}" />
+              <TextBlock Name="RevisionNumberError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                         Text="{Binding RevisionNumberError}" IsVisible="{Binding HasRevisionNumberError}" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr New_IdentityHint}" />
+        </StackPanel>
+
+        <StackPanel Spacing="10" Width="640" HorizontalAlignment="Left">
+          <TextBlock Classes="heading" Text="{l:Tr Device_BaudRates}" />
+          <ItemsControl Name="BitRateList" ItemsSource="{Binding BitRates}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:BitRateChoice">
+                <ToggleButton Classes="option mono" Content="{Binding Label}" IsChecked="{Binding IsSelected}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Name="BitRatesError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                     Text="{Binding BitRatesError}" IsVisible="{Binding HasBitRatesError}" />
+        </StackPanel>
+
+        <StackPanel Spacing="10" Width="640" HorizontalAlignment="Left">
+          <TextBlock Classes="heading" Text="{l:Tr New_Pdos}" />
+          <Grid ColumnDefinitions="*,16,*">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="label" Text="{l:Tr New_RxPdos}" />
+              <TextBox Name="RxPdosBox" Classes="mono" Text="{Binding RxPdosText}" AutomationProperties.Name="{l:Tr New_RxPdos}" />
+              <TextBlock Name="RxPdosError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                         Text="{Binding RxPdosError}" IsVisible="{Binding HasRxPdosError}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="6">
+              <TextBlock Classes="label" Text="{l:Tr New_TxPdos}" />
+              <TextBox Name="TxPdosBox" Classes="mono" Text="{Binding TxPdosText}" AutomationProperties.Name="{l:Tr New_TxPdos}" />
+              <TextBlock Name="TxPdosError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                         Text="{Binding TxPdosError}" IsVisible="{Binding HasTxPdosError}" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr New_PdosHint}" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Always in reach: only the vendor name has to be filled in -->
+    <Border Grid.Row="1" BorderBrush="{DynamicResource StudioLineBrush}" BorderThickness="0,1,0,0" Padding="40,12">
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center"
+                  Width="{Binding #FormContent.Bounds.Width}">
+        <Button Name="CreateButton" Click="OnCreateClick" Classes="accent command" IsDefault="True" Command="{Binding CreateCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.New}" />
             <TextBlock Text="{l:Tr New_Create}" />
@@ -70,6 +141,6 @@
         </Button>
         <Button Classes="command" IsCancel="True" Command="{Binding CancelCommand}" Content="{l:Tr Common_Cancel}" />
       </StackPanel>
-    </StackPanel>
-  </ScrollViewer>
+    </Border>
+  </Grid>
 </UserControl>

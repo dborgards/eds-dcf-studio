@@ -1,9 +1,14 @@
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Vendors;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
 
 public sealed class NewDeviceTests : IDisposable
 {
+    // An entry of CiA's list with one holder.
+    private const uint HolderId = 0x2;
+
     private readonly string _directory = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
 
     public NewDeviceTests() => Directory.CreateDirectory(_directory);
@@ -141,6 +146,113 @@ public sealed class NewDeviceTests : IDisposable
 
         harness.Document.Document.DeviceInfo.OrderCode.Should().Be("PV-16-24");
         harness.Document.Issues.Should().NotContain(i => i.Message.Contains("OrderCode", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Numbers_bit_rates_and_PDOs_of_the_form_are_in_the_new_device()
+    {
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+        NewDeviceViewModel page = harness.Main.NewDevice;
+        page.VendorName = "Test Vendor";
+        page.VendorNumberText = "0xFFFFFFF0";
+        page.ProductNumberText = "4711";
+        page.RevisionNumberText = " 0x00010002 ";
+        page.BitRates.Where(r => r.BitRate is 125 or 250).ToList().ForEach(r => r.IsSelected = false);
+        page.RxPdosText = "2";
+        page.TxPdosText = "3";
+
+        page.CreateCommand.Execute(null);
+
+        DeviceInfo info = harness.Document.Document.DeviceInfo;
+        (info.VendorNumber, info.ProductNumber, info.RevisionNumber).Should().Be((0xFFFFFFF0, 4711u, 0x10002u));
+        info.SupportedBaudRates.BaudRate125.Should().BeFalse();
+        info.SupportedBaudRates.BaudRate500.Should().BeTrue();
+        (info.NrOfRxPdo, info.NrOfTxPdo).Should().Be(((ushort)2, (ushort)3));
+        harness.Document.Areas.SelectMany(a => a.Children).Cast<ObjectEntryViewModel>().Select(e => e.Address)
+            .Should().Contain(["0x1401", "0x1601", "0x1802", "0x1A02"]);
+        harness.Document.Issues.Where(i => i.IsError).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void The_form_takes_what_the_specification_has_and_keeps_what_the_user_chose()
+    {
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+        NewDeviceViewModel page = harness.Main.NewDevice;
+        Rates().Should().Equal(125, 250, 500, 1000);
+        (page.RxPdosText, page.TxPdosText).Should().Be(("0", "0"));
+
+        page.SelectedTemplate = page.Templates.Single(t => t.Specification == "CiA 402");
+        Rates().Should().Equal(250);
+        (page.RxPdosText, page.TxPdosText).Should().Be(("1", "1"));
+
+        page.TxPdosText = "4";
+        page.BitRates.Single(r => r.BitRate == 1000).IsSelected = true;
+        page.SelectedTemplate = page.Templates.Single(t => t.Specification == "CiA 408");
+        Rates().Should().Equal(250, 1000);
+        (page.RxPdosText, page.TxPdosText).Should().Be(("0", "4"), "only the number that was typed stays");
+
+        harness.Main.NewCommand.Execute(null);
+        Rates().Should().Equal(125, 250, 500, 1000);
+        (page.RxPdosText, page.TxPdosText).Should().Be(("0", "0"));
+
+        IEnumerable<ushort> Rates() => page.BitRates.Where(r => r.IsSelected).Select(r => r.BitRate);
+    }
+
+    [Fact]
+    public void What_cannot_be_written_is_refused_at_its_field()
+    {
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+        NewDeviceViewModel page = harness.Main.NewDevice;
+        page.SelectedTemplate = page.Templates.Single(t => t.Specification == "CiA 402");
+        page.VendorName = "Test Vendor";
+        page.VendorNumberText = "0x1FFFFFFFF";
+        page.ProductNumberText = "PV-16";
+        page.RevisionNumberText = "-1";
+        page.BitRates.ToList().ForEach(r => r.IsSelected = false);
+        page.RxPdosText = "0";
+        page.TxPdosText = "513";
+        page.HasVendorNumberError.Should().BeFalse("nothing is refused before Create was asked for");
+
+        page.CreateCommand.Execute(null);
+
+        harness.Main.Documents.Should().BeEmpty();
+        (page.HasVendorNumberError, page.HasProductNumberError, page.HasRevisionNumberError).Should().Be((true, true, true));
+        page.BitRatesError.Should().Be("Choose at least one bit rate.");
+        page.RxPdosError.Should().Be("Enter a whole number from 1 to 512.", "the specification comes with one RPDO");
+        page.TxPdosError.Should().Be("Enter a whole number from 1 to 512.");
+
+        page.VendorNumberText = page.ProductNumberText = page.RevisionNumberText = string.Empty;
+        page.BitRates[0].IsSelected = true;
+        page.RxPdosText = page.TxPdosText = "1";
+        page.CreateCommand.Execute(null);
+        harness.Main.Documents.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void The_vendor_number_names_its_holder_and_fills_in_an_empty_vendor_name()
+    {
+        VendorEntry holder = VendorDirectory.Bundled.Find(HolderId).Should().ContainSingle().Subject;
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+        NewDeviceViewModel page = harness.Main.NewDevice;
+
+        page.VendorNumberText = $"0x{HolderId:X}";
+        page.VendorName.Should().Be(holder.Company);
+        page.VendorHolder.Should().Be($"Registered to {holder.Company}");
+
+        page.VendorName = "Example Hydraulics";
+        page.VendorHolder.Should().Be($"Registered to {holder.Company}, not to the vendor name entered");
+        page.VendorNumberText = "0xFFFFFFF0";
+        page.HasVendorHolder.Should().BeFalse("nobody holds it");
+        page.VendorName.Should().Be("Example Hydraulics", "a name that was typed stays");
+
+        page.VendorName = string.Empty;
+        page.VendorNumberText = $"0x{HolderId:X}";
+        page.VendorNumberText = string.Empty;
+        page.VendorName.Should().BeEmpty("the name came from the number");
     }
 
     [Fact]

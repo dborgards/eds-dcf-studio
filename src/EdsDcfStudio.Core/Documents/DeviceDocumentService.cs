@@ -86,7 +86,9 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         StampModification(dataSheet.FileInfo);
         dataSheet.FileInfo.ModifiedBy = ToolName;
 
-        return DeviceDocument.ForNewDataSheet(fileName, dataSheet);
+        DeviceDocument document = DeviceDocument.ForNewDataSheet(fileName, dataSheet);
+        NewDeviceSetup.Apply(document, options);
+        return document;
     }
 
     /// <inheritdoc />

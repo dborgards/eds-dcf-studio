@@ -31,7 +31,8 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 - **Opens EDS, DCF, XDD and XDC** — by file dialog, drag and drop, or as a command-line argument.
 - **Creates a new device from a device specification** — a generic CiA 301 device, or a CiA 401
   I/O module, CiA 402 drive, CiA 404 measuring device, CiA 406 encoder or CiA 408 hydraulic valve
-  with the objects the profile requires — and saves it as EDS or XDD.
+  with the objects the profile requires, your identity numbers, bit rates and number of PDOs — and
+  saves it as EDS or XDD.
 - **Object dictionary at a glance** — grouped and colour-coded by CiA 301 area (communication
   profile, manufacturer-specific, device profile), with sub-objects, searchable by index and name.
 - **Object details** — object type, data type, access, default, limits, PDO mapping, and the

@@ -201,12 +201,16 @@ saving?").
 
 **New.** A page, not a dialog: selectable cards for the device specifications (the specification
 number as a chip, then what kind of device, then what the template contains), vendor and product
-name, order code, Create. Nothing is written to disk until the user saves; the document carries a "not saved"
+name, order code, the identity numbers, bit rates, number of PDOs, Create. Nothing is written to disk until the user saves; the document carries a "not saved"
 badge until then. The vendor name is required, because a file without it does not pass validation:
 the field says so, and Create with it empty creates nothing and puts a message below the field.
 The product name may stay empty; a hint below it says what the file then calls the product. The
 order code may stay empty too; the new document then carries the warning about the empty
-`OrderCode`. The page asks for nothing else, and no value is made up for the user.
+`OrderCode`. No value is made up for the user: identity numbers left empty are 0. A vendor number
+that CiA's list knows names its holder below the field and fills in a vendor name nobody has typed.
+Bit rates and PDO counts start with those of the chosen specification and follow it until the user
+changes them; there are never fewer PDOs than the specification comes with. Create and Cancel stay
+at the bottom while the form scrolls, and a refused Create scrolls to the first message.
 
 **Create DCF.** "Create DCF…" derives the configuration of one node from the EDS in front. It is
 in the macOS File menu, in the command palette and, for the windows without a menu bar, as a
