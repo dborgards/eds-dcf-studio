@@ -257,6 +257,7 @@ public sealed class UnsavedFindingsTests : IDisposable
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
         harness.Main.NewDevice.ProductName = "Valve";
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
 
         Type(Select(harness, 0x1000).NameField, new string('x', 300));

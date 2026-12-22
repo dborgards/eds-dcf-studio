@@ -290,6 +290,18 @@
   <data name="New_ProductName" xml:space="preserve">
     <value>Nom du produit</value>
   </data>
+  <data name="New_Required" xml:space="preserve">
+    <value>(obligatoire)</value>
+    <comment>Shown after the label of a field of the New page that must be filled in.</comment>
+  </data>
+  <data name="New_VendorNameRequired" xml:space="preserve">
+    <value>Saisissez le nom du fabricant. CiA 306 l’exige dans le fichier.</value>
+    <comment>Message below the vendor name field of the New page when Create is chosen with the field empty.</comment>
+  </data>
+  <data name="New_ProductNameHint" xml:space="preserve">
+    <value>Si le champ reste vide, le fichier nomme le produit « {0} ».</value>
+    <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>Créer</value>
   </data>

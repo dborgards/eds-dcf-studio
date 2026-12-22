@@ -44,6 +44,10 @@ public sealed partial class NewDeviceViewModel : ObservableObject
 {
     private readonly Action<DeviceTemplateViewModel, NewDeviceOptions> _create;
     private readonly Action _cancel;
+    private readonly ILocalizer _localizer;
+
+    // Whether Create was refused; from then on the message follows what is typed.
+    private bool _refused;
 
     /// <summary>Creates the form with the first device specification chosen.</summary>
     /// <param name="localizer">Translates the template names.</param>
@@ -55,6 +59,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(create);
         ArgumentNullException.ThrowIfNull(cancel);
 
+        _localizer = localizer;
         _create = create;
         _cancel = cancel;
 
@@ -74,14 +79,27 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     [ObservableProperty]
     public partial string VendorName { get; set; } = string.Empty;
 
+    /// <summary>Why <see cref="VendorName"/> was refused; empty otherwise.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasVendorNameError))]
+    public partial string VendorNameError { get; private set; } = string.Empty;
+
+    /// <summary><see langword="true"/> while <see cref="VendorNameError"/> has something to show.</summary>
+    public bool HasVendorNameError => VendorNameError.Length > 0;
+
     [ObservableProperty]
     public partial string ProductName { get; set; } = string.Empty;
+
+    /// <summary>What happens when <see cref="ProductName"/> is left empty.</summary>
+    public string ProductNameHint => _localizer.Format("New_ProductNameHint", NewDeviceOptions.DefaultProductName);
 
     /// <summary>Clears the form. The vendor name is kept: it rarely changes between devices.</summary>
     public void Reset()
     {
         SelectedTemplate = Templates[0];
         ProductName = string.Empty;
+        _refused = false;
+        ShowVendorNameError();
     }
 
     [RelayCommand]
@@ -89,14 +107,31 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     {
         // A list that is being rebuilt can clear the selection for a moment.
         DeviceTemplateViewModel template = SelectedTemplate ?? Templates[0];
+
+        // Without a vendor name the new file would not pass validation.
+        _refused = string.IsNullOrWhiteSpace(VendorName);
+        ShowVendorNameError();
+        if (_refused)
+        {
+            return;
+        }
+
         _create(template, new NewDeviceOptions(VendorName, ProductName));
     }
 
     [RelayCommand]
     private void Cancel() => _cancel();
 
+    partial void OnVendorNameChanged(string value) => ShowVendorNameError();
+
+    private void ShowVendorNameError()
+        => VendorNameError = _refused && string.IsNullOrWhiteSpace(VendorName) ? _localizer["New_VendorNameRequired"] : string.Empty;
+
     private void Relocalize(ILocalizer localizer)
     {
+        ShowVendorNameError();
+        OnPropertyChanged(nameof(ProductNameHint));
+
         foreach (DeviceTemplateViewModel template in Templates)
         {
             template.Relocalize(localizer);

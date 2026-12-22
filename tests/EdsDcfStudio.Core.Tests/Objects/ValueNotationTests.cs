@@ -1,4 +1,6 @@
+using System.Globalization;
 using EdsDcfNet;
+using EdsDcfNet.Utilities;
 using EdsDcfStudio.Core.Objects;
 
 namespace EdsDcfStudio.Core.Tests.Objects;
@@ -101,4 +103,47 @@ public sealed class ValueNotationTests
     [InlineData("-1000", null)]
     public void A_negative_number_shows_its_bit_pattern_only_when_the_type_can_hold_it(string raw, string? other)
         => ValueNotation.Describe(raw, Integer8, nodeId: null)!.Other.Should().Be(other);
+
+    [Theory]
+    [InlineData("0xFF", CanOpenDataType.Integer8, "-1")]
+    [InlineData("0xFD", CanOpenDataType.Integer8, "-3")]
+    [InlineData("0x80", CanOpenDataType.Integer8, "-128")]
+    [InlineData("0x7F", CanOpenDataType.Integer8, "127")]
+    [InlineData("0x00FF", CanOpenDataType.Integer8, "-1")]
+    [InlineData("0xFC18", CanOpenDataType.Integer16, "-1000")]
+    [InlineData("0xFF", CanOpenDataType.Integer16, "255")]
+    [InlineData("0xFFFFFF", CanOpenDataType.Integer24, "-1")]
+    [InlineData("0x800000", CanOpenDataType.Integer32, "8388608")]
+    [InlineData("0xFFFFFFFF", CanOpenDataType.Integer32, "-1")]
+    [InlineData("0xFFFFFFFFFF", CanOpenDataType.Integer40, "-1")]
+    [InlineData("0xFFFFFFFFFFFF", CanOpenDataType.Integer48, "-1")]
+    [InlineData("0xFFFFFFFFFFFFFF", CanOpenDataType.Integer56, "-1")]
+    [InlineData("0xFFFFFFFFFFFFFFFF", CanOpenDataType.Integer64, "-1")]
+    [InlineData("0xFF", CanOpenDataType.Unsigned8, "255")]
+    [InlineData("0377", CanOpenDataType.Integer8, "-1 · 0xFF")]
+    [InlineData("0200", CanOpenDataType.Integer8, "-128 · 0x80")]
+    [InlineData("0377", CanOpenDataType.Integer16, "255 · 0xFF")]
+    public void A_hexadecimal_or_octal_literal_of_a_signed_type_is_its_bit_pattern(string raw, ushort dataType, string other)
+    {
+        ValueNotation.Describe(raw, dataType, nodeId: null).Should().Be(new ValueNotation(raw, other));
+
+        // The number is the one EdsDcfNet reads.
+        Convert.ToString(CanOpenValueConverter.Parse(raw, dataType, null), CultureInfo.InvariantCulture)
+            .Should().Be(other.Split(' ')[0]);
+    }
+
+    [Theory]
+    [InlineData("0x100", CanOpenDataType.Integer8)]
+    [InlineData("0x1FF", CanOpenDataType.Integer8)]
+    [InlineData("0400", CanOpenDataType.Integer8)]
+    [InlineData("128", CanOpenDataType.Integer8)]
+    [InlineData("0x1000000", CanOpenDataType.Integer24)]
+    [InlineData("0x10000000000000000", CanOpenDataType.Integer64)]
+    public void A_number_too_wide_for_a_signed_type_has_no_other_notation_as_the_library_reads_none(string raw, ushort dataType)
+    {
+        ValueNotation.Describe(raw, dataType, nodeId: null)!.Other.Should().BeNull();
+
+        Action read = () => CanOpenValueConverter.Parse(raw, dataType, null);
+        read.Should().Throw<OverflowException>();
+    }
 }

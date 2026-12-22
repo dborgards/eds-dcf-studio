@@ -781,6 +781,14 @@ public sealed class MainWindowTests : IDisposable
         templates.ItemCount.Should().Be(4);
 
         templates.SelectedIndex = 3;
+        TextBlock refusal = page.FindControl<TextBlock>("VendorNameError")!;
+        refusal.IsEffectivelyVisible.Should().BeFalse();
+        page.FindControl<Button>("CreateButton")!.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        refusal.IsEffectivelyVisible.Should().BeTrue();
+        refusal.Text.Should().Be("Enter the vendor name. CiA 306 requires it in the file.");
+
+        page.FindControl<TextBox>("VendorNameBox")!.Text = "Example Hydraulics";
         page.FindControl<TextBox>("ProductNameBox")!.Text = "Valve PV-16";
         page.FindControl<Button>("CreateButton")!.Command!.Execute(null);
         Dispatcher.UIThread.RunJobs();
@@ -1174,6 +1182,7 @@ public sealed class MainWindowTests : IDisposable
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
         viewModel.NewCommand.Execute(null);
         viewModel.NewDevice.ProductName = "Valve";
+        viewModel.NewDevice.VendorName = "Test Vendor";
         viewModel.NewDevice.CreateCommand.Execute(null);
         viewModel.ActiveDocument!.ShowSource = true;
         Dispatcher.UIThread.RunJobs();

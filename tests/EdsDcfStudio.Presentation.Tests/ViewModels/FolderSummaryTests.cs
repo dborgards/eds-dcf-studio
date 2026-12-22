@@ -585,6 +585,30 @@ public sealed class FolderSummaryTests : IDisposable
     }
 
     [Fact]
+    public async Task A_link_to_a_file_of_the_folder_is_not_a_target()
+    {
+        string folder = MixedFolder();
+        string device = Path.Join(folder, "sample-device.eds");
+        byte[] before = File.ReadAllBytes(device);
+        string report = Path.Join(_root, "report.json");
+        try
+        {
+            File.CreateSymbolicLink(report, device);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Assert.Skip("This account cannot create symbolic links: " + ex.Message);
+        }
+
+        Harness harness = await ValidatedAsync(folder, reportTo: report);
+
+        await harness.Main.ExportFolderReportCommand.ExecuteAsync(null);
+
+        File.ReadAllBytes(device).Should().Equal(before);
+        harness.Main.StatusText.Should().Be("Report not written: report.json is one of the validated device descriptions. Choose another file.");
+    }
+
+    [Fact]
     public async Task The_exported_json_holds_the_totals_and_every_file_whatever_the_filter_shows()
     {
         string target = Path.Join(_root, "all.json");
