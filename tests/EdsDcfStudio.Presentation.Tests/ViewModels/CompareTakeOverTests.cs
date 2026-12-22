@@ -161,7 +161,9 @@ public sealed class CompareTakeOverTests : IDisposable
         await compare.Running;
 
         compare.Rows.Where(r => r.IsObject).Should().NotBeEmpty().And.OnlyContain(r => r.CanTakeToRight && !r.CanTakeToLeft);
-        compare.Rows.Where(r => !r.IsObject).Should().OnlyContain(r => !r.CanTakeToRight && !r.CanTakeToLeft);
+        compare.Rows.Where(r => !r.IsObject).Should().OnlyContain(r => !r.CanTakeToLeft);
+        compare.CanTakeSeveralToLeft.Should().BeFalse();
+        compare.CanTakeSeveralToRight.Should().BeTrue();
     }
 
     [Fact]
@@ -182,6 +184,99 @@ public sealed class CompareTakeOverTests : IDisposable
 
         compare.Rows.Should().HaveCount(count - 1);
         compare.SelectedRow!.Address.Should().Be(following.Address);
+    }
+
+    private static string Newer(string text)
+        => WithHeartbeat(text).Replace("ProductName=", "ProductName=New ", StringComparison.Ordinal);
+
+    [Fact]
+    public async Task A_section_is_taken_over_and_its_card_shows_it()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Copy("sample-device.eds", "old.eds"));
+        await harness.Main.OpenFileAsync(Copy("sample-device.eds", "new.eds", t => Newer(t).Replace("CreationDate=12-20-2026", "CreationDate=02-03-2020", StringComparison.Ordinal)));
+        harness.Main.SwitchViewCommand.Execute(ShellView.Compare);
+        CompareViewModel compare = harness.Main.Compare;
+        await compare.Running;
+        DocumentViewModel old = compare.Left!.Document!;
+        string before = old.Document.DeviceInfo.ProductName;
+
+        await compare.TakeToLeftCommand.ExecuteAsync(compare.Rows.Single(r => r.Name == "[DeviceInfo]"));
+
+        old.Document.DeviceInfo.ProductName.Should().Be("New " + before);
+        old.ProductNameField.Text.Should().Be("New " + before);
+        harness.Main.StatusText.Should().Be("[DeviceInfo] taken over into old.eds, not saved yet.");
+        harness.Main.UndoCommand.Execute(null);
+        await compare.Running;
+        old.ProductNameField.Text.Should().Be(before);
+
+        await compare.TakeToLeftCommand.ExecuteAsync(compare.Rows.Single(r => r.Name == "[FileInfo]"));
+
+        Created(old).Should().Contain("2/3/2020");
+        harness.Main.UndoCommand.Execute(null);
+        Created(old).Should().Contain("12/20/2026");
+
+        static string Created(DocumentViewModel document)
+            => string.Join(' ', document.Sections.Single(s => s.Id == "File").Rows.Select(r => r.Value));
+    }
+
+    [Fact]
+    public async Task All_that_shows_is_taken_over_in_one_step()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Copy("sample-device.eds", "old.eds"));
+        await harness.Main.OpenFileAsync(Copy("sample-device.eds", "new.eds", Newer));
+        DocumentViewModel changed = harness.Main.ActiveDocument!;
+        changed.GoTo(0x2000, null);
+        changed.Run(StructureAction.Remove);
+        changed.GoTo(0x1018, 1);
+        changed.Run(StructureAction.Remove);
+        harness.Main.SwitchViewCommand.Execute(ShellView.Compare);
+        CompareViewModel compare = harness.Main.Compare;
+        await compare.Running;
+        DocumentViewModel old = compare.Left!.Document!;
+        int count = compare.Rows.Count;
+        int objects = old.ObjectCount;
+        compare.TakeSeveralText.Should().Be($"All shown: {count}");
+
+        await compare.TakeSeveralToLeftCommand.ExecuteAsync(null);
+
+        compare.ShowSame.Should().BeTrue();
+        compare.CanTakeSeveral.Should().BeFalse();
+        old.ObjectCount.Should().Be(objects - 1);
+        old.GoTo(0x1018, 1).Should().BeFalse();
+        harness.Main.StatusText.Should().Be($"Differences taken over into old.eds: {count}. Not saved yet.");
+        harness.Main.UndoText.Should().Be($"Undo: Take {count} differences over from new.eds");
+
+        harness.Main.UndoCommand.Execute(null);
+        await compare.Running;
+
+        compare.Rows.Should().HaveCount(count);
+        compare.Left.IsModified.Should().BeFalse();
+        old.ObjectCount.Should().Be(objects);
+        old.GoTo(0x1018, 1).Should().BeTrue();
+        harness.Main.StatusText.Should().Be($"Differences taken back in old.eds: {count}.");
+    }
+
+    [Fact]
+    public async Task With_several_rows_chosen_only_these_are_taken_over()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("convert-device.eds"));
+        await harness.Main.OpenFileAsync(Copy("sample-device.eds", "new.eds"));
+        harness.Main.SwitchViewCommand.Execute(ShellView.Compare);
+        CompareViewModel compare = harness.Main.Compare;
+        await compare.Running;
+        int count = compare.Rows.Count;
+        ComparisonRowViewModel[] chosen = [.. compare.Rows.Where(r => r.IsRemoved && r.IsObject && r.Entry.SubIndex is null).Take(2)];
+        compare.SelectedRows = chosen;
+        compare.TakeSeveralText.Should().Be("Selected: 2");
+
+        await compare.TakeSeveralToRightCommand.ExecuteAsync(null);
+
+        compare.Rows.Should().HaveCount(count - 2);
+        compare.Rows.Select(r => r.Address).Should().NotContain(chosen.Select(r => r.Address));
+        compare.SelectedRows.Should().BeEmpty();
     }
 
     [Fact]

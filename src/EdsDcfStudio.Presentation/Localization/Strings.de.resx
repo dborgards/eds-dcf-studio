@@ -1423,4 +1423,32 @@
     <value>Ein Vergleich braucht zwei Dateien: {0}</value>
     <comment>{0} = the command-line option with its arguments.</comment>
   </data>
+  <data name="Compare_TakeAll" xml:space="preserve">
+    <value>Alle gezeigten: {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Compare_TakeSelected" xml:space="preserve">
+    <value>Ausgewählt: {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Edit_TakeOverSeveral" xml:space="preserve">
+    <value>{0} Unterschiede aus {1} übernehmen</value>
+    <comment>{0} = number of differences, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverSeveral" xml:space="preserve">
+    <value>In {1} übernommene Unterschiede: {0}. Noch nicht gespeichert.</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverPartly" xml:space="preserve">
+    <value>In {1} übernommene Unterschiede: {0}. Ausgelassen, weil sie in der Datei nicht erhalten blieben: {2}.</value>
+    <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
+  </data>
+  <data name="Status_TakenBackSeveral" xml:space="preserve">
+    <value>In {1} zurückgenommene Unterschiede: {0}.</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_NoneTakenOver" xml:space="preserve">
+    <value>Nichts in {0} übernommen: Die Änderungen blieben in der Datei nicht erhalten.</value>
+    <comment>{0} = file name.</comment>
+  </data>
 </root>

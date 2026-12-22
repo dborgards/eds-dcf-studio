@@ -29,7 +29,8 @@ internal static partial class ConversionComparison
             : XDocument.Parse(text).DescendantNodes().OfType<XComment>()
                 .Count(c => !c.Value.TrimStart().StartsWith(CommentIdentifier, StringComparison.Ordinal));
 
-    private static Dictionary<string, Dictionary<string, string>> ParseIni(string text)
+    /// <summary>The sections of an INI text and their entries, both by name without its case.</summary>
+    internal static Dictionary<string, Dictionary<string, string>> ParseIni(string text)
     {
         var sections = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
         Dictionary<string, string>? section = null;

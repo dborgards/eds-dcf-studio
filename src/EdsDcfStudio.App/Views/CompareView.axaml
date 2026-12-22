@@ -82,6 +82,19 @@
       <Button Name="ExportCompareButton" Classes="command quiet" Padding="8,3" Margin="0,0,0,6" FontSize="12"
               Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportCompareReportCommand}"
               Content="{l:Tr Action_ExportReport}" />
+      <StackPanel Name="TakeSeveralPanel" Orientation="Horizontal" Margin="12,0,0,6" IsVisible="{Binding CanTakeSeveral}">
+        <TextBlock Name="TakeSeveralLabel" Classes="label" Margin="0,0,4,0" VerticalAlignment="Center" Text="{Binding TakeSeveralText}" />
+        <Button Name="TakeSeveralLeftButton" Classes="tool" Padding="4" IsVisible="{Binding CanTakeSeveralToLeft}" Command="{Binding TakeSeveralToLeftCommand}"
+                ToolTip.Tip="{l:Tr Compare_TakeToLeft}" AutomationProperties.Name="{l:Tr Compare_TakeToLeft}"
+                AutomationProperties.HelpText="{Binding TakeSeveralText}">
+          <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.TakeLeft}" />
+        </Button>
+        <Button Name="TakeSeveralRightButton" Classes="tool" Padding="4" IsVisible="{Binding CanTakeSeveralToRight}" Command="{Binding TakeSeveralToRightCommand}"
+                ToolTip.Tip="{l:Tr Compare_TakeToRight}" AutomationProperties.Name="{l:Tr Compare_TakeToRight}"
+                AutomationProperties.HelpText="{Binding TakeSeveralText}">
+          <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.TakeRight}" />
+        </Button>
+      </StackPanel>
     </WrapPanel>
     <TextBlock Grid.Row="2" Name="NoteLabel" Classes="label" Margin="24,0,24,8" TextWrapping="Wrap"
                Text="{Binding NoteText}" IsVisible="{Binding HasNote}" />
@@ -100,7 +113,7 @@
       </Border>
       <Panel>
         <ListBox Name="CompareRows" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
-                 DoubleTapped="OnRowDoubleTapped" KeyDown="OnRowKeyDown">
+                 SelectionMode="Multiple" SelectionChanged="OnSelectionChanged" DoubleTapped="OnRowDoubleTapped" KeyDown="OnRowKeyDown">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:ComparisonRowViewModel">
               <!-- The list's items have 18 and 16 pixels of padding; the margin brings the columns in line with the header's 24. -->

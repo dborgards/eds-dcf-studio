@@ -467,6 +467,7 @@ public sealed partial class CompareViewModel : ObservableObject
         ComparisonEntry? chosen = SelectedRow?.Entry;
         Rows.ReplaceAll(Filter.Apply(_entries)
             .Select(entry => new ComparisonRowViewModel(entry, _localizer)));
+        SelectedRows = [];
         SelectedRow = chosen is null ? null : Rows.FirstOrDefault(r => (r.Entry.Index, r.Entry.SubIndex, r.Entry.Name) == (chosen.Index, chosen.SubIndex, chosen.Name));
         UpdateOffers();
         SummaryText = RenderSummary();
@@ -491,5 +492,6 @@ public sealed partial class CompareViewModel : ObservableObject
         ErrorText = _error?.Invoke(_localizer) ?? string.Empty;
         NoteText = RenderNotes();
         SummaryText = RenderSummary();
+        TakeSeveralText = RenderTakeSeveral();
     }
 }

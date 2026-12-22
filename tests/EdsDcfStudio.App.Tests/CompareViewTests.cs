@@ -125,4 +125,35 @@ public sealed class CompareViewTests : IDisposable
         window.FindControl<Button>("UndoButton")!.IsVisible.Should().BeTrue();
         window.Close();
     }
+
+    [AvaloniaFact]
+    public async Task Several_chosen_rows_are_taken_over_together_with_the_keyboard()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = await ShowTwoDocumentsAsync();
+        foreach (ushort index in new ushort[] { 0x1000, 0x1017, 0x2000 })
+        {
+            viewModel.ActiveDocument!.GoTo(index, null);
+            viewModel.ActiveDocument.Run(StructureAction.Remove);
+        }
+
+        viewModel.SwitchViewCommand.Execute(ShellView.Compare);
+        await viewModel.Compare.Running;
+        Dispatcher.UIThread.RunJobs();
+        ListBox rows = View(window).FindControl<ListBox>("CompareRows")!;
+        TextBlock label = View(window).FindControl<TextBlock>("TakeSeveralLabel")!;
+        label.Text.Should().Be($"All shown: {viewModel.Compare.Rows.Count}");
+        rows.SelectedItem = viewModel.Compare.Rows.Single(r => r.Address == "0x2000");
+        rows.SelectedItems!.Add(viewModel.Compare.Rows.Single(r => r.Address == "0x1000"));
+        label.Text.Should().Be("Selected: 2");
+        viewModel.Compare.SelectedRows.Select(r => r.Address).Should().Equal("0x1000", "0x2000");
+        rows.ContainerFromItem(viewModel.Compare.SelectedRows[0])!.Focus();
+
+        window.KeyPress(Key.Right, RawInputModifiers.Alt, PhysicalKey.ArrowRight, null);
+        await viewModel.Compare.Running;
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.Compare.Rows.Where(r => r.IsObject).Select(r => r.Address).Should().Equal("0x1017");
+        rows.ContainerFromItem(viewModel.Compare.SelectedRow!)!.IsKeyboardFocusWithin.Should().BeTrue();
+        window.Close();
+    }
 }

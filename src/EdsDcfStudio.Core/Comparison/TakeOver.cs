@@ -8,8 +8,8 @@ namespace EdsDcfStudio.Core.Comparison;
 
 /// <summary>
 /// Makes one difference of a comparison go away by bringing one document into line with the other
-/// (docs/decisions/0024-differences-taken-over-and-checked.md): an object or sub-object is added,
-/// removed, or given the attributes that differ.
+/// (docs/decisions/0024-differences-taken-over-and-checked.md): an object, a sub-object or another
+/// section is added, removed, or given the attributes that differ.
 /// </summary>
 public static class TakeOver
 {
@@ -24,43 +24,141 @@ public static class TakeOver
     public static bool IsOffered(ComparisonEntry entry, DeviceDescriptionFormat source, DeviceDescriptionFormat target)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        return entry.Index is not null
-            && (entry.Kind != DifferenceKind.Changed || entry.Attributes.Any(a => HasPlace(a, source, target)));
+        return entry.Index is null
+            ? SectionTakeOver.IsOffered(entry, target)
+            : entry.Kind != DifferenceKind.Changed || entry.Attributes.Any(a => HasPlace(a, source, target));
     }
 
     /// <summary>
     /// The change of <paramref name="target"/> that makes it say what <paramref name="source"/>
-    /// says about <paramref name="entry"/>. The change is tried and taken back again: it is
-    /// returned only when the text a save would write, read again, says the same.
+    /// says about <paramref name="entries"/>. The change is tried and taken back again: it has only
+    /// what the text a save would write, read again, says the same about.
     /// </summary>
     /// <param name="target">The document to change; it is as it was when this returns.</param>
     /// <param name="source">The other document; it is not changed.</param>
-    /// <param name="entry">The difference. Of a changed entry only the attributes it lists are taken over.</param>
+    /// <param name="entries">The differences. Of a changed entry only the attributes it lists are taken over.</param>
     /// <param name="render">The text a save of <paramref name="target"/> would write now (<see cref="IDeviceDocumentService.GetPendingText"/>).</param>
-    /// <returns><see langword="null"/> when the difference cannot be taken over, or is not there any more.</returns>
     /// <exception cref="DeviceDocumentException">The source cannot be brought into the target's format.</exception>
-    public static StructureChange? Prepare(
-        DeviceDocument target, DeviceDocument source, ComparisonEntry entry, Func<DeviceDocument, PendingText> render)
+    public static TakeOverChange Prepare(
+        DeviceDocument target, DeviceDocument source, IReadOnlyList<ComparisonEntry> entries, Func<DeviceDocument, PendingText> render)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(render);
-        if (entry.Index is not { } index || !IsOffered(entry, source.Format, target.Format))
-        {
-            return null;
-        }
 
+        ComparisonEntry[] offered = [.. entries.Where(e => IsOffered(e, source.Format, target.Format))];
         if (source.Format.IsIni() != target.Format.IsIni())
         {
             source = DocumentComparison.Convert(source);
         }
 
+        HashSet<Statement> lostBefore = LostBySaving(target, render) ?? [];
+        IReadOnlyList<ComparisonEntry> kept = Keepable(target, source, offered, lostBefore, render);
+        List<(Action Apply, Action Revert)> steps = Make(target, source, kept, out IReadOnlyList<ComparisonEntry> taken);
+        TakeOverChange change = new(steps, taken, [.. entries.Except(taken)]);
+        change.Revert();
+        return change;
+    }
+
+    // Those of the entries that a save would keep when they are taken over together.
+    private static IReadOnlyList<ComparisonEntry> Keepable(
+        DeviceDocument target, DeviceDocument source, IReadOnlyList<ComparisonEntry> entries, HashSet<Statement> lostBefore, Func<DeviceDocument, PendingText> render)
+    {
+        while (true)
+        {
+            List<(Action Apply, Action Revert)> steps = Make(target, source, entries, out IReadOnlyList<ComparisonEntry> taken);
+            HashSet<Statement>? lost;
+            try
+            {
+                lost = steps.Count == 0 ? [] : LostBySaving(target, render);
+            }
+            finally
+            {
+                new TakeOverChange(steps, taken, []).Revert();
+            }
+
+            // A value that a save already lost before the change is not held against it.
+            lost?.ExceptWith(lostBefore);
+            if (lost is { Count: 0 })
+            {
+                return taken;
+            }
+
+            ComparisonEntry[] rest = lost is null ? [.. taken] : [.. taken.Where(e => !lost.Any(l => l.IsAbout(e)))];
+            if (rest.Length < taken.Count)
+            {
+                entries = rest;
+                continue;
+            }
+
+            // Nothing says which of them it is.
+            if (taken.Count <= 1)
+            {
+                return [];
+            }
+
+            int half = taken.Count / 2;
+            ComparisonEntry[] found =
+            [
+                .. Keepable(target, source, [.. taken.Take(half)], lostBefore, render),
+                .. Keepable(target, source, [.. taken.Skip(half)], lostBefore, render),
+            ];
+            if (found.Length == taken.Count)
+            {
+                return []; // Each on its own is kept, together they are not.
+            }
+
+            entries = found;
+        }
+    }
+
+    // Makes the changes one after the other, because each one starts from what the one before left.
+    private static List<(Action Apply, Action Revert)> Make(
+        DeviceDocument target, DeviceDocument source, IReadOnlyList<ComparisonEntry> entries, out IReadOnlyList<ComparisonEntry> taken)
+    {
+        List<(Action Apply, Action Revert)> steps = [];
+        List<ComparisonEntry> made = [];
+        foreach (ComparisonEntry entry in entries)
+        {
+            if (Step(target, source, entry) is { } step)
+            {
+                step.Apply();
+                steps.Add(step);
+                made.Add(entry);
+            }
+            else if (entry.Index is { } index && made.Exists(e => e.Index == index && e.SubIndex is null) && !Differs(target, source, entry))
+            {
+                made.Add(entry); // It came with the object.
+            }
+        }
+
+        taken = made;
+        return steps;
+    }
+
+    private static (Action Apply, Action Revert)? Step(DeviceDocument target, DeviceDocument source, ComparisonEntry entry)
+    {
+        if (entry.Index is not { } index)
+        {
+            try
+            {
+                return SectionTakeOver.Prepare(target, source, entry);
+            }
+            catch (DeviceDocumentException)
+            {
+                return null; // What was taken over before it cannot be written.
+            }
+        }
+
         StructureChange? change = entry.SubIndex is { } subIndex
             ? ForSubObject(target, source, entry, index, subIndex)
             : ForObject(target, source, entry, index);
-        return change is not null && ChangesSomething(target, source, change, index) && IsKept(target, change, index, render) ? change : null;
+        return change is not null && ChangesSomething(target, source, change, index) ? (change.Apply, change.Revert) : null;
     }
+
+    private static bool Differs(DeviceDocument target, DeviceDocument source, ComparisonEntry entry)
+        => ObjectComparison.CompareObject(target, source, !target.Format.IsIni(), entry.Index!.Value).Any(e => e.SubIndex == entry.SubIndex);
 
     // What a node is configured with has no place in the description of the device type.
     private static bool HasPlace(AttributeDifference attribute, DeviceDescriptionFormat source, DeviceDescriptionFormat target)
@@ -434,50 +532,22 @@ public static class TakeOver
     // data type. Taking it over once more would be an edit that changes nothing.
     private static bool ChangesSomething(DeviceDocument target, DeviceDocument source, StructureChange change, ushort index)
     {
-        HashSet<(byte?, string, string)> before = Places(Differences());
+        HashSet<Statement> before = Differences();
         change.Apply();
         try
         {
-            return !Places(Differences()).SetEquals(before);
+            return !Differences().SetEquals(before);
         }
         finally
         {
             change.Revert();
         }
 
-        IEnumerable<ComparisonEntry> Differences()
-            => ObjectComparison.Compare(target, source, !target.Format.IsIni()).Where(e => e.Index == index);
+        HashSet<Statement> Differences() => Statements(ObjectComparison.CompareObject(target, source, !target.Format.IsIni(), index));
     }
 
-    // Tries the change: what a save would write has to say about the object what the model says.
-    // A value that a save already lost before the change is not held against it.
-    private static bool IsKept(DeviceDocument target, StructureChange change, ushort index, Func<DeviceDocument, PendingText> render)
-    {
-        IReadOnlyList<ComparisonEntry>? lost;
-        change.Apply();
-        try
-        {
-            lost = LostBySaving(target, index, render);
-        }
-        finally
-        {
-            change.Revert();
-        }
-
-        if (lost is not { Count: > 0 })
-        {
-            return lost is not null;
-        }
-
-        return Places(lost).IsSubsetOf(Places(LostBySaving(target, index, render) ?? []));
-    }
-
-    // Where the left document differs, and what it says there.
-    private static HashSet<(byte? SubIndex, string Name, string Value)> Places(IEnumerable<ComparisonEntry> entries)
-        => [.. entries.SelectMany(e => e.Attributes.Select(a => (e.SubIndex, a.Name, a.Left)).DefaultIfEmpty((e.SubIndex, $"({e.Kind})", string.Empty)))];
-
-    // The differences at the index between the model and what a save would write; null when nothing can be written or read.
-    private static IReadOnlyList<ComparisonEntry>? LostBySaving(DeviceDocument document, ushort index, Func<DeviceDocument, PendingText> render)
+    // What the model says and the text a save would write does not; null when nothing can be written or read.
+    private static HashSet<Statement>? LostBySaving(DeviceDocument document, Func<DeviceDocument, PendingText> render)
     {
         if (render(document) is not { Text: { } text, Error: null })
         {
@@ -486,12 +556,27 @@ public static class TakeOver
 
         try
         {
-            DeviceDocument written = FormatConversion.Read(text, document.FileName, document.Format);
-            return [.. ObjectComparison.Compare(document, written, !document.Format.IsIni()).Where(e => e.Index == index)];
+            return Statements(DocumentComparison.Compare(document, FormatConversion.Read(text, document.FileName, document.Format)));
         }
-        catch (Exception ex) when (ex is ModelValidationException or EdsParseException or XmlException or FormatException)
+        catch (Exception ex) when (ex is DeviceDocumentException or ModelValidationException or EdsParseException or XmlException or FormatException)
         {
             return null;
         }
+    }
+
+    private static HashSet<Statement> Statements(IEnumerable<ComparisonEntry> entries)
+        =>
+        [
+            .. entries.SelectMany(e => e.Attributes
+                .Select(a => (a.Name, a.Left))
+                .DefaultIfEmpty(($"({e.Kind})", string.Empty))
+                .Select(a => new Statement(e.Index, e.SubIndex, e.Index is null ? e.Name : string.Empty, a.Item1, a.Item2))),
+        ];
+
+    // What the left document says in one place.
+    private readonly record struct Statement(ushort? Index, byte? SubIndex, string Section, string Attribute, string Value)
+    {
+        public bool IsAbout(ComparisonEntry entry)
+            => Index is null ? entry.Index is null && Section.Equals(entry.Name, StringComparison.OrdinalIgnoreCase) : entry.Index == Index;
     }
 }

@@ -14,8 +14,8 @@ public sealed class TakeOverTests
 
     private Task<DeviceDocument> OpenAsync(string file) => _service.OpenAsync(TestFiles.PathOf(file), Token);
 
-    private StructureChange? Prepare(DeviceDocument target, DeviceDocument source, ComparisonEntry entry)
-        => TakeOver.Prepare(target, source, entry, _service.GetPendingText);
+    private TakeOverChange? Prepare(DeviceDocument target, DeviceDocument source, ComparisonEntry entry)
+        => TakeOver.Prepare(target, source, [entry], _service.GetPendingText) is { Taken.Count: > 0 } change ? change : null;
 
     private static ComparisonEntry Entry(DeviceDocument left, DeviceDocument right, ushort index, byte? subIndex = null)
         => DocumentComparison.Compare(left, right).Single(e => e.Index == index && e.SubIndex == subIndex);
@@ -48,12 +48,12 @@ public sealed class TakeOverTests
         DeviceDocument source = await OpenAsync(sourceFile);
         string original = _service.GetPendingText(target).Text!;
         string untouched = FormatConversion.WriteCanonical(source);
-        Stack<StructureChange> made = [];
+        Stack<TakeOverChange> made = [];
 
         foreach (ComparisonEntry entry in DocumentComparison.Compare(target, source).Where(e => TakeOver.IsOffered(e, source.Format, target.Format)))
         {
             string before = FormatConversion.WriteCanonical(target);
-            StructureChange? change = Prepare(target, source, entry);
+            TakeOverChange? change = Prepare(target, source, entry);
             FormatConversion.WriteCanonical(target).Should().Be(before, "preparing changes nothing");
             if (change is null)
             {
@@ -64,14 +64,14 @@ public sealed class TakeOverTests
             change.Apply();
             made.Push(change);
             DocumentComparison.Compare(target, source)
-                .Where(e => e.Index == entry.Index && e.SubIndex == entry.SubIndex)
+                .Where(e => e.Index == entry.Index && e.SubIndex == entry.SubIndex && (entry.Index is not null || e.Name == entry.Name))
                 .SelectMany(e => e.Attributes.Select(a => a.Name).DefaultIfEmpty("all"))
-                .Should().BeSubsetOf(target.Format.IsConfiguration() ? [] : ["ParameterValue"], entry.Address);
+                .Should().BeSubsetOf(entry.Index is null ? ["FileName"] : target.Format.IsConfiguration() ? [] : ["ParameterValue"], entry.Address + entry.Name);
         }
 
         made.Should().NotBeEmpty();
         _service.GetPendingText(target).Error.Should().BeNull();
-        while (made.TryPop(out StructureChange? change))
+        while (made.TryPop(out TakeOverChange? change))
         {
             change.Revert();
         }
@@ -79,6 +79,80 @@ public sealed class TakeOverTests
         _service.GetPendingText(target).Text.Should().Be(original);
         FormatConversion.WriteCanonical(source).Should().Be(untouched);
     }
+
+    // All of it in one step: the same as one after the other, whatever a save would not keep left out.
+    [Theory]
+    [MemberData(nameof(Pairs))]
+    public async Task Everything_at_once_leaves_only_what_was_refused(string targetFile, string sourceFile)
+    {
+        DeviceDocument target = await OpenAsync(targetFile);
+        DeviceDocument source = await OpenAsync(sourceFile);
+        string original = _service.GetPendingText(target).Text!;
+        string model = FormatConversion.WriteCanonical(target);
+        IReadOnlyList<ComparisonEntry> all = DocumentComparison.Compare(target, source);
+
+        TakeOverChange change = TakeOver.Prepare(target, source, all, _service.GetPendingText);
+
+        FormatConversion.WriteCanonical(target).Should().Be(model, "preparing changes nothing");
+        change.Taken.Concat(change.Refused).Should().BeEquivalentTo(all);
+        change.Refused.Should().OnlyContain(e => !TakeOver.IsOffered(e, source.Format, target.Format));
+        change.Apply();
+        _service.GetPendingText(target).Error.Should().BeNull();
+        DocumentComparison.Compare(target, source).Where(e => TakeOver.IsOffered(e, source.Format, target.Format)).Should().BeEmpty();
+        change.Revert();
+        _service.GetPendingText(target).Text.Should().Be(original);
+        FormatConversion.WriteCanonical(target).Should().Be(model);
+    }
+
+    [Fact]
+    public async Task One_difference_that_a_save_would_lose_does_not_keep_the_others_back()
+    {
+        DeviceDocument target = await OpenAsync("sample-device.eds");
+        DeviceDocument source = await OpenAsync("sample-device.eds");
+        source.ObjectDictionary.Objects[0x1018].DefaultValue = "2"; // Not written for a RECORD.
+        source.ObjectDictionary.Objects[0x1017].DefaultValue = "777";
+        source.DeviceInfo.ProductName = "Another product";
+
+        TakeOverChange change = TakeOver.Prepare(target, source, DocumentComparison.Compare(target, source), _service.GetPendingText);
+
+        change.Refused.Select(e => e.Address).Should().Equal("0x1018");
+        change.Taken.Select(e => e.Name).Should().Contain("[DeviceInfo]").And.HaveCount(2);
+        change.Indexes.Should().BeEquivalentTo([(ushort)0x1017]);
+        change.ChangesSections.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Of_a_section_only_the_listed_keys_are_taken_and_the_file_keeps_its_name_and_its_lines()
+    {
+        DeviceDocument target = await OpenAsync("sample-device.eds");
+        DeviceDocument source = await OpenAsync("sample-device.eds");
+        source.FileInfo.FileName = "other.eds";
+        source.FileInfo.Description = "Another description";
+        source.FileInfo.CreatedBy = "Somebody";
+        ComparisonEntry entry = DocumentComparison.Compare(target, source).Single();
+        entry = entry with { Attributes = [.. entry.Attributes.Where(a => a.Name != "CreatedBy")] };
+        string[] before = target.SourceText!.ReplaceLineEndings("\n").Split('\n');
+        (string name, string author) = (target.FileInfo.FileName, target.FileInfo.CreatedBy);
+
+        Prepare(target, source, entry)!.Apply();
+
+        target.FileInfo.Description.Should().Be("Another description");
+        (target.FileInfo.FileName, target.FileInfo.CreatedBy).Should().Be((name, author));
+        _service.GetPendingText(target).Text!.ReplaceLineEndings("\n").Split('\n').Except(before)
+            .Should().Equal("Description=Another description");
+        TakeOver.IsOffered(entry with { Attributes = [.. entry.Attributes.Where(a => a.Name == "FileName")] }, source.Format, target.Format).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("[DeviceComissioning]")]
+    [InlineData("[SupportedModules]")]
+    [InlineData("[M1ModuleInfo]")]
+    [InlineData("[Tool1]")]
+    public void What_says_which_node_it_is_and_what_spans_sections_is_not_offered(string section)
+        => TakeOver.IsOffered(
+            new ComparisonEntry(DifferenceKind.Changed, null, null, section, DifferenceCategory.Value, [new AttributeDifference("Name", "a", "b", DifferenceCategory.Value)]),
+            DeviceDescriptionFormat.Dcf,
+            DeviceDescriptionFormat.Dcf).Should().BeFalse();
 
     [Fact]
     public async Task A_configuration_gets_the_value_of_its_node_and_a_device_type_gets_none()
@@ -133,7 +207,7 @@ public sealed class TakeOverTests
         DeviceDocument source = FormatConversion.Read(other, target.FileName, target.Format);
         CanOpenObject original = target.ObjectDictionary.Objects[0x1003];
 
-        StructureChange change = Prepare(target, source, Entry(target, source, 0x1003))!;
+        TakeOverChange change = Prepare(target, source, Entry(target, source, 0x1003))!;
         change.Apply();
 
         DocumentComparison.Compare(target, source).Should().BeEmpty();

@@ -1423,4 +1423,32 @@
     <value>Una comparación necesita dos archivos: {0}</value>
     <comment>{0} = the command-line option with its arguments.</comment>
   </data>
+  <data name="Compare_TakeAll" xml:space="preserve">
+    <value>Todas las mostradas: {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Compare_TakeSelected" xml:space="preserve">
+    <value>Seleccionadas: {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Edit_TakeOverSeveral" xml:space="preserve">
+    <value>Aplicar {0} diferencias de {1}</value>
+    <comment>{0} = number of differences, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverSeveral" xml:space="preserve">
+    <value>Diferencias aplicadas a {1}: {0}. Aún sin guardar.</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverPartly" xml:space="preserve">
+    <value>Diferencias aplicadas a {1}: {0}. Omitidas porque el archivo no las conservaría: {2}.</value>
+    <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
+  </data>
+  <data name="Status_TakenBackSeveral" xml:space="preserve">
+    <value>Diferencias deshechas en {1}: {0}.</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_NoneTakenOver" xml:space="preserve">
+    <value>No se ha aplicado nada a {0}: el archivo no conservaría los cambios.</value>
+    <comment>{0} = file name.</comment>
+  </data>
 </root>

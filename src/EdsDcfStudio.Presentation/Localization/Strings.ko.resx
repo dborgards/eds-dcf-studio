@@ -1423,4 +1423,32 @@
     <value>비교하려면 파일 두 개가 필요합니다: {0}</value>
     <comment>{0} = the command-line option with its arguments.</comment>
   </data>
+  <data name="Compare_TakeAll" xml:space="preserve">
+    <value>표시된 항목 모두: {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Compare_TakeSelected" xml:space="preserve">
+    <value>선택됨: {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Edit_TakeOverSeveral" xml:space="preserve">
+    <value>{1}의 차이 {0}개 반영</value>
+    <comment>{0} = number of differences, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverSeveral" xml:space="preserve">
+    <value>{1}에 반영한 차이: {0}개. 아직 저장되지 않았습니다.</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverPartly" xml:space="preserve">
+    <value>{1}에 반영한 차이: {0}개. 파일에 유지되지 않아 제외: {2}개.</value>
+    <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
+  </data>
+  <data name="Status_TakenBackSeveral" xml:space="preserve">
+    <value>{1}에서 되돌린 차이: {0}개.</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_NoneTakenOver" xml:space="preserve">
+    <value>{0}에 아무것도 반영하지 않았습니다: 파일에 변경 내용이 유지되지 않습니다.</value>
+    <comment>{0} = file name.</comment>
+  </data>
 </root>

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
 
@@ -381,21 +382,35 @@ public sealed partial class DocumentViewModel
         }
     }
 
-    /// <summary>
-    /// Makes a change that was prepared by the comparison: what <paramref name="from"/> says about
-    /// the entry at <paramref name="address"/> is taken over.
-    /// </summary>
+    /// <summary>Makes a change that was prepared by the comparison: what <paramref name="from"/> says is taken over.</summary>
     /// <returns>The change as the history has it.</returns>
-    internal EditCommand TakeOver(StructureChange change, EntryAddress address, string from)
+    internal EditCommand TakeOver(TakeOverChange change, string from)
     {
-        string entry = address.SubIndex is { } sub
-            ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{ObjectDescriptions.Index(address.Index)}:{sub:X2}")
-            : ObjectDescriptions.Index(address.Index);
+        int count = change.Taken.Count;
+        int left = change.Refused.Count;
+        ComparisonEntry first = change.Taken[0];
+        string what = first.Index is null ? first.Name : first.Address;
 
         // An entry that is removed leaves the selection to its object, or to nothing.
-        Execute(change, l => l.Format("Edit_TakeOver", entry, from), address, Address(SelectedEntry), kind => kind == EditKind.Undo
-            ? l => l.Format("Status_TakenBack", entry, Title)
-            : l => l.Format("Status_TakenOver", entry, Title));
+        EntryAddress? before = Address(SelectedEntry);
+        EntryAddress? after = count == 1 && first.Index is { } index ? new EntryAddress(index, first.SubIndex) : before;
+
+        History.Execute(new EditCommand(
+            l => count == 1 ? l.Format("Edit_TakeOver", what, from) : l.Format("Edit_TakeOverSeveral", count, from),
+            change.Apply,
+            change.Revert)
+        {
+            Structure = change.Indexes.Count > 0 ? new StructureSelection(change.Indexes.First(), after, before) { Others = change.Indexes } : null,
+            RebuildsSections = change.ChangesSections,
+            Report = kind => kind switch
+            {
+                EditKind.Undo when count == 1 => l => l.Format("Status_TakenBack", what, Title),
+                EditKind.Undo => l => l.Format("Status_TakenBackSeveral", count, Title),
+                EditKind.Do when left > 0 => l => l.Format("Status_TakenOverPartly", count, Title, left),
+                _ when count == 1 => l => l.Format("Status_TakenOver", what, Title),
+                _ => l => l.Format("Status_TakenOverSeveral", count, Title),
+            },
+        });
         return History.NextUndo!;
     }
 
@@ -466,7 +481,7 @@ public sealed partial class DocumentViewModel
 
     // The entries follow the object dictionary. An entry that stays is the same instance as before,
     // so that selection and expansion stay; the changed object and those that come (back) are read again.
-    private void SyncEntries(ushort? changed)
+    private void SyncEntries(StructureSelection? changed)
     {
         HashSet<ObjectEntryViewModel> before = [.. _objects];
         Dictionary<ushort, bool> expanded = _objects.ToDictionary(o => o.Index, o => o.IsExpanded);
@@ -478,7 +493,7 @@ public sealed partial class DocumentViewModel
                 _objectEntries.Add(source, entry = new ObjectEntryViewModel(source, _entryContext));
                 entry.PropertyChanged += OnNodeFolded;
             }
-            else if (source.Index == changed || !before.Contains(entry))
+            else if (source.Index == changed?.Index || changed?.Others.Contains(source.Index) == true || !before.Contains(entry))
             {
                 entry.SyncChildren();
                 entry.Reload();
