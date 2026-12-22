@@ -573,6 +573,7 @@ whose change XML would not keep.
 | [0027](../decisions/0027-object-groups-are-eds-files.md) | An object group is an ordinary EDS file, and inserting objects is a take-over; nothing is replaced |
 | [0028](../decisions/0028-profile-objects-from-the-validation-rules.md) | What a profile requires comes from the library's validation rules, the names of missing objects from the templates |
 | [0029](../decisions/0029-manual-as-pdf-in-every-package.md) | The user manual is a PDF per language, committed and part of every package |
+| [0030](../decisions/0030-names-keyboard-and-contrast-are-tested.md) | Rows say themselves to a screen reader; names, reach of the keyboard and contrast are tested on every screen |
 
 ---
 

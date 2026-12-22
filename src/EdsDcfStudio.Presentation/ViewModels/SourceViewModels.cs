@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
@@ -56,6 +57,9 @@ public sealed partial class SourceLineViewModel : ObservableObject
 
     /// <summary><see langword="true"/> when the line has a finding.</summary>
     public bool HasMarker => IsError || IsWarning;
+
+    /// <summary>What a screen reader says for the row.</summary>
+    public override string ToString() => SpokenText.Join(Number.ToString(CultureInfo.InvariantCulture), Text, MarkerToolTip);
 
     internal void SetFindings(IReadOnlyList<IniValidationIssue> findings)
     {

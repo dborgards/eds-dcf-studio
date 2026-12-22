@@ -150,7 +150,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         Columns = [.. Enum.GetValues<ObjectTableColumn>().Select(c => new ObjectTableColumnViewModel(c, SortBy))];
         foreach (ObjectTableColumnViewModel column in Columns)
         {
-            column.Title = localizer[column.TitleKey];
+            column.Relocalize(localizer);
         }
 
         Sections = FileSectionBuilder.Build(document, _cardFields, localizer);
@@ -474,6 +474,10 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     /// <summary><c>EDS</c>, <c>DCF</c>, <c>XDD</c> or <c>XDC</c>.</summary>
     public string FormatName => NameOf(Document.Format);
+
+    /// <summary>What a screen reader says for the tab: also what its dot stands for.</summary>
+    public override string ToString()
+        => SpokenText.Join(Title, FormatName, IsNew ? _localizer["Document_Unsaved"] : IsModified ? _localizer["Document_Modified"] : null);
 
     public int ObjectCount => Document.ObjectDictionary.Objects.Count;
 
@@ -1336,7 +1340,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         foreach (ObjectTableColumnViewModel column in Columns)
         {
-            column.Title = _localizer[column.TitleKey];
+            column.Relocalize(_localizer);
         }
 
         _cardFields.Relocalize();

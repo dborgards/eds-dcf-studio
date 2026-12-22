@@ -129,8 +129,15 @@ public sealed partial class FolderRowViewModel : ObservableObject
     [ObservableProperty]
     public partial string ProfileCheckText { get; private set; }
 
+    // "2 errors, 1 warnings", for a file that has any.
+    private string _counts = string.Empty;
+
+    /// <summary>What a screen reader says for the row.</summary>
+    public override string ToString() => SpokenText.Join(RelativePath, FormatName, ProfileText, ProfileCheckText, StateText, _counts, Reason);
+
     internal void Relocalize(ILocalizer localizer)
     {
+        _counts = ErrorCount + WarningCount > 0 ? localizer.Format("Issues_Summary", ErrorCount, WarningCount) : string.Empty;
         StateText = localizer[Status switch
         {
             FolderFileStatus.Clean => "Folder_FilesClean",

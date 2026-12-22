@@ -1843,4 +1843,16 @@
   <data name="Profile_Alternatives" xml:space="preserve">
     <value>또는 {0}</value>
   </data>
+  <data name="Sort_Ascending" xml:space="preserve">
+    <value>오름차순</value>
+  </data>
+  <data name="Sort_Descending" xml:space="preserve">
+    <value>내림차순</value>
+  </data>
+  <data name="Tabs_Header" xml:space="preserve">
+    <value>열린 문서</value>
+  </data>
+  <data name="Splitter_Name" xml:space="preserve">
+    <value>구분선: 왼쪽/오른쪽 화살표 키로 너비 변경</value>
+  </data>
 </root>

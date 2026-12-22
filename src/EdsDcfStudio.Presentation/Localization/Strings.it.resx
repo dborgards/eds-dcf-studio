@@ -1843,4 +1843,16 @@
   <data name="Profile_Alternatives" xml:space="preserve">
     <value>o {0}</value>
   </data>
+  <data name="Sort_Ascending" xml:space="preserve">
+    <value>ordinamento crescente</value>
+  </data>
+  <data name="Sort_Descending" xml:space="preserve">
+    <value>ordinamento decrescente</value>
+  </data>
+  <data name="Tabs_Header" xml:space="preserve">
+    <value>Documenti aperti</value>
+  </data>
+  <data name="Splitter_Name" xml:space="preserve">
+    <value>Divisore: le frecce sinistra e destra modificano la larghezza</value>
+  </data>
 </root>

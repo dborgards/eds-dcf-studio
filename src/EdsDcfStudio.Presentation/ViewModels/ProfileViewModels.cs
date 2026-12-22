@@ -35,12 +35,18 @@ public abstract class ProfileRowViewModel : ObservableObject
 {
     /// <summary>Whether the row is an object, which can be chosen.</summary>
     public abstract bool IsObject { get; }
+
+    /// <summary>Whether the arrow keys stop at the row.</summary>
+    public abstract bool IsReachable { get; }
+
+    /// <summary>What Enter does on the row: the same as its button; <see langword="null"/> when it has none.</summary>
+    public abstract IRelayCommand? KeyCommand { get; }
 }
 
 /// <summary>The heading of the missing, the required or the optional objects.</summary>
 public sealed class ProfileGroupViewModel : ProfileRowViewModel
 {
-    internal ProfileGroupViewModel(string title, int count, bool isMissing, bool canExpand, bool isExpanded, IRelayCommand? toggle, string addAllText, IRelayCommand? addAll)
+    internal ProfileGroupViewModel(string title, int count, bool isMissing, bool canExpand, bool isExpanded, IRelayCommand? toggle, string addAllText, IRelayCommand? addAll, string toggleText)
     {
         Title = title;
         Count = count.ToString(CultureInfo.InvariantCulture);
@@ -50,7 +56,10 @@ public sealed class ProfileGroupViewModel : ProfileRowViewModel
         ToggleCommand = toggle;
         AddAllText = addAllText;
         AddAllCommand = addAll;
+        _toggleText = toggleText;
     }
+
+    private readonly string _toggleText;
 
     /// <inheritdoc />
     public override bool IsObject => false;
@@ -81,6 +90,15 @@ public sealed class ProfileGroupViewModel : ProfileRowViewModel
 
     /// <summary>Whether the button shows.</summary>
     public bool HasAddAll => AddAllCommand is not null;
+
+    /// <summary>Whether the heading has a button, and so can be reached by the keyboard.</summary>
+    public override bool IsReachable => CanExpand || HasAddAll;
+
+    /// <inheritdoc />
+    public override IRelayCommand? KeyCommand => ToggleCommand ?? AddAllCommand;
+
+    /// <summary>What a screen reader says for the row.</summary>
+    public override string ToString() => SpokenText.Join(Title, Count, HasAddAll ? AddAllText : null, CanExpand ? _toggleText : null);
 }
 
 /// <summary>An object the profile requires or allows.</summary>
@@ -94,6 +112,7 @@ public sealed class ProfileObjectViewModel : ProfileRowViewModel
         Alternatives = model.Alternatives.Count == 0
             ? string.Empty
             : localizer.Format("Profile_Alternatives", string.Join(", ", model.Alternatives.Select(ObjectDescriptions.Index)));
+        _presentText = localizer["Insert_Present"];
         AddTooltip = localizer[model.Template is null ? "Profile_AddByForm" : "Profile_AddFromTemplate"];
     }
 
@@ -134,6 +153,17 @@ public sealed class ProfileObjectViewModel : ProfileRowViewModel
 
     /// <summary>Whether it is taken from a template, or a form asks for it.</summary>
     public string AddTooltip { get; }
+
+    /// <inheritdoc />
+    public override bool IsReachable => true;
+
+    /// <inheritdoc />
+    public override IRelayCommand? KeyCommand => AddCommand;
+
+    private readonly string _presentText;
+
+    /// <summary>What a screen reader says for the row.</summary>
+    public override string ToString() => SpokenText.Join(IndexText, Name, ProfileText, Alternatives, IsPresent ? _presentText : null, CanAdd ? AddTooltip : null);
 }
 
 /// <summary>
@@ -271,7 +301,8 @@ public sealed partial class ProfileViewModel : ObservableObject
             expanded,
             collapsible ? new RelayCommand(ToggleOptional) : null,
             _localizer.Format("Profile_AddAll", atOnce.Length),
-            atOnce.Length > 1 ? new RelayCommand(() => _host.Add(atOnce, ProfileNames())) : null));
+            atOnce.Length > 1 ? new RelayCommand(() => _host.Add(atOnce, ProfileNames())) : null,
+            _localizer["Profile_ToggleOptional"]));
         if (expanded)
         {
             bool several = _list!.Profiles.Count > 1;

@@ -539,6 +539,9 @@ public sealed partial class PdoEntryViewModel : ObservableObject
     /// <summary>The area of the mapped object, for its colour.</summary>
     public string AreaName { get; }
 
+    /// <summary>What a screen reader says for the entry.</summary>
+    public string AccessibleName => SpokenText.Join(Number, Address, Name, Bits, Repeat);
+
     /// <summary>Whether the entry is the one selected in the document.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowActions))]

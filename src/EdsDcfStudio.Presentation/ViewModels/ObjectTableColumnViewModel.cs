@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
@@ -31,6 +32,9 @@ public sealed partial class ObjectTableColumnViewModel : ObservableObject
         SortCommand = new RelayCommand(() => sort(column));
     }
 
+    private string _ascending = string.Empty;
+    private string _descending = string.Empty;
+
     public ObjectTableColumn Column { get; }
 
     /// <summary>The resource key of the title; the same words the inspector uses.</summary>
@@ -47,6 +51,16 @@ public sealed partial class ObjectTableColumnViewModel : ObservableObject
     /// <summary>The table is sorted by this column, largest first.</summary>
     [ObservableProperty]
     public partial bool IsDescending { get; set; }
+
+    /// <summary>What a screen reader says for the header: the title, and the direction when the table is sorted by it.</summary>
+    public override string ToString() => SpokenText.Join(Title, IsAscending ? _ascending : IsDescending ? _descending : null);
+
+    internal void Relocalize(ILocalizer localizer)
+    {
+        Title = localizer[TitleKey];
+        _ascending = localizer["Sort_Ascending"];
+        _descending = localizer["Sort_Descending"];
+    }
 
     /// <summary>Sorts by this column, or turns the order round when it is sorted by it already.</summary>
     public ICommand SortCommand { get; }

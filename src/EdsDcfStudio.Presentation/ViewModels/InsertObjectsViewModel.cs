@@ -26,6 +26,9 @@ public sealed partial class InsertSourceViewModel : ObservableObject
     [ObservableProperty]
     public partial string Name { get; private set; } = string.Empty;
 
+    /// <summary>The name, which is what the closed box says to a screen reader.</summary>
+    public override string ToString() => Name;
+
     /// <summary>Whether it is a file the user chose, not a template of the application.</summary>
     internal bool IsFile => _template is null;
 
@@ -57,6 +60,9 @@ public sealed partial class InsertObjectViewModel : ObservableObject
 
     /// <summary>The parameter name.</summary>
     public string Name => Model.Name;
+
+    /// <summary>What a screen reader says for the check box.</summary>
+    public string AccessibleName => SpokenText.Join(IndexText, Name);
 
     /// <summary>Whether the document has an object at this index already.</summary>
     public bool IsPresent => Model.IsPresent;

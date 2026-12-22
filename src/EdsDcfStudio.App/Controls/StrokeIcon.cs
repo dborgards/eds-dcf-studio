@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
@@ -23,6 +24,8 @@ public sealed class StrokeIcon : Control
     static StrokeIcon()
     {
         AffectsRender<StrokeIcon>(DataProperty, StrokeThicknessProperty, TextElement.ForegroundProperty);
+        // The text or the button beside it says what it means.
+        AutomationProperties.AccessibilityViewProperty.OverrideDefaultValue<StrokeIcon>(AccessibilityView.Raw);
         WidthProperty.OverrideDefaultValue<StrokeIcon>(18);
         HeightProperty.OverrideDefaultValue<StrokeIcon>(18);
     }

@@ -24,6 +24,9 @@ public sealed partial class LanguageOptionViewModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     public partial string DisplayName { get; set; }
+
+    /// <summary>What a screen reader says for the row.</summary>
+    public override string ToString() => DisplayName;
 }
 
 /// <summary>An entry of the theme selector.</summary>
@@ -43,6 +46,9 @@ public sealed partial class ThemeOptionViewModel : ObservableObject
 
     /// <summary>The resource key of the theme's name.</summary>
     public string DisplayNameKey => $"Theme_{Preference}";
+
+    /// <summary>What a screen reader says for the row.</summary>
+    public override string ToString() => DisplayName;
 }
 
 /// <summary>

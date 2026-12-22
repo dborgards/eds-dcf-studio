@@ -38,7 +38,11 @@ public abstract partial class ObjectTreeNodeViewModel : ObservableObject
 
     /// <summary>The counts as text ("1 errors, 2 warnings"), for a tooltip; empty without findings.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessibleName))]
     public partial string FindingsText { get; private set; } = string.Empty;
+
+    /// <summary>What a screen reader says for the node in the tree.</summary>
+    public abstract string AccessibleName { get; }
 
     /// <summary><see langword="true"/> when at least one finding is an error.</summary>
     public bool HasErrors => ErrorCount > 0;
@@ -80,7 +84,11 @@ public sealed partial class ObjectAreaViewModel : ObjectTreeNodeViewModel
 
     /// <summary>The area's name in the current UI language.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessibleName))]
     public partial string Title { get; set; }
+
+    /// <inheritdoc />
+    public override string AccessibleName => SpokenText.Join(Title, FindingsText);
 
     /// <summary>The resource key of the area's name.</summary>
     public string TitleKey => $"Area_{Area}";
@@ -947,6 +955,22 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     /// <summary>The address as text: <c>0x1018</c> for an object, <c>0x1018:01</c> for a sub-object.</summary>
     public string FullAddress => SubIndex is { } sub ? $"{IndexText}:{sub:X2}" : IndexText;
+
+    /// <inheritdoc />
+    public override string AccessibleName => SpokenText.Join(Address, Name, FindingsText);
+
+    /// <summary>What a screen reader says for the row of the table: its columns; the values with their titles, as either can be missing.</summary>
+    public override string ToString()
+        => SpokenText.Join(
+            FullAddress,
+            Name,
+            ObjectType,
+            DataType,
+            Access,
+            PdoMapping ? _context.Localizer["Detail_PdoMapping"] : null,
+            string.IsNullOrEmpty(DefaultValue) ? null : $"{_context.Localizer["Detail_DefaultValue"]}: {DefaultValue}",
+            string.IsNullOrEmpty(Value) ? null : $"{_context.Localizer["Detail_Value"]}: {Value}",
+            FindingsText);
 
     /// <summary>
     /// The columns of the object table, in the order of <see cref="ObjectTableColumn"/>, as the

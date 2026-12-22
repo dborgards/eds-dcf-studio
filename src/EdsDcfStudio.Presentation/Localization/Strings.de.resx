@@ -1843,4 +1843,16 @@
   <data name="Profile_Alternatives" xml:space="preserve">
     <value>oder {0}</value>
   </data>
+  <data name="Sort_Ascending" xml:space="preserve">
+    <value>aufsteigend sortiert</value>
+  </data>
+  <data name="Sort_Descending" xml:space="preserve">
+    <value>absteigend sortiert</value>
+  </data>
+  <data name="Tabs_Header" xml:space="preserve">
+    <value>Geöffnete Dokumente</value>
+  </data>
+  <data name="Splitter_Name" xml:space="preserve">
+    <value>Trennlinie: Pfeiltasten links und rechts ändern die Breite</value>
+  </data>
 </root>

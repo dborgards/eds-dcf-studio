@@ -11,7 +11,8 @@
       <StackPanel Spacing="4" IsVisible="{Binding ShowIndex}">
         <TextBlock Name="IndexLabel" Classes="label" Text="{Binding IndexLabel}" />
         <TextBox Name="IndexBox" Classes="mono" Text="{Binding IndexText}" PlaceholderText="{Binding IndexPlaceholder}"
-                 AutomationProperties.Name="{Binding IndexLabel}" />
+                 AutomationProperties.Name="{Binding IndexLabel}"
+                 AutomationProperties.HelpText="{Binding ErrorText}" />
         <TextBlock Name="SubObjectTarget" Classes="label" TextWrapping="Wrap" Text="{Binding TargetText}"
                    IsVisible="{Binding HasTargetText}" />
       </StackPanel>
@@ -34,7 +35,7 @@
               Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).InsertObjectsCommand}">
         <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_InsertObjects}" />
       </Button>
-      <TextBlock Name="FormError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+      <TextBlock Name="FormError" Classes="label error" TextWrapping="Wrap"
                  Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
       <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
         <Button Name="FormCancelButton" Classes="command quiet" Command="{Binding CancelCommand}" Content="{l:Tr Common_Cancel}" />
