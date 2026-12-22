@@ -79,3 +79,12 @@ data type does not allow. The model is EdsDcfNet's, and it is changed in place
   the session comes back from disk (what it was when last saved).
 - Editing never stamps `ModificationDate` or the revision; what a save maintains is in the addenda
   of [ADR 0015](0015-lossless-save-through-updatestring.md).
+
+## Addendum, 2026-12-21: edits while a file is written
+
+Editing is not blocked while a save is in flight, in any format; what is changed then is not in
+the file and stays unsaved. A first save as XDD would turn the new document into an opened,
+read-only one (point 7) and strand such a change. So when something was changed, or typed and not
+applied, while it was written, the document does not move to the file: it stays the new, editable
+document, the status line says the file is behind, and the next save asks for a place again and
+writes it with the writer.

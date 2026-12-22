@@ -1003,6 +1003,32 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_message_of_an_empty_table_stands_below_its_column_headers()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.IsTableView = true;
+        document.SearchText = "no such object";
+        Dispatcher.UIThread.RunJobs();
+
+        Grid header = window.FindControl<Grid>("ObjectTableHeader")!;
+        TextBlock message = window.FindControl<TextBlock>("TableEmpty")!;
+        message.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<TextBlock>("TreeEmpty")!.IsEffectivelyVisible.Should().BeFalse();
+        Rect headerBounds = new(header.TranslatePoint(default, window)!.Value, header.Bounds.Size);
+        Rect messageBounds = new(message.TranslatePoint(default, window)!.Value, message.Bounds.Size);
+        messageBounds.Intersects(headerBounds).Should().BeFalse($"{messageBounds} is over {headerBounds}");
+        messageBounds.Top.Should().BeGreaterThanOrEqualTo(headerBounds.Bottom);
+
+        document.IsTableView = false;
+        Dispatcher.UIThread.RunJobs();
+
+        message.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<TextBlock>("TreeEmpty")!.IsEffectivelyVisible.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
     public async Task A_column_header_sorts_the_table_and_the_filter_button_counts_the_choices()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();

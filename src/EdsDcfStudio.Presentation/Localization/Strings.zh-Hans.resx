@@ -342,6 +342,14 @@
     <value>未保存：文件格式保持不变，名称必须以 {0} 结尾。</value>
     <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
+  <data name="Status_SaveAsTargetUnsaved" xml:space="preserve">
+    <value>未保存：{0} 已打开且有未保存的更改。请先保存或关闭它，或者选择其他名称。</value>
+    <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
+  </data>
+  <data name="Status_SavedWithoutLaterChanges" xml:space="preserve">
+    <value>已保存 {0}，但不包含期间所做的更改。请再次保存。</value>
+    <comment>Status line after the first save of a new device as XDD when it was edited while the file was written, so that the file lacks those edits. {0} = file name.</comment>
+  </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>无法打开上次会话中的 {0} 个文件。</value>
   </data>
@@ -992,6 +1000,14 @@
   <data name="Form_Error_CompactObject" xml:space="preserve">
     <value>{0} 以 CompactSubObj 方式存储，无法向其添加子对象。</value>
     <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
+  </data>
+  <data name="Form_SubObjectTarget" xml:space="preserve">
+    <value>{1} 的子对象 {0}</value>
+    <comment>Line below the index box of a new object when index:sub-index adds a sub-object. {0} = address, e.g. 0x1018:05, {1} = name of the object.</comment>
+  </data>
+  <data name="Form_SubObjectTargetDecimal" xml:space="preserve">
+    <value>{1} 的子对象 {0}（子索引十进制 {2}）</value>
+    <comment>Like Form_SubObjectTarget when the decimal sub-index reads differently. {0} = address, e.g. 0x1018:12, {1} = name of the object, {2} = the sub-index in decimal, e.g. 18.</comment>
   </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>添加对象 {0}</value>

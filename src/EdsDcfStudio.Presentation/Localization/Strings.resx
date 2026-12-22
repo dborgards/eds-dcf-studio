@@ -428,6 +428,14 @@
     <value>Not saved: the file keeps its format, so the name must end in {0}.</value>
     <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
+  <data name="Status_SaveAsTargetUnsaved" xml:space="preserve">
+    <value>Not saved: {0} is open with changes that are not saved. Save or close it first, or choose another name.</value>
+    <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
+  </data>
+  <data name="Status_SavedWithoutLaterChanges" xml:space="preserve">
+    <value>Saved {0} without what was changed meanwhile. Save again.</value>
+    <comment>Status line after the first save of a new device as XDD when it was edited while the file was written, so that the file lacks those edits. {0} = file name.</comment>
+  </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>Files from the last session that could not be opened: {0}.</value>
     <comment>{0} = number of files.</comment>
@@ -1276,6 +1284,14 @@
   <data name="Form_Error_CompactObject" xml:space="preserve">
     <value>{0} is stored with CompactSubObj. Sub-objects cannot be added to it.</value>
     <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
+  </data>
+  <data name="Form_SubObjectTarget" xml:space="preserve">
+    <value>Sub-object {0} of {1}</value>
+    <comment>Line below the index box of a new object when index:sub-index adds a sub-object. {0} = address, e.g. 0x1018:05, {1} = name of the object.</comment>
+  </data>
+  <data name="Form_SubObjectTargetDecimal" xml:space="preserve">
+    <value>Sub-object {0} (sub-index {2} decimal) of {1}</value>
+    <comment>Like Form_SubObjectTarget when the decimal sub-index reads differently. {0} = address, e.g. 0x1018:12, {1} = name of the object, {2} = the sub-index in decimal, e.g. 18.</comment>
   </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>Add object {0}</value>

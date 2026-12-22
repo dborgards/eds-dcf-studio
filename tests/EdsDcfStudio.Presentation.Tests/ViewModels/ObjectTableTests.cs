@@ -194,6 +194,23 @@ public sealed class ObjectTableTests
     }
 
     [Fact]
+    public async Task A_sub_object_searched_by_address_opens_its_object_also_when_a_filter_hid_it_first()
+    {
+        Harness harness = await WithNodeAsync();
+        DocumentViewModel document = harness.Document;
+        ObjectEntryViewModel identity = document.Rows.Single(r => r.Name == "Identity Object");
+        document.Filter.Areas.First(a => a.Key != "Communication").IsSelected = true;
+        document.SearchText = "0x1018:01";
+        document.Rows.Should().BeEmpty();
+        identity.IsExpanded.Should().BeFalse();
+
+        document.Filter.ClearCommand.Execute(null);
+
+        document.Rows.Should().ContainSingle(r => r.FullAddress == "0x1018:01");
+        identity.IsExpanded.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Selecting_a_sub_object_in_the_table_opens_its_object_in_the_tree()
     {
         Harness harness = await WithNodeAsync();
@@ -222,6 +239,54 @@ public sealed class ObjectTableTests
         document.SearchText = "6040";
 
         document.SelectedEntry.Should().BeNull("nothing of that object is shown any more");
+    }
+
+    [Theory]
+    [InlineData("0x1018:01")]
+    [InlineData("1018:01")]
+    [InlineData("1018:1")]
+    [InlineData(" 0x1018:0x01 ")]
+    [InlineData("1018h:01h")]
+    public async Task The_search_box_finds_a_sub_object_by_its_address(string search)
+    {
+        Harness harness = await WithNodeAsync();
+        DocumentViewModel document = harness.Document;
+        ObjectEntryViewModel identity = document.Entries.Single(e => e.Index == 0x1018 && !e.IsSubObject);
+        identity.IsExpanded.Should().BeFalse();
+
+        document.SearchText = search;
+
+        Addresses(document).Should().Equal("0x1018:0x01");
+        document.Areas.SelectMany(a => a.Children).Should().Equal(identity);
+        identity.IsExpanded.Should().BeTrue("the entry that was asked for is inside");
+    }
+
+    [Theory]
+    [InlineData("0x1018")]
+    [InlineData("1018h")]
+    [InlineData("1018:")]
+    public async Task The_address_of_an_object_shows_the_object_and_its_sub_objects(string search)
+    {
+        Harness harness = await WithNodeAsync();
+
+        harness.Document.SearchText = search;
+
+        Addresses(harness.Document).Should().Equal("0x1018", "0x1018:0x00", "0x1018:0x01", "0x1018:0x02");
+    }
+
+    [Fact]
+    public async Task The_search_box_finds_what_the_copy_command_copies()
+    {
+        Harness harness = await WithNodeAsync();
+        DocumentViewModel document = harness.Document;
+
+        foreach (ObjectEntryViewModel entry in document.Entries.ToArray())
+        {
+            await entry.CopyAddressCommand.ExecuteAsync(null);
+            document.SearchText = harness.Clipboard.Last!;
+
+            document.Rows.Should().Contain(entry, harness.Clipboard.Last);
+        }
     }
 
     [Fact]
