@@ -186,7 +186,10 @@ saving?").
 **New.** A page, not a dialog: selectable cards for the device specifications (the specification
 number as a chip, then what kind of device, then what the template contains), vendor and product
 name, Create. Nothing is written to disk until the user saves; the document carries a "not saved"
-badge until then.
+badge until then. The vendor name is required, because a file without it does not pass validation:
+the field says so, and Create with it empty creates nothing and puts a message below the field.
+The product name may stay empty; a hint below it says what the file then calls the product. The
+page asks for nothing else, and no value is made up for the user.
 
 **Object tree.** Areas as groups with colour bar and count; objects as index and name; sub-objects
 below their object. The index is accent-coloured and monospaced. After each validation an object

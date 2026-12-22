@@ -290,6 +290,18 @@
   <data name="New_ProductName" xml:space="preserve">
     <value>제품 이름</value>
   </data>
+  <data name="New_Required" xml:space="preserve">
+    <value>(필수)</value>
+    <comment>Shown after the label of a field of the New page that must be filled in.</comment>
+  </data>
+  <data name="New_VendorNameRequired" xml:space="preserve">
+    <value>공급업체 이름을 입력하세요. CiA 306에 따라 파일에 반드시 있어야 합니다.</value>
+    <comment>Message below the vendor name field of the New page when Create is chosen with the field empty.</comment>
+  </data>
+  <data name="New_ProductNameHint" xml:space="preserve">
+    <value>비워 두면 파일의 제품 이름은 “{0}”이(가) 됩니다.</value>
+    <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>만들기</value>
   </data>

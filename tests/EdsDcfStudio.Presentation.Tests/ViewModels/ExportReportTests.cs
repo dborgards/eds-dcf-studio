@@ -187,6 +187,7 @@ public sealed class ExportReportTests : IDisposable
         string target = Target("new.json");
         var harness = new Harness(reportTo: target, time: new FixedClock(Now));
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         harness.Document.IsNew.Should().BeTrue();
 

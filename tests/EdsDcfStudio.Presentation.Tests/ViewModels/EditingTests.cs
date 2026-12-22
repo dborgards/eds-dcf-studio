@@ -422,6 +422,7 @@ public sealed class EditingTests
     {
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         DocumentViewModel document = harness.Document;
         document.IsNew.Should().BeTrue();
