@@ -89,7 +89,15 @@ Needed once, after the repository's first commit is on GitHub.
    uploaded. The next version is shown in the run summary.
 2. **Read the notes.** If a commit is missing or mislabelled, fix it with a new commit — history
    on `main` is not rewritten.
-3. **Release.** Run the workflow again with *dry_run* unticked.
+3. **Check the manual.** Both PDFs in [`docs/manual`](manual/README.md) ship with the release, and no
+   test notices when they are out of date. The notes of the dry run say what users will find new:
+   - If a feature, a label or a page that the manual describes or shows has changed, update
+     `content.py` in both languages, take the screenshots again and rebuild the PDFs with the version
+     the dry run printed.
+   - If only the minor or major version changed, rebuild them too: the cover, the footer and the
+     screenshots name it. A patch release that changes nothing in the manual keeps the PDFs.
+   - Look at every page, merge the result as a `docs:` pull request and go on once CI is green.
+4. **Release.** Run the workflow again with *dry_run* unticked.
 
 What the workflow does:
 

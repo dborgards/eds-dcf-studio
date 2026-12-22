@@ -33,4 +33,5 @@ pages afterwards: the numbered marks on the pictures follow the controls, but a 
 ## When to rebuild
 
 When a release changes something the manual shows or describes. Without the two environment variables
-the test `ManualScreenshots` is skipped, so nothing else reminds you.
+the test `ManualScreenshots` is skipped, so the only reminder is the step "Check the manual" in the
+[release process](../release-process.md#cutting-a-release).
