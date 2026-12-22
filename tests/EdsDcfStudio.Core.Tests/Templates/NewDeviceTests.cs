@@ -68,6 +68,16 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Theory]
+    [InlineData("cia401", 0x6000, 0x6002)]
+    [InlineData("cia401-analogue", 0x6000, 0x6200, 0x6401, 0x6411)]
+    public void The_number_of_channel_groups_is_a_constant(string id, params int[] arrays)
+    {
+        ObjectDictionary dictionary = Create(id).ObjectDictionary;
+
+        arrays.Select(i => dictionary.Objects[(ushort)i].SubObjects[0].AccessType).Should().OnlyContain(a => a == AccessType.Constant);
+    }
+
+    [Theory]
     [MemberData(nameof(TemplateIds))]
     public void Every_template_yields_a_device_without_validation_errors(string id)
     {

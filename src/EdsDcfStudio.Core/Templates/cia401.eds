@@ -155,7 +155,7 @@ SubNumber=2
 ParameterName=Groups
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=1
 PDOMapping=0
 
@@ -174,7 +174,7 @@ SubNumber=2
 [6002sub0]
 ParameterName=Groups
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=1
 
 [6002sub1]
