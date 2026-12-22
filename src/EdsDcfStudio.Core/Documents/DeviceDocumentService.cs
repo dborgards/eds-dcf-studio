@@ -237,12 +237,11 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     {
         try
         {
-            string text = format == DeviceDescriptionFormat.Xdc
-                ? CanOpenFile.Xdc.WriteToString(configuration!)
-                : CanOpenFile.Xdd.WriteToString(dataSheet!);
-            return TryRead(format, text) is { } read
-                ? XmlSaveCheck.Differences((object?)(format == DeviceDescriptionFormat.Xdc ? configuration : dataSheet)!, Model(read))
-                : null;
+            object model = format == DeviceDescriptionFormat.Xdc ? configuration! : dataSheet!;
+            string text = model is DeviceConfigurationFile written
+                ? CanOpenFile.Xdc.WriteToString(written)
+                : CanOpenFile.Xdd.WriteToString((ElectronicDataSheet)model);
+            return TryRead(format, text) is { } read ? XmlSaveCheck.Differences(model, Model(read)) : null;
         }
         catch (Exception ex) when (ex is WriteException or ModelValidationException)
         {
