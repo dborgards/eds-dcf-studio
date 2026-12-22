@@ -475,6 +475,12 @@
   <data name="About_Copy" xml:space="preserve">
     <value>Details kopieren</value>
   </data>
+  <data name="Action_OpenManual" xml:space="preserve">
+    <value>Handbuch</value>
+  </data>
+  <data name="Status_ManualNotOpened" xml:space="preserve">
+    <value>Das Handbuch ließ sich nicht öffnen. Du findest es auch auf studio.eds-dcf.net.</value>
+  </data>
   <data name="About_Source" xml:space="preserve">
     <value>Quellcode</value>
   </data>

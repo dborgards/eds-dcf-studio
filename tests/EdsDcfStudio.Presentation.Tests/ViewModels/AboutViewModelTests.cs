@@ -38,6 +38,29 @@ public sealed class AboutViewModelTests
     }
 
     [Fact]
+    public async Task The_manual_opens_in_the_language_of_the_application()
+    {
+        var manual = new FakeManual();
+        var harness = new Harness(manual: manual);
+
+        await harness.About.OpenManualCommand.ExecuteAsync(null);
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
+        await harness.About.OpenManualCommand.ExecuteAsync(null);
+
+        manual.Opened.Should().Equal("en", "de");
+    }
+
+    [Fact]
+    public async Task A_manual_that_does_not_open_is_reported_in_the_status_bar()
+    {
+        var harness = new Harness(manual: new FakeManual(opens: false));
+
+        await harness.About.OpenManualCommand.ExecuteAsync(null);
+
+        harness.Main.StatusText.Should().Contain("studio.eds-dcf.net");
+    }
+
+    [Fact]
     public void The_project_links_point_to_the_repository_and_to_sponsoring()
     {
         var harness = new Harness();

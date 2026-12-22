@@ -8,7 +8,8 @@
 #
 # The application is published self-contained as a single file, so the archive holds one
 # executable plus the license files (on Linux also the desktop entry and MIME types for file
-# associations) — nothing to install, no .NET runtime required on the target.
+# associations) and the user manual (Manual/, two PDFs) — nothing to install, no .NET runtime
+# required on the target.
 # On macOS the executable is wrapped in an application bundle, "EdsDcf Studio.app", which gives it
 # its icon and name in Finder and the Dock, and declares the file types it opens.
 # Every RID is built on Linux: a self-contained publish only needs the runtime pack for the
@@ -37,8 +38,8 @@ dotnet publish "$root/src/EdsDcfStudio.App/EdsDcfStudio.App.csproj" \
   -p:Version="$version" \
   --output "$publish_dir"
 
-# Only the executable ships. The publish directory can also contain native debug symbols of
-# dependencies (libSkiaSharp.pdb alone is about 80 MB), which no user needs.
+# Only the executable and the manual ship. The publish directory can also contain native debug
+# symbols of dependencies (libSkiaSharp.pdb alone is about 80 MB), which no user needs.
 case "$rid" in
   win-*) executable="EdsDcfStudio.exe" ;;
   *)     executable="EdsDcfStudio" ;;
@@ -48,6 +49,7 @@ cp "$root/LICENSE" "$root/THIRD-PARTY-NOTICES.md" "$stage_dir/"
 case "$rid" in
   win-*)
     cp "$publish_dir/$executable" "$stage_dir/"
+    cp -R "$publish_dir/Manual" "$stage_dir/"
     (cd "$root/artifacts/stage" && zip -q -r "$release_dir/$name.zip" "$name")
     echo "$release_dir/$name.zip"
     ;;
@@ -60,6 +62,8 @@ case "$rid" in
     cp "$publish_dir/$executable" "$contents/MacOS/"
     chmod +x "$contents/MacOS/$executable"
     cp "$root/src/EdsDcfStudio.App/Assets/EdsDcfStudio.icns" "$contents/Resources/"
+    # Beside the executable a signature would count the PDFs as code; the application looks here too.
+    cp -R "$publish_dir/Manual" "$contents/Resources/"
     # The license travels with the bundle when it is moved out of the unpacked folder.
     cp "$root/LICENSE" "$root/THIRD-PARTY-NOTICES.md" "$contents/Resources/"
 
@@ -233,6 +237,7 @@ PLIST
     ;;
   *)
     cp "$publish_dir/$executable" "$stage_dir/"
+    cp -R "$publish_dir/Manual" "$stage_dir/"
     chmod +x "$stage_dir/$executable"
     # Desktop entry and MIME types, for the user to register (see docs/release-process.md).
     cp "$root/eng/linux/eds-dcf-studio.desktop" "$root/eng/linux/eds-dcf-studio-mime.xml" "$stage_dir/"

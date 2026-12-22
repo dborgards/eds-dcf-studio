@@ -89,7 +89,13 @@
     </Border>
 
     <!-- Project -->
-    <StackPanel Orientation="Horizontal" Spacing="20">
+    <WrapPanel ItemSpacing="20" LineSpacing="8">
+      <HyperlinkButton Name="ManualLink" Padding="0" Command="{Binding OpenManualCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.Manual}" />
+          <TextBlock Text="{l:Tr Action_OpenManual}" />
+        </StackPanel>
+      </HyperlinkButton>
       <HyperlinkButton Padding="0" NavigateUri="{Binding RepositoryUrl}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.Code}" />
@@ -102,7 +108,7 @@
           <TextBlock Text="{l:Tr About_ReportIssue}" />
         </StackPanel>
       </HyperlinkButton>
-    </StackPanel>
+    </WrapPanel>
 
     <TextBlock Classes="label" Text="{l:Tr About_License}" />
     <TextBlock Name="VendorListNote" Classes="label" TextWrapping="Wrap" MaxWidth="360" Text="{Binding VendorList}" />

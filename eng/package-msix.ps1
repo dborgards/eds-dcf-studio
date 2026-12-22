@@ -70,6 +70,9 @@ Get-ChildItem -Path $stage -Recurse -File -Filter '*.pdb' | Remove-Item -Force
 if (-not (Test-Path (Join-Path $stage 'EdsDcfStudio.exe'))) {
     throw "The publish output has no EdsDcfStudio.exe; the manifest's Executable would point nowhere."
 }
+if (@(Get-ChildItem (Join-Path $stage 'Manual') -Filter '*.pdf').Count -ne 2) {
+    throw "The publish output lacks the two PDFs of the user manual."
+}
 if (Test-Path (Join-Path $stage 'Assets')) {
     throw "The publish output already has an 'Assets' folder; it would collide with the package's logos."
 }

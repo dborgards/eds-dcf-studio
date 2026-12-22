@@ -475,6 +475,12 @@
   <data name="About_Copy" xml:space="preserve">
     <value>세부 정보 복사</value>
   </data>
+  <data name="Action_OpenManual" xml:space="preserve">
+    <value>사용 설명서(영어)</value>
+  </data>
+  <data name="Status_ManualNotOpened" xml:space="preserve">
+    <value>사용 설명서를 열 수 없습니다. studio.eds-dcf.net에서도 볼 수 있습니다.</value>
+  </data>
   <data name="About_Source" xml:space="preserve">
     <value>소스 코드</value>
   </data>

@@ -17,7 +17,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory artifacts/pages
 
 Open [the preview](http://127.0.0.1:8080/). Run the first command again after editing.
 It checks links and asset paths and replaces the generated `artifacts/pages` directory.
-Only the files selected in that script are published.
+Only the files selected in that script are published, with the PDFs of the [user manual](../docs/manual/README.md).
 
 To check the sticky header, use a 320 × 260 viewport and set the root font size to 200%.
 Open the menu and verify that you can scroll to its last link. Follow **Features** with

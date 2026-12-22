@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Diagnostics;
 using EdsDcfStudio.Core.Vendors;
 using EdsDcfStudio.Presentation.Localization;
+using EdsDcfStudio.Presentation.Services;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
@@ -12,12 +13,14 @@ public sealed partial class AboutViewModel : ObservableObject
     private readonly AppInfo _info;
     private readonly ILocalizer _localizer;
     private readonly CrashReportFile? _crashReportFile;
+    private readonly IManualService? _manual;
 
     /// <summary>Describes the running build and reads the report of the last crash, if there is one.</summary>
     /// <param name="info">The running build.</param>
     /// <param name="localizer">The UI language.</param>
     /// <param name="crashReportFile">Where a crash leaves its report; <see langword="null"/> for nowhere.</param>
-    public AboutViewModel(AppInfo info, ILocalizer localizer, CrashReportFile? crashReportFile = null)
+    /// <param name="manual">Opens the user manual; <see langword="null"/> when there is no way to.</param>
+    public AboutViewModel(AppInfo info, ILocalizer localizer, CrashReportFile? crashReportFile = null, IManualService? manual = null)
     {
         ArgumentNullException.ThrowIfNull(info);
         ArgumentNullException.ThrowIfNull(localizer);
@@ -25,6 +28,7 @@ public sealed partial class AboutViewModel : ObservableObject
         _info = info;
         _localizer = localizer;
         _crashReportFile = crashReportFile;
+        _manual = manual;
         CrashReport = crashReportFile?.Read();
         Commit = CommitText();
         VendorList = VendorListText();
@@ -74,6 +78,19 @@ public sealed partial class AboutViewModel : ObservableObject
         if (_crashReportFile?.TryDelete() == true)
         {
             CrashReport = null;
+        }
+    }
+
+    /// <summary>Raised when the system could not open the manual.</summary>
+    public event EventHandler? ManualNotOpened;
+
+    /// <summary>Opens the user manual: the German one in German, the English one in every other language.</summary>
+    [RelayCommand]
+    private async Task OpenManualAsync()
+    {
+        if (_manual is null || !await _manual.OpenAsync(_localizer.Culture.TwoLetterISOLanguageName))
+        {
+            ManualNotOpened?.Invoke(this, EventArgs.Empty);
         }
     }
 
