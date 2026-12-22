@@ -20,10 +20,14 @@ internal static class NewDeviceSetup
         info.VendorNumber = options.VendorNumber;
         info.ProductNumber = options.ProductNumber;
         info.RevisionNumber = options.RevisionNumber;
-        CanOpenObject identity = document.ObjectDictionary.Objects[IdentityIndex];
-        SetIdentity(identity, 1, options.VendorNumber);
-        SetIdentity(identity, 2, options.ProductNumber);
-        SetIdentity(identity, 3, options.RevisionNumber);
+
+        // An existing device that is the starting point may lack the object; validation says so.
+        if (document.ObjectDictionary.Objects.TryGetValue(IdentityIndex, out CanOpenObject? identity))
+        {
+            SetIdentity(identity, 1, options.VendorNumber);
+            SetIdentity(identity, 2, options.ProductNumber);
+            SetIdentity(identity, 3, options.RevisionNumber);
+        }
 
         if (options.BitRates is { } bitRates)
         {
@@ -37,8 +41,8 @@ internal static class NewDeviceSetup
             return;
         }
 
-        PdoParameters.Ensure(document, PdoDirection.Receive, rxPdos);
-        PdoParameters.Ensure(document, PdoDirection.Transmit, txPdos);
+        PdoParameters.Raise(document, PdoDirection.Receive, info.NrOfRxPdo, rxPdos);
+        PdoParameters.Raise(document, PdoDirection.Transmit, info.NrOfTxPdo, txPdos);
         info.NrOfRxPdo = (ushort)rxPdos;
         info.NrOfTxPdo = (ushort)txPdos;
 

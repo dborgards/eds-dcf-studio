@@ -209,7 +209,9 @@ order code may stay empty too; the new document then carries the warning about t
 `OrderCode`. No value is made up for the user: identity numbers left empty are 0. A vendor number
 that CiA's list knows names its holder below the field and fills in a vendor name nobody has typed.
 Bit rates and PDO counts start with those of the chosen specification and follow it until the user
-changes them; there are never fewer PDOs than the specification comes with. Create and Cancel stay
+changes them. An existing EDS can be the starting point too, chosen on the page or by "New from
+this device…" for the EDS in front (as it is on screen, unsaved changes included): it becomes one
+more card, its identity fills the form, and a line says whose it is. There are never fewer PDOs than the specification comes with. Create and Cancel stay
 at the bottom while the form scrolls, and a refused Create scrolls to the first message.
 
 **Create DCF.** "Create DCF…" derives the configuration of one node from the EDS in front. It is
@@ -306,7 +308,8 @@ is switched off (bit 31) carries a chip; a mapping that is off, multiplexed or m
 place of the frame. An entry or parameter with a finding carries the same mark as in the tree; the
 finding itself is in the problems panel. An object that several PDOs of one direction map says where
 else, in muted text, because drives do that on purpose; twice in the same PDO is in the warning
-colour. Neither is a finding: CiA 301 does not forbid it.
+colour. The first is no finding. The second is also the warning PDO005 of the validation, at every
+entry after the first.
 
 An object is mapped by dragging it from the tree or table onto a PDO; dropped on an entry, it goes
 before that one. Only an object that some PDO can take starts a drag, and only the PDOs that can take

@@ -287,6 +287,23 @@ format)` picks the writer. It holds what the view shows, as two tables:
 
 Findings are not part of it; they are in the validation report.
 
+## Object dictionary
+
+"Export object dictionary…" writes every object and sub-object of a document for its documentation,
+as **HTML, Markdown or CSV**. The model is `DictionaryReport`; `DictionaryReportFormats.Render(report,
+format)` picks the writer. All objects are in it, whatever search and filter show, and unsaved changes
+are, with a note in the facts.
+
+- **HTML and Markdown** follow the rules of the comparison reports: facts (file, product, vendor,
+  order code, identity, node-ID of a DCF), then one table per area of CiA 301. The configured value
+  has a column for a DCF or XDC only.
+- **CSV** is one table without the facts: index, sub-index (empty for the object itself), name, object
+  type, data type, access, default value, configured value, low limit, high limit, PDO mapping. The
+  columns are the same for every format. It is comma-separated with CR LF (RFC 4180) and, unlike the
+  other reports, starts with a UTF-8 byte-order mark, because spreadsheets take a file without one
+  for the character set of the system.
+- Values stand as the file writes them, `$NODEID` expressions included.
+
 ## Project configuration
 
 The application reads the same `edsdcf-check.json` as the command-line tool `edsdcf-check --config`

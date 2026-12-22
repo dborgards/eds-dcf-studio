@@ -93,7 +93,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _about = about;
         _time = timeProvider ?? TimeProvider.System;
         _rulesLoader = rulesLoader;
-        NewDevice = new NewDeviceViewModel(localizer, CreateFromTemplate, () => IsCreating = false);
+        NewDevice = new NewDeviceViewModel(localizer, CreateFromTemplate, () => IsCreating = false, ChooseNewDeviceSourceAsync);
         Compare = CreateCompare();
         Palette = new CommandPaletteViewModel(localizer, () => ShowDocument ? ActiveDocument : null, PaletteCommands);
 
@@ -173,6 +173,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
@@ -203,6 +204,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
@@ -451,6 +453,74 @@ public sealed partial class MainWindowViewModel : ObservableObject
         DcfForm = null;
         ActiveView = ShellView.Documents;
         IsCreating = true;
+    }
+
+    /// <summary>
+    /// Shows the New page with the EDS in front as the starting point of its successor. Text that
+    /// is typed but not applied is applied first, so the new device holds it.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanCreateDcf))]
+    private void NewFromDevice()
+    {
+        if (!CanCreateDcf() || ActiveDocument is not { } source || !source.CommitEditing())
+        {
+            return;
+        }
+
+        source.CloseStructureForm();
+        New();
+        UseAsNewDeviceSource(source.Document);
+    }
+
+    // A file that is open counts as it is on screen, like everywhere else.
+    private async Task ChooseNewDeviceSourceAsync()
+    {
+        if (await _filePicker.PickDeviceDescriptionAsync() is not { } path)
+        {
+            return;
+        }
+
+        string fileName = Path.GetFileName(path);
+        try
+        {
+            if (FindOpen(Path.GetFullPath(path)) is not { } open)
+            {
+                UseAsNewDeviceSource(await _documents.OpenAsync(path));
+            }
+            else if (open.CommitEditing())
+            {
+                UseAsNewDeviceSource(open.Document);
+            }
+            else
+            {
+                NewDevice.RefuseSource(l => l.Format("New_SourceBeingEdited", fileName));
+            }
+        }
+        catch (DeviceDocumentException ex)
+        {
+            string key = $"Status_Error_{ex.Error}", reason = ex.Message;
+            NewDevice.RefuseSource(l => l.Format(key, fileName, reason));
+        }
+    }
+
+    private void UseAsNewDeviceSource(DeviceDocument source)
+    {
+        string fileName = source.FileName;
+        if (source.Format != DeviceDescriptionFormat.Eds)
+        {
+            NewDevice.RefuseSource(l => l.Format("New_SourceNotEds", fileName));
+            return;
+        }
+
+        PendingText pending = _documents.GetPendingText(source);
+        if (pending.Text is not { } text)
+        {
+            string key = $"Status_Error_{pending.Error ?? DeviceDocumentError.Unwritable}", reason = pending.Reason ?? string.Empty;
+            NewDevice.RefuseSource(l => l.Format(key, fileName, reason));
+            return;
+        }
+
+        NewDevice.UseSource(DeviceTemplate.FromDataSheet(source, text), fileName, source.DeviceInfo);
     }
 
     /// <summary>
@@ -1109,6 +1179,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SaveCommand.NotifyCanExecuteChanged();
         SaveAsCommand.NotifyCanExecuteChanged();
         CreateDcfCommand.NotifyCanExecuteChanged();
+        NewFromDeviceCommand.NotifyCanExecuteChanged();
         ConvertFormatCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(ConvertText));
         UndoCommand.NotifyCanExecuteChanged();
@@ -1116,6 +1187,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ValidateCommand.NotifyCanExecuteChanged();
         ExportReportCommand.NotifyCanExecuteChanged();
         ExportPdoTableCommand.NotifyCanExecuteChanged();
+        ExportDictionaryCommand.NotifyCanExecuteChanged();
         RaiseStructureStateChanged();
     }
 
@@ -1181,7 +1253,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
     private async Task ExportPdoTableAsync()
     {
-        if (ActiveDocument is not { } active)
+        if (ActiveDocument is not { } active || !active.CommitEditing())
         {
             return;
         }
@@ -1195,6 +1267,31 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 PdoReportFormats.All,
                 "Status_CompareReportFormatUnknown",
                 format => (PdoReportFormats.Render(report, format), report.Pdos.Count));
+        }
+    }
+
+    /// <summary>
+    /// Writes the object dictionary of the document in front for a documentation, in HTML, Markdown
+    /// or CSV as the chosen file's extension says. All objects are in it, whatever the search and
+    /// the filter show.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
+    private async Task ExportDictionaryAsync()
+    {
+        if (ActiveDocument is not { } active || !active.CommitEditing())
+        {
+            return;
+        }
+
+        // Made before the dialog opens, like the PDO table.
+        DictionaryReport report = new(active.Document, active.HasUnsavedChanges, ValidationReport.DefaultToolName, _about.Version, _time.GetUtcNow());
+        if (await _filePicker.PickReportLocationAsync(Path.GetFileNameWithoutExtension(active.Title) + "-object-dictionary", DictionaryReportFormats.All) is { } path)
+        {
+            await WriteReportAsync(
+                path,
+                DictionaryReportFormats.All,
+                "Status_DictionaryFormatUnknown",
+                format => (DictionaryReportFormats.Render(report, format), report.ObjectCount));
         }
     }
 
@@ -1492,7 +1589,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         DeviceDocument document = _documents.CreateFromTemplate(template.Template, options);
 
         Show(document);
-        SetStatus(l => l.Format("Status_Created", document.FileName, l[$"Template_{template.Template.Id}_Title"]));
+        string? source = template.FileName;
+        SetStatus(l => l.Format("Status_Created", document.FileName, source ?? l[$"Template_{template.Template.Id}_Title"]));
     }
 
     private void Show(DeviceDocument document)
@@ -1591,6 +1689,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_Save"], () => SaveCommand.Execute(null), () => SaveCommand.CanExecute(null), ShortcutText.Command("S")),
             new(l => l["Action_SaveAs"], () => SaveAsCommand.Execute(null), () => SaveAsCommand.CanExecute(null), ShortcutText.SaveAs()),
 
+            new(l => l["Action_NewFromDevice"], () => NewFromDeviceCommand.Execute(null), () => NewFromDeviceCommand.CanExecute(null)),
             new(l => l["Action_CreateDcf"], () => CreateDcfCommand.Execute(null), () => CreateDcfCommand.CanExecute(null)),
             new(_ => ConvertText, () => ConvertFormatCommand.Execute(null), () => ConvertFormatCommand.CanExecute(null)),
 
@@ -1616,6 +1715,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
             new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),
             new(l => l[showingPdos ? "Palette_HidePdos" : "Palette_ShowPdos"], () => document!.ShowPdos = !document.ShowPdos, () => document is not null),
+            new(l => l["Palette_ExportDictionary"], () => ExportDictionaryCommand.Execute(null), () => document is not null && ExportDictionaryCommand.CanExecute(null)),
             new(l => l["Palette_ExportPdoTable"], () => ExportPdoTableCommand.Execute(null), () => document is not null && ExportPdoTableCommand.CanExecute(null)),
             new(l => l["Filter_Clear"], () => document!.Filter.ClearCommand.Execute(null), () => document?.Filter.ClearCommand.CanExecute(null) == true),
             new(l => l["Copy_Index"], () => entry!.CopyIndexCommand.Execute(null), () => entry is not null),

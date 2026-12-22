@@ -408,6 +408,15 @@
   <data name="PDO004_Action" xml:space="preserve">
     <value>Remove entries or distribute them over more PDOs. Check the device documentation for the mappings the device supports.</value>
   </data>
+  <data name="PDO005_Title" xml:space="preserve">
+    <value>A PDO maps the same object more than once</value>
+  </data>
+  <data name="PDO005_Explanation" xml:space="preserve">
+    <value>Two or more entries of one PDO refer to the same object and sub-index, so every frame carries the value more than once. CiA 301 does not forbid this, but it is usually a mistake.</value>
+  </data>
+  <data name="PDO005_Action" xml:space="preserve">
+    <value>Remove the extra entry, or map the object that was meant there. If the repetition is deliberate, you can leave it as it is.</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>A required section is missing</value>
   </data>

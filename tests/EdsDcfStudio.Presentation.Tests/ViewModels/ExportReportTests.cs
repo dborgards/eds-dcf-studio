@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -316,6 +317,65 @@ public sealed class ExportReportTests : IDisposable
         finally
         {
             File.SetAttributes(report, FileAttributes.Normal);
+        }
+    }
+
+    [Theory]
+    [InlineData("dictionary.html", "<!DOCTYPE html>")]
+    [InlineData("dictionary.md", "# Object dictionary: sample-device.eds")]
+    [InlineData("dictionary.csv", "Index,Sub-index,Name")]
+    [InlineData("dictionary.json", null)]
+    public async Task The_object_dictionary_is_exported_whole(string fileName, string? expected)
+    {
+        string directory = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests").FullName;
+        try
+        {
+            string target = Path.Join(directory, fileName);
+            Harness harness = new(reportTo: target);
+            harness.Main.ExportDictionaryCommand.CanExecute(null).Should().BeFalse("no document is open");
+            await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+            harness.Document.SearchText = "1000";
+
+            await harness.Main.ExportDictionaryCommand.ExecuteAsync(null);
+
+            harness.FilePicker.SuggestedReportName.Should().Be("sample-device-object-dictionary");
+            harness.FilePicker.OfferedReportFormats.Should().Equal(DictionaryReportFormats.All);
+            if (expected is null)
+            {
+                File.Exists(target).Should().BeFalse();
+                harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html, .md or .csv");
+            }
+            else
+            {
+                File.ReadAllText(target).Should().StartWith(expected).And.Contain("0x1018", "the search does not narrow the export");
+                harness.Main.StatusText.Should().Be($"Report written to {fileName}");
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("1234", true)]
+    [InlineData("much too much", false)]
+    public async Task Typed_text_is_applied_before_the_dictionary_is_exported(string typed, bool isWritten)
+    {
+        string target = Target("dictionary.csv");
+        Harness harness = await OpenedAsync(target);
+        harness.Document.GoTo(0x1017, null);
+        ObjectFieldViewModel field = harness.Document.SelectedEntry!.DefaultValueField;
+        field.BeginEdit();
+        field.EditText = typed;
+
+        await harness.Main.ExportDictionaryCommand.ExecuteAsync(null);
+
+        field.IsEditing.Should().Be(!isWritten);
+        File.Exists(target).Should().Be(isWritten);
+        if (isWritten)
+        {
+            File.ReadAllLines(target).Should().Contain(l => l.StartsWith("0x1017,", StringComparison.Ordinal) && l.Contains(",1234,", StringComparison.Ordinal));
         }
     }
 }

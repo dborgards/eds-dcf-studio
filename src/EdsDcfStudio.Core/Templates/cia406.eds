@@ -64,14 +64,14 @@ PDOMapping=0
 [1018]
 ParameterName=Identity
 ObjectType=0x9
-SubNumber=4
+SubNumber=5
 
 [1018sub0]
 ParameterName=Highest sub-index
 ObjectType=0x7
 DataType=0x0005
 AccessType=ro
-DefaultValue=3
+DefaultValue=4
 PDOMapping=0
 
 [1018sub1]
@@ -98,9 +98,16 @@ AccessType=ro
 DefaultValue=0x00000000
 PDOMapping=0
 
+[1018sub4]
+ParameterName=Serial number
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+PDOMapping=0
+
 
 [OptionalObjects]
-SupportedObjects=21
+SupportedObjects=24
 1=0x1010
 2=0x1800
 3=0x1A00
@@ -111,17 +118,20 @@ SupportedObjects=21
 8=0x6002
 9=0x6003
 10=0x6004
-11=0x6500
-12=0x6501
-13=0x6502
-14=0x6504
-15=0x6506
-16=0x6507
-17=0x6508
-18=0x6509
-19=0x650A
-20=0x650B
-21=0x650E
+11=0x6200
+12=0x6500
+13=0x6501
+14=0x6502
+15=0x6503
+16=0x6504
+17=0x6505
+18=0x6506
+19=0x6507
+20=0x6508
+21=0x6509
+22=0x650A
+23=0x650B
+24=0x650E
 
 [1010]
 ParameterName=Store parameters
@@ -145,17 +155,17 @@ PDOMapping=0
 DefaultValue=0x00000001
 
 [1800]
-ParameterName=TPDO 1 communication
+ParameterName=TPDO 1 communication parameter
 ObjectType=9
-SubNumber=3
+SubNumber=4
 
 [1800sub0]
-ParameterName=Highest sub-index
+ParameterName=Highest sub-index supported
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 PDOMapping=0
-DefaultValue=2
+DefaultValue=5
 
 [1800sub1]
 ParameterName=COB-ID
@@ -173,13 +183,21 @@ AccessType=rw
 PDOMapping=0
 DefaultValue=254
 
+[1800sub5]
+ParameterName=Event timer
+ObjectType=7
+DataType=6
+AccessType=rw
+PDOMapping=0
+DefaultValue=0
+
 [1A00]
-ParameterName=TPDO 1 mapping
+ParameterName=TPDO 1 mapping parameter
 ObjectType=9
 SubNumber=2
 
 [1A00sub0]
-ParameterName=Active entries
+ParameterName=Number of mapped application objects in TPDO
 ObjectType=7
 DataType=5
 AccessType=rw
@@ -187,7 +205,7 @@ PDOMapping=0
 DefaultValue=1
 
 [1A00sub1]
-ParameterName=Position value
+ParameterName=1st application object
 ObjectType=7
 DataType=7
 AccessType=rw
@@ -195,15 +213,15 @@ PDOMapping=0
 DefaultValue=0x60040020
 
 [1801]
-ParameterName=TPDO 2 communication
+ParameterName=TPDO 2 communication parameter
 ObjectType=9
 SubNumber=3
 
 [1801sub0]
-ParameterName=Highest sub-index
+ParameterName=Highest sub-index supported
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 PDOMapping=0
 DefaultValue=2
 
@@ -224,12 +242,12 @@ PDOMapping=0
 DefaultValue=1
 
 [1A01]
-ParameterName=TPDO 2 mapping
+ParameterName=TPDO 2 mapping parameter
 ObjectType=9
 SubNumber=2
 
 [1A01sub0]
-ParameterName=Active entries
+ParameterName=Number of mapped application objects in TPDO
 ObjectType=7
 DataType=5
 AccessType=rw
@@ -237,7 +255,7 @@ PDOMapping=0
 DefaultValue=1
 
 [1A01sub1]
-ParameterName=Position value
+ParameterName=1st application object
 ObjectType=7
 DataType=7
 AccessType=rw
@@ -283,6 +301,14 @@ DataType=7
 AccessType=ro
 PDOMapping=1
 
+[6200]
+ParameterName=Cyclic timer
+ObjectType=7
+DataType=6
+AccessType=rw
+PDOMapping=0
+DefaultValue=0
+
 [6500]
 ParameterName=Operating status
 ObjectType=7
@@ -295,7 +321,7 @@ DefaultValue=0x0000
 ParameterName=Single-turn resolution
 ObjectType=7
 DataType=7
-AccessType=ro
+AccessType=const
 PDOMapping=0
 DefaultValue=4096
 
@@ -303,31 +329,45 @@ DefaultValue=4096
 ParameterName=Number of distinguishable revolutions
 ObjectType=7
 DataType=7
-AccessType=ro
+AccessType=const
 PDOMapping=0
 DefaultValue=4096
+
+[6503]
+ParameterName=Alarms
+ObjectType=7
+DataType=6
+AccessType=ro
+PDOMapping=1
 
 [6504]
 ParameterName=Supported alarms
 ObjectType=7
 DataType=6
-AccessType=ro
+AccessType=const
 PDOMapping=0
-DefaultValue=0x0000
+DefaultValue=0x0001
+
+[6505]
+ParameterName=Warnings
+ObjectType=7
+DataType=6
+AccessType=ro
+PDOMapping=1
 
 [6506]
 ParameterName=Supported warnings
 ObjectType=7
 DataType=6
-AccessType=ro
+AccessType=const
 PDOMapping=0
-DefaultValue=0x0000
+DefaultValue=0x0001
 
 [6507]
 ParameterName=Profile and software version
 ObjectType=7
 DataType=7
-AccessType=ro
+AccessType=const
 PDOMapping=0
 
 [6508]
@@ -350,10 +390,10 @@ ObjectType=8
 SubNumber=4
 
 [650Asub0]
-ParameterName=Highest sub-index
+ParameterName=Highest sub-index supported
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 PDOMapping=0
 DefaultValue=3
 
@@ -363,16 +403,17 @@ ObjectType=7
 DataType=4
 AccessType=ro
 PDOMapping=0
+DefaultValue=0
 
 [650Asub2]
-ParameterName=Manufacturer minimum position value
+ParameterName=Manufacturer min position value
 ObjectType=7
 DataType=4
 AccessType=ro
 PDOMapping=0
 
 [650Asub3]
-ParameterName=Manufacturer maximum position value
+ParameterName=Manufacturer max position value
 ObjectType=7
 DataType=4
 AccessType=ro
@@ -382,7 +423,7 @@ PDOMapping=0
 ParameterName=Serial number
 ObjectType=7
 DataType=7
-AccessType=ro
+AccessType=const
 PDOMapping=0
 
 [650E]
