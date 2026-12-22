@@ -209,11 +209,11 @@
                   </StackPanel>
                 </Button>
                 <!-- Undo and redo of the document in front, icon only; the tooltip names the change. -->
-                <Button Name="UndoButton" Classes="tool" Command="{Binding UndoCommand}" IsVisible="{Binding ShowDocument}"
+                <Button Name="UndoButton" Classes="tool" Command="{Binding UndoCommand}" IsVisible="{Binding ShowUndoRedo}"
                         ToolTip.Tip="{Binding UndoText}" AutomationProperties.Name="{l:Tr Action_Undo}">
                   <c:StrokeIcon Data="{StaticResource Icon.Undo}" />
                 </Button>
-                <Button Name="RedoButton" Classes="tool" Command="{Binding RedoCommand}" IsVisible="{Binding ShowDocument}"
+                <Button Name="RedoButton" Classes="tool" Command="{Binding RedoCommand}" IsVisible="{Binding ShowUndoRedo}"
                         ToolTip.Tip="{Binding RedoText}" AutomationProperties.Name="{l:Tr Action_Redo}">
                   <c:StrokeIcon Data="{StaticResource Icon.Redo}" />
                 </Button>

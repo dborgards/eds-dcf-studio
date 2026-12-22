@@ -1407,4 +1407,32 @@
     <value>レポートを書き込みませんでした: {0} の拡張子は .html または .md にしてください</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="Compare_TakeToLeft" xml:space="preserve">
+    <value>左のファイルに反映</value>
+    <comment>Tooltip of the button of a row: the left document is changed to say what the right one says.</comment>
+  </data>
+  <data name="Compare_TakeToRight" xml:space="preserve">
+    <value>右のファイルに反映</value>
+    <comment>Tooltip of the button of a row: the right document is changed to say what the left one says.</comment>
+  </data>
+  <data name="Edit_TakeOver" xml:space="preserve">
+    <value>{1} の {0} を反映</value>
+    <comment>Description of one edit in the undo history. {0} = address, {1} = the file it is taken from.</comment>
+  </data>
+  <data name="Status_TakenOver" xml:space="preserve">
+    <value>{0} を {1} に反映しました（未保存）。</value>
+    <comment>Status line. {0} = address, {1} = the file that was changed.</comment>
+  </data>
+  <data name="Status_TakenBack" xml:space="preserve">
+    <value>{1} の {0} を元に戻しました。</value>
+    <comment>Status line after undo. {0} = address, {1} = file name.</comment>
+  </data>
+  <data name="Status_NotTakenOver" xml:space="preserve">
+    <value>{0} は {1} に反映できません: ファイルに変更が保持されません。</value>
+    <comment>Status line. {0} = address, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakeOverTyped" xml:space="preserve">
+    <value>反映しませんでした: {0} に無効な入力があります。先に修正してください。</value>
+    <comment>Status line. {0} = file name.</comment>
+  </data>
 </root>

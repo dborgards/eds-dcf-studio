@@ -18,7 +18,7 @@ public sealed partial class MainWindowViewModel
 
     private CompareViewModel CreateCompare()
     {
-        var compare = new CompareViewModel(Documents, _documents, _filePicker, _localizer, ShowComparedAsync);
+        var compare = new CompareViewModel(Documents, _documents, _filePicker, _localizer, ShowComparedAsync, OpenBehindCompareAsync, SetStatus);
         compare.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(CompareViewModel.HasAnySide))
@@ -28,6 +28,10 @@ public sealed partial class MainWindowViewModel
             else if (e.PropertyName == nameof(CompareViewModel.HasResult))
             {
                 ExportCompareReportCommand.NotifyCanExecuteChanged();
+            }
+            else if (e.PropertyName is nameof(CompareViewModel.CanUndo) or nameof(CompareViewModel.CanRedo))
+            {
+                RaiseEditStateChanged();
             }
         };
         return compare;
@@ -68,6 +72,14 @@ public sealed partial class MainWindowViewModel
     }
 
     private bool CanExportCompareReport() => IsShowingCompare && Compare.HasResult;
+
+    // Opens a compared file so that it can be changed; the comparison stays in front.
+    private async Task<DocumentViewModel?> OpenBehindCompareAsync(string path)
+    {
+        bool opened = await OpenFileAsync(path);
+        ActiveView = ShellView.Compare;
+        return opened ? FindOpen(Path.GetFullPath(path)) : null;
+    }
 
     // Shows an object of a compared document in the documents view; a file that is not open is opened.
     private async Task ShowComparedAsync(CompareSourceViewModel source, ComparisonEntry entry)

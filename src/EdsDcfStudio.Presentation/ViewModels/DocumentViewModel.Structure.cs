@@ -381,6 +381,24 @@ public sealed partial class DocumentViewModel
         }
     }
 
+    /// <summary>
+    /// Makes a change that was prepared by the comparison: what <paramref name="from"/> says about
+    /// the entry at <paramref name="address"/> is taken over.
+    /// </summary>
+    /// <returns>The change as the history has it.</returns>
+    internal EditCommand TakeOver(StructureChange change, EntryAddress address, string from)
+    {
+        string entry = address.SubIndex is { } sub
+            ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{ObjectDescriptions.Index(address.Index)}:{sub:X2}")
+            : ObjectDescriptions.Index(address.Index);
+
+        // An entry that is removed leaves the selection to its object, or to nothing.
+        Execute(change, l => l.Format("Edit_TakeOver", entry, from), address, Address(SelectedEntry), kind => kind == EditKind.Undo
+            ? l => l.Format("Status_TakenBack", entry, Title)
+            : l => l.Format("Status_TakenOver", entry, Title));
+        return History.NextUndo!;
+    }
+
     private void Execute(
         StructureChange change, Func<ILocalizer, string> description, EntryAddress? afterApply, EntryAddress? afterRevert,
         Func<EditKind, Func<ILocalizer, string>>? report = null)

@@ -453,6 +453,30 @@ public static class ObjectStructure
         return SubObjectChange(target, subIndex, () => target.SubObjects.Add(subIndex, added), () => target.SubObjects.Remove(subIndex));
     }
 
+    /// <summary>
+    /// Whether a sub-object that is described elsewhere can be put at <paramref name="subIndex"/>,
+    /// which may be 0: the object has sub-objects of its own, listed one by one, and neither they
+    /// nor a section of the file use the sub-index.
+    /// </summary>
+    internal static bool CanInsertSubObject(DeviceDocument document, CanOpenObject target, byte subIndex)
+        => target.ObjectType is CanOpenObjectType.Array or CanOpenObjectType.Record
+            && !IsCompact(target)
+            && !target.SubObjects.ContainsKey(subIndex)
+            && !UnloadedSubIndexes(document, target.Index).Contains(subIndex);
+
+    /// <summary>Puts <paramref name="added"/> at its sub-index; see <see cref="CanInsertSubObject"/>.</summary>
+    /// <exception cref="InvalidOperationException">It cannot be put there.</exception>
+    internal static StructureChange InsertSubObject(DeviceDocument document, CanOpenObject target, CanOpenSubObject added)
+    {
+        byte subIndex = added.SubIndex;
+        if (!CanInsertSubObject(document, target, subIndex))
+        {
+            throw new InvalidOperationException($"Sub-index {subIndex} of {ObjectDescriptions.Index(target.Index)} cannot be added.");
+        }
+
+        return SubObjectChange(target, subIndex, () => target.SubObjects.Add(subIndex, added), () => target.SubObjects.Remove(subIndex));
+    }
+
     /// <summary>Removes a sub-object. The other sub-objects keep their sub-indices.</summary>
     /// <exception cref="InvalidOperationException">The sub-object cannot be removed; see <see cref="CanRemoveSubObject"/>.</exception>
     public static StructureChange RemoveSubObject(DeviceDocument document, CanOpenObject target, byte subIndex)

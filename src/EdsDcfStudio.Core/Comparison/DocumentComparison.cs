@@ -46,7 +46,9 @@ public static class DocumentComparison
     private static DeviceDocument ToCommonForm(DeviceDocument document)
         => document.Format.IsIni() ? Convert(Convert(document)) : Convert(document);
 
-    private static DeviceDocument Convert(DeviceDocument document)
+    /// <summary>The document in the other syntax: an EDS as an XDD, an XDC as a DCF, and so on.</summary>
+    /// <exception cref="DeviceDocumentException">The model cannot be written or read back.</exception>
+    internal static DeviceDocument Convert(DeviceDocument document)
     {
         DeviceDescriptionFormat target = FormatConversion.CounterpartOf(document.Format);
         ConvertedModel converted = FormatConversion.Convert(document, target);

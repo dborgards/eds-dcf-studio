@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.App.Views;
@@ -8,7 +9,13 @@ namespace EdsDcfStudio.App.Views;
 public sealed partial class CompareView : UserControl
 {
     /// <summary>Creates the view; its data context is a <see cref="CompareViewModel"/>.</summary>
-    public CompareView() => InitializeComponent();
+    public CompareView()
+    {
+        InitializeComponent();
+
+        // Before the list, which moves its selection with the arrows whatever else is pressed.
+        CompareRows.AddHandler(KeyDownEvent, OnRowKeyDownFirst, RoutingStrategies.Tunnel);
+    }
 
     private CompareViewModel? ViewModel => DataContext as CompareViewModel;
 
@@ -28,6 +35,27 @@ public sealed partial class CompareView : UserControl
         {
             compare.ShowRowCommand.Execute(row);
             e.Handled = true;
+        }
+    }
+
+    // Alt and an arrow take the chosen row over to that side.
+    private void OnRowKeyDownFirst(object? sender, KeyEventArgs e)
+    {
+        if (e is { KeyModifiers: KeyModifiers.Alt, Key: Key.Left or Key.Right } && ViewModel is { SelectedRow: { } chosen } compare)
+        {
+            e.Handled = true;
+            _ = TakeOverAsync(compare, chosen, e.Key == Key.Right);
+        }
+    }
+
+    // The rows are made again afterwards; the keyboard stays in the list, on the row that follows.
+    private async Task TakeOverAsync(CompareViewModel compare, ComparisonRowViewModel row, bool toRight)
+    {
+        await (toRight ? compare.TakeToRightCommand : compare.TakeToLeftCommand).ExecuteAsync(row);
+        if (compare.SelectedRow is { } next)
+        {
+            CompareRows.UpdateLayout();
+            CompareRows.ContainerFromItem(next)?.Focus();
         }
     }
 }
