@@ -121,6 +121,10 @@
     <value>한계값이 허용하는 범위: {0}</value>
     <comment>Line under the configured value of a DCF when the entry has limits. {0} = the range, e.g. "0 … 1000" or "≥ 0.5".</comment>
   </data>
+  <data name="Detail_OutsideLimits" xml:space="preserve">
+    <value>한계값 범위를 벗어남: {0}</value>
+    <comment>Warning under the configured value of a DCF when it is outside LowLimit and HighLimit. {0} = the range, e.g. "0 … 1000" or "≥ 0.5".</comment>
+  </data>
   <data name="Detail_ValueNotExpected" xml:space="preserve">
     <value>접근 유형이 {0}인 항목에는 설정값을 지정하지 않습니다.</value>
     <comment>Hint under the configured value of an entry that is read-only or constant. {0} = the access type as CiA 306 writes it (ro, const), never translated.</comment>
@@ -894,10 +898,6 @@
   <data name="Edit_Error_OutOfRange" xml:space="preserve">
     <value>값이 데이터 형식의 범위를 벗어났습니다. 허용 범위: {0}.</value>
   </data>
-  <data name="Edit_Error_OutsideLimits" xml:space="preserve">
-    <value>이 객체의 범위 {0}을(를) 벗어났습니다.</value>
-    <comment>Message under the text box when a configured value is outside LowLimit and HighLimit. {0} = the range, e.g. "0 … 1000".</comment>
-  </data>
   <data name="Edit_Error_SingleLine" xml:space="preserve">
     <value>값은 한 줄이어야 합니다.</value>
   </data>
@@ -1274,5 +1274,117 @@
   <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
     <value>ObjFlags는 선택한 {1}개 행 중 {0}개에 적용됩니다. CompactSubObj로 저장된 객체의 하위 객체는 기존 값을 유지합니다.</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>
+  </data>
+  <data name="Rail_Compare" xml:space="preserve">
+    <value>비교</value>
+    <comment>Label and tooltip of the rail button for the comparison view, and its entry in the View menu. The tooltip adds the shortcut.</comment>
+  </data>
+  <data name="Palette_GoCompare" xml:space="preserve">
+    <value>두 파일 비교</value>
+    <comment>Palette command: show the view that compares two device descriptions.</comment>
+  </data>
+  <data name="Compare_Title" xml:space="preserve">
+    <value>두 장치 설명 비교</value>
+    <comment>Heading of the comparison view.</comment>
+  </data>
+  <data name="Compare_Left" xml:space="preserve">
+    <value>왼쪽</value>
+    <comment>Label of the first of the two compared files; also a column heading.</comment>
+  </data>
+  <data name="Compare_Right" xml:space="preserve">
+    <value>오른쪽</value>
+    <comment>Label of the second of the two compared files; also a column heading.</comment>
+  </data>
+  <data name="Compare_ChooseDocument" xml:space="preserve">
+    <value>열린 문서 선택</value>
+    <comment>Placeholder of the list of open documents on each side.</comment>
+  </data>
+  <data name="Compare_ChooseFile" xml:space="preserve">
+    <value>파일 선택…</value>
+    <comment>Button beside the list of open documents: opens the file dialog.</comment>
+  </data>
+  <data name="Compare_Swap" xml:space="preserve">
+    <value>좌우 바꾸기</value>
+    <comment>Tooltip of the button that exchanges the left and the right file.</comment>
+  </data>
+  <data name="Compare_Again" xml:space="preserve">
+    <value>다시 비교</value>
+    <comment>Button that reads the files again and compares them again.</comment>
+  </data>
+  <data name="Compare_Prompt" xml:space="preserve">
+    <value>두 파일을 선택하면 객체별로 차이점을 볼 수 있습니다. EDS, DCF, XDD, XDC를 섞어서 비교할 수 있습니다.</value>
+    <comment>Shown while a side has not been chosen. EDS, DCF, XDD, XDC are format names.</comment>
+  </data>
+  <data name="Compare_Values" xml:space="preserve">
+    <value>값</value>
+    <comment>Filter switch: show differences of default values, limits, configured values and numbers of the device.</comment>
+  </data>
+  <data name="Compare_Structure" xml:space="preserve">
+    <value>구조</value>
+    <comment>Filter switch: show added and removed objects and differences of types, access and capabilities.</comment>
+  </data>
+  <data name="Compare_Descriptions" xml:space="preserve">
+    <value>설명 텍스트</value>
+    <comment>Filter switch: show differences of names, descriptions, file information and comments.</comment>
+  </data>
+  <data name="Compare_OnlyLeft" xml:space="preserve">
+    <value>왼쪽에만</value>
+    <comment>State of a row: only the left file has the object.</comment>
+  </data>
+  <data name="Compare_OnlyRight" xml:space="preserve">
+    <value>오른쪽에만</value>
+    <comment>State of a row: only the right file has the object.</comment>
+  </data>
+  <data name="Compare_Changed" xml:space="preserve">
+    <value>변경됨</value>
+    <comment>State of a row: both files have the object, with different attributes.</comment>
+  </data>
+  <data name="Compare_Summary" xml:space="preserve">
+    <value>왼쪽에만: {0} · 오른쪽에만: {1} · 변경됨: {2}</value>
+    <comment>{0} = entries only the left file has, {1} = entries only the right file has, {2} = changed entries.</comment>
+  </data>
+  <data name="Compare_Same" xml:space="preserve">
+    <value>차이점이 없습니다. 순서, 숫자 표기, 주석 줄은 비교하지 않습니다.</value>
+    <comment>Shown when the two files say the same.</comment>
+  </data>
+  <data name="Compare_NoMatches" xml:space="preserve">
+    <value>표시된 종류의 차이점이 없습니다.</value>
+    <comment>Shown when there are differences, but none of the kinds the filter lets through.</comment>
+  </data>
+  <data name="Compare_SubObjects" xml:space="preserve">
+    <value>서브오브젝트: {0}</value>
+    <comment>Beside an object only one file has. {0} = number of its sub-objects.</comment>
+  </data>
+  <data name="Compare_ObjectList" xml:space="preserve">
+    <value>객체 목록</value>
+    <comment>Name of a difference: the object is in another of the lists MandatoryObjects, OptionalObjects, ManufacturerObjects.</comment>
+  </data>
+  <data name="Compare_NoteFormats" xml:space="preserve">
+    <value>두 파일 형식이 모두 표현할 수 있는 내용만 비교합니다.</value>
+    <comment>Note under the filter when one file is EDS or DCF and the other XDD or XDC.</comment>
+  </data>
+  <data name="Compare_NoteKinds" xml:space="preserve">
+    <value>설정값은 기본값과 비교하며, 커미셔닝 데이터는 제외합니다.</value>
+    <comment>Note under the filter when one file is a device type (EDS, XDD) and the other a configuration (DCF, XDC).</comment>
+  </data>
+  <data name="Compare_ColAttribute" xml:space="preserve">
+    <value>객체 / 속성</value>
+    <comment>Column heading: the name of the object and, below it, of the attributes that differ.</comment>
+  </data>
+  <data name="Compare_ShowEntry" xml:space="preserve">
+    <value>문서에서 보기</value>
+    <comment>Tooltip of the button of a row: opens the document and selects the object.</comment>
+  </data>
+  <data name="Compare_Failed" xml:space="preserve">
+    <value>파일을 비교할 수 없습니다: {0}</value>
+    <comment>{0} = the reason, in English.</comment>
+  </data>
+  <data name="Palette_ExportCompareReport" xml:space="preserve">
+    <value>비교 보고서 내보내기…</value>
+    <comment>Menu and command palette: writes the comparison of two files to a report file.</comment>
+  </data>
+  <data name="Status_CompareReportFormatUnknown" xml:space="preserve">
+    <value>보고서를 작성하지 않았습니다: {0}의 확장자는 .html 또는 .md여야 합니다</value>
+    <comment>{0} = file name.</comment>
   </data>
 </root>

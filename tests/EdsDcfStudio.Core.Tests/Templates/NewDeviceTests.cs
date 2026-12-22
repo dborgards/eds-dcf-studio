@@ -61,13 +61,14 @@ public sealed class NewDeviceTests : IDisposable
     {
         DeviceDocument document = _service.CreateFromTemplate(
             DeviceTemplates.All.Single(t => t.Id == "cia408"),
-            new NewDeviceOptions("  Example Hydraulics  ", "Proportional Valve PV-16"));
+            new NewDeviceOptions("  Example Hydraulics  ", "Proportional Valve PV-16", "  PV-16-24  "));
 
         document.IsNew.Should().BeTrue();
         document.FilePath.Should().BeNull();
         document.FileName.Should().Be("proportional-valve-pv-16.eds");
         document.DeviceInfo.VendorName.Should().Be("Example Hydraulics");
         document.DeviceInfo.ProductName.Should().Be("Proportional Valve PV-16");
+        document.DeviceInfo.OrderCode.Should().Be("PV-16-24");
         document.FileInfo.Should().BeEquivalentTo(new
         {
             FileName = "proportional-valve-pv-16.eds",
@@ -94,7 +95,8 @@ public sealed class NewDeviceTests : IDisposable
     [InlineData("valve.xdd", DeviceDescriptionFormat.Xdd)]
     public async Task A_new_device_can_be_saved_and_opens_again_unchanged(string fileName, DeviceDescriptionFormat format)
     {
-        DeviceDocument created = Create("cia408");
+        DeviceDocument created = _service.CreateFromTemplate(
+            DeviceTemplates.All.Single(t => t.Id == "cia408"), new NewDeviceOptions("Test Vendor", "Test Device", "TD-1"));
         string path = Path.Join(_directory, fileName);
 
         DeviceDocument saved = await _service.SaveAsync(created, path, TestContext.Current.CancellationToken);
@@ -104,6 +106,7 @@ public sealed class NewDeviceTests : IDisposable
         saved.FilePath.Should().Be(path);
         saved.Format.Should().Be(format);
         reopened.DeviceInfo.ProductName.Should().Be("Test Device");
+        reopened.DeviceInfo.OrderCode.Should().Be("TD-1");
         reopened.ObjectDictionary.Objects.Keys.Should().BeEquivalentTo(created.ObjectDictionary.Objects.Keys);
         reopened.ObjectDictionary.Objects[0x6300].SubObjects.Should().HaveCount(2);
         _service.Validate(reopened).Where(i => i.Severity == ValidationSeverity.Error).Should().BeEmpty();

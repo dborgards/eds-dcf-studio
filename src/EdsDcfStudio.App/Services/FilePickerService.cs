@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
 
@@ -69,8 +70,9 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
     }
 
     /// <inheritdoc />
-    public async Task<string?> PickReportLocationAsync(string suggestedFileName)
+    public async Task<string?> PickReportLocationAsync(string suggestedFileName, IReadOnlyList<ReportFormat> formats)
     {
+        ArgumentNullException.ThrowIfNull(formats);
         if (owner() is not { } topLevel)
         {
             return null;
@@ -80,17 +82,11 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
         {
             Title = localizer["ReportDialog_Title"],
             SuggestedFileName = suggestedFileName,
-            DefaultExtension = "html",
+            DefaultExtension = ReportFormats.ExtensionOf(formats[0])[1..],
             ShowOverwritePrompt = true,
 
             // The writer is chosen by the extension of the path that comes back; the names are format names, never translated.
-            FileTypeChoices =
-            [
-                new FilePickerFileType("HTML") { Patterns = ["*.html"] },
-                new FilePickerFileType("Markdown") { Patterns = ["*.md"] },
-                new FilePickerFileType("SARIF 2.1.0") { Patterns = ["*.sarif"] },
-                new FilePickerFileType("JSON") { Patterns = ["*.json"] },
-            ],
+            FileTypeChoices = [.. formats.Select(format => new FilePickerFileType(ReportFormats.NameOf(format)) { Patterns = [$"*{ReportFormats.ExtensionOf(format)}"] })],
         });
 
         return file?.TryGetLocalPath();

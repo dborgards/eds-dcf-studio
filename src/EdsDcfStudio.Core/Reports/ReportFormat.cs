@@ -22,6 +22,18 @@ public static class ReportFormats
     /// <summary>The extensions of the report formats, lower case, with the leading dot, in the order of <see cref="ReportFormat"/>.</summary>
     public static IReadOnlyList<string> Extensions { get; } = [".html", ".md", ".sarif", ".json"];
 
+    /// <summary>All formats, which are those of the validation reports.</summary>
+    public static IReadOnlyList<ReportFormat> All { get; } = Enum.GetValues<ReportFormat>();
+
+    /// <summary>The name of a format as a file dialog shows it; a proper name, never translated.</summary>
+    public static string NameOf(ReportFormat format) => format switch
+    {
+        ReportFormat.Html => "HTML",
+        ReportFormat.Markdown => "Markdown",
+        ReportFormat.Sarif => "SARIF 2.1.0",
+        _ => "JSON",
+    };
+
     /// <summary>The extension of a format, with the leading dot.</summary>
     public static string ExtensionOf(ReportFormat format) => Extensions[(int)format];
 

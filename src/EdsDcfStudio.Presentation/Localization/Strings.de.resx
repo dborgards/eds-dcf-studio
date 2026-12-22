@@ -121,6 +121,10 @@
     <value>Laut Grenzwerten erlaubt: {0}</value>
     <comment>Line under the configured value of a DCF when the entry has limits. {0} = the range, e.g. "0 … 1000" or "≥ 0.5".</comment>
   </data>
+  <data name="Detail_OutsideLimits" xml:space="preserve">
+    <value>Außerhalb der Grenzwerte: {0}</value>
+    <comment>Warning under the configured value of a DCF when it is outside LowLimit and HighLimit. {0} = the range, e.g. "0 … 1000" or "≥ 0.5".</comment>
+  </data>
   <data name="Detail_ValueNotExpected" xml:space="preserve">
     <value>Für einen Eintrag mit Zugriffsart {0} ist kein konfigurierter Wert vorgesehen.</value>
     <comment>Hint under the configured value of an entry that is read-only or constant. {0} = the access type as CiA 306 writes it (ro, const), never translated.</comment>
@@ -894,10 +898,6 @@
   <data name="Edit_Error_OutOfRange" xml:space="preserve">
     <value>Der Wert passt nicht zum Datentyp. Erlaubt: {0}.</value>
   </data>
-  <data name="Edit_Error_OutsideLimits" xml:space="preserve">
-    <value>Außerhalb des Bereichs {0} dieses Objekts.</value>
-    <comment>Message under the text box when a configured value is outside LowLimit and HighLimit. {0} = the range, e.g. "0 … 1000".</comment>
-  </data>
   <data name="Edit_Error_SingleLine" xml:space="preserve">
     <value>Der Wert muss in einer Zeile stehen.</value>
   </data>
@@ -1274,5 +1274,117 @@
   <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
     <value>ObjFlags gilt für {0} von {1} ausgewählten Zeilen. Ein Unterobjekt eines mit CompactSubObj gespeicherten Objekts behält seine eigenen.</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>
+  </data>
+  <data name="Rail_Compare" xml:space="preserve">
+    <value>Vergleich</value>
+    <comment>Label and tooltip of the rail button for the comparison view, and its entry in the View menu. The tooltip adds the shortcut.</comment>
+  </data>
+  <data name="Palette_GoCompare" xml:space="preserve">
+    <value>Zwei Dateien vergleichen</value>
+    <comment>Palette command: show the view that compares two device descriptions.</comment>
+  </data>
+  <data name="Compare_Title" xml:space="preserve">
+    <value>Zwei Gerätebeschreibungen vergleichen</value>
+    <comment>Heading of the comparison view.</comment>
+  </data>
+  <data name="Compare_Left" xml:space="preserve">
+    <value>Links</value>
+    <comment>Label of the first of the two compared files; also a column heading.</comment>
+  </data>
+  <data name="Compare_Right" xml:space="preserve">
+    <value>Rechts</value>
+    <comment>Label of the second of the two compared files; also a column heading.</comment>
+  </data>
+  <data name="Compare_ChooseDocument" xml:space="preserve">
+    <value>Offenes Dokument wählen</value>
+    <comment>Placeholder of the list of open documents on each side.</comment>
+  </data>
+  <data name="Compare_ChooseFile" xml:space="preserve">
+    <value>Datei wählen…</value>
+    <comment>Button beside the list of open documents: opens the file dialog.</comment>
+  </data>
+  <data name="Compare_Swap" xml:space="preserve">
+    <value>Seiten tauschen</value>
+    <comment>Tooltip of the button that exchanges the left and the right file.</comment>
+  </data>
+  <data name="Compare_Again" xml:space="preserve">
+    <value>Erneut vergleichen</value>
+    <comment>Button that reads the files again and compares them again.</comment>
+  </data>
+  <data name="Compare_Prompt" xml:space="preserve">
+    <value>Zwei Dateien wählen, um Objekt für Objekt zu sehen, was sich unterscheidet. EDS, DCF, XDD und XDC lassen sich mischen.</value>
+    <comment>Shown while a side has not been chosen. EDS, DCF, XDD, XDC are format names.</comment>
+  </data>
+  <data name="Compare_Values" xml:space="preserve">
+    <value>Werte</value>
+    <comment>Filter switch: show differences of default values, limits, configured values and numbers of the device.</comment>
+  </data>
+  <data name="Compare_Structure" xml:space="preserve">
+    <value>Struktur</value>
+    <comment>Filter switch: show added and removed objects and differences of types, access and capabilities.</comment>
+  </data>
+  <data name="Compare_Descriptions" xml:space="preserve">
+    <value>Beschreibende Texte</value>
+    <comment>Filter switch: show differences of names, descriptions, file information and comments.</comment>
+  </data>
+  <data name="Compare_OnlyLeft" xml:space="preserve">
+    <value>Nur links</value>
+    <comment>State of a row: only the left file has the object.</comment>
+  </data>
+  <data name="Compare_OnlyRight" xml:space="preserve">
+    <value>Nur rechts</value>
+    <comment>State of a row: only the right file has the object.</comment>
+  </data>
+  <data name="Compare_Changed" xml:space="preserve">
+    <value>Geändert</value>
+    <comment>State of a row: both files have the object, with different attributes.</comment>
+  </data>
+  <data name="Compare_Summary" xml:space="preserve">
+    <value>Nur links: {0} · Nur rechts: {1} · Geändert: {2}</value>
+    <comment>{0} = entries only the left file has, {1} = entries only the right file has, {2} = changed entries.</comment>
+  </data>
+  <data name="Compare_Same" xml:space="preserve">
+    <value>Keine Unterschiede. Reihenfolge, Zahlenschreibweise und Kommentarzeilen zählen nicht.</value>
+    <comment>Shown when the two files say the same.</comment>
+  </data>
+  <data name="Compare_NoMatches" xml:space="preserve">
+    <value>Keine Unterschiede der angezeigten Arten.</value>
+    <comment>Shown when there are differences, but none of the kinds the filter lets through.</comment>
+  </data>
+  <data name="Compare_SubObjects" xml:space="preserve">
+    <value>Subobjekte: {0}</value>
+    <comment>Beside an object only one file has. {0} = number of its sub-objects.</comment>
+  </data>
+  <data name="Compare_ObjectList" xml:space="preserve">
+    <value>Objektliste</value>
+    <comment>Name of a difference: the object is in another of the lists MandatoryObjects, OptionalObjects, ManufacturerObjects.</comment>
+  </data>
+  <data name="Compare_NoteFormats" xml:space="preserve">
+    <value>Verglichen wird nur, was beide Dateiformate ausdrücken können.</value>
+    <comment>Note under the filter when one file is EDS or DCF and the other XDD or XDC.</comment>
+  </data>
+  <data name="Compare_NoteKinds" xml:space="preserve">
+    <value>Konfigurierte Werte werden mit den Standardwerten verglichen; die Inbetriebnahmedaten bleiben außen vor.</value>
+    <comment>Note under the filter when one file is a device type (EDS, XDD) and the other a configuration (DCF, XDC).</comment>
+  </data>
+  <data name="Compare_ColAttribute" xml:space="preserve">
+    <value>Objekt / Attribut</value>
+    <comment>Column heading: the name of the object and, below it, of the attributes that differ.</comment>
+  </data>
+  <data name="Compare_ShowEntry" xml:space="preserve">
+    <value>Im Dokument zeigen</value>
+    <comment>Tooltip of the button of a row: opens the document and selects the object.</comment>
+  </data>
+  <data name="Compare_Failed" xml:space="preserve">
+    <value>Die Dateien lassen sich nicht vergleichen: {0}</value>
+    <comment>{0} = the reason, in English.</comment>
+  </data>
+  <data name="Palette_ExportCompareReport" xml:space="preserve">
+    <value>Vergleichsbericht exportieren…</value>
+    <comment>Menu and command palette: writes the comparison of two files to a report file.</comment>
+  </data>
+  <data name="Status_CompareReportFormatUnknown" xml:space="preserve">
+    <value>Bericht nicht geschrieben: {0} muss auf .html oder .md enden</value>
+    <comment>{0} = file name.</comment>
   </data>
 </root>

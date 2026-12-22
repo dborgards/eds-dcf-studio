@@ -8,8 +8,8 @@ namespace EdsDcfStudio.Core.Objects;
 
 /// <summary>
 /// The range <c>LowLimit</c> and <c>HighLimit</c> of an entry leave to its configured value. Values
-/// are read as EdsDcfNet's validation reads them (rule VAL004), so that what is refused here and what
-/// is reported there agree.
+/// are read as EdsDcfNet's validation reads them (rule VAL004), so that what is warned about here and
+/// what is reported there agree.
 /// </summary>
 public sealed class ValueLimits
 {
