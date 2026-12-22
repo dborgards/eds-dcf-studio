@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -405,6 +406,31 @@ public sealed class MainMenuTests : IDisposable
 
         window.MenuOwnsShortcuts = false;
         window.KeyBindings.Should().HaveCount(23);
+    }
+
+    // The menu of macOS says "=" for "Zoom in". A German keyboard has a key that says "+" by itself, and an
+    // American one says "+" with Shift: neither press matches the menu, so the window takes it.
+    [AvaloniaTheory]
+    [InlineData(Key.OemCloseBrackets, false)]
+    [InlineData(Key.OemPlus, true)]
+    public void Where_the_menu_owns_the_shortcuts_a_plus_the_menu_does_not_match_still_zooms_in(Key key, bool shift)
+    {
+        (MainWindowViewModel viewModel, _) = Create();
+        var window = new MainWindow { DataContext = viewModel };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        KeyModifiers command = MainMenu.PlatformCommandModifier();
+        KeyModifiers modifiers = shift ? command | KeyModifiers.Shift : command;
+
+        window.MenuOwnsShortcuts = true;
+
+        window.KeyPress(key, (RawInputModifiers)modifiers, PhysicalKey.None, "+");
+        viewModel.Settings.ZoomPercent.Should().Be(110);
+
+        window.KeyPress(key, RawInputModifiers.None, PhysicalKey.None, "+");
+        window.KeyPress(key, (RawInputModifiers)modifiers, PhysicalKey.None, "=");
+        viewModel.Settings.ZoomPercent.Should().Be(110, "a plus without the modifier is typing, and \"=\" is the menu's");
+        window.Close();
     }
 
     [AvaloniaFact]
