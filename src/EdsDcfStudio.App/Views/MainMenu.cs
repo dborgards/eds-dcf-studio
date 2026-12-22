@@ -67,6 +67,7 @@ internal sealed class MainMenu
                 Entry("Action_CreateDcf", viewModel.CreateDcfCommand),
                 Dynamic(viewModel.ConvertFormatCommand, null, () => viewModel.ConvertText),
                 Entry("Action_ExportReport", viewModel.ExportReportCommand),
+                Entry("Palette_ExportPdoTable", viewModel.ExportPdoTableCommand),
                 Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
                 Entry("Palette_ExportCompareReport", viewModel.ExportCompareReportCommand),
                 Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))),

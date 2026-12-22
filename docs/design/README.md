@@ -315,6 +315,8 @@ history. In an EDS the default values change, in a DCF the configured ones. No s
 a mapping parameter for it, since how many entries there are is a property of the device, and a
 mapping that a DCF finds read-only stays as it is.
 
+The button above the cards writes the mapping as tables ([reports](../reports.md#pdo-tables)).
+
 **Search.** The box in the command bar narrows tree and table to the entries whose name or index
 contains what was typed. It reads an address as the command palette does (`1018`, `0x1018`,
 `1018h`, `0x1018:01`, `1018:1`), so what "Copy as" puts on the clipboard can be pasted back: an

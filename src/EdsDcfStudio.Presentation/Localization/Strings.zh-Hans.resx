@@ -1606,6 +1606,9 @@
   <data name="Edit_MoveMapping" xml:space="preserve">
     <value>在 {1} 中移动 {0}</value>
   </data>
+  <data name="Palette_ExportPdoTable" xml:space="preserve">
+    <value>导出 PDO 表…</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>文件中没有此 PDO 的映射参数 {0}。</value>
   </data>

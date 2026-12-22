@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -312,6 +313,41 @@ public sealed class PdoMapTests
         Pdo(harness, "TPDO 2").HasOfferNote.Should().BeFalse();
         harness.Document.GoTo(0x1018, 0);
         Pdo(harness, "TPDO 2").HasOfferNote.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("mapping.html", "<!DOCTYPE html>")]
+    [InlineData("mapping.md", "# PDO mapping: pdo-drive.eds")]
+    [InlineData("mapping.json", null)]
+    public async Task The_mapping_is_exported_as_tables(string fileName, string? expected)
+    {
+        string directory = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests").FullName;
+        try
+        {
+            string target = Path.Join(directory, fileName);
+            Harness harness = new(reportTo: target);
+            harness.Main.ExportPdoTableCommand.CanExecute(null).Should().BeFalse("no document is open");
+            await harness.Main.OpenFileAsync(Harness.TestFile("pdo-drive.eds"));
+
+            await harness.Main.ExportPdoTableCommand.ExecuteAsync(null);
+
+            harness.FilePicker.SuggestedReportName.Should().Be("pdo-drive-pdo-mapping");
+            harness.FilePicker.OfferedReportFormats.Should().Equal(PdoReportFormats.All);
+            if (expected is null)
+            {
+                File.Exists(target).Should().BeFalse();
+                harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html or .md");
+            }
+            else
+            {
+                File.ReadAllText(target).Should().StartWith(expected).And.Contain("Controlword");
+                harness.Main.StatusText.Should().Be($"Report written to {fileName}");
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact]

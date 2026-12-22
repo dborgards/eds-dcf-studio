@@ -16,6 +16,7 @@ public static class HtmlReportWriter
         @media (prefers-color-scheme: dark) { :root { --bg: #14171a; --fg: #e6e9ec; --muted: #9aa4af; --line: #343b43; --head: #1d2227; --error: #ff8a80; --warning: #f2c14e; } }
         body { margin: 2rem auto; max-width: 72rem; padding: 0 1rem; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
         h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+        h2 { font-size: 1.15rem; margin: 1.5rem 0 0.5rem; }
         dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0 0 1rem; }
         dt { color: var(--muted); }
         dd { margin: 0; overflow-wrap: anywhere; }

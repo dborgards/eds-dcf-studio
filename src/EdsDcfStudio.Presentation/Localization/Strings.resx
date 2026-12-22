@@ -1921,6 +1921,10 @@
     <value>Move {0} in {1}</value>
     <comment>Undo step: another place in the same PDO. {0} = address of the object, {1} = the PDO, RPDO 1.</comment>
   </data>
+  <data name="Palette_ExportPdoTable" xml:space="preserve">
+    <value>Export PDO table…</value>
+    <comment>Menu, command palette and button in the PDO view: writes the PDO mapping as tables in HTML or Markdown.</comment>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>The file has no mapping parameter {0} for this PDO.</value>
   </data>

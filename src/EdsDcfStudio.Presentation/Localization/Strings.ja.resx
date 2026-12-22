@@ -1606,6 +1606,9 @@
   <data name="Edit_MoveMapping" xml:space="preserve">
     <value>{1} 内で {0} を移動</value>
   </data>
+  <data name="Palette_ExportPdoTable" xml:space="preserve">
+    <value>PDO 表をエクスポート…</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>この PDO のマッピングパラメータ {0} がファイルにありません。</value>
   </data>
