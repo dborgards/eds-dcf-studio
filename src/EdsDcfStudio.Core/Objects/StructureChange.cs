@@ -28,6 +28,12 @@ public sealed class StructureChange
     /// <summary>The sub-index that is added, removed or moved to; <see langword="null"/> when a whole object is.</summary>
     public byte? SubIndex { get; }
 
+    /// <summary>
+    /// For a move, how many PDO mapping entries and object links follow to the new address; 0 for
+    /// every other change.
+    /// </summary>
+    public int ReferencesFollowed { get; internal init; }
+
     /// <summary>Makes the change.</summary>
     public void Apply() => _apply();
 

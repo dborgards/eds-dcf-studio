@@ -354,6 +354,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         if (e.Command.Structure is { } structure)
         {
             SyncEntries(structure.Index);
+            ReloadMappingEntries();
             OnPropertyChanged(nameof(ObjectCount));
         }
 

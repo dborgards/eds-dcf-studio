@@ -9,7 +9,7 @@ namespace EdsDcfStudio.Core.Tests.Documents;
 /// Saving an opened file whose object dictionary got objects or lost them: the new or removed
 /// sections and the list lines change, and nothing else.
 /// </summary>
-public sealed class SaveStructureTests : IDisposable
+public sealed partial class SaveStructureTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 4, 15, 6, 0, TimeSpan.Zero);
 

@@ -1,0 +1,240 @@
+using System.Globalization;
+using System.Numerics;
+using EdsDcfNet;
+using EdsDcfNet.Exceptions;
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
+
+namespace EdsDcfStudio.Core.Objects;
+
+/// <summary>
+/// The references inside a file that follow an object or sub-object that is moved: PDO mapping
+/// entries and, for a whole object, the object links that name it
+/// (docs/decisions/0017-object-lists-and-structure-changes.md). The values to write are taken when
+/// this is made, so that <see cref="Apply"/> and <see cref="Revert"/> are exact.
+/// </summary>
+internal sealed class MoveReferences
+{
+    private readonly List<(Action Apply, Action Revert)> _steps = [];
+
+    private readonly ushort _index;
+    private readonly byte? _subIndex;
+    private readonly ushort _newIndex;
+    private readonly byte? _newSubIndex;
+
+    // The text a save would write before the move; made once, and only when a link has to be looked up.
+    private Lazy<string?>? _written;
+
+    private MoveReferences(ushort index, byte? subIndex, ushort newIndex, byte? newSubIndex)
+        => (_index, _subIndex, _newIndex, _newSubIndex) = (index, subIndex, newIndex, newSubIndex);
+
+    /// <summary>How many mapping entries and links follow.</summary>
+    public int Count { get; private set; }
+
+    public void Apply()
+    {
+        foreach ((Action apply, _) in _steps)
+        {
+            apply();
+        }
+    }
+
+    public void Revert()
+    {
+        foreach ((_, Action revert) in _steps)
+        {
+            revert();
+        }
+    }
+
+    /// <summary>For an object moved from <paramref name="index"/>; <paramref name="moved"/> is the copy that takes its place.</summary>
+    public static MoveReferences OfObject(DeviceDocument document, ushort index, CanOpenObject moved)
+    {
+        var references = new MoveReferences(index, null, moved.Index, null);
+        foreach (CanOpenObject holder in document.ObjectDictionary.Objects.Values.Where(o => o.Index != index).Append(moved))
+        {
+            if (PdoMappingEntry.IsMappingParameter(holder.Index))
+            {
+                references.FollowMappings(document, holder, holder.SubObjects);
+            }
+
+            references.FollowLinks(document, holder);
+        }
+
+        return references;
+    }
+
+    /// <summary>For a sub-object of <paramref name="target"/>; <paramref name="moved"/> is the copy that takes its place.</summary>
+    public static MoveReferences OfSubObject(DeviceDocument document, CanOpenObject target, byte subIndex, CanOpenSubObject moved)
+    {
+        var references = new MoveReferences(target.Index, subIndex, target.Index, moved.SubIndex);
+        foreach (CanOpenObject holder in document.ObjectDictionary.Objects.Values.Where(o => PdoMappingEntry.IsMappingParameter(o.Index)))
+        {
+            IEnumerable<KeyValuePair<byte, CanOpenSubObject>> entries = ReferenceEquals(holder, target)
+                ? holder.SubObjects.Where(s => s.Key != subIndex).Append(KeyValuePair.Create(moved.SubIndex, moved))
+                : holder.SubObjects;
+            references.FollowMappings(document, holder, entries);
+        }
+
+        return references;
+    }
+
+    // Sub-index 0 of a mapping parameter is the number of entries, FFh its structure.
+    private void FollowMappings(DeviceDocument document, CanOpenObject holder, IEnumerable<KeyValuePair<byte, CanOpenSubObject>> entries)
+    {
+        foreach (CanOpenSubObject entry in entries.Where(s => s.Key is not (0 or 0xFF)).Select(s => s.Value))
+        {
+            int before = _steps.Count;
+
+            // The default values of a compact object are the object's own: writing another one for
+            // an entry would add a section for it, and change how the file stores the object.
+            if (!ObjectStructure.IsCompact(holder) && Rewritten(entry.DefaultValue) is { } defaultValue)
+            {
+                string? previous = entry.DefaultValue;
+                _steps.Add((() => entry.DefaultValue = defaultValue, () => entry.DefaultValue = previous));
+            }
+
+            if (document.Configuration is not null && Rewritten(entry.ParameterValue) is { } configured)
+            {
+                string? previous = entry.ParameterValue;
+                _steps.Add((() => entry.ParameterValue = configured, () => entry.ParameterValue = previous));
+            }
+
+            if (_steps.Count > before)
+            {
+                Count++;
+            }
+        }
+    }
+
+    // The mapping value that names the new address, in the notation of the old one; null for a value
+    // that does not name the moved address, or is no number ($NODEID).
+    private string? Rewritten(string? raw)
+    {
+        if (PdoMappingEntry.Parse(raw) is not { } mapped
+            || mapped.Index != _index
+            || (_subIndex is { } only && mapped.SubIndex != only))
+        {
+            return null;
+        }
+
+        uint value = ((uint)_newIndex << 16) | (uint)((_newSubIndex ?? mapped.SubIndex) << 8) | mapped.BitLength;
+        return ValueNotation.WriteLike(value, raw!, CanOpenDataType.Unsigned32);
+    }
+
+    // EdsDcfNet writes a link it has to change from the model, as 0x and four upper-case digits. A
+    // link that stands otherwise in the text is left as it is, since its notation would be lost; so
+    // is every link of a section the model does not hold entry by entry, which cannot be saved when
+    // changed. The text is the one a save would write now: the model keeps the sections of a DCF
+    // nowhere else, and it holds what was changed since the file was read.
+    private void FollowLinks(DeviceDocument document, CanOpenObject holder)
+    {
+        List<ushort> links = holder.ObjectLinks;
+        if (!links.Contains(_index))
+        {
+            return;
+        }
+
+        // The moved object's section is written anew, like that of a document without a text.
+        Dictionary<string, string>? written = null;
+        if (holder.Index != _newIndex && document.SourceText is { } original)
+        {
+            _written ??= new Lazy<string?>(() => Updated(document, original));
+            if (_written.Value is not { } text)
+            {
+                return;
+            }
+
+            written = LinkSection(text, holder.Index);
+            if (written is not null && !HoldsEveryLink(written, links))
+            {
+                return;
+            }
+        }
+
+        // The model of an EDS keeps the text of the section as well, which is kept in step.
+        Dictionary<string, string>? kept = ObjectStructure.SectionsOf(document)
+            .Where(s => IsLinkSection(s.Key, holder.Index))
+            .Select(s => s.Value)
+            .FirstOrDefault();
+        for (int i = 0; i < links.Count; i++)
+        {
+            if (links[i] == _index
+                && (written is null || string.Equals(written[KeyOf(written, i + 1)!], Written(_index), StringComparison.Ordinal)))
+            {
+                FollowLink(links, i, kept);
+            }
+        }
+    }
+
+    private void FollowLink(List<ushort> links, int position, Dictionary<string, string>? kept)
+    {
+        ushort previous = _index, followed = _newIndex;
+        _steps.Add((() => links[position] = followed, () => links[position] = previous));
+        if (kept is not null && KeyOf(kept, position + 1) is { } key && kept[key] is var text && text == Written(previous))
+        {
+            _steps.Add((() => kept[key] = Written(followed), () => kept[key] = text));
+        }
+
+        Count++;
+    }
+
+    private static string Written(ushort index) => string.Create(CultureInfo.InvariantCulture, $"0x{index:X4}");
+
+    // Null when the library cannot write the model into the text; a save fails then as well.
+    private static string? Updated(DeviceDocument document, string original)
+    {
+        try
+        {
+            return document.DataSheet is { } sheet
+                ? CanOpenFile.Eds.UpdateString(original, sheet)
+                : CanOpenFile.Dcf.UpdateString(original, document.Configuration!);
+        }
+        catch (Exception ex) when (ex is WriteException or ModelValidationException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    private static bool IsLinkSection(string section, ushort index)
+        => section.EndsWith("ObjectLinks", StringComparison.OrdinalIgnoreCase) && ObjectStructure.BelongsTo(section, index);
+
+    // The entries of the object's link section in the text; null when it has none.
+    private static Dictionary<string, string>? LinkSection(string text, ushort index)
+    {
+        string[] lines = SourceMap.SplitLines(text);
+        SourceSection? section = SourceMap.Parse(lines).Sections.FirstOrDefault(s => IsLinkSection(s.Name, index));
+        if (section is null)
+        {
+            return null;
+        }
+
+        Dictionary<string, string> entries = new(StringComparer.OrdinalIgnoreCase);
+        foreach (string[] parts in lines[section.FirstLine..section.LastLine]
+            .Select(l => l.Trim())
+            .Where(l => !l.StartsWith(';'))
+            .Select(l => l.Split('=', 2))
+            .Where(p => p.Length == 2))
+        {
+            entries.TryAdd(parts[0].Trim(), parts[1].Trim());
+        }
+
+        return entries;
+    }
+
+    // Whether the section declares as many links as the model holds, numbered 1 to that count, each
+    // the number the model has for it.
+    private static bool HoldsEveryLink(Dictionary<string, string> section, List<ushort> links)
+        => section.TryGetValue("ObjectLinks", out string? declared)
+            && ValueNotation.TryParseInteger(declared, out BigInteger count)
+            && count == links.Count
+            && links.Select((link, i) => IsLink(section, i + 1, link)).All(held => held);
+
+    private static bool IsLink(Dictionary<string, string> section, int number, ushort link)
+        => KeyOf(section, number) is { } key
+            && ValueNotation.TryParseInteger(section[key], out BigInteger written)
+            && written == link;
+
+    private static string? KeyOf(Dictionary<string, string> section, int number)
+        => section.Keys.FirstOrDefault(k => int.TryParse(k, NumberStyles.None, CultureInfo.InvariantCulture, out int found) && found == number);
+}
