@@ -591,7 +591,7 @@ from 50 % to 200 % in steps of 10; the choice is remembered. It changes the layo
 behaves like a smaller window. Where less than 800 × 470 units are left above the status line, that
 part scrolls; the status line and the command palette stay in sight. The window's frame and minimum
 size and the macOS menu are not scaled
-([ADR 0024](../decisions/0024-zoom-of-the-whole-interface.md)).
+([ADR 0025](../decisions/0025-zoom-of-the-whole-interface.md)).
 
 ## Keyboard
 

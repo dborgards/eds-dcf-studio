@@ -1,4 +1,4 @@
-# ADR 0024 — The zoom scales the whole interface by a layout transform
+# ADR 0025 — The zoom scales the whole interface by a layout transform
 
 | | |
 | --- | --- |
