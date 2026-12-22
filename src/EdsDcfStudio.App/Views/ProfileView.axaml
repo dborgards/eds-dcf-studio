@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             x:Class="EdsDcfStudio.App.Views.ProfileView"
+             x:DataType="vm:ProfileViewModel">
+  <UserControl.Styles>
+    <!-- A heading cannot be chosen, and the arrow keys pass it by; its buttons still work. -->
+    <Style Selector="ListBox#ProfileList ListBoxItem" x:DataType="vm:ProfileRowViewModel">
+      <Setter Property="Focusable" Value="{Binding IsObject}" />
+      <Setter Property="Padding" Value="10,3" />
+    </Style>
+    <Style Selector="TextBlock.name">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <Style Selector="TextBlock.name.absent">
+      <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
+    </Style>
+    <!-- In a narrow pane the name stands below the index. -->
+    <ContainerQuery Name="profile" Query="max-width:360">
+      <Style Selector="TextBlock.name">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Grid.Row" Value="1" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <DockPanel Container.Name="profile" Container.Sizing="Width">
+    <TextBlock DockPanel.Dock="Top" Classes="heading" Margin="18,16,16,4" Text="{l:Tr Profile_Header}" />
+    <TextBlock DockPanel.Dock="Top" Name="ProfileSummary" Margin="18,0,16,8" TextWrapping="Wrap" Text="{Binding Summary}" />
+    <TextBlock DockPanel.Dock="Top" Name="ProfileIncomplete" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap"
+               Text="{l:Tr Profile_Incomplete}" IsVisible="{Binding IsIncomplete}" />
+    <!-- Only the rows in sight exist: CiA 404 allows several hundred objects. -->
+    <ListBox Name="ProfileList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" Background="Transparent"
+             Margin="8,0,8,8" IsVisible="{Binding HasRows}" AutomationProperties.Name="{l:Tr Profile_Header}">
+      <ListBox.DataTemplates>
+        <DataTemplate DataType="vm:ProfileGroupViewModel" x:DataType="vm:ProfileGroupViewModel">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" Margin="0,8,0,2" Background="Transparent">
+            <Panel VerticalAlignment="Center">
+              <Ellipse Width="8" Height="8" Fill="{DynamicResource StudioWarningBrush}" IsVisible="{Binding IsMissing}" />
+              <Button Classes="tool expander" Padding="3" Command="{Binding ToggleCommand}" IsVisible="{Binding CanExpand}"
+                      ToolTip.Tip="{l:Tr Profile_ToggleOptional}" AutomationProperties.Name="{l:Tr Profile_ToggleOptional}">
+                <Panel>
+                  <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.ChevronUp}" IsVisible="{Binding IsExpanded}" />
+                  <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.ChevronDown}" IsVisible="{Binding !IsExpanded}" />
+                </Panel>
+              </Button>
+            </Panel>
+            <TextBlock Grid.Column="1" Classes="heading" VerticalAlignment="Center" Text="{Binding Title}" />
+            <TextBlock Grid.Column="2" Classes="label" VerticalAlignment="Center" Text="{Binding Count}" />
+            <Button Grid.Column="3" Classes="addall" Padding="8,3" Content="{Binding AddAllText}" Command="{Binding AddAllCommand}"
+                    IsVisible="{Binding HasAddAll}" ToolTip.Tip="{l:Tr Profile_AddAllTip}" />
+          </Grid>
+        </DataTemplate>
+        <DataTemplate DataType="vm:ProfileObjectViewModel" x:DataType="vm:ProfileObjectViewModel">
+          <Grid ColumnDefinitions="16,Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" Background="Transparent">
+            <c:StrokeIcon Width="14" Height="14" VerticalAlignment="Center" Data="{StaticResource Icon.Check}" IsVisible="{Binding IsPresent}" />
+            <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center" Text="{Binding IndexText}" />
+            <TextBlock Classes="name" Classes.absent="{Binding !IsPresent}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+            <TextBlock Grid.Column="1" Grid.Row="2" Grid.ColumnSpan="2" Classes="label" TextWrapping="Wrap" Text="{Binding Alternatives}"
+                       IsVisible="{Binding HasAlternatives}" />
+            <Border Grid.Column="3" Classes="chip" IsVisible="{Binding HasProfileText}">
+              <TextBlock Text="{Binding ProfileText}" />
+            </Border>
+            <Button Grid.Column="4" Classes="tool add" Padding="4" Command="{Binding AddCommand}" IsVisible="{Binding CanAdd}"
+                    ToolTip.Tip="{Binding AddTooltip}" AutomationProperties.Name="{Binding AddTooltip}">
+              <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Add}" />
+            </Button>
+          </Grid>
+        </DataTemplate>
+      </ListBox.DataTemplates>
+    </ListBox>
+  </DockPanel>
+</UserControl>

@@ -1765,4 +1765,64 @@
   <data name="Status_GroupTargetOpen" xml:space="preserve">
     <value>Non salvato: {0} è aperto. Scegliere un altro nome o chiuderlo prima.</value>
   </data>
+  <data name="View_Profile" xml:space="preserve">
+    <value>Profilo</value>
+  </data>
+  <data name="Profile_Tooltip" xml:space="preserve">
+    <value>Mostra o nascondi gli oggetti richiesti e consentiti dal profilo del dispositivo</value>
+  </data>
+  <data name="Palette_ShowProfile" xml:space="preserve">
+    <value>Mostra gli oggetti del profilo</value>
+  </data>
+  <data name="Palette_HideProfile" xml:space="preserve">
+    <value>Nascondi gli oggetti del profilo</value>
+  </data>
+  <data name="Profile_Header" xml:space="preserve">
+    <value>Oggetti del profilo</value>
+  </data>
+  <data name="Profile_SummaryMissing" xml:space="preserve">
+    <value>{0}: mancano {1} oggetti obbligatori su {2}</value>
+  </data>
+  <data name="Profile_SummaryComplete" xml:space="preserve">
+    <value>{0}: non manca alcun oggetto obbligatorio ({1} richiesti)</value>
+  </data>
+  <data name="Profile_Incomplete" xml:space="preserve">
+    <value>I dati del file non bastano per determinare tutti gli oggetti obbligatori.</value>
+  </data>
+  <data name="Profile_Unknown" xml:space="preserve">
+    <value>Sono noti gli oggetti di CiA {0}. Il tipo di dispositivo (0x1000) di questo file non indica nessuno di questi profili.</value>
+  </data>
+  <data name="Profile_NotForXml" xml:space="preserve">
+    <value>Gli oggetti del profilo si possono determinare solo per i file EDS e DCF. Converti il file per vederli.</value>
+  </data>
+  <data name="Profile_NoText" xml:space="preserve">
+    <value>Gli oggetti del profilo non si possono determinare perché manca il testo del file da cui leggerli.</value>
+  </data>
+  <data name="Profile_Missing" xml:space="preserve">
+    <value>Mancanti</value>
+  </data>
+  <data name="Profile_Required" xml:space="preserve">
+    <value>Obbligatori</value>
+  </data>
+  <data name="Profile_Optional" xml:space="preserve">
+    <value>Opzionali</value>
+  </data>
+  <data name="Profile_ToggleOptional" xml:space="preserve">
+    <value>Mostra o nascondi gli oggetti opzionali</value>
+  </data>
+  <data name="Profile_AddAll" xml:space="preserve">
+    <value>Aggiungi {0}</value>
+  </data>
+  <data name="Profile_AddAllTip" xml:space="preserve">
+    <value>Aggiungi tutti gli oggetti mancanti presenti in un modello</value>
+  </data>
+  <data name="Profile_AddFromTemplate" xml:space="preserve">
+    <value>Aggiungi l'oggetto da un modello</value>
+  </data>
+  <data name="Profile_AddByForm" xml:space="preserve">
+    <value>Aggiungi l'oggetto: apre il modulo per un nuovo oggetto</value>
+  </data>
+  <data name="Profile_Alternatives" xml:space="preserve">
+    <value>o {0}</value>
+  </data>
 </root>

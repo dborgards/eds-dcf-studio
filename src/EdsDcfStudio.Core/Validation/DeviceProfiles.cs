@@ -1,5 +1,6 @@
 using System.Numerics;
 using EdsDcfNet.Models;
+using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
 
@@ -9,12 +10,10 @@ namespace EdsDcfStudio.Core.Validation;
 public static class DeviceProfiles
 {
     /// <summary>
-    /// The profile numbers EdsDcfNet 1.19.0 has rule sets for (CiA 401, 402, 404, 406 and 408).
-    /// The library does not publish this list, so it is kept here; for any other number it
-    /// reports "no implemented rule set" (PRF004). A test compares the list with what the
-    /// library does, so a new version of it that adds a profile is noticed.
+    /// The profile numbers EdsDcfNet has rule sets for (CiA 401, 402, 404, 406 and 408). For any
+    /// other number it reports "no implemented rule set" (PRF004).
     /// </summary>
-    public static IReadOnlyList<ushort> Checked { get; } = [401, 402, 404, 406, 408];
+    public static IReadOnlyList<ushort> Checked => CanOpenDeviceProfiles.Supported;
 
     /// <summary>Whether EdsDcfNet has a rule set for the profile with the given number.</summary>
     public static bool IsChecked(ushort profile) => Checked.Contains(profile);

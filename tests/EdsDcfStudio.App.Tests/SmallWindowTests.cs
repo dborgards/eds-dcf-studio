@@ -102,18 +102,18 @@ public sealed class SmallWindowTests : IDisposable
     [InlineData("ja")]
     [InlineData("ko")]
     [InlineData("zh-Hans")]
-    public async Task The_source_and_PDO_buttons_stay_inside_a_narrow_tree(string language)
+    public async Task The_view_buttons_stay_inside_a_narrow_tree(string language)
     {
         (MainWindow window, _) = await OpenAsync(language, 1240, 700);
         ColumnDefinition tree = Named<Grid>(window, "DocumentGrid").ColumnDefinitions[0];
-        foreach (int width in new[] { 220, 260, 281, 301, 320 })
+        foreach (int width in new[] { 220, 260, 320, 380, 420, 421, 460 })
         {
             tree.Width = new GridLength(width);
             Settle();
 
             Rect pane = Area(Named<Border>(window, "ObjectDictionary"), window);
             pane.Width.Should().Be(width);
-            Area(Named<ToggleButton>(window, "PdosButton"), window).Right.Should().BeLessThanOrEqualTo(pane.Right, $"the tree is {width} wide");
+            Area(Named<ToggleButton>(window, "ProfileButton"), window).Right.Should().BeLessThanOrEqualTo(pane.Right, $"the tree is {width} wide");
         }
     }
 

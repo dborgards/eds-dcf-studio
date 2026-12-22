@@ -2124,4 +2124,64 @@
     <value>Not saved: {0} is open. Choose another name or close it first.</value>
     <comment>Status line when an object group would overwrite a file that is open. {0} = file name.</comment>
   </data>
+  <data name="View_Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Profile_Tooltip" xml:space="preserve">
+    <value>Show or hide which objects the device profile requires and allows</value>
+  </data>
+  <data name="Palette_ShowProfile" xml:space="preserve">
+    <value>Show profile objects</value>
+  </data>
+  <data name="Palette_HideProfile" xml:space="preserve">
+    <value>Hide profile objects</value>
+  </data>
+  <data name="Profile_Header" xml:space="preserve">
+    <value>Profile objects</value>
+  </data>
+  <data name="Profile_SummaryMissing" xml:space="preserve">
+    <value>{0}: {1} of {2} required objects are missing</value>
+  </data>
+  <data name="Profile_SummaryComplete" xml:space="preserve">
+    <value>{0}: no required object is missing ({1} required)</value>
+  </data>
+  <data name="Profile_Incomplete" xml:space="preserve">
+    <value>The file does not say enough to determine every required object.</value>
+  </data>
+  <data name="Profile_Unknown" xml:space="preserve">
+    <value>The objects of CiA {0} are known. The device type (0x1000) of this file names none of these profiles.</value>
+  </data>
+  <data name="Profile_NotForXml" xml:space="preserve">
+    <value>The profile objects can be determined for EDS and DCF files only. Convert the file to see them.</value>
+  </data>
+  <data name="Profile_NoText" xml:space="preserve">
+    <value>The profile objects cannot be determined because the file has no text to read them from.</value>
+  </data>
+  <data name="Profile_Missing" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="Profile_Required" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="Profile_Optional" xml:space="preserve">
+    <value>Optional</value>
+  </data>
+  <data name="Profile_ToggleOptional" xml:space="preserve">
+    <value>Show or hide the optional objects</value>
+  </data>
+  <data name="Profile_AddAll" xml:space="preserve">
+    <value>Add {0}</value>
+  </data>
+  <data name="Profile_AddAllTip" xml:space="preserve">
+    <value>Add all missing objects that a template has</value>
+  </data>
+  <data name="Profile_AddFromTemplate" xml:space="preserve">
+    <value>Add the object from a template</value>
+  </data>
+  <data name="Profile_AddByForm" xml:space="preserve">
+    <value>Add the object: opens the form for a new object</value>
+  </data>
+  <data name="Profile_Alternatives" xml:space="preserve">
+    <value>or {0}</value>
+  </data>
 </root>
