@@ -180,10 +180,10 @@ ObjectType=8
 SubNumber=2
 
 [6131sub0]
-ParameterName=Highest sub-index
+ParameterName=Highest sub-index supported
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 PDOMapping=0
 DefaultValue=1
 
@@ -201,10 +201,10 @@ ObjectType=8
 SubNumber=2
 
 [6132sub0]
-ParameterName=Highest sub-index
+ParameterName=Highest sub-index supported
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 PDOMapping=0
 DefaultValue=1
 
@@ -215,6 +215,8 @@ DataType=5
 AccessType=rw
 PDOMapping=0
 DefaultValue=0
+LowLimit=0
+HighLimit=9
 
 [6150]
 ParameterName=AI status
@@ -222,10 +224,10 @@ ObjectType=8
 SubNumber=2
 
 [6150sub0]
-ParameterName=Highest sub-index
+ParameterName=Highest sub-index supported
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 PDOMapping=0
 DefaultValue=1
 
@@ -242,10 +244,10 @@ ObjectType=8
 SubNumber=2
 
 [9130sub0]
-ParameterName=Highest sub-index
+ParameterName=Highest sub-index supported
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 PDOMapping=0
 DefaultValue=1
 
