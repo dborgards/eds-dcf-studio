@@ -195,6 +195,55 @@ public sealed class PdoMapViewTests : IDisposable
         document.Pdos!.Groups[0].Pdos[1].Usage.Should().Be("8 of 64 bits used, 56 free");
     }
 
+    [AvaloniaTheory]
+    [InlineData(PhysicalKey.Delete)]
+    [InlineData(PhysicalKey.Backspace)]
+    public async Task The_delete_keys_take_out_the_entry_whose_block_was_clicked(PhysicalKey key)
+    {
+        (MainWindow window, DocumentViewModel document) = await ShowAsync(1500);
+        document.ShowPdos = true;
+        Dispatcher.UIThread.RunJobs();
+        Button block = window.GetVisualDescendants().OfType<Button>()
+            .First(b => b.Classes.Contains("block") && b.DataContext is PdoEntryViewModel { Address: "0x6040:00" });
+        Point at = Centre(block, window);
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        window.KeyPressQwerty(key, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+
+        document.Pdos!.Groups[0].Pdos[0].Entries.Where(e => e.IsActive).Select(e => e.Address).Should().Equal("0x607A:00");
+
+        // The entry that moved up has the focus, so that the key can be pressed again.
+        window.KeyPressQwerty(key, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        document.Pdos.Groups[0].Pdos[0].Entries.Should().NotContain(e => e.IsActive);
+
+        document.Undo();
+        document.Undo();
+        document.IsModified.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task Blocks_and_rows_have_a_menu_that_takes_the_entry_out()
+    {
+        (MainWindow window, DocumentViewModel document) = await ShowAsync(1500);
+        document.ShowPdos = true;
+        Dispatcher.UIThread.RunJobs();
+
+        foreach (string kind in new[] { "block", "entry" })
+        {
+            Button button = window.GetVisualDescendants().OfType<Button>()
+                .First(b => b.Classes.Contains(kind) && b.DataContext is PdoEntryViewModel { Address: "0x6040:00" });
+            button.ContextMenu!.Open(button);
+            Dispatcher.UIThread.RunJobs();
+            MenuItem remove = button.ContextMenu.Items.OfType<MenuItem>().Last();
+            remove.Command.Should().BeSameAs(((PdoEntryViewModel)button.DataContext!).RemoveCommand);
+            button.ContextMenu.Close();
+        }
+    }
+
     [AvaloniaFact]
     public async Task Changing_a_mapping_leaves_the_view_where_it_was_scrolled_to()
     {

@@ -221,7 +221,15 @@
                                       <DataTemplate x:DataType="vm:PdoEntryViewModel">
                                         <Button Classes="block" Classes.selected="{Binding IsSelected}" Focusable="False"
                                                 Classes.toolong="{Binding $parent[ContentControl].((vm:PdoBlockViewModel)DataContext).IsTooLong}"
-                                                Command="{Binding GoToCommand}" AutomationProperties.Name="{Binding Address}">
+                                                Command="{Binding GoToCommand}" Click="OnBlockClick" AutomationProperties.Name="{Binding Address}">
+                                          <Button.ContextMenu>
+                                            <ContextMenu x:DataType="vm:PdoEntryViewModel">
+                                              <MenuItem Header="{l:Tr Pdo_MoveUp}" Command="{Binding MoveUpCommand}" />
+                                              <MenuItem Header="{l:Tr Pdo_MoveDown}" Command="{Binding MoveDownCommand}" />
+                                              <Separator />
+                                              <MenuItem Header="{l:Tr Pdo_Unmap}" Command="{Binding RemoveCommand}" InputGesture="Delete" />
+                                            </ContextMenu>
+                                          </Button.ContextMenu>
                                           <StackPanel>
                                             <Border Classes="area" Tag="{Binding AreaName}" Width="NaN" CornerRadius="0" Height="4" />
                                             <StackPanel Margin="5,3,3,0">
@@ -245,6 +253,14 @@
                             <DataTemplate x:DataType="vm:PdoEntryViewModel">
                               <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                                 <Button Classes="entry" Classes.selected="{Binding IsSelected}" Command="{Binding GoToCommand}">
+                                  <Button.ContextMenu>
+                                    <ContextMenu x:DataType="vm:PdoEntryViewModel">
+                                      <MenuItem Header="{l:Tr Pdo_MoveUp}" Command="{Binding MoveUpCommand}" />
+                                      <MenuItem Header="{l:Tr Pdo_MoveDown}" Command="{Binding MoveDownCommand}" />
+                                      <Separator />
+                                      <MenuItem Header="{l:Tr Pdo_Unmap}" Command="{Binding RemoveCommand}" InputGesture="Delete" />
+                                    </ContextMenu>
+                                  </Button.ContextMenu>
                                   <Grid ColumnDefinitions="24,12,Auto,*,Auto,14" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6">
                                     <TextBlock Classes="label mono" VerticalAlignment="Center" Text="{Binding Number}" />
                                     <Border Grid.Column="1" Classes="area" Tag="{Binding AreaName}" HorizontalAlignment="Left" />

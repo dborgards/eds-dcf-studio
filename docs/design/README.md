@@ -318,7 +318,8 @@ it light up. The same works without dragging: the object that is selected has a 
 that can take it. A line at the top of the view says both, as long as the document can be edited.
 Where only room or a free entry is missing, a line says so instead; a PDO of the
 other direction says nothing. The selected entry has three buttons: towards the start, towards the
-end, out of the PDO. The entries always follow one another, and every change is one step of the
+end, out of the PDO. The context menu of a block or row has the same, and Del or ⌫ takes out the
+entry that has the focus; the focus then goes to the entry that moved up. The entries always follow one another, and every change is one step of the
 history. In an EDS the default values change, in a DCF the configured ones. When all
 entries of the mapping parameter are in use, or it has none, and bits are still free, mapping gives
 it one more, in the same step; the button says so. In a DCF that entry maps nothing by default. A
@@ -644,6 +645,7 @@ size and the macOS menu are not scaled
 | Undo the last change | Ctrl+Z | ⌘Z |
 | Redo | Ctrl+Y or Ctrl+Shift+Z | ⇧⌘Z |
 | Edit the selected object (default value, else name) | F2 | F2 |
+| Take the focused entry out of its PDO (PDO view) | Del or ⌫ | ⌫ or Del |
 | Remove the selected object or sub-object (tree or table focused) | Del | ⌘⌫ (or Del) |
 | Select several rows (table focused): extend, add, all | Shift+arrows or click, Ctrl+click, Ctrl+A | ⇧arrows or click, ⌘click, ⌘A |
 | Copy the addresses of the selected rows (table focused) | Ctrl+C | ⌘C |

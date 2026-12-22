@@ -493,6 +493,9 @@ public sealed partial class PdoEntryViewModel : ObservableObject
 
     internal byte SubIndex { get; }
 
+    /// <summary>The PDO the entry belongs to.</summary>
+    public PdoViewModel Pdo => _pdo;
+
     internal static string AddressOf(ushort index, byte subIndex)
         => string.Create(CultureInfo.InvariantCulture, $"{ObjectDescriptions.Index(index)}:{subIndex:X2}");
 
