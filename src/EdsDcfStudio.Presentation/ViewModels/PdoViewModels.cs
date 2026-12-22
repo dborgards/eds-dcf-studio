@@ -278,7 +278,7 @@ public sealed partial class PdoViewModel : ObservableObject
                 case PdoMappingRefusal.NoEntryLeft:
                     note = _localizer.Format("Pdo_MapNoEntry", address);
                     break;
-                case PdoMappingRefusal.Fixed when PdoMapping.IsMappable(_host.Document, s.Index, subIndex):
+                case PdoMappingRefusal.Fixed when PdoMapping.IsMappable(_host.Document, s.Index, subIndex, _pdo.Direction):
                     note = _localizer["Pdo_MapFixed"];
                     break;
             }

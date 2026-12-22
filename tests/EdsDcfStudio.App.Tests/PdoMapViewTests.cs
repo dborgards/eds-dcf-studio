@@ -122,7 +122,7 @@ public sealed class PdoMapViewTests : IDisposable
         document.ShowPdos = true;
         document.GoTo(0x6060, null);
         Dispatcher.UIThread.RunJobs();
-        DataTransfer data = new();
+        using DataTransfer data = new();
         data.Add(DataTransferItem.Create(ObjectDrag.Format, document.SelectedEntry!));
 
         // One that cannot take it is not marked, and nothing happens there.

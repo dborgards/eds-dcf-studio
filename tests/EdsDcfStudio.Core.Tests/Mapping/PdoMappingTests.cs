@@ -160,7 +160,7 @@ public sealed class PdoMappingTests
         compact.CompactSubObj = 1;
         CanOpenObject gap = Mapping(0x1604, "3", "0x20000008", "0", "0x20000008");
         gap.SubObjects.Remove(2);
-        DeviceDocument document = Eds(new CanOpenObject { Index = 0x1400 }, Mapping(0x1601, "254", "0"), Mapping(0x1602, (string?)null), compact, gap);
+        DeviceDocument document = Eds(new CanOpenObject { Index = 0x1400 }, Mapping(0x1601, "254", "0"), Mapping(0x1602, [null]), compact, gap);
 
         PdoReader.Read(document).Select(p => PdoMapping.WhyFixed(document, p)).Should().Equal(
             PdoMappingRefusal.NoMapping, PdoMappingRefusal.Multiplexed, PdoMappingRefusal.NoMapping, PdoMappingRefusal.Compact, PdoMappingRefusal.NoMapping);
@@ -192,9 +192,10 @@ public sealed class PdoMappingTests
         PdoMapping.WhyNot(document, full, 0x2000, 0).Should().Be(PdoMappingRefusal.NoEntryLeft);
         FluentActions.Invoking(() => PdoMapping.Add(document, full, 0x2000, 0)).Should().Throw<InvalidOperationException>();
 
-        PdoMapping.IsMappable(document, 0x2002, 0).Should().BeTrue("a TPDO takes it");
-        PdoMapping.IsMappable(document, 0x2003, 0).Should().BeFalse();
-        PdoMapping.IsMappable(document, 0x2006, 1).Should().BeFalse();
+        PdoMapping.IsMappable(document, 0x2002, 0, PdoDirection.Transmit).Should().BeTrue();
+        PdoMapping.IsMappable(document, 0x2002, 0, PdoDirection.Receive).Should().BeFalse("it is read-only");
+        PdoMapping.IsMappable(document, 0x2003, 0, PdoDirection.Receive).Should().BeFalse();
+        PdoMapping.IsMappable(document, 0x2006, 1, PdoDirection.Receive).Should().BeFalse();
     }
 
     [Fact]

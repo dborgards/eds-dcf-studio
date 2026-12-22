@@ -168,17 +168,18 @@ public static class PdoMapping
             : PdoMappingRefusal.NoEntryLeft;
     }
 
-    /// <summary>Whether an object can be mapped into some PDO, whatever room there is.</summary>
+    /// <summary>Whether an object can be mapped into a PDO of one direction, whatever room there is.</summary>
     /// <param name="document">The document.</param>
     /// <param name="index">The object.</param>
     /// <param name="subIndex">The sub-object; 0 for an object without any.</param>
-    public static bool IsMappable(DeviceDocument document, ushort index, byte subIndex)
+    /// <param name="direction">The direction of the PDO.</param>
+    public static bool IsMappable(DeviceDocument document, ushort index, byte subIndex, PdoDirection direction)
     {
         ArgumentNullException.ThrowIfNull(document);
         return Find(document, index, subIndex) is { } target
             && target.Mode != PdoMappingMode.No
             && BitLength(target.DataType) is not null
-            && (Fits(target.Access, target.Mode, PdoDirection.Receive) || Fits(target.Access, target.Mode, PdoDirection.Transmit));
+            && Fits(target.Access, target.Mode, direction);
     }
 
     /// <summary>Maps an object into <paramref name="pdo"/>, behind the others or before one of them.</summary>

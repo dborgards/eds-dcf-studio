@@ -232,6 +232,23 @@ public sealed class PdoMapTests
     }
 
     [Fact]
+    public async Task A_mapping_that_is_fixed_says_so_for_objects_of_its_direction()
+    {
+        Harness harness = await OpenAsync();
+        harness.Main.CreateDcfCommand.Execute(null);
+        harness.Main.DcfForm!.NodeIdText = "5";
+        harness.Main.DcfForm.CreateCommand.Execute(null);
+        harness.Document.Document.ObjectDictionary.Objects[0x1601].SubObjects[0].AccessType = EdsDcfNet.Models.AccessType.Constant;
+        harness.Document.ShowPdos = true;
+
+        harness.Document.GoTo(0x6060, null);
+        Pdo(harness, "RPDO 2").OfferNote.Should().Be("The device does not let this mapping be changed");
+
+        harness.Document.GoTo(0x6041, null);
+        Pdo(harness, "RPDO 2").HasOfferNote.Should().BeFalse("it goes the other way");
+    }
+
+    [Fact]
     public async Task Mapping_an_object_is_one_step_of_the_history()
     {
         Harness harness = await OpenAsync();
