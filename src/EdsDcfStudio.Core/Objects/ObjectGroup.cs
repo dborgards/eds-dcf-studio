@@ -41,6 +41,9 @@ public static class ObjectGroup
         foreach (CanOpenObject copy in copies)
         {
             ForgetConfiguration(copy);
+
+            // They can name objects that are not in the group.
+            copy.ObjectLinks.Clear();
             ObjectStructure.AddObject(group, copy).Apply();
         }
 

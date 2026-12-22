@@ -61,6 +61,41 @@ public sealed class ObjectGroupTests
     }
 
     [Fact]
+    public async Task The_links_of_an_object_are_not_in_a_group()
+    {
+        DeviceDocument source = await OpenAsync("sample-device.eds");
+        source.ObjectDictionary.Objects[0x1017].ObjectLinks.Add(0x1018);
+
+        CanOpenObject copy = ObjectGroup.Create(source, [0x1017], "group.eds").ObjectDictionary.Objects[0x1017];
+
+        copy.ObjectLinks.Should().BeEmpty("they can name objects that are not in the group");
+        source.ObjectDictionary.Objects[0x1017].ObjectLinks.Should().Equal(0x1018);
+    }
+
+    // In an EDS they are keys the format does not know, not the configuration of a node.
+    [Fact]
+    public async Task File_names_an_EDS_states_for_an_object_stay_in_a_group()
+    {
+        string directory = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests").FullName;
+        try
+        {
+            string text = await File.ReadAllTextAsync(Path.Join(AppContext.BaseDirectory, "TestData", "sample-device.eds"), TestContext.Current.CancellationToken);
+            string path = Path.Join(directory, "device.eds");
+            await File.WriteAllTextAsync(path, text.Replace("[1017]", "[1017]\nUploadFile=firmware.bin", StringComparison.Ordinal), TestContext.Current.CancellationToken);
+            DeviceDocument source = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+
+            string groupPath = Path.Join(directory, "group.eds");
+            await _service.SaveAsync(ObjectGroup.Create(source, [0x1017], "group.eds"), groupPath, TestContext.Current.CancellationToken);
+
+            (await File.ReadAllTextAsync(groupPath, TestContext.Current.CancellationToken)).Should().Contain("UploadFile=firmware.bin");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Objects_of_a_template_are_inserted_where_the_document_has_none()
     {
         DeviceDocument target = await OpenAsync("sample-device.eds");
