@@ -164,7 +164,7 @@ public sealed class FindingNavigationTests
         document.SelectedEntry!.FullAddress.Should().Be("0x1018");
 
         document.GoTo(0x1018, 0x01);
-        document.SelectedIssue.Should().BeSameAs(document.Issues[0], "a sub-object of the finding's object is still its place");
+        document.SelectedIssue.Should().BeSameAs(document.Issues[0], "a finding about the whole object also belongs above its sub-objects");
 
         document.GoTo(0x6040, null);
         document.SelectedIssue.Should().BeNull("the card would head the details of another object");
@@ -177,6 +177,148 @@ public sealed class FindingNavigationTests
         document.SelectedIssue = document.Issues[0];
         document.SelectedEntry!.FullAddress.Should().Be("0x1018");
         document.SelectedIssue.Should().BeSameAs(document.Issues[0]);
+    }
+
+    // An ARRAY 0x6300 with the sub-objects 00, 01 and 02.
+    private const string ArrayEds = """
+        [FileInfo]
+        FileName=array.eds
+        FileVersion=1
+        FileRevision=0
+        EDSVersion=4.0
+
+        [DeviceInfo]
+        VendorName=Example Vendor
+        ProductName=Array Device
+
+        [MandatoryObjects]
+        SupportedObjects=0
+
+        [OptionalObjects]
+        SupportedObjects=1
+        1=0x6300
+
+        [6300]
+        ParameterName=Outputs
+        ObjectType=0x8
+        SubNumber=3
+
+        [6300sub0]
+        ParameterName=Number of Outputs
+        ObjectType=0x7
+        DataType=0x0005
+        AccessType=ro
+        DefaultValue=2
+        PDOMapping=0
+
+        [6300sub1]
+        ParameterName=Output 1
+        ObjectType=0x7
+        DataType=0x0005
+        AccessType=rw
+        PDOMapping=0
+
+        [6300sub2]
+        ParameterName=Output 2
+        ObjectType=0x7
+        DataType=0x0005
+        AccessType=rw
+        PDOMapping=0
+        """;
+
+    private static async Task<DocumentViewModel> OpenArrayAsync(bool table, params ValidationIssue[] issues)
+    {
+        using var files = new TempFiles();
+        string path = Path.Join(files.Directory, "array.eds");
+        await File.WriteAllTextAsync(path, ArrayEds);
+        var harness = new Harness();
+        DeviceDocument document = await new DeviceDocumentService().OpenAsync(path);
+        return new DocumentViewModel(document, new FixedFindings(issues), harness.Localizer, harness.Clipboard) { IsTableView = table };
+    }
+
+    private static ValidationIssueViewModel Finding(DocumentViewModel document, byte? subIndex)
+        => document.Issues.Single(i => i.ObjectIndex == 0x6300 && i.SubIndex == subIndex);
+
+    private const string Sub1 = "ObjectDictionary.Objects[0x6300].SubObjects[0x01]";
+    private const string Sub2 = "ObjectDictionary.Objects[0x6300].SubObjects[0x02]";
+
+    [Theory]
+    [InlineData(false, (byte)2)]
+    [InlineData(true, (byte)2)]
+    [InlineData(false, (byte)0)]
+    [InlineData(false, null)]
+    [InlineData(true, null)]
+    public async Task The_card_of_a_sub_object_closes_when_another_entry_of_its_object_is_chosen(bool table, byte? other)
+    {
+        DocumentViewModel document = await OpenArrayAsync(table, Error(Sub1));
+        ValidationIssueViewModel finding = Finding(document, 1);
+        document.SelectedIssue = finding;
+        document.SelectedEntry!.FullAddress.Should().Be("0x6300:01");
+
+        document.SelectedNode = document.Entries.Single(e => e.Index == 0x6300 && e.SubIndex == other);
+
+        document.SelectedIssue.Should().BeNull("the card would head the details of another entry");
+
+        document.ChooseIssue(finding);
+        document.SelectedIssue.Should().BeSameAs(finding);
+        document.SelectedEntry!.FullAddress.Should().Be("0x6300:01");
+    }
+
+    [Theory]
+    [InlineData((byte)1)]
+    [InlineData((byte)2)]
+    [InlineData(null)]
+    public async Task The_card_of_a_whole_object_stays_on_its_entries(byte? chosen)
+    {
+        DocumentViewModel document = await OpenArrayAsync(table: true, Error("ObjectDictionary.Objects[0x6300]"));
+        document.SelectedIssue = Finding(document, null);
+
+        document.SelectedNode = document.Entries.Single(e => e.Index == 0x6300 && e.SubIndex == chosen);
+
+        document.SelectedIssue.Should().BeSameAs(Finding(document, null));
+    }
+
+    [Fact]
+    public async Task The_card_of_a_missing_sub_object_stays_on_the_object_and_closes_on_another_sub_object()
+    {
+        DocumentViewModel document = await OpenArrayAsync(table: false, Error("ObjectDictionary.Objects[0x6300].SubObjects[0x09]"));
+        document.SelectedIssue = Finding(document, 9);
+        document.SelectedEntry!.FullAddress.Should().Be("0x6300");
+
+        document.GoTo(0x6300, 0x02);
+        document.SelectedIssue.Should().BeNull();
+
+        document.ChooseIssue(Finding(document, 9));
+        document.SelectedIssue.Should().BeSameAs(Finding(document, 9));
+    }
+
+    [Fact]
+    public async Task Several_rows_close_the_card_when_the_primary_entry_is_another_sub_object()
+    {
+        DocumentViewModel document = await OpenArrayAsync(table: true, Error(Sub1));
+        document.SelectedIssue = Finding(document, 1);
+        ObjectEntryViewModel one = document.SelectedEntry!;
+
+        document.SelectRows([one, document.Entries.Single(e => e.FullAddress == "0x6300:02")]);
+
+        document.SelectedIssue.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Next_finding_steps_between_sibling_sub_objects()
+    {
+        DocumentViewModel document = await OpenArrayAsync(table: true, Error(Sub1), Error(Sub2));
+        ValidationIssueViewModel first = Finding(document, 1);
+        ValidationIssueViewModel second = Finding(document, 2);
+        document.SelectedIssue = first;
+
+        document.SelectNextIssue();
+        document.SelectedIssue.Should().BeSameAs(second);
+        document.SelectedEntry!.FullAddress.Should().Be("0x6300:02");
+
+        document.SelectPreviousIssue();
+        document.SelectedIssue.Should().BeSameAs(first);
+        document.SelectedEntry!.FullAddress.Should().Be("0x6300:01");
     }
 
     [Fact]

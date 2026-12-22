@@ -1319,10 +1319,10 @@ public sealed partial class DocumentViewModel : ObservableObject
             SetSelectedRows(PrimaryRow());
         }
 
-        // The card of a finding stands above the details of its object. Going on to another object
-        // takes it away: it would otherwise head details it does not belong to.
+        // The card of a finding stands above the details of its object or sub-object. Going on to
+        // another one takes it away: it would otherwise head details it does not belong to.
         if (!_refreshing && !_goingToIssue && value is ObjectEntryViewModel entry
-            && SelectedIssue is { } chosen && chosen.ObjectIndex != entry.Index)
+            && SelectedIssue is { } chosen && !HeadsDetailsOf(chosen, entry))
         {
             SelectedIssue = null;
         }
@@ -1332,6 +1332,14 @@ public sealed partial class DocumentViewModel : ObservableObject
             ApplySelectionToSource(reveal: !_navigatingFromSource);
         }
     }
+
+    // A finding about a whole object belongs above each of its entries, one about a sub-object above
+    // that one only. A sub-object the document lacks has its place at the object, as in ApplyFindings.
+    private bool HeadsDetailsOf(ValidationIssueViewModel issue, ObjectEntryViewModel entry)
+        => issue.ObjectIndex == entry.Index
+            && (issue.SubIndex is not { } sub
+                || entry.SubIndex == sub
+                || (entry.SubIndex is null && !_byAddress.ContainsKey((entry.Index, sub))));
 
     partial void OnShowSourceChanged(bool value)
     {
