@@ -80,4 +80,52 @@ public sealed class ValuesInContextTests
 
         entry.BitLengthText.Should().Be("32 Bit");
     }
+
+    [Fact]
+    public async Task A_hexadecimal_value_of_a_signed_type_shows_its_bit_pattern_read_as_the_type()
+    {
+        (Harness harness, string directory) = await OpenSignedAsync();
+
+        ObjectEntryViewModel entry = Row(harness, "0x2000");
+
+        entry.DefaultValue.Should().Be("0xFF");
+        entry.DefaultValueOther.Should().Be("-1");
+        entry.ValueRangeText.Should().Be("-128 … 127");
+        Directory.Delete(directory, recursive: true);
+    }
+
+    [Theory]
+    [InlineData("0xfd", "-3")]
+    [InlineData("0375", "-3 · 0xFD")]
+    public async Task An_edit_of_a_signed_value_keeps_the_typed_spelling(string typed, string other)
+    {
+        (Harness harness, string directory) = await OpenSignedAsync();
+        harness.Document.GoTo(0x2000, null);
+        ObjectFieldViewModel field = harness.Document.SelectedEntry!.DefaultValueField;
+
+        field.BeginEdit();
+        field.EditText = typed;
+
+        field.Commit().Should().BeTrue();
+        field.Text.Should().Be(typed);
+        field.Other.Should().Be(other);
+        harness.Document.Document.ObjectDictionary.Objects[0x2000].DefaultValue.Should().Be(typed);
+        Directory.Delete(directory, recursive: true);
+    }
+
+    // The sample with an INTEGER8 whose default value spells the bit pattern of -1.
+    private static async Task<(Harness Harness, string Directory)> OpenSignedAsync()
+    {
+        string directory = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests").FullName;
+        string path = Path.Join(directory, "signed.eds");
+        string sample = await File.ReadAllTextAsync(Harness.TestFile("sample-device.eds"), TestContext.Current.CancellationToken);
+        string signed = sample.ReplaceLineEndings("\n").Replace(
+            "DataType=0x0003\nAccessType=rww\nDefaultValue=0\nLowLimit=-1000\nHighLimit=1000",
+            "DataType=0x0002\nAccessType=rww\nDefaultValue=0xFF",
+            StringComparison.Ordinal);
+        await File.WriteAllTextAsync(path, signed, TestContext.Current.CancellationToken);
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(path);
+        return (harness, directory);
+    }
 }
