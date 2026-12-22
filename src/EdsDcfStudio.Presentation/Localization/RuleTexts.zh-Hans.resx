@@ -633,6 +633,15 @@
   <data name="MND005_Action" xml:space="preserve">
     <value>根据设备标签或文档确认哪一方正确，并改正另一方。标识编号必须与实际设备一致。</value>
   </data>
+  <data name="MND006_Title" xml:space="preserve">
+    <value>厂商 ID 仍为 0</value>
+  </data>
+  <data name="MND006_Explanation" xml:space="preserve">
+    <value>[DeviceInfo] 中的 VendorNumber 为 0。这是模板或未完成文件中的占位值，不代表任何制造商。</value>
+  </data>
+  <data name="MND006_Action" xml:space="preserve">
+    <value>请将 CAN in Automation (CiA) 分配给制造商的厂商 ID 填入 [DeviceInfo]，并设为 1018h 子索引 01h 的值。</value>
+  </data>
   <data name="DCF001_Title" xml:space="preserve">
     <value>DCF 没有节点 ID</value>
   </data>

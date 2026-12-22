@@ -229,11 +229,13 @@ public sealed class ValidationOptionsTests
         off.IssueSummary.Should().Be("No issues found.");
     }
 
-    // A template with the one entry filled in that it leaves to its user, so that nothing is found.
+    // A template with the entries filled in that it leaves to its user, so that nothing is found.
     private static DeviceDocument Ordered(string id)
     {
         DeviceDocument device = Template(id);
         device.DeviceInfo.OrderCode = "T-1";
+        device.DeviceInfo.VendorNumber = 1;
+        device.ObjectDictionary.Objects[0x1018].SubObjects[1].DefaultValue = "0x00000001";
         return device;
     }
 

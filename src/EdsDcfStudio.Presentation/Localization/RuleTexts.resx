@@ -633,6 +633,15 @@
   <data name="MND005_Action" xml:space="preserve">
     <value>Find out which of the two is right, using the device label or documentation, and correct the other. Identity numbers must match the real device.</value>
   </data>
+  <data name="MND006_Title" xml:space="preserve">
+    <value>The vendor-ID is still 0</value>
+  </data>
+  <data name="MND006_Explanation" xml:space="preserve">
+    <value>VendorNumber in [DeviceInfo] is 0. That is the placeholder of a template or an unfinished file and identifies no manufacturer.</value>
+  </data>
+  <data name="MND006_Action" xml:space="preserve">
+    <value>Enter the vendor-ID that CAN in Automation (CiA) assigned to the manufacturer, in [DeviceInfo] and as the value of 1018h sub-index 01h.</value>
+  </data>
   <data name="DCF001_Title" xml:space="preserve">
     <value>The DCF has no Node-ID</value>
   </data>
