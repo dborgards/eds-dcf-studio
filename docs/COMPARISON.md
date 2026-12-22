@@ -9,9 +9,7 @@ Everything said about other tools comes from their public documentation, linked 
 [Sources](#sources). A cell marked "n/s" means the documentation does not say, not that the
 feature is missing. Nothing here is based on testing those tools side by side.
 
-For EdsDcf Studio the page describes the `main` branch. The released version 1.0.0 is a viewer and
-validator that creates new devices from a template; what the tables mark with "next release" is built
-and not released yet.
+For EdsDcf Studio the page describes version 1.1.0.
 
 ## What EdsDcf Studio is
 
@@ -62,15 +60,15 @@ belongs to.
 | **Technology** | .NET 10, Avalonia | .NET, WinForms / new GUI | Python, GTK 4 | Python | .NET Framework 4 | n/s |
 | **Formats** | EDS, DCF, XDD, XDC | EDS, DCF, XDD, XDC | EDS, DCF | EDS, DCF | EDS, DCF, XDD (incl. CANopen FD) | EDS (DCF: n/s) |
 | **View** | yes | yes | yes | yes | yes | yes |
-| **Edit** | yes, all four formats (next release) | yes | yes | yes | yes | yes |
-| **New from a device profile** | yes (CiA 301, 401, 402, 408 templates; 404 and 406 in the next release) | yes (profiles) | n/s | yes (device blocks) | yes (included library, CODB import) | n/s |
+| **Edit** | yes, all four formats | yes | yes | yes | yes | yes |
+| **New from a device profile** | yes (CiA 301, 401, 402, 404, 406, 408 templates) | yes (profiles) | n/s | yes (device blocks) | yes (included library, CODB import) | n/s |
 | **Validation** | yes (EdsDcfNet rules) | n/s | yes (CLI `eds-validate`, `eds-autofix`) | yes | yes (CiA 301 and device profiles; external checkers) | yes (EDS checker, per third-party descriptions) |
-| **Compare / merge** | compare by object, take differences over (next release) | n/s | merge (`eds-merge`) | n/s | copy between files (Professional) | n/s |
-| **PDO view** | yes, to scale, mapped by drag (next release) | yes | n/s | yes (network-level wiring) | yes | n/s |
+| **Compare / merge** | compare by object, take differences over | n/s | merge (`eds-merge`) | n/s | copy between files (Professional) | n/s |
+| **PDO view** | yes, to scale, mapped by drag | yes | n/s | yes (network-level wiring) | yes | n/s |
 | **Code generation** | none at present; C# through CanKit.Pro is a candidate | CANopenNode | CANopenNode (`eds2c`) | Lely, CANopenNode | MicroCANopen Plus | no |
-| **Documentation export** | HTML, Markdown, CSV (next release) | yes | Markdown, reStructuredText | n/s | Word | n/s |
+| **Documentation export** | HTML, Markdown, CSV | yes | Markdown, reStructuredText | n/s | Word | n/s |
 | **UI languages** | 8, switchable at run time | n/s | n/s | n/s | n/s | n/s |
-| **Maturity** | new; 1.0.0 released in December 2026 | established | small project | alpha (0.2.0), new | established product | established product |
+| **Maturity** | new; first released in December 2026 | established | small project | alpha (0.2.0), new | established product | established product |
 
 Notes on the individual tools:
 
@@ -129,8 +127,8 @@ What, taken together, no other tool in the tables offers as of this writing:
   releases, test corpus and command-line checker. The same rules run in the application, in CI and
   in other people's software.
 
-And where it is behind: it is new. The editor, the comparison and the PDO view are built but not
-released; CANopenEditor, eds-utils, CANopen Architect and CANeds have edited files for years. Until the next release is out, use one of them to change a file.
+And where it is behind: it is new. The editor, the comparison and the PDO view were first released
+in December 2026; CANopenEditor, eds-utils, CANopen Architect and CANeds have edited files for years.
 CANopen FD, which CANopen Architect covers, is not supported.
 
 ## Relationship to the maintainer's other projects

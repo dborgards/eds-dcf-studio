@@ -15,10 +15,10 @@ after updating raises the major version.
 | [M0 Foundation](#m0--foundation) | 1.0 | open a file or start a new device, and look at it in their language | **done** |
 | [M1 Viewer](#m1--viewer) | 1.0 | answer any question about a file without a text editor | **done** |
 | [M2 Validator](#m2--validator) | 1.0 | find out what is wrong with a file, and why | **done** but for what waits on EdsDcfNet |
-| [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **built** but for the open points listed there; to be released |
-| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **built**; to be released |
-| [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **built**; to be released |
-| [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | **built** but for the open points listed there; to be released |
+| [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **built** but for the open points listed there; released in 1.1.0 |
+| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **done**; released in 1.1.0 |
+| [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **done**; released in 1.1.0 |
+| [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | **built** but for the open points listed there; released in 1.1.0 |
 | [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | **in progress**: 1.0.0 submitted to the Microsoft Store, zoom built |
 
 What is deliberately *not* on this list is in
