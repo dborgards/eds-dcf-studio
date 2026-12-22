@@ -117,7 +117,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         // A node-ID of 0 stands for "not commissioned" (CiA 306); only a real one resolves $NODEID.
         byte? nodeId = document.Commissioning is { NodeId: > 0 and var id } ? id : null;
-        History = new EditHistory { IsEditable = document.Format.IsIni() };
+        History = new EditHistory { IsEditable = CanBeEdited(document) };
         History.Applied += OnEditApplied;
         History.Changed += (_, _) => RaiseHistoryChanged();
         var context = new ObjectEntryContext(localizer, clipboard, nodeId, History, document.Configuration is not null)
@@ -139,6 +139,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             CommitOtherEditing = CommitBeforeOpeningAField,
             SourceEncoding = () => Document.SourceEncoding,
+            IsXml = document.Format is DeviceDescriptionFormat.Xdd or DeviceDescriptionFormat.Xdc,
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
         };
         SyncEntries(changed: null);
@@ -171,6 +172,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowModifiedMark))]
     [NotifyPropertyChangedFor(nameof(IsReadOnly))]
     [NotifyPropertyChangedFor(nameof(CanCreateDcf))]
+    [NotifyPropertyChangedFor(nameof(ConvertText))]
     public partial DeviceDocument Document { get; private set; }
 
     /// <summary>
@@ -182,8 +184,18 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <summary>
     /// <see langword="true"/> when the document cannot be edited: an opened XDD or XDC, which
     /// cannot be saved in place yet (docs/decisions/0015-lossless-save-through-updatestring.md).
+    /// A new one, converted from an EDS or DCF, is written by the library's writer and can be.
     /// </summary>
-    public bool IsReadOnly => !Document.Format.IsIni();
+    public bool IsReadOnly => !CanBeEdited(Document);
+
+    private static bool CanBeEdited(DeviceDocument document) => document.IsNew || document.Format.IsIni();
+
+    /// <summary>"Convert to XDD…": the command, naming the format this document converts to.</summary>
+    public string ConvertText => _localizer.Format("Action_Convert", NameOf(FormatConversion.CounterpartOf(Document.Format)));
+
+    /// <summary>What a converted document does not carry as its source had it; <see langword="null"/> otherwise.</summary>
+    [ObservableProperty]
+    public partial ConversionReportViewModel? Conversion { get; internal set; }
 
     /// <summary><see langword="true"/> for an EDS, from which a DCF can be derived.</summary>
     public bool CanCreateDcf => Document is { Format: DeviceDescriptionFormat.Eds, DataSheet: not null };
@@ -279,7 +291,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     internal void SetLocked(bool locked)
     {
-        History.IsEditable = !locked && Document.Format.IsIni();
+        History.IsEditable = !locked && !IsReadOnly;
         CancelEditing();
         CloseStructureForm();
         ReloadEditors();
@@ -1302,6 +1314,8 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         _cardFields.Relocalize();
         RefreshSections();
+        Conversion?.Relocalize();
+        OnPropertyChanged(nameof(ConvertText));
 
         foreach (ObjectEntryViewModel entry in _objects)
         {

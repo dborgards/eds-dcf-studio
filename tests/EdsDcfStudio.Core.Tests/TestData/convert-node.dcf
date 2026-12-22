@@ -1,0 +1,266 @@
+[FileInfo]
+FileName=convert-node.dcf
+FileVersion=2
+FileRevision=3
+EDSVersion=4.0
+Description=Everything in one
+CreationTime=09:15AM
+CreationDate=01-05-2026
+CreatedBy=Test Author
+ModificationTime=11:30PM
+ModificationDate=02-06-2026
+ModifiedBy=Test Editor
+LastEDS=convert-device.eds
+VendorFileKey=abc
+
+[DeviceInfo]
+VendorName=Example Vendor
+VendorNumber=0x1AB
+ProductName=Modular IO
+ProductNumber=0x42
+RevisionNumber=0x00010002
+OrderCode=MIO-1
+BaudRate_10=1
+BaudRate_20=1
+BaudRate_50=0
+BaudRate_125=0
+BaudRate_250=1
+BaudRate_500=0
+BaudRate_800=1
+BaudRate_1000=1
+SimpleBootUpMaster=1
+SimpleBootUpSlave=1
+Granularity=8
+DynamicChannelsSupported=3
+GroupMessaging=1
+NrOfRXPDO=4
+NrOfTXPDO=2
+LSS_Supported=1
+CompactPDO=0x05
+CANopenSafetySupported=1
+VendorDeviceKey=xyz
+
+[DeviceComissioning]
+NodeID=9
+NodeName=Node Nine
+Baudrate=800
+NetNumber=4
+NetworkName=Net Four
+CANopenManager=1
+LSS_SerialNumber=0x1234
+NodeRefd=Ref A
+NetRefd=Ref N
+VendorCommKey=q
+
+[DummyUsage]
+Dummy0001=1
+Dummy0002=0
+Dummy0005=1
+
+[Comments]
+Lines=3
+Line1=First comment line
+Line2=Umlaut ä & <tag> -- dashes
+Line3=
+
+[MandatoryObjects]
+SupportedObjects=3
+1=0x1000
+2=0x1001
+3=0x1018
+
+[1000]
+ParameterName=Device Type
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00000000
+PDOMapping=0
+VendorObjKey=v
+
+[1001]
+ParameterName=Error Register
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+PDOMapping=1
+ObjFlags=0x3
+
+[1018]
+ParameterName=Identity Object
+ObjectType=0x9
+SubNumber=2
+
+[1018sub0]
+ParameterName=Number of Entries
+ObjectType=0x7
+DataType=0x0005
+AccessType=const
+DefaultValue=1
+PDOMapping=0
+
+[1018sub1]
+ParameterName=Vendor ID
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x1AB
+PDOMapping=0
+ParameterValue=0x1AB
+Denotation=my vendor
+ObjFlags=0x1
+
+[OptionalObjects]
+SupportedObjects=4
+1=0x1003
+2=0x1014
+3=0x1016
+4=0x1F50
+
+[1003]
+ParameterName=Errors
+ObjectType=0x8
+DataType=0x0007
+AccessType=ro
+DefaultValue=0
+PDOMapping=0
+CompactSubObj=3
+
+[1003Name]
+NrOfEntries=1
+2=Second error
+
+[1014]
+ParameterName=COB-ID EMCY
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=$NODEID+0x80
+ParameterValue=0x89
+PDOMapping=0
+
+[1016]
+ParameterName=Consumer heartbeat
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+PDOMapping=0
+ObjectLinks=1
+
+[1016ObjectLinks]
+ObjectLinks=2
+1=0x1000
+2=0x1001
+
+[1F50]
+ParameterName=Program data
+ObjectType=0x2
+DataType=0x000F
+AccessType=rw
+PDOMapping=0
+UploadFile=up.bin
+DownloadFile=down.bin
+
+[ManufacturerObjects]
+SupportedObjects=4
+1=0x2000
+2=0x2001
+3=0x2002
+4=0x2003
+
+[2000]
+ParameterName=Time of day
+ObjectType=0x7
+DataType=0x000C
+AccessType=rww
+PDOMapping=1
+LowLimit=0
+HighLimit=100
+
+[2001]
+ParameterName=Difference
+ObjectType=0x7
+DataType=0x000D
+AccessType=rwr
+PDOMapping=1
+Denotation=dd
+ParameterValue=5
+
+[2002]
+ParameterName=Def struct
+ObjectType=0x6
+SubNumber=1
+
+[2002sub0]
+ParameterName=Count
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=0
+
+[2003]
+ParameterName=Wide
+ObjectType=0x7
+DataType=0x0040
+AccessType=wo
+DefaultValue=abc
+
+[SupportedModules]
+NrOfEntries=1
+
+[M1ModuleInfo]
+ProductName=Digital input module
+ProductVersion=1
+ProductRevision=2
+OrderCode=DIM-8
+
+[M1FixedObjects]
+NrOfEntries=1
+1=0x6000
+
+[M1Fixed6000]
+ParameterName=Inputs
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+PDOMapping=1
+
+[M1SubExtends]
+NrOfEntries=1
+1=0x6100
+
+[M1SubExt6100]
+ParameterName=Input
+DataType=0x0005
+AccessType=ro
+DefaultValue=0
+PDOMapping=1
+Count=8
+ObjExtend=0
+
+[M1Comments]
+Lines=1
+Line1=module comment
+
+[ConnectedModules]
+NrOfEntries=1
+1=1
+
+[DynamicChannels]
+NrOfSeg=1
+Type1=0x0007
+Dir1=ro
+Range1=0xA000-0xA0FF
+PPOffset1=0
+MaxSubIndex=0
+
+[Tools]
+Items=1
+
+[Tool1]
+Name=Configurator
+Command=configurator.exe /open
+
+[VendorExtras]
+Mode=fast
+Level=3

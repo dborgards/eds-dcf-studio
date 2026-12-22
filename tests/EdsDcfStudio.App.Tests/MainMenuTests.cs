@@ -58,11 +58,25 @@ public sealed class MainMenuTests : IDisposable
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
         Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Add object…", "Add sub-object…", "Duplicate…", "Move…", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Export report…", "Export folder report…", "Close document");
+            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Convert…", "Export report…", "Export folder report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Documents", "Folder validation", "-", "Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Next Issue", "Previous Issue", "-", "Validate", "Validate folder…");
+    }
+
+    [AvaloniaFact]
+    public async Task The_convert_entry_names_the_counterpart_of_the_document_in_front()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem file = Top(menu, "File");
+
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        Item(file, "Convert to XDD…").Command.Should().BeSameAs(viewModel.ConvertFormatCommand);
+
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        Item(file, "Convert to XDC…").Command.Should().NotBeNull();
     }
 
     [AvaloniaFact]
@@ -79,6 +93,7 @@ public sealed class MainMenuTests : IDisposable
         Item(file, "Save").Command.Should().BeSameAs(viewModel.SaveCommand);
         Item(file, "Save As…").Command.Should().BeSameAs(viewModel.SaveAsCommand);
         Item(file, "Create DCF…").Command.Should().BeSameAs(viewModel.CreateDcfCommand);
+        Item(file, "Convert…").Command.Should().BeSameAs(viewModel.ConvertFormatCommand);
         Item(file, "Export report…").Command.Should().BeSameAs(viewModel.ExportReportCommand);
         Item(file, "Close document").Command.Should().BeSameAs(viewModel.CloseDocumentCommand);
         Item(view, "Command palette").Command.Should().BeSameAs(viewModel.OpenPaletteCommand);

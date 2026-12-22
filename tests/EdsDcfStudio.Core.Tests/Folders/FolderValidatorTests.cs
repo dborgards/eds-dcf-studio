@@ -360,6 +360,8 @@ public sealed class FolderValidatorTests : IDisposable
         public DeviceDocument CreateFromTemplate(EdsDcfStudio.Core.Templates.DeviceTemplate template, EdsDcfStudio.Core.Templates.NewDeviceOptions options) => throw new NotSupportedException();
 
         public DeviceDocument CreateConfiguration(DeviceDocument dataSheet, DcfOptions options) => throw new NotSupportedException();
+        public ConversionResult Convert(DeviceDocument source) => throw new NotSupportedException();
+
 
         public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 

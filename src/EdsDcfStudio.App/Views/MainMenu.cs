@@ -62,6 +62,7 @@ internal sealed class MainMenu
                 Entry("Action_Save", viewModel.SaveCommand, new KeyGesture(Key.S, _command)),
                 Entry("Action_SaveAs", viewModel.SaveAsCommand, new KeyGesture(Key.S, _command | KeyModifiers.Shift)),
                 Entry("Action_CreateDcf", viewModel.CreateDcfCommand),
+                Dynamic(viewModel.ConvertFormatCommand, null, () => viewModel.ConvertText),
                 Entry("Action_ExportReport", viewModel.ExportReportCommand),
                 Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
                 Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))),
@@ -164,8 +165,8 @@ internal sealed class MainMenu
     private NativeMenuItem Entry(string headerKey, System.Windows.Input.ICommand command, KeyGesture? gesture = null, object? parameter = null)
         => Titled(new NativeMenuItem { Command = command, CommandParameter = parameter, Gesture = gesture }, headerKey);
 
-    // An entry whose header comes from the view model ("Undo: Change DefaultValue of 0x1017").
-    private NativeMenuItem Dynamic(System.Windows.Input.ICommand command, KeyGesture gesture, Func<string> header)
+    // An entry whose header comes from the view model ("Undo: Change DefaultValue of 0x1017", "Convert to XDD…").
+    private NativeMenuItem Dynamic(System.Windows.Input.ICommand command, KeyGesture? gesture, Func<string> header)
     {
         var item = new NativeMenuItem { Command = command, Gesture = gesture };
         _headers.Add((item, _ => header()));
@@ -251,7 +252,7 @@ internal sealed class MainMenu
         {
             RefreshViewChoice();
         }
-        else if (e.PropertyName is nameof(MainWindowViewModel.UndoText) or nameof(MainWindowViewModel.RedoText))
+        else if (e.PropertyName is nameof(MainWindowViewModel.UndoText) or nameof(MainWindowViewModel.RedoText) or nameof(MainWindowViewModel.ConvertText))
         {
             Relocalize();
         }

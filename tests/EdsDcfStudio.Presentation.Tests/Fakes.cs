@@ -184,6 +184,8 @@ internal sealed class HookedDocuments(Func<int, string, CancellationToken, Task>
     public DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options) => _inner.CreateFromTemplate(template, options);
 
     public DeviceDocument CreateConfiguration(DeviceDocument dataSheet, DcfOptions options) => _inner.CreateConfiguration(dataSheet, options);
+    public ConversionResult Convert(DeviceDocument source) => _inner.Convert(source);
+
 
     public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => _inner.SaveAsync(document, filePath, cancellationToken);
 
@@ -239,6 +241,8 @@ internal sealed class ScriptedDocuments : IDeviceDocumentService
     public DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options) => _inner.CreateFromTemplate(template, options);
 
     public DeviceDocument CreateConfiguration(DeviceDocument dataSheet, DcfOptions options) => _inner.CreateConfiguration(dataSheet, options);
+    public ConversionResult Convert(DeviceDocument source) => _inner.Convert(source);
+
 
     public async Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default)
     {

@@ -24,6 +24,13 @@ internal sealed class CardFields
     /// </summary>
     public Func<SourceEncoding?> SourceEncoding { get; init; } = () => null;
 
+    /// <summary>
+    /// Whether the document is written as XML (XDD, XDC). CiA 311 has no place for the description,
+    /// the revision and the name of the EDS, so they are shown and not offered for editing there:
+    /// a text typed into them would be gone with the save.
+    /// </summary>
+    public bool IsXml { get; init; }
+
     public CardFields(Func<EdsFileInfo> fileInfo, Func<DeviceInfo> deviceInfo, bool isConfiguration, EditHistory history, ILocalizer localizer)
     {
         _fileInfo = fileInfo;
@@ -52,7 +59,10 @@ internal sealed class CardFields
     public bool IsEditing => _fields.Any(f => f.IsEditing);
 
     /// <summary>The field to edit, or <see langword="null"/> when the document has none for it or cannot be edited.</summary>
-    public FileFieldViewModel? Editable(FileField field) => Array.Find(_file, f => f.Field == field && f.CanEdit);
+    public FileFieldViewModel? Editable(FileField field)
+        => IsXml && field is FileField.Revision or FileField.Description or FileField.LastEds
+            ? null
+            : Array.Find(_file, f => f.Field == field && f.CanEdit);
 
     /// <summary>The editor of an entry of <c>[DeviceInfo]</c>; it only shows the value when the document cannot be edited.</summary>
     public DeviceFieldViewModel Device(DeviceField field) => _device[(int)field];

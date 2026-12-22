@@ -475,6 +475,49 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SetStatus(l => l.Format("Status_DcfCreated", document.FileName, sourceName));
     }
 
+    /// <summary>"Convert to XDD…", naming the counterpart of the document in front.</summary>
+    public string ConvertText => ShowDocument && ActiveDocument is { } active ? active.ConvertText : _localizer["Action_ConvertNone"];
+
+    /// <summary>
+    /// Converts the document in front into the counterpart format, as a new, unsaved document in
+    /// its own tab, which shows what could not be carried over. Text that is typed but not applied
+    /// is applied first.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
+    private void ConvertFormat()
+    {
+        if (!CanWorkOnDocument || ActiveDocument is not { } source || !source.CommitEditing())
+        {
+            return;
+        }
+
+        source.CloseStructureForm();
+        string sourceName = source.Title;
+        ConversionResult result;
+        try
+        {
+            result = _documents.Convert(source.Document);
+        }
+        catch (DeviceDocumentException ex)
+        {
+            string reason = ex.Message;
+            SetStatus(l => l.Format("Status_ConvertFailed", sourceName, reason));
+            return;
+        }
+
+        Show(result.Document);
+        DocumentViewModel converted = ActiveDocument!;
+        converted.Conversion = new ConversionReportViewModel(_localizer, sourceName, result.Losses, loss =>
+        {
+            // A sub-object that is gone leaves its object to go to.
+            if (loss.Index is { } index && !converted.GoTo(index, loss.SubIndex))
+            {
+                converted.GoTo(index, null);
+            }
+        });
+        SetStatus(l => l.Format("Status_Converted", result.Document.FileName, sourceName));
+    }
+
     /// <summary>Asks for a file and opens it.</summary>
     [RelayCommand]
     private async Task OpenAsync()
@@ -807,8 +850,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // A new document's first save and "Save as": the user chooses the file.
     private async Task SaveToChosenFileAsync(DocumentViewModel active)
     {
-        // An opened file keeps its format, as does a new DCF; a new EDS may become an EDS or an XDD.
-        DeviceDescriptionFormat? format = active.IsNew && active.Document.Configuration is null ? null : active.Document.Format;
+        // An opened file keeps its format, as does a new DCF, XDD or XDC; a new EDS may become an EDS or an XDD.
+        DeviceDescriptionFormat? format = active.IsNew && active.Document.Format == DeviceDescriptionFormat.Eds ? null : active.Document.Format;
         if (await _filePicker.PickSaveLocationAsync(active.Title, format) is not { } path)
         {
             return;
@@ -1027,6 +1070,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SaveCommand.NotifyCanExecuteChanged();
         SaveAsCommand.NotifyCanExecuteChanged();
         CreateDcfCommand.NotifyCanExecuteChanged();
+        ConvertFormatCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(ConvertText));
         UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();
         ValidateCommand.NotifyCanExecuteChanged();
@@ -1454,6 +1499,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_SaveAs"], () => SaveAsCommand.Execute(null), () => SaveAsCommand.CanExecute(null), ShortcutText.SaveAs()),
 
             new(l => l["Action_CreateDcf"], () => CreateDcfCommand.Execute(null), () => CreateDcfCommand.CanExecute(null)),
+            new(_ => ConvertText, () => ConvertFormatCommand.Execute(null), () => ConvertFormatCommand.CanExecute(null)),
 
             // Straight to the document: the palette's own text box has the focus while it runs, and its undo is not meant.
             new(_ => UndoText, () => document?.Undo(), () => document is { CanUndo: true }, ShortcutText.Command("Z")),
@@ -1509,6 +1555,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(UndoText));
         OnPropertyChanged(nameof(RedoText));
+        OnPropertyChanged(nameof(ConvertText));
         OnPropertyChanged(nameof(DocumentsRailTooltip));
         OnPropertyChanged(nameof(FolderRailTooltip));
     }

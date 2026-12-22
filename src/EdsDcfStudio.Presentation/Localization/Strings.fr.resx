@@ -1165,4 +1165,60 @@
     <value>CiA 306 attend {0} ; sans cette valeur, la validation affiche un avertissement.</value>
     <comment>Below the node name and the network name box. {0} = NodeName or NetworkName (keywords of the file, never translated). CiA 306 is the standard.</comment>
   </data>
+  <data name="Action_Convert" xml:space="preserve">
+    <value>Convertir en {0}…</value>
+    <comment>Menu, command palette and device card: converts the document in front into the counterpart format. {0} = format name (EDS, XDD, DCF, XDC).</comment>
+  </data>
+  <data name="Action_ConvertNone" xml:space="preserve">
+    <value>Convertir…</value>
+    <comment>Menu: the convert command while no document is in front.</comment>
+  </data>
+  <data name="Conversion_Title" xml:space="preserve">
+    <value>Conversion</value>
+    <comment>Heading of the card of a converted document.</comment>
+  </data>
+  <data name="Conversion_Complete" xml:space="preserve">
+    <value>Converti depuis {0}. Tout a été repris.</value>
+    <comment>Card of a converted document. {0} = file name of the source.</comment>
+  </data>
+  <data name="Conversion_Differences" xml:space="preserve">
+    <value>Converti depuis {0}. Différences avec la source : {1}.</value>
+    <comment>Card of a converted document. {0} = file name of the source, {1} = number of differences.</comment>
+  </data>
+  <data name="Conversion_Show" xml:space="preserve">
+    <value>Afficher les différences</value>
+    <comment>Button that shows the list of differences.</comment>
+  </data>
+  <data name="Conversion_Hide" xml:space="preserve">
+    <value>Masquer les différences</value>
+    <comment>Button that hides the list of differences.</comment>
+  </data>
+  <data name="Conversion_Dropped" xml:space="preserve">
+    <value>Non repris</value>
+    <comment>A difference: the converted document does not have it.</comment>
+  </data>
+  <data name="Conversion_Altered" xml:space="preserve">
+    <value>Modifié</value>
+    <comment>A difference: the converted document says something else.</comment>
+  </data>
+  <data name="Conversion_Added" xml:space="preserve">
+    <value>Ajouté</value>
+    <comment>A difference: the converted document says something the source did not.</comment>
+  </data>
+  <data name="Conversion_Comments" xml:space="preserve">
+    <value>Commentaires du fichier source : {0}</value>
+    <comment>A difference. {0} = number of comments in the source file that are not carried over.</comment>
+  </data>
+  <data name="Conversion_JumpHint" xml:space="preserve">
+    <value>Sélectionnez une entrée d’un objet pour y accéder.</value>
+    <comment>Hint above the list of differences.</comment>
+  </data>
+  <data name="Status_Converted" xml:space="preserve">
+    <value>{0} créé à partir de {1}. Enregistrez-le pour le conserver.</value>
+    <comment>Status line. {0} = suggested file name of the converted document, {1} = file name of the source.</comment>
+  </data>
+  <data name="Status_ConvertFailed" xml:space="preserve">
+    <value>Impossible de convertir {0} : {1}</value>
+    <comment>Status line. {0} = file name of the source, {1} = reason reported by the writer.</comment>
+  </data>
 </root>

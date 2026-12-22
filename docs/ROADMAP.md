@@ -240,8 +240,16 @@ device type, object 1000h (`DeviceProfiles`).
       evaluated again when a node-ID would change; the other entries of `[DeviceComissioning]`
       (`CANopenManager`, `LSS_SerialNumber`, `NodeRefd`, `NetRefd`); `;` comment lines of the EDS
       are not carried into the DCF
-- [ ] Convert between INI and XML formats (EDS ↔ XDD, DCF ↔ XDC), with a report of what the
-      target format cannot express
+- [x] Convert between INI and XML formats (EDS ↔ XDD, DCF ↔ XDC), with a report of what the
+      target format cannot express. *Done:* "Convert to …" turns the document as it is in the
+      editor, opened XDD and XDC included, into a new, unsaved document of the counterpart format,
+      whose overview lists what is not carried over, changed or added, with a jump to the object
+      ([ADR 0022](decisions/0022-conversion-reports-its-losses.md)). *Open:* the report is as
+      complete as the library's writers: it is not saved or exported; XML places are element names,
+      not line numbers; EDS modules (`[SupportedModules]`, `[MxModuleInfo]`), tools, `ObjectLinks`,
+      `CompactPDO`, vendor sections and keys, `rwr`/`rww`, the description and the file revision do
+      not reach an XDD or XDC, and the application process, device manager and further XDD-only
+      content do not reach an EDS or DCF
 - [ ] Edit configured values of a DCF/XDC against the limits of the underlying description.
       *Done, for a DCF:* a new configured value outside the entry's `LowLimit`/`HighLimit` (as the
       DCF has them, copied from its EDS) is refused with the range, which also stands under the field
