@@ -103,6 +103,21 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
         }
     }
 
+    // Whether the document can be edited has changed: a repair that was not offered may be now.
+    internal void ForgetFix()
+    {
+        if (!_fixSought)
+        {
+            return;
+        }
+
+        _fixSought = false;
+        _fix = null;
+        OnPropertyChanged(nameof(HasFix));
+        OnPropertyChanged(nameof(FixLabel));
+        ApplyFixCommand.NotifyCanExecuteChanged();
+    }
+
     /// <summary><see langword="true"/> when the finding has one obvious repair (<see cref="QuickFixes"/>).</summary>
     public bool HasFix => Fix is not null;
 

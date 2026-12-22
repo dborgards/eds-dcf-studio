@@ -281,6 +281,10 @@ public sealed partial class DocumentViewModel : ObservableObject
         ReloadEditors();
         RefreshSections();
         RaiseHistoryChanged();
+        foreach (ValidationIssueViewModel issue in Issues)
+        {
+            issue.ForgetFix();
+        }
     }
 
     // Reads everything that can be edited again, with whether it can be.
