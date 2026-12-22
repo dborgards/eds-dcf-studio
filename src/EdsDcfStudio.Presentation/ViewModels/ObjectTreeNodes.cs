@@ -123,6 +123,15 @@ public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService 
     /// <summary>Whether an entry can be given a sub-object, duplicated, moved or removed.</summary>
     public Func<ObjectEntryViewModel, StructureAction, bool>? Allows { get; init; }
 
+    /// <summary>Whether the entry is one of several that are selected in the table.</summary>
+    public Func<ObjectEntryViewModel, bool>? IsOneOfSeveral { get; init; }
+
+    /// <summary>
+    /// The addresses to copy for an entry that is one of several selected, one on each line;
+    /// <see langword="null"/> for any other entry, which copies its own.
+    /// </summary>
+    public Func<ObjectEntryViewModel, string?>? SelectedAddresses { get; init; }
+
     /// <summary>Gives an entry a sub-object, duplicates, moves or removes it.</summary>
     public Action<ObjectEntryViewModel, StructureAction>? Structure { get; init; }
 
@@ -350,8 +359,21 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>Whether the entry can be removed; sub-index 0 cannot on its own.</summary>
     public bool CanRemove => _context.Allows?.Invoke(this, StructureAction.Remove) == true;
 
-    /// <summary>Whether the context menu offers changes of the structure at all: not in a read-only document.</summary>
-    public bool ShowStructureActions => IsEditable;
+    /// <summary>
+    /// Whether the context menu offers changes of the structure at all: not in a read-only
+    /// document, and not for one of several selected rows, which such a change would single out.
+    /// </summary>
+    public bool ShowStructureActions => IsEditable && _context.IsOneOfSeveral?.Invoke(this) != true;
+
+    // The selection changed: the context menu offers other commands.
+    internal void RaiseStructureActions()
+    {
+        OnPropertyChanged(nameof(CanAddSubObject));
+        OnPropertyChanged(nameof(CanDuplicate));
+        OnPropertyChanged(nameof(CanMove));
+        OnPropertyChanged(nameof(CanRemove));
+        OnPropertyChanged(nameof(ShowStructureActions));
+    }
 
     [RelayCommand]
     private void AddSubObject() => _context.Structure?.Invoke(this, StructureAction.AddSubObject);
@@ -425,12 +447,16 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         set
         {
             if (value is not null && CanEditFlags && !string.Equals(value, Access, StringComparison.Ordinal)
-                && Array.Find(AccessChoiceTable, c => c.Keyword == value) is { Keyword: not null } choice)
+                && AccessTypeOf(value) is { } type)
             {
-                ApplyAccess(choice.Type);
+                ApplyAccess(type);
             }
         }
     }
+
+    /// <summary>The access type a keyword of <see cref="AccessChoices"/> stands for.</summary>
+    internal static AccessType? AccessTypeOf(string keyword)
+        => Array.Find(AccessChoiceTable, c => c.Keyword == keyword) is { Keyword: not null } choice ? choice.Type : null;
 
     /// <summary>The PDO mapping for the toggle; setting another value changes the entry.</summary>
     public bool IsPdoMapped
@@ -595,16 +621,30 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         Execute(keyword, () => SetText(field, value), () => SetText(field, previous));
     }
 
-    private void ApplyAccess(AccessType type)
+    // How to set and to take back an access type or the PDO mapping: the parts of a change of one
+    // entry, and of one change of several.
+    internal (Action Apply, Action Revert) AccessChange(AccessType type)
     {
         AccessType previous = _object?.AccessType ?? _sub!.AccessType;
-        Execute("AccessType", () => SetAccess(type), () => SetAccess(previous));
+        return (() => SetAccess(type), () => SetAccess(previous));
+    }
+
+    internal (Action Apply, Action Revert) PdoMappingChange(bool value)
+    {
+        bool previous = PdoMapping;
+        return (() => SetPdoMapping(value), () => SetPdoMapping(previous));
+    }
+
+    private void ApplyAccess(AccessType type)
+    {
+        (Action apply, Action revert) = AccessChange(type);
+        Execute("AccessType", apply, revert);
     }
 
     private void ApplyPdoMapping(bool value)
     {
-        bool previous = PdoMapping;
-        Execute("PDOMapping", () => SetPdoMapping(value), () => SetPdoMapping(previous));
+        (Action apply, Action revert) = PdoMappingChange(value);
+        Execute("PDOMapping", apply, revert);
     }
 
     private void Execute(string keyword, Action apply, Action revert)
@@ -734,9 +774,12 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     [RelayCommand]
     private Task CopyIndexAsync() => _context.Clipboard.SetTextAsync(IndexText);
 
-    /// <summary>Copies <c>index:sub-index</c>; for an object without a sub-index, the index.</summary>
+    /// <summary>
+    /// Copies <c>index:sub-index</c>; for an object without a sub-index, the index. For one of
+    /// several selected rows, the addresses of all of them, one on each line.
+    /// </summary>
     [RelayCommand]
-    private Task CopyAddressAsync() => _context.Clipboard.SetTextAsync(FullAddress);
+    private Task CopyAddressAsync() => _context.Clipboard.SetTextAsync(_context.SelectedAddresses?.Invoke(this) ?? FullAddress);
 
     /// <summary>Copies the table row as one CSV record.</summary>
     [RelayCommand]
