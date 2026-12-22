@@ -1534,4 +1534,28 @@
     <value>{0} moved to {1}. References that followed: {2}.</value>
     <comment>Status line after an object or sub-object was moved and PDO mapping entries or object links followed, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, {2} = number of mapping entries and links that were changed with it.</comment>
   </data>
+  <data name="Detail_RefuseWriteOnDownload" xml:space="preserve">
+    <value>Refuse write on download</value>
+    <comment>ObjFlags bit 0, a check box in the details panel. CiA 306: the object is not written when the configuration is downloaded to the device.</comment>
+  </data>
+  <data name="Detail_RefuseReadOnScan" xml:space="preserve">
+    <value>Refuse read on scan</value>
+    <comment>ObjFlags bit 1, a check box in the details panel. CiA 306: the object is not read when the device is scanned.</comment>
+  </data>
+  <data name="Detail_DenotationTip" xml:space="preserve">
+    <value>The application-specific name of the object in this configuration.</value>
+    <comment>Tooltip of the label "Denotation" (a protocol term, the label itself is not translated) in the details panel of a DCF.</comment>
+  </data>
+  <data name="Edit_Error_ControlCharacter" xml:space="preserve">
+    <value>The text must not contain control characters.</value>
+    <comment>Message under the text box when the text has a control character (other than a tab).</comment>
+  </data>
+  <data name="Edit_SetObjFlags" xml:space="preserve">
+    <value>Set ObjFlags of {0} objects</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. ObjFlags is a protocol term.</comment>
+  </data>
+  <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
+    <value>ObjFlags apply to {0} of {1} selected rows. A sub-object of an object stored with CompactSubObj keeps its own.</value>
+    <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>
+  </data>
 </root>

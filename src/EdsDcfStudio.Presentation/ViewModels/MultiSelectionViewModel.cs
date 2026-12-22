@@ -1,12 +1,13 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
 /// <summary>
-/// The inspector's card for several selected rows: their access type and PDO mapping, as far as
-/// they have one in common, and setting both for all of them.
+/// The inspector's card for several selected rows: their access type, PDO mapping and the two bits of
+/// <c>ObjFlags</c>, as far as they have one in common, and setting them for all of them.
 /// </summary>
 public sealed partial class MultiSelectionViewModel : ObservableObject
 {
@@ -61,6 +62,35 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     /// <summary>Whether <see cref="AppliesText"/> has something to say.</summary>
     public bool HasAppliesText => AppliesText.Length > 0;
 
+    /// <summary>Whether any selected row can take a change of <c>ObjFlags</c>.</summary>
+    public bool CanChangeObjFlags { get; private set; }
+
+    /// <summary><c>ObjFlags</c> bit 0 as the rows share it; <see langword="null"/> when they differ or none can take it.</summary>
+    public bool? RefusesWriteOnDownload { get; private set; }
+
+    /// <summary><c>ObjFlags</c> bit 1 as the rows share it; <see langword="null"/> when they differ or none can take it.</summary>
+    public bool? RefusesReadOnScan { get; private set; }
+
+    /// <summary>"ObjFlags apply to 2 of 3 selected rows …"; empty while every selected row can take the change.</summary>
+    public string ObjFlagsAppliesText { get; private set; } = string.Empty;
+
+    /// <summary>Whether <see cref="ObjFlagsAppliesText"/> has something to say.</summary>
+    public bool HasObjFlagsAppliesText => ObjFlagsAppliesText.Length > 0;
+
+    [RelayCommand]
+    private void ToggleRefuseWrite()
+    {
+        _document.SetObjFlagOfSelectedRows(ObjectAttributes.RefuseWriteOnDownload, RefusesWriteOnDownload != true);
+        OnPropertyChanged(nameof(RefusesWriteOnDownload));
+    }
+
+    [RelayCommand]
+    private void ToggleRefuseRead()
+    {
+        _document.SetObjFlagOfSelectedRows(ObjectAttributes.RefuseReadOnScan, RefusesReadOnScan != true);
+        OnPropertyChanged(nameof(RefusesReadOnScan));
+    }
+
     // Mixed or off becomes on, for all rows; on becomes off.
     [RelayCommand]
     private void TogglePdoMapping()
@@ -80,8 +110,20 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
         CanChange = able.Length > 0;
         Heading = _localizer.Format("Selection_Heading", rows.Count);
         _access = able.Select(r => r.Access).Distinct(StringComparer.Ordinal).ToArray() is [{ Length: > 0 } access] ? access : null;
-        PdoMapping = able.Select(r => r.PdoMapping).Distinct().ToArray() is [var mapped] ? mapped : null;
+        PdoMapping = Common(able.Select(r => r.PdoMapping));
         AppliesText = IsEditable && able.Length < rows.Count ? _localizer.Format("Selection_AppliesTo", able.Length, rows.Count) : string.Empty;
+        ReloadObjFlags(rows);
         OnPropertyChanged(string.Empty);
     }
+
+    private void ReloadObjFlags(IReadOnlyList<ObjectEntryViewModel> rows)
+    {
+        ObjectEntryViewModel[] able = [.. rows.Where(r => r.CanEditObjFlags)];
+        CanChangeObjFlags = able.Length > 0;
+        RefusesWriteOnDownload = Common(able.Select(r => r.RefusesWriteOnDownload));
+        RefusesReadOnScan = Common(able.Select(r => r.RefusesReadOnScan));
+        ObjFlagsAppliesText = IsEditable && able.Length < rows.Count ? _localizer.Format("Selection_ObjFlagsAppliesTo", able.Length, rows.Count) : string.Empty;
+    }
+
+    private static bool? Common(IEnumerable<bool> values) => values.Distinct().ToArray() is [var value] ? value : null;
 }

@@ -255,8 +255,10 @@ source pane follows. Rows that the search, the filter or a change takes out of t
 selection; sorting keeps it; switching to the tree, or going to an entry (go to index, a finding, a
 line of the source), leaves one entry selected. While several rows are selected the inspector shows
 one card instead of details and findings of an entry: the number of objects selected, the access
-type as a choice box (the common value, or "Mixed") and the PDO mapping as a check box (checked,
-unchecked or mixed; a click on a mixed box switches all on). The rows that can take the change are
+type as a choice box (the common value, or "Mixed"), the PDO mapping as a check box (checked,
+unchecked or mixed; a click on a mixed box switches all on) and, below them, the two bits of
+`ObjFlags` as check boxes of the same kind, which an ARRAY or RECORD takes too and a sub-object of a
+compact object does not. The rows that can take the change are
 those whose details offer the two controls, so an ARRAY or RECORD with sub-objects is skipped, and a
 line says for how many of the selected rows the change applies; its sub-objects change only when
 they are selected themselves. A change is one step of the history. A read-only document shows the
@@ -331,8 +333,13 @@ a message in the error colour appears under it ("The value does not fit the data
 is stored as typed, only trimmed — `0x10` stays `0x10`, never `16`; an empty text removes an
 optional value, and the name cannot be emptied. The attributes are the name, the default value, the
 low and high limit and, in a DCF, the configured value; the access type is a choice box (`ro`, `wo`,
-`rw`, `rwr`, `rww`, `const`) and the PDO mapping a check box, both applying at once. An object that
-has sub-objects has only a name to edit. After each change, undo and redo the tree, the table, the
+`rw`, `rwr`, `rww`, `const`) and the PDO mapping a check box, both applying at once. Below them,
+under the key `ObjFlags`, two check boxes say what CiA 306 defines for its bits ("Refuse write on
+download", "Refuse read on scan"); other bits a file sets stay as they are, and the whole value then
+stands beside the key. A DCF has a `Denotation` row below the name, and a DOMAIN object of a DCF the
+rows `UploadFile` and `DownloadFile` below the configured value; the labels are the keys, and an
+empty text removes the entry. An object that has sub-objects has a name, `ObjFlags` and, in a DCF,
+`Denotation` to edit. After each change, undo and redo the tree, the table, the
 details, the findings and the tab are updated, and undo and redo select the object the change was
 made on. The source pane follows every change: while there are unsaved changes it shows what saving
 would write, labelled as a preview like the text of a new document, and the file again after a save

@@ -75,16 +75,26 @@ public sealed partial class DocumentViewModel
             ChangeSelectedRows(
                 "AccessType",
                 "Edit_SetAccess",
-                row => !string.Equals(row.Access, keyword, StringComparison.Ordinal),
+                row => row.CanEditFlags && !string.Equals(row.Access, keyword, StringComparison.Ordinal),
                 row => row.AccessChange(type));
         }
     }
 
     /// <summary>Switches the PDO mapping of every selected row that has it on or off, as one change.</summary>
     public void SetPdoMappingOfSelectedRows(bool value)
-        => ChangeSelectedRows("PDOMapping", "Edit_SetPdoMapping", row => row.PdoMapping != value, row => row.PdoMappingChange(value));
+        => ChangeSelectedRows("PDOMapping", "Edit_SetPdoMapping", row => row.CanEditFlags && row.PdoMapping != value, row => row.PdoMappingChange(value));
 
-    // One change of the history for all rows that are not as wanted already; none when all are.
+    /// <summary>Sets or clears one bit of <c>ObjFlags</c> of every selected row that can take it, as one change.</summary>
+    /// <param name="bit">The bit; the others of each row stay as they are.</param>
+    /// <param name="set">Whether the bit is set or cleared.</param>
+    public void SetObjFlagOfSelectedRows(uint bit, bool set)
+        => ChangeSelectedRows(
+            ObjectDescriptions.ObjFlagsKeyword,
+            "Edit_SetObjFlags",
+            row => row.CanEditObjFlags && ObjectAttributes.IsSet(row.ObjFlags, bit) != set,
+            row => row.ObjFlagChange(bit, set));
+
+    // One change of the history for all rows that can take it and are not as wanted already; none when there are none.
     private void ChangeSelectedRows(
         string keyword,
         string descriptionKey,
@@ -97,7 +107,7 @@ public sealed partial class DocumentViewModel
             return;
         }
 
-        ObjectEntryViewModel[] rows = [.. SelectedRows.Where(r => r.CanEditFlags && differs(r))];
+        ObjectEntryViewModel[] rows = [.. SelectedRows.Where(differs)];
         if (rows.Length == 0)
         {
             return;

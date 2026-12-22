@@ -148,7 +148,7 @@ device type, object 1000h (`DeviceProfiles`).
 - [x] Edit object and sub-object attributes in place, with input that knows the data type —
       name, default value, limits, access type, PDO mapping and, in a DCF, the configured value,
       in the details panel; opened XDD and XDC stay read-only. Object type and data type came with
-      step 1.2; other attributes of an object (`ObjFlags`, denotation, …) are not editable yet
+      step 1.2, `ObjFlags` and, in a DCF, `Denotation`, `UploadFile` and `DownloadFile` too
 - [x] Undo and redo for every change, unlimited within a session ([ADR 0016](decisions/0016-edit-history.md))
 - [x] Save and Save As; unsaved-changes indicator; never overwrite without a backup — Core
       writes through a temporary file and keeps the previous content as `<name>.bak`
@@ -217,8 +217,11 @@ device type, object 1000h (`DeviceProfiles`).
       value and limits must fit the new data type. *Done:* the data type of a VAR, of the elements
       of an ARRAY (all together) and of a sub-object of a RECORD; the object type between VAR,
       ARRAY and RECORD; values the new data type does not take are removed
-      ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* the remaining
-      attributes; other object types (DOMAIN, DEFTYPE, …); objects stored with `CompactSubObj`;
+      ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Done:* the two bits of
+      `ObjFlags` (also for several selected rows) and, in a DCF, `Denotation` and, for DOMAIN
+      objects, `UploadFile` and `DownloadFile`. *Open:* `ParamRefd`, `SRDOMapping`, `InvertedSRAD`
+      and `ObjectLinks` have no editor; `ObjFlags` of a sub-object of an object stored with
+      `CompactSubObj` and `Denotation` of its sub-index 0 cannot be changed; other object types (DOMAIN, DEFTYPE, …); objects stored with `CompactSubObj`;
       ARRAY or RECORD with more than one element to VAR; the command palette
 - [x] Guard rails: a change that would make the file invalid is shown as such before it is saved —
       findings, line numbers and the source pane follow the text a save would write, findings new

@@ -24,6 +24,9 @@ public enum ValueInputProblem
 
     /// <summary>The text is empty where something has to be said.</summary>
     Required,
+
+    /// <summary>The text has a control character other than a tab, which no line of the file can hold.</summary>
+    ControlCharacter,
 }
 
 /// <summary>The outcome of <see cref="ValueInput.Check"/>.</summary>
@@ -100,6 +103,20 @@ public static class ValueInput
         return number <= maximum
             ? Accept(number.ToString(CultureInfo.InvariantCulture))
             : new ValueInputResult(ValueInputProblem.OutOfRange, null, $"0 … {maximum}");
+    }
+
+    /// <summary>
+    /// Checks a free text of an entry (<c>Denotation</c>, <c>UploadFile</c>, <c>DownloadFile</c>):
+    /// one line without control characters, a tab inside it aside, which is what the writer takes.
+    /// </summary>
+    /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
+    /// <returns>For accepted input the trimmed text; <see langword="null"/> when it is empty, which removes it.</returns>
+    public static ValueInputResult CheckText(string? input)
+    {
+        ValueInputResult result = Check(input, null);
+        return result.Value is { } text && text.Any(c => c != '\t' && c < ' ')
+            ? new ValueInputResult(ValueInputProblem.ControlCharacter, null)
+            : result;
     }
 
     /// <summary>Checks <paramref name="input"/> for an entry of <paramref name="dataType"/>.</summary>

@@ -10,6 +10,21 @@ namespace EdsDcfStudio.Core.Objects;
 /// </summary>
 public static class ObjectDescriptions
 {
+    /// <summary>The key of the special behaviour flags of an object.</summary>
+    public const string ObjFlagsKeyword = "ObjFlags";
+
+    /// <summary>The key of the application-specific name of an object in a DCF.</summary>
+    public const string DenotationKeyword = "Denotation";
+
+    /// <summary>The key of the file a DOMAIN object of a DCF is uploaded to.</summary>
+    public const string UploadFileKeyword = "UploadFile";
+
+    /// <summary>The key of the file a DOMAIN object of a DCF is downloaded from.</summary>
+    public const string DownloadFileKeyword = "DownloadFile";
+
+    /// <summary>Formats the value of <c>ObjFlags</c> as <c>0x80000001</c>.</summary>
+    public static string ObjFlags(uint flags) => string.Create(CultureInfo.InvariantCulture, $"0x{flags:X}");
+
     /// <summary>Formats an index as <c>0x1018</c>.</summary>
     public static string Index(ushort index) => string.Create(CultureInfo.InvariantCulture, $"0x{index:X4}");
 
