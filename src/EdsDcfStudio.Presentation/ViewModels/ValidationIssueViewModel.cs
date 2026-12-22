@@ -182,7 +182,7 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
     /// <summary>The rule's title, in the library's English; <see langword="null"/> when the rule is unknown.</summary>
     public string? RuleTitle => Rule?.Title;
 
-    /// <summary>The studio's plain-language title of the rule; <see langword="null"/> when the studio has no text for the code. Rendered again when the language changes.</summary>
+    /// <summary>The studio's plain-language title of the finding's cause, else of its rule; <see langword="null"/> when the studio has no text for either. Rendered again when the language changes.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPlainText), nameof(DisplayTitle))]
     public partial string? PlainTitle { get; private set; }
@@ -291,7 +291,7 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
             OnPropertyChanged(nameof(FixLabel));
         }
 
-        RuleText? text = localizer.FindRuleText(Code);
+        RuleText? text = localizer.FindRuleText(Code, Finding.Cause);
         PlainTitle = text?.Title;
         Explanation = text?.Explanation;
         Action = text?.Action;

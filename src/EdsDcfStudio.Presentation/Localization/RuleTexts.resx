@@ -282,6 +282,96 @@
   <data name="PRF001_Action" xml:space="preserve">
     <value>Check the device type in 1000h against the real device. If it is right, add the object named in the details. If the device lacks that function, the device type is what needs correcting. Check the firmware documentation before changing either.</value>
   </data>
+  <data name="PRF001.cia401-array-count-missing_Title" xml:space="preserve">
+    <value>The number of inputs or outputs is not stated</value>
+  </data>
+  <data name="PRF001.cia401-array-count-missing_Explanation" xml:space="preserve">
+    <value>A CiA 401 object with one entry per input or output has no sub-index 0, which states how many entries it has.</value>
+  </data>
+  <data name="PRF001.cia401-array-count-missing_Action" xml:space="preserve">
+    <value>Add sub-index 0 to the object named in the details and enter the number of channels the real device has, as the firmware documentation states it.</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Title" xml:space="preserve">
+    <value>The first input or output channel is missing</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Explanation" xml:space="preserve">
+    <value>A CiA 401 object for inputs or outputs has no sub-index 1, so not even its first channel is described.</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Action" xml:space="preserve">
+    <value>Add sub-index 1 to the object named in the details, as the firmware documentation describes it. If the device has no such inputs or outputs, check the device type in 1000h and the object instead.</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Title" xml:space="preserve">
+    <value>A PDO setting of the I/O module is incomplete</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Explanation" xml:space="preserve">
+    <value>CiA 401 expects certain sub-indexes in the objects that set up a PDO, that is, its communication settings or its mapping. One of them is missing.</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Action" xml:space="preserve">
+    <value>Add the sub-index named in the details with the values from the firmware documentation.</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Title" xml:space="preserve">
+    <value>A drive object with several values is incomplete</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Explanation" xml:space="preserve">
+    <value>A CiA 402 object that holds values belonging together, such as two limits or a speed and a time, lacks one of its sub-indexes.</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Action" xml:space="preserve">
+    <value>Add the sub-index named in the details as the firmware documentation describes it.</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Title" xml:space="preserve">
+    <value>A measurement value is missing in every number format</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Explanation" xml:space="preserve">
+    <value>CiA 404 offers certain values in four number formats, each with its own object. A function the device type declares needs such a value, and the file has none of the four objects.</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Action" xml:space="preserve">
+    <value>Add the object with the number format the real device uses; the details name the four choices. If the device lacks that function, correct the device type in 1000h instead.</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Title" xml:space="preserve">
+    <value>A hydraulic device object is incomplete</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Explanation" xml:space="preserve">
+    <value>An object that is checked for CiA 408 lacks one of the sub-indexes it needs.</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Action" xml:space="preserve">
+    <value>Add the sub-index named in the details as the firmware documentation describes it.</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Title" xml:space="preserve">
+    <value>1000h does not describe one of the logical devices</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Explanation" xml:space="preserve">
+    <value>In this CANopen FD encoder, 1000h is a list with one entry for each logical device. One of these entries is missing, so that logical device was not checked.</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Action" xml:space="preserve">
+    <value>Add the sub-index of 1000h named in the details. If the device has fewer logical devices, correct their number in sub-index 0 of 1000h.</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Title" xml:space="preserve">
+    <value>The first logical device is not described</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Explanation" xml:space="preserve">
+    <value>1000h says that the device consists of several logical devices. Each one states its own device type, the first one in 67FFh, and that object is missing.</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Action" xml:space="preserve">
+    <value>Add 67FFh with the device type of the first logical device. If it is a single device, correct the device type in 1000h instead.</value>
+  </data>
+  <data name="PRF001.object-missing_Title" xml:space="preserve">
+    <value>A required profile object is missing</value>
+  </data>
+  <data name="PRF001.object-missing_Explanation" xml:space="preserve">
+    <value>The device type, or other objects in the file, call for an object of the device profile that the file does not contain.</value>
+  </data>
+  <data name="PRF001.object-missing_Action" xml:space="preserve">
+    <value>Add the object named in the details as the firmware documentation describes it. If the device lacks that function, check the device type in 1000h and the related objects instead.</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Title" xml:space="preserve">
+    <value>A profile object lacks a sub-index</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Explanation" xml:space="preserve">
+    <value>An object of the device profile lacks a sub-index that the profile requires. This can also be sub-index 0, which states the number of entries.</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Action" xml:space="preserve">
+    <value>Add the sub-index named in the details as the firmware documentation describes it.</value>
+  </data>
   <data name="PRF002_Title" xml:space="preserve">
     <value>A profile object differs from the profile's rules</value>
   </data>
@@ -308,6 +398,87 @@
   </data>
   <data name="PRF004_Action" xml:space="preserve">
     <value>Nothing has to be changed unless the device type in 1000h is wrong. If you are unsure, check it against the firmware documentation before changing it. The file can still be edited, and the other checks are unaffected.</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Title" xml:space="preserve">
+    <value>Only the general I/O rules were checked</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Explanation" xml:space="preserve">
+    <value>1000h declares a special kind of I/O module under CiA 401. Studio checked the general rules for inputs and outputs, but not the additional rules of this kind. This is a limit of the check, not a fault in the file.</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Action" xml:space="preserve">
+    <value>Nothing has to be changed. Check the special functions of the module against the firmware documentation yourself.</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Title" xml:space="preserve">
+    <value>CiA 408 control mode not known</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Explanation" xml:space="preserve">
+    <value>6043h states no standard control mode: it is missing, empty or names a mode of the manufacturer's own. The requirements that depend on the control mode could therefore not all be checked.</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Action" xml:space="preserve">
+    <value>Nothing has to be changed if the device uses its own control mode. Otherwise enter the mode in 6043h as the firmware documentation states it.</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
+    <value>32-bit pressure and flow control only checked in part</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
+    <value>1000h declares CiA 408 with 32-bit values and combined pressure and flow control. The standard contradicts itself on which additional objects are then required, so Studio did not check for them.</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
+    <value>Nothing has to be changed. Check in the firmware documentation whether the objects for pressure and flow control that the device needs are in the file.</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
+    <value>CiA 408 variant not stated</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Explanation" xml:space="preserve">
+    <value>1000h names CiA 408 but does not say whether it is the 16-bit or the 32-bit variant. Studio therefore could not check all required objects.</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Action" xml:space="preserve">
+    <value>Check the device type against the firmware documentation before you change the value.</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Title" xml:space="preserve">
+    <value>The device type cannot be read</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Explanation" xml:space="preserve">
+    <value>1000h is missing or holds no readable number. Studio does not know which device profile applies and could not check the file against it.</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Action" xml:space="preserve">
+    <value>Enter the device type in 1000h as the firmware documentation states it.</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Title" xml:space="preserve">
+    <value>A logical device could not be checked</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Explanation" xml:space="preserve">
+    <value>1000h lists several logical devices of a CANopen FD device. Studio can only check encoders there, and one entry cannot be read as an encoder, so that logical device was not checked.</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Action" xml:space="preserve">
+    <value>If that logical device is an encoder, correct its entry in 1000h according to the firmware documentation. Otherwise nothing has to be changed.</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Title" xml:space="preserve">
+    <value>A logical device has no readable device type</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Explanation" xml:space="preserve">
+    <value>1000h says that the device consists of several logical devices. The device type of one of them is empty, not a number, or again says “several devices”, so that logical device was not checked.</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Action" xml:space="preserve">
+    <value>Enter the device type of this logical device in the object named in the details, as the firmware documentation states it.</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Title" xml:space="preserve">
+    <value>No logical device could be checked</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Explanation" xml:space="preserve">
+    <value>1000h says that the device consists of several logical devices, but not one of them has a usable device type in 67FFh or the objects that follow. No profile rules for logical devices were applied.</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Action" xml:space="preserve">
+    <value>State the device type of each logical device, the first one in 67FFh. If it is a single device, correct the device type in 1000h instead.</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Title" xml:space="preserve">
+    <value>No rules for this device profile</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Explanation" xml:space="preserve">
+    <value>The device type names a profile that Studio has no rules for; it checks CiA 401, 402, 404, 406 and 408. The objects of this profile were not checked. This is not a fault in the file.</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Action" xml:space="preserve">
+    <value>Nothing has to be changed unless the profile number in the device type is wrong.</value>
   </data>
   <data name="LST001_Title" xml:space="preserve">
     <value>The object list count is missing or wrong</value>

@@ -282,6 +282,96 @@
   <data name="PRF001_Action" xml:space="preserve">
     <value>将 1000h 中的设备类型与实际设备核对。如果正确，请添加详细信息中指明的对象。如果设备没有该功能，需要改正的是设备类型。更改任何一项之前，请先查阅固件文档。</value>
   </data>
+  <data name="PRF001.cia401-array-count-missing_Title" xml:space="preserve">
+    <value>未说明输入或输出的数量</value>
+  </data>
+  <data name="PRF001.cia401-array-count-missing_Explanation" xml:space="preserve">
+    <value>某个按每路输入或输出设一个条目的 CiA 401 对象缺少子索引 0，该子索引用于说明条目数量。</value>
+  </data>
+  <data name="PRF001.cia401-array-count-missing_Action" xml:space="preserve">
+    <value>为详细信息中指出的对象添加子索引 0，并按固件文档填写实际设备的通道数。</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Title" xml:space="preserve">
+    <value>缺少第一个输入或输出通道</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Explanation" xml:space="preserve">
+    <value>某个用于输入或输出的 CiA 401 对象缺少子索引 1，因此连第一个通道都没有描述。</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Action" xml:space="preserve">
+    <value>按固件文档的描述，为详细信息中指出的对象添加子索引 1。如果设备没有这类输入或输出，请改为检查 1000h 中的设备类型和该对象。</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Title" xml:space="preserve">
+    <value>I/O 模块的 PDO 设置不完整</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Explanation" xml:space="preserve">
+    <value>CiA 401 要求用于设置 PDO 的对象（即其通信参数或映射）包含特定的子索引，其中一个缺失。</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Action" xml:space="preserve">
+    <value>按固件文档中的值添加详细信息中指出的子索引。</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Title" xml:space="preserve">
+    <value>包含多个值的驱动器对象不完整</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Explanation" xml:space="preserve">
+    <value>某个保存成组数值（例如两个限值，或一个速度和一个时间）的 CiA 402 对象缺少其中一个子索引。</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Action" xml:space="preserve">
+    <value>按固件文档的描述添加详细信息中指出的子索引。</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Title" xml:space="preserve">
+    <value>某个测量值在所有数值格式中都缺失</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Explanation" xml:space="preserve">
+    <value>CiA 404 以四种数值格式提供某些值，每种格式有各自的对象。设备类型声明的功能需要此类值，而文件中这四个对象一个都没有。</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Action" xml:space="preserve">
+    <value>按实际设备使用的数值格式添加对象；详细信息中列出了四种选择。如果设备没有该功能，请改为更正 1000h 中的设备类型。</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Title" xml:space="preserve">
+    <value>液压设备的对象不完整</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Explanation" xml:space="preserve">
+    <value>某个按 CiA 408 检查的对象缺少一个必需的子索引。</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Action" xml:space="preserve">
+    <value>按固件文档的描述添加详细信息中指出的子索引。</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Title" xml:space="preserve">
+    <value>1000h 未描述其中一个逻辑设备</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Explanation" xml:space="preserve">
+    <value>在这个 CANopen FD 编码器中，1000h 是一个列表，每个逻辑设备对应一个条目。其中一个条目缺失，因此该逻辑设备未被检查。</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Action" xml:space="preserve">
+    <value>添加详细信息中指出的 1000h 子索引。如果设备的逻辑设备更少，请更正 1000h 子索引 0 中的数量。</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Title" xml:space="preserve">
+    <value>未描述第一个逻辑设备</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Explanation" xml:space="preserve">
+    <value>1000h 表明该设备由多个逻辑设备组成。每个逻辑设备说明自己的设备类型，第一个在 67FFh 中，但该对象缺失。</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Action" xml:space="preserve">
+    <value>添加 67FFh 并填入第一个逻辑设备的设备类型。如果这是单一设备，请改为更正 1000h 中的设备类型。</value>
+  </data>
+  <data name="PRF001.object-missing_Title" xml:space="preserve">
+    <value>缺少必需的配置文件对象</value>
+  </data>
+  <data name="PRF001.object-missing_Explanation" xml:space="preserve">
+    <value>设备类型或文件中的其他对象要求某个设备配置文件对象，但文件中没有。</value>
+  </data>
+  <data name="PRF001.object-missing_Action" xml:space="preserve">
+    <value>按固件文档的描述添加详细信息中指出的对象。如果设备没有该功能，请改为检查 1000h 中的设备类型和相关对象。</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Title" xml:space="preserve">
+    <value>某个配置文件对象缺少子索引</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Explanation" xml:space="preserve">
+    <value>某个设备配置文件对象缺少配置文件要求的子索引，也可能是用于说明条目数量的子索引 0。</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Action" xml:space="preserve">
+    <value>按固件文档的描述添加详细信息中指出的子索引。</value>
+  </data>
   <data name="PRF002_Title" xml:space="preserve">
     <value>配置文件对象与配置文件规则不符</value>
   </data>
@@ -308,6 +398,87 @@
   </data>
   <data name="PRF004_Action" xml:space="preserve">
     <value>除非 1000h 中的设备类型错误，否则无需更改。如果不确定，请在更改前对照固件文档核实。文件仍可编辑，其他检查不受影响。</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Title" xml:space="preserve">
+    <value>仅检查了通用 I/O 规则</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Explanation" xml:space="preserve">
+    <value>1000h 声明了 CiA 401 中一种特殊类型的 I/O 模块。已检查输入和输出的通用规则，但未检查该类型的附加规则。这是检查的局限，不是文件的错误。</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Action" xml:space="preserve">
+    <value>无需更改。请自行对照固件文档核实模块的特殊功能。</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Title" xml:space="preserve">
+    <value>CiA 408 控制模式未知</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Explanation" xml:space="preserve">
+    <value>6043h 未给出标准控制模式：该对象缺失、为空，或指定了制造商自有的模式。因此无法检查所有取决于控制模式的要求。</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Action" xml:space="preserve">
+    <value>如果设备使用自有控制模式，则无需更改。否则请按固件文档在 6043h 中填写模式。</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
+    <value>32 位压力与流量控制仅部分检查</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
+    <value>1000h 声明了采用 32 位数值并带压力与流量复合控制的 CiA 408。标准对此时还需要哪些附加对象自相矛盾，因此未检查这些对象。</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
+    <value>无需更改。请对照固件文档确认设备所需的压力与流量控制对象是否在文件中。</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
+    <value>未说明 CiA 408 变体</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Explanation" xml:space="preserve">
+    <value>1000h 中写明了 CiA 408，但未说明是 16 位还是 32 位变体。因此无法检查所有必需对象。</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Action" xml:space="preserve">
+    <value>更改该值之前，请对照固件文档核实设备类型。</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Title" xml:space="preserve">
+    <value>无法读取设备类型</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Explanation" xml:space="preserve">
+    <value>1000h 缺失或不含可读取的数值。无法得知适用哪个设备配置文件，因此未能按配置文件检查该文件。</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Action" xml:space="preserve">
+    <value>按固件文档在 1000h 中填写设备类型。</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Title" xml:space="preserve">
+    <value>有一个逻辑设备无法检查</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Explanation" xml:space="preserve">
+    <value>1000h 列出了 CANopen FD 设备的多个逻辑设备。此处只能检查编码器，而其中一个条目无法按编码器读取，因此该逻辑设备未被检查。</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Action" xml:space="preserve">
+    <value>如果该逻辑设备是编码器，请按固件文档更正 1000h 中的对应条目。否则无需更改。</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Title" xml:space="preserve">
+    <value>某个逻辑设备的设备类型无法读取</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Explanation" xml:space="preserve">
+    <value>1000h 表明该设备由多个逻辑设备组成。其中一个的设备类型为空、不是数值，或又表示“多个设备”，因此该逻辑设备未被检查。</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Action" xml:space="preserve">
+    <value>按固件文档在详细信息中指出的对象里填写该逻辑设备的设备类型。</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Title" xml:space="preserve">
+    <value>没有任何逻辑设备可以检查</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Explanation" xml:space="preserve">
+    <value>1000h 表明该设备由多个逻辑设备组成，但 67FFh 及其后续对象中没有一个可用的设备类型。未对逻辑设备应用任何配置文件规则。</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Action" xml:space="preserve">
+    <value>为每个逻辑设备给出设备类型，第一个在 67FFh 中。如果这是单一设备，请改为更正 1000h 中的设备类型。</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Title" xml:space="preserve">
+    <value>没有针对该设备配置文件的规则</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Explanation" xml:space="preserve">
+    <value>设备类型指定的配置文件没有对应规则；可检查的是 CiA 401、402、404、406 和 408。该配置文件的对象未被检查。这不是文件的错误。</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Action" xml:space="preserve">
+    <value>除非设备类型中的配置文件编号错误，否则无需更改。</value>
   </data>
   <data name="LST001_Title" xml:space="preserve">
     <value>对象列表的数量缺失或错误</value>
