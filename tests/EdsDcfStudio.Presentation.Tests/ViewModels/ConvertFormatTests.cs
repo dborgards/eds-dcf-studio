@@ -187,4 +187,17 @@ public sealed class ConvertFormatTests : IDisposable
         harness.Document.IsReadOnly.Should().BeTrue();
         harness.Document.Conversion.Should().NotBeNull("the report lives while the document is open");
     }
+
+    [Fact]
+    public async Task A_converted_XDD_offers_no_editor_for_what_XML_cannot_hold()
+    {
+        Harness harness = await Opened();
+        harness.Main.ConvertFormatCommand.Execute(null);
+
+        IReadOnlyList<FileRowViewModel> rows = harness.Document.Sections.Single(s => s.Id == "File").Rows;
+
+        rows.Where(r => r.IsEditable).Select(r => r.Label)
+            .Should().NotContain(["File revision", "Description"], "a text typed there would be gone with the save")
+            .And.Contain("Created by");
+    }
 }

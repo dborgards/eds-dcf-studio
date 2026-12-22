@@ -33,9 +33,8 @@ internal static partial class ConversionComparison
     {
         var sections = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
         Dictionary<string, string>? section = null;
-        foreach (string line in text.ReplaceLineEndings("\n").Split('\n'))
+        foreach (string trimmed in text.ReplaceLineEndings("\n").Split('\n').Select(line => line.Trim()))
         {
-            string trimmed = line.Trim();
             if (trimmed.StartsWith('[') && trimmed.EndsWith(']'))
             {
                 string name = trimmed[1..^1];
@@ -77,12 +76,11 @@ internal static partial class ConversionComparison
                 continue;
             }
 
-            foreach (string key in entries.Keys.Union(other.Keys, StringComparer.OrdinalIgnoreCase))
+            foreach ((string key, var difference) in entries.Keys.Union(other.Keys, StringComparer.OrdinalIgnoreCase)
+                .Select(key => (key, Difference: Difference(entries.GetValueOrDefault(key), other.GetValueOrDefault(key))))
+                .Where(pair => pair.Difference is not null))
             {
-                if (Difference(entries.GetValueOrDefault(key), other.GetValueOrDefault(key)) is { } difference)
-                {
-                    yield return new ConversionLoss(difference.Kind, place, key, difference.Before, difference.After, index, sub);
-                }
+                yield return new ConversionLoss(difference!.Value.Kind, place, key, difference.Value.Before, difference.Value.After, index, sub);
             }
         }
 
@@ -184,10 +182,14 @@ internal static partial class ConversionComparison
             .Select(a => a.Name)
             .Distinct())
         {
-            if (Difference(before.Attribute(name)?.Value, after.Attribute(name)?.Value) is { } difference)
+            // An attribute both sides spell alike is no difference.
+            (ConversionLossKind Kind, string Before, string After)? difference = Difference(before.Attribute(name)?.Value, after.Attribute(name)?.Value);
+            if (difference is null)
             {
-                yield return place.Loss(difference.Kind, "@" + name.LocalName, difference.Before, difference.After);
+                continue;
             }
+
+            yield return place.Loss(difference.Value.Kind, "@" + name.LocalName, difference.Value.Before, difference.Value.After);
         }
 
         if (!before.HasElements && !after.HasElements)

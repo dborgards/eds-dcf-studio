@@ -139,6 +139,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             CommitOtherEditing = CommitBeforeOpeningAField,
             SourceEncoding = () => Document.SourceEncoding,
+            IsXml = document.Format is DeviceDescriptionFormat.Xdd or DeviceDescriptionFormat.Xdc,
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
         };
         SyncEntries(changed: null);

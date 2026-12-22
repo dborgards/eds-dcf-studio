@@ -168,15 +168,13 @@ public static class FormatConversion
     // subNumber, so what is read back would not pass validation, unlike its source.
     private static void RestoreSubNumbers(ObjectDictionary source, ObjectDictionary converted)
     {
-        foreach (CanOpenObject entry in converted.Objects.Values)
+        foreach (CanOpenObject entry in converted.Objects.Values.Where(entry =>
+            entry.SubNumber is null or 0
+            && entry.SubObjects.Count > 0
+            && source.Objects.TryGetValue(entry.Index, out CanOpenObject? original)
+            && original.CompactSubObj is > 0))
         {
-            if (entry.SubNumber is null or 0
-                && entry.SubObjects.Count > 0
-                && source.Objects.TryGetValue(entry.Index, out CanOpenObject? original)
-                && original.CompactSubObj is > 0)
-            {
-                entry.SubNumber = (byte)Math.Min(entry.SubObjects.Count, byte.MaxValue);
-            }
+            entry.SubNumber = (byte)Math.Min(entry.SubObjects.Count, byte.MaxValue);
         }
     }
 }
