@@ -108,4 +108,25 @@ public sealed class ValueLimitsTests
         limits.Allows("0x1").Should().BeTrue();
         limits.Allows("0").Should().BeFalse();
     }
+
+    [Fact]
+    public void A_formula_beyond_the_data_type_is_outside_also_where_no_limit_is_written()
+    {
+        // UNSIGNED8 with a low limit only: the range shown ends at 255.
+        ValueLimits limits = ValueLimits.Of(CanOpenDataType.Unsigned8, "1", null, 5)!;
+
+        limits.Range.Should().Be("1\u00A0…\u00A0255");
+        limits.Allows("$NODEID+0x10").Should().BeTrue();
+        limits.Allows("$NODEID+0x200").Should().BeFalse();
+    }
+
+    [Fact]
+    public void A_REAL32_limit_is_shown_as_it_was_written()
+    {
+        ValueLimits limits = ValueLimits.Of(CanOpenDataType.Real32, "0.1", "2.5", null)!;
+
+        limits.Range.Should().Be("0.1\u00A0…\u00A02.5");
+        limits.Allows("0.1").Should().BeTrue();
+        limits.Allows("3").Should().BeFalse();
+    }
 }
