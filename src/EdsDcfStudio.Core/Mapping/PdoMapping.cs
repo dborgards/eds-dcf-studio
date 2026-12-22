@@ -305,7 +305,7 @@ public static class PdoMapping
         int before = pdo.Entries.Count(e => e.IsActive);
         for (int i = 0; i < Math.Max(before, entries.Count); i++)
         {
-            if (!parameter.SubObjects.ContainsKey((byte)(i + 1)))
+            if (!parameter.SubObjects.TryGetValue((byte)(i + 1), out CanOpenSubObject? slot))
             {
                 change.Add(parameter, NewEntry(parameter, (byte)(i + 1), entries[i], configured));
                 continue;
@@ -315,7 +315,7 @@ public static class PdoMapping
             string value = i < entries.Count ? entries[i] : "0";
             if (now != value)
             {
-                change.Set(parameter.SubObjects[(byte)(i + 1)], configured, value);
+                change.Set(slot, configured, value);
             }
         }
 

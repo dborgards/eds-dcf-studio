@@ -224,8 +224,8 @@ public sealed class PdoMappingTests
             ObjectType = CanOpenObjectType.Var,
             DataType = (ushort?)CanOpenDataType.Unsigned32,
             AccessType = AccessType.ReadWrite,
-            ParameterValue = (string?)null,
         });
+        mapping.SubObjects[2].ParameterValue.Should().BeNull();
 
         change.Revert();
         Defaults(document, 0x1600).Should().Equal("1", "0x20000008");
