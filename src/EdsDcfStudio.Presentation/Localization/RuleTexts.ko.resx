@@ -607,7 +607,7 @@
     <value>오브젝트에 SubNumber 또는 CompactSubObj를 설정하거나, 섹션 이름을 세부 정보에 표시된 형식으로 수정하세요.</value>
   </data>
   <data name="INI_VERSION_MAJOR_MINOR_Title" xml:space="preserve">
-    <value>버전이 주.부 형식으로 작성되어 있습니다</value>
+    <value>버전이 메이저.마이너 형식으로 작성되어 있습니다</value>
   </data>
   <data name="INI_VERSION_MAJOR_MINOR_Explanation" xml:space="preserve">
     <value>FileVersion 또는 FileRevision이 1.0 형식으로 작성되었지만 CiA 306은 하나의 정수를 요구합니다. 리더는 주 버전만 사용합니다.</value>
