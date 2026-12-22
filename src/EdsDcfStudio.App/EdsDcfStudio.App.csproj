@@ -35,6 +35,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The user manual, as files: the system's PDF viewer opens them (Core: UserManual). Sources in docs/manual. -->
+    <Content Include="..\..\docs\manual\*.pdf" Link="Manual\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="EdsDcfStudio.App.Tests" />
   </ItemGroup>
 

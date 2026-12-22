@@ -53,6 +53,8 @@
       "assets": [
         { "path": "artifacts/release/*.zip" },
         { "path": "artifacts/release/*.tar.gz" },
+        { "path": "artifacts/release/*-Manual-en.pdf", "label": "User manual (English, PDF)" },
+        { "path": "artifacts/release/*-Handbuch-de.pdf", "label": "Handbuch (Deutsch, PDF)" },
         { "path": "artifacts/release/SHA256SUMS.txt", "label": "SHA-256 checksums" },
         { "path": "artifacts/release/*.cdx.json", "label": "SBOM (CycloneDX)" }
       ],

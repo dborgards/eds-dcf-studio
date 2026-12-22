@@ -91,6 +91,18 @@ internal sealed class StubConfirmation : IConfirmationService
     }
 }
 
+/// <summary>Remembers which manual was asked for.</summary>
+internal sealed class FakeManual(bool opens = true) : IManualService
+{
+    public List<string> Opened { get; } = [];
+
+    public Task<bool> OpenAsync(string language)
+    {
+        Opened.Add(language);
+        return Task.FromResult(opens);
+    }
+}
+
 /// <summary>Remembers what was copied instead of touching the system clipboard.</summary>
 internal sealed class FakeClipboard : IClipboardService
 {
@@ -133,14 +145,15 @@ internal sealed class Harness
         string? folder = null,
         IDeviceDocumentService? documents = null,
         IProjectRulesLoader? rulesLoader = null,
-        CrashReportFile? crashReportFile = null)
+        CrashReportFile? crashReportFile = null,
+        IManualService? manual = null)
     {
         Localizer = new Localizer(CultureInfo.GetCultureInfo(systemCulture));
         Store = new InMemorySettingsStore(stored);
         Theme = new RecordingThemeService();
         FilePicker = new StubFilePicker(pickedFile, saveTo, reportTo, folder);
         Settings = new SettingsViewModel(Store, Localizer, Theme);
-        About = new AboutViewModel(info ?? Info, Localizer, crashReportFile);
+        About = new AboutViewModel(info ?? Info, Localizer, crashReportFile, manual);
         Confirmation = new StubConfirmation();
         Clipboard = new FakeClipboard();
         Main = new MainWindowViewModel(documents ?? new DeviceDocumentService(), FilePicker, Confirmation, Clipboard, Store, Localizer, Settings, About, time, rulesLoader);

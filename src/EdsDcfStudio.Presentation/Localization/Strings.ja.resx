@@ -475,6 +475,12 @@
   <data name="About_Copy" xml:space="preserve">
     <value>詳細をコピー</value>
   </data>
+  <data name="Action_OpenManual" xml:space="preserve">
+    <value>マニュアル（英語）</value>
+  </data>
+  <data name="Status_ManualNotOpened" xml:space="preserve">
+    <value>マニュアルを開けませんでした。studio.eds-dcf.net でもご覧いただけます。</value>
+  </data>
   <data name="About_Source" xml:space="preserve">
     <value>ソースコード</value>
   </data>

@@ -676,6 +676,7 @@ size and the macOS menu are not scaled
 | Take the chosen differences over to the left or right (comparison) | Alt+←, Alt+→ | ⌥←, ⌥→ |
 | Next finding | F8 | F8 |
 | Previous finding | Shift+F8 | Shift+F8 |
+| Open the user manual | F1 | F1 |
 
 While a text box has the keyboard focus — the edit box, the search box, the palette — Undo and Redo
 belong to that text box and the document's history is left alone, so typing is never undone by
@@ -688,7 +689,7 @@ Save As, Create DCF, Convert, the exports, Close), **Edit** (Undo, Redo — thei
 Edit Value, Add object, Add sub-object, Insert objects, Save object group, Duplicate, Move, Expand,
 Remove), **View** (Documents, Folder validation, Compare, Tree, Table, Source, PDOs, Profile, Command palette,
 Search, Zoom in, Zoom out, Actual size, Theme, Language),
-**Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (About). The entries run the commands of the main window, so they are enabled exactly when the
+**Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (Manual, About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu
 bar: the toolbar and the command palette are the way in.

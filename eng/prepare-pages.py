@@ -40,6 +40,10 @@ def prepare(site):
     for image in ("document-light.png", "document-dark-de.png", "new-device-light.png"):
         shutil.copyfile(ROOT / "docs/design/screenshots" / image, media / image)
 
+    (site / "manual").mkdir()
+    for pdf in ("EdsDcf-Studio-Handbuch-de.pdf", "EdsDcf-Studio-Manual-en.pdf"):
+        shutil.copyfile(ROOT / "docs/manual" / pdf, site / "manual" / pdf)
+
     page = Page()
     page.feed((site / "index.html").read_text(encoding="utf-8"))
     css = (site / "studio.css").read_text(encoding="utf-8")

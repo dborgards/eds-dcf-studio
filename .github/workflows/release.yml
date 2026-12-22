@@ -249,12 +249,17 @@ jobs:
       - name: Write checksums
         if: needs.verify.outputs.version != ''
         working-directory: artifacts/release
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
           ls -l
           # Six platform archives and one SBOM, or the release is incomplete.
           test "$(ls EdsDcfStudio-*.zip EdsDcfStudio-*.tar.gz | wc -l)" -eq 6
           test "$(ls EdsDcfStudio-*.cdx.json | wc -l)" -eq 1
+          # The user manuals, also as downloads of their own.
+          cp ../../docs/manual/EdsDcf-Studio-Handbuch-de.pdf "EdsDcfStudio-$VERSION-Handbuch-de.pdf"
+          cp ../../docs/manual/EdsDcf-Studio-Manual-en.pdf "EdsDcfStudio-$VERSION-Manual-en.pdf"
           sha256sum EdsDcfStudio-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
 

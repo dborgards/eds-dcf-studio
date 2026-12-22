@@ -334,6 +334,9 @@ public sealed class MainMenuTests : IDisposable
         var menu = new MainMenu(viewModel, localizer, KeyModifiers.Meta, () => shown++);
 
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go", "Help");
+        NativeMenuItem manual = Item(Top(menu, "Help"), "Manual");
+        manual.Command.Should().BeSameAs(viewModel.About.OpenManualCommand);
+        manual.Gesture.Should().Be(new KeyGesture(Key.F1));
         Click(Item(Top(menu, "Help"), "About EdsDcf Studio"));
 
         shown.Should().Be(1);
@@ -397,16 +400,16 @@ public sealed class MainMenuTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         KeyGesture[] gestures = [.. window.KeyBindings.Select(b => b.Gesture)];
-        gestures.Should().HaveCount(23);
+        gestures.Should().HaveCount(24);
         gestures.Should().Contain(new KeyGesture(Key.F8)).And.Contain(new KeyGesture(Key.F8, KeyModifiers.Shift));
-        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.S, Key.W, Key.Z, Key.Y, Key.Z, Key.F2, Key.K, Key.F, Key.D1, Key.D2, Key.D3, Key.F8, Key.F8,
+        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.S, Key.W, Key.Z, Key.Y, Key.Z, Key.F2, Key.K, Key.F, Key.D1, Key.D2, Key.D3, Key.F8, Key.F8, Key.F1,
             Key.OemPlus, Key.OemPlus, Key.Add, Key.OemMinus, Key.Subtract, Key.D0, Key.NumPad0]);
 
         window.MenuOwnsShortcuts = true;
         window.KeyBindings.Should().BeEmpty("the menu's key equivalents carry every one of them, F8 included");
 
         window.MenuOwnsShortcuts = false;
-        window.KeyBindings.Should().HaveCount(23);
+        window.KeyBindings.Should().HaveCount(24);
     }
 
     // The menu of macOS says "=" for "Zoom in". A German keyboard has a key that says "+" by itself, and an

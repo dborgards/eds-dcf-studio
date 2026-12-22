@@ -123,11 +123,12 @@ reports that there is nothing to publish.
 | `EdsDcfStudio-<version>-win-x64.zip`, `…-win-arm64.zip` | Windows 10/11 |
 | `EdsDcfStudio-<version>-linux-x64.tar.gz`, `…-linux-arm64.tar.gz` | Linux (glibc) |
 | `EdsDcfStudio-<version>-osx-arm64.tar.gz`, `…-osx-x64.tar.gz` | macOS, Apple silicon and Intel |
+| `EdsDcfStudio-<version>-Manual-en.pdf`, `…-Handbuch-de.pdf` | the [user manual](manual/README.md) |
 | `SHA256SUMS.txt` | SHA-256 of every file above and of the SBOM |
 | `EdsDcfStudio-<version>.cdx.json` | CycloneDX 1.6 SBOM of the application |
 
-Each archive holds one executable — the application with the .NET runtime inside — plus `LICENSE`
-and `THIRD-PARTY-NOTICES.md`. Nothing is installed; unpack and run. On macOS the executable is
+Each archive holds one executable — the application with the .NET runtime inside — plus `LICENSE`,
+`THIRD-PARTY-NOTICES.md` and the user manual in `Manual` (on macOS inside the bundle). Nothing is installed; unpack and run. On macOS the executable is
 wrapped in an application bundle, `EdsDcf Studio.app` (identifier `net.eds-dcf.studio`), which
 carries the icon; `eng/package-release.sh` assembles it on the Linux build agent.
 

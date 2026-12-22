@@ -599,6 +599,14 @@
     <value>Copy details</value>
     <comment>Button: copy version details to the clipboard for a bug report.</comment>
   </data>
+  <data name="Action_OpenManual" xml:space="preserve">
+    <value>Manual</value>
+    <comment>Opens the user manual (PDF): link in the About panel, Help menu, command palette. Only German has a manual of its own; the other languages say that it is in English.</comment>
+  </data>
+  <data name="Status_ManualNotOpened" xml:space="preserve">
+    <value>The manual could not be opened. You also find it at studio.eds-dcf.net.</value>
+    <comment>Status bar. The address stays as it is.</comment>
+  </data>
   <data name="About_Source" xml:space="preserve">
     <value>Source code</value>
     <comment>Link to the GitHub repository.</comment>

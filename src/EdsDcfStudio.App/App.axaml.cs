@@ -106,6 +106,7 @@ public sealed partial class App : Application
             .AddSingleton<IFilePickerService>(new FilePickerService(mainWindow, localizer))
             .AddSingleton<IConfirmationService>(new ConfirmationService(mainWindow, localizer))
             .AddSingleton<IClipboardService>(new ClipboardService(mainWindow))
+            .AddSingleton<IManualService>(new ManualService(mainWindow, AppContext.BaseDirectory))
             .AddSingleton<IDeviceDocumentService, DeviceDocumentService>()
             .AddSingleton(ReadInfo())
             .AddSingleton(CrashReportFile.Beside(settingsFilePath))

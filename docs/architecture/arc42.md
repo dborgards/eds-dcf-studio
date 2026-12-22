@@ -259,7 +259,7 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | `ViewModels.ConversionReportViewModel` | The card of a converted document: how many differences there are and the list, with the jump to the object. |
 | `ViewModels.FolderSummaryViewModel`, `FolderRowViewModel` | The folder summary page: runs a folder validation, keeps one row for each file, the totals, progress and filter; opens a row's file through the main view model. One exists at a time. |
 | `ViewModels.CompareViewModel`, `CompareSourceViewModel`, `ComparisonRowViewModel` | The comparison view: the two sides (an open document or a file), the filter, one row for each difference, the jump to the object. |
-| `ViewModels.AboutViewModel` | The About panel: build information and project links. |
+| `ViewModels.AboutViewModel` | The About panel: build information, project links and the user manual ([ADR 0029](../decisions/0029-manual-as-pdf-in-every-package.md)). |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |
 | `ViewModels.EditHistory`, `EditCommand`, `EditPoint` | The undo and redo stacks of one document and its "modified" flag: a command changes the model and knows how to take that back and how to describe itself (a recipe, so it follows the language). Unlimited within a session. Modified means "the history is not at the position of the last save" ([ADR 0016](../decisions/0016-edit-history.md)). |
 | `ViewModels.StructureFormViewModel` | The form for a new object or sub-object, a duplicate or a move; `DocumentViewModel` makes the change as one `EditCommand` and builds its entries again, keeping the view models that stay. |
@@ -410,7 +410,7 @@ flowchart TB
 
 | Aspect | Decision |
 | --- | --- |
-| Packaging, archives | One self-contained single-file executable per runtime identifier: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. About 45 MB compressed. On macOS it sits in an application bundle, `EdsDcf Studio.app`. |
+| Packaging, archives | One self-contained single-file executable per runtime identifier: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. About 50 MB compressed, with the user manual in `Manual`. On macOS it sits in an application bundle, `EdsDcf Studio.app`. |
 | Packaging, Microsoft Store | An MSIX bundle for `win-x64` and `win-arm64`, built by the release workflow and submitted by hand; the Store signs it ([ADR 0013](../decisions/0013-store-package-version.md)). 1.0.0 is submitted; live once certified and published. |
 | Installation | Archives: none. Unpack and run; delete to remove. The Store installs, registers the four file types and adds the `edsdcf-studio` command. Settings live in the per-user configuration directory. |
 | Prerequisites | None beyond the operating system. The .NET runtime is inside the executable. |
@@ -572,6 +572,7 @@ whose change XML would not keep.
 | [0026](../decisions/0026-guided-setup-on-one-page.md) | The guided setup of a new device is one page on which every entry has a valid default; an existing EDS can be the template |
 | [0027](../decisions/0027-object-groups-are-eds-files.md) | An object group is an ordinary EDS file, and inserting objects is a take-over; nothing is replaced |
 | [0028](../decisions/0028-profile-objects-from-the-validation-rules.md) | What a profile requires comes from the library's validation rules, the names of missing objects from the templates |
+| [0029](../decisions/0029-manual-as-pdf-in-every-package.md) | The user manual is a PDF per language, committed and part of every package |
 
 ---
 

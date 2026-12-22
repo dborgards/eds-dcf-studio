@@ -922,8 +922,24 @@ public sealed class MainWindowTests : IDisposable
         about.FindControl<SelectableTextBlock>("VersionText")!.Text.Should().Be(viewModel.About.Version).And.NotBeNullOrWhiteSpace();
         about.FindControl<SelectableTextBlock>("CommitText")!.Text.Should().NotBeNullOrWhiteSpace();
         about.FindControl<HyperlinkButton>("SponsorLink")!.NavigateUri.Should().Be(new Uri("https://github.com/sponsors/dborgards"));
+        about.FindControl<HyperlinkButton>("ManualLink")!.Command.Should().BeSameAs(viewModel.About.OpenManualCommand);
         viewModel.About.UiFrameworkVersion.Should().MatchRegex(@"^\d+\.\d+", "the Avalonia version is reported");
         Text(window, "VersionLabel").Should().Be(viewModel.About.Version, "the status bar shows the version at a glance");
+    }
+
+    [AvaloniaTheory]
+    [InlineData("de")]
+    [InlineData("en")]
+    public void The_manual_is_part_of_the_application(string language)
+        => UserManual.Find(AppContext.BaseDirectory, language).Should().NotBeNull();
+
+    [AvaloniaFact]
+    public void F1_opens_the_manual()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+
+        window.KeyBindings.Single(b => b.Gesture.Equals(new KeyGesture(Key.F1))).Command
+            .Should().BeSameAs(viewModel.About.OpenManualCommand);
     }
 
     [AvaloniaFact]

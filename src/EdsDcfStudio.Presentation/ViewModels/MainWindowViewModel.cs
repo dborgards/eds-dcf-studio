@@ -108,6 +108,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(ShowTabs));
         };
         _localizer.LanguageChanged += (_, _) => Relocalize();
+        About.ManualNotOpened += (_, _) => SetStatus(l => l["Status_ManualNotOpened"]);
         Settings.ValidationOptionsChanged += (_, _) =>
         {
             foreach (DocumentViewModel document in Documents)
@@ -1756,6 +1757,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         commands.Add(new(l => l["Zoom_In"], () => Settings.ZoomInCommand.Execute(null), () => Settings.ZoomInCommand.CanExecute(null), ShortcutText.Command("+")));
         commands.Add(new(l => l["Zoom_Out"], () => Settings.ZoomOutCommand.Execute(null), () => Settings.ZoomOutCommand.CanExecute(null), ShortcutText.Command("-")));
         commands.Add(new(l => l["Zoom_Reset"], () => Settings.ResetZoomCommand.Execute(null), shortcut: ShortcutText.Command("0")));
+        commands.Add(new(l => l["Action_OpenManual"], () => About.OpenManualCommand.Execute(null), shortcut: "F1"));
         commands.Add(new(
             l => l[Settings.CheckDeviceProfile ? "Palette_ProfileCheckOff" : "Palette_ProfileCheckOn"],
             () => Settings.CheckDeviceProfile = !Settings.CheckDeviceProfile));

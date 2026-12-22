@@ -475,6 +475,12 @@
   <data name="About_Copy" xml:space="preserve">
     <value>复制详细信息</value>
   </data>
+  <data name="Action_OpenManual" xml:space="preserve">
+    <value>用户手册（英文）</value>
+  </data>
+  <data name="Status_ManualNotOpened" xml:space="preserve">
+    <value>无法打开用户手册。也可在 studio.eds-dcf.net 查看。</value>
+  </data>
   <data name="About_Source" xml:space="preserve">
     <value>源代码</value>
   </data>

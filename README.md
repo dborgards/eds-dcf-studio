@@ -2,7 +2,7 @@
 
 # EdsDcf Studio
 
-[Homepage](https://studio.eds-dcf.net/) · [Get started](https://studio.eds-dcf.net/#get-started) · [Privacy policy](https://studio.eds-dcf.net/#privacy) · [Code signing policy](https://studio.eds-dcf.net/#code-signing-policy)
+[Homepage](https://studio.eds-dcf.net/) · [Get started](https://studio.eds-dcf.net/#get-started) · Manual ([English](docs/manual/EdsDcf-Studio-Manual-en.pdf), [Deutsch](docs/manual/EdsDcf-Studio-Handbuch-de.pdf)) · [Privacy policy](https://studio.eds-dcf.net/#privacy) · [Code signing policy](https://studio.eds-dcf.net/#code-signing-policy)
 
 [![CI](https://github.com/dborgards/eds-dcf-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/dborgards/eds-dcf-studio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b7a75.svg)](LICENSE)
