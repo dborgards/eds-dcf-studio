@@ -131,6 +131,8 @@ public sealed partial class DocumentViewModel : ObservableObject
             DataTypeChoices = entry => ObjectRetyping.DataTypeChoices(entry.Model, entry.SubIndex),
             ChangeObjectType = ChangeObjectType,
             ChangeDataType = ChangeDataType,
+            IsOneOfSeveral = IsOneOfSeveral,
+            SelectedAddresses = SelectedAddressesFor,
         };
         _entryContext = context;
         _cardFields = new CardFields(() => Document.FileInfo, () => Document.DeviceInfo, document.Configuration is not null, History, localizer)
@@ -149,6 +151,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         Sections = FileSectionBuilder.Build(document, _cardFields, localizer);
+        MultiSelection = new MultiSelectionViewModel(this, localizer);
         SelectedGrouping = GroupingChoices[0];
         UpdateSortMarks();
         Refresh();
@@ -222,7 +225,8 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <returns>The field whose text box was opened; <see langword="null"/> when none was.</returns>
     public ObjectFieldViewModel? BeginEditSelected()
     {
-        if (SelectedEntry is not { } entry)
+        // With several rows selected no details are shown; editing one of them would single it out.
+        if (HasMultiSelection || SelectedEntry is not { } entry)
         {
             return null;
         }
@@ -284,6 +288,11 @@ public sealed partial class DocumentViewModel : ObservableObject
         CloseStructureForm();
 
         e.Command.Entry?.Reload();
+        foreach (ObjectEntryViewModel changed in e.Command.Entries)
+        {
+            changed.Reload();
+        }
+
         if (e.Command.Structure is { } structure)
         {
             SyncEntries(structure.Index);
@@ -309,6 +318,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         _pending = null;
         Validate();
+        MultiSelection.Reload();
 
         if (e.Command.Structure is { } selection)
         {
@@ -319,6 +329,10 @@ public sealed partial class DocumentViewModel : ObservableObject
         else if (e.Kind != EditKind.Do && e.Command.Entry is { } entry)
         {
             GoTo(entry);
+        }
+        else if (e.Kind != EditKind.Do && e.Command.Entries.Count > 0)
+        {
+            ShowChanged(e.Command.Entries);
         }
     }
 
@@ -379,6 +393,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         if (!sorted.SequenceEqual(Rows))
         {
             Rows = sorted;
+            KeepSelectedRows();
             OnPropertyChanged(nameof(SelectedRow));
         }
     }
@@ -474,6 +489,8 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SelectedRow))]
     [NotifyPropertyChangedFor(nameof(SelectedEntryIssues))]
     [NotifyPropertyChangedFor(nameof(HasSelectedEntryIssues))]
+    [NotifyPropertyChangedFor(nameof(ShowDetails))]
+    [NotifyPropertyChangedFor(nameof(ShowEntryFindings))]
     public partial ObjectTreeNodeViewModel? SelectedNode { get; set; }
 
     /// <summary>The selected object or sub-object; <see langword="null"/> while an area is selected.</summary>
@@ -717,6 +734,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         SortColumn = column;
         UpdateSortMarks();
         Rows = Sorted(Rows);
+        KeepSelectedRows();
         OnPropertyChanged(nameof(SelectedRow));
     }
 
@@ -889,6 +907,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         OnPropertyChanged(nameof(SelectedEntryIssues));
         OnPropertyChanged(nameof(HasSelectedEntryIssues));
+        OnPropertyChanged(nameof(ShowEntryFindings));
         Filter.UpdateFindings();
         if (Filter.FindingsOnly)
         {
@@ -967,6 +986,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         SelectedNode = entry;
+        // Going to an entry selects it alone, also when it was one of several.
+        SetSelectedRows(PrimaryRow());
         RevealRequested?.Invoke(this, entry);
         return true;
     }
@@ -1188,6 +1209,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             entry.Reload();
         }
 
+        MultiSelection.Reload();
         _cardFields.Reload();
 
         // A save changes what the file says about itself. While a text box of the cards is open
@@ -1237,6 +1259,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         Filter.Relocalize(_localizer);
+        MultiSelection.Reload();
         StructureForm?.Relocalize();
         Source?.Relocalize();
         UpdateRowSummary();
@@ -1277,6 +1300,13 @@ public sealed partial class DocumentViewModel : ObservableObject
         if (value is ObjectEntryViewModel { Parent: { } parent })
         {
             parent.IsExpanded = true;
+        }
+
+        // A selection made anywhere else than among the table's rows is of one entry. A refresh
+        // takes the selection away and puts it back; the rows are dealt with after it.
+        if (!_refreshing && !_selectingRows)
+        {
+            SetSelectedRows(PrimaryRow());
         }
 
         // The card of a finding stands above the details of its object. Going on to another object
@@ -1357,7 +1387,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         // A section of a sub-object the model does not have still belongs to its object.
         ObjectEntryViewModel? entry = _entries.FirstOrDefault(e => e.Index == address.Index && e.SubIndex == address.SubIndex)
             ?? (address.SubIndex is null ? null : _entries.FirstOrDefault(e => e.Index == address.Index && e.SubIndex is null));
-        if (entry is null || ReferenceEquals(SelectedEntry, entry))
+        // A line of the primary entry still ends a selection of several rows: the source names one object.
+        if (entry is null || (ReferenceEquals(SelectedEntry, entry) && !HasMultiSelection))
         {
             return;
         }
@@ -1397,6 +1428,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             _refreshing = false;
         }
+
+        KeepSelectedRows();
 
         // The selection may have been dropped with the rows it was in; the pane follows, without scrolling.
         ApplySelectionToSource(reveal: false);

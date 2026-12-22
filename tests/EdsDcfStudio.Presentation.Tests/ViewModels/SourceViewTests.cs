@@ -391,6 +391,7 @@ public sealed class SourceViewTests
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
         harness.Main.NewDevice.ProductName = "Valve PV-16";
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         DocumentViewModel document = harness.Document;
 
@@ -414,6 +415,7 @@ public sealed class SourceViewTests
             var harness = new Harness(saveTo: path);
             harness.Main.NewCommand.Execute(null);
             harness.Main.NewDevice.ProductName = "Valve PV-16";
+            harness.Main.NewDevice.VendorName = "Test Vendor";
             harness.Main.NewDevice.CreateCommand.Execute(null);
             DocumentViewModel document = harness.Document;
             document.ShowSource = true;

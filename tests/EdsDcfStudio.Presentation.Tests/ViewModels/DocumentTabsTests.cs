@@ -93,6 +93,7 @@ public sealed class DocumentTabsTests
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
         harness.Main.NewDevice.ProductName = "Valve PV-16";
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
 
         harness.Confirmation.Answer = false;
@@ -185,6 +186,7 @@ public sealed class DocumentTabsTests
         var harness = new Harness(saveTo: saveTo);
         await harness.Main.OpenFileAsync(saveTo);
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         DocumentViewModel created = harness.Main.ActiveDocument!;
 
@@ -208,6 +210,7 @@ public sealed class DocumentTabsTests
         await harness.Main.OpenFileAsync(saveTo);
         DocumentViewModel overwritten = harness.Main.ActiveDocument!;
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         DocumentViewModel created = harness.Main.ActiveDocument!;
         harness.FilePicker.WhilePickingSaveLocation = () => harness.Main.ActiveDocument = overwritten;
@@ -231,6 +234,7 @@ public sealed class DocumentTabsTests
         await harness.Main.OpenFileAsync(saveTo);
         DocumentViewModel overwritten = harness.Main.ActiveDocument!;
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         DocumentViewModel created = harness.Main.ActiveDocument!;
         harness.FilePicker.WhilePickingSaveLocation = () =>
@@ -259,6 +263,7 @@ public sealed class DocumentTabsTests
         await harness.Main.OpenFileAsync(saveTo);
         DocumentViewModel overwritten = harness.Main.ActiveDocument!;
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         DocumentViewModel created = harness.Main.ActiveDocument!;
         harness.FilePicker.WhilePickingSaveLocation = () =>
@@ -286,6 +291,7 @@ public sealed class DocumentTabsTests
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-node.dcf"));
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         Directory.CreateDirectory(Path.GetDirectoryName(saveTo)!);
         await harness.Main.SaveCommand.ExecuteAsync(null);

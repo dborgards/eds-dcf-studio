@@ -854,14 +854,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>Opens the text box of the selected object's default value (its name where there is none); F2.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditSelected))]
     private void EditSelected()
     {
-        if (ShowDocument && !Palette.IsOpen)
+        if (CanEditSelected() && !Palette.IsOpen)
         {
             ActiveDocument?.BeginEditSelected();
         }
     }
+
+    // Several selected rows have no one value to edit.
+    private bool CanEditSelected() => ShowDocument && ActiveDocument is { HasMultiSelection: false };
 
     /// <summary>Opens the form for a new object of the document in front.</summary>
     [RelayCommand(CanExecute = nameof(CanAddObject))]
@@ -903,6 +906,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         DuplicateObjectCommand.NotifyCanExecuteChanged();
         MoveEntryCommand.NotifyCanExecuteChanged();
         RemoveEntryCommand.NotifyCanExecuteChanged();
+        EditSelectedCommand.NotifyCanExecuteChanged();
     }
 
     // A text box with the focus takes undo and redo itself, whatever the document's history holds.
@@ -1253,7 +1257,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 SaveSession();
             }
-            else if (ReferenceEquals(sender, ActiveDocument) && e.PropertyName == nameof(DocumentViewModel.SelectedNode))
+            else if (ReferenceEquals(sender, ActiveDocument) && e.PropertyName is nameof(DocumentViewModel.SelectedNode) or nameof(DocumentViewModel.SelectedRows))
             {
                 RaiseStructureStateChanged();
             }

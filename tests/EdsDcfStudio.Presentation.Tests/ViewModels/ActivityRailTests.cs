@@ -165,6 +165,7 @@ public sealed class ActivityRailTests : IDisposable
     {
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         harness.Main.SaveCommand.CanExecute(null).Should().BeTrue();
         harness.Main.CanSave.Should().BeTrue();

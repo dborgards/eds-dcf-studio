@@ -23,6 +23,8 @@ public sealed partial class MainWindow : Window
 
         ObjectTree.AddHandler(KeyDownEvent, OnObjectKeyDown);
         ObjectRows.AddHandler(KeyDownEvent, OnObjectKeyDown);
+        ObjectRows.AddHandler(KeyDownEvent, OnRowsCopyKeyDown);
+        _rowSelection = new RowSelectionSync(ObjectRows);
 
         DocumentGrid.SizeChanged += (_, e) =>
         {
@@ -62,6 +64,7 @@ public sealed partial class MainWindow : Window
     private IInputElement? _focusBeforePalette;
     private MainWindowViewModel? _observed;
     private DocumentViewModel? _observedDocument;
+    private readonly RowSelectionSync _rowSelection;
 
     // The share of the width the source pane gets beside the table, as a star value next to the table's 1*; it
     // keeps what the user dragged it to while the pane is hidden.
@@ -162,6 +165,17 @@ public sealed partial class MainWindow : Window
         }, DispatcherPriority.Background);
     }
 
+    // Ctrl+C (⌘C) in the table copies the address of the selected row, or those of all selected rows.
+    private void OnRowsCopyKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.C && e.KeyModifiers == MainMenu.PlatformCommandModifier() && e.Source is not TextBox
+            && ViewModel?.ActiveDocument?.SelectedEntry is { } entry)
+        {
+            entry.CopyAddressCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
     // Undo and Redo are offered while a text box has the focus, also when the document has nothing to undo.
     private void OnFocusMoved(object? sender, RoutedEventArgs e)
         => ViewModel?.IsTextEditorFocused = FocusManager?.GetFocusedElement() is TextBox { IsReadOnly: false };
@@ -242,6 +256,7 @@ public sealed partial class MainWindow : Window
         }
 
         _observedDocument = ViewModel?.ActiveDocument;
+        _rowSelection.Show(_observedDocument);
         if (_observedDocument is not null)
         {
             _observedDocument.PropertyChanged += OnDocumentChanged;

@@ -49,6 +49,68 @@ public sealed class NewDeviceTests : IDisposable
         harness.Main.StatusText.Should().Be("valve-pv-16.eds created from “Hydraulic valve”. Save it to keep it.");
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Nothing_is_created_without_a_vendor_name(string vendor)
+    {
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+        NewDeviceViewModel page = harness.Main.NewDevice;
+        page.HasVendorNameError.Should().BeFalse("nothing is refused before Create was asked for");
+        page.VendorName = vendor;
+
+        page.CreateCommand.Execute(null);
+
+        harness.Main.IsCreating.Should().BeTrue();
+        harness.Main.Documents.Should().BeEmpty();
+        page.VendorNameError.Should().Be("Enter the vendor name. CiA 306 requires it in the file.");
+
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
+        page.VendorNameError.Should().Be("Geben Sie den Herstellernamen ein. CiA 306 verlangt ihn in der Datei.");
+
+        page.VendorName = "Example Hydraulics";
+        page.HasVendorNameError.Should().BeFalse();
+        page.VendorName = string.Empty;
+        page.HasVendorNameError.Should().BeTrue("the message follows what is typed once it was shown");
+
+        page.VendorName = "Example Hydraulics";
+        page.CreateCommand.Execute(null);
+        harness.Main.Documents.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Opening_the_page_again_starts_without_a_message()
+    {
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        harness.Main.NewDevice.CancelCommand.Execute(null);
+
+        harness.Main.NewCommand.Execute(null);
+
+        harness.Main.NewDevice.HasVendorNameError.Should().BeFalse();
+        harness.Main.NewDevice.VendorName = " ";
+        harness.Main.NewDevice.HasVendorNameError.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("CiA 301")]
+    [InlineData("CiA 401")]
+    [InlineData("CiA 402")]
+    [InlineData("CiA 408")]
+    public void A_device_with_only_the_required_field_filled_in_has_no_errors(string specification)
+    {
+        var harness = new Harness();
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.SelectedTemplate = harness.Main.NewDevice.Templates.Single(t => t.Specification == specification);
+        harness.Main.NewDevice.VendorName = "Example Hydraulics";
+
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+
+        harness.Document.Issues.Where(i => i.IsError).Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Cancelling_returns_to_what_was_shown_before()
     {
@@ -88,6 +150,7 @@ public sealed class NewDeviceTests : IDisposable
         harness.Main.SaveCommand.CanExecute(null).Should().BeFalse("writing existing files comes with milestone M3");
 
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         harness.Main.SaveCommand.CanExecute(null).Should().BeTrue();
     }
@@ -99,6 +162,7 @@ public sealed class NewDeviceTests : IDisposable
         var harness = new Harness(saveTo: path);
         harness.Main.NewCommand.Execute(null);
         harness.Main.NewDevice.ProductName = "Valve PV-16";
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         harness.Document.SelectedNode = harness.Document.Areas[0].Children[0];
 
@@ -118,6 +182,7 @@ public sealed class NewDeviceTests : IDisposable
     {
         var harness = new Harness(saveTo: Path.Join(_directory, "missing-folder", "valve.eds"));
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
 
         await harness.Main.SaveCommand.ExecuteAsync(null);

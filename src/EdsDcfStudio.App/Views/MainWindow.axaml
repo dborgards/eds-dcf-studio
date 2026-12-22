@@ -581,7 +581,8 @@
                   </Grid>
                   </ScrollViewer>
                 </Border>
-                <ListBox Name="ObjectRows" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                <!-- The rows and the selection are set by RowSelectionSync: several can be selected. -->
+                <ListBox Name="ObjectRows" Classes="rows" SelectionMode="Multiple"
                          ScrollViewer.HorizontalScrollBarVisibility="Auto">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:ObjectEntryViewModel">
@@ -1135,8 +1136,30 @@
               <Panel>
                 <TextBlock Name="DetailEmpty" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Top" Text="{l:Tr Detail_Empty}"
                            IsVisible="{Binding SelectedEntry, Converter={x:Static ObjectConverters.IsNull}}" />
+                <!-- Several rows of the table: what can be set for all of them. -->
+                <Border Name="SelectionCard" Classes="card" Padding="14,12" VerticalAlignment="Top" IsVisible="{Binding HasMultiSelection}">
+                  <StackPanel Spacing="10" DataContext="{Binding MultiSelection}" x:DataType="vm:MultiSelectionViewModel">
+                    <TextBlock Name="SelectionHeading" Classes="heading" TextWrapping="Wrap" Text="{Binding Heading}" />
+                    <StackPanel Name="SelectionEditors" Orientation="Horizontal" Spacing="18" IsVisible="{Binding IsEditable}"
+                                IsEnabled="{Binding CanChange}">
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="label" Text="{l:Tr Detail_Access}" />
+                        <ComboBox Name="SelectionAccessChoice" MinWidth="96" ItemsSource="{x:Static vm:ObjectEntryViewModel.AccessChoices}"
+                                  SelectedItem="{Binding SelectedAccess}" PlaceholderText="{l:Tr Selection_Mixed}"
+                                  AutomationProperties.Name="{l:Tr Detail_Access}" />
+                      </StackPanel>
+                      <!-- Shows the mixed state but is never clicked into it: the command says what a click does. -->
+                      <CheckBox Name="SelectionPdoChoice" VerticalAlignment="Bottom" Content="{l:Tr Detail_PdoMapping}"
+                                IsChecked="{Binding PdoMapping, Mode=OneWay}" Command="{Binding TogglePdoMappingCommand}" />
+                    </StackPanel>
+                    <TextBlock Name="SelectionApplies" Classes="label" TextWrapping="Wrap" Text="{Binding AppliesText}"
+                               IsVisible="{Binding HasAppliesText}" />
+                    <TextBlock Name="SelectionReadOnlyNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_ReadOnly}"
+                               IsVisible="{Binding IsReadOnly}" />
+                  </StackPanel>
+                </Border>
                 <StackPanel Name="DetailCard" Spacing="14" DataContext="{Binding SelectedEntry}" x:DataType="vm:ObjectEntryViewModel"
-                            IsVisible="{Binding $parent[Border].((vm:DocumentViewModel)DataContext).SelectedEntry, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            IsVisible="{Binding $parent[Border].((vm:DocumentViewModel)DataContext).ShowDetails}">
 
                   <!-- Address and name, then the facts that classify the object -->
                   <StackPanel Spacing="8">
@@ -1244,7 +1267,7 @@
               </Panel>
 
               <!-- The findings of the selected object (and its sub-objects), whatever the problems panel shows. -->
-              <StackPanel Name="EntryFindings" Spacing="8" IsVisible="{Binding HasSelectedEntryIssues}">
+              <StackPanel Name="EntryFindings" Spacing="8" IsVisible="{Binding ShowEntryFindings}">
                 <Border Height="1" Background="{DynamicResource StudioLineBrush}" />
                 <TextBlock Classes="heading" Text="{l:Tr Detail_Findings}" />
                 <ItemsControl Name="EntryFindingList" ItemsSource="{Binding SelectedEntryIssues}">

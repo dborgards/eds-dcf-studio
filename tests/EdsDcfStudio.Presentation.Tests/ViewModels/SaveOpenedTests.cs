@@ -196,6 +196,7 @@ public sealed class SaveOpenedTests : IDisposable
         string target = Path.Join(_files.Directory, "created.eds");
         var harness = new Harness(saveTo: target);
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         harness.Main.CanSave.Should().BeTrue("a new document can always be saved");
         harness.Document.GoTo(0x1000, null);

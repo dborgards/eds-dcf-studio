@@ -70,7 +70,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         ArgumentNullException.ThrowIfNull(options);
 
         ElectronicDataSheet dataSheet = CanOpenFile.Eds.ReadString(template.ReadContent());
-        string productName = string.IsNullOrWhiteSpace(options.ProductName) ? "New device" : options.ProductName.Trim();
+        string productName = string.IsNullOrWhiteSpace(options.ProductName) ? NewDeviceOptions.DefaultProductName : options.ProductName.Trim();
         string fileName = SuggestFileName(productName);
 
         dataSheet.DeviceInfo.VendorName = options.VendorName.Trim();
