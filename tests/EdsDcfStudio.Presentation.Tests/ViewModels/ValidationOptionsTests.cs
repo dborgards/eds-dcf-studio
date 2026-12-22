@@ -157,6 +157,8 @@ public sealed class ValidationOptionsTests
     [InlineData("cia401", "CiA 401", "Checked against device profile CiA 401", false)]
     [InlineData("cia408", "CiA 408", "Checked against device profile CiA 408", false)]
     [InlineData("cia402", "CiA 402", "Checked against device profile CiA 402", false)]
+    [InlineData("cia404", "CiA 404", "Checked against device profile CiA 404", false)]
+    [InlineData("cia406", "CiA 406", "Checked against device profile CiA 406", false)]
     [InlineData("cia410", "CiA 410", "Device profile CiA 410 is not checked: EdsDcfNet has no rules for it yet", true)]
     public void The_profile_chip_names_the_profile_and_says_whether_it_is_checked(string id, string text, string tooltip, bool muted)
     {

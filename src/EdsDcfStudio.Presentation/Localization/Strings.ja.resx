@@ -341,6 +341,18 @@
   <data name="Template_cia402_Text" xml:space="preserve">
     <value>プロファイル位置モード、RPDO と TPDO を各 1 つ</value>
   </data>
+  <data name="Template_cia404_Title" xml:space="preserve">
+    <value>計測機器</value>
+  </data>
+  <data name="Template_cia404_Text" xml:space="preserve">
+    <value>アナログ入力 1 チャンネル、コントローラーなし、TPDO は既定で無効</value>
+  </data>
+  <data name="Template_cia406_Title" xml:space="preserve">
+    <value>エンコーダー</value>
+  </data>
+  <data name="Template_cia406_Text" xml:space="preserve">
+    <value>マルチターン アブソリュート ロータリーエンコーダー、クラス C2、TPDO 2 つ</value>
+  </data>
   <data name="Template_cia408_Title" xml:space="preserve">
     <value>油圧バルブ</value>
   </data>

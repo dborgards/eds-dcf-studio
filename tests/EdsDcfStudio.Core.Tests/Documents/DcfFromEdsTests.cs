@@ -233,6 +233,18 @@ public sealed class DcfFromEdsTests : IDisposable
         DcfFromEds.DefaultBitRate([]).Should().Be(250);
     }
 
+    // A profile finding is a warning, so the error checks would not see one.
+    [Theory]
+    [InlineData("cia404")]
+    [InlineData("cia406")]
+    public void A_configuration_of_the_measuring_device_and_the_encoder_has_no_profile_finding(string id)
+    {
+        DeviceDocument dcf = _service.CreateConfiguration(Template(id), Node());
+
+        _service.ValidateSource(dcf, _service.GetSourceText(dcf)!, SourceValidationOptions.All)
+            .Should().NotContain(i => FindingOrigins.OfRaw(i.Code) == FindingOrigin.Profile);
+    }
+
     public static TheoryData<string> Sources => ["sample", .. DeviceTemplates.All.Select(t => t.Id)];
 
     private async Task<DeviceDocument> Source(string id)

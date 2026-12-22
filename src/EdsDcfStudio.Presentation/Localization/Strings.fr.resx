@@ -341,6 +341,18 @@
   <data name="Template_cia402_Text" xml:space="preserve">
     <value>Mode profile position, un RPDO et un TPDO</value>
   </data>
+  <data name="Template_cia404_Title" xml:space="preserve">
+    <value>Appareil de mesure</value>
+  </data>
+  <data name="Template_cia404_Text" xml:space="preserve">
+    <value>Une voie d’entrée analogique, sans régulateur ; TPDO désactivé par défaut</value>
+  </data>
+  <data name="Template_cia406_Title" xml:space="preserve">
+    <value>Codeur</value>
+  </data>
+  <data name="Template_cia406_Text" xml:space="preserve">
+    <value>Codeur rotatif absolu multitour, classe C2, deux TPDO</value>
+  </data>
   <data name="Template_cia408_Title" xml:space="preserve">
     <value>Valve hydraulique</value>
   </data>

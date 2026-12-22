@@ -1,0 +1,394 @@
+; Multi-turn absolute rotary encoder (CiA 406), class C2
+; Encoder type 2 in 1000h; the device capability in 650Eh declares class C2.
+; Template of EdsDcf Studio. Identity (vendor, product, revision) is filled in when a device
+; description is created from it; replace the remaining placeholders with your device's data.
+[FileInfo]
+FileName=cia406.eds
+FileVersion=1
+FileRevision=0
+EDSVersion=4.0
+Description=Multi-turn absolute rotary encoder (CiA 406), class C2
+CreationTime=10:00AM
+CreationDate=01-01-2026
+CreatedBy=EdsDcf Studio
+ModificationTime=10:00AM
+ModificationDate=01-01-2026
+ModifiedBy=EdsDcf Studio
+
+[DeviceInfo]
+VendorName=Vendor
+VendorNumber=0x00000000
+ProductName=Product
+ProductNumber=0x00000000
+RevisionNumber=0x00000000
+OrderCode=
+BaudRate_10=0
+BaudRate_20=0
+BaudRate_50=0
+BaudRate_125=0
+BaudRate_250=1
+BaudRate_500=0
+BaudRate_800=0
+BaudRate_1000=0
+SimpleBootUpMaster=0
+SimpleBootUpSlave=1
+Granularity=8
+DynamicChannelsSupported=0
+GroupMessaging=0
+NrOfRXPDO=0
+NrOfTXPDO=2
+LSS_Supported=0
+
+[MandatoryObjects]
+SupportedObjects=3
+1=0x1000
+2=0x1001
+3=0x1018
+
+[1000]
+ParameterName=Device type
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00020196
+PDOMapping=0
+
+[1001]
+ParameterName=Error register
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=0
+PDOMapping=0
+
+[1018]
+ParameterName=Identity
+ObjectType=0x9
+SubNumber=4
+
+[1018sub0]
+ParameterName=Highest sub-index
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=3
+PDOMapping=0
+
+[1018sub1]
+ParameterName=Vendor-ID
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00000000
+PDOMapping=0
+
+[1018sub2]
+ParameterName=Product code
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00000000
+PDOMapping=0
+
+[1018sub3]
+ParameterName=Revision number
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00000000
+PDOMapping=0
+
+
+[OptionalObjects]
+SupportedObjects=21
+1=0x1010
+2=0x1800
+3=0x1A00
+4=0x1801
+5=0x1A01
+6=0x6000
+7=0x6001
+8=0x6002
+9=0x6003
+10=0x6004
+11=0x6500
+12=0x6501
+13=0x6502
+14=0x6504
+15=0x6506
+16=0x6507
+17=0x6508
+18=0x6509
+19=0x650A
+20=0x650B
+21=0x650E
+
+[1010]
+ParameterName=Store parameters
+ObjectType=8
+SubNumber=2
+
+[1010sub0]
+ParameterName=Highest sub-index
+ObjectType=7
+DataType=5
+AccessType=ro
+PDOMapping=0
+DefaultValue=1
+
+[1010sub1]
+ParameterName=Save all parameters
+ObjectType=7
+DataType=7
+AccessType=rw
+PDOMapping=0
+DefaultValue=0x00000001
+
+[1800]
+ParameterName=TPDO 1 communication
+ObjectType=9
+SubNumber=3
+
+[1800sub0]
+ParameterName=Highest sub-index
+ObjectType=7
+DataType=5
+AccessType=ro
+PDOMapping=0
+DefaultValue=2
+
+[1800sub1]
+ParameterName=COB-ID
+ObjectType=7
+DataType=7
+AccessType=rw
+PDOMapping=0
+DefaultValue=$NODEID+0x180
+
+[1800sub2]
+ParameterName=Transmission type
+ObjectType=7
+DataType=5
+AccessType=rw
+PDOMapping=0
+DefaultValue=254
+
+[1A00]
+ParameterName=TPDO 1 mapping
+ObjectType=9
+SubNumber=2
+
+[1A00sub0]
+ParameterName=Active entries
+ObjectType=7
+DataType=5
+AccessType=rw
+PDOMapping=0
+DefaultValue=1
+
+[1A00sub1]
+ParameterName=Position value
+ObjectType=7
+DataType=7
+AccessType=rw
+PDOMapping=0
+DefaultValue=0x60040020
+
+[1801]
+ParameterName=TPDO 2 communication
+ObjectType=9
+SubNumber=3
+
+[1801sub0]
+ParameterName=Highest sub-index
+ObjectType=7
+DataType=5
+AccessType=ro
+PDOMapping=0
+DefaultValue=2
+
+[1801sub1]
+ParameterName=COB-ID
+ObjectType=7
+DataType=7
+AccessType=rw
+PDOMapping=0
+DefaultValue=$NODEID+0x280
+
+[1801sub2]
+ParameterName=Transmission type
+ObjectType=7
+DataType=5
+AccessType=rw
+PDOMapping=0
+DefaultValue=1
+
+[1A01]
+ParameterName=TPDO 2 mapping
+ObjectType=9
+SubNumber=2
+
+[1A01sub0]
+ParameterName=Active entries
+ObjectType=7
+DataType=5
+AccessType=rw
+PDOMapping=0
+DefaultValue=1
+
+[1A01sub1]
+ParameterName=Position value
+ObjectType=7
+DataType=7
+AccessType=rw
+PDOMapping=0
+DefaultValue=0x60040020
+
+[6000]
+ParameterName=Operating parameters
+ObjectType=7
+DataType=6
+AccessType=rw
+PDOMapping=0
+DefaultValue=0x0000
+
+[6001]
+ParameterName=Measuring units per revolution
+ObjectType=7
+DataType=7
+AccessType=rw
+PDOMapping=0
+DefaultValue=4096
+
+[6002]
+ParameterName=Total measuring range in measuring units
+ObjectType=7
+DataType=7
+AccessType=rw
+PDOMapping=0
+DefaultValue=16777216
+
+[6003]
+ParameterName=Preset value
+ObjectType=7
+DataType=7
+AccessType=rw
+PDOMapping=0
+DefaultValue=0
+
+[6004]
+ParameterName=Position value
+ObjectType=7
+DataType=7
+AccessType=ro
+PDOMapping=1
+
+[6500]
+ParameterName=Operating status
+ObjectType=7
+DataType=6
+AccessType=ro
+PDOMapping=0
+DefaultValue=0x0000
+
+[6501]
+ParameterName=Single-turn resolution
+ObjectType=7
+DataType=7
+AccessType=ro
+PDOMapping=0
+DefaultValue=4096
+
+[6502]
+ParameterName=Number of distinguishable revolutions
+ObjectType=7
+DataType=7
+AccessType=ro
+PDOMapping=0
+DefaultValue=4096
+
+[6504]
+ParameterName=Supported alarms
+ObjectType=7
+DataType=6
+AccessType=ro
+PDOMapping=0
+DefaultValue=0x0000
+
+[6506]
+ParameterName=Supported warnings
+ObjectType=7
+DataType=6
+AccessType=ro
+PDOMapping=0
+DefaultValue=0x0000
+
+[6507]
+ParameterName=Profile and software version
+ObjectType=7
+DataType=7
+AccessType=ro
+PDOMapping=0
+
+[6508]
+ParameterName=Operating time
+ObjectType=7
+DataType=7
+AccessType=ro
+PDOMapping=0
+
+[6509]
+ParameterName=Offset value
+ObjectType=7
+DataType=4
+AccessType=ro
+PDOMapping=0
+
+[650A]
+ParameterName=Module identification
+ObjectType=8
+SubNumber=4
+
+[650Asub0]
+ParameterName=Highest sub-index
+ObjectType=7
+DataType=5
+AccessType=ro
+PDOMapping=0
+DefaultValue=3
+
+[650Asub1]
+ParameterName=Manufacturer offset value
+ObjectType=7
+DataType=4
+AccessType=ro
+PDOMapping=0
+
+[650Asub2]
+ParameterName=Manufacturer minimum position value
+ObjectType=7
+DataType=4
+AccessType=ro
+PDOMapping=0
+
+[650Asub3]
+ParameterName=Manufacturer maximum position value
+ObjectType=7
+DataType=4
+AccessType=ro
+PDOMapping=0
+
+[650B]
+ParameterName=Serial number
+ObjectType=7
+DataType=7
+AccessType=ro
+PDOMapping=0
+
+[650E]
+ParameterName=Device capability
+ObjectType=7
+DataType=6
+AccessType=ro
+PDOMapping=0
+DefaultValue=0x0002
