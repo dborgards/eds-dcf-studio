@@ -227,6 +227,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Reports.ComparisonReport`, `ComparisonReportFormats` | The differences the filter lets through, with the facts about both files, as an HTML or Markdown report ([Reports](../reports.md#comparison-reports)). |
 | `Mapping.PdoReader`, `Pdo`, `PdoEntry` | The PDOs of a document as CiA 301 defines them: COB-ID, transmission type and times from the communication parameter, and which bits of the frame each mapping entry takes. Reads only; what is wrong with a mapping, the validation says. |
 | `Mapping.PdoMapping`, `PdoRepeats` | Changes a mapping: adds, moves and takes out entries as one reversible change of values, or says why an object does not go into a PDO, by the same rules as the validation. `PdoRepeats` finds objects mapped more than once. |
+| `Reports.PdoReport`, `PdoReportFormats` | The mapping as tables for a documentation, in HTML and Markdown. |
 | `Settings.AppSettings`, `ISettingsStore`, `JsonSettingsStore` | Language, theme and the recent files, persisted as JSON; never fails the application. |
 
 The edit history is not in Core: it holds view models and localized descriptions, so it lives in

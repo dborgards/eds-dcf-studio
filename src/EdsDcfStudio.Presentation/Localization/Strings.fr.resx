@@ -1606,6 +1606,9 @@
   <data name="Edit_MoveMapping" xml:space="preserve">
     <value>Déplacer {0} dans {1}</value>
   </data>
+  <data name="Palette_ExportPdoTable" xml:space="preserve">
+    <value>Exporter le tableau des PDO…</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>Le fichier n’a pas le paramètre de mappage {0} de ce PDO.</value>
   </data>

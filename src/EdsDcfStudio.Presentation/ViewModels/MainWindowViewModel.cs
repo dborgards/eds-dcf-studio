@@ -172,6 +172,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SelectedTab))]
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
@@ -201,6 +202,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(FolderRailTooltip))]
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
@@ -1113,6 +1115,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         RedoCommand.NotifyCanExecuteChanged();
         ValidateCommand.NotifyCanExecuteChanged();
         ExportReportCommand.NotifyCanExecuteChanged();
+        ExportPdoTableCommand.NotifyCanExecuteChanged();
         RaiseStructureStateChanged();
     }
 
@@ -1169,6 +1172,30 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 ValidationReport report = active.CreateReport(_about.Version, _time.GetUtcNow());
                 return (ReportFormats.Render(report, format), report.Findings.Count);
             });
+    }
+
+    /// <summary>
+    /// Writes the PDO mapping of the document in front as tables for a documentation, in HTML or
+    /// Markdown as the chosen file's extension says.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
+    private async Task ExportPdoTableAsync()
+    {
+        if (ActiveDocument is not { } active)
+        {
+            return;
+        }
+
+        // Made before the dialog opens: what is written is what the user saw.
+        PdoReport report = new(active.Document, active.HasUnsavedChanges, ValidationReport.DefaultToolName, _about.Version, _time.GetUtcNow());
+        if (await _filePicker.PickReportLocationAsync(Path.GetFileNameWithoutExtension(active.Title) + "-pdo-mapping", PdoReportFormats.All) is { } path)
+        {
+            await WriteReportAsync(
+                path,
+                PdoReportFormats.All,
+                "Status_CompareReportFormatUnknown",
+                format => (PdoReportFormats.Render(report, format), report.Pdos.Count));
+        }
     }
 
     // Writes a report to the file the user chose: never over an open document or one of the device
@@ -1589,6 +1616,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
             new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),
             new(l => l[showingPdos ? "Palette_HidePdos" : "Palette_ShowPdos"], () => document!.ShowPdos = !document.ShowPdos, () => document is not null),
+            new(l => l["Palette_ExportPdoTable"], () => ExportPdoTableCommand.Execute(null), () => document is not null && ExportPdoTableCommand.CanExecute(null)),
             new(l => l["Filter_Clear"], () => document!.Filter.ClearCommand.Execute(null), () => document?.Filter.ClearCommand.CanExecute(null) == true),
             new(l => l["Copy_Index"], () => entry!.CopyIndexCommand.Execute(null), () => entry is not null),
             new(l => l["Copy_IndexSub"], () => entry!.CopyAddressCommand.Execute(null), () => entry is not null),

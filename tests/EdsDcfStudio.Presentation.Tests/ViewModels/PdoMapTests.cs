@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -232,6 +233,23 @@ public sealed class PdoMapTests
     }
 
     [Fact]
+    public async Task A_mapping_that_is_fixed_says_so_for_objects_of_its_direction()
+    {
+        Harness harness = await OpenAsync();
+        harness.Main.CreateDcfCommand.Execute(null);
+        harness.Main.DcfForm!.NodeIdText = "5";
+        harness.Main.DcfForm.CreateCommand.Execute(null);
+        harness.Document.Document.ObjectDictionary.Objects[0x1601].SubObjects[0].AccessType = EdsDcfNet.Models.AccessType.Constant;
+        harness.Document.ShowPdos = true;
+
+        harness.Document.GoTo(0x6060, null);
+        Pdo(harness, "RPDO 2").OfferNote.Should().Be("The device does not let this mapping be changed");
+
+        harness.Document.GoTo(0x6041, null);
+        Pdo(harness, "RPDO 2").HasOfferNote.Should().BeFalse("it goes the other way");
+    }
+
+    [Fact]
     public async Task Mapping_an_object_is_one_step_of_the_history()
     {
         Harness harness = await OpenAsync();
@@ -295,6 +313,41 @@ public sealed class PdoMapTests
         Pdo(harness, "TPDO 2").HasOfferNote.Should().BeFalse();
         harness.Document.GoTo(0x1018, 0);
         Pdo(harness, "TPDO 2").HasOfferNote.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("mapping.html", "<!DOCTYPE html>")]
+    [InlineData("mapping.md", "# PDO mapping: pdo-drive.eds")]
+    [InlineData("mapping.json", null)]
+    public async Task The_mapping_is_exported_as_tables(string fileName, string? expected)
+    {
+        string directory = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests").FullName;
+        try
+        {
+            string target = Path.Join(directory, fileName);
+            Harness harness = new(reportTo: target);
+            harness.Main.ExportPdoTableCommand.CanExecute(null).Should().BeFalse("no document is open");
+            await harness.Main.OpenFileAsync(Harness.TestFile("pdo-drive.eds"));
+
+            await harness.Main.ExportPdoTableCommand.ExecuteAsync(null);
+
+            harness.FilePicker.SuggestedReportName.Should().Be("pdo-drive-pdo-mapping");
+            harness.FilePicker.OfferedReportFormats.Should().Equal(PdoReportFormats.All);
+            if (expected is null)
+            {
+                File.Exists(target).Should().BeFalse();
+                harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html or .md");
+            }
+            else
+            {
+                File.ReadAllText(target).Should().StartWith(expected).And.Contain("Controlword");
+                harness.Main.StatusText.Should().Be($"Report written to {fileName}");
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact]

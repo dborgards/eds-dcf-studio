@@ -17,7 +17,7 @@ after updating raises the major version.
 | [M2 Validator](#m2--validator) | 1.0 | find out what is wrong with a file, and why | **done** but for what waits on EdsDcfNet |
 | [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **in progress**: 1.1 and 1.2 built but for the open points listed there; 1.3 next |
 | [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **in progress**: the comparison, its filter, its report, taking differences over and the git difftool are built; to be released |
-| [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **in progress**: the view, the checks and mapping by drag are built; the export is open |
+| [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **in progress**: the view, the checks, mapping by drag and the table export are built; to be released |
 | [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | planned |
 | [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | Store package built |
 
@@ -305,7 +305,7 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] The 64 bits of each PDO drawn to scale; mapped objects as blocks; free bits visible
 - [x] Map by dragging an object onto a PDO; only mappable objects are offered
 - [x] Checks: length overflow, objects mapped twice, access type against direction, dummy mapping
-- [ ] Mapping table export for documentation
+- [x] Mapping table export for documentation
 
 ## M6 — Create
 

@@ -272,6 +272,21 @@ model. There is no SARIF or JSON: a difference is not a finding. The model is `C
   Every attribute has a row of its own; in Markdown each row repeats its object. `–` stands for a
   value the file does not state.
 
+## PDO tables
+
+The PDO view can write the mapping of a document for its documentation, as **HTML or Markdown** and
+with the rules of the comparison reports. The model is `PdoReport`; `PdoReportFormats.Render(report,
+format)` picks the writer. It holds what the view shows, as two tables:
+
+- **PDOs:** name, the indices of the two parameters, COB-ID as the file writes it (with the plain
+  identifier and *switched off*), transmission type with its meaning, the two times in milliseconds,
+  and how many bits are mapped or why none are.
+- **Mapped objects:** PDO, entry, bits and bytes counted from 0, object, name, data type and access.
+  A name of a sub-object follows the one of its object. *gap* is a dummy entry; an object the file
+  lacks says so. Entries that sub-index 0 does not count are left out.
+
+Findings are not part of it; they are in the validation report.
+
 ## Project configuration
 
 The application reads the same `edsdcf-check.json` as the command-line tool `edsdcf-check --config`
