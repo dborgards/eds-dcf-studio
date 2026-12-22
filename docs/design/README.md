@@ -304,8 +304,9 @@ panel's filter hides it, until the next validation. The section is absent for an
 
 **Configured values.** Under the configured value of a DCF, an entry with limits says what they
 leave to it ("Allowed by the limits: -1000 … 1000"); an end without a limit is the data type's. The
-row "value range" above stays the data type's. Text outside that range is refused like text the data
-type does not allow; a value the file already has outside it can be opened and left, or corrected. A
+row "value range" above stays the data type's. A value outside that range is taken: the line turns into
+a warning ("Outside the limits: …", in the warning colour with the finding icon), and the finding
+VAL004 says the same in the list of findings. Text the data type does not allow is still refused. A
 value on a `ro` or `const` entry gets a quiet hint under it.
 
 **Values in context.** A default value, limit or configured value that is an integer is shown as

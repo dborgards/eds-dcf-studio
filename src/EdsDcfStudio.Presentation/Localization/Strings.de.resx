@@ -121,6 +121,10 @@
     <value>Laut Grenzwerten erlaubt: {0}</value>
     <comment>Line under the configured value of a DCF when the entry has limits. {0} = the range, e.g. "0 … 1000" or "≥ 0.5".</comment>
   </data>
+  <data name="Detail_OutsideLimits" xml:space="preserve">
+    <value>Außerhalb der Grenzwerte: {0}</value>
+    <comment>Warning under the configured value of a DCF when it is outside LowLimit and HighLimit. {0} = the range, e.g. "0 … 1000" or "≥ 0.5".</comment>
+  </data>
   <data name="Detail_ValueNotExpected" xml:space="preserve">
     <value>Für einen Eintrag mit Zugriffsart {0} ist kein konfigurierter Wert vorgesehen.</value>
     <comment>Hint under the configured value of an entry that is read-only or constant. {0} = the access type as CiA 306 writes it (ro, const), never translated.</comment>
@@ -893,10 +897,6 @@
   </data>
   <data name="Edit_Error_OutOfRange" xml:space="preserve">
     <value>Der Wert passt nicht zum Datentyp. Erlaubt: {0}.</value>
-  </data>
-  <data name="Edit_Error_OutsideLimits" xml:space="preserve">
-    <value>Außerhalb des Bereichs {0} dieses Objekts.</value>
-    <comment>Message under the text box when a configured value is outside LowLimit and HighLimit. {0} = the range, e.g. "0 … 1000".</comment>
   </data>
   <data name="Edit_Error_SingleLine" xml:space="preserve">
     <value>Der Wert muss in einer Zeile stehen.</value>

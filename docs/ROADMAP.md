@@ -264,11 +264,11 @@ device type, object 1000h (`DeviceProfiles`).
       not reach an XDD or XDC, and the application process, device manager and further XDD-only
       content do not reach an EDS or DCF
 - [ ] Edit configured values of a DCF/XDC against the limits of the underlying description.
-      *Done, for a DCF:* a new configured value outside the entry's `LowLimit`/`HighLimit` (as the
-      DCF has them, copied from its EDS) is refused with the range, which also stands under the field
-      ([addendum of ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)); a value the file
-      already has outside it stays and is reported (VAL004); a hint for a value on a `ro` or `const`
-      entry. *Open:* XDC, which is read-only until dborgards/eds-dcf-net#763; the EDS file itself is
+      *Done, for a DCF:* a configured value outside the entry's `LowLimit`/`HighLimit` (as the
+      DCF has them, copied from its EDS) is taken with a warning under the field, which names the
+      range ([addendum of ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)); it is also
+      reported as a finding (VAL004); a hint for a value on a `ro` or `const` entry.
+      *Open:* XDC, which is read-only until dborgards/eds-dcf-net#763; the EDS file itself is
       not read again; `$NODEID` limits in a DCF without node-ID are not applied; a configured value
       is removed by emptying its text box, with no command of its own; configured values are set one
       entry at a time

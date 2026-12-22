@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using EdsDcfStudio.App.Controls;
 using EdsDcfStudio.App.Views;
 using EdsDcfStudio.Presentation.Services;
 using EdsDcfStudio.Presentation.ViewModels;
@@ -99,7 +100,7 @@ public sealed class EditingViewTests : IDisposable
             .Where(b => b.Classes.Contains("newfinding") && b.IsEffectivelyVisible);
 
     [AvaloniaFact]
-    public async Task A_configured_value_shows_the_range_of_its_limits_and_refuses_one_outside()
+    public async Task A_configured_value_shows_the_range_of_its_limits_and_warns_about_one_outside()
     {
         (MainWindow window, _, ObjectEntryViewModel entry) = await OpenAndSelectAsync("sample-node.dcf", 0x2000);
         FieldView field = Field(window, "ValueField");
@@ -113,10 +114,12 @@ public sealed class EditingViewTests : IDisposable
         field.FindControl<TextBox>("EditBox")!.Focus();
         Press(window, Key.Enter);
 
-        TextBlock error = field.FindControl<TextBlock>("ErrorLabel")!;
-        error.IsEffectivelyVisible.Should().BeTrue();
-        error.Text.Should().Be("Outside the range -1000\u00A0…\u00A01000 of this object.");
-        entry.ValueField.IsEditing.Should().BeTrue();
+        entry.ValueField.IsEditing.Should().BeFalse("the value is taken");
+        entry.ValueField.Text.Should().Be("5000");
+        range.Text.Should().Be("Outside the limits: -1000\u00A0…\u00A01000");
+        range.Classes.Should().Contain("warning");
+        window.FindControl<StrokeIcon>("ConfiguredRangeWarning")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<StackPanel>("EntryFindings")!.IsVisible.Should().BeTrue("VAL004 is listed for the object");
     }
 
     [AvaloniaFact]

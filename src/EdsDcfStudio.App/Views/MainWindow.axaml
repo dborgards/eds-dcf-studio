@@ -1410,8 +1410,14 @@
                       <views:FieldView Name="ValueField" Grid.Column="1" DataContext="{Binding ValueField}" />
                       <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2" Margin="0,2,0,0">
                         <!-- What LowLimit and HighLimit leave to the value; the row "value range" above is the data type's. -->
-                        <TextBlock Name="ConfiguredRange" Classes="label" TextWrapping="Wrap" TextTrimming="None"
-                                   Text="{Binding ConfiguredRangeText}" IsVisible="{Binding HasConfiguredRange}" />
+                        <!-- A value outside the limits is taken: the line turns into a warning. -->
+                        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasConfiguredRange}">
+                          <c:StrokeIcon Name="ConfiguredRangeWarning" Width="14" Height="14" Margin="0,1,6,0" VerticalAlignment="Top"
+                                        Data="{StaticResource Icon.Issue}" IsVisible="{Binding IsOutsideConfiguredRange}"
+                                        TextElement.Foreground="{DynamicResource StudioWarningBrush}" />
+                          <TextBlock Name="ConfiguredRange" Grid.Column="1" Classes="label" Classes.warning="{Binding IsOutsideConfiguredRange}"
+                                     TextWrapping="Wrap" TextTrimming="None" Text="{Binding ConfiguredRangeText}" />
+                        </Grid>
                         <TextBlock Name="ConfiguredAccessHint" Classes="label" TextWrapping="Wrap" TextTrimming="None"
                                    Text="{Binding ConfiguredAccessHint}" IsVisible="{Binding HasConfiguredAccessHint}" />
                         <TextBlock Name="ValueMapping" Classes="label" TextWrapping="Wrap" TextTrimming="None"

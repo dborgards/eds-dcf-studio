@@ -66,19 +66,20 @@ before.
 | Compare only the number of findings | One finding replaced by another would go unnoticed. |
 | Keep the saved findings only, never read the saved text again | Changing a validation option would mark old findings as new. |
 
-## Addendum, 2026-12-22: a configured value is held to the limits as it is typed
+## Addendum, 2026-12-22: a configured value outside the limits is warned about as it is typed
 
-A new `ParameterValue` outside the entry's `LowLimit`/`HighLimit` is refused in its text box, like
-text the data type does not allow ([ADR 0016](0016-edit-history.md), point 6). The limits belong to
-the description of the device, the configured value to one node of it, so there is no intermediate
-state to allow for: the value is wrong, not the description. This is an input check and nothing else
-here changes:
+A new `ParameterValue` outside the entry's `LowLimit`/`HighLimit` was at first refused in its text
+box, like text the data type does not allow ([ADR 0016](0016-edit-history.md), point 6). By the
+owner's decision of 2026-12-22 it is a warning instead: the user decides, and a save is never
+blocked. The value is taken as one undo step and saved as typed; the line under the field that names
+the range turns into a warning, and the re-run validation reports the finding (VAL004). Text that is
+no value of the data type is still refused.
 
 - A default value or a limit that makes the two disagree is still taken and shown as a new finding,
   a limit that leaves the configured value outside included (VAL004). Which of them is wrong is not
   known, and Save stays unblocked.
-- A value the file already has outside the limits is not held against them until another one is
-  typed, so it never blocks the text box or a save.
+- A value the file already has outside the limits is warned about in the same way; it never blocks
+  the text box or a save.
 - The values are read as EdsDcfNet reads them for VAL004. A limit that cannot be evaluated (no
   number, a `$NODEID` formula without node-ID, a REAL bit pattern) is not applied, and reversed
   limits (VAL002) are not applied at all.

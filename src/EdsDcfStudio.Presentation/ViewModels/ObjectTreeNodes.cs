@@ -562,11 +562,20 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// </summary>
     internal ValueLimits? ConfiguredLimits { get; private set; }
 
-    /// <summary>"Allowed by the limits: 0 … 1000", under the configured value that can be edited; empty without limits.</summary>
+    /// <summary>
+    /// "Allowed by the limits: 0 … 1000", under the configured value that can be edited; a warning
+    /// ("Outside the limits: 0 … 1000") while the value is outside them. Empty without limits.
+    /// </summary>
     public string ConfiguredRangeText
         => ConfiguredLimits is { } limits && ValueField.CanEdit
-            ? _context.Localizer.Format("Detail_AllowedRange", limits.Range)
+            ? _context.Localizer.Format(limits.Allows(Value) ? "Detail_AllowedRange" : "Detail_OutsideLimits", limits.Range)
             : string.Empty;
+
+    /// <summary>
+    /// Whether the configured value shown with <see cref="ConfiguredRangeText"/> is outside the
+    /// limits. A warning only: the value is taken and saved as it is.
+    /// </summary>
+    public bool IsOutsideConfiguredRange => HasConfiguredRange && !ConfiguredLimits!.Allows(Value);
 
     /// <summary><see langword="true"/> when <see cref="ConfiguredRangeText"/> has something to show.</summary>
     public bool HasConfiguredRange => ConfiguredRangeText.Length > 0;

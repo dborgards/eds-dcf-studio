@@ -121,6 +121,10 @@
     <value>한계값이 허용하는 범위: {0}</value>
     <comment>Line under the configured value of a DCF when the entry has limits. {0} = the range, e.g. "0 … 1000" or "≥ 0.5".</comment>
   </data>
+  <data name="Detail_OutsideLimits" xml:space="preserve">
+    <value>한계값 범위를 벗어남: {0}</value>
+    <comment>Warning under the configured value of a DCF when it is outside LowLimit and HighLimit. {0} = the range, e.g. "0 … 1000" or "≥ 0.5".</comment>
+  </data>
   <data name="Detail_ValueNotExpected" xml:space="preserve">
     <value>접근 유형이 {0}인 항목에는 설정값을 지정하지 않습니다.</value>
     <comment>Hint under the configured value of an entry that is read-only or constant. {0} = the access type as CiA 306 writes it (ro, const), never translated.</comment>
@@ -893,10 +897,6 @@
   </data>
   <data name="Edit_Error_OutOfRange" xml:space="preserve">
     <value>값이 데이터 형식의 범위를 벗어났습니다. 허용 범위: {0}.</value>
-  </data>
-  <data name="Edit_Error_OutsideLimits" xml:space="preserve">
-    <value>이 객체의 범위 {0}을(를) 벗어났습니다.</value>
-    <comment>Message under the text box when a configured value is outside LowLimit and HighLimit. {0} = the range, e.g. "0 … 1000".</comment>
   </data>
   <data name="Edit_Error_SingleLine" xml:space="preserve">
     <value>값은 한 줄이어야 합니다.</value>
