@@ -99,6 +99,40 @@ public sealed class EditingViewTests : IDisposable
             .Where(b => b.Classes.Contains("newfinding") && b.IsEffectivelyVisible);
 
     [AvaloniaFact]
+    public async Task A_configured_value_shows_the_range_of_its_limits_and_refuses_one_outside()
+    {
+        (MainWindow window, _, ObjectEntryViewModel entry) = await OpenAndSelectAsync("sample-node.dcf", 0x2000);
+        FieldView field = Field(window, "ValueField");
+        TextBlock range = window.FindControl<TextBlock>("ConfiguredRange")!;
+        range.IsEffectivelyVisible.Should().BeTrue();
+        range.Text.Should().Be("Allowed by the limits: -1000\u00A0…\u00A01000");
+
+        entry.ValueField.BeginEdit();
+        Dispatcher.UIThread.RunJobs();
+        field.FindControl<TextBox>("EditBox")!.Text = "5000";
+        field.FindControl<TextBox>("EditBox")!.Focus();
+        Press(window, Key.Enter);
+
+        TextBlock error = field.FindControl<TextBlock>("ErrorLabel")!;
+        error.IsEffectivelyVisible.Should().BeTrue();
+        error.Text.Should().Be("Outside the range -1000\u00A0…\u00A01000 of this object.");
+        entry.ValueField.IsEditing.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
+    public async Task A_configured_value_of_a_read_only_entry_gets_a_hint()
+    {
+        (MainWindow window, _, ObjectEntryViewModel entry) = await OpenAndSelectAsync("sample-node.dcf", 0x6000);
+        TextBlock hint = window.FindControl<TextBlock>("ConfiguredAccessHint")!;
+        hint.IsEffectivelyVisible.Should().BeFalse();
+
+        Change(entry.ValueField, "1");
+
+        hint.IsEffectivelyVisible.Should().BeTrue();
+        hint.Text.Should().Contain("ro");
+    }
+
+    [AvaloniaFact]
     public async Task A_finding_of_the_unsaved_changes_is_marked_in_the_list_and_on_its_card()
     {
         // A copy, because the test saves it.

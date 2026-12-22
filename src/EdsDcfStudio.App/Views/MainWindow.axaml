@@ -1306,8 +1306,15 @@
                     <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto" IsVisible="{Binding ValueField.IsVisible}">
                       <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_Value}" />
                       <views:FieldView Name="ValueField" Grid.Column="1" DataContext="{Binding ValueField}" />
-                      <TextBlock Name="ValueMapping" Grid.Row="1" Grid.Column="1" Classes="label" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"
-                                 Text="{Binding ValueMappingText}" IsVisible="{Binding HasValueMapping}" />
+                      <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2" Margin="0,2,0,0">
+                        <!-- What LowLimit and HighLimit leave to the value; the row "value range" above is the data type's. -->
+                        <TextBlock Name="ConfiguredRange" Classes="label" TextWrapping="Wrap" TextTrimming="None"
+                                   Text="{Binding ConfiguredRangeText}" IsVisible="{Binding HasConfiguredRange}" />
+                        <TextBlock Name="ConfiguredAccessHint" Classes="label" TextWrapping="Wrap" TextTrimming="None"
+                                   Text="{Binding ConfiguredAccessHint}" IsVisible="{Binding HasConfiguredAccessHint}" />
+                        <TextBlock Name="ValueMapping" Classes="label" TextWrapping="Wrap" TextTrimming="None"
+                                   Text="{Binding ValueMappingText}" IsVisible="{Binding HasValueMapping}" />
+                      </StackPanel>
                     </Grid>
                   </StackPanel>
                 </StackPanel>

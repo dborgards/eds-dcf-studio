@@ -117,6 +117,14 @@
   <data name="Detail_ValueRange" xml:space="preserve">
     <value>Intervallo di valori</value>
   </data>
+  <data name="Detail_AllowedRange" xml:space="preserve">
+    <value>Consentito dai limiti: {0}</value>
+    <comment>Line under the configured value of a DCF when the entry has limits. {0} = the range, e.g. "0 … 1000" or "≥ 0.5".</comment>
+  </data>
+  <data name="Detail_ValueNotExpected" xml:space="preserve">
+    <value>Per una voce con tipo di accesso {0} non è previsto un valore configurato.</value>
+    <comment>Hint under the configured value of an entry that is read-only or constant. {0} = the access type as CiA 306 writes it (ro, const), never translated.</comment>
+  </data>
   <data name="Detail_MappingMissing" xml:space="preserve">
     <value>non presente nel dizionario degli oggetti</value>
   </data>
@@ -882,6 +890,10 @@
   </data>
   <data name="Edit_Error_OutOfRange" xml:space="preserve">
     <value>Il valore non rientra nel tipo di dati. Consentito: {0}.</value>
+  </data>
+  <data name="Edit_Error_OutsideLimits" xml:space="preserve">
+    <value>Fuori dall’intervallo {0} di questo oggetto.</value>
+    <comment>Message under the text box when a configured value is outside LowLimit and HighLimit. {0} = the range, e.g. "0 … 1000".</comment>
   </data>
   <data name="Edit_Error_SingleLine" xml:space="preserve">
     <value>Il valore deve stare su una sola riga.</value>

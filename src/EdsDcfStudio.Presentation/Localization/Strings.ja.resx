@@ -117,6 +117,14 @@
   <data name="Detail_ValueRange" xml:space="preserve">
     <value>値の範囲</value>
   </data>
+  <data name="Detail_AllowedRange" xml:space="preserve">
+    <value>上下限で許可される範囲: {0}</value>
+    <comment>Line under the configured value of a DCF when the entry has limits. {0} = the range, e.g. "0 … 1000" or "≥ 0.5".</comment>
+  </data>
+  <data name="Detail_ValueNotExpected" xml:space="preserve">
+    <value>アクセスタイプが {0} のエントリには設定値を指定しません。</value>
+    <comment>Hint under the configured value of an entry that is read-only or constant. {0} = the access type as CiA 306 writes it (ro, const), never translated.</comment>
+  </data>
   <data name="Detail_MappingMissing" xml:space="preserve">
     <value>オブジェクトディクショナリにありません</value>
   </data>
@@ -882,6 +890,10 @@
   </data>
   <data name="Edit_Error_OutOfRange" xml:space="preserve">
     <value>値がデータ型の範囲外です。使用可能: {0}。</value>
+  </data>
+  <data name="Edit_Error_OutsideLimits" xml:space="preserve">
+    <value>このオブジェクトの範囲 {0} の外です。</value>
+    <comment>Message under the text box when a configured value is outside LowLimit and HighLimit. {0} = the range, e.g. "0 … 1000".</comment>
   </data>
   <data name="Edit_Error_SingleLine" xml:space="preserve">
     <value>値は 1 行で入力してください。</value>

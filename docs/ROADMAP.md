@@ -242,7 +242,15 @@ device type, object 1000h (`DeviceProfiles`).
       are not carried into the DCF
 - [ ] Convert between INI and XML formats (EDS ↔ XDD, DCF ↔ XDC), with a report of what the
       target format cannot express
-- [ ] Edit configured values of a DCF/XDC against the limits of the underlying description
+- [ ] Edit configured values of a DCF/XDC against the limits of the underlying description.
+      *Done, for a DCF:* a new configured value outside the entry's `LowLimit`/`HighLimit` (as the
+      DCF has them, copied from its EDS) is refused with the range, which also stands under the field
+      ([addendum of ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)); a value the file
+      already has outside it stays and is reported (VAL004); a hint for a value on a `ro` or `const`
+      entry. *Open:* XDC, which is read-only until dborgards/eds-dcf-net#763; the EDS file itself is
+      not read again; `$NODEID` limits in a DCF without node-ID are not applied; a configured value
+      is removed by emptying its text box, with no command of its own; configured values are set one
+      entry at a time
 
 Depends on EdsDcfNet: since 1.20.0 `CanOpenFile.Eds.UpdateString` and `Dcf.UpdateString` apply
 only the semantic difference of the model to the original text, so comments, order, spelling and
