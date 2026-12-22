@@ -207,6 +207,10 @@ public sealed class PdoMapTests
 
         Pdo(harness, "TPDO 2").Entries.Select(e => (e.Repeat, e.IsTwice)).Should().Equal(
             ("Mapped twice in this PDO", true), ("Mapped twice in this PDO", true), ("Also in TPDO 1", false));
+        ValidationIssueViewModel warning = Pdo(harness, "TPDO 2").Entries[1].Object!.Findings.Should().ContainSingle(f => f.Code == "PDO005").Which;
+        warning.IsError.Should().BeFalse();
+        Pdo(harness, "TPDO 2").Entries[0].Object!.Findings.Should().NotContain(f => f.Code == "PDO005", "the first one is not the extra one");
+        Pdo(harness, "TPDO 1").Entries.Should().OnlyContain(e => e.Object!.Findings.All(f => f.Code != "PDO005"), "another PDO may map it too");
     }
 
     [Fact]

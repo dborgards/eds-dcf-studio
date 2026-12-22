@@ -6,8 +6,9 @@ namespace EdsDcfStudio.Core.Mapping;
 public sealed record PdoRepeat(bool InSamePdo, IReadOnlyList<Pdo> OtherPdos);
 
 /// <summary>
-/// Finds the objects that are mapped more than once in one direction. CiA 301 does not forbid it, and
-/// drives map their controlword into several RPDOs on purpose, so it is a fact to show and not a finding.
+/// Finds the objects that are mapped more than once in one direction. Drives map their controlword
+/// into several RPDOs on purpose, so that is a fact to show and not a finding. Twice in the same PDO
+/// is the warning PDO005 of the validation as well.
 /// </summary>
 public static class PdoRepeats
 {

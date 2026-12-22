@@ -60,7 +60,7 @@ model as it is now. What the text says and the model does not carry, the library
 | MND001–MND005, DCF001, DCF002, STD001 | Entries, objects or types would have to be chosen or invented, or a deviation may be the device's. |
 | OBJ001–OBJ005, OBJ010, VAL001, UNKNOWN_ACCESS_TYPE_TOKEN and other reader diagnostics of unreadable values | The right value would have to be guessed. |
 | OBJ009 (`PDOMapping` not 0 or 1) | Whether the object may be mapped is not known. |
-| PDO001–PDO004, `PDOMapping` of a mapped object | The mapping or the object may be wrong. |
+| PDO001–PDO005, `PDOMapping` of a mapped object | The mapping or the object may be wrong. |
 | `INI_OBJECT_KEY_NOT_SUPPORTED` | The reader reads and does not write the key; the model cannot remove it. |
 | `INI_OBJ_FLAGS_RESERVED_BITS` | Where the bits come from is not known. |
 | VAL005, VAL007, FRM005 | Octal or decimal, bit pattern or number, subtraction: the intention is not known. |
