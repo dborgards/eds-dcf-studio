@@ -2,6 +2,7 @@ using System.Globalization;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Diagnostics;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Core.Validation;
@@ -45,8 +46,12 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
 
     public string? SuggestedReportName { get; private set; }
 
-    public Task<string?> PickReportLocationAsync(string suggestedFileName)
+    /// <summary>The formats the last report could be written in.</summary>
+    public IReadOnlyList<ReportFormat> OfferedReportFormats { get; private set; } = [];
+
+    public Task<string?> PickReportLocationAsync(string suggestedFileName, IReadOnlyList<ReportFormat> formats)
     {
+        OfferedReportFormats = formats;
         SuggestedReportName = suggestedFileName;
         return Task.FromResult(reportPath);
     }

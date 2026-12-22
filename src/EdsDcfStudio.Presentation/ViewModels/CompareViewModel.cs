@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
 
@@ -23,6 +24,7 @@ public sealed partial class CompareViewModel : ObservableObject
     private IReadOnlyList<ComparisonEntry> _entries = [];
     private Func<ILocalizer, string>? _error;
     private string[] _noteKeys = [];
+    private (ComparedDocument Left, ComparedDocument Right)? _compared;
 
     // True while the list of sources is rebuilt or both sides change: a list that loses its
     // selected item hands an empty choice back, which is not the user's.
@@ -171,6 +173,17 @@ public sealed partial class CompareViewModel : ObservableObject
 
         return CompareAsync();
     }
+
+    /// <summary>The report on the comparison that shows, with the differences the filter lets through.</summary>
+    /// <param name="toolVersion">The version of the application.</param>
+    /// <param name="generatedAt">The time to stamp the report with.</param>
+    /// <returns>The report; <see langword="null"/> without a result.</returns>
+    internal ComparisonReport? CreateReport(string toolVersion, DateTimeOffset generatedAt)
+        => HasResult && _compared is var (left, right)
+            ? new ComparisonReport(left, right, _entries, Filter, ValidationReport.DefaultToolName, toolVersion, generatedAt)
+            : null;
+
+    private ComparisonFilter Filter => new(ShowValues, ShowStructure, ShowDescriptions);
 
     /// <summary>Gives up both sides and the files that were chosen for them.</summary>
     internal void Clear()
@@ -355,6 +368,7 @@ public sealed partial class CompareViewModel : ObservableObject
 
             // On this thread: the model of an open document belongs to the editor.
             IReadOnlyList<ComparisonEntry> entries = DocumentComparison.Compare(first, second);
+            _compared = (Describe(left, first), Describe(right, second));
             SetResult(entries, NotesFor(first, second), null);
         }
         catch (DeviceDocumentException ex) when (run == _runs)
@@ -371,6 +385,9 @@ public sealed partial class CompareViewModel : ObservableObject
             // A newer comparison has begun; this one's sides are gone.
         }
     }
+
+    private static ComparedDocument Describe(CompareSourceViewModel source, DeviceDocument document)
+        => new(source.Title, source.Path.Length > 0 ? source.Path : null, document.Format, source.Document is { IsModified: true });
 
     private static string[] NotesFor(DeviceDocument left, DeviceDocument right)
     {
@@ -415,7 +432,7 @@ public sealed partial class CompareViewModel : ObservableObject
     private void ApplyFilter()
     {
         ComparisonEntry? chosen = SelectedRow?.Entry;
-        Rows.ReplaceAll(new ComparisonFilter(ShowValues, ShowStructure, ShowDescriptions).Apply(_entries)
+        Rows.ReplaceAll(Filter.Apply(_entries)
             .Select(entry => new ComparisonRowViewModel(entry, _localizer)));
         SelectedRow = chosen is null ? null : Rows.FirstOrDefault(r => (r.Entry.Index, r.Entry.SubIndex, r.Entry.Name) == (chosen.Index, chosen.SubIndex, chosen.Name));
         SummaryText = RenderSummary();

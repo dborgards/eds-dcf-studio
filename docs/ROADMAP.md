@@ -16,7 +16,7 @@ after updating raises the major version.
 | [M1 Viewer](#m1--viewer) | 1.0 | answer any question about a file without a text editor | **done** |
 | [M2 Validator](#m2--validator) | 1.0 | find out what is wrong with a file, and why | **done** but for what waits on EdsDcfNet |
 | [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **in progress**: 1.1 and 1.2 built but for the open points listed there; 1.3 next |
-| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **in progress**: the comparison and its filter are built; report, taking over and command line are open |
+| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **in progress**: the comparison, its filter and its report are built; taking over and command line are open |
 | [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | planned |
 | [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | planned |
 | [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | Store package built |
@@ -291,7 +291,7 @@ rewriting writers (`WriteToString`) are used for new files only.
       from it; an EDS and its XDD
 - [x] Filter the differences: only values, only structure, ignore descriptive text
 - [ ] Take a difference over from one side to the other (builds on the M3 editor)
-- [ ] Difference report: HTML and Markdown
+- [x] Difference report: HTML and Markdown, with what the filter shows ([reports](reports.md#comparison-reports))
 - [ ] Command-line entry point, so the comparison can be a git difftool
 
 ## M5 — PDO mapping

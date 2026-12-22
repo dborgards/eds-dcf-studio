@@ -1379,4 +1379,12 @@
     <value>파일을 비교할 수 없습니다: {0}</value>
     <comment>{0} = the reason, in English.</comment>
   </data>
+  <data name="Palette_ExportCompareReport" xml:space="preserve">
+    <value>비교 보고서 내보내기…</value>
+    <comment>Menu and command palette: writes the comparison of two files to a report file.</comment>
+  </data>
+  <data name="Status_CompareReportFormatUnknown" xml:space="preserve">
+    <value>보고서를 작성하지 않았습니다: {0}의 확장자는 .html 또는 .md여야 합니다</value>
+    <comment>{0} = file name.</comment>
+  </data>
 </root>

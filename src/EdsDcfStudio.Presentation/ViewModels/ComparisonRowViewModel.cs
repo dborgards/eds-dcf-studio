@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfStudio.Core.Comparison;
-using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -34,12 +33,7 @@ public sealed partial class ComparisonRowViewModel : ObservableObject
     public ComparisonEntry Entry { get; }
 
     /// <summary><c>0x1018</c> or <c>0x1018:01</c>; empty for a section that is no object.</summary>
-    public string Address => Entry switch
-    {
-        { Index: { } index, SubIndex: { } sub } => $"{ObjectDescriptions.Index(index)}:{sub:X2}",
-        { Index: { } index } => ObjectDescriptions.Index(index),
-        _ => string.Empty,
-    };
+    public string Address => Entry.Address;
 
     /// <summary>The name of the object, or the section as the file spells it.</summary>
     public string Name => Entry.Name;

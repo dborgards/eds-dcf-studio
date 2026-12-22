@@ -1,0 +1,119 @@
+using System.Globalization;
+using EdsDcfStudio.Core.Comparison;
+using EdsDcfStudio.Core.Documents;
+
+namespace EdsDcfStudio.Core.Reports;
+
+/// <summary>One of the two documents a <see cref="ComparisonReport"/> is about.</summary>
+/// <param name="FileName">The file name without directory.</param>
+/// <param name="FilePath">The full path; <see langword="null"/> for a new document that has no file yet.</param>
+/// <param name="Format">The format of the document.</param>
+/// <param name="HasUnsavedChanges">Whether the comparison saw changes that are not in the file.</param>
+public sealed record ComparedDocument(string FileName, string? FilePath, DeviceDescriptionFormat Format, bool HasUnsavedChanges = false)
+{
+    /// <summary>The path, the format and, when there are any, a word about the unsaved changes.</summary>
+    internal string Description
+        => $"{FilePath ?? FileName} ({Format.ToString().ToUpperInvariant()}{(HasUnsavedChanges ? ", with unsaved changes" : string.Empty)})";
+}
+
+/// <summary>
+/// What a report says about the comparison of two documents. A plain model without a culture, like
+/// <see cref="ValidationReport"/>; the reports are English (docs/reports.md).
+/// </summary>
+/// <param name="Left">The left document.</param>
+/// <param name="Right">The right document.</param>
+/// <param name="AllEntries">All differences, as <see cref="DocumentComparison"/> found them.</param>
+/// <param name="Filter">Which of them are wanted; the report names what it leaves out.</param>
+/// <param name="ToolName">The name of the tool that made the report.</param>
+/// <param name="ToolVersion">The tool's version.</param>
+/// <param name="GeneratedAt">When the report was made; passed in, so that a report is reproducible.</param>
+public sealed record ComparisonReport(
+    ComparedDocument Left,
+    ComparedDocument Right,
+    IReadOnlyList<ComparisonEntry> AllEntries,
+    ComparisonFilter Filter,
+    string ToolName,
+    string ToolVersion,
+    DateTimeOffset GeneratedAt)
+{
+    /// <summary>The differences the filter lets through, which are the ones the report lists.</summary>
+    public IReadOnlyList<ComparisonEntry> Entries { get; } = Filter.Apply(AllEntries);
+
+    /// <summary>The time of <see cref="GeneratedAt"/> in UTC as ISO 8601.</summary>
+    public string GeneratedAtText => GeneratedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+
+    /// <summary>The kinds of difference the filter leaves out, in words; empty when it leaves out none.</summary>
+    internal string LeftOut => string.Join(", ", new[]
+    {
+        Filter.Values ? null : "values",
+        Filter.Structure ? null : "structure",
+        Filter.Descriptions ? null : "descriptive text",
+    }.Where(kind => kind is not null));
+
+    /// <summary>What a comparison of two different formats does not look at; one sentence each.</summary>
+    internal IEnumerable<string> Notes
+    {
+        get
+        {
+            if (Left.Format.IsIni() != Right.Format.IsIni())
+            {
+                yield return "Only what both file formats can express is compared.";
+            }
+
+            if (Left.Format.IsConfiguration() != Right.Format.IsConfiguration())
+            {
+                yield return "Configured values are compared with the default values; the commissioning data is left out.";
+            }
+        }
+    }
+
+    /// <summary>The sentence below the facts: how many differences there are, or that there are none.</summary>
+    internal string Summary
+        => Entries.Count > 0
+            ? string.Create(
+                CultureInfo.InvariantCulture,
+                $"{Count(DifferenceKind.Removed)} only left, {Count(DifferenceKind.Added)} only right, {Count(DifferenceKind.Changed)} changed.")
+            : AllEntries.Count > 0 ? "No differences of the kinds shown." : "No differences.";
+
+    private int Count(DifferenceKind kind) => Entries.Count(e => e.Kind == kind);
+
+    internal static string KindText(DifferenceKind kind) => kind switch
+    {
+        DifferenceKind.Added => "Only right",
+        DifferenceKind.Removed => "Only left",
+        _ => "Changed",
+    };
+
+    /// <summary>The name of the entry, with the number of sub-objects that come or go with it.</summary>
+    internal static string NameText(ComparisonEntry entry)
+        => entry.SubObjectCount > 0
+            ? $"{entry.Name} ({MarkdownReportWriter.Count(entry.SubObjectCount, "sub-object")})"
+            : entry.Name;
+
+    internal static string AttributeText(AttributeDifference attribute)
+        => attribute.Name == AttributeDifference.ObjectList ? "Object list" : attribute.Name;
+
+    /// <summary>A value as the reports show it: a dash for one that is not there.</summary>
+    internal static string ValueText(string value) => value.Length > 0 ? value : "–";
+}
+
+/// <summary>Renders a <see cref="ComparisonReport"/> in one of the formats it has.</summary>
+public static class ComparisonReportFormats
+{
+    /// <summary>The formats of a comparison report, both for people.</summary>
+    public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown];
+
+    /// <summary>Renders <paramref name="report"/> in <paramref name="format"/>: text with <c>\n</c> line endings.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is not in <see cref="All"/>.</exception>
+    public static string Render(ComparisonReport report, ReportFormat format)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        return format switch
+        {
+            ReportFormat.Html => ComparisonHtmlReportWriter.Write(report),
+            ReportFormat.Markdown => ComparisonMarkdownReportWriter.Write(report),
+            _ => throw new ArgumentOutOfRangeException(nameof(format), format, null),
+        };
+    }
+}

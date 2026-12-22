@@ -1,4 +1,6 @@
+using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Comparison;
+using EdsDcfStudio.Core.Reports;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
@@ -23,6 +25,10 @@ public sealed partial class MainWindowViewModel
             {
                 CloseDocumentCommand.NotifyCanExecuteChanged();
             }
+            else if (e.PropertyName == nameof(CompareViewModel.HasResult))
+            {
+                ExportCompareReportCommand.NotifyCanExecuteChanged();
+            }
         };
         return compare;
     }
@@ -30,11 +36,38 @@ public sealed partial class MainWindowViewModel
     private void OnCompareViewChanged()
     {
         OnPropertyChanged(nameof(IsShowingCompare));
+        ExportCompareReportCommand.NotifyCanExecuteChanged();
         if (IsShowingCompare)
         {
             _ = Compare.EnterAsync(ActiveDocument);
         }
     }
+
+    /// <summary>
+    /// Writes the differences that show as a report, in HTML or Markdown as the chosen file's
+    /// extension says. The report names what the filter leaves out.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanExportCompareReport))]
+    private async Task ExportCompareReportAsync()
+    {
+        // Made before the dialog opens: what is written is what the user saw.
+        if (!IsShowingCompare || Compare.CreateReport(_about.Version, _time.GetUtcNow()) is not { } report)
+        {
+            return;
+        }
+
+        string name = $"{Path.GetFileNameWithoutExtension(report.Left.FileName)}-{Path.GetFileNameWithoutExtension(report.Right.FileName)}-comparison";
+        if (await _filePicker.PickReportLocationAsync(name, ComparisonReportFormats.All) is { } path)
+        {
+            await WriteReportAsync(
+                path,
+                ComparisonReportFormats.All,
+                "Status_CompareReportFormatUnknown",
+                format => (ComparisonReportFormats.Render(report, format), report.Entries.Count));
+        }
+    }
+
+    private bool CanExportCompareReport() => IsShowingCompare && Compare.HasResult;
 
     // Shows an object of a compared document in the documents view; a file that is not open is opened.
     private async Task ShowComparedAsync(CompareSourceViewModel source, ComparisonEntry entry)

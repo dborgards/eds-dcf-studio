@@ -75,6 +75,9 @@
       <TextBlock Name="SummaryLabel" Classes="label" Margin="10,4,16,8" VerticalAlignment="Center" Text="{Binding SummaryText}" />
       <Button Name="CompareAgainButton" Classes="command quiet" Padding="8,3" Margin="0,0,0,6" FontSize="12" Command="{Binding CompareAgainCommand}"
               Content="{l:Tr Compare_Again}" />
+      <Button Name="ExportCompareButton" Classes="command quiet" Padding="8,3" Margin="0,0,0,6" FontSize="12"
+              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportCompareReportCommand}"
+              Content="{l:Tr Action_ExportReport}" />
     </WrapPanel>
     <TextBlock Grid.Row="2" Name="NoteLabel" Classes="label" Margin="24,0,24,8" TextWrapping="Wrap"
                Text="{Binding NoteText}" IsVisible="{Binding HasNote}" />

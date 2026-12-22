@@ -1,4 +1,5 @@
 using EdsDcfStudio.Core.Comparison;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -306,5 +307,55 @@ public sealed class CompareTests : IDisposable
 
         row.Address.Should().Be("0x1018:01");
         row.Attributes.Should().Equal(new ComparedAttribute("LowLimit", "–", "5"), new ComparedAttribute("Object list", "MandatoryObjects", "OptionalObjects"));
+    }
+
+    [Theory]
+    [InlineData("difference.html", "<!DOCTYPE html>")]
+    [InlineData("difference.md", "# Comparison: sample-device.eds and revision.eds")]
+    public async Task The_report_holds_what_the_filter_shows(string fileName, string expected)
+    {
+        string target = Path.Join(_files.Directory, fileName);
+        var harness = new Harness(reportTo: target);
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        await harness.Main.OpenFileAsync(MakeRevision());
+        harness.Main.ExportCompareReportCommand.CanExecute(null).Should().BeFalse("the comparison is not in front");
+        CompareViewModel compare = await EnterAsync(harness);
+        compare.ShowDescriptions = false;
+
+        harness.Main.ExportCompareReportCommand.CanExecute(null).Should().BeTrue();
+        await harness.Main.ExportCompareReportCommand.ExecuteAsync(null);
+
+        string text = File.ReadAllText(target);
+        text.Should().Contain(expected).And.Contain("777").And.Contain("descriptive text").And.NotContain("ProductName");
+        harness.FilePicker.SuggestedReportName.Should().Be("sample-device-revision-comparison");
+        harness.FilePicker.OfferedReportFormats.Should().Equal(ReportFormat.Html, ReportFormat.Markdown);
+        harness.Main.StatusText.Should().Be($"Report written to {fileName}");
+    }
+
+    [Theory]
+    [InlineData("difference.json")]
+    [InlineData("difference.txt")]
+    public async Task Another_extension_writes_no_report(string fileName)
+    {
+        string target = Path.Join(_files.Directory, fileName);
+        var harness = new Harness(reportTo: target);
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        await harness.Main.OpenFileAsync(MakeRevision());
+        await EnterAsync(harness);
+
+        await harness.Main.ExportCompareReportCommand.ExecuteAsync(null);
+
+        File.Exists(target).Should().BeFalse();
+        harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html or .md");
+    }
+
+    [Fact]
+    public async Task Without_two_sides_there_is_no_report()
+    {
+        var harness = new Harness();
+
+        await EnterAsync(harness);
+
+        harness.Main.ExportCompareReportCommand.CanExecute(null).Should().BeFalse();
     }
 }

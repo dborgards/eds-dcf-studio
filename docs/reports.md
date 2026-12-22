@@ -254,6 +254,24 @@ joined with `/`: `sub dir/nöde #1.dcf` becomes `sub%20dir/n%C3%B6de%20%231.dcf`
 `originalUriBaseIds.SCANROOT`. Rules without a code are grouped as `NOCODE-…` exactly as in the
 single-file mapping.
 
+## Comparison reports
+
+The comparison ([ADR 0023](decisions/0023-comparison-by-meaning.md)) can write what it shows as
+**HTML or Markdown**, with the same rules as above: the file extension chooses the format,
+everything is English, UTF-8 without a byte order mark, `\n` line endings, UTC time from the report
+model. There is no SARIF or JSON: a difference is not a finding. The model is `ComparisonReport`;
+`ComparisonReportFormats.Render(report, format)` picks the writer.
+
+- The facts name both files with path and format. A document that was compared with changes that are
+  not in its file is marked *with unsaved changes*.
+- Unlike the validation reports, the report **follows the filter** of the view, because the filter
+  is what asks the question ("which values changed?"). *Not shown* names the kinds of difference
+  that were left out.
+- A pair of two formats carries the same notes as the view: what was not compared, and why.
+- One table: difference (*Only left*, *Only right*, *Changed*), index, name, attribute, left, right.
+  Every attribute has a row of its own; in Markdown each row repeats its object. `–` stands for a
+  value the file does not state.
+
 ## Project configuration
 
 The application reads the same `edsdcf-check.json` as the command-line tool `edsdcf-check --config`

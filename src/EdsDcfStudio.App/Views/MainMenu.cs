@@ -65,6 +65,7 @@ internal sealed class MainMenu
                 Dynamic(viewModel.ConvertFormatCommand, null, () => viewModel.ConvertText),
                 Entry("Action_ExportReport", viewModel.ExportReportCommand),
                 Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
+                Entry("Palette_ExportCompareReport", viewModel.ExportCompareReportCommand),
                 Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))),
             Submenu("Menu_Edit",
                 Dynamic(viewModel.UndoCommand, new KeyGesture(Key.Z, _command), () => viewModel.UndoText),

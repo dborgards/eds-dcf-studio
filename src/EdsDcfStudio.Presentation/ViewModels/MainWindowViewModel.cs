@@ -1121,7 +1121,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private async Task ExportReportAsync()
     {
         if (ActiveDocument is not { } active
-            || await _filePicker.PickReportLocationAsync(Path.GetFileNameWithoutExtension(active.Title) + "-report") is not { } path)
+            || await _filePicker.PickReportLocationAsync(Path.GetFileNameWithoutExtension(active.Title) + "-report", ReportFormats.All) is not { } path)
         {
             return;
         }
@@ -1138,7 +1138,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // Writes a report to the file the user chose: never over an open document or one of the device
     // files the report is about, only in a format the extension names, and a failure is reported in
     // the status line, not thrown. The report is rendered after the checks, so that nothing is built for a refused target.
-    private async Task WriteReportAsync(string path, Func<ReportFormat, (string Text, int Findings)> render, Func<string, bool>? isScannedFile = null)
+    private Task WriteReportAsync(string path, Func<ReportFormat, (string Text, int Findings)> render, Func<string, bool>? isScannedFile = null)
+        => WriteReportAsync(path, ReportFormats.All, "Status_ReportFormatUnknown", render, isScannedFile);
+
+    private async Task WriteReportAsync(
+        string path,
+        IReadOnlyList<ReportFormat> formats,
+        string unknownFormatKey,
+        Func<ReportFormat, (string Text, int Findings)> render,
+        Func<string, bool>? isScannedFile = null)
     {
         string fileName = Path.GetFileName(path);
         try
@@ -1158,9 +1166,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 return;
             }
 
-            if (!ReportFormats.TryFromPath(fullPath, out ReportFormat format))
+            if (!ReportFormats.TryFromPath(fullPath, out ReportFormat format) || !formats.Contains(format))
             {
-                SetStatus(l => l.Format("Status_ReportFormatUnknown", fileName));
+                SetStatus(l => l.Format(unknownFormatKey, fileName));
                 return;
             }
 
@@ -1255,7 +1263,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private async Task ExportFolderReportAsync()
     {
         if (FolderSummary is not { } summary
-            || await _filePicker.PickReportLocationAsync(summary.FolderName + "-report") is not { } path)
+            || await _filePicker.PickReportLocationAsync(summary.FolderName + "-report", ReportFormats.All) is not { } path)
         {
             return;
         }
@@ -1535,6 +1543,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_ValidateFolder"], () => ValidateFolderCommand.Execute(null)),
             new(l => l["Palette_ValidateFolderAgain"], () => FolderSummary?.ValidateAgainCommand.Execute(null), () => FolderSummary?.ValidateAgainCommand.CanExecute(null) == true),
             new(l => l["Palette_ExportFolderReport"], () => ExportFolderReportCommand.Execute(null), () => ExportFolderReportCommand.CanExecute(null)),
+            new(l => l["Palette_ExportCompareReport"], () => ExportCompareReportCommand.Execute(null), () => ExportCompareReportCommand.CanExecute(null)),
             new(l => l["View_Tree"], () => document!.IsTableView = false, () => document is not null && tableView),
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
             new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),

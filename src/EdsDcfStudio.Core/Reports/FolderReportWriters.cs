@@ -163,12 +163,7 @@ public static class FolderHtmlReportWriter
         ArgumentNullException.ThrowIfNull(report);
 
         var html = new StringBuilder();
-        html.Append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n");
-        html.Append("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n");
-        html.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-        html.Append("<title>Validation report: folder ").Append(HtmlReportWriter.Encode(report.FolderName)).Append("</title>\n");
-        html.Append("<style>\n").Append(HtmlReportWriter.Style.ReplaceLineEndings("\n")).Append("\n</style>\n</head>\n<body>\n");
-        html.Append("<h1>Validation report: folder ").Append(HtmlReportWriter.Encode(report.FolderName)).Append("</h1>\n");
+        HtmlReportWriter.AppendStart(html, $"Validation report: folder {report.FolderName}");
 
         html.Append("<dl>\n");
         HtmlReportWriter.Fact(html, "Folder", report.FolderPath);

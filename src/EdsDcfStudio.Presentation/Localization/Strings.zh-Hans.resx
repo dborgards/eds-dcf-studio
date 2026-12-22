@@ -1379,4 +1379,12 @@
     <value>无法比较这两个文件：{0}</value>
     <comment>{0} = the reason, in English.</comment>
   </data>
+  <data name="Palette_ExportCompareReport" xml:space="preserve">
+    <value>导出比较报告…</value>
+    <comment>Menu and command palette: writes the comparison of two files to a report file.</comment>
+  </data>
+  <data name="Status_CompareReportFormatUnknown" xml:space="preserve">
+    <value>未写入报告：{0} 必须以 .html 或 .md 结尾</value>
+    <comment>{0} = file name.</comment>
+  </data>
 </root>

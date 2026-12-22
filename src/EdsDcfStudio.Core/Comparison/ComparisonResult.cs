@@ -1,3 +1,5 @@
+using EdsDcfStudio.Core.Objects;
+
 namespace EdsDcfStudio.Core.Comparison;
 
 /// <summary>How an entry of a comparison came out, seen from the left document to the right one.</summary>
@@ -55,7 +57,16 @@ public sealed record ComparisonEntry(
     string Name,
     DifferenceCategory Category,
     IReadOnlyList<AttributeDifference> Attributes,
-    int SubObjectCount = 0);
+    int SubObjectCount = 0)
+{
+    /// <summary><c>0x1018</c> or <c>0x1018:01</c>; empty for a section that is no object.</summary>
+    public string Address => (Index, SubIndex) switch
+    {
+        ({ } index, { } sub) => $"{ObjectDescriptions.Index(index)}:{sub:X2}",
+        ({ } index, _) => ObjectDescriptions.Index(index),
+        _ => string.Empty,
+    };
+}
 
 /// <summary>Which differences are wanted.</summary>
 /// <param name="Values">Show differences of <see cref="DifferenceCategory.Value"/>.</param>
