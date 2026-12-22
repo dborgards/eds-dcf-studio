@@ -92,6 +92,26 @@ public sealed class CompareTakeOverTests : IDisposable
     }
 
     [Fact]
+    public async Task A_value_that_was_typed_and_is_refused_stops_it_and_what_was_stored_before_shows()
+    {
+        (Harness harness, CompareViewModel compare) = await OpenAsync();
+        DocumentViewModel document = compare.Left!.Document!;
+        document.GoTo(0x1000, null);
+        ObjectFieldViewModel name = document.SelectedEntry!.NameField;
+        name.BeginEdit();
+        name.EditText = "Another name";
+        ObjectFieldViewModel value = document.SelectedEntry.DefaultValueField;
+        value.BeginEdit();
+        value.EditText = "no number";
+
+        await compare.TakeToLeftCommand.ExecuteAsync(compare.Rows.Single());
+
+        harness.Main.StatusText.Should().Contain("old.eds");
+        Heartbeat(document).Should().NotBe("777");
+        compare.Rows.Select(r => r.Address).Should().Equal("0x1000", "0x1017");
+    }
+
+    [Fact]
     public async Task Only_what_the_filter_shows_is_taken_over()
     {
         var harness = new Harness();

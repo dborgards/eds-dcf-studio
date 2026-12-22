@@ -59,7 +59,7 @@ public static class TakeOver
         StructureChange? change = entry.SubIndex is { } subIndex
             ? ForSubObject(target, source, entry, index, subIndex)
             : ForObject(target, source, entry, index);
-        return change is not null && IsKept(target, change, index, render) ? change : null;
+        return change is not null && ChangesSomething(target, source, change, index) && IsKept(target, change, index, render) ? change : null;
     }
 
     // What a node is configured with has no place in the description of the device type.
@@ -106,10 +106,30 @@ public static class TakeOver
             {
                 CopyAttribute(attribute.Name, theirs, changed, source, target);
             }
+
+            if (ObjectStructure.IsCompact(ours))
+            {
+                UpdateElements(ours, changed);
+            }
         }
 
         StructureChange replace = Replace(target, ours, changed, null);
         return entry.Attributes.Any(a => a.Name == AttributeDifference.ObjectList) ? WithList(target, source, replace, index) : replace;
+    }
+
+    // The file does not list the elements of a compact array: the library makes them up from the
+    // array when it reads the file. What they had from it before, they have from it afterwards.
+    private static void UpdateElements(CanOpenObject before, CanOpenObject after)
+    {
+        foreach ((byte subIndex, CanOpenSubObject element) in before.SubObjects.Where(s => s.Key != 0))
+        {
+            CanOpenSubObject updated = ObjectCopy.To(element, subIndex);
+            updated.DataType = element.DataType == before.DataType ? after.DataType ?? 0 : element.DataType;
+            updated.AccessType = element.AccessType == before.AccessType ? after.AccessType : element.AccessType;
+            updated.DefaultValue = element.DefaultValue == before.DefaultValue ? after.DefaultValue : element.DefaultValue;
+            updated.PdoMappingMode = element.PdoMappingMode == before.PdoMappingMode ? after.PdoMappingMode : element.PdoMappingMode;
+            after.SubObjects[subIndex] = updated;
+        }
     }
 
     private static StructureChange? ForSubObject(DeviceDocument target, DeviceDocument source, ComparisonEntry entry, ushort index, byte subIndex)
@@ -410,8 +430,27 @@ public static class TakeOver
         }
     }
 
+    // A difference can stay although the value was taken over, when the two sides do not agree on the
+    // data type. Taking it over once more would be an edit that changes nothing.
+    private static bool ChangesSomething(DeviceDocument target, DeviceDocument source, StructureChange change, ushort index)
+    {
+        HashSet<(byte?, string, string)> before = Places(Differences());
+        change.Apply();
+        try
+        {
+            return !Places(Differences()).SetEquals(before);
+        }
+        finally
+        {
+            change.Revert();
+        }
+
+        IEnumerable<ComparisonEntry> Differences()
+            => ObjectComparison.Compare(target, source, !target.Format.IsIni()).Where(e => e.Index == index);
+    }
+
     // Tries the change: what a save would write has to say about the object what the model says.
-    // What a save already lost before the change is not held against it.
+    // A value that a save already lost before the change is not held against it.
     private static bool IsKept(DeviceDocument target, StructureChange change, ushort index, Func<DeviceDocument, PendingText> render)
     {
         IReadOnlyList<ComparisonEntry>? lost;
@@ -430,12 +469,12 @@ public static class TakeOver
             return lost is not null;
         }
 
-        HashSet<(byte?, string)> before = Places(LostBySaving(target, index, render) ?? []);
-        return Places(lost).IsSubsetOf(before);
-
-        static HashSet<(byte?, string)> Places(IReadOnlyList<ComparisonEntry> entries)
-            => [.. entries.SelectMany(e => e.Attributes.Select(a => (e.SubIndex, a.Name)).DefaultIfEmpty((e.SubIndex, $"({e.Kind})")))];
+        return Places(lost).IsSubsetOf(Places(LostBySaving(target, index, render) ?? []));
     }
+
+    // Where the left document differs, and what it says there.
+    private static HashSet<(byte? SubIndex, string Name, string Value)> Places(IEnumerable<ComparisonEntry> entries)
+        => [.. entries.SelectMany(e => e.Attributes.Select(a => (e.SubIndex, a.Name, a.Left)).DefaultIfEmpty((e.SubIndex, $"({e.Kind})", string.Empty)))];
 
     // The differences at the index between the model and what a save would write; null when nothing can be written or read.
     private static IReadOnlyList<ComparisonEntry>? LostBySaving(DeviceDocument document, ushort index, Func<DeviceDocument, PendingText> render)

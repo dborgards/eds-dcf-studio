@@ -66,7 +66,7 @@ public sealed class TakeOverTests
             DocumentComparison.Compare(target, source)
                 .Where(e => e.Index == entry.Index && e.SubIndex == entry.SubIndex)
                 .SelectMany(e => e.Attributes.Select(a => a.Name).DefaultIfEmpty("all"))
-                .Should().BeSubsetOf(["ParameterValue"], entry.Address);
+                .Should().BeSubsetOf(target.Format.IsConfiguration() ? [] : ["ParameterValue"], entry.Address);
         }
 
         made.Should().NotBeEmpty();
@@ -114,6 +114,75 @@ public sealed class TakeOverTests
         ObjectStructure.RemoveObject(type, 0x2F00).Apply();
         Prepare(type, node, Entry(node, type, 0x2F00))!.Apply();
         type.ObjectDictionary.Objects[0x2F00].ParameterValue.Should().BeNull();
+    }
+
+    // The library makes the elements of a compact array up from the array, so they change with it.
+    [Fact]
+    public async Task The_elements_of_a_compact_array_follow_what_the_array_says_about_them()
+    {
+        DeviceDocument target = await OpenAsync("convert-device.eds");
+        string text = target.SourceText!;
+        int array = text.IndexOf("[1003]", StringComparison.Ordinal);
+        string other = text;
+        foreach ((string was, string now) in new[]
+        {
+            ("DataType=0x0007", "DataType=0x0006"), ("AccessType=ro", "AccessType=rw"),
+            ("DefaultValue=0", "DefaultValue=7"), ("PDOMapping=0", "PDOMapping=1"),
+        })
+        {
+            int at = other.IndexOf(was, array, StringComparison.Ordinal);
+            other = other[..at] + now + other[(at + was.Length)..];
+        }
+
+        DeviceDocument source = FormatConversion.Read(other, target.FileName, target.Format);
+        CanOpenObject original = target.ObjectDictionary.Objects[0x1003];
+
+        StructureChange change = Prepare(target, source, Entry(target, source, 0x1003))!;
+        change.Apply();
+
+        DocumentComparison.Compare(target, source).Should().BeEmpty();
+        CanOpenObject taken = target.ObjectDictionary.Objects[0x1003];
+        taken.SubObjects[2].ParameterName.Should().Be("Second error");
+        original.SubObjects[2].DataType.Should().Be(CanOpenDataType.Unsigned32);
+        change.Revert();
+        target.ObjectDictionary.Objects[0x1003].Should().BeSameAs(original);
+    }
+
+    // What a save lost before is not held against the change, unless the change is what gets lost.
+    [Fact]
+    public async Task An_attribute_that_a_save_loses_is_refused_even_when_it_was_lost_before()
+    {
+        DeviceDocument target = await OpenAsync("sample-device.eds");
+        DeviceDocument source = await OpenAsync("sample-device.eds");
+        target.ObjectDictionary.Objects[0x1018].DefaultValue = "1";
+        source.ObjectDictionary.Objects[0x1018].DefaultValue = "2";
+
+        Prepare(target, source, Entry(target, source, 0x1018)).Should().BeNull();
+
+        source.ObjectDictionary.Objects[0x1018].DefaultValue = "1";
+        source.ObjectDictionary.Objects[0x1018].ParameterName = "Another name";
+        Prepare(target, source, Entry(target, source, 0x1018)).Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task A_value_that_is_there_already_is_not_taken_over_again()
+    {
+        DeviceDocument node = await OpenAsync("sample-node.dcf");
+        DeviceDocument type = await OpenAsync("sample-device.eds");
+        node.Commissioning!.NodeId = 5;
+        type.ObjectDictionary.Objects[0x1017].DefaultValue = "$NODEID+1";
+
+        // With another data type the value of the node is not recognised as this default.
+        node.ObjectDictionary.Objects[0x1017].DataType = CanOpenDataType.Real32;
+        node.ObjectDictionary.Objects[0x1017].ParameterValue = "9";
+        ComparisonEntry entry = Entry(node, type, 0x1017);
+        entry = entry with { Attributes = [.. entry.Attributes.Where(a => a.Name == "ParameterValue")] };
+
+        Prepare(node, type, entry)!.Apply();
+
+        node.ObjectDictionary.Objects[0x1017].ParameterValue.Should().Be("0x6");
+        Differs(node, type, 0x1017).Should().BeTrue();
+        Prepare(node, type, entry).Should().BeNull();
     }
 
     [Fact]

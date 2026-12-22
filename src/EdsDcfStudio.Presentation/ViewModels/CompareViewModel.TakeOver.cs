@@ -83,7 +83,9 @@ public sealed partial class CompareViewModel
             DeviceDocument other = await source.ReadAsync();
             if (!document.CommitEditing())
             {
+                // Another field may have been stored before this one was refused.
                 _report(l => l.Format("Status_TakeOverTyped", document.Title));
+                await AfterChange();
                 return;
             }
 
