@@ -52,3 +52,16 @@ stable basis for text.
   a code has several causes the text is general. Per-cause texts wait for
   [dborgards/eds-dcf-net#762](https://github.com/dborgards/eds-dcf-net/issues/762).
 - Updating EdsDcfNet may require new texts (the tripwire says which), in all eight languages.
+
+## Addendum, 2026-12-22: texts per cause
+
+EdsDcfNet 1.21 names the exact cause of a finding (`PRF004.cia408-resolution-reserved`; #762 is
+done) and lists the causes of each rule in its catalogue.
+
+- Texts per cause are **optional**. They use the keys `<cause>_Title`, `<cause>_Explanation` and
+  `<cause>_Action` in the same `RuleTexts*.resx` files.
+- `ILocalizer.FindRuleText(code, cause)` looks up the cause first and falls back to the text of
+  the code, which every rule still has.
+- A cause that has a text has all three parts in all eight languages, and the catalogue must list
+  it, so a cause renamed by a library update fails the tests.
+- Started with the causes of PRF004 and PRF001. Others follow where the general text is too vague.

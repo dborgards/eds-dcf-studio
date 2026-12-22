@@ -282,6 +282,96 @@
   <data name="PRF001_Action" xml:space="preserve">
     <value>Prüfe den Gerätetyp in 1000h anhand des echten Geräts. Stimmt er, ergänze das Objekt aus den Details. Fehlt dem Gerät die Funktion, ist der Gerätetyp zu korrigieren. Prüfe die Firmware-Dokumentation, bevor du eines von beiden änderst.</value>
   </data>
+  <data name="PRF001.cia401-array-count-missing_Title" xml:space="preserve">
+    <value>Anzahl der Ein- oder Ausgänge nicht angegeben</value>
+  </data>
+  <data name="PRF001.cia401-array-count-missing_Explanation" xml:space="preserve">
+    <value>Einem CiA-401-Objekt mit je einem Eintrag pro Ein- oder Ausgang fehlt der Subindex 0, der angibt, wie viele Einträge es hat.</value>
+  </data>
+  <data name="PRF001.cia401-array-count-missing_Action" xml:space="preserve">
+    <value>Ergänze beim Objekt aus den Details den Subindex 0 und trage die Anzahl der Kanäle ein, die das echte Gerät laut Firmware-Dokumentation hat.</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Title" xml:space="preserve">
+    <value>Der erste Ein- oder Ausgangskanal fehlt</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Explanation" xml:space="preserve">
+    <value>Einem CiA-401-Objekt für Ein- oder Ausgänge fehlt der Subindex 1, sodass nicht einmal der erste Kanal beschrieben ist.</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Action" xml:space="preserve">
+    <value>Ergänze beim Objekt aus den Details den Subindex 1 so, wie ihn die Firmware-Dokumentation beschreibt. Hat das Gerät keine solchen Ein- oder Ausgänge, prüfe stattdessen den Gerätetyp in 1000h und das Objekt.</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Title" xml:space="preserve">
+    <value>Eine PDO-Einstellung des E/A-Moduls ist unvollständig</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Explanation" xml:space="preserve">
+    <value>CiA 401 erwartet bestimmte Subindizes in den Objekten, die ein PDO einrichten, also in seinen Kommunikationseinstellungen oder seinem Mapping. Einer davon fehlt.</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Action" xml:space="preserve">
+    <value>Ergänze den Subindex aus den Details mit den Werten aus der Firmware-Dokumentation.</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Title" xml:space="preserve">
+    <value>Ein Antriebsobjekt mit mehreren Werten ist unvollständig</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Explanation" xml:space="preserve">
+    <value>Einem CiA-402-Objekt mit zusammengehörigen Werten, etwa zwei Grenzwerten oder einer Drehzahl und einer Zeit, fehlt einer seiner Subindizes.</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Action" xml:space="preserve">
+    <value>Ergänze den Subindex aus den Details so, wie ihn die Firmware-Dokumentation beschreibt.</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Title" xml:space="preserve">
+    <value>Ein Messwert fehlt in jedem Zahlenformat</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Explanation" xml:space="preserve">
+    <value>CiA 404 bietet bestimmte Werte in vier Zahlenformaten an, jedes mit eigenem Objekt. Eine im Gerätetyp deklarierte Funktion braucht einen solchen Wert, und die Datei enthält keines der vier Objekte.</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Action" xml:space="preserve">
+    <value>Ergänze das Objekt mit dem Zahlenformat, das das echte Gerät verwendet; die Details nennen die vier Möglichkeiten. Fehlt dem Gerät die Funktion, korrigiere stattdessen den Gerätetyp in 1000h.</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Title" xml:space="preserve">
+    <value>Ein Objekt des Hydraulikgeräts ist unvollständig</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Explanation" xml:space="preserve">
+    <value>Einem Objekt, das für CiA 408 geprüft wird, fehlt einer der benötigten Subindizes.</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Action" xml:space="preserve">
+    <value>Ergänze den Subindex aus den Details so, wie ihn die Firmware-Dokumentation beschreibt.</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Title" xml:space="preserve">
+    <value>1000h beschreibt eines der logischen Geräte nicht</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Explanation" xml:space="preserve">
+    <value>Bei diesem CANopen-FD-Drehgeber ist 1000h eine Liste mit einem Eintrag je logischem Gerät. Einer dieser Einträge fehlt, deshalb wurde dieses logische Gerät nicht geprüft.</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Action" xml:space="preserve">
+    <value>Ergänze den Subindex von 1000h, den die Details nennen. Hat das Gerät weniger logische Geräte, korrigiere ihre Anzahl im Subindex 0 von 1000h.</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Title" xml:space="preserve">
+    <value>Das erste logische Gerät ist nicht beschrieben</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Explanation" xml:space="preserve">
+    <value>Laut 1000h besteht das Gerät aus mehreren logischen Geräten. Jedes gibt seinen eigenen Gerätetyp an, das erste in 67FFh, und dieses Objekt fehlt.</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Action" xml:space="preserve">
+    <value>Ergänze 67FFh mit dem Gerätetyp des ersten logischen Geräts. Ist es ein einzelnes Gerät, korrigiere stattdessen den Gerätetyp in 1000h.</value>
+  </data>
+  <data name="PRF001.object-missing_Title" xml:space="preserve">
+    <value>Ein gefordertes Profilobjekt fehlt</value>
+  </data>
+  <data name="PRF001.object-missing_Explanation" xml:space="preserve">
+    <value>Der Gerätetyp oder andere Objekte der Datei verlangen ein Objekt des Geräteprofils, das die Datei nicht enthält.</value>
+  </data>
+  <data name="PRF001.object-missing_Action" xml:space="preserve">
+    <value>Ergänze das Objekt aus den Details so, wie es die Firmware-Dokumentation beschreibt. Fehlt dem Gerät die Funktion, prüfe stattdessen den Gerätetyp in 1000h und die zugehörigen Objekte.</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Title" xml:space="preserve">
+    <value>Einem Profilobjekt fehlt ein Subindex</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Explanation" xml:space="preserve">
+    <value>Einem Objekt des Geräteprofils fehlt ein Subindex, den das Profil verlangt. Das kann auch der Subindex 0 sein, der die Anzahl der Einträge angibt.</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Action" xml:space="preserve">
+    <value>Ergänze den Subindex aus den Details so, wie ihn die Firmware-Dokumentation beschreibt.</value>
+  </data>
   <data name="PRF002_Title" xml:space="preserve">
     <value>Ein Profilobjekt weicht von den Regeln des Profils ab</value>
   </data>
@@ -308,6 +398,87 @@
   </data>
   <data name="PRF004_Action" xml:space="preserve">
     <value>Du musst nichts ändern, solange der Gerätetyp in 1000h stimmt. Bist du unsicher, prüfe ihn anhand der Firmware-Dokumentation, bevor du ihn änderst. Die Datei lässt sich weiter bearbeiten, die übrigen Prüfungen bleiben unberührt.</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Title" xml:space="preserve">
+    <value>Nur die allgemeinen E/A-Regeln geprüft</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Explanation" xml:space="preserve">
+    <value>1000h deklariert eine besondere Art von E/A-Modul nach CiA 401. Studio hat die allgemeinen Regeln für Ein- und Ausgänge geprüft, aber nicht die zusätzlichen Regeln dieser Art. Das ist eine Grenze der Prüfung, kein Fehler der Datei.</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Action" xml:space="preserve">
+    <value>Du musst nichts ändern. Prüfe die besonderen Funktionen des Moduls selbst anhand der Firmware-Dokumentation.</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Title" xml:space="preserve">
+    <value>CiA-408-Regelungsart nicht bekannt</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Explanation" xml:space="preserve">
+    <value>6043h nennt keine genormte Regelungsart: Das Objekt fehlt, ist leer oder nennt eine herstellereigene Art. Deshalb konnten nicht alle Anforderungen geprüft werden, die von der Regelungsart abhängen.</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Action" xml:space="preserve">
+    <value>Verwendet das Gerät eine eigene Regelungsart, musst du nichts ändern. Sonst trage in 6043h die Art ein, die in der Firmware-Dokumentation steht.</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
+    <value>32-Bit-Druck-/Volumenstromregelung nur teilweise geprüft</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
+    <value>1000h deklariert CiA 408 mit 32-Bit-Werten und kombinierter Druck- und Volumenstromregelung. Die Norm widerspricht sich darin, welche zusätzlichen Objekte dann verlangt sind, deshalb hat Studio nicht danach geprüft.</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
+    <value>Du musst nichts ändern. Prüfe anhand der Firmware-Dokumentation, ob die Objekte für Druck- und Volumenstromregelung, die das Gerät braucht, in der Datei stehen.</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
+    <value>CiA-408-Variante nicht angegeben</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Explanation" xml:space="preserve">
+    <value>In 1000h steht CiA 408, aber keine Angabe zur 16- oder 32-Bit-Variante. Deshalb konnte Studio nicht alle Pflichtobjekte prüfen.</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Action" xml:space="preserve">
+    <value>Prüfe den Gerätetyp anhand der Firmware-Dokumentation, bevor du den Wert änderst.</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Title" xml:space="preserve">
+    <value>Der Gerätetyp ist nicht lesbar</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Explanation" xml:space="preserve">
+    <value>1000h fehlt oder enthält keine lesbare Zahl. Studio weiß nicht, welches Geräteprofil gilt, und konnte die Datei nicht danach prüfen.</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Action" xml:space="preserve">
+    <value>Trage in 1000h den Gerätetyp ein, der in der Firmware-Dokumentation steht.</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Title" xml:space="preserve">
+    <value>Ein logisches Gerät konnte nicht geprüft werden</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Explanation" xml:space="preserve">
+    <value>1000h führt mehrere logische Geräte eines CANopen-FD-Geräts auf. Studio kann dort nur Drehgeber prüfen, und ein Eintrag lässt sich nicht als Drehgeber lesen, deshalb wurde dieses logische Gerät nicht geprüft.</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Action" xml:space="preserve">
+    <value>Ist dieses logische Gerät ein Drehgeber, korrigiere seinen Eintrag in 1000h anhand der Firmware-Dokumentation. Sonst musst du nichts ändern.</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Title" xml:space="preserve">
+    <value>Gerätetyp eines logischen Geräts nicht lesbar</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Explanation" xml:space="preserve">
+    <value>Laut 1000h besteht das Gerät aus mehreren logischen Geräten. Der Gerätetyp eines davon ist leer, keine Zahl oder gibt wieder „mehrere Geräte“ an, deshalb wurde dieses logische Gerät nicht geprüft.</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Action" xml:space="preserve">
+    <value>Trage den Gerätetyp dieses logischen Geräts laut Firmware-Dokumentation in das Objekt aus den Details ein.</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Title" xml:space="preserve">
+    <value>Kein logisches Gerät konnte geprüft werden</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Explanation" xml:space="preserve">
+    <value>Laut 1000h besteht das Gerät aus mehreren logischen Geräten, aber keines hat in 67FFh oder den folgenden Objekten einen verwendbaren Gerätetyp. Es wurden keine Profilregeln für logische Geräte angewendet.</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Action" xml:space="preserve">
+    <value>Gib für jedes logische Gerät den Gerätetyp an, für das erste in 67FFh. Ist es ein einzelnes Gerät, korrigiere stattdessen den Gerätetyp in 1000h.</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Title" xml:space="preserve">
+    <value>Keine Regeln für dieses Geräteprofil</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Explanation" xml:space="preserve">
+    <value>Der Gerätetyp nennt ein Profil, für das Studio keine Regeln hat; geprüft werden CiA 401, 402, 404, 406 und 408. Die Objekte dieses Profils wurden nicht geprüft. Das ist kein Fehler der Datei.</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Action" xml:space="preserve">
+    <value>Du musst nichts ändern, außer die Profilnummer im Gerätetyp ist falsch.</value>
   </data>
   <data name="LST001_Title" xml:space="preserve">
     <value>Die Anzahl der Objektliste fehlt oder ist falsch</value>

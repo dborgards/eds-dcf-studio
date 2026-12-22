@@ -28,4 +28,11 @@ public static class RuleCatalog
     /// <summary>The rule with the given code, or <see langword="null"/> when the catalogue does not know it.</summary>
     /// <param name="code">The rule code of a finding; may be <see langword="null"/>.</param>
     public static ValidationRule? Find(string? code) => TryGet(code, out ValidationRule? rule) ? rule : null;
+
+    /// <summary>
+    /// The ids of the causes the catalogue lists for a rule (<c>PRF004.cia408-resolution-reserved</c>);
+    /// empty for a rule with a single cause, an unknown code or none.
+    /// </summary>
+    /// <param name="code">The rule code; may be <see langword="null"/>.</param>
+    public static IReadOnlyList<string> CausesOf(string? code) => CanOpenValidationRuleCatalog.GetCauses(code ?? string.Empty);
 }

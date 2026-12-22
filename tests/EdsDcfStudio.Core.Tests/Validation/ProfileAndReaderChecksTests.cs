@@ -1,3 +1,5 @@
+using EdsDcfNet;
+using EdsDcfNet.Exceptions;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Templates;
@@ -104,6 +106,35 @@ public sealed class ProfileAndReaderChecksTests
 
         _service.ValidateSource(document, broken, ProfileOnly)
             .Should().Contain(i => i.Code == "PRF001");
+    }
+
+    [Fact]
+    public void A_finding_of_the_text_carries_the_library_s_cause()
+    {
+        // The CiA 408 template with the resolution bits of its device type cleared.
+        (DeviceDocument document, string text) = WithDeviceType("cia408", "0x20800198", "0x00800198");
+
+        IReadOnlyList<IniValidationIssue> issues = _service.ValidateSource(document, text, ProfileOnly);
+        IReadOnlyList<DocumentFinding> findings = DocumentFindings.Merge([], issues, map: null);
+
+        findings.Should().ContainSingle(f => f.Code == "PRF004")
+            .Which.Cause.Should().Be("PRF004.cia408-resolution-reserved");
+        RuleCatalog.CausesOf("PRF004").Should().Contain("PRF004.cia408-resolution-reserved");
+    }
+
+    // The library names causes on model findings only in its write checks, so one of those is taken.
+    [Fact]
+    public void A_finding_of_the_model_carries_the_library_s_cause()
+    {
+        (DeviceDocument document, _) = Template("cia401");
+        document.ObjectDictionary.Objects[0x1000].ParameterName = "Device\nType";
+
+        Action write = () => CanOpenFile.Eds.WriteToString(document.DataSheet!, CanOpenWriteOptions.Validated);
+
+        ModelValidationException refused = write.Should().Throw<ModelValidationException>().Which;
+        DocumentFinding[] findings = [.. refused.Issues.Select(i => DocumentFinding.FromModel(i))];
+        findings.Should().Contain(f => f.Cause != null)
+            .And.OnlyContain(f => f.Cause == null || RuleCatalog.CausesOf(f.Code).Contains(f.Cause));
     }
 
     private static IniValidationIssue Raw(string code, int? line)

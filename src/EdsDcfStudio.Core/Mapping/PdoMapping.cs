@@ -62,16 +62,30 @@ public sealed class PdoMappingChange
     /// <summary>The entry the mapping parameter is given for this change; <see langword="null"/> when the ones it has are enough.</summary>
     public byte? Added { get; private set; }
 
-    // SubNumber counts the sub-objects; a file without it stays without it. FFh is not counted (CiA 306).
+    /// <summary>The entry that is taken from the mapping parameter with this change; <see langword="null"/> when it keeps all.</summary>
+    public byte? Removed { get; private set; }
+
     internal void Add(CanOpenObject parameter, CanOpenSubObject entry)
     {
-        byte? subNumber = parameter.SubNumber;
         Added = entry.SubIndex;
-        _changed.Add(entry.SubIndex);
+        AddStep(parameter, entry.SubIndex, () => parameter.SubObjects.Add(entry.SubIndex, entry), () => parameter.SubObjects.Remove(entry.SubIndex));
+    }
+
+    internal void Remove(CanOpenObject parameter, CanOpenSubObject entry)
+    {
+        Removed = entry.SubIndex;
+        AddStep(parameter, entry.SubIndex, () => parameter.SubObjects.Remove(entry.SubIndex), () => parameter.SubObjects.Add(entry.SubIndex, entry));
+    }
+
+    // SubNumber counts the sub-objects; a file without it stays without it. FFh is not counted (CiA 306).
+    private void AddStep(CanOpenObject parameter, byte subIndex, Action change, Action undo)
+    {
+        byte? subNumber = parameter.SubNumber;
+        _changed.Add(subIndex);
         _steps.Add((
             () =>
             {
-                parameter.SubObjects.Add(entry.SubIndex, entry);
+                change();
                 if (subNumber is not null)
                 {
                     parameter.SubNumber = (byte)parameter.SubObjects.Keys.Count(k => k != 0xFF);
@@ -79,7 +93,7 @@ public sealed class PdoMappingChange
             },
             () =>
             {
-                parameter.SubObjects.Remove(entry.SubIndex);
+                undo();
                 parameter.SubNumber = subNumber;
             }
         ));
@@ -120,9 +134,10 @@ public sealed class PdoMappingChange
 
 /// <summary>
 /// Maps objects into PDOs. In a device type the default values of the mapping parameter change, in a
-/// configuration the configured ones. The entries that sub-index 0 counts always follow one another;
-/// an entry that is no longer used becomes 0. When all entries are in use and bits of the frame are
-/// still free, the mapping parameter is given one more.
+/// configuration the configured ones. The entries that sub-index 0 counts always follow one another.
+/// When all entries are in use and bits of the frame are still free, the mapping parameter is given
+/// one more. An entry that is taken out leaves a device type altogether; in a configuration, whose
+/// sub-objects are those of a device that exists, the one that is no longer used becomes 0.
 /// </summary>
 public static class PdoMapping
 {
@@ -263,7 +278,23 @@ public static class PdoMapping
     {
         List<string> entries = Editable(document, pdo, entry);
         entries.RemoveAt(entry - 1);
-        return Change(document, pdo, entries, entry);
+        if (document.Configuration is not null)
+        {
+            return Change(document, pdo, entries, entry);
+        }
+
+        // All behind it move up, the ones sub-index 0 does not count too, and the last sub-object goes.
+        CanOpenObject parameter = Parameter(document, pdo)!;
+        List<CanOpenSubObject> slots = Slots(parameter);
+        PdoMappingChange change = new(parameter.Index, entry);
+        for (int i = entry; i < slots.Count; i++)
+        {
+            change.Set(slots[i - 1], configured: false, slots[i].DefaultValue ?? "0");
+        }
+
+        change.Remove(parameter, slots[^1]);
+        SetCount(change, parameter, configured: false, entries.Count);
+        return change;
     }
 
     /// <summary>Moves an entry to another place in the same mapping.</summary>
@@ -321,12 +352,17 @@ public static class PdoMapping
 
         if (before != entries.Count)
         {
-            CanOpenSubObject count = parameter.SubObjects[0];
-            string like = (configured ? count.ParameterValue : null) ?? count.DefaultValue ?? string.Empty;
-            change.Set(count, configured, ValueNotation.WriteLike(entries.Count, like, CanOpenDataType.Unsigned8));
+            SetCount(change, parameter, configured, entries.Count);
         }
 
         return change;
+    }
+
+    private static void SetCount(PdoMappingChange change, CanOpenObject parameter, bool configured, int value)
+    {
+        CanOpenSubObject count = parameter.SubObjects[0];
+        string like = (configured ? count.ParameterValue : null) ?? count.DefaultValue ?? string.Empty;
+        change.Set(count, configured, ValueNotation.WriteLike(value, like, CanOpenDataType.Unsigned8));
     }
 
     // Like the entry before it. In a configuration nothing is mapped there by default.

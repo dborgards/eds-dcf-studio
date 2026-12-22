@@ -295,6 +295,27 @@ public sealed class PdoMapTests
     }
 
     [Fact]
+    public async Task An_entry_that_is_taken_out_leaves_the_tree_and_undo_brings_it_back()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.GoTo(0x1600, 2);
+
+        Pdo(harness, "RPDO 1").Entries[1].RemoveCommand.Execute(null);
+
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x1600:01");
+        harness.Document.GoTo(0x1600, 2).Should().BeFalse();
+
+        Pdo(harness, "RPDO 1").Entries[0].RemoveCommand.Execute(null);
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x1600");
+        Pdo(harness, "RPDO 1").Entries.Should().BeEmpty();
+
+        harness.Document.Undo();
+        harness.Document.Undo();
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x1600:02");
+        harness.Document.IsModified.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task A_dropped_object_goes_before_the_entry_it_is_dropped_on()
     {
         Harness harness = await OpenAsync();

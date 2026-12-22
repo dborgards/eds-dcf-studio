@@ -40,12 +40,14 @@ public sealed class RuleTextTests
     }
 
     [Fact]
-    public void No_text_is_kept_for_a_code_the_catalogue_does_not_know()
+    public void No_text_is_kept_for_a_code_or_cause_the_catalogue_does_not_know()
     {
         string[] codes = CatalogueCodes;
 
-        NeutralKeys.Where(k => !codes.Any(c => Parts.Any(p => k == $"{c}_{p}")))
-            .Should().BeEmpty("a rule that left the catalogue takes its texts with it");
+        string[] ids = [.. codes, .. codes.SelectMany(c => CanOpenValidationRuleCatalog.GetCauses(c))];
+
+        NeutralKeys.Where(k => !ids.Any(c => Parts.Any(p => k == $"{c}_{p}")))
+            .Should().BeEmpty("a rule or cause that left the catalogue, or was renamed, takes its texts with it");
     }
 
     [Theory]
@@ -68,6 +70,67 @@ public sealed class RuleTextTests
             TranslationTests.Placeholders(translated!).Should()
                 .BeEquivalentTo(TranslationTests.Placeholders(english), $"'{key}' in {tag} must use the same placeholders");
         }
+    }
+
+    // Texts per cause are optional; a cause that has any has all three, in all languages.
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void Every_cause_with_a_text_has_all_three_parts_in_every_language(string tag)
+    {
+        string[] causes = [.. NeutralKeys.Where(k => k.Contains('.', StringComparison.Ordinal))
+            .Select(k => k[..k.LastIndexOf('_')])
+            .Distinct(StringComparer.Ordinal)];
+        CultureInfo culture = CultureInfo.GetCultureInfo(tag);
+
+        causes.Should().NotBeEmpty();
+        foreach (string cause in causes)
+        {
+            CanOpenValidationRuleCatalog.GetCauses(cause[..cause.IndexOf('.', StringComparison.Ordinal)])
+                .Should().Contain(cause);
+            foreach (string part in Parts)
+            {
+                Localizer.ReadRuleValue($"{cause}_{part}", CultureInfo.InvariantCulture).Should().NotBeNullOrWhiteSpace(cause);
+                Localizer.ReadRuleValue($"{cause}_{part}", culture).Should().NotBeNullOrWhiteSpace($"{cause} in {tag}");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("PRF001")]
+    [InlineData("PRF004")]
+    public void Every_cause_of_the_rules_covered_so_far_has_its_own_text(string code)
+    {
+        var localizer = new Localizer(CultureInfo.GetCultureInfo("en-US"));
+        RuleText general = localizer.FindRuleText(code)!;
+
+        foreach (string cause in CanOpenValidationRuleCatalog.GetCauses(code))
+        {
+            localizer.FindRuleText(code, cause).Should().NotBe(general, cause);
+        }
+    }
+
+    [Fact]
+    public void The_text_of_the_cause_wins_over_the_text_of_the_code()
+    {
+        var localizer = new Localizer(CultureInfo.GetCultureInfo("en-US"));
+
+        RuleText? text = localizer.FindRuleText("PRF004", "PRF004.cia408-resolution-reserved");
+
+        text!.Title.Should().Be("CiA 408 variant not stated");
+        text.Should().NotBe(localizer.FindRuleText("PRF004"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("PRF004.no-such-cause")]
+    [InlineData("PRF002.access-type")]
+    public void A_cause_without_a_text_falls_back_to_the_text_of_the_code(string? cause)
+    {
+        var localizer = new Localizer(CultureInfo.GetCultureInfo("en-US"));
+        string code = cause is { Length: > 0 } ? cause[..6] : "PRF004";
+
+        localizer.FindRuleText(code, cause).Should().NotBeNull().And.Be(localizer.FindRuleText(code));
     }
 
     [Fact]

@@ -57,10 +57,11 @@ public static class ObjectAttributes
 
     /// <summary>
     /// Whether an attribute of an entry can be changed, as far as its object type decides: whether a
-    /// save writes the key. It writes everything for NULL, DEFTYPE and VAR; no limits and no
-    /// <c>PDOMapping</c> for DOMAIN; none of the attributes of <see cref="EntryAttribute"/> for
-    /// DEFSTRUCT, ARRAY and RECORD, whether they have sub-objects or not. What was changed there
-    /// would not be in the file. <c>ParameterValue</c> is written for every object type.
+    /// save writes the key. The library says so (CiA 306 states which keys an object type has):
+    /// everything for NULL, DEFTYPE and VAR; no limits and no <c>PDOMapping</c> for DOMAIN; none of
+    /// the attributes of <see cref="EntryAttribute"/> for DEFSTRUCT, ARRAY and RECORD written as
+    /// single sections. What was changed there would not be in the file. <c>ParameterValue</c> is
+    /// written for every object type.
     /// </summary>
     /// <param name="owner">The object, or the object the sub-object belongs to.</param>
     /// <param name="subIndex"><see langword="null"/> for the object itself.</param>
@@ -68,17 +69,24 @@ public static class ObjectAttributes
     public static bool CanEdit(CanOpenObject owner, byte? subIndex, EntryAttribute attribute)
     {
         ArgumentNullException.ThrowIfNull(owner);
-        return Writes(subIndex is { } sub ? owner.SubObjects[sub].ObjectType : owner.ObjectType, attribute);
+        return subIndex is { } sub
+            ? CanOpenFile.Eds.SupportsSubObjectKey(owner.SubObjects[sub], Key(attribute))
+            : CanOpenFile.Eds.SupportsObjectKey(owner, Key(attribute));
     }
 
-    /// <summary>Whether a save writes the key of <paramref name="attribute"/> for an object of <paramref name="objectType"/>.</summary>
+    /// <summary>Whether a save writes the key of <paramref name="attribute"/> for an object of <paramref name="objectType"/> without sub-objects.</summary>
     internal static bool Writes(byte objectType, EntryAttribute attribute)
-        => objectType switch
-        {
-            CanOpenObjectType.DefStruct or CanOpenObjectType.Array or CanOpenObjectType.Record => false,
-            CanOpenObjectType.Domain => attribute is EntryAttribute.AccessType or EntryAttribute.DefaultValue,
-            _ => true,
-        };
+        => CanOpenFile.Eds.SupportsObjectKey(new CanOpenObject { ObjectType = objectType }, Key(attribute));
+
+    private static string Key(EntryAttribute attribute) => attribute switch
+    {
+        EntryAttribute.AccessType => "AccessType",
+        EntryAttribute.DefaultValue => "DefaultValue",
+        EntryAttribute.LowLimit => "LowLimit",
+        EntryAttribute.HighLimit => "HighLimit",
+        EntryAttribute.PdoMapping => "PDOMapping",
+        _ => throw new ArgumentOutOfRangeException(nameof(attribute), attribute, "Unknown attribute."),
+    };
 
     /// <summary>
     /// Whether <c>Denotation</c> of an entry can be changed. A sub-object of an object stored with

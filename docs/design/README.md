@@ -321,7 +321,10 @@ end, out of the PDO. The context menu of a block or row has the same, and Del or
 entry that has the focus; the focus then goes to the entry that moved up. The entries always follow one another, and every change is one step of the
 history. In an EDS the default values change, in a DCF the configured ones. When all
 entries of the mapping parameter are in use, or it has none, and bits are still free, mapping gives
-it one more, in the same step; the button says so. In a DCF that entry maps nothing by default. A
+it one more, in the same step; the button says so. In a DCF that entry maps nothing by default. An
+entry that is taken out of an EDS leaves the mapping parameter too: those behind it move up, and the
+last sub-object goes. A DCF keeps its sub-objects, since the device has them, and sets the freed one
+to 0. A
 `HighLimit` of sub-index 0 is kept, and a mapping that a DCF finds read-only stays as it is.
 
 The button above the cards writes the mapping as tables ([reports](../reports.md#pdo-tables)).

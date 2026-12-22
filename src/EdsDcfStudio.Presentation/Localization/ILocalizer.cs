@@ -28,7 +28,12 @@ public interface ILocalizer
     /// current language, or <see langword="null"/> when the studio has no text for that code
     /// (an unknown code, or none).
     /// </summary>
-    RuleText? FindRuleText(string? code);
+    /// <param name="code">The rule code of the finding.</param>
+    /// <param name="cause">
+    /// The id of the finding's exact cause. When the studio has texts of its own for it they are
+    /// returned, else those of the code.
+    /// </param>
+    RuleText? FindRuleText(string? code, string? cause = null);
 
     /// <summary>
     /// Switches the language. <see langword="null"/> (or an unknown tag) follows the operating
