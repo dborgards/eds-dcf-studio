@@ -185,10 +185,11 @@ public sealed class RetypingTests : IDisposable
 
     [Theory]
     [InlineData("roundtrip/lf.xdd")]
-    public async Task A_read_only_document_offers_neither(string file)
+    public async Task A_locked_document_offers_neither(string file)
     {
         var harness = new Harness();
         await harness.Main.OpenFileAsync(Harness.TestFile(file));
+        harness.Document.SetLocked(true);
         ObjectEntryViewModel entry = Select(harness, 0x2000);
 
         entry.ObjectTypeField.CanEdit.Should().BeFalse();

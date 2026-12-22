@@ -1318,7 +1318,7 @@
                                       IsEnabled="{Binding CanChange}">
                             <StackPanel Spacing="4">
                               <TextBlock Classes="label" Text="{l:Tr Detail_Access}" />
-                              <ComboBox Name="SelectionAccessChoice" MinWidth="96" ItemsSource="{x:Static vm:ObjectEntryViewModel.AccessChoices}"
+                              <ComboBox Name="SelectionAccessChoice" MinWidth="96" ItemsSource="{Binding AccessChoices}"
                                         SelectedItem="{Binding SelectedAccess}" PlaceholderText="{l:Tr Selection_Mixed}"
                                         AutomationProperties.Name="{l:Tr Detail_Access}" />
                             </StackPanel>
@@ -1346,8 +1346,6 @@
                           </StackPanel>
                           <TextBlock Name="SelectionObjFlagsApplies" Classes="label" TextWrapping="Wrap" Text="{Binding ObjFlagsAppliesText}"
                                      IsVisible="{Binding HasObjFlagsAppliesText}" />
-                          <TextBlock Name="SelectionReadOnlyNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_ReadOnly}"
-                                     IsVisible="{Binding IsReadOnly}" />
                         </StackPanel>
                       </Border>
                       <StackPanel Name="DetailCard" Spacing="14" DataContext="{Binding SelectedEntry}" x:DataType="vm:ObjectEntryViewModel"
@@ -1414,7 +1412,7 @@
                           <WrapPanel Name="FlagEditors" Orientation="Horizontal" ItemSpacing="18" LineSpacing="8" IsVisible="{Binding CanEditAccess}">
                             <StackPanel Spacing="4">
                               <TextBlock Classes="label" Text="{l:Tr Detail_Access}" />
-                              <ComboBox Name="AccessChoice" MinWidth="96" ItemsSource="{x:Static vm:ObjectEntryViewModel.AccessChoices}"
+                              <ComboBox Name="AccessChoice" MinWidth="96" ItemsSource="{Binding OfferedAccessChoices}"
                                         SelectedItem="{Binding SelectedAccess}" AutomationProperties.Name="{l:Tr Detail_Access}" />
                             </StackPanel>
                             <CheckBox Name="PdoChoice" VerticalAlignment="Bottom" Content="{l:Tr Detail_PdoMapping}" IsChecked="{Binding IsPdoMapped}"
@@ -1434,8 +1432,6 @@
                               <TextBlock TextWrapping="Wrap" Text="{l:Tr Detail_RefuseReadOnScan}" />
                             </CheckBox>
                           </StackPanel>
-                          <!-- An opened XDD or XDC cannot be saved in place yet; it is shown read-only. -->
-                          <TextBlock Name="ReadOnlyNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_ReadOnly}" IsVisible="{Binding IsReadOnly}" />
                         </StackPanel>
 
                         <!-- What the data type says: its width and the values it can hold. -->

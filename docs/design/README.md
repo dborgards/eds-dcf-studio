@@ -131,8 +131,8 @@ separate regions; there are no drop shadows except under menus and popovers. Spa
 **Command bar.** Mark and name; file commands with icon and label (New, Open, Save, then Validate
 when it applies); search; the three global controls. Save is the primary button and is always
 there, so it keeps one place; it is enabled only when there is something to save — a new document,
-or an opened EDS or DCF with changes (or typed text that is not applied yet) — and greyed out
-otherwise: with nothing open, on a clean or read-only file, on the New and Create DCF pages, in
+or an opened file with changes (or typed text that is not applied yet) — and greyed out
+otherwise: with nothing open, on a clean file, on the New and Create DCF pages, in
 the folder validation and while a save is running. Undo
 and Redo are two icon buttons beside Validate while a document is in front; their tooltips name the
 change ("Undo: Change DefaultValue of 0x1017"). It stays across both views of the activity rail; what needs a
@@ -271,8 +271,7 @@ unchecked or mixed; a click on a mixed box switches all on) and, below them, the
 compact object does not. The rows that can take the change are
 those whose details offer the two controls, so an ARRAY or RECORD with sub-objects is skipped, and a
 line says for how many of the selected rows the change applies; its sub-objects change only when
-they are selected themselves. A change is one step of the history. A read-only document shows the
-count and the note that it is read-only. Commands that need one entry (edit with F2, remove, duplicate, move, add sub-object) are off while
+they are selected themselves. A change is one step of the history. Commands that need one entry (edit with F2, remove, duplicate, move, add sub-object) are off while
 several rows are selected; copying index and sub-index, and Ctrl+C (⌘C) in the table, copy the
 addresses of all selected rows, one on each line. The other copy commands stay with one entry.
 
@@ -358,9 +357,8 @@ strings, DOMAIN) are shown as written only. Below the chips, the data type adds 
 and, for BOOLEAN, INTEGER and UNSIGNED types, the range of values (`0 … 65535`); REAL types show
 the bit length only, strings and DOMAIN neither.
 
-**Editing.** The details panel of an EDS, a DCF or a new document is where values are changed; an
-opened XDD or XDC shows a short note instead ("XDD and XDC files cannot be saved in place yet, so
-they are shown read-only") and no pencil, no choice box and no check box. Every attribute that can
+**Editing.** The details panel is where values are changed. What a format cannot keep is shown
+without a pencil, choice box or check box (ADR 0015). Every attribute that can
 be edited shows its value as text with a small pencil at the end of the row. The pencil, Enter on
 the row and a double click open a text box in the row's place, with all text selected; F2 anywhere
 in the document opens the text box of the selected object's default value (its name where it has
@@ -391,8 +389,7 @@ or an undo back to the saved state. The rules and the reasons are in
 **Adding and removing.** In a document that can be edited, a "+" button in the header of the object
 dictionary adds an object, and the context menu of a row in the tree or table adds a sub-object to
 an ARRAY or RECORD, duplicates an object or removes the object or sub-object. The same four
-commands are in the command palette and in the macOS Edit menu. A read-only document shows none of
-them. What a command needs is asked for in a form at the top of the object dictionary, not in a
+commands are in the command palette and in the macOS Edit menu. What a command needs is asked for in a form at the top of the object dictionary, not in a
 dialog: index, name, object type and, for a VAR, data type; name and data type for a sub-object
 (fixed for an ARRAY that has sub-index 1, whose elements share its type); the new index for a
 duplicate. Enter confirms, Esc closes it; input that cannot be used stays, with a message in the
@@ -431,8 +428,7 @@ number and order code have the pencil. In the device details so have the vendor 
 and `NrOfTXPDO` (decimal); the message under the box names the range, and `$NODEID` and leading
 zeros are refused. `SimpleBootUpMaster`, `SimpleBootUpSlave`, `GroupMessaging` and `LSS_Supported`
 are check boxes and the bit rates toggle buttons, one for each rate EDS and DCF have a key for
-(10 to 1000 kbit/s, without 100 and automatic detection); both apply at once. A read-only file
-shows the chips of its supported rates instead.
+(10 to 1000 kbit/s, without 100 and automatic detection); both apply at once.
 
 Below the vendor number stands who holds it ("Registered to"), from the list of CANopen vendor-IDs
 that CAN in Automation publishes. When the vendor name in the file shares nothing with that
@@ -440,8 +436,8 @@ company, the row says so; it is a note, not a finding. A number the list lacks h
 The list ships inside the application (the About dialog names its source and the day of the
 copy) and is never fetched at run time.
 
-**The node of a DCF.** `[DeviceComissioning]` is edited in the overview too, in a DCF (opened, or
-new from "Create DCF…"); an opened XDC shows it and offers nothing. The device card has node-ID
+**The node of a DCF.** `[DeviceComissioning]` is edited in the overview too, in a DCF or XDC
+(opened, or new from "Create DCF…"). The device card has node-ID
 (1 to 127, decimal or `0x`), bit rate and node name. The bit rate is chosen from a list: the rates
 the DCF's `[DeviceInfo]` marks as supported (all of CiA 306 when it marks none), and always the
 rate the node has, supported or not, so that opening the list changes nothing. A card of its own,

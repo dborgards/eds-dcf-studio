@@ -59,27 +59,22 @@ public interface IDeviceDocumentService
     /// without a byte-order mark on every platform, for INI and XML.
     /// </para>
     /// <para>
-    /// <b>An opened EDS or DCF</b> is saved to the file it was read from, or to another path of the
+    /// <b>An opened document</b> is saved to the file it was read from, or to another path of the
     /// same format ("Save as"; the original then stays untouched), losslessly: the original
-    /// text is updated through <c>CanOpenFile.Eds.UpdateString</c> / <c>Dcf.UpdateString</c>, so
-    /// only the lines that carry a change differ, and it is written in the encoding, with the
+    /// text is updated through the library's <c>UpdateString</c> of the format, so
+    /// only what carries a change differs, and it is written in the encoding, with the
     /// byte-order mark and the line endings it had. An unchanged document saved to its own file
     /// yields the same bytes. Otherwise the save records <c>ModificationDate</c> and
-    /// <c>ModificationTime</c>, and for another path <c>FileName</c>, in the model and the file (a
-    /// failed save takes them back); <c>ModifiedBy</c>, <c>FileVersion</c> and <c>FileRevision</c> are
-    /// the user's. The rewriting writer is never used as a fallback. A new document and an opened one are both written to a temporary file first; the
-    /// target is then replaced and its previous content stays beside it as <c>&lt;name&gt;.bak</c>
-    /// (an older backup is overwritten). When the file already holds exactly the bytes to write, it
-    /// is left alone: no write, no backup, and the call still succeeds.
-    /// </para>
-    /// <para>
-    /// An opened XDD or XDC is read-only: the studio does not update XML in place yet
-    /// (dborgards/eds-dcf-net#763).
+    /// <c>ModificationTime</c> (XML: <c>fileModificationDate</c>/<c>Time</c>), and for another path
+    /// <c>FileName</c>, in the model and the file (a failed save takes them back); <c>ModifiedBy</c>,
+    /// <c>FileVersion</c> and <c>FileRevision</c> are the user's. The rewriting writer is never used
+    /// as a fallback. A change the library cannot write, or (XML) one that is not in the text read
+    /// back, fails the save. A new document and an opened one are both written to a temporary file
+    /// first; the target is then replaced and its previous content stays beside it as
+    /// <c>&lt;name&gt;.bak</c> (an older backup is overwritten). When the file already holds exactly
+    /// the bytes to write, it is left alone: no write, no backup, and the call still succeeds.
     /// </para>
     /// </remarks>
-    /// <exception cref="InvalidOperationException">
-    /// The document is an opened XDD or XDC.
-    /// </exception>
     /// <exception cref="DeviceDocumentException">
     /// The extension does not fit the document (<see cref="DeviceDocumentError.UnsupportedFormat"/>),
     /// the file cannot be written (<see cref="DeviceDocumentError.Unwritable"/>), or the text holds a

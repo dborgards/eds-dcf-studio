@@ -186,8 +186,8 @@ public sealed partial class CompareViewModel
         }
     }
 
-    // What each row offers depends on the documents as well: a file that is not open can be
-    // changed when it can be opened for editing, an opened XDD or XDC cannot.
+    // What each row offers depends on the documents as well: an open one that cannot be changed
+    // at the moment takes nothing over.
     private void UpdateOffers()
     {
         if (_compared is not var (left, right))
@@ -195,8 +195,8 @@ public sealed partial class CompareViewModel
             return;
         }
 
-        bool toLeft = Left is { } first && CanChange(first, left.Format);
-        bool toRight = Right is { } second && CanChange(second, right.Format);
+        bool toLeft = Left is { } first && CanChange(first);
+        bool toRight = Right is { } second && CanChange(second);
         foreach (ComparisonRowViewModel row in Rows)
         {
             row.CanTakeToLeft = toLeft && TakeOver.IsOffered(row.Entry, right.Format, left.Format);
@@ -205,7 +205,6 @@ public sealed partial class CompareViewModel
 
         UpdateSeveral();
 
-        static bool CanChange(CompareSourceViewModel side, DeviceDescriptionFormat format)
-            => side.Document is { } open ? open.History.IsEditable : format.IsIni();
+        static bool CanChange(CompareSourceViewModel side) => side.Document?.History.IsEditable != false;
     }
 }

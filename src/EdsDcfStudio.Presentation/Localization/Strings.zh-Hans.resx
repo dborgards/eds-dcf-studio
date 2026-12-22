@@ -403,10 +403,6 @@
     <value>未保存：{0} 已打开且有未保存的更改。请先保存或关闭它，或者选择其他名称。</value>
     <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
   </data>
-  <data name="Status_SavedWithoutLaterChanges" xml:space="preserve">
-    <value>已保存 {0}，但不包含期间所做的更改。请再次保存。</value>
-    <comment>Status line after the first save of a new device as XDD when it was edited while the file was written, so that the file lacks those edits. {0} = file name.</comment>
-  </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>无法打开上次会话中的 {0} 个文件。</value>
   </data>
@@ -954,9 +950,6 @@
   </data>
   <data name="Edit_Error_UnsignedHex" xml:space="preserve">
     <value>请输入 {0} 范围内的整数：不带前导零的十进制，或以 0x 开头的十六进制。</value>
-  </data>
-  <data name="Detail_ReadOnly" xml:space="preserve">
-    <value>XDD 和 XDC 文件目前还不能原位保存,因此以只读方式显示。</value>
   </data>
   <data name="Document_Modified" xml:space="preserve">
     <value>有未保存的更改</value>

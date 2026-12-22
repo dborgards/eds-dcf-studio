@@ -166,7 +166,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         EdsFileInfo fileInfo = document.FileInfo;
         FileStamp previous = FileStamp.Of(fileInfo);
         fileInfo.FileName = Path.GetFileName(filePath);
-        StampModification(fileInfo);
+        StampModification(fileInfo, format);
 
         // The same bytes on every platform, for EDS, DCF, XDD and XDC alike: the library's default line
         // ending is the platform's.
@@ -215,19 +215,22 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         // point: when it cannot be read back, the document is saved all the same and shows the
         // text the library renders instead.
         DecodedSource? written = await TryReadBackAsync(filePath, isXml: !format.IsIni(), cancellationToken).ConfigureAwait(false);
-        return configuration is null
+        DeviceDocument saved = configuration is null
             ? DeviceDocument.ForDataSheet(filePath, format, dataSheet!, written?.Text, written?.Encoding)
             : DeviceDocument.ForConfiguration(filePath, format, configuration, written?.Text, written?.Encoding);
+
+        // The model may say things this XML file has no place for (a description of an EDS, say);
+        // they are not changes that a later save has to write.
+        if (!format.IsIni() && written is { Text: var text } && TryRead(format, text) is { } read)
+        {
+            saved.NotCarried = XmlSaveCheck.Differences(Model(saved), Model(read));
+        }
+
+        return saved;
     }
 
     private async Task<DeviceDocument> SaveOpenedAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken)
     {
-        if (document.Format.IsIni() is false)
-        {
-            throw new InvalidOperationException(
-                $"{document.Format.ToString().ToUpperInvariant()} files are read-only: the studio does not update them in place yet (dborgards/eds-dcf-net#763).");
-        }
-
         // "Save as" keeps the format: converting between formats is not offered yet.
         if (!DeviceDescriptionFormats.TryFromPath(filePath, out DeviceDescriptionFormat format) || format != document.Format)
         {
@@ -252,7 +255,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             // records when it was changed, and under which name it was written.
             if (!isOwnFile || !string.Equals(newText, originalText, StringComparison.Ordinal))
             {
-                StampModification(fileInfo);
+                StampModification(fileInfo, format);
                 if (!isOwnFile)
                 {
                     fileInfo.FileName = Path.GetFileName(filePath);
@@ -287,9 +290,11 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
 
         // The file holds exactly this text in exactly this encoding. It is not read back: detecting
         // the encoding again could decide differently (Windows-1252 bytes that happen to be valid UTF-8).
-        return document.DataSheet is { } sheet
+        DeviceDocument saved = document.DataSheet is { } sheet
             ? DeviceDocument.ForDataSheet(filePath, document.Format, sheet, newText, encoding)
             : DeviceDocument.ForConfiguration(filePath, document.Format, document.Configuration!, newText, encoding);
+        saved.NotCarried = document.NotCarried;
+        return saved;
     }
 
     // Only the lines that carry a change are touched; never the rewriting writer, which would
@@ -298,13 +303,54 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     {
         try
         {
-            return document.DataSheet is { } dataSheet
-                ? CanOpenFile.Eds.UpdateString(originalText, dataSheet)
-                : CanOpenFile.Dcf.UpdateString(originalText, document.Configuration!);
+            string text = document.Format switch
+            {
+                DeviceDescriptionFormat.Eds => CanOpenFile.Eds.UpdateString(originalText, document.DataSheet!),
+                DeviceDescriptionFormat.Dcf => CanOpenFile.Dcf.UpdateString(originalText, document.Configuration!),
+                DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.UpdateString(originalText, document.DataSheet!),
+                _ => CanOpenFile.Xdc.UpdateString(originalText, document.Configuration!),
+            };
+            if (!document.Format.IsIni())
+            {
+                EnsureCarried(document, text);
+            }
+
+            return text;
         }
-        catch (Exception ex) when (ex is WriteException or ModelValidationException or ArgumentException)
+        catch (Exception ex) when (ex is WriteException or ModelValidationException or ArgumentException or EdsParseException or XmlException or FormatException)
         {
             throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
+        }
+    }
+
+    // UpdateString checks its result against what the library's writer writes, so a value the
+    // writer ignores is left out without an error. Read the text back and refuse to lose it.
+    private static void EnsureCarried(DeviceDocument document, string text)
+    {
+        DeviceDocument read = TryRead(document.Format, text)
+            ?? throw new DeviceDocumentException(DeviceDocumentError.Unwritable, "The updated XML text cannot be read back.");
+        string[] lost = [.. XmlSaveCheck.Differences(Model(document), Model(read)).Except(document.NotCarried).Order(StringComparer.Ordinal)];
+        if (lost.Length > 0)
+        {
+            throw new DeviceDocumentException(
+                DeviceDocumentError.Unwritable,
+                $"The XML file cannot keep this change: {string.Join(", ", lost.Take(3))}{(lost.Length > 3 ? ", …" : string.Empty)}");
+        }
+    }
+
+    private static object Model(DeviceDocument document) => (object?)document.DataSheet ?? document.Configuration!;
+
+    private static DeviceDocument? TryRead(DeviceDescriptionFormat format, string text)
+    {
+        try
+        {
+            return format.IsConfiguration()
+                ? DeviceDocument.ForNewConfiguration("read-back", format == DeviceDescriptionFormat.Dcf ? CanOpenFile.Dcf.ReadString(text) : CanOpenFile.Xdc.ReadString(text), format)
+                : DeviceDocument.ForNewDataSheet("read-back", format == DeviceDescriptionFormat.Eds ? CanOpenFile.Eds.ReadString(text) : CanOpenFile.Xdd.ReadString(text), format);
+        }
+        catch (Exception ex) when (ex is EdsParseException or XmlException or FormatException)
+        {
+            return null;
         }
     }
 
@@ -444,14 +490,9 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             // A saved document without its text is shown as the library writes it, and cannot be
             // saved: a save updates the text the file was read from.
             PendingText rendered = Render(document);
-            return document.IsNew || !document.Format.IsIni() || rendered.Error is not null
+            return document.IsNew || rendered.Error is not null
                 ? rendered
                 : rendered with { Error = DeviceDocumentError.SourceTextMissing };
-        }
-
-        if (!document.Format.IsIni())
-        {
-            return new PendingText(originalText); // Read-only: nothing can have changed.
         }
 
         // No StampModification here: a save records the date and time of the save, which would make
@@ -487,18 +528,22 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        if (document is not { FilePath: { } path, SourceText: { } text } || !document.Format.IsIni())
+        if (document is not { FilePath: { } path, SourceText: { } text })
         {
             return null;
         }
 
         try
         {
-            return document.Format == DeviceDescriptionFormat.Dcf
-                ? DeviceDocument.ForConfiguration(path, document.Format, CanOpenFile.Dcf.ReadString(text), text, document.SourceEncoding)
-                : DeviceDocument.ForDataSheet(path, document.Format, CanOpenFile.Eds.ReadString(text), text, document.SourceEncoding);
+            return document.Format switch
+            {
+                DeviceDescriptionFormat.Eds => DeviceDocument.ForDataSheet(path, document.Format, CanOpenFile.Eds.ReadString(text), text, document.SourceEncoding),
+                DeviceDescriptionFormat.Dcf => DeviceDocument.ForConfiguration(path, document.Format, CanOpenFile.Dcf.ReadString(text), text, document.SourceEncoding),
+                DeviceDescriptionFormat.Xdd => DeviceDocument.ForDataSheet(path, document.Format, CanOpenFile.Xdd.ReadString(text), text, document.SourceEncoding),
+                _ => DeviceDocument.ForConfiguration(path, document.Format, CanOpenFile.Xdc.ReadString(text), text, document.SourceEncoding),
+            };
         }
-        catch (Exception ex) when (ex is EdsParseException or FormatException)
+        catch (Exception ex) when (ex is EdsParseException or XmlException or FormatException)
         {
             return null;
         }
@@ -624,10 +669,12 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         fileInfo.CreationDate = now.ToString("MM-dd-yyyy", CultureInfo.InvariantCulture);
     }
 
-    private void StampModification(EdsFileInfo fileInfo)
+    // XML keeps the time as xs:time, which is what the reader hands back; a time in the form of CiA 306
+    // would be written converted and read back as another text.
+    private void StampModification(EdsFileInfo fileInfo, DeviceDescriptionFormat format = DeviceDescriptionFormat.Eds)
     {
         DateTimeOffset now = timeProvider.GetLocalNow();
-        fileInfo.ModificationTime = now.ToString("hh:mmtt", CultureInfo.InvariantCulture);
+        fileInfo.ModificationTime = now.ToString(format.IsIni() ? "hh:mmtt" : "HH:mm:ss", CultureInfo.InvariantCulture);
         fileInfo.ModificationDate = now.ToString("MM-dd-yyyy", CultureInfo.InvariantCulture);
     }
 }

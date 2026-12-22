@@ -403,10 +403,6 @@
     <value>Non salvato: {0} è aperto con modifiche non salvate. Salvarlo o chiuderlo prima, oppure scegliere un altro nome.</value>
     <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
   </data>
-  <data name="Status_SavedWithoutLaterChanges" xml:space="preserve">
-    <value>{0} salvato senza le modifiche apportate nel frattempo. Salvare di nuovo.</value>
-    <comment>Status line after the first save of a new device as XDD when it was edited while the file was written, so that the file lacks those edits. {0} = file name.</comment>
-  </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>Impossibile aprire {0} file dell’ultima sessione.</value>
   </data>
@@ -954,9 +950,6 @@
   </data>
   <data name="Edit_Error_UnsignedHex" xml:space="preserve">
     <value>Immettere un numero intero nell’intervallo {0}: decimale senza zeri iniziali o esadecimale con 0x.</value>
-  </data>
-  <data name="Detail_ReadOnly" xml:space="preserve">
-    <value>I file XDD e XDC non possono ancora essere salvati sul posto, quindi sono mostrati in sola lettura.</value>
   </data>
   <data name="Document_Modified" xml:space="preserve">
     <value>modifiche non salvate</value>

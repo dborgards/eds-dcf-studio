@@ -156,12 +156,12 @@ public sealed class AttributeEditingTests : IDisposable
     }
 
     [Fact]
-    public async Task An_opened_XDD_offers_neither()
+    public async Task An_opened_XDD_offers_the_flags_and_no_denotation()
     {
         Harness harness = await OpenAsync("roundtrip/crlf.xdd");
         ObjectEntryViewModel entry = Select(harness, 0x2000);
 
-        entry.CanEditObjFlags.Should().BeFalse();
+        entry.CanEditObjFlags.Should().BeTrue();
         entry.DenotationField.IsVisible.Should().BeFalse();
     }
 

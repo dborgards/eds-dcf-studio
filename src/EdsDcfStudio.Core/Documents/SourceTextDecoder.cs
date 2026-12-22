@@ -13,7 +13,8 @@ namespace EdsDcfStudio.Core.Documents;
 /// <remarks>
 /// INI files (EDS, DCF): a byte-order mark selects UTF-8, UTF-16 or UTF-32; otherwise strict
 /// UTF-8, and when the bytes are not valid UTF-8, Windows-1252. XML files (XDD, XDC): a byte-order
-/// mark, else the encoding the XML declaration names, else UTF-8. The mark itself is not part of
+/// mark, else UTF-16 when the bytes begin like it, else the encoding the XML declaration names,
+/// else UTF-8. The mark itself is not part of
 /// the text. What the encoding was is returned with the text (<see cref="SourceEncoding"/>), so the
 /// file can be written back the same way. A file whose bytes do not fit the encoding its mark
 /// names is refused: replacing them would change the file with the next save.
@@ -68,8 +69,17 @@ internal static partial class SourceTextDecoder
             }
         }
 
-        Encoding declared = DeclaredEncoding(bytes);
-        return new(declared.GetString(bytes), new SourceEncoding(declared, hasByteOrderMark: false));
+        var declared = new SourceEncoding(DeclaredEncoding(bytes), hasByteOrderMark: false);
+        try
+        {
+            return new(declared.Encoding.GetString(bytes), declared);
+        }
+        catch (DecoderFallbackException ex)
+        {
+            // Replacing the bytes would change the file with the next save.
+            throw new DeviceDocumentException(
+                DeviceDocumentError.Malformed, $"The bytes are not valid {declared.Name}: {ex.Message}", ex);
+        }
     }
 
     // Where the first sequence begins that the encoding cannot hold, counted from the start of the file.
@@ -144,6 +154,17 @@ internal static partial class SourceTextDecoder
 
     private static Encoding DeclaredEncoding(byte[] bytes)
     {
+        // UTF-16 without a mark: an XML document begins with '<', and the library tells by that.
+        if (bytes is [0x3C, 0x00, ..])
+        {
+            return new UnicodeEncoding(bigEndian: false, byteOrderMark: false);
+        }
+
+        if (bytes is [0x00, 0x3C, ..])
+        {
+            return new UnicodeEncoding(bigEndian: true, byteOrderMark: false);
+        }
+
         string head = Encoding.ASCII.GetString(bytes, 0, Math.Min(bytes.Length, 200));
         if (DeclarationEncoding().Match(head) is { Success: true } match)
         {

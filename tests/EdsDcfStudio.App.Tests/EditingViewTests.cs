@@ -276,27 +276,23 @@ public sealed class EditingViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task The_device_card_and_the_device_details_have_no_editor_for_an_XDD()
+    public async Task The_device_card_of_an_XDD_has_editors_for_what_XML_keeps()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
         await viewModel.OpenFileAsync(TestFile("roundtrip/lf.xdd"));
         Dispatcher.UIThread.RunJobs();
 
-        DeviceCardFields.Should().NotContain(name => HasPencil(Field(window, name)));
-        ItemsControl cards = window.FindControl<ItemsControl>("SectionCards")!;
-        cards.GetVisualDescendants().OfType<CheckBox>().Where(c => c.IsEffectivelyVisible).Should().BeEmpty();
-        cards.GetVisualDescendants().OfType<ToggleButton>().Where(c => c.IsEffectivelyVisible).Should().BeEmpty();
+        DeviceCardFields.Where(name => HasPencil(Field(window, name))).Should().BeEquivalentTo("ProductNameField", "VendorNameField");
     }
 
     [AvaloniaFact]
-    public async Task A_read_only_document_has_no_field_in_its_cards()
+    public async Task The_cards_of_an_XDD_have_fields()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
         await viewModel.OpenFileAsync(TestFile("roundtrip/lf.xdd"));
         Dispatcher.UIThread.RunJobs();
 
-        window.FindControl<ItemsControl>("SectionCards")!.GetVisualDescendants().OfType<TextBlock>().Should().NotBeEmpty();
-        CardFields(window).Should().BeEmpty();
+        CardFields(window).Should().NotBeEmpty();
     }
 
     [AvaloniaFact]
@@ -444,30 +440,36 @@ public sealed class EditingViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task An_opened_xdd_shows_no_edit_affordance_and_says_why()
+    public async Task An_opened_xdd_can_be_edited_in_the_panel()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
         await viewModel.OpenFileAsync(TestFile("roundtrip/crlf.xdd"));
         viewModel.ActiveDocument!.GoTo(viewModel.ActiveDocument.Entries.First(e => !e.IsSubObject && e.Children.Count == 0)).Should().BeTrue();
         Dispatcher.UIThread.RunJobs();
 
-        window.FindControl<TextBlock>("ReadOnlyNote")!.IsEffectivelyVisible.Should().BeTrue();
-        window.FindControl<TextBlock>("ReadOnlyNote")!.Text.Should().Be("XDD and XDC files cannot be saved in place yet, so they are shown read-only.");
-        window.FindControl<WrapPanel>("FlagEditors")!.IsEffectivelyVisible.Should().BeFalse();
-        window.GetVisualDescendants().OfType<Button>().Where(b => b.Name == "EditButton").Should().OnlyContain(b => !b.IsEffectivelyVisible);
+        window.FindControl<WrapPanel>("FlagEditors")!.IsEffectivelyVisible.Should().BeTrue();
+        AssertSaveButton(window, enabled: false);
 
         Press(window, Key.F2);
 
-        viewModel.ActiveDocument.SelectedEntry!.NameField.IsEditing.Should().BeFalse();
-        AssertSaveButton(window, enabled: false);
+        viewModel.ActiveDocument.SelectedEntry!.IsEditing.Should().BeTrue();
     }
 
     [AvaloniaFact]
-    public async Task An_eds_shows_no_read_only_note()
+    public async Task A_change_of_an_XDC_enables_saving()
     {
-        (MainWindow window, _, _) = await OpenAndSelectAsync();
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("roundtrip/crlf.xdc"));
+        Dispatcher.UIThread.RunJobs();
+        viewModel.ActiveDocument!.GoTo(0x1017, null).Should().BeTrue();
+        ObjectFieldViewModel value = viewModel.ActiveDocument.SelectedEntry!.ValueField;
 
-        window.FindControl<TextBlock>("ReadOnlyNote")!.IsEffectivelyVisible.Should().BeFalse();
+        value.BeginEdit();
+        value.EditText = "700";
+        value.Commit().Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+
+        AssertSaveButton(window, enabled: true);
     }
 
     [AvaloniaFact]

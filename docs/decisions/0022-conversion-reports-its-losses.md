@@ -36,8 +36,7 @@ wrong with the next release of the library.
 
 - A difference is only seen where the writer of the source format says something about it. A library
   that reads more, or writes more, changes the report without a change here.
-- A converted XDD or XDC is a new document and can be edited until it is saved; then it is an opened
-  XML file and read-only like any other.
+- A converted XDD or XDC is a new document; once saved it is an opened XML file like any other.
 - The new file is stamped as a new one (creation and modification date, `CreatedBy`, `ModifiedBy`),
   keeping version and revision where the format has them; CiA 311 has no place for the revision
   and the description, which the report names.

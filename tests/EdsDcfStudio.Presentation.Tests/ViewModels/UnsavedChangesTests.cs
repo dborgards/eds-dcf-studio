@@ -338,7 +338,7 @@ public sealed class UnsavedChangesTests : IDisposable
     }
 
     [Fact]
-    public async Task A_new_document_saved_as_xdd_is_read_only_and_offers_no_undo()
+    public async Task A_new_document_saved_as_xdd_stays_editable_and_keeps_its_undo()
     {
         var harness = new Harness(saveTo: Path.Join(_files.Directory, "created.xdd"));
         harness.Main.NewCommand.Execute(null);
@@ -349,10 +349,12 @@ public sealed class UnsavedChangesTests : IDisposable
 
         await harness.Main.SaveCommand.ExecuteAsync(null);
 
-        harness.Document.IsReadOnly.Should().BeTrue();
-        harness.Document.CanUndo.Should().BeFalse();
-        harness.Main.UndoCommand.CanExecute(null).Should().BeFalse();
-        harness.Main.RedoCommand.CanExecute(null).Should().BeFalse();
+        harness.Document.HasUnsavedChanges.Should().BeFalse();
+        harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
+        harness.Main.UndoCommand.Execute(null);
+        harness.Document.IsModified.Should().BeTrue();
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+        harness.Document.HasUnsavedChanges.Should().BeFalse("the XDD written by the studio can be updated in place");
     }
 
     [Fact]

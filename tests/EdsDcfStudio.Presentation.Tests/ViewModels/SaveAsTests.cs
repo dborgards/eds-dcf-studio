@@ -143,9 +143,9 @@ public sealed class SaveAsTests : IDisposable
         harness.Main.SaveAsCommand.CanExecute(null).Should().BeFalse("there is no document");
 
         await harness.Main.OpenFileAsync(Harness.TestFile("roundtrip/lf.xdd"));
-        harness.Main.SaveAsCommand.CanExecute(null).Should().BeFalse("XDD is read-only");
+        harness.Main.SaveAsCommand.CanExecute(null).Should().BeTrue();
         await harness.Main.OpenFileAsync(Harness.TestFile("roundtrip/crlf.xdc"));
-        harness.Main.SaveAsCommand.CanExecute(null).Should().BeFalse("XDC is read-only");
+        harness.Main.SaveAsCommand.CanExecute(null).Should().BeTrue();
 
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
         harness.Main.SaveAsCommand.CanExecute(null).Should().BeTrue();
@@ -478,7 +478,6 @@ public sealed class SaveAsTests : IDisposable
         await saving;
 
         DocumentViewModel document = harness.Document;
-        document.IsReadOnly.Should().BeFalse();
         document.HasUnsavedChanges.Should().BeTrue();
         document.IsModified.Should().BeTrue();
         harness.Main.CanSave.Should().BeTrue();
@@ -490,7 +489,7 @@ public sealed class SaveAsTests : IDisposable
 
         (await File.ReadAllTextAsync(Target(fileName), TestContext.Current.CancellationToken)).Should().Contain("Renamed meanwhile");
         document.HasUnsavedChanges.Should().BeFalse();
-        document.IsReadOnly.Should().Be(fileName.EndsWith(".xdd", StringComparison.Ordinal));
+        document.History.IsEditable.Should().BeTrue();
     }
 
     [Fact]
@@ -506,8 +505,8 @@ public sealed class SaveAsTests : IDisposable
 
         field.IsEditing.Should().BeTrue();
         field.EditText.Should().Be("still typing");
-        harness.Document.IsReadOnly.Should().BeFalse();
-        harness.Main.StatusText.Should().Be("Saved device.xdd without what was changed meanwhile. Save again.");
+        harness.Document.History.IsEditable.Should().BeTrue();
+        harness.Main.StatusText.Should().Be("Saved device.xdd");
     }
 
     [Fact]
@@ -520,7 +519,7 @@ public sealed class SaveAsTests : IDisposable
         await saving;
 
         harness.Document.IsNew.Should().BeTrue();
-        harness.Document.IsReadOnly.Should().BeFalse();
+        harness.Document.History.IsEditable.Should().BeTrue();
         harness.Main.CanSave.Should().BeTrue();
         harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
         Rename(harness, "And again");

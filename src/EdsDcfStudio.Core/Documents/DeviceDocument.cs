@@ -82,6 +82,12 @@ public sealed class DeviceDocument
     /// <summary>The format the file was read as, or will be written as by default.</summary>
     public DeviceDescriptionFormat Format { get; }
 
+    /// <summary>
+    /// For an XDD or XDC made by saving a new document: what the model says that the file has no
+    /// place for. A save does not take that for a change it failed to write.
+    /// </summary>
+    internal IReadOnlySet<string> NotCarried { get; set; } = new HashSet<string>(StringComparer.Ordinal);
+
     /// <summary>The model when the document is an EDS or XDD; otherwise <see langword="null"/>.</summary>
     public ElectronicDataSheet? DataSheet { get; private init; }
 
