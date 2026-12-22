@@ -1,6 +1,13 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+  <!-- Zoom _________________________________________________________________________________ -->
+  <!-- A popup (drop-down, flyout, context menu, tooltip) lies outside the zoomed content. It takes
+       the scale of the control it opens from. -->
+  <Style Selector="Popup">
+    <Setter Property="InheritsTransform" Value="True" />
+  </Style>
+
   <!-- Typography ___________________________________________________________________________ -->
   <Style Selector="TextBlock.display">
     <Setter Property="FontSize" Value="30" />
@@ -147,6 +154,19 @@
   <Style Selector="Button.command.quiet">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- The zoom in the status line: a figure that can be clicked, no taller than the line. -->
+  <Style Selector="Button.zoom">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="4,0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontFamily" Value="{StaticResource StudioMonoFont}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
   <!-- The two large choices of the welcome page. -->

@@ -1,7 +1,9 @@
 using Avalonia.Controls;
 using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
+using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.App.Services;
 
@@ -22,6 +24,7 @@ internal sealed class ConfirmationService(Func<TopLevel?> owner, ILocalizer loca
             Message = localizer.Format("Confirm_CloseUnsaved_Text", fileName),
             ConfirmText = localizer["Confirm_CloseUnsaved_Action"],
             CancelText = localizer["Common_Cancel"],
+            ZoomPercent = (window.DataContext as MainWindowViewModel)?.Settings.ZoomPercent ?? ZoomLevels.Default,
         };
 
         return await dialog.ShowDialog<bool>(window);

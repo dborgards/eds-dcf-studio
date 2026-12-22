@@ -194,4 +194,31 @@ public sealed class JsonSettingsStoreTests : IDisposable
         loaded.Should().NotBe(settings with { ProblemsCollapsed = false });
         new AppSettings().ProblemsCollapsed.Should().BeFalse("the panel is open until it is folded");
     }
+
+    [Fact]
+    public void The_zoom_is_saved_and_loaded_again_and_older_settings_show_the_actual_size()
+    {
+        new JsonSettingsStore(FilePath).Save(new AppSettings { ZoomPercent = 150 });
+
+        AppSettings loaded = new JsonSettingsStore(FilePath).Load();
+
+        loaded.ZoomPercent.Should().Be(150);
+        loaded.Should().NotBe(loaded with { ZoomPercent = 100 });
+
+        File.WriteAllText(FilePath, "{}");
+        new JsonSettingsStore(FilePath).Load().ZoomPercent.Should().Be(100);
+    }
+
+    [Theory]
+    [InlineData(int.MinValue, 50)]
+    [InlineData(0, 50)]
+    [InlineData(54, 50)]
+    [InlineData(55, 60)]
+    [InlineData(100, 100)]
+    [InlineData(104, 100)]
+    [InlineData(105, 110)]
+    [InlineData(199, 200)]
+    [InlineData(int.MaxValue, 200)]
+    public void A_zoom_is_brought_to_the_nearest_level(int percent, int level)
+        => ZoomLevels.Normalize(percent).Should().Be(level);
 }

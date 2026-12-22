@@ -60,9 +60,31 @@ public sealed class MainMenuTests : IDisposable
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("New…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Convert…", "Export report…", "Export folder report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("Documents", "Folder validation", "-", "Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Theme", "Language");
+            .Should().Equal("Documents", "Folder validation", "-", "Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Next Issue", "Previous Issue", "-", "Validate", "Validate folder…");
+    }
+
+    [AvaloniaFact]
+    public void The_zoom_entries_run_the_zoom_commands_and_follow_the_range()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        NativeMenuItem view = Top(Build(viewModel, localizer), "View");
+        NativeMenuItem larger = Item(view, "Zoom in");
+        NativeMenuItem smaller = Item(view, "Zoom out");
+        NativeMenuItem actual = Item(view, "Actual size");
+
+        larger.Command.Should().BeSameAs(viewModel.Settings.ZoomInCommand);
+        smaller.Command.Should().BeSameAs(viewModel.Settings.ZoomOutCommand);
+        actual.Command.Should().BeSameAs(viewModel.Settings.ResetZoomCommand);
+        larger.Gesture.Should().Be(new KeyGesture(Key.OemPlus, KeyModifiers.Meta));
+        smaller.Gesture.Should().Be(new KeyGesture(Key.OemMinus, KeyModifiers.Meta));
+        actual.Gesture.Should().Be(new KeyGesture(Key.D0, KeyModifiers.Meta));
+
+        viewModel.Settings.ZoomPercent = 200;
+
+        larger.Command!.CanExecute(null).Should().BeFalse();
+        smaller.Command!.CanExecute(null).Should().BeTrue();
     }
 
     [AvaloniaFact]
@@ -369,15 +391,16 @@ public sealed class MainMenuTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         KeyGesture[] gestures = [.. window.KeyBindings.Select(b => b.Gesture)];
-        gestures.Should().HaveCount(15);
+        gestures.Should().HaveCount(22);
         gestures.Should().Contain(new KeyGesture(Key.F8)).And.Contain(new KeyGesture(Key.F8, KeyModifiers.Shift));
-        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.S, Key.W, Key.Z, Key.Y, Key.Z, Key.F2, Key.K, Key.F, Key.D1, Key.D2, Key.F8, Key.F8]);
+        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.S, Key.W, Key.Z, Key.Y, Key.Z, Key.F2, Key.K, Key.F, Key.D1, Key.D2, Key.F8, Key.F8,
+            Key.OemPlus, Key.OemPlus, Key.Add, Key.OemMinus, Key.Subtract, Key.D0, Key.NumPad0]);
 
         window.MenuOwnsShortcuts = true;
         window.KeyBindings.Should().BeEmpty("the menu's key equivalents carry every one of them, F8 included");
 
         window.MenuOwnsShortcuts = false;
-        window.KeyBindings.Should().HaveCount(15);
+        window.KeyBindings.Should().HaveCount(22);
     }
 
     [AvaloniaFact]

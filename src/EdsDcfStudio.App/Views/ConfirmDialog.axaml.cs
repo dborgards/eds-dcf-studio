@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 
 namespace EdsDcfStudio.App.Views;
 
@@ -9,7 +10,24 @@ namespace EdsDcfStudio.App.Views;
 /// </summary>
 public sealed partial class ConfirmDialog : Window
 {
-    public ConfirmDialog() => InitializeComponent();
+    private readonly double _width;
+
+    public ConfirmDialog()
+    {
+        InitializeComponent();
+        _width = Width;
+    }
+
+    /// <summary>The size of the dialog's content and width in percent, as the main window's interface has it.</summary>
+    public int ZoomPercent
+    {
+        set
+        {
+            double scale = value / 100.0;
+            ZoomRoot.LayoutTransform = new ScaleTransform(scale, scale);
+            Width = _width * scale;
+        }
+    }
 
     public string? Message
     {

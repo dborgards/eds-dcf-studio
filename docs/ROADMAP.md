@@ -356,6 +356,10 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [ ] Linux: AppImage and Flatpak. Provenance is already covered: every released archive has a
       build attestation (`gh attestation verify`), so no separate signature is planned
 - [ ] Update notification (opt-in; the only network access, and off by default)
+- [x] Zoom of the whole interface from 50 to 200 %, by keys, menu, command palette and the status
+      line ([ADR 0023](decisions/0023-zoom-of-the-whole-interface.md))
+- [ ] Under a large zoom in a small window (from about 150 %) the inspector folds away instead of
+      the interface scrolling
 - [ ] Accessibility pass: screen readers, full keyboard operation, contrast in both themes
 - [ ] Translations reviewed by native speakers; Traditional Chinese if there is a reviewer
 - [ ] User documentation site
