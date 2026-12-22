@@ -408,6 +408,15 @@
   <data name="PDO004_Action" xml:space="preserve">
     <value>Quite entradas o repártalas en más PDO. Consulte en la documentación del dispositivo los mapeos que admite.</value>
   </data>
+  <data name="PDO005_Title" xml:space="preserve">
+    <value>Un PDO mapea el mismo objeto más de una vez</value>
+  </data>
+  <data name="PDO005_Explanation" xml:space="preserve">
+    <value>Dos o más entradas de un PDO remiten al mismo objeto y subíndice, así que cada trama lleva el valor más de una vez. CiA 301 no lo prohíbe, pero suele ser un error.</value>
+  </data>
+  <data name="PDO005_Action" xml:space="preserve">
+    <value>Quite la entrada sobrante o mapee el objeto que debía ir ahí. Si la repetición es intencionada, puede dejarla como está.</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>Falta una sección obligatoria</value>
   </data>

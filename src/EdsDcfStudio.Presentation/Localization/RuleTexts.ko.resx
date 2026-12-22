@@ -408,6 +408,15 @@
   <data name="PDO004_Action" xml:space="preserve">
     <value>항목을 삭제하거나 여러 PDO에 나누세요. 장치가 지원하는 매핑은 장치 문서에서 확인하세요.</value>
   </data>
+  <data name="PDO005_Title" xml:space="preserve">
+    <value>PDO가 같은 오브젝트를 두 번 이상 매핑합니다</value>
+  </data>
+  <data name="PDO005_Explanation" xml:space="preserve">
+    <value>한 PDO의 둘 이상의 항목이 같은 오브젝트와 서브인덱스를 가리켜서, 각 프레임이 그 값을 여러 번 전송합니다. CiA 301은 이를 금지하지 않지만 대개는 실수입니다.</value>
+  </data>
+  <data name="PDO005_Action" xml:space="preserve">
+    <value>남는 항목을 제거하거나 원래 그 자리에 두려던 오브젝트를 매핑하세요. 의도한 반복이라면 그대로 두어도 됩니다.</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>필수 섹션이 없습니다</value>
   </data>

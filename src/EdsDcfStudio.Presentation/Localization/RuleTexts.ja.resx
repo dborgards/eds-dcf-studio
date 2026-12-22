@@ -408,6 +408,15 @@
   <data name="PDO004_Action" xml:space="preserve">
     <value>エントリを削除するか、複数の PDO に分けてください。デバイスが対応するマッピングはドキュメントで確認してください。</value>
   </data>
+  <data name="PDO005_Title" xml:space="preserve">
+    <value>PDO が同じオブジェクトを複数回マッピングしています</value>
+  </data>
+  <data name="PDO005_Explanation" xml:space="preserve">
+    <value>1 つの PDO の複数のエントリが同じオブジェクトとサブインデックスを指しているため、各フレームがその値を複数回運びます。CiA 301 はこれを禁止していませんが、多くの場合は誤りです。</value>
+  </data>
+  <data name="PDO005_Action" xml:space="preserve">
+    <value>余分なエントリを削除するか、本来そこに置くはずだったオブジェクトをマッピングしてください。意図した繰り返しであれば、そのままで構いません。</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>必須のセクションがありません</value>
   </data>

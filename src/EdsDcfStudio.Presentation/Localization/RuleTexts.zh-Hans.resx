@@ -408,6 +408,15 @@
   <data name="PDO004_Action" xml:space="preserve">
     <value>删除部分条目，或将它们分配到更多 PDO。设备支持的映射请查阅设备文档。</value>
   </data>
+  <data name="PDO005_Title" xml:space="preserve">
+    <value>PDO 多次映射同一个对象</value>
+  </data>
+  <data name="PDO005_Explanation" xml:space="preserve">
+    <value>一个 PDO 中有两个或更多条目指向同一个对象和子索引，因此每一帧都会多次传输该值。CiA 301 并不禁止这样做，但这通常是个错误。</value>
+  </data>
+  <data name="PDO005_Action" xml:space="preserve">
+    <value>请删除多余的条目，或映射原本应放在那里的对象。如果是有意重复，可以保持不变。</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>缺少必需的节</value>
   </data>

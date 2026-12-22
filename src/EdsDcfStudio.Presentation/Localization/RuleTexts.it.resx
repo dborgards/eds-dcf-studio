@@ -408,6 +408,15 @@
   <data name="PDO004_Action" xml:space="preserve">
     <value>Rimuovi delle voci o distribuiscile su più PDO. Cerca nella documentazione del dispositivo le mappature supportate.</value>
   </data>
+  <data name="PDO005_Title" xml:space="preserve">
+    <value>Un PDO mappa lo stesso oggetto più di una volta</value>
+  </data>
+  <data name="PDO005_Explanation" xml:space="preserve">
+    <value>Due o più voci di un PDO rimandano allo stesso oggetto e sottoindice, quindi ogni frame porta il valore più di una volta. CiA 301 non lo vieta, ma di solito è un errore.</value>
+  </data>
+  <data name="PDO005_Action" xml:space="preserve">
+    <value>Rimuovi la voce in più oppure mappa l'oggetto che era inteso lì. Se la ripetizione è voluta, puoi lasciarla così.</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>Manca una sezione obbligatoria</value>
   </data>

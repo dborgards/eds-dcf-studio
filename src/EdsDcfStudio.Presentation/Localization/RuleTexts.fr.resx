@@ -408,6 +408,15 @@
   <data name="PDO004_Action" xml:space="preserve">
     <value>Retirez des entrées ou répartissez-les sur plusieurs PDO. Consultez la documentation de l’appareil pour les mappages qu’il prend en charge.</value>
   </data>
+  <data name="PDO005_Title" xml:space="preserve">
+    <value>Un PDO mappe le même objet plus d’une fois</value>
+  </data>
+  <data name="PDO005_Explanation" xml:space="preserve">
+    <value>Deux entrées ou plus d’un PDO renvoient au même objet et au même sous-index ; chaque trame transporte donc la valeur plusieurs fois. CiA 301 ne l’interdit pas, mais c’est le plus souvent une erreur.</value>
+  </data>
+  <data name="PDO005_Action" xml:space="preserve">
+    <value>Supprimez l’entrée en trop ou mappez l’objet qui était voulu à cet endroit. Si la répétition est voulue, vous pouvez la laisser telle quelle.</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>Une section requise manque</value>
   </data>
