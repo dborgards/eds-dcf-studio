@@ -26,20 +26,25 @@ public static class PdoParameters
     private const ushort MappingOffset = 0x200;
 
     /// <summary>
-    /// Gives the device the PDOs from 1 to <paramref name="count"/> of one direction. A PDO of which
-    /// it has one of the two parameters stays as it is, and so do the PDOs above the count.
+    /// Raises the number of PDOs of one direction: gives the device those behind the first
+    /// <paramref name="existing"/>. The ones it states to have are not completed, whichever
+    /// parameters of them the file has, and a PDO with one of the two parameters stays as it is.
     /// </summary>
     /// <param name="document">The document.</param>
     /// <param name="direction">Whether the device receives or sends them.</param>
+    /// <param name="existing">How many PDOs the device states to have.</param>
     /// <param name="count">How many PDOs there are afterwards, up to <see cref="MaxPerDirection"/>.</param>
-    public static void Ensure(DeviceDocument document, PdoDirection direction, int count)
+    public static void Raise(DeviceDocument document, PdoDirection direction, int existing, int count)
     {
         ArgumentNullException.ThrowIfNull(document);
-        ArgumentOutOfRangeException.ThrowIfNegative(count);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(count, MaxPerDirection);
+        ArgumentOutOfRangeException.ThrowIfNegative(existing);
+        if (count > existing)
+        {
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(count, MaxPerDirection);
+        }
 
         int first = direction == PdoDirection.Receive ? 0x1400 : 0x1800;
-        for (int number = 1; number <= count; number++)
+        for (int number = existing + 1; number <= count; number++)
         {
             var communicationIndex = (ushort)(first + number - 1);
             var mappingIndex = (ushort)(communicationIndex + MappingOffset);

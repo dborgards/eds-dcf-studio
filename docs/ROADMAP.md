@@ -18,7 +18,7 @@ after updating raises the major version.
 | [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **in progress**: 1.1 and 1.2 built but for the open points listed there; 1.3 next |
 | [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **in progress**: the comparison, its filter, its report, taking differences over and the git difftool are built; to be released |
 | [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **in progress**: the view, the checks, mapping by drag and the table export are built; to be released |
-| [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | **in progress**: the guided setup is built |
+| [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | **in progress**: the guided setup and "new from an existing device" are built |
 | [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | Store package built |
 
 What is deliberately *not* on this list is in
@@ -321,8 +321,10 @@ guided path — it needs the editor of M3 to be worth more than a skeleton.
       valid file at every step ([ADR 0026](decisions/0026-guided-setup-on-one-page.md)). *Open:* the
       boot-up capabilities, `Granularity` and `LSS_Supported` are set in the device details
       afterwards
-- [ ] New from an existing device description: take a device as the starting point for its
-      successor, or derive a DCF from an EDS (with M3's conversion)
+- [x] New from an existing device description: take an EDS as the starting point for its successor
+      ("New from this device…", or a file chosen on the New page), or derive a DCF from an EDS (built
+      with M3). *Open:* an XDD has to be converted to an EDS first; `;` comment lines of the EDS are
+      not carried over
 - [ ] Profile awareness while editing: which objects the profile requires, which are optional,
       which are missing
 - [ ] Reusable object groups: save a selection as a snippet, insert it into another device

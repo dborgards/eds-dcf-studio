@@ -59,6 +59,7 @@ internal sealed class MainMenu
         [
             Submenu("Menu_File",
                 Entry("Action_New", viewModel.NewCommand, new KeyGesture(Key.N, _command)),
+                Entry("Action_NewFromDevice", viewModel.NewFromDeviceCommand),
                 Entry("Action_Open", viewModel.OpenCommand, new KeyGesture(Key.O, _command)),
                 Titled(_openRecent, "Menu_OpenRecent"),
                 new NativeMenuItemSeparator(),

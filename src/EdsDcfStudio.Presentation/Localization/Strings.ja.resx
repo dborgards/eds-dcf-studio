@@ -347,6 +347,21 @@
   <data name="New_PdoCountInvalid" xml:space="preserve">
     <value>{0} から {1} までの整数を入力してください。</value>
   </data>
+  <data name="Action_NewFromDevice" xml:space="preserve">
+    <value>このデバイスから新規作成…</value>
+  </data>
+  <data name="New_ChooseSource" xml:space="preserve">
+    <value>既存の EDS から…</value>
+  </data>
+  <data name="New_SourceHint" xml:space="preserve">
+    <value>以下の情報は {0} のものです。新しいデバイスで異なる項目を変更してください。EDS 自体は変更されません。</value>
+  </data>
+  <data name="New_SourceNotEds" xml:space="preserve">
+    <value>{0} は EDS ではありません。新しいデバイスは EDS から作成します。XDD は開いた後に EDS に変換できます。</value>
+  </data>
+  <data name="New_SourceBeingEdited" xml:space="preserve">
+    <value>{0} は開かれており、適用できない入力があります。先にその文書で修正するか取り消してください。</value>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>作成</value>
   </data>

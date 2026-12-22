@@ -2,23 +2,48 @@ using System.Reflection;
 using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Validation;
 
 namespace EdsDcfStudio.Core.Templates;
 
 /// <summary>
-/// A device description to start a new device from. Each template is a complete, valid EDS that
-/// ships inside the application.
+/// A device description to start a new device from: a complete, valid EDS that ships inside the
+/// application, or an existing EDS of the user's (<see cref="FromDataSheet"/>).
 /// </summary>
-/// <param name="Id">Stable identifier; also the name of the embedded <c>&lt;id&gt;.eds</c> file.</param>
+/// <param name="Id">Stable identifier; also the name of the embedded <c>&lt;id&gt;.eds</c> file. Empty for an EDS of the user's.</param>
 /// <param name="DeviceProfile">
 /// The number of the CiA device profile the template follows (401, 402, 404, 406, 408), or
 /// <see langword="null"/> for a device that implements the CiA 301 communication profile only.
 /// </param>
 public sealed record DeviceTemplate(string Id, int? DeviceProfile)
 {
+    // The text of an EDS of the user's; a template of the application is read when it is needed.
+    private string? Text { get; init; }
+
+    /// <summary>
+    /// Takes an existing device as the starting point of a new one. The template is a copy: later
+    /// changes of the document are not in it.
+    /// </summary>
+    /// <param name="source">An EDS.</param>
+    /// <param name="text">The text of the EDS as it is now (<see cref="IDeviceDocumentService.GetPendingText"/>).</param>
+    /// <exception cref="ArgumentException">The document is not an EDS.</exception>
+    public static DeviceTemplate FromDataSheet(DeviceDocument source, string text)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(text);
+        return source.Format == DeviceDescriptionFormat.Eds
+            ? new DeviceTemplate(string.Empty, DeviceProfiles.GetDeviceProfile(source)) { Text = text }
+            : throw new ArgumentException("A new device is made from an EDS.", nameof(source));
+    }
+
     /// <summary>The template's EDS text.</summary>
     public string ReadContent()
     {
+        if (Text is not null)
+        {
+            return Text;
+        }
+
         Assembly assembly = typeof(DeviceTemplate).Assembly;
         string resourceName = $"{typeof(DeviceTemplate).Namespace}.{Id}.eds";
 

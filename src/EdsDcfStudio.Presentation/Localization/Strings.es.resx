@@ -347,6 +347,21 @@
   <data name="New_PdoCountInvalid" xml:space="preserve">
     <value>Introducir un número entero de {0} a {1}.</value>
   </data>
+  <data name="Action_NewFromDevice" xml:space="preserve">
+    <value>Nuevo a partir de este dispositivo…</value>
+  </data>
+  <data name="New_ChooseSource" xml:space="preserve">
+    <value>A partir de un EDS existente…</value>
+  </data>
+  <data name="New_SourceHint" xml:space="preserve">
+    <value>Los datos de abajo proceden de {0}. Cambiar lo que difiera en el nuevo dispositivo; el EDS no se modifica.</value>
+  </data>
+  <data name="New_SourceNotEds" xml:space="preserve">
+    <value>{0} no es un EDS. Un dispositivo nuevo parte de un EDS; un XDD se puede convertir en EDS después de abrirlo.</value>
+  </data>
+  <data name="New_SourceBeingEdited" xml:space="preserve">
+    <value>{0} está abierto con una entrada que no se puede aplicar. Corregirla o cancelarla allí primero.</value>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>Crear</value>
   </data>
