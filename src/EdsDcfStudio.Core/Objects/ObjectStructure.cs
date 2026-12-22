@@ -404,8 +404,8 @@ public static class ObjectStructure
         CanOpenObject expanded = ObjectCopy.To(original, index);
         foreach ((byte subIndex, CanOpenSubObject sub) in original.SubObjects)
         {
-            bool takesLow = subIndex != 0 && string.IsNullOrEmpty(sub.LowLimit) && !string.IsNullOrEmpty(original.LowLimit);
-            bool takesHigh = subIndex != 0 && string.IsNullOrEmpty(sub.HighLimit) && !string.IsNullOrEmpty(original.HighLimit);
+            bool takesLow = subIndex is not (0 or 0xFF) && string.IsNullOrEmpty(sub.LowLimit) && !string.IsNullOrEmpty(original.LowLimit);
+            bool takesHigh = subIndex is not (0 or 0xFF) && string.IsNullOrEmpty(sub.HighLimit) && !string.IsNullOrEmpty(original.HighLimit);
             if (takesLow || takesHigh)
             {
                 CanOpenSubObject limited = expanded.SubObjects[subIndex];

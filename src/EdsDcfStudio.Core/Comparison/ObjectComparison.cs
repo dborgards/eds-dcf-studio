@@ -66,7 +66,7 @@ internal sealed class ObjectComparison
                     continue;
                 }
 
-                List<AttributeDifference> differences = [.. CompareSubObject(first, second)];
+                List<AttributeDifference> differences = [.. CompareSubObject(first, Limits(before, subIndex, first), second, Limits(after, subIndex, second))];
                 if (differences.Count > 0)
                 {
                     yield return new ComparisonEntry(DifferenceKind.Changed, index, subIndex, second.ParameterName, DifferenceCategory.Structure, differences);
@@ -94,8 +94,8 @@ internal sealed class ObjectComparison
             stored ? Structure("DataType", ObjectDescriptions.DataType(before.DataType), ObjectDescriptions.DataType(after.DataType)) : null,
             stored ? Structure("AccessType", ObjectDescriptions.Access(before.AccessType), ObjectDescriptions.Access(after.AccessType)) : null,
             stored ? Value("DefaultValue", before.DefaultValue, before.DataType, after.DefaultValue, after.DataType) : null,
-            Value("LowLimit", before.LowLimit, before.DataType, after.LowLimit, after.DataType),
-            Value("HighLimit", before.HighLimit, before.DataType, after.HighLimit, after.DataType),
+            stored ? Value("LowLimit", before.LowLimit, before.DataType, after.LowLimit, after.DataType) : null,
+            stored ? Value("HighLimit", before.HighLimit, before.DataType, after.HighLimit, after.DataType) : null,
             stored ? Mapping(before.PdoMapping, before.PdoMappingMode, after.PdoMapping, after.PdoMappingMode) : null,
             Configured(before.ParameterValue, before.DefaultValue, before.DataType, after.ParameterValue, after.DefaultValue, after.DataType),
             Structure(ObjectDescriptions.ObjFlagsKeyword, Flags(before.ObjFlags), Flags(after.ObjFlags)),
@@ -111,7 +111,18 @@ internal sealed class ObjectComparison
         ]);
     }
 
-    private IEnumerable<AttributeDifference> CompareSubObject(CanOpenSubObject before, CanOpenSubObject after)
+    // The limits of an element: its own, or those its array states for all elements when it is stored with
+    // CompactSubObj. Written out, each element states them itself.
+    private static (string? Low, string? High) Limits(CanOpenObject owner, byte subIndex, CanOpenSubObject element)
+    {
+        bool shared = owner.CompactSubObj is > 0 && subIndex is not (0 or 0xFF);
+        return (
+            shared && string.IsNullOrEmpty(element.LowLimit) ? owner.LowLimit : element.LowLimit,
+            shared && string.IsNullOrEmpty(element.HighLimit) ? owner.HighLimit : element.HighLimit);
+    }
+
+    private IEnumerable<AttributeDifference> CompareSubObject(
+        CanOpenSubObject before, (string? Low, string? High) limitsBefore, CanOpenSubObject after, (string? Low, string? High) limitsAfter)
         => Differences(
         [
             Text("ParameterName", before.ParameterName, after.ParameterName),
@@ -119,8 +130,8 @@ internal sealed class ObjectComparison
             Structure("DataType", ObjectDescriptions.DataType(before.DataType), ObjectDescriptions.DataType(after.DataType)),
             Structure("AccessType", ObjectDescriptions.Access(before.AccessType), ObjectDescriptions.Access(after.AccessType)),
             Value("DefaultValue", before.DefaultValue, before.DataType, after.DefaultValue, after.DataType),
-            Value("LowLimit", before.LowLimit, before.DataType, after.LowLimit, after.DataType),
-            Value("HighLimit", before.HighLimit, before.DataType, after.HighLimit, after.DataType),
+            Value("LowLimit", limitsBefore.Low, before.DataType, limitsAfter.Low, after.DataType),
+            Value("HighLimit", limitsBefore.High, before.DataType, limitsAfter.High, after.DataType),
             Mapping(before.PdoMapping, before.PdoMappingMode, after.PdoMapping, after.PdoMappingMode),
             Configured(before.ParameterValue, before.DefaultValue, before.DataType, after.ParameterValue, after.DefaultValue, after.DataType),
             Structure(ObjectDescriptions.ObjFlagsKeyword, Flags(before.ObjFlags), Flags(after.ObjFlags)),

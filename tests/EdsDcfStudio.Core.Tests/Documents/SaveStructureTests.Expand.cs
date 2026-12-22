@@ -1,5 +1,6 @@
 using EdsDcfNet;
 using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
 
@@ -113,6 +114,23 @@ public sealed partial class SaveStructureTests
         read.LowLimit.Should().BeNullOrEmpty();
         read.SubObjects[0].LowLimit.Should().BeNullOrEmpty("sub-index 0 is not a member");
         read.SubObjects.Where(s => s.Key != 0).Should().OnlyContain(s => s.Value.LowLimit == "1" && s.Value.HighLimit == "0xFF");
+    }
+
+    [Theory]
+    [InlineData("compact.eds", false)]
+    [InlineData("compact.dcf", true)]
+    public async Task A_comparison_finds_no_difference_between_the_compact_form_and_the_expanded_one(string name, bool isConfiguration)
+    {
+        string text = await TextWithTwoCompact(isConfiguration, more: "LowLimit=1\nHighLimit=0xFF\n");
+        (DeviceDocument compact, _) = await OpenText("kept-" + name, text);
+        (DeviceDocument opened, _) = await OpenText(name, text);
+
+        ObjectStructure.ExpandCompactObject(opened, 0x2100).Apply();
+        DocumentComparison.Compare(compact, opened).Where(e => e.Index == 0x2100).Should().BeEmpty("the model says the same");
+
+        await SaveAndReadBack(opened, name);
+        DeviceDocument reopened = await _service.OpenAsync(opened.FilePath!, TestContext.Current.CancellationToken);
+        DocumentComparison.Compare(compact, reopened).Where(e => e.Index == 0x2100).Should().BeEmpty("and so does the file");
     }
 
     [Theory]
