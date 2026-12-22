@@ -110,6 +110,8 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     private bool _bitRatesChosen;
     private bool _rxPdosTyped;
     private bool _txPdosTyped;
+    private bool _vendorNameTyped;
+    private bool _vendorNumberTyped;
 
     // What the existing device in front filled into the text boxes.
     private DeviceInfo? _filledFrom;
@@ -278,7 +280,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     public void Reset()
     {
         _refused = false;
-        _bitRatesChosen = _rxPdosTyped = _txPdosTyped = false;
+        _bitRatesChosen = _rxPdosTyped = _txPdosTyped = _vendorNameTyped = _vendorNumberTyped = false;
         SelectedTemplate = Templates[0];
         RemoveSource();
         SetSourceError(null);
@@ -369,12 +371,15 @@ public sealed partial class NewDeviceViewModel : ObservableObject
 
     partial void OnVendorNameChanged(string value)
     {
+        // A name the list suggests for a typed number counts as typed, so that both stay together.
+        _vendorNameTyped |= !_filling;
         ShowErrors();
         ShowVendorHolder();
     }
 
     partial void OnVendorNumberTextChanged(string value)
     {
+        _vendorNumberTyped |= !_filling;
         SuggestVendorName();
         ShowErrors();
         ShowVendorHolder();
@@ -440,9 +445,15 @@ public sealed partial class NewDeviceViewModel : ObservableObject
 
         _filledFrom = identity;
 
-        // The name first: the number would suggest one from the list for an empty field.
-        VendorName = Follow(VendorName, before?.VendorName, identity?.VendorName ?? VendorName);
-        VendorNumberText = Follow(VendorNumberText, NumberText(before?.VendorNumber), NumberText(identity?.VendorNumber) ?? VendorNumberText);
+        // Vendor name and number are kept from one device to the next, so a filled field does not
+        // mean that the user typed it for this one. The name first: the number would suggest one
+        // from the list for an empty field.
+        if (identity is not null)
+        {
+            VendorName = Follow(_vendorNameTyped ? VendorName : string.Empty, before?.VendorName, identity.VendorName);
+            VendorNumberText = Follow(_vendorNumberTyped ? VendorNumberText : string.Empty, NumberText(before?.VendorNumber), NumberText(identity.VendorNumber));
+        }
+
         ProductName = Follow(ProductName, before?.ProductName, identity?.ProductName);
         OrderCode = Follow(OrderCode, before?.OrderCode, identity?.OrderCode);
         ProductNumberText = Follow(ProductNumberText, NumberText(before?.ProductNumber), NumberText(identity?.ProductNumber));

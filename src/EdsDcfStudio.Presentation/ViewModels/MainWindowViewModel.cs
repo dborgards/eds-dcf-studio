@@ -513,8 +513,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         PendingText pending = _documents.GetPendingText(source);
         if (pending.Text is not { } text)
         {
-            string reason = pending.Reason ?? string.Empty;
-            NewDevice.RefuseSource(l => l.Format("Status_Error_Malformed", fileName, reason));
+            string key = $"Status_Error_{pending.Error ?? DeviceDocumentError.Unwritable}", reason = pending.Reason ?? string.Empty;
+            NewDevice.RefuseSource(l => l.Format(key, fileName, reason));
             return;
         }
 

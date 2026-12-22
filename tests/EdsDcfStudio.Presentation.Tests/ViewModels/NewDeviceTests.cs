@@ -309,6 +309,50 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_vendor_kept_from_the_last_device_gives_way_to_that_of_the_file()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        DeviceInfo source = harness.Document.Document.DeviceInfo;
+        NewDeviceViewModel page = harness.Main.NewDevice;
+        harness.Main.NewCommand.Execute(null);
+        (page.VendorName, page.VendorNumberText) = ("Last Vendor", "0x12345678");
+
+        harness.Main.NewFromDeviceCommand.Execute(null);
+        harness.Main.IsCreating = false;
+        harness.Main.NewFromDeviceCommand.Execute(null);
+
+        (page.VendorName, page.VendorNumberText).Should().Be((source.VendorName, $"0x{source.VendorNumber:X8}"));
+    }
+
+    [Fact]
+    public async Task A_vendor_typed_for_this_device_stays_when_a_file_is_chosen()
+    {
+        var harness = new Harness(pickedFile: Harness.TestFile("sample-device.eds"));
+        harness.Main.NewCommand.Execute(null);
+        NewDeviceViewModel page = harness.Main.NewDevice;
+        (page.VendorName, page.VendorNumberText) = ("Typed Vendor", "0x12345678");
+
+        await page.ChooseSourceCommand.ExecuteAsync(null);
+
+        (page.VendorName, page.VendorNumberText).Should().Be(("Typed Vendor", "0x12345678"));
+        page.HasSourceHint.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task An_EDS_that_cannot_be_written_is_refused_with_that_reason()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        harness.Document.Document.DataSheet!.ObjectDictionary.Objects[0x1017].ParameterName = "a\u0001b";
+
+        harness.Main.NewFromDeviceCommand.Execute(null);
+
+        harness.Main.NewDevice.SourceError.Should().StartWith("sample-device.eds could not be saved:").And.Contain("U+0001");
+        harness.Main.NewDevice.Templates.Should().HaveCount(6);
+    }
+
+    [Fact]
     public async Task A_file_can_be_chosen_as_the_starting_point_on_the_page()
     {
         var harness = new Harness(pickedFile: Harness.TestFile("sample-node.dcf"));
