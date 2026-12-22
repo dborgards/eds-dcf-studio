@@ -380,11 +380,29 @@
   <data name="Template_cia401_Text" xml:space="preserve">
     <value>TPDO 付きデジタル入力</value>
   </data>
+  <data name="Template_cia401-analogue_Title" xml:space="preserve">
+    <value>I/O モジュール（アナログ）</value>
+  </data>
+  <data name="Template_cia401-analogue_Text" xml:space="preserve">
+    <value>デジタルおよびアナログ入出力、RPDO と TPDO を各 2 つ</value>
+  </data>
   <data name="Template_cia402_Title" xml:space="preserve">
     <value>ドライブ</value>
   </data>
   <data name="Template_cia402_Text" xml:space="preserve">
     <value>プロファイル位置モード、RPDO と TPDO を各 1 つ</value>
+  </data>
+  <data name="Template_cia402-velocity_Title" xml:space="preserve">
+    <value>ドライブ（速度）</value>
+  </data>
+  <data name="Template_cia402-velocity_Text" xml:space="preserve">
+    <value>プロファイル速度モード、RPDO と TPDO を各 1 つ</value>
+  </data>
+  <data name="Template_cia402-torque_Title" xml:space="preserve">
+    <value>ドライブ（トルク）</value>
+  </data>
+  <data name="Template_cia402-torque_Text" xml:space="preserve">
+    <value>プロファイルトルクモード、RPDO と TPDO を各 1 つ</value>
   </data>
   <data name="Template_cia404_Title" xml:space="preserve">
     <value>計測機器</value>
@@ -403,6 +421,12 @@
   </data>
   <data name="Template_cia408_Text" xml:space="preserve">
     <value>スプール位置指令値を持つ比例弁</value>
+  </data>
+  <data name="Template_cia408-pressure_Title" xml:space="preserve">
+    <value>油圧バルブ（圧力）</value>
+  </data>
+  <data name="Template_cia408-pressure_Text" xml:space="preserve">
+    <value>圧力指令値を持つ圧力制御弁</value>
   </data>
   <data name="Status_Created" xml:space="preserve">
     <value>「{1}」から {0} を作成しました。保存すると保持されます。</value>
@@ -1614,8 +1638,14 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>{0} にもあります</value>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>ツリーまたは表のオブジェクトを PDO にドラッグするか、選択して PDO の「マッピング」を押します。ドラッグできるのは、PDO にマッピング可能で、まだ空きに収まるオブジェクトだけです。</value>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>{0} をマッピング</value>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>{0} をマッピング（エントリ {1} を追加）</value>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0} に必要なビット数が空きビット数を超えています</value>

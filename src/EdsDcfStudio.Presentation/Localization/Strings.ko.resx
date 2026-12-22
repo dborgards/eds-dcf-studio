@@ -380,11 +380,29 @@
   <data name="Template_cia401_Text" xml:space="preserve">
     <value>TPDO가 있는 디지털 입력</value>
   </data>
+  <data name="Template_cia401-analogue_Title" xml:space="preserve">
+    <value>I/O 모듈, 아날로그</value>
+  </data>
+  <data name="Template_cia401-analogue_Text" xml:space="preserve">
+    <value>디지털 및 아날로그 입출력, RPDO 2개와 TPDO 2개</value>
+  </data>
   <data name="Template_cia402_Title" xml:space="preserve">
     <value>드라이브</value>
   </data>
   <data name="Template_cia402_Text" xml:space="preserve">
     <value>프로파일 위치 모드, RPDO 1개와 TPDO 1개</value>
+  </data>
+  <data name="Template_cia402-velocity_Title" xml:space="preserve">
+    <value>드라이브, 속도</value>
+  </data>
+  <data name="Template_cia402-velocity_Text" xml:space="preserve">
+    <value>프로파일 속도 모드, RPDO 1개와 TPDO 1개</value>
+  </data>
+  <data name="Template_cia402-torque_Title" xml:space="preserve">
+    <value>드라이브, 토크</value>
+  </data>
+  <data name="Template_cia402-torque_Text" xml:space="preserve">
+    <value>프로파일 토크 모드, RPDO 1개와 TPDO 1개</value>
   </data>
   <data name="Template_cia404_Title" xml:space="preserve">
     <value>측정 장치</value>
@@ -403,6 +421,12 @@
   </data>
   <data name="Template_cia408_Text" xml:space="preserve">
     <value>스풀 위치 설정값이 있는 비례 밸브</value>
+  </data>
+  <data name="Template_cia408-pressure_Title" xml:space="preserve">
+    <value>유압 밸브, 압력</value>
+  </data>
+  <data name="Template_cia408-pressure_Text" xml:space="preserve">
+    <value>압력 설정값이 있는 압력 제어 밸브</value>
   </data>
   <data name="Status_Created" xml:space="preserve">
     <value>“{1}”에서 {0}을(를) 만들었습니다. 보관하려면 저장하세요.</value>
@@ -1614,8 +1638,14 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>{0}에도 있음</value>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>트리나 표의 오브젝트를 PDO로 끌어다 놓거나, 선택한 다음 PDO에서 "매핑"을 누르세요. PDO에 매핑할 수 있고 남은 공간에 들어가는 오브젝트만 끌 수 있습니다.</value>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>{0} 매핑</value>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>{0} 매핑(항목 {1} 추가)</value>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0}에 필요한 비트가 남은 비트보다 많습니다</value>

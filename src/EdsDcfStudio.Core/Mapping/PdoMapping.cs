@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
@@ -36,7 +37,7 @@ public enum PdoMappingRefusal
     /// <summary>Fewer bits of the frame are free than the object takes.</summary>
     NoRoom,
 
-    /// <summary>All entries of the mapping parameter are in use.</summary>
+    /// <summary>All entries of the mapping parameter are in use, and it can be given no other one.</summary>
     NoEntryLeft,
 }
 
@@ -57,6 +58,32 @@ public sealed class PdoMappingChange
     public IReadOnlyList<byte> Changed => _changed;
 
     private readonly List<byte> _changed = [];
+
+    /// <summary>The entry the mapping parameter is given for this change; <see langword="null"/> when the ones it has are enough.</summary>
+    public byte? Added { get; private set; }
+
+    // SubNumber counts the sub-objects; a file without it stays without it. FFh is not counted (CiA 306).
+    internal void Add(CanOpenObject parameter, CanOpenSubObject entry)
+    {
+        byte? subNumber = parameter.SubNumber;
+        Added = entry.SubIndex;
+        _changed.Add(entry.SubIndex);
+        _steps.Add((
+            () =>
+            {
+                parameter.SubObjects.Add(entry.SubIndex, entry);
+                if (subNumber is not null)
+                {
+                    parameter.SubNumber = (byte)parameter.SubObjects.Keys.Count(k => k != 0xFF);
+                }
+            },
+            () =>
+            {
+                parameter.SubObjects.Remove(entry.SubIndex);
+                parameter.SubNumber = subNumber;
+            }
+        ));
+    }
 
     internal void Set(CanOpenSubObject entry, bool configured, string value)
     {
@@ -94,8 +121,8 @@ public sealed class PdoMappingChange
 /// <summary>
 /// Maps objects into PDOs. In a device type the default values of the mapping parameter change, in a
 /// configuration the configured ones. The entries that sub-index 0 counts always follow one another;
-/// an entry that is no longer used becomes 0. No sub-object is added: which entries there are is a
-/// property of the device.
+/// an entry that is no longer used becomes 0. When all entries are in use and bits of the frame are
+/// still free, the mapping parameter is given one more.
 /// </summary>
 public static class PdoMapping
 {
@@ -163,9 +190,34 @@ public static class PdoMapping
             return PdoMappingRefusal.NoRoom;
         }
 
-        return pdo.Entries.Count(e => e.IsActive) < Slots(Parameter(document, pdo)!).Count
-            ? PdoMappingRefusal.None
-            : PdoMappingRefusal.NoEntryLeft;
+        CanOpenObject parameter = Parameter(document, pdo)!;
+        return NeedsEntry(pdo, parameter) && NextEntry(document, parameter) is null
+            ? PdoMappingRefusal.NoEntryLeft
+            : PdoMappingRefusal.None;
+    }
+
+    /// <summary>
+    /// The sub-index of the entry the mapping parameter is given when one more object is mapped;
+    /// <see langword="null"/> when it has an unused one, or can be given none.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="pdo">A PDO that was read from the document as it is now.</param>
+    public static byte? EntryToAdd(DeviceDocument document, Pdo pdo)
+        => WhyFixed(document, pdo) == PdoMappingRefusal.None && Parameter(document, pdo) is { } parameter && NeedsEntry(pdo, parameter)
+            ? NextEntry(document, parameter)
+            : null;
+
+    private static bool NeedsEntry(Pdo pdo, CanOpenObject parameter) => pdo.Entries.Count(e => e.IsActive) >= Slots(parameter).Count;
+
+    // A limit of sub-index 0 says how many entries the device can take.
+    private static byte? NextEntry(DeviceDocument document, CanOpenObject parameter)
+    {
+        int next = Slots(parameter).Count + 1;
+        return next <= Pdo.FrameBits
+            && ObjectStructure.CanInsertSubObject(document, parameter, (byte)next)
+            && !(ValueNotation.TryParseInteger(parameter.SubObjects[0].HighLimit ?? string.Empty, out BigInteger limit) && next > limit)
+                ? (byte)next
+                : null;
     }
 
     /// <summary>Whether an object can be mapped into a PDO of one direction, whatever room there is.</summary>
@@ -253,11 +305,17 @@ public static class PdoMapping
         int before = pdo.Entries.Count(e => e.IsActive);
         for (int i = 0; i < Math.Max(before, entries.Count); i++)
         {
+            if (!parameter.SubObjects.TryGetValue((byte)(i + 1), out CanOpenSubObject? slot))
+            {
+                change.Add(parameter, NewEntry(parameter, (byte)(i + 1), entries[i], configured));
+                continue;
+            }
+
             string now = pdo.Entries.First(e => e.SubIndex == i + 1).Raw;
             string value = i < entries.Count ? entries[i] : "0";
             if (now != value)
             {
-                change.Set(parameter.SubObjects[(byte)(i + 1)], configured, value);
+                change.Set(slot, configured, value);
             }
         }
 
@@ -269,6 +327,26 @@ public static class PdoMapping
         }
 
         return change;
+    }
+
+    // Like the entry before it. In a configuration nothing is mapped there by default.
+    private static CanOpenSubObject NewEntry(CanOpenObject parameter, byte subIndex, string value, bool configured)
+    {
+        CanOpenSubObject? like = subIndex > 1 ? parameter.SubObjects[(byte)(subIndex - 1)] : null;
+        string number = (subIndex - 1).ToString(CultureInfo.InvariantCulture);
+        string name = like?.ParameterName ?? string.Empty;
+        bool isNumbered = name.EndsWith(number, StringComparison.Ordinal)
+            && (name.Length == number.Length || !char.IsAsciiDigit(name[^(number.Length + 1)]));
+        return new CanOpenSubObject
+        {
+            SubIndex = subIndex,
+            ParameterName = string.Create(CultureInfo.InvariantCulture, $"{(isNumbered ? name[..^number.Length] : "Mapped object ")}{subIndex}"),
+            ObjectType = CanOpenObjectType.Var,
+            DataType = CanOpenDataType.Unsigned32,
+            AccessType = like?.AccessType ?? AccessType.ReadWrite,
+            DefaultValue = configured ? "0x00000000" : value,
+            ParameterValue = configured ? value : null,
+        };
     }
 
     private static CanOpenObject? Parameter(DeviceDocument document, Pdo pdo)

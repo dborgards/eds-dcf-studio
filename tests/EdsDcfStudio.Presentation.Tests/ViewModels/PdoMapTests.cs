@@ -220,9 +220,9 @@ public sealed class PdoMapTests
         harness.Document.GoTo(0x6060, null);
 
         harness.Document.Pdos!.Groups.SelectMany(g => g.Pdos).Select(p => (p.Title, p.OfferText, p.OfferNote)).Should().Equal(
-            ("RPDO 1", string.Empty, "No entry of the mapping is left for 0x6060:00"),
+            ("RPDO 1", "Map 0x6060:00 (adds entry 0x1600:03)", string.Empty),
             ("RPDO 2", "Map 0x6060:00", string.Empty),
-            ("RPDO 3", string.Empty, "No entry of the mapping is left for 0x6060:00"),
+            ("RPDO 3", "Map 0x6060:00 (adds entry 0x1602:06)", string.Empty),
             ("TPDO 1", string.Empty, string.Empty),
             ("TPDO 2", string.Empty, string.Empty),
             ("TPDO 5", string.Empty, string.Empty),
@@ -269,6 +269,29 @@ public sealed class PdoMapTests
         harness.Document.Undo();
         Pdo(harness, "RPDO 2").Note.Should().Be("The mapping is switched off: sub-index 0 is 0.");
         harness.Document.IsModified.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_new_entry_of_the_mapping_shows_in_the_tree_and_goes_with_undo()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.GoTo(0x6060, null);
+        int before = Pdo(harness, "RPDO 1").Entries.Count;
+
+        Pdo(harness, "RPDO 1").MapOfferedCommand.Execute(null);
+
+        Pdo(harness, "RPDO 1").Entries.Should().HaveCount(before + 1);
+        Pdo(harness, "RPDO 1").Entries[^1].Object!.FullAddress.Should().Be("0x1600:03");
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x6060");
+        harness.Document.Pdos!.Accepts(harness.Document.SelectedEntry).Should().BeTrue();
+
+        harness.Document.Undo();
+        Pdo(harness, "RPDO 1").Entries.Should().HaveCount(before);
+        harness.Document.GoTo(0x1600, 3).Should().BeFalse();
+        harness.Document.IsModified.Should().BeFalse();
+
+        harness.Document.Redo();
+        Pdo(harness, "RPDO 1").Entries.Should().HaveCount(before + 1);
     }
 
     [Fact]

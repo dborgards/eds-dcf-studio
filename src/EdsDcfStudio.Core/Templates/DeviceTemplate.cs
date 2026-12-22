@@ -81,10 +81,14 @@ public static class DeviceTemplates
     [
         Generic,
         new("cia401", 401),
+        new("cia401-analogue", 401),
         new("cia402", 402),
+        new("cia402-velocity", 402),
+        new("cia402-torque", 402),
         new("cia404", 404),
         new("cia406", 406),
         new("cia408", 408),
+        new("cia408-pressure", 408),
     ];
 }
 

@@ -380,11 +380,29 @@
   <data name="Template_cia401_Text" xml:space="preserve">
     <value>带一个 TPDO 的数字输入</value>
   </data>
+  <data name="Template_cia401-analogue_Title" xml:space="preserve">
+    <value>I/O 模块，模拟量</value>
+  </data>
+  <data name="Template_cia401-analogue_Text" xml:space="preserve">
+    <value>数字和模拟输入输出，两个 RPDO 和两个 TPDO</value>
+  </data>
   <data name="Template_cia402_Title" xml:space="preserve">
     <value>驱动器</value>
   </data>
   <data name="Template_cia402_Text" xml:space="preserve">
     <value>轮廓位置模式，一个 RPDO 和一个 TPDO</value>
+  </data>
+  <data name="Template_cia402-velocity_Title" xml:space="preserve">
+    <value>驱动器，速度</value>
+  </data>
+  <data name="Template_cia402-velocity_Text" xml:space="preserve">
+    <value>轮廓速度模式，一个 RPDO 和一个 TPDO</value>
+  </data>
+  <data name="Template_cia402-torque_Title" xml:space="preserve">
+    <value>驱动器，转矩</value>
+  </data>
+  <data name="Template_cia402-torque_Text" xml:space="preserve">
+    <value>轮廓转矩模式，一个 RPDO 和一个 TPDO</value>
   </data>
   <data name="Template_cia404_Title" xml:space="preserve">
     <value>测量设备</value>
@@ -403,6 +421,12 @@
   </data>
   <data name="Template_cia408_Text" xml:space="preserve">
     <value>带阀芯位置设定值的比例阀</value>
+  </data>
+  <data name="Template_cia408-pressure_Title" xml:space="preserve">
+    <value>液压阀，压力</value>
+  </data>
+  <data name="Template_cia408-pressure_Text" xml:space="preserve">
+    <value>带压力设定值的压力控制阀</value>
   </data>
   <data name="Status_Created" xml:space="preserve">
     <value>已基于“{1}”创建 {0}。请保存以保留。</value>
@@ -1614,8 +1638,14 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>也在 {0} 中</value>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>将树或表格中的对象拖到 PDO 上，或选中对象后点击 PDO 上的“映射”。只能拖动可映射到 PDO 且仍放得下的对象。</value>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>映射 {0}</value>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>映射 {0}（新增条目 {1}）</value>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0} 需要的位数超过剩余位数</value>
