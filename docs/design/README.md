@@ -150,11 +150,11 @@ and vendor name, tab titles — are one line with an ellipsis and the full text 
 
 **Activity rail.** A narrow vertical strip (48 px) at the left edge of the window, between the
 command bar and the status bar, with one icon button per view, top-aligned: Documents (stacked
-sheets) and Folder validation (the folder with a check mark). The view in front is marked by an
+sheets), Folder validation (the folder with a check mark) and Compare (two joined points). The view in front is marked by an
 accent bar at the rail's edge and the accent colour of its icon; the others are muted. Each button has
 a tooltip that names the shortcut ("Documents (Ctrl+1)") and an accessible name, is reached with Tab
 and operated with Space or Enter. Switching never loses anything: the tabs, the tab in front, the New
-page in progress and the folder summary stay as they are. The **documents** view is what the window
+page in progress, the folder summary and the sides of the comparison stay as they are. The **documents** view is what the window
 showed before the rail: tab strip, welcome page, New page, document. The **folder validation** view
 is the folder summary page, or — while nothing has been validated, or after the summary was closed —
 an empty state: the folder icon, the heading, one sentence on what the view does and the "Validate
@@ -560,6 +560,19 @@ nor one of the scanned device files. Status line: "Validating folder x…", then
 and warnings, or that the run was cancelled. The decision behind the view and its rail is
 [ADR 0011](../decisions/0011-one-active-view.md).
 
+**Comparison.** The third view of the rail (Ctrl/⌘ 3, palette, macOS View menu) answers what differs
+between two files. Its header holds the two sides, left and right: a list of the open documents, a
+button that chooses a file without opening it, and between them a button that swaps the sides. On
+first entry the document in front is on the right and, when exactly one other is open, that one on
+the left. Below stand three switches — Values, Structure, Descriptive text — the sums of what shows,
+and, for files of different formats, a sentence on what is left out. The list has one row for each
+object, sub-object or section that differs: its state in words and colour (Only left, Only right,
+Changed), its address and name, and under the name one line for each attribute with the left and the
+right value; a dash stands for a value that is not there. Double click, Enter or the row's button
+shows the object in its document. Coming back to the view compares again and keeps the user's place
+when nothing changed. Ctrl/⌘ W clears the sides and closes no document
+([ADR 0023](../decisions/0023-comparison-by-meaning.md)).
+
 **Status bar.** What just happened, in a sentence; the version at the right.
 
 ## Keyboard
@@ -581,6 +594,7 @@ and warnings, or that the run was cancelled. The decision behind the view and it
 | Search: focus the search box and select its text | Ctrl+F | ⌘F |
 | Documents (activity rail) | Ctrl+1 | ⌘1 |
 | Folder validation (activity rail) | Ctrl+2 | ⌘2 |
+| Compare (activity rail) | Ctrl+3 | ⌘3 |
 | Next finding | F8 | F8 |
 | Previous finding | Shift+F8 | Shift+F8 |
 
@@ -591,7 +605,7 @@ while the tree or the table has the focus and no typed text is waiting to be app
 menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes.
 
 On macOS the same actions are also in the menu bar, as **File** (New, Open, Open Recent, Save, Save As,
-Close), **Edit** (Undo, Redo — their titles name the change — Edit Value, Add object, Add sub-object, Duplicate, Remove), **View** (Documents, Folder validation, Tree, Table, Source, Command palette, Search, Theme, Language),
+Close), **Edit** (Undo, Redo — their titles name the change — Edit Value, Add object, Add sub-object, Duplicate, Remove), **View** (Documents, Folder validation, Compare, Tree, Table, Source, Command palette, Search, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu

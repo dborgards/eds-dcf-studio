@@ -11,6 +11,9 @@ public enum ShellView
 
     /// <summary>The folder validation: the summary of the last "Validate folder", or its empty state.</summary>
     Folder,
+
+    /// <summary>The comparison of two device descriptions.</summary>
+    Compare,
 }
 
 /// <summary>The small mark on the rail's button for the folder validation.</summary>

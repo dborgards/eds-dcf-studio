@@ -56,6 +56,7 @@ On `main`, ahead of the next release: editing values of an opened EDS or DCF, sa
 only the edited lines change ([milestone M3](docs/ROADMAP.md#m3--editor)), and creating a DCF for
 one node from an EDS, with its node-ID, bit rate, node name and evaluated `$NODEID` values, and
 converting between EDS and XDD or DCF and XDC, with a list of what the other format does not carry.
+Two files of any of the four formats can be compared, object by object.
 Opened XDD and XDC files are read-only for now.
 
 ## Project rules (`edsdcf-check.json`)
