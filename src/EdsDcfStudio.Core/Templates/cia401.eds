@@ -114,7 +114,7 @@ SubNumber=3
 [1800sub0]
 ParameterName=Highest sub-index
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=2
 
 [1800sub1]

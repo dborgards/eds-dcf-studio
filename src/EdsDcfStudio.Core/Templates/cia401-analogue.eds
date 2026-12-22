@@ -124,7 +124,7 @@ SubNumber=3
 ParameterName=Highest sub-index
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=2
 
 [1400sub1]
@@ -169,7 +169,7 @@ SubNumber=3
 ParameterName=Highest sub-index
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=2
 
 [1401sub1]
@@ -235,7 +235,7 @@ SubNumber=3
 ParameterName=Highest sub-index
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=2
 
 [1800sub1]
@@ -280,7 +280,7 @@ SubNumber=3
 ParameterName=Highest sub-index
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=2
 
 [1801sub1]

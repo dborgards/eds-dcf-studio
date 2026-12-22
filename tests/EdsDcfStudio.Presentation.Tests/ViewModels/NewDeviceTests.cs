@@ -202,7 +202,7 @@ public sealed class NewDeviceTests : IDisposable
 
         page.TxPdosText = "4";
         page.BitRates.Single(r => r.BitRate == 1000).IsSelected = true;
-        page.SelectedTemplate = page.Templates.First(t => t.Specification == "CiA 408");
+        page.SelectedTemplate = page.Templates.First(t => t.Specification == "CiA 401");
         Rates().Should().Equal(250, 1000);
         (page.RxPdosText, page.TxPdosText).Should().Be(("0", "4"), "only the number that was typed stays");
 

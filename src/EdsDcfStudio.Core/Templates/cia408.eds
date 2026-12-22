@@ -35,8 +35,8 @@ SimpleBootUpSlave=1
 Granularity=8
 DynamicChannelsSupported=0
 GroupMessaging=0
-NrOfRXPDO=0
-NrOfTXPDO=0
+NrOfRXPDO=1
+NrOfTXPDO=1
 LSS_Supported=0
 
 [MandatoryObjects]
@@ -100,12 +100,124 @@ PDOMapping=0
 
 
 [OptionalObjects]
-SupportedObjects=5
-1=0x6040
-2=0x6041
-3=0x6042
-4=0x6043
-5=0x6300
+SupportedObjects=9
+1=0x1400
+2=0x1600
+3=0x1800
+4=0x1A00
+5=0x6040
+6=0x6041
+7=0x6042
+8=0x6043
+9=0x6300
+
+[1400]
+ParameterName=RPDO communication
+ObjectType=9
+SubNumber=3
+
+[1400sub0]
+ParameterName=Highest sub-index
+ObjectType=7
+DataType=5
+AccessType=const
+DefaultValue=2
+PDOMapping=0
+
+[1400sub1]
+ParameterName=COB-ID
+ObjectType=7
+DataType=7
+AccessType=rw
+DefaultValue=$NODEID+0x200
+PDOMapping=0
+
+[1400sub2]
+ParameterName=Transmission type
+ObjectType=7
+DataType=5
+AccessType=rw
+DefaultValue=255
+PDOMapping=0
+
+[1600]
+ParameterName=RPDO mapping
+ObjectType=9
+SubNumber=3
+
+[1600sub0]
+ParameterName=Active entries
+ObjectType=7
+DataType=5
+AccessType=rw
+DefaultValue=2
+PDOMapping=0
+
+[1600sub1]
+ParameterName=Mapped control word
+ObjectType=7
+DataType=7
+AccessType=rw
+DefaultValue=0x60400010
+PDOMapping=0
+
+[1600sub2]
+ParameterName=Mapped setpoint
+ObjectType=7
+DataType=7
+AccessType=rw
+DefaultValue=0x63000110
+PDOMapping=0
+
+[1800]
+ParameterName=TPDO communication
+ObjectType=9
+SubNumber=3
+
+[1800sub0]
+ParameterName=Highest sub-index
+ObjectType=7
+DataType=5
+AccessType=const
+DefaultValue=2
+PDOMapping=0
+
+[1800sub1]
+ParameterName=COB-ID
+ObjectType=7
+DataType=7
+AccessType=rw
+DefaultValue=$NODEID+0x180
+PDOMapping=0
+
+[1800sub2]
+ParameterName=Transmission type
+ObjectType=7
+DataType=5
+AccessType=rw
+DefaultValue=255
+PDOMapping=0
+
+[1A00]
+ParameterName=TPDO mapping
+ObjectType=9
+SubNumber=2
+
+[1A00sub0]
+ParameterName=Active entries
+ObjectType=7
+DataType=5
+AccessType=rw
+DefaultValue=1
+PDOMapping=0
+
+[1A00sub1]
+ParameterName=Mapped status word
+ObjectType=7
+DataType=7
+AccessType=rw
+DefaultValue=0x60410010
+PDOMapping=0
 
 [6040]
 ParameterName=Control
@@ -156,5 +268,5 @@ ParameterName=Value
 ObjectType=7
 DataType=3
 AccessType=rw
-PDOMapping=0
+PDOMapping=1
 DefaultValue=0
