@@ -25,6 +25,9 @@
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
+  <Style Selector="TextBlock.label.warning">
+    <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
+  </Style>
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
   </Style>
