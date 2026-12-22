@@ -117,6 +117,14 @@
   <data name="Detail_ValueRange" xml:space="preserve">
     <value>值范围</value>
   </data>
+  <data name="Detail_AllowedRange" xml:space="preserve">
+    <value>上下限允许的范围:{0}</value>
+    <comment>Line under the configured value of a DCF when the entry has limits. {0} = the range, e.g. "0 … 1000" or "≥ 0.5".</comment>
+  </data>
+  <data name="Detail_ValueNotExpected" xml:space="preserve">
+    <value>访问类型为 {0} 的条目不应设置配置值。</value>
+    <comment>Hint under the configured value of an entry that is read-only or constant. {0} = the access type as CiA 306 writes it (ro, const), never translated.</comment>
+  </data>
   <data name="Detail_MappingMissing" xml:space="preserve">
     <value>不在对象字典中</value>
   </data>
@@ -882,6 +890,10 @@
   </data>
   <data name="Edit_Error_OutOfRange" xml:space="preserve">
     <value>值超出数据类型的范围。允许范围:{0}。</value>
+  </data>
+  <data name="Edit_Error_OutsideLimits" xml:space="preserve">
+    <value>超出此对象的范围 {0}。</value>
+    <comment>Message under the text box when a configured value is outside LowLimit and HighLimit. {0} = the range, e.g. "0 … 1000".</comment>
   </data>
   <data name="Edit_Error_SingleLine" xml:space="preserve">
     <value>值必须在一行内。</value>

@@ -99,6 +99,14 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
             };
         }
 
+        // A configured value keeps to the limits of the description. Only new text is held to them:
+        // a value the file already has outside them can be opened, looked at and left as it is.
+        if (Field == ObjectField.Value && IsChange(value)
+            && _entry.ConfiguredLimits is { } limits && !limits.Allows(value))
+        {
+            return l => l.Format("Edit_Error_OutsideLimits", limits.Range);
+        }
+
         return Field == ObjectField.Name && value is null ? l => l["Edit_Error_NameRequired"] : null;
     }
 

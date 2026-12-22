@@ -484,6 +484,34 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>Whether the data type has an integer value range to show.</summary>
     public bool HasValueRange => _limits?.Range is not null;
 
+    /// <summary>
+    /// The limits a configured value of the entry has to keep: those of <c>LowLimit</c> and
+    /// <c>HighLimit</c> that can be evaluated. <see langword="null"/> without one, and in a file
+    /// that holds no configured values.
+    /// </summary>
+    internal ValueLimits? ConfiguredLimits { get; private set; }
+
+    /// <summary>"Allowed by the limits: 0 … 1000", under the configured value that can be edited; empty without limits.</summary>
+    public string ConfiguredRangeText
+        => ConfiguredLimits is { } limits && ValueField.CanEdit
+            ? _context.Localizer.Format("Detail_AllowedRange", limits.Range)
+            : string.Empty;
+
+    /// <summary><see langword="true"/> when <see cref="ConfiguredRangeText"/> has something to show.</summary>
+    public bool HasConfiguredRange => ConfiguredRangeText.Length > 0;
+
+    /// <summary>
+    /// Says that a value is configured for an entry that cannot take one (<c>ro</c>, <c>const</c>);
+    /// empty otherwise. A hint only: neither CiA 306 validation of EdsDcfNet nor saving refuses it.
+    /// </summary>
+    public string ConfiguredAccessHint
+        => HasConfiguredValue && Access is "ro" or "const"
+            ? _context.Localizer.Format("Detail_ValueNotExpected", Access)
+            : string.Empty;
+
+    /// <summary><see langword="true"/> when <see cref="ConfiguredAccessHint"/> has something to show.</summary>
+    public bool HasConfiguredAccessHint => ConfiguredAccessHint.Length > 0;
+
     /// <summary>Whether any of the value rows shows: there is a value to see, or one can be entered.</summary>
     public bool ShowValues => DefaultValueField.IsVisible || LowLimitField.IsVisible || HighLimitField.IsVisible || ValueField.IsVisible;
 
@@ -538,6 +566,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         HighLimit = _object is not null ? _object.HighLimit : _sub!.HighLimit;
         PdoMapping = _object?.PdoMapping ?? _sub!.PdoMapping;
         Value = _object is not null ? _object.ParameterValue : _sub!.ParameterValue;
+        ConfiguredLimits = _context.IsConfiguration
+            ? ValueLimits.Of(DataTypeIndex, LowLimit, HighLimit, _context.NodeId)
+            : null;
 
         IReadOnlyList<byte> objectTypes = IsEditable ? _context.ObjectTypeChoices?.Invoke(this) ?? [] : [];
         ObjectTypeField.Reload(ObjectType, objectTypes.Select(t => (ObjectDescriptions.ObjectType(t), (ushort)t)));
@@ -745,6 +776,8 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         }
 
         BitLengthText = _limits is { } limits ? _context.Localizer.Format("Detail_BitLengthValue", limits.BitLength) : string.Empty;
+        OnPropertyChanged(nameof(ConfiguredRangeText));
+        OnPropertyChanged(nameof(ConfiguredAccessHint));
         RefreshMapping();
         foreach (ObjectEntryViewModel child in Children.OfType<ObjectEntryViewModel>())
         {
