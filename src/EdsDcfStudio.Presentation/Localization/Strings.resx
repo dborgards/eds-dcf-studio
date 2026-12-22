@@ -1315,6 +1315,20 @@
     <value>{0} was not saved: it contains a character that the file’s character set cannot store. {1}</value>
     <comment>{0} = file name, {1} = reason reported by the encoder (English).</comment>
   </data>
+  <data name="Status_Error_ChangedOnDisk" xml:space="preserve">
+    <value>{0} was not saved: the file was changed outside the application.</value>
+    <comment>Status line when a save is refused because somebody else changed the file. {0} = file name.</comment>
+  </data>
+  <data name="Conflict_Title" xml:space="preserve">
+    <value>File changed outside the application</value>
+    <comment>Title of the message shown when a save is refused because somebody else changed the file.</comment>
+  </data>
+  <data name="Conflict_Text" xml:space="preserve">
+    <value>{0} was changed outside the application since you opened or last saved it. To keep that version, nothing was saved. Your changes are still open here.
+
+Save them under another name to have both versions side by side.</value>
+    <comment>Text of that message; its buttons are “Save As…” and “Cancel”. {0} = file name.</comment>
+  </data>
   <data name="Source_Stale" xml:space="preserve">
     <value>Does not show the latest changes: their text cannot be produced.</value>
     <comment>Muted line above the source pane while the text of the unsaved changes cannot be produced: the pane shows the last text that could be.</comment>

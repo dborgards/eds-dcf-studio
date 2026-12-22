@@ -533,7 +533,9 @@ mark). `SaveAsync` asks EdsDcfNet for `UpdateString(originalText, model)`, which
 the lines that carry a difference, encodes the result with the remembered encoding (a character it
 cannot hold is `DeviceDocumentError.UnencodableText`; nothing is written), writes it to a temporary
 file beside the target and replaces the target, which stays as `<name>.bak`. Identical bytes: no
-write, no backup. The corpus (`TestData/roundtrip`) proves it for every file in it. The
+write, no backup. When the document's own file no longer holds what was read or last saved (compared by
+SHA-256), the save fails with `DeviceDocumentError.ChangedOnDisk`, touches nothing, and the window offers
+"Save As…". The corpus (`TestData/roundtrip`) proves it for every file in it. The
 rewriting writer is never a fallback. Opened XDD and XDC go the same way; their updated text is
 read back and compared with the model before it is written, and `EditRules` withholds the editors
 whose change XML would not keep.

@@ -1017,6 +1017,17 @@
   <data name="Status_Error_UnencodableText" xml:space="preserve">
     <value>{0} non è stato salvato: contiene un carattere che il set di caratteri del file non può memorizzare. {1}</value>
   </data>
+  <data name="Status_Error_ChangedOnDisk" xml:space="preserve">
+    <value>{0} non è stato salvato: il file è stato modificato al di fuori dell’applicazione.</value>
+  </data>
+  <data name="Conflict_Title" xml:space="preserve">
+    <value>File modificato al di fuori dell’applicazione</value>
+  </data>
+  <data name="Conflict_Text" xml:space="preserve">
+    <value>{0} è stato modificato al di fuori dell’applicazione dopo l’apertura o l’ultimo salvataggio. Per conservare quella versione non è stato salvato nulla. Le modifiche sono ancora aperte qui.
+
+Salvarle con un altro nome per avere entrambe le versioni.</value>
+  </data>
   <data name="Source_Stale" xml:space="preserve">
     <value>Non mostra le ultime modifiche: il loro testo non può essere prodotto.</value>
   </data>

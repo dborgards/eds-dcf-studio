@@ -60,7 +60,7 @@ of 2026-12-22 below.
 - Replacing a file creates a new file: Unix permission bits are copied over; ownership and ACLs
   are not preserved. A symbolic link is followed: the file it points to is replaced, the link stays.
 - Files changed on disk by another program since they were opened are overwritten (the `.bak`
-  keeps what was there); detecting that is future work.
+  keeps what was there); detecting that is future work. *Replaced by the last addendum.*
 
 ## Addendum 2026-12-21 — Save As
 
@@ -146,3 +146,24 @@ in XML, so the restrictions of ADR 0016 for DOMAIN, ARRAY and RECORD do not appl
 cannot be foreseen (removing a default value that comes from the `ApplicationProcess`, for
 example) is caught by the check above. The source pane shows XML text without line findings, as
 before.
+
+## Addendum, 2026-12-22: a file that somebody else changed is not overwritten
+
+In 1.1.0 a save replaced whatever the file held. A change made by another program since the file was
+opened went to the `.bak`, and the older `.bak` was lost. A save to the document's own file now fails
+with `DeviceDocumentError.ChangedOnDisk` when the file is no longer the one that was read or last saved.
+
+- **By content.** `DeviceDocument` keeps the SHA-256 of the file's bytes. A time stamp can stay the same
+  over a change (coarse file systems, tools that restore it) and change without one (synchronisation).
+- **Right before the replacement**, after the new content is in the temporary file. Between that check
+  and the replacement a moment remains that no portable file API closes; a write that falls into it
+  still survives as the `.bak`.
+- **Also for an unchanged document**, which "Save As" onto its own file reaches: it would take the other
+  change back. "Own file" is decided by the file a path leads to, not by its spelling.
+- **Nothing is touched**: the file, the backup, the model and its undo history stay as they are. The
+  window says so in a dialog, because a status line is easily missed, and offers "Save As…" with another
+  name. It offers no "overwrite": both versions exist afterwards, and the comparison (ADR 0023) shows
+  what differs.
+- **No conflict**: a file that already holds the bytes to write, and a file that was deleted, which is
+  written again. Overwriting *another* file with "Save As" stays what the user confirmed in the file
+  dialog, with a backup.

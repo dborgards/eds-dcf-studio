@@ -43,6 +43,8 @@ public sealed class EditingViewTests : IDisposable
             Asked.Add(fileName);
             return Task.FromResult(Answer);
         }
+
+        public Task<bool> OfferSaveAsAfterConflictAsync(string fileName) => Task.FromResult(false);
     }
 
     private (MainWindow Window, MainWindowViewModel ViewModel) ShowWindow()

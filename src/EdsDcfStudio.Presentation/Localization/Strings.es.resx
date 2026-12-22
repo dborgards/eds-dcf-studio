@@ -1017,6 +1017,17 @@
   <data name="Status_Error_UnencodableText" xml:space="preserve">
     <value>{0} no se guardó: contiene un carácter que el juego de caracteres del archivo no puede almacenar. {1}</value>
   </data>
+  <data name="Status_Error_ChangedOnDisk" xml:space="preserve">
+    <value>{0} no se guardó: el archivo se modificó fuera de la aplicación.</value>
+  </data>
+  <data name="Conflict_Title" xml:space="preserve">
+    <value>Archivo modificado fuera de la aplicación</value>
+  </data>
+  <data name="Conflict_Text" xml:space="preserve">
+    <value>{0} se modificó fuera de la aplicación desde que lo abrió o lo guardó por última vez. Para conservar esa versión, no se ha guardado nada. Sus cambios siguen abiertos aquí.
+
+Guárdelos con otro nombre para tener las dos versiones.</value>
+  </data>
   <data name="Source_Stale" xml:space="preserve">
     <value>No muestra los últimos cambios: no se puede generar su texto.</value>
   </data>

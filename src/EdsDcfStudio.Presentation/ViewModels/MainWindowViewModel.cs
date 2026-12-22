@@ -944,11 +944,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     // A new document's first save and "Save as": the user chooses the file.
-    private async Task SaveToChosenFileAsync(DocumentViewModel active)
+    private async Task SaveToChosenFileAsync(DocumentViewModel active, string? suggestedName = null)
     {
         // An opened file keeps its format, as does a new DCF, XDD or XDC; a new EDS may become an EDS or an XDD.
         DeviceDescriptionFormat? format = active.IsNew && active.Document.Format == DeviceDescriptionFormat.Eds ? null : active.Document.Format;
-        if (await _filePicker.PickSaveLocationAsync(active.Title, format) is not { } path)
+        if (await _filePicker.PickSaveLocationAsync(suggestedName ?? active.Title, format) is not { } path)
         {
             return;
         }
@@ -1056,6 +1056,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             active.SaveFailed();
             ReportFailure(ex, Path.GetFileName(path));
+
+            // Both versions are worth keeping: the file stays as the other program left it, and this
+            // document, with its changes, can go to a file of its own.
+            if (ex.Error == DeviceDocumentError.ChangedOnDisk
+                && await _confirmation.OfferSaveAsAfterConflictAsync(Path.GetFileName(path))
+                && Documents.Contains(active))
+            {
+                string otherName = $"{Path.GetFileNameWithoutExtension(path)}-2{Path.GetExtension(path)}";
+                await SaveToChosenFileAsync(active, otherName);
+            }
         }
         catch (InvalidOperationException ex)
         {

@@ -1017,6 +1017,17 @@
   <data name="Status_Error_UnencodableText" xml:space="preserve">
     <value>{0} wurde nicht gespeichert: Der Text enthält ein Zeichen, das der Zeichensatz der Datei nicht darstellen kann. {1}</value>
   </data>
+  <data name="Status_Error_ChangedOnDisk" xml:space="preserve">
+    <value>{0} wurde nicht gespeichert: Die Datei wurde außerhalb des Programms geändert.</value>
+  </data>
+  <data name="Conflict_Title" xml:space="preserve">
+    <value>Datei außerhalb des Programms geändert</value>
+  </data>
+  <data name="Conflict_Text" xml:space="preserve">
+    <value>{0} wurde außerhalb des Programms geändert, seit du die Datei geöffnet oder zuletzt gespeichert hast. Damit diese Fassung erhalten bleibt, wurde nichts gespeichert. Deine Änderungen sind hier weiter geöffnet.
+
+Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinander.</value>
+  </data>
   <data name="Source_Stale" xml:space="preserve">
     <value>Zeigt die letzten Änderungen nicht: Ihr Text kann nicht erzeugt werden.</value>
   </data>

@@ -1017,6 +1017,17 @@
   <data name="Status_Error_UnencodableText" xml:space="preserve">
     <value>{0} 未保存:其中包含文件字符集无法存储的字符。{1}</value>
   </data>
+  <data name="Status_Error_ChangedOnDisk" xml:space="preserve">
+    <value>{0} 未保存：该文件已在应用程序外部被更改。</value>
+  </data>
+  <data name="Conflict_Title" xml:space="preserve">
+    <value>文件已在外部被更改</value>
+  </data>
+  <data name="Conflict_Text" xml:space="preserve">
+    <value>{0} 自打开或上次保存以来已在应用程序外部被更改。为保留该版本，未保存任何内容。您的更改仍在此处打开。
+
+请用其他名称保存，以便同时保留两个版本。</value>
+  </data>
   <data name="Source_Stale" xml:space="preserve">
     <value>未显示最新更改：无法生成其文本。</value>
   </data>

@@ -1017,6 +1017,17 @@
   <data name="Status_Error_UnencodableText" xml:space="preserve">
     <value>{0} n’a pas été enregistré : il contient un caractère que le jeu de caractères du fichier ne peut pas stocker. {1}</value>
   </data>
+  <data name="Status_Error_ChangedOnDisk" xml:space="preserve">
+    <value>{0} n’a pas été enregistré : le fichier a été modifié en dehors de l’application.</value>
+  </data>
+  <data name="Conflict_Title" xml:space="preserve">
+    <value>Fichier modifié en dehors de l’application</value>
+  </data>
+  <data name="Conflict_Text" xml:space="preserve">
+    <value>{0} a été modifié en dehors de l’application depuis que vous l’avez ouvert ou enregistré pour la dernière fois. Pour conserver cette version, rien n’a été enregistré. Vos modifications sont toujours ouvertes ici.
+
+Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
+  </data>
   <data name="Source_Stale" xml:space="preserve">
     <value>N’affiche pas les dernières modifications : leur texte ne peut pas être produit.</value>
   </data>

@@ -9,4 +9,12 @@ public interface IConfirmationService
     /// <param name="fileName">The document's name, for the question.</param>
     /// <returns><see langword="true"/> to close it and lose it; <see langword="false"/> to keep it open.</returns>
     Task<bool> ConfirmCloseUnsavedAsync(string fileName);
+
+    /// <summary>
+    /// Says that a document was not saved because its file was changed outside the application, and
+    /// asks whether to save it under another name.
+    /// </summary>
+    /// <param name="fileName">The file's name, for the message.</param>
+    /// <returns><see langword="true"/> to choose another name; <see langword="false"/> to leave everything as it is.</returns>
+    Task<bool> OfferSaveAsAfterConflictAsync(string fileName);
 }

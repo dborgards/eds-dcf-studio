@@ -191,6 +191,51 @@ public sealed class SaveOpenedTests : IDisposable
     }
 
     [Fact]
+    public async Task A_file_changed_outside_is_kept_and_so_are_the_changes_made_here()
+    {
+        (Harness harness, string path) = await OpenCopyAsync("sample-device.eds");
+        Edit(harness, 0x1017, ObjectField.DefaultValue, "500");
+        await File.AppendAllTextAsync(path, "; other editor\n", TestContext.Current.CancellationToken);
+        byte[] changed = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(changed);
+        File.Exists(path + ".bak").Should().BeFalse();
+        harness.Confirmation.Conflicts.Should().Equal("sample-device.eds");
+        harness.Main.StatusText.Should().Be("sample-device.eds was not saved: the file was changed outside the application.");
+        harness.Document.IsModified.Should().BeTrue();
+        harness.Document.SelectedEntry!.DefaultValueField.Text.Should().Contain("500");
+        harness.Main.CanSave.Should().BeTrue();
+        harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task After_a_conflict_the_changes_can_go_to_another_file()
+    {
+        string path = _files.Copy("sample-device.eds");
+        string other = Path.Join(_files.Directory, "mine.eds");
+        var harness = new Harness(saveTo: other);
+        harness.Confirmation.SavesAsAfterConflict = true;
+        await harness.Main.OpenFileAsync(path);
+        Edit(harness, 0x1017, ObjectField.DefaultValue, "500");
+        await File.AppendAllTextAsync(path, "; other editor\n", TestContext.Current.CancellationToken);
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedFileName.Should().Be("sample-device-2.eds", "the own name would meet the conflict again");
+        (await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)).Should().EndWith("; other editor\n").And.NotContain("DefaultValue=500");
+        (await File.ReadAllTextAsync(other, TestContext.Current.CancellationToken)).Should().Contain("DefaultValue=500").And.NotContain("; other editor");
+        harness.Document.Title.Should().Be("mine.eds");
+        harness.Document.IsModified.Should().BeFalse();
+
+        // Both versions can be open at once, the other one with its change.
+        await harness.Main.OpenFileAsync(path);
+        harness.Main.Documents.Should().HaveCount(2);
+        harness.Document.Document.SourceText.Should().EndWith("; other editor\n");
+    }
+
+    [Fact]
     public async Task A_new_document_is_still_saved_to_a_place_the_user_chooses()
     {
         string target = Path.Join(_files.Directory, "created.eds");

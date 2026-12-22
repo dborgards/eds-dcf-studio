@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 using EdsDcfNet;
@@ -42,7 +43,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             SourceEncoding encoding = decoded.Encoding;
             using var stream = new MemoryStream(bytes, writable: false);
 
-            return format switch
+            DeviceDocument opened = format switch
             {
                 DeviceDescriptionFormat.Eds => DeviceDocument.ForDataSheet(filePath, format, CanOpenFile.Eds.ReadString(text), text, encoding),
                 DeviceDescriptionFormat.Dcf => DeviceDocument.ForConfiguration(filePath, format, CanOpenFile.Dcf.ReadString(text), text, encoding),
@@ -52,6 +53,8 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                     filePath, format, await CanOpenFile.Xdc.ReadStreamAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false), text, encoding),
                 _ => throw UnsupportedFormat(filePath),
             };
+            opened.FileHash = SHA256.HashData(bytes);
+            return opened;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -178,10 +181,12 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         IReadOnlySet<string>? notCarried = format.IsIni() ? null : NotCarriedBy(format, dataSheet, configuration);
 
         bool isWritten = false;
+        byte[] fileHash;
         try
         {
-            await ReplaceFileAsync(
+            fileHash = await ReplaceFileAsync(
                 filePath,
+                expectedHash: null,
                 async (temporaryPath, token) =>
                 {
                     if (format == DeviceDescriptionFormat.Xdc)
@@ -223,6 +228,8 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         DeviceDocument saved = configuration is null
             ? DeviceDocument.ForDataSheet(filePath, format, dataSheet!, written?.Text, written?.Encoding)
             : DeviceDocument.ForConfiguration(filePath, format, configuration, written?.Text, written?.Encoding);
+
+        saved.FileHash = fileHash;
 
         // They are not changes that a later save has to write.
         if (notCarried is not null)
@@ -267,6 +274,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         bool isOwnFile = RecentFileList.PathComparer.Equals(Path.GetFullPath(document.FilePath!), Path.GetFullPath(filePath));
         FileStamp previous = FileStamp.Of(fileInfo);
         string newText;
+        byte[] fileHash;
         bool written = false;
         try
         {
@@ -286,10 +294,17 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             }
 
             byte[] bytes = Encode(newText, encoding);
+
+            // The document's own file, by whatever path, must still be the one that was read. Another
+            // file is the user's choice to overwrite.
+            byte[]? expectedHash = FilePaths.AreSameFile(document.FilePath!, filePath)
+                ? document.FileHash ?? SHA256.HashData(Encode(originalText, encoding))
+                : null;
             try
             {
-                await ReplaceFileAsync(
+                fileHash = await ReplaceFileAsync(
                     filePath,
+                    expectedHash,
                     (temporaryPath, token) => File.WriteAllBytesAsync(temporaryPath, bytes, token),
                     cancellationToken).ConfigureAwait(false);
             }
@@ -315,6 +330,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             ? DeviceDocument.ForDataSheet(filePath, document.Format, sheet, newText, encoding)
             : DeviceDocument.ForConfiguration(filePath, document.Format, document.Configuration!, newText, encoding);
         saved.NotCarried = document.NotCarried;
+        saved.FileHash = fileHash;
         return saved;
     }
 
@@ -425,7 +441,19 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     /// first, and then replaces the target, which survives as <c>&lt;name&gt;.bak</c>. When the
     /// target already holds exactly these bytes, nothing is touched and no backup is made.
     /// </summary>
-    private static async Task ReplaceFileAsync(string targetPath, Func<string, CancellationToken, Task> writeTemporary, CancellationToken cancellationToken)
+    /// <param name="targetPath">The file to write.</param>
+    /// <param name="expectedHash">
+    /// The SHA-256 of what the target is expected to hold. When it holds something else, nothing is
+    /// touched, the backup included. <see langword="null"/> to replace whatever is there. A target that
+    /// is missing is written: there is nothing to lose.
+    /// </param>
+    /// <param name="writeTemporary">Writes the content to the path it is given.</param>
+    /// <param name="cancellationToken">Cancels before the target is replaced.</param>
+    /// <returns>The SHA-256 of what the target holds now.</returns>
+    /// <exception cref="DeviceDocumentException">
+    /// The target does not hold what was expected (<see cref="DeviceDocumentError.ChangedOnDisk"/>).
+    /// </exception>
+    private static async Task<byte[]> ReplaceFileAsync(string targetPath, byte[]? expectedHash, Func<string, CancellationToken, Task> writeTemporary, CancellationToken cancellationToken)
     {
         string fullPath = Path.GetFullPath(targetPath);
         if (new FileInfo(fullPath).LinkTarget is not null && File.ResolveLinkTarget(fullPath, returnFinalTarget: true) is { } linked)
@@ -440,12 +468,23 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         try
         {
             await writeTemporary(temporaryPath, cancellationToken).ConfigureAwait(false);
+            byte[] newHash = await HashFileAsync(temporaryPath, cancellationToken).ConfigureAwait(false);
 
             if (File.Exists(fullPath))
             {
-                if (await HaveSameBytesAsync(temporaryPath, fullPath, cancellationToken).ConfigureAwait(false))
+                // Compared last, right before the replacement: what somebody else writes while the new
+                // content is prepared counts as well. By content, because a time stamp can stay the
+                // same over a change and change without one.
+                byte[] currentHash = await HashFileAsync(fullPath, cancellationToken).ConfigureAwait(false);
+                if (currentHash.AsSpan().SequenceEqual(newHash))
                 {
-                    return;
+                    return newHash;
+                }
+
+                if (expectedHash is not null && !currentHash.AsSpan().SequenceEqual(expectedHash))
+                {
+                    throw new DeviceDocumentException(
+                        DeviceDocumentError.ChangedOnDisk, $"'{fullPath}' has changed since it was read or last saved.");
                 }
 
                 if (File.GetAttributes(fullPath).HasFlag(FileAttributes.ReadOnly))
@@ -467,6 +506,8 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             {
                 File.Move(temporaryPath, fullPath);
             }
+
+            return newHash;
         }
         finally
         {
@@ -483,17 +524,8 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         }
     }
 
-    private static async Task<bool> HaveSameBytesAsync(string a, string b, CancellationToken cancellationToken)
-    {
-        if (new FileInfo(a).Length != new FileInfo(b).Length)
-        {
-            return false;
-        }
-
-        byte[] first = await File.ReadAllBytesAsync(a, cancellationToken).ConfigureAwait(false);
-        byte[] second = await File.ReadAllBytesAsync(b, cancellationToken).ConfigureAwait(false);
-        return first.AsSpan().SequenceEqual(second);
-    }
+    private static async Task<byte[]> HashFileAsync(string path, CancellationToken cancellationToken)
+        => SHA256.HashData(await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false));
 
     /// <inheritdoc />
     public string? GetSourceText(DeviceDocument document)
