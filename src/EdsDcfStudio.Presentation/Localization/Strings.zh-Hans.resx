@@ -1675,4 +1675,55 @@
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>映射参数的子索引 0 的值未在 CiA 301 中定义。</value>
   </data>
+  <data name="Action_InsertObjects" xml:space="preserve">
+    <value>插入对象…</value>
+  </data>
+  <data name="Action_SaveObjectGroup" xml:space="preserve">
+    <value>将所选内容另存为对象组…</value>
+  </data>
+  <data name="Insert_Title" xml:space="preserve">
+    <value>将对象插入 {0}</value>
+  </data>
+  <data name="Insert_Text" xml:space="preserve">
+    <value>从模板、对象组或其他设备描述中复制对象及其所有子对象。此文件中已有的对象保持不变。</value>
+  </data>
+  <data name="Insert_Source" xml:space="preserve">
+    <value>对象来源</value>
+  </data>
+  <data name="Insert_ChooseFile" xml:space="preserve">
+    <value>选择文件…</value>
+  </data>
+  <data name="Insert_All" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="Insert_None" xml:space="preserve">
+    <value>全不选</value>
+  </data>
+  <data name="Insert_Present" xml:space="preserve">
+    <value>此文件中已有</value>
+  </data>
+  <data name="Insert_NothingMissing" xml:space="preserve">
+    <value>此文件已包含该来源的所有对象。</value>
+  </data>
+  <data name="Insert_Submit" xml:space="preserve">
+    <value>插入 ({0})</value>
+  </data>
+  <data name="Edit_InsertObjects" xml:space="preserve">
+    <value>从 {0} 插入对象</value>
+  </data>
+  <data name="Status_ObjectsInserted" xml:space="preserve">
+    <value>已插入 {1} 的对象：{0}。尚未保存。</value>
+  </data>
+  <data name="Status_ObjectsInsertedPartly" xml:space="preserve">
+    <value>已插入 {1} 的对象：{0}。因文件不会保留而跳过：{2}。</value>
+  </data>
+  <data name="Status_ObjectsInsertUndone" xml:space="preserve">
+    <value>已从 {1} 撤销插入的对象：{0}。</value>
+  </data>
+  <data name="Status_GroupSaved" xml:space="preserve">
+    <value>对象组已另存为 {0}。对象：{1}。</value>
+  </data>
+  <data name="Status_GroupTargetOpen" xml:space="preserve">
+    <value>未保存：{0} 已打开。请选择其他名称或先将其关闭。</value>
+  </data>
 </root>

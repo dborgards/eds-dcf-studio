@@ -1675,4 +1675,55 @@
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>Subindex 0 des Mapping-Parameters hat einen Wert, den CiA 301 nicht festlegt.</value>
   </data>
+  <data name="Action_InsertObjects" xml:space="preserve">
+    <value>Objekte einfügen…</value>
+  </data>
+  <data name="Action_SaveObjectGroup" xml:space="preserve">
+    <value>Auswahl als Objektgruppe speichern…</value>
+  </data>
+  <data name="Insert_Title" xml:space="preserve">
+    <value>Objekte in {0} einfügen</value>
+  </data>
+  <data name="Insert_Text" xml:space="preserve">
+    <value>Kopiert Objekte mit allen Unterobjekten aus einer Vorlage, einer Objektgruppe oder einer anderen Gerätebeschreibung. Objekte, die diese Datei schon hat, bleiben unverändert.</value>
+  </data>
+  <data name="Insert_Source" xml:space="preserve">
+    <value>Objekte übernehmen aus</value>
+  </data>
+  <data name="Insert_ChooseFile" xml:space="preserve">
+    <value>Datei wählen…</value>
+  </data>
+  <data name="Insert_All" xml:space="preserve">
+    <value>Alle auswählen</value>
+  </data>
+  <data name="Insert_None" xml:space="preserve">
+    <value>Keine auswählen</value>
+  </data>
+  <data name="Insert_Present" xml:space="preserve">
+    <value>schon in dieser Datei</value>
+  </data>
+  <data name="Insert_NothingMissing" xml:space="preserve">
+    <value>Diese Datei hat schon jedes Objekt dieser Quelle.</value>
+  </data>
+  <data name="Insert_Submit" xml:space="preserve">
+    <value>Einfügen ({0})</value>
+  </data>
+  <data name="Edit_InsertObjects" xml:space="preserve">
+    <value>Objekte aus {0} einfügen</value>
+  </data>
+  <data name="Status_ObjectsInserted" xml:space="preserve">
+    <value>In {1} eingefügte Objekte: {0}. Noch nicht gespeichert.</value>
+  </data>
+  <data name="Status_ObjectsInsertedPartly" xml:space="preserve">
+    <value>In {1} eingefügte Objekte: {0}. Ausgelassen, weil sie in der Datei nicht erhalten blieben: {2}.</value>
+  </data>
+  <data name="Status_ObjectsInsertUndone" xml:space="preserve">
+    <value>Eingefügte Objekte wieder aus {1} entfernt: {0}.</value>
+  </data>
+  <data name="Status_GroupSaved" xml:space="preserve">
+    <value>Objektgruppe als {0} gespeichert. Objekte: {1}.</value>
+  </data>
+  <data name="Status_GroupTargetOpen" xml:space="preserve">
+    <value>Nicht gespeichert: {0} ist geöffnet. Bitte einen anderen Namen wählen oder die Datei zuerst schließen.</value>
+  </data>
 </root>

@@ -2008,4 +2008,72 @@
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>Sub-index 0 of the mapping parameter has a value CiA 301 does not define.</value>
   </data>
+  <data name="Action_InsertObjects" xml:space="preserve">
+    <value>Insert objects…</value>
+    <comment>Command: copy objects from a template or another file into the document in front; opens a page.</comment>
+  </data>
+  <data name="Action_SaveObjectGroup" xml:space="preserve">
+    <value>Save selection as object group…</value>
+    <comment>Command: write the selected objects to an EDS of their own, so that they can be inserted into other files.</comment>
+  </data>
+  <data name="Insert_Title" xml:space="preserve">
+    <value>Insert objects into {0}</value>
+    <comment>Title of the page. {0} = file name.</comment>
+  </data>
+  <data name="Insert_Text" xml:space="preserve">
+    <value>Copies objects with all their sub-objects from a template, an object group or any other device description. Objects this file already has stay as they are.</value>
+    <comment>Below the title of the page.</comment>
+  </data>
+  <data name="Insert_Source" xml:space="preserve">
+    <value>Take objects from</value>
+    <comment>Label of the choice of the template or file the objects come from.</comment>
+  </data>
+  <data name="Insert_ChooseFile" xml:space="preserve">
+    <value>Choose file…</value>
+    <comment>Button: choose a file to take objects from.</comment>
+  </data>
+  <data name="Insert_All" xml:space="preserve">
+    <value>Select all</value>
+    <comment>Button: tick all objects of the list.</comment>
+  </data>
+  <data name="Insert_None" xml:space="preserve">
+    <value>Select none</value>
+    <comment>Button: untick all objects of the list.</comment>
+  </data>
+  <data name="Insert_Present" xml:space="preserve">
+    <value>already in this file</value>
+    <comment>Beside an object of the list that cannot be inserted, because the file has an object at that index.</comment>
+  </data>
+  <data name="Insert_NothingMissing" xml:space="preserve">
+    <value>This file already has every object of this source.</value>
+    <comment>Shown when no object of the list can be inserted.</comment>
+  </data>
+  <data name="Insert_Submit" xml:space="preserve">
+    <value>Insert ({0})</value>
+    <comment>Button that inserts the ticked objects. {0} = their number.</comment>
+  </data>
+  <data name="Edit_InsertObjects" xml:space="preserve">
+    <value>Insert objects from {0}</value>
+    <comment>Description of one edit in the undo history. {0} = the template or file they are taken from.</comment>
+  </data>
+  <data name="Status_ObjectsInserted" xml:space="preserve">
+    <value>Objects inserted into {1}: {0}. Not saved yet.</value>
+    <comment>Status line. {0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_ObjectsInsertedPartly" xml:space="preserve">
+    <value>Objects inserted into {1}: {0}. Left out because the file would not keep them: {2}.</value>
+    <comment>Status line. {0} = number, {1} = file name, {2} = number left out.</comment>
+  </data>
+  <data name="Status_ObjectsInsertUndone" xml:space="preserve">
+    <value>Inserted objects taken out of {1} again: {0}.</value>
+    <comment>Status line after undo. {0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_GroupSaved" xml:space="preserve">
+    <value>Object group saved as {0}. Objects: {1}.</value>
+    <comment>Status line. {0} = file name, {1} = number of objects.</comment>
+  </data>
+  <data name="Status_GroupTargetOpen" xml:space="preserve">
+    <value>Not saved: {0} is open. Choose another name or close it first.</value>
+    <comment>Status line when an object group would overwrite a file that is open. {0} = file name.</comment>
+  </data>
 </root>

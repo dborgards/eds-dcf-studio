@@ -18,7 +18,7 @@ after updating raises the major version.
 | [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **in progress**: 1.1 and 1.2 built but for the open points listed there; 1.3 next |
 | [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **in progress**: the comparison, its filter, its report, taking differences over and the git difftool are built; to be released |
 | [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **in progress**: the view, the checks, mapping by drag and the table export are built; to be released |
-| [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | **in progress**: the guided setup, "new from an existing device" and the documentation export are built |
+| [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | **in progress**: the guided setup, "new from an existing device", the documentation export and the object groups are built |
 | [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | Store package built |
 
 What is deliberately *not* on this list is in
@@ -325,8 +325,11 @@ guided path — it needs the editor of M3 to be worth more than a skeleton.
       with M3). *Open:* an XDD has to be converted to an EDS first; `;` comment lines of the EDS are
       not carried over
 - [ ] Profile awareness while editing: which objects the profile requires, which are optional,
-      which are missing
-- [ ] Reusable object groups: save a selection as a snippet, insert it into another device
+      which are missing (needs a public query in EdsDcfNet,
+      [dborgards/eds-dcf-net#782](https://github.com/dborgards/eds-dcf-net/issues/782))
+- [x] Reusable object groups: save a selection as an EDS of its own, insert it into another device;
+      objects can be taken from the templates and from any other device description as well
+      ([ADR 0027](decisions/0027-object-groups-are-eds-files.md))
 - [x] Documentation export: the object dictionary as HTML, Markdown and CSV
       ([format](reports.md#object-dictionary))
 
