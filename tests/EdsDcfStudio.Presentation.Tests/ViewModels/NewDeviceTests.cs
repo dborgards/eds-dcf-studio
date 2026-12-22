@@ -256,6 +256,83 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_EDS_in_front_can_be_the_starting_point_of_its_successor()
+    {
+        var harness = new Harness();
+        harness.Main.NewFromDeviceCommand.CanExecute(null).Should().BeFalse("nothing is open");
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-node.dcf"));
+        harness.Main.NewFromDeviceCommand.CanExecute(null).Should().BeFalse("a DCF is one node, not a device type");
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        DeviceInfo source = harness.Document.Document.DeviceInfo;
+        int objects = harness.Document.ObjectCount;
+
+        harness.Main.NewFromDeviceCommand.Execute(null);
+
+        NewDeviceViewModel page = harness.Main.NewDevice;
+        harness.Main.IsCreating.Should().BeTrue();
+        (page.SelectedTemplate.Specification, page.SelectedTemplate.Text).Should().Be(("EDS", "sample-device.eds"));
+        page.Templates.Should().HaveCount(7);
+        page.SourceHint.Should().Contain("sample-device.eds");
+        (page.VendorName, page.ProductName, page.OrderCode).Should().Be((source.VendorName, source.ProductName, source.OrderCode));
+        page.VendorNumberText.Should().Be($"0x{source.VendorNumber:X8}");
+
+        page.ProductName = "Successor";
+        page.RevisionNumberText = "0x00020000";
+        page.CreateCommand.Execute(null);
+
+        harness.Main.Documents.Should().HaveCount(3);
+        harness.Document.Title.Should().Be("successor.eds");
+        harness.Document.ObjectCount.Should().Be(objects);
+        harness.Document.Document.DeviceInfo.RevisionNumber.Should().Be(0x20000);
+        harness.Document.Document.DeviceInfo.ProductNumber.Should().Be(source.ProductNumber);
+        harness.Main.StatusText.Should().Be("successor.eds created from “sample-device.eds”. Save it to keep it.");
+    }
+
+    [Fact]
+    public async Task Another_starting_point_takes_away_what_the_existing_device_filled_in()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        harness.Main.NewFromDeviceCommand.Execute(null);
+        NewDeviceViewModel page = harness.Main.NewDevice;
+        string vendor = page.VendorName;
+        page.OrderCode = "TYPED-1";
+
+        page.SelectedTemplate = page.Templates[0];
+
+        (page.VendorName, page.ProductName, page.ProductNumberText).Should().Be((vendor, string.Empty, string.Empty));
+        page.OrderCode.Should().Be("TYPED-1");
+        page.HasSourceHint.Should().BeFalse();
+
+        harness.Main.NewCommand.Execute(null);
+        page.Templates.Should().HaveCount(6, "the page starts afresh");
+    }
+
+    [Fact]
+    public async Task A_file_can_be_chosen_as_the_starting_point_on_the_page()
+    {
+        var harness = new Harness(pickedFile: Harness.TestFile("sample-node.dcf"));
+        harness.Main.NewCommand.Execute(null);
+        NewDeviceViewModel page = harness.Main.NewDevice;
+
+        await page.ChooseSourceCommand.ExecuteAsync(null);
+        page.SourceError.Should().StartWith("sample-node.dcf is not an EDS.");
+        harness.FilePicker.OpenPath = Harness.TestFile("no-such-file.eds");
+        await page.ChooseSourceCommand.ExecuteAsync(null);
+        page.SourceError.Should().StartWith("no-such-file.eds could not be read:");
+        page.SelectedTemplate.Should().BeSameAs(page.Templates[0]);
+
+        harness.FilePicker.OpenPath = Harness.TestFile("sample-device.eds");
+        await page.ChooseSourceCommand.ExecuteAsync(null);
+        await page.ChooseSourceCommand.ExecuteAsync(null);
+
+        page.HasSourceError.Should().BeFalse();
+        page.Templates.Should().HaveCount(7, "one existing device replaces the other");
+        page.SelectedTemplate.Should().BeSameAs(page.Templates[6]);
+        harness.Main.Documents.Should().BeEmpty("the file itself is not opened");
+    }
+
+    [Fact]
     public async Task Cancelling_returns_to_what_was_shown_before()
     {
         var harness = new Harness();

@@ -167,6 +167,38 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Fact]
+    public async Task An_existing_device_as_it_is_now_becomes_the_starting_point_of_a_new_one()
+    {
+        DeviceDocument source = await _service.OpenAsync(TestFiles.SampleEds, TestContext.Current.CancellationToken);
+        source.ObjectDictionary.Objects[0x1001].ParameterName = "Changed, not saved";
+        DeviceTemplate template = DeviceTemplate.FromDataSheet(source, _service.GetPendingText(source).Text!);
+        source.ObjectDictionary.Objects[0x1001].ParameterName = "Changed later";
+        uint revision = source.DeviceInfo.RevisionNumber;
+
+        DeviceDocument created = _service.CreateFromTemplate(
+            template, new NewDeviceOptions("Test Vendor", "Successor") { RevisionNumber = revision + 1, RxPdos = source.DeviceInfo.NrOfRxPdo + 1 });
+
+        created.IsNew.Should().BeTrue();
+        created.FileName.Should().Be("successor.eds");
+        created.FileInfo.CreationDate.Should().Be("12-20-2026");
+        created.DeviceInfo.RevisionNumber.Should().Be(revision + 1);
+        created.ObjectDictionary.Objects[0x1001].ParameterName.Should().Be("Changed, not saved");
+        created.ObjectDictionary.Objects.Keys.Except(source.ObjectDictionary.Objects.Keys).Should().HaveCount(2, "one PDO was added");
+        source.ObjectDictionary.Objects.Keys.Except(created.ObjectDictionary.Objects.Keys).Should().BeEmpty();
+        source.DeviceInfo.RevisionNumber.Should().Be(revision, "the source stays as it is");
+    }
+
+    [Fact]
+    public async Task Only_an_EDS_can_be_the_starting_point()
+    {
+        DeviceDocument node = await _service.OpenAsync(Path.Join(AppContext.BaseDirectory, "TestData", "sample-node.dcf"), TestContext.Current.CancellationToken);
+
+        Action use = () => DeviceTemplate.FromDataSheet(node, node.SourceText!);
+
+        use.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
     public void Added_PDOs_have_the_identifiers_of_the_predefined_connection_set_and_map_nothing()
     {
         DeviceDocument document = _service.CreateFromTemplate(

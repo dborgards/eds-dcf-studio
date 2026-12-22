@@ -1,6 +1,8 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Objects;
@@ -20,14 +22,33 @@ public sealed partial class DeviceTemplateViewModel : ObservableObject
         Text = string.Empty;
     }
 
+    /// <summary>An existing EDS as the starting point.</summary>
+    /// <param name="template">The copy of the EDS.</param>
+    /// <param name="fileName">Its file name, which the card shows.</param>
+    /// <param name="identity">What it says about its vendor and product.</param>
+    internal DeviceTemplateViewModel(DeviceTemplate template, string fileName, DeviceInfo identity)
+        : this(template)
+    {
+        Identity = identity;
+        FileName = fileName;
+        Title = string.IsNullOrWhiteSpace(identity.ProductName) ? fileName : identity.ProductName;
+        Text = fileName;
+    }
+
+    /// <summary>What an existing device says about itself; <see langword="null"/> for a template of the application.</summary>
+    internal DeviceInfo? Identity { get; }
+
+    /// <summary>The file name of an existing device; <see langword="null"/> for a template of the application.</summary>
+    public string? FileName { get; }
+
     public DeviceTemplate Template { get; }
 
     /// <summary>What a device has when the form is left as the template fills it.</summary>
     internal DeviceTemplateDefaults Defaults => field ??= Template.ReadDefaults();
 
-    /// <summary>The specification the template follows, e.g. <c>CiA 408</c>. Not translated.</summary>
+    /// <summary>The specification the template follows, e.g. <c>CiA 408</c>; <c>EDS</c> for an existing device. Not translated.</summary>
     public string Specification
-        => string.Create(CultureInfo.InvariantCulture, $"CiA {Template.DeviceProfile ?? 301}");
+        => Identity is not null ? "EDS" : string.Create(CultureInfo.InvariantCulture, $"CiA {Template.DeviceProfile ?? 301}");
 
     /// <summary>The kind of device, in the current UI language.</summary>
     [ObservableProperty]
@@ -39,6 +60,11 @@ public sealed partial class DeviceTemplateViewModel : ObservableObject
 
     internal void Relocalize(ILocalizer localizer)
     {
+        if (Identity is not null)
+        {
+            return; // Its texts are those of its file.
+        }
+
         Title = localizer[$"Template_{Template.Id}_Title"];
         Text = localizer[$"Template_{Template.Id}_Text"];
     }
@@ -73,6 +99,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
 {
     private readonly Action<DeviceTemplateViewModel, NewDeviceOptions> _create;
     private readonly Action _cancel;
+    private readonly Func<Task>? _chooseSource;
     private readonly ILocalizer _localizer;
 
     // Whether Create was refused; from then on the messages follow what is typed.
@@ -84,6 +111,9 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     private bool _rxPdosTyped;
     private bool _txPdosTyped;
 
+    // What the existing device in front filled into the text boxes.
+    private DeviceInfo? _filledFrom;
+
     // The vendor name taken from CiA's list, as long as the user has not typed another one.
     private string? _suggestedVendorName;
 
@@ -91,7 +121,11 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     /// <param name="localizer">Translates the texts.</param>
     /// <param name="create">Called with the user's choices when they confirm.</param>
     /// <param name="cancel">Called when they back out.</param>
-    public NewDeviceViewModel(ILocalizer localizer, Action<DeviceTemplateViewModel, NewDeviceOptions> create, Action cancel)
+    /// <param name="chooseSource">
+    /// Asks for an existing device to start from and hands it to <see cref="UseSource"/>, or says in
+    /// <see cref="RefuseSource"/> why it cannot be used.
+    /// </param>
+    public NewDeviceViewModel(ILocalizer localizer, Action<DeviceTemplateViewModel, NewDeviceOptions> create, Action cancel, Func<Task>? chooseSource = null)
     {
         ArgumentNullException.ThrowIfNull(localizer);
         ArgumentNullException.ThrowIfNull(create);
@@ -100,6 +134,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         _localizer = localizer;
         _create = create;
         _cancel = cancel;
+        _chooseSource = chooseSource;
 
         Templates = [.. DeviceTemplates.All.Select(t => new DeviceTemplateViewModel(t))];
         BitRates = [.. DcfFromEds.BitRates.Select(r => new BitRateChoice(r, OnBitRateChosen))];
@@ -109,8 +144,27 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         localizer.LanguageChanged += (_, _) => Relocalize(localizer);
     }
 
-    /// <summary>The generic device first, then the device profiles.</summary>
-    public IReadOnlyList<DeviceTemplateViewModel> Templates { get; }
+    /// <summary>The generic device first, then the device profiles, then the existing device that was chosen, if any.</summary>
+    public ObservableCollection<DeviceTemplateViewModel> Templates { get; }
+
+    /// <summary>Why the file chosen as an existing device cannot be used; empty otherwise.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSourceError))]
+    public partial string SourceError { get; private set; } = string.Empty;
+
+    /// <summary><see langword="true"/> while <see cref="SourceError"/> has something to show.</summary>
+    public bool HasSourceError => SourceError.Length > 0;
+
+    // The recipe of SourceError.
+    private Func<ILocalizer, string>? _sourceError;
+
+    /// <summary>Whose identity the form was filled with; empty while a template of the application is chosen.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSourceHint))]
+    public partial string SourceHint { get; private set; } = string.Empty;
+
+    /// <summary><see langword="true"/> while <see cref="SourceHint"/> has something to show.</summary>
+    public bool HasSourceHint => SourceHint.Length > 0;
 
     [ObservableProperty]
     public partial DeviceTemplateViewModel SelectedTemplate { get; set; }
@@ -226,12 +280,53 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         _refused = false;
         _bitRatesChosen = _rxPdosTyped = _txPdosTyped = false;
         SelectedTemplate = Templates[0];
+        RemoveSource();
+        SetSourceError(null);
         FollowTemplate();
         ProductName = string.Empty;
         OrderCode = string.Empty;
         ProductNumberText = string.Empty;
         RevisionNumberText = string.Empty;
         ShowErrors();
+    }
+
+    /// <summary>
+    /// Offers an existing device beside the templates and chooses it. Its identity fills the form,
+    /// where the user has not typed anything else.
+    /// </summary>
+    /// <param name="template">The copy of the EDS.</param>
+    /// <param name="fileName">Its file name.</param>
+    /// <param name="identity">What it says about its vendor and product.</param>
+    public void UseSource(DeviceTemplate template, string fileName, DeviceInfo identity)
+    {
+        SetSourceError(null);
+        DeviceTemplateViewModel source = new(template, fileName, identity);
+
+        // Chosen before the one it replaces goes, so that the list always has a selection.
+        Templates.Add(source);
+        SelectedTemplate = source;
+        RemoveSource(except: source);
+    }
+
+    /// <summary>Says why a file cannot be the starting point of a new device.</summary>
+    /// <param name="reason">The recipe of the message.</param>
+    public void RefuseSource(Func<ILocalizer, string> reason) => SetSourceError(reason);
+
+    [RelayCommand]
+    private Task ChooseSourceAsync() => _chooseSource?.Invoke() ?? Task.CompletedTask;
+
+    private void RemoveSource(DeviceTemplateViewModel? except = null)
+    {
+        foreach (DeviceTemplateViewModel old in Templates.Where(t => t.Identity is not null && !ReferenceEquals(t, except)).ToList())
+        {
+            Templates.Remove(old);
+        }
+    }
+
+    private void SetSourceError(Func<ILocalizer, string>? reason)
+    {
+        _sourceError = reason;
+        SourceError = reason?.Invoke(_localizer) ?? string.Empty;
     }
 
     [RelayCommand]
@@ -310,6 +405,8 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     private void FollowTemplate()
     {
         _filling = true;
+        FollowIdentity(SelectedTemplate?.Identity);
+        ShowSourceHint();
         if (!_bitRatesChosen)
         {
             foreach (BitRateChoice choice in BitRates)
@@ -330,6 +427,34 @@ public sealed partial class NewDeviceViewModel : ObservableObject
 
         _filling = false;
     }
+
+    // An existing device brings its identity along; choosing another starting point takes away what
+    // it brought and the user has not changed. Vendor name and number stay in that case.
+    private void FollowIdentity(DeviceInfo? identity)
+    {
+        DeviceInfo? before = _filledFrom;
+        if (ReferenceEquals(identity, before))
+        {
+            return;
+        }
+
+        _filledFrom = identity;
+
+        // The name first: the number would suggest one from the list for an empty field.
+        VendorName = Follow(VendorName, before?.VendorName, identity?.VendorName ?? VendorName);
+        VendorNumberText = Follow(VendorNumberText, NumberText(before?.VendorNumber), NumberText(identity?.VendorNumber) ?? VendorNumberText);
+        ProductName = Follow(ProductName, before?.ProductName, identity?.ProductName);
+        OrderCode = Follow(OrderCode, before?.OrderCode, identity?.OrderCode);
+        ProductNumberText = Follow(ProductNumberText, NumberText(before?.ProductNumber), NumberText(identity?.ProductNumber));
+        RevisionNumberText = Follow(RevisionNumberText, NumberText(before?.RevisionNumber), NumberText(identity?.RevisionNumber));
+
+        static string Follow(string typed, string? old, string? now) => typed.Trim().Length == 0 || typed == old ? now ?? string.Empty : typed;
+
+        static string? NumberText(uint? number) => number is { } value ? string.Create(CultureInfo.InvariantCulture, $"0x{value:X8}") : null;
+    }
+
+    private void ShowSourceHint()
+        => SourceHint = SelectedTemplate?.FileName is { } fileName ? _localizer.Format("New_SourceHint", fileName) : string.Empty;
 
     // CiA's list knows the holder of an ID: fill the name in where the user has not stated one.
     private void SuggestVendorName()
@@ -370,7 +495,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         => _refused && Number(text) is null ? _localizer.Format("Edit_Error_UnsignedHex", $"0 … {uint.MaxValue}") : string.Empty;
 
     private string PdoCountError(string text, int minimum)
-        => _refused && PdoCount(text, minimum) is null ? _localizer.Format("New_PdoCountInvalid", minimum, PdoParameters.MaxPerDirection) : string.Empty;
+        => _refused && PdoCount(text, minimum) is null ? _localizer.Format("New_PdoCountInvalid", minimum, Math.Max(minimum, PdoParameters.MaxPerDirection)) : string.Empty;
 
     // 0 for an empty text, null for one that is no UNSIGNED32.
     private static uint? Number(string text)
@@ -378,7 +503,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
 
     // The objects a profile requires can use the PDOs of the template, so there are never fewer.
     private static int? PdoCount(string text, int minimum)
-        => Unsigned(text, PdoParameters.MaxPerDirection, allowHexadecimal: false) is { } count && count >= minimum ? (int)count : null;
+        => Unsigned(text, (uint)Math.Max(minimum, PdoParameters.MaxPerDirection), allowHexadecimal: false) is { } count && count >= minimum ? (int)count : null;
 
     private static uint? Unsigned(string text, uint maximum, bool allowHexadecimal)
         => ValueInput.CheckUnsigned(text, maximum, allowHexadecimal) is { IsValid: true, Value: { } value }
@@ -389,6 +514,8 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     {
         ShowErrors();
         ShowVendorHolder();
+        ShowSourceHint();
+        SetSourceError(_sourceError);
         OnPropertyChanged(nameof(ProductNameHint));
 
         foreach (DeviceTemplateViewModel template in Templates)

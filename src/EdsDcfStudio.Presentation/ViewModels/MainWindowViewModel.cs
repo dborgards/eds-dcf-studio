@@ -93,7 +93,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _about = about;
         _time = timeProvider ?? TimeProvider.System;
         _rulesLoader = rulesLoader;
-        NewDevice = new NewDeviceViewModel(localizer, CreateFromTemplate, () => IsCreating = false);
+        NewDevice = new NewDeviceViewModel(localizer, CreateFromTemplate, () => IsCreating = false, ChooseNewDeviceSourceAsync);
         Compare = CreateCompare();
         Palette = new CommandPaletteViewModel(localizer, () => ShowDocument ? ActiveDocument : null, PaletteCommands);
 
@@ -451,6 +451,74 @@ public sealed partial class MainWindowViewModel : ObservableObject
         DcfForm = null;
         ActiveView = ShellView.Documents;
         IsCreating = true;
+    }
+
+    /// <summary>
+    /// Shows the New page with the EDS in front as the starting point of its successor. Text that
+    /// is typed but not applied is applied first, so the new device holds it.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanCreateDcf))]
+    private void NewFromDevice()
+    {
+        if (!CanCreateDcf() || ActiveDocument is not { } source || !source.CommitEditing())
+        {
+            return;
+        }
+
+        source.CloseStructureForm();
+        New();
+        UseAsNewDeviceSource(source.Document);
+    }
+
+    // A file that is open counts as it is on screen, like everywhere else.
+    private async Task ChooseNewDeviceSourceAsync()
+    {
+        if (await _filePicker.PickDeviceDescriptionAsync() is not { } path)
+        {
+            return;
+        }
+
+        string fileName = Path.GetFileName(path);
+        try
+        {
+            if (FindOpen(Path.GetFullPath(path)) is not { } open)
+            {
+                UseAsNewDeviceSource(await _documents.OpenAsync(path));
+            }
+            else if (open.CommitEditing())
+            {
+                UseAsNewDeviceSource(open.Document);
+            }
+            else
+            {
+                NewDevice.RefuseSource(l => l.Format("New_SourceBeingEdited", fileName));
+            }
+        }
+        catch (DeviceDocumentException ex)
+        {
+            string key = $"Status_Error_{ex.Error}", reason = ex.Message;
+            NewDevice.RefuseSource(l => l.Format(key, fileName, reason));
+        }
+    }
+
+    private void UseAsNewDeviceSource(DeviceDocument source)
+    {
+        string fileName = source.FileName;
+        if (source.Format != DeviceDescriptionFormat.Eds)
+        {
+            NewDevice.RefuseSource(l => l.Format("New_SourceNotEds", fileName));
+            return;
+        }
+
+        PendingText pending = _documents.GetPendingText(source);
+        if (pending.Text is not { } text)
+        {
+            string reason = pending.Reason ?? string.Empty;
+            NewDevice.RefuseSource(l => l.Format("Status_Error_Malformed", fileName, reason));
+            return;
+        }
+
+        NewDevice.UseSource(DeviceTemplate.FromDataSheet(source, text), fileName, source.DeviceInfo);
     }
 
     /// <summary>
@@ -1109,6 +1177,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SaveCommand.NotifyCanExecuteChanged();
         SaveAsCommand.NotifyCanExecuteChanged();
         CreateDcfCommand.NotifyCanExecuteChanged();
+        NewFromDeviceCommand.NotifyCanExecuteChanged();
         ConvertFormatCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(ConvertText));
         UndoCommand.NotifyCanExecuteChanged();
@@ -1492,7 +1561,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         DeviceDocument document = _documents.CreateFromTemplate(template.Template, options);
 
         Show(document);
-        SetStatus(l => l.Format("Status_Created", document.FileName, l[$"Template_{template.Template.Id}_Title"]));
+        string? source = template.FileName;
+        SetStatus(l => l.Format("Status_Created", document.FileName, source ?? l[$"Template_{template.Template.Id}_Title"]));
     }
 
     private void Show(DeviceDocument document)
@@ -1591,6 +1661,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_Save"], () => SaveCommand.Execute(null), () => SaveCommand.CanExecute(null), ShortcutText.Command("S")),
             new(l => l["Action_SaveAs"], () => SaveAsCommand.Execute(null), () => SaveAsCommand.CanExecute(null), ShortcutText.SaveAs()),
 
+            new(l => l["Action_NewFromDevice"], () => NewFromDeviceCommand.Execute(null), () => NewFromDeviceCommand.CanExecute(null)),
             new(l => l["Action_CreateDcf"], () => CreateDcfCommand.Execute(null), () => CreateDcfCommand.CanExecute(null)),
             new(_ => ConvertText, () => ConvertFormatCommand.Execute(null), () => ConvertFormatCommand.CanExecute(null)),
 

@@ -350,6 +350,21 @@
   <data name="New_PdoCountInvalid" xml:space="preserve">
     <value>Saisir un nombre entier de {0} à {1}.</value>
   </data>
+  <data name="Action_NewFromDevice" xml:space="preserve">
+    <value>Nouveau à partir de cet appareil…</value>
+  </data>
+  <data name="New_ChooseSource" xml:space="preserve">
+    <value>À partir d’un EDS existant…</value>
+  </data>
+  <data name="New_SourceHint" xml:space="preserve">
+    <value>Les données ci-dessous proviennent de {0}. Modifier ce qui diffère pour le nouvel appareil ; l’EDS lui-même reste inchangé.</value>
+  </data>
+  <data name="New_SourceNotEds" xml:space="preserve">
+    <value>{0} n’est pas un EDS. Un nouvel appareil part d’un EDS ; un XDD peut être converti en EDS après ouverture.</value>
+  </data>
+  <data name="New_SourceBeingEdited" xml:space="preserve">
+    <value>{0} est ouvert avec une saisie qui ne peut pas être appliquée. La corriger ou l’annuler d’abord dans ce document.</value>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>Créer</value>
   </data>
