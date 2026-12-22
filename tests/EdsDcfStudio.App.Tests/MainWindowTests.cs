@@ -4,6 +4,8 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Styling;
@@ -11,6 +13,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EdsDcfStudio.App.Controls;
 using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Core.Diagnostics;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Presentation.ViewModels;
@@ -921,6 +924,30 @@ public sealed class MainWindowTests : IDisposable
         about.FindControl<HyperlinkButton>("SponsorLink")!.NavigateUri.Should().Be(new Uri("https://github.com/sponsors/dborgards"));
         viewModel.About.UiFrameworkVersion.Should().MatchRegex(@"^\d+\.\d+", "the Avalonia version is reported");
         Text(window, "VersionLabel").Should().Be(viewModel.About.Version, "the status bar shows the version at a glance");
+    }
+
+    [AvaloniaFact]
+    public async Task The_about_panel_offers_the_report_of_a_crash_until_it_is_deleted()
+    {
+        CrashReportFile file = CrashReportFile.Beside(SettingsFile);
+        file.TryWrite(App.ReadInfo(), new InvalidOperationException("broken"), DateTimeOffset.Now).Should().BeTrue();
+        (_, MainWindowViewModel viewModel) = ShowWindow();
+        var about = new AboutView { DataContext = viewModel.About };
+        var host = new Window { Content = about };
+        host.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        Border card = about.FindControl<Border>("CrashCard")!;
+        card.IsVisible.Should().BeTrue();
+        about.FindControl<Button>("CopyCrashButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        (await host.Clipboard!.TryGetTextAsync()).Should().Contain("System.InvalidOperationException: broken");
+
+        about.FindControl<Button>("DeleteCrashButton")!.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        card.IsVisible.Should().BeFalse();
+        File.Exists(file.FilePath).Should().BeFalse();
     }
 
     [AvaloniaFact]

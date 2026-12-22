@@ -490,6 +490,18 @@
   <data name="About_License" xml:space="preserve">
     <value>MIT License · © 2026 Dietmar Borgards</value>
   </data>
+  <data name="About_CrashNote" xml:space="preserve">
+    <value>EdsDcf Studio wurde am {0} unerwartet beendet. Der Bericht liegt nur auf diesem Computer und wird nicht gesendet. Er kann Dateien und Ordner nennen: Lies ihn, bevor du ihn an eine Problemmeldung anhängst.</value>
+  </data>
+  <data name="About_CrashCopy" xml:space="preserve">
+    <value>Absturzbericht kopieren</value>
+  </data>
+  <data name="About_CrashDelete" xml:space="preserve">
+    <value>Bericht löschen</value>
+  </data>
+  <data name="Status_CrashReport" xml:space="preserve">
+    <value>EdsDcf Studio wurde unerwartet beendet. Der Bericht steht unter „Über EdsDcf Studio“.</value>
+  </data>
   <data name="About_VendorList" xml:space="preserve">
     <value>Herstellernamen: Liste der CANopen-Vendor-IDs von CAN in Automation (can-cia.org), Stand {0}.</value>
   </data>

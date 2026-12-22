@@ -490,6 +490,18 @@
   <data name="About_License" xml:space="preserve">
     <value>MIT License · © 2026 Dietmar Borgards</value>
   </data>
+  <data name="About_CrashNote" xml:space="preserve">
+    <value>EdsDcf Studio s’est arrêté de façon inattendue le {0}. Le rapport se trouve uniquement sur cet ordinateur et n’est pas envoyé. Il peut citer des fichiers et des dossiers : lisez-le avant de le joindre à un signalement.</value>
+  </data>
+  <data name="About_CrashCopy" xml:space="preserve">
+    <value>Copier le rapport d’incident</value>
+  </data>
+  <data name="About_CrashDelete" xml:space="preserve">
+    <value>Supprimer le rapport</value>
+  </data>
+  <data name="Status_CrashReport" xml:space="preserve">
+    <value>EdsDcf Studio s’est arrêté de façon inattendue. Le rapport se trouve dans le panneau « À propos ».</value>
+  </data>
   <data name="About_VendorList" xml:space="preserve">
     <value>Noms des fabricants : liste des vendor-ID CANopen de CAN in Automation (can-cia.org), état au {0}.</value>
   </data>

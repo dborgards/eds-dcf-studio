@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Diagnostics;
 using EdsDcfStudio.Core.Vendors;
 using EdsDcfStudio.Presentation.Localization;
@@ -10,20 +11,28 @@ public sealed partial class AboutViewModel : ObservableObject
 {
     private readonly AppInfo _info;
     private readonly ILocalizer _localizer;
+    private readonly CrashReportFile? _crashReportFile;
 
-    public AboutViewModel(AppInfo info, ILocalizer localizer)
+    /// <summary>Describes the running build and reads the report of the last crash, if there is one.</summary>
+    /// <param name="info">The running build.</param>
+    /// <param name="localizer">The UI language.</param>
+    /// <param name="crashReportFile">Where a crash leaves its report; <see langword="null"/> for nowhere.</param>
+    public AboutViewModel(AppInfo info, ILocalizer localizer, CrashReportFile? crashReportFile = null)
     {
         ArgumentNullException.ThrowIfNull(info);
         ArgumentNullException.ThrowIfNull(localizer);
 
         _info = info;
         _localizer = localizer;
+        _crashReportFile = crashReportFile;
+        CrashReport = crashReportFile?.Read();
         Commit = CommitText();
         VendorList = VendorListText();
         _localizer.LanguageChanged += (_, _) =>
         {
             Commit = CommitText();
             VendorList = VendorListText();
+            OnPropertyChanged(nameof(CrashNote));
         };
     }
 
@@ -43,6 +52,30 @@ public sealed partial class AboutViewModel : ObservableObject
 
     /// <summary>Everything above as plain English text, for the clipboard and a bug report.</summary>
     public string Report => _info.ToReport();
+
+    /// <summary>The report an earlier run left when it ended unexpectedly; <see langword="null"/> when there is none.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCrashReport), nameof(CrashNote))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteCrashReportCommand))]
+    public partial CrashReport? CrashReport { get; private set; }
+
+    /// <summary><see langword="true"/> while there is a crash report to look at.</summary>
+    public bool HasCrashReport => CrashReport is not null;
+
+    /// <summary>When the application ended unexpectedly and what the user can do with the report; empty without one.</summary>
+    public string CrashNote => CrashReport is { } report
+        ? _localizer.Format("About_CrashNote", report.WrittenAt.ToString("g", _localizer.Culture))
+        : string.Empty;
+
+    /// <summary>Deletes the crash report from the user's computer.</summary>
+    [RelayCommand(CanExecute = nameof(HasCrashReport))]
+    private void DeleteCrashReport()
+    {
+        if (_crashReportFile?.TryDelete() == true)
+        {
+            CrashReport = null;
+        }
+    }
 
     public Uri RepositoryUrl => ProjectLinks.Repository;
 

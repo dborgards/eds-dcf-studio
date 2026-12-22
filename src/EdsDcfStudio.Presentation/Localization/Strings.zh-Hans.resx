@@ -490,6 +490,18 @@
   <data name="About_License" xml:space="preserve">
     <value>MIT License · © 2026 Dietmar Borgards</value>
   </data>
+  <data name="About_CrashNote" xml:space="preserve">
+    <value>EdsDcf Studio 于 {0} 意外退出。报告仅保存在此计算机上，不会发送。其中可能包含文件和文件夹名称：在附加到问题报告之前请先阅读。</value>
+  </data>
+  <data name="About_CrashCopy" xml:space="preserve">
+    <value>复制崩溃报告</value>
+  </data>
+  <data name="About_CrashDelete" xml:space="preserve">
+    <value>删除报告</value>
+  </data>
+  <data name="Status_CrashReport" xml:space="preserve">
+    <value>EdsDcf Studio 意外退出。报告位于“关于”面板中。</value>
+  </data>
   <data name="About_VendorList" xml:space="preserve">
     <value>制造商名称：CAN in Automation (can-cia.org) 的 CANopen 厂商 ID 列表，截至 {0}。</value>
   </data>

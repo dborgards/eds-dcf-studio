@@ -215,7 +215,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Documents.DcfFromEds`, `DcfOptions` | Derives the configuration of one node from an EDS with EdsDcfNet's converter, fills `ParameterValue` for `$NODEID` expressions and keeps the converter from inventing commissioning data ([ADR 0021](../decisions/0021-dcf-derived-as-a-new-document.md)). |
 | `Documents.FormatConversion` | Converts between EDS and XDD or DCF and XDC by writing the model in the other format and reading it back; `ConversionComparison` compares both written in the source format to report the losses ([ADR 0022](../decisions/0022-conversion-reports-its-losses.md)). |
 | `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one or more each for CiA 401, 402, 404, 406 and 408; an EDS of the user's can take their place ([ADR 0026](../decisions/0026-guided-setup-on-one-page.md)). `NewDeviceOptions` is what the user states, `NewDeviceSetup` writes it to every place of the file that repeats it. |
-| `Diagnostics.AppInfo`, `ProjectLinks` | Version, commit, runtime and platform of the running build; where the project lives. |
+| `Diagnostics.AppInfo`, `CrashReportFile`, `ProjectLinks` | Version, commit, runtime and platform of the running build; the report an unexpected error leaves (section 8.5); where the project lives. |
 | `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
 | `Objects.ValueInput` | Checks a value the user typed (default value, limit, configured value) against the data type of its object: integers in decimal, `0x` or octal, `$NODEID` expressions, the range of the type, REAL literals, any text for strings; empty means "no value". Pure; the text is stored as typed, trimmed ([ADR 0016](../decisions/0016-edit-history.md)). |
 | `Objects.ObjectStructure`, `StructureChange`, `ObjectCopy`, `StructureInput` | Adds, duplicates, moves and removes objects and sub-objects, expands compact objects, and keeps the object lists, `SubNumber` and sub-index 0 in step, each as a change that can be reverted; checks the index and name the user types ([ADR 0017](../decisions/0017-object-lists-and-structure-changes.md)). |
@@ -479,8 +479,12 @@ arguments. The composition root sets it to the same instance it registers for in
   `UnencodableText`); the view model turns the reason into a localized sentence.
 - **A failure never costs the user their state** — the open document stays open.
 - **Settings never stop the application.** A missing or damaged settings file means defaults.
-- **Unexpected exceptions** are not swallowed. They terminate the process: there is no global
-  handler. One with a local crash report is planned with [M7](../ROADMAP.md#m7--distribution).
+- **Unexpected exceptions** are not swallowed. They terminate the process, and a handler in `Program`
+  leaves `crash-report.txt` beside the settings file: build, platform, time and the exception with its
+  stack trace. The next start says so in the status line; the About panel shows the report's date and
+  copies or deletes it. Nothing is sent. A later crash replaces the report. An end the runtime does
+  not hand to .NET code (stack overflow, a crash in native code) leaves none, and an exception in a
+  background task nobody awaits does not end the process and is not reported.
 
 ### 8.6 Security and supply chain
 
@@ -635,7 +639,7 @@ mindmap
 | R7 | **The object table is a plain list.** It has no column resizing or reordering ([ADR 0006](../decisions/0006-object-table-without-a-data-grid.md)). | Long names and values are cut off with an ellipsis; the full text is in the inspector. | Move to the open `DataGrid` when resizing is asked for; sorting, filtering and selection live in the view model and stay as they are. |
 | R8 | **Unsigned executables.** | SmartScreen and Gatekeeper warnings deter exactly the cautious users the tool is for. | Documented work-around; the Microsoft Store package is signed by the Store; signing and notarization of the archives with M7 (Distribution). Checksums and provenance are available since the first release. |
 | R9 | **EdsDcfNet 2.0.** A major version of the library is in beta. | API changes in the type the whole application is built on (ADR 3). | Stay on the stable 1.x line; migrate once in a dedicated pull request when 2.0 is stable. Core is the only project that calls the library's entry points. |
-| R10 | **No crash reporting.** | An unexpected exception ends the process without a trace for the user. | Global handler with a local crash report with M7 (section 8.5). |
+| R10 | **Crash reports stay with the user.** | An unexpected exception leaves a local report, but the project learns of it only when the user passes it on. | Accepted: no telemetry. The About panel offers the report beside the link to the issue tracker (section 8.5). |
 | R11 | **Name proximity** to "Open EDS Studio", an unrelated project in the same field. | Confusion in search results. | Always write "EdsDcf Studio"; the tie to EdsDcfNet in name and description. See [COMPARISON.md](../COMPARISON.md). |
 | R12 | **Templates are starting points, not conformance.** The profile templates contain the objects a minimal device of that profile needs; real devices need more, and the identity is a placeholder (vendor-ID 0). | A user could ship a template almost unchanged. | The template text says what it contains; the guided setup asks for the identity and names the holder of the vendor-ID; the profile view lists what the profile requires and what is missing. A finding for a placeholder identity is planned with M7. |
 

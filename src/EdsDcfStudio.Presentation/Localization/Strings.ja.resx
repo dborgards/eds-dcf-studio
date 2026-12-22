@@ -490,6 +490,18 @@
   <data name="About_License" xml:space="preserve">
     <value>MIT License · © 2026 Dietmar Borgards</value>
   </data>
+  <data name="About_CrashNote" xml:space="preserve">
+    <value>EdsDcf Studio は {0} に予期せず終了しました。レポートはこのコンピューターにのみ保存され、送信されません。ファイル名やフォルダー名が含まれることがあるため、問題の報告に添付する前に内容を確認してください。</value>
+  </data>
+  <data name="About_CrashCopy" xml:space="preserve">
+    <value>クラッシュレポートをコピー</value>
+  </data>
+  <data name="About_CrashDelete" xml:space="preserve">
+    <value>レポートを削除</value>
+  </data>
+  <data name="Status_CrashReport" xml:space="preserve">
+    <value>EdsDcf Studio が予期せず終了しました。レポートは「バージョン情報」にあります。</value>
+  </data>
   <data name="About_VendorList" xml:space="preserve">
     <value>ベンダー名: CAN in Automation (can-cia.org) の CANopen ベンダー ID 一覧（{0} 時点）。</value>
   </data>
