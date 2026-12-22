@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EdsDcfNet;
@@ -120,6 +122,26 @@ public sealed class LargeFileViewTests : IDisposable
         }
 
         document.SelectedEntry!.FullAddress.Should().Be("0x2100");
+    }
+
+    [AvaloniaFact]
+    public async Task Rows_that_become_higher_do_not_overlap()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        var tree = window.FindControl<TreeView>("ObjectTree")!;
+        double extent = Scroll(window).Extent.Height;
+
+        tree.Styles.Add(new Style(x => x.OfType<TreeViewItem>()) { Setters = { new Setter(Layoutable.MinHeightProperty, 60d) } });
+        Settle(window);
+
+        Scroll(window).Extent.Height.Should().BeGreaterThan(extent * 1.5);
+        document.GoTo(0x3000, null).Should().BeTrue();
+        Settle(window);
+        TreeViewItem row = Row(window, document.SelectedEntry!);
+        ShouldBeInSight(window, row);
+        TreeViewItem[] rows = [.. row.GetVisualParent()!.GetVisualChildren().OfType<TreeViewItem>().OrderBy(r => r.Bounds.Top)];
+        rows.Zip(rows.Skip(1)).Should().OnlyContain(pair => pair.Second.Bounds.Top >= pair.First.Bounds.Bottom - 0.01);
+        row.Bounds.Height.Should().BeApproximately(60, 0.01);
     }
 
     [AvaloniaFact]

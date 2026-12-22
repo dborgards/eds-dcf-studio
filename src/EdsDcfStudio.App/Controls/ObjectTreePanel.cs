@@ -41,6 +41,22 @@ public sealed class ObjectTreePanel : VirtualizingPanel
             _rowHeight = first.DesiredSize.Height / RowsOf(0);
         }
 
+        RealizeInSight(availableSize);
+
+        // Another font or language can make the rows higher or lower. An expanded row is no measure:
+        // the rows below it may not exist yet.
+        double height = _rows.Where(r => RowsOf(r.Key) == 1).Select(r => r.Value.DesiredSize.Height).FirstOrDefault(_rowHeight);
+        if (height > 0 && Math.Abs(height - _rowHeight) > 0.01)
+        {
+            _rowHeight = height;
+            RealizeInSight(availableSize);
+        }
+
+        return new Size(_width, TopOf(Items.Count));
+    }
+
+    private void RealizeInSight(Size availableSize)
+    {
         (int start, int end) = InSight();
         foreach (int index in _rows.Keys.Where(i => (i < start || i > end) && !_rows[i].IsKeyboardFocusWithin).ToArray())
         {
@@ -57,8 +73,6 @@ public sealed class ObjectTreePanel : VirtualizingPanel
             row.Measure(availableSize);
             _width = Math.Max(_width, row.DesiredSize.Width);
         }
-
-        return new Size(_width, TopOf(Items.Count));
     }
 
     protected override Size ArrangeOverride(Size finalSize)

@@ -33,7 +33,7 @@ others, the arrow keys got stuck at the edge of the view, and a key took up to 0
 3. The editors of an entry are created when its details are asked for.
 4. An opened file is shown first. Its first validation starts on another thread once the view has
    drawn, and "Checking…" stands where the number of findings will be. Whatever validates the
-   document meanwhile (an edit, a changed setting, the report, the source pane) counts instead, and
+   document meanwhile (an edit, a changed setting, the report, the source pane, the profile pane) counts instead, and
    the late result is dropped. All later validations stay as they were.
 
 ## Consequences
@@ -43,8 +43,8 @@ others, the arrow keys got stuck at the edge of the view, and a key took up to 0
   takes about 30 ms and an arrow key 20 to 30 ms.
 - Code that needs the row of an entry asks `ObjectTreeView.Reveal`; looking for the container of an
   entry out of sight finds nothing.
-- The row height of the tree is fixed in units. A template that makes one row higher than the others
-  breaks the calculation.
+- The row height is measured on one row and holds for all. A template that makes one row higher than
+  the others breaks the calculation.
 - Assistive technology sees the rows that exist, as with every virtualized list.
 - Not improved: a change of an EDS of this size takes over a second and saving it about three,
   because the library makes and checks the whole text (`UpdateString`). That is for EdsDcfNet.

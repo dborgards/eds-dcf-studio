@@ -77,6 +77,7 @@ public sealed partial class DocumentViewModel : IProfileHost
 
         ShowSource = false;
         ShowPdos = false;
+        EnsureChecked();
         if (ProfileObjects is { } shown)
         {
             shown.Reload();

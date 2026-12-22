@@ -100,6 +100,10 @@ public sealed class DeferredCheckTests
         read.ShowSource = true;
         read.Issues.Should().NotBeEmpty();
 
+        DocumentViewModel profiled = await UncheckedAsync(harness, documents, FileWithFindings);
+        profiled.ShowProfile = true;
+        profiled.Issues.Should().NotBeEmpty();
+
         int validations = documents.Validations;
         await read.CheckAsync();
         documents.Validations.Should().Be(validations, "the document was checked already");

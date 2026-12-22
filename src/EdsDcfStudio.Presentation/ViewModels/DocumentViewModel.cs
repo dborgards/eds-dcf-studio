@@ -55,6 +55,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     // Set until the first validation of a document that was shown before it.
     private bool _isUnchecked;
 
+    // Counts the validations, so that a check that ran meanwhile knows whether it is the latest.
+    private int _validations;
+
     // Why the changes cannot be written; kept so it follows a language change.
     private Func<ILocalizer, string> _saveNotice = _ => string.Empty;
 
@@ -902,19 +905,20 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         SourceValidationOptions options = _validationOptions;
         ProjectRules rules = _rulesResolver.Resolve(document.FilePath);
+        int validations = _validations;
         DocumentCheck check;
         try
         {
             check = await Task.Run(() => DocumentChecker.CheckText(document, _documents, text, options, rules));
         }
 #pragma warning disable CA1031 // Whatever an edit made while the model was read caused: the validation that followed the edit counts.
-        catch (Exception) when (!_isUnchecked)
+        catch (Exception) when (_validations != validations)
 #pragma warning restore CA1031
         {
             return;
         }
 
-        if (_isUnchecked)
+        if (_validations == validations)
         {
             _lastText = text;
             Apply(check, isPreview: false);
@@ -933,6 +937,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     private void Apply(DocumentCheck check, bool isPreview)
     {
         _isUnchecked = false;
+        _validations++;
         // The text of a document that lost its own is a reconstruction, not what a save would write: it cannot be saved.
         _analysis = SourceAnalysis.From(check.Analysis, isPreview);
         HashSet<DocumentFinding> introduced = new(IntroducedByChanges(check), ReferenceEqualityComparer.Instance);
