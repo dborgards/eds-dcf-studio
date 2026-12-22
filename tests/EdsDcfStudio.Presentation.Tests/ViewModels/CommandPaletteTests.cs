@@ -31,6 +31,22 @@ public sealed class CommandPaletteTests
         palette.SelectedItem.Should().BeSameAs(palette.Results[0]);
     }
 
+    [Fact]
+    public async Task The_palette_offers_the_zoom_commands_that_can_run()
+    {
+        Harness harness = await WithNodeAsync();
+        CommandPaletteViewModel palette = harness.Main.Palette;
+        palette.Open();
+        Titles(palette).Should().Contain(["Zoom in", "Zoom out", "Actual size"]);
+        palette.Run(palette.Results.Single(r => r.Title == "Zoom in"));
+        harness.Settings.ZoomPercent.Should().Be(110);
+
+        harness.Settings.ZoomPercent = 200;
+        palette.Open();
+
+        Titles(palette).Should().NotContain("Zoom in").And.Contain(["Zoom out", "Actual size"]);
+    }
+
     [Theory]
     [InlineData("1018")]
     [InlineData("0x1018")]

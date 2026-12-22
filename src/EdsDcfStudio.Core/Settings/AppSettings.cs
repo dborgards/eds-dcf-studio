@@ -43,10 +43,17 @@ public sealed record AppSettings
     /// <remarks>See <see cref="CheckDeviceProfile"/> for why this has a setter.</remarks>
     public bool ShowReaderDiagnostics { get; set; } = true;
 
-    /// <summary>Full paths of the files opened or saved last, most recent first.</summary>
+    /// <summary>
+    /// The size of the whole interface in percent (see <see cref="ZoomLevels"/>). The default is
+    /// 100; a stored value outside the levels is brought to the nearest one when it is applied.
+    /// </summary>
+    /// <remarks>See <see cref="CheckDeviceProfile"/> for why this has a setter.</remarks>
+    public int ZoomPercent { get; set; } = ZoomLevels.Default;
+
     /// <summary>Whether the problems panel shows only its header, to leave the room to the document.</summary>
     public bool ProblemsCollapsed { get; init; }
 
+    /// <summary>Full paths of the files opened or saved last, most recent first.</summary>
     public IReadOnlyList<string> RecentFiles { get; init; } = [];
 
     /// <summary>
@@ -63,8 +70,9 @@ public sealed record AppSettings
             && CheckDeviceProfile == other.CheckDeviceProfile
             && ShowReaderDiagnostics == other.ShowReaderDiagnostics
             && ProblemsCollapsed == other.ProblemsCollapsed
+            && ZoomPercent == other.ZoomPercent
             && RecentFiles.SequenceEqual(other.RecentFiles, StringComparer.Ordinal)
             && Equals(Session, other.Session);
 
-    public override int GetHashCode() => HashCode.Combine(Language, Theme, RecentFiles.Count, CheckDeviceProfile, ShowReaderDiagnostics, ProblemsCollapsed);
+    public override int GetHashCode() => HashCode.Combine(Language, Theme, RecentFiles.Count, CheckDeviceProfile, ShowReaderDiagnostics, HashCode.Combine(ProblemsCollapsed, ZoomPercent));
 }

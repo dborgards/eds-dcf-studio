@@ -1275,6 +1275,26 @@
     <value>ObjFlags si applica a {0} di {1} righe selezionate. Un sotto-oggetto di un oggetto memorizzato con CompactSubObj mantiene i propri.</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>
   </data>
+  <data name="Zoom_In" xml:space="preserve">
+    <value>Ingrandisci</value>
+    <comment>Menu and command palette: makes the whole interface larger by one step.</comment>
+  </data>
+  <data name="Zoom_Out" xml:space="preserve">
+    <value>Riduci</value>
+    <comment>Menu and command palette: makes the whole interface smaller by one step.</comment>
+  </data>
+  <data name="Zoom_Reset" xml:space="preserve">
+    <value>Dimensioni reali</value>
+    <comment>Menu and command palette: shows the interface at 100 percent again.</comment>
+  </data>
+  <data name="Zoom_Tooltip" xml:space="preserve">
+    <value>Dimensioni dell’interfaccia (clic: dimensioni reali)</value>
+    <comment>Tooltip of the zoom figure in the status line; a click resets the zoom to 100 percent.</comment>
+  </data>
+  <data name="Zoom_Percent" xml:space="preserve">
+    <value>{0}%</value>
+    <comment>The zoom in the status line. {0} is the size in percent, a whole number.</comment>
+  </data>
   <data name="Rail_Compare" xml:space="preserve">
     <value>Confronto</value>
     <comment>Label and tooltip of the rail button for the comparison view, and its entry in the View menu. The tooltip adds the shortcut.</comment>

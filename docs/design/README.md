@@ -581,7 +581,15 @@ side that can be changed: it takes over what the row shows, as an unsaved change
 which a dot beside its name marks. Undo and Redo appear in the toolbar once something was taken over
 ([ADR 0024](../decisions/0024-differences-taken-over-and-checked.md)).
 
-**Status bar.** What just happened, in a sentence; the version at the right.
+**Status bar.** What just happened, in a sentence; at the right the version and the zoom ("100 %"),
+which is a button: a click shows the actual size again.
+
+**Zoom.** The whole interface — text, icons, spacing, hit areas, popups and dialogs — can be shown
+from 50 % to 200 % in steps of 10; the choice is remembered. It changes the layout, so a large zoom
+behaves like a smaller window. Where less than 800 × 470 units are left above the status line, that
+part scrolls; the status line and the command palette stay in sight. The window's frame and minimum
+size and the macOS menu are not scaled
+([ADR 0024](../decisions/0024-zoom-of-the-whole-interface.md)).
 
 ## Keyboard
 
@@ -599,6 +607,9 @@ which a dot beside its name marks. Undo and Redo appear in the toolbar once some
 | Copy the addresses of the selected rows (table focused) | Ctrl+C | ⌘C |
 | Close the document in front | Ctrl+W | ⌘W |
 | Command palette, go to index | Ctrl+K | ⌘K |
+| Zoom in | Ctrl+Plus (also Ctrl+= and the number pad) | ⌘+ |
+| Zoom out | Ctrl+Minus (also the number pad) | ⌘− |
+| Actual size (100 %) | Ctrl+0 (also the number pad) | ⌘0 |
 | Search: focus the search box and select its text | Ctrl+F | ⌘F |
 | Documents (activity rail) | Ctrl+1 | ⌘1 |
 | Folder validation (activity rail) | Ctrl+2 | ⌘2 |
@@ -614,7 +625,7 @@ while the tree or the table has the focus and no typed text is waiting to be app
 menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes.
 
 On macOS the same actions are also in the menu bar, as **File** (New, Open, Open Recent, Save, Save As,
-Close), **Edit** (Undo, Redo — their titles name the change — Edit Value, Add object, Add sub-object, Duplicate, Remove), **View** (Documents, Folder validation, Compare, Tree, Table, Source, Command palette, Search, Theme, Language),
+Close), **Edit** (Undo, Redo — their titles name the change — Edit Value, Add object, Add sub-object, Duplicate, Remove), **View** (Documents, Folder validation, Compare, Tree, Table, Source, Command palette, Search, Zoom in, Zoom out, Actual size, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu
