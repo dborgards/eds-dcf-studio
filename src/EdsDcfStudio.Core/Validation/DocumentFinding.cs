@@ -25,6 +25,7 @@ namespace EdsDcfStudio.Core.Validation;
 /// <param name="Origin">Which pass of the validation found the finding.</param>
 /// <param name="Location">The object's address, else the path of the model, else the section and key of the text.</param>
 /// <param name="IsFromSource"><see langword="true"/> when the raw-text validator found it.</param>
+/// <param name="Cause">The stable id of the exact cause (<c>PRF004.cia408-resolution-reserved</c>), when the validator names one.</param>
 public sealed record DocumentFinding(
     bool IsError,
     string Path,
@@ -38,7 +39,8 @@ public sealed record DocumentFinding(
     string? Value,
     FindingOrigin Origin,
     string Location,
-    bool IsFromSource)
+    bool IsFromSource,
+    string? Cause = null)
 {
     /// <summary><see langword="true"/> when the rule has a code.</summary>
     public bool HasCode => !string.IsNullOrEmpty(Code);
@@ -76,7 +78,8 @@ public sealed record DocumentFinding(
             null,
             FindingOrigin.Model,
             objectIndex is { } shown ? FormatAddress(shown, subIndex) : issue.Path,
-            false);
+            false,
+            string.IsNullOrEmpty(issue.Cause) ? null : issue.Cause);
     }
 
     /// <summary>Describes a finding of the raw-text validator.</summary>
@@ -116,7 +119,8 @@ public sealed record DocumentFinding(
             string.IsNullOrEmpty(issue.Value) ? null : issue.Value,
             FindingOrigins.OfRaw(issue.Code),
             location,
-            true);
+            true,
+            string.IsNullOrEmpty(issue.Cause) ? null : issue.Cause);
     }
 
     /// <summary>The finding as the plain, language-neutral entry of a report.</summary>

@@ -282,6 +282,96 @@
   <data name="PRF001_Action" xml:space="preserve">
     <value>Comparez le type d’appareil en 1000h avec l’appareil réel. S’il est correct, ajoutez l’objet indiqué dans les détails. Si l’appareil n’a pas cette fonction, c’est le type d’appareil qu’il faut corriger. Consultez la documentation du firmware avant de modifier l’un ou l’autre.</value>
   </data>
+  <data name="PRF001.cia401-array-count-missing_Title" xml:space="preserve">
+    <value>Le nombre d’entrées ou de sorties n’est pas indiqué</value>
+  </data>
+  <data name="PRF001.cia401-array-count-missing_Explanation" xml:space="preserve">
+    <value>Un objet CiA 401 comportant un élément par entrée ou sortie n’a pas de sous-index 0, qui indique le nombre d’éléments.</value>
+  </data>
+  <data name="PRF001.cia401-array-count-missing_Action" xml:space="preserve">
+    <value>Ajoutez le sous-index 0 à l’objet indiqué dans les détails et saisissez le nombre de voies de l’appareil réel, tel que le donne la documentation du firmware.</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Title" xml:space="preserve">
+    <value>La première voie d’entrée ou de sortie manque</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Explanation" xml:space="preserve">
+    <value>Un objet CiA 401 d’entrées ou de sorties n’a pas de sous-index 1 : même sa première voie n’est pas décrite.</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Action" xml:space="preserve">
+    <value>Ajoutez le sous-index 1 à l’objet indiqué dans les détails, tel que le décrit la documentation du firmware. Si l’appareil n’a pas ces entrées ou sorties, vérifiez plutôt le type d’appareil en 1000h et l’objet.</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Title" xml:space="preserve">
+    <value>Un réglage PDO du module d’E/S est incomplet</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Explanation" xml:space="preserve">
+    <value>CiA 401 attend certains sous-index dans les objets qui configurent un PDO, c’est-à-dire ses paramètres de communication ou son mappage. L’un d’eux manque.</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Action" xml:space="preserve">
+    <value>Ajoutez le sous-index indiqué dans les détails avec les valeurs de la documentation du firmware.</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Title" xml:space="preserve">
+    <value>Un objet d’entraînement à plusieurs valeurs est incomplet</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Explanation" xml:space="preserve">
+    <value>Un objet CiA 402 regroupant des valeurs liées, par exemple deux limites ou une vitesse et un temps, n’a pas l’un de ses sous-index.</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Action" xml:space="preserve">
+    <value>Ajoutez le sous-index indiqué dans les détails tel que le décrit la documentation du firmware.</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Title" xml:space="preserve">
+    <value>Une valeur de mesure manque dans tous les formats numériques</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Explanation" xml:space="preserve">
+    <value>CiA 404 propose certaines valeurs dans quatre formats numériques, chacun avec son propre objet. Une fonction déclarée par le type d’appareil a besoin d’une telle valeur, et le fichier ne contient aucun des quatre objets.</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Action" xml:space="preserve">
+    <value>Ajoutez l’objet au format numérique qu’utilise l’appareil réel ; les détails indiquent les quatre possibilités. Si l’appareil n’a pas cette fonction, corrigez plutôt le type d’appareil en 1000h.</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Title" xml:space="preserve">
+    <value>Un objet de l’appareil hydraulique est incomplet</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Explanation" xml:space="preserve">
+    <value>Un objet vérifié pour CiA 408 n’a pas l’un des sous-index dont il a besoin.</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Action" xml:space="preserve">
+    <value>Ajoutez le sous-index indiqué dans les détails tel que le décrit la documentation du firmware.</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Title" xml:space="preserve">
+    <value>1000h ne décrit pas l’un des appareils logiques</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Explanation" xml:space="preserve">
+    <value>Sur ce codeur CANopen FD, 1000h est une liste comportant un élément par appareil logique. L’un de ces éléments manque, cet appareil logique n’a donc pas été vérifié.</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Action" xml:space="preserve">
+    <value>Ajoutez le sous-index de 1000h indiqué dans les détails. Si l’appareil compte moins d’appareils logiques, corrigez leur nombre au sous-index 0 de 1000h.</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Title" xml:space="preserve">
+    <value>Le premier appareil logique n’est pas décrit</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Explanation" xml:space="preserve">
+    <value>D’après 1000h, l’appareil se compose de plusieurs appareils logiques. Chacun indique son propre type d’appareil, le premier en 67FFh, et cet objet manque.</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Action" xml:space="preserve">
+    <value>Ajoutez 67FFh avec le type du premier appareil logique. S’il s’agit d’un appareil unique, corrigez plutôt le type d’appareil en 1000h.</value>
+  </data>
+  <data name="PRF001.object-missing_Title" xml:space="preserve">
+    <value>Un objet requis du profil manque</value>
+  </data>
+  <data name="PRF001.object-missing_Explanation" xml:space="preserve">
+    <value>Le type d’appareil, ou d’autres objets du fichier, exigent un objet du profil d’appareil que le fichier ne contient pas.</value>
+  </data>
+  <data name="PRF001.object-missing_Action" xml:space="preserve">
+    <value>Ajoutez l’objet indiqué dans les détails tel que le décrit la documentation du firmware. Si l’appareil n’a pas cette fonction, vérifiez plutôt le type d’appareil en 1000h et les objets associés.</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Title" xml:space="preserve">
+    <value>Il manque un sous-index à un objet du profil</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Explanation" xml:space="preserve">
+    <value>Un objet du profil d’appareil n’a pas un sous-index que le profil exige. Il peut aussi s’agir du sous-index 0, qui indique le nombre d’éléments.</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Action" xml:space="preserve">
+    <value>Ajoutez le sous-index indiqué dans les détails tel que le décrit la documentation du firmware.</value>
+  </data>
   <data name="PRF002_Title" xml:space="preserve">
     <value>Un objet de profil diffère des règles du profil</value>
   </data>
@@ -308,6 +398,87 @@
   </data>
   <data name="PRF004_Action" xml:space="preserve">
     <value>Rien n’est à modifier, sauf si le type d’appareil en 1000h est faux. En cas de doute, comparez-le avec la documentation du firmware avant de le modifier. Le fichier peut toujours être modifié et les autres vérifications ne sont pas concernées.</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Title" xml:space="preserve">
+    <value>Seules les règles générales d’E/S ont été vérifiées</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Explanation" xml:space="preserve">
+    <value>1000h déclare un type particulier de module d’E/S selon CiA 401. Studio a vérifié les règles générales des entrées et sorties, mais pas les règles supplémentaires de ce type. C’est une limite de la vérification, pas un défaut du fichier.</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Action" xml:space="preserve">
+    <value>Rien n’est à modifier. Vérifiez vous-même les fonctions particulières du module avec la documentation du firmware.</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Title" xml:space="preserve">
+    <value>Mode de commande CiA 408 inconnu</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Explanation" xml:space="preserve">
+    <value>6043h n’indique aucun mode de commande normalisé : il manque, est vide ou désigne un mode propre au fabricant. Les exigences qui dépendent du mode de commande n’ont donc pas toutes pu être vérifiées.</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Action" xml:space="preserve">
+    <value>Rien n’est à modifier si l’appareil utilise son propre mode de commande. Sinon, saisissez en 6043h le mode indiqué dans la documentation du firmware.</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
+    <value>Régulation pression/débit 32 bits vérifiée en partie</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
+    <value>1000h déclare CiA 408 avec des valeurs sur 32 bits et une régulation combinée de pression et de débit. La norme se contredit sur les objets supplémentaires alors exigés ; Studio ne les a donc pas vérifiés.</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
+    <value>Rien n’est à modifier. Vérifiez dans la documentation du firmware que le fichier contient les objets de régulation de pression et de débit dont l’appareil a besoin.</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
+    <value>Variante CiA 408 non indiquée</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Explanation" xml:space="preserve">
+    <value>1000h indique CiA 408, mais pas s’il s’agit de la variante 16 bits ou 32 bits. Studio n’a donc pas pu vérifier tous les objets obligatoires.</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Action" xml:space="preserve">
+    <value>Comparez le type d’appareil avec la documentation du firmware avant de modifier la valeur.</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Title" xml:space="preserve">
+    <value>Le type d’appareil est illisible</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Explanation" xml:space="preserve">
+    <value>1000h manque ou ne contient pas de nombre lisible. Studio ignore quel profil d’appareil s’applique et n’a pas pu vérifier le fichier par rapport à lui.</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Action" xml:space="preserve">
+    <value>Saisissez en 1000h le type d’appareil indiqué dans la documentation du firmware.</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Title" xml:space="preserve">
+    <value>Un appareil logique n’a pas pu être vérifié</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Explanation" xml:space="preserve">
+    <value>1000h énumère plusieurs appareils logiques d’un appareil CANopen FD. Studio ne sait y vérifier que des codeurs, et un élément ne peut pas être lu comme un codeur : cet appareil logique n’a donc pas été vérifié.</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Action" xml:space="preserve">
+    <value>Si cet appareil logique est un codeur, corrigez son élément en 1000h d’après la documentation du firmware. Sinon, rien n’est à modifier.</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Title" xml:space="preserve">
+    <value>Type d’un appareil logique illisible</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Explanation" xml:space="preserve">
+    <value>D’après 1000h, l’appareil se compose de plusieurs appareils logiques. Le type de l’un d’eux est vide, n’est pas un nombre ou indique de nouveau « plusieurs appareils » : cet appareil logique n’a donc pas été vérifié.</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Action" xml:space="preserve">
+    <value>Saisissez le type de cet appareil logique dans l’objet indiqué dans les détails, d’après la documentation du firmware.</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Title" xml:space="preserve">
+    <value>Aucun appareil logique n’a pu être vérifié</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Explanation" xml:space="preserve">
+    <value>D’après 1000h, l’appareil se compose de plusieurs appareils logiques, mais aucun n’a de type d’appareil exploitable en 67FFh ou dans les objets suivants. Aucune règle de profil n’a été appliquée aux appareils logiques.</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Action" xml:space="preserve">
+    <value>Indiquez le type de chaque appareil logique, celui du premier en 67FFh. S’il s’agit d’un appareil unique, corrigez plutôt le type d’appareil en 1000h.</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Title" xml:space="preserve">
+    <value>Aucune règle pour ce profil d’appareil</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Explanation" xml:space="preserve">
+    <value>Le type d’appareil désigne un profil pour lequel Studio n’a pas de règles ; il vérifie CiA 401, 402, 404, 406 et 408. Les objets de ce profil n’ont pas été vérifiés. Ce n’est pas un défaut du fichier.</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Action" xml:space="preserve">
+    <value>Rien n’est à modifier, sauf si le numéro de profil dans le type d’appareil est faux.</value>
   </data>
   <data name="LST001_Title" xml:space="preserve">
     <value>Le nombre d’une liste d’objets manque ou est faux</value>

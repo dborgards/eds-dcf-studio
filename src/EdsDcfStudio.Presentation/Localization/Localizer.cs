@@ -65,16 +65,19 @@ public sealed class Localizer : ILocalizer
     public string Format(string key, params object?[] args) => string.Format(Culture, this[key], args);
 
     /// <inheritdoc />
-    public RuleText? FindRuleText(string? code)
+    public RuleText? FindRuleText(string? code, string? cause = null)
+        => ReadRuleText(cause) ?? ReadRuleText(code);
+
+    private RuleText? ReadRuleText(string? id)
     {
-        if (string.IsNullOrWhiteSpace(code))
+        if (string.IsNullOrWhiteSpace(id))
         {
             return null;
         }
 
-        string? title = RuleResources.GetString(code + "_Title", Culture);
-        string? explanation = RuleResources.GetString(code + "_Explanation", Culture);
-        string? action = RuleResources.GetString(code + "_Action", Culture);
+        string? title = RuleResources.GetString(id + "_Title", Culture);
+        string? explanation = RuleResources.GetString(id + "_Explanation", Culture);
+        string? action = RuleResources.GetString(id + "_Action", Culture);
         return title is null || explanation is null || action is null ? null : new RuleText(title, explanation, action);
     }
 

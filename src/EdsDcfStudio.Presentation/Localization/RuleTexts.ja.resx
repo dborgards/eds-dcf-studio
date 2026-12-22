@@ -282,6 +282,96 @@
   <data name="PRF001_Action" xml:space="preserve">
     <value>1000h のデバイスタイプを実際のデバイスと照合してください。正しければ、詳細に示されたオブジェクトを追加してください。デバイスにその機能がなければ、修正すべきなのはデバイスタイプです。どちらを変更する場合も、先にファームウェアのドキュメントを確認してください。</value>
   </data>
+  <data name="PRF001.cia401-array-count-missing_Title" xml:space="preserve">
+    <value>入力または出力の数が指定されていません</value>
+  </data>
+  <data name="PRF001.cia401-array-count-missing_Explanation" xml:space="preserve">
+    <value>入力または出力ごとに 1 つの要素を持つ CiA 401 のオブジェクトに、要素数を示すサブインデックス 0 がありません。</value>
+  </data>
+  <data name="PRF001.cia401-array-count-missing_Action" xml:space="preserve">
+    <value>詳細に示されたオブジェクトにサブインデックス 0 を追加し、ファームウェアのドキュメントに記載された実際のデバイスのチャネル数を入力してください。</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Title" xml:space="preserve">
+    <value>最初の入力または出力チャネルがありません</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Explanation" xml:space="preserve">
+    <value>入力または出力を表す CiA 401 のオブジェクトにサブインデックス 1 がないため、最初のチャネルさえ記述されていません。</value>
+  </data>
+  <data name="PRF001.cia401-first-channel-missing_Action" xml:space="preserve">
+    <value>詳細に示されたオブジェクトに、ファームウェアのドキュメントに従ってサブインデックス 1 を追加してください。デバイスにそのような入力や出力がない場合は、代わりに 1000h のデバイスタイプとそのオブジェクトを確認してください。</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Title" xml:space="preserve">
+    <value>I/O モジュールの PDO 設定が不完全です</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Explanation" xml:space="preserve">
+    <value>CiA 401 は、PDO を設定するオブジェクト（通信設定またはマッピング）に特定のサブインデックスがあることを求めています。そのうちの 1 つがありません。</value>
+  </data>
+  <data name="PRF001.cia401-sub-index-missing_Action" xml:space="preserve">
+    <value>詳細に示されたサブインデックスを、ファームウェアのドキュメントの値で追加してください。</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Title" xml:space="preserve">
+    <value>複数の値を持つドライブオブジェクトが不完全です</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Explanation" xml:space="preserve">
+    <value>2 つの限界値や速度と時間のように、組になる値を持つ CiA 402 のオブジェクトで、サブインデックスの 1 つがありません。</value>
+  </data>
+  <data name="PRF001.cia402-sub-index-missing_Action" xml:space="preserve">
+    <value>詳細に示されたサブインデックスを、ファームウェアのドキュメントに従って追加してください。</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Title" xml:space="preserve">
+    <value>測定値がどの数値形式でも記述されていません</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Explanation" xml:space="preserve">
+    <value>CiA 404 では一部の値を 4 つの数値形式で用意しており、形式ごとに別のオブジェクトがあります。デバイスタイプが宣言する機能にはこの値が必要ですが、4 つのオブジェクトのどれもファイルにありません。</value>
+  </data>
+  <data name="PRF001.cia404-representation-missing_Action" xml:space="preserve">
+    <value>実際のデバイスが使う数値形式のオブジェクトを追加してください。4 つの候補は詳細に示されています。デバイスにその機能がなければ、代わりに 1000h のデバイスタイプを修正してください。</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Title" xml:space="preserve">
+    <value>油圧機器のオブジェクトが不完全です</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Explanation" xml:space="preserve">
+    <value>CiA 408 として確認されるオブジェクトに、必要なサブインデックスの 1 つがありません。</value>
+  </data>
+  <data name="PRF001.cia408-sub-index-missing_Action" xml:space="preserve">
+    <value>詳細に示されたサブインデックスを、ファームウェアのドキュメントに従って追加してください。</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Title" xml:space="preserve">
+    <value>1000h に論理デバイスの 1 つが記述されていません</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Explanation" xml:space="preserve">
+    <value>この CANopen FD エンコーダーでは、1000h は論理デバイスごとに 1 つの要素を持つリストです。要素の 1 つがないため、その論理デバイスは確認されませんでした。</value>
+  </data>
+  <data name="PRF001.fd-description-missing_Action" xml:space="preserve">
+    <value>詳細に示された 1000h のサブインデックスを追加してください。論理デバイスがもっと少ない場合は、1000h のサブインデックス 0 の数を修正してください。</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Title" xml:space="preserve">
+    <value>最初の論理デバイスが記述されていません</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Explanation" xml:space="preserve">
+    <value>1000h は、このデバイスが複数の論理デバイスで構成されると示しています。各論理デバイスは自身のデバイスタイプを持ち、最初のものは 67FFh に指定しますが、このオブジェクトがありません。</value>
+  </data>
+  <data name="PRF001.logical-description-missing_Action" xml:space="preserve">
+    <value>最初の論理デバイスのデバイスタイプを持つ 67FFh を追加してください。単一のデバイスであれば、代わりに 1000h のデバイスタイプを修正してください。</value>
+  </data>
+  <data name="PRF001.object-missing_Title" xml:space="preserve">
+    <value>必須のプロファイルオブジェクトがありません</value>
+  </data>
+  <data name="PRF001.object-missing_Explanation" xml:space="preserve">
+    <value>デバイスタイプ、またはファイル内の他のオブジェクトによって必要となるデバイスプロファイルのオブジェクトが、ファイルにありません。</value>
+  </data>
+  <data name="PRF001.object-missing_Action" xml:space="preserve">
+    <value>詳細に示されたオブジェクトを、ファームウェアのドキュメントに従って追加してください。デバイスにその機能がなければ、代わりに 1000h のデバイスタイプと関連するオブジェクトを確認してください。</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Title" xml:space="preserve">
+    <value>プロファイルオブジェクトのサブインデックスがありません</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Explanation" xml:space="preserve">
+    <value>デバイスプロファイルのオブジェクトに、プロファイルが要求するサブインデックスがありません。要素数を示すサブインデックス 0 の場合もあります。</value>
+  </data>
+  <data name="PRF001.sub-index-missing_Action" xml:space="preserve">
+    <value>詳細に示されたサブインデックスを、ファームウェアのドキュメントに従って追加してください。</value>
+  </data>
   <data name="PRF002_Title" xml:space="preserve">
     <value>プロファイルのオブジェクトがプロファイルの規則と異なります</value>
   </data>
@@ -308,6 +398,87 @@
   </data>
   <data name="PRF004_Action" xml:space="preserve">
     <value>1000h のデバイスタイプが誤っていない限り、変更は不要です。わからない場合は、変更する前にファームウェアのドキュメントと照合してください。ファイルは引き続き編集でき、他の確認には影響しません。</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Title" xml:space="preserve">
+    <value>一般的な I/O 規則だけを確認しました</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Explanation" xml:space="preserve">
+    <value>1000h は CiA 401 の特殊な種類の I/O モジュールを宣言しています。入出力の一般的な規則は確認しましたが、この種類の追加の規則は確認していません。これは確認の限界であり、ファイルの不具合ではありません。</value>
+  </data>
+  <data name="PRF004.cia401-generic-only_Action" xml:space="preserve">
+    <value>変更は不要です。モジュールの特殊な機能は、ファームウェアのドキュメントと照合して確認してください。</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Title" xml:space="preserve">
+    <value>CiA 408 の制御モードが不明です</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Explanation" xml:space="preserve">
+    <value>6043h に規格の制御モードが指定されていません。オブジェクトがないか、空か、メーカー独自のモードです。そのため、制御モードに依存する要件をすべては確認できませんでした。</value>
+  </data>
+  <data name="PRF004.cia408-control-mode-unknown_Action" xml:space="preserve">
+    <value>デバイスが独自の制御モードを使う場合、変更は不要です。そうでなければ、ファームウェアのドキュメントに記載されたモードを 6043h に入力してください。</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Title" xml:space="preserve">
+    <value>32 ビットの圧力・流量制御は一部のみ確認しました</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Explanation" xml:space="preserve">
+    <value>1000h は、32 ビット値と圧力・流量の複合制御を持つ CiA 408 を宣言しています。この場合に必要な追加オブジェクトについて規格の記述が矛盾しているため、それらは確認していません。</value>
+  </data>
+  <data name="PRF004.cia408-pq-conflict_Action" xml:space="preserve">
+    <value>変更は不要です。デバイスに必要な圧力・流量制御のオブジェクトがファイルにあるか、ファームウェアのドキュメントで確認してください。</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Title" xml:space="preserve">
+    <value>CiA 408 の種類が指定されていません</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Explanation" xml:space="preserve">
+    <value>1000h は CiA 408 を示していますが、16 ビット版か 32 ビット版かが指定されていません。そのため、必須オブジェクトをすべては確認できませんでした。</value>
+  </data>
+  <data name="PRF004.cia408-resolution-reserved_Action" xml:space="preserve">
+    <value>値を変更する前に、ファームウェアのドキュメントでデバイスタイプを確認してください。</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Title" xml:space="preserve">
+    <value>デバイスタイプを読み取れません</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Explanation" xml:space="preserve">
+    <value>1000h がないか、読み取れる数値が入っていません。どのデバイスプロファイルが該当するかわからないため、プロファイルに基づく確認はできませんでした。</value>
+  </data>
+  <data name="PRF004.device-type-unreadable_Action" xml:space="preserve">
+    <value>ファームウェアのドキュメントに記載されたデバイスタイプを 1000h に入力してください。</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Title" xml:space="preserve">
+    <value>論理デバイスの 1 つを確認できませんでした</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Explanation" xml:space="preserve">
+    <value>1000h には CANopen FD デバイスの複数の論理デバイスが並んでいます。ここで確認できるのはエンコーダーだけで、要素の 1 つをエンコーダーとして読み取れないため、その論理デバイスは確認されませんでした。</value>
+  </data>
+  <data name="PRF004.fd-encoder-unresolved_Action" xml:space="preserve">
+    <value>その論理デバイスがエンコーダーなら、ファームウェアのドキュメントに従って 1000h の該当する要素を修正してください。そうでなければ変更は不要です。</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Title" xml:space="preserve">
+    <value>論理デバイスのデバイスタイプを読み取れません</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Explanation" xml:space="preserve">
+    <value>1000h は、このデバイスが複数の論理デバイスで構成されると示しています。そのうち 1 つのデバイスタイプが空か、数値でないか、再び「複数のデバイス」を示しているため、その論理デバイスは確認されませんでした。</value>
+  </data>
+  <data name="PRF004.logical-functions-unreadable_Action" xml:space="preserve">
+    <value>詳細に示されたオブジェクトに、この論理デバイスのデバイスタイプをファームウェアのドキュメントに従って入力してください。</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Title" xml:space="preserve">
+    <value>どの論理デバイスも確認できませんでした</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Explanation" xml:space="preserve">
+    <value>1000h は、このデバイスが複数の論理デバイスで構成されると示していますが、67FFh 以降のオブジェクトに使用できるデバイスタイプが 1 つもありません。論理デバイスのプロファイル規則は適用されませんでした。</value>
+  </data>
+  <data name="PRF004.no-usable-logical-device_Action" xml:space="preserve">
+    <value>各論理デバイスのデバイスタイプを指定してください（最初のものは 67FFh）。単一のデバイスであれば、代わりに 1000h のデバイスタイプを修正してください。</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Title" xml:space="preserve">
+    <value>このデバイスプロファイルの規則はありません</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Explanation" xml:space="preserve">
+    <value>デバイスタイプが示すプロファイルには規則がありません。確認できるのは CiA 401、402、404、406、408 です。このプロファイルのオブジェクトは確認されませんでした。ファイルの不具合ではありません。</value>
+  </data>
+  <data name="PRF004.profile-unsupported_Action" xml:space="preserve">
+    <value>デバイスタイプのプロファイル番号が誤っていない限り、変更は不要です。</value>
   </data>
   <data name="LST001_Title" xml:space="preserve">
     <value>オブジェクトリストの件数がないか誤っています</value>
