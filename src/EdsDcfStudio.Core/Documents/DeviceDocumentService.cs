@@ -70,7 +70,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         ArgumentNullException.ThrowIfNull(options);
 
         ElectronicDataSheet dataSheet = CanOpenFile.Eds.ReadString(template.ReadContent());
-        string productName = string.IsNullOrWhiteSpace(options.ProductName) ? "New device" : options.ProductName.Trim();
+        string productName = string.IsNullOrWhiteSpace(options.ProductName) ? NewDeviceOptions.DefaultProductName : options.ProductName.Trim();
         string fileName = SuggestFileName(productName);
 
         dataSheet.DeviceInfo.VendorName = options.VendorName.Trim();
@@ -225,7 +225,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         }
 
         // The file holds exactly this text in exactly this encoding. It is not read back: detecting
-        // the encoding again could decide differently (Latin-1 bytes that happen to be valid UTF-8).
+        // the encoding again could decide differently (Windows-1252 bytes that happen to be valid UTF-8).
         return document.DataSheet is { } sheet
             ? DeviceDocument.ForDataSheet(filePath, document.Format, sheet, newText, encoding)
             : DeviceDocument.ForConfiguration(filePath, document.Format, document.Configuration!, newText, encoding);

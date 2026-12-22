@@ -322,6 +322,7 @@ public sealed class DeviceInfoEditingTests : IDisposable
         string target = Path.Join(_files.Directory, "created.eds");
         var harness = new Harness(saveTo: target);
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         Toggle(harness, "BaudRate_800").IsChecked = true;
         Type(harness, "VendorNumber", "0x1234");

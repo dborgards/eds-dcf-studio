@@ -171,6 +171,7 @@ public sealed class FileInfoEditingTests : IDisposable
         string target = Path.Join(_files.Directory, "created.eds");
         var harness = new Harness(saveTo: target);
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         Type(harness, "Modified by", "Somebody").Commit().Should().BeTrue();
         Type(harness, "Description", "A new one");
@@ -318,6 +319,7 @@ public sealed class FileInfoEditingTests : IDisposable
         var documents = new ScriptedDocuments { BeforeSave = (_, _) => gate.Task };
         var harness = new Harness(saveTo: target, documents: documents);
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         Row(harness, "Encoding").IsVisible.Should().BeFalse();
 
@@ -384,6 +386,7 @@ public sealed class FileInfoEditingTests : IDisposable
     {
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
 
         harness.Document.Sections.Single(s => s.Id == "File").Rows.Single(r => r.Label == "Encoding").IsVisible.Should().BeFalse();

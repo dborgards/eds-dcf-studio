@@ -217,7 +217,11 @@ device type, object 1000h (`DeviceProfiles`).
       ([ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)). Save is not blocked. *Open:* a
       report of a modified document does not say that it has unsaved changes
 - [ ] Quick fixes from the Problems panel for findings with one obvious repair
-- [ ] Multi-select editing: set access type or PDO mapping for many objects at once
+- [x] Multi-select editing: set access type or PDO mapping for many objects at once — in the
+      object table, as one step of the history
+      ([ADR 0019](decisions/0019-selected-rows-and-primary-entry.md)). *Open:* the tree selects one
+      entry only; no other attribute (names, limits) and no other command (remove, duplicate, move)
+      works on several rows
 
 **1.3 — Convert and configure**
 

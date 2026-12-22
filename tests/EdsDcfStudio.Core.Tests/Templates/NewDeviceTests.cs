@@ -33,6 +33,17 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Theory]
+    [MemberData(nameof(TemplateIds))]
+    public void The_vendor_name_is_all_a_template_needs_to_be_free_of_errors(string id)
+    {
+        DeviceDocument document = _service.CreateFromTemplate(
+            DeviceTemplates.All.Single(t => t.Id == id), new NewDeviceOptions("Test Vendor", string.Empty));
+
+        _service.Validate(document).Where(i => i.Severity == ValidationSeverity.Error).Should().BeEmpty();
+        document.DeviceInfo.ProductName.Should().Be(NewDeviceOptions.DefaultProductName);
+    }
+
+    [Theory]
     [InlineData("cia301", 0u)]
     [InlineData("cia401", 401u)]
     [InlineData("cia402", 402u)]
