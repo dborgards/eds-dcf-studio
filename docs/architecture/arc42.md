@@ -265,7 +265,7 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | `ViewModels.StructureFormViewModel` | The form for a new object or sub-object, a duplicate or a move; `DocumentViewModel` makes the change as one `EditCommand` and builds its entries again, keeping the view models that stay. |
 | `ViewModels.ObjectFieldViewModel` | One text attribute of the selected object in the details panel: the value, its other notation, and the in-place editor (begin, commit with validation by `ValueInput`, cancel). |
 | `ViewModels.ChoiceFieldViewModel`, `MultiSelectionViewModel` | The choice boxes for access, object and data type; the card for several selected rows ([ADR 0019](../decisions/0019-selected-rows-and-primary-entry.md)). |
-| `ViewModels.FileSectionViewModel`, `SectionFieldViewModel`, `CommissioningViewModels` | The cards of the file overview and the editors for `[FileInfo]`, `[DeviceInfo]` and `[DeviceComissioning]`. |
+| `ViewModels.FileSectionViewModel`, `SectionFieldViewModel`, `CommissioningFieldViewModel` | The cards of the file overview and the editors for `[FileInfo]`, `[DeviceInfo]` and `[DeviceComissioning]`. |
 | `ViewModels.CommandPaletteViewModel` | The command palette: finds objects and commands. |
 | `ViewModels.SettingsViewModel` | Language, theme, zoom and validation options; applies and persists a change. |
 | `ViewModels.ProjectRulesViewModel`, `RuleChangeViewModel` | What the problems panel says about the project configuration of the document in front: the chip with the file name, the flyout with the rules changed for this file, and the notice for a configuration that is invalid or excludes the file. The texts are recipes, so a language change renders them again. |
