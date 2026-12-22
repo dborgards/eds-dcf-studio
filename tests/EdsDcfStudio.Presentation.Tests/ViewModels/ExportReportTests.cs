@@ -356,4 +356,26 @@ public sealed class ExportReportTests : IDisposable
             Directory.Delete(directory, recursive: true);
         }
     }
+
+    [Theory]
+    [InlineData("1234", true)]
+    [InlineData("much too much", false)]
+    public async Task Typed_text_is_applied_before_the_dictionary_is_exported(string typed, bool isWritten)
+    {
+        string target = Target("dictionary.csv");
+        Harness harness = await OpenedAsync(target);
+        harness.Document.GoTo(0x1017, null);
+        ObjectFieldViewModel field = harness.Document.SelectedEntry!.DefaultValueField;
+        field.BeginEdit();
+        field.EditText = typed;
+
+        await harness.Main.ExportDictionaryCommand.ExecuteAsync(null);
+
+        field.IsEditing.Should().Be(!isWritten);
+        File.Exists(target).Should().Be(isWritten);
+        if (isWritten)
+        {
+            File.ReadAllLines(target).Should().Contain(l => l.StartsWith("0x1017,", StringComparison.Ordinal) && l.Contains(",1234,", StringComparison.Ordinal));
+        }
+    }
 }

@@ -1253,7 +1253,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
     private async Task ExportPdoTableAsync()
     {
-        if (ActiveDocument is not { } active)
+        if (ActiveDocument is not { } active || !active.CommitEditing())
         {
             return;
         }
@@ -1278,7 +1278,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
     private async Task ExportDictionaryAsync()
     {
-        if (ActiveDocument is not { } active)
+        if (ActiveDocument is not { } active || !active.CommitEditing())
         {
             return;
         }

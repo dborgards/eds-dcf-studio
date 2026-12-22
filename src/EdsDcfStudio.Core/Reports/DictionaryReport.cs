@@ -144,14 +144,17 @@ public static class DictionaryReportFormats
         ];
         return
         [
-            .. report.Rows.GroupBy(r => ObjectAreas.Of(r.Index)).Select(area => new ReportTable(Title(area.Key), heads, area.Select(r => (string[])
-            [
-                Address(r), r.Name, r.ObjectType, r.DataType, r.Access, r.DefaultValue,
-                .. report.IsConfiguration ? [r.ConfiguredValue] : Array.Empty<string>(),
-                Limits(r), r.PdoMapping,
-            ]))),
+            .. report.Rows.GroupBy(r => ObjectAreas.Of(r.Index))
+                .Select(area => new ReportTable(Title(area.Key), heads, area.Select(r => Cells(r, report.IsConfiguration)))),
         ];
     }
+
+    private static string[] Cells(DictionaryReportRow row, bool isConfiguration) =>
+    [
+        Address(row), row.Name, row.ObjectType, row.DataType, row.Access, row.DefaultValue,
+        .. isConfiguration ? [row.ConfiguredValue] : Array.Empty<string>(),
+        Limits(row), row.PdoMapping,
+    ];
 
     // One table without the facts around it: every line is a record.
     private static string Csv(DictionaryReport report)
