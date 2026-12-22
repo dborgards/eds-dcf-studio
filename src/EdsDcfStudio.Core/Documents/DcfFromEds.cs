@@ -177,6 +177,14 @@ public static class DcfFromEds
         }
     }
 
+    /// <summary>
+    /// What a node is configured with for an entry of its device type: the value the type states,
+    /// or its default, with <c>$NODEID</c> evaluated where the node-ID is known.
+    /// </summary>
+    internal static string? ConfiguredValue(string? configured, string? defaultValue, ushort? dataType, byte nodeId)
+        => (nodeId > 0 ? Evaluate(configured, defaultValue, dataType, nodeId) : null)
+            ?? (string.IsNullOrWhiteSpace(configured) ? defaultValue : configured);
+
     // The text the node's value is filled in with, or null when there is nothing to fill in.
     private static string? Evaluate(string? configured, string? defaultValue, ushort? dataType, byte nodeId)
     {

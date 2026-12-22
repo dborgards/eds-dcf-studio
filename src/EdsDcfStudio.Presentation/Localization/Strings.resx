@@ -1702,4 +1702,32 @@
     <value>Report not written: {0} must end in .html or .md</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="Compare_TakeToLeft" xml:space="preserve">
+    <value>Take over into the left file</value>
+    <comment>Tooltip of the button of a row: the left document is changed to say what the right one says.</comment>
+  </data>
+  <data name="Compare_TakeToRight" xml:space="preserve">
+    <value>Take over into the right file</value>
+    <comment>Tooltip of the button of a row: the right document is changed to say what the left one says.</comment>
+  </data>
+  <data name="Edit_TakeOver" xml:space="preserve">
+    <value>Take {0} over from {1}</value>
+    <comment>Description of one edit in the undo history. {0} = address, {1} = the file it is taken from.</comment>
+  </data>
+  <data name="Status_TakenOver" xml:space="preserve">
+    <value>{0} taken over into {1}, not saved yet.</value>
+    <comment>Status line. {0} = address, {1} = the file that was changed.</comment>
+  </data>
+  <data name="Status_TakenBack" xml:space="preserve">
+    <value>{0} in {1} is as it was before.</value>
+    <comment>Status line after undo. {0} = address, {1} = file name.</comment>
+  </data>
+  <data name="Status_NotTakenOver" xml:space="preserve">
+    <value>{0} cannot be taken over into {1}: the file would not keep the change.</value>
+    <comment>Status line. {0} = address, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakeOverTyped" xml:space="preserve">
+    <value>Nothing taken over: {0} has an input that is not valid. Correct it first.</value>
+    <comment>Status line. {0} = file name.</comment>
+  </data>
 </root>

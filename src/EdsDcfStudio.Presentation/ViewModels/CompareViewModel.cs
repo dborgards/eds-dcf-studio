@@ -21,6 +21,8 @@ public sealed partial class CompareViewModel : ObservableObject
     private readonly IFilePickerService _filePicker;
     private readonly ILocalizer _localizer;
     private readonly Func<CompareSourceViewModel, ComparisonEntry, Task> _show;
+    private readonly Func<string, Task<DocumentViewModel?>> _edit;
+    private readonly Action<Func<ILocalizer, string>> _report;
     private IReadOnlyList<ComparisonEntry> _entries = [];
     private Func<ILocalizer, string>? _error;
     private string[] _noteKeys = [];
@@ -39,24 +41,32 @@ public sealed partial class CompareViewModel : ObservableObject
     /// <param name="filePicker">Asks for a file.</param>
     /// <param name="localizer">Renders the texts.</param>
     /// <param name="show">Shows an object of one side in its document.</param>
+    /// <param name="edit">Opens a file as a document, so that it can be changed, and stays in this view.</param>
+    /// <param name="report">Says something in the status line.</param>
     public CompareViewModel(
         ObservableCollection<DocumentViewModel> open,
         IDeviceDocumentService documents,
         IFilePickerService filePicker,
         ILocalizer localizer,
-        Func<CompareSourceViewModel, ComparisonEntry, Task> show)
+        Func<CompareSourceViewModel, ComparisonEntry, Task> show,
+        Func<string, Task<DocumentViewModel?>> edit,
+        Action<Func<ILocalizer, string>> report)
     {
         ArgumentNullException.ThrowIfNull(open);
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(filePicker);
         ArgumentNullException.ThrowIfNull(localizer);
         ArgumentNullException.ThrowIfNull(show);
+        ArgumentNullException.ThrowIfNull(edit);
+        ArgumentNullException.ThrowIfNull(report);
 
         _open = open;
         _documents = documents;
         _filePicker = filePicker;
         _localizer = localizer;
         _show = show;
+        _edit = edit;
+        _report = report;
         SummaryText = string.Empty;
         ErrorText = string.Empty;
         NoteText = string.Empty;
@@ -331,6 +341,7 @@ public sealed partial class CompareViewModel : ObservableObject
             Left = left;
             Right = right;
         });
+        ForgetClosedDocuments();
 
         void Replace(CompareSourceViewModel old, CompareSourceViewModel? replacement)
         {
@@ -420,6 +431,10 @@ public sealed partial class CompareViewModel : ObservableObject
         {
             ApplyFilter();
         }
+        else
+        {
+            UpdateOffers();
+        }
 
         OnPropertyChanged(nameof(ShowPrompt));
     }
@@ -435,6 +450,7 @@ public sealed partial class CompareViewModel : ObservableObject
         Rows.ReplaceAll(Filter.Apply(_entries)
             .Select(entry => new ComparisonRowViewModel(entry, _localizer)));
         SelectedRow = chosen is null ? null : Rows.FirstOrDefault(r => (r.Entry.Index, r.Entry.SubIndex, r.Entry.Name) == (chosen.Index, chosen.SubIndex, chosen.Name));
+        UpdateOffers();
         SummaryText = RenderSummary();
         OnPropertyChanged(nameof(ShowSame));
         OnPropertyChanged(nameof(ShowNoMatches));

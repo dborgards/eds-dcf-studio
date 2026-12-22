@@ -1399,4 +1399,32 @@
     <value>Bericht nicht geschrieben: {0} muss auf .html oder .md enden</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="Compare_TakeToLeft" xml:space="preserve">
+    <value>In die linke Datei übernehmen</value>
+    <comment>Tooltip of the button of a row: the left document is changed to say what the right one says.</comment>
+  </data>
+  <data name="Compare_TakeToRight" xml:space="preserve">
+    <value>In die rechte Datei übernehmen</value>
+    <comment>Tooltip of the button of a row: the right document is changed to say what the left one says.</comment>
+  </data>
+  <data name="Edit_TakeOver" xml:space="preserve">
+    <value>{0} aus {1} übernehmen</value>
+    <comment>Description of one edit in the undo history. {0} = address, {1} = the file it is taken from.</comment>
+  </data>
+  <data name="Status_TakenOver" xml:space="preserve">
+    <value>{0} in {1} übernommen, noch nicht gespeichert.</value>
+    <comment>Status line. {0} = address, {1} = the file that was changed.</comment>
+  </data>
+  <data name="Status_TakenBack" xml:space="preserve">
+    <value>{0} in {1} ist wieder wie vorher.</value>
+    <comment>Status line after undo. {0} = address, {1} = file name.</comment>
+  </data>
+  <data name="Status_NotTakenOver" xml:space="preserve">
+    <value>{0} kann nicht in {1} übernommen werden: Die Änderung bliebe in der Datei nicht erhalten.</value>
+    <comment>Status line. {0} = address, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakeOverTyped" xml:space="preserve">
+    <value>Nichts übernommen: In {0} steht eine ungültige Eingabe. Bitte zuerst korrigieren.</value>
+    <comment>Status line. {0} = file name.</comment>
+  </data>
 </root>

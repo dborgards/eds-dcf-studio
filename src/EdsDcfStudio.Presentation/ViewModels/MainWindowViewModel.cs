@@ -295,16 +295,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// </summary>
     public bool CanSaveAs => ShowDocument && ActiveDocument is { IsReadOnly: false };
 
+    /// <summary>The Undo and Redo buttons show: over a document, and over the comparison once something was taken over there.</summary>
+    public bool ShowUndoRedo => ShowDocument || (IsShowingCompare && (Compare.CanUndo || Compare.CanRedo));
+
     /// <summary>
     /// The title of the Undo command: "Undo", or "Undo: Change DefaultValue of 0x1017" while there
     /// is a change to take back.
     /// </summary>
-    public string UndoText => ActiveDocument is { History.UndoDescription: { } describe }
+    public string UndoText => (IsShowingCompare ? Compare.UndoDescription : ActiveDocument?.History.UndoDescription) is { } describe
         ? _localizer.Format("Edit_UndoWith", describe(_localizer))
         : _localizer["Action_Undo"];
 
     /// <summary>The title of the Redo command; see <see cref="UndoText"/>.</summary>
-    public string RedoText => ActiveDocument is { History.RedoDescription: { } describe }
+    public string RedoText => (IsShowingCompare ? Compare.RedoDescription : ActiveDocument?.History.RedoDescription) is { } describe
         ? _localizer.Format("Edit_RedoWith", describe(_localizer))
         : _localizer["Action_Redo"];
 
@@ -980,10 +983,35 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanUndo))]
     private void Undo()
     {
-        // The history of a document that does not show is left alone.
-        if (TextEditorUndoRedo?.Invoke(false) != true && ShowDocument)
+        if (TextEditorUndoRedo?.Invoke(false) != true)
+        {
+            UndoInFront();
+        }
+    }
+
+    // The history of a document that does not show is left alone; the comparison takes back what
+    // was taken over in it.
+    private void UndoInFront()
+    {
+        if (IsShowingCompare)
+        {
+            Compare.Undo();
+        }
+        else if (ShowDocument)
         {
             ActiveDocument?.Undo();
+        }
+    }
+
+    private void RedoInFront()
+    {
+        if (IsShowingCompare)
+        {
+            Compare.Redo();
+        }
+        else if (ShowDocument)
+        {
+            ActiveDocument?.Redo();
         }
     }
 
@@ -991,10 +1019,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanRedo))]
     private void Redo()
     {
-        // The history of a document that does not show is left alone.
-        if (TextEditorUndoRedo?.Invoke(true) != true && ShowDocument)
+        if (TextEditorUndoRedo?.Invoke(true) != true)
         {
-            ActiveDocument?.Redo();
+            RedoInFront();
         }
     }
 
@@ -1055,9 +1082,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     // A text box with the focus takes undo and redo itself, whatever the document's history holds.
-    private bool CanUndo() => IsTextEditorFocused || (ShowDocument && ActiveDocument is { CanUndo: true });
+    private bool CanUndo() => IsTextEditorFocused || CanUndoInFront();
 
-    private bool CanRedo() => IsTextEditorFocused || (ShowDocument && ActiveDocument is { CanRedo: true });
+    private bool CanRedo() => IsTextEditorFocused || CanRedoInFront();
+
+    private bool CanUndoInFront() => IsShowingCompare ? Compare.CanUndo : ShowDocument && ActiveDocument is { CanUndo: true };
+
+    private bool CanRedoInFront() => IsShowingCompare ? Compare.CanRedo : ShowDocument && ActiveDocument is { CanRedo: true };
 
     // What depends on the document in front and on whether it has changes: the save and undo commands, their texts, the window title.
     private void RaiseEditStateChanged()
@@ -1066,6 +1097,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(CanSaveAs));
         OnPropertyChanged(nameof(CanWorkOnDocument));
         OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(ShowUndoRedo));
         OnPropertyChanged(nameof(UndoText));
         OnPropertyChanged(nameof(RedoText));
         SaveCommand.NotifyCanExecuteChanged();
@@ -1527,8 +1559,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(_ => ConvertText, () => ConvertFormatCommand.Execute(null), () => ConvertFormatCommand.CanExecute(null)),
 
             // Straight to the document: the palette's own text box has the focus while it runs, and its undo is not meant.
-            new(_ => UndoText, () => document?.Undo(), () => document is { CanUndo: true }, ShortcutText.Command("Z")),
-            new(_ => RedoText, () => document?.Redo(), () => document is { CanRedo: true }, ShortcutText.Redo()),
+            new(_ => UndoText, UndoInFront, CanUndoInFront, ShortcutText.Command("Z")),
+            new(_ => RedoText, RedoInFront, CanRedoInFront, ShortcutText.Redo()),
             new(l => l["Action_AddObject"], () => document?.BeginAddObject(), () => document is { CanAddObject: true }),
             new(l => l["Action_AddSubObject"], () => document?.Run(StructureAction.AddSubObject), () => document?.Allows(entry, StructureAction.AddSubObject) == true),
             new(l => l["Action_Duplicate"], () => document?.Run(StructureAction.Duplicate), () => document?.Allows(entry, StructureAction.Duplicate) == true),

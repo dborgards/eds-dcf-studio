@@ -168,20 +168,19 @@
               <TextBlock Name="OpenButtonText" Classes="caption" Text="{l:Tr Action_Open}" />
             </StackPanel>
           </Button>
-          <!-- A new document, or an opened EDS or DCF with changes, can be saved; the button appears with one. -->
-          <Button Name="SaveButton" Classes="command accent" Command="{Binding SaveCommand}"
-                  IsVisible="{Binding CanSave}">
+          <!-- Always there, so it has one place; the command enables it while there is something to save. -->
+          <Button Name="SaveButton" Classes="command accent" Command="{Binding SaveCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:StrokeIcon Data="{StaticResource Icon.Save}" />
               <TextBlock Text="{l:Tr Action_Save}" />
             </StackPanel>
           </Button>
           <!-- Undo and redo of the document in front, icon only; the tooltip names the change. -->
-          <Button Name="UndoButton" Classes="tool" Command="{Binding UndoCommand}" IsVisible="{Binding ShowDocument}"
+          <Button Name="UndoButton" Classes="tool" Command="{Binding UndoCommand}" IsVisible="{Binding ShowUndoRedo}"
                   ToolTip.Tip="{Binding UndoText}" AutomationProperties.Name="{l:Tr Action_Undo}">
             <c:StrokeIcon Data="{StaticResource Icon.Undo}" />
           </Button>
-          <Button Name="RedoButton" Classes="tool" Command="{Binding RedoCommand}" IsVisible="{Binding ShowDocument}"
+          <Button Name="RedoButton" Classes="tool" Command="{Binding RedoCommand}" IsVisible="{Binding ShowUndoRedo}"
                   ToolTip.Tip="{Binding RedoText}" AutomationProperties.Name="{l:Tr Action_Redo}">
             <c:StrokeIcon Data="{StaticResource Icon.Redo}" />
           </Button>

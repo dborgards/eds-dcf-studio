@@ -50,6 +50,14 @@ public sealed partial class ComparisonRowViewModel : ObservableObject
     /// <summary>Both sides have it.</summary>
     public bool IsChanged => Entry.Kind == DifferenceKind.Changed;
 
+    /// <summary>The left document can be brought into line with the right one here.</summary>
+    [ObservableProperty]
+    public partial bool CanTakeToLeft { get; internal set; }
+
+    /// <summary>The right document can be brought into line with the left one here.</summary>
+    [ObservableProperty]
+    public partial bool CanTakeToRight { get; internal set; }
+
     /// <summary>"Only left", "Only right" or "Changed".</summary>
     [ObservableProperty]
     public partial string KindText { get; private set; }

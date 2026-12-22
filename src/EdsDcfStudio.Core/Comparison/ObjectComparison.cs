@@ -176,11 +176,22 @@ internal sealed class ObjectComparison
             : Value("ParameterValue", standard, standardType, configured, type);
     }
 
-    private static IEnumerable<AttributeDifference?> Remaining(IEnumerable<KeyValuePair<string, string>> before, IEnumerable<KeyValuePair<string, string>> after)
+    /// <summary>
+    /// Whether <paramref name="key"/> is one only a configuration has. The library keeps it as an
+    /// entry it does not interpret when a device type states it.
+    /// </summary>
+    internal static bool IsOfConfiguration(string key)
+        => key.Equals(ObjectDescriptions.DenotationKeyword, StringComparison.OrdinalIgnoreCase)
+            || key.Equals(ObjectDescriptions.UploadFileKeyword, StringComparison.OrdinalIgnoreCase)
+            || key.Equals(ObjectDescriptions.DownloadFileKeyword, StringComparison.OrdinalIgnoreCase)
+            || key.Equals("ParamRefd", StringComparison.OrdinalIgnoreCase);
+
+    private IEnumerable<AttributeDifference?> Remaining(IEnumerable<KeyValuePair<string, string>> before, IEnumerable<KeyValuePair<string, string>> after)
     {
         Dictionary<string, string> first = ByKey(before);
         Dictionary<string, string> second = ByKey(after);
         return first.Keys.Union(second.Keys, StringComparer.OrdinalIgnoreCase)
+            .Where(key => !_mixed || !IsOfConfiguration(key))
             .Select(key => Structure(key, first.GetValueOrDefault(key), second.GetValueOrDefault(key)));
 
         static Dictionary<string, string> ByKey(IEnumerable<KeyValuePair<string, string>> entries)

@@ -93,23 +93,9 @@ public static class FormatConversion
         try
         {
             string written = Write(source.DataSheet, source.Configuration, target);
-            ElectronicDataSheet? dataSheet = null;
-            DeviceConfigurationFile? configuration = null;
-            switch (target)
-            {
-                case DeviceDescriptionFormat.Eds:
-                    dataSheet = CanOpenFile.Eds.ReadString(written);
-                    break;
-                case DeviceDescriptionFormat.Dcf:
-                    configuration = CanOpenFile.Dcf.ReadString(written);
-                    break;
-                case DeviceDescriptionFormat.Xdd:
-                    dataSheet = CanOpenFile.Xdd.ReadString(written);
-                    break;
-                default:
-                    configuration = CanOpenFile.Xdc.ReadString(written);
-                    break;
-            }
+            DeviceDocument read = Read(written, source.FileName, target);
+            ElectronicDataSheet? dataSheet = read.DataSheet;
+            DeviceConfigurationFile? configuration = read.Configuration;
 
             RestoreSubNumbers(source.ObjectDictionary, (dataSheet?.ObjectDictionary ?? configuration!.ObjectDictionary));
 
@@ -149,6 +135,15 @@ public static class FormatConversion
             throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
         }
     }
+
+    /// <summary>Reads <paramref name="text"/> as a document without a file. The library's exceptions are the caller's to handle.</summary>
+    internal static DeviceDocument Read(string text, string fileName, DeviceDescriptionFormat format) => format switch
+    {
+        DeviceDescriptionFormat.Eds => DeviceDocument.ForNewDataSheet(fileName, CanOpenFile.Eds.ReadString(text), format),
+        DeviceDescriptionFormat.Dcf => DeviceDocument.ForNewConfiguration(fileName, CanOpenFile.Dcf.ReadString(text), format),
+        DeviceDescriptionFormat.Xdd => DeviceDocument.ForNewDataSheet(fileName, CanOpenFile.Xdd.ReadString(text), format),
+        _ => DeviceDocument.ForNewConfiguration(fileName, CanOpenFile.Xdc.ReadString(text), format),
+    };
 
     private static string Write(ElectronicDataSheet? dataSheet, DeviceConfigurationFile? configuration, DeviceDescriptionFormat format) => format switch
     {
