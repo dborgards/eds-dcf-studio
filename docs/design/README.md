@@ -241,8 +241,10 @@ on an object the file lacks shows only in the problems panel.
 dictionary. One row per object and sub-object, with the attributes as columns; it takes the place
 of the tree and the device summary, the inspector stays. A column header sorts by that column and
 turns the order round on the second click; an arrow marks the sorted column. The columns have
-minimum widths; where the pane is narrower than their sum, the table scrolls sideways, header and
-rows together. Tree and table show
+minimum widths, and each is at least as wide as the longest word of its header in the language shown;
+a header of several words wraps into two lines. At the opening size the table fits without scrolling
+in every language; where the pane is narrower than the sum, it scrolls sideways, header and rows
+together. Tree and table show
 the same entries and share the selection, so switching never loses the place. The mark of an entry
 with findings sits at the end of the name cell; the table has no column for it and does not sort by it.
 

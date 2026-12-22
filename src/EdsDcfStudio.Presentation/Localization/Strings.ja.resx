@@ -82,13 +82,13 @@
     <value>インデックス</value>
   </data>
   <data name="Detail_SubIndex" xml:space="preserve">
-    <value>サブインデックス</value>
+    <value>サブ番号</value>
   </data>
   <data name="Detail_Name" xml:space="preserve">
     <value>名前</value>
   </data>
   <data name="Detail_ObjectType" xml:space="preserve">
-    <value>オブジェクトタイプ</value>
+    <value>種別</value>
   </data>
   <data name="Detail_DataType" xml:space="preserve">
     <value>データ型</value>
@@ -106,7 +106,7 @@
     <value>上限</value>
   </data>
   <data name="Detail_PdoMapping" xml:space="preserve">
-    <value>PDO マッピング</value>
+    <value>PDO割当</value>
   </data>
   <data name="Detail_Value" xml:space="preserve">
     <value>設定値</value>

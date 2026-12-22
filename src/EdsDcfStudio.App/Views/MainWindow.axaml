@@ -133,13 +133,17 @@
   <Window.DataTemplates>
     <!-- A column header of the object table, with the direction when the table is sorted by it. -->
     <DataTemplate DataType="vm:ObjectTableColumnViewModel">
-      <StackPanel Orientation="Horizontal" Spacing="4">
-        <TextBlock Classes="label" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-        <c:StrokeIcon Width="11" Height="11" Data="{StaticResource Icon.SortAscending}" IsVisible="{Binding IsAscending}"
-                      TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
-        <c:StrokeIcon Width="11" Height="11" Data="{StaticResource Icon.SortDescending}" IsVisible="{Binding IsDescending}"
-                      TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
-      </StackPanel>
+      <!-- A title of several words wraps; the column is at least as wide as its longest word (FitHeaders). The
+           arrow's room is kept while the column is not sorted, so that sorting moves nothing. -->
+      <DockPanel HorizontalAlignment="Left">
+        <Panel DockPanel.Dock="Right" Width="11" Height="11" Margin="4,0,0,0">
+          <c:StrokeIcon Width="11" Height="11" Data="{StaticResource Icon.SortAscending}" IsVisible="{Binding IsAscending}"
+                        TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
+          <c:StrokeIcon Width="11" Height="11" Data="{StaticResource Icon.SortDescending}" IsVisible="{Binding IsDescending}"
+                        TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
+        </Panel>
+        <TextBlock Classes="label" Text="{Binding Title}" TextWrapping="Wrap" />
+      </DockPanel>
     </DataTemplate>
   </Window.DataTemplates>
 
@@ -632,11 +636,12 @@
                               Background="{DynamicResource StudioSunkenBrush}">
                         <!-- The header scrolls sideways with the rows (the code-behind keeps the two offsets equal). -->
                         <ScrollViewer Name="ObjectTableHeaderScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-                        <Grid Name="ObjectTableHeader" ColumnSpacing="8" Margin="18,0,16,0" HorizontalAlignment="Left">
+                        <Grid Name="ObjectTableHeader" ColumnSpacing="6" Margin="18,0,16,0" HorizontalAlignment="Left"
+                              c:ColumnMinimums.Source="{DynamicResource ObjectColumnMinimums}">
                           <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="14" /><ColumnDefinition Width="70" /><ColumnDefinition Width="66" />
-                            <ColumnDefinition Width="3*" MinWidth="140" /><ColumnDefinition Width="76" /><ColumnDefinition Width="2.2*" MinWidth="92" />
-                            <ColumnDefinition Width="58" /><ColumnDefinition Width="88" />
+                            <ColumnDefinition Width="14" /><ColumnDefinition Width="56" /><ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="3*" MinWidth="140" /><ColumnDefinition Width="76" /><ColumnDefinition Width="2.2*" MinWidth="88" />
+                            <ColumnDefinition Width="42" /><ColumnDefinition Width="40" />
                             <ColumnDefinition Width="2*" MinWidth="68" /><ColumnDefinition Width="2*" MinWidth="68" />
                           </Grid.ColumnDefinitions>
                           <Button Grid.Column="1" Classes="column" Content="{Binding Columns[0]}" Command="{Binding Columns[0].SortCommand}" />
@@ -659,11 +664,12 @@
                                ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <ListBox.ItemTemplate>
                           <DataTemplate x:DataType="vm:ObjectEntryViewModel">
-                            <Grid ColumnSpacing="8" HorizontalAlignment="Left" Width="{DynamicResource ObjectRowWidth}">
+                            <Grid ColumnSpacing="6" HorizontalAlignment="Left" Width="{DynamicResource ObjectRowWidth}"
+                                  c:ColumnMinimums.Source="{DynamicResource ObjectColumnMinimums}">
                               <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="14" /><ColumnDefinition Width="70" /><ColumnDefinition Width="66" />
-                                <ColumnDefinition Width="3*" MinWidth="140" /><ColumnDefinition Width="76" /><ColumnDefinition Width="2.2*" MinWidth="92" />
-                                <ColumnDefinition Width="58" /><ColumnDefinition Width="88" />
+                                <ColumnDefinition Width="14" /><ColumnDefinition Width="56" /><ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="3*" MinWidth="140" /><ColumnDefinition Width="76" /><ColumnDefinition Width="2.2*" MinWidth="88" />
+                                <ColumnDefinition Width="42" /><ColumnDefinition Width="40" />
                                 <ColumnDefinition Width="2*" MinWidth="68" /><ColumnDefinition Width="2*" MinWidth="68" />
                               </Grid.ColumnDefinitions>
                               <Grid.ContextMenu>
