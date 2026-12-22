@@ -1455,4 +1455,32 @@
     <value>比較には 2 つのファイルが必要です: {0}</value>
     <comment>{0} = the command-line option with its arguments.</comment>
   </data>
+  <data name="Compare_TakeAll" xml:space="preserve">
+    <value>表示中すべて: {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Compare_TakeSelected" xml:space="preserve">
+    <value>選択中: {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Edit_TakeOverSeveral" xml:space="preserve">
+    <value>{1} の {0} 件の違いを反映</value>
+    <comment>{0} = number of differences, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverSeveral" xml:space="preserve">
+    <value>{1} に反映した違い: {0} 件（未保存）。</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverPartly" xml:space="preserve">
+    <value>{1} に反映した違い: {0} 件。反映できないか、ファイルに保持されないため除外: {2} 件。</value>
+    <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
+  </data>
+  <data name="Status_TakenBackSeveral" xml:space="preserve">
+    <value>{1} で元に戻した違い: {0} 件。</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_NoneTakenOver" xml:space="preserve">
+    <value>{0} には何も反映しませんでした: 変更できないか、ファイルに保持されません。</value>
+    <comment>{0} = file name.</comment>
+  </data>
 </root>

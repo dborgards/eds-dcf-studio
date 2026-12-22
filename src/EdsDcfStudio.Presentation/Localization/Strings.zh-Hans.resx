@@ -1455,4 +1455,32 @@
     <value>比较需要两个文件：{0}</value>
     <comment>{0} = the command-line option with its arguments.</comment>
   </data>
+  <data name="Compare_TakeAll" xml:space="preserve">
+    <value>所有显示项：{0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Compare_TakeSelected" xml:space="preserve">
+    <value>已选择：{0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Edit_TakeOverSeveral" xml:space="preserve">
+    <value>从 {1} 应用 {0} 处差异</value>
+    <comment>{0} = number of differences, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverSeveral" xml:space="preserve">
+    <value>已应用到 {1} 的差异：{0}。尚未保存。</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverPartly" xml:space="preserve">
+    <value>已应用到 {1} 的差异：{0}。因无法更改或文件不会保留而跳过：{2}。</value>
+    <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
+  </data>
+  <data name="Status_TakenBackSeveral" xml:space="preserve">
+    <value>已在 {1} 中撤销的差异：{0}。</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_NoneTakenOver" xml:space="preserve">
+    <value>未向 {0} 应用任何内容：无法进行这些更改，或文件不会保留它们。</value>
+    <comment>{0} = file name.</comment>
+  </data>
 </root>

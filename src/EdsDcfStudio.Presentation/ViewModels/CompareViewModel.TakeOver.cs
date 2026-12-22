@@ -1,7 +1,7 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Documents;
-using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -30,12 +30,67 @@ public sealed partial class CompareViewModel
     /// <summary>Brings the left document into line with the right one at the given row, or the chosen one.</summary>
     [RelayCommand]
     private Task TakeToLeftAsync(ComparisonRowViewModel? row)
-        => (row ?? SelectedRow) is { CanTakeToLeft: true } chosen ? TakeOverAsync(chosen, toRight: false) : Task.CompletedTask;
+        => (row ?? SelectedRow) is { CanTakeToLeft: true } chosen ? TakeOverAsync([chosen], toRight: false) : Task.CompletedTask;
 
     /// <summary>Brings the right document into line with the left one at the given row, or the chosen one.</summary>
     [RelayCommand]
     private Task TakeToRightAsync(ComparisonRowViewModel? row)
-        => (row ?? SelectedRow) is { CanTakeToRight: true } chosen ? TakeOverAsync(chosen, toRight: true) : Task.CompletedTask;
+        => (row ?? SelectedRow) is { CanTakeToRight: true } chosen ? TakeOverAsync([chosen], toRight: true) : Task.CompletedTask;
+
+    /// <summary>
+    /// The rows that are chosen in the list, which tells when that changes. With more than one,
+    /// "several" means these; otherwise all rows the filter lets through.
+    /// </summary>
+    public IReadOnlyList<ComparisonRowViewModel> SelectedRows
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+            OnPropertyChanged();
+            UpdateSeveral();
+        }
+    } = [];
+
+    /// <summary>What the commands for several rows take over: "Selected: 3" or "All shown: 17".</summary>
+    [ObservableProperty]
+    public partial string TakeSeveralText { get; private set; } = string.Empty;
+
+    /// <summary>One of several rows can be taken over into the left document.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanTakeSeveral))]
+    [NotifyCanExecuteChangedFor(nameof(TakeSeveralToLeftCommand))]
+    public partial bool CanTakeSeveralToLeft { get; private set; }
+
+    /// <summary>One of several rows can be taken over into the right document.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanTakeSeveral))]
+    [NotifyCanExecuteChangedFor(nameof(TakeSeveralToRightCommand))]
+    public partial bool CanTakeSeveralToRight { get; private set; }
+
+    /// <summary>Several rows can be taken over in one direction at least.</summary>
+    public bool CanTakeSeveral => CanTakeSeveralToLeft || CanTakeSeveralToRight;
+
+    private IReadOnlyList<ComparisonRowViewModel> Several => SelectedRows.Count > 1 ? SelectedRows : Rows;
+
+    /// <summary>Brings the left document into line with the right one at the chosen rows, or at all that show, in one step.</summary>
+    [RelayCommand(CanExecute = nameof(CanTakeSeveralToLeft))]
+    private Task TakeSeveralToLeftAsync() => TakeOverAsync([.. Several.Where(r => r.CanTakeToLeft)], toRight: false);
+
+    /// <summary>Brings the right document into line with the left one at the chosen rows, or at all that show, in one step.</summary>
+    [RelayCommand(CanExecute = nameof(CanTakeSeveralToRight))]
+    private Task TakeSeveralToRightAsync() => TakeOverAsync([.. Several.Where(r => r.CanTakeToRight)], toRight: true);
+
+    private void UpdateSeveral()
+    {
+        CanTakeSeveralToLeft = Several.Count > 1 && Several.Any(r => r.CanTakeToLeft);
+        CanTakeSeveralToRight = Several.Count > 1 && Several.Any(r => r.CanTakeToRight);
+        TakeSeveralText = RenderTakeSeveral();
+    }
+
+    private string RenderTakeSeveral()
+        => _localizer.Format(SelectedRows.Count > 1 ? "Compare_TakeSelected" : "Compare_TakeAll", Several.Count);
 
     /// <summary>Takes the last take-over back, in the document it was made in.</summary>
     internal void Undo()
@@ -63,14 +118,15 @@ public sealed partial class CompareViewModel
         }
     }
 
-    private async Task TakeOverAsync(ComparisonRowViewModel row, bool toRight)
+    private async Task TakeOverAsync(IReadOnlyList<ComparisonRowViewModel> rows, bool toRight)
     {
-        if ((toRight ? Right : Left) is not { } target || (toRight ? Left : Right) is not { } source || row.Entry.Index is not { } index)
+        if ((toRight ? Right : Left) is not { } target || (toRight ? Left : Right) is not { } source || rows.Count == 0)
         {
             return;
         }
 
-        int position = Rows.IndexOf(row);
+        int position = rows.Min(Rows.IndexOf);
+        ComparisonEntry[] entries = [.. rows.Select(r => r.Entry)];
         string from = source.Title;
         try
         {
@@ -89,13 +145,16 @@ public sealed partial class CompareViewModel
                 return;
             }
 
-            if (!document.History.IsEditable || TakeOver.Prepare(document.Document, other, row.Entry, _documents.GetPendingText) is not { } change)
+            if (!document.History.IsEditable || TakeOver.Prepare(document.Document, other, entries, _documents.GetPendingText) is not { Taken.Count: > 0 } change)
             {
-                _report(l => l.Format("Status_NotTakenOver", row.Address, document.Title));
+                string what = entries[0].Index is null ? entries[0].Name : entries[0].Address;
+                _report(entries.Length == 1
+                    ? l => l.Format("Status_NotTakenOver", what, document.Title)
+                    : l => l.Format("Status_NoneTakenOver", document.Title));
                 return;
             }
 
-            _taken.Add((document, document.TakeOver(change, new EntryAddress(index, row.Entry.SubIndex), from)));
+            _taken.Add((document, document.TakeOver(change, from)));
             _takenBack.Clear();
         }
         catch (DeviceDocumentException)
@@ -143,6 +202,8 @@ public sealed partial class CompareViewModel
             row.CanTakeToLeft = toLeft && TakeOver.IsOffered(row.Entry, right.Format, left.Format);
             row.CanTakeToRight = toRight && TakeOver.IsOffered(row.Entry, left.Format, right.Format);
         }
+
+        UpdateSeveral();
 
         static bool CanChange(CompareSourceViewModel side, DeviceDescriptionFormat format)
             => side.Document is { } open ? open.History.IsEditable : format.IsIni();

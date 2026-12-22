@@ -1758,4 +1758,32 @@
     <value>A comparison needs two files: {0}</value>
     <comment>{0} = the command-line option with its arguments.</comment>
   </data>
+  <data name="Compare_TakeAll" xml:space="preserve">
+    <value>All shown: {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Compare_TakeSelected" xml:space="preserve">
+    <value>Selected: {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Edit_TakeOverSeveral" xml:space="preserve">
+    <value>Take {0} differences over from {1}</value>
+    <comment>{0} = number of differences, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverSeveral" xml:space="preserve">
+    <value>Differences taken over into {1}: {0}. Not saved yet.</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverPartly" xml:space="preserve">
+    <value>Differences taken over into {1}: {0}. Left out because they cannot be made or the file would not keep them: {2}.</value>
+    <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
+  </data>
+  <data name="Status_TakenBackSeveral" xml:space="preserve">
+    <value>Differences taken back in {1}: {0}.</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_NoneTakenOver" xml:space="preserve">
+    <value>Nothing taken over into {0}: the changes cannot be made or the file would not keep them.</value>
+    <comment>{0} = file name.</comment>
+  </data>
 </root>

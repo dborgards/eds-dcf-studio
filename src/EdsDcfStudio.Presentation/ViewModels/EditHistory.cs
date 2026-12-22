@@ -57,6 +57,12 @@ public sealed class EditCommand
     public bool ReloadsEntries { get; init; }
 
     /// <summary>
+    /// <see langword="true"/> for a change that puts another section, or a part of the model, in the
+    /// place of one: the document then builds its cards again.
+    /// </summary>
+    public bool RebuildsSections { get; init; }
+
+    /// <summary>
     /// What to say in the status line when the change was made, taken back or made again;
     /// <see langword="null"/> for a change that needs no words.
     /// </summary>
@@ -76,7 +82,11 @@ public readonly record struct EntryAddress(ushort Index, byte? SubIndex);
 /// <param name="Index">The object that was added, removed or changed.</param>
 /// <param name="AfterApply">The entry to select after the change was made or made again; <see langword="null"/> for none.</param>
 /// <param name="AfterRevert">The entry to select after the change was taken back; <see langword="null"/> for none.</param>
-public sealed record StructureSelection(ushort Index, EntryAddress? AfterApply, EntryAddress? AfterRevert);
+public sealed record StructureSelection(ushort Index, EntryAddress? AfterApply, EntryAddress? AfterRevert)
+{
+    /// <summary>The other objects of a change that affects several.</summary>
+    public IReadOnlySet<ushort> Others { get; init; } = new HashSet<ushort>();
+}
 
 /// <summary>How a change reached the document.</summary>
 public enum EditKind

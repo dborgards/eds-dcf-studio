@@ -29,11 +29,17 @@ internal sealed class ObjectComparison
     }
 
     public static IEnumerable<ComparisonEntry> Compare(DeviceDocument left, DeviceDocument right, bool xml)
-        => new ObjectComparison(left, right, xml).Compare();
+        => new ObjectComparison(left, right, xml).Compare(left.ObjectDictionary.Objects.Keys.Union(right.ObjectDictionary.Objects.Keys).Order());
 
-    private IEnumerable<ComparisonEntry> Compare()
+    /// <summary>The differences of one object and its sub-objects.</summary>
+    public static IEnumerable<ComparisonEntry> CompareObject(DeviceDocument left, DeviceDocument right, bool xml, ushort index)
+        => left.ObjectDictionary.Objects.ContainsKey(index) || right.ObjectDictionary.Objects.ContainsKey(index)
+            ? new ObjectComparison(left, right, xml).Compare([index])
+            : [];
+
+    private IEnumerable<ComparisonEntry> Compare(IEnumerable<ushort> indexes)
     {
-        foreach (ushort index in _left.Objects.Keys.Union(_right.Objects.Keys).Order())
+        foreach (ushort index in indexes)
         {
             CanOpenObject? before = _left.Objects.GetValueOrDefault(index);
             CanOpenObject? after = _right.Objects.GetValueOrDefault(index);

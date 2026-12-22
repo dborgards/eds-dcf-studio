@@ -16,8 +16,8 @@ has not. A change that disappears with the next save would be worse than none.
 
 ## Decision
 
-1. **One row at a time, in either direction, and only what the row shows.** An object or sub-object
-   that is on one side only is added or removed; a changed one gets the attributes that differ. The
+1. **In either direction, and only what the row shows.** An object, sub-object or other section that
+   is on one side only is added or removed; a changed one gets the attributes that differ. The
    filter decides which attributes those are: with descriptive text hidden, a name stays as it is.
 2. **Every take-over is tried first.** The change is made on the model, the text a save would write
    is made and read again, and the object is compared with the model. When they differ in something
@@ -35,7 +35,15 @@ has not. A change that disappears with the next save would be worse than none.
 6. **A different object type takes the whole object over**, because its sub-objects and attributes
    belong to the type.
 
-Sections that are not objects (`[FileInfo]`, `[DeviceInfo]`, …) cannot be taken over yet.
+7. **Other sections are changed in the text the library writes** for the document, which is read
+   again; the section's part of the new model then takes the place of the old one. No key has to be
+   known for that, and the lossless save still changes only the lines that differ. `FileName` stays:
+   it names the file it is in. `[DeviceComissioning]` is not offered, because it says which node the
+   file is for, and neither are modules and tools, which span several sections.
+8. **Several rows are one change:** the chosen ones, or all the filter shows. They are tried together
+   and, when a save would not keep them all, in smaller groups down to a single row, so that a row is
+   left out only for a reason of its own. The status line counts what is left out, the rest is taken
+   over, and one Undo takes all of it back.
 
 ## Alternatives considered
 
@@ -44,11 +52,11 @@ Sections that are not objects (`[FileInfo]`, `[DeviceInfo]`, …) cannot be take
 | Rules for what can be taken over | The editors have such rules (`ObjectAttributes`), one for each field; here any attribute can come up in any object type, and a rule that is missing loses data silently. |
 | Copy the text of the section | Would keep the spelling, but not between formats, and leaves lists, `SubNumber` and sub-index 0 behind. |
 | Take over straight into the file | No undo, no findings, and the lossless save would have a second way in. |
-| Merge everything at once | Useful later; the user first needs to trust the single step. |
+| Several rows as several edits | Undo would have to be pressed once for each, and every one would write and read the document again. |
 
 ## Consequences
 
 - A test takes over every difference the comparison offers between the test files, in pairs of all
   four formats, and takes them all back.
-- A take-over writes and reads the document once more; for very large files the click takes noticeably
-  longer than a plain edit.
+- A take-over writes and reads the document again, once for several rows as long as all of them are
+  kept; for very large files the click takes noticeably longer than a plain edit.

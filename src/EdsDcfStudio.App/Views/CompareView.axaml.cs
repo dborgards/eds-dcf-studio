@@ -28,6 +28,16 @@ public sealed partial class CompareView : UserControl
         }
     }
 
+    // In the order of the list, whatever order they were chosen in.
+    private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (ViewModel is { } compare)
+        {
+            HashSet<object?> chosen = [.. CompareRows.SelectedItems?.Cast<object?>() ?? []];
+            compare.SelectedRows = [.. compare.Rows.Where(chosen.Contains)];
+        }
+    }
+
     // Enter shows the object of the chosen row.
     private void OnRowKeyDown(object? sender, KeyEventArgs e)
     {
@@ -38,7 +48,7 @@ public sealed partial class CompareView : UserControl
         }
     }
 
-    // Alt and an arrow take the chosen row over to that side.
+    // Alt and an arrow take the chosen row over to that side, or all of them when several are chosen.
     private void OnRowKeyDownFirst(object? sender, KeyEventArgs e)
     {
         if (e is { KeyModifiers: KeyModifiers.Alt, Key: Key.Left or Key.Right } && ViewModel is { SelectedRow: { } chosen } compare)
@@ -51,7 +61,9 @@ public sealed partial class CompareView : UserControl
     // The rows are made again afterwards; the keyboard stays in the list, on the row that follows.
     private async Task TakeOverAsync(CompareViewModel compare, ComparisonRowViewModel row, bool toRight)
     {
-        await (toRight ? compare.TakeToRightCommand : compare.TakeToLeftCommand).ExecuteAsync(row);
+        await (compare.SelectedRows.Count > 1
+            ? (toRight ? compare.TakeSeveralToRightCommand : compare.TakeSeveralToLeftCommand).ExecuteAsync(null)
+            : (toRight ? compare.TakeToRightCommand : compare.TakeToLeftCommand).ExecuteAsync(row));
         if (compare.SelectedRow is { } next)
         {
             CompareRows.UpdateLayout();

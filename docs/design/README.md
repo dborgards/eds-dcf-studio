@@ -576,9 +576,10 @@ Changed), its address and name, and under the name one line for each attribute w
 right value; a dash stands for a value that is not there. Double click, Enter or the row's button
 shows the object in its document. Coming back to the view compares again and keeps the user's place
 when nothing changed. Ctrl/⌘ W clears the sides and closes no document
-([ADR 0023](../decisions/0023-comparison-by-meaning.md)). A row of an object has an arrow for each
-side that can be changed: it takes over what the row shows, as an unsaved change of that document,
-which a dot beside its name marks. Undo and Redo appear in the toolbar once something was taken over
+([ADR 0023](../decisions/0023-comparison-by-meaning.md)). A row has an arrow for each side that
+can be changed: it takes over what the row shows, as an unsaved change of that document, which a dot
+beside its name marks. The arrows beside the sums do so for all rows that show, or for the chosen
+ones when several are chosen, as one change. Undo and Redo appear in the toolbar once something was taken over
 ([ADR 0024](../decisions/0024-differences-taken-over-and-checked.md)).
 
 **Status bar.** What just happened, in a sentence; at the right the version and the zoom ("100 %"),
@@ -614,7 +615,7 @@ size and the macOS menu are not scaled
 | Documents (activity rail) | Ctrl+1 | ⌘1 |
 | Folder validation (activity rail) | Ctrl+2 | ⌘2 |
 | Compare (activity rail) | Ctrl+3 | ⌘3 |
-| Take the chosen difference over to the left or right (comparison) | Alt+←, Alt+→ | ⌥←, ⌥→ |
+| Take the chosen differences over to the left or right (comparison) | Alt+←, Alt+→ | ⌥←, ⌥→ |
 | Next finding | F8 | F8 |
 | Previous finding | Shift+F8 | Shift+F8 |
 

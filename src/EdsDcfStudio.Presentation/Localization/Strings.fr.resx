@@ -1455,4 +1455,32 @@
     <value>Une comparaison nécessite deux fichiers : {0}</value>
     <comment>{0} = the command-line option with its arguments.</comment>
   </data>
+  <data name="Compare_TakeAll" xml:space="preserve">
+    <value>Toutes celles affichées : {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Compare_TakeSelected" xml:space="preserve">
+    <value>Sélectionnées : {0}</value>
+    <comment>{0} = number of rows.</comment>
+  </data>
+  <data name="Edit_TakeOverSeveral" xml:space="preserve">
+    <value>Reprendre {0} différences depuis {1}</value>
+    <comment>{0} = number of differences, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverSeveral" xml:space="preserve">
+    <value>Différences reprises dans {1} : {0}. Pas encore enregistré.</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakenOverPartly" xml:space="preserve">
+    <value>Différences reprises dans {1} : {0}. Laissées de côté, car elles sont impossibles à reprendre ou le fichier ne les conserverait pas : {2}.</value>
+    <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
+  </data>
+  <data name="Status_TakenBackSeveral" xml:space="preserve">
+    <value>Différences annulées dans {1} : {0}.</value>
+    <comment>{0} = number, {1} = file name.</comment>
+  </data>
+  <data name="Status_NoneTakenOver" xml:space="preserve">
+    <value>Rien n’a été repris dans {0} : les modifications sont impossibles ou le fichier ne les conserverait pas.</value>
+    <comment>{0} = file name.</comment>
+  </data>
 </root>

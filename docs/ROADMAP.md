@@ -16,7 +16,7 @@ after updating raises the major version.
 | [M1 Viewer](#m1--viewer) | 1.0 | answer any question about a file without a text editor | **done** |
 | [M2 Validator](#m2--validator) | 1.0 | find out what is wrong with a file, and why | **done** but for what waits on EdsDcfNet |
 | [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **in progress**: 1.1 and 1.2 built but for the open points listed there; 1.3 next |
-| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **in progress**: the comparison, its filter, its report, taking differences over and the git difftool are built; sections that are not objects cannot be taken over yet |
+| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **in progress**: the comparison, its filter, its report, taking differences over and the git difftool are built; to be released |
 | [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | planned |
 | [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | planned |
 | [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | Store package built |
@@ -292,7 +292,7 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] Filter the differences: only values, only structure, ignore descriptive text
 - [x] Take a difference over from one side to the other: objects, sub-objects and their attributes,
       with undo ([ADR 0024](decisions/0024-differences-taken-over-and-checked.md))
-- [ ] Take over sections that are not objects (`[FileInfo]`, `[DeviceInfo]`), and several differences at once
+- [x] Take over sections that are not objects (`[FileInfo]`, `[DeviceInfo]`), and several differences at once
 - [x] Difference report: HTML and Markdown, with what the filter shows ([reports](reports.md#comparison-reports))
 - [x] Command-line entry point `--diff LEFT RIGHT`, so the comparison can be a git difftool
       ([how to set it up](../README.md#compare-as-a-git-difftool))

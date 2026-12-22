@@ -354,15 +354,23 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         if (e.Command.Structure is { } structure)
         {
-            SyncEntries(structure.Index);
+            SyncEntries(structure);
             ReloadMappingEntries();
             OnPropertyChanged(nameof(ObjectCount));
         }
 
         _cardFields.Reload();
 
-        // In place: rebuilding the cards would take the keyboard focus away from them.
-        RefreshSections();
+        if (e.Command.RebuildsSections)
+        {
+            Sections = FileSectionBuilder.Build(Document, _cardFields, _localizer);
+        }
+        else
+        {
+            // In place: rebuilding the cards would take the keyboard focus away from them.
+            RefreshSections();
+        }
+
         Filter.UpdateOffers();
         if (e.Command.Structure is null)
         {
