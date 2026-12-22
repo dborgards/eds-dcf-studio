@@ -256,15 +256,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>
     /// <see langword="true"/> when the document in front can be worked on — validated, exported,
-    /// saved: it exists and the documents view is in front.
+    /// saved: it shows (see <see cref="ShowDocument"/>). Nothing acts on a document that the New
+    /// page or the folder validation covers.
     /// </summary>
-    public bool CanWorkOnDocument => HasDocument && IsShowingDocuments;
+    public bool CanWorkOnDocument => ShowDocument;
 
     /// <summary>
-    /// <see langword="true"/> when the document in front can be saved now: it is new, or it is an
-    /// opened EDS or DCF that was changed since it was opened or last saved.
+    /// <see langword="true"/> when the document in front can be saved now: it shows (see
+    /// <see cref="ShowDocument"/>) and is new, or an opened EDS or DCF that was changed since it was
+    /// opened or last saved.
     /// </summary>
-    public bool CanSave => IsShowingDocuments && ActiveDocument is { IsReadOnly: false } active && (active.IsNew || active.IsModified || (ShowDocument && active.IsEditingValue));
+    public bool CanSave => ShowDocument && ActiveDocument is { IsReadOnly: false } active && (active.IsNew || active.IsModified || active.IsEditingValue);
 
     /// <summary>
     /// <see langword="true"/> when the document in front can be saved under another name: it shows
@@ -696,7 +698,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private async Task SaveAsync()
     {
         // Text that is typed but not applied belongs into the file; an invalid one stops the save, with its message.
-        if (_isSaving || ActiveDocument is not { } active || !active.CommitEditing())
+        if (_isSaving || !ShowDocument || ActiveDocument is not { } active || !active.CommitEditing())
         {
             return;
         }
@@ -874,7 +876,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanUndo))]
     private void Undo()
     {
-        if (TextEditorUndoRedo?.Invoke(false) != true)
+        // The history of a document that does not show is left alone.
+        if (TextEditorUndoRedo?.Invoke(false) != true && ShowDocument)
         {
             ActiveDocument?.Undo();
         }
@@ -884,7 +887,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanRedo))]
     private void Redo()
     {
-        if (TextEditorUndoRedo?.Invoke(true) != true)
+        // The history of a document that does not show is left alone.
+        if (TextEditorUndoRedo?.Invoke(true) != true && ShowDocument)
         {
             ActiveDocument?.Redo();
         }
@@ -952,6 +956,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CanSave));
         OnPropertyChanged(nameof(CanSaveAs));
+        OnPropertyChanged(nameof(CanWorkOnDocument));
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(UndoText));
         OnPropertyChanged(nameof(RedoText));
@@ -959,6 +964,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SaveAsCommand.NotifyCanExecuteChanged();
         UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();
+        ValidateCommand.NotifyCanExecuteChanged();
+        ExportReportCommand.NotifyCanExecuteChanged();
         RaiseStructureStateChanged();
     }
 

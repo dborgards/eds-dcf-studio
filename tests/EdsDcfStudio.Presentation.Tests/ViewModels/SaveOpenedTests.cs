@@ -308,4 +308,48 @@ public sealed class SaveOpenedTests : IDisposable
 
         return lines;
     }
+
+    [Fact]
+    public async Task No_command_acts_on_the_document_the_New_page_covers()
+    {
+        var documents = new ScriptedDocuments();
+        (Harness harness, string path) = await OpenCopyAsync("sample-device.eds", documents);
+        byte[] before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+        Edit(harness, 0x1017, ObjectField.DefaultValue, "500");
+        harness.Main.SaveCommand.CanExecute(null).Should().BeTrue();
+        List<string?> raised = [];
+        harness.Main.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        int saveChanged = 0, validateChanged = 0, reportChanged = 0;
+        harness.Main.SaveCommand.CanExecuteChanged += (_, _) => saveChanged++;
+        harness.Main.ValidateCommand.CanExecuteChanged += (_, _) => validateChanged++;
+        harness.Main.ExportReportCommand.CanExecuteChanged += (_, _) => reportChanged++;
+
+        harness.Main.NewCommand.Execute(null);
+
+        saveChanged.Should().BePositive();
+        validateChanged.Should().BePositive();
+        reportChanged.Should().BePositive();
+        raised.Should().Contain([nameof(MainWindowViewModel.CanSave), nameof(MainWindowViewModel.CanWorkOnDocument)]);
+        harness.Main.CanSave.Should().BeFalse();
+        System.Windows.Input.ICommand[] commands =
+        [
+            harness.Main.SaveCommand, harness.Main.SaveAsCommand, harness.Main.UndoCommand, harness.Main.RedoCommand,
+            harness.Main.ValidateCommand, harness.Main.ExportReportCommand, harness.Main.AddObjectCommand,
+            harness.Main.AddSubObjectCommand, harness.Main.DuplicateObjectCommand, harness.Main.MoveEntryCommand,
+            harness.Main.RemoveEntryCommand,
+        ];
+        commands.Should().AllSatisfy(c => c.CanExecute(null).Should().BeFalse());
+
+        // Run all the same: a key binding asks first, a caller of the command may not.
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+        harness.Main.UndoCommand.Execute(null);
+
+        documents.Saves.Should().Be(0);
+        (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(before);
+        harness.Document.IsModified.Should().BeTrue();
+
+        harness.Main.CloseDocumentCommand.Execute(null);
+
+        harness.Main.SaveCommand.CanExecute(null).Should().BeTrue("the document shows again");
+    }
 }
