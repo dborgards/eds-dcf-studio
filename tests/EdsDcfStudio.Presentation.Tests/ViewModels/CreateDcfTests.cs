@@ -196,7 +196,7 @@ public sealed class CreateDcfTests : IDisposable
     {
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
-        harness.Main.NewDevice.SelectedTemplate = harness.Main.NewDevice.Templates.Single(t => t.Specification == "CiA 401");
+        harness.Main.NewDevice.SelectedTemplate = harness.Main.NewDevice.Templates.First(t => t.Specification == "CiA 401");
         harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         DcfFormViewModel form = Show(harness);
