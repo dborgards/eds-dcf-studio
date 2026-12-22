@@ -1,4 +1,5 @@
 using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Core.Vendors;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -27,10 +28,14 @@ public sealed class NewDeviceTests : IDisposable
         harness.Main.NewDevice.Templates.Select(t => (t.Specification, t.Title)).Should().Equal(
             ("CiA 301", "Generic device"),
             ("CiA 401", "I/O module"),
+            ("CiA 401", "I/O module, analogue"),
             ("CiA 402", "Drive"),
+            ("CiA 402", "Drive, velocity"),
+            ("CiA 402", "Drive, torque"),
             ("CiA 404", "Measuring device"),
             ("CiA 406", "Encoder"),
-            ("CiA 408", "Hydraulic valve"));
+            ("CiA 408", "Hydraulic valve"),
+            ("CiA 408", "Hydraulic valve, pressure"));
         harness.Main.NewDevice.SelectedTemplate.Specification.Should().Be("CiA 301");
     }
 
@@ -39,7 +44,7 @@ public sealed class NewDeviceTests : IDisposable
     {
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
-        harness.Main.NewDevice.SelectedTemplate = harness.Main.NewDevice.Templates.Single(t => t.Specification == "CiA 408");
+        harness.Main.NewDevice.SelectedTemplate = harness.Main.NewDevice.Templates.First(t => t.Specification == "CiA 408");
         harness.Main.NewDevice.VendorName = "Example Hydraulics";
         harness.Main.NewDevice.ProductName = "Valve PV-16";
 
@@ -102,17 +107,21 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Theory]
-    [InlineData("CiA 301")]
-    [InlineData("CiA 401")]
-    [InlineData("CiA 402")]
-    [InlineData("CiA 404")]
-    [InlineData("CiA 406")]
-    [InlineData("CiA 408")]
-    public void A_device_with_only_the_required_field_filled_in_has_no_errors(string specification)
+    [InlineData("Generic device")]
+    [InlineData("I/O module")]
+    [InlineData("I/O module, analogue")]
+    [InlineData("Drive")]
+    [InlineData("Drive, velocity")]
+    [InlineData("Drive, torque")]
+    [InlineData("Measuring device")]
+    [InlineData("Encoder")]
+    [InlineData("Hydraulic valve")]
+    [InlineData("Hydraulic valve, pressure")]
+    public void A_device_with_only_the_required_field_filled_in_has_no_errors(string title)
     {
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
-        harness.Main.NewDevice.SelectedTemplate = harness.Main.NewDevice.Templates.Single(t => t.Specification == specification);
+        harness.Main.NewDevice.SelectedTemplate = harness.Main.NewDevice.Templates.Single(t => t.Title == title);
         harness.Main.NewDevice.VendorName = "Example Hydraulics";
 
         harness.Main.NewDevice.CreateCommand.Execute(null);
@@ -121,25 +130,29 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Theory]
-    [InlineData("CiA 301")]
-    [InlineData("CiA 401")]
-    [InlineData("CiA 402")]
-    [InlineData("CiA 404")]
-    [InlineData("CiA 406")]
-    [InlineData("CiA 408")]
-    public void An_order_code_takes_away_the_finding_about_it(string specification)
+    [InlineData("Generic device")]
+    [InlineData("I/O module")]
+    [InlineData("I/O module, analogue")]
+    [InlineData("Drive")]
+    [InlineData("Drive, velocity")]
+    [InlineData("Drive, torque")]
+    [InlineData("Measuring device")]
+    [InlineData("Encoder")]
+    [InlineData("Hydraulic valve")]
+    [InlineData("Hydraulic valve, pressure")]
+    public void An_order_code_takes_away_the_finding_about_it(string title)
     {
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
         NewDeviceViewModel page = harness.Main.NewDevice;
-        page.SelectedTemplate = page.Templates.Single(t => t.Specification == specification);
+        page.SelectedTemplate = page.Templates.Single(t => t.Title == title);
         page.VendorName = "Test Vendor";
         page.ProductName = "Valve PV-16";
         page.CreateCommand.Execute(null);
         harness.Document.Issues.Should().ContainSingle(i => i.Message.Contains("OrderCode", StringComparison.Ordinal), "the field is optional");
 
         harness.Main.NewCommand.Execute(null);
-        page.SelectedTemplate = page.Templates.Single(t => t.Specification == specification);
+        page.SelectedTemplate = page.Templates.Single(t => t.Title == title);
         page.ProductName = "Valve PV-16";
         page.OrderCode = "  PV-16-24  ";
         page.CreateCommand.Execute(null);
@@ -183,13 +196,13 @@ public sealed class NewDeviceTests : IDisposable
         Rates().Should().Equal(125, 250, 500, 1000);
         (page.RxPdosText, page.TxPdosText).Should().Be(("0", "0"));
 
-        page.SelectedTemplate = page.Templates.Single(t => t.Specification == "CiA 402");
+        page.SelectedTemplate = page.Templates.First(t => t.Specification == "CiA 402");
         Rates().Should().Equal(250);
         (page.RxPdosText, page.TxPdosText).Should().Be(("1", "1"));
 
         page.TxPdosText = "4";
         page.BitRates.Single(r => r.BitRate == 1000).IsSelected = true;
-        page.SelectedTemplate = page.Templates.Single(t => t.Specification == "CiA 408");
+        page.SelectedTemplate = page.Templates.First(t => t.Specification == "CiA 408");
         Rates().Should().Equal(250, 1000);
         (page.RxPdosText, page.TxPdosText).Should().Be(("0", "4"), "only the number that was typed stays");
 
@@ -206,7 +219,7 @@ public sealed class NewDeviceTests : IDisposable
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
         NewDeviceViewModel page = harness.Main.NewDevice;
-        page.SelectedTemplate = page.Templates.Single(t => t.Specification == "CiA 402");
+        page.SelectedTemplate = page.Templates.First(t => t.Specification == "CiA 402");
         page.VendorName = "Test Vendor";
         page.VendorNumberText = "0x1FFFFFFFF";
         page.ProductNumberText = "PV-16";
@@ -271,7 +284,7 @@ public sealed class NewDeviceTests : IDisposable
         NewDeviceViewModel page = harness.Main.NewDevice;
         harness.Main.IsCreating.Should().BeTrue();
         (page.SelectedTemplate.Specification, page.SelectedTemplate.Text).Should().Be(("EDS", "sample-device.eds"));
-        page.Templates.Should().HaveCount(7);
+        page.Templates.Should().HaveCount(DeviceTemplates.All.Count + 1);
         page.SourceHint.Should().Contain("sample-device.eds");
         (page.VendorName, page.ProductName, page.OrderCode).Should().Be((source.VendorName, source.ProductName, source.OrderCode));
         page.VendorNumberText.Should().Be($"0x{source.VendorNumber:X8}");
@@ -305,7 +318,7 @@ public sealed class NewDeviceTests : IDisposable
         page.HasSourceHint.Should().BeFalse();
 
         harness.Main.NewCommand.Execute(null);
-        page.Templates.Should().HaveCount(6, "the page starts afresh");
+        page.Templates.Should().HaveCount(DeviceTemplates.All.Count, "the page starts afresh");
     }
 
     [Fact]
@@ -366,7 +379,7 @@ public sealed class NewDeviceTests : IDisposable
         harness.Main.NewFromDeviceCommand.Execute(null);
 
         harness.Main.NewDevice.SourceError.Should().StartWith("sample-device.eds could not be saved:").And.Contain("U+0001");
-        harness.Main.NewDevice.Templates.Should().HaveCount(6);
+        harness.Main.NewDevice.Templates.Should().HaveCount(DeviceTemplates.All.Count);
     }
 
     [Fact]
@@ -388,8 +401,8 @@ public sealed class NewDeviceTests : IDisposable
         await page.ChooseSourceCommand.ExecuteAsync(null);
 
         page.HasSourceError.Should().BeFalse();
-        page.Templates.Should().HaveCount(7, "one existing device replaces the other");
-        page.SelectedTemplate.Should().BeSameAs(page.Templates[6]);
+        page.Templates.Should().HaveCount(DeviceTemplates.All.Count + 1, "one existing device replaces the other");
+        page.SelectedTemplate.Should().BeSameAs(page.Templates[^1]);
         harness.Main.Documents.Should().BeEmpty("the file itself is not opened");
     }
 
@@ -484,8 +497,9 @@ public sealed class NewDeviceTests : IDisposable
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
 
         harness.Main.NewDevice.Templates.Select(t => t.Title).Should()
-            .Equal("Generisches Gerät", "E/A-Modul", "Antrieb", "Messgerät", "Drehgeber", "Hydraulikventil");
+            .Equal("Generisches Gerät", "E/A-Modul", "E/A-Modul, analog", "Antrieb", "Antrieb, Geschwindigkeit", "Antrieb, Drehmoment",
+                "Messgerät", "Drehgeber", "Hydraulikventil", "Hydraulikventil, Druck");
         harness.Main.NewDevice.Templates.Select(t => t.Specification).Should()
-            .Equal(["CiA 301", "CiA 401", "CiA 402", "CiA 404", "CiA 406", "CiA 408"], "specification numbers are not translated");
+            .Equal(["CiA 301", "CiA 401", "CiA 401", "CiA 402", "CiA 402", "CiA 402", "CiA 404", "CiA 406", "CiA 408", "CiA 408"], "specification numbers are not translated");
     }
 }

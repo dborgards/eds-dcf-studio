@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -30,7 +31,7 @@ public sealed class ObjectGroupTests : IDisposable
         (harness.Main.ShowInsertPage, harness.Main.ShowDocument).Should().Be((true, false));
         page.Title.Should().Be("Insert objects into sample-device.eds");
 
-        page.SelectedSource = page.Sources.Single(s => s.Name.StartsWith("CiA 402", StringComparison.Ordinal));
+        page.SelectedSource = page.Sources.First(s => s.Name.StartsWith("CiA 402", StringComparison.Ordinal));
         page.InsertCommand.CanExecute(null).Should().BeFalse("a template has nothing ticked");
         page.Objects.Single(o => o.IndexText == "0x1018").CanInsert.Should().BeFalse();
         page.Objects.Single(o => o.IndexText == "0x6060").IsSelected = true;
@@ -75,7 +76,7 @@ public sealed class ObjectGroupTests : IDisposable
         await Page(harness).ChooseFileCommand.ExecuteAsync(null);
         await Page(harness).ChooseFileCommand.ExecuteAsync(null);
 
-        Page(harness).Sources.Should().HaveCount(7, "one file replaces the other");
+        Page(harness).Sources.Should().HaveCount(DeviceTemplates.All.Count + 1, "one file replaces the other");
         Page(harness).SelectedSource.Name.Should().Be("drive.eds");
         Page(harness).Objects.Should().OnlyContain(o => o.IsSelected, "the objects of a chosen file are meant");
         Page(harness).InsertCommand.Execute(null);
@@ -125,7 +126,7 @@ public sealed class ObjectGroupTests : IDisposable
         Harness harness = await OpenAsync();
         harness.Main.InsertObjectsCommand.Execute(null);
         InsertObjectsViewModel page = Page(harness);
-        page.SelectedSource = page.Sources.Single(s => s.Name.StartsWith("CiA 402", StringComparison.Ordinal));
+        page.SelectedSource = page.Sources.First(s => s.Name.StartsWith("CiA 402", StringComparison.Ordinal));
 
         page.SelectAllCommand.Execute(null);
         page.Objects.Should().OnlyContain(o => o.IsSelected != o.IsPresent);

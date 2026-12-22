@@ -39,10 +39,14 @@ public sealed class ProfileAndReaderChecksTests
 
     [Theory]
     [InlineData("cia401")]
+    [InlineData("cia401-analogue")]
     [InlineData("cia402")]
+    [InlineData("cia402-velocity")]
+    [InlineData("cia402-torque")]
     [InlineData("cia404")]
     [InlineData("cia406")]
     [InlineData("cia408")]
+    [InlineData("cia408-pressure")]
     public void A_template_of_a_supported_profile_passes_the_profile_rules(string id)
     {
         (DeviceDocument document, string text) = Template(id);
@@ -53,9 +57,13 @@ public sealed class ProfileAndReaderChecksTests
 
     // Every check there is, and only the order code the user may leave empty is left.
     [Theory]
+    [InlineData("cia401-analogue")]
+    [InlineData("cia402-velocity")]
+    [InlineData("cia402-torque")]
     [InlineData("cia404")]
     [InlineData("cia406")]
-    public void The_measuring_device_and_the_encoder_have_no_finding_but_the_empty_order_code(string id)
+    [InlineData("cia408-pressure")]
+    public void The_measuring_device_the_encoder_and_the_variants_have_no_finding_but_the_empty_order_code(string id)
     {
         (DeviceDocument document, string text) = Template(id);
 

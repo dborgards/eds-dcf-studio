@@ -41,7 +41,7 @@ public sealed class CommissioningViewTests : IDisposable
     {
         (MainWindow window, MainWindowViewModel viewModel) = Shell();
         viewModel.NewCommand.Execute(null);
-        viewModel.NewDevice.SelectedTemplate = viewModel.NewDevice.Templates.Single(t => t.Specification == "CiA 401");
+        viewModel.NewDevice.SelectedTemplate = viewModel.NewDevice.Templates.First(t => t.Specification == "CiA 401");
         viewModel.NewDevice.VendorName = "Test Vendor";
         viewModel.NewDevice.ProductName = "I/O block";
         viewModel.NewDevice.CreateCommand.Execute(null);

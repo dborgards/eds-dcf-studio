@@ -21,9 +21,24 @@ public sealed class NewDeviceTests : IDisposable
     public static TheoryData<string> TemplateIds => [.. DeviceTemplates.All.Select(t => t.Id)];
 
     [Fact]
-    public void The_application_offers_a_generic_device_and_five_device_profiles()
+    public void The_application_offers_a_generic_device_and_five_device_profiles_with_variants()
         => DeviceTemplates.All.Select(t => (t.Id, t.DeviceProfile)).Should().Equal(
-            ("cia301", null), ("cia401", 401), ("cia402", 402), ("cia404", 404), ("cia406", 406), ("cia408", 408));
+            ("cia301", null), ("cia401", 401), ("cia401-analogue", 401), ("cia402", 402), ("cia402-velocity", 402), ("cia402-torque", 402),
+            ("cia404", 404), ("cia406", 406), ("cia408", 408), ("cia408-pressure", 408));
+
+    // What makes a variant one: the capability it declares and the object that belongs to it.
+    [Theory]
+    [InlineData("cia401-analogue", 0x1000, "0x000F0191", 0x6401)]
+    [InlineData("cia402-velocity", 0x6502, "4", 0x60FF)]
+    [InlineData("cia402-torque", 0x6502, "8", 0x6071)]
+    [InlineData("cia408-pressure", 0x6043, "3", 0x6380)]
+    public void A_variant_declares_what_it_is_for(string id, int index, string value, int setpoint)
+    {
+        ObjectDictionary dictionary = Create(id).ObjectDictionary;
+
+        dictionary.Objects[(ushort)index].DefaultValue.Should().Be(value);
+        dictionary.Objects.Should().ContainKey((ushort)setpoint);
+    }
 
     [Theory]
     [MemberData(nameof(TemplateIds))]

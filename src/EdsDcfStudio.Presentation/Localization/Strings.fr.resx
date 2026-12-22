@@ -380,11 +380,29 @@
   <data name="Template_cia401_Text" xml:space="preserve">
     <value>Entrées numériques avec un TPDO</value>
   </data>
+  <data name="Template_cia401-analogue_Title" xml:space="preserve">
+    <value>Module d'E/S, analogique</value>
+  </data>
+  <data name="Template_cia401-analogue_Text" xml:space="preserve">
+    <value>Entrées et sorties numériques et analogiques, deux RPDO et deux TPDO</value>
+  </data>
   <data name="Template_cia402_Title" xml:space="preserve">
     <value>Entraînement</value>
   </data>
   <data name="Template_cia402_Text" xml:space="preserve">
     <value>Mode profile position, un RPDO et un TPDO</value>
+  </data>
+  <data name="Template_cia402-velocity_Title" xml:space="preserve">
+    <value>Entraînement, vitesse</value>
+  </data>
+  <data name="Template_cia402-velocity_Text" xml:space="preserve">
+    <value>Mode profile velocity, un RPDO et un TPDO</value>
+  </data>
+  <data name="Template_cia402-torque_Title" xml:space="preserve">
+    <value>Entraînement, couple</value>
+  </data>
+  <data name="Template_cia402-torque_Text" xml:space="preserve">
+    <value>Mode profile torque, un RPDO et un TPDO</value>
   </data>
   <data name="Template_cia404_Title" xml:space="preserve">
     <value>Appareil de mesure</value>
@@ -403,6 +421,12 @@
   </data>
   <data name="Template_cia408_Text" xml:space="preserve">
     <value>Valve proportionnelle avec consigne de position du tiroir</value>
+  </data>
+  <data name="Template_cia408-pressure_Title" xml:space="preserve">
+    <value>Valve hydraulique, pression</value>
+  </data>
+  <data name="Template_cia408-pressure_Text" xml:space="preserve">
+    <value>Valve de régulation de pression avec consigne de pression</value>
   </data>
   <data name="Status_Created" xml:space="preserve">
     <value>{0} créé à partir de « {1} ». Enregistrez-le pour le conserver.</value>
@@ -1637,8 +1661,14 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>Aussi dans {0}</value>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>Faites glisser un objet de l’arborescence ou du tableau sur un PDO, ou sélectionnez-le et cliquez sur « Mapper » dans le PDO. Seuls les objets mappables en PDO qui tiennent encore peuvent être déplacés.</value>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>Mapper {0}</value>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>Mapper {0} (ajoute l’entrée {1})</value>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0} demande plus de bits qu’il n’en reste</value>

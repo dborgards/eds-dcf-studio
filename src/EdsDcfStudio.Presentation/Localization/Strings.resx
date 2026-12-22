@@ -476,6 +476,14 @@
     <value>Digital inputs with a TPDO</value>
     <comment>Template description. 'TPDO' stays as it is.</comment>
   </data>
+  <data name="Template_cia401-analogue_Title" xml:space="preserve">
+    <value>I/O module, analogue</value>
+    <comment>Name of a device template on the New page: a variant within the profile.</comment>
+  </data>
+  <data name="Template_cia401-analogue_Text" xml:space="preserve">
+    <value>Digital and analogue inputs and outputs, two RPDOs and two TPDOs</value>
+    <comment>What the device template contains. The mode names are terms of CiA 402.</comment>
+  </data>
   <data name="Template_cia402_Title" xml:space="preserve">
     <value>Drive</value>
     <comment>Template name.</comment>
@@ -483,6 +491,22 @@
   <data name="Template_cia402_Text" xml:space="preserve">
     <value>Profile position mode, one RPDO and one TPDO</value>
     <comment>Template description. 'RPDO' and 'TPDO' stay as they are; 'profile position mode' is a CiA 402 term.</comment>
+  </data>
+  <data name="Template_cia402-velocity_Title" xml:space="preserve">
+    <value>Drive, velocity</value>
+    <comment>Name of a device template on the New page: a variant within the profile.</comment>
+  </data>
+  <data name="Template_cia402-velocity_Text" xml:space="preserve">
+    <value>Profile velocity mode, one RPDO and one TPDO</value>
+    <comment>What the device template contains. The mode names are terms of CiA 402.</comment>
+  </data>
+  <data name="Template_cia402-torque_Title" xml:space="preserve">
+    <value>Drive, torque</value>
+    <comment>Name of a device template on the New page: a variant within the profile.</comment>
+  </data>
+  <data name="Template_cia402-torque_Text" xml:space="preserve">
+    <value>Profile torque mode, one RPDO and one TPDO</value>
+    <comment>What the device template contains. The mode names are terms of CiA 402.</comment>
   </data>
   <data name="Template_cia404_Title" xml:space="preserve">
     <value>Measuring device</value>
@@ -507,6 +531,14 @@
   <data name="Template_cia408_Text" xml:space="preserve">
     <value>Proportional valve with spool position setpoint</value>
     <comment>Template description.</comment>
+  </data>
+  <data name="Template_cia408-pressure_Title" xml:space="preserve">
+    <value>Hydraulic valve, pressure</value>
+    <comment>Name of a device template on the New page: a variant within the profile.</comment>
+  </data>
+  <data name="Template_cia408-pressure_Text" xml:space="preserve">
+    <value>Pressure control valve with pressure setpoint</value>
+    <comment>What the device template contains. The mode names are terms of CiA 402.</comment>
   </data>
   <data name="Status_Created" xml:space="preserve">
     <value>{0} created from “{1}”. Save it to keep it.</value>
@@ -1957,9 +1989,17 @@
     <value>Also in {0}</value>
     <comment>PDO view, below an entry: {0} = the other PDOs that map the same object, e.g. "RPDO 2, RPDO 3".</comment>
   </data>
+  <data name="Pdo_HowToMap" xml:space="preserve">
+    <value>Drag an object from the tree or table onto a PDO, or select it and press “Map” at the PDO. Only PDO-mappable objects that still fit can be dragged.</value>
+    <comment>PDO view, at the top: how to map an object. The quoted word is the start or end of Pdo_Map.</comment>
+  </data>
   <data name="Pdo_Map" xml:space="preserve">
     <value>Map {0}</value>
     <comment>PDO view, button on a PDO: maps the selected object into it, as in PDO mapping. {0} = address of the object, 0x6060:00.</comment>
+  </data>
+  <data name="Pdo_MapAdding" xml:space="preserve">
+    <value>Map {0} (adds entry {1})</value>
+    <comment>PDO view, button on a PDO, as Pdo_Map, when the mapping parameter has no unused entry and gets one more. {0} = address of the object, {1} = address of the new entry, 0x1600:02.</comment>
   </data>
   <data name="Pdo_MapNoRoom" xml:space="preserve">
     <value>{0} needs more bits than are free</value>

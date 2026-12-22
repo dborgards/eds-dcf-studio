@@ -318,7 +318,7 @@ rewriting writers (`WriteToString`) are used for new files only.
 M0 already creates a device from four templates. This milestone turns that starting point into a
 guided path — it needs the editor of M3 to be worth more than a skeleton.
 
-- [ ] More templates, and variants within a profile: CiA 401 with analogue channels and outputs,
+- [x] More templates, and variants within a profile: CiA 401 with analogue channels and outputs,
       CiA 402 velocity and torque modes, CiA 408 with pressure control; further profiles on request
 - [x] Guided setup: identity (vendor-ID, product code, revision), bit rates, number of PDOs — a
       valid file at every step ([ADR 0026](decisions/0026-guided-setup-on-one-page.md)). *Open:* the

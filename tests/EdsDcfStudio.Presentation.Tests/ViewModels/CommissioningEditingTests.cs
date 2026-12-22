@@ -23,7 +23,7 @@ public sealed class CommissioningEditingTests : IDisposable
     {
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
-        harness.Main.NewDevice.SelectedTemplate = harness.Main.NewDevice.Templates.Single(t => t.Specification == "CiA 401");
+        harness.Main.NewDevice.SelectedTemplate = harness.Main.NewDevice.Templates.First(t => t.Specification == "CiA 401");
         harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.ProductName = "I/O block";
         harness.Main.NewDevice.CreateCommand.Execute(null);

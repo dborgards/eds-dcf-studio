@@ -20,6 +20,22 @@ internal static class ObjectDrag
     public static DataFormat<ObjectEntryViewModel> Format { get; }
         = DataFormat.CreateInProcessFormat<ObjectEntryViewModel>("eds-dcf-studio-object");
 
+    // macOS offers a drag to a window only if it carries a type of its own, and an in-process format is
+    // none: without a second format nothing takes the drop there. Text would do too, but every text
+    // editor would take it.
+    private static readonly DataFormat<string> _address = DataFormat.CreateStringApplicationFormat("eds-dcf-studio-object-address");
+
+    /// <summary>The data of a drag of <paramref name="entry"/>.</summary>
+    /// <param name="entry">The object or sub-object.</param>
+    public static DataTransfer Data(ObjectEntryViewModel entry)
+    {
+        DataTransferItem item = DataTransferItem.Create(Format, entry);
+        item.Set(_address, entry.FullAddress);
+        DataTransfer data = new();
+        data.Add(item);
+        return data;
+    }
+
     /// <summary>Makes the objects shown in <paramref name="source"/> draggable.</summary>
     /// <param name="source">The tree or the table.</param>
     /// <param name="document">The document in front.</param>
@@ -55,9 +71,7 @@ internal static class ObjectDrag
             pressed = null;
             if (document() is { ShowPdos: true, Pdos: { } pdos } && pdos.Accepts(start.Entry))
             {
-                DataTransfer data = new();
-                data.Add(DataTransferItem.Create(Format, start.Entry));
-                await DragDrop.DoDragDropAsync(start.Args, data, DragDropEffects.Link);
+                await DragDrop.DoDragDropAsync(start.Args, Data(start.Entry), DragDropEffects.Link);
             }
         }
     }

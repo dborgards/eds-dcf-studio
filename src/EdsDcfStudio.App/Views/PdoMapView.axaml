@@ -130,9 +130,12 @@
   <ScrollViewer Name="PdoScroll" Container.Name="pdos" Container.Sizing="Width">
     <StackPanel Classes="pdos" Spacing="10" MaxWidth="980" HorizontalAlignment="Stretch">
       <TextBlock Name="PdoEmpty" Classes="muted" TextWrapping="Wrap" Text="{l:Tr Pdo_Empty}" IsVisible="{Binding IsEmpty}" />
-      <Button Name="ExportPdoButton" Classes="command quiet" HorizontalAlignment="Right" Padding="8,3" FontSize="12"
-              IsVisible="{Binding !IsEmpty}" Content="{l:Tr Palette_ExportPdoTable}"
-              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportPdoTableCommand}" />
+      <DockPanel HorizontalSpacing="12" LastChildFill="True">
+        <Button Name="ExportPdoButton" Classes="command quiet" DockPanel.Dock="Right" VerticalAlignment="Top" Padding="8,3" FontSize="12"
+                IsVisible="{Binding !IsEmpty}" Content="{l:Tr Palette_ExportPdoTable}"
+                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportPdoTableCommand}" />
+        <TextBlock Name="PdoHowToMap" Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{l:Tr Pdo_HowToMap}" IsVisible="{Binding CanMap}" />
+      </DockPanel>
       <ItemsControl Name="PdoGroups" ItemsSource="{Binding Groups}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:PdoGroupViewModel">
