@@ -34,8 +34,8 @@ GitHub Pages uses **GitHub Actions** as the source. Its custom domain is
 `studio.eds-dcf.net`, configured under **Settings → Pages**. The DNS record for `studio`
 is a CNAME to `dborgards.github.io.`. See [GitHub's custom domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
 
-At the first binary release, update Downloads and the project status in `index.html` and the
-repository README. Keep the signing policy accurate for the binaries being distributed and link
+Downloads in `index.html` names the released version, what it holds and what is only on `main`.
+Update it, and the repository README, with every release that changes either. Keep the signing policy accurate for the binaries being distributed and link
 to it from the release notes.
 
 ## Assets

@@ -158,6 +158,7 @@ public sealed class MainMenuTests : IDisposable
         MainMenu menu = Build(viewModel, localizer);
         NativeMenuItem save = Item(Top(menu, "File"), "Save");
         viewModel.NewCommand.Execute(null);
+        viewModel.NewDevice.VendorName = "Test Vendor";
         viewModel.NewDevice.CreateCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         save.IsEnabled.Should().BeTrue();

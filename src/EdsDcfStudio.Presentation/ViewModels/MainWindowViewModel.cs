@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Documents;
@@ -905,14 +904,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>Opens the text box of the selected object's default value (its name where there is none); F2.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditSelected))]
     private void EditSelected()
     {
-        if (ShowDocument && !Palette.IsOpen)
+        if (CanEditSelected() && !Palette.IsOpen)
         {
             ActiveDocument?.BeginEditSelected();
         }
     }
+
+    // Several selected rows have no one value to edit.
+    private bool CanEditSelected() => ShowDocument && ActiveDocument is { HasMultiSelection: false };
 
     /// <summary>Opens the form for a new object of the document in front.</summary>
     [RelayCommand(CanExecute = nameof(CanAddObject))]
@@ -954,6 +956,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         DuplicateObjectCommand.NotifyCanExecuteChanged();
         MoveEntryCommand.NotifyCanExecuteChanged();
         RemoveEntryCommand.NotifyCanExecuteChanged();
+        EditSelectedCommand.NotifyCanExecuteChanged();
     }
 
     // A text box with the focus takes undo and redo itself, whatever the document's history holds.
@@ -1045,7 +1048,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             string fullPath = Path.GetFullPath(path);
 
             // A report is a new file; whatever is open as a device description stays untouched.
-            if (FindOpen(fullPath) is not null)
+            if (Documents.Any(d => d.Document.FilePath is { } open && FilePaths.AreSameFile(open, fullPath)))
             {
                 SetStatus(l => l.Format("Status_ReportIsDocument", fileName));
                 return;
@@ -1064,7 +1067,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
 
             (string text, int findings) = render(format);
-            await File.WriteAllTextAsync(fullPath, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            await ReportFile.WriteAsync(fullPath, text);
             SetStatus(l => l.Format("Status_ReportExported", fileName, findings));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
@@ -1313,7 +1316,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 SaveSession();
             }
-            else if (ReferenceEquals(sender, ActiveDocument) && e.PropertyName == nameof(DocumentViewModel.SelectedNode))
+            else if (ReferenceEquals(sender, ActiveDocument) && e.PropertyName is nameof(DocumentViewModel.SelectedNode) or nameof(DocumentViewModel.SelectedRows))
             {
                 RaiseStructureStateChanged();
             }

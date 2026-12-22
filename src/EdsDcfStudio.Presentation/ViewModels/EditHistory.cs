@@ -39,6 +39,12 @@ public sealed class EditCommand
     public ObjectEntryViewModel? Entry { get; }
 
     /// <summary>
+    /// The entries a change of several objects belongs to (a change of the table's selection);
+    /// empty for every other change, which names its one entry in <see cref="Entry"/>.
+    /// </summary>
+    public IReadOnlyList<ObjectEntryViewModel> Entries { get; init; } = [];
+
+    /// <summary>
     /// Set for a change that adds or removes objects or sub-objects: the document then builds its
     /// entries again. <see langword="null"/> for a change of values.
     /// </summary>

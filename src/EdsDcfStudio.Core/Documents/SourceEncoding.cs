@@ -48,14 +48,6 @@ public sealed class SourceEncoding
     public bool HasByteOrderMark { get; }
 
     /// <summary>
-    /// The bytes of <paramref name="text"/>: the byte-order mark when the file had one, then the
-    /// text in the encoding of the file.
-    /// </summary>
-    /// <exception cref="EncoderFallbackException">
-    /// The text holds a character the encoding cannot represent (a letter outside ISO-8859-1 in a
-    /// Latin-1 file, for example); nothing is substituted.
-    /// </exception>
-    /// <summary>
     /// Whether the encoding is a guess: an EDS or DCF names none, and one that is neither marked
     /// nor valid UTF-8 is read as Windows-1252, the usual code page of the tools that wrote it.
     /// </summary>
@@ -75,6 +67,14 @@ public sealed class SourceEncoding
         _ => _strict.WebName,
     };
 
+    /// <summary>
+    /// The bytes of <paramref name="text"/>: the byte-order mark when the file had one, then the
+    /// text in the encoding of the file.
+    /// </summary>
+    /// <exception cref="EncoderFallbackException">
+    /// The text holds a character the encoding cannot represent (a letter outside Windows-1252 in a
+    /// file of that code page, for example); nothing is substituted.
+    /// </exception>
     public byte[] GetBytes(string text)
     {
         ArgumentNullException.ThrowIfNull(text);

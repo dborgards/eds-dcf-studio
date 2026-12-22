@@ -365,6 +365,18 @@
     <value>Product name</value>
     <comment>Input label (CiA 306 ProductName).</comment>
   </data>
+  <data name="New_Required" xml:space="preserve">
+    <value>(required)</value>
+    <comment>Shown after the label of a field of the New page that must be filled in.</comment>
+  </data>
+  <data name="New_VendorNameRequired" xml:space="preserve">
+    <value>Enter the vendor name. CiA 306 requires it in the file.</value>
+    <comment>Message below the vendor name field of the New page when Create is chosen with the field empty.</comment>
+  </data>
+  <data name="New_ProductNameHint" xml:space="preserve">
+    <value>Left empty, the file names the product “{0}”.</value>
+    <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>Create</value>
     <comment>Primary button of the New page.</comment>
@@ -1333,5 +1345,25 @@
   <data name="Problems_CannotSaveCharacter" xml:space="preserve">
     <value>the file’s character set cannot store a character. {0}</value>
     <comment>Reason inside Problems_CannotSave. {0} = message of the encoder (English).</comment>
+  </data>
+  <data name="Selection_Heading" xml:space="preserve">
+    <value>{0} objects selected</value>
+    <comment>Heading of the inspector when several rows of the object table are selected. {0} = their number, always 2 or more; sub-objects count.</comment>
+  </data>
+  <data name="Selection_Mixed" xml:space="preserve">
+    <value>Mixed</value>
+    <comment>Shown in a choice box when the selected rows have different values.</comment>
+  </data>
+  <data name="Selection_AppliesTo" xml:space="preserve">
+    <value>Applies to {0} of {1} selected rows. An ARRAY or RECORD with sub-objects has no access type or PDO mapping of its own.</value>
+    <comment>{0} = number of selected rows that can take the change, {1} = number of selected rows. ARRAY, RECORD are protocol terms.</comment>
+  </data>
+  <data name="Edit_SetAccess" xml:space="preserve">
+    <value>Set access type of {0} objects</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more.</comment>
+  </data>
+  <data name="Edit_SetPdoMapping" xml:space="preserve">
+    <value>Set PDO mapping of {0} objects</value>
+    <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. PDO is a protocol term.</comment>
   </data>
 </root>

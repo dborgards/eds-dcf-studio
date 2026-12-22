@@ -88,6 +88,7 @@ public sealed class UnsavedChangesTests : IDisposable
     {
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
 
         await harness.Main.CloseDocumentCommand.ExecuteAsync(null);
@@ -102,6 +103,7 @@ public sealed class UnsavedChangesTests : IDisposable
         Change(harness);
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-node.dcf"));
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
 
         (await harness.Main.ConfirmCloseWindowAsync()).Should().BeTrue();
@@ -116,6 +118,7 @@ public sealed class UnsavedChangesTests : IDisposable
         Harness harness = await OpenAsync();
         Change(harness);
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         harness.Confirmation.Answer = false;
 
@@ -339,6 +342,7 @@ public sealed class UnsavedChangesTests : IDisposable
     {
         var harness = new Harness(saveTo: Path.Join(_files.Directory, "created.xdd"));
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         Change(harness, "7");
         harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
@@ -361,6 +365,7 @@ public sealed class UnsavedChangesTests : IDisposable
         Change(harness);
         DocumentViewModel opened = harness.Document;
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
 
         await harness.Main.SaveCommand.ExecuteAsync(null);
@@ -414,6 +419,7 @@ public sealed class UnsavedChangesTests : IDisposable
         Type(harness, "not a number");
         DocumentViewModel opened = harness.Document;
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
 
         await harness.Main.SaveCommand.ExecuteAsync(null);

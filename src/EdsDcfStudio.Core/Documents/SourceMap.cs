@@ -1,4 +1,5 @@
 using System.Globalization;
+using EdsDcfStudio.Core.Objects;
 
 namespace EdsDcfStudio.Core.Documents;
 
@@ -270,8 +271,7 @@ public sealed class SourceMap
             return true;
         }
 
-        if (rest.StartsWith("sub", StringComparison.OrdinalIgnoreCase) && rest.Length is 4 or 5
-            && IsHex(rest[3..]) && byte.TryParse(rest[3..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out byte sub))
+        if (ObjectStructure.TryParseSubSuffix(rest, out byte sub))
         {
             address = new SourceObject(index, sub);
             return true;

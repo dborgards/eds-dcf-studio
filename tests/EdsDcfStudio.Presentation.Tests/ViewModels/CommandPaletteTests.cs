@@ -296,6 +296,7 @@ public sealed class CommandPaletteTests
     {
         var harness = new Harness();
         harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
         CommandPaletteViewModel palette = harness.Main.Palette;
 

@@ -11,7 +11,8 @@ public interface IDeviceDocumentService
 {
     /// <summary>Reads the file at <paramref name="filePath"/>; the format follows from its extension.</summary>
     /// <exception cref="DeviceDocumentException">
-    /// The extension is not supported, the file cannot be read, or its content cannot be parsed.
+    /// The extension is not supported, the file cannot be read, or its content cannot be parsed
+    /// (also: its bytes are not valid in the encoding its byte-order mark names).
     /// </exception>
     Task<DeviceDocument> OpenAsync(string filePath, CancellationToken cancellationToken = default);
 
@@ -28,8 +29,8 @@ public interface IDeviceDocumentService
     /// <remarks>
     /// <para>
     /// <b>A new document</b> (<see cref="CreateFromTemplate"/>) is written as EDS or XDD, by
-    /// extension. An EDS is written with CR LF line endings and UTF-8 without a byte-order mark on
-    /// every platform; an XDD is written as EdsDcfNet writes it (UTF-8, the platform's line ending).
+    /// extension, both with CR LF line endings and UTF-8 without a byte-order mark on every
+    /// platform.
     /// </para>
     /// <para>
     /// <b>An opened EDS or DCF</b> is saved to the file it was read from, or to another path of the
