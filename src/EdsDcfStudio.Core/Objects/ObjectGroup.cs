@@ -35,9 +35,11 @@ public static class ObjectGroup
         // Text of the file, not of the UI.
         sheet.FileInfo.Description = $"Objects of {source.FileName}";
         DeviceDocument group = DeviceDocument.ForNewDataSheet(fileName, sheet);
-        foreach (ushort index in indexes.Distinct().Order().Where(from.Objects.ContainsKey))
+        IEnumerable<CanOpenObject> copies = indexes.Distinct().Order()
+            .Where(from.Objects.ContainsKey)
+            .Select(index => ObjectCopy.To(from.Objects[index], index));
+        foreach (CanOpenObject copy in copies)
         {
-            CanOpenObject copy = ObjectCopy.To(from.Objects[index], index);
             ForgetConfiguration(copy);
             ObjectStructure.AddObject(group, copy).Apply();
         }
