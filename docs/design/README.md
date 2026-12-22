@@ -309,7 +309,8 @@ is switched off (bit 31) carries a chip; a mapping that is off, multiplexed or m
 place of the frame. An entry or parameter with a finding carries the same mark as in the tree; the
 finding itself is in the problems panel. An object that several PDOs of one direction map says where
 else, in muted text, because drives do that on purpose; twice in the same PDO is in the warning
-colour. Neither is a finding: CiA 301 does not forbid it.
+colour. The first is no finding. The second is also the warning PDO005 of the validation, at every
+entry after the first.
 
 An object is mapped by dragging it from the tree or table onto a PDO; dropped on an entry, it goes
 before that one. Only an object that some PDO can take starts a drag, and only the PDOs that can take
