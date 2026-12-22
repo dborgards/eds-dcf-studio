@@ -1,3 +1,6 @@
+using System.Buffers;
+using System.Buffers.Binary;
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -9,20 +12,43 @@ namespace EdsDcfStudio.Core.Documents;
 /// </summary>
 /// <remarks>
 /// INI files (EDS, DCF): a byte-order mark selects UTF-8, UTF-16 or UTF-32; otherwise strict
-/// UTF-8, and when the bytes are not valid UTF-8, ISO-8859-1. XML files (XDD, XDC): a byte-order
+/// UTF-8, and when the bytes are not valid UTF-8, Windows-1252. XML files (XDD, XDC): a byte-order
 /// mark, else the encoding the XML declaration names, else UTF-8. The mark itself is not part of
 /// the text. What the encoding was is returned with the text (<see cref="SourceEncoding"/>), so the
-/// file can be written back the same way.
+/// file can be written back the same way. A file whose bytes do not fit the encoding its mark
+/// names is refused: replacing them would change the file with the next save.
 /// </remarks>
 internal static partial class SourceTextDecoder
 {
+    /// <summary>Decodes the bytes of a file.</summary>
+    /// <param name="bytes">The whole file.</param>
+    /// <param name="isXml">Whether it is an XDD or XDC file.</param>
+    /// <exception cref="DeviceDocumentException">
+    /// The file begins with a byte-order mark and holds bytes that are not valid in its encoding
+    /// (<see cref="DeviceDocumentError.Malformed"/>).
+    /// </exception>
     public static DecodedSource Decode(byte[] bytes, bool isXml)
     {
         ArgumentNullException.ThrowIfNull(bytes);
 
         if (TryFindMark(bytes, out Encoding? marked, out int markLength))
         {
-            return new(marked.GetString(bytes, markLength, bytes.Length - markLength), new SourceEncoding(marked, hasByteOrderMark: true));
+            var encoding = new SourceEncoding(marked, hasByteOrderMark: true);
+            try
+            {
+                return new(encoding.Encoding.GetString(bytes, markLength, bytes.Length - markLength), encoding);
+            }
+            catch (DecoderFallbackException ex)
+            {
+                // The exception's own index is not the position of the bytes for every encoding.
+                int offset = FirstInvalidByte(marked, bytes, markLength);
+                throw new DeviceDocumentException(
+                    DeviceDocumentError.Malformed,
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"The byte order mark says {encoding.Name}, but the bytes are not valid {encoding.Name} from byte offset {offset}."),
+                    ex);
+            }
         }
 
         if (!isXml)
@@ -45,6 +71,57 @@ internal static partial class SourceTextDecoder
         Encoding declared = DeclaredEncoding(bytes);
         return new(declared.GetString(bytes), new SourceEncoding(declared, hasByteOrderMark: false));
     }
+
+    // Where the first sequence begins that the encoding cannot hold, counted from the start of the file.
+    private static int FirstInvalidByte(Encoding encoding, byte[] bytes, int start)
+    {
+        int offset = start;
+        while (offset < bytes.Length)
+        {
+            ReadOnlySpan<byte> rest = bytes.AsSpan(offset);
+            int length = encoding switch
+            {
+                UTF8Encoding => Rune.DecodeFromUtf8(rest, out _, out int consumed) == OperationStatus.Done ? consumed : 0,
+                UTF32Encoding => rest.Length >= 4 && Rune.IsValid(ReadUInt32(rest, encoding.CodePage == Utf32BigEndian)) ? 4 : 0,
+                _ => Utf16Length(rest, encoding.CodePage == Utf16BigEndian),
+            };
+            if (length == 0)
+            {
+                break;
+            }
+
+            offset += length;
+        }
+
+        return offset;
+    }
+
+    private static uint ReadUInt32(ReadOnlySpan<byte> bytes, bool bigEndian)
+        => bigEndian ? BinaryPrimitives.ReadUInt32BigEndian(bytes) : BinaryPrimitives.ReadUInt32LittleEndian(bytes);
+
+    // The bytes of the character that begins here; 0 for half a code unit or an unpaired surrogate.
+    private static int Utf16Length(ReadOnlySpan<byte> bytes, bool bigEndian)
+    {
+        if (bytes.Length < 2)
+        {
+            return 0;
+        }
+
+        char first = ReadChar(bytes, bigEndian);
+        if (!char.IsSurrogate(first))
+        {
+            return 2;
+        }
+
+        return char.IsHighSurrogate(first) && bytes.Length >= 4 && char.IsLowSurrogate(ReadChar(bytes[2..], bigEndian)) ? 4 : 0;
+    }
+
+    private static char ReadChar(ReadOnlySpan<byte> bytes, bool bigEndian)
+        => (char)(bigEndian ? BinaryPrimitives.ReadUInt16BigEndian(bytes) : BinaryPrimitives.ReadUInt16LittleEndian(bytes));
+
+    private const int Utf16BigEndian = 1201;
+
+    private const int Utf32BigEndian = 12001;
 
     // Code pages are not built into .NET; the provider ships with the runtime.
     private static Encoding Windows1252 { get; } = CodePagesEncodingProvider.Instance.GetEncoding(1252)
