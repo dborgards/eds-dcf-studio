@@ -148,8 +148,9 @@ public static class ValueInput
         {
             (BigInteger min, BigInteger max) = DataTypeLimits.Bounds(type, bits);
 
-            // A hexadecimal literal may spell the bit pattern: 0xFF for an INTEGER8 is -1 in many files.
-            if (IsHexadecimal(text))
+            // A hexadecimal or octal literal may spell the bit pattern: 0xFF for an INTEGER8 is -1 in
+            // many files, and so is 0377, as EdsDcfNet reads them.
+            if (IsHexadecimal(text) || IsOctal(text))
             {
                 max = (BigInteger.One << bits) - 1;
             }
@@ -166,6 +167,8 @@ public static class ValueInput
     private static ValueInputResult Accept(string text) => new(ValueInputProblem.None, text);
 
     private static bool IsHexadecimal(string text) => text.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsOctal(string text) => text.Length > 1 && text[0] == '0' && !IsHexadecimal(text);
 
     private static bool IsReal(string text, ushort type)
     {
