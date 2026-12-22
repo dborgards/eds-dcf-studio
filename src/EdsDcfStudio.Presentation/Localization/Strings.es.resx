@@ -1691,4 +1691,55 @@
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>El subíndice 0 del parámetro de mapeo tiene un valor que CiA 301 no define.</value>
   </data>
+  <data name="Action_InsertObjects" xml:space="preserve">
+    <value>Insertar objetos…</value>
+  </data>
+  <data name="Action_SaveObjectGroup" xml:space="preserve">
+    <value>Guardar la selección como grupo de objetos…</value>
+  </data>
+  <data name="Insert_Title" xml:space="preserve">
+    <value>Insertar objetos en {0}</value>
+  </data>
+  <data name="Insert_Text" xml:space="preserve">
+    <value>Copia objetos con todos sus subobjetos de una plantilla, un grupo de objetos u otra descripción de dispositivo. Los objetos que este archivo ya tiene no cambian.</value>
+  </data>
+  <data name="Insert_Source" xml:space="preserve">
+    <value>Tomar objetos de</value>
+  </data>
+  <data name="Insert_ChooseFile" xml:space="preserve">
+    <value>Elegir archivo…</value>
+  </data>
+  <data name="Insert_All" xml:space="preserve">
+    <value>Seleccionar todo</value>
+  </data>
+  <data name="Insert_None" xml:space="preserve">
+    <value>No seleccionar nada</value>
+  </data>
+  <data name="Insert_Present" xml:space="preserve">
+    <value>ya está en este archivo</value>
+  </data>
+  <data name="Insert_NothingMissing" xml:space="preserve">
+    <value>Este archivo ya tiene todos los objetos de este origen.</value>
+  </data>
+  <data name="Insert_Submit" xml:space="preserve">
+    <value>Insertar ({0})</value>
+  </data>
+  <data name="Edit_InsertObjects" xml:space="preserve">
+    <value>Insertar objetos de {0}</value>
+  </data>
+  <data name="Status_ObjectsInserted" xml:space="preserve">
+    <value>Objetos insertados en {1}: {0}. Aún sin guardar.</value>
+  </data>
+  <data name="Status_ObjectsInsertedPartly" xml:space="preserve">
+    <value>Objetos insertados en {1}: {0}. Omitidos porque el archivo no los conservaría: {2}.</value>
+  </data>
+  <data name="Status_ObjectsInsertUndone" xml:space="preserve">
+    <value>Objetos insertados retirados de {1}: {0}.</value>
+  </data>
+  <data name="Status_GroupSaved" xml:space="preserve">
+    <value>Grupo de objetos guardado como {0}. Objetos: {1}.</value>
+  </data>
+  <data name="Status_GroupTargetOpen" xml:space="preserve">
+    <value>No se ha guardado: {0} está abierto. Elija otro nombre o ciérrelo primero.</value>
+  </data>
 </root>

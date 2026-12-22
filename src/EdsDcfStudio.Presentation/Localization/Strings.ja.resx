@@ -1691,4 +1691,55 @@
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>マッピングパラメータのサブインデックス 0 が CiA 301 に定義のない値です。</value>
   </data>
+  <data name="Action_InsertObjects" xml:space="preserve">
+    <value>オブジェクトを挿入…</value>
+  </data>
+  <data name="Action_SaveObjectGroup" xml:space="preserve">
+    <value>選択項目をオブジェクトグループとして保存…</value>
+  </data>
+  <data name="Insert_Title" xml:space="preserve">
+    <value>{0} にオブジェクトを挿入</value>
+  </data>
+  <data name="Insert_Text" xml:space="preserve">
+    <value>テンプレート、オブジェクトグループ、または別のデバイス記述から、オブジェクトをすべてのサブオブジェクトとともにコピーします。このファイルに既にあるオブジェクトは変更されません。</value>
+  </data>
+  <data name="Insert_Source" xml:space="preserve">
+    <value>コピー元</value>
+  </data>
+  <data name="Insert_ChooseFile" xml:space="preserve">
+    <value>ファイルを選択…</value>
+  </data>
+  <data name="Insert_All" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="Insert_None" xml:space="preserve">
+    <value>選択を解除</value>
+  </data>
+  <data name="Insert_Present" xml:space="preserve">
+    <value>このファイルに既にあります</value>
+  </data>
+  <data name="Insert_NothingMissing" xml:space="preserve">
+    <value>このコピー元のオブジェクトは、すべてこのファイルに既にあります。</value>
+  </data>
+  <data name="Insert_Submit" xml:space="preserve">
+    <value>挿入 ({0})</value>
+  </data>
+  <data name="Edit_InsertObjects" xml:space="preserve">
+    <value>{0} からオブジェクトを挿入</value>
+  </data>
+  <data name="Status_ObjectsInserted" xml:space="preserve">
+    <value>{1} に挿入したオブジェクト: {0} 件（未保存）。</value>
+  </data>
+  <data name="Status_ObjectsInsertedPartly" xml:space="preserve">
+    <value>{1} に挿入したオブジェクト: {0} 件。ファイルに保持されないため除外: {2} 件。</value>
+  </data>
+  <data name="Status_ObjectsInsertUndone" xml:space="preserve">
+    <value>挿入したオブジェクトを {1} から取り消しました: {0} 件。</value>
+  </data>
+  <data name="Status_GroupSaved" xml:space="preserve">
+    <value>オブジェクトグループを {0} として保存しました。オブジェクト: {1} 件。</value>
+  </data>
+  <data name="Status_GroupTargetOpen" xml:space="preserve">
+    <value>保存していません: {0} は開かれています。別の名前を選ぶか、先に閉じてください。</value>
+  </data>
 </root>

@@ -434,6 +434,25 @@ public sealed partial class DocumentViewModel
         return History.NextUndo!;
     }
 
+    /// <summary>Adds the objects of a prepared change, which come from <paramref name="from"/>, as one step of the history.</summary>
+    internal void InsertObjects(TakeOverChange change, string from)
+    {
+        int count = change.Taken.Count;
+        int left = change.Refused.Count;
+        EntryAddress? before = Address(SelectedEntry);
+        var first = new EntryAddress(change.Taken[0].Index!.Value, null);
+        History.Execute(new EditCommand(l => l.Format("Edit_InsertObjects", from), change.Apply, change.Revert)
+        {
+            Structure = new StructureSelection(first.Index, first, before) { Others = change.Indexes },
+            Report = kind => kind switch
+            {
+                EditKind.Undo => l => l.Format("Status_ObjectsInsertUndone", count, Title),
+                EditKind.Do when left > 0 => l => l.Format("Status_ObjectsInsertedPartly", count, Title, left),
+                _ => l => l.Format("Status_ObjectsInserted", count, Title),
+            },
+        });
+    }
+
     private void Execute(
         StructureChange change, Func<ILocalizer, string> description, EntryAddress? afterApply, EntryAddress? afterRevert,
         Func<EditKind, Func<ILocalizer, string>>? report = null)

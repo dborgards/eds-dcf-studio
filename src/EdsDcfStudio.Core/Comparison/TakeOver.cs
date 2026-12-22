@@ -274,6 +274,18 @@ public static class TakeOver
                 CopyAttribute(attribute.Name, theirs, changed, source, target);
             }
 
+            // The comparison showed the limit that holds for the element, which a compact array states once for all.
+            (string? low, string? high) = ObjectComparison.Limits(sourceOwner, subIndex, theirs);
+            if (entry.Attributes.Any(a => a.Name == "LowLimit"))
+            {
+                changed.LowLimit = low;
+            }
+
+            if (entry.Attributes.Any(a => a.Name == "HighLimit"))
+            {
+                changed.HighLimit = high;
+            }
+
             CanOpenObject changedOwner = WithSameSubObjects(owner);
             changedOwner.SubObjects[subIndex] = changed;
             return Replace(target, owner, changedOwner, subIndex);

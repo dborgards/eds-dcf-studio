@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
+             x:Class="EdsDcfStudio.App.Views.InsertObjectsView"
+             x:DataType="vm:InsertObjectsViewModel">
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="18" Margin="40,36" MaxWidth="820">
+
+    <StackPanel Spacing="18">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="display" TextWrapping="Wrap" Text="{Binding Title}" />
+        <TextBlock Classes="muted" FontSize="14" TextWrapping="Wrap" Text="{l:Tr Insert_Text}" />
+      </StackPanel>
+      <StackPanel Spacing="6">
+        <TextBlock Classes="label" Text="{l:Tr Insert_Source}" />
+        <WrapPanel ItemSpacing="10" LineSpacing="8">
+          <ComboBox Name="SourceBox" MinWidth="320" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"
+                    AutomationProperties.Name="{l:Tr Insert_Source}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:InsertSourceViewModel">
+                <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Name="ChooseFileButton" Classes="command" Command="{Binding ChooseFileCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Open}" />
+              <TextBlock Text="{l:Tr Insert_ChooseFile}" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+        <TextBlock Name="FileProblem" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                   Text="{Binding FileError}" IsVisible="{Binding HasFileError}" />
+      </StackPanel>
+    </StackPanel>
+
+    <Border Grid.Row="1" Classes="card" Padding="6">
+      <Grid RowDefinitions="Auto,*">
+        <WrapPanel ItemSpacing="6" Margin="4,2,4,6">
+          <Button Name="SelectAllButton" Classes="command quiet" Command="{Binding SelectAllCommand}" Content="{l:Tr Insert_All}" />
+          <Button Name="SelectNoneButton" Classes="command quiet" Command="{Binding SelectNoneCommand}" Content="{l:Tr Insert_None}" />
+          <TextBlock Name="NothingMissing" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Insert_NothingMissing}"
+                     IsVisible="{Binding HasNothingMissing}" />
+        </WrapPanel>
+        <!-- Virtualised: a device description can have thousands of objects. -->
+        <ScrollViewer Grid.Row="1" Name="ObjectScroller">
+          <ItemsControl Name="ObjectList" ItemsSource="{Binding Objects}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <VirtualizingStackPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InsertObjectViewModel">
+                <CheckBox Margin="8,0" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanInsert}" HorizontalContentAlignment="Stretch">
+                  <Grid ColumnDefinitions="72,*,Auto" ColumnSpacing="10">
+                    <TextBlock Classes="mono" Text="{Binding IndexText}" />
+                    <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                    <TextBlock Grid.Column="2" Classes="label" VerticalAlignment="Center" Text="{l:Tr Insert_Present}"
+                               IsVisible="{Binding IsPresent}" />
+                  </Grid>
+                </CheckBox>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10">
+      <Button Name="InsertButton" Classes="accent command" IsDefault="True" Command="{Binding InsertCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Add}" />
+          <TextBlock Text="{Binding SubmitText}" />
+        </StackPanel>
+      </Button>
+      <Button Name="InsertCancelButton" Classes="command" IsCancel="True" Command="{Binding CancelCommand}" Content="{l:Tr Common_Cancel}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

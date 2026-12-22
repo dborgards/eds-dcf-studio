@@ -1691,4 +1691,55 @@
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>Le sous-index 0 du paramètre de mappage a une valeur que CiA 301 ne définit pas.</value>
   </data>
+  <data name="Action_InsertObjects" xml:space="preserve">
+    <value>Insérer des objets…</value>
+  </data>
+  <data name="Action_SaveObjectGroup" xml:space="preserve">
+    <value>Enregistrer la sélection comme groupe d’objets…</value>
+  </data>
+  <data name="Insert_Title" xml:space="preserve">
+    <value>Insérer des objets dans {0}</value>
+  </data>
+  <data name="Insert_Text" xml:space="preserve">
+    <value>Copie des objets avec tous leurs sous-objets depuis un modèle, un groupe d’objets ou une autre description d’appareil. Les objets déjà présents dans ce fichier restent inchangés.</value>
+  </data>
+  <data name="Insert_Source" xml:space="preserve">
+    <value>Prendre les objets dans</value>
+  </data>
+  <data name="Insert_ChooseFile" xml:space="preserve">
+    <value>Choisir un fichier…</value>
+  </data>
+  <data name="Insert_All" xml:space="preserve">
+    <value>Tout sélectionner</value>
+  </data>
+  <data name="Insert_None" xml:space="preserve">
+    <value>Ne rien sélectionner</value>
+  </data>
+  <data name="Insert_Present" xml:space="preserve">
+    <value>déjà dans ce fichier</value>
+  </data>
+  <data name="Insert_NothingMissing" xml:space="preserve">
+    <value>Ce fichier contient déjà tous les objets de cette source.</value>
+  </data>
+  <data name="Insert_Submit" xml:space="preserve">
+    <value>Insérer ({0})</value>
+  </data>
+  <data name="Edit_InsertObjects" xml:space="preserve">
+    <value>Insérer des objets depuis {0}</value>
+  </data>
+  <data name="Status_ObjectsInserted" xml:space="preserve">
+    <value>Objets insérés dans {1} : {0}. Pas encore enregistré.</value>
+  </data>
+  <data name="Status_ObjectsInsertedPartly" xml:space="preserve">
+    <value>Objets insérés dans {1} : {0}. Laissés de côté, car le fichier ne les conserverait pas : {2}.</value>
+  </data>
+  <data name="Status_ObjectsInsertUndone" xml:space="preserve">
+    <value>Objets insérés retirés de {1} : {0}.</value>
+  </data>
+  <data name="Status_GroupSaved" xml:space="preserve">
+    <value>Groupe d’objets enregistré sous {0}. Objets : {1}.</value>
+  </data>
+  <data name="Status_GroupTargetOpen" xml:space="preserve">
+    <value>Non enregistré : {0} est ouvert. Choisissez un autre nom ou fermez-le d’abord.</value>
+  </data>
 </root>

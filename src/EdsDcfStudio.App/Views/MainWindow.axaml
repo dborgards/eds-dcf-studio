@@ -472,6 +472,10 @@
                              DataContext="{Binding DcfForm}"
                              IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowDcfPage}" />
 
+          <views:InsertObjectsView Grid.Row="2" Grid.Column="1" Name="InsertPanel"
+                                   DataContext="{Binding InsertForm}"
+                                   IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowInsertPage}" />
+
           <!-- ═══ Folder summary ════════════════════════════════════════════════════════════════ -->
           <views:FolderSummaryView Grid.Row="2" Grid.Column="1" Name="FolderPanel"
                                    DataContext="{Binding FolderSummary}"
@@ -1350,6 +1354,10 @@
                                      IsVisible="{Binding HasObjFlagsAppliesText}" />
                           <TextBlock Name="SelectionReadOnlyNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_ReadOnly}"
                                      IsVisible="{Binding IsReadOnly}" />
+                          <Button Name="SaveGroupButton" Classes="command" HorizontalAlignment="Left"
+                                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SaveObjectGroupCommand}">
+                            <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_SaveObjectGroup}" />
+                          </Button>
                         </StackPanel>
                       </Border>
                       <StackPanel Name="DetailCard" Spacing="14" DataContext="{Binding SelectedEntry}" x:DataType="vm:ObjectEntryViewModel"

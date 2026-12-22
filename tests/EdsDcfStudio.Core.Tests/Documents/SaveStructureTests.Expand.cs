@@ -136,6 +136,29 @@ public sealed partial class SaveStructureTests
     [Theory]
     [InlineData("compact.eds", false)]
     [InlineData("compact.dcf", true)]
+    public async Task A_limit_taken_over_from_a_compact_object_is_the_one_the_comparison_showed(string name, bool isConfiguration)
+    {
+        string text = await TextWithTwoCompact(isConfiguration, more: "LowLimit=1\nHighLimit=0xFF\n");
+        (DeviceDocument compact, _) = await OpenText("kept-" + name, text);
+        (DeviceDocument opened, _) = await OpenText(name, text);
+        ObjectStructure.ExpandCompactObject(opened, 0x2100).Apply();
+        await SaveAndReadBack(opened, name);
+        DeviceDocument target = await _service.OpenAsync(opened.FilePath!, TestContext.Current.CancellationToken);
+        target.ObjectDictionary.Objects[0x2100].SubObjects[1].LowLimit = "5";
+
+        ComparisonEntry entry = DocumentComparison.Compare(target, compact).Single(e => e.Index == 0x2100);
+        entry.SubIndex.Should().Be(1);
+        TakeOverChange change = TakeOver.Prepare(target, compact, [entry], _service.GetPendingText);
+        change.Taken.Should().ContainSingle();
+        change.Apply();
+
+        target.ObjectDictionary.Objects[0x2100].SubObjects[1].LowLimit.Should().Be("1");
+        DocumentComparison.Compare(target, compact).Where(e => e.Index == 0x2100).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("compact.eds", false)]
+    [InlineData("compact.dcf", true)]
     public async Task The_sub_objects_of_an_expanded_object_can_be_changed(string name, bool isConfiguration)
     {
         (DeviceDocument opened, _) = await OpenText(name, await TextWithTwoCompact(isConfiguration));

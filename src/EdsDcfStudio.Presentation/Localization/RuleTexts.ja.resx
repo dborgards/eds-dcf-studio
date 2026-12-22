@@ -1,0 +1,870 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="INI001_Title" xml:space="preserve">
+    <value>ファイル内の行を読み取れません</value>
+  </data>
+  <data name="INI001_Explanation" xml:space="preserve">
+    <value>[1000] のようなセクション見出しでも、Key=Value 形式のエントリでもない行が見つかりました。その行が伝えるはずだった内容は欠けており、壊れた見出しの後に続く行も影響を受けることがあります。</value>
+  </data>
+  <data name="INI001_Action" xml:space="preserve">
+    <value>該当する行のファイルのテキストを開き、行を修正するか削除してください。想定される形式は、近くの行と比べて確認してください。</value>
+  </data>
+  <data name="INI002_Title" xml:space="preserve">
+    <value>同じセクションが 2 回記述されています</value>
+  </data>
+  <data name="INI002_Explanation" xml:space="preserve">
+    <value>ファイル内の 2 つのセクションが同じものを記述しています。同じセクション名か、同じオブジェクトまたはサブインデックスが 2 通りの表記（先頭の 0 の有無）で書かれています。ツールによって扱いが異なり、使われるのは片方だけです。</value>
+  </data>
+  <data name="INI002_Action" xml:space="preserve">
+    <value>どちらの記述が正しいかを判断し、ファイルのテキストで統合してもう一方を削除してください。正しい値がわからない場合は、何かを削除する前にデバイスのドキュメントを確認してください。</value>
+  </data>
+  <data name="INI003_Title" xml:space="preserve">
+    <value>1 つのセクション内でキーが 2 回設定されています</value>
+  </data>
+  <data name="INI003_Explanation" xml:space="preserve">
+    <value>同じキーがセクション内に複数回あります。ここでは後の値が前の値を上書きしますが、他のツールは最初の値を使うことがあります。</value>
+  </data>
+  <data name="INI003_Action" xml:space="preserve">
+    <value>不要なエントリを削除してください。どちらの値が正しいかわからない場合は、削除する前にデバイスのドキュメントを確認してください。</value>
+  </data>
+  <data name="INI004_Title" xml:space="preserve">
+    <value>どのセクションにも属さないエントリがあります</value>
+  </data>
+  <data name="INI004_Explanation" xml:space="preserve">
+    <value>最初のセクション見出しより前、または壊れた見出しの後に Key=Value の行があります。このような行はどのセクションにも属さず、使われません。</value>
+  </data>
+  <data name="INI004_Action" xml:space="preserve">
+    <value>行を本来属するセクションに移動するか、削除してください。壊れたセクション見出しが前にある場合は、先にその見出しを修正してください。</value>
+  </data>
+  <data name="OBJ001_Title" xml:space="preserve">
+    <value>オブジェクトタイプが無効です</value>
+  </data>
+  <data name="OBJ001_Explanation" xml:space="preserve">
+    <value>このオブジェクトの ObjectType が数値でないか、CiA 306 が定義するコード（VAR は 0x7、ARRAY は 0x8、RECORD は 0x9 など）ではありません。オブジェクトの構造がわからないため、一部の確認が省略されることがあります。</value>
+  </data>
+  <data name="OBJ001_Action" xml:space="preserve">
+    <value>ObjectType は、デバイスが実際に実装している型に設定してください。どれかわからない場合は、変更する前にデバイスのドキュメントを確認してください。</value>
+  </data>
+  <data name="OBJ002_Title" xml:space="preserve">
+    <value>データ型が数値ではありません</value>
+  </data>
+  <data name="OBJ002_Explanation" xml:space="preserve">
+    <value>DataType は、UNSIGNED32 なら 0x0007 のような数値でなければなりません。このエントリは数値ではないため、オブジェクトの値を確認できません。</value>
+  </data>
+  <data name="OBJ002_Action" xml:space="preserve">
+    <value>データ型を数値で入力してください。どの型を使うかは、デバイスのドキュメントやオブジェクトの説明に記載されています。</value>
+  </data>
+  <data name="OBJ003_Title" xml:space="preserve">
+    <value>データ型が不明です</value>
+  </data>
+  <data name="OBJ003_Explanation" xml:space="preserve">
+    <value>DataType の番号は CANopen の標準型ではなく、ファイル内の DEFTYPE または DEFSTRUCT オブジェクトでも定義されていません。このオブジェクトの値は確認できません。</value>
+  </data>
+  <data name="OBJ003_Action" xml:space="preserve">
+    <value>番号を CiA 301 のデータ型と照合してください。メーカー固有の型の場合は、その型を定義するオブジェクトがファイルに含まれていることを確認してください。</value>
+  </data>
+  <data name="OBJ004_Title" xml:space="preserve">
+    <value>データ型がありません</value>
+  </data>
+  <data name="OBJ004_Explanation" xml:space="preserve">
+    <value>このオブジェクトまたはサブインデックスには DataType エントリがありません。このままでは値を確認できず、他のツールが拒否することがあります。</value>
+  </data>
+  <data name="OBJ004_Action" xml:space="preserve">
+    <value>デバイスが使う型で DataType を追加してください（例: UNSIGNED8 は 0x0005）。型はデバイスのドキュメントから取得してください。</value>
+  </data>
+  <data name="OBJ005_Title" xml:space="preserve">
+    <value>アクセスタイプがないか不明です</value>
+  </data>
+  <data name="OBJ005_Explanation" xml:space="preserve">
+    <value>AccessType は ro、wo、rw、rwr、rww、const のいずれかでなければなりません。ここでは指定がないか別の値のため、誰が読み書きできるのかが不明です。</value>
+  </data>
+  <data name="OBJ005_Action" xml:space="preserve">
+    <value>デバイスが実際に対応しているアクセスタイプを設定してください。わからない場合は、先にデバイスのドキュメントを確認してください。アクセスタイプは、ツールがデバイスに何を書き込めるかを決めるためです。</value>
+  </data>
+  <data name="OBJ006_Title" xml:space="preserve">
+    <value>サブインデックスの数がファイルと一致しません</value>
+  </data>
+  <data name="OBJ006_Explanation" xml:space="preserve">
+    <value>宣言されたサブインデックスの数（SubNumber または CompactSubObj）が、ファイル内のサブインデックスのセクションと一致しないか、そのオブジェクトタイプではサブインデックスが許可されていません。オブジェクトを正しく読み取れません。</value>
+  </data>
+  <data name="OBJ006_Action" xml:space="preserve">
+    <value>件数とサブインデックスのセクションを一致させてください。まず実際に存在するサブインデックスをデバイスのドキュメントで確認し、それに合わせて件数を修正するか、セクションを追加または削除してください。</value>
+  </data>
+  <data name="OBJ007_Title" xml:space="preserve">
+    <value>サブインデックス 0 が他のサブインデックスと一致しません</value>
+  </data>
+  <data name="OBJ007_Explanation" xml:space="preserve">
+    <value>ARRAY または RECORD のサブインデックス 0 は、後に続くサブインデックスの数を示します。これがないか、値が実際に記述されている最大のサブインデックスと異なります。</value>
+  </data>
+  <data name="OBJ007_Action" xml:space="preserve">
+    <value>デバイスが実際に実装しているサブインデックスを確認し、サブインデックス 0 を最大値に設定するか、不足している記述を追加してください。検出項目を消すためだけに値を変更しないでください。</value>
+  </data>
+  <data name="OBJ008_Title" xml:space="preserve">
+    <value>サブインデックスに対応するオブジェクトがありません</value>
+  </data>
+  <data name="OBJ008_Explanation" xml:space="preserve">
+    <value>ファイルにサブインデックスのセクションはありますが、それが属するオブジェクトのセクションがありません。サブインデックスをオブジェクトディクショナリに配置できません。</value>
+  </data>
+  <data name="OBJ008_Action" xml:space="preserve">
+    <value>親オブジェクトのセクションを追加するか、サブインデックスのセクションが不要な残りであれば削除してください。</value>
+  </data>
+  <data name="OBJ009_Title" xml:space="preserve">
+    <value>件数またはマッピングフラグの値が無効です</value>
+  </data>
+  <data name="OBJ009_Explanation" xml:space="preserve">
+    <value>SubNumber と CompactSubObj は 0 から 255 の整数、PDOMapping は 0 か 1 でなければなりません。該当するエントリはこれに従っていません。</value>
+  </data>
+  <data name="OBJ009_Action" xml:space="preserve">
+    <value>エントリを修正してください。PDOMapping=1 は、オブジェクトを PDO にマッピングできる場合にのみ使ってください。可否はデバイスのドキュメントに記載されています。</value>
+  </data>
+  <data name="OBJ010_Title" xml:space="preserve">
+    <value>オブジェクト名がないか長すぎます</value>
+  </data>
+  <data name="OBJ010_Explanation" xml:space="preserve">
+    <value>すべてのオブジェクトには 241 文字以内の ParameterName が必要です。このオブジェクトでは、名前がないか、空か、長すぎます。</value>
+  </data>
+  <data name="OBJ010_Action" xml:space="preserve">
+    <value>短くわかりやすい名前を入力するか、既存の名前を短くしてください。名前は人やツールのためのラベルです。</value>
+  </data>
+  <data name="OBJ011_Title" xml:space="preserve">
+    <value>セクション名の先頭の 0 は読み取られません</value>
+  </data>
+  <data name="OBJ011_Explanation" xml:space="preserve">
+    <value>オブジェクト、サブインデックス、または関連セクション（Value や Name など）の名前が、先頭に 0 を付けて書かれています。リーダーは最短の表記しか探さないため、このセクションは見つからず、内容は使われません。</value>
+  </data>
+  <data name="OBJ011_Action" xml:space="preserve">
+    <value>詳細に表示されている最短の表記にセクション名を変更してください（例: [1018sub01] ではなく [1018sub1]）。短い名前がすでにある場合は、先に 2 つのセクションを統合してください。</value>
+  </data>
+  <data name="VAL001_Title" xml:space="preserve">
+    <value>値がデータ型に合いません</value>
+  </data>
+  <data name="VAL001_Explanation" xml:space="preserve">
+    <value>このエントリの値は、宣言されたデータ型として読み取れないか、その型には大きすぎるか小さすぎます。</value>
+  </data>
+  <data name="VAL001_Action" xml:space="preserve">
+    <value>値と DataType のうち、誤っている方を修正してください。値がデバイスに由来する場合は、推測せず、デバイスのドキュメントから正しい値を取得してください。</value>
+  </data>
+  <data name="VAL002_Title" xml:space="preserve">
+    <value>下限が上限を超えています</value>
+  </data>
+  <data name="VAL002_Explanation" xml:space="preserve">
+    <value>LowLimit が HighLimit より大きいため、許可される範囲が空です。上下限に $NODEID の式がある場合は、一部のノード ID にのみ当てはまることがあります。</value>
+  </data>
+  <data name="VAL002_Action" xml:space="preserve">
+    <value>デバイスのドキュメントでどちらが誤っているかを確認し、そちらを修正してください。</value>
+  </data>
+  <data name="VAL003_Title" xml:space="preserve">
+    <value>既定値が許可された範囲外です</value>
+  </data>
+  <data name="VAL003_Explanation" xml:space="preserve">
+    <value>DefaultValue が LowLimit 未満または HighLimit を超えているため、ファイル内で矛盾しています。</value>
+  </data>
+  <data name="VAL003_Action" xml:space="preserve">
+    <value>デバイスのドキュメントをもとに、既定値と上下限のどちらが誤っているかを判断し、誤っている方だけを修正してください。</value>
+  </data>
+  <data name="VAL004_Title" xml:space="preserve">
+    <value>設定値が許可された範囲外です</value>
+  </data>
+  <data name="VAL004_Explanation" xml:space="preserve">
+    <value>この DCF の設定値 ParameterValue が LowLimit 未満または HighLimit を超えています。ダウンロード時にデバイスが拒否することがあります。</value>
+  </data>
+  <data name="VAL004_Action" xml:space="preserve">
+    <value>上下限の範囲内の値を設定するか、上下限が誤っている場合は上下限を修正してください。許可される範囲はデバイスのドキュメントから取得してください。</value>
+  </data>
+  <data name="VAL005_Title" xml:space="preserve">
+    <value>先頭が 0 の値は 8 進数として読み取られます</value>
+  </data>
+  <data name="VAL005_Explanation" xml:space="preserve">
+    <value>010 のように 0 で始まる整数は、CiA 306 では 8 進数のリテラルです（010 は 10 ではなく 8 を意味します）。</value>
+  </data>
+  <data name="VAL005_Action" xml:space="preserve">
+    <value>10 進数のつもりなら、先頭の 0 を削除するか、値を 0x 付きの 16 進数で書いてください。本当に 8 進数のつもりなら、変更は不要です。</value>
+  </data>
+  <data name="VAL006_Title" xml:space="preserve">
+    <value>数値でないオブジェクトに上下限が設定されています</value>
+  </data>
+  <data name="VAL006_Explanation" xml:space="preserve">
+    <value>データ型が数値でない（文字列など）オブジェクトに LowLimit または HighLimit が設定されています。そこでは上下限に意味がなく、確認もされません。</value>
+  </data>
+  <data name="VAL006_Action" xml:space="preserve">
+    <value>上下限を削除するか、DataType が誤っていないか確認してください。</value>
+  </data>
+  <data name="VAL007_Title" xml:space="preserve">
+    <value>REAL の値が 16 進数で書かれています</value>
+  </data>
+  <data name="VAL007_Explanation" xml:space="preserve">
+    <value>REAL32 型と REAL64 型の値は、1.5 のような 10 進数にすべきです。16 進数のリテラルは、ツールによって解釈が異なります。</value>
+  </data>
+  <data name="VAL007_Action" xml:space="preserve">
+    <value>値を 10 進数で書いてください。16 進数が生のビットパターンを意図したものなら、まず表している 10 進数に変換してください。</value>
+  </data>
+  <data name="VAL008_Title" xml:space="preserve">
+    <value>記述のないサブインデックスに設定値があります</value>
+  </data>
+  <data name="VAL008_Explanation" xml:space="preserve">
+    <value>DCF には、独自のセクションがないサブインデックスの ParameterValue があるため、リーダーはその値を破棄します。ファイルを読み込むと失われます。</value>
+  </data>
+  <data name="VAL008_Action" xml:space="preserve">
+    <value>値が属するサブインデックスのセクションを追加するか、そのサブインデックスが存在しない場合は値を削除してください。存在するはずなら、デバイスのドキュメントで説明を確認してください。</value>
+  </data>
+  <data name="FRM001_Title" xml:space="preserve">
+    <value>$NODEID の式が無効です</value>
+  </data>
+  <data name="FRM001_Explanation" xml:space="preserve">
+    <value>値に $NODEID が使われていますが、$NODEID+数値の形式ではないか、被演算子が数値ではありません。結果を計算できません。</value>
+  </data>
+  <data name="FRM001_Action" xml:space="preserve">
+    <value>式を $NODEID+0x200 の形式か、10 進数を使った形式に書き直してください。オフセットは、PDO の COB-ID などデバイスのドキュメントから取得してください。</value>
+  </data>
+  <data name="FRM002_Title" xml:space="preserve">
+    <value>$NODEID が式の先頭にありません</value>
+  </data>
+  <data name="FRM002_Explanation" xml:space="preserve">
+    <value>CiA 306 では、式は $NODEID で始まり、その後に加算が続きます。$NODEID が別の位置にあると、式でも有効な数値でもありません。</value>
+  </data>
+  <data name="FRM002_Action" xml:space="preserve">
+    <value>$NODEID を先に、数値を後に書いてください（例: $NODEID+0x200）。</value>
+  </data>
+  <data name="FRM003_Title" xml:space="preserve">
+    <value>整数でないオブジェクトに $NODEID の式が使われています</value>
+  </data>
+  <data name="FRM003_Explanation" xml:space="preserve">
+    <value>$NODEID を使う式は、整数データ型でのみ使用できます。このオブジェクトは文字列や REAL など別の型です。</value>
+  </data>
+  <data name="FRM003_Action" xml:space="preserve">
+    <value>式の代わりに固定値を使うか、DataType が誤っている場合は修正してください。</value>
+  </data>
+  <data name="FRM004_Title" xml:space="preserve">
+    <value>式の結果がデータ型に収まりません</value>
+  </data>
+  <data name="FRM004_Explanation" xml:space="preserve">
+    <value>少なくとも 1 つのノード ID で、式の結果がデータ型に収まらない数値になります。</value>
+  </data>
+  <data name="FRM004_Action" xml:space="preserve">
+    <value>$NODEID に加える数を小さくするか、DataType が小さすぎないか確認してください。意図された値はデバイスのドキュメントで確認してください。</value>
+  </data>
+  <data name="FRM005_Title" xml:space="preserve">
+    <value>式で減算が使われています</value>
+  </data>
+  <data name="FRM005_Explanation" xml:space="preserve">
+    <value>CiA 306 が定義するのは $NODEID と数値の加算だけです。マイナス記号のある式は読み取れますが、他のツールが拒否することがあります。</value>
+  </data>
+  <data name="FRM005_Action" xml:space="preserve">
+    <value>ファイルを他のツールでも使う場合は、式を加算だけのものか固定値に置き換えてください。</value>
+  </data>
+  <data name="STD001_Title" xml:space="preserve">
+    <value>標準オブジェクトのデータ型が想定と異なります</value>
+  </data>
+  <data name="STD001_Explanation" xml:space="preserve">
+    <value>この既知のエントリのデータ型は CiA 301 で決まっています（例: 1000h は UNSIGNED32）が、ファイルでは別の型が宣言されています。他のツールがこのファイルを拒否することがあります。</value>
+  </data>
+  <data name="STD001_Action" xml:space="preserve">
+    <value>DataType は詳細に示された型に設定してください。デバイスが意図的に異なる場合は、そのままにする前にファームウェアのドキュメントを確認してください。</value>
+  </data>
+  <data name="PRF001_Title" xml:space="preserve">
+    <value>デバイスプロファイルの必須オブジェクトがありません</value>
+  </data>
+  <data name="PRF001_Explanation" xml:space="preserve">
+    <value>1000h のデバイスタイプは、CiA デバイスプロファイルと機能（CiA 401 のデジタル入力など）を宣言しています。それに対応するオブジェクトまたはサブインデックスがファイルにありません。</value>
+  </data>
+  <data name="PRF001_Action" xml:space="preserve">
+    <value>1000h のデバイスタイプを実際のデバイスと照合してください。正しければ、詳細に示されたオブジェクトを追加してください。デバイスにその機能がなければ、修正すべきなのはデバイスタイプです。どちらを変更する場合も、先にファームウェアのドキュメントを確認してください。</value>
+  </data>
+  <data name="PRF002_Title" xml:space="preserve">
+    <value>プロファイルのオブジェクトがプロファイルの規則と異なります</value>
+  </data>
+  <data name="PRF002_Explanation" xml:space="preserve">
+    <value>宣言されたデバイスプロファイルが定義するオブジェクトの属性（AccessType、PDOMapping、DefaultValue、オブジェクトリストなど）がプロファイルと異なるか、そのインデックスがこのプロファイルでは予約されています。</value>
+  </data>
+  <data name="PRF002_Action" xml:space="preserve">
+    <value>オブジェクトを、プロファイルの仕様書とデバイスのファームウェアのドキュメントと比較してください。メーカーが意図的に外れることもあるため、実際のデバイスの動作が異なる点だけを変更してください。ファイルはそのまま使えます。</value>
+  </data>
+  <data name="PRF003_Title" xml:space="preserve">
+    <value>デバイスプロファイルの宣言が矛盾しています</value>
+  </data>
+  <data name="PRF003_Explanation" xml:space="preserve">
+    <value>宣言されたデバイスプロファイルが関連付けている値が一致しません。たとえば 1000h の機能ビットと存在するオブジェクト、予約値、選択されたモード、チャンネル数の違いなどです。</value>
+  </data>
+  <data name="PRF003_Action" xml:space="preserve">
+    <value>ファームウェアのドキュメントで、どちらが実際のデバイスに合っているかを確認し、そちら側だけを修正してください。検出項目を消すためだけにデバイスタイプを変更しないでください。ファイルは引き続き編集できます。</value>
+  </data>
+  <data name="PRF004_Title" xml:space="preserve">
+    <value>デバイスプロファイルは一部しか確認できませんでした</value>
+  </data>
+  <data name="PRF004_Explanation" xml:space="preserve">
+    <value>デバイスプロファイルの規則を完全には適用できませんでした。1000h のデバイスタイプから該当するプロファイルや機能がわからないか、このプロファイルや機能の規則がまだないか、規格に未定の部分があります。これは確認の限界であり、ファイルの不具合とは限りません。</value>
+  </data>
+  <data name="PRF004_Action" xml:space="preserve">
+    <value>1000h のデバイスタイプが誤っていない限り、変更は不要です。わからない場合は、変更する前にファームウェアのドキュメントと照合してください。ファイルは引き続き編集でき、他の確認には影響しません。</value>
+  </data>
+  <data name="LST001_Title" xml:space="preserve">
+    <value>オブジェクトリストの件数がないか誤っています</value>
+  </data>
+  <data name="LST001_Explanation" xml:space="preserve">
+    <value>各オブジェクトリスト（[MandatoryObjects]、[OptionalObjects]、[ManufacturerObjects]）は、エントリ数を示す SupportedObjects で始まります。これがないか、数値でないか、実際のエントリと異なります。</value>
+  </data>
+  <data name="LST001_Action" xml:space="preserve">
+    <value>SupportedObjects をリストのエントリ数に設定してください。件数が正しくエントリが不足している場合は、デバイスのドキュメントかファイルの以前のバージョンから復元してください。</value>
+  </data>
+  <data name="LST002_Title" xml:space="preserve">
+    <value>リストにあるオブジェクトが記述されていません</value>
+  </data>
+  <data name="LST002_Explanation" xml:space="preserve">
+    <value>オブジェクトリストに、ファイル内にセクションがないオブジェクトがあります。このオブジェクトは表示も確認もできません。</value>
+  </data>
+  <data name="LST002_Action" xml:space="preserve">
+    <value>オブジェクトのセクションを追加するか、デバイスが実装していない場合はリストから削除してください。</value>
+  </data>
+  <data name="LST003_Title" xml:space="preserve">
+    <value>どのオブジェクトリストにもないオブジェクトがあります</value>
+  </data>
+  <data name="LST003_Explanation" xml:space="preserve">
+    <value>オブジェクトはファイルに記述されていますが、どのオブジェクトリストにもないため、リストに従うツールは無視します。</value>
+  </data>
+  <data name="LST003_Action" xml:space="preserve">
+    <value>オブジェクトを該当するリストに追加して SupportedObjects を増やすか、セクションが不要な残りであれば削除してください。</value>
+  </data>
+  <data name="LST004_Title" xml:space="preserve">
+    <value>オブジェクトが複数回リストにあります</value>
+  </data>
+  <data name="LST004_Explanation" xml:space="preserve">
+    <value>同じオブジェクトがオブジェクトリストに 2 回あります。使われるのは片方のエントリだけです。</value>
+  </data>
+  <data name="LST004_Action" xml:space="preserve">
+    <value>重複したエントリを削除し、リストの SupportedObjects を更新してください。</value>
+  </data>
+  <data name="LST005_Title" xml:space="preserve">
+    <value>必須オブジェクトがないか、誤った場所にあります</value>
+  </data>
+  <data name="LST005_Explanation" xml:space="preserve">
+    <value>CiA 301 では、すべてのデバイスにオブジェクト 1000h、1001h、1018h が必要で、[MandatoryObjects] に記載します。いずれかがないか、別のリストにあります。</value>
+  </data>
+  <data name="LST005_Action" xml:space="preserve">
+    <value>不足しているオブジェクトをセクションとともに追加するか、エントリを [MandatoryObjects] に移動して両方の件数を更新してください。対象のオブジェクトは詳細に示されます。</value>
+  </data>
+  <data name="LST006_Title" xml:space="preserve">
+    <value>オブジェクトリストのエントリが無効です</value>
+  </data>
+  <data name="LST006_Explanation" xml:space="preserve">
+    <value>オブジェクトリストのエントリは 1 から SupportedObjects まで番号を付け、値は 0x1000 のようなオブジェクトインデックスにします。このエントリは番号が範囲外か、値がインデックスではありません。</value>
+  </data>
+  <data name="LST006_Action" xml:space="preserve">
+    <value>キーが範囲内で値がインデックスになるようにエントリを修正するか、削除してください。エントリ数を変えた場合は SupportedObjects を更新してください。</value>
+  </data>
+  <data name="LST007_Title" xml:space="preserve">
+    <value>オブジェクトが通常と異なるオブジェクトリストにあります</value>
+  </data>
+  <data name="LST007_Explanation" xml:space="preserve">
+    <value>CiA 306 では、2000h から 5FFFh のオブジェクトは [ManufacturerObjects] に、それ以外は [MandatoryObjects] か [OptionalObjects] に記載します。このオブジェクトは別のリストにあります。ファイルはそのまま扱えます。</value>
+  </data>
+  <data name="LST007_Action" xml:space="preserve">
+    <value>ファイルを他のツールでも使う場合は、詳細に示されたリストにエントリを移動し、両方の件数を更新してください。</value>
+  </data>
+  <data name="PDO001_Title" xml:space="preserve">
+    <value>PDO マッピングの参照先が存在しません</value>
+  </data>
+  <data name="PDO001_Explanation" xml:space="preserve">
+    <value>PDO マッピングのエントリが、ファイルにないオブジェクトまたはサブインデックス、あるいは無効なダミー（dummy）エントリを参照しています。</value>
+  </data>
+  <data name="PDO001_Action" xml:space="preserve">
+    <value>マッピングのエントリ（インデックス、サブインデックス、ビット長）をデバイスのドキュメントと照合してください。その後、不足しているオブジェクトを追加するか、エントリを修正してください。</value>
+  </data>
+  <data name="PDO002_Title" xml:space="preserve">
+    <value>マッピングされたオブジェクトはこの PDO で使えません</value>
+  </data>
+  <data name="PDO002_Explanation" xml:space="preserve">
+    <value>PDO が、PDO マッピング可能でないオブジェクト、向きに合わないアクセスタイプのオブジェクト（RPDO の読み取り専用オブジェクトなど）、または TPDO のダミーエントリをマッピングしています。</value>
+  </data>
+  <data name="PDO002_Action" xml:space="preserve">
+    <value>別のオブジェクトをマッピングするか、デバイスが実際にマッピングを許可する場合は、そのオブジェクトの PDOMapping または AccessType を修正してください。どちらを変更する場合も、先にデバイスのドキュメントを確認してください。</value>
+  </data>
+  <data name="PDO003_Title" xml:space="preserve">
+    <value>マッピングの長さがオブジェクトと一致しません</value>
+  </data>
+  <data name="PDO003_Explanation" xml:space="preserve">
+    <value>PDO マッピングのエントリのビット長が、マッピングされたオブジェクトのデータ型のサイズと異なります。</value>
+  </data>
+  <data name="PDO003_Action" xml:space="preserve">
+    <value>マッピングするオブジェクトのデータ型のビット長を使うか、正しいサブインデックスをマッピングしてください。意図した長さである場合は、先にデバイスのドキュメントを確認してください。</value>
+  </data>
+  <data name="PDO004_Title" xml:space="preserve">
+    <value>PDO のマッピングが 64 ビットを超えています</value>
+  </data>
+  <data name="PDO004_Explanation" xml:space="preserve">
+    <value>マッピングされたオブジェクトの合計が 64 ビットを超え、1 つの CAN フレームに収まりません。</value>
+  </data>
+  <data name="PDO004_Action" xml:space="preserve">
+    <value>エントリを削除するか、複数の PDO に分けてください。デバイスが対応するマッピングはドキュメントで確認してください。</value>
+  </data>
+  <data name="PDO005_Title" xml:space="preserve">
+    <value>PDO が同じオブジェクトを複数回マッピングしています</value>
+  </data>
+  <data name="PDO005_Explanation" xml:space="preserve">
+    <value>1 つの PDO の複数のエントリが同じオブジェクトとサブインデックスを指しているため、各フレームがその値を複数回運びます。CiA 301 はこれを禁止していませんが、多くの場合は誤りです。</value>
+  </data>
+  <data name="PDO005_Action" xml:space="preserve">
+    <value>余分なエントリを削除するか、本来そこに置くはずだったオブジェクトをマッピングしてください。意図した繰り返しであれば、そのままで構いません。</value>
+  </data>
+  <data name="MND001_Title" xml:space="preserve">
+    <value>必須のセクションがありません</value>
+  </data>
+  <data name="MND001_Explanation" xml:space="preserve">
+    <value>CiA 306 が要求するセクション（[FileInfo]、[DeviceInfo]、[MandatoryObjects]、DCF では CiA 306 の綴りどおりの [DeviceComissioning] など）がファイルにありません。ファイルの一部は読み取りや確認ができません。</value>
+  </data>
+  <data name="MND001_Action" xml:space="preserve">
+    <value>エントリを含むセクションを追加してください。対象は詳細に示されます。同じデバイスのファイルかテンプレートからコピーしてください。</value>
+  </data>
+  <data name="MND002_Title" xml:space="preserve">
+    <value>必須のエントリがないか空です</value>
+  </data>
+  <data name="MND002_Explanation" xml:space="preserve">
+    <value>[FileInfo]、[DeviceInfo]、[DeviceComissioning] などのセクションに CiA 306 が要求するエントリがないか、空です。ファイルは使えますが、他のツールが問題を報告することがあります。</value>
+  </data>
+  <data name="MND002_Action" xml:space="preserve">
+    <value>詳細に示されたエントリを入力してください。EDSVersion は、4.0 が現行の CiA 306 のバージョンです。ベンダーなどの名前や番号はデバイスのドキュメントから取得してください。</value>
+  </data>
+  <data name="MND003_Title" xml:space="preserve">
+    <value>エントリの形式が誤っています</value>
+  </data>
+  <data name="MND003_Explanation" xml:space="preserve">
+    <value>[FileInfo]、[DeviceInfo]、[DeviceComissioning] のエントリの値が、日付、数値、0 か 1 のフラグ、文字数などの必要な形式に従っていないか、セクション名の綴りが CiA 306 と異なります。</value>
+  </data>
+  <data name="MND003_Action" xml:space="preserve">
+    <value>値を詳細に示された形式に修正してください。日付は mm-dd-yyyy、時刻は hh:mmAM または hh:mmPM で書きます。値がビットレートやデバイスを識別する番号の場合は、デバイスのドキュメントから取得してください。</value>
+  </data>
+  <data name="MND004_Title" xml:space="preserve">
+    <value>対応ビットレートが設定されていません</value>
+  </data>
+  <data name="MND004_Explanation" xml:space="preserve">
+    <value>[DeviceInfo] の BaudRate_ エントリがすべて 0 のため、ファイル上はどのビットレートにも対応していないことになります。</value>
+  </data>
+  <data name="MND004_Action" xml:space="preserve">
+    <value>デバイスが対応するビットレートの BaudRate_ エントリを 1 に設定してください。値はデバイスのドキュメントから取得してください。</value>
+  </data>
+  <data name="MND005_Title" xml:space="preserve">
+    <value>デバイス情報がオブジェクトディクショナリと矛盾しています</value>
+  </data>
+  <data name="MND005_Explanation" xml:space="preserve">
+    <value>[DeviceInfo] の数値（ベンダー番号、製品番号、リビジョン番号、PDO の数）が、オブジェクトディクショナリの記述（1018h の識別情報など）と一致しません。</value>
+  </data>
+  <data name="MND005_Action" xml:space="preserve">
+    <value>デバイスのラベルやドキュメントでどちらが正しいかを確認し、もう一方を修正してください。識別番号は実際のデバイスと一致していなければなりません。</value>
+  </data>
+  <data name="DCF001_Title" xml:space="preserve">
+    <value>DCF にノード ID がありません</value>
+  </data>
+  <data name="DCF001_Explanation" xml:space="preserve">
+    <value>コミッショニングのセクションに NodeID がないため、$NODEID の式は 1 から 127 のすべてのノード ID で確認しました。</value>
+  </data>
+  <data name="DCF001_Action" xml:space="preserve">
+    <value>このデバイスがネットワークで使うノード ID を入力してください。なくてもファイルは編集できますが、DCF は設定済みの 1 つのノードを記述するためのものです。</value>
+  </data>
+  <data name="DCF002_Title" xml:space="preserve">
+    <value>ノード ID が 1～127 の範囲外です</value>
+  </data>
+  <data name="DCF002_Explanation" xml:space="preserve">
+    <value>NodeID は 1 から 127 の整数でなければなりません。このエントリは数値でないか、0 か大きすぎます。</value>
+  </data>
+  <data name="DCF002_Action" xml:space="preserve">
+    <value>ネットワークでこのデバイスに割り当てるノード ID を入力してください。1 つのバス上の各デバイスには、固有の ID が必要です。</value>
+  </data>
+  <data name="DCF003_Title" xml:space="preserve">
+    <value>コミッショニングのセクションが 2 通りの綴りで存在します</value>
+  </data>
+  <data name="DCF003_Explanation" xml:space="preserve">
+    <value>ファイルに [DeviceComissioning]（CiA 306 の綴り）と [DeviceCommissioning] の両方があります。読み取られるのは前者で、後者は無視されます。</value>
+  </data>
+  <data name="DCF003_Action" xml:space="preserve">
+    <value>2 つのセクションを比較し、まだ必要なエントリを [DeviceComissioning] に移してから、もう一方のセクションを削除してください。</value>
+  </data>
+  <data name="LIB001_Title" xml:space="preserve">
+    <value>リーダーが注意事項を報告しました</value>
+  </data>
+  <data name="LIB001_Explanation" xml:space="preserve">
+    <value>ファイルの読み込み中に、リーダーは許容した内容を報告しましたが、規則コードはありません。詳細にその本文が表示されます。</value>
+  </data>
+  <data name="LIB001_Action" xml:space="preserve">
+    <value>詳細のメッセージを読んでください。ファイルはそのまま使用・編集できます。</value>
+  </data>
+  <data name="LIB002_Title" xml:space="preserve">
+    <value>ファイルを完全には読み込めませんでした</value>
+  </data>
+  <data name="LIB002_Explanation" xml:space="preserve">
+    <value>リーダーが読み込み中にエラーで停止したため、読み込んだファイルを必要とする確認は実行されていません。ファイルのテキストの確認では、検出項目が表示されることがあります。</value>
+  </data>
+  <data name="LIB002_Action" xml:space="preserve">
+    <value>壊れた行やセクションなど、ファイルのテキストで報告された問題を先に修正し、ファイルを開き直してください。詳細にリーダーのメッセージがあります。</value>
+  </data>
+  <data name="LIB003_Title" xml:space="preserve">
+    <value>読み込んだファイルの確認で問題が見つかりました</value>
+  </data>
+  <data name="LIB003_Explanation" xml:space="preserve">
+    <value>読み込んだデバイス記述の確認で、規則コードのない問題が見つかりました。詳細に場所と問題の説明があります。</value>
+  </data>
+  <data name="LIB003_Action" xml:space="preserve">
+    <value>詳細のメッセージを読んでください。場所が示されています。値を変更する前に、デバイスのドキュメントと照合してください。</value>
+  </data>
+  <data name="INI_DUPLICATE_KEY_Title" xml:space="preserve">
+    <value>キーが 2 回設定されており、最後の値が使われます</value>
+  </data>
+  <data name="INI_DUPLICATE_KEY_Explanation" xml:space="preserve">
+    <value>同じキーがセクション内に複数回あります。リーダーは最後の値を残し、前の値を破棄します。</value>
+  </data>
+  <data name="INI_DUPLICATE_KEY_Action" xml:space="preserve">
+    <value>不要なエントリを削除してください。デバイスに正しい値がどちらかわからない場合は、先にデバイスのドキュメントを確認してください。</value>
+  </data>
+  <data name="INI_MALFORMED_SECTION_HEADER_Title" xml:space="preserve">
+    <value>セクション見出しが壊れているためスキップされます</value>
+  </data>
+  <data name="INI_MALFORMED_SECTION_HEADER_Explanation" xml:space="preserve">
+    <value>セクション見出しのように見える行の形式が正しくありません（角かっこの欠落など）。リーダーは見出しとそれに続くエントリを無視します。</value>
+  </data>
+  <data name="INI_MALFORMED_SECTION_HEADER_Action" xml:space="preserve">
+    <value>セクションが再び読み取られるように、ファイルのテキストで見出しを修正してください。</value>
+  </data>
+  <data name="INI_MISSING_EQUALS_Title" xml:space="preserve">
+    <value>Key=Value でない行はスキップされます</value>
+  </data>
+  <data name="INI_MISSING_EQUALS_Explanation" xml:space="preserve">
+    <value>セクション内の行に等号がないか、キーが空です。リーダーはこの行を無視します。</value>
+  </data>
+  <data name="INI_MISSING_EQUALS_Action" xml:space="preserve">
+    <value>行を修正するか削除してください。コメントはセミコロンで始める必要があります。</value>
+  </data>
+  <data name="INI_DUPLICATE_SECTION_Title" xml:space="preserve">
+    <value>セクションが 2 回あり、統合されます</value>
+  </data>
+  <data name="INI_DUPLICATE_SECTION_Explanation" xml:space="preserve">
+    <value>同じセクションが 2 回定義されています。リーダーは 2 つ目を 1 つ目に統合し、両方で同じキーがある場合は後の値が優先されます。</value>
+  </data>
+  <data name="INI_DUPLICATE_SECTION_Action" xml:space="preserve">
+    <value>どの値が適用されるかが明確になるように、自分で 2 つのセクションを統合して 2 つ目を削除してください。</value>
+  </data>
+  <data name="INI_DECODED_AS_ISO_8859_1_Title" xml:space="preserve">
+    <value>ファイルが UTF-8 でないため Latin-1 として読み取りました</value>
+  </data>
+  <data name="INI_DECODED_AS_ISO_8859_1_Explanation" xml:space="preserve">
+    <value>ファイルのテキストが有効な UTF-8 ではないため、リーダーは ISO-8859-1 としてデコードしました。ウムラウトなどの特殊文字は、ファイルが実際にその文字コードで書かれた場合にのみ正しく表示されます。</value>
+  </data>
+  <data name="INI_DECODED_AS_ISO_8859_1_Action" xml:space="preserve">
+    <value>名前の文字が崩れている場合は、別のエディターでファイルを UTF-8 として保存し直してください。正しく見える場合は、何もする必要はありません。</value>
+  </data>
+  <data name="INVALID_ENCODED_BYTES_Title" xml:space="preserve">
+    <value>ファイル内の一部のテキストをデコードできません</value>
+  </data>
+  <data name="INVALID_ENCODED_BYTES_Explanation" xml:space="preserve">
+    <value>ファイルの一部のバイトが、読み取りに使った文字コードの有効なテキストではありません。文字が正しく表示されないか、ファイルを読み込めないことがあります。</value>
+  </data>
+  <data name="INVALID_ENCODED_BYTES_Action" xml:space="preserve">
+    <value>ファイルが宣言している文字コード（通常は UTF-8）を使ってエディターで保存し、開き直してください。</value>
+  </data>
+  <data name="INI_INVALID_DUMMY_USAGE_KEY_Title" xml:space="preserve">
+    <value>DummyUsage のエントリ名が使えません</value>
+  </data>
+  <data name="INI_INVALID_DUMMY_USAGE_KEY_Explanation" xml:space="preserve">
+    <value>[DummyUsage] のキーが、Dummy の後に 16 進数のインデックスを続けた形式（Dummy0005 など）ではありません。リーダーは無視します。</value>
+  </data>
+  <data name="INI_INVALID_DUMMY_USAGE_KEY_Action" xml:space="preserve">
+    <value>キー名を修正するか、エントリを削除してください。これらのエントリは、PDO マッピングで使えるダミーのデータ型を示すだけです。</value>
+  </data>
+  <data name="INI_UNLISTED_OBJECT_SECTION_Title" xml:space="preserve">
+    <value>記述はあるがリストにないオブジェクトは読み込まれません</value>
+  </data>
+  <data name="INI_UNLISTED_OBJECT_SECTION_Explanation" xml:space="preserve">
+    <value>どのオブジェクトリストにもないオブジェクトのセクションがファイルにあります。リーダーはそのセクションを追加のテキストとして保持しますが、オブジェクトとしては読み込みません。</value>
+  </data>
+  <data name="INI_UNLISTED_OBJECT_SECTION_Action" xml:space="preserve">
+    <value>オブジェクトを該当するリストに追加して SupportedObjects を増やすか、セクションが不要な残りであれば削除してください。</value>
+  </data>
+  <data name="INI_UNLISTED_MODULE_SECTION_Title" xml:space="preserve">
+    <value>モジュールのセクションは読み込まれません</value>
+  </data>
+  <data name="INI_UNLISTED_MODULE_SECTION_Explanation" xml:space="preserve">
+    <value>[SupportedModules] の読み取り可能なエントリではないモジュールのセクションがファイルにあります。リーダーはテキストを保持しますが、モジュールは読み込みません。</value>
+  </data>
+  <data name="INI_UNLISTED_MODULE_SECTION_Action" xml:space="preserve">
+    <value>[SupportedModules] とその件数を確認してください。そこにモジュールを追加するか、不要な残りであればそのセクションを削除してください。</value>
+  </data>
+  <data name="INI_ORPHAN_COMPANION_SECTION_Title" xml:space="preserve">
+    <value>追加のオブジェクトセクションを関連付けられず、読み込まれません</value>
+  </data>
+  <data name="INI_ORPHAN_COMPANION_SECTION_Explanation" xml:space="preserve">
+    <value>Value や Name のセクションなど、オブジェクトに属するセクションがファイルにありますが、そのオブジェクトに独自のセクションがないか、サブオブジェクトがありません。リーダーは読み込みません。</value>
+  </data>
+  <data name="INI_ORPHAN_COMPANION_SECTION_Action" xml:space="preserve">
+    <value>不足しているオブジェクトのセクションを追加するか、不要な残りであれば追加のセクションを削除してください。</value>
+  </data>
+  <data name="INI_ORPHAN_SUB_OBJECT_SECTION_Title" xml:space="preserve">
+    <value>サブインデックスのセクションは読み込まれません</value>
+  </data>
+  <data name="INI_ORPHAN_SUB_OBJECT_SECTION_Explanation" xml:space="preserve">
+    <value>ファイルにサブインデックスのセクションがありますが、オブジェクトに SubNumber も CompactSubObj も宣言されていないか、セクション名がリーダーの想定する形式ではありません。サブオブジェクトとして読み込まれません。</value>
+  </data>
+  <data name="INI_ORPHAN_SUB_OBJECT_SECTION_Action" xml:space="preserve">
+    <value>オブジェクトに SubNumber か CompactSubObj を設定するか、詳細に示された形式にセクション名を修正してください。</value>
+  </data>
+  <data name="INI_VERSION_MAJOR_MINOR_Title" xml:space="preserve">
+    <value>バージョンがメジャー.マイナー形式で書かれています</value>
+  </data>
+  <data name="INI_VERSION_MAJOR_MINOR_Explanation" xml:space="preserve">
+    <value>FileVersion または FileRevision が 1.0 の形式ですが、CiA 306 は 1 つの整数を想定しています。リーダーはメジャー部分だけを使います。</value>
+  </data>
+  <data name="INI_VERSION_MAJOR_MINOR_Action" xml:space="preserve">
+    <value>1 つの整数で書いてください。マイナー部分を削除する前に、リリースの運用でこの数値が何を意味すべきかを決めてください。</value>
+  </data>
+  <data name="INI_OBJECT_KEY_NOT_SUPPORTED_Title" xml:space="preserve">
+    <value>このオブジェクトタイプでは使えないエントリがあります</value>
+  </data>
+  <data name="INI_OBJECT_KEY_NOT_SUPPORTED_Explanation" xml:space="preserve">
+    <value>オブジェクトに、CiA 306 がその ObjectType に定義していないキーがあります。リーダーは値を読み取りますが、書き込み時には保持しません。</value>
+  </data>
+  <data name="INI_OBJECT_KEY_NOT_SUPPORTED_Action" xml:space="preserve">
+    <value>エントリを削除してください。そのエントリが必要な場合は ObjectType を確認してください。</value>
+  </data>
+  <data name="UNKNOWN_BOOLEAN_TOKEN_Title" xml:space="preserve">
+    <value>はい/いいえの値を認識できず、false として読み取ります</value>
+  </data>
+  <data name="UNKNOWN_BOOLEAN_TOKEN_Explanation" xml:space="preserve">
+    <value>フラグの値が 0、1、true、false、yes、no のいずれでもありません。リーダーは false とみなすため、現在ファイルは「いいえ」になっています。</value>
+  </data>
+  <data name="UNKNOWN_BOOLEAN_TOKEN_Action" xml:space="preserve">
+    <value>0 か 1 を書いてください。フラグをオンにするつもりだった場合、現在のファイルは逆の意味になっています。</value>
+  </data>
+  <data name="UNKNOWN_ACCESS_TYPE_TOKEN_Title" xml:space="preserve">
+    <value>アクセスタイプを認識できず、ro として読み取ります</value>
+  </data>
+  <data name="UNKNOWN_ACCESS_TYPE_TOKEN_Explanation" xml:space="preserve">
+    <value>AccessType が ro、wo、rw、rwr、rww、const のいずれでもありません。リーダーは ro（読み取り専用）とみなしますが、このオブジェクトには誤りかもしれません。</value>
+  </data>
+  <data name="UNKNOWN_ACCESS_TYPE_TOKEN_Action" xml:space="preserve">
+    <value>デバイスが実際に対応しているアクセスタイプを、デバイスのドキュメントから取得して設定してください。</value>
+  </data>
+  <data name="INVALID_OBJECT_TYPE_Title" xml:space="preserve">
+    <value>オブジェクトタイプを読み取れず、VAR とみなします</value>
+  </data>
+  <data name="INVALID_OBJECT_TYPE_Explanation" xml:space="preserve">
+    <value>ObjectType が有効な数値ではありません。リーダーはオブジェクトを VAR とみなします。</value>
+  </data>
+  <data name="INVALID_OBJECT_TYPE_Action" xml:space="preserve">
+    <value>ObjectType を正しいコードに設定してください（例: VAR は 0x7、ARRAY は 0x8、RECORD は 0x9）。わからない場合は、先にデバイスのドキュメントを確認してください。</value>
+  </data>
+  <data name="INVALID_DATA_TYPE_Title" xml:space="preserve">
+    <value>データ型を読み取れません</value>
+  </data>
+  <data name="INVALID_DATA_TYPE_Explanation" xml:space="preserve">
+    <value>DataType が有効な数値ではありません。リーダーは 0 に置き換えるか未設定にするため、オブジェクトに使える型がありません。</value>
+  </data>
+  <data name="INVALID_DATA_TYPE_Action" xml:space="preserve">
+    <value>DataType を数値で入力してください（例: UNSIGNED32 は 0x0007）。型はデバイスのドキュメントから取得してください。</value>
+  </data>
+  <data name="INVALID_SUB_NUMBER_Title" xml:space="preserve">
+    <value>サブインデックス数を読み取れず、無視されます</value>
+  </data>
+  <data name="INVALID_SUB_NUMBER_Explanation" xml:space="preserve">
+    <value>SubNumber が有効な数値ではないため、リーダーは無視します。</value>
+  </data>
+  <data name="INVALID_SUB_NUMBER_Action" xml:space="preserve">
+    <value>オブジェクトのサブインデックスセクションの数を整数で入力してください。数がわからない場合は、デバイスのドキュメントを確認してください。</value>
+  </data>
+  <data name="INVALID_COMPACT_SUB_OBJ_Title" xml:space="preserve">
+    <value>コンパクト形式のサブインデックス数を読み取れず、無視されます</value>
+  </data>
+  <data name="INVALID_COMPACT_SUB_OBJ_Explanation" xml:space="preserve">
+    <value>CompactSubObj が有効な数値ではないため、リーダーは無視し、コンパクト形式のサブインデックスは展開されません。</value>
+  </data>
+  <data name="INVALID_COMPACT_SUB_OBJ_Action" xml:space="preserve">
+    <value>コンパクト形式で記述するサブインデックスの数を整数で入力するか、SubNumber と完全なサブインデックスセクションを使ってください。</value>
+  </data>
+  <data name="INVALID_OBJ_FLAGS_Title" xml:space="preserve">
+    <value>ObjFlags を読み取れず、0 とみなします</value>
+  </data>
+  <data name="INVALID_OBJ_FLAGS_Explanation" xml:space="preserve">
+    <value>ObjFlags が有効な数値ではありません。リーダーは 0 とみなします。これは、ダウンロードやスキャンに制限がないことを意味します。</value>
+  </data>
+  <data name="INVALID_OBJ_FLAGS_Action" xml:space="preserve">
+    <value>有効な数値を入力してください。制限がない場合は 0、それ以外はデバイスのドキュメントから値を取得してください。</value>
+  </data>
+  <data name="INI_OBJ_FLAGS_RESERVED_BITS_Title" xml:space="preserve">
+    <value>ObjFlags が CiA 306 の予約ビットを使っています</value>
+  </data>
+  <data name="INI_OBJ_FLAGS_RESERVED_BITS_Explanation" xml:space="preserve">
+    <value>ObjFlags に、CiA 306 が定義する 2 つ（ダウンロード時の書き込み拒否、スキャン時の読み取り拒否）以外のビットが設定されています。値は保持されますが、追加のビットに定義された意味はありません。ファイルはそのまま使えます。</value>
+  </data>
+  <data name="INI_OBJ_FLAGS_RESERVED_BITS_Action" xml:space="preserve">
+    <value>値の由来を確認してください。追加のビットを消す前に、ファイルの作成者かデバイスのベンダーに問い合わせてください。</value>
+  </data>
+  <data name="INI_OBJECT_LIST_COUNT_MISMATCH_Title" xml:space="preserve">
+    <value>リストの件数とエントリが一致しません</value>
+  </data>
+  <data name="INI_OBJECT_LIST_COUNT_MISMATCH_Explanation" xml:space="preserve">
+    <value>SupportedObjects などのリストの件数が、番号付きのエントリと異なります。件数を超えるエントリは読み込まれず、件数内の空または欠けたエントリはスキップされます。</value>
+  </data>
+  <data name="INI_OBJECT_LIST_COUNT_MISMATCH_Action" xml:space="preserve">
+    <value>件数をエントリ数に合わせるか、不足しているエントリを追加してください。オブジェクトが誤って抜けていないことを確認してください。</value>
+  </data>
+  <data name="INVALID_MODULE_OBJ_EXTEND_Title" xml:space="preserve">
+    <value>モジュールの ObjExtend エントリを読み取れず、無視されます</value>
+  </data>
+  <data name="INVALID_MODULE_OBJ_EXTEND_Explanation" xml:space="preserve">
+    <value>モジュールの ObjExtend エントリが有効な数値ではないため、リーダーは無視します。</value>
+  </data>
+  <data name="INVALID_MODULE_OBJ_EXTEND_Action" xml:space="preserve">
+    <value>値を整数に修正するか、モジュールを使わない場合はエントリを削除してください。</value>
+  </data>
+  <data name="INVALID_OBJECT_LIST_COUNT_Title" xml:space="preserve">
+    <value>オブジェクトリストの件数を読み取れず、0 とみなします</value>
+  </data>
+  <data name="INVALID_OBJECT_LIST_COUNT_Explanation" xml:space="preserve">
+    <value>オブジェクトリストの件数が有効な数値ではありません。リーダーは 0 とみなすため、このリストのエントリは 1 つも読み込まれません。</value>
+  </data>
+  <data name="INVALID_OBJECT_LIST_COUNT_Action" xml:space="preserve">
+    <value>リストのエントリ数を整数で入力してください。</value>
+  </data>
+  <data name="INVALID_OBJECT_INDEX_Title" xml:space="preserve">
+    <value>オブジェクトリストのエントリがインデックスではないためスキップされます</value>
+  </data>
+  <data name="INVALID_OBJECT_INDEX_Explanation" xml:space="preserve">
+    <value>オブジェクトリストのエントリが、0x1000 のような有効なオブジェクトインデックスではありません。リーダーはスキップするため、そのオブジェクトはリスト経由で読み込まれません。</value>
+  </data>
+  <data name="INVALID_OBJECT_INDEX_Action" xml:space="preserve">
+    <value>エントリをオブジェクトインデックスに修正するか、削除してください。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_PPOFFSET_Title" xml:space="preserve">
+    <value>DynamicChannels のオフセットを読み取れません</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_PPOFFSET_Explanation" xml:space="preserve">
+    <value>[DynamicChannels] の PPOffset エントリが、offset または offset, addressDifference の形式ではありません。リーダーは 0 を使います。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_PPOFFSET_Action" xml:space="preserve">
+    <value>エントリをいずれかの形式で書き直してください。値はデバイスのドキュメントから取得してください。</value>
+  </data>
+  <data name="INI_DUPLICATE_DEVICE_COMMISSIONING_Title" xml:space="preserve">
+    <value>コミッショニングのセクションが 2 通りの綴りで存在します</value>
+  </data>
+  <data name="INI_DUPLICATE_DEVICE_COMMISSIONING_Explanation" xml:space="preserve">
+    <value>ファイルに [DeviceComissioning]（CiA 306 の綴り）と [DeviceCommissioning] の両方があります。リーダーは前者を使い、後者は追加のテキストとして保持するだけです。</value>
+  </data>
+  <data name="INI_DUPLICATE_DEVICE_COMMISSIONING_Action" xml:space="preserve">
+    <value>2 つのセクションを比較し、まだ必要なエントリを [DeviceComissioning] に移してから、もう一方のセクションを削除してください。</value>
+  </data>
+  <data name="INVALID_NODE_ID_Title" xml:space="preserve">
+    <value>ノード ID を読み取れないか、範囲外です</value>
+  </data>
+  <data name="INVALID_NODE_ID_Explanation" xml:space="preserve">
+    <value>NodeID が整数でないか、1 から 127 の範囲外です。読み取れない値は読み込み時に 1 に置き換えられ、範囲外の数値はそのまま保持されます。</value>
+  </data>
+  <data name="INVALID_NODE_ID_Action" xml:space="preserve">
+    <value>ネットワークでこのデバイスに割り当てるノード ID を 1 から 127 で入力してください。置き換えられた値に頼らないでください。1 つのバス上の各デバイスには固有の ID が必要です。</value>
+  </data>
+  <data name="INVALID_BAUDRATE_Title" xml:space="preserve">
+    <value>ビットレートを読み取れず、250 とみなします</value>
+  </data>
+  <data name="INVALID_BAUDRATE_Explanation" xml:space="preserve">
+    <value>コミッショニングのセクションの Baudrate が有効な数値ではありません。リーダーは代わりに 250 kbit/s を使います。</value>
+  </data>
+  <data name="INVALID_BAUDRATE_Action" xml:space="preserve">
+    <value>ネットワークで使うビットレートを kbit/s で入力してください。デバイスが対応している必要があるため、わからない場合はデバイスのドキュメントを確認してください。</value>
+  </data>
+  <data name="INVALID_NET_NUMBER_Title" xml:space="preserve">
+    <value>ネットワーク番号を読み取れず、0 とみなします</value>
+  </data>
+  <data name="INVALID_NET_NUMBER_Explanation" xml:space="preserve">
+    <value>コミッショニングのセクションの NetNumber が有効な数値ではありません。リーダーは代わりに 0 を使います。</value>
+  </data>
+  <data name="INVALID_NET_NUMBER_Action" xml:space="preserve">
+    <value>ネットワーク番号を整数で入力してください。ネットワーク番号を使わない場合は 0 を入力してください。</value>
+  </data>
+  <data name="INVALID_LSS_SERIAL_NUMBER_Title" xml:space="preserve">
+    <value>LSS シリアル番号を読み取れず、無視されます</value>
+  </data>
+  <data name="INVALID_LSS_SERIAL_NUMBER_Explanation" xml:space="preserve">
+    <value>コミッショニングのセクションの LSS_SerialNumber が有効な数値ではないため、リーダーは無視します。</value>
+  </data>
+  <data name="INVALID_LSS_SERIAL_NUMBER_Action" xml:space="preserve">
+    <value>デバイスのシリアル番号を数値で入力するか、エントリを削除してください。番号はデバイスのラベルかドキュメントから取得してください。</value>
+  </data>
+  <data name="INVALID_DEVICE_INFO_NUMBER_Title" xml:space="preserve">
+    <value>DeviceInfo の数値を読み取れません</value>
+  </data>
+  <data name="INVALID_DEVICE_INFO_NUMBER_Explanation" xml:space="preserve">
+    <value>VendorNumber や ProductNumber などの [DeviceInfo] の数値エントリが、有効な数値ではありません。リーダーは既定値（通常は 0）に置き換えます。</value>
+  </data>
+  <data name="INVALID_DEVICE_INFO_NUMBER_Action" xml:space="preserve">
+    <value>正しい数値を入力してください。これらのエントリはデバイスを識別するため、推測せず、デバイスのドキュメントから取得してください。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_COUNT_Title" xml:space="preserve">
+    <value>DynamicChannels の件数を読み取れず、0 とみなします</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_COUNT_Explanation" xml:space="preserve">
+    <value>[DynamicChannels] の NrOfSeg が有効な数値ではありません。リーダーは 0 を使うため、セグメントは読み込まれません。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_COUNT_Action" xml:space="preserve">
+    <value>セグメント数を整数で入力してください。値はデバイスのドキュメントから取得してください。</value>
+  </data>
+  <data name="INVALID_COMMENT_LINE_COUNT_Title" xml:space="preserve">
+    <value>コメントの行数を読み取れず、0 とみなします</value>
+  </data>
+  <data name="INVALID_COMMENT_LINE_COUNT_Explanation" xml:space="preserve">
+    <value>[Comments] の Lines が有効な数値ではありません。リーダーは 0 を使うため、コメント行が読み込まれないことがあります。</value>
+  </data>
+  <data name="INVALID_COMMENT_LINE_COUNT_Action" xml:space="preserve">
+    <value>コメントの行数を整数で入力してください。</value>
+  </data>
+  <data name="INVALID_COMPACT_LIST_COUNT_Title" xml:space="preserve">
+    <value>コンパクトリストのエントリ数を読み取れません</value>
+  </data>
+  <data name="INVALID_COMPACT_LIST_COUNT_Explanation" xml:space="preserve">
+    <value>Value や Name のセクションなど、コンパクトリストの NrOfEntries が有効な数値ではありません。エントリ自体は適用されます。</value>
+  </data>
+  <data name="INVALID_COMPACT_LIST_COUNT_Action" xml:space="preserve">
+    <value>件数をそのセクションのエントリ数に修正してください。他に変更は不要です。</value>
+  </data>
+  <data name="INVALID_TOOL_COUNT_Title" xml:space="preserve">
+    <value>ツール数を読み取れず、0 とみなします</value>
+  </data>
+  <data name="INVALID_TOOL_COUNT_Explanation" xml:space="preserve">
+    <value>[Tools] の Items が有効な数値ではありません。リーダーは 0 を使うため、記載されたツールが読み込まれないことがあります。</value>
+  </data>
+  <data name="INVALID_TOOL_COUNT_Action" xml:space="preserve">
+    <value>ツールのエントリ数を整数で入力してください。</value>
+  </data>
+  <data name="INVALID_MODULE_COUNT_Title" xml:space="preserve">
+    <value>モジュール数を読み取れず、0 とみなします</value>
+  </data>
+  <data name="INVALID_MODULE_COUNT_Explanation" xml:space="preserve">
+    <value>[SupportedModules] のモジュール数が有効な数値ではありません。リーダーは 0 を使うため、モジュールが読み込まれないことがあります。</value>
+  </data>
+  <data name="INVALID_MODULE_COUNT_Action" xml:space="preserve">
+    <value>モジュール数を整数で入力してください。</value>
+  </data>
+  <data name="INVALID_MODULE_VERSION_Title" xml:space="preserve">
+    <value>モジュールのバージョンを読み取れず、置き換えられます</value>
+  </data>
+  <data name="INVALID_MODULE_VERSION_Explanation" xml:space="preserve">
+    <value>モジュールの ProductVersion または ProductRevision が有効な数値ではありません。リーダーは既定値に置き換えます。</value>
+  </data>
+  <data name="INVALID_MODULE_VERSION_Action" xml:space="preserve">
+    <value>バージョンは、モジュールのドキュメントに基づいて整数で入力してください。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Title" xml:space="preserve">
+    <value>DynamicChannels の型を読み取れず、0 とみなします</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Explanation" xml:space="preserve">
+    <value>[DynamicChannels] の Type エントリが有効な数値ではありません。リーダーは代わりに 0 を使います。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Action" xml:space="preserve">
+    <value>型を数値で入力してください。値はデバイスのドキュメントから取得してください。</value>
+  </data>
+</root>

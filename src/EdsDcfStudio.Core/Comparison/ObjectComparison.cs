@@ -113,7 +113,7 @@ internal sealed class ObjectComparison
 
     // The limits of an element: its own, or those its array states for all elements when it is stored with
     // CompactSubObj. Written out, each element states them itself.
-    private static (string? Low, string? High) Limits(CanOpenObject owner, byte subIndex, CanOpenSubObject element)
+    internal static (string? Low, string? High) Limits(CanOpenObject owner, byte subIndex, CanOpenSubObject element)
     {
         bool shared = owner.CompactSubObj is > 0 && subIndex is not (0 or 0xFF);
         return (
