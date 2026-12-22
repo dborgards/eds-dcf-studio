@@ -410,7 +410,7 @@ flowchart TB
 
 | Aspect | Decision |
 | --- | --- |
-| Packaging, archives | One self-contained single-file executable per runtime identifier: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. About 50 MB compressed, with the user manual in `Manual`. On macOS it sits in an application bundle, `EdsDcf Studio.app`. |
+| Packaging, archives | One self-contained single-file executable per runtime identifier: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. Compiled ahead of time (ReadyToRun), so that starting and the first open do not wait for the compiler; that makes an archive about 70 MB instead of 50 MB. The user manual is in `Manual`. On macOS it sits in an application bundle, `EdsDcf Studio.app`. |
 | Packaging, Microsoft Store | An MSIX bundle for `win-x64` and `win-arm64`, built by the release workflow and submitted by hand; the Store signs it ([ADR 0013](../decisions/0013-store-package-version.md)). 1.0.0 is submitted; live once certified and published. |
 | Installation | Archives: none. Unpack and run; delete to remove. The Store installs, registers the four file types and adds the `edsdcf-studio` command. Settings live in the per-user configuration directory. |
 | Prerequisites | None beyond the operating system. The .NET runtime is inside the executable. |
@@ -619,7 +619,7 @@ mindmap
 | QS-5 | Correctness | A user changes one default value and saves. | A text diff shows exactly one changed line (plus maintained modification date and time). | M3 ✔ (tested on the corpus) |
 | QS-6 | Correctness | A file has a problem the validator knows. | The finding names the object, states the rule and its source, and suggests a remedy. | M2 ✔ for findings with a rule code; most findings of the model validation have none |
 | QS-7 | Portability | The same file is opened on Windows, Linux and macOS. | Identical content and layout apart from fonts and window chrome; the whole test suite passes on all three. | M0 ✔ (CI) |
-| QS-8 | Performance | A device description with 5 000 objects is opened. | Visible and scrollable in under 1 s on a five-year-old laptop; search results within 100 ms of a keystroke. | M7: opening measured at 0.7 to 1.2 s from the open to the first picture with a generated file (EDS 1.9 MB, 14 000 entries) on a cloud machine, not on such a laptop; a search keystroke takes about 65 to 100 ms ([ADR 0031](../decisions/0031-the-tree-creates-only-the-rows-in-sight.md)) |
+| QS-8 | Performance | A device description with 5 000 objects is opened. | Visible and scrollable in under 1 s on a five-year-old laptop; search results within 100 ms of a keystroke. | M7: compiled ahead of time, as the release packages are, it takes 0.7 to 0.9 s for an EDS and 0.4 to 0.6 s for an XDC from the open to the first picture, with a generated file (EDS 1.9 MB, 14 000 entries) on a cloud machine, not on such a laptop; a search keystroke takes about 65 to 100 ms ([ADR 0031](../decisions/0031-the-tree-creates-only-the-rows-in-sight.md)) |
 | QS-9 | Internationalization | A ninth language is added. | Only a new `Strings` and `RuleTexts` file and one line in `AppLanguages`; the tests then enforce its completeness. | M0 ✔ by design |
 | QS-10 | Maintainability | A change makes a view model use an Avalonia type. | The build fails on the pull request. | M0 ✔ |
 | QS-11 | Maintainability | A new UI text is added in English only. | The build fails on the pull request. | M0 ✔ |

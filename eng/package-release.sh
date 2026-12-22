@@ -34,6 +34,7 @@ dotnet publish "$root/src/EdsDcfStudio.App/EdsDcfStudio.App.csproj" \
   --self-contained true \
   -p:PublishSingleFile=true \
   -p:IncludeNativeLibrariesForSelfExtract=true \
+  -p:PublishReadyToRun=true \
   -p:DebugType=none \
   -p:Version="$version" \
   --output "$publish_dir"

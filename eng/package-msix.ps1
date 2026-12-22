@@ -60,6 +60,7 @@ Invoke-Native 'dotnet' @(
     '--runtime', $Rid,
     '--self-contained', 'true',
     '-p:PublishSingleFile=false',
+    '-p:PublishReadyToRun=true',
     '-p:DebugType=none',
     "-p:Version=$Version",
     '--output', $publishDirectory)
