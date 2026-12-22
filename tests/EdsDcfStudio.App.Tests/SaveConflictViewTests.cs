@@ -20,7 +20,7 @@ public sealed class SaveConflictViewTests : IDisposable
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
     [AvaloniaFact]
-    public async Task Ctrl_S_says_that_the_file_was_changed_outside_and_offers_another_name()
+    public async Task A_save_says_that_the_file_was_changed_outside_and_offers_another_name()
     {
         string path = Path.Join(_directory, "sample-device.eds");
         File.Copy(Path.Join(AppContext.BaseDirectory, "TestData", "sample-device.eds"), path);
@@ -42,7 +42,8 @@ public sealed class SaveConflictViewTests : IDisposable
         byte[] changed = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
         Dispatcher.UIThread.RunJobs();
 
-        window.KeyPressQwerty(PhysicalKey.S, OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control);
+        // Not by the shortcut: on macOS the native menu owns it, which the headless platform does not have.
+        viewModel.SaveCommand.Execute(null);
         for (int i = 0; i < 200 && window.OwnedWindows.Count == 0; i++)
         {
             await Task.Delay(10, TestContext.Current.CancellationToken);
