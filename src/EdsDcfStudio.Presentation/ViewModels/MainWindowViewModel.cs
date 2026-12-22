@@ -1202,6 +1202,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <returns><see langword="true"/> when the window may close; <see langword="false"/> as soon as the user keeps a document.</returns>
     public async Task<bool> ConfirmCloseWindowAsync()
     {
+        (DocumentViewModel? inFront, DcfFormViewModel? dcfForm, InsertObjectsViewModel? insertForm) = (ActiveDocument, DcfForm, InsertForm);
         foreach (DocumentViewModel document in Documents.ToArray())
         {
             // Typed text that is valid becomes a change; one that is invalid would be lost as well.
@@ -1219,6 +1220,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
             if (!await _confirmation.ConfirmCloseUnsavedAsync(document.Title))
             {
+                // The page that covered the document made way for the question only.
+                if (ReferenceEquals(ActiveDocument, inFront))
+                {
+                    (DcfForm, InsertForm) = (dcfForm, insertForm);
+                }
+
                 return false;
             }
         }
