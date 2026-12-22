@@ -22,9 +22,9 @@
             <TextBlock Classes="label" Text="{l:Tr Device_NodeId}" />
             <TextBlock Classes="label" Text="{l:Tr New_Required}" />
           </StackPanel>
-          <TextBox Name="NodeIdBox" Classes="mono" Text="{Binding NodeIdText}" AutomationProperties.Name="{l:Tr Device_NodeId}"
+          <TextBox Name="NodeIdBox" AutomationProperties.HelpText="{Binding NodeIdError}" Classes="mono" Text="{Binding NodeIdText}" AutomationProperties.Name="{l:Tr Device_NodeId}"
                    AutomationProperties.IsRequiredForForm="True" />
-          <TextBlock Name="NodeIdError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+          <TextBlock Name="NodeIdError" Classes="label error" TextWrapping="Wrap"
                      Text="{Binding NodeIdError}" IsVisible="{Binding HasNodeIdError}" />
           <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Dcf_NodeIdHint}" />
         </StackPanel>
@@ -43,8 +43,8 @@
         </StackPanel>
         <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Spacing="6">
           <TextBlock Classes="label" Text="{l:Tr Device_NodeName}" />
-          <TextBox Name="NodeNameBox" Text="{Binding NodeName}" AutomationProperties.Name="{l:Tr Device_NodeName}" />
-          <TextBlock Name="NodeNameError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+          <TextBox Name="NodeNameBox" AutomationProperties.HelpText="{Binding NodeNameError}" Text="{Binding NodeName}" AutomationProperties.Name="{l:Tr Device_NodeName}" />
+          <TextBlock Name="NodeNameError" Classes="label error" TextWrapping="Wrap"
                      Text="{Binding NodeNameError}" IsVisible="{Binding HasNodeNameError}" />
           <TextBlock Name="NodeNameHint" Classes="label" TextWrapping="Wrap" Text="{Binding NodeNameHint}" />
         </StackPanel>
@@ -56,15 +56,15 @@
         <Grid ColumnDefinitions="*,16,*">
           <StackPanel Spacing="6">
             <TextBlock Classes="label" Text="{l:Tr Dcf_NetworkName}" />
-            <TextBox Name="NetworkNameBox" Text="{Binding NetworkName}" AutomationProperties.Name="{l:Tr Dcf_NetworkName}" />
-            <TextBlock Name="NetworkNameError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+            <TextBox Name="NetworkNameBox" AutomationProperties.HelpText="{Binding NetworkNameError}" Text="{Binding NetworkName}" AutomationProperties.Name="{l:Tr Dcf_NetworkName}" />
+            <TextBlock Name="NetworkNameError" Classes="label error" TextWrapping="Wrap"
                        Text="{Binding NetworkNameError}" IsVisible="{Binding HasNetworkNameError}" />
             <TextBlock Name="NetworkNameHint" Classes="label" TextWrapping="Wrap" Text="{Binding NetworkNameHint}" />
           </StackPanel>
           <StackPanel Grid.Column="2" Spacing="6">
             <TextBlock Classes="label" Text="{l:Tr Dcf_NetNumber}" />
-            <TextBox Name="NetNumberBox" Classes="mono" Text="{Binding NetNumberText}" AutomationProperties.Name="{l:Tr Dcf_NetNumber}" />
-            <TextBlock Name="NetNumberError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+            <TextBox Name="NetNumberBox" AutomationProperties.HelpText="{Binding NetNumberError}" Classes="mono" Text="{Binding NetNumberText}" AutomationProperties.Name="{l:Tr Dcf_NetNumber}" />
+            <TextBlock Name="NetNumberError" Classes="label error" TextWrapping="Wrap"
                        Text="{Binding NetNumberError}" IsVisible="{Binding HasNetNumberError}" />
           </StackPanel>
         </Grid>

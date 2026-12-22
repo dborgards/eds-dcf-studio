@@ -13,7 +13,7 @@ namespace EdsDcfStudio.App.Controls;
 /// tree are equally high, so the place of each object follows from what is expanded above it, and
 /// the scroll bar is exact. <see cref="VirtualizingStackPanel"/> estimates instead, from the average
 /// of what it shows: one expanded object moves everything, and rows below it are not found
-/// (docs/decisions/0030-the-tree-creates-only-the-rows-in-sight.md).
+/// (docs/decisions/0031-the-tree-creates-only-the-rows-in-sight.md).
 /// </summary>
 public sealed class ObjectTreePanel : VirtualizingPanel
 {

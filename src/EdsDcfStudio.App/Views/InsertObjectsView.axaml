@@ -16,7 +16,7 @@
         <TextBlock Classes="label" Text="{l:Tr Insert_Source}" />
         <WrapPanel ItemSpacing="10" LineSpacing="8">
           <ComboBox Name="SourceBox" MinWidth="320" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"
-                    AutomationProperties.Name="{l:Tr Insert_Source}">
+                    AutomationProperties.Name="{l:Tr Insert_Source}" AutomationProperties.HelpText="{Binding FileError}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="vm:InsertSourceViewModel">
                 <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
@@ -30,7 +30,7 @@
             </StackPanel>
           </Button>
         </WrapPanel>
-        <TextBlock Name="FileProblem" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+        <TextBlock Name="FileProblem" Classes="label error" TextWrapping="Wrap"
                    Text="{Binding FileError}" IsVisible="{Binding HasFileError}" />
       </StackPanel>
     </StackPanel>
@@ -53,7 +53,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:InsertObjectViewModel">
-                <CheckBox Margin="8,0" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanInsert}" HorizontalContentAlignment="Stretch">
+                <CheckBox Margin="8,0" AutomationProperties.Name="{Binding AccessibleName}" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanInsert}" HorizontalContentAlignment="Stretch">
                   <Grid ColumnDefinitions="72,*,Auto" ColumnSpacing="10">
                     <TextBlock Classes="mono" Text="{Binding IndexText}" />
                     <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />

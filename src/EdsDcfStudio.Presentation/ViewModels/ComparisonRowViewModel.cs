@@ -70,6 +70,9 @@ public sealed partial class ComparisonRowViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<ComparedAttribute> Attributes { get; private set; }
 
+    /// <summary>What a screen reader says for the row.</summary>
+    public override string ToString() => SpokenText.Join([KindText, Address, Name, SubObjectsText, .. Attributes.Select(a => $"{a.Name}: {a.Left} → {a.Right}")]);
+
     internal void Relocalize(ILocalizer localizer)
     {
         KindText = localizer[Entry.Kind switch

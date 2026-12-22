@@ -2208,4 +2208,20 @@
   <data name="Profile_Alternatives" xml:space="preserve">
     <value>or {0}</value>
   </data>
+  <data name="Sort_Ascending" xml:space="preserve">
+    <value>sorted ascending</value>
+    <comment>Screen reader: a column header of the object table, after its title.</comment>
+  </data>
+  <data name="Sort_Descending" xml:space="preserve">
+    <value>sorted descending</value>
+    <comment>Screen reader: a column header of the object table, after its title.</comment>
+  </data>
+  <data name="Tabs_Header" xml:space="preserve">
+    <value>Open documents</value>
+    <comment>Screen reader: the name of the row of document tabs.</comment>
+  </data>
+  <data name="Splitter_Name" xml:space="preserve">
+    <value>Divider: the left and right arrow keys change the width</value>
+    <comment>Screen reader: the line between two panes that changes their width.</comment>
+  </data>
 </root>

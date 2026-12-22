@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
              xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:v="using:EdsDcfStudio.App.Views"
              xmlns:c="using:EdsDcfStudio.App.Controls"
              x:Class="EdsDcfStudio.App.Views.FieldView"
              x:DataType="vm:EditableFieldViewModel">
@@ -57,20 +58,28 @@
   <Panel>
     <Grid Name="ShowPanel" ColumnDefinitions="*,Auto" IsVisible="{Binding !IsEditing}" Background="Transparent">
       <WrapPanel Orientation="Horizontal" ItemSpacing="10" VerticalAlignment="Center">
-        <SelectableTextBlock Name="ValueText" Classes="value" Text="{Binding Text}" />
-        <SelectableTextBlock Name="OtherText" Classes="muted mono" Text="{Binding Other}"
+        <SelectableTextBlock Name="ValueText" Classes="value" AutomationProperties.HelpText="{Binding $parent[v:FieldView].Label}" Text="{Binding Text}"
+                             IsVisible="{Binding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <SelectableTextBlock Name="OtherText" Classes="muted mono" AutomationProperties.HelpText="{Binding $parent[v:FieldView].Label}" Text="{Binding Other}"
                              IsVisible="{Binding Other, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </WrapPanel>
       <Button Name="EditButton" Grid.Column="1" Classes="tool" Padding="4" VerticalAlignment="Top"
               Command="{Binding BeginEditCommand}" IsVisible="{Binding CanEdit}"
-              ToolTip.Tip="{l:Tr Edit_Begin}" AutomationProperties.Name="{l:Tr Edit_Begin}">
+              ToolTip.Tip="{l:Tr Edit_Begin}">
+        <AutomationProperties.Name>
+          <!-- Which value it is about: there is a pencil beside each of them. -->
+          <MultiBinding StringFormat="{}{0}: {1}">
+            <Binding Path="$parent[v:FieldView].Label" />
+            <Binding Path="$self.(ToolTip.Tip)" />
+          </MultiBinding>
+        </AutomationProperties.Name>
         <c:StrokeIcon Width="13" Height="13" Data="{StaticResource Icon.Edit}" />
       </Button>
     </Grid>
     <StackPanel Name="EditPanel" Spacing="4" IsVisible="{Binding IsEditing}">
       <TextBox Name="EditBox" Text="{Binding EditText}"
-               AutomationProperties.Name="{l:Tr Edit_Begin}" />
-      <TextBlock Name="ErrorLabel" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+               AutomationProperties.Name="{Binding $parent[v:FieldView].Label}" AutomationProperties.HelpText="{Binding ErrorText}" />
+      <TextBlock Name="ErrorLabel" Classes="label error" TextWrapping="Wrap"
                  Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
       <TextBlock Name="HintLabel" Classes="label" Text="{l:Tr Edit_Hint}" IsVisible="{Binding !HasError}" />
     </StackPanel>

@@ -252,7 +252,8 @@
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:PdoEntryViewModel">
                               <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                                <Button Classes="entry" Classes.selected="{Binding IsSelected}" Command="{Binding GoToCommand}">
+                                <Button Classes="entry" Classes.selected="{Binding IsSelected}" Command="{Binding GoToCommand}"
+                                        AutomationProperties.Name="{Binding AccessibleName}">
                                   <Button.ContextMenu>
                                     <ContextMenu x:DataType="vm:PdoEntryViewModel">
                                       <MenuItem Header="{l:Tr Pdo_MoveUp}" Command="{Binding MoveUpCommand}" />

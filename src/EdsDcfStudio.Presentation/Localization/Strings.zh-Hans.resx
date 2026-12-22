@@ -1846,4 +1846,16 @@
   <data name="Profile_Alternatives" xml:space="preserve">
     <value>或 {0}</value>
   </data>
+  <data name="Sort_Ascending" xml:space="preserve">
+    <value>升序</value>
+  </data>
+  <data name="Sort_Descending" xml:space="preserve">
+    <value>降序</value>
+  </data>
+  <data name="Tabs_Header" xml:space="preserve">
+    <value>打开的文档</value>
+  </data>
+  <data name="Splitter_Name" xml:space="preserve">
+    <value>分隔线：左右方向键调整宽度</value>
+  </data>
 </root>

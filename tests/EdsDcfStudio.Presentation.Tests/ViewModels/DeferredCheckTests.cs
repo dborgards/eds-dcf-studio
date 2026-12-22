@@ -3,7 +3,7 @@ using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
 
-/// <summary>An opened file is shown first and checked after that (ADR 0030).</summary>
+/// <summary>An opened file is shown first and checked after that (ADR 0031).</summary>
 public sealed class DeferredCheckTests
 {
     private const string File = "sample-device.eds";

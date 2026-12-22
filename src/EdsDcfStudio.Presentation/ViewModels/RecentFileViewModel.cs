@@ -26,4 +26,7 @@ public sealed class RecentFileViewModel
 
     /// <summary><c>EDS</c>, <c>DCF</c>, <c>XDD</c> or <c>XDC</c>.</summary>
     public string FormatName { get; }
+
+    /// <summary>What a screen reader says for the entry.</summary>
+    public string AccessibleName => SpokenText.Join(FileName, FormatName, Directory);
 }

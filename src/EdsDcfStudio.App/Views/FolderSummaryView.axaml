@@ -122,7 +122,7 @@
     <!-- ═══ Progress ═════════════════════════════════════════════════════════════════════ -->
     <Grid Grid.Row="2" Margin="24,14,24,0" ColumnDefinitions="*,Auto" ColumnSpacing="14" MinHeight="32">
       <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-        <ProgressBar Name="FolderProgress" Width="240" VerticalAlignment="Center" IsVisible="{Binding IsRunning}"
+        <ProgressBar Name="FolderProgress" AutomationProperties.Name="{l:Tr Folder_Title}" Width="240" VerticalAlignment="Center" IsVisible="{Binding IsRunning}"
                      Minimum="0" Maximum="{Binding ProgressMaximum}" Value="{Binding Done}" IsIndeterminate="{Binding IsIndeterminate}" />
         <TextBlock Name="ProgressLabel" Classes="label" Text="{Binding ProgressText}" />
       </StackPanel>
@@ -155,7 +155,7 @@
         </Grid>
       </Border>
       <Panel>
-        <ListBox Name="FolderRows" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+        <ListBox Name="FolderRows" AutomationProperties.Name="{l:Tr Folder_Title}" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                  DoubleTapped="OnRowDoubleTapped" KeyDown="OnRowKeyDown">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:FolderRowViewModel">

@@ -1,4 +1,4 @@
-# ADR 0030 — The tree creates only the rows in sight, and a file is shown before it is checked
+# ADR 0031 — The tree creates only the rows in sight, and a file is shown before it is checked
 
 | | |
 | --- | --- |
@@ -33,7 +33,7 @@ others, the arrow keys got stuck at the edge of the view, and a key took up to 0
 3. The editors of an entry are created when its details are asked for.
 4. An opened file is shown first. Its first validation starts on another thread once the view has
    drawn, and "Checking…" stands where the number of findings will be. Whatever validates the
-   document meanwhile (an edit, a changed setting, the report, the source pane, the profile pane) counts instead, and
+   document meanwhile (an edit, a changed setting, the report, the source or profile pane) counts instead, and
    the late result is dropped. All later validations stay as they were.
 
 ## Consequences

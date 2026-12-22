@@ -18,6 +18,7 @@
     <!-- Keeps the expansion state in the view model, so it survives virtualization. -->
     <Style Selector="TreeViewItem" x:DataType="vm:ObjectTreeNodeViewModel">
       <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+      <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
     </Style>
     <!-- The objects of an area: thousands in a large file. Only the rows in sight are created. -->
     <Style Selector="TreeView#ObjectTree > TreeViewItem">
@@ -169,13 +170,12 @@
       <LayoutTransformControl Name="ZoomStatus" DockPanel.Dock="Bottom">
         <Border Classes="bar" Background="{DynamicResource StudioSunkenBrush}" BorderThickness="0,1,0,0" Padding="14,5">
           <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="14">
-            <TextBlock Name="StatusText" Classes="label" TextTrimming="CharacterEllipsis" Text="{Binding StatusText}" />
+            <TextBlock Name="StatusText" AutomationProperties.LiveSetting="Polite" Classes="label" TextTrimming="CharacterEllipsis" Text="{Binding StatusText}" />
             <ProgressBar Grid.Column="1" Width="120" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
             <TextBlock Grid.Column="2" Name="VersionLabel" Classes="label mono" Text="{Binding About.Version}" />
             <!-- The size of the interface; a click shows it in its actual size again. -->
             <Button Grid.Column="3" Name="ZoomButton" Classes="zoom" Content="{Binding Settings.ZoomText}"
-                    Command="{Binding Settings.ResetZoomCommand}" ToolTip.Tip="{l:Tr Zoom_Tooltip}"
-                    AutomationProperties.Name="{l:Tr Zoom_Tooltip}" />
+                    Command="{Binding Settings.ResetZoomCommand}" ToolTip.Tip="{l:Tr Zoom_Tooltip}" />
           </Grid>
         </Border>
       </LayoutTransformControl>
@@ -251,7 +251,7 @@
               </StackPanel>
 
               <!-- Search -->
-              <TextBox Grid.Column="2" Name="SearchBox" Margin="12,0" MinWidth="120"
+              <TextBox Grid.Column="2" Name="SearchBox" AutomationProperties.Name="{l:Tr Search_Placeholder}" Margin="12,0" MinWidth="120"
                        VerticalAlignment="Center" CornerRadius="8"
                        Text="{Binding ActiveDocument.SearchText}" PlaceholderText="{l:Tr Search_Placeholder}"
                        IsVisible="{Binding ShowDocument}">
@@ -264,13 +264,13 @@
               <!-- Theme · language · about -->
               <StackPanel Grid.Column="4" Name="GlobalControls" Orientation="Horizontal" Spacing="2">
 
-                <Button Name="ThemeButton" Classes="tool" ToolTip.Tip="{l:Tr Settings_Theme}">
+                <Button Name="ThemeButton" Classes="tool" ToolTip.Tip="{l:Tr Settings_Theme}" AutomationProperties.Name="{l:Tr Settings_Theme}">
                   <c:StrokeIcon Data="{Binding Settings.SelectedTheme.Preference, Converter={x:Static conv:ThemeIconConverter.Instance}}" />
                   <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedRight">
                       <StackPanel Spacing="6">
                         <TextBlock Classes="heading" Margin="10,2,10,0" Text="{l:Tr Settings_Theme}" />
-                        <ListBox Name="ThemeList" Classes="menu"
+                        <ListBox Name="ThemeList" AutomationProperties.Name="{l:Tr Settings_Theme}" Classes="menu"
                                  ItemsSource="{Binding Settings.Themes}"
                                  SelectedItem="{Binding Settings.SelectedTheme}"
                                  SelectionChanged="OnMenuSelectionChanged">
@@ -288,13 +288,13 @@
                   </Button.Flyout>
                 </Button>
 
-                <Button Name="LanguageButton" Classes="tool" ToolTip.Tip="{l:Tr Settings_Language}">
+                <Button Name="LanguageButton" Classes="tool" ToolTip.Tip="{l:Tr Settings_Language}" AutomationProperties.Name="{l:Tr Settings_Language}">
                   <c:LanguageFlag Language="{Binding Settings.SelectedLanguage.Tag}" />
                   <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedRight">
                       <StackPanel Spacing="6">
                         <TextBlock Classes="heading" Margin="10,2,10,0" Text="{l:Tr Settings_Language}" />
-                        <ListBox Name="LanguageList" Classes="menu"
+                        <ListBox Name="LanguageList" AutomationProperties.Name="{l:Tr Settings_Language}" Classes="menu"
                                  ItemsSource="{Binding Settings.Languages}"
                                  SelectedItem="{Binding Settings.SelectedLanguage}"
                                  SelectionChanged="OnMenuSelectionChanged">
@@ -312,7 +312,7 @@
                   </Button.Flyout>
                 </Button>
 
-                <Button Name="AboutButton" Classes="tool" ToolTip.Tip="{l:Tr Action_About}">
+                <Button Name="AboutButton" Classes="tool" ToolTip.Tip="{l:Tr Action_About}" AutomationProperties.Name="{l:Tr Action_About}">
                   <c:StrokeIcon Data="{StaticResource Icon.Info}" />
                   <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedRight">
@@ -328,19 +328,21 @@
           <!-- One button for each view; the view in front has the accent colour. The folder button
                carries a mark while another view is in front: activity during a run, an error dot after one. -->
           <Border Grid.Row="1" Grid.RowSpan="2" Name="ActivityRail" Classes="bar" Padding="0,6,0,0" BorderThickness="0,0,1,0"
-                  AutomationProperties.Name="{l:Tr Rail_Documents}">
+                  AutomationProperties.LandmarkType="Navigation">
             <StackPanel Spacing="2" VerticalAlignment="Top">
-              <Button Name="RailDocumentsButton" Classes="rail" Classes.active="{Binding IsShowingDocuments}"
+              <RadioButton Name="RailDocumentsButton" Classes="rail" GroupName="Rail" Theme="{StaticResource {x:Type Button}}"
+                      IsChecked="{Binding IsShowingDocuments, Mode=OneWay}" Classes.active="{Binding IsShowingDocuments}"
                       Command="{Binding SwitchViewCommand}" CommandParameter="{x:Static vm:ShellView.Documents}"
                       ToolTip.Tip="{Binding DocumentsRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Documents}">
                 <c:StrokeIcon Data="{StaticResource Icon.Documents}" />
-              </Button>
+              </RadioButton>
               <Panel>
-                <Button Name="RailFolderButton" Classes="rail" Classes.active="{Binding IsShowingFolder}"
+                <RadioButton Name="RailFolderButton" Classes="rail" GroupName="Rail" Theme="{StaticResource {x:Type Button}}"
+                      IsChecked="{Binding IsShowingFolder, Mode=OneWay}" Classes.active="{Binding IsShowingFolder}"
                         Command="{Binding SwitchViewCommand}" CommandParameter="{x:Static vm:ShellView.Folder}"
                         ToolTip.Tip="{Binding FolderRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Folder}">
                   <c:StrokeIcon Data="{StaticResource Icon.Folder}" />
-                </Button>
+                </RadioButton>
                 <ProgressBar Name="RailFolderActivity" Width="22" Height="3" Margin="0,0,0,7" VerticalAlignment="Bottom"
                              HorizontalAlignment="Center" IsIndeterminate="True" IsHitTestVisible="False"
                              IsVisible="{Binding ShowFolderActivityMark}" />
@@ -348,18 +350,19 @@
                          Fill="{DynamicResource StudioErrorBrush}" IsHitTestVisible="False"
                          IsVisible="{Binding ShowFolderErrorMark}" />
               </Panel>
-              <Button Name="RailCompareButton" Classes="rail" Classes.active="{Binding IsShowingCompare}"
+              <RadioButton Name="RailCompareButton" Classes="rail" GroupName="Rail" Theme="{StaticResource {x:Type Button}}"
+                      IsChecked="{Binding IsShowingCompare, Mode=OneWay}" Classes.active="{Binding IsShowingCompare}"
                       Command="{Binding SwitchViewCommand}" CommandParameter="{x:Static vm:ShellView.Compare}"
                       ToolTip.Tip="{Binding CompareRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Compare}">
                 <c:StrokeIcon Data="{StaticResource Icon.Compare}" />
-              </Button>
+              </RadioButton>
             </StackPanel>
           </Border>
 
           <!-- ═══ Document tabs ═════════════════════════════════════════════════════════════════ -->
           <Border Grid.Row="1" Grid.Column="1" Classes="bar" Padding="8,0" BorderThickness="0,0,0,1"
                   Background="{DynamicResource StudioSunkenBrush}" IsVisible="{Binding ShowTabs}">
-            <ListBox Name="DocumentTabs" Classes="tabs"
+            <ListBox Name="DocumentTabs" AutomationProperties.Name="{l:Tr Tabs_Header}" Classes="tabs"
                      ItemsSource="{Binding Documents}"
                      SelectedItem="{Binding SelectedTab}">
               <ListBox.ItemsPanel>
@@ -430,7 +433,7 @@
                   <ItemsControl Name="RecentList" ItemsSource="{Binding RecentFiles}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:RecentFileViewModel">
-                        <Button Classes="recent"
+                        <Button Classes="recent" AutomationProperties.Name="{Binding AccessibleName}"
                                 Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}"
                                 CommandParameter="{Binding}">
                           <Grid ColumnDefinitions="52,Auto,*" ColumnSpacing="10">
@@ -534,7 +537,7 @@
                     <!-- The file's text beside the structured view. -->
                     <ToggleButton Grid.Column="2" Name="SourceButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
                                   IsChecked="{Binding ShowSource}" ToolTip.Tip="{l:Tr Source_Tooltip}"
-                                  AutomationProperties.Name="{l:Tr Source_Tooltip}">
+                                  AutomationProperties.Name="{l:Tr View_Source}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Source}" />
                         <TextBlock Classes="viewcaption" Text="{l:Tr View_Source}" />
@@ -543,7 +546,7 @@
                     <!-- What the PDOs carry, in the same place. -->
                     <ToggleButton Grid.Column="3" Name="PdosButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
                                   IsChecked="{Binding ShowPdos}" ToolTip.Tip="{l:Tr Pdo_Tooltip}"
-                                  AutomationProperties.Name="{l:Tr Pdo_Tooltip}">
+                                  AutomationProperties.Name="{l:Tr View_Pdos}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Pdo}" />
                         <TextBlock Classes="viewcaption" Text="{l:Tr View_Pdos}" />
@@ -552,7 +555,7 @@
                     <!-- What the device profile asks for, in the same place. -->
                     <ToggleButton Grid.Column="4" Name="ProfileButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
                                   IsChecked="{Binding ShowProfile}" ToolTip.Tip="{l:Tr Profile_Tooltip}"
-                                  AutomationProperties.Name="{l:Tr Profile_Tooltip}">
+                                  AutomationProperties.Name="{l:Tr View_Profile}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Profile}" />
                         <TextBlock Classes="viewcaption" Text="{l:Tr View_Profile}" />
@@ -696,7 +699,7 @@
                       <TextBlock Name="TableEmpty" DockPanel.Dock="Top" Classes="muted" Margin="18,16" TextWrapping="Wrap"
                                  IsVisible="{Binding IsTreeEmpty}" Text="{l:Tr Tree_Empty}" />
                       <!-- The rows and the selection are set by RowSelectionSync: several can be selected. -->
-                      <ListBox Name="ObjectRows" Classes="rows" SelectionMode="Multiple"
+                      <ListBox Name="ObjectRows" AutomationProperties.Name="{l:Tr Tree_Header}" Classes="rows" SelectionMode="Multiple"
                                ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <ListBox.ItemTemplate>
                           <DataTemplate x:DataType="vm:ObjectEntryViewModel">
@@ -742,7 +745,7 @@
                         </ListBox.ItemTemplate>
                       </ListBox>
                     </DockPanel>
-                    <c:ObjectTreeView Name="ObjectTree" IsVisible="{Binding IsTreeView}"
+                    <c:ObjectTreeView Name="ObjectTree" AutomationProperties.Name="{l:Tr Tree_Header}" IsVisible="{Binding IsTreeView}"
                                       ItemsSource="{Binding Areas}"
                                       SelectedItem="{Binding SelectedNode}">
                       <TreeView.DataTemplates>
@@ -751,7 +754,7 @@
                             <Border Classes="area" Tag="{Binding AreaName}" />
                             <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
                             <TextBlock Classes="label mono" Text="{Binding Children.Count}" />
-                            <views:FindingMark VerticalAlignment="Center" Opacity="0.75" />
+                            <views:FindingMark VerticalAlignment="Center" />
                           </StackPanel>
                         </TreeDataTemplate>
                         <TreeDataTemplate DataType="vm:ObjectEntryViewModel" ItemsSource="{Binding Children}">
@@ -786,7 +789,7 @@
                 </DockPanel>
               </Border>
 
-              <GridSplitter Grid.Column="1" Grid.RowSpan="2" Name="TreeSplitter" Width="4" Background="Transparent" ResizeDirection="Columns"
+              <GridSplitter AutomationProperties.Name="{l:Tr Splitter_Name}" Grid.Column="1" Grid.RowSpan="2" Name="TreeSplitter" Width="4" Background="Transparent" ResizeDirection="Columns"
                             IsVisible="{Binding IsTreeView}" />
 
               <!-- Device summary -->
@@ -831,8 +834,8 @@
                     <StackPanel Spacing="14">
                       <Grid Classes="devicehead" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16">
                         <StackPanel Classes="names" Spacing="2">
-                          <views:FieldView Name="ProductNameField" Classes="title" DataContext="{Binding ProductNameField}" />
-                          <views:FieldView Name="VendorNameField" Classes="subtitle text" DataContext="{Binding VendorNameField}" />
+                          <views:FieldView Name="ProductNameField" Label="{l:Tr New_ProductName}" Classes="title" DataContext="{Binding ProductNameField}" />
+                          <views:FieldView Name="VendorNameField" Label="{l:Tr New_VendorName}" Classes="subtitle text" DataContext="{Binding VendorNameField}" />
                         </StackPanel>
                         <StackPanel Classes="chips" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top"
                                     HorizontalAlignment="Left">
@@ -849,28 +852,28 @@
                         <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <TextBlock Classes="label" Text="{l:Tr Device_Revision}" />
-                          <views:FieldView Name="RevisionNumberField" DataContext="{Binding RevisionNumberField}" />
+                          <views:FieldView Name="RevisionNumberField" Label="{l:Tr Device_Revision}" DataContext="{Binding RevisionNumberField}" />
                         </Grid>
                         <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <TextBlock Classes="label" Text="{l:Tr Device_OrderCode}" />
-                          <views:FieldView Name="OrderCodeField" Classes="text" DataContext="{Binding OrderCodeField}" />
+                          <views:FieldView Name="OrderCodeField" Label="{l:Tr Device_OrderCode}" Classes="text" DataContext="{Binding OrderCodeField}" />
                         </Grid>
                         <!-- Only DCF and XDC files describe a configured node. -->
                         <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <TextBlock Classes="label" Text="{l:Tr Device_NodeId}" />
-                          <views:FieldView Name="NodeIdField" DataContext="{Binding NodeIdField}" />
+                          <views:FieldView Name="NodeIdField" Label="{l:Tr Device_NodeId}" DataContext="{Binding NodeIdField}" />
                         </Grid>
                         <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <TextBlock Classes="label" Text="{l:Tr Device_BitRate}" />
-                          <views:ChoiceFieldView Name="BitRateField" DataContext="{Binding BitRateField}" />
+                          <views:ChoiceFieldView Name="BitRateField" Label="{l:Tr Device_BitRate}" DataContext="{Binding BitRateField}" />
                         </Grid>
                         <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding NodeNameField.IsVisible}">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <TextBlock Classes="label" Text="{l:Tr Device_NodeName}" />
-                          <views:FieldView Name="NodeNameField" Classes="text" DataContext="{Binding NodeNameField}" />
+                          <views:FieldView Name="NodeNameField" Label="{l:Tr Device_NodeName}" Classes="text" DataContext="{Binding NodeNameField}" />
                         </Grid>
                       </StackPanel>
 
@@ -913,12 +916,14 @@
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                     <TextBlock Classes="label" Classes.mono="{Binding IsKeyword}" Text="{Binding Label}" ToolTip.Tip="{Binding Label}" />
                                     <SelectableTextBlock Classes="value" Classes.mono="{Binding IsProtocolValue}"
-                                                         TextWrapping="Wrap" Text="{Binding Value}" IsVisible="{Binding ShowText}" />
+                                                         TextWrapping="Wrap" Text="{Binding Value}" IsVisible="{Binding ShowText}"
+                                                         AutomationProperties.HelpText="{Binding Label}" />
                                     <!-- The editor exists only for a row that has one. -->
                                     <ContentControl Content="{Binding Field}" IsVisible="{Binding HasField}">
                                       <ContentControl.ContentTemplate>
                                         <DataTemplate x:DataType="vm:SectionFieldViewModel">
-                                          <views:FieldView Classes.text="{Binding IsFreeText}" />
+                                          <views:FieldView Classes.text="{Binding IsFreeText}"
+                                                           Label="{Binding $parent[ContentControl].((vm:FileRowViewModel)DataContext).Label}" />
                                         </DataTemplate>
                                       </ContentControl.ContentTemplate>
                                     </ContentControl>
@@ -1099,7 +1104,7 @@
                     <TextBlock DockPanel.Dock="Top" Name="ProblemNoMatch" Classes="muted" Margin="18,0,16,8" TextWrapping="Wrap"
                                Text="{l:Tr Problems_NoMatch}" IsVisible="{Binding NoProblemMatches}" />
                     <!-- One light row for each finding or group header; only the rows in sight exist. -->
-                    <ListBox Name="IssueList" ItemsSource="{Binding Problems}" SelectedItem="{Binding PanelSelectedIssue}" Background="Transparent"
+                    <ListBox Name="IssueList" AutomationProperties.Name="{l:Tr Issues_Header}" ItemsSource="{Binding Problems}" SelectedItem="{Binding PanelSelectedIssue}" Background="Transparent"
                              Tapped="OnIssueTapped"
                              IsVisible="{Binding HasProblemRows}">
                       <ListBox.DataTemplates>
@@ -1154,7 +1159,7 @@
               </Border>
 
               <!-- Source: the text of the file, read-only, with the section of the selected object marked -->
-              <GridSplitter Grid.Column="3" Grid.RowSpan="2" Width="4" Background="Transparent" ResizeDirection="Columns"
+              <GridSplitter AutomationProperties.Name="{l:Tr Splitter_Name}" Grid.Column="3" Grid.RowSpan="2" Width="4" Background="Transparent" ResizeDirection="Columns"
                             IsVisible="{Binding PaneBesideTable}" />
               <!-- The PDOs, in the same place. -->
               <Border Name="PdoPane" Classes="panel source" Classes.centre="{Binding PdosReplaceOverview}"
@@ -1220,7 +1225,8 @@
               <!-- Not a GridSplitter: that one resizes both of its neighbours, and the one on the left is
                    the source column, which has no width while the source is hidden. -->
               <Border Grid.Column="5" Grid.RowSpan="2" Name="InspectorSplitter" Width="4" Background="Transparent"
-                      Cursor="SizeWestEast" Focusable="True"
+                      Cursor="SizeWestEast" Focusable="True" AutomationProperties.Name="{l:Tr Splitter_Name}"
+                      AutomationProperties.ControlTypeOverride="Thumb" AutomationProperties.AccessibilityView="Control"
                       PointerPressed="OnInspectorSplitterPressed" PointerMoved="OnInspectorSplitterMoved"
                       PointerReleased="OnInspectorSplitterReleased" KeyDown="OnInspectorSplitterKeyDown" />
 
@@ -1401,7 +1407,8 @@
                                                    Text="{Binding SubIndexSuffix}"
                                                    IsVisible="{Binding IsSubObject}" />
                             </StackPanel>
-                            <Button Name="CopyMenuButton" Grid.Column="1" Classes="tool" Padding="6" ToolTip.Tip="{l:Tr Copy_Tooltip}">
+                            <Button Name="CopyMenuButton" Grid.Column="1" Classes="tool" Padding="6" ToolTip.Tip="{l:Tr Copy_Tooltip}"
+                                    AutomationProperties.Name="{l:Tr Copy_Tooltip}">
                               <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Copy}" />
                               <Button.Flyout>
                                 <MenuFlyout>
@@ -1413,12 +1420,12 @@
                               </Button.Flyout>
                             </Button>
                           </Grid>
-                          <views:FieldView Name="NameField" Classes="name" ToolTip.Tip="{l:Tr Detail_Name}" DataContext="{Binding NameField}" />
+                          <views:FieldView Name="NameField" Label="{l:Tr Detail_Name}" Classes="name" ToolTip.Tip="{l:Tr Detail_Name}" DataContext="{Binding NameField}" />
                           <!-- What the object is called in this configuration (DCF). The key is a protocol term. -->
                           <Grid ColumnDefinitions="130,*" IsVisible="{Binding DenotationField.IsVisible}">
                             <TextBlock Classes="label mono" VerticalAlignment="Top" Margin="0,4,0,0" Background="Transparent"
                                        Text="{Binding DenotationField.Keyword}" ToolTip.Tip="{l:Tr Detail_DenotationTip}" />
-                            <views:FieldView Name="DenotationField" Classes="text" Grid.Column="1" DataContext="{Binding DenotationField}" />
+                            <views:FieldView Name="DenotationField" Label="{Binding Keyword}" Classes="text" Grid.Column="1" DataContext="{Binding DenotationField}" />
                           </Grid>
                           <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
                             <Border Name="ObjectTypeChip" Classes="chip" ToolTip.Tip="{l:Tr Detail_ObjectType}" IsVisible="{Binding ShowObjectTypeChip}">
@@ -1438,11 +1445,11 @@
                           <StackPanel Name="TypeEditors" Spacing="8" IsVisible="{Binding ShowTypeEditors}">
                             <Grid ColumnDefinitions="130,*" IsVisible="{Binding ObjectTypeField.CanEdit}">
                               <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Detail_ObjectType}" />
-                              <views:ChoiceFieldView Name="ObjectTypeField" Grid.Column="1" DataContext="{Binding ObjectTypeField}" />
+                              <views:ChoiceFieldView Name="ObjectTypeField" Label="{l:Tr Detail_ObjectType}" Grid.Column="1" DataContext="{Binding ObjectTypeField}" />
                             </Grid>
                             <Grid ColumnDefinitions="130,*" IsVisible="{Binding DataTypeField.CanEdit}">
                               <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Detail_DataType}" />
-                              <views:ChoiceFieldView Name="DataTypeField" Grid.Column="1" DataContext="{Binding DataTypeField}" />
+                              <views:ChoiceFieldView Name="DataTypeField" Label="{l:Tr Detail_DataType}" Grid.Column="1" DataContext="{Binding DataTypeField}" />
                             </Grid>
                           </StackPanel>
                           <!-- Where the document can be edited the two flags are controls instead of chips. -->
@@ -1492,22 +1499,22 @@
                           <!-- An entry of a PDO mapping parameter says below its value which object that maps. -->
                           <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto" IsVisible="{Binding DefaultValueField.IsVisible}">
                             <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_DefaultValue}" />
-                            <views:FieldView Name="DefaultValueField" Grid.Column="1" DataContext="{Binding DefaultValueField}" />
+                            <views:FieldView Name="DefaultValueField" Label="{l:Tr Detail_DefaultValue}" Grid.Column="1" DataContext="{Binding DefaultValueField}" />
                             <TextBlock Name="DefaultMapping" Grid.Row="1" Grid.Column="1" Classes="label" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"
                                        Text="{Binding DefaultMappingText}" IsVisible="{Binding HasDefaultMapping}" />
                           </Grid>
                           <Grid ColumnDefinitions="130,*" IsVisible="{Binding LowLimitField.IsVisible}">
                             <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_LowLimit}" />
-                            <views:FieldView Name="LowLimitField" Grid.Column="1" DataContext="{Binding LowLimitField}" />
+                            <views:FieldView Name="LowLimitField" Label="{l:Tr Detail_LowLimit}" Grid.Column="1" DataContext="{Binding LowLimitField}" />
                           </Grid>
                           <Grid ColumnDefinitions="130,*" IsVisible="{Binding HighLimitField.IsVisible}">
                             <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_HighLimit}" />
-                            <views:FieldView Name="HighLimitField" Grid.Column="1" DataContext="{Binding HighLimitField}" />
+                            <views:FieldView Name="HighLimitField" Label="{l:Tr Detail_HighLimit}" Grid.Column="1" DataContext="{Binding HighLimitField}" />
                           </Grid>
                           <!-- ParameterValue exists in configurations only, and not for every object. -->
                           <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto" IsVisible="{Binding ValueField.IsVisible}">
                             <TextBlock Classes="label" VerticalAlignment="Top" Margin="0,4,0,0" Text="{l:Tr Detail_Value}" />
-                            <views:FieldView Name="ValueField" Grid.Column="1" DataContext="{Binding ValueField}" />
+                            <views:FieldView Name="ValueField" Label="{l:Tr Detail_Value}" Grid.Column="1" DataContext="{Binding ValueField}" />
                             <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2" Margin="0,2,0,0">
                               <!-- What LowLimit and HighLimit leave to the value; the row "value range" above is the data type's. -->
                               <!-- A value outside the limits is taken: the line turns into a warning. -->
@@ -1527,11 +1534,11 @@
                           <!-- DOMAIN objects of a DCF name the files their content is transferred from and to. -->
                           <Grid ColumnDefinitions="130,*" IsVisible="{Binding UploadFileField.IsVisible}">
                             <TextBlock Classes="label mono" VerticalAlignment="Top" Margin="0,4,0,0" Text="{Binding UploadFileField.Keyword}" />
-                            <views:FieldView Name="UploadFileField" Classes="text" Grid.Column="1" DataContext="{Binding UploadFileField}" />
+                            <views:FieldView Name="UploadFileField" Label="{Binding Keyword}" Classes="text" Grid.Column="1" DataContext="{Binding UploadFileField}" />
                           </Grid>
                           <Grid ColumnDefinitions="130,*" IsVisible="{Binding DownloadFileField.IsVisible}">
                             <TextBlock Classes="label mono" VerticalAlignment="Top" Margin="0,4,0,0" Text="{Binding DownloadFileField.Keyword}" />
-                            <views:FieldView Name="DownloadFileField" Classes="text" Grid.Column="1" DataContext="{Binding DownloadFileField}" />
+                            <views:FieldView Name="DownloadFileField" Label="{Binding Keyword}" Classes="text" Grid.Column="1" DataContext="{Binding DownloadFileField}" />
                           </Grid>
                         </StackPanel>
                       </StackPanel>
@@ -1544,7 +1551,7 @@
                       <ItemsControl Name="EntryFindingList" ItemsSource="{Binding SelectedEntryIssues}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:ValidationIssueViewModel">
-                            <Button Classes="recent" Padding="6,6"
+                            <Button Classes="recent" Padding="6,6" AutomationProperties.Name="{Binding AccessibleName}"
                                     Command="{Binding $parent[ItemsControl].((vm:DocumentViewModel)DataContext).ChooseIssueCommand}"
                                     CommandParameter="{Binding}">
                               <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="3">
@@ -1582,7 +1589,8 @@
 
     <!-- ═══ Command palette ═══════════════════════════════════════════════════════════════ -->
     <LayoutTransformControl Name="PaletteZoom" IsVisible="{Binding Palette.IsOpen}">
-      <Grid Name="PaletteOverlay" IsVisible="{Binding Palette.IsOpen}">
+      <!-- The Tab key stays in the palette while it is open. -->
+      <Grid Name="PaletteOverlay" IsVisible="{Binding Palette.IsOpen}" KeyboardNavigation.TabNavigation="Cycle">
         <Border Name="PaletteBackdrop" Background="{DynamicResource StudioBackdropBrush}"
                 PointerPressed="OnPaletteBackdropPressed" />
         <Border Name="PaletteCard" Classes="palette" Width="600" MaxHeight="440" Margin="0,72,0,16"
@@ -1599,9 +1607,13 @@
               </TextBox.InnerLeftContent>
             </TextBox>
             <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource StudioLineBrush}" />
+            <!-- Never seen: the focus stays in the input, so the highlighted result is announced from here. -->
+            <TextBlock DockPanel.Dock="Top" Name="PaletteAnnouncement" Height="0" Opacity="0" IsHitTestVisible="False"
+                       AutomationProperties.LiveSetting="Assertive" Text="{Binding Announcement}" />
             <TextBlock DockPanel.Dock="Top" Name="PaletteEmpty" Classes="muted" Margin="18,14"
                        IsVisible="{Binding IsEmptyResult}" Text="{l:Tr Palette_NoResults}" />
-            <ListBox Name="PaletteList" Classes="results" Focusable="False" ItemsSource="{Binding Results}"
+            <ListBox Name="PaletteList" Classes="results" Focusable="False" KeyboardNavigation.TabNavigation="None"
+                     AutomationProperties.Name="{l:Tr Palette_Title}" ItemsSource="{Binding Results}"
                      SelectedItem="{Binding SelectedItem}" Tapped="OnPaletteResultTapped">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:PaletteItemViewModel">

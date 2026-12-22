@@ -10,6 +10,7 @@
 
   <!-- Typography ___________________________________________________________________________ -->
   <Style Selector="TextBlock.display">
+    <Setter Property="AutomationProperties.HeadingLevel" Value="1" />
     <Setter Property="FontSize" Value="30" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="LetterSpacing" Value="-0.4" />
@@ -21,6 +22,7 @@
     <Setter Property="Foreground" Value="{DynamicResource StudioTextBrush}" />
   </Style>
   <Style Selector="TextBlock.heading">
+    <Setter Property="AutomationProperties.HeadingLevel" Value="2" />
     <Setter Property="FontSize" Value="11" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="LetterSpacing" Value="0.8" />
@@ -34,6 +36,11 @@
   </Style>
   <Style Selector="TextBlock.label.warning">
     <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
+  </Style>
+  <!-- Why something was refused. It is read out as soon as it appears. -->
+  <Style Selector="TextBlock.label.error">
+    <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+    <Setter Property="AutomationProperties.LiveSetting" Value="Assertive" />
   </Style>
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
@@ -67,6 +74,29 @@
     <Setter Property="Foreground" Value="{DynamicResource StudioTextBrush}" />
   </Style>
 
+  <!-- Selection and focus __________________________________________________________________ -->
+  <!-- A selected row has the soft accent (the theme's list brushes in App.axaml) and a bar in the accent at its left:
+       the soft colour alone is too close to the panel to be told apart. The bar takes no room. -->
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="{DynamicResource StudioSelectionMark}" />
+  </Style>
+  <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="BoxShadow" Value="{DynamicResource StudioSelectionMark}" />
+  </Style>
+  <!-- These show the selection in their own way. -->
+  <Style Selector="ListBox.tabs ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.cards ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.source ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+  <!-- A click puts the focus on the tree's item, as the arrow keys do, and not on the border inside it, which has
+       no name. (:not(:disabled) is always true; a style without a condition loses against the template.) -->
+  <Style Selector="TreeViewItem:not(:disabled) /template/ Border#PART_LayoutRoot">
+    <Setter Property="Focusable" Value="False" />
+  </Style>
+  <!-- The item itself says whether it is open and opens on request: its arrow would be a second, nameless button. -->
+  <Style Selector="TreeViewItem /template/ ToggleButton#PART_ExpandCollapseChevron">
+    <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+  </Style>
+
   <!-- Surfaces _____________________________________________________________________________ -->
   <Style Selector="Border.bar">
     <Setter Property="Background" Value="{DynamicResource StudioBarBrush}" />
@@ -88,6 +118,7 @@
   <!-- The brand mark (Brand.Mark in Icons.axaml): in the command bar and, large, on the welcome
        page and in About. -->
   <Style Selector="Image.mark">
+    <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
     <Setter Property="Width" Value="28" />
     <Setter Property="Height" Value="28" />
   </Style>
@@ -232,7 +263,7 @@
   </Style>
 
   <!-- The activity rail: icon buttons at the window's left edge; the view in front has the accent colour and a bar at the edge. -->
-  <Style Selector="Button.rail">
+  <Style Selector="RadioButton.rail">
     <Setter Property="Width" Value="48" />
     <Setter Property="Height" Value="44" />
     <Setter Property="Padding" Value="0" />
@@ -244,18 +275,18 @@
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
-  <Style Selector="Button.rail:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="RadioButton.rail:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource StudioSunkenBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource StudioTextBrush}" />
   </Style>
-  <Style Selector="Button.rail:pressed /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="RadioButton.rail:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource StudioSunkenBrush}" />
   </Style>
-  <Style Selector="Button.rail.active /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="RadioButton.rail.active /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderBrush" Value="{DynamicResource StudioAccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource StudioAccentBrush}" />
   </Style>
-  <Style Selector="Button.rail:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="RadioButton.rail:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource StudioSunkenBrush}" />
   </Style>
 
