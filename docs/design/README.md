@@ -241,8 +241,10 @@ on an object the file lacks shows only in the problems panel.
 dictionary. One row per object and sub-object, with the attributes as columns; it takes the place
 of the tree and the device summary, the inspector stays. A column header sorts by that column and
 turns the order round on the second click; an arrow marks the sorted column. The columns have
-minimum widths; where the pane is narrower than their sum, the table scrolls sideways, header and
-rows together. Tree and table show
+minimum widths, and each is at least as wide as the longest word of its header in the language shown;
+a header of several words wraps into two lines. At the opening size the table fits without scrolling
+in every language; where the pane is narrower than the sum, it scrolls sideways, header and rows
+together. Tree and table show
 the same entries and share the selection, so switching never loses the place. The mark of an entry
 with findings sits at the end of the name cell; the table has no column for it and does not sort by it.
 
@@ -442,7 +444,7 @@ grouping — none, severity, rule or object. While a filter is active the summar
 findings are shown of how many there are. One list holds the findings of the model validation and
 those of the raw-text validator (EDS and DCF); where both report the same rule at the same object,
 the one with the line is kept. The raw-text validator also checks the device profile the file declares
-(CiA 401, CiA 408) and lists what the reader tolerated in the file's text (a node-ID it replaced, a
+(where EdsDcfNet has rules for it) and lists what the reader tolerated in the file's text (a node-ID it replaced, a
 duplicate key it ignored); both are options, on by default, offered in a flyout behind the options
 button at the right of the panel's header and in the command palette, and stored with the settings.
 The header names the profile the file declares in a small chip ("CiA 401") while profile checking is
@@ -590,7 +592,7 @@ from 50 % to 200 % in steps of 10; the choice is remembered. It changes the layo
 behaves like a smaller window. Where less than 800 × 470 units are left above the status line, that
 part scrolls; the status line and the command palette stay in sight. The window's frame and minimum
 size and the macOS menu are not scaled
-([ADR 0024](../decisions/0024-zoom-of-the-whole-interface.md)).
+([ADR 0025](../decisions/0025-zoom-of-the-whole-interface.md)).
 
 ## Keyboard
 

@@ -299,6 +299,9 @@
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <!-- A header of two lines: the others stand on the same base line, next to the rows. -->
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Bottom" />
   </Style>
   <Style Selector="ListBox.rows">
     <Setter Property="Background" Value="Transparent" />

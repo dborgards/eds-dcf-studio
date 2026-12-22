@@ -107,7 +107,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial ThemeOptionViewModel SelectedTheme { get; set; }
 
-    /// <summary>Whether the device profile a file declares (CiA 401, 408) is checked. On by default.</summary>
+    /// <summary>Whether the device profile a file declares is checked, where there are rules for it. On by default.</summary>
     [ObservableProperty]
     public partial bool CheckDeviceProfile { get; set; }
 
