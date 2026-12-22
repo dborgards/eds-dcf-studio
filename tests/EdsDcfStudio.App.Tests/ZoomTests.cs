@@ -194,7 +194,7 @@ public sealed class ZoomTests : IDisposable
         ComboBox access = Named<ComboBox>(window, "AccessChoice");
         access.IsDropDownOpen = true;
         Settle();
-        PopupScale((Control)access.ContainerFromIndex(0)!).Should().BeApproximately(1.5, 0.001);
+        PopupScale(access.ContainerFromIndex(0)!).Should().BeApproximately(1.5, 0.001);
         access.IsDropDownOpen = false;
 
         Button theme = Named<Button>(window, "ThemeButton");
