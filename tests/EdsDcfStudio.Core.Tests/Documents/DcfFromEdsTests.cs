@@ -77,6 +77,69 @@ public sealed class DcfFromEdsTests : IDisposable
     }
 
     [Fact]
+    public void Configured_values_that_were_filled_in_follow_the_node_id_in_their_notation()
+    {
+        DeviceConfigurationFile dcf = _service.CreateConfiguration(Expressions(), Node()).Configuration!;
+
+        IReadOnlyList<FollowedValue> followed = DcfFromEds.FollowNodeId(dcf, 5, 9);
+
+        followed.Should().BeEquivalentTo(new FollowedValue[]
+        {
+            new(0x2001, null, "0x605", "0x609"),
+            new(0x2002, null, "15", "19"),
+            new(0x2005, 1, "0x15", "0x19"),
+            new(0x2005, 2, "0x15", "0x19"),
+        });
+        dcf.ObjectDictionary.Objects[0x2001].ParameterValue.Should().Be("0x605", "the configuration is not changed");
+    }
+
+    [Theory]
+    [InlineData("1541", "1545")]
+    [InlineData("0x00000605", "0x00000609")]
+    [InlineData("0X605", "0X609")]
+    [InlineData("03005", "03011")]
+    public void A_value_follows_in_the_notation_the_user_left_it_in(string configured, string expected)
+    {
+        DeviceConfigurationFile dcf = _service.CreateConfiguration(Expressions(), Node()).Configuration!;
+        dcf.ObjectDictionary.Objects[0x2001].ParameterValue = configured;
+
+        DcfFromEds.FollowNodeId(dcf, 5, 9).Single(f => f.Index == 0x2001).Value.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("0x606")]
+    [InlineData("$NODEID+0x600")]
+    [InlineData("")]
+    [InlineData("unknown")]
+    public void A_value_that_is_not_the_evaluated_default_is_left_alone(string configured)
+    {
+        DeviceConfigurationFile dcf = _service.CreateConfiguration(Expressions(), Node()).Configuration!;
+        dcf.ObjectDictionary.Objects[0x2001].ParameterValue = configured;
+
+        DcfFromEds.FollowNodeId(dcf, 5, 9).Should().NotContain(f => f.Index == 0x2001);
+    }
+
+    [Fact]
+    public void A_hexadecimal_value_of_a_signed_type_is_compared_and_written_as_its_bit_pattern()
+    {
+        DeviceConfigurationFile dcf = _service.CreateConfiguration(Expressions(), Node()).Configuration!;
+        CanOpenObject signed = dcf.ObjectDictionary.Objects[0x2002];
+        signed.DefaultValue = "$NODEID-10";
+        signed.ParameterValue = "0xfffb";
+
+        DcfFromEds.FollowNodeId(dcf, 5, 3).Single(f => f.Index == 0x2002).Value.Should().Be("0xfff9");
+    }
+
+    [Fact]
+    public void Without_a_node_id_before_or_a_change_nothing_follows()
+    {
+        DeviceConfigurationFile dcf = _service.CreateConfiguration(Expressions(), Node()).Configuration!;
+
+        DcfFromEds.FollowNodeId(dcf, 0, 9).Should().BeEmpty();
+        DcfFromEds.FollowNodeId(dcf, 5, 5).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task The_commissioning_holds_only_what_was_stated()
     {
         DeviceDocument eds = await _service.OpenAsync(TestFiles.SampleEds, Token);

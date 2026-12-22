@@ -71,6 +71,69 @@ public sealed record ValueNotation(string Written, string? Other)
         return !string.IsNullOrWhiteSpace(text) && TryParseLiteral(text.Trim(), out number, out _);
     }
 
+    /// <summary>
+    /// The number an integer literal stands for with <paramref name="dataType"/>: a hexadecimal or
+    /// octal literal of a signed type is its bit pattern. <see langword="null"/> for anything else.
+    /// </summary>
+    internal static BigInteger? ReadInteger(string? text, ushort? dataType)
+        => !string.IsNullOrWhiteSpace(text) && TryParseLiteral(text.Trim(), out BigInteger number, out LiteralBase literalBase)
+            ? literalBase == LiteralBase.Decimal ? number : ReadPattern(number, dataType)
+            : null;
+
+    /// <summary>
+    /// <paramref name="number"/> written in the base of the integer literal <paramref name="like"/>:
+    /// hexadecimal keeps the prefix, the leading zeros and the case of the digits, octal its
+    /// leading 0. A negative number in one of those bases is its bit pattern, and decimal where the
+    /// width of the data type is not known.
+    /// </summary>
+    internal static string WriteLike(BigInteger number, string like, ushort? dataType)
+    {
+        string text = like.Trim();
+        if (!TryParseLiteral(text, out _, out LiteralBase literalBase) || literalBase == LiteralBase.Decimal)
+        {
+            return Decimal(number);
+        }
+
+        BigInteger pattern = number;
+        if (number.Sign < 0)
+        {
+            if (dataType is not { } type || CanOpenDataType.TryGetBitLength(type) is not { } width)
+            {
+                return Decimal(number);
+            }
+
+            pattern += BigInteger.One << width;
+        }
+
+        if (literalBase == LiteralBase.Octal)
+        {
+            string octal = string.Empty;
+            do
+            {
+                octal = (char)('0' + (int)(pattern % 8)) + octal;
+                pattern /= 8;
+            }
+            while (pattern > BigInteger.Zero);
+
+            return "0" + octal.PadLeft(text.Length - 1, '0');
+        }
+
+        string before = text[2..];
+        string digits = Hex(pattern)[2..];
+        if (before.Length > 1 && before[0] == '0')
+        {
+            digits = digits.PadLeft(before.Length, '0');
+        }
+
+        // The digits are upper case unless the literal wrote its letters in lower case.
+        if (before.Any(c => c is >= 'a' and <= 'f'))
+        {
+            digits = digits.ToLowerInvariant();
+        }
+
+        return text[..2] + digits;
+    }
+
     private enum LiteralBase
     {
         Decimal,

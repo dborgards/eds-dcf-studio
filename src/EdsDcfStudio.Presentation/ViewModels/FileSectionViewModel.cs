@@ -163,7 +163,7 @@ public sealed partial class FileRowViewModel : ObservableObject
     public SectionFieldViewModel? Field { get; private set; }
 
     /// <summary>The check box shown instead of the value, or <see langword="null"/>.</summary>
-    public DeviceToggleViewModel? Toggle { get; internal set; }
+    public ToggleViewModel? Toggle { get; internal set; }
 
     /// <summary>The toggles shown instead of the chips, or empty.</summary>
     public IReadOnlyList<DeviceToggleViewModel> Toggles { get; internal set; } = [];

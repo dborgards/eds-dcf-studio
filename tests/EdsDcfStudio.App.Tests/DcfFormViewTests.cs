@@ -73,7 +73,7 @@ public sealed class DcfFormViewTests : IDisposable
         page.IsVisible.Should().BeFalse();
         viewModel.ActiveDocument!.Document.Commissioning.Should().BeEquivalentTo(
             new { NodeId = (byte)5, Baudrate = (ushort)500, NodeName = "Valve 5", NetworkName = "Plant", NetNumber = 2u });
-        window.FindControl<SelectableTextBlock>("NodeNameValue")!.Text.Should().Be("Valve 5");
+        window.FindControl<FieldView>("NodeNameField")!.FindControl<SelectableTextBlock>("ValueText")!.Text.Should().Be("Valve 5");
         button.IsEffectivelyVisible.Should().BeFalse();
     }
 

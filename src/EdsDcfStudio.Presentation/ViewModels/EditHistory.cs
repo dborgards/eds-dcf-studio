@@ -50,6 +50,18 @@ public sealed class EditCommand
     /// </summary>
     public StructureSelection? Structure { get; init; }
 
+    /// <summary>
+    /// <see langword="true"/> for a change that alters how every entry is shown (the node-ID, with
+    /// which <c>$NODEID</c> expressions are evaluated): the document then reads all of them again.
+    /// </summary>
+    public bool ReloadsEntries { get; init; }
+
+    /// <summary>
+    /// What to say in the status line when the change was made, taken back or made again;
+    /// <see langword="null"/> for a change that needs no words.
+    /// </summary>
+    public Func<EditKind, Func<ILocalizer, string>>? Report { get; init; }
+
     internal void Apply() => _apply();
 
     internal void Revert() => _revert();

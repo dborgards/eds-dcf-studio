@@ -758,17 +758,17 @@
                   <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_NodeId}" />
-                    <SelectableTextBlock Classes="value mono" Text="{Binding Document.Commissioning.NodeId}" />
+                    <views:FieldView Name="NodeIdField" DataContext="{Binding NodeIdField}" />
                   </Grid>
                   <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_BitRate}" />
-                    <SelectableTextBlock Classes="value mono" Text="{Binding Document.Commissioning.Baudrate, StringFormat='{}{0} kbit/s'}" />
+                    <views:ChoiceFieldView Name="BitRateField" DataContext="{Binding BitRateField}" />
                   </Grid>
-                  <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding Document.Commissioning.NodeName, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}">
+                  <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding NodeNameField.IsVisible}">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <TextBlock Classes="label" Text="{l:Tr Device_NodeName}" />
-                    <SelectableTextBlock Name="NodeNameValue" Classes="value" TextWrapping="Wrap" Text="{Binding Document.Commissioning.NodeName}" />
+                    <views:FieldView Name="NodeNameField" Classes="text" DataContext="{Binding NodeNameField}" />
                   </Grid>
                 </StackPanel>
 
@@ -823,7 +823,7 @@
                               <!-- A yes-or-no entry and the bit rates of a document that can be edited: applied at once. -->
                               <ContentControl Content="{Binding Toggle}" IsVisible="{Binding HasToggle}">
                                 <ContentControl.ContentTemplate>
-                                  <DataTemplate x:DataType="vm:DeviceToggleViewModel">
+                                  <DataTemplate x:DataType="vm:ToggleViewModel">
                                     <CheckBox MinHeight="0" IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanEdit}"
                                               AutomationProperties.Name="{Binding Label}" />
                                   </DataTemplate>

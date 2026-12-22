@@ -1412,6 +1412,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions, _rulesLoader) { ValidationSettings = Settings };
         opened.RevealRequested += (_, entry) => RevealRequested?.Invoke(this, entry);
+        opened.Reported += (_, report) => SetStatus(report);
         opened.SourceRevealRequested += (sender, line) => SourceRevealRequested?.Invoke(sender, line);
         opened.PropertyChanged += (sender, e) =>
         {

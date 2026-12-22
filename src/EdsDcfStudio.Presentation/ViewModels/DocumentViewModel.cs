@@ -33,7 +33,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     private bool _navigatingFromSource;
     private bool _refreshing;
 
-    // The editors of [FileInfo] and [DeviceInfo]; the cards that show them are built from these.
+    // The editors of [FileInfo], [DeviceInfo] and [DeviceComissioning]; the cards that show them are built from these.
     private readonly CardFields _cardFields;
 
     // Set while the problems panel gets new rows: the list drops its selection then, which is not a choice.
@@ -115,12 +115,10 @@ public sealed partial class DocumentViewModel : ObservableObject
             new ProblemGroupingOptionViewModel(ProblemGrouping.Object, "Problems_GroupObject", localizer),
         ];
 
-        // A node-ID of 0 stands for "not commissioned" (CiA 306); only a real one resolves $NODEID.
-        byte? nodeId = document.Commissioning is { NodeId: > 0 and var id } ? id : null;
         History = new EditHistory { IsEditable = CanBeEdited(document) };
         History.Applied += OnEditApplied;
         History.Changed += (_, _) => RaiseHistoryChanged();
-        var context = new ObjectEntryContext(localizer, clipboard, nodeId, History, document.Configuration is not null)
+        var context = new ObjectEntryContext(localizer, clipboard, CommissionedNodeId, History, document.Configuration is not null)
         {
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
             NameOf = NameOf,
@@ -135,11 +133,10 @@ public sealed partial class DocumentViewModel : ObservableObject
             SelectedAddresses = SelectedAddressesFor,
         };
         _entryContext = context;
-        _cardFields = new CardFields(() => Document.FileInfo, () => Document.DeviceInfo, document.Configuration is not null, History, localizer)
+        _cardFields = new CardFields(() => Document.FileInfo, () => Document.DeviceInfo, () => Document.Configuration, document.Format is DeviceDescriptionFormat.Xdd or DeviceDescriptionFormat.Xdc, History, localizer)
         {
             CommitOtherEditing = CommitBeforeOpeningAField,
             SourceEncoding = () => Document.SourceEncoding,
-            IsXml = document.Format is DeviceDescriptionFormat.Xdd or DeviceDescriptionFormat.Xdc,
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
         };
         SyncEntries(changed: null);
@@ -162,6 +159,9 @@ public sealed partial class DocumentViewModel : ObservableObject
         Refresh();
         Validate();
     }
+
+    /// <summary>Raised with what the status line should say about a change that was made, taken back or made again.</summary>
+    public event EventHandler<Func<ILocalizer, string>>? Reported;
 
     /// <summary>The device description. Replaced by <see cref="Saved"/> when it gets a file.</summary>
     [ObservableProperty]
@@ -187,6 +187,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// A new one, converted from an EDS or DCF, is written by the library's writer and can be.
     /// </summary>
     public bool IsReadOnly => !CanBeEdited(Document);
+
+    // A node-ID of 0 stands for "not commissioned" (CiA 306); only a real one resolves $NODEID.
+    private byte? CommissionedNodeId() => Document.Commissioning is { NodeId: > 0 and var id } ? id : null;
 
     private static bool CanBeEdited(DeviceDocument document) => document.IsNew || document.Format.IsIni();
 
@@ -343,7 +346,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         CloseStructureForm();
 
         e.Command.Entry?.Reload();
-        foreach (ObjectEntryViewModel changed in e.Command.Entries)
+        foreach (ObjectEntryViewModel changed in e.Command.ReloadsEntries ? _entries : e.Command.Entries)
         {
             changed.Reload();
         }
@@ -374,6 +377,11 @@ public sealed partial class DocumentViewModel : ObservableObject
         _pending = null;
         Validate();
         MultiSelection.Reload();
+
+        if (e.Command.Report is { } report)
+        {
+            Reported?.Invoke(this, report(e.Kind));
+        }
 
         if (e.Command.Structure is { } selection)
         {
@@ -475,6 +483,15 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     /// <summary><c>OrderCode</c> as the device card shows and edits it.</summary>
     public DeviceFieldViewModel OrderCodeField => _cardFields.Device(DeviceField.OrderCode);
+
+    /// <summary><c>NodeID</c> of a DCF as the device card shows and edits it.</summary>
+    public CommissioningFieldViewModel NodeIdField => _cardFields.Commissioning(CommissioningField.NodeId);
+
+    /// <summary><c>Baudrate</c> of a DCF as the device card shows and chooses it.</summary>
+    public ChoiceFieldViewModel BitRateField => _cardFields.BitRate;
+
+    /// <summary><c>NodeName</c> of a DCF as the device card shows and edits it.</summary>
+    public CommissioningFieldViewModel NodeNameField => _cardFields.Commissioning(CommissioningField.NodeName);
 
     /// <summary>
     /// The cards of the file overview: one for each section the file contains and has something

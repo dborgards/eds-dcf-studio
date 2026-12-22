@@ -32,8 +32,8 @@ public sealed class DeviceInfoEditingTests : IDisposable
             _ => Rows(harness).Select(r => r.Field).OfType<DeviceFieldViewModel>().Single(f => f.Keyword == keyword),
         };
 
-    private static DeviceToggleViewModel Toggle(Harness harness, string keyword)
-        => Rows(harness).SelectMany(r => r.Toggle is { } t ? [t] : r.Toggles).Single(t => t.Keyword == keyword);
+    private static ToggleViewModel Toggle(Harness harness, string keyword)
+        => Rows(harness).SelectMany(r => r.Toggle is { } t ? [t] : r.Toggles.Cast<ToggleViewModel>()).Single(t => t.Keyword == keyword);
 
     private static DeviceFieldViewModel Type(Harness harness, string keyword, string text)
     {
@@ -114,7 +114,7 @@ public sealed class DeviceInfoEditingTests : IDisposable
     public async Task Each_switch_is_written_under_its_key(string keyword, string line)
     {
         (Harness harness, string path) = await OpenCopyAsync();
-        DeviceToggleViewModel toggle = Toggle(harness, keyword);
+        ToggleViewModel toggle = Toggle(harness, keyword);
 
         toggle.IsChecked = !toggle.IsChecked;
         await harness.Main.SaveCommand.ExecuteAsync(null);
@@ -152,7 +152,7 @@ public sealed class DeviceInfoEditingTests : IDisposable
     {
         (Harness harness, _) = await OpenCopyAsync();
         IReadOnlyList<FileSectionViewModel> sections = harness.Document.Sections;
-        DeviceToggleViewModel toggle = Toggle(harness, keyword);
+        ToggleViewModel toggle = Toggle(harness, keyword);
 
         toggle.IsChecked = true;
 

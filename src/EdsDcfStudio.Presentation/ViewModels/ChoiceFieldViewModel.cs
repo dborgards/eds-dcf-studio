@@ -3,19 +3,26 @@ using EdsDcfStudio.Presentation.Localization;
 namespace EdsDcfStudio.Presentation.ViewModels;
 
 /// <summary>
-/// An attribute of an entry that is changed by choosing from a list: the object type or the data
-/// type. The values are protocol terms and are never translated.
+/// A value that is changed by choosing from a list: the object type or the data type of an entry,
+/// or the bit rate of a DCF. The values are protocol notation and are never translated.
 /// </summary>
 public sealed class ChoiceFieldViewModel : EditableFieldViewModel
 {
-    private readonly ObjectEntryViewModel _entry;
-    private readonly Action<ObjectEntryViewModel, ushort> _apply;
+    private readonly Func<bool> _commitOthers;
+    private readonly Action _editingChanged;
+    private readonly Action<ushort> _apply;
     private (string Name, ushort Code)[] _choices = [];
 
     internal ChoiceFieldViewModel(ObjectEntryViewModel entry, Action<ObjectEntryViewModel, ushort> apply, ILocalizer localizer)
+        : this(() => entry.CommitEditing() && entry.CommitOtherEditing(), entry.RaiseEditingChanged, code => apply(entry, code), localizer)
+    {
+    }
+
+    internal ChoiceFieldViewModel(Func<bool> commitOthers, Action editingChanged, Action<ushort> apply, ILocalizer localizer)
         : base(localizer)
     {
-        _entry = entry;
+        _commitOthers = commitOthers;
+        _editingChanged = editingChanged;
         _apply = apply;
     }
 
@@ -49,7 +56,7 @@ public sealed class ChoiceFieldViewModel : EditableFieldViewModel
         }
     }
 
-    private protected override bool CommitOtherEditors() => _entry.CommitEditing() && _entry.CommitOtherEditing();
+    private protected override bool CommitOtherEditors() => _commitOthers();
 
     // Only what is in the list can be taken; leaving the list as it was opened changes nothing.
     private protected override Func<ILocalizer, string>? Check(string input, out string? value)
@@ -62,9 +69,9 @@ public sealed class ChoiceFieldViewModel : EditableFieldViewModel
     {
         if (Array.Find(_choices, c => c.Name == value) is { Name: not null } choice)
         {
-            _apply(_entry, choice.Code);
+            _apply(choice.Code);
         }
     }
 
-    private protected override void OnEditingChanged() => _entry.RaiseEditingChanged();
+    private protected override void OnEditingChanged() => _editingChanged();
 }

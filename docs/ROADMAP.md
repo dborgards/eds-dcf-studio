@@ -234,12 +234,14 @@ device type, object 1000h (`DeviceProfiles`).
       DCF…" derives a new, unsaved DCF from the EDS as it is in the editor, with network name and
       network number as optional fields; `ParameterValue` holds the evaluated `$NODEID`
       expressions, `DefaultValue` keeps its spelling, `LastEDS` names the EDS
-      ([ADR 0021](decisions/0021-dcf-derived-as-a-new-document.md)). *Open:* changing node-ID, bit
-      rate, node name and network after creation (the device card shows node-ID, bit rate and node
-      name only; network name and number are seen in the source view); `$NODEID` values are not
-      evaluated again when a node-ID would change; the other entries of `[DeviceComissioning]`
-      (`CANopenManager`, `LSS_SerialNumber`, `NodeRefd`, `NetRefd`); `;` comment lines of the EDS
-      are not carried into the DCF
+      ([ADR 0021](decisions/0021-dcf-derived-as-a-new-document.md)). `[DeviceComissioning]` of a
+      DCF can be edited afterwards (node-ID, bit rate, node name, network name and number,
+      `CANopenManager`, `LSS_SerialNumber`), and configured values computed from `$NODEID` follow a
+      new node-ID. *Open:* `NodeRefd` and `NetRefd` are shown only; XDC, which is read-only when
+      opened; a value whose default cannot be evaluated with the new node-ID keeps the old number
+      without a word about it; a DCF without a `[DeviceComissioning]` section gets a whole one,
+      with `Baudrate=0` unless a rate is chosen, on the first change to it; `;` comment lines of
+      the EDS are not carried into the DCF
 - [x] Convert between INI and XML formats (EDS ↔ XDD, DCF ↔ XDC), with a report of what the
       target format cannot express. *Done:* "Convert to …" turns the document as it is in the
       editor, opened XDD and XDC included, into a new, unsaved document of the counterpart format,

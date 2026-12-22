@@ -96,14 +96,15 @@ public sealed partial class ObjectAreaViewModel : ObjectTreeNodeViewModel
 /// <param name="Clipboard">Receives what the copy commands produce.</param>
 /// <param name="NodeId">
 /// The node-ID of a DCF's <c>[DeviceComissioning]</c> section, to resolve <c>$NODEID</c>
-/// expressions; <see langword="null"/> for an EDS or XDD, which has none.
+/// expressions; <see langword="null"/> for an EDS or XDD, which has none. Asked each time it is
+/// needed, because it can be changed.
 /// </param>
 /// <param name="History">
 /// Where the entry's changes go. The entry is read-only while <see cref="EditHistory.IsEditable"/>
 /// is <see langword="false"/> (an opened XDD or XDC), and always when this is <see langword="null"/>.
 /// </param>
 /// <param name="IsConfiguration">Whether the document is a DCF or XDC, whose entries carry a configured value.</param>
-public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService Clipboard, byte? NodeId, EditHistory? History = null, bool IsConfiguration = false)
+public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService Clipboard, Func<byte?> NodeId, EditHistory? History = null, bool IsConfiguration = false)
 {
     /// <summary>Called when a text box of an entry opens or closes.</summary>
     public Action? EditingChanged { get; init; }
@@ -567,7 +568,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         PdoMapping = _object?.PdoMapping ?? _sub!.PdoMapping;
         Value = _object is not null ? _object.ParameterValue : _sub!.ParameterValue;
         ConfiguredLimits = _context.IsConfiguration
-            ? ValueLimits.Of(DataTypeIndex, LowLimit, HighLimit, _context.NodeId)
+            ? ValueLimits.Of(DataTypeIndex, LowLimit, HighLimit, _context.NodeId())
             : null;
 
         IReadOnlyList<byte> objectTypes = IsEditable ? _context.ObjectTypeChoices?.Invoke(this) ?? [] : [];
@@ -620,7 +621,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     private string MappingText(string? raw)
     {
-        if (SubIndex is null or 0 || !PdoMappingEntry.IsMappingParameter(Index) || PdoMappingEntry.Parse(raw, _context.NodeId) is not { } entry)
+        if (SubIndex is null or 0 || !PdoMappingEntry.IsMappingParameter(Index) || PdoMappingEntry.Parse(raw, _context.NodeId()) is not { } entry)
         {
             return string.Empty;
         }
@@ -633,7 +634,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         return $"{address} · {name} · {localizer.Format("Detail_BitLengthValue", entry.BitLength)}";
     }
 
-    internal string? OtherNotation(string? raw) => ValueNotation.Describe(raw, DataTypeIndex, _context.NodeId)?.Other;
+    internal string? OtherNotation(string? raw) => ValueNotation.Describe(raw, DataTypeIndex, _context.NodeId())?.Other;
 
     // Whether an attribute can be edited here: the document must be editable; the name always, the
     // values for an entry that holds a value (no sub-objects), the configured value only in a configuration.

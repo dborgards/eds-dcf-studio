@@ -14,6 +14,13 @@ namespace EdsDcfStudio.Core.Documents;
 /// <param name="NetworkName"><c>NetworkName</c>; empty when the network has none.</param>
 public sealed record DcfOptions(byte NodeId, ushort BitRate, string NodeName = "", uint NetNumber = 0, string NetworkName = "");
 
+/// <summary>A configured value that follows a change of the node-ID.</summary>
+/// <param name="Index">The index of the object.</param>
+/// <param name="SubIndex">The sub-index; <see langword="null"/> for an object without sub-objects.</param>
+/// <param name="Previous"><c>ParameterValue</c> as it was.</param>
+/// <param name="Value"><c>ParameterValue</c> with the new node-ID, in the notation of <paramref name="Previous"/>.</param>
+public sealed record FollowedValue(ushort Index, byte? SubIndex, string Previous, string Value);
+
 /// <summary>
 /// Derives the configuration of one node (DCF) from a device type description (EDS). EdsDcfNet
 /// copies the dictionary; what it leaves open — the values of <c>$NODEID</c> expressions — is
@@ -96,6 +103,54 @@ public static class DcfFromEds
         return dcf;
     }
 
+    /// <summary>
+    /// The configured values that change with the node-ID: those of entries whose
+    /// <c>DefaultValue</c> is a <c>$NODEID</c> expression and whose <c>ParameterValue</c> is the
+    /// number that expression gives with <paramref name="oldNodeId"/> — what <see cref="Convert"/>
+    /// filled in and nobody has changed since. A value that is different, or an expression itself,
+    /// is the user's and is left out. <paramref name="dcf"/> is not changed.
+    /// </summary>
+    /// <param name="dcf">The configuration as it is before the node-ID changes.</param>
+    /// <param name="oldNodeId">The node-ID it has; without one (0) nothing has been evaluated and nothing follows.</param>
+    /// <param name="newNodeId">The node-ID it is given.</param>
+    public static IReadOnlyList<FollowedValue> FollowNodeId(DeviceConfigurationFile dcf, byte oldNodeId, byte newNodeId)
+    {
+        ArgumentNullException.ThrowIfNull(dcf);
+        List<FollowedValue> followed = [];
+        if (oldNodeId == 0 || oldNodeId == newNodeId)
+        {
+            return followed;
+        }
+
+        foreach (CanOpenObject entry in dcf.ObjectDictionary.Objects.Values)
+        {
+            if (entry.SubObjects.Count == 0)
+            {
+                Add(entry.Index, null, entry.ParameterValue, entry.DefaultValue, entry.DataType);
+                continue;
+            }
+
+            foreach (CanOpenSubObject sub in entry.SubObjects.Values)
+            {
+                Add(entry.Index, sub.SubIndex, sub.ParameterValue, sub.DefaultValue, sub.DataType);
+            }
+        }
+
+        return followed;
+
+        void Add(ushort index, byte? subIndex, string? configured, string? defaultValue, ushort? dataType)
+        {
+            if (configured is not null
+                && Number(defaultValue, dataType, oldNodeId) is { } before
+                && ValueNotation.ReadInteger(configured, dataType) == before
+                && Number(defaultValue, dataType, newNodeId) is { } after
+                && after != before)
+            {
+                followed.Add(new FollowedValue(index, subIndex, configured, ValueNotation.WriteLike(after, configured, dataType)));
+            }
+        }
+    }
+
     // The library copies $NODEID expressions as they are. The configured value is what the node
     // gets; DefaultValue keeps its spelling, as CiA 306 has it.
     private static void Configure(DeviceConfigurationFile dcf, byte nodeId)
@@ -122,15 +177,10 @@ public static class DcfFromEds
         }
     }
 
-    // The number the node's value stands for, or null when there is nothing to fill in: no
-    // expression, or one that cannot be evaluated for this data type (validation says so).
+    // The text the node's value is filled in with, or null when there is nothing to fill in.
     private static string? Evaluate(string? configured, string? defaultValue, ushort? dataType, byte nodeId)
     {
-        string? expression = string.IsNullOrWhiteSpace(configured) ? defaultValue : configured;
-        if (expression is null
-            || !expression.Contains(NodeIdMarker, StringComparison.OrdinalIgnoreCase)
-            || dataType is { } type && !ValueNotation.IsInteger(type)
-            || ValueNotation.ResolveNodeIdNumber(expression.Trim(), dataType, nodeId) is not { } number)
+        if (Number(string.IsNullOrWhiteSpace(configured) ? defaultValue : configured, dataType, nodeId) is not { } number)
         {
             return null;
         }
@@ -141,4 +191,13 @@ public static class DcfFromEds
             ? number.ToString(CultureInfo.InvariantCulture)
             : "0x" + number.ToString("X", CultureInfo.InvariantCulture).TrimStart('0').PadLeft(1, '0');
     }
+
+    // The number a $NODEID expression stands for, or null: no expression, or one that cannot be
+    // evaluated for this data type (validation says so).
+    private static BigInteger? Number(string? expression, ushort? dataType, byte nodeId)
+        => expression is null
+            || !expression.Contains(NodeIdMarker, StringComparison.OrdinalIgnoreCase)
+            || dataType is { } type && !ValueNotation.IsInteger(type)
+                ? null
+                : ValueNotation.ResolveNodeIdNumber(expression.Trim(), dataType, nodeId);
 }
