@@ -353,11 +353,87 @@ public static class ObjectStructure
     /// <summary>
     /// <see langword="true"/> for an object stored with <c>CompactSubObj</c>. Its sub-objects cannot
     /// be added or removed: EdsDcfNet makes them up again from the object when it reads the file.
+    /// <see cref="ExpandCompactObject"/> ends that.
     /// </summary>
     public static bool IsCompact(CanOpenObject target)
     {
         ArgumentNullException.ThrowIfNull(target);
         return target.CompactSubObj is > 0;
+    }
+
+    /// <summary>
+    /// Whether an object stored with <c>CompactSubObj</c> can be written as single sub-objects: an
+    /// ARRAY or RECORD whose members all name a data type (a section without one would have to make
+    /// one up), and no sub-object section of the file that the library did not load.
+    /// </summary>
+    public static bool CanExpandCompactObject(DeviceDocument document, CanOpenObject target)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(target);
+        return IsCompact(target)
+            && target.ObjectType is CanOpenObjectType.Array or CanOpenObjectType.Record
+            && target.SubObjects.All(s => s.Key == 0 || s.Value.DataType > 0)
+            && UnloadedSubIndexes(document, target.Index).Count == 0;
+    }
+
+    /// <summary>
+    /// Gives up the compact form of the object at <paramref name="index"/>: a save then writes one
+    /// section per sub-object and no <c>CompactSubObj</c>, <c>[xxxxName]</c> or <c>[xxxxValue]</c>.
+    /// The sub-objects stay as they are. What the object said for all of them (type, access,
+    /// default value, PDO mapping) is in each of them already, and is taken from the object, which
+    /// has it from then on no more than any other ARRAY or RECORD. Its limits, which the library
+    /// does not hand to the sub-objects, are given to those without their own.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">It cannot be expanded; see <see cref="CanExpandCompactObject"/>.</exception>
+    /// <exception cref="ArgumentException">There is no such object.</exception>
+    public static StructureChange ExpandCompactObject(DeviceDocument document, ushort index)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (!document.ObjectDictionary.Objects.TryGetValue(index, out CanOpenObject? original))
+        {
+            throw new ArgumentException($"There is no object {ObjectDescriptions.Index(index)}.", nameof(index));
+        }
+
+        if (!CanExpandCompactObject(document, original))
+        {
+            throw new InvalidOperationException($"Object {ObjectDescriptions.Index(index)} cannot be expanded.");
+        }
+
+        // Another instance takes the object's place, so that a revert is exact. Sub-objects that
+        // do not change are the same instances in both, as with a change of the type.
+        CanOpenObject expanded = ObjectCopy.To(original, index);
+        foreach ((byte subIndex, CanOpenSubObject sub) in original.SubObjects)
+        {
+            bool takesLow = subIndex != 0 && string.IsNullOrEmpty(sub.LowLimit) && !string.IsNullOrEmpty(original.LowLimit);
+            bool takesHigh = subIndex != 0 && string.IsNullOrEmpty(sub.HighLimit) && !string.IsNullOrEmpty(original.HighLimit);
+            if (takesLow || takesHigh)
+            {
+                CanOpenSubObject limited = expanded.SubObjects[subIndex];
+                limited.LowLimit = takesLow ? original.LowLimit : sub.LowLimit;
+                limited.HighLimit = takesHigh ? original.HighLimit : sub.HighLimit;
+            }
+            else
+            {
+                expanded.SubObjects[subIndex] = sub;
+            }
+        }
+
+        expanded.CompactSubObj = null;
+        expanded.SubNumber = (byte)expanded.SubObjects.Keys.Count(k => k != 0xFF);
+
+        // As the file that the save writes is read again.
+        expanded.DataType = null;
+        expanded.AccessType = default;
+        expanded.DefaultValue = null;
+        expanded.LowLimit = null;
+        expanded.HighLimit = null;
+        expanded.PdoMappingMode = default;
+
+        return new StructureChange(
+            index,
+            null,
+            () => document.ObjectDictionary.Objects[index] = expanded,
+            () => document.ObjectDictionary.Objects[index] = original);
     }
 
     /// <summary>The lowest sub-index above 0 that is free; <see langword="null"/> when all up to 0xFE are taken.</summary>

@@ -243,6 +243,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
             TargetProblem.OutOfRange => l => l["Form_Error_IndexRange"],
             TargetProblem.Missing => l => l.Format("Form_Error_NoObject", address),
             TargetProblem.NoSubObjects => l => l.Format("Form_Error_NoSubObjects", address, type),
+            _ when ObjectStructure.CanExpandCompactObject(document, target!) => l => l.Format("Form_Error_CompactObjectExpand", address),
             _ => l => l.Format("Form_Error_CompactObject", address),
         });
         return problem == TargetProblem.None && target is not null && TryGetSubIndex(subIndexText, document, target, out subIndex);

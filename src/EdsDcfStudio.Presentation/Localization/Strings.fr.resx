@@ -979,6 +979,14 @@
   <data name="Action_Move" xml:space="preserve">
     <value>Déplacer…</value>
   </data>
+  <data name="Action_ExpandObject" xml:space="preserve">
+    <value>Développer en sous-objets distincts</value>
+    <comment>Command: write an object stored with CompactSubObj as one section per sub-object. CompactSubObj is a protocol term.</comment>
+  </data>
+  <data name="Detail_CompactStorage" xml:space="preserve">
+    <value>Enregistré avec CompactSubObj. « Développer en sous-objets distincts » (menu contextuel ou menu Édition) rend les sous-objets modifiables ; le fichier contient alors une section par sous-objet.</value>
+    <comment>Note in the details of an object stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj is a protocol term.</comment>
+  </data>
   <data name="Action_Remove" xml:space="preserve">
     <value>Supprimer</value>
   </data>
@@ -1061,6 +1069,10 @@
     <value>{0} est enregistré avec CompactSubObj. Impossible d’y ajouter des sous-objets.</value>
     <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
   </data>
+  <data name="Form_Error_CompactObjectExpand" xml:space="preserve">
+    <value>{0} est enregistré avec CompactSubObj. Choisissez d’abord « Développer en sous-objets distincts » sur l’objet.</value>
+    <comment>Message in the form when index:sub-index names an object stored with CompactSubObj that can be expanded. The quoted text is Action_ExpandObject. {0} = index.</comment>
+  </data>
   <data name="Form_SubObjectTarget" xml:space="preserve">
     <value>Sous-objet {0} de {1}</value>
     <comment>Line below the index box of a new object when index:sub-index adds a sub-object. {0} = address, e.g. 0x1018:05, {1} = name of the object.</comment>
@@ -1089,6 +1101,10 @@
   </data>
   <data name="Edit_RemoveObject" xml:space="preserve">
     <value>Supprimer l’objet {0}</value>
+  </data>
+  <data name="Edit_ExpandObject" xml:space="preserve">
+    <value>Développer {0} en sous-objets distincts</value>
+    <comment>Name of the step in the undo history. {0} = index.</comment>
   </data>
   <data name="Edit_RemoveSubObject" xml:space="preserve">
     <value>Supprimer le sous-objet {0}</value>

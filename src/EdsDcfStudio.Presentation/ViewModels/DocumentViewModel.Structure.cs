@@ -8,7 +8,7 @@ using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
-/// <content>Adding, duplicating, moving, removing and retyping objects and sub-objects.</content>
+/// <content>Adding, duplicating, moving, removing, expanding and retyping objects and sub-objects.</content>
 public sealed partial class DocumentViewModel
 {
     private readonly ObjectEntryContext _entryContext;
@@ -54,11 +54,15 @@ public sealed partial class DocumentViewModel
             StructureAction.Move => entry.SubIndex is { } moved
                 ? ObjectStructure.CanMoveSubObject(Document, entry.Model, moved)
                 : ObjectStructure.CanMoveObject(Document, entry.Index),
+            StructureAction.Expand => ObjectStructure.CanExpandCompactObject(Document, entry.Model),
             _ => entry.SubIndex is not { } sub || ObjectStructure.CanRemoveSubObject(entry.Model, sub),
         };
     }
 
-    /// <summary>Gives the selected entry's object a sub-object, duplicates, moves or removes the selected entry.</summary>
+    /// <summary>
+    /// Gives the selected entry's object a sub-object, duplicates, moves or removes the selected
+    /// entry, or expands its compact object.
+    /// </summary>
     public void Run(StructureAction action)
     {
         if (SelectedEntry is { } entry)
@@ -91,6 +95,9 @@ public sealed partial class DocumentViewModel
                 break;
             case StructureAction.Move:
                 OpenMove(entry);
+                break;
+            case StructureAction.Expand:
+                Expand(entry);
                 break;
             default:
                 Remove(entry);
@@ -366,6 +373,19 @@ public sealed partial class DocumentViewModel
     {
         string address = SubAddress(target, change.SubIndex!.Value);
         Execute(change, l => l.Format("Edit_AddSubObject", address), new EntryAddress(change.Index, change.SubIndex), Address(SelectedEntry));
+    }
+
+    // A step of its own in the history: the file is stored differently from then on, and undo
+    // brings the compact form back. The selected entry keeps its address.
+    private void Expand(ObjectEntryViewModel entry)
+    {
+        string address = entry.Parent?.FullAddress ?? entry.FullAddress;
+        CloseStructureForm();
+        Execute(
+            ObjectStructure.ExpandCompactObject(Document, entry.Index),
+            l => l.Format("Edit_ExpandObject", address),
+            Address(entry),
+            Address(entry));
     }
 
     private void Remove(ObjectEntryViewModel entry)

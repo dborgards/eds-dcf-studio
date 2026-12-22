@@ -979,6 +979,14 @@
   <data name="Action_Move" xml:space="preserve">
     <value>Sposta…</value>
   </data>
+  <data name="Action_ExpandObject" xml:space="preserve">
+    <value>Espandi in sotto-oggetti singoli</value>
+    <comment>Command: write an object stored with CompactSubObj as one section per sub-object. CompactSubObj is a protocol term.</comment>
+  </data>
+  <data name="Detail_CompactStorage" xml:space="preserve">
+    <value>Memorizzato con CompactSubObj. «Espandi in sotto-oggetti singoli» (menu contestuale o menu Modifica) rende modificabili i sotto-oggetti; il file avrà quindi una sezione per ogni sotto-oggetto.</value>
+    <comment>Note in the details of an object stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj is a protocol term.</comment>
+  </data>
   <data name="Action_Remove" xml:space="preserve">
     <value>Rimuovi</value>
   </data>
@@ -1061,6 +1069,10 @@
     <value>{0} è memorizzato con CompactSubObj. Non è possibile aggiungervi sotto-oggetti.</value>
     <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
   </data>
+  <data name="Form_Error_CompactObjectExpand" xml:space="preserve">
+    <value>{0} è memorizzato con CompactSubObj. Scegli prima «Espandi in sotto-oggetti singoli» sull’oggetto.</value>
+    <comment>Message in the form when index:sub-index names an object stored with CompactSubObj that can be expanded. The quoted text is Action_ExpandObject. {0} = index.</comment>
+  </data>
   <data name="Form_SubObjectTarget" xml:space="preserve">
     <value>Sotto-oggetto {0} di {1}</value>
     <comment>Line below the index box of a new object when index:sub-index adds a sub-object. {0} = address, e.g. 0x1018:05, {1} = name of the object.</comment>
@@ -1089,6 +1101,10 @@
   </data>
   <data name="Edit_RemoveObject" xml:space="preserve">
     <value>Rimuovi oggetto {0}</value>
+  </data>
+  <data name="Edit_ExpandObject" xml:space="preserve">
+    <value>Espandi {0} in sotto-oggetti singoli</value>
+    <comment>Name of the step in the undo history. {0} = index.</comment>
   </data>
   <data name="Edit_RemoveSubObject" xml:space="preserve">
     <value>Rimuovi sotto-oggetto {0}</value>

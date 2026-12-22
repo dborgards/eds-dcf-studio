@@ -697,6 +697,7 @@
                                   <MenuItem Header="{l:Tr Action_AddSubObject}" Command="{Binding AddSubObjectCommand}" IsVisible="{Binding CanAddSubObject}" />
                                   <MenuItem Header="{l:Tr Action_Duplicate}" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDuplicate}" />
                                   <MenuItem Header="{l:Tr Action_Move}" Command="{Binding MoveCommand}" IsVisible="{Binding CanMove}" />
+                                  <MenuItem Header="{l:Tr Action_ExpandObject}" Command="{Binding ExpandCommand}" IsVisible="{Binding CanExpand}" />
                                   <MenuItem Header="{l:Tr Action_Remove}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" />
                                 </ContextMenu>
                               </Grid.ContextMenu>
@@ -744,6 +745,7 @@
                                 <MenuItem Header="{l:Tr Action_AddSubObject}" Command="{Binding AddSubObjectCommand}" IsVisible="{Binding CanAddSubObject}" />
                                 <MenuItem Header="{l:Tr Action_Duplicate}" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDuplicate}" />
                                 <MenuItem Header="{l:Tr Action_Move}" Command="{Binding MoveCommand}" IsVisible="{Binding CanMove}" />
+                                <MenuItem Header="{l:Tr Action_ExpandObject}" Command="{Binding ExpandCommand}" IsVisible="{Binding CanExpand}" />
                                 <MenuItem Header="{l:Tr Action_Remove}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" />
                               </ContextMenu>
                             </StackPanel.ContextMenu>
@@ -1434,6 +1436,9 @@
                               <TextBlock TextWrapping="Wrap" Text="{l:Tr Detail_RefuseReadOnScan}" />
                             </CheckBox>
                           </StackPanel>
+                          <!-- Why the sub-objects of a compact object are fixed, and what expanding it does to the file. -->
+                          <TextBlock Name="CompactNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_CompactStorage}"
+                                     IsVisible="{Binding CanExpand}" />
                           <!-- An opened XDD or XDC cannot be saved in place yet; it is shown read-only. -->
                           <TextBlock Name="ReadOnlyNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_ReadOnly}" IsVisible="{Binding IsReadOnly}" />
                         </StackPanel>

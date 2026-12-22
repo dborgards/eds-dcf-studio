@@ -33,15 +33,16 @@ not read again. `SubNumber`, too, is written as stored.
    ones of its index, such as `[1018ObjectLinks]`, which would otherwise stay in the file. An index
    that only such sections use cannot be taken for a new object, which would overwrite them.
 5. **Compact storage** (`CompactSubObj`): the sub-objects of such an object cannot be added or
-   removed. EdsDcfNet makes them up again from the object when it reads the file, and
-   `UpdateString` refuses a model that lacks one. The whole object can be duplicated and removed. A
-   test (`SaveStructureTests`) notices when the library changes.
+   removed while it is compact. EdsDcfNet makes them up again from the object when it reads the
+   file, and `UpdateString` refuses a model that lacks one. The whole object can be duplicated and
+   removed. A test (`SaveStructureTests`) notices when the library changes. The user can give up
+   the compact form first; see the addendum on expanding.
 
 ## Alternatives considered
 
 | Option | Why not |
 | --- | --- |
-| Expand a compact object into single sections before changing it | Rewrites how the file stores the object, which is not what the user asked for. |
+| Expand a compact object without being asked, as part of a change to a sub-object | Rewrites how the file stores the object; the user asks for that with a command of its own (addendum). |
 | Fill gaps and renumber sub-objects on removal | A sub-index is the address other devices use. |
 | Rebuild the object lists from the dictionary at save time | Would reorder and rewrite lists the user did not touch. |
 
@@ -139,3 +140,35 @@ both. Removing and duplicating change no reference.
 
 Not followed, and not offered as a choice: what names an index elsewhere (SRDO mappings, MPDO lists,
 `[DynamicChannels]`, module sections, comments).
+
+## Addendum: expanding a compact object
+
+Decided by the maintainer on 2026-12-22: the studio may write a compact object as single sections
+so that its sub-objects can be edited, although the file then stores it differently. This replaces
+point 5 as far as it left no way to change the sub-objects, and the alternative "expand before
+changing", which had been rejected.
+
+- **A command of its own**, "Expand into single sub-objects" (`ObjectStructure.ExpandCompactObject`),
+  in the context menu of the object and of its sub-objects, the Edit menu and the command palette,
+  and one step of the history. The details of the object say what it does to the file. It is not
+  combined with the change that needs it: the refusals (the add form's `index:sub-index`) name the
+  command. Undo before a save leaves the file byte for byte as it was; after a save, undo writes the
+  compact form anew.
+- **What it does:** `CompactSubObj` is cleared, `SubNumber` counts the sub-objects without FFh, and
+  the sub-objects stay. A save writes `[xxxxsub0]` … and removes `CompactSubObj`, `[xxxxName]`,
+  `[xxxxValue]` and `[xxxxDenotation]`; names, configured values and denotations move into the
+  sections of their sub-objects. Comment lines of the removed sections go with them.
+- **Keys of the object:** `DataType`, `AccessType`, `DefaultValue` and `PDOMapping` leave the object,
+  as each sub-object has them; `UpdateString` writes them for no ARRAY or RECORD that is not compact.
+  `LowLimit` and `HighLimit`, which would be lost the same way and which EdsDcfNet does not hand to
+  the sub-objects, are given to the sub-objects 1h … FEh that have none. Other keys stay.
+- **Another instance** takes the object's place, as with a change of the type.
+- **Not offered:** an object that is not an ARRAY or RECORD, one with a member without data type (its
+  section would have to state `DataType=0x0`), and one with a sub-object section the library did not
+  load.
+- **Left in the file:** lines of `[xxxxValue]` for sub-indices the object does not have stay in that
+  section; the library does not read them.
+- **`CompactPDO`** (`[DeviceInfo]`) is another mechanism, for the PDO objects of a whole file, and
+  is not touched.
+
+XDD and XDC have no compact form in the file.

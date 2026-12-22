@@ -410,8 +410,10 @@ The new entry is selected, also when a search or filter had to be cleared for it
 nothing, because Undo brings it back; it selects the neighbour: the next sub-object, else the one
 before, else the object; for an object the next one as the tree or table shows them, else the one
 before. Sub-index 0 cannot be removed on its own, and the sub-objects of an object stored with
-`CompactSubObj` can be neither added nor removed
-([ADR 0017](../decisions/0017-object-lists-and-structure-changes.md)).
+`CompactSubObj` can be neither added nor removed until the object is expanded: "Expand into single
+sub-objects" (context menu of the object or of one of its sub-objects, Edit menu, command palette)
+is one step of the history, and a note in the details says beforehand that the file then has one
+section per sub-object ([ADR 0017](../decisions/0017-object-lists-and-structure-changes.md)).
 
 The file card of the overview works the same way for `[FileInfo]`: description, created by,
 modified by, version and revision (a number from 0 to 255) and, in a DCF, the EDS it is based on

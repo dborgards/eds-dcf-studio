@@ -979,6 +979,14 @@
   <data name="Action_Move" xml:space="preserve">
     <value>Verschieben…</value>
   </data>
+  <data name="Action_ExpandObject" xml:space="preserve">
+    <value>In einzelne Subobjekte umwandeln</value>
+    <comment>Command: write an object stored with CompactSubObj as one section per sub-object. CompactSubObj is a protocol term.</comment>
+  </data>
+  <data name="Detail_CompactStorage" xml:space="preserve">
+    <value>Mit CompactSubObj gespeichert. Mit „In einzelne Subobjekte umwandeln“ (Kontextmenü oder Menü „Bearbeiten“) kannst du die Subobjekte bearbeiten; die Datei enthält dann einen Abschnitt je Subobjekt.</value>
+    <comment>Note in the details of an object stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj is a protocol term.</comment>
+  </data>
   <data name="Action_Remove" xml:space="preserve">
     <value>Entfernen</value>
   </data>
@@ -1061,6 +1069,10 @@
     <value>{0} ist mit CompactSubObj gespeichert. Subobjekte können nicht hinzugefügt werden.</value>
     <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
   </data>
+  <data name="Form_Error_CompactObjectExpand" xml:space="preserve">
+    <value>{0} ist mit CompactSubObj gespeichert. Wähle zuerst beim Objekt „In einzelne Subobjekte umwandeln“.</value>
+    <comment>Message in the form when index:sub-index names an object stored with CompactSubObj that can be expanded. The quoted text is Action_ExpandObject. {0} = index.</comment>
+  </data>
   <data name="Form_SubObjectTarget" xml:space="preserve">
     <value>Subobjekt {0} von {1}</value>
     <comment>Line below the index box of a new object when index:sub-index adds a sub-object. {0} = address, e.g. 0x1018:05, {1} = name of the object.</comment>
@@ -1089,6 +1101,10 @@
   </data>
   <data name="Edit_RemoveObject" xml:space="preserve">
     <value>Objekt {0} entfernen</value>
+  </data>
+  <data name="Edit_ExpandObject" xml:space="preserve">
+    <value>{0} in einzelne Subobjekte umwandeln</value>
+    <comment>Name of the step in the undo history. {0} = index.</comment>
   </data>
   <data name="Edit_RemoveSubObject" xml:space="preserve">
     <value>Subobjekt {0} entfernen</value>
