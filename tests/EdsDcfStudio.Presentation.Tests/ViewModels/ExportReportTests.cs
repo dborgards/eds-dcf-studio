@@ -195,4 +195,126 @@ public sealed class ExportReportTests : IDisposable
         using JsonDocument json = JsonDocument.Parse(File.ReadAllText(target));
         json.RootElement.GetProperty("document").GetProperty("filePath").ValueKind.Should().Be(JsonValueKind.Null);
     }
+
+    private static void Link(string link, string target)
+    {
+        try
+        {
+            File.CreateSymbolicLink(link, target);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Assert.Skip("This account cannot create symbolic links: " + ex.Message);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_link_to_an_open_device_file_is_not_a_target(bool openedThroughTheLink)
+    {
+        string device = CopyOf("sample-device.eds");
+        byte[] before = File.ReadAllBytes(device);
+        string report = Target("report.json");
+        Link(report, device);
+        string alias = Target("alias.eds");
+        Link(alias, device);
+        Harness harness = await OpenedAsync(report, openedThroughTheLink ? alias : device);
+
+        await harness.Main.ExportReportCommand.ExecuteAsync(null);
+
+        File.ReadAllBytes(device).Should().Equal(before);
+        new FileInfo(report).LinkTarget.Should().Be(device);
+        harness.Main.StatusText.Should().Be("Report not written: report.json is an open device description. Choose another file.");
+    }
+
+    [Fact]
+    public async Task A_relative_way_to_an_open_device_file_is_not_a_target()
+    {
+        string device = CopyOf("sample-node.dcf");
+        byte[] before = File.ReadAllBytes(device);
+        string folder = Path.GetDirectoryName(device)!;
+        Harness harness = await OpenedAsync(Path.Join(folder, "..", "device files", "sample-node.dcf"), device);
+
+        await harness.Main.ExportReportCommand.ExecuteAsync(null);
+
+        File.ReadAllBytes(device).Should().Equal(before);
+        harness.Main.StatusText.Should().Contain("is an open device description");
+    }
+
+    [Fact]
+    public async Task A_link_to_a_file_that_is_not_open_is_replaced_and_not_followed()
+    {
+        string closed = CopyOf("sample-device.eds");
+        byte[] before = File.ReadAllBytes(closed);
+        string report = Target("report.json");
+        Link(report, closed);
+        Harness harness = await OpenedAsync(report);
+
+        await harness.Main.ExportReportCommand.ExecuteAsync(null);
+
+        File.ReadAllBytes(closed).Should().Equal(before);
+        new FileInfo(report).LinkTarget.Should().BeNull();
+        File.ReadAllText(report).Should().Contain("sample-node.dcf");
+    }
+
+    [Fact]
+    public async Task A_second_name_of_an_open_device_file_is_replaced_and_the_device_file_stays()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("The hard link is made with ln.");
+        }
+
+        string device = CopyOf("sample-device.eds");
+        byte[] before = File.ReadAllBytes(device);
+        string report = Target("report.json");
+        using (var ln = System.Diagnostics.Process.Start("ln", [device, report]))
+        {
+            await ln.WaitForExitAsync(TestContext.Current.CancellationToken);
+            ln.ExitCode.Should().Be(0);
+        }
+
+        Harness harness = await OpenedAsync(report, device);
+
+        await harness.Main.ExportReportCommand.ExecuteAsync(null);
+
+        File.ReadAllBytes(device).Should().Equal(before);
+        File.ReadAllText(report).Should().Contain("\"schemaVersion\"");
+    }
+
+    [Fact]
+    public async Task An_existing_report_is_replaced_and_nothing_else_is_left_behind()
+    {
+        string report = Target("report.md");
+        File.WriteAllText(report, "an older report");
+        Harness harness = await OpenedAsync(report);
+
+        await harness.Main.ExportReportCommand.ExecuteAsync(null);
+
+        File.ReadAllText(report).Should().StartWith("# Validation report:");
+        Directory.GetFiles(_directory).Should().Equal(report);
+    }
+
+    [Fact]
+    public async Task A_write_protected_report_stays_as_it_is()
+    {
+        string report = Target("report.md");
+        File.WriteAllText(report, "kept");
+        File.SetAttributes(report, FileAttributes.ReadOnly);
+        try
+        {
+            Harness harness = await OpenedAsync(report);
+
+            await harness.Main.ExportReportCommand.ExecuteAsync(null);
+
+            File.ReadAllText(report).Should().Be("kept");
+            harness.Main.StatusText.Should().StartWith("Could not write the report report.md: ");
+            Directory.GetFiles(_directory).Should().Equal(report);
+        }
+        finally
+        {
+            File.SetAttributes(report, FileAttributes.Normal);
+        }
+    }
 }
