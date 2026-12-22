@@ -6,10 +6,9 @@ namespace EdsDcfStudio.Core.Documents;
 
 /// <summary>
 /// A document that was not read from its XML file still says what the file could not take when it
-/// was first written, such as the access type <c>rww</c>, and may call a default value empty that
-/// the file does not have. <c>UpdateString</c> of EdsDcfNet takes both for changes that it would
-/// lose and refuses them. While this is in effect the model says there what the file says;
-/// disposing it brings back what the model said.
+/// was first written, such as the access type <c>rww</c> chosen in the editor. <c>UpdateString</c>
+/// of EdsDcfNet takes that for a change that it would lose and refuses it. While this is in effect
+/// the model says there what the file says; disposing it brings back what the model said.
 /// </summary>
 internal sealed class XmlProjection : IDisposable
 {
@@ -68,9 +67,7 @@ internal sealed class XmlProjection : IDisposable
 
     private void Project(DeviceDocument document, string path, string? value, string? inFile, Action<string?> set)
     {
-        bool sayTheSame = string.IsNullOrEmpty(value) && string.IsNullOrEmpty(inFile);
-        if (value != inFile
-            && (sayTheSame || document.NotCarried.Contains(XmlSaveCheck.Difference($"{path}.{nameof(CanOpenObject.DefaultValue)}", value))))
+        if (value != inFile && document.NotCarried.Contains(XmlSaveCheck.Difference($"{path}.{nameof(CanOpenObject.DefaultValue)}", value)))
         {
             set(inFile);
             _restore.Add(() => set(value));

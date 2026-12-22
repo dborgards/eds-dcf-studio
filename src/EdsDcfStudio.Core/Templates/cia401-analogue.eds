@@ -346,7 +346,7 @@ SubNumber=2
 ParameterName=Groups
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=1
 PDOMapping=0
 
@@ -366,7 +366,7 @@ SubNumber=2
 ParameterName=Groups
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=1
 PDOMapping=0
 
@@ -387,7 +387,7 @@ SubNumber=5
 ParameterName=Channels
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=4
 PDOMapping=0
 
@@ -428,7 +428,7 @@ SubNumber=5
 ParameterName=Channels
 ObjectType=7
 DataType=5
-AccessType=ro
+AccessType=const
 DefaultValue=4
 PDOMapping=0
 
