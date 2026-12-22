@@ -88,6 +88,13 @@ public sealed class DeviceDocument
     /// </summary>
     internal IReadOnlySet<string> NotCarried { get; set; } = new HashSet<string>(StringComparer.Ordinal);
 
+    /// <summary>
+    /// The SHA-256 of the file's bytes when the document was read or last saved, by which a save
+    /// notices that somebody else changed the file; <see langword="null"/> for a document that the
+    /// service neither read nor saved.
+    /// </summary>
+    internal byte[]? FileHash { get; set; }
+
     /// <summary>The model when the document is an EDS or XDD; otherwise <see langword="null"/>.</summary>
     public ElectronicDataSheet? DataSheet { get; private init; }
 

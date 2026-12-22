@@ -475,11 +475,16 @@ public sealed partial class SaveStructureTests : IDisposable
         return (await _service.OpenAsync(path, TestContext.Current.CancellationToken), text);
     }
 
+    private DeviceDocument? _saved;
+
     // Saves, reads the file again and checks that it carries the model and validates as the model did.
     private async Task<string> SaveAndReadBack(DeviceDocument document, string name)
     {
         string path = Path.Join(_directory, name);
-        DeviceDocument saved = await _service.SaveAsync(document, path, TestContext.Current.CancellationToken);
+
+        // After a save the document that the save returned goes on, as in the application; it has the same model.
+        DeviceDocument current = _saved is { } last && ReferenceEquals(last.ObjectDictionary, document.ObjectDictionary) ? last : document;
+        DeviceDocument saved = _saved = await _service.SaveAsync(current, path, TestContext.Current.CancellationToken);
         DeviceDocument reopened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
 
         Canonical(reopened).Should().Be(Canonical(saved));

@@ -1017,6 +1017,17 @@
   <data name="Status_Error_UnencodableText" xml:space="preserve">
     <value>{0} は保存されませんでした。ファイルの文字セットで保存できない文字が含まれています。{1}</value>
   </data>
+  <data name="Status_Error_ChangedOnDisk" xml:space="preserve">
+    <value>{0} は保存されませんでした。ファイルがアプリケーションの外部で変更されています。</value>
+  </data>
+  <data name="Conflict_Title" xml:space="preserve">
+    <value>ファイルが外部で変更されました</value>
+  </data>
+  <data name="Conflict_Text" xml:space="preserve">
+    <value>{0} は、開いた後または最後に保存した後に、アプリケーションの外部で変更されました。その内容を残すため、何も保存していません。あなたの変更はここに開いたままです。
+
+別の名前で保存すると、両方の版を残せます。</value>
+  </data>
   <data name="Source_Stale" xml:space="preserve">
     <value>最新の変更は表示されていません。そのテキストを生成できません。</value>
   </data>

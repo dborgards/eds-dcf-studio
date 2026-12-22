@@ -89,6 +89,17 @@ internal sealed class StubConfirmation : IConfirmationService
         Asked.Add(fileName);
         return Task.FromResult(Answer);
     }
+
+    /// <summary>Whether the user saves under another name after a conflict.</summary>
+    public bool SavesAsAfterConflict { get; set; }
+
+    public List<string> Conflicts { get; } = [];
+
+    public Task<bool> OfferSaveAsAfterConflictAsync(string fileName)
+    {
+        Conflicts.Add(fileName);
+        return Task.FromResult(SavesAsAfterConflict);
+    }
 }
 
 /// <summary>Remembers which manual was asked for.</summary>

@@ -26,6 +26,12 @@ public enum DeviceDocumentError
     /// would change the file's encoding or lose the character. Nothing is written.
     /// </summary>
     UnencodableText,
+
+    /// <summary>
+    /// The document's own file was changed by somebody else since it was read or last saved. Nothing is
+    /// written: the file, its backup and the document stay as they are.
+    /// </summary>
+    ChangedOnDisk,
 }
 
 /// <summary>

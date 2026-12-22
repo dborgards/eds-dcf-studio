@@ -74,10 +74,17 @@ public interface IDeviceDocumentService
     /// <c>&lt;name&gt;.bak</c> (an older backup is overwritten). When the file already holds exactly
     /// the bytes to write, it is left alone: no write, no backup, and the call still succeeds.
     /// </para>
+    /// <para>
+    /// <b>A file that somebody else changed</b> since the document was read or last saved is not
+    /// overwritten by a save to the document's own path, also when the document itself is unchanged.
+    /// The save fails; the file, an existing backup and the document stay as they are, and the
+    /// document can be saved under another name. A file that was deleted is written again.
+    /// </para>
     /// </remarks>
     /// <exception cref="DeviceDocumentException">
     /// The extension does not fit the document (<see cref="DeviceDocumentError.UnsupportedFormat"/>),
-    /// the file cannot be written (<see cref="DeviceDocumentError.Unwritable"/>), or the text holds a
+    /// the file cannot be written (<see cref="DeviceDocumentError.Unwritable"/>) or has changed on
+    /// disk (<see cref="DeviceDocumentError.ChangedOnDisk"/>), or the text holds a
     /// character the file's encoding cannot represent (<see cref="DeviceDocumentError.UnencodableText"/>).
     /// </exception>
     Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default);

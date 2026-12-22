@@ -99,6 +99,21 @@ public sealed class SaveAsTests : IDisposable
     }
 
     [Fact]
+    public async Task Choosing_the_own_file_does_not_overwrite_a_change_made_outside()
+    {
+        string path = _files.Copy("sample-device.eds");
+        var harness = new Harness(saveTo: path);
+        await harness.Main.OpenFileAsync(path);
+        await File.AppendAllTextAsync(path, "; other editor\n", TestContext.Current.CancellationToken);
+
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+
+        (await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)).Should().EndWith("; other editor\n");
+        File.Exists(path + ".bak").Should().BeFalse();
+        harness.Confirmation.Conflicts.Should().Equal("sample-device.eds");
+    }
+
+    [Fact]
     public async Task Cancelling_the_dialog_changes_nothing()
     {
         (Harness harness, string path) = await OpenCopyAsync("sample-device.eds", saveTo: null);
