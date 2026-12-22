@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Reflection;
+using System.Text;
 using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Comparison;
@@ -115,10 +117,10 @@ public sealed class DocumentComparisonTests
         IReadOnlyList<ComparisonEntry> entries = DocumentComparison.Compare(left, right);
 
         entries.Select(e => (e.Kind, e.Index, e.SubIndex)).Should().Equal(
-            (DifferenceKind.Changed, (ushort?)0x1000, (byte?)null),
+            (DifferenceKind.Changed, (ushort?)0x1000, null),
             (DifferenceKind.Removed, (ushort?)0x1018, (byte?)1),
-            (DifferenceKind.Removed, (ushort?)0x2100, (byte?)null),
-            (DifferenceKind.Added, (ushort?)0x2200, (byte?)null));
+            (DifferenceKind.Removed, (ushort?)0x2100, null),
+            (DifferenceKind.Added, (ushort?)0x2200, null));
     }
 
     [Fact]
@@ -264,15 +266,15 @@ public sealed class DocumentComparisonTests
         const string head = "\n[2100]\nParameterName=List\nObjectType=0x8\n";
         DeviceDocument compact = Eds(text + head + "DataType=0x0005\nAccessType=rw\nDefaultValue=3\nPDOMapping=0\nCompactSubObj=2\n");
         CanOpenObject expanded = compact.ObjectDictionary.Objects[0x2100];
-        string written = text + head + "SubNumber=3\n";
+        var written = new StringBuilder(text + head + "SubNumber=3\n");
         foreach (CanOpenSubObject sub in expanded.SubObjects.Values)
         {
             string access = sub.AccessType == AccessType.Constant ? "const" : sub.AccessType == AccessType.ReadOnly ? "ro" : "rw";
-            written += $"[2100sub{sub.SubIndex:X}]\nParameterName={sub.ParameterName}\nObjectType=0x7\nDataType=0x{sub.DataType:X4}\nAccessType={access}\nDefaultValue={sub.DefaultValue}\nPDOMapping=0\n";
+            written.Append(CultureInfo.InvariantCulture, $"[2100sub{sub.SubIndex:X}]\nParameterName={sub.ParameterName}\nObjectType=0x7\nDataType=0x{sub.DataType:X4}\nAccessType={access}\nDefaultValue={sub.DefaultValue}\nPDOMapping=0\n");
         }
 
-        DocumentComparison.Compare(compact, Eds(written)).Should().BeEmpty();
-        DocumentComparison.Compare(Eds(written), compact).Should().BeEmpty();
+        DocumentComparison.Compare(compact, Eds(written.ToString())).Should().BeEmpty();
+        DocumentComparison.Compare(Eds(written.ToString()), compact).Should().BeEmpty();
     }
 
     [Fact]

@@ -12,6 +12,7 @@ internal static class SectionComparison
         "[MandatoryObjects]", "[OptionalObjects]", "[ManufacturerObjects]",
     };
 
+    /// <summary>Lists the differences outside the object dictionary, one entry for each section or element.</summary>
     /// <param name="left">The left document as the library writes it.</param>
     /// <param name="right">The right document as the library writes it, in the same syntax.</param>
     /// <param name="isIni">Whether the texts are INI; otherwise XML.</param>
