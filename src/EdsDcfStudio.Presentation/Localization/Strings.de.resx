@@ -1257,6 +1257,10 @@
     <value>ObjFlags von {0} Objekten setzen</value>
     <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. ObjFlags is a protocol term.</comment>
   </data>
+  <data name="Selection_AccessAppliesTo" xml:space="preserve">
+    <value>Der Zugriffstyp gilt für {0} von {1} ausgewählten Zeilen. Bei DEFSTRUCT sowie ARRAY oder RECORD ohne Unterobjekte lässt er sich nicht ändern.</value>
+    <comment>{0} = number of selected rows that can take the change of the access type, {1} = number of selected rows. DEFSTRUCT, ARRAY, RECORD are protocol terms.</comment>
+  </data>
   <data name="Selection_PdoAppliesTo" xml:space="preserve">
     <value>Das PDO-Mapping gilt für {0} von {1} ausgewählten Zeilen. Bei DOMAIN, DEFSTRUCT sowie ARRAY oder RECORD ohne Unterobjekte lässt es sich nicht ändern.</value>
     <comment>{0} = number of selected rows that can take the change of the PDO mapping, {1} = number of selected rows. DOMAIN, DEFSTRUCT, ARRAY, RECORD are protocol terms.</comment>

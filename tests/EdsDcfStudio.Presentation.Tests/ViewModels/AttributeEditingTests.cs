@@ -250,6 +250,118 @@ public sealed class AttributeEditingTests : IDisposable
         card.PdoMapping.Should().BeTrue();
     }
 
+    // A save writes no limits for a DOMAIN, and no access type, default or limits for a DEFSTRUCT,
+    // ARRAY or RECORD without sub-objects.
+    private async Task<Harness> OpenUnwrittenAsync()
+    {
+        string path = _files.Copy("sample-node.dcf");
+        const string Values = "DataType=0x0007\nAccessType=rw\nDefaultValue=1\nLowLimit=0\nHighLimit=9\nParameterValue=3\n";
+        string added = $"""
+            [2100]
+            ParameterName=Domain
+            ObjectType=0x2
+            {Values}
+            [2101]
+            ParameterName=Structure
+            ObjectType=0x6
+            {Values}
+            [2102]
+            ParameterName=Array
+            ObjectType=0x8
+            {Values}
+            [2103]
+            ParameterName=Record
+            ObjectType=0x9
+            {Values}
+            """;
+        string text = (await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken))
+            .ReplaceLineEndings("\n")
+            .Replace(
+                "SupportedObjects=1\n1=0x2000\n",
+                "SupportedObjects=5\n1=0x2000\n2=0x2100\n3=0x2101\n4=0x2102\n5=0x2103\n",
+                StringComparison.Ordinal);
+        await File.WriteAllTextAsync(path, $"{text}\n{added.ReplaceLineEndings("\n")}", TestContext.Current.CancellationToken);
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(path);
+        return harness;
+    }
+
+    [Fact]
+    public async Task A_DOMAIN_object_offers_no_limits_but_shows_the_ones_it_has()
+    {
+        Harness harness = await OpenUnwrittenAsync();
+        ObjectEntryViewModel domain = Select(harness, 0x2100);
+
+        domain.CanEditAccess.Should().BeTrue();
+        domain.DefaultValueField.CanEdit.Should().BeTrue();
+        domain.ValueField.CanEdit.Should().BeTrue();
+        foreach (ObjectFieldViewModel limit in (ObjectFieldViewModel[])[domain.LowLimitField, domain.HighLimitField])
+        {
+            limit.CanEdit.Should().BeFalse();
+            limit.IsVisible.Should().BeTrue();
+            limit.BeginEdit();
+            limit.IsEditing.Should().BeFalse();
+        }
+
+        domain.LowLimitField.Text.Should().Be("0");
+        domain.HighLimitField.Text.Should().Be("9");
+    }
+
+    [Theory]
+    [InlineData(0x2101)]
+    [InlineData(0x2102)]
+    [InlineData(0x2103)]
+    public async Task Without_sub_objects_a_structure_offers_the_configured_value_only(int index)
+    {
+        Harness harness = await OpenUnwrittenAsync();
+        ObjectEntryViewModel entry = Select(harness, (ushort)index);
+
+        entry.CanEditFlags.Should().BeTrue();
+        entry.CanEditAccess.Should().BeFalse();
+        entry.CanEditPdoMapping.Should().BeFalse();
+        entry.ShowAccessChip.Should().BeTrue();
+        entry.Access.Should().Be("rw");
+        entry.NameField.CanEdit.Should().BeTrue();
+        entry.ValueField.CanEdit.Should().BeTrue();
+        foreach (ObjectFieldViewModel field in (ObjectFieldViewModel[])[entry.DefaultValueField, entry.LowLimitField, entry.HighLimitField])
+        {
+            field.CanEdit.Should().BeFalse();
+            field.IsVisible.Should().BeTrue();
+        }
+
+        entry.DefaultValueField.Text.Should().Be("1");
+
+        entry.SelectedAccess = "const";
+
+        entry.Access.Should().Be("rw");
+        harness.Document.CanUndo.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Several_rows_set_the_access_type_only_where_a_save_writes_it()
+    {
+        Harness harness = await OpenUnwrittenAsync();
+        harness.Document.IsTableView = true;
+        harness.Document.SelectRows(harness.Document.Rows.Where(r => r.FullAddress is "0x2100" or "0x2101").ToArray());
+        MultiSelectionViewModel card = harness.Document.MultiSelection;
+
+        card.HasAppliesText.Should().BeFalse("neither row has sub-objects");
+        card.CanChange.Should().BeTrue();
+        card.SelectedAccess.Should().Be("rw");
+        card.AccessAppliesText.Should().StartWith("The access type applies to 1 of 2 selected rows.");
+
+        card.SelectedAccess = "const";
+
+        Object(harness, 0x2100).AccessType.Should().Be(AccessType.Constant);
+        Object(harness, 0x2101).AccessType.Should().Be(AccessType.ReadWrite);
+        card.SelectedAccess.Should().Be("const");
+
+        harness.Document.SelectRows(harness.Document.Rows.Where(r => r.FullAddress is "0x2101" or "0x2102").ToArray());
+
+        card.CanChange.Should().BeFalse();
+        card.SelectedAccess.Should().BeNull();
+    }
+
     [Fact]
     public async Task A_finding_about_ObjFlags_goes_when_the_value_is_written_anew_and_comes_back_on_undo()
     {

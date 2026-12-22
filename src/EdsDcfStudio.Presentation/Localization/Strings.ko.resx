@@ -1257,6 +1257,10 @@
     <value>객체 {0}개의 ObjFlags 설정</value>
     <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. ObjFlags is a protocol term.</comment>
   </data>
+  <data name="Selection_AccessAppliesTo" xml:space="preserve">
+    <value>액세스 유형은 선택한 {1}개 행 중 {0}개에 적용됩니다. DEFSTRUCT, 그리고 하위 객체가 없는 ARRAY 또는 RECORD에서는 변경할 수 없습니다.</value>
+    <comment>{0} = number of selected rows that can take the change of the access type, {1} = number of selected rows. DEFSTRUCT, ARRAY, RECORD are protocol terms.</comment>
+  </data>
   <data name="Selection_PdoAppliesTo" xml:space="preserve">
     <value>PDO 매핑은 선택한 {1}개 행 중 {0}개에 적용됩니다. DOMAIN, DEFSTRUCT, 그리고 하위 객체가 없는 ARRAY 또는 RECORD에서는 변경할 수 없습니다.</value>
     <comment>{0} = number of selected rows that can take the change of the PDO mapping, {1} = number of selected rows. DOMAIN, DEFSTRUCT, ARRAY, RECORD are protocol terms.</comment>

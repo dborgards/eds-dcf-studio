@@ -81,28 +81,36 @@ public sealed class SaveAttributesTests : IDisposable
         Body(added).Should().BeEmpty();
     }
 
-    // The library writes PDOMapping for some object types only; an editor is offered for those.
+    public static TheoryData<string, byte, bool> ObjectTypes()
+    {
+        var data = new TheoryData<string, byte, bool>();
+        foreach (string name in (string[])["lf.eds", "lf.dcf"])
+        {
+            foreach (byte objectType in (byte[])[0x0, 0x2, 0x5, 0x6, 0x7, 0x8, 0x9])
+            {
+                data.Add(name, objectType, true);
+                data.Add(name, objectType, false);
+            }
+        }
+
+        return data;
+    }
+
+    // Records what EdsDcfNet writes for an object type, for an object and a sub-object, with the key
+    // in the file and without it. An editor is offered exactly there. A failure with a later version
+    // of the library means that ObjectAttributes.CanEdit can offer more (or has to offer less).
     [Theory]
-    [InlineData("lf.eds", "0x0", true)]
-    [InlineData("lf.eds", "0x2", false)]
-    [InlineData("lf.eds", "0x5", true)]
-    [InlineData("lf.eds", "0x6", false)]
-    [InlineData("lf.eds", "0x7", true)]
-    [InlineData("lf.eds", "0x8", false)]
-    [InlineData("lf.eds", "0x9", false)]
-    [InlineData("lf.dcf", "0x2", false)]
-    [InlineData("lf.dcf", "0x7", true)]
-    public async Task A_changed_pdo_mapping_is_saved_exactly_where_it_can_be_edited(string name, string objectType, bool written)
+    [MemberData(nameof(ObjectTypes))]
+    public async Task A_changed_attribute_is_saved_exactly_where_it_can_be_edited(string name, byte objectType, bool keysPresent)
     {
         string path = Path.Join(_directory, name);
+        string keys = keysPresent ? "DefaultValue=1\nLowLimit=1\nHighLimit=10\nPDOMapping=0\nParameterValue=3\n" : string.Empty;
+        string access = keysPresent ? "AccessType=rw\n" : string.Empty;
+        string entry = $"ObjectType=0x{objectType:X}\nDataType=0x0007\n{access}{keys}";
         string added = $"""
             [2100]
             ParameterName=Object
-            ObjectType={objectType}
-            DataType=0x0007
-            AccessType=rw
-            PDOMapping=0
-
+            {entry}
             [2200]
             ParameterName=Record
             ObjectType=0x9
@@ -117,28 +125,58 @@ public sealed class SaveAttributesTests : IDisposable
 
             [2200sub1]
             ParameterName=Entry
-            ObjectType={objectType}
-            DataType=0x0007
-            AccessType=rw
-            PDOMapping=0
-
+            {entry}
             """;
         string text = (await File.ReadAllTextAsync(RoundTripCorpus.Get(name).Path, TestContext.Current.CancellationToken))
             .Replace("SupportedObjects=1\n1=0x2000\n", "SupportedObjects=3\n1=0x2000\n2=0x2100\n3=0x2200\n", StringComparison.Ordinal);
         await File.WriteAllTextAsync(path, $"{text}\n{added.ReplaceLineEndings("\n")}", TestContext.Current.CancellationToken);
         DeviceDocument opened = await Open(path, copy: false);
         CanOpenObject owner = opened.ObjectDictionary.Objects[0x2100];
-        CanOpenObject record = opened.ObjectDictionary.Objects[0x2200];
-
-        ObjectAttributes.CanEditPdoMapping(owner, null).Should().Be(written);
-        ObjectAttributes.CanEditPdoMapping(record, 1).Should().Be(written);
+        CanOpenSubObject part = opened.ObjectDictionary.Objects[0x2200].SubObjects[1];
+        owner.AccessType = AccessType.Constant;
+        owner.DefaultValue = "2";
+        owner.LowLimit = "2";
+        owner.HighLimit = "20";
         owner.PdoMapping = true;
-        record.SubObjects[1].PdoMapping = true;
+        owner.ParameterValue = "4";
+        part.AccessType = AccessType.Constant;
+        part.DefaultValue = "2";
+        part.LowLimit = "2";
+        part.HighLimit = "20";
+        part.PdoMapping = true;
+        part.ParameterValue = "4";
+
         await Save(opened);
         DeviceDocument reopened = await Open(path, copy: false);
 
-        reopened.ObjectDictionary.Objects[0x2100].PdoMapping.Should().Be(written);
-        reopened.ObjectDictionary.Objects[0x2200].SubObjects[1].PdoMapping.Should().Be(written);
+        CanOpenObject savedOwner = reopened.ObjectDictionary.Objects[0x2100];
+        CanOpenSubObject savedPart = reopened.ObjectDictionary.Objects[0x2200].SubObjects[1];
+        bool[] ofObject =
+        [
+            savedOwner.AccessType == AccessType.Constant,
+            savedOwner.DefaultValue == "2",
+            savedOwner.LowLimit == "2",
+            savedOwner.HighLimit == "20",
+            savedOwner.PdoMapping,
+        ];
+        bool[] ofSubObject =
+        [
+            savedPart.AccessType == AccessType.Constant,
+            savedPart.DefaultValue == "2",
+            savedPart.LowLimit == "2",
+            savedPart.HighLimit == "20",
+            savedPart.PdoMapping,
+        ];
+        EntryAttribute[] attributes = Enum.GetValues<EntryAttribute>();
+        ofObject.Should().Equal(attributes.Select(a => ObjectAttributes.CanEdit(owner, null, a)));
+        ofSubObject.Should().Equal(attributes.Select(a => ObjectAttributes.CanEdit(opened.ObjectDictionary.Objects[0x2200], 1, a)));
+
+        // The configured value is a key of a DCF, written for every object type.
+        if (name.EndsWith(".dcf", StringComparison.Ordinal))
+        {
+            savedOwner.ParameterValue.Should().Be("4");
+            savedPart.ParameterValue.Should().Be("4");
+        }
     }
 
     [Theory]

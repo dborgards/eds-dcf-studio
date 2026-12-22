@@ -1257,6 +1257,10 @@
     <value>Imposta ObjFlags di {0} oggetti</value>
     <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. ObjFlags is a protocol term.</comment>
   </data>
+  <data name="Selection_AccessAppliesTo" xml:space="preserve">
+    <value>Il tipo di accesso si applica a {0} delle {1} righe selezionate. Non può essere modificato per DEFSTRUCT e per un ARRAY o RECORD senza sotto-oggetti.</value>
+    <comment>{0} = number of selected rows that can take the change of the access type, {1} = number of selected rows. DEFSTRUCT, ARRAY, RECORD are protocol terms.</comment>
+  </data>
   <data name="Selection_PdoAppliesTo" xml:space="preserve">
     <value>La mappatura PDO si applica a {0} delle {1} righe selezionate. Non può essere modificata per DOMAIN, DEFSTRUCT e per un ARRAY o RECORD senza sotto-oggetti.</value>
     <comment>{0} = number of selected rows that can take the change of the PDO mapping, {1} = number of selected rows. DOMAIN, DEFSTRUCT, ARRAY, RECORD are protocol terms.</comment>
