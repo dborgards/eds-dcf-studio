@@ -81,6 +81,66 @@ public sealed class SaveAttributesTests : IDisposable
         Body(added).Should().BeEmpty();
     }
 
+    // The library writes PDOMapping for some object types only; an editor is offered for those.
+    [Theory]
+    [InlineData("lf.eds", "0x0", true)]
+    [InlineData("lf.eds", "0x2", false)]
+    [InlineData("lf.eds", "0x5", true)]
+    [InlineData("lf.eds", "0x6", false)]
+    [InlineData("lf.eds", "0x7", true)]
+    [InlineData("lf.eds", "0x8", false)]
+    [InlineData("lf.eds", "0x9", false)]
+    [InlineData("lf.dcf", "0x2", false)]
+    [InlineData("lf.dcf", "0x7", true)]
+    public async Task A_changed_pdo_mapping_is_saved_exactly_where_it_can_be_edited(string name, string objectType, bool written)
+    {
+        string path = Path.Join(_directory, name);
+        string added = $"""
+            [2100]
+            ParameterName=Object
+            ObjectType={objectType}
+            DataType=0x0007
+            AccessType=rw
+            PDOMapping=0
+
+            [2200]
+            ParameterName=Record
+            ObjectType=0x9
+            SubNumber=2
+
+            [2200sub0]
+            ParameterName=Number of Entries
+            ObjectType=0x7
+            DataType=0x0005
+            AccessType=ro
+            DefaultValue=1
+
+            [2200sub1]
+            ParameterName=Entry
+            ObjectType={objectType}
+            DataType=0x0007
+            AccessType=rw
+            PDOMapping=0
+
+            """;
+        string text = (await File.ReadAllTextAsync(RoundTripCorpus.Get(name).Path, TestContext.Current.CancellationToken))
+            .Replace("SupportedObjects=1\n1=0x2000\n", "SupportedObjects=3\n1=0x2000\n2=0x2100\n3=0x2200\n", StringComparison.Ordinal);
+        await File.WriteAllTextAsync(path, $"{text}\n{added.ReplaceLineEndings("\n")}", TestContext.Current.CancellationToken);
+        DeviceDocument opened = await Open(path, copy: false);
+        CanOpenObject owner = opened.ObjectDictionary.Objects[0x2100];
+        CanOpenObject record = opened.ObjectDictionary.Objects[0x2200];
+
+        ObjectAttributes.CanEditPdoMapping(owner, null).Should().Be(written);
+        ObjectAttributes.CanEditPdoMapping(record, 1).Should().Be(written);
+        owner.PdoMapping = true;
+        record.SubObjects[1].PdoMapping = true;
+        await Save(opened);
+        DeviceDocument reopened = await Open(path, copy: false);
+
+        reopened.ObjectDictionary.Objects[0x2100].PdoMapping.Should().Be(written);
+        reopened.ObjectDictionary.Objects[0x2200].SubObjects[1].PdoMapping.Should().Be(written);
+    }
+
     [Theory]
     [InlineData("lf.dcf")]
     [InlineData("crlf.dcf")]

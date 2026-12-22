@@ -37,6 +37,20 @@ public static class ObjectAttributes
     }
 
     /// <summary>
+    /// Whether <c>PDOMapping</c> of an entry can be changed. A save writes the key for the object
+    /// types NULL, DEFTYPE and VAR only: what was changed on a DOMAIN, DEFSTRUCT, ARRAY or RECORD
+    /// would not be in the file.
+    /// </summary>
+    /// <param name="owner">The object, or the object the sub-object belongs to.</param>
+    /// <param name="subIndex"><see langword="null"/> for the object itself.</param>
+    public static bool CanEditPdoMapping(CanOpenObject owner, byte? subIndex)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        byte type = subIndex is { } sub ? owner.SubObjects[sub].ObjectType : owner.ObjectType;
+        return type is not (CanOpenObjectType.Domain or CanOpenObjectType.DefStruct or CanOpenObjectType.Array or CanOpenObjectType.Record);
+    }
+
+    /// <summary>
     /// Whether <c>Denotation</c> of an entry can be changed. A sub-object of an object stored with
     /// <c>CompactSubObj</c> has its line in <c>[xxxxDenotation]</c>; sub-index 0 and FFh are not in
     /// that list and would be written out as sections of their own.

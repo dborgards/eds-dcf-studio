@@ -82,7 +82,7 @@ public sealed partial class DocumentViewModel
 
     /// <summary>Switches the PDO mapping of every selected row that has it on or off, as one change.</summary>
     public void SetPdoMappingOfSelectedRows(bool value)
-        => ChangeSelectedRows("PDOMapping", "Edit_SetPdoMapping", row => row.CanEditFlags && row.PdoMapping != value, row => row.PdoMappingChange(value));
+        => ChangeSelectedRows("PDOMapping", "Edit_SetPdoMapping", row => row.CanEditPdoMapping && row.PdoMapping != value, row => row.PdoMappingChange(value));
 
     /// <summary>Sets or clears one bit of <c>ObjFlags</c> of every selected row that can take it, as one change.</summary>
     /// <param name="bit">The bit; the others of each row stay as they are.</param>

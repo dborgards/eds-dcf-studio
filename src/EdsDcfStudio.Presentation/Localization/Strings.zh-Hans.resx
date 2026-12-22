@@ -1257,6 +1257,10 @@
     <value>设置 {0} 个对象的 ObjFlags</value>
     <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. ObjFlags is a protocol term.</comment>
   </data>
+  <data name="Selection_PdoAppliesTo" xml:space="preserve">
+    <value>PDO 映射应用于所选 {1} 行中的 {0} 行。DOMAIN、DEFSTRUCT 以及没有子对象的 ARRAY 或 RECORD 无法更改该项。</value>
+    <comment>{0} = number of selected rows that can take the change of the PDO mapping, {1} = number of selected rows. DOMAIN, DEFSTRUCT, ARRAY, RECORD are protocol terms.</comment>
+  </data>
   <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
     <value>ObjFlags 应用于所选 {1} 行中的 {0} 行。以 CompactSubObj 方式存储的对象的子对象保持原值。</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>

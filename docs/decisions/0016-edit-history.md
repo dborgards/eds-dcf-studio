@@ -97,3 +97,6 @@ sections of their own: a changed `ObjFlags` would write one out for the sub-obje
 not offered there. A `Denotation` has its line in `[xxxxDenotation]`, except for sub-index 0 and FFh,
 which are not in that list. `Denotation`, `UploadFile` and `DownloadFile` are keys of a DCF only; in
 an EDS the library keeps them as unknown entries, so they are neither shown nor changed there.
+`PDOMapping` is written for the object types NULL, DEFTYPE and VAR; on a DOMAIN, DEFSTRUCT, ARRAY
+or RECORD (an object or a sub-object) a save leaves the line as it was, so the check box is not
+offered there and a set mapping shows as a chip.

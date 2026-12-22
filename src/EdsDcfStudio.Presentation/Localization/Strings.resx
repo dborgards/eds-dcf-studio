@@ -1554,6 +1554,10 @@
     <value>Set ObjFlags of {0} objects</value>
     <comment>Description of one change in the undo history. {0} = number of objects changed, 2 or more. ObjFlags is a protocol term.</comment>
   </data>
+  <data name="Selection_PdoAppliesTo" xml:space="preserve">
+    <value>PDO mapping applies to {0} of {1} selected rows. A DOMAIN, DEFSTRUCT, or an ARRAY or RECORD without sub-objects takes no change of it.</value>
+    <comment>{0} = number of selected rows that can take the change of the PDO mapping, {1} = number of selected rows. DOMAIN, DEFSTRUCT, ARRAY, RECORD are protocol terms.</comment>
+  </data>
   <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
     <value>ObjFlags apply to {0} of {1} selected rows. A sub-object of an object stored with CompactSubObj keeps its own.</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>

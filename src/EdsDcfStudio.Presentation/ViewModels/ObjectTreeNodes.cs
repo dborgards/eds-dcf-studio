@@ -438,8 +438,11 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     private bool IsEditable => _context.History is { IsEditable: true };
 
-    /// <summary>Whether the access type and the PDO mapping can be changed: the document is editable and the entry has no sub-objects.</summary>
+    /// <summary>Whether the access type can be changed: the document is editable and the entry has no sub-objects.</summary>
     public bool CanEditFlags => IsEditable && !HasSubObjects;
+
+    /// <summary>Whether the PDO mapping can be changed: as <see cref="CanEditFlags"/>, and a save writes it for the object type.</summary>
+    public bool CanEditPdoMapping => CanEditFlags && ObjectAttributes.CanEditPdoMapping(Model, SubIndex);
 
     // The model's answer, not the tree's: the sub-objects are added after the first Reload.
     private bool HasSubObjects => _object is { SubObjects.Count: > 0 };
@@ -448,7 +451,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     public bool ShowAccessChip => Access.Length > 0 && !CanEditFlags;
 
     /// <summary>The PDO mapping shows as a chip: it is on and cannot be changed here.</summary>
-    public bool ShowPdoChip => PdoMapping && !CanEditFlags;
+    public bool ShowPdoChip => PdoMapping && !CanEditPdoMapping;
 
     /// <summary>The access types to choose from (<c>ro</c>, <c>wo</c>, <c>rw</c>, <c>rwr</c>, <c>rww</c>, <c>const</c>), protocol terms that are never translated.</summary>
     public static IReadOnlyList<string> AccessChoices { get; } = [.. AccessChoiceTable.Select(c => c.Keyword)];
@@ -480,7 +483,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         get => PdoMapping;
         set
         {
-            if (value != PdoMapping && CanEditFlags)
+            if (value != PdoMapping && CanEditPdoMapping)
             {
                 ApplyPdoMapping(value);
             }
