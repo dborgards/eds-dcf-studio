@@ -41,12 +41,19 @@
       <!-- Identity -->
       <Grid ColumnDefinitions="*,16,*" Width="640" HorizontalAlignment="Left">
         <StackPanel Spacing="6">
-          <TextBlock Classes="label" Text="{l:Tr New_VendorName}" />
-          <TextBox Name="VendorNameBox" Text="{Binding VendorName}" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="label" Text="{l:Tr New_VendorName}" />
+            <TextBlock Name="VendorNameRequired" Classes="label" Text="{l:Tr New_Required}" />
+          </StackPanel>
+          <TextBox Name="VendorNameBox" Text="{Binding VendorName}" AutomationProperties.Name="{l:Tr New_VendorName}"
+                   AutomationProperties.IsRequiredForForm="True" />
+          <TextBlock Name="VendorNameError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                     Text="{Binding VendorNameError}" IsVisible="{Binding HasVendorNameError}" />
         </StackPanel>
         <StackPanel Grid.Column="2" Spacing="6">
           <TextBlock Classes="label" Text="{l:Tr New_ProductName}" />
-          <TextBox Name="ProductNameBox" Text="{Binding ProductName}" />
+          <TextBox Name="ProductNameBox" Text="{Binding ProductName}" AutomationProperties.Name="{l:Tr New_ProductName}" />
+          <TextBlock Name="ProductNameHint" Classes="label" TextWrapping="Wrap" Text="{Binding ProductNameHint}" />
         </StackPanel>
       </Grid>
 

@@ -431,6 +431,7 @@ public sealed class EditingViewTests : IDisposable
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
         viewModel.NewCommand.Execute(null);
+        viewModel.NewDevice.VendorName = "Test Vendor";
         viewModel.NewDevice.CreateCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         viewModel.ActiveDocument!.GoTo(0x1000, null);

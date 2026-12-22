@@ -92,6 +92,7 @@ public sealed class SessionTests : IDisposable
         var first = new Harness();
         await first.Main.OpenFileAsync(Dcf);
         first.Main.NewDevice.ProductName = "Valve PV-16";
+        first.Main.NewDevice.VendorName = "Test Vendor";
         first.Main.NewDevice.CreateCommand.Execute(null);
         first.Main.ActiveDocument!.IsNew.Should().BeTrue();
 
