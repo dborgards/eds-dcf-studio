@@ -1,0 +1,149 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
+             x:Class="EdsDcfStudio.App.Views.CompareView"
+             x:DataType="vm:CompareViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.kind.changed">
+      <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
+    </Style>
+    <Style Selector="TextBlock.kind.added">
+      <Setter Property="Foreground" Value="{DynamicResource StudioSuccessBrush}" />
+    </Style>
+    <Style Selector="TextBlock.kind.removed">
+      <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+    </Style>
+    <!-- Nothing to swap yet: the icon is dimmed, without the grey plate of a disabled button. -->
+    <Style Selector="Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="SourceTemplate" x:DataType="vm:CompareSourceViewModel">
+      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+    <!-- ═══ Header: the two sides ════════════════════════════════════════════════════════ -->
+    <Border Classes="panel" BorderThickness="0,0,0,1" Padding="24,18,24,16">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="heading" Text="{l:Tr Compare_Title}" />
+        <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="label" Text="{l:Tr Compare_Left}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <ComboBox Name="LeftBox" HorizontalAlignment="Stretch" ItemsSource="{Binding Sources}" SelectedItem="{Binding Left}"
+                        PlaceholderText="{l:Tr Compare_ChooseDocument}" ItemTemplate="{StaticResource SourceTemplate}"
+                        ToolTip.Tip="{Binding Left.Path}" AutomationProperties.Name="{l:Tr Compare_Left}" />
+              <Button Grid.Column="1" Name="LeftFileButton" Classes="tool" Command="{Binding ChooseLeftFileCommand}"
+                      ToolTip.Tip="{l:Tr Compare_ChooseFile}" AutomationProperties.Name="{l:Tr Compare_ChooseFile}">
+                <c:StrokeIcon Data="{StaticResource Icon.Open}" />
+              </Button>
+            </Grid>
+          </StackPanel>
+          <Button Grid.Column="1" Name="SwapButton" Classes="tool" VerticalAlignment="Bottom" Command="{Binding SwapCommand}"
+                  ToolTip.Tip="{l:Tr Compare_Swap}" AutomationProperties.Name="{l:Tr Compare_Swap}">
+            <c:StrokeIcon Data="{StaticResource Icon.Swap}" />
+          </Button>
+          <StackPanel Grid.Column="2" Spacing="5">
+            <TextBlock Classes="label" Text="{l:Tr Compare_Right}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <ComboBox Name="RightBox" HorizontalAlignment="Stretch" ItemsSource="{Binding Sources}" SelectedItem="{Binding Right}"
+                        PlaceholderText="{l:Tr Compare_ChooseDocument}" ItemTemplate="{StaticResource SourceTemplate}"
+                        ToolTip.Tip="{Binding Right.Path}" AutomationProperties.Name="{l:Tr Compare_Right}" />
+              <Button Grid.Column="1" Name="RightFileButton" Classes="tool" Command="{Binding ChooseRightFileCommand}"
+                      ToolTip.Tip="{l:Tr Compare_ChooseFile}" AutomationProperties.Name="{l:Tr Compare_ChooseFile}">
+                <c:StrokeIcon Data="{StaticResource Icon.Open}" />
+              </Button>
+            </Grid>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- ═══ Filter and sums ══════════════════════════════════════════════════════════════ -->
+    <WrapPanel Grid.Row="1" Name="FilterPanel" Margin="24,12,24,2" IsVisible="{Binding HasResult}">
+      <ToggleButton Name="ValuesToggle" Classes="option" Content="{l:Tr Compare_Values}" IsChecked="{Binding ShowValues}" />
+      <ToggleButton Name="StructureToggle" Classes="option" Content="{l:Tr Compare_Structure}" IsChecked="{Binding ShowStructure}" />
+      <ToggleButton Name="DescriptionsToggle" Classes="option" Content="{l:Tr Compare_Descriptions}" IsChecked="{Binding ShowDescriptions}" />
+      <TextBlock Name="SummaryLabel" Classes="label" Margin="10,4,16,8" VerticalAlignment="Center" Text="{Binding SummaryText}" />
+      <Button Name="CompareAgainButton" Classes="command quiet" Padding="8,3" Margin="0,0,0,6" FontSize="12" Command="{Binding CompareAgainCommand}"
+              Content="{l:Tr Compare_Again}" />
+      <Button Name="ExportCompareButton" Classes="command quiet" Padding="8,3" Margin="0,0,0,6" FontSize="12"
+              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportCompareReportCommand}"
+              Content="{l:Tr Action_ExportReport}" />
+    </WrapPanel>
+    <TextBlock Grid.Row="2" Name="NoteLabel" Classes="label" Margin="24,0,24,8" TextWrapping="Wrap"
+               Text="{Binding NoteText}" IsVisible="{Binding HasNote}" />
+
+    <!-- ═══ Differences ══════════════════════════════════════════════════════════════════ -->
+    <DockPanel Grid.Row="3" IsVisible="{Binding HasResult}">
+      <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StudioLineBrush}" BorderThickness="0,1,0,1"
+              Background="{DynamicResource StudioSunkenBrush}" Padding="24,0,24,0">
+        <Grid ColumnDefinitions="126,92,*,*,*,28" ColumnSpacing="10">
+          <TextBlock Classes="heading" Margin="0,8" Text="{l:Tr Folder_ColState}" />
+          <TextBlock Grid.Column="1" Classes="heading" Margin="0,8" Text="{l:Tr Detail_Index}" />
+          <TextBlock Grid.Column="2" Classes="heading" Margin="0,8" TextTrimming="CharacterEllipsis" Text="{l:Tr Compare_ColAttribute}" />
+          <TextBlock Grid.Column="3" Classes="heading" Margin="0,8" TextTrimming="CharacterEllipsis" Text="{l:Tr Compare_Left}" />
+          <TextBlock Grid.Column="4" Classes="heading" Margin="0,8" TextTrimming="CharacterEllipsis" Text="{l:Tr Compare_Right}" />
+        </Grid>
+      </Border>
+      <Panel>
+        <ListBox Name="CompareRows" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                 DoubleTapped="OnRowDoubleTapped" KeyDown="OnRowKeyDown">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ComparisonRowViewModel">
+              <!-- The list's items have 18 and 16 pixels of padding; the margin brings the columns in line with the header's 24. -->
+              <Grid ColumnDefinitions="126,92,*,28" ColumnSpacing="10" RowDefinitions="Auto,Auto" RowSpacing="3" Margin="6,2,8,2">
+                <TextBlock Classes="kind" FontSize="12.5" TextWrapping="Wrap" Text="{Binding KindText}"
+                           Classes.added="{Binding IsAdded}" Classes.removed="{Binding IsRemoved}" Classes.changed="{Binding IsChanged}" />
+                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Address}" />
+                <WrapPanel Grid.Column="2">
+                  <TextBlock Margin="0,0,12,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Name}" />
+                  <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding SubObjectsText}" />
+                </WrapPanel>
+                <Button Grid.Column="3" Classes="tool" Padding="4" VerticalAlignment="Top" IsVisible="{Binding IsObject}"
+                        ToolTip.Tip="{l:Tr Compare_ShowEntry}" AutomationProperties.Name="{l:Tr Compare_ShowEntry}"
+                        Command="{Binding $parent[UserControl].((vm:CompareViewModel)DataContext).ShowRowCommand}"
+                        CommandParameter="{Binding}">
+                  <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.Documents}" />
+                </Button>
+                <ItemsControl Grid.Row="1" Grid.Column="2" ItemsSource="{Binding Attributes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ComparedAttribute">
+                      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" Margin="0,1">
+                        <TextBlock Classes="mono label" VerticalAlignment="Top" TextWrapping="Wrap" Text="{Binding Name}" />
+                        <TextBlock Grid.Column="1" Classes="mono" TextWrapping="Wrap" Text="{Binding Left}" />
+                        <TextBlock Grid.Column="2" Classes="mono" TextWrapping="Wrap" Text="{Binding Right}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Name="SameLabel" Classes="muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="24,32,24,0"
+                   VerticalAlignment="Top" Text="{l:Tr Compare_Same}" IsVisible="{Binding ShowSame}" />
+        <TextBlock Name="NoMatchesLabel" Classes="muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="24,32,24,0"
+                   VerticalAlignment="Top" Text="{l:Tr Compare_NoMatches}" IsVisible="{Binding ShowNoMatches}" />
+      </Panel>
+    </DockPanel>
+
+    <!-- ═══ Nothing to compare yet, or not possible ══════════════════════════════════════ -->
+    <StackPanel Grid.Row="3" Name="PromptPanel" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460" Margin="32"
+                Spacing="14" IsVisible="{Binding ShowPrompt}">
+      <c:StrokeIcon Width="28" Height="28" HorizontalAlignment="Center" Data="{StaticResource Icon.Compare}"
+                    TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
+      <TextBlock Classes="muted" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Compare_Prompt}" />
+    </StackPanel>
+    <TextBlock Grid.Row="3" Name="ErrorLabel" HorizontalAlignment="Center" VerticalAlignment="Top" TextAlignment="Center" TextWrapping="Wrap"
+               Margin="24,32,24,0" Foreground="{DynamicResource StudioErrorBrush}" Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
+  </Grid>
+</UserControl>

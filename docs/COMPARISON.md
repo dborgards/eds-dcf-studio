@@ -61,7 +61,7 @@ belongs to.
 | **Edit** | [planned, M3](ROADMAP.md#m3--editor) | yes | yes | yes | yes | yes |
 | **New from a device profile** | yes (CiA 301, 401, 402, 408 templates) | yes (profiles) | n/s | yes (device blocks) | yes (included library, CODB import) | n/s |
 | **Validation** | yes (EdsDcfNet rules) | n/s | yes (CLI `eds-validate`, `eds-autofix`) | yes | yes (CiA 301 and device profiles; external checkers) | yes (EDS checker, per third-party descriptions) |
-| **Compare / merge** | [planned, M4](ROADMAP.md#m4--compare) | n/s | merge (`eds-merge`) | n/s | copy between files (Professional) | n/s |
+| **Compare / merge** | compare, by object; [merge planned, M4](ROADMAP.md#m4--compare) | n/s | merge (`eds-merge`) | n/s | copy between files (Professional) | n/s |
 | **PDO view** | [planned, M5](ROADMAP.md#m5--pdo-mapping) | yes | n/s | yes (network-level wiring) | yes | n/s |
 | **Code generation** | none at present; C# through CanKit.Pro is a candidate | CANopenNode | CANopenNode (`eds2c`) | Lely, CANopenNode | MicroCANopen Plus | no |
 | **Documentation export** | [planned, M6](ROADMAP.md#m6--create) | yes | Markdown, reStructuredText | n/s | Word | n/s |

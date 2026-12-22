@@ -75,7 +75,8 @@ public sealed class MainWindowTests : IDisposable
         window.FindControl<Button>("WelcomeNewButton")!.IsEffectivelyVisible.Should().BeTrue();
         window.FindControl<Button>("WelcomeOpenButton")!.IsEffectivelyVisible.Should().BeTrue();
         window.FindControl<TextBox>("SearchBox")!.IsVisible.Should().BeFalse();
-        window.FindControl<Button>("SaveButton")!.IsVisible.Should().BeFalse();
+        window.FindControl<Button>("SaveButton")!.IsEffectivelyVisible.Should().BeTrue("Save has one place");
+        window.FindControl<Button>("SaveButton")!.IsEffectivelyEnabled.Should().BeFalse("there is nothing to save");
         Text(window, "OpenButtonText").Should().Be("Open…");
     }
 
@@ -790,14 +791,18 @@ public sealed class MainWindowTests : IDisposable
 
         page.FindControl<TextBox>("VendorNameBox")!.Text = "Example Hydraulics";
         page.FindControl<TextBox>("ProductNameBox")!.Text = "Valve PV-16";
+        TextBox orderCode = page.FindControl<TextBox>("OrderCodeBox")!;
+        orderCode.IsEffectivelyVisible.Should().BeTrue();
+        orderCode.Text = "PV-16-24";
         page.FindControl<Button>("CreateButton")!.Command!.Execute(null);
         Dispatcher.UIThread.RunJobs();
 
         page.IsVisible.Should().BeFalse();
         window.FindControl<Grid>("DocumentPanel")!.IsVisible.Should().BeTrue();
         window.FindControl<Border>("UnsavedBadge")!.IsVisible.Should().BeTrue();
-        window.FindControl<Button>("SaveButton")!.IsVisible.Should().BeTrue();
+        window.FindControl<Button>("SaveButton")!.IsEffectivelyEnabled.Should().BeTrue();
         viewModel.ActiveDocument!.Document.DeviceInfo.ProductName.Should().Be("Valve PV-16");
+        viewModel.ActiveDocument.Document.DeviceInfo.OrderCode.Should().Be("PV-16-24");
         viewModel.ActiveDocument.Document.ObjectDictionary.Objects.Should().ContainKey(0x6300, "the CiA 408 template was chosen");
     }
 

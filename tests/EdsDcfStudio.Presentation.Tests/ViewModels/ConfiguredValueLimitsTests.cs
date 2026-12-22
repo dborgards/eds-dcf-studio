@@ -3,7 +3,7 @@ using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
 
-/// <summary>A configured value of a DCF keeps to <c>LowLimit</c> and <c>HighLimit</c>.</summary>
+/// <summary>A configured value of a DCF outside <c>LowLimit</c> and <c>HighLimit</c> is taken and warned about.</summary>
 public sealed class ConfiguredValueLimitsTests : IDisposable
 {
     private readonly TempFiles _files = new();
@@ -64,31 +64,53 @@ public sealed class ConfiguredValueLimitsTests : IDisposable
     [InlineData("1001")]
     [InlineData("-1001")]
     [InlineData("0x3E9")]
-    public async Task A_value_outside_the_limits_is_refused_with_the_range(string text)
+    public async Task A_value_outside_the_limits_is_taken_with_a_warning(string text)
     {
         Harness harness = await OpenAsync();
         ObjectEntryViewModel entry = Select(harness, 0x2000);
 
-        Type(entry.ValueField, text).Should().BeFalse();
+        Type(entry.ValueField, text).Should().BeTrue();
 
-        entry.ValueField.IsEditing.Should().BeTrue();
-        entry.ValueField.ErrorText.Should().Be("Outside the range -1000\u00A0…\u00A01000 of this object.");
-        Configured(harness, 0x2000).Should().BeNullOrEmpty();
-        harness.Document.History.CanUndo.Should().BeFalse();
+        Configured(harness, 0x2000).Should().Be(text);
+        entry.IsOutsideConfiguredRange.Should().BeTrue();
+        entry.ConfiguredRangeText.Should().Be("Outside the limits: -1000\u00A0…\u00A01000");
+        harness.Document.IsModified.Should().BeTrue();
+        ValidationIssueViewModel issue = harness.Document.Issues.Should().ContainSingle().Which;
+        issue.Code.Should().Be("VAL004");
+        issue.IsNewSinceSave.Should().BeTrue();
+        new DeviceDocumentService().GetPendingText(harness.Document.Document).Text.Should().Contain($"ParameterValue={text}");
+
+        harness.Document.Undo();
+        harness.Document.History.CanUndo.Should().BeFalse("the edit is one step");
+        entry.IsOutsideConfiguredRange.Should().BeFalse();
+        harness.Document.Issues.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task The_message_and_the_range_follow_the_language()
+    public async Task The_warning_goes_with_a_value_within_the_limits()
     {
         Harness harness = await OpenAsync();
         ObjectEntryViewModel entry = Select(harness, 0x2000);
-        Type(entry.ValueField, "5000").Should().BeFalse();
-        entry.ConfiguredRangeText.Should().Be("Allowed by the limits: -1000\u00A0…\u00A01000");
+        Type(entry.ValueField, "5000").Should().BeTrue();
+        entry.IsOutsideConfiguredRange.Should().BeTrue();
+
+        Type(entry.ValueField, "500").Should().BeTrue();
+
+        entry.IsOutsideConfiguredRange.Should().BeFalse();
+        entry.ConfiguredRangeText.Should().StartWith("Allowed by the limits");
+        harness.Document.Issues.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task The_warning_follows_the_language()
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel entry = Select(harness, 0x2000);
+        Type(entry.ValueField, "5000").Should().BeTrue();
 
         harness.Main.Settings.SelectedLanguage = harness.Main.Settings.Languages.Single(l => l.Tag == "de");
 
-        entry.ValueField.ErrorText.Should().Be("Außerhalb des Bereichs -1000\u00A0…\u00A01000 dieses Objekts.");
-        entry.ConfiguredRangeText.Should().Be("Laut Grenzwerten erlaubt: -1000\u00A0…\u00A01000");
+        entry.ConfiguredRangeText.Should().Be("Außerhalb der Grenzwerte: -1000\u00A0…\u00A01000");
     }
 
     [Fact]
@@ -118,11 +140,24 @@ public sealed class ConfiguredValueLimitsTests : IDisposable
         ObjectEntryViewModel entry = Select(harness, 0x1017);
 
         entry.ConfiguredRangeText.Should().EndWith("261\u00A0…\u00A0517");
-        Type(entry.ValueField, "$NODEID+0x201").Should().BeFalse();
-        entry.ValueField.EditText = "$NODEID+0x100";
-        entry.ValueField.Commit().Should().BeTrue();
+        Type(entry.ValueField, "$NODEID+0x201").Should().BeTrue();
+        entry.IsOutsideConfiguredRange.Should().BeTrue();
+        Type(entry.ValueField, "$NODEID+0x100").Should().BeTrue();
+        entry.IsOutsideConfiguredRange.Should().BeFalse();
 
         Configured(harness, 0x1017).Should().Be("$NODEID+0x100");
+    }
+
+    [Fact]
+    public async Task A_formula_the_data_type_cannot_hold_is_taken_with_a_warning()
+    {
+        Harness harness = await OpenAsync(Give("1001", "LowLimit=0\nHighLimit=100"));
+        ObjectEntryViewModel entry = Select(harness, 0x1001);
+
+        Type(entry.ValueField, "$NODEID+0x200").Should().BeTrue();
+
+        Configured(harness, 0x1001).Should().Be("$NODEID+0x200");
+        entry.IsOutsideConfiguredRange.Should().BeTrue();
     }
 
     [Fact]
@@ -151,9 +186,9 @@ public sealed class ConfiguredValueLimitsTests : IDisposable
         Type(entry.ValueField, "5000").Should().BeTrue("nothing new was typed");
         harness.Document.History.CanUndo.Should().BeFalse();
 
-        Type(entry.ValueField, "6000").Should().BeFalse("a new value is held against the limits");
-        entry.ValueField.EditText = "500";
-        entry.ValueField.Commit().Should().BeTrue();
+        entry.IsOutsideConfiguredRange.Should().BeTrue("the file's value is warned about as well");
+        Type(entry.ValueField, "500").Should().BeTrue();
+        entry.IsOutsideConfiguredRange.Should().BeFalse();
 
         Configured(harness, 0x2000).Should().Be("500");
         harness.Document.Issues.Should().BeEmpty();

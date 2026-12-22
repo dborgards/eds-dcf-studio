@@ -16,7 +16,7 @@ after updating raises the major version.
 | [M1 Viewer](#m1--viewer) | 1.0 | answer any question about a file without a text editor | **done** |
 | [M2 Validator](#m2--validator) | 1.0 | find out what is wrong with a file, and why | **done** but for what waits on EdsDcfNet |
 | [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **in progress**: 1.1 and 1.2 built but for the open points listed there; 1.3 next |
-| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | planned |
+| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **in progress**: the comparison, its filter and its report are built; taking over and command line are open |
 | [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | planned |
 | [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | planned |
 | [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | Store package built |
@@ -264,11 +264,11 @@ device type, object 1000h (`DeviceProfiles`).
       not reach an XDD or XDC, and the application process, device manager and further XDD-only
       content do not reach an EDS or DCF
 - [ ] Edit configured values of a DCF/XDC against the limits of the underlying description.
-      *Done, for a DCF:* a new configured value outside the entry's `LowLimit`/`HighLimit` (as the
-      DCF has them, copied from its EDS) is refused with the range, which also stands under the field
-      ([addendum of ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)); a value the file
-      already has outside it stays and is reported (VAL004); a hint for a value on a `ro` or `const`
-      entry. *Open:* XDC, which is read-only until dborgards/eds-dcf-net#763; the EDS file itself is
+      *Done, for a DCF:* a configured value outside the entry's `LowLimit`/`HighLimit` (as the
+      DCF has them, copied from its EDS) is taken with a warning under the field, which names the
+      range ([addendum of ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)); it is also
+      reported as a finding (VAL004); a hint for a value on a `ro` or `const` entry.
+      *Open:* XDC, which is read-only until dborgards/eds-dcf-net#763; the EDS file itself is
       not read again; `$NODEID` limits in a DCF without node-ID are not applied; a configured value
       is removed by emptying its text box, with no command of its own; configured values are set one
       entry at a time
@@ -284,12 +284,14 @@ rewriting writers (`WriteToString`) are used for new files only.
 
 *Goal: "what changed?" answered in seconds.*
 
-- [ ] Compare two files semantically — by object, not by line: added, removed, changed
-- [ ] The typical pairs work out of the box: two revisions of an EDS; an EDS and the DCF derived
+- [x] Compare two files semantically — by object, not by line: added, removed, changed. The third
+      view of the activity rail; each side is an open document or a file
+      ([ADR 0023](decisions/0023-comparison-by-meaning.md)). Comment lines of the files are not compared
+- [x] The typical pairs work out of the box: two revisions of an EDS; an EDS and the DCF derived
       from it; an EDS and its XDD
-- [ ] Filter the differences: only values, only structure, ignore descriptive text
+- [x] Filter the differences: only values, only structure, ignore descriptive text
 - [ ] Take a difference over from one side to the other (builds on the M3 editor)
-- [ ] Difference report: HTML and Markdown
+- [x] Difference report: HTML and Markdown, with what the filter shows ([reports](reports.md#comparison-reports))
 - [ ] Command-line entry point, so the comparison can be a git difftool
 
 ## M5 — PDO mapping
@@ -357,7 +359,7 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       build attestation (`gh attestation verify`), so no separate signature is planned
 - [ ] Update notification (opt-in; the only network access, and off by default)
 - [x] Zoom of the whole interface from 50 to 200 %, by keys, menu, command palette and the status
-      line ([ADR 0023](decisions/0023-zoom-of-the-whole-interface.md))
+      line ([ADR 0024](decisions/0024-zoom-of-the-whole-interface.md))
 - [ ] Under a large zoom in a small window (from about 150 %) the inspector folds away instead of
       the interface scrolling
 - [ ] Accessibility pass: screen readers, full keyboard operation, contrast in both themes

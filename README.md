@@ -56,6 +56,7 @@ On `main`, ahead of the next release: editing values of an opened EDS or DCF, sa
 only the edited lines change ([milestone M3](docs/ROADMAP.md#m3--editor)), and creating a DCF for
 one node from an EDS, with its node-ID, bit rate, node name and evaluated `$NODEID` values, and
 converting between EDS and XDD or DCF and XDC, with a list of what the other format does not carry.
+Two files of any of the four formats can be compared, object by object.
 Opened XDD and XDC files are read-only for now.
 
 ## Project rules (`edsdcf-check.json`)
@@ -155,7 +156,7 @@ website/                       static homepage for GitHub Pages
 | [Scope and comparison](docs/COMPARISON.md) | What this is, what it is not, and the alternatives (as of December 2026) |
 | [Architecture](docs/architecture/arc42.md) | arc42 documentation with the decisions behind it |
 | [Design](docs/design/README.md) | UI principles and the target design |
-| [Reports](docs/reports.md) | The exported findings: HTML, Markdown, SARIF 2.1.0 and the JSON shape |
+| [Reports](docs/reports.md) | The exported findings: HTML, Markdown, SARIF 2.1.0 and the JSON shape; the comparison as HTML or Markdown |
 | [Release process](docs/release-process.md) | Versioning, cutting a release, verifying a download |
 | [Website](website/README.md) | Previewing and publishing the Studio homepage |
 | [Contributing](CONTRIBUTING.md) | Setup, commit conventions, tests, translations |

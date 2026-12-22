@@ -1,4 +1,5 @@
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 
 namespace EdsDcfStudio.Presentation.Services;
 
@@ -23,8 +24,9 @@ public interface IFilePickerService
     /// SARIF and JSON; the extension of the chosen path tells which one was meant.
     /// </summary>
     /// <param name="suggestedFileName">The file name, without extension, the dialog starts with.</param>
+    /// <param name="formats">The formats the report can be written in; the first is the one the dialog starts with.</param>
     /// <returns>The chosen path, or <see langword="null"/> if the user cancelled.</returns>
-    Task<string?> PickReportLocationAsync(string suggestedFileName);
+    Task<string?> PickReportLocationAsync(string suggestedFileName, IReadOnlyList<ReportFormat> formats);
 
     /// <summary>
     /// Lets the user choose a folder whose device descriptions are to be validated. Nothing in the

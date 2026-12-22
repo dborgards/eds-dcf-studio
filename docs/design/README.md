@@ -128,13 +128,16 @@ separate regions; there are no drop shadows except under menus and popovers. Spa
 
 ## Components and behaviour
 
-**Command bar.** Mark and name; file commands with icon and label (New, Open, then Save and
-Validate when they apply); search; the three global controls. Save appears as the primary button
-only when there is something to save — a new document, or an opened EDS or DCF with changes. Undo
+**Command bar.** Mark and name; file commands with icon and label (New, Open, Save, then Validate
+when it applies); search; the three global controls. Save is the primary button and is always
+there, so it keeps one place; it is enabled only when there is something to save — a new document,
+or an opened EDS or DCF with changes (or typed text that is not applied yet) — and greyed out
+otherwise: with nothing open, on a clean or read-only file, on the New and Create DCF pages, in
+the folder validation and while a save is running. Undo
 and Redo are two icon buttons beside Validate while a document is in front; their tooltips name the
 change ("Undo: Change DefaultValue of 0x1017"). It stays across both views of the activity rail; what needs a
-document — Save, Validate, the search box — is not shown while the folder validation is in front,
-as it is not shown without a document.
+document — Validate, the search box — is not shown while the folder validation is in front, as it
+is not shown without a document.
 
 **Small windows.** The window can be as small as 900 × 560, and nothing in it overlaps or breaks a
 word apart there. The command bar gives up the name beside the mark first (below about 1120 px),
@@ -150,11 +153,11 @@ and vendor name, tab titles — are one line with an ellipsis and the full text 
 
 **Activity rail.** A narrow vertical strip (48 px) at the left edge of the window, between the
 command bar and the status bar, with one icon button per view, top-aligned: Documents (stacked
-sheets) and Folder validation (the folder with a check mark). The view in front is marked by an
+sheets), Folder validation (the folder with a check mark) and Compare (two joined points). The view in front is marked by an
 accent bar at the rail's edge and the accent colour of its icon; the others are muted. Each button has
 a tooltip that names the shortcut ("Documents (Ctrl+1)") and an accessible name, is reached with Tab
 and operated with Space or Enter. Switching never loses anything: the tabs, the tab in front, the New
-page in progress and the folder summary stay as they are. The **documents** view is what the window
+page in progress, the folder summary and the sides of the comparison stay as they are. The **documents** view is what the window
 showed before the rail: tab strip, welcome page, New page, document. The **folder validation** view
 is the folder summary page, or — while nothing has been validated, or after the summary was closed —
 an empty state: the folder icon, the heading, one sentence on what the view does and the "Validate
@@ -198,11 +201,12 @@ saving?").
 
 **New.** A page, not a dialog: selectable cards for the device specifications (the specification
 number as a chip, then what kind of device, then what the template contains), vendor and product
-name, Create. Nothing is written to disk until the user saves; the document carries a "not saved"
+name, order code, Create. Nothing is written to disk until the user saves; the document carries a "not saved"
 badge until then. The vendor name is required, because a file without it does not pass validation:
 the field says so, and Create with it empty creates nothing and puts a message below the field.
 The product name may stay empty; a hint below it says what the file then calls the product. The
-page asks for nothing else, and no value is made up for the user.
+order code may stay empty too; the new document then carries the warning about the empty
+`OrderCode`. The page asks for nothing else, and no value is made up for the user.
 
 **Create DCF.** "Create DCF…" derives the configuration of one node from the EDS in front. It is
 in the macOS File menu, in the command palette and, for the windows without a menu bar, as a
@@ -304,8 +308,9 @@ panel's filter hides it, until the next validation. The section is absent for an
 
 **Configured values.** Under the configured value of a DCF, an entry with limits says what they
 leave to it ("Allowed by the limits: -1000 … 1000"); an end without a limit is the data type's. The
-row "value range" above stays the data type's. Text outside that range is refused like text the data
-type does not allow; a value the file already has outside it can be opened and left, or corrected. A
+row "value range" above stays the data type's. A value outside that range is taken: the line turns into
+a warning ("Outside the limits: …", in the warning colour with the finding icon), and the finding
+VAL004 says the same in the list of findings. Text the data type does not allow is still refused. A
 value on a `ro` or `const` entry gets a quiet hint under it.
 
 **Values in context.** A default value, limit or configured value that is an integer is shown as
@@ -560,6 +565,19 @@ nor one of the scanned device files. Status line: "Validating folder x…", then
 and warnings, or that the run was cancelled. The decision behind the view and its rail is
 [ADR 0011](../decisions/0011-one-active-view.md).
 
+**Comparison.** The third view of the rail (Ctrl/⌘ 3, palette, macOS View menu) answers what differs
+between two files. Its header holds the two sides, left and right: a list of the open documents, a
+button that chooses a file without opening it, and between them a button that swaps the sides. On
+first entry the document in front is on the right and, when exactly one other is open, that one on
+the left. Below stand three switches — Values, Structure, Descriptive text — the sums of what shows,
+and, for files of different formats, a sentence on what is left out. The list has one row for each
+object, sub-object or section that differs: its state in words and colour (Only left, Only right,
+Changed), its address and name, and under the name one line for each attribute with the left and the
+right value; a dash stands for a value that is not there. Double click, Enter or the row's button
+shows the object in its document. Coming back to the view compares again and keeps the user's place
+when nothing changed. Ctrl/⌘ W clears the sides and closes no document
+([ADR 0023](../decisions/0023-comparison-by-meaning.md)).
+
 **Status bar.** What just happened, in a sentence; at the right the version and the zoom ("100 %"),
 which is a button: a click shows the actual size again.
 
@@ -568,7 +586,7 @@ from 50 % to 200 % in steps of 10; the choice is remembered. It changes the layo
 behaves like a smaller window. Where less than 800 × 470 units are left above the status line, that
 part scrolls; the status line and the command palette stay in sight. The window's frame and minimum
 size and the macOS menu are not scaled
-([ADR 0023](../decisions/0023-zoom-of-the-whole-interface.md)).
+([ADR 0024](../decisions/0024-zoom-of-the-whole-interface.md)).
 
 ## Keyboard
 
@@ -592,6 +610,7 @@ size and the macOS menu are not scaled
 | Search: focus the search box and select its text | Ctrl+F | ⌘F |
 | Documents (activity rail) | Ctrl+1 | ⌘1 |
 | Folder validation (activity rail) | Ctrl+2 | ⌘2 |
+| Compare (activity rail) | Ctrl+3 | ⌘3 |
 | Next finding | F8 | F8 |
 | Previous finding | Shift+F8 | Shift+F8 |
 
@@ -602,7 +621,7 @@ while the tree or the table has the focus and no typed text is waiting to be app
 menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes.
 
 On macOS the same actions are also in the menu bar, as **File** (New, Open, Open Recent, Save, Save As,
-Close), **Edit** (Undo, Redo — their titles name the change — Edit Value, Add object, Add sub-object, Duplicate, Remove), **View** (Documents, Folder validation, Tree, Table, Source, Command palette, Search, Zoom in, Zoom out, Actual size, Theme, Language),
+Close), **Edit** (Undo, Redo — their titles name the change — Edit Value, Add object, Add sub-object, Duplicate, Remove), **View** (Documents, Folder validation, Compare, Tree, Table, Source, Command palette, Search, Zoom in, Zoom out, Actual size, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu
