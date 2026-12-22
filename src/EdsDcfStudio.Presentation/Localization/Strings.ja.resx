@@ -1165,4 +1165,60 @@
     <value>CiA 306 では {0} が必要です。指定しないと検証で警告が表示されます。</value>
     <comment>Below the node name and the network name box. {0} = NodeName or NetworkName (keywords of the file, never translated). CiA 306 is the standard.</comment>
   </data>
+  <data name="Action_Convert" xml:space="preserve">
+    <value>{0} に変換…</value>
+    <comment>Menu, command palette and device card: converts the document in front into the counterpart format. {0} = format name (EDS, XDD, DCF, XDC).</comment>
+  </data>
+  <data name="Action_ConvertNone" xml:space="preserve">
+    <value>変換…</value>
+    <comment>Menu: the convert command while no document is in front.</comment>
+  </data>
+  <data name="Conversion_Title" xml:space="preserve">
+    <value>変換</value>
+    <comment>Heading of the card of a converted document.</comment>
+  </data>
+  <data name="Conversion_Complete" xml:space="preserve">
+    <value>{0} から変換しました。すべて引き継がれました。</value>
+    <comment>Card of a converted document. {0} = file name of the source.</comment>
+  </data>
+  <data name="Conversion_Differences" xml:space="preserve">
+    <value>{0} から変換しました。変換元との相違点: {1}。</value>
+    <comment>Card of a converted document. {0} = file name of the source, {1} = number of differences.</comment>
+  </data>
+  <data name="Conversion_Show" xml:space="preserve">
+    <value>相違点を表示</value>
+    <comment>Button that shows the list of differences.</comment>
+  </data>
+  <data name="Conversion_Hide" xml:space="preserve">
+    <value>相違点を隠す</value>
+    <comment>Button that hides the list of differences.</comment>
+  </data>
+  <data name="Conversion_Dropped" xml:space="preserve">
+    <value>引き継がれず</value>
+    <comment>A difference: the converted document does not have it.</comment>
+  </data>
+  <data name="Conversion_Altered" xml:space="preserve">
+    <value>変更</value>
+    <comment>A difference: the converted document says something else.</comment>
+  </data>
+  <data name="Conversion_Added" xml:space="preserve">
+    <value>追加</value>
+    <comment>A difference: the converted document says something the source did not.</comment>
+  </data>
+  <data name="Conversion_Comments" xml:space="preserve">
+    <value>変換元ファイルのコメント: {0}</value>
+    <comment>A difference. {0} = number of comments in the source file that are not carried over.</comment>
+  </data>
+  <data name="Conversion_JumpHint" xml:space="preserve">
+    <value>オブジェクトの項目を選択すると、そのオブジェクトに移動します。</value>
+    <comment>Hint above the list of differences.</comment>
+  </data>
+  <data name="Status_Converted" xml:space="preserve">
+    <value>{1} から {0} を作成しました。残すには保存してください。</value>
+    <comment>Status line. {0} = suggested file name of the converted document, {1} = file name of the source.</comment>
+  </data>
+  <data name="Status_ConvertFailed" xml:space="preserve">
+    <value>{0} を変換できませんでした: {1}</value>
+    <comment>Status line. {0} = file name of the source, {1} = reason reported by the writer.</comment>
+  </data>
 </root>

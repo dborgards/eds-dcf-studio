@@ -211,6 +211,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Documents.SourceMap` | Scans EDS/DCF text once into sections with their line ranges and maps them to objects and sub-objects (`[1018]`, `[1018sub1]`, `[1018Name]`, `[1018Value]` …) and back: lines of an object, object of a line. Pure and tolerant of comments, blank lines, line endings and case. |
 | `Documents.SourceTextDecoder` | Decodes the bytes of a file the way EdsDcfNet does, so the text kept in `DeviceDocument.SourceText` and the model come from the same bytes. |
 | `Documents.DcfFromEds`, `DcfOptions` | Derives the configuration of one node from an EDS with EdsDcfNet's converter, fills `ParameterValue` for `$NODEID` expressions and keeps the converter from inventing commissioning data ([ADR 0021](../decisions/0021-dcf-derived-as-a-new-document.md)). |
+| `Documents.FormatConversion` | Converts between EDS and XDD or DCF and XDC by writing the model in the other format and reading it back; `ConversionComparison` compares both written in the source format to report the losses ([ADR 0022](../decisions/0022-conversion-reports-its-losses.md)). |
 | `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one each for CiA 401, 402 and 408. |
 | `Diagnostics.AppInfo`, `ProjectLinks` | Version, commit, runtime and platform of the running build; where the project lives. |
 | `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
@@ -236,6 +237,7 @@ localized descriptions, so it lives in Presentation ([ADR 0016](../decisions/001
 | `ViewModels.SourceViewModel`, `SourceLineViewModel` | The file's text beside the structured view: one light row for each line, the section of the selected object marked, the findings of the raw-text validator in the gutter (the same ones the problems panel lists); built when the source is first shown ([ADR 0007](../decisions/0007-source-pane-as-a-line-list.md)). `DocumentViewModel` links it to the selection in both directions. |
 | `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name. |
 | `ViewModels.DcfFormViewModel` | The "Create DCF" page: node-ID, bit rate, node name, network name and number. |
+| `ViewModels.ConversionReportViewModel` | The card of a converted document: how many differences there are and the list, with the jump to the object. |
 | `ViewModels.FolderSummaryViewModel`, `FolderRowViewModel` | The folder summary page: runs a folder validation, keeps one row for each file, the totals, progress and filter; opens a row's file through the main view model. One exists at a time. |
 | `ViewModels.AboutViewModel` | The About panel: build information and project links. |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. |

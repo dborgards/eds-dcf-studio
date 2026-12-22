@@ -216,6 +216,14 @@ the DCF is made from the document as shown; typed text is applied first. The res
 `<EDS name>.dcf`, with the "not saved" badge; the EDS and its history stay as they are. Choosing a
 tab, New or closing (Ctrl+W) leaves the page.
 
+**Convert.** "Convert to XDD…" (EDS), "Convert to EDS…" (XDD), "Convert to XDC…" (DCF) or
+"Convert to DCF…" (XDC) is where "Create DCF…" is: File menu, command palette and device card.
+Nothing is asked, as nothing is changed: the result opens in a new, unsaved tab. At the top of its
+overview the card "Conversion" says in one line where it came from and how many differences there
+are; "Show differences" opens the list, each entry with what happened (not carried over, changed,
+added), the place as the source format spells it, and the values. Selecting an entry of an object
+goes to that object. The list lasts as long as the tab.
+
 **Object tree.** Areas as groups with colour bar and count; objects as index and name; sub-objects
 below their object. The index is accent-coloured and monospaced. After each validation an object
 or sub-object with findings carries a small warning mark at the end of its row — in the error colour

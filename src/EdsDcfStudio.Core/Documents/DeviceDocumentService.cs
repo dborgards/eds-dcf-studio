@@ -113,6 +113,29 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     }
 
     /// <inheritdoc />
+    public ConversionResult Convert(DeviceDocument source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+
+        DeviceDescriptionFormat target = FormatConversion.CounterpartOf(source.Format);
+        ConvertedModel converted = FormatConversion.Convert(source, target);
+        string fileName = $"{Path.GetFileNameWithoutExtension(source.FileName)}.{target.ToString().ToLowerInvariant()}";
+
+        // A new file: description, version and revision stay (as far as the format carries them).
+        EdsFileInfo fileInfo = converted.DataSheet?.FileInfo ?? converted.Configuration!.FileInfo;
+        fileInfo.FileName = fileName;
+        fileInfo.CreatedBy = ToolName;
+        fileInfo.ModifiedBy = ToolName;
+        StampCreation(fileInfo);
+        StampModification(fileInfo);
+
+        DeviceDocument document = converted.DataSheet is { } dataSheet
+            ? DeviceDocument.ForNewDataSheet(fileName, dataSheet, target)
+            : DeviceDocument.ForNewConfiguration(fileName, converted.Configuration!, target);
+        return new ConversionResult(document, converted.Losses);
+    }
+
+    /// <inheritdoc />
     public async Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -128,9 +151,9 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         ElectronicDataSheet? dataSheet = document.DataSheet;
         DeviceConfigurationFile? configuration = document.Configuration;
 
-        // A new EDS may become an XDD as well; a new DCF stays a DCF.
+        // A new EDS may become an XDD as well; every other new document keeps its format.
         if (!DeviceDescriptionFormats.TryFromPath(filePath, out DeviceDescriptionFormat format)
-            || (configuration is null ? format.IsConfiguration() : format != DeviceDescriptionFormat.Dcf))
+            || (format != document.Format && !(document.Format == DeviceDescriptionFormat.Eds && format == DeviceDescriptionFormat.Xdd)))
         {
             throw UnsupportedFormat(filePath);
         }
@@ -142,7 +165,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         fileInfo.FileName = Path.GetFileName(filePath);
         StampModification(fileInfo);
 
-        // The same bytes on every platform, for EDS, DCF and XDD alike: the library's default line
+        // The same bytes on every platform, for EDS, DCF, XDD and XDC alike: the library's default line
         // ending is the platform's.
         var options = new CanOpenWriteOptions { Encoding = NewEdsEncoding, NewLine = "\r\n" };
 
@@ -153,7 +176,11 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                 filePath,
                 async (temporaryPath, token) =>
                 {
-                    if (configuration is not null)
+                    if (format == DeviceDescriptionFormat.Xdc)
+                    {
+                        await CanOpenFile.Xdc.WriteFileAsync(configuration!, temporaryPath, options, token).ConfigureAwait(false);
+                    }
+                    else if (configuration is not null)
                     {
                         await CanOpenFile.Dcf.WriteFileAsync(configuration, temporaryPath, options, token).ConfigureAwait(false);
                     }
@@ -184,7 +211,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         // What the file holds now, as the next open would read it. The file is written at this
         // point: when it cannot be read back, the document is saved all the same and shows the
         // text the library renders instead.
-        DecodedSource? written = await TryReadBackAsync(filePath, isXml: format == DeviceDescriptionFormat.Xdd, cancellationToken).ConfigureAwait(false);
+        DecodedSource? written = await TryReadBackAsync(filePath, isXml: !format.IsIni(), cancellationToken).ConfigureAwait(false);
         return configuration is null
             ? DeviceDocument.ForDataSheet(filePath, format, dataSheet!, written?.Text, written?.Encoding)
             : DeviceDocument.ForConfiguration(filePath, format, configuration, written?.Text, written?.Encoding);
@@ -485,6 +512,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                 DeviceDescriptionFormat.Eds => CanOpenFile.Eds.WriteToString(document.DataSheet!),
                 DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.WriteToString(document.DataSheet!),
                 DeviceDescriptionFormat.Dcf => CanOpenFile.Dcf.WriteToString(document.Configuration!),
+                DeviceDescriptionFormat.Xdc => CanOpenFile.Xdc.WriteToString(document.Configuration!),
                 _ => null,
             });
         }

@@ -47,21 +47,24 @@ public sealed class DeviceDocument
 
     /// <summary>Creates a document that exists in memory only and has not been saved yet.</summary>
     /// <param name="suggestedFileName">The name offered when the document is saved for the first time.</param>
-    public static DeviceDocument ForNewDataSheet(string suggestedFileName, ElectronicDataSheet dataSheet)
+    /// <param name="dataSheet">The model.</param>
+    /// <param name="format">EDS, or XDD for a converted document.</param>
+    public static DeviceDocument ForNewDataSheet(string suggestedFileName, ElectronicDataSheet dataSheet, DeviceDescriptionFormat format = DeviceDescriptionFormat.Eds)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(suggestedFileName);
         ArgumentNullException.ThrowIfNull(dataSheet);
-        return new DeviceDocument(null, suggestedFileName, DeviceDescriptionFormat.Eds) { DataSheet = dataSheet };
+        return new DeviceDocument(null, suggestedFileName, format) { DataSheet = dataSheet };
     }
 
     /// <summary>Creates a configuration that exists in memory only and has not been saved yet.</summary>
     /// <param name="suggestedFileName">The name offered when the document is saved for the first time.</param>
     /// <param name="configuration">The model.</param>
-    public static DeviceDocument ForNewConfiguration(string suggestedFileName, DeviceConfigurationFile configuration)
+    /// <param name="format">DCF, or XDC for a converted document.</param>
+    public static DeviceDocument ForNewConfiguration(string suggestedFileName, DeviceConfigurationFile configuration, DeviceDescriptionFormat format = DeviceDescriptionFormat.Dcf)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(suggestedFileName);
         ArgumentNullException.ThrowIfNull(configuration);
-        return new DeviceDocument(null, suggestedFileName, DeviceDescriptionFormat.Dcf) { Configuration = configuration };
+        return new DeviceDocument(null, suggestedFileName, format) { Configuration = configuration };
     }
 
     /// <summary>

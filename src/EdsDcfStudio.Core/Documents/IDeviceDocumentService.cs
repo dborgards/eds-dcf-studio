@@ -4,6 +4,11 @@ using EdsDcfStudio.Core.Validation;
 
 namespace EdsDcfStudio.Core.Documents;
 
+/// <summary>A converted document and what it does not carry as its source had it.</summary>
+/// <param name="Document">The new, unsaved document.</param>
+/// <param name="Losses">The differences; empty when everything was carried over.</param>
+public sealed record ConversionResult(DeviceDocument Document, IReadOnlyList<ConversionLoss> Losses);
+
 /// <summary>
 /// Opens, creates, saves and validates device descriptions. The only place that performs file I/O.
 /// </summary>
@@ -35,14 +40,23 @@ public interface IDeviceDocumentService
     DeviceDocument CreateConfiguration(DeviceDocument dataSheet, DcfOptions options);
 
     /// <summary>
+    /// Converts a document, as its model is now, into the counterpart format (EDS and XDD, DCF and
+    /// XDC): a new, unsaved document named after the source, with the report of what it does not
+    /// carry as the source had it. The source stays as it is.
+    /// </summary>
+    /// <param name="source">Any document.</param>
+    /// <exception cref="DeviceDocumentException">The model cannot be written in the other format.</exception>
+    ConversionResult Convert(DeviceDocument source);
+
+    /// <summary>
     /// Saves <paramref name="document"/> to <paramref name="filePath"/> and returns the document
     /// that now belongs to that file.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <b>A new document</b> is written as EDS or XDD, by extension
-    /// (<see cref="CreateFromTemplate"/>), or as DCF (<see cref="CreateConfiguration"/>), with CR LF
-    /// line endings and UTF-8 without a byte-order mark on every platform.
+    /// <b>A new document</b> is written in its own format; one from a template
+    /// (<see cref="CreateFromTemplate"/>) as EDS or XDD, by extension. CR LF line endings and UTF-8
+    /// without a byte-order mark on every platform, for INI and XML.
     /// </para>
     /// <para>
     /// <b>An opened EDS or DCF</b> is saved to the file it was read from, or to another path of the
