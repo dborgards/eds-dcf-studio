@@ -220,4 +220,77 @@ public sealed class RetypingTests : IDisposable
         (await File.ReadAllTextAsync(harness.Document.Document.FilePath!, TestContext.Current.CancellationToken))
             .Should().NotContain("[2000sub1]");
     }
+
+    private async Task<Harness> OpenWithOwnValueAsync(string line)
+    {
+        string path = _files.Copy("roundtrip/lf.eds");
+        string text = (await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken))
+            .Replace("SupportedObjects=1\n1=0x2000", "SupportedObjects=2\n1=0x2000\n2=0x2100", StringComparison.Ordinal);
+        string sections = $"\n[2100]\nParameterName=Own\nObjectType=0x8\nSubNumber=2\n{line}\n\n"
+            + "[2100sub0]\nParameterName=Count\nObjectType=0x7\nDataType=0x0005\nAccessType=ro\nDefaultValue=1\nPDOMapping=0\n\n"
+            + "[2100sub1]\nParameterName=One\nObjectType=0x7\nDataType=0x0007\nAccessType=rw\nPDOMapping=0\n";
+        await File.WriteAllTextAsync(path, text + sections, TestContext.Current.CancellationToken);
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(path);
+        return harness;
+    }
+
+    [Theory]
+    [InlineData("DefaultValue=5")]
+    [InlineData("LowLimit=1")]
+    [InlineData("HighLimit=9")]
+    public async Task An_ARRAY_with_a_value_of_its_own_is_not_offered_VAR_and_says_why(string line)
+    {
+        Harness harness = await OpenWithOwnValueAsync(line);
+        ObjectEntryViewModel array = Select(harness, 0x2100);
+
+        array.ObjectTypeField.Choices.Should().Equal("ARRAY", "RECORD");
+        array.ShowVarWithheld.Should().BeTrue();
+        array.DataTypeField.CanEdit.Should().BeTrue();
+
+        Choose(array.ObjectTypeField, "RECORD");
+
+        harness.Document.SelectedEntry!.ObjectTypeField.Choices.Should().Equal("ARRAY", "RECORD");
+        harness.Document.SelectedEntry.ShowVarWithheld.Should().BeTrue();
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+        harness.Document.IsModified.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task An_ARRAY_with_a_DataType_of_its_own_offers_VAR_but_no_element_type()
+    {
+        Harness harness = await OpenWithOwnValueAsync("DataType=0x0007");
+        ObjectEntryViewModel array = Select(harness, 0x2100);
+
+        array.ObjectTypeField.Choices.Should().Equal("VAR", "ARRAY", "RECORD");
+        array.ShowVarWithheld.Should().BeFalse();
+        array.DataTypeField.CanEdit.Should().BeFalse();
+        array.ShowDataTypeChip.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task The_index_of_a_removed_object_with_values_of_its_own_is_refused_until_saved()
+    {
+        Harness harness = await OpenWithOwnValueAsync("LowLimit=1");
+        Select(harness, 0x2100);
+        harness.Main.RemoveEntryCommand.Execute(null);
+        harness.Main.AddObjectCommand.Execute(null);
+        StructureFormViewModel form = harness.Document.StructureForm!;
+        form.IndexText = "2100";
+        form.Name = "New";
+
+        form.SubmitCommand.Execute(null);
+
+        harness.Document.StructureForm.Should().BeSameAs(form);
+        form.ErrorText.Should().Be(harness.Localizer["Form_Error_IndexKeepsValues"]);
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+        harness.Main.AddObjectCommand.Execute(null);
+        form = harness.Document.StructureForm!;
+        form.IndexText = "2100";
+        form.Name = "New";
+        form.SubmitCommand.Execute(null);
+
+        harness.Document.StructureForm.Should().BeNull();
+    }
 }

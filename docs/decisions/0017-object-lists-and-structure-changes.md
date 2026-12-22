@@ -74,8 +74,10 @@ not read again. `SubNumber`, too, is written as stored.
   `UNSIGNED32`, `rw`.
 - **ARRAY and RECORD** change into each other with their sub-objects; a RECORD of different data
   types does not become an ARRAY.
-- **Not offered:** compact objects, other object types, a VAR without a data type, and a VAR whose
-  index has sub-object sections the library did not load (the new element would overwrite them).
+- **Not offered:** compact objects, other object types, a VAR without a data type, a VAR whose
+  index has sub-object sections the library did not load (the new element would overwrite them), and,
+  where the object or its file states what a save could not write, VAR or the element type
+  ([ADR 0016](0016-edit-history.md), addendum).
 
 A revert after a save writes the earlier content anew, in the library's spelling
 (`DataType=0x3` where the file said `0x0003`), as for any section that has to be written again.

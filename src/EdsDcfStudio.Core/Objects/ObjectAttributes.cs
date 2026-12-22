@@ -78,6 +78,23 @@ public static class ObjectAttributes
     }
 
     /// <summary>
+    /// Whether an object states a <c>DefaultValue</c>, <c>LowLimit</c> or <c>HighLimit</c> that its
+    /// object type does not write. A save cannot take such a line out of an opened file:
+    /// <c>UpdateString</c> refuses a text in which it remains for an object that would not have it.
+    /// </summary>
+    public static bool StatesUnwrittenValue(CanOpenObject owner)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        (EntryAttribute Attribute, string? Value)[] values =
+        [
+            (EntryAttribute.DefaultValue, owner.DefaultValue),
+            (EntryAttribute.LowLimit, owner.LowLimit),
+            (EntryAttribute.HighLimit, owner.HighLimit),
+        ];
+        return values.Any(v => !string.IsNullOrEmpty(v.Value) && !CanEdit(owner, null, v.Attribute));
+    }
+
+    /// <summary>
     /// Whether <c>Denotation</c> of an entry can be changed. A sub-object of an object stored with
     /// <c>CompactSubObj</c> has its line in <c>[xxxxDenotation]</c>; sub-index 0 and FFh are not in
     /// that list and would be written out as sections of their own.

@@ -160,6 +160,10 @@
     <value>{0} bit</value>
     <comment>The bit length of a data type. {0} = number of bits.</comment>
   </data>
+  <data name="Detail_VarWithheld" xml:space="preserve">
+    <value>VAR is not offered: the object states a DefaultValue, LowLimit or HighLimit of its own, which a save could not remove.</value>
+    <comment>Note under the object type editor of an ARRAY or RECORD. VAR, DefaultValue, LowLimit and HighLimit are protocol terms and stay as they are.</comment>
+  </data>
   <data name="Detail_Findings" xml:space="preserve">
     <value>Findings</value>
     <comment>Heading in the inspector above the findings of the selected object or sub-object.</comment>
@@ -1253,6 +1257,10 @@
   <data name="Form_Error_IndexInFile" xml:space="preserve">
     <value>The file has sections for this index that no object list names. An object here would overwrite them.</value>
     <comment>Message in the form when the file holds sections of the index outside the object lists.</comment>
+  </data>
+  <data name="Form_Error_IndexKeepsValues" xml:space="preserve">
+    <value>The file states a default value or limits for the object at this index that a save could not remove. Save without that object first; then the index is free.</value>
+    <comment>Message in the form when the object the file has at the index was removed or moved away, and its default value or limits could not be taken out of the file together with a new object.</comment>
   </data>
   <data name="Form_Move" xml:space="preserve">
     <value>Move {0}</value>

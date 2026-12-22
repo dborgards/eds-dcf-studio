@@ -112,7 +112,12 @@ read-only, access type and PDO mapping as chips, and several selected rows leave
 say so. `ParameterName`, `ObjFlags` and, in a DCF, `ParameterValue` are written for every object
 type.
 
-One change of a type is affected too. For an ARRAY that states a `DataType` of its own, another data
-type is written to its elements, and the line of the ARRAY stays as it was. And an ARRAY or RECORD
-with `DefaultValue`, `LowLimit` or `HighLimit` in its own section cannot be saved as a VAR whose
-element has no such value: `UpdateString` refuses the text, and the change has to be undone.
+Two changes of a type are affected too, and neither is offered. For an ARRAY that states a
+`DataType` of its own, another data type would be written to its elements while the line of the ARRAY
+stays, and the file, read again, would show the old type at the ARRAY: its element type has no
+editor. And an ARRAY or RECORD with a `DefaultValue`, `LowLimit` or `HighLimit` in its own section
+is not offered as a VAR, with a note why: `UpdateString` does not take such a line out, and refuses
+the text as soon as the VAR lacks the value, which clearing it after the change would do too. For the
+same reason the index such an object was removed or moved from is not taken for another object until
+the document is saved (`StructureInput`, `IndexProblem.KeepsValues`). `SaveRetypingOwnValuesTests`
+notices when the library changes.

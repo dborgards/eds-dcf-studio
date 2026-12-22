@@ -222,6 +222,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
             IndexProblem.NotAnIndex => l => l["Form_Error_NotAnIndex"],
             IndexProblem.OutOfRange => l => l["Form_Error_IndexRange"],
             IndexProblem.Exists => l => l["Form_Error_IndexExists"],
+            IndexProblem.KeepsValues => l => l["Form_Error_IndexKeepsValues"],
             _ => l => l["Form_Error_IndexInFile"],
         });
         return problem == IndexProblem.None;

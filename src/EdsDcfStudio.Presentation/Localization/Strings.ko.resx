@@ -131,6 +131,9 @@
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} 비트</value>
   </data>
+  <data name="Detail_VarWithheld" xml:space="preserve">
+    <value>VAR는 선택할 수 없습니다. 이 오브젝트에는 자체 DefaultValue, LowLimit 또는 HighLimit가 있어 저장할 때 제거할 수 없기 때문입니다.</value>
+  </data>
   <data name="Detail_Findings" xml:space="preserve">
     <value>발견 사항</value>
   </data>
@@ -969,6 +972,9 @@
   </data>
   <data name="Form_Error_IndexInFile" xml:space="preserve">
     <value>파일에 어떤 오브젝트 목록에도 없는 이 인덱스의 섹션이 있습니다. 여기에 오브젝트를 만들면 해당 섹션을 덮어씁니다.</value>
+  </data>
+  <data name="Form_Error_IndexKeepsValues" xml:space="preserve">
+    <value>파일에는 이 인덱스의 오브젝트에 대해 저장할 때 제거할 수 없는 기본값 또는 한계값이 있습니다. 먼저 해당 오브젝트 없이 저장하면 인덱스를 사용할 수 있습니다.</value>
   </data>
   <data name="Form_Move" xml:space="preserve">
     <value>{0} 이동</value>
