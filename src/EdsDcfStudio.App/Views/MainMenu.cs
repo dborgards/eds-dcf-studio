@@ -29,6 +29,7 @@ internal sealed class MainMenu
     private readonly NativeMenuItem _tree;
     private readonly NativeMenuItem _table;
     private readonly NativeMenuItem _source;
+    private readonly NativeMenuItem _pdos;
     private readonly List<(NativeMenuItem Item, ThemeOptionViewModel Option)> _themes = [];
     private readonly List<(NativeMenuItem Item, LanguageOptionViewModel Option)> _languages = [];
     private DocumentViewModel? _observedDocument;
@@ -51,6 +52,8 @@ internal sealed class MainMenu
         _table.Click += (_, _) => SetTableView(true);
         _source = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
         _source.Click += (_, _) => ToggleSource();
+        _pdos = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
+        _pdos.Click += (_, _) => TogglePdos();
 
         Menu =
         [
@@ -89,6 +92,7 @@ internal sealed class MainMenu
                 Titled(_table, "View_Table"),
                 new NativeMenuItemSeparator(),
                 Titled(_source, "View_Source"),
+                Titled(_pdos, "View_Pdos"),
                 new NativeMenuItemSeparator(),
                 Entry("Palette_Title", viewModel.OpenPaletteCommand, new KeyGesture(Key.K, _command)),
                 Entry("Menu_Search", viewModel.FocusSearchCommand, new KeyGesture(Key.F, _command)),
@@ -287,13 +291,15 @@ internal sealed class MainMenu
         _table.IsEnabled = enabled;
         _source.IsEnabled = enabled;
         _source.IsChecked = enabled && _observedDocument!.ShowSource;
+        _pdos.IsEnabled = enabled;
+        _pdos.IsChecked = enabled && _observedDocument!.ShowPdos;
         _tree.IsChecked = enabled && !_observedDocument!.IsTableView;
         _table.IsChecked = enabled && _observedDocument!.IsTableView;
     }
 
     private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(DocumentViewModel.IsTableView) or nameof(DocumentViewModel.ShowSource))
+        if (e.PropertyName is nameof(DocumentViewModel.IsTableView) or nameof(DocumentViewModel.ShowSource) or nameof(DocumentViewModel.ShowPdos))
         {
             RefreshViewChoice();
         }
@@ -304,6 +310,16 @@ internal sealed class MainMenu
         if (_viewModel is { ShowDocument: true, ActiveDocument: { } document })
         {
             document.ShowSource = !document.ShowSource;
+        }
+
+        RefreshViewChoice();
+    }
+
+    private void TogglePdos()
+    {
+        if (_viewModel is { ShowDocument: true, ActiveDocument: { } document })
+        {
+            document.ShowPdos = !document.ShowPdos;
         }
 
         RefreshViewChoice();

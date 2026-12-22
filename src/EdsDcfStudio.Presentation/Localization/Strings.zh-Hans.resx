@@ -1483,4 +1483,106 @@
     <value>未向 {0} 应用任何内容：无法进行这些更改，或文件不会保留它们。</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="View_Pdos" xml:space="preserve">
+    <value>PDOs</value>
+  </data>
+  <data name="Pdo_Tooltip" xml:space="preserve">
+    <value>显示或隐藏设备的 PDO 所传输的内容</value>
+  </data>
+  <data name="Palette_ShowPdos" xml:space="preserve">
+    <value>显示 PDO</value>
+  </data>
+  <data name="Palette_HidePdos" xml:space="preserve">
+    <value>隐藏 PDO</value>
+  </data>
+  <data name="Pdo_Empty" xml:space="preserve">
+    <value>此文件未描述任何 PDO：没有 0x1400 至 0x1BFF 的对象。</value>
+  </data>
+  <data name="Pdo_Receive" xml:space="preserve">
+    <value>设备接收</value>
+  </data>
+  <data name="Pdo_Transmit" xml:space="preserve">
+    <value>设备发送</value>
+  </data>
+  <data name="Pdo_GoToCommunication" xml:space="preserve">
+    <value>转到通信参数</value>
+  </data>
+  <data name="Pdo_GoToMapping" xml:space="preserve">
+    <value>转到映射参数</value>
+  </data>
+  <data name="Pdo_SwitchedOff" xml:space="preserve">
+    <value>已关闭</value>
+  </data>
+  <data name="Pdo_SwitchedOffHint" xml:space="preserve">
+    <value>COB-ID 的位 31 已置位：不使用该 PDO。</value>
+  </data>
+  <data name="Pdo_TransmissionType" xml:space="preserve">
+    <value>传输类型</value>
+  </data>
+  <data name="Pdo_InhibitTime" xml:space="preserve">
+    <value>禁止时间</value>
+  </data>
+  <data name="Pdo_EventTimer" xml:space="preserve">
+    <value>事件定时器</value>
+  </data>
+  <data name="Pdo_NotUsed" xml:space="preserve">
+    <value>未使用</value>
+  </data>
+  <data name="Pdo_TypeSync" xml:space="preserve">
+    <value>在下一个 SYNC 时</value>
+  </data>
+  <data name="Pdo_TypeSyncAcyclic" xml:space="preserve">
+    <value>事件发生后随 SYNC</value>
+  </data>
+  <data name="Pdo_TypeSyncCyclic" xml:space="preserve">
+    <value>随 SYNC，周期：{0}</value>
+  </data>
+  <data name="Pdo_TypeRtr" xml:space="preserve">
+    <value>按请求（RTR）</value>
+  </data>
+  <data name="Pdo_TypeEvent" xml:space="preserve">
+    <value>事件驱动</value>
+  </data>
+  <data name="Pdo_TypeReserved" xml:space="preserve">
+    <value>保留值</value>
+  </data>
+  <data name="Pdo_Usage" xml:space="preserve">
+    <value>64 位中已用 {0} 位，空闲 {1} 位</value>
+  </data>
+  <data name="Pdo_TooLong" xml:space="preserve">
+    <value>已映射 {0} 位，超出一帧 {1} 位</value>
+  </data>
+  <data name="Pdo_Free" xml:space="preserve">
+    <value>空闲 {0} 位</value>
+  </data>
+  <data name="Pdo_Bit" xml:space="preserve">
+    <value>位 {0}</value>
+  </data>
+  <data name="Pdo_Bits" xml:space="preserve">
+    <value>位 {0} 至 {1}（{2} 位）</value>
+  </data>
+  <data name="Pdo_NotCounted" xml:space="preserve">
+    <value>子索引 0 未计入</value>
+  </data>
+  <data name="Pdo_EmptyEntry" xml:space="preserve">
+    <value>无对象</value>
+  </data>
+  <data name="Pdo_Gap" xml:space="preserve">
+    <value>占位（{0}）</value>
+  </data>
+  <data name="Pdo_NoMapping" xml:space="preserve">
+    <value>文件中没有此 PDO 的映射参数 {0}。</value>
+  </data>
+  <data name="Pdo_StateUnknown" xml:space="preserve">
+    <value>映射参数的子索引 0 未说明映射了多少个条目。</value>
+  </data>
+  <data name="Pdo_StateOff" xml:space="preserve">
+    <value>映射已关闭：子索引 0 为 0。</value>
+  </data>
+  <data name="Pdo_StateMultiplexed" xml:space="preserve">
+    <value>多路复用 PDO（MPDO）：每一帧都指明其传输的对象。</value>
+  </data>
+  <data name="Pdo_StateInvalid" xml:space="preserve">
+    <value>映射参数的子索引 0 的值未在 CiA 301 中定义。</value>
+  </data>
 </root>

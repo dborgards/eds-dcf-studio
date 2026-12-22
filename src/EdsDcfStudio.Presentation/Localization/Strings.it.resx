@@ -1483,4 +1483,106 @@
     <value>Nessuna modifica riportata in {0}: le modifiche non sono possibili o il file non le conserverebbe.</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="View_Pdos" xml:space="preserve">
+    <value>PDOs</value>
+  </data>
+  <data name="Pdo_Tooltip" xml:space="preserve">
+    <value>Mostra o nascondi ciò che trasportano i PDO del dispositivo</value>
+  </data>
+  <data name="Palette_ShowPdos" xml:space="preserve">
+    <value>Mostra i PDO</value>
+  </data>
+  <data name="Palette_HidePdos" xml:space="preserve">
+    <value>Nascondi i PDO</value>
+  </data>
+  <data name="Pdo_Empty" xml:space="preserve">
+    <value>Questo file non descrive alcun PDO: non ha oggetti da 0x1400 a 0x1BFF.</value>
+  </data>
+  <data name="Pdo_Receive" xml:space="preserve">
+    <value>Ricevuti dal dispositivo</value>
+  </data>
+  <data name="Pdo_Transmit" xml:space="preserve">
+    <value>Inviati dal dispositivo</value>
+  </data>
+  <data name="Pdo_GoToCommunication" xml:space="preserve">
+    <value>Vai al parametro di comunicazione</value>
+  </data>
+  <data name="Pdo_GoToMapping" xml:space="preserve">
+    <value>Vai al parametro di mappatura</value>
+  </data>
+  <data name="Pdo_SwitchedOff" xml:space="preserve">
+    <value>Disattivato</value>
+  </data>
+  <data name="Pdo_SwitchedOffHint" xml:space="preserve">
+    <value>Il bit 31 del COB-ID è impostato: il PDO non è usato.</value>
+  </data>
+  <data name="Pdo_TransmissionType" xml:space="preserve">
+    <value>Tipo di trasmissione</value>
+  </data>
+  <data name="Pdo_InhibitTime" xml:space="preserve">
+    <value>Tempo di inibizione</value>
+  </data>
+  <data name="Pdo_EventTimer" xml:space="preserve">
+    <value>Timer evento</value>
+  </data>
+  <data name="Pdo_NotUsed" xml:space="preserve">
+    <value>non usato</value>
+  </data>
+  <data name="Pdo_TypeSync" xml:space="preserve">
+    <value>al prossimo SYNC</value>
+  </data>
+  <data name="Pdo_TypeSyncAcyclic" xml:space="preserve">
+    <value>con SYNC, dopo un evento</value>
+  </data>
+  <data name="Pdo_TypeSyncCyclic" xml:space="preserve">
+    <value>con SYNC, ciclo: {0}</value>
+  </data>
+  <data name="Pdo_TypeRtr" xml:space="preserve">
+    <value>su richiesta (RTR)</value>
+  </data>
+  <data name="Pdo_TypeEvent" xml:space="preserve">
+    <value>a evento</value>
+  </data>
+  <data name="Pdo_TypeReserved" xml:space="preserve">
+    <value>valore riservato</value>
+  </data>
+  <data name="Pdo_Usage" xml:space="preserve">
+    <value>{0} bit su 64 usati, {1} liberi</value>
+  </data>
+  <data name="Pdo_TooLong" xml:space="preserve">
+    <value>{0} bit mappati, {1} in più di quanti ne porta un frame</value>
+  </data>
+  <data name="Pdo_Free" xml:space="preserve">
+    <value>{0} bit liberi</value>
+  </data>
+  <data name="Pdo_Bit" xml:space="preserve">
+    <value>Bit {0}</value>
+  </data>
+  <data name="Pdo_Bits" xml:space="preserve">
+    <value>Bit da {0} a {1} ({2} bit)</value>
+  </data>
+  <data name="Pdo_NotCounted" xml:space="preserve">
+    <value>non contato dal subindice 0</value>
+  </data>
+  <data name="Pdo_EmptyEntry" xml:space="preserve">
+    <value>nessun oggetto</value>
+  </data>
+  <data name="Pdo_Gap" xml:space="preserve">
+    <value>Spazio vuoto ({0})</value>
+  </data>
+  <data name="Pdo_NoMapping" xml:space="preserve">
+    <value>Il file non ha il parametro di mappatura {0} di questo PDO.</value>
+  </data>
+  <data name="Pdo_StateUnknown" xml:space="preserve">
+    <value>Il subindice 0 del parametro di mappatura non dice quante voci sono mappate.</value>
+  </data>
+  <data name="Pdo_StateOff" xml:space="preserve">
+    <value>La mappatura è disattivata: il subindice 0 è 0.</value>
+  </data>
+  <data name="Pdo_StateMultiplexed" xml:space="preserve">
+    <value>PDO multiplexato (MPDO): ogni frame indica l’oggetto che trasporta.</value>
+  </data>
+  <data name="Pdo_StateInvalid" xml:space="preserve">
+    <value>Il subindice 0 del parametro di mappatura ha un valore che CiA 301 non definisce.</value>
+  </data>
 </root>

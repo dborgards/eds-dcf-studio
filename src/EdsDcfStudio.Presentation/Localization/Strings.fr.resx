@@ -1483,4 +1483,106 @@
     <value>Rien n’a été repris dans {0} : les modifications sont impossibles ou le fichier ne les conserverait pas.</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="View_Pdos" xml:space="preserve">
+    <value>PDOs</value>
+  </data>
+  <data name="Pdo_Tooltip" xml:space="preserve">
+    <value>Afficher ou masquer ce que transportent les PDO de l’appareil</value>
+  </data>
+  <data name="Palette_ShowPdos" xml:space="preserve">
+    <value>Afficher les PDO</value>
+  </data>
+  <data name="Palette_HidePdos" xml:space="preserve">
+    <value>Masquer les PDO</value>
+  </data>
+  <data name="Pdo_Empty" xml:space="preserve">
+    <value>Ce fichier ne décrit aucun PDO : il n’a aucun objet de 0x1400 à 0x1BFF.</value>
+  </data>
+  <data name="Pdo_Receive" xml:space="preserve">
+    <value>Reçus par l’appareil</value>
+  </data>
+  <data name="Pdo_Transmit" xml:space="preserve">
+    <value>Envoyés par l’appareil</value>
+  </data>
+  <data name="Pdo_GoToCommunication" xml:space="preserve">
+    <value>Aller au paramètre de communication</value>
+  </data>
+  <data name="Pdo_GoToMapping" xml:space="preserve">
+    <value>Aller au paramètre de mappage</value>
+  </data>
+  <data name="Pdo_SwitchedOff" xml:space="preserve">
+    <value>Désactivé</value>
+  </data>
+  <data name="Pdo_SwitchedOffHint" xml:space="preserve">
+    <value>Le bit 31 du COB-ID est à 1 : le PDO n’est pas utilisé.</value>
+  </data>
+  <data name="Pdo_TransmissionType" xml:space="preserve">
+    <value>Type de transmission</value>
+  </data>
+  <data name="Pdo_InhibitTime" xml:space="preserve">
+    <value>Temps d’inhibition</value>
+  </data>
+  <data name="Pdo_EventTimer" xml:space="preserve">
+    <value>Minuterie d’événement</value>
+  </data>
+  <data name="Pdo_NotUsed" xml:space="preserve">
+    <value>non utilisé</value>
+  </data>
+  <data name="Pdo_TypeSync" xml:space="preserve">
+    <value>au prochain SYNC</value>
+  </data>
+  <data name="Pdo_TypeSyncAcyclic" xml:space="preserve">
+    <value>avec SYNC, après un événement</value>
+  </data>
+  <data name="Pdo_TypeSyncCyclic" xml:space="preserve">
+    <value>avec SYNC, cycle : {0}</value>
+  </data>
+  <data name="Pdo_TypeRtr" xml:space="preserve">
+    <value>sur demande (RTR)</value>
+  </data>
+  <data name="Pdo_TypeEvent" xml:space="preserve">
+    <value>sur événement</value>
+  </data>
+  <data name="Pdo_TypeReserved" xml:space="preserve">
+    <value>valeur réservée</value>
+  </data>
+  <data name="Pdo_Usage" xml:space="preserve">
+    <value>{0} bits sur 64 utilisés, {1} libres</value>
+  </data>
+  <data name="Pdo_TooLong" xml:space="preserve">
+    <value>{0} bits mappés, {1} de plus que n’en contient une trame</value>
+  </data>
+  <data name="Pdo_Free" xml:space="preserve">
+    <value>{0} bits libres</value>
+  </data>
+  <data name="Pdo_Bit" xml:space="preserve">
+    <value>Bit {0}</value>
+  </data>
+  <data name="Pdo_Bits" xml:space="preserve">
+    <value>Bits {0} à {1} ({2} bits)</value>
+  </data>
+  <data name="Pdo_NotCounted" xml:space="preserve">
+    <value>non compté par le sous-index 0</value>
+  </data>
+  <data name="Pdo_EmptyEntry" xml:space="preserve">
+    <value>aucun objet</value>
+  </data>
+  <data name="Pdo_Gap" xml:space="preserve">
+    <value>Espace vide ({0})</value>
+  </data>
+  <data name="Pdo_NoMapping" xml:space="preserve">
+    <value>Le fichier n’a pas le paramètre de mappage {0} de ce PDO.</value>
+  </data>
+  <data name="Pdo_StateUnknown" xml:space="preserve">
+    <value>Le sous-index 0 du paramètre de mappage n’indique pas combien d’entrées sont mappées.</value>
+  </data>
+  <data name="Pdo_StateOff" xml:space="preserve">
+    <value>Le mappage est désactivé : le sous-index 0 vaut 0.</value>
+  </data>
+  <data name="Pdo_StateMultiplexed" xml:space="preserve">
+    <value>PDO multiplexé (MPDO) : chaque trame indique l’objet qu’elle transporte.</value>
+  </data>
+  <data name="Pdo_StateInvalid" xml:space="preserve">
+    <value>Le sous-index 0 du paramètre de mappage a une valeur que CiA 301 ne définit pas.</value>
+  </data>
 </root>
