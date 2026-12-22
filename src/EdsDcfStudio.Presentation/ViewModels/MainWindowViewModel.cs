@@ -1594,6 +1594,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Copy_Markdown"], () => entry!.CopyMarkdownRowCommand.Execute(null), () => entry is not null),
         ];
 
+        commands.Add(new(l => l["Zoom_In"], () => Settings.ZoomInCommand.Execute(null), () => Settings.ZoomInCommand.CanExecute(null), ShortcutText.Command("+")));
+        commands.Add(new(l => l["Zoom_Out"], () => Settings.ZoomOutCommand.Execute(null), () => Settings.ZoomOutCommand.CanExecute(null), ShortcutText.Command("-")));
+        commands.Add(new(l => l["Zoom_Reset"], () => Settings.ResetZoomCommand.Execute(null), shortcut: ShortcutText.Command("0")));
         commands.Add(new(
             l => l[Settings.CheckDeviceProfile ? "Palette_ProfileCheckOff" : "Palette_ProfileCheckOn"],
             () => Settings.CheckDeviceProfile = !Settings.CheckDeviceProfile));

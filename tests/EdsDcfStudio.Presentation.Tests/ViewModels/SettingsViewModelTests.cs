@@ -1,4 +1,5 @@
 using EdsDcfStudio.Core.Settings;
+using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
 
@@ -25,6 +26,82 @@ public sealed class SettingsViewModelTests
         harness.Settings.SelectedTheme.Preference.Should().Be(ThemePreference.Dark);
         harness.Localizer.Language.Tag.Should().Be("ko");
         harness.Theme.Applied.Should().Equal(ThemePreference.Dark);
+    }
+
+    [Fact]
+    public void The_zoom_goes_in_steps_of_ten_within_its_range_and_is_stored()
+    {
+        var harness = new Harness();
+        SettingsViewModel settings = harness.Settings;
+        settings.ZoomPercent.Should().Be(100);
+
+        settings.ZoomInCommand.Execute(null);
+
+        settings.ZoomPercent.Should().Be(110);
+        settings.ZoomText.Should().Be("110%");
+        harness.Store.Current.ZoomPercent.Should().Be(110);
+
+        while (settings.ZoomInCommand.CanExecute(null))
+        {
+            settings.ZoomInCommand.Execute(null);
+        }
+
+        settings.ZoomPercent.Should().Be(200);
+        settings.ZoomOutCommand.CanExecute(null).Should().BeTrue();
+
+        while (settings.ZoomOutCommand.CanExecute(null))
+        {
+            settings.ZoomOutCommand.Execute(null);
+        }
+
+        settings.ZoomPercent.Should().Be(50);
+        settings.ZoomInCommand.CanExecute(null).Should().BeTrue();
+
+        settings.ResetZoomCommand.Execute(null);
+
+        settings.ZoomPercent.Should().Be(100);
+        harness.Store.Current.ZoomPercent.Should().Be(100);
+    }
+
+    [Theory]
+    [InlineData(150, 150)]
+    [InlineData(10, 50)]
+    [InlineData(1000, 200)]
+    [InlineData(125, 130)]
+    public void A_stored_zoom_is_restored_at_a_level_without_writing(int stored, int shown)
+    {
+        var harness = new Harness(stored: new AppSettings { ZoomPercent = stored });
+
+        harness.Settings.ZoomPercent.Should().Be(shown);
+        harness.Store.Saves.Should().Be(0, "nothing was changed, so nothing is written");
+    }
+
+    [Fact]
+    public void A_zoom_between_two_levels_is_brought_to_one()
+    {
+        var harness = new Harness();
+
+        harness.Settings.ZoomPercent = 73;
+
+        harness.Settings.ZoomPercent.Should().Be(70);
+        harness.Store.Current.ZoomPercent.Should().Be(70);
+    }
+
+    [Fact]
+    public void The_zoom_is_written_in_the_current_language_and_keeps_what_others_stored()
+    {
+        var harness = new Harness(stored: new AppSettings { Language = "de", RecentFiles = ["a.eds"] });
+        harness.Settings.ZoomText.Should().Be("100 %");
+
+        harness.Settings.ZoomInCommand.Execute(null);
+        harness.Settings.ToggleProblemsCommand.Execute(null);
+
+        harness.Store.Current.ZoomPercent.Should().Be(110);
+        harness.Store.Current.RecentFiles.Should().Equal("a.eds");
+
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "en");
+
+        harness.Settings.ZoomText.Should().Be("110%");
     }
 
     [Fact]

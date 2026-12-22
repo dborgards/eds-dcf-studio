@@ -8,7 +8,7 @@ namespace EdsDcfStudio.Core.Templates;
 /// </summary>
 /// <param name="Id">Stable identifier; also the name of the embedded <c>&lt;id&gt;.eds</c> file.</param>
 /// <param name="DeviceProfile">
-/// The number of the CiA device profile the template follows (401, 402, 408), or
+/// The number of the CiA device profile the template follows (401, 402, 404, 406, 408), or
 /// <see langword="null"/> for a device that implements the CiA 301 communication profile only.
 /// </param>
 public sealed record DeviceTemplate(string Id, int? DeviceProfile)
@@ -38,6 +38,8 @@ public static class DeviceTemplates
         Generic,
         new("cia401", 401),
         new("cia402", 402),
+        new("cia404", 404),
+        new("cia406", 406),
         new("cia408", 408),
     ];
 }

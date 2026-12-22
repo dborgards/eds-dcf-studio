@@ -46,7 +46,7 @@ public sealed partial class ThemeOptionViewModel : ObservableObject
 }
 
 /// <summary>
-/// Language, theme and what the validation reports. A change takes effect immediately and is stored, so it is still in place
+/// Language, theme, zoom and what the validation reports. A change takes effect immediately and is stored, so it is still in place
 /// after a restart. Both default to following the operating system.
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject
@@ -86,8 +86,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         CheckDeviceProfile = _settings.CheckDeviceProfile;
         ShowReaderDiagnostics = _settings.ShowReaderDiagnostics;
         ProblemsCollapsed = _settings.ProblemsCollapsed;
+        ZoomPercent = ZoomLevels.Normalize(_settings.ZoomPercent);
 
-        _localizer.LanguageChanged += (_, _) => RefreshDisplayNames();
+        _localizer.LanguageChanged += (_, _) =>
+        {
+            RefreshDisplayNames();
+            OnPropertyChanged(nameof(ZoomText));
+        };
     }
 
     /// <summary>"System default" followed by every shipped language.</summary>
@@ -147,6 +152,48 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// The size of the whole interface in percent, one of the <see cref="ZoomLevels"/>; another
+    /// value is brought to the nearest level. The window applies it.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ZoomText))]
+    [NotifyCanExecuteChangedFor(nameof(ZoomInCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ZoomOutCommand))]
+    public partial int ZoomPercent { get; set; }
+
+    /// <summary>The zoom as the status line shows it, e.g. "100 %", in the current UI language.</summary>
+    public string ZoomText => _localizer.Format("Zoom_Percent", ZoomPercent);
+
+    partial void OnZoomPercentChanged(int value)
+    {
+        int level = ZoomLevels.Normalize(value);
+        if (value != level)
+        {
+            ZoomPercent = level;
+        }
+        else if (level != ZoomLevels.Normalize(_settings.ZoomPercent))
+        {
+            Persist(_settings with { ZoomPercent = level });
+        }
+    }
+
+    /// <summary>Makes the interface one step larger.</summary>
+    [RelayCommand(CanExecute = nameof(CanZoomIn))]
+    private void ZoomIn() => ZoomPercent += ZoomLevels.Step;
+
+    /// <summary>Makes the interface one step smaller.</summary>
+    [RelayCommand(CanExecute = nameof(CanZoomOut))]
+    private void ZoomOut() => ZoomPercent -= ZoomLevels.Step;
+
+    /// <summary>Shows the interface in its actual size again.</summary>
+    [RelayCommand]
+    private void ResetZoom() => ZoomPercent = ZoomLevels.Default;
+
+    private bool CanZoomIn() => ZoomPercent < ZoomLevels.Maximum;
+
+    private bool CanZoomOut() => ZoomPercent > ZoomLevels.Minimum;
+
     /// <summary>Folds the problems panel down to its header, or opens it again.</summary>
     [RelayCommand]
     private void ToggleProblems() => ProblemsCollapsed = !ProblemsCollapsed;
@@ -191,6 +238,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             CheckDeviceProfile = settings.CheckDeviceProfile,
             ShowReaderDiagnostics = settings.ShowReaderDiagnostics,
             ProblemsCollapsed = settings.ProblemsCollapsed,
+            ZoomPercent = settings.ZoomPercent,
         };
         _store.Save(_settings);
     }

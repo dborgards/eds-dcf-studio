@@ -1,11 +1,14 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.App.Views;
@@ -34,6 +37,8 @@ public sealed partial class MainWindow : Window
         ObjectRows.SizeChanged += (_, e) => FitTable(e.NewSize.Width);
         ObjectRows.AddHandler(ScrollViewer.ScrollChangedEvent, (_, e) => FollowTableScroll(e.Source, ObjectTableHeaderScroll));
         ObjectTableHeaderScroll.ScrollChanged += (_, e) => FollowTableScroll(e.Source, ObjectRows.Scroll as ScrollViewer);
+
+        ZoomScroll.SizeChanged += (_, _) => FitShell();
 
         // Tunnelling, so that Up, Down, Enter and Esc reach the palette before the text box uses them.
         PaletteOverlay.AddHandler(KeyDownEvent, OnPaletteKeyDown, RoutingStrategies.Tunnel);
@@ -103,7 +108,67 @@ public sealed partial class MainWindow : Window
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.D3, command), Command = viewModel.SwitchViewCommand, CommandParameter = ShellView.Compare });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F8), Command = viewModel.NextFindingCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F8, KeyModifiers.Shift), Command = viewModel.PreviousFindingCommand });
+            RegisterZoomKeys(viewModel.Settings, command);
         }
+    }
+
+    // The plus key is "=" on some keyboards and needs Shift there to say "+"; the number pad has its own keys.
+    private void RegisterZoomKeys(SettingsViewModel settings, KeyModifiers command)
+    {
+        KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.OemPlus, command), Command = settings.ZoomInCommand });
+        KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.OemPlus, command | KeyModifiers.Shift), Command = settings.ZoomInCommand });
+        KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Add, command), Command = settings.ZoomInCommand });
+        KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.OemMinus, command), Command = settings.ZoomOutCommand });
+        KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Subtract, command), Command = settings.ZoomOutCommand });
+        KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.D0, command), Command = settings.ResetZoomCommand });
+        KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.NumPad0, command), Command = settings.ResetZoomCommand });
+    }
+
+    private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SettingsViewModel.ZoomPercent))
+        {
+            ApplyZoom();
+        }
+    }
+
+    // The zoom scales the layout, not the rendering: a larger zoom leaves the content less room, as a
+    // smaller window would. Popups take the scale from the control they open from (see Studio.axaml).
+    private void ApplyZoom()
+    {
+        double scale = Scale;
+        ZoomRoot.LayoutTransform = new ScaleTransform(scale, scale);
+        ZoomStatus.LayoutTransform = new ScaleTransform(scale, scale);
+        PaletteZoom.LayoutTransform = new ScaleTransform(scale, scale);
+        FitShell();
+    }
+
+    private double Scale => (ViewModel?.Settings.ZoomPercent ?? ZoomLevels.Default) / 100.0;
+
+    // The least room the layout can do with, in its own (unzoomed) units. It is below the window's
+    // minimum size, so only a zoom can get there; everything above the status line then scrolls, so
+    // that nothing is out of reach.
+    private const double ShellMinWidth = 800;
+    private const double ShellMinHeight = 470;
+    private const double PaletteWidth = 600;
+
+    private void FitShell()
+    {
+        Size room = ZoomScroll.Bounds.Size / Scale;
+        if (room.Width <= 0 || room.Height <= 0)
+        {
+            return;
+        }
+
+        bool narrow = room.Width < ShellMinWidth - 0.5;
+        bool low = room.Height < ShellMinHeight - 0.5;
+        ZoomScroll.HorizontalScrollBarVisibility = narrow ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        ZoomScroll.VerticalScrollBarVisibility = low ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        Shell.Width = narrow ? ShellMinWidth : double.NaN;
+        Shell.Height = low ? ShellMinHeight : double.NaN;
+
+        // The palette lies over what is in sight, whatever is scrolled.
+        PaletteCard.Width = Math.Min(PaletteWidth, room.Width - 32);
     }
 
     private void Observe(MainWindowViewModel? viewModel)
@@ -121,6 +186,7 @@ public sealed partial class MainWindow : Window
             _observed.RevealRequested -= OnRevealRequested;
             _observed.SourceRevealRequested -= OnSourceRevealRequested;
             _observed.PropertyChanged -= OnViewModelChanged;
+            _observed.Settings.PropertyChanged -= OnSettingsChanged;
         }
 
         _observed = viewModel;
@@ -132,11 +198,13 @@ public sealed partial class MainWindow : Window
             viewModel.RevealRequested += OnRevealRequested;
             viewModel.SourceRevealRequested += OnSourceRevealRequested;
             viewModel.PropertyChanged += OnViewModelChanged;
+            viewModel.Settings.PropertyChanged += OnSettingsChanged;
         }
 
         WatchDocument();
         UpdateSourceColumn();
         FitColumns();
+        ApplyZoom();
     }
 
     // Del removes the selected object or sub-object while the tree or the table has the focus; on
@@ -347,9 +415,10 @@ public sealed partial class MainWindow : Window
         double inspector = Math.Max(InspectorMinWidth, _inspectorWish - Math.Max(0, over));
         over -= _inspectorWish - inspector;
         double tree = Math.Max(TreeMinWidth, _treeWish - Math.Max(0, over));
+        over -= _treeWish - tree;
 
         columns[0].MinWidth = TreeMinWidth;
-        columns[2].MinWidth = table ? 0 : CentreMinWidth;
+        columns[2].MinWidth = table ? 0 : Math.Max(CentreLeastWidth, CentreMinWidth - Math.Max(0, over));
         columns[6].MinWidth = InspectorMinWidth;
         _treeSet = tree;
         _inspectorSet = inspector;
@@ -397,6 +466,8 @@ public sealed partial class MainWindow : Window
     // whichever of them are shown. The centre always keeps room to work in.
     private const double InspectorMinWidth = 280;
     private const double CentreMinWidth = 300;
+    // Under a large zoom, when both side panes are at their minimum, the centre gives as well.
+    private const double CentreLeastWidth = 240;
     // The two grid splitters are as wide as the theme makes them at least; the inspector's edge is what it says.
     private const double GridSplitterWidth = 6;
     private const double InspectorSplitterWidth = 4;
@@ -404,9 +475,9 @@ public sealed partial class MainWindow : Window
 
     private void OnInspectorSplitterPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (e.GetCurrentPoint(DocumentGrid).Properties.IsLeftButtonPressed)
         {
-            _inspectorDrag = (e.GetPosition(this).X, DocumentGrid.ColumnDefinitions[6].ActualWidth);
+            _inspectorDrag = (e.GetPosition(DocumentGrid).X, DocumentGrid.ColumnDefinitions[6].ActualWidth);
             e.Pointer.Capture(InspectorSplitter);
             e.Handled = true;
         }
@@ -416,7 +487,7 @@ public sealed partial class MainWindow : Window
     {
         if (_inspectorDrag is { } start)
         {
-            SetInspectorWidth(start.Width - (e.GetPosition(this).X - start.X));
+            SetInspectorWidth(start.Width - (e.GetPosition(DocumentGrid).X - start.X));
         }
     }
 

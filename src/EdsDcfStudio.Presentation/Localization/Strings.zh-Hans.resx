@@ -341,6 +341,18 @@
   <data name="Template_cia402_Text" xml:space="preserve">
     <value>轮廓位置模式，一个 RPDO 和一个 TPDO</value>
   </data>
+  <data name="Template_cia404_Title" xml:space="preserve">
+    <value>测量设备</value>
+  </data>
+  <data name="Template_cia404_Text" xml:space="preserve">
+    <value>一个模拟量输入通道，无控制器；TPDO 默认禁用</value>
+  </data>
+  <data name="Template_cia406_Title" xml:space="preserve">
+    <value>编码器</value>
+  </data>
+  <data name="Template_cia406_Text" xml:space="preserve">
+    <value>多圈绝对式旋转编码器，C2 类，两个 TPDO</value>
+  </data>
   <data name="Template_cia408_Title" xml:space="preserve">
     <value>液压阀</value>
   </data>
@@ -1274,6 +1286,26 @@
   <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
     <value>ObjFlags 应用于所选 {1} 行中的 {0} 行。以 CompactSubObj 方式存储的对象的子对象保持原值。</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>
+  </data>
+  <data name="Zoom_In" xml:space="preserve">
+    <value>放大</value>
+    <comment>Menu and command palette: makes the whole interface larger by one step.</comment>
+  </data>
+  <data name="Zoom_Out" xml:space="preserve">
+    <value>缩小</value>
+    <comment>Menu and command palette: makes the whole interface smaller by one step.</comment>
+  </data>
+  <data name="Zoom_Reset" xml:space="preserve">
+    <value>实际大小</value>
+    <comment>Menu and command palette: shows the interface at 100 percent again.</comment>
+  </data>
+  <data name="Zoom_Tooltip" xml:space="preserve">
+    <value>界面大小（单击恢复实际大小）</value>
+    <comment>Tooltip of the zoom figure in the status line; a click resets the zoom to 100 percent.</comment>
+  </data>
+  <data name="Zoom_Percent" xml:space="preserve">
+    <value>{0}%</value>
+    <comment>The zoom in the status line. {0} is the size in percent, a whole number.</comment>
   </data>
   <data name="Rail_Compare" xml:space="preserve">
     <value>比较</value>

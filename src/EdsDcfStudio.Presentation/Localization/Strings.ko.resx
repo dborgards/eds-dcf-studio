@@ -341,6 +341,18 @@
   <data name="Template_cia402_Text" xml:space="preserve">
     <value>프로파일 위치 모드, RPDO 1개와 TPDO 1개</value>
   </data>
+  <data name="Template_cia404_Title" xml:space="preserve">
+    <value>측정 장치</value>
+  </data>
+  <data name="Template_cia404_Text" xml:space="preserve">
+    <value>아날로그 입력 1채널, 컨트롤러 없음, TPDO는 기본적으로 비활성화</value>
+  </data>
+  <data name="Template_cia406_Title" xml:space="preserve">
+    <value>엔코더</value>
+  </data>
+  <data name="Template_cia406_Text" xml:space="preserve">
+    <value>멀티턴 앱솔루트 로터리 엔코더, 클래스 C2, TPDO 2개</value>
+  </data>
   <data name="Template_cia408_Title" xml:space="preserve">
     <value>유압 밸브</value>
   </data>
@@ -1274,6 +1286,26 @@
   <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
     <value>ObjFlags는 선택한 {1}개 행 중 {0}개에 적용됩니다. CompactSubObj로 저장된 객체의 하위 객체는 기존 값을 유지합니다.</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>
+  </data>
+  <data name="Zoom_In" xml:space="preserve">
+    <value>확대</value>
+    <comment>Menu and command palette: makes the whole interface larger by one step.</comment>
+  </data>
+  <data name="Zoom_Out" xml:space="preserve">
+    <value>축소</value>
+    <comment>Menu and command palette: makes the whole interface smaller by one step.</comment>
+  </data>
+  <data name="Zoom_Reset" xml:space="preserve">
+    <value>실제 크기</value>
+    <comment>Menu and command palette: shows the interface at 100 percent again.</comment>
+  </data>
+  <data name="Zoom_Tooltip" xml:space="preserve">
+    <value>화면 크기(클릭하면 실제 크기)</value>
+    <comment>Tooltip of the zoom figure in the status line; a click resets the zoom to 100 percent.</comment>
+  </data>
+  <data name="Zoom_Percent" xml:space="preserve">
+    <value>{0}%</value>
+    <comment>The zoom in the status line. {0} is the size in percent, a whole number.</comment>
   </data>
   <data name="Rail_Compare" xml:space="preserve">
     <value>비교</value>

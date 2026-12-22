@@ -23,6 +23,8 @@ public sealed class NewDeviceTests : IDisposable
             ("CiA 301", "Generic device"),
             ("CiA 401", "I/O module"),
             ("CiA 402", "Drive"),
+            ("CiA 404", "Measuring device"),
+            ("CiA 406", "Encoder"),
             ("CiA 408", "Hydraulic valve"));
         harness.Main.NewDevice.SelectedTemplate.Specification.Should().Be("CiA 301");
     }
@@ -98,6 +100,8 @@ public sealed class NewDeviceTests : IDisposable
     [InlineData("CiA 301")]
     [InlineData("CiA 401")]
     [InlineData("CiA 402")]
+    [InlineData("CiA 404")]
+    [InlineData("CiA 406")]
     [InlineData("CiA 408")]
     public void A_device_with_only_the_required_field_filled_in_has_no_errors(string specification)
     {
@@ -115,6 +119,8 @@ public sealed class NewDeviceTests : IDisposable
     [InlineData("CiA 301")]
     [InlineData("CiA 401")]
     [InlineData("CiA 402")]
+    [InlineData("CiA 404")]
+    [InlineData("CiA 406")]
     [InlineData("CiA 408")]
     public void An_order_code_takes_away_the_finding_about_it(string specification)
     {
@@ -228,8 +234,8 @@ public sealed class NewDeviceTests : IDisposable
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
 
         harness.Main.NewDevice.Templates.Select(t => t.Title).Should()
-            .Equal("Generisches Gerät", "E/A-Modul", "Antrieb", "Hydraulikventil");
+            .Equal("Generisches Gerät", "E/A-Modul", "Antrieb", "Messgerät", "Drehgeber", "Hydraulikventil");
         harness.Main.NewDevice.Templates.Select(t => t.Specification).Should()
-            .Equal(["CiA 301", "CiA 401", "CiA 402", "CiA 408"], "specification numbers are not translated");
+            .Equal(["CiA 301", "CiA 401", "CiA 402", "CiA 404", "CiA 406", "CiA 408"], "specification numbers are not translated");
     }
 }

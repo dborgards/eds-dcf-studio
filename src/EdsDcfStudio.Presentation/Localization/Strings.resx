@@ -424,6 +424,22 @@
     <value>Profile position mode, one RPDO and one TPDO</value>
     <comment>Template description. 'RPDO' and 'TPDO' stay as they are; 'profile position mode' is a CiA 402 term.</comment>
   </data>
+  <data name="Template_cia404_Title" xml:space="preserve">
+    <value>Measuring device</value>
+    <comment>Template name.</comment>
+  </data>
+  <data name="Template_cia404_Text" xml:space="preserve">
+    <value>One analogue input channel, no controller; TPDO disabled by default</value>
+    <comment>Template description. 'TPDO' stays as it is; 'analogue input' is a CiA 404 term.</comment>
+  </data>
+  <data name="Template_cia406_Title" xml:space="preserve">
+    <value>Encoder</value>
+    <comment>Template name: a rotary or linear position sensor.</comment>
+  </data>
+  <data name="Template_cia406_Text" xml:space="preserve">
+    <value>Multi-turn absolute rotary encoder, class C2, two TPDOs</value>
+    <comment>Template description. 'TPDO' and 'class C2' (CiA 406) are protocol terms.</comment>
+  </data>
   <data name="Template_cia408_Title" xml:space="preserve">
     <value>Hydraulic valve</value>
     <comment>Template name.</comment>
@@ -1573,6 +1589,26 @@
   <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
     <value>ObjFlags apply to {0} of {1} selected rows. A sub-object of an object stored with CompactSubObj keeps its own.</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>
+  </data>
+  <data name="Zoom_In" xml:space="preserve">
+    <value>Zoom in</value>
+    <comment>Menu and command palette: makes the whole interface larger by one step.</comment>
+  </data>
+  <data name="Zoom_Out" xml:space="preserve">
+    <value>Zoom out</value>
+    <comment>Menu and command palette: makes the whole interface smaller by one step.</comment>
+  </data>
+  <data name="Zoom_Reset" xml:space="preserve">
+    <value>Actual size</value>
+    <comment>Menu and command palette: shows the interface at 100 percent again.</comment>
+  </data>
+  <data name="Zoom_Tooltip" xml:space="preserve">
+    <value>Interface size (click for actual size)</value>
+    <comment>Tooltip of the zoom figure in the status line; a click resets the zoom to 100 percent.</comment>
+  </data>
+  <data name="Zoom_Percent" xml:space="preserve">
+    <value>{0}%</value>
+    <comment>The zoom in the status line. {0} is the size in percent, a whole number.</comment>
   </data>
   <data name="Rail_Compare" xml:space="preserve">
     <value>Compare</value>

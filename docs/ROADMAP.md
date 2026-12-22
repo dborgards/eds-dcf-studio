@@ -43,7 +43,7 @@ Three rules decide what comes before what:
 - [x] Solution in three layers (Core, Presentation, App) with the layering enforced by tests
 - [x] Open EDS, DCF, XDD and XDC — file dialog, drag and drop, command-line argument
 - [x] **New** from a device specification: CiA 301 generic device, CiA 401 I/O module, CiA 402
-      drive, CiA 408 hydraulic valve — each a valid device with the objects the profile requires
+      drive, CiA 404 measuring device, CiA 406 encoder, CiA 408 hydraulic valve — each a valid device with the objects the profile requires
 - [x] Save a new device as EDS or XDD (opened EDS and DCF files are saved by M3's lossless path in Core; XDD and XDC stay read-only)
 - [x] Object dictionary tree grouped by CiA 301 area, with sub-objects
 - [x] Search by index, name and sub-object name
@@ -361,6 +361,10 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [ ] Linux: AppImage and Flatpak. Provenance is already covered: every released archive has a
       build attestation (`gh attestation verify`), so no separate signature is planned
 - [ ] Update notification (opt-in; the only network access, and off by default)
+- [x] Zoom of the whole interface from 50 to 200 %, by keys, menu, command palette and the status
+      line ([ADR 0024](decisions/0024-zoom-of-the-whole-interface.md))
+- [ ] Under a large zoom in a small window (from about 150 %) the inspector folds away instead of
+      the interface scrolling
 - [ ] Accessibility pass: screen readers, full keyboard operation, contrast in both themes
 - [ ] Translations reviewed by native speakers; Traditional Chinese if there is a reviewer
 - [ ] User documentation site

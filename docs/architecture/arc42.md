@@ -212,7 +212,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Documents.SourceTextDecoder` | Decodes the bytes of a file the way EdsDcfNet does, so the text kept in `DeviceDocument.SourceText` and the model come from the same bytes. |
 | `Documents.DcfFromEds`, `DcfOptions` | Derives the configuration of one node from an EDS with EdsDcfNet's converter, fills `ParameterValue` for `$NODEID` expressions and keeps the converter from inventing commissioning data ([ADR 0021](../decisions/0021-dcf-derived-as-a-new-document.md)). |
 | `Documents.FormatConversion` | Converts between EDS and XDD or DCF and XDC by writing the model in the other format and reading it back; `ConversionComparison` compares both written in the source format to report the losses ([ADR 0022](../decisions/0022-conversion-reports-its-losses.md)). |
-| `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one each for CiA 401, 402 and 408. |
+| `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one each for CiA 401, 402, 404, 406 and 408. |
 | `Diagnostics.AppInfo`, `ProjectLinks` | Version, commit, runtime and platform of the running build; where the project lives. |
 | `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
 | `Objects.ValueInput` | Checks a value the user typed (default value, limit, configured value) against the data type of its object: integers in decimal, `0x` or octal, `$NODEID` expressions, the range of the type, REAL literals, any text for strings; empty means "no value". Pure; the text is stored as typed, trimmed ([ADR 0016](../decisions/0016-edit-history.md)). |
@@ -631,7 +631,7 @@ mindmap
 | **SDO** | Service Data Object. Confirmed access to any object dictionary entry over the bus. |
 | **Node-ID** | Address of a device in a CANopen network, 1–127. |
 | **Commissioning** | The `[DeviceComissioning]` section of a DCF: node-ID, node name, bit rate, network. (The misspelling is the standard's.) |
-| **Device profile** | A CiA specification of the objects a class of devices offers, e.g. CiA 401 (I/O), CiA 402 (drives), CiA 408 (hydraulic valves). |
+| **Device profile** | A CiA specification of the objects a class of devices offers, e.g. CiA 401 (I/O), CiA 402 (drives), CiA 404 (measuring devices), CiA 406 (encoders), CiA 408 (hydraulic valves). |
 | **Round trip** | Reading a file and writing it back. *Lossless*: the result equals the original. |
 | **EdsDcfNet** | The .NET library this application is built on; reads, writes and validates all four formats. |
 | **MVVM** | Model–View–ViewModel; the UI pattern used here. |

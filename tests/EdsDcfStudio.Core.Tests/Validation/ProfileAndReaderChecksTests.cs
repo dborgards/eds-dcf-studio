@@ -40,6 +40,8 @@ public sealed class ProfileAndReaderChecksTests
     [Theory]
     [InlineData("cia401")]
     [InlineData("cia402")]
+    [InlineData("cia404")]
+    [InlineData("cia406")]
     [InlineData("cia408")]
     public void A_template_of_a_supported_profile_passes_the_profile_rules(string id)
     {
@@ -47,6 +49,18 @@ public sealed class ProfileAndReaderChecksTests
 
         _service.ValidateSource(document, text, ProfileOnly)
             .Should().NotContain(i => FindingOrigins.OfRaw(i.Code) == FindingOrigin.Profile);
+    }
+
+    // Every check there is, and only the order code the user may leave empty is left.
+    [Theory]
+    [InlineData("cia404")]
+    [InlineData("cia406")]
+    public void The_measuring_device_and_the_encoder_have_no_finding_but_the_empty_order_code(string id)
+    {
+        (DeviceDocument document, string text) = Template(id);
+
+        _service.ValidateSource(document, text, SourceValidationOptions.All)
+            .Should().OnlyContain(i => i.Key == "OrderCode");
     }
 
     [Theory]
@@ -205,6 +219,8 @@ public sealed class ProfileAndReaderChecksTests
     [InlineData("cia301", null)]
     [InlineData("cia401", 401)]
     [InlineData("cia402", 402)]
+    [InlineData("cia404", 404)]
+    [InlineData("cia406", 406)]
     [InlineData("cia408", 408)]
     public void The_profile_of_a_document_is_the_low_word_of_its_device_type(string id, int? expected)
         => DeviceProfiles.GetDeviceProfile(Template(id).Document).Should().Be(expected is { } n ? (ushort)n : null);
