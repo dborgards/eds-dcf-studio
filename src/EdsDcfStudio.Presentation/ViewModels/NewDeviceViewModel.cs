@@ -450,6 +450,11 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         // from the list for an empty field.
         if (identity is not null)
         {
+            if (!_vendorNameTyped)
+            {
+                _suggestedVendorName = null; // The file's name is none, even where it is the same.
+            }
+
             VendorName = Follow(_vendorNameTyped ? VendorName : string.Empty, before?.VendorName, identity.VendorName);
             VendorNumberText = Follow(_vendorNumberTyped ? VendorNumberText : string.Empty, NumberText(before?.VendorNumber), NumberText(identity.VendorNumber));
         }

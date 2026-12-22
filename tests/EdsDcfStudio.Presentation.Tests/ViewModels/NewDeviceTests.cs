@@ -326,6 +326,23 @@ public sealed class NewDeviceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_vendor_name_of_the_file_is_no_suggestion_of_the_list()
+    {
+        string holder = VendorDirectory.Bundled.Find(HolderId).Should().ContainSingle().Subject.Company;
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        (harness.Document.Document.DeviceInfo.VendorName, harness.Document.Document.DeviceInfo.VendorNumber) = (holder, 0xFFFFFFF0);
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorNumberText = $"0x{HolderId:X}";
+        harness.Main.NewDevice.VendorName.Should().Be(holder, "the list suggested it");
+        harness.Main.IsCreating = false;
+
+        harness.Main.NewFromDeviceCommand.Execute(null);
+
+        (harness.Main.NewDevice.VendorName, harness.Main.NewDevice.VendorNumberText).Should().Be((holder, "0xFFFFFFF0"));
+    }
+
+    [Fact]
     public async Task A_vendor_typed_for_this_device_stays_when_a_file_is_chosen()
     {
         var harness = new Harness(pickedFile: Harness.TestFile("sample-device.eds"));
