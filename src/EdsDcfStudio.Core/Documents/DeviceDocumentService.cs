@@ -75,6 +75,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
 
         dataSheet.DeviceInfo.VendorName = options.VendorName.Trim();
         dataSheet.DeviceInfo.ProductName = productName;
+        dataSheet.DeviceInfo.OrderCode = options.OrderCode.Trim();
 
         // A new device starts at revision 1.0 of its own file, whatever the template said.
         dataSheet.FileInfo.FileName = fileName;

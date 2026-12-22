@@ -38,7 +38,8 @@ public sealed partial class DeviceTemplateViewModel : ObservableObject
 }
 
 /// <summary>
-/// The New page: choose a device specification, name the vendor and the product, create.
+/// The New page: choose a device specification, name the vendor and the product, optionally the
+/// order code, create.
 /// </summary>
 public sealed partial class NewDeviceViewModel : ObservableObject
 {
@@ -90,6 +91,10 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     [ObservableProperty]
     public partial string ProductName { get; set; } = string.Empty;
 
+    /// <summary>The product's order code; may stay empty.</summary>
+    [ObservableProperty]
+    public partial string OrderCode { get; set; } = string.Empty;
+
     /// <summary>What happens when <see cref="ProductName"/> is left empty.</summary>
     public string ProductNameHint => _localizer.Format("New_ProductNameHint", NewDeviceOptions.DefaultProductName);
 
@@ -98,6 +103,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     {
         SelectedTemplate = Templates[0];
         ProductName = string.Empty;
+        OrderCode = string.Empty;
         _refused = false;
         ShowVendorNameError();
     }
@@ -116,7 +122,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             return;
         }
 
-        _create(template, new NewDeviceOptions(VendorName, ProductName));
+        _create(template, new NewDeviceOptions(VendorName, ProductName, OrderCode));
     }
 
     [RelayCommand]
