@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -17,6 +18,42 @@ public partial class PdoMapView : UserControl
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DragLeaveEvent, (_, _) => Mark(null));
         AddHandler(DragDrop.DropEvent, OnDrop);
+        KeyDown += OnKeyDown;
+    }
+
+    // Del takes the entry that has the focus out of its PDO, and so does the key macOS calls "delete".
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Delete or Key.Back) || e.KeyModifiers != KeyModifiers.None
+            || (e.Source as StyledElement)?.DataContext is not PdoEntryViewModel { CanChange: true } entry)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        PdoViewModel pdo = entry.Pdo;
+        entry.RemoveCommand.Execute(null);
+
+        // The entries are others now. The one that moved up is next, or else the last one.
+        FocusEntry(e => e.IsActive && e.Pdo.MappingAddress == pdo.MappingAddress, entry.Number);
+    }
+
+    // A block does not take the focus itself; its row does, so that the keys work after a click.
+    private void OnBlockClick(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as StyledElement)?.DataContext is PdoEntryViewModel entry)
+        {
+            FocusEntry(e => ReferenceEquals(e, entry), entry.Number);
+        }
+    }
+
+    private void FocusEntry(Func<PdoEntryViewModel, bool> among, string number)
+    {
+        UpdateLayout();
+        this.GetVisualDescendants().OfType<Button>()
+            .Where(b => b.Classes.Contains("entry") && b.DataContext is PdoEntryViewModel entry && among(entry))
+            .LastOrDefault(b => string.CompareOrdinal(((PdoEntryViewModel)b.DataContext!).Number, number) <= 0)
+            ?.Focus();
     }
 
     // The window takes files; an object is for the PDOs, whether or not one of them is below it.
