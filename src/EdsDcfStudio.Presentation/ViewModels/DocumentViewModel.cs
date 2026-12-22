@@ -230,7 +230,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     public ObjectFieldViewModel? BeginEditSelected()
     {
         // With several rows selected no details are shown; editing one of them would single it out.
-        if (HasMultiSelection || SelectedEntry is not { } entry)
+        if (HasMultiSelection || SelectedEntry is not { } entry || !IsInSight(entry))
         {
             return null;
         }
@@ -528,7 +528,12 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowEntryFindings))]
     public partial ObjectTreeNodeViewModel? SelectedNode { get; set; }
 
-    /// <summary>The selected object or sub-object; <see langword="null"/> while an area is selected.</summary>
+    /// <summary>
+    /// The selected object or sub-object; <see langword="null"/> while an area or nothing is
+    /// selected. It is always one the view in front shows, see <see cref="IsInSight"/>: what the
+    /// search, the filter, a change of view or a folded node hides is given up, so that no command
+    /// acts on an entry the user cannot see.
+    /// </summary>
     public ObjectEntryViewModel? SelectedEntry => SelectedNode as ObjectEntryViewModel;
 
     /// <summary>
@@ -565,8 +570,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     public partial bool SortDescending { get; private set; }
 
     /// <summary>
-    /// The selected row. The same entry as <see cref="SelectedEntry"/>; the table cannot take the
-    /// selection away, so a row that scrolls out of a filter keeps the inspector as it is.
+    /// The selected row. The same entry as <see cref="SelectedEntry"/>. The table cannot take the
+    /// selection away (a list that gets new rows drops it); a row the table no longer lists is given
+    /// up by the document itself.
     /// </summary>
     public ObjectEntryViewModel? SelectedRow
     {
@@ -998,10 +1004,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         ObjectEntryViewModel top = entry.Parent ?? entry;
-        bool shown = IsTableView
-            ? Rows.Contains(entry)
-            : Areas.OfType<ObjectAreaViewModel>().Any(a => a.Children.Contains(top));
-        if (!shown)
+        if (!IsInSight(entry))
         {
             if (!entry.MatchesAlone(ObjectQuery.Parse(SearchText)))
             {
@@ -1358,6 +1361,13 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     partial void OnSelectedNodeChanged(ObjectTreeNodeViewModel? value)
     {
+        // Whoever selects it, an entry that is not shown is not selected.
+        if (value is ObjectEntryViewModel unseen && !IsInSight(unseen))
+        {
+            SelectedNode = null;
+            return;
+        }
+
         // A sub-object chosen in the table must be visible in the tree as well.
         if (value is ObjectEntryViewModel { Parent: { } parent })
         {
@@ -1371,10 +1381,10 @@ public sealed partial class DocumentViewModel : ObservableObject
             SetSelectedRows(PrimaryRow());
         }
 
-        // The card of a finding stands above the details of its object. Going on to another object
-        // takes it away: it would otherwise head details it does not belong to.
+        // The card of a finding stands above the details of its object or sub-object. Going on to
+        // another one takes it away: it would otherwise head details it does not belong to.
         if (!_refreshing && !_goingToIssue && value is ObjectEntryViewModel entry
-            && SelectedIssue is { } chosen && chosen.ObjectIndex != entry.Index)
+            && SelectedIssue is { } chosen && !HeadsDetailsOf(chosen, entry))
         {
             SelectedIssue = null;
         }
@@ -1384,6 +1394,14 @@ public sealed partial class DocumentViewModel : ObservableObject
             ApplySelectionToSource(reveal: !_navigatingFromSource);
         }
     }
+
+    // A finding about a whole object belongs above each of its entries, one about a sub-object above
+    // that one only. A sub-object the document lacks has its place at the object, as in ApplyFindings.
+    private bool HeadsDetailsOf(ValidationIssueViewModel issue, ObjectEntryViewModel entry)
+        => issue.ObjectIndex == entry.Index
+            && (issue.SubIndex is not { } sub
+                || entry.SubIndex == sub
+                || (entry.SubIndex is null && !_byAddress.ContainsKey((entry.Index, sub))));
 
     partial void OnShowSourceChanged(bool value)
     {
@@ -1492,6 +1510,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         KeepSelectedRows();
+        CloseStructureFormOutOfSight();
 
         // The selection may have been dropped with the rows it was in; the pane follows, without scrolling.
         ApplySelectionToSource(reveal: false);
@@ -1515,6 +1534,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         foreach (IGrouping<ObjectArea, ObjectEntryViewModel> group in groups)
         {
             var area = new ObjectAreaViewModel(group.Key, string.Empty);
+            area.PropertyChanged += OnNodeFolded;
             area.Title = _localizer[area.TitleKey];
             foreach (ObjectEntryViewModel entry in group)
             {
@@ -1526,12 +1546,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         IsTreeEmpty = Areas.Count == 0;
-        // A removed entry is not there to stay selected.
-        SelectedNode = selected is not null
-            && shown.Contains(selected.Parent ?? selected)
-            && _byAddress.GetValueOrDefault((selected.Index, selected.SubIndex)) == selected
-            ? selected
-            : null;
+        // A removed entry is not there to stay selected, and neither is one that is not shown.
+        SelectedNode = selected is not null && IsInSight(selected) ? selected : null;
 
         // A list that gets new rows drops its selection; this makes it ask for the row again.
         OnPropertyChanged(nameof(SelectedRow));

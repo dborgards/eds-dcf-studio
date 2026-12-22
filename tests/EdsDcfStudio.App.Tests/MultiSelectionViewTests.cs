@@ -263,6 +263,47 @@ public sealed class MultiSelectionViewTests : IDisposable
         document.SelectedEntry!.CanRemove.Should().BeTrue();
     }
 
+    [AvaloniaFact]
+    public async Task Delete_does_nothing_to_a_row_the_search_has_hidden()
+    {
+        (MainWindow window, DocumentViewModel document, ListBox rows) = await OpenTableAsync();
+        Click(window, rows, "0x1018:01");
+
+        document.SearchText = "Product Code";
+        Dispatcher.UIThread.RunJobs();
+        rows.Focus();
+        Press(window, Key.Delete, PhysicalKey.Delete);
+        Press(window, Key.F2, PhysicalKey.F2);
+
+        document.SelectedEntry.Should().BeNull();
+        Highlighted(rows).Should().BeEmpty();
+        Shown(window, "DetailCard").Should().BeFalse();
+        Shown(window, "DetailEmpty").Should().BeTrue();
+        document.IsEditingValue.Should().BeFalse();
+        document.History.CanUndo.Should().BeFalse();
+        document.Entries.Should().Contain(e => e.FullAddress == "0x1018:01");
+    }
+
+    [AvaloniaFact]
+    public async Task Folding_the_selected_sub_object_away_in_the_tree_leaves_nothing_to_delete()
+    {
+        (MainWindow window, DocumentViewModel document, _) = await OpenTableAsync();
+        document.IsTableView = false;
+        document.GoTo(0x1018, 0x01);
+        Dispatcher.UIThread.RunJobs();
+        TreeView tree = window.FindControl<TreeView>("ObjectTree")!;
+        ObjectEntryViewModel identity = document.SelectedEntry!.Parent!;
+
+        identity.IsExpanded = false;
+        Dispatcher.UIThread.RunJobs();
+        tree.Focus();
+        Press(window, Key.Delete, PhysicalKey.Delete);
+
+        document.SelectedEntry.Should().BeNull();
+        tree.SelectedItem.Should().BeNull();
+        document.History.CanUndo.Should().BeFalse();
+    }
+
     private static void ClickOn(MainWindow window, Control control)
     {
         Point at = control.TranslatePoint(new Point(8, control.Bounds.Height / 2), window)!.Value;
