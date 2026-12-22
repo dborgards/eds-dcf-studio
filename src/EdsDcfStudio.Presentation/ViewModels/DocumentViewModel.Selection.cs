@@ -129,6 +129,13 @@ public sealed partial class DocumentViewModel
 
     private void Select(IReadOnlyList<ObjectEntryViewModel> rows, ObjectEntryViewModel primary)
     {
+        // Several rows hide the details and with them an open text box: what was typed is applied as
+        // when the entry is left, and an invalid text is dropped rather than left to block out of sight.
+        if (rows.Count > 1 && SelectedEntry is { IsEditing: true } editing && !editing.CommitEditing())
+        {
+            editing.CancelEditing();
+        }
+
         // The primary entry first, so that whoever hears of the rows finds it among them.
         IReadOnlyList<ObjectEntryViewModel> before = SelectedRows;
         SelectedRows = rows;

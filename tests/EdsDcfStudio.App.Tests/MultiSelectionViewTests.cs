@@ -111,6 +111,18 @@ public sealed class MultiSelectionViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_Ctrl_click_on_the_only_selected_row_leaves_it_marked()
+    {
+        (MainWindow window, DocumentViewModel document, ListBox rows) = await OpenTableAsync();
+        Click(window, rows, "0x6000");
+
+        Click(window, rows, "0x6000", RawInputModifiers.Control);
+
+        Selected(document).Should().Equal("0x6000");
+        Highlighted(rows).Should().Equal("0x6000");
+    }
+
+    [AvaloniaFact]
     public async Task Shift_arrows_and_Ctrl_A_select_in_the_table()
     {
         (MainWindow window, DocumentViewModel document, ListBox rows) = await OpenTableAsync();

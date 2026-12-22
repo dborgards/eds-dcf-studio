@@ -240,6 +240,21 @@ public sealed class MultiSelectionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_source_line_of_the_primary_entry_ends_the_selection_of_several_rows()
+    {
+        Harness harness = await OpenAsync();
+        DocumentViewModel document = harness.Document;
+        document.ShowSource = true;
+        Select(harness, "0x1017", "0x6040");
+        int heading = document.Source!.Lines.ToList().FindIndex(l => l.Text == "[6040]");
+
+        document.Source.SelectedLine = document.Source.Lines[heading + 1];
+
+        Selected(harness).Should().Equal("0x6040");
+        document.HasMultiSelection.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Commands_for_one_entry_are_off_while_several_rows_are_selected()
     {
         Harness harness = await OpenAsync();
@@ -251,6 +266,7 @@ public sealed class MultiSelectionTests : IDisposable
         harness.Main.MoveEntryCommand.CanExecute(null).Should().BeFalse();
         harness.Main.AddSubObjectCommand.CanExecute(null).Should().BeFalse();
         harness.Main.AddObjectCommand.CanExecute(null).Should().BeTrue("it acts on no selected row");
+        harness.Main.EditSelectedCommand.CanExecute(null).Should().BeFalse();
         entry.CanRemove.Should().BeFalse();
         entry.ShowStructureActions.Should().BeFalse();
         Row(harness, "0x6000").CanRemove.Should().BeTrue("a row outside the selection");
@@ -259,7 +275,34 @@ public sealed class MultiSelectionTests : IDisposable
         harness.Document.GoTo(0x6040, null);
 
         harness.Main.RemoveEntryCommand.CanExecute(null).Should().BeTrue();
+        harness.Main.EditSelectedCommand.CanExecute(null).Should().BeTrue();
         entry.ShowStructureActions.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Selecting_more_rows_closes_an_open_text_box_applying_a_valid_text_and_dropping_an_invalid_one()
+    {
+        Harness harness = await OpenAsync();
+        Select(harness, "0x1017");
+        ObjectFieldViewModel field = harness.Document.SelectedEntry!.DefaultValueField;
+        field.BeginEdit();
+        field.EditText = "70000";
+
+        Select(harness, "0x6000", "0x1017");
+
+        field.IsEditing.Should().BeFalse("the details are hidden and an error there could not be seen");
+        harness.Document.History.CanUndo.Should().BeFalse();
+        harness.Document.SetAccessOfSelectedRows("const");
+        Object(harness, 0x6000).AccessType.Should().Be(AccessType.Constant);
+
+        Select(harness, "0x1017");
+        field = harness.Document.SelectedEntry!.DefaultValueField;
+        field.BeginEdit();
+        field.EditText = "5";
+        Select(harness, "0x6000", "0x1017");
+
+        field.IsEditing.Should().BeFalse();
+        Object(harness, 0x1017).DefaultValue.Should().Be("5");
     }
 
     [Fact]

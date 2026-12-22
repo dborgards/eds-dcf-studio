@@ -1387,7 +1387,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         // A section of a sub-object the model does not have still belongs to its object.
         ObjectEntryViewModel? entry = _entries.FirstOrDefault(e => e.Index == address.Index && e.SubIndex == address.SubIndex)
             ?? (address.SubIndex is null ? null : _entries.FirstOrDefault(e => e.Index == address.Index && e.SubIndex is null));
-        if (entry is null || ReferenceEquals(SelectedEntry, entry))
+        // A line of the primary entry still ends a selection of several rows: the source names one object.
+        if (entry is null || (ReferenceEquals(SelectedEntry, entry) && !HasMultiSelection))
         {
             return;
         }
