@@ -222,6 +222,13 @@ rows together. Tree and table show
 the same entries and share the selection, so switching never loses the place. The mark of an entry
 with findings sits at the end of the name cell; the table has no column for it and does not sort by it.
 
+**Quick fixes.** A finding with one obvious repair has a button on its card, below the plain
+texts, with a wrench icon and a label that says what will be written ("Set SubNumber of 0x1018 to
+3"); the context menu of its row in the problems panel has the same entry, and a row without a repair
+has no menu. It applies at once, as one step of the history, selects the object and leaves the list.
+There is no disabled button for findings without a repair. Which findings have one, and why the
+others do not, is in [ADR 0020](../decisions/0020-quick-fixes.md).
+
 **Several rows.** The table, unlike the tree, selects several rows: Shift and Ctrl (⌘) clicks,
 Shift+arrows, and Ctrl+A (⌘A) in the table. The row selected last is the primary entry, which the
 source pane follows. Rows that the search, the filter or a change takes out of the table leave the

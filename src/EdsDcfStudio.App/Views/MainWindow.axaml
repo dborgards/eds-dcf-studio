@@ -952,7 +952,18 @@
                        IsVisible="{Binding HasProblemRows}">
                 <ListBox.DataTemplates>
                   <DataTemplate DataType="vm:ValidationIssueViewModel" x:DataType="vm:ValidationIssueViewModel">
-                    <Grid ColumnDefinitions="14,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+                    <Grid ColumnDefinitions="14,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" Background="Transparent"
+                          ContextRequested="OnFindingContextRequested">
+                      <Grid.ContextMenu>
+                        <!-- Opens only for a finding with a quick fix; see OnFindingContextRequested. -->
+                        <ContextMenu x:DataType="vm:ValidationIssueViewModel">
+                          <MenuItem Header="{Binding FixLabel}" Command="{Binding ApplyFixCommand}">
+                            <MenuItem.Icon>
+                              <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Fix}" />
+                            </MenuItem.Icon>
+                          </MenuItem>
+                        </ContextMenu>
+                      </Grid.ContextMenu>
                       <Ellipse Width="8" Height="8" VerticalAlignment="Center"
                                Fill="{DynamicResource StudioErrorBrush}" IsVisible="{Binding IsError}" />
                       <Ellipse Width="8" Height="8" VerticalAlignment="Center"
@@ -1089,6 +1100,15 @@
                       <SelectableTextBlock Name="FindingAction" Classes="value" Text="{Binding SelectedIssue.Action}" />
                     </StackPanel>
                   </StackPanel>
+
+                  <!-- The one obvious repair, when there is one; its label says what it will write. -->
+                  <Button Name="QuickFixButton" Classes="command" HorizontalAlignment="Left" Command="{Binding SelectedIssue.ApplyFixCommand}"
+                          IsVisible="{Binding SelectedIssue.HasFix}" AutomationProperties.Name="{Binding SelectedIssue.FixLabel}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                      <c:StrokeIcon VerticalAlignment="Center" Data="{StaticResource Icon.Fix}" />
+                      <TextBlock Name="QuickFixText" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding SelectedIssue.FixLabel}" />
+                    </Grid>
+                  </Button>
 
                   <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
                     <Button Name="ShowInSourceButton" Classes="command quiet" Command="{Binding ShowIssueInSourceCommand}"

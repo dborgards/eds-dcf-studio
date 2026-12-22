@@ -581,6 +581,11 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    // No menu on a finding without a quick fix. Asked only when the menu is asked for, as the search
+    // for a fix tries it on the whole document; the menu leaves a handled request alone.
+    private void OnFindingContextRequested(object? sender, ContextRequestedEventArgs e)
+        => e.Handled = sender is not Control { DataContext: ValidationIssueViewModel { HasFix: true } };
+
     private void OnFocusSearchRequested(object? sender, EventArgs e)
     {
         if (SearchBox.IsEffectivelyVisible)

@@ -216,7 +216,11 @@ device type, object 1000h (`DeviceProfiles`).
       since the last save are marked, and a change that cannot be written is announced
       ([ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)). Save is not blocked. *Open:* a
       report of a modified document does not say that it has unsaved changes
-- [ ] Quick fixes from the Problems panel for findings with one obvious repair
+- [x] Quick fixes from the Problems panel for findings with one obvious repair: `SubNumber`,
+      sub-index 0, `$NODEID` not first, and entries of the object lists that are double or in the
+      wrong list ([ADR 0020](decisions/0020-quick-fixes.md)). Most other rules have no single repair,
+      or one the library cannot write (list counts, unlisted sections, keys it does not write back).
+      There is no "fix all"
 - [x] Multi-select editing: set access type or PDO mapping for many objects at once — in the
       object table, as one step of the history
       ([ADR 0019](decisions/0019-selected-rows-and-primary-entry.md)). *Open:* the tree selects one

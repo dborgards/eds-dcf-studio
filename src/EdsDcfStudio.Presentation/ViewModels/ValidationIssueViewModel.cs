@@ -1,5 +1,6 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
@@ -75,6 +76,57 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
     /// state: the changes that are not saved yet brought it (see <see cref="FindingChanges"/>).
     /// </summary>
     public bool IsNewSinceSave { get; init; }
+
+    // How the document finds the quick fix of this finding and applies it; a finding that belongs to
+    // no document has neither.
+    internal Func<QuickFix?>? SeekFix { get; init; }
+
+    internal Action<ValidationIssueViewModel>? ApplySoughtFix { get; init; }
+
+    private ILocalizer? _localizer;
+    private bool _fixSought;
+    private QuickFix? _fix;
+
+    // Sought when first asked for, which is when the finding's card or its menu is shown: the search
+    // tries the fix on the whole document, too much to do for every finding of the list.
+    private QuickFix? Fix
+    {
+        get
+        {
+            if (!_fixSought)
+            {
+                _fixSought = true;
+                _fix = SeekFix?.Invoke();
+            }
+
+            return _fix;
+        }
+    }
+
+    // Whether the document can be edited has changed: a repair that was not offered may be now.
+    internal void ForgetFix()
+    {
+        if (!_fixSought)
+        {
+            return;
+        }
+
+        _fixSought = false;
+        _fix = null;
+        OnPropertyChanged(nameof(HasFix));
+        OnPropertyChanged(nameof(FixLabel));
+        ApplyFixCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary><see langword="true"/> when the finding has one obvious repair (<see cref="QuickFixes"/>).</summary>
+    public bool HasFix => Fix is not null;
+
+    /// <summary>What the repair does, with the values it writes; <see langword="null"/> without a repair.</summary>
+    public string? FixLabel => Fix is { } fix && _localizer is not null ? DocumentViewModel.Describe(fix)(_localizer) : null;
+
+    /// <summary>Repairs the finding, as one step of the document's history.</summary>
+    [RelayCommand(CanExecute = nameof(HasFix))]
+    private void ApplyFix() => ApplySoughtFix?.Invoke(this);
 
     /// <summary>The finding as the shared validation path produced it.</summary>
     public DocumentFinding Finding { get; }
@@ -233,6 +285,12 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
 
     internal void Relocalize(ILocalizer localizer)
     {
+        _localizer = localizer;
+        if (_fixSought)
+        {
+            OnPropertyChanged(nameof(FixLabel));
+        }
+
         RuleText? text = localizer.FindRuleText(Code);
         PlainTitle = text?.Title;
         Explanation = text?.Explanation;

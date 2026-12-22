@@ -281,6 +281,10 @@ public sealed partial class DocumentViewModel : ObservableObject
         ReloadEditors();
         RefreshSections();
         RaiseHistoryChanged();
+        foreach (ValidationIssueViewModel issue in Issues)
+        {
+            issue.ForgetFix();
+        }
     }
 
     // Reads everything that can be edited again, with whether it can be.
@@ -809,7 +813,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         ProjectRulesState.Update(check.Rules);
         UpdateProfileChip();
         SelectedIssue = null;
-        IReadOnlyList<ValidationIssueViewModel> merged = [.. check.Findings.Select(f => new ValidationIssueViewModel(f, _analysis.Profile) { IsNewSinceSave = introduced.Contains(f) })];
+        IReadOnlyList<ValidationIssueViewModel> merged = [.. check.Findings.Select(f => CreateIssue(f, introduced.Contains(f)))];
         foreach (ValidationIssueViewModel issue in merged)
         {
             issue.Relocalize(_localizer);
