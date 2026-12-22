@@ -408,6 +408,15 @@
   <data name="PDO004_Action" xml:space="preserve">
     <value>Entferne Einträge oder verteile sie auf weitere PDOs. Welche Mappings das Gerät unterstützt, steht in der Gerätedokumentation.</value>
   </data>
+  <data name="PDO005_Title" xml:space="preserve">
+    <value>Ein PDO mappt dasselbe Objekt mehrfach</value>
+  </data>
+  <data name="PDO005_Explanation" xml:space="preserve">
+    <value>Zwei oder mehr Einträge eines PDOs verweisen auf dasselbe Objekt und denselben Subindex. Jedes Telegramm überträgt den Wert damit mehrfach. CiA 301 verbietet das nicht, meist ist es aber ein Versehen.</value>
+  </data>
+  <data name="PDO005_Action" xml:space="preserve">
+    <value>Entferne den überzähligen Eintrag oder mappe das Objekt, das dort gemeint war. Ist die Wiederholung Absicht, kannst du sie so lassen.</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>Ein Pflichtabschnitt fehlt</value>
   </data>
