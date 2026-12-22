@@ -317,6 +317,39 @@
     <value>留空时，文件中的产品名称为“{0}”。</value>
     <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
   </data>
+  <data name="New_Identity" xml:space="preserve">
+    <value>标识</value>
+  </data>
+  <data name="New_RevisionNumber" xml:space="preserve">
+    <value>修订号</value>
+  </data>
+  <data name="New_IdentityHint" xml:space="preserve">
+    <value>十进制或以 0x 开头的十六进制。这些编号也会写入对象 0x1018；留空的字段写为 0。</value>
+  </data>
+  <data name="New_VendorHolder" xml:space="preserve">
+    <value>注册者：{0}</value>
+  </data>
+  <data name="New_VendorHolderDiffers" xml:space="preserve">
+    <value>注册者为 {0}，与输入的制造商名称不同</value>
+  </data>
+  <data name="New_BitRatesRequired" xml:space="preserve">
+    <value>请至少选择一个比特率。</value>
+  </data>
+  <data name="New_Pdos" xml:space="preserve">
+    <value>PDO 数量</value>
+  </data>
+  <data name="New_RxPdos" xml:space="preserve">
+    <value>RPDO（接收）</value>
+  </data>
+  <data name="New_TxPdos" xml:space="preserve">
+    <value>TPDO（发送）</value>
+  </data>
+  <data name="New_PdosHint" xml:space="preserve">
+    <value>新增的 PDO 尚未映射对象。每个方向从第五个起初始为关闭状态，因为 CiA 301 没有为其规定默认 COB-ID。</value>
+  </data>
+  <data name="New_PdoCountInvalid" xml:space="preserve">
+    <value>请输入 {0} 到 {1} 之间的整数。</value>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>创建</value>
   </data>

@@ -393,6 +393,50 @@
     <value>Left empty, the file names the product “{0}”.</value>
     <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
   </data>
+  <data name="New_Identity" xml:space="preserve">
+    <value>Identity</value>
+    <comment>Heading of the New page above vendor-ID, product code and revision number.</comment>
+  </data>
+  <data name="New_RevisionNumber" xml:space="preserve">
+    <value>Revision number</value>
+    <comment>Input label (CiA 306 RevisionNumber).</comment>
+  </data>
+  <data name="New_IdentityHint" xml:space="preserve">
+    <value>Decimal or 0x hexadecimal. The numbers are also written to object 0x1018; a field left empty is written as 0.</value>
+    <comment>Hint below the three number fields of the New page. 0x1018 is the identity object; 0x is the prefix of hexadecimal numbers.</comment>
+  </data>
+  <data name="New_VendorHolder" xml:space="preserve">
+    <value>Registered to {0}</value>
+    <comment>Below the vendor number field of the New page. {0} = company name(s) from the list of CAN in Automation.</comment>
+  </data>
+  <data name="New_VendorHolderDiffers" xml:space="preserve">
+    <value>Registered to {0}, not to the vendor name entered</value>
+    <comment>Below the vendor number field of the New page when the vendor name entered is another one. {0} = company name(s) from the list of CAN in Automation.</comment>
+  </data>
+  <data name="New_BitRatesRequired" xml:space="preserve">
+    <value>Choose at least one bit rate.</value>
+    <comment>Message below the bit rates of the New page when Create is chosen with none selected.</comment>
+  </data>
+  <data name="New_Pdos" xml:space="preserve">
+    <value>Number of PDOs</value>
+    <comment>Heading of the New page above the numbers of RPDOs and TPDOs. 'PDO' stays as it is.</comment>
+  </data>
+  <data name="New_RxPdos" xml:space="preserve">
+    <value>RPDOs (received)</value>
+    <comment>Input label: number of receive PDOs. 'RPDO' stays as it is.</comment>
+  </data>
+  <data name="New_TxPdos" xml:space="preserve">
+    <value>TPDOs (sent)</value>
+    <comment>Input label: number of transmit PDOs. 'TPDO' stays as it is.</comment>
+  </data>
+  <data name="New_PdosHint" xml:space="preserve">
+    <value>Added PDOs have no mapped objects yet. From the fifth in each direction on they start switched off, because CiA 301 has no default COB-ID for them.</value>
+    <comment>Hint below the numbers of PDOs on the New page. 'PDO' and 'COB-ID' stay as they are.</comment>
+  </data>
+  <data name="New_PdoCountInvalid" xml:space="preserve">
+    <value>Enter a whole number from {0} to {1}.</value>
+    <comment>Message below a number of PDOs on the New page. {0} = the number the chosen device specification comes with, {1} = the largest number.</comment>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>Create</value>
     <comment>Primary button of the New page.</comment>

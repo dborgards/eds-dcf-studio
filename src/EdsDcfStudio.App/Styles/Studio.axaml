@@ -41,6 +41,9 @@
   <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
     <Setter Property="FontFamily" Value="{StaticResource StudioMonoFont}" />
   </Style>
+  <Style Selector="TextBox.mono">
+    <Setter Property="FontFamily" Value="{StaticResource StudioMonoFont}" />
+  </Style>
   <!-- Selected text stays readable in both themes: the accent behind it, the colour made for text on the accent. -->
   <Style Selector="SelectableTextBlock">
     <Setter Property="SelectionBrush" Value="{DynamicResource StudioAccentBrush}" />

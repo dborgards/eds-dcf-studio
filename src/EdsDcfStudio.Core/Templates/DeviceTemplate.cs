@@ -1,4 +1,7 @@
 using System.Reflection;
+using EdsDcfNet;
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
 
 namespace EdsDcfStudio.Core.Templates;
 
@@ -24,7 +27,20 @@ public sealed record DeviceTemplate(string Id, int? DeviceProfile)
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }
+
+    /// <summary>What a device made from the template has unless the user states otherwise.</summary>
+    public DeviceTemplateDefaults ReadDefaults()
+    {
+        DeviceInfo info = CanOpenFile.Eds.ReadString(ReadContent()).DeviceInfo;
+        return new DeviceTemplateDefaults(DcfFromEds.SupportedBitRates(info.SupportedBaudRates), info.NrOfRxPdo, info.NrOfTxPdo);
+    }
 }
+
+/// <summary>What a template states about the device beside its objects.</summary>
+/// <param name="BitRates">The supported bit rates in kbit/s, ascending.</param>
+/// <param name="RxPdos">The number of RPDOs; a device made from the template has at least these.</param>
+/// <param name="TxPdos">The number of TPDOs; a device made from the template has at least these.</param>
+public sealed record DeviceTemplateDefaults(IReadOnlyList<ushort> BitRates, int RxPdos, int TxPdos);
 
 /// <summary>The templates the application ships.</summary>
 public static class DeviceTemplates
@@ -58,6 +74,27 @@ public static class DeviceTemplates
 /// </param>
 public sealed record NewDeviceOptions(string VendorName, string ProductName, string OrderCode = "")
 {
+    /// <summary>The vendor-ID that CAN in Automation assigned: <c>VendorNumber</c> and object 1018h sub 1; 0 when not stated.</summary>
+    public uint VendorNumber { get; init; }
+
+    /// <summary>The product code: <c>ProductNumber</c> and object 1018h sub 2; 0 when not stated.</summary>
+    public uint ProductNumber { get; init; }
+
+    /// <summary>The revision number of the product: <c>RevisionNumber</c> and object 1018h sub 3; 0 when not stated.</summary>
+    public uint RevisionNumber { get; init; }
+
+    /// <summary>
+    /// The supported bit rates in kbit/s, out of <see cref="DcfFromEds.BitRates"/>;
+    /// <see langword="null"/> takes those of the template.
+    /// </summary>
+    public IReadOnlyCollection<ushort>? BitRates { get; init; }
+
+    /// <summary>The number of RPDOs; fewer than the template has, or <see langword="null"/>, takes those of the template.</summary>
+    public int? RxPdos { get; init; }
+
+    /// <summary>The number of TPDOs; fewer than the template has, or <see langword="null"/>, takes those of the template.</summary>
+    public int? TxPdos { get; init; }
+
     /// <summary>What the file names a product that was given no name. File content, not translated.</summary>
     public const string DefaultProductName = "New device";
 }

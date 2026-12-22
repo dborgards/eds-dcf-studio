@@ -317,6 +317,39 @@
     <value>Si se deja vacío, el archivo llama al producto «{0}».</value>
     <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
   </data>
+  <data name="New_Identity" xml:space="preserve">
+    <value>Identidad</value>
+  </data>
+  <data name="New_RevisionNumber" xml:space="preserve">
+    <value>Número de revisión</value>
+  </data>
+  <data name="New_IdentityHint" xml:space="preserve">
+    <value>Decimal o hexadecimal con 0x. Los números también se escriben en el objeto 0x1018; un campo vacío se escribe como 0.</value>
+  </data>
+  <data name="New_VendorHolder" xml:space="preserve">
+    <value>Registrado a nombre de {0}</value>
+  </data>
+  <data name="New_VendorHolderDiffers" xml:space="preserve">
+    <value>Registrado a nombre de {0}, no del fabricante introducido</value>
+  </data>
+  <data name="New_BitRatesRequired" xml:space="preserve">
+    <value>Elegir al menos una velocidad.</value>
+  </data>
+  <data name="New_Pdos" xml:space="preserve">
+    <value>Número de PDO</value>
+  </data>
+  <data name="New_RxPdos" xml:space="preserve">
+    <value>RPDO (recepción)</value>
+  </data>
+  <data name="New_TxPdos" xml:space="preserve">
+    <value>TPDO (transmisión)</value>
+  </data>
+  <data name="New_PdosHint" xml:space="preserve">
+    <value>Los PDO añadidos aún no tienen objetos mapeados. A partir del quinto en cada sentido empiezan desactivados, porque CiA 301 no prevé un COB-ID predeterminado para ellos.</value>
+  </data>
+  <data name="New_PdoCountInvalid" xml:space="preserve">
+    <value>Introducir un número entero de {0} a {1}.</value>
+  </data>
   <data name="New_Create" xml:space="preserve">
     <value>Crear</value>
   </data>

@@ -212,7 +212,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Documents.SourceTextDecoder` | Decodes the bytes of a file the way EdsDcfNet does, so the text kept in `DeviceDocument.SourceText` and the model come from the same bytes. |
 | `Documents.DcfFromEds`, `DcfOptions` | Derives the configuration of one node from an EDS with EdsDcfNet's converter, fills `ParameterValue` for `$NODEID` expressions and keeps the converter from inventing commissioning data ([ADR 0021](../decisions/0021-dcf-derived-as-a-new-document.md)). |
 | `Documents.FormatConversion` | Converts between EDS and XDD or DCF and XDC by writing the model in the other format and reading it back; `ConversionComparison` compares both written in the source format to report the losses ([ADR 0022](../decisions/0022-conversion-reports-its-losses.md)). |
-| `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one each for CiA 401, 402, 404, 406 and 408. |
+| `Templates.DeviceTemplate(s)` | The device specifications "New" starts from: complete EDS files embedded in the assembly — a generic CiA 301 device and one each for CiA 401, 402, 404, 406 and 408. `NewDeviceOptions` is what the user states, `NewDeviceSetup` writes it to every place of the file that repeats it. |
 | `Diagnostics.AppInfo`, `ProjectLinks` | Version, commit, runtime and platform of the running build; where the project lives. |
 | `Objects.ObjectArea(s)` | The CiA 301 index ranges. |
 | `Objects.ValueInput` | Checks a value the user typed (default value, limit, configured value) against the data type of its object: integers in decimal, `0x` or octal, `$NODEID` expressions, the range of the type, REAL literals, any text for strings; empty means "no value". Pure; the text is stored as typed, trimmed ([ADR 0016](../decisions/0016-edit-history.md)). |
@@ -241,7 +241,7 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | `ViewModels.DocumentViewModel` | One open document, one per tab: the object dictionary as a tree and as a sortable table, the search and the filter that narrow both, the selection they share, validation results. Switching tabs loses none of them. |
 | `ViewModels.SourceViewModel`, `SourceLineViewModel` | The file's text beside the structured view: one light row for each line, the section of the selected object marked, the findings of the raw-text validator in the gutter (the same ones the problems panel lists); built when the source is first shown ([ADR 0007](../decisions/0007-source-pane-as-a-line-list.md)). `DocumentViewModel` links it to the selection in both directions. |
 | `ViewModels.PdoMapViewModel`, `PdoViewModel`, `PdoEntryViewModel` | The PDOs of a document in the place of the source pane: facts, blocks and rows of each, read again after every change; `DocumentViewModel` links the selection in both directions. `IPdoHost` is what they need of the document; changes go through its history. `Controls.BitPanel` in the application places the blocks to scale, `Views.ObjectDrag` starts a drag in tree and table. |
-| `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name, order code. |
+| `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name, order code, identity numbers, bit rates, number of PDOs ([ADR 0026](../decisions/0026-guided-setup-on-one-page.md)). |
 | `ViewModels.DcfFormViewModel` | The "Create DCF" page: node-ID, bit rate, node name, network name and number. |
 | `ViewModels.ConversionReportViewModel` | The card of a converted document: how many differences there are and the list, with the jump to the object. |
 | `ViewModels.FolderSummaryViewModel`, `FolderRowViewModel` | The folder summary page: runs a folder validation, keeps one row for each file, the totals, progress and filter; opens a row's file through the main view model. One exists at a time. |
@@ -311,8 +311,8 @@ sequenceDiagram
 A failed open never discards the document the user was looking at.
 
 **Creating a device** takes the same path from the second half on: `NewDeviceViewModel` hands the
-chosen template and the names to `DeviceDocumentService.CreateFromTemplate`, which parses the
-embedded template with EdsDcfNet, sets identity and file information, and returns a document
+chosen template and the entries of the form to `DeviceDocumentService.CreateFromTemplate`, which parses the
+embedded template with EdsDcfNet, sets identity, bit rates, PDOs and file information, and returns a document
 without a path. The tree is built and the document validated exactly as for an opened file. Only
 such a document is written by the library (`SaveAsync`) as EDS (CRLF, UTF-8 without a byte-order
 mark on every platform) or XDD. A document read from an EDS or DCF file is saved to that file (or, by
@@ -607,7 +607,7 @@ mindmap
 | R9 | **EdsDcfNet 2.0.** A major version of the library is in beta. | API changes in the type the whole application is built on (ADR 3). | Stay on the stable 1.x line; migrate once in a dedicated pull request when 2.0 is stable. Core is the only project that calls the library's entry points. |
 | R10 | **No crash reporting.** | An unexpected exception ends the process without a trace for the user. | Global handler with a local crash report in M1 (section 8.5). |
 | R11 | **Name proximity** to "Open EDS Studio", an unrelated project in the same field. | Confusion in search results. | Always write "EdsDcf Studio"; the tie to EdsDcfNet in name and description. See [COMPARISON.md](../COMPARISON.md). |
-| R12 | **Templates are starting points, not conformance.** The profile templates contain the objects a minimal device of that profile needs; real devices need more, and the identity is a placeholder (vendor-ID 0). | A user could ship a template almost unchanged. | The template text says what it contains; a validation rule for placeholder identities is to be added with M2; guided setup and profile awareness come with M6. |
+| R12 | **Templates are starting points, not conformance.** The profile templates contain the objects a minimal device of that profile needs; real devices need more, and the identity is a placeholder (vendor-ID 0). | A user could ship a template almost unchanged. | The template text says what it contains; a validation rule for placeholder identities is to be added with M2; the guided setup asks for the identity and names the holder of the vendor-ID; profile awareness comes with M6. |
 
 ---
 
