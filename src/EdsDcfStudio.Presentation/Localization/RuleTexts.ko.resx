@@ -633,6 +633,15 @@
   <data name="MND005_Action" xml:space="preserve">
     <value>장치 라벨이나 문서로 둘 중 어느 것이 맞는지 확인하고 다른 쪽을 수정하세요. 식별 번호는 실제 장치와 일치해야 합니다.</value>
   </data>
+  <data name="MND006_Title" xml:space="preserve">
+    <value>벤더 ID가 아직 0입니다</value>
+  </data>
+  <data name="MND006_Explanation" xml:space="preserve">
+    <value>[DeviceInfo]의 VendorNumber가 0입니다. 이는 템플릿이나 완성되지 않은 파일의 임시 값이며 어떤 제조사도 나타내지 않습니다.</value>
+  </data>
+  <data name="MND006_Action" xml:space="preserve">
+    <value>CAN in Automation(CiA)이 제조사에 할당한 벤더 ID를 [DeviceInfo]와 1018h 서브인덱스 01h의 값에 입력하세요.</value>
+  </data>
   <data name="DCF001_Title" xml:space="preserve">
     <value>DCF에 노드 ID가 없습니다</value>
   </data>

@@ -633,6 +633,15 @@
   <data name="MND005_Action" xml:space="preserve">
     <value>Déterminez lequel des deux est correct, à l’aide de l’étiquette ou de la documentation de l’appareil, et corrigez l’autre. Les numéros d’identité doivent correspondre à l’appareil réel.</value>
   </data>
+  <data name="MND006_Title" xml:space="preserve">
+    <value>Le vendor-ID est encore 0</value>
+  </data>
+  <data name="MND006_Explanation" xml:space="preserve">
+    <value>Dans [DeviceInfo], VendorNumber vaut 0. C’est la valeur provisoire d’un modèle ou d’un fichier inachevé ; elle n’identifie aucun fabricant.</value>
+  </data>
+  <data name="MND006_Action" xml:space="preserve">
+    <value>Saisissez le vendor-ID attribué au fabricant par CAN in Automation (CiA), dans [DeviceInfo] et comme valeur de 1018h, sous-index 01h.</value>
+  </data>
   <data name="DCF001_Title" xml:space="preserve">
     <value>Le DCF n’a pas de Node-ID</value>
   </data>

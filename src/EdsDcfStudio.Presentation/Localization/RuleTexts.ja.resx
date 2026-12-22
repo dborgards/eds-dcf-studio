@@ -633,6 +633,15 @@
   <data name="MND005_Action" xml:space="preserve">
     <value>デバイスのラベルやドキュメントでどちらが正しいかを確認し、もう一方を修正してください。識別番号は実際のデバイスと一致していなければなりません。</value>
   </data>
+  <data name="MND006_Title" xml:space="preserve">
+    <value>ベンダー ID が 0 のままです</value>
+  </data>
+  <data name="MND006_Explanation" xml:space="preserve">
+    <value>[DeviceInfo] の VendorNumber が 0 です。これはテンプレートや未完成のファイルの仮の値で、どのメーカーも示しません。</value>
+  </data>
+  <data name="MND006_Action" xml:space="preserve">
+    <value>CAN in Automation (CiA) がメーカーに割り当てたベンダー ID を、[DeviceInfo] と 1018h サブインデックス 01h の値に入力してください。</value>
+  </data>
   <data name="DCF001_Title" xml:space="preserve">
     <value>DCF にノード ID がありません</value>
   </data>

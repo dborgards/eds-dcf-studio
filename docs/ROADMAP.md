@@ -388,7 +388,7 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       inspect; nothing is sent by itself
 - [x] A regression test that an XDD or XDC with a reference to an external entity causes no file or
       network access
-- [ ] A finding for a placeholder identity: vendor-ID 0, as the templates have it
+- [x] A finding for a placeholder identity: vendor-ID 0, as the templates have it
 
 ## Later — candidates, not commitments
 
