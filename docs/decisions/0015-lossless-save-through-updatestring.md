@@ -97,3 +97,12 @@ encoding with that remark. XML files are read with the encoding they declare, as
 
 Decision 6 is extended: a new XDD is written like a new EDS, with CRLF and UTF-8 without a
 byte-order mark on every platform (`CanOpenWriteOptions.NewLine` and `Encoding` apply to XDD too).
+
+## Addendum, 2026-12-21: "Save As" over a file that is open
+
+A "Save As", or a first save, onto a file that another tab shows is refused while that tab has
+unsaved changes or typed text that is not applied; nothing is asked and nothing is written. A tab
+without them cannot be edited while the file is written and closes when it is, or is released when
+the save fails. A request to open the target meanwhile waits for the save, so a file never has two
+tabs. Whether two paths are one file is decided by the file they lead to (symbolic links, relative
+segments, case where the file system ignores it), not by their spelling.

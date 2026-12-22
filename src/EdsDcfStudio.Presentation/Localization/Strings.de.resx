@@ -342,6 +342,14 @@
     <value>Nicht gespeichert: Die Datei behält ihr Format, der Name muss auf {0} enden.</value>
     <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
+  <data name="Status_SaveAsTargetUnsaved" xml:space="preserve">
+    <value>Nicht gespeichert: {0} ist mit nicht gespeicherten Änderungen geöffnet. Speichern oder schließen Sie die Datei zuerst, oder wählen Sie einen anderen Namen.</value>
+    <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
+  </data>
+  <data name="Status_SavedWithoutLaterChanges" xml:space="preserve">
+    <value>{0} gespeichert, jedoch ohne die zwischenzeitlichen Änderungen. Bitte erneut speichern.</value>
+    <comment>Status line after the first save of a new device as XDD when it was edited while the file was written, so that the file lacks those edits. {0} = file name.</comment>
+  </data>
   <data name="Status_SessionSkipped" xml:space="preserve">
     <value>Nicht zu öffnende Dateien der letzten Sitzung: {0}.</value>
   </data>

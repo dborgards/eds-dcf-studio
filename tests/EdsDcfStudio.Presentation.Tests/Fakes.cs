@@ -220,9 +220,17 @@ internal sealed class ScriptedDocuments : IDeviceDocumentService
     /// <summary>What an opened document is handed on as; for a document the service read differently.</summary>
     public Func<DeviceDocument, DeviceDocument>? AfterOpen { get; set; }
 
+    /// <summary>Runs after a file was read, before the caller hears of it; may wait.</summary>
+    public Func<string, Task>? AfterRead { get; set; }
+
     public async Task<DeviceDocument> OpenAsync(string filePath, CancellationToken cancellationToken = default)
     {
         DeviceDocument opened = await _inner.OpenAsync(filePath, cancellationToken);
+        if (AfterRead is not null)
+        {
+            await AfterRead(filePath);
+        }
+
         return AfterOpen?.Invoke(opened) ?? opened;
     }
 

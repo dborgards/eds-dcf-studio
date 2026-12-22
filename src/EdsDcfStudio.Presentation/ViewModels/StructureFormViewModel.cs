@@ -169,6 +169,9 @@ public sealed partial class StructureFormViewModel : ObservableObject
     /// <summary><see langword="true"/> while the form shows a message.</summary>
     public bool HasError => ErrorText.Length > 0;
 
+    // Whether something was typed that closing the form would drop.
+    internal bool HasTypedText => IndexText.Length > 0 || Name.Length > 0;
+
     /// <summary>The code of <see cref="SelectedObjectType"/>.</summary>
     internal byte ObjectType => ObjectStructure.NewObjectTypes.FirstOrDefault(t => ObjectDescriptions.ObjectType(t) == SelectedObjectType);
 

@@ -152,6 +152,24 @@ public sealed class MainMenuTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Save_is_disabled_while_the_New_page_covers_an_unsaved_document()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem save = Item(Top(menu, "File"), "Save");
+        viewModel.NewCommand.Execute(null);
+        viewModel.NewDevice.VendorName = "Test Vendor";
+        viewModel.NewDevice.CreateCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        save.IsEnabled.Should().BeTrue();
+
+        viewModel.NewCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        save.IsEnabled.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
     public async Task Tree_and_table_switch_the_document_in_front()
     {
         (MainWindowViewModel viewModel, ILocalizer localizer) = Create();

@@ -499,6 +499,8 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary><see langword="true"/> while one of this entry's text boxes is open.</summary>
     public bool IsEditing => Editors.Any(f => f.IsEditing);
 
+    internal bool HasTypedText => Editors.Any(f => f.HasTypedText);
+
     /// <summary>
     /// Applies what the open text boxes hold, as Enter would. A text that is invalid keeps its
     /// text box open with the message.

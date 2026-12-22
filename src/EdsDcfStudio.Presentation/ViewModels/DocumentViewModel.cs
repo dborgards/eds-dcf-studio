@@ -261,6 +261,37 @@ public sealed partial class DocumentViewModel : ObservableObject
         return entryClosed && cardsClosed;
     }
 
+    // Something was typed, into a text box or the form of the object dictionary, that is not applied.
+    internal bool HasTypedText
+        => _cardFields.HasTypedText || StructureForm?.HasTypedText == true || _entries.Any(e => e.HasTypedText);
+
+    /// <summary>
+    /// Keeps the document as it is while its file is overwritten from another tab, and releases it
+    /// again. Call it only for a document without typed text: open text boxes are closed.
+    /// </summary>
+    internal void SetLocked(bool locked)
+    {
+        History.IsEditable = !locked && Document.Format.IsIni();
+        CancelEditing();
+        CloseStructureForm();
+        ReloadEditors();
+        RefreshSections();
+        RaiseHistoryChanged();
+    }
+
+    // Reads everything that can be edited again, with whether it can be.
+    private void ReloadEditors()
+    {
+        OnPropertyChanged(nameof(CanAddObject));
+        foreach (ObjectEntryViewModel entry in _entries)
+        {
+            entry.Reload();
+        }
+
+        MultiSelection.Reload();
+        _cardFields.Reload();
+    }
+
     /// <summary>Closes the text boxes without applying what was typed.</summary>
     public void CancelEditing()
     {
@@ -1193,8 +1224,23 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// The point of the history the written text was made at, taken before the file was written;
     /// the current position when omitted. The user may have gone on editing while the file was written.
     /// </param>
-    internal void Saved(DeviceDocument saved, EditPoint? point = null)
+    /// <returns>
+    /// <see langword="false"/> when the document did not move to the file: the file's format cannot
+    /// be edited once it is opened, and something was changed or typed while it was written. The
+    /// document then stays the new one it was, so that nothing is stranded; the file is behind it.
+    /// </returns>
+    internal bool Saved(DeviceDocument saved, EditPoint? point = null)
     {
+        if (!saved.Format.IsIni() && ((point is { } writtenAt && History.Snapshot() != writtenAt) || HasTypedText))
+        {
+            // The save wrote the file name and date into the model, and findings saw them.
+            _cardFields.Reload();
+            RefreshSections();
+            _pending = null;
+            Validate();
+            return false;
+        }
+
         Document = saved;
         History.IsEditable = saved.Format.IsIni();
         History.MarkClean(point);
@@ -1203,14 +1249,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             CloseStructureForm();
         }
 
-        OnPropertyChanged(nameof(CanAddObject));
-        foreach (ObjectEntryViewModel entry in _entries)
-        {
-            entry.Reload();
-        }
-
-        MultiSelection.Reload();
-        _cardFields.Reload();
+        ReloadEditors();
 
         // A save changes what the file says about itself. While a text box of the cards is open
         // (typed into while the file was written) the cards stay and show their new values:
@@ -1230,6 +1269,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         _pending = null;
         _saved = null;
         Validate();
+        return true;
     }
 
     /// <summary>Renders the translated parts again after the language changed.</summary>
