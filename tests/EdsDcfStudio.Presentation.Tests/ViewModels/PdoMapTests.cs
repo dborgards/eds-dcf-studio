@@ -209,6 +209,95 @@ public sealed class PdoMapTests
     }
 
     [Fact]
+    public async Task The_selected_object_is_offered_where_it_fits()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.GoTo(0x6060, null);
+
+        harness.Document.Pdos!.Groups.SelectMany(g => g.Pdos).Select(p => (p.Title, p.OfferText, p.OfferNote)).Should().Equal(
+            ("RPDO 1", string.Empty, "No entry of the mapping is left for 0x6060:00"),
+            ("RPDO 2", "Map 0x6060:00", string.Empty),
+            ("RPDO 3", string.Empty, "No entry of the mapping is left for 0x6060:00"),
+            ("TPDO 1", string.Empty, string.Empty),
+            ("TPDO 2", string.Empty, string.Empty),
+            ("TPDO 5", string.Empty, string.Empty),
+            ("TPDO 6", string.Empty, string.Empty));
+
+        harness.Document.GoTo(0x6041, null);
+        Pdo(harness, "TPDO 1").OfferNote.Should().Be("0x6041:00 needs more bits than are free");
+        Pdo(harness, "RPDO 2").HasOffer.Should().BeFalse("it goes the other way");
+
+        harness.Document.GoTo(0x1000, null);
+        harness.Document.Pdos.Groups.SelectMany(g => g.Pdos).Should().OnlyContain(p => !p.HasOffer && !p.HasOfferNote, "it is not mappable");
+    }
+
+    [Fact]
+    public async Task Mapping_an_object_is_one_step_of_the_history()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.GoTo(0x6060, null);
+
+        Pdo(harness, "RPDO 2").MapOfferedCommand.Execute(null);
+
+        Pdo(harness, "RPDO 2").Usage.Should().Be("8 of 64 bits used, 56 free");
+        harness.Document.IsModified.Should().BeTrue();
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x6060", "the next PDO may want the same object");
+        harness.Document.History.UndoDescription!(harness.Localizer).Should().Be("Map 0x6060:00 into RPDO 2");
+
+        harness.Document.Undo();
+        Pdo(harness, "RPDO 2").Note.Should().Be("The mapping is switched off: sub-index 0 is 0.");
+        harness.Document.IsModified.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_dropped_object_goes_before_the_entry_it_is_dropped_on()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.GoTo(0x1A00, 1);
+        Pdo(harness, "TPDO 1").Entries[0].RemoveCommand.Execute(null);
+        PdoViewModel pdo = Pdo(harness, "TPDO 1");
+        pdo.Entries.Where(e => e.IsActive).Select(e => e.Address).Should().Equal("0x6064:00", "0x2100:00");
+
+        harness.Document.GoTo(0x6041, null);
+        ObjectEntryViewModel status = harness.Document.SelectedEntry!;
+        harness.Document.Pdos!.Accepts(status).Should().BeTrue();
+        pdo.Map(status, pdo.Entries[1]);
+
+        Pdo(harness, "TPDO 1").Entries.Where(e => e.IsActive).Select(e => e.Address).Should().Equal("0x6064:00", "0x6041:00", "0x2100:00");
+        Pdo(harness, "TPDO 1").Accepts(status).Should().BeFalse("the frame is full again");
+    }
+
+    [Fact]
+    public async Task An_entry_moves_and_stays_selected()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.GoTo(0x1A00, 1);
+        PdoEntryViewModel first = Pdo(harness, "TPDO 1").Entries[0];
+        (first.ShowActions, first.MoveUpCommand.CanExecute(null), first.MoveDownCommand.CanExecute(null)).Should().Be((true, false, true));
+
+        first.MoveDownCommand.Execute(null);
+
+        PdoViewModel pdo = Pdo(harness, "TPDO 1");
+        pdo.Entries.Select(e => (e.Address, e.IsSelected)).Should().Equal(
+            ("0x6064:00", false), ("0x6041:00", true), ("0x2100:00", false), ("0x6061:00", false));
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x1A00:02");
+        pdo.Entries[3].CanChange.Should().BeFalse("sub-index 0 does not count it");
+        pdo.Entries[2].MoveDownCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task An_object_with_sub_objects_does_not_stand_for_its_first_one()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.Document.ObjectDictionary.Objects[0x1018].SubObjects[0].PdoMapping = true;
+        harness.Document.GoTo(0x1018, null);
+
+        Pdo(harness, "TPDO 2").HasOfferNote.Should().BeFalse();
+        harness.Document.GoTo(0x1018, 0);
+        Pdo(harness, "TPDO 2").HasOfferNote.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task The_texts_follow_the_language()
     {
         Harness harness = await OpenAsync();

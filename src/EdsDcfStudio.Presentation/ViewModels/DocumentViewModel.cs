@@ -1488,7 +1488,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         ShowSource = false;
-        Pdos ??= new PdoMapViewModel(() => Document, NameOf, GoTo, (index, sub) => _byAddress.GetValueOrDefault((index, sub)), _localizer);
+        Pdos ??= new PdoMapViewModel(this, _localizer);
         Pdos.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
     }
 

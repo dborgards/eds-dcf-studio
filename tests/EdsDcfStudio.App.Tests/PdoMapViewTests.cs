@@ -1,6 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EdsDcfStudio.App.Controls;
@@ -22,12 +25,12 @@ public sealed class PdoMapViewTests : IDisposable
         }
     }
 
-    private async Task<(MainWindow Window, DocumentViewModel Document)> ShowAsync()
+    private async Task<(MainWindow Window, DocumentViewModel Document)> ShowAsync(double height = 800)
     {
         ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_root, "settings.json")).BuildServiceProvider();
         MainWindowViewModel viewModel = services.GetRequiredService<MainWindowViewModel>();
         viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == "en");
-        var window = new MainWindow { DataContext = viewModel, Width = 1240, Height = 800 };
+        var window = new MainWindow { DataContext = viewModel, Width = 1240, Height = height };
         window.Show();
         await viewModel.OpenFileAsync(Path.Join(AppContext.BaseDirectory, "TestData", "pdo-drive.eds"));
         Dispatcher.UIThread.RunJobs();
@@ -104,5 +107,84 @@ public sealed class PdoMapViewTests : IDisposable
             .Where(m => m.FindControl<Control>("ErrorMark")!.IsEffectivelyVisible)
             .Select(m => ((ObjectEntryViewModel)m.DataContext!).FullAddress)
             .Should().Equal("0x1602", "0x1602:04", "0x1A01", "0x1A05", "0x1A05:01");
+    }
+
+    private static Point Centre(Visual control, Visual window)
+        => control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+
+    private static Border Card(MainWindow window, string title)
+        => window.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("pdo") && b.DataContext is PdoViewModel pdo && pdo.Title == title);
+
+    [AvaloniaFact]
+    public async Task An_object_dropped_on_a_PDO_is_mapped_into_it()
+    {
+        (MainWindow window, DocumentViewModel document) = await ShowAsync(1500);
+        document.ShowPdos = true;
+        document.GoTo(0x6060, null);
+        Dispatcher.UIThread.RunJobs();
+        DataTransfer data = new();
+        data.Add(DataTransferItem.Create(ObjectDrag.Format, document.SelectedEntry!));
+
+        // One that cannot take it is not marked, and nothing happens there.
+        Point full = Centre(Card(window, "RPDO 1"), window);
+        window.DragDrop(full, RawDragEventType.DragEnter, data, DragDropEffects.Link);
+        window.DragDrop(full, RawDragEventType.DragOver, data, DragDropEffects.Link);
+        Card(window, "RPDO 1").Classes.Should().NotContain("droptarget");
+        window.DragDrop(full, RawDragEventType.Drop, data, DragDropEffects.Link);
+        document.IsModified.Should().BeFalse();
+
+        Point free = Centre(Card(window, "RPDO 2"), window);
+        window.DragDrop(free, RawDragEventType.DragEnter, data, DragDropEffects.Link);
+        window.DragDrop(free, RawDragEventType.DragOver, data, DragDropEffects.Link);
+        Card(window, "RPDO 2").Classes.Should().Contain("droptarget");
+        window.DragDrop(free, RawDragEventType.Drop, data, DragDropEffects.Link);
+        Dispatcher.UIThread.RunJobs();
+
+        document.Pdos!.Groups[0].Pdos[1].Usage.Should().Be("8 of 64 bits used, 56 free");
+        Card(window, "RPDO 2").Classes.Should().NotContain("droptarget");
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task An_object_is_dragged_from_the_tree_and_from_the_table(bool table)
+    {
+        (MainWindow window, DocumentViewModel document) = await ShowAsync(1500);
+        document.IsTableView = table;
+        document.ShowPdos = true;
+        document.GoTo(0x6060, null);
+        Dispatcher.UIThread.RunJobs();
+        Control list = window.FindControl<Control>(table ? "ObjectRows" : "ObjectTree")!;
+        TextBlock row = list.GetVisualDescendants().OfType<TextBlock>()
+            .First(t => t.IsEffectivelyVisible && t.DataContext is ObjectEntryViewModel { FullAddress: "0x6060" });
+
+        Point from = Centre(row, window), to = Centre(Card(window, "RPDO 2"), window);
+        window.MouseDown(from, MouseButton.Left);
+        foreach (Point at in new[] { new Point(from.X + 10, from.Y), to, new Point(to.X + 1, to.Y) })
+        {
+            window.MouseMove(at, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        window.MouseUp(to, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        document.Pdos!.Groups[0].Pdos[1].Usage.Should().Be("8 of 64 bits used, 56 free");
+    }
+
+    [AvaloniaFact]
+    public async Task Changing_a_mapping_leaves_the_view_where_it_was_scrolled_to()
+    {
+        (MainWindow window, DocumentViewModel document) = await ShowAsync();
+        document.ShowPdos = true;
+        Dispatcher.UIThread.RunJobs();
+        ScrollViewer scroll = window.GetVisualDescendants().OfType<PdoMapView>().Single().FindControl<ScrollViewer>("PdoScroll")!;
+        scroll.Offset = new Vector(0, 300);
+        Dispatcher.UIThread.RunJobs();
+
+        document.Pdos!.Groups[1].Pdos[0].Entries[0].MoveDownCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        scroll.Offset.Y.Should().Be(300);
     }
 }

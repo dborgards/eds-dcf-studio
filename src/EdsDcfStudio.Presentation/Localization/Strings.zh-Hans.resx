@@ -1576,6 +1576,36 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>也在 {0} 中</value>
   </data>
+  <data name="Pdo_Map" xml:space="preserve">
+    <value>映射 {0}</value>
+  </data>
+  <data name="Pdo_MapNoRoom" xml:space="preserve">
+    <value>{0} 需要的位数超过剩余位数</value>
+  </data>
+  <data name="Pdo_MapNoEntry" xml:space="preserve">
+    <value>没有可用于 {0} 的映射条目</value>
+  </data>
+  <data name="Pdo_MapFixed" xml:space="preserve">
+    <value>设备不允许更改此映射</value>
+  </data>
+  <data name="Pdo_Unmap" xml:space="preserve">
+    <value>从 PDO 中移除</value>
+  </data>
+  <data name="Pdo_MoveUp" xml:space="preserve">
+    <value>向前移动</value>
+  </data>
+  <data name="Pdo_MoveDown" xml:space="preserve">
+    <value>向后移动</value>
+  </data>
+  <data name="Edit_MapObject" xml:space="preserve">
+    <value>将 {0} 映射到 {1}</value>
+  </data>
+  <data name="Edit_UnmapObject" xml:space="preserve">
+    <value>从 {1} 中移除 {0}</value>
+  </data>
+  <data name="Edit_MoveMapping" xml:space="preserve">
+    <value>在 {1} 中移动 {0}</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>文件中没有此 PDO 的映射参数 {0}。</value>
   </data>

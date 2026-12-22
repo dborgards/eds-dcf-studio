@@ -1576,6 +1576,36 @@
   <data name="Pdo_AlsoIn" xml:space="preserve">
     <value>{0} にもあります</value>
   </data>
+  <data name="Pdo_Map" xml:space="preserve">
+    <value>{0} をマッピング</value>
+  </data>
+  <data name="Pdo_MapNoRoom" xml:space="preserve">
+    <value>{0} に必要なビット数が空きビット数を超えています</value>
+  </data>
+  <data name="Pdo_MapNoEntry" xml:space="preserve">
+    <value>{0} に使えるマッピングエントリが残っていません</value>
+  </data>
+  <data name="Pdo_MapFixed" xml:space="preserve">
+    <value>このマッピングはデバイス側で変更できません</value>
+  </data>
+  <data name="Pdo_Unmap" xml:space="preserve">
+    <value>PDO から削除</value>
+  </data>
+  <data name="Pdo_MoveUp" xml:space="preserve">
+    <value>前へ移動</value>
+  </data>
+  <data name="Pdo_MoveDown" xml:space="preserve">
+    <value>後ろへ移動</value>
+  </data>
+  <data name="Edit_MapObject" xml:space="preserve">
+    <value>{0} を {1} にマッピング</value>
+  </data>
+  <data name="Edit_UnmapObject" xml:space="preserve">
+    <value>{1} から {0} を削除</value>
+  </data>
+  <data name="Edit_MoveMapping" xml:space="preserve">
+    <value>{1} 内で {0} を移動</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>この PDO のマッピングパラメータ {0} がファイルにありません。</value>
   </data>
