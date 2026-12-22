@@ -40,9 +40,10 @@ has not. A change that disappears with the next save would be worse than none.
    known for that, and the lossless save still changes only the lines that differ. `FileName` stays:
    it names the file it is in. `[DeviceComissioning]` is not offered, because it says which node the
    file is for, and neither are modules and tools, which span several sections.
-8. **Several rows are one change:** the chosen ones, or all the filter shows. They are tried together;
-   what a save would not keep is left out and counted in the status line, the rest is taken over, and
-   one Undo takes all of it back.
+8. **Several rows are one change:** the chosen ones, or all the filter shows. They are tried together
+   and, when a save would not keep them all, in smaller groups down to a single row, so that a row is
+   left out only for a reason of its own. The status line counts what is left out, the rest is taken
+   over, and one Undo takes all of it back.
 
 ## Alternatives considered
 

@@ -21,7 +21,7 @@ public sealed class TakeOverChange
     /// <summary>The differences the change takes over; when there are none, the change does nothing.</summary>
     public IReadOnlyList<ComparisonEntry> Taken { get; }
 
-    /// <summary>The differences that are left as they are, because a save would not keep them.</summary>
+    /// <summary>The differences that are left as they are: they cannot be made, or a save would not keep them.</summary>
     public IReadOnlyList<ComparisonEntry> Refused { get; }
 
     /// <summary>The objects that are added, removed or changed.</summary>

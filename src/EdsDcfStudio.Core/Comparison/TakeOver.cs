@@ -54,62 +54,72 @@ public static class TakeOver
         }
 
         HashSet<Statement> lostBefore = LostBySaving(target, render) ?? [];
-        IReadOnlyList<ComparisonEntry> kept = Keepable(target, source, offered, lostBefore, render);
-        List<(Action Apply, Action Revert)> steps = Make(target, source, kept, out IReadOnlyList<ComparisonEntry> taken);
+        HashSet<ComparisonEntry> kept = [];
+        Keep(offered);
+        List<(Action Apply, Action Revert)> steps = Make(target, source, InOrder(kept), out IReadOnlyList<ComparisonEntry> taken);
         TakeOverChange change = new(steps, taken, [.. entries.Except(taken)]);
         change.Revert();
         return change;
-    }
 
-    // Those of the entries that a save would keep when they are taken over together.
-    private static IReadOnlyList<ComparisonEntry> Keepable(
-        DeviceDocument target, DeviceDocument source, IReadOnlyList<ComparisonEntry> entries, HashSet<Statement> lostBefore, Func<DeviceDocument, PendingText> render)
-    {
-        while (true)
+        // Adds to what is kept those of the candidates that a save keeps together with it. When it does
+        // not keep them all, they are tried in smaller groups, down to one alone: none is left out
+        // because of another one that is left out itself.
+        void Keep(IReadOnlyList<ComparisonEntry> candidates)
         {
-            List<(Action Apply, Action Revert)> steps = Make(target, source, entries, out IReadOnlyList<ComparisonEntry> taken);
-            HashSet<Statement>? lost;
+            if (candidates.Count == 0)
+            {
+                return;
+            }
+
+            HashSet<Statement>? lost = TryOut(InOrder([.. kept, .. candidates]), out IReadOnlyList<ComparisonEntry> made);
+            if (lost is { Count: 0 } && kept.IsSubsetOf(made))
+            {
+                kept.UnionWith(made);
+                return;
+            }
+
+            // Trying again is of no use for one alone, nor when each of them loses what it brings itself.
+            if (candidates.Count == 1 || (lost is not null && candidates.All(e => lost.Any(l => l.IsBroughtBy(e)))))
+            {
+                return;
+            }
+
+            // The objects and sections that lose something come last, so that the rest is one group.
+            ILookup<bool, ComparisonEntry> groups = candidates.ToLookup(e => lost?.Any(l => l.IsAbout(e)) == true);
+            if (groups.Count == 1)
+            {
+                groups = candidates.ToLookup(e => lost?.Any(l => l.IsBroughtBy(e)) == true);
+            }
+
+            if (groups.Count == 1)
+            {
+                HashSet<ComparisonEntry> firstHalf = [.. candidates.Take(candidates.Count / 2)];
+                groups = candidates.ToLookup(e => !firstHalf.Contains(e));
+            }
+
+            Keep([.. groups[false]]);
+            Keep([.. groups[true]]);
+        }
+
+        // An object comes before its sub-objects, as in the comparison.
+        ComparisonEntry[] InOrder(HashSet<ComparisonEntry> some) => [.. offered.Where(some.Contains)];
+
+        // What a save would lose because of these entries; null when it could not write the file.
+        HashSet<Statement>? TryOut(IReadOnlyList<ComparisonEntry> some, out IReadOnlyList<ComparisonEntry> made)
+        {
+            List<(Action Apply, Action Revert)> tried = Make(target, source, some, out made);
             try
             {
-                lost = steps.Count == 0 ? [] : LostBySaving(target, render);
+                HashSet<Statement>? lost = tried.Count == 0 ? [] : LostBySaving(target, render);
+
+                // A value that a save already lost before the change is not held against it.
+                lost?.ExceptWith(lostBefore);
+                return lost;
             }
             finally
             {
-                new TakeOverChange(steps, taken, []).Revert();
+                new TakeOverChange(tried, made, []).Revert();
             }
-
-            // A value that a save already lost before the change is not held against it.
-            lost?.ExceptWith(lostBefore);
-            if (lost is { Count: 0 })
-            {
-                return taken;
-            }
-
-            ComparisonEntry[] rest = lost is null ? [.. taken] : [.. taken.Where(e => !lost.Any(l => l.IsAbout(e)))];
-            if (rest.Length < taken.Count)
-            {
-                entries = rest;
-                continue;
-            }
-
-            // Nothing says which of them it is.
-            if (taken.Count <= 1)
-            {
-                return [];
-            }
-
-            int half = taken.Count / 2;
-            ComparisonEntry[] found =
-            [
-                .. Keepable(target, source, [.. taken.Take(half)], lostBefore, render),
-                .. Keepable(target, source, [.. taken.Skip(half)], lostBefore, render),
-            ];
-            if (found.Length == taken.Count)
-            {
-                return []; // Each on its own is kept, together they are not.
-            }
-
-            entries = found;
         }
     }
 
@@ -578,5 +588,13 @@ public static class TakeOver
     {
         public bool IsAbout(ComparisonEntry entry)
             => Index is null ? entry.Index is null && Section.Equals(entry.Name, StringComparison.OrdinalIgnoreCase) : entry.Index == Index;
+
+        // Whether it is a value that taking over the entry puts in this place.
+        public bool IsBroughtBy(ComparisonEntry entry)
+        {
+            string attribute = Attribute;
+            return IsAbout(entry) && entry.SubIndex == SubIndex
+                && (entry.Kind != DifferenceKind.Changed || entry.Attributes.Any(a => a.Name.Equals(attribute, StringComparison.OrdinalIgnoreCase)));
+        }
     }
 }

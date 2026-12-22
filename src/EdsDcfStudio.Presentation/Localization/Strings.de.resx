@@ -1472,7 +1472,7 @@
     <comment>{0} = number, {1} = file name.</comment>
   </data>
   <data name="Status_TakenOverPartly" xml:space="preserve">
-    <value>In {1} übernommene Unterschiede: {0}. Ausgelassen, weil sie in der Datei nicht erhalten blieben: {2}.</value>
+    <value>In {1} übernommene Unterschiede: {0}. Ausgelassen, weil sie nicht möglich sind oder in der Datei nicht erhalten blieben: {2}.</value>
     <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
   </data>
   <data name="Status_TakenBackSeveral" xml:space="preserve">
@@ -1480,7 +1480,7 @@
     <comment>{0} = number, {1} = file name.</comment>
   </data>
   <data name="Status_NoneTakenOver" xml:space="preserve">
-    <value>Nichts in {0} übernommen: Die Änderungen blieben in der Datei nicht erhalten.</value>
+    <value>Nichts in {0} übernommen: Die Änderungen sind nicht möglich oder blieben in der Datei nicht erhalten.</value>
     <comment>{0} = file name.</comment>
   </data>
 </root>

@@ -1472,7 +1472,7 @@
     <comment>{0} = number, {1} = file name.</comment>
   </data>
   <data name="Status_TakenOverPartly" xml:space="preserve">
-    <value>已应用到 {1} 的差异：{0}。因文件不会保留而跳过：{2}。</value>
+    <value>已应用到 {1} 的差异：{0}。因无法更改或文件不会保留而跳过：{2}。</value>
     <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
   </data>
   <data name="Status_TakenBackSeveral" xml:space="preserve">
@@ -1480,7 +1480,7 @@
     <comment>{0} = number, {1} = file name.</comment>
   </data>
   <data name="Status_NoneTakenOver" xml:space="preserve">
-    <value>未向 {0} 应用任何内容：文件不会保留这些更改。</value>
+    <value>未向 {0} 应用任何内容：无法进行这些更改，或文件不会保留它们。</value>
     <comment>{0} = file name.</comment>
   </data>
 </root>

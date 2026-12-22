@@ -122,6 +122,43 @@ public sealed class TakeOverTests
     }
 
     [Fact]
+    public async Task An_object_that_a_save_would_lose_does_not_keep_its_sub_objects_back()
+    {
+        DeviceDocument target = await OpenAsync("sample-device.eds");
+        DeviceDocument source = await OpenAsync("sample-device.eds");
+        source.ObjectDictionary.Objects[0x1018].DefaultValue = "2"; // Not written for a RECORD.
+        source.ObjectDictionary.Objects[0x1018].SubObjects[1].ParameterName = "Another name";
+
+        TakeOverChange change = TakeOver.Prepare(target, source, DocumentComparison.Compare(target, source), _service.GetPendingText);
+
+        change.Refused.Select(e => e.Address).Should().Equal("0x1018");
+        change.Taken.Select(e => e.Address).Should().Equal("0x1018:01");
+    }
+
+    [Fact]
+    public async Task Of_two_that_do_not_go_together_one_is_taken_and_the_others_are_not_touched_by_it()
+    {
+        DeviceDocument target = await OpenAsync("sample-device.eds");
+        DeviceDocument source = await OpenAsync("sample-device.eds");
+        ushort[] changed = [0x1000, 0x1001, 0x1017, 0x1018];
+        foreach (ushort index in changed)
+        {
+            source.ObjectDictionary.Objects[index].ParameterName = "Another name";
+        }
+
+        TakeOverChange change = TakeOver.Prepare(target, source, DocumentComparison.Compare(target, source), Render);
+
+        change.Refused.Select(e => e.Address).Should().Equal("0x1018");
+        change.Indexes.Should().BeEquivalentTo([(ushort)0x1000, (ushort)0x1001, (ushort)0x1017]);
+
+        // Cannot be written once both 0x1000 and 0x1018 have the other name.
+        PendingText Render(DeviceDocument document)
+            => new[] { 0x1000, 0x1018 }.All(i => document.ObjectDictionary.Objects[(ushort)i].ParameterName == "Another name")
+                ? _service.GetPendingText(document) with { Text = null }
+                : _service.GetPendingText(document);
+    }
+
+    [Fact]
     public async Task Of_a_section_only_the_listed_keys_are_taken_and_the_file_keeps_its_name_and_its_lines()
     {
         DeviceDocument target = await OpenAsync("sample-device.eds");

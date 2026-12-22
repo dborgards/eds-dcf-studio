@@ -1472,7 +1472,7 @@
     <comment>{0} = number, {1} = file name.</comment>
   </data>
   <data name="Status_TakenOverPartly" xml:space="preserve">
-    <value>{1} に反映した違い: {0} 件。ファイルに保持されないため除外: {2} 件。</value>
+    <value>{1} に反映した違い: {0} 件。反映できないか、ファイルに保持されないため除外: {2} 件。</value>
     <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
   </data>
   <data name="Status_TakenBackSeveral" xml:space="preserve">
@@ -1480,7 +1480,7 @@
     <comment>{0} = number, {1} = file name.</comment>
   </data>
   <data name="Status_NoneTakenOver" xml:space="preserve">
-    <value>{0} には何も反映しませんでした: ファイルに変更が保持されません。</value>
+    <value>{0} には何も反映しませんでした: 変更できないか、ファイルに保持されません。</value>
     <comment>{0} = file name.</comment>
   </data>
 </root>

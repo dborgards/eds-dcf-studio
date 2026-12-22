@@ -1472,7 +1472,7 @@
     <comment>{0} = number, {1} = file name.</comment>
   </data>
   <data name="Status_TakenOverPartly" xml:space="preserve">
-    <value>{1}에 반영한 차이: {0}개. 파일에 유지되지 않아 제외: {2}개.</value>
+    <value>{1}에 반영한 차이: {0}개. 반영할 수 없거나 파일에 유지되지 않아 제외: {2}개.</value>
     <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
   </data>
   <data name="Status_TakenBackSeveral" xml:space="preserve">
@@ -1480,7 +1480,7 @@
     <comment>{0} = number, {1} = file name.</comment>
   </data>
   <data name="Status_NoneTakenOver" xml:space="preserve">
-    <value>{0}에 아무것도 반영하지 않았습니다: 파일에 변경 내용이 유지되지 않습니다.</value>
+    <value>{0}에 아무것도 반영하지 않았습니다: 변경할 수 없거나 파일에 변경 내용이 유지되지 않습니다.</value>
     <comment>{0} = file name.</comment>
   </data>
 </root>

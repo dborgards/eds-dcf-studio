@@ -1472,7 +1472,7 @@
     <comment>{0} = number, {1} = file name.</comment>
   </data>
   <data name="Status_TakenOverPartly" xml:space="preserve">
-    <value>Diferencias aplicadas a {1}: {0}. Omitidas porque el archivo no las conservaría: {2}.</value>
+    <value>Diferencias aplicadas a {1}: {0}. Omitidas porque no son posibles o el archivo no las conservaría: {2}.</value>
     <comment>{0} = number, {1} = file name, {2} = number left out.</comment>
   </data>
   <data name="Status_TakenBackSeveral" xml:space="preserve">
@@ -1480,7 +1480,7 @@
     <comment>{0} = number, {1} = file name.</comment>
   </data>
   <data name="Status_NoneTakenOver" xml:space="preserve">
-    <value>No se ha aplicado nada a {0}: el archivo no conservaría los cambios.</value>
+    <value>No se ha aplicado nada a {0}: los cambios no son posibles o el archivo no los conservaría.</value>
     <comment>{0} = file name.</comment>
   </data>
 </root>
