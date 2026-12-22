@@ -45,6 +45,9 @@ public abstract partial class EditableFieldViewModel : ObservableObject
 
     partial void OnIsEditingChanged(bool value) => OnEditingChanged();
 
+    // True while the open text box holds something else than the value: closing it unapplied would lose that.
+    internal bool HasTypedText => IsEditing && !string.Equals(EditText, Text ?? string.Empty, StringComparison.Ordinal);
+
     /// <summary>What the text box holds.</summary>
     [ObservableProperty]
     public partial string EditText { get; set; } = string.Empty;

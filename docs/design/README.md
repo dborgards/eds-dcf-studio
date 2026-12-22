@@ -244,6 +244,12 @@ marks its line here. For an XDD or XDC the text is shown
 and a note says that the selection is not linked. A new document, and an EDS or DCF with unsaved changes, show what saving would
 write, labelled as a preview, and the file's text once it is saved.
 
+**Search.** The box in the command bar narrows tree and table to the entries whose name or index
+contains what was typed. It reads an address as the command palette does (`1018`, `0x1018`,
+`1018h`, `0x1018:01`, `1018:1`), so what "Copy as" puts on the clipboard can be pasted back: an
+index shows the object with its sub-objects, an `index:sub-index` that sub-object alone, its object
+opened in the tree. While nothing matches, the view says so, in the table below the column headers.
+
 **Filter.** One button beside the switch opens the choices: access type, object type, area,
 PDO-mappable, configured value. Only values the file contains are offered. Choices within a group
 widen each other, groups narrow each other, and the filter applies to tree and table alike. "Only
@@ -301,12 +307,16 @@ them. What a command needs is asked for in a form at the top of the object dicti
 dialog: index, name, object type and, for a VAR, data type; name and data type for a sub-object
 (fixed for an ARRAY that has sub-index 1, whose elements share its type); the new index for a
 duplicate. Enter confirms, Esc closes it; input that cannot be used stays, with a message in the
-error colour. A text box that is open elsewhere is applied first, and invalid text stops the
+error colour. Once input has been refused, the message follows what is typed: it changes while the
+input is still unusable and goes when it is corrected. A text box that is open elsewhere is applied first, and invalid text stops the
 action. Opening a text box or undoing closes the form. A new VAR is `rw` and not PDO-mappable, a
 new ARRAY or RECORD has sub-index 0 only, and a new sub-object takes the lowest free sub-index.
 The "+" form also takes `index:sub-index` (both hexadecimal, `0x1018:05`), which adds that
 sub-object to the ARRAY or RECORD at the index: the object type choice is hidden while the index box
-holds a colon, and the data type of an ARRAY's elements is shown and cannot be changed.
+holds a colon, and the data type of an ARRAY's elements is shown and cannot be changed. While the
+index names such an object, the form is titled "Add sub-object to 0x1018", and a line below the box
+says in words what will be added ("Sub-object 0x1018:12 (sub-index 18 decimal) of Identity object"),
+so that the hexadecimal reading is visible before anything happens.
 The new entry is selected, also when a search or filter had to be cleared for it. Removing asks
 nothing, because Undo brings it back; it selects the neighbour: the next sub-object, else the one
 before, else the object; for an object the next one as the tree or table shows them, else the one
@@ -434,7 +444,7 @@ the plain title (the catalogue's title without one), and a group by rule names t
 code.
 
 **Command palette.** Ctrl/⌘ K opens a card near the top of the window, over a dimmed backdrop: one
-text box and the results below it. Typing an index (`1018`, `0x1018`, `1018:1`, `0x1018:01`) or part
+text box and the results below it. Typing an index (`1018`, `0x1018`, `1018h`, `1018:1`, `0x1018:01`) or part
 of a name lists the matching objects and sub-objects of the document in front — an exact index
 first, then indices that start with the input, then names — up to 50 of them; running one selects
 it in the tree or the table, whichever shows, and brings it into sight. An object the search or the

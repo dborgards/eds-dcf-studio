@@ -4,8 +4,9 @@ using System.Text.RegularExpressions;
 namespace EdsDcfStudio.Core.Objects;
 
 /// <summary>
-/// What someone typed to find an object: an index (<c>1018</c>, <c>0x1018</c>, a prefix such as
-/// <c>10</c>), an index with a sub-index (<c>1018:1</c>, <c>0x1018:0x01</c>), or part of a name.
+/// What someone typed to find an object: an index (<c>1018</c>, <c>0x1018</c>, <c>1018h</c>, a
+/// prefix such as <c>10</c>), an index with a sub-index (<c>1018:1</c>, <c>0x1018:0x01</c>), or
+/// part of a name.
 /// </summary>
 /// <param name="Text">The input without surrounding white space; what a name is searched for.</param>
 /// <param name="IndexDigits">
@@ -35,6 +36,28 @@ public sealed record ObjectQuery(string Text, string? IndexDigits, byte? SubInde
 
     /// <summary>The index the digits spell out (<c>0x1018</c> for <c>1018</c>, <c>0x0018</c> for <c>18</c>).</summary>
     public ushort? Index => IndexDigits is null ? null : ushort.Parse(IndexDigits, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// How well the address of an entry answers the query: 0 for its index, 1 for an index that
+    /// starts with the digits typed, <see langword="null"/> for neither. A query with a sub-index
+    /// is answered by that sub-object only.
+    /// </summary>
+    /// <param name="index">The index of the entry.</param>
+    /// <param name="subIndex">The sub-index of a sub-object; <see langword="null"/> for an object.</param>
+    public int? AddressRank(ushort index, byte? subIndex)
+    {
+        if (IndexDigits is not { } digits || (HasSubIndex && subIndex != SubIndex))
+        {
+            return null;
+        }
+
+        if (index == Index)
+        {
+            return 0;
+        }
+
+        return index.ToString("X4", CultureInfo.InvariantCulture).StartsWith(digits, StringComparison.Ordinal) ? 1 : null;
+    }
 
     /// <summary>Reads what was typed. Never fails; input that is no address is a name.</summary>
     public static ObjectQuery Parse(string? input)
@@ -71,6 +94,12 @@ public sealed record ObjectQuery(string Text, string? IndexDigits, byte? SubInde
         if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
         {
             text = text[2..];
+        }
+
+        // CiA 301 writes hexadecimal numbers as 1018h.
+        if (text.EndsWith('h') || text.EndsWith('H'))
+        {
+            text = text[..^1];
         }
 
         return text.Length is > 0 && text.Length <= maxLength && text.All(char.IsAsciiHexDigit)

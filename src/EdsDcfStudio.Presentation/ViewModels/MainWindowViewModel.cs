@@ -39,6 +39,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // Save and "Save as" are two commands; one that starts while the other writes would let the
     // slower one point the tab at the wrong file.
     private bool _isSaving;
+
+    // The file a "Save as" or a first save is writing: opening it has to wait, or a second tab
+    // could read what is about to be replaced.
+    private (string Path, Task Done)? _writing;
+
+    // Counts the writes that ended: an open that read while one of them ran cannot trust what it read.
+    private int _writesEnded;
     private int _sessionSkipped;
     private Func<ILocalizer, string>? _startupFailure;
 
@@ -251,15 +258,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>
     /// <see langword="true"/> when the document in front can be worked on — validated, exported,
-    /// saved: it exists and the documents view is in front.
+    /// saved: it shows (see <see cref="ShowDocument"/>). Nothing acts on a document that the New
+    /// page or the folder validation covers.
     /// </summary>
-    public bool CanWorkOnDocument => HasDocument && IsShowingDocuments;
+    public bool CanWorkOnDocument => ShowDocument;
 
     /// <summary>
-    /// <see langword="true"/> when the document in front can be saved now: it is new, or it is an
-    /// opened EDS or DCF that was changed since it was opened or last saved.
+    /// <see langword="true"/> when the document in front can be saved now: it shows (see
+    /// <see cref="ShowDocument"/>) and is new, or an opened EDS or DCF that was changed since it was
+    /// opened or last saved.
     /// </summary>
-    public bool CanSave => IsShowingDocuments && ActiveDocument is { IsReadOnly: false } active && (active.IsNew || active.IsModified || (ShowDocument && active.IsEditingValue));
+    public bool CanSave => ShowDocument && ActiveDocument is { IsReadOnly: false } active && (active.IsNew || active.IsModified || active.IsEditingValue);
 
     /// <summary>
     /// <see langword="true"/> when the document in front can be saved under another name: it shows
@@ -625,6 +634,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
 
         string fullPath = Path.GetFullPath(filePath);
+        while (IsBeingWritten(fullPath))
+        {
+            await _writing!.Value.Done;
+        }
+
         if (FindOpen(fullPath) is { } open)
         {
             Activate(open);
@@ -635,9 +649,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SetStatus(l => l.Format("Status_Loading", fileName));
         IsBusy = true;
 
+        int writesEnded = _writesEnded;
         try
         {
             DeviceDocument document = await _documents.OpenAsync(filePath);
+
+            // A save may have begun, or begun and ended, while the file was read: read it again.
+            if (IsBeingWritten(fullPath) || _writesEnded != writesEnded)
+            {
+                return await OpenCoreAsync(filePath, restoring);
+            }
 
             // Another open of the same file may have finished while this one was loading.
             if (FindOpen(fullPath) is { } openMeanwhile)
@@ -653,6 +674,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
 
             return true;
+        }
+        catch (DeviceDocumentException) when (IsBeingWritten(fullPath) || _writesEnded != writesEnded)
+        {
+            // The read met a file that was being replaced: what it failed on may be gone.
+            return await OpenCoreAsync(filePath, restoring);
         }
         catch (DeviceDocumentException ex)
         {
@@ -680,7 +706,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private async Task SaveAsync()
     {
         // Text that is typed but not applied belongs into the file; an invalid one stops the save, with its message.
-        if (_isSaving || ActiveDocument is not { } active || !active.CommitEditing())
+        if (_isSaving || !ShowDocument || ActiveDocument is not { } active || !active.CommitEditing())
         {
             return;
         }
@@ -738,7 +764,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         if (active.Document.FilePath is { } ownPath
-            && RecentFileList.PathComparer.Equals(Path.GetFullPath(ownPath), Path.GetFullPath(path)))
+            && FilePaths.AreSameFile(ownPath, path))
         {
             await SaveOpenedAsync(active, ownPath);
             return;
@@ -753,13 +779,21 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        // Another tab shows the file that is about to be overwritten and has changes of its own: they would be lost.
-        if (FindOpen(Path.GetFullPath(path)) is { } other
-            && !ReferenceEquals(other, active)
-            && (!other.CommitEditing() || other.HasUnsavedChanges)
-            && !await _confirmation.ConfirmCloseUnsavedAsync(other.Title))
+        // Another tab shows the file that is about to be overwritten. With changes of its own, applied or
+        // only typed, it stops the save; without them it is kept as it is until the file is written.
+        string fullPath = Path.GetFullPath(path);
+        DocumentViewModel[] targets = [.. OtherTabsOf(fullPath, active)];
+        if (targets.FirstOrDefault(d => d.HasUnsavedChanges || d.HasTypedText) is { } unsaved)
         {
+            SetStatus(l => l.Format("Status_SaveAsTargetUnsaved", unsaved.Title));
             return;
+        }
+
+        var written = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _writing = (fullPath, written.Task);
+        foreach (DocumentViewModel target in targets)
+        {
+            target.SetLocked(true);
         }
 
         // The text written is the model as it is now; edits made while the file is written are not in it.
@@ -767,10 +801,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         try
         {
             DeviceDocument saved = await _documents.SaveAsync(active.Document, path);
-            string fullPath = Path.GetFullPath(path);
 
             // A tab that showed the overwritten file shows content that is gone; this one replaces it.
-            if (FindOpen(fullPath) is { } replaced && !ReferenceEquals(replaced, active))
+            foreach (DocumentViewModel replaced in OtherTabsOf(fullPath, active).ToArray())
             {
                 if (ReferenceEquals(replaced, ActiveDocument) && Documents.Contains(active))
                 {
@@ -784,11 +817,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 Remove(replaced);
             }
 
-            active.Saved(saved, point);
+            string status = active.Saved(saved, point) ? "Status_Saved" : "Status_SavedWithoutLaterChanges";
             OnPropertyChanged(nameof(IsDocumentNew));
             RaiseEditStateChanged();
             Remember(fullPath);
-            SetStatus(l => l.Format("Status_Saved", saved.FileName));
+            SetStatus(l => l.Format(status, saved.FileName));
             SaveSession();
         }
         catch (DeviceDocumentException ex)
@@ -801,7 +834,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
             active.SaveFailed();
             ReportNoText(ex, path);
         }
+        finally
+        {
+            foreach (DocumentViewModel target in targets.Where(Documents.Contains))
+            {
+                target.SetLocked(false);
+            }
+
+            _writing = null;
+            _writesEnded++;
+            written.SetResult();
+            RaiseEditStateChanged();
+        }
     }
+
+    private IEnumerable<DocumentViewModel> OtherTabsOf(string fullPath, DocumentViewModel active)
+        => Documents.Where(d => !ReferenceEquals(d, active) && IsAt(d, fullPath));
 
     private async Task SaveOpenedAsync(DocumentViewModel active, string path)
     {
@@ -837,7 +885,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanUndo))]
     private void Undo()
     {
-        if (TextEditorUndoRedo?.Invoke(false) != true)
+        // The history of a document that does not show is left alone.
+        if (TextEditorUndoRedo?.Invoke(false) != true && ShowDocument)
         {
             ActiveDocument?.Undo();
         }
@@ -847,7 +896,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanRedo))]
     private void Redo()
     {
-        if (TextEditorUndoRedo?.Invoke(true) != true)
+        // The history of a document that does not show is left alone.
+        if (TextEditorUndoRedo?.Invoke(true) != true && ShowDocument)
         {
             ActiveDocument?.Redo();
         }
@@ -919,6 +969,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CanSave));
         OnPropertyChanged(nameof(CanSaveAs));
+        OnPropertyChanged(nameof(CanWorkOnDocument));
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(UndoText));
         OnPropertyChanged(nameof(RedoText));
@@ -926,6 +977,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SaveAsCommand.NotifyCanExecuteChanged();
         UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();
+        ValidateCommand.NotifyCanExecuteChanged();
+        ExportReportCommand.NotifyCanExecuteChanged();
         RaiseStructureStateChanged();
     }
 
@@ -1209,8 +1262,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
         => document is not null || (IsShowingFolder ? FolderSummary is not null : IsCreating || HasDocument);
 
     private DocumentViewModel? FindOpen(string fullPath)
-        => Documents.FirstOrDefault(d => d.Document.FilePath is { } path
-            && RecentFileList.PathComparer.Equals(Path.GetFullPath(path), fullPath));
+        => Documents.FirstOrDefault(d => IsAt(d, fullPath));
+
+    // By the file, not the spelling of its path: a link to an open file is that file.
+    private static bool IsAt(DocumentViewModel document, string fullPath)
+        => document.Document.FilePath is { } path && FilePaths.AreSameFile(path, fullPath);
+
+    private bool IsBeingWritten(string fullPath)
+        => _writing is { } writing && FilePaths.AreSameFile(writing.Path, fullPath);
 
     partial void OnActiveViewChanged(ShellView value) => RaiseEditStateChanged();
 

@@ -143,7 +143,11 @@ public sealed partial class DocumentViewModel : ObservableObject
         };
         SyncEntries(changed: null);
         Filter = new ObjectFilterViewModel(_entries, localizer);
-        Filter.Changed += (_, _) => Refresh();
+        Filter.Changed += (_, _) =>
+        {
+            Refresh();
+            ExpandAddressed();
+        };
         Columns = [.. Enum.GetValues<ObjectTableColumn>().Select(c => new ObjectTableColumnViewModel(c, SortBy))];
         foreach (ObjectTableColumnViewModel column in Columns)
         {
@@ -259,6 +263,37 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         return entryClosed && cardsClosed;
+    }
+
+    // Something was typed, into a text box or the form of the object dictionary, that is not applied.
+    internal bool HasTypedText
+        => _cardFields.HasTypedText || StructureForm?.HasTypedText == true || _entries.Any(e => e.HasTypedText);
+
+    /// <summary>
+    /// Keeps the document as it is while its file is overwritten from another tab, and releases it
+    /// again. Call it only for a document without typed text: open text boxes are closed.
+    /// </summary>
+    internal void SetLocked(bool locked)
+    {
+        History.IsEditable = !locked && Document.Format.IsIni();
+        CancelEditing();
+        CloseStructureForm();
+        ReloadEditors();
+        RefreshSections();
+        RaiseHistoryChanged();
+    }
+
+    // Reads everything that can be edited again, with whether it can be.
+    private void ReloadEditors()
+    {
+        OnPropertyChanged(nameof(CanAddObject));
+        foreach (ObjectEntryViewModel entry in _entries)
+        {
+            entry.Reload();
+        }
+
+        MultiSelection.Reload();
+        _cardFields.Reload();
     }
 
     /// <summary>Closes the text boxes without applying what was typed.</summary>
@@ -968,7 +1003,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             : Areas.OfType<ObjectAreaViewModel>().Any(a => a.Children.Contains(top));
         if (!shown)
         {
-            if (!entry.MatchesAlone(SearchText))
+            if (!entry.MatchesAlone(ObjectQuery.Parse(SearchText)))
             {
                 SearchText = string.Empty;
             }
@@ -1193,8 +1228,23 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// The point of the history the written text was made at, taken before the file was written;
     /// the current position when omitted. The user may have gone on editing while the file was written.
     /// </param>
-    internal void Saved(DeviceDocument saved, EditPoint? point = null)
+    /// <returns>
+    /// <see langword="false"/> when the document did not move to the file: the file's format cannot
+    /// be edited once it is opened, and something was changed or typed while it was written. The
+    /// document then stays the new one it was, so that nothing is stranded; the file is behind it.
+    /// </returns>
+    internal bool Saved(DeviceDocument saved, EditPoint? point = null)
     {
+        if (!saved.Format.IsIni() && ((point is { } writtenAt && History.Snapshot() != writtenAt) || HasTypedText))
+        {
+            // The save wrote the file name and date into the model, and findings saw them.
+            _cardFields.Reload();
+            RefreshSections();
+            _pending = null;
+            Validate();
+            return false;
+        }
+
         Document = saved;
         History.IsEditable = saved.Format.IsIni();
         History.MarkClean(point);
@@ -1203,14 +1253,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             CloseStructureForm();
         }
 
-        OnPropertyChanged(nameof(CanAddObject));
-        foreach (ObjectEntryViewModel entry in _entries)
-        {
-            entry.Reload();
-        }
-
-        MultiSelection.Reload();
-        _cardFields.Reload();
+        ReloadEditors();
 
         // A save changes what the file says about itself. While a text box of the cards is open
         // (typed into while the file was written) the cards stay and show their new values:
@@ -1230,6 +1273,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         _pending = null;
         _saved = null;
         Validate();
+        return true;
     }
 
     /// <summary>Renders the translated parts again after the language changed.</summary>
@@ -1282,7 +1326,25 @@ public sealed partial class DocumentViewModel : ObservableObject
         RebuildProblems();
     }
 
-    partial void OnSearchTextChanged(string value) => Refresh();
+    partial void OnSearchTextChanged(string value)
+    {
+        Refresh();
+        ExpandAddressed();
+    }
+
+    // A sub-object asked for by its address must be seen in the tree too: its object opens. Also when
+    // a filter that hid it is taken away later.
+    private void ExpandAddressed()
+    {
+        ObjectQuery search = ObjectQuery.Parse(SearchText);
+        if (search.HasSubIndex)
+        {
+            foreach (ObjectEntryViewModel row in Rows.Where(r => r.IsSubObject && search.AddressRank(r.Index, r.SubIndex) is not null))
+            {
+                row.Parent!.IsExpanded = true;
+            }
+        }
+    }
 
     partial void OnSelectedNodeChanging(ObjectTreeNodeViewModel? value)
     {
@@ -1406,7 +1468,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     // An entry is shown when it passes the search and the filter on its own. The table lists
     // exactly those; the tree shows an object when it, or one of its sub-objects, is among them.
-    private bool Passes(ObjectEntryViewModel entry) => entry.MatchesAlone(SearchText) && Filter.Matches(entry);
+    private bool Passes(ObjectEntryViewModel entry, ObjectQuery search) => entry.MatchesAlone(search) && Filter.Matches(entry);
 
     private void Refresh(bool keepCollapsedAreas = false)
     {
@@ -1437,7 +1499,8 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     private void RefreshCore(ObjectEntryViewModel? selected)
     {
-        HashSet<ObjectEntryViewModel> passing = [.. _entries.Where(Passes)];
+        ObjectQuery search = ObjectQuery.Parse(SearchText);
+        HashSet<ObjectEntryViewModel> passing = [.. _entries.Where(e => Passes(e, search))];
         Rows = Sorted(passing);
         UpdateRowSummary();
 

@@ -127,6 +127,25 @@ public sealed class StructureViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_form_says_in_words_which_sub_object_will_be_added()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        Click(AddButton(window));
+        StructureFormView form = Form(window);
+        TextBox index = form.FindControl<TextBox>("IndexBox")!;
+        TextBlock target = form.FindControl<TextBlock>("SubObjectTarget")!;
+        target.IsEffectivelyVisible.Should().BeFalse();
+
+        index.Text = "1018:12";
+        Dispatcher.UIThread.RunJobs();
+
+        string name = document.Entries.Single(e => e.Index == 0x1018 && !e.IsSubObject).Name;
+        target.IsEffectivelyVisible.Should().BeTrue();
+        target.Text.Should().Be($"Sub-object 0x1018:12 (sub-index 18 decimal) of {name}");
+        form.FindControl<TextBlock>("FormTitle")!.Text.Should().Be("Add sub-object to 0x1018");
+    }
+
+    [AvaloniaFact]
     public async Task The_data_type_box_shows_and_locks_the_type_of_the_array_that_is_typed()
     {
         (MainWindow window, DocumentViewModel document) = await OpenAsync();
