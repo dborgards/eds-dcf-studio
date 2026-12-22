@@ -37,7 +37,7 @@ public sealed class InsertObjectsViewTests : IDisposable
 
         page.IsVisible.Should().BeTrue();
         ComboBox source = page.FindControl<ComboBox>("SourceBox")!;
-        source.SelectedItem = viewModel.InsertForm!.Sources.Single(s => s.Name.StartsWith("CiA 402", StringComparison.Ordinal));
+        source.SelectedItem = viewModel.InsertForm!.Sources.First(s => s.Name.StartsWith("CiA 402", StringComparison.Ordinal));
         Dispatcher.UIThread.RunJobs();
         Button insert = page.FindControl<Button>("InsertButton")!;
         insert.IsEffectivelyEnabled.Should().BeFalse();

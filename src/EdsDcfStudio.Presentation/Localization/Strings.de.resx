@@ -380,11 +380,29 @@
   <data name="Template_cia401_Text" xml:space="preserve">
     <value>Digitale Eingänge mit einem TPDO</value>
   </data>
+  <data name="Template_cia401-analogue_Title" xml:space="preserve">
+    <value>E/A-Modul, analog</value>
+  </data>
+  <data name="Template_cia401-analogue_Text" xml:space="preserve">
+    <value>Digitale und analoge Ein- und Ausgänge, zwei RPDOs und zwei TPDOs</value>
+  </data>
   <data name="Template_cia402_Title" xml:space="preserve">
     <value>Antrieb</value>
   </data>
   <data name="Template_cia402_Text" xml:space="preserve">
     <value>Profile Position Mode, ein RPDO und ein TPDO</value>
+  </data>
+  <data name="Template_cia402-velocity_Title" xml:space="preserve">
+    <value>Antrieb, Geschwindigkeit</value>
+  </data>
+  <data name="Template_cia402-velocity_Text" xml:space="preserve">
+    <value>Profile Velocity Mode, ein RPDO und ein TPDO</value>
+  </data>
+  <data name="Template_cia402-torque_Title" xml:space="preserve">
+    <value>Antrieb, Drehmoment</value>
+  </data>
+  <data name="Template_cia402-torque_Text" xml:space="preserve">
+    <value>Profile Torque Mode, ein RPDO und ein TPDO</value>
   </data>
   <data name="Template_cia404_Title" xml:space="preserve">
     <value>Messgerät</value>
@@ -403,6 +421,12 @@
   </data>
   <data name="Template_cia408_Text" xml:space="preserve">
     <value>Proportionalventil mit Sollwert für die Schieberposition</value>
+  </data>
+  <data name="Template_cia408-pressure_Title" xml:space="preserve">
+    <value>Hydraulikventil, Druck</value>
+  </data>
+  <data name="Template_cia408-pressure_Text" xml:space="preserve">
+    <value>Druckregelventil mit Sollwert für den Druck</value>
   </data>
   <data name="Status_Created" xml:space="preserve">
     <value>{0} aus „{1}“ erstellt. Zum Behalten speichern.</value>

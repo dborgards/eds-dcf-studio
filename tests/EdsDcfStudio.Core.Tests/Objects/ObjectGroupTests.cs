@@ -99,7 +99,7 @@ public sealed class ObjectGroupTests
     public async Task Objects_of_a_template_are_inserted_where_the_document_has_none()
     {
         DeviceDocument target = await OpenAsync("sample-device.eds");
-        DeviceDocument template = DeviceTemplates.All.Single(t => t.DeviceProfile == 402).ReadDocument();
+        DeviceDocument template = DeviceTemplates.All.Single(t => t.Id == "cia402").ReadDocument();
         string? heartbeat = target.ObjectDictionary.Objects[0x1017].DefaultValue;
         int before = target.ObjectDictionary.Objects.Count;
 

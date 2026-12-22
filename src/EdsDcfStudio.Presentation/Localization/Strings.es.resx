@@ -380,11 +380,29 @@
   <data name="Template_cia401_Text" xml:space="preserve">
     <value>Entradas digitales con un TPDO</value>
   </data>
+  <data name="Template_cia401-analogue_Title" xml:space="preserve">
+    <value>Módulo de E/S, analógico</value>
+  </data>
+  <data name="Template_cia401-analogue_Text" xml:space="preserve">
+    <value>Entradas y salidas digitales y analógicas, dos RPDO y dos TPDO</value>
+  </data>
   <data name="Template_cia402_Title" xml:space="preserve">
     <value>Accionamiento</value>
   </data>
   <data name="Template_cia402_Text" xml:space="preserve">
     <value>Modo profile position, un RPDO y un TPDO</value>
+  </data>
+  <data name="Template_cia402-velocity_Title" xml:space="preserve">
+    <value>Accionamiento, velocidad</value>
+  </data>
+  <data name="Template_cia402-velocity_Text" xml:space="preserve">
+    <value>Modo profile velocity, un RPDO y un TPDO</value>
+  </data>
+  <data name="Template_cia402-torque_Title" xml:space="preserve">
+    <value>Accionamiento, par</value>
+  </data>
+  <data name="Template_cia402-torque_Text" xml:space="preserve">
+    <value>Modo profile torque, un RPDO y un TPDO</value>
   </data>
   <data name="Template_cia404_Title" xml:space="preserve">
     <value>Dispositivo de medición</value>
@@ -403,6 +421,12 @@
   </data>
   <data name="Template_cia408_Text" xml:space="preserve">
     <value>Válvula proporcional con consigna de posición de corredera</value>
+  </data>
+  <data name="Template_cia408-pressure_Title" xml:space="preserve">
+    <value>Válvula hidráulica, presión</value>
+  </data>
+  <data name="Template_cia408-pressure_Text" xml:space="preserve">
+    <value>Válvula de control de presión con consigna de presión</value>
   </data>
   <data name="Status_Created" xml:space="preserve">
     <value>{0} creado a partir de «{1}». Guárdelo para conservarlo.</value>

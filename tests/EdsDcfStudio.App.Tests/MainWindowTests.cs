@@ -12,6 +12,7 @@ using Avalonia.VisualTree;
 using EdsDcfStudio.App.Controls;
 using EdsDcfStudio.App.Views;
 using EdsDcfStudio.Core.Settings;
+using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -810,9 +811,9 @@ public sealed class MainWindowTests : IDisposable
         page.IsVisible.Should().BeTrue();
         window.FindControl<Grid>("WelcomePanel")!.IsVisible.Should().BeFalse();
         ListBox templates = page.FindControl<ListBox>("TemplateList")!;
-        templates.ItemCount.Should().Be(6);
+        templates.ItemCount.Should().Be(DeviceTemplates.All.Count);
 
-        templates.SelectedIndex = 5;
+        templates.SelectedIndex = DeviceTemplates.All.ToList().FindIndex(t => t.Id == "cia408");
         TextBlock refusal = page.FindControl<TextBlock>("VendorNameError")!;
         refusal.IsEffectivelyVisible.Should().BeFalse();
         page.FindControl<Button>("CreateButton")!.Command!.Execute(null);
