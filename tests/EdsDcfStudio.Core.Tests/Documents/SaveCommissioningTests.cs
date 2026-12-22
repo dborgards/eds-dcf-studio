@@ -140,7 +140,7 @@ public sealed class SaveCommissioningTests : IDisposable
     }
 
     [Fact]
-    public async Task The_spelling_of_the_section_and_of_its_keys_stays()
+    public async Task The_spelling_of_the_section_and_of_its_keys_and_the_notation_of_its_numbers_stay()
     {
         // CiA 306 spells the section with one m; files with two, and other cases of the keys, occur.
         string text = Corpus("lf.dcf")
@@ -156,7 +156,7 @@ public sealed class SaveCommissioningTests : IDisposable
             dcf.DeviceCommissioning.NetNumber = 3;
         });
 
-        added.Should().BeEquivalentTo(["NodeId = 9", "BaudRate = 125", "netnumber=3", .. Stamp]);
+        added.Should().BeEquivalentTo(["NodeId = 0x09", "BaudRate = 125", "netnumber=0x03", .. Stamp]);
         after.Should().Contain("[DeviceCommissioning]").And.NotContain("[DeviceComissioning]");
     }
 

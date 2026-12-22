@@ -27,8 +27,7 @@ public static class ObjectRetyping
     /// ARRAY and RECORD. A VAR needs a data type, which its element takes over, and a file without
     /// sub-object sections of its index that the library did not load. A RECORD becomes an ARRAY
     /// only when its elements have one data type, and an ARRAY or RECORD becomes a VAR only with
-    /// at most one sub-object besides sub-index 0 and without a default value or limit of its own
-    /// (<see cref="ObjectAttributes.StatesUnwrittenValue"/>).
+    /// at most one sub-object besides sub-index 0.
     /// </remarks>
     public static IReadOnlyList<byte> ObjectTypeChoices(DeviceDocument document, CanOpenObject target)
     {
@@ -41,19 +40,6 @@ public static class ObjectRetyping
 
         byte[] choices = [.. ObjectStructure.NewObjectTypes.Where(t => t == target.ObjectType || CanBecome(document, target, t))];
         return choices.Length > 1 ? choices : [];
-    }
-
-    /// <summary>
-    /// Whether an ARRAY or RECORD could become a VAR by its sub-objects and is not offered that
-    /// only because of a default value or limit of its own, which a save could not remove.
-    /// </summary>
-    public static bool IsVarWithheld(CanOpenObject target)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        return target.ObjectType is CanOpenObjectType.Array or CanOpenObjectType.Record
-            && !ObjectStructure.IsCompact(target)
-            && FitsInAVar(target)
-            && ObjectAttributes.StatesUnwrittenValue(target);
     }
 
     /// <summary>
@@ -180,7 +166,7 @@ public static class ObjectRetyping
 
         if (objectType == CanOpenObjectType.Var)
         {
-            return FitsInAVar(target) && !ObjectAttributes.StatesUnwrittenValue(target);
+            return FitsInAVar(target);
         }
 
         return objectType != CanOpenObjectType.Array || Elements(target).Select(e => e.Value.DataType).Distinct().Count() <= 1;

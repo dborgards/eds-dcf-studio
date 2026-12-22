@@ -97,8 +97,6 @@ public static class FormatConversion
             ElectronicDataSheet? dataSheet = read.DataSheet;
             DeviceConfigurationFile? configuration = read.Configuration;
 
-            RestoreSubNumbers(source.ObjectDictionary, (dataSheet?.ObjectDictionary ?? configuration!.ObjectDictionary));
-
             string before = Write(source.DataSheet, source.Configuration, source.Format);
             string after = Write(dataSheet, configuration, source.Format);
             List<ConversionLoss> losses = [.. ConversionComparison.Compare(before, after, source.Format.IsIni())];
@@ -174,19 +172,5 @@ public static class FormatConversion
             "PDOMapping" => entry.PdoMapping == original.PdoMapping,
             _ => false,
         };
-    }
-
-    // The library writes the sub-objects it expands from CompactSubObj into XML without
-    // subNumber, so what is read back would not pass validation, unlike its source.
-    private static void RestoreSubNumbers(ObjectDictionary source, ObjectDictionary converted)
-    {
-        foreach (CanOpenObject entry in converted.Objects.Values.Where(entry =>
-            entry.SubNumber is null or 0
-            && entry.SubObjects.Count > 0
-            && source.Objects.TryGetValue(entry.Index, out CanOpenObject? original)
-            && original.CompactSubObj is > 0))
-        {
-            entry.SubNumber = (byte)Math.Min(entry.SubObjects.Count, byte.MaxValue);
-        }
     }
 }

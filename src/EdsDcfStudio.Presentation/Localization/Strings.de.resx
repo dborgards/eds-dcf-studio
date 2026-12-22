@@ -135,9 +135,6 @@
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} Bit</value>
   </data>
-  <data name="Detail_VarWithheld" xml:space="preserve">
-    <value>VAR wird nicht angeboten: Das Objekt hat ein eigenes DefaultValue, LowLimit oder HighLimit, das beim Speichern nicht entfernt werden könnte.</value>
-  </data>
   <data name="Detail_Findings" xml:space="preserve">
     <value>Befunde</value>
   </data>
@@ -1019,7 +1016,7 @@
     <value>Die Datei enthält zu diesem Index Abschnitte, die in keiner Objektliste stehen. Ein Objekt an dieser Stelle würde sie überschreiben.</value>
   </data>
   <data name="Form_Error_IndexKeepsValues" xml:space="preserve">
-    <value>Die Datei nennt für das Objekt an diesem Index einen Standardwert oder Grenzwerte, die beim Speichern nicht entfernt werden könnten. Speichern Sie zuerst ohne dieses Objekt; danach ist der Index frei.</value>
+    <value>Die Datei nennt für das Objekt an diesem Index einen Standardwert oder Grenzwerte, die ein Objekt dieses Typs übernehmen würde. Speichern Sie zuerst ohne dieses Objekt; danach ist der Index frei.</value>
   </data>
   <data name="Form_Move" xml:space="preserve">
     <value>{0} verschieben</value>

@@ -330,12 +330,6 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>Whether the object type or the data type can be changed.</summary>
     public bool ShowTypeEditors => ObjectTypeField.CanEdit || DataTypeField.CanEdit;
 
-    /// <summary>
-    /// Whether the editors say why <c>VAR</c> is not among the object types: the ARRAY or RECORD
-    /// states a default value or limit of its own (<see cref="ObjectRetyping.IsVarWithheld"/>).
-    /// </summary>
-    public bool ShowVarWithheld => _object is not null && ObjectTypeField.CanEdit && ObjectRetyping.IsVarWithheld(_object);
-
     // Everything that can be open on this entry.
     private IEnumerable<EditableFieldViewModel> Editors => [.. Fields, ObjectTypeField, DataTypeField];
 

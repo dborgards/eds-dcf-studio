@@ -1,3 +1,4 @@
+using EdsDcfNet;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
 
@@ -120,7 +121,7 @@ public sealed class SaveForeignSectionTests : IDisposable
         opened.DataSheet!.AdditionalSections["2001Subnet"] = [];
         opened.DataSheet.AdditionalSections["1018sub005"] = [];
 
-        StructureInput.CheckIndex("2001", opened).Problem.Should().Be(IndexProblem.None);
+        StructureInput.CheckIndex("2001", opened, CanOpenObjectType.Var).Problem.Should().Be(IndexProblem.None);
         StructureInput.CheckSubIndex("5", opened, opened.ObjectDictionary.Objects[0x1018]).Problem.Should().Be(SubIndexProblem.None);
     }
 

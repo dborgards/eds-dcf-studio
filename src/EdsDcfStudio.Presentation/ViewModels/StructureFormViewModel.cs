@@ -213,9 +213,9 @@ public sealed partial class StructureFormViewModel : ObservableObject
     // Whether the form of a new object is to add a sub-object: the index box holds index:sub-index.
     private bool NamesSubObject => Kind == StructureFormKind.AddObject && StructureInput.SplitAddress(IndexText) is not null;
 
-    internal bool TryGetIndex(DeviceDocument document, out ushort index)
+    internal bool TryGetIndex(DeviceDocument document, byte objectType, out ushort index)
     {
-        (IndexProblem problem, index) = StructureInput.CheckIndex(IndexText, document);
+        (IndexProblem problem, index) = StructureInput.CheckIndex(IndexText, document, objectType);
         SetError(problem switch
         {
             IndexProblem.None => null,
@@ -289,6 +289,9 @@ public sealed partial class StructureFormViewModel : ObservableObject
     }
 
     partial void OnNameChanged(string value) => CheckAgain();
+
+    // Whether an index is free can depend on the object type.
+    partial void OnSelectedObjectTypeChanged(string value) => CheckAgain();
 
     private void CheckAgain()
     {

@@ -15,8 +15,8 @@ for a file somebody else wrote. Until now the studio therefore saved only docume
 EdsDcfNet 1.20.0 adds `CanOpenFile.Eds.UpdateString` and `Dcf.UpdateString` (and `Cpj`): they take
 the original text and the model, compute what the model changes semantically, and apply only that
 to the original lines. An unchanged model returns the original string; if the result would not
-carry the model, they throw. They work on text only. XDD and XDC have no such function yet
-(dborgards/eds-dcf-net#763).
+carry the model, they throw. They work on text only. XDD and XDC had no such function
+(dborgards/eds-dcf-net#763); EdsDcfNet 1.21 adds one, which the studio does not use yet.
 
 ## Decision
 
@@ -36,7 +36,8 @@ carry the model, they throw. They work on text only. XDD and XDC have no such fu
    over an existing file leaves a backup too.
 4. **`SaveAsync` stays one method.** An opened document is saved to its own path; another path is
    an `InvalidOperationException` (Save As is not offered yet; see the addendum of 2026-12-21).
-5. **Opened XDD and XDC are read-only** until #763 is solved.
+5. **Opened XDD and XDC are read-only** until they are saved through an update in place as well
+   (#763).
 6. **New EDS files** are written with CRLF and UTF-8 without a byte-order mark on every platform;
    a new XDD stays as the library writes it.
 7. Saving does not stamp the modification date or revision; an unchanged save must be byte-identical.

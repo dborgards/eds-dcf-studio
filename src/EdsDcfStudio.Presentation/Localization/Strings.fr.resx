@@ -135,9 +135,6 @@
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} bits</value>
   </data>
-  <data name="Detail_VarWithheld" xml:space="preserve">
-    <value>VAR n’est pas proposé : l’objet a ses propres DefaultValue, LowLimit ou HighLimit, que l’enregistrement ne pourrait pas supprimer.</value>
-  </data>
   <data name="Detail_Findings" xml:space="preserve">
     <value>Constats</value>
   </data>
@@ -1019,7 +1016,7 @@
     <value>Le fichier contient des sections pour cet index qu’aucune liste d’objets ne mentionne. Un objet à cet endroit les écraserait.</value>
   </data>
   <data name="Form_Error_IndexKeepsValues" xml:space="preserve">
-    <value>Le fichier indique pour l’objet à cet index une valeur par défaut ou des limites que l’enregistrement ne pourrait pas supprimer. Enregistrez d’abord sans cet objet ; l’index sera ensuite libre.</value>
+    <value>Le fichier indique pour l’objet à cet index une valeur par défaut ou des limites qu’un objet de ce type reprendrait. Enregistrez d’abord sans cet objet ; l’index sera ensuite libre.</value>
   </data>
   <data name="Form_Move" xml:space="preserve">
     <value>Déplacer {0}</value>

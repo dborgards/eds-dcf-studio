@@ -135,9 +135,6 @@
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} bits</value>
   </data>
-  <data name="Detail_VarWithheld" xml:space="preserve">
-    <value>VAR no se ofrece: el objeto tiene DefaultValue, LowLimit o HighLimit propios, que al guardar no se podrían eliminar.</value>
-  </data>
   <data name="Detail_Findings" xml:space="preserve">
     <value>Hallazgos</value>
   </data>
@@ -1019,7 +1016,7 @@
     <value>El archivo tiene secciones de este índice que ninguna lista de objetos nombra. Un objeto aquí las sobrescribiría.</value>
   </data>
   <data name="Form_Error_IndexKeepsValues" xml:space="preserve">
-    <value>El archivo indica para el objeto de este índice un valor predeterminado o límites que al guardar no se podrían eliminar. Guarde primero sin ese objeto; después el índice quedará libre.</value>
+    <value>El archivo indica para el objeto de este índice un valor predeterminado o límites que un objeto de este tipo heredaría. Guarde primero sin ese objeto; después el índice quedará libre.</value>
   </data>
   <data name="Form_Move" xml:space="preserve">
     <value>Mover {0}</value>

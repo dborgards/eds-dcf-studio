@@ -24,9 +24,9 @@ public enum IndexProblem
     UsedByFile,
 
     /// <summary>
-    /// The file, as last read or saved, has an object here with a default value or limit of its
-    /// own that a save could not remove (<see cref="ObjectAttributes.StatesUnwrittenValue"/>);
-    /// it was removed or moved away since.
+    /// The file, as last read or saved, has an object here, removed or moved away since, with a
+    /// default value or limit that a save would leave to an object of the new type: neither that
+    /// type nor the old one writes the key.
     /// </summary>
     KeepsValues,
 }
@@ -78,8 +78,9 @@ public static class StructureInput
     /// <summary>Checks an index for a new object: hexadecimal, with or without <c>0x</c>, and free.</summary>
     /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
     /// <param name="document">The document the object is to be added to.</param>
+    /// <param name="objectType">The object type of the object that is to take the index.</param>
     /// <returns>The problem and, without one, the index.</returns>
-    public static (IndexProblem Problem, ushort Index) CheckIndex(string? input, DeviceDocument document)
+    public static (IndexProblem Problem, ushort Index) CheckIndex(string? input, DeviceDocument document, byte objectType)
     {
         ArgumentNullException.ThrowIfNull(document);
         if (HexDigits(input) is not { } text)
@@ -103,7 +104,7 @@ public static class StructureInput
             return (IndexProblem.UsedByFile, 0);
         }
 
-        return ObjectInFile(document, index) is { } written && ObjectAttributes.StatesUnwrittenValue(written)
+        return ObjectInFile(document, index) is { } written && WouldInherit(written, objectType)
             ? (IndexProblem.KeepsValues, (ushort)0)
             : (IndexProblem.None, index);
     }
@@ -188,6 +189,21 @@ public static class StructureInput
     {
         ValueInputResult result = ValueInput.Check(input, null);
         return result is { IsValid: true, Value: null } ? new ValueInputResult(ValueInputProblem.Required, null) : result;
+    }
+
+    // UpdateString takes a line out when the object type of the file or the new one writes the key.
+    // When neither does, the line stays, and the new object would be read with it.
+    private static bool WouldInherit(CanOpenObject written, byte objectType)
+    {
+        (EntryAttribute Attribute, string? Value)[] values =
+        [
+            (EntryAttribute.DefaultValue, written.DefaultValue),
+            (EntryAttribute.LowLimit, written.LowLimit),
+            (EntryAttribute.HighLimit, written.HighLimit),
+        ];
+        return values.Any(v => !string.IsNullOrEmpty(v.Value)
+            && !ObjectAttributes.Writes(written.ObjectType, v.Attribute)
+            && !ObjectAttributes.Writes(objectType, v.Attribute));
     }
 
     // The object the text of an opened EDS or DCF has at the index, whatever the model has there now.

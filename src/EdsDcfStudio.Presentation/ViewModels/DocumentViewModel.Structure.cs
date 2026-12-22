@@ -163,7 +163,7 @@ public sealed partial class DocumentViewModel
             _localizer,
             l => l.Format("Form_Duplicate", address),
             form => Duplicate(form, source),
-            form => form.TryGetIndex(Document, out _),
+            form => form.TryGetIndex(Document, source.Model.ObjectType, out _),
             CloseStructureForm);
     }
 
@@ -183,7 +183,7 @@ public sealed partial class DocumentViewModel
                 _localizer,
                 l => l.Format("Form_Move", address),
                 form => Move(form, source),
-                form => form.TryGetIndex(Document, out _),
+                form => form.TryGetIndex(Document, source.Model.ObjectType, out _),
                 CloseStructureForm);
     }
 
@@ -264,7 +264,7 @@ public sealed partial class DocumentViewModel
     private bool TryGetNewObject(StructureFormViewModel form, out ushort index, out string name)
     {
         name = string.Empty;
-        return form.TryGetIndex(Document, out index) && form.TryGetName(out name);
+        return form.TryGetIndex(Document, form.ObjectType, out index) && form.TryGetName(out name);
     }
 
     private bool TryGetNewSubObject(
@@ -277,7 +277,7 @@ public sealed partial class DocumentViewModel
 
     private void Duplicate(StructureFormViewModel form, ObjectEntryViewModel source)
     {
-        if (!form.TryGetIndex(Document, out ushort index) || !CommitEditing())
+        if (!form.TryGetIndex(Document, source.Model.ObjectType, out ushort index) || !CommitEditing())
         {
             return;
         }
@@ -288,7 +288,7 @@ public sealed partial class DocumentViewModel
 
     private void Move(StructureFormViewModel form, ObjectEntryViewModel source)
     {
-        if (!form.TryGetIndex(Document, out ushort index) || !CommitEditing() || !Allows(source, StructureAction.Move))
+        if (!form.TryGetIndex(Document, source.Model.ObjectType, out ushort index) || !CommitEditing() || !Allows(source, StructureAction.Move))
         {
             return;
         }

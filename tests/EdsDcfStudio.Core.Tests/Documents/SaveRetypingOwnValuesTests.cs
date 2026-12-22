@@ -80,53 +80,66 @@ public sealed class SaveRetypingOwnValuesTests : IDisposable
     [InlineData("lf.dcf", "DefaultValue=5")]
     [InlineData("lf.dcf", "LowLimit=1")]
     [InlineData("lf.dcf", "HighLimit=9")]
-    public async Task A_value_of_its_own_withholds_VAR_and_says_so(string name, string line)
+    public async Task A_value_of_its_own_goes_from_the_file_when_the_object_becomes_a_VAR(string name, string line)
     {
         foreach (byte type in new[] { CanOpenObjectType.Array, CanOpenObjectType.Record })
         {
             foreach (bool element in new[] { false, true })
             {
                 DeviceDocument document = await Open(name, Sections(type, line, element));
-                CanOpenObject target = document.ObjectDictionary.Objects[Index];
+                ObjectRetyping.ChangeObjectType(document, Index, CanOpenObjectType.Var).Apply();
 
-                ObjectRetyping.ObjectTypeChoices(document, target).Should().Equal(CanOpenObjectType.Array, CanOpenObjectType.Record);
-                ObjectRetyping.IsVarWithheld(target).Should().BeTrue();
-                FluentActions.Invoking(() => ObjectRetyping.ChangeObjectType(document, Index, CanOpenObjectType.Var))
-                    .Should().Throw<InvalidOperationException>();
+                DeviceDocument saved = await Save(document);
+
+                saved.SourceText.Should().NotContain(line + "\n").And.NotContain("[2100sub");
+                CanOpenObject read = (await _service.OpenAsync(saved.FilePath!, TestContext.Current.CancellationToken))
+                    .ObjectDictionary.Objects[Index];
+                read.ObjectType.Should().Be(CanOpenObjectType.Var);
+                read.DefaultValue.Should().BeNullOrEmpty();
+                read.LowLimit.Should().BeNullOrEmpty();
+                read.HighLimit.Should().BeNullOrEmpty();
+                read.DataType.Should().Be(element ? CanOpenDataType.Unsigned32 : saved.ObjectDictionary.Objects[Index].DataType);
             }
         }
+    }
+
+    // An ARRAY does not write these keys: what was taken out with the VAR is not put back.
+    [Theory]
+    [InlineData("lf.eds")]
+    [InlineData("lf.dcf")]
+    public async Task Undo_after_a_save_as_VAR_keeps_the_values_of_the_ARRAY_in_the_model_only(string name)
+    {
+        DeviceDocument opened = await Open(name, Sections(CanOpenObjectType.Array, "DefaultValue=5\nLowLimit=1\nHighLimit=9", element: true));
+        StructureChange change = ObjectRetyping.ChangeObjectType(opened, Index, CanOpenObjectType.Var);
+        change.Apply();
+        DeviceDocument saved = await Save(opened);
+        change.Revert();
+
+        DeviceDocument undone = await Save(saved);
+
+        CanOpenObject held = undone.ObjectDictionary.Objects[Index];
+        (held.DefaultValue, held.LowLimit, held.HighLimit).Should().Be(("5", "1", "9"));
+        CanOpenObject read = (await _service.OpenAsync(undone.FilePath!, TestContext.Current.CancellationToken))
+            .ObjectDictionary.Objects[Index];
+        read.ObjectType.Should().Be(CanOpenObjectType.Array);
+        read.SubObjects.Keys.Should().Equal((byte)0, (byte)1);
+        read.DefaultValue.Should().BeNullOrEmpty();
+        read.LowLimit.Should().BeNullOrEmpty();
+        read.HighLimit.Should().BeNullOrEmpty();
     }
 
     [Theory]
     [InlineData("")]
     [InlineData("DefaultValue=")]
+    [InlineData("LowLimit=1")]
     [InlineData("AccessType=ro")]
     [InlineData("DataType=0x0006")]
     [InlineData("PDOMapping=1")]
-    public async Task Other_lines_of_its_own_do_not_withhold_VAR(string line)
+    public async Task No_line_of_its_own_withholds_VAR(string line)
     {
         DeviceDocument document = await Open("lf.eds", Sections(CanOpenObjectType.Array, line, element: true));
 
         Offered(document).Should().Contain(CanOpenObjectType.Var);
-        ObjectRetyping.IsVarWithheld(document.ObjectDictionary.Objects[Index]).Should().BeFalse();
-    }
-
-    // Why VAR is withheld; when this fails the library removes the line, and the rule can go.
-    [Theory]
-    [InlineData("lf.eds")]
-    [InlineData("lf.dcf")]
-    public async Task UpdateString_does_not_take_a_limit_of_an_ARRAY_out(string name)
-    {
-        DeviceDocument opened = await Open(name, Sections(CanOpenObjectType.Array, "LowLimit=1", element: false));
-        CanOpenObject variable = ObjectCopy.To(opened.ObjectDictionary.Objects[Index], Index);
-        variable.ObjectType = CanOpenObjectType.Var;
-        variable.DataType = CanOpenDataType.Unsigned32;
-        variable.LowLimit = null;
-        variable.SubNumber = null;
-        variable.SubObjects.Clear();
-        opened.ObjectDictionary.Objects[Index] = variable;
-
-        await FluentActions.Invoking(() => Save(opened)).Should().ThrowAsync<DeviceDocumentException>();
     }
 
     [Theory]
@@ -160,19 +173,66 @@ public sealed class SaveRetypingOwnValuesTests : IDisposable
         read.SubObjects[1].DataType.Should().Be(CanOpenDataType.Integer16);
     }
 
+    // A VAR writes all three keys and a DOMAIN the default value, so a save replaces or removes the
+    // old lines; where neither the old nor the new type writes a key, its line would stay.
+    [Theory]
+    [InlineData("LowLimit=1", CanOpenObjectType.Var, IndexProblem.None)]
+    [InlineData("LowLimit=1", CanOpenObjectType.Array, IndexProblem.KeepsValues)]
+    [InlineData("LowLimit=1", CanOpenObjectType.Record, IndexProblem.KeepsValues)]
+    [InlineData("LowLimit=1", CanOpenObjectType.Domain, IndexProblem.KeepsValues)]
+    [InlineData("HighLimit=9", CanOpenObjectType.Array, IndexProblem.KeepsValues)]
+    [InlineData("DefaultValue=5", CanOpenObjectType.Array, IndexProblem.KeepsValues)]
+    [InlineData("DefaultValue=5", CanOpenObjectType.Domain, IndexProblem.None)]
+    [InlineData("", CanOpenObjectType.Array, IndexProblem.None)]
+    public async Task An_index_whose_object_left_values_in_the_file_is_refused_to_a_type_that_would_inherit_them(
+        string line, byte objectType, IndexProblem expected)
+    {
+        DeviceDocument opened = await Open("lf.eds", Sections(CanOpenObjectType.Array, line, element: true));
+        ObjectStructure.RemoveObject(opened, Index).Apply();
+
+        StructureInput.CheckIndex("2100", opened, objectType).Problem.Should().Be(expected);
+    }
+
     [Theory]
     [MemberData(nameof(Names))]
-    public async Task An_index_whose_object_left_values_in_the_file_is_taken_only_after_a_save(string name)
+    public async Task Such_an_index_takes_a_VAR_at_once_and_an_ARRAY_after_a_save(string name)
+    {
+        const string Values = "DefaultValue=5\nLowLimit=1\nHighLimit=9";
+        foreach (byte type in new[] { CanOpenObjectType.Var, CanOpenObjectType.Array })
+        {
+            DeviceDocument opened = await Open(name, Sections(CanOpenObjectType.Array, Values, element: true));
+            ObjectStructure.RemoveObject(opened, Index).Apply();
+            if (type == CanOpenObjectType.Array)
+            {
+                opened = await Save(opened);
+            }
+
+            StructureInput.CheckIndex("2100", opened, type).Problem.Should().Be(IndexProblem.None);
+            ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(Index, "New", type, CanOpenDataType.Unsigned8)).Apply();
+            DeviceDocument saved = await Save(opened);
+
+            CanOpenObject read = (await _service.OpenAsync(saved.FilePath!, TestContext.Current.CancellationToken))
+                .ObjectDictionary.Objects[Index];
+            read.DefaultValue.Should().BeNullOrEmpty();
+            read.LowLimit.Should().BeNullOrEmpty();
+            read.HighLimit.Should().BeNullOrEmpty();
+        }
+    }
+
+    // Why the index is refused; when this fails the library removes the line, and the rule can go.
+    [Theory]
+    [InlineData("lf.eds")]
+    [InlineData("lf.dcf")]
+    public async Task UpdateString_leaves_a_limit_to_a_new_ARRAY_at_the_index(string name)
     {
         DeviceDocument opened = await Open(name, Sections(CanOpenObjectType.Array, "LowLimit=1", element: true));
         ObjectStructure.RemoveObject(opened, Index).Apply();
-
-        StructureInput.CheckIndex("2100", opened).Problem.Should().Be(IndexProblem.KeepsValues);
+        ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(Index, "New", CanOpenObjectType.Array, CanOpenDataType.Unsigned8)).Apply();
 
         DeviceDocument saved = await Save(opened);
-        StructureInput.CheckIndex("2100", saved).Problem.Should().Be(IndexProblem.None);
-        ObjectStructure.AddObject(saved, ObjectStructure.CreateObject(Index, "New", CanOpenObjectType.Var, CanOpenDataType.Unsigned8)).Apply();
-        await Save(saved);
+
+        (await _service.OpenAsync(saved.FilePath!, TestContext.Current.CancellationToken))
+            .ObjectDictionary.Objects[Index].LowLimit.Should().Be("1");
     }
 
     [Theory]
@@ -183,8 +243,8 @@ public sealed class SaveRetypingOwnValuesTests : IDisposable
         DeviceDocument opened = await Open(name, Sections(CanOpenObjectType.Array, "", element: true));
         ObjectStructure.MoveObject(opened, Index, 0x2101).Apply();
 
-        StructureInput.CheckIndex("2100", opened).Problem.Should().Be(IndexProblem.None);
-        ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(Index, "New", CanOpenObjectType.Var, CanOpenDataType.Unsigned8)).Apply();
+        StructureInput.CheckIndex("2100", opened, CanOpenObjectType.Array).Problem.Should().Be(IndexProblem.None);
+        ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(Index, "New", CanOpenObjectType.Array, CanOpenDataType.Unsigned8)).Apply();
         await Save(opened);
     }
 
