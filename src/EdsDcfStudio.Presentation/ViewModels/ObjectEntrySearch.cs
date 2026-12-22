@@ -38,17 +38,9 @@ public static class ObjectEntrySearch
     /// <summary>0 for an exact index, 1 for an index that starts with the input, 2 for a name; <see langword="null"/> for no match.</summary>
     private static int? Rank(ObjectEntryViewModel entry, ObjectQuery query)
     {
-        if (query.IndexDigits is { } digits && (!query.HasSubIndex || entry.SubIndex == query.SubIndex))
+        if (query.AddressRank(entry.Index, entry.SubIndex) is { } address)
         {
-            if (entry.Index == query.Index)
-            {
-                return 0;
-            }
-
-            if (entry.IndexText[2..].StartsWith(digits, StringComparison.OrdinalIgnoreCase))
-            {
-                return 1;
-            }
+            return address;
         }
 
         // A sub-index only addresses; it is never part of a name.

@@ -237,6 +237,12 @@ marks its line here. For an XDD or XDC the text is shown
 and a note says that the selection is not linked. A new document, and an EDS or DCF with unsaved changes, show what saving would
 write, labelled as a preview, and the file's text once it is saved.
 
+**Search.** The box in the command bar narrows tree and table to the entries whose name or index
+contains what was typed. It reads an address as the command palette does (`1018`, `0x1018`,
+`1018h`, `0x1018:01`, `1018:1`), so what "Copy as" puts on the clipboard can be pasted back: an
+index shows the object with its sub-objects, an `index:sub-index` that sub-object alone, its object
+opened in the tree. While nothing matches, the view says so, in the table below the column headers.
+
 **Filter.** One button beside the switch opens the choices: access type, object type, area,
 PDO-mappable, configured value. Only values the file contains are offered. Choices within a group
 widen each other, groups narrow each other, and the filter applies to tree and table alike. "Only
@@ -427,7 +433,7 @@ the plain title (the catalogue's title without one), and a group by rule names t
 code.
 
 **Command palette.** Ctrl/⌘ K opens a card near the top of the window, over a dimmed backdrop: one
-text box and the results below it. Typing an index (`1018`, `0x1018`, `1018:1`, `0x1018:01`) or part
+text box and the results below it. Typing an index (`1018`, `0x1018`, `1018h`, `1018:1`, `0x1018:01`) or part
 of a name lists the matching objects and sub-objects of the document in front — an exact index
 first, then indices that start with the input, then names — up to 50 of them; running one selects
 it in the tree or the table, whichever shows, and brings it into sight. An object the search or the

@@ -16,6 +16,8 @@ public sealed class ObjectQueryTests
     [InlineData("0x1018:0x01", "1018", (byte)1)]
     [InlineData("1018 : FF", "1018", (byte)255)]
     [InlineData("1018:", "1018", null)]
+    [InlineData("1018h", "1018", null)]
+    [InlineData("1018H:01h", "1018", (byte)1)]
     public void An_index_with_or_without_sub_index_is_recognised(string input, string digits, byte? sub)
     {
         ObjectQuery query = ObjectQuery.Parse(input);
@@ -25,6 +27,19 @@ public sealed class ObjectQueryTests
         query.SubIndex.Should().Be(sub);
         query.Index.Should().Be(ushort.Parse(digits, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture));
     }
+
+    [Theory]
+    [InlineData("0x1018", (ushort)0x1018, null, 0)]
+    [InlineData("101", (ushort)0x1018, null, 1)]
+    [InlineData("101", (ushort)0x1018, (byte)2, 1)]
+    [InlineData("1018:2", (ushort)0x1018, (byte)2, 0)]
+    [InlineData("101:2", (ushort)0x1018, (byte)2, 1)]
+    [InlineData("1018:2", (ushort)0x1018, (byte)1, null)]
+    [InlineData("1018:2", (ushort)0x1018, null, null)]
+    [InlineData("1019", (ushort)0x1018, null, null)]
+    [InlineData("heartbeat", (ushort)0x1017, null, null)]
+    public void An_address_is_matched_exactly_or_by_the_start_of_the_index(string input, ushort index, byte? sub, int? rank)
+        => ObjectQuery.Parse(input).AddressRank(index, sub).Should().Be(rank);
 
     [Theory]
     [InlineData("heartbeat")]

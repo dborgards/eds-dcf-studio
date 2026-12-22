@@ -510,6 +510,9 @@
                     <Button Grid.Column="9" Classes="column" Content="{Binding Columns[8]}" Command="{Binding Columns[8].SortCommand}" />
                   </Grid>
                 </Border>
+                <!-- Below the headers: they stay while the search and the filter leave no row. -->
+                <TextBlock Name="TableEmpty" DockPanel.Dock="Top" Classes="muted" Margin="18,16" TextWrapping="Wrap"
+                           IsVisible="{Binding IsTreeEmpty}" Text="{l:Tr Tree_Empty}" />
                 <!-- The rows and the selection are set by RowSelectionSync: several can be selected. -->
                 <ListBox Name="ObjectRows" Classes="rows" SelectionMode="Multiple">
                   <ListBox.ItemTemplate>
@@ -583,8 +586,10 @@
                   </TreeDataTemplate>
                 </TreeView.DataTemplates>
               </TreeView>
-              <TextBlock Classes="muted" Margin="18,16" TextWrapping="Wrap" VerticalAlignment="Top"
-                         IsVisible="{Binding IsTreeEmpty}" Text="{l:Tr Tree_Empty}" />
+              <Panel IsVisible="{Binding IsTreeView}">
+                <TextBlock Name="TreeEmpty" Classes="muted" Margin="18,16" TextWrapping="Wrap" VerticalAlignment="Top"
+                           IsVisible="{Binding IsTreeEmpty}" Text="{l:Tr Tree_Empty}" />
+              </Panel>
             </Panel>
           </DockPanel>
         </Border>

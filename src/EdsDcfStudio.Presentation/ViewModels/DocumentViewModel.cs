@@ -143,7 +143,11 @@ public sealed partial class DocumentViewModel : ObservableObject
         };
         SyncEntries(changed: null);
         Filter = new ObjectFilterViewModel(_entries, localizer);
-        Filter.Changed += (_, _) => Refresh();
+        Filter.Changed += (_, _) =>
+        {
+            Refresh();
+            ExpandAddressed();
+        };
         Columns = [.. Enum.GetValues<ObjectTableColumn>().Select(c => new ObjectTableColumnViewModel(c, SortBy))];
         foreach (ObjectTableColumnViewModel column in Columns)
         {
@@ -999,7 +1003,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             : Areas.OfType<ObjectAreaViewModel>().Any(a => a.Children.Contains(top));
         if (!shown)
         {
-            if (!entry.MatchesAlone(SearchText))
+            if (!entry.MatchesAlone(ObjectQuery.Parse(SearchText)))
             {
                 SearchText = string.Empty;
             }
@@ -1322,7 +1326,25 @@ public sealed partial class DocumentViewModel : ObservableObject
         RebuildProblems();
     }
 
-    partial void OnSearchTextChanged(string value) => Refresh();
+    partial void OnSearchTextChanged(string value)
+    {
+        Refresh();
+        ExpandAddressed();
+    }
+
+    // A sub-object asked for by its address must be seen in the tree too: its object opens. Also when
+    // a filter that hid it is taken away later.
+    private void ExpandAddressed()
+    {
+        ObjectQuery search = ObjectQuery.Parse(SearchText);
+        if (search.HasSubIndex)
+        {
+            foreach (ObjectEntryViewModel row in Rows.Where(r => r.IsSubObject && search.AddressRank(r.Index, r.SubIndex) is not null))
+            {
+                row.Parent!.IsExpanded = true;
+            }
+        }
+    }
 
     partial void OnSelectedNodeChanging(ObjectTreeNodeViewModel? value)
     {
@@ -1446,7 +1468,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     // An entry is shown when it passes the search and the filter on its own. The table lists
     // exactly those; the tree shows an object when it, or one of its sub-objects, is among them.
-    private bool Passes(ObjectEntryViewModel entry) => entry.MatchesAlone(SearchText) && Filter.Matches(entry);
+    private bool Passes(ObjectEntryViewModel entry, ObjectQuery search) => entry.MatchesAlone(search) && Filter.Matches(entry);
 
     private void Refresh(bool keepCollapsedAreas = false)
     {
@@ -1477,7 +1499,8 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     private void RefreshCore(ObjectEntryViewModel? selected)
     {
-        HashSet<ObjectEntryViewModel> passing = [.. _entries.Where(Passes)];
+        ObjectQuery search = ObjectQuery.Parse(SearchText);
+        HashSet<ObjectEntryViewModel> passing = [.. _entries.Where(e => Passes(e, search))];
         Rows = Sorted(passing);
         UpdateRowSummary();
 

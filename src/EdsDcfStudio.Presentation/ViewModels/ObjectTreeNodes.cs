@@ -792,37 +792,18 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     private Task CopyMarkdownRowAsync() => _context.Clipboard.SetTextAsync(ObjectRowFormat.Markdown(RowFields));
 
     /// <summary>
-    /// Whether this entry, or for an object any of its sub-objects, matches the search text:
-    /// a case-insensitive substring of the name or of the hexadecimal index.
+    /// Whether this entry on its own matches what is in the search box: the address in any spelling
+    /// the command palette takes, or a case-insensitive part of the name or of the hexadecimal
+    /// index. The table shows one row per entry, so a sub-object's name does not make its object
+    /// match.
     /// </summary>
-    public bool Matches(string searchText)
+    public bool MatchesAlone(ObjectQuery search)
     {
-        if (string.IsNullOrWhiteSpace(searchText))
-        {
-            return true;
-        }
+        ArgumentNullException.ThrowIfNull(search);
 
-        string needle = searchText.Trim();
-        return Name.Contains(needle, StringComparison.OrdinalIgnoreCase)
-            || IndexText.Contains(needle, StringComparison.OrdinalIgnoreCase)
-            || IndexText[2..].Contains(needle, StringComparison.OrdinalIgnoreCase)
-            || Children.OfType<ObjectEntryViewModel>().Any(c => c.Name.Contains(needle, StringComparison.OrdinalIgnoreCase));
-    }
-
-    /// <summary>
-    /// Whether this entry on its own matches the search text — the name or the hexadecimal index.
-    /// The table shows one row per entry, so a sub-object's name does not make its object match.
-    /// </summary>
-    public bool MatchesAlone(string searchText)
-    {
-        if (string.IsNullOrWhiteSpace(searchText))
-        {
-            return true;
-        }
-
-        string needle = searchText.Trim();
-        return Name.Contains(needle, StringComparison.OrdinalIgnoreCase)
-            || IndexText.Contains(needle, StringComparison.OrdinalIgnoreCase)
-            || IndexText[2..].Contains(needle, StringComparison.OrdinalIgnoreCase);
+        return search.IsEmpty
+            || search.AddressRank(Index, SubIndex) is not null
+            || Name.Contains(search.Text, StringComparison.OrdinalIgnoreCase)
+            || IndexText.Contains(search.Text, StringComparison.OrdinalIgnoreCase);
     }
 }
