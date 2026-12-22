@@ -1415,4 +1415,12 @@
     <value>No se ha aplicado nada: {0} contiene una entrada no válida. Corríjala primero.</value>
     <comment>Status line. {0} = file name.</comment>
   </data>
+  <data name="Status_DiffOneSided" xml:space="preserve">
+    <value>No hay otra versión de {0} con la que comparar: el archivo se añadió o se eliminó.</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_DiffUsage" xml:space="preserve">
+    <value>Una comparación necesita dos archivos: {0}</value>
+    <comment>{0} = the command-line option with its arguments.</comment>
+  </data>
 </root>

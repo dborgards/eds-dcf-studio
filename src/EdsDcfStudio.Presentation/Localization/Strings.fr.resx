@@ -1415,4 +1415,12 @@
     <value>Rien n’a été repris : {0} contient une saisie non valide. Corrigez-la d’abord.</value>
     <comment>Status line. {0} = file name.</comment>
   </data>
+  <data name="Status_DiffOneSided" xml:space="preserve">
+    <value>Il n’y a pas d’autre version de {0} à comparer : le fichier a été ajouté ou supprimé.</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_DiffUsage" xml:space="preserve">
+    <value>Une comparaison nécessite deux fichiers : {0}</value>
+    <comment>{0} = the command-line option with its arguments.</comment>
+  </data>
 </root>

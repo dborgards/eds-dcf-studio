@@ -123,17 +123,13 @@ public sealed class TakeOverTests
         DeviceDocument target = await OpenAsync("convert-device.eds");
         string text = target.SourceText!;
         int array = text.IndexOf("[1003]", StringComparison.Ordinal);
-        string other = text;
-        foreach ((string was, string now) in new[]
-        {
-            ("DataType=0x0007", "DataType=0x0006"), ("AccessType=ro", "AccessType=rw"),
-            ("DefaultValue=0", "DefaultValue=7"), ("PDOMapping=0", "PDOMapping=1"),
-        })
-        {
-            int at = other.IndexOf(was, array, StringComparison.Ordinal);
-            other = other[..at] + now + other[(at + was.Length)..];
-        }
-
+        int next = text.IndexOf("[1003Name]", StringComparison.Ordinal);
+        string section = text[array..next]
+            .Replace("DataType=0x0007", "DataType=0x0006", StringComparison.Ordinal)
+            .Replace("AccessType=ro", "AccessType=rw", StringComparison.Ordinal)
+            .Replace("DefaultValue=0", "DefaultValue=7", StringComparison.Ordinal)
+            .Replace("PDOMapping=0", "PDOMapping=1", StringComparison.Ordinal);
+        string other = text[..array] + section + text[next..];
         DeviceDocument source = FormatConversion.Read(other, target.FileName, target.Format);
         CanOpenObject original = target.ObjectDictionary.Objects[0x1003];
 

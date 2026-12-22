@@ -147,7 +147,7 @@ flowchart TB
 | Settings | JSON file, `System.Text.Json` source generation | `%AppData%\EdsDcfStudio` · `~/.config/EdsDcfStudio` · `~/Library/Application Support/EdsDcfStudio` |
 | Windowing and input | Avalonia platform back ends (Win32, X11, macOS native) | Rendering through Skia. |
 | System preferences | Avalonia platform settings; `CultureInfo.CurrentUICulture` | Source of the "System" theme and "System default" language. |
-| Command line | Process arguments | First argument: a file to open. |
+| Command line | Process arguments | Files to open, or `--diff LEFT RIGHT` to compare two files. |
 
 ---
 
@@ -362,6 +362,9 @@ lookups into theme dictionaries, so every control follows without code.
 3. The main window is shown; the files given on the command line are opened after the last
    session, the last one in front. On macOS, files that Finder hands over later arrive as a file
    activation and are opened the same way.
+4. With `--diff LEFT RIGHT` the comparison is shown instead. Such a run does not bring the last
+   session back and leaves the stored session and the recent files alone: git starts one for each
+   changed file, with temporary files, while the user's own window may be open.
 
 ---
 
