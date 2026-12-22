@@ -1570,6 +1570,12 @@
   <data name="Pdo_Gap" xml:space="preserve">
     <value>空き領域（{0}）</value>
   </data>
+  <data name="Pdo_Twice" xml:space="preserve">
+    <value>この PDO に 2 回マッピングされています</value>
+  </data>
+  <data name="Pdo_AlsoIn" xml:space="preserve">
+    <value>{0} にもあります</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>この PDO のマッピングパラメータ {0} がファイルにありません。</value>
   </data>

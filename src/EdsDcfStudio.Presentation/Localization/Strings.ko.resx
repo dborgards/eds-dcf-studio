@@ -1570,6 +1570,12 @@
   <data name="Pdo_Gap" xml:space="preserve">
     <value>빈 자리({0})</value>
   </data>
+  <data name="Pdo_Twice" xml:space="preserve">
+    <value>이 PDO에 두 번 매핑됨</value>
+  </data>
+  <data name="Pdo_AlsoIn" xml:space="preserve">
+    <value>{0}에도 있음</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>이 PDO의 매핑 파라미터 {0}이(가) 파일에 없습니다.</value>
   </data>

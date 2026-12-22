@@ -300,7 +300,10 @@ goes on. The rows below name each entry in words, because a block of one bit has
 an entry that sub-index 0 does not count is listed there and has no block. A click on a block or a
 row selects the entry of the mapping parameter, and the selected entry is marked in both. A PDO that
 is switched off (bit 31) carries a chip; a mapping that is off, multiplexed or missing says so in
-place of the frame. The view shows; what is wrong with a mapping, the problems panel says.
+place of the frame. An entry or parameter with a finding carries the same mark as in the tree; the
+finding itself is in the problems panel. An object that several PDOs of one direction map says where
+else, in muted text, because drives do that on purpose; twice in the same PDO is in the warning
+colour. Neither is a finding: CiA 301 does not forbid it.
 
 **Search.** The box in the command bar narrows tree and table to the entries whose name or index
 contains what was typed. It reads an address as the command palette does (`1018`, `0x1018`,

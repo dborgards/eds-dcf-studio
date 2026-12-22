@@ -1570,6 +1570,12 @@
   <data name="Pdo_Gap" xml:space="preserve">
     <value>Spazio vuoto ({0})</value>
   </data>
+  <data name="Pdo_Twice" xml:space="preserve">
+    <value>Mappato due volte in questo PDO</value>
+  </data>
+  <data name="Pdo_AlsoIn" xml:space="preserve">
+    <value>Anche in {0}</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>Il file non ha il parametro di mappatura {0} di questo PDO.</value>
   </data>

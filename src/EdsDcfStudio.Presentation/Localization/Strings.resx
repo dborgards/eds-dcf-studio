@@ -1873,6 +1873,14 @@
   <data name="Pdo_Gap" xml:space="preserve">
     <value>Gap ({0})</value>
   </data>
+  <data name="Pdo_Twice" xml:space="preserve">
+    <value>Mapped twice in this PDO</value>
+    <comment>PDO view, below an entry: another entry of the same PDO maps the same object.</comment>
+  </data>
+  <data name="Pdo_AlsoIn" xml:space="preserve">
+    <value>Also in {0}</value>
+    <comment>PDO view, below an entry: {0} = the other PDOs that map the same object, e.g. "RPDO 2, RPDO 3".</comment>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>The file has no mapping parameter {0} for this PDO.</value>
   </data>

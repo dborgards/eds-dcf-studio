@@ -1570,6 +1570,12 @@
   <data name="Pdo_Gap" xml:space="preserve">
     <value>Hueco ({0})</value>
   </data>
+  <data name="Pdo_Twice" xml:space="preserve">
+    <value>Mapeado dos veces en este PDO</value>
+  </data>
+  <data name="Pdo_AlsoIn" xml:space="preserve">
+    <value>También en {0}</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>El archivo no tiene el parámetro de mapeo {0} de este PDO.</value>
   </data>

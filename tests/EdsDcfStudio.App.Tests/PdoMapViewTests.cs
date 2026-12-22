@@ -91,4 +91,18 @@ public sealed class PdoMapViewTests : IDisposable
         document.SelectedEntry!.FullAddress.Should().Be("0x1600:02");
         block.Classes.Should().Contain("selected");
     }
+
+    [AvaloniaFact]
+    public async Task Entries_with_findings_carry_the_mark_of_the_tree()
+    {
+        (MainWindow window, DocumentViewModel document) = await ShowAsync();
+        document.ShowPdos = true;
+        Dispatcher.UIThread.RunJobs();
+
+        PdoMapView view = window.GetVisualDescendants().OfType<PdoMapView>().Single();
+        view.GetVisualDescendants().OfType<FindingMark>()
+            .Where(m => m.FindControl<Control>("ErrorMark")!.IsEffectivelyVisible)
+            .Select(m => ((ObjectEntryViewModel)m.DataContext!).FullAddress)
+            .Should().Equal("0x1602", "0x1602:04", "0x1A01", "0x1A05", "0x1A05:01");
+    }
 }

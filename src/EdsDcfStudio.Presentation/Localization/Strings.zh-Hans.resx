@@ -1570,6 +1570,12 @@
   <data name="Pdo_Gap" xml:space="preserve">
     <value>占位（{0}）</value>
   </data>
+  <data name="Pdo_Twice" xml:space="preserve">
+    <value>在此 PDO 中映射了两次</value>
+  </data>
+  <data name="Pdo_AlsoIn" xml:space="preserve">
+    <value>也在 {0} 中</value>
+  </data>
   <data name="Pdo_NoMapping" xml:space="preserve">
     <value>文件中没有此 PDO 的映射参数 {0}。</value>
   </data>

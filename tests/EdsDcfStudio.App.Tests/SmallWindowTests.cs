@@ -106,7 +106,7 @@ public sealed class SmallWindowTests : IDisposable
     {
         (MainWindow window, _) = await OpenAsync(language, 1240, 700);
         ColumnDefinition tree = Named<Grid>(window, "DocumentGrid").ColumnDefinitions[0];
-        foreach (int width in (int[])[220, 260, 281, 301, 320])
+        foreach (int width in new[] { 220, 260, 281, 301, 320 })
         {
             tree.Width = new GridLength(width);
             Settle();
