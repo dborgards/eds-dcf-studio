@@ -30,7 +30,7 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     /// <summary>The opposite of <see cref="IsEditable"/>.</summary>
     public bool IsReadOnly => !IsEditable;
 
-    /// <summary>Whether any selected row has an access type and a PDO mapping of its own.</summary>
+    /// <summary>Whether any selected row can take a change of the access type; without one none can take the PDO mapping either.</summary>
     public bool CanChange { get; private set; }
 
     /// <summary>
@@ -53,6 +53,15 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// "The access type applies to 1 of 2 selected rows …"; empty unless rows without sub-objects
+    /// cannot take the access type.
+    /// </summary>
+    public string AccessAppliesText { get; private set; } = string.Empty;
+
+    /// <summary>Whether <see cref="AccessAppliesText"/> has something to say.</summary>
+    public bool HasAccessAppliesText => AccessAppliesText.Length > 0;
+
     /// <summary>The PDO mapping all rows that have one share; <see langword="null"/> when they differ or none has one.</summary>
     public bool? PdoMapping { get; private set; }
 
@@ -60,7 +69,7 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     public bool CanChangePdoMapping { get; private set; }
 
     /// <summary>
-    /// "PDO mapping applies to 1 of 2 selected rows …"; empty unless rows that take an access type
+    /// "PDO mapping applies to 1 of 2 selected rows …"; empty unless rows without sub-objects
     /// cannot take the PDO mapping.
     /// </summary>
     public string PdoAppliesText { get; private set; } = string.Empty;
@@ -117,15 +126,22 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     internal void Reload()
     {
         IReadOnlyList<ObjectEntryViewModel> rows = _document.SelectedRows;
-        ObjectEntryViewModel[] able = [.. rows.Where(r => r.CanEditFlags)];
+        int withFlags = rows.Count(r => r.CanEditFlags);
         IsEditable = _document.History.IsEditable;
-        CanChange = able.Length > 0;
         Heading = _localizer.Format("Selection_Heading", rows.Count);
-        _access = able.Select(r => r.Access).Distinct(StringComparer.Ordinal).ToArray() is [{ Length: > 0 } access] ? access : null;
-        ReloadPdoMapping(rows, able.Length);
-        AppliesText = IsEditable && able.Length < rows.Count ? _localizer.Format("Selection_AppliesTo", able.Length, rows.Count) : string.Empty;
+        AppliesText = IsEditable && withFlags < rows.Count ? _localizer.Format("Selection_AppliesTo", withFlags, rows.Count) : string.Empty;
+        ReloadAccess(rows, withFlags);
+        ReloadPdoMapping(rows, withFlags);
         ReloadObjFlags(rows);
         OnPropertyChanged(string.Empty);
+    }
+
+    private void ReloadAccess(IReadOnlyList<ObjectEntryViewModel> rows, int withFlags)
+    {
+        ObjectEntryViewModel[] able = [.. rows.Where(r => r.CanEditAccess)];
+        CanChange = able.Length > 0;
+        _access = able.Select(r => r.Access).Distinct(StringComparer.Ordinal).ToArray() is [{ Length: > 0 } access] ? access : null;
+        AccessAppliesText = IsEditable && able.Length < withFlags ? _localizer.Format("Selection_AccessAppliesTo", able.Length, rows.Count) : string.Empty;
     }
 
     private void ReloadPdoMapping(IReadOnlyList<ObjectEntryViewModel> rows, int withFlags)

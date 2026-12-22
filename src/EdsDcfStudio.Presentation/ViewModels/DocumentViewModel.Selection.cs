@@ -75,7 +75,7 @@ public sealed partial class DocumentViewModel
             ChangeSelectedRows(
                 "AccessType",
                 "Edit_SetAccess",
-                row => row.CanEditFlags && !string.Equals(row.Access, keyword, StringComparison.Ordinal),
+                row => row.CanEditAccess && !string.Equals(row.Access, keyword, StringComparison.Ordinal),
                 row => row.AccessChange(type));
         }
     }

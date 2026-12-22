@@ -97,6 +97,22 @@ sections of their own: a changed `ObjFlags` would write one out for the sub-obje
 not offered there. A `Denotation` has its line in `[xxxxDenotation]`, except for sub-index 0 and FFh,
 which are not in that list. `Denotation`, `UploadFile` and `DownloadFile` are keys of a DCF only; in
 an EDS the library keeps them as unknown entries, so they are neither shown nor changed there.
-`PDOMapping` is written for the object types NULL, DEFTYPE and VAR; on a DOMAIN, DEFSTRUCT, ARRAY
-or RECORD (an object or a sub-object) a save leaves the line as it was, so the check box is not
-offered there and a set mapping shows as a chip.
+
+The object type decides which keys a save writes, for an object and a sub-object, in EDS and DCF.
+What is not written (the line in the file stays as it was, and a missing one is not added):
+
+| Object type | Not written |
+|---|---|
+| NULL, DEFTYPE, VAR | nothing |
+| DOMAIN | `LowLimit`, `HighLimit`, `PDOMapping` |
+| DEFSTRUCT, ARRAY, RECORD, with or without sub-objects | `AccessType`, `DefaultValue`, `LowLimit`, `HighLimit`, `PDOMapping`, `DataType` |
+
+These editors are not offered there (`ObjectAttributes.CanEdit`); a value the file has shows
+read-only, access type and PDO mapping as chips, and several selected rows leave such a row out and
+say so. `ParameterName`, `ObjFlags` and, in a DCF, `ParameterValue` are written for every object
+type.
+
+One change of a type is affected too. For an ARRAY that states a `DataType` of its own, another data
+type is written to its elements, and the line of the ARRAY stays as it was. And an ARRAY or RECORD
+with `DefaultValue`, `LowLimit` or `HighLimit` in its own section cannot be saved as a VAR whose
+element has no such value: `UpdateString` refuses the text, and the change has to be undone.

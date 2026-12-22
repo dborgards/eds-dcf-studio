@@ -438,17 +438,25 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     private bool IsEditable => _context.History is { IsEditable: true };
 
-    /// <summary>Whether the access type can be changed: the document is editable and the entry has no sub-objects.</summary>
+    /// <summary>
+    /// Whether the entry's value and flags can be changed at all: the document is editable and the
+    /// entry has no sub-objects. Which of them a save writes depends on the object type.
+    /// </summary>
     public bool CanEditFlags => IsEditable && !HasSubObjects;
 
+    /// <summary>Whether the access type can be changed: as <see cref="CanEditFlags"/>, and a save writes it for the object type.</summary>
+    public bool CanEditAccess => CanEditAttribute(EntryAttribute.AccessType);
+
     /// <summary>Whether the PDO mapping can be changed: as <see cref="CanEditFlags"/>, and a save writes it for the object type.</summary>
-    public bool CanEditPdoMapping => CanEditFlags && ObjectAttributes.CanEditPdoMapping(Model, SubIndex);
+    public bool CanEditPdoMapping => CanEditAttribute(EntryAttribute.PdoMapping);
+
+    private bool CanEditAttribute(EntryAttribute attribute) => CanEditFlags && ObjectAttributes.CanEdit(Model, SubIndex, attribute);
 
     // The model's answer, not the tree's: the sub-objects are added after the first Reload.
     private bool HasSubObjects => _object is { SubObjects.Count: > 0 };
 
     /// <summary>The access type shows as a chip: it is known and cannot be changed here.</summary>
-    public bool ShowAccessChip => Access.Length > 0 && !CanEditFlags;
+    public bool ShowAccessChip => Access.Length > 0 && !CanEditAccess;
 
     /// <summary>The PDO mapping shows as a chip: it is on and cannot be changed here.</summary>
     public bool ShowPdoChip => PdoMapping && !CanEditPdoMapping;
@@ -465,7 +473,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         get => Access.Length == 0 ? null : Access;
         set
         {
-            if (value is not null && CanEditFlags && !string.Equals(value, Access, StringComparison.Ordinal)
+            if (value is not null && CanEditAccess && !string.Equals(value, Access, StringComparison.Ordinal)
                 && AccessTypeOf(value) is { } type)
             {
                 ApplyAccess(type);
@@ -697,7 +705,8 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     internal string? OtherNotation(string? raw) => ValueNotation.Describe(raw, DataTypeIndex, _context.NodeId())?.Other;
 
     // Whether an attribute can be edited here: the document must be editable; the name always, the
-    // values for an entry that holds a value (no sub-objects), the configured value only in a configuration.
+    // values for an entry that holds a value (no sub-objects) and where a save writes them, the
+    // configured value only in a configuration.
     internal bool CanEdit(ObjectField field)
         => IsEditable
             && field switch
@@ -706,7 +715,10 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
                 ObjectField.Value => _context.IsConfiguration && CanEditFlags,
                 ObjectField.Denotation => _context.IsDcf && ObjectAttributes.CanEditDenotation(Model, SubIndex),
                 ObjectField.UploadFile or ObjectField.DownloadFile => _context.IsDcf && _object is not null && ObjectAttributes.TakesTransferFiles(_object),
-                _ => CanEditFlags,
+                ObjectField.DefaultValue => CanEditAttribute(EntryAttribute.DefaultValue),
+                ObjectField.LowLimit => CanEditAttribute(EntryAttribute.LowLimit),
+                ObjectField.HighLimit => CanEditAttribute(EntryAttribute.HighLimit),
+                _ => false,
             };
 
     // The model is changed through a command, so that the change can be taken back.

@@ -3,9 +3,28 @@ using EdsDcfNet.Models;
 
 namespace EdsDcfStudio.Core.Objects;
 
+/// <summary>An attribute of an object or sub-object that a save does not write for every object type.</summary>
+public enum EntryAttribute
+{
+    /// <summary><c>AccessType</c>.</summary>
+    AccessType,
+
+    /// <summary><c>DefaultValue</c>.</summary>
+    DefaultValue,
+
+    /// <summary><c>LowLimit</c>.</summary>
+    LowLimit,
+
+    /// <summary><c>HighLimit</c>.</summary>
+    HighLimit,
+
+    /// <summary><c>PDOMapping</c>.</summary>
+    PdoMapping,
+}
+
 /// <summary>
-/// The attributes of an object beyond its values: the two bits of <c>ObjFlags</c> (CiA 306), and
-/// where <c>ObjFlags</c>, <c>Denotation</c>, <c>UploadFile</c> and <c>DownloadFile</c> can be changed.
+/// Where the attributes of an object can be changed so that a save writes the change, and the two
+/// bits of <c>ObjFlags</c> (CiA 306).
 /// </summary>
 public static class ObjectAttributes
 {
@@ -37,17 +56,25 @@ public static class ObjectAttributes
     }
 
     /// <summary>
-    /// Whether <c>PDOMapping</c> of an entry can be changed. A save writes the key for the object
-    /// types NULL, DEFTYPE and VAR only: what was changed on a DOMAIN, DEFSTRUCT, ARRAY or RECORD
-    /// would not be in the file.
+    /// Whether an attribute of an entry can be changed, as far as its object type decides: whether a
+    /// save writes the key. It writes everything for NULL, DEFTYPE and VAR; no limits and no
+    /// <c>PDOMapping</c> for DOMAIN; none of the attributes of <see cref="EntryAttribute"/> for
+    /// DEFSTRUCT, ARRAY and RECORD, whether they have sub-objects or not. What was changed there
+    /// would not be in the file. <c>ParameterValue</c> is written for every object type.
     /// </summary>
     /// <param name="owner">The object, or the object the sub-object belongs to.</param>
     /// <param name="subIndex"><see langword="null"/> for the object itself.</param>
-    public static bool CanEditPdoMapping(CanOpenObject owner, byte? subIndex)
+    /// <param name="attribute">The attribute.</param>
+    public static bool CanEdit(CanOpenObject owner, byte? subIndex, EntryAttribute attribute)
     {
         ArgumentNullException.ThrowIfNull(owner);
         byte type = subIndex is { } sub ? owner.SubObjects[sub].ObjectType : owner.ObjectType;
-        return type is not (CanOpenObjectType.Domain or CanOpenObjectType.DefStruct or CanOpenObjectType.Array or CanOpenObjectType.Record);
+        return type switch
+        {
+            CanOpenObjectType.DefStruct or CanOpenObjectType.Array or CanOpenObjectType.Record => false,
+            CanOpenObjectType.Domain => attribute is EntryAttribute.AccessType or EntryAttribute.DefaultValue,
+            _ => true,
+        };
     }
 
     /// <summary>
