@@ -1387,4 +1387,32 @@
     <value>Rapporto non scritto: {0} deve terminare con .html o .md</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="Compare_TakeToLeft" xml:space="preserve">
+    <value>Riporta nel file di sinistra</value>
+    <comment>Tooltip of the button of a row: the left document is changed to say what the right one says.</comment>
+  </data>
+  <data name="Compare_TakeToRight" xml:space="preserve">
+    <value>Riporta nel file di destra</value>
+    <comment>Tooltip of the button of a row: the right document is changed to say what the left one says.</comment>
+  </data>
+  <data name="Edit_TakeOver" xml:space="preserve">
+    <value>Riporta {0} da {1}</value>
+    <comment>Description of one edit in the undo history. {0} = address, {1} = the file it is taken from.</comment>
+  </data>
+  <data name="Status_TakenOver" xml:space="preserve">
+    <value>{0} riportato in {1}, non ancora salvato.</value>
+    <comment>Status line. {0} = address, {1} = the file that was changed.</comment>
+  </data>
+  <data name="Status_TakenBack" xml:space="preserve">
+    <value>{0} in {1} è di nuovo come prima.</value>
+    <comment>Status line after undo. {0} = address, {1} = file name.</comment>
+  </data>
+  <data name="Status_NotTakenOver" xml:space="preserve">
+    <value>{0} non può essere riportato in {1}: il file non conserverebbe la modifica.</value>
+    <comment>Status line. {0} = address, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakeOverTyped" xml:space="preserve">
+    <value>Nessuna modifica riportata: {0} contiene un’immissione non valida. Correggerla prima.</value>
+    <comment>Status line. {0} = file name.</comment>
+  </data>
 </root>

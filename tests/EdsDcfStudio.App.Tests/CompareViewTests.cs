@@ -96,4 +96,33 @@ public sealed class CompareViewTests : IDisposable
         ((CompareSourceViewModel)View(window).FindControl<ComboBox>("LeftBox")!.SelectedItem!).Title.Should().Be("other.eds");
         ((CompareSourceViewModel)View(window).FindControl<ComboBox>("RightBox")!.SelectedItem!).Title.Should().Be("sample-device.eds");
     }
+
+    [AvaloniaFact]
+    public async Task Alt_and_an_arrow_take_the_chosen_row_over_and_the_keyboard_stays_in_the_list()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = await ShowTwoDocumentsAsync();
+        foreach (ushort index in new ushort[] { 0x1017, 0x2000 })
+        {
+            viewModel.ActiveDocument!.GoTo(index, null);
+            viewModel.ActiveDocument.Run(StructureAction.Remove);
+        }
+
+        viewModel.SwitchViewCommand.Execute(ShellView.Compare);
+        await viewModel.Compare.Running;
+        window.FindControl<Button>("UndoButton")!.IsVisible.Should().BeFalse("nothing was taken over");
+        ListBox rows = View(window).FindControl<ListBox>("CompareRows")!;
+        viewModel.Compare.SelectedRow = viewModel.Compare.Rows.Single(r => r.Address == "0x1017");
+        Dispatcher.UIThread.RunJobs();
+        rows.ContainerFromItem(viewModel.Compare.SelectedRow)!.Focus();
+
+        window.KeyPress(Key.Right, RawInputModifiers.Alt, PhysicalKey.ArrowRight, null);
+        await viewModel.Compare.Running;
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.Compare.Rows.Where(r => r.IsObject).Select(r => r.Address).Should().Equal("0x2000");
+        viewModel.Compare.SelectedRow!.Address.Should().Be("0x2000");
+        rows.ContainerFromItem(viewModel.Compare.SelectedRow)!.IsKeyboardFocusWithin.Should().BeTrue();
+        window.FindControl<Button>("UndoButton")!.IsVisible.Should().BeTrue();
+        window.Close();
+    }
 }

@@ -25,6 +25,10 @@ public sealed class CompareSourceViewModel : ObservableObject
                 OnPropertyChanged(nameof(Title));
                 OnPropertyChanged(nameof(Path));
             }
+            else if (e.PropertyName is nameof(DocumentViewModel.ShowModifiedMark))
+            {
+                OnPropertyChanged(nameof(IsModified));
+            }
         };
     }
 
@@ -47,6 +51,9 @@ public sealed class CompareSourceViewModel : ObservableObject
 
     /// <summary>The full path; empty for a document that was never saved.</summary>
     public string Path => Document is { } open ? open.Document.FilePath ?? string.Empty : _filePath;
+
+    /// <summary><see langword="true"/> for an open document with changes that are not in its file.</summary>
+    public bool IsModified => Document?.ShowModifiedMark == true;
 
     /// <summary>The model to compare: that of the editor, or the file as it is on disk now.</summary>
     /// <exception cref="DeviceDocumentException">The file cannot be read.</exception>

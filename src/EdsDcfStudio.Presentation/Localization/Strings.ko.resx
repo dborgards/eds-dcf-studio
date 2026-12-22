@@ -1387,4 +1387,32 @@
     <value>보고서를 작성하지 않았습니다: {0}의 확장자는 .html 또는 .md여야 합니다</value>
     <comment>{0} = file name.</comment>
   </data>
+  <data name="Compare_TakeToLeft" xml:space="preserve">
+    <value>왼쪽 파일에 반영</value>
+    <comment>Tooltip of the button of a row: the left document is changed to say what the right one says.</comment>
+  </data>
+  <data name="Compare_TakeToRight" xml:space="preserve">
+    <value>오른쪽 파일에 반영</value>
+    <comment>Tooltip of the button of a row: the right document is changed to say what the left one says.</comment>
+  </data>
+  <data name="Edit_TakeOver" xml:space="preserve">
+    <value>{1}의 {0} 반영</value>
+    <comment>Description of one edit in the undo history. {0} = address, {1} = the file it is taken from.</comment>
+  </data>
+  <data name="Status_TakenOver" xml:space="preserve">
+    <value>{0}을(를) {1}에 반영했습니다. 아직 저장되지 않았습니다.</value>
+    <comment>Status line. {0} = address, {1} = the file that was changed.</comment>
+  </data>
+  <data name="Status_TakenBack" xml:space="preserve">
+    <value>{1}의 {0}이(가) 이전 상태로 돌아갔습니다.</value>
+    <comment>Status line after undo. {0} = address, {1} = file name.</comment>
+  </data>
+  <data name="Status_NotTakenOver" xml:space="preserve">
+    <value>{0}을(를) {1}에 반영할 수 없습니다: 파일에 변경 내용이 유지되지 않습니다.</value>
+    <comment>Status line. {0} = address, {1} = file name.</comment>
+  </data>
+  <data name="Status_TakeOverTyped" xml:space="preserve">
+    <value>반영하지 않았습니다: {0}에 잘못된 입력이 있습니다. 먼저 수정하세요.</value>
+    <comment>Status line. {0} = file name.</comment>
+  </data>
 </root>
