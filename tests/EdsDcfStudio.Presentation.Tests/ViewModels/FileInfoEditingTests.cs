@@ -126,7 +126,7 @@ public sealed class FileInfoEditingTests : IDisposable
 
         harness.Localizer.SetLanguage("de");
 
-        field.ErrorText.Should().Be("Geben Sie eine ganze Zahl von 0 bis 255 ein.");
+        field.ErrorText.Should().Be("Gib eine ganze Zahl von 0 bis 255 ein.");
         Row(harness, "Dateirevision").Field.Should().BeSameAs(field);
     }
 

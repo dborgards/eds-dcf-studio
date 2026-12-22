@@ -318,6 +318,34 @@ public sealed class SaveXmlDocumentTests : IDisposable
         (await _service.OpenAsync(path, Token)).DeviceInfo.ProductName.Should().Be("Another product");
     }
 
+    // The document stays editable while its first file is written. What is changed meanwhile is
+    // no part of what the format cannot say, whether the file caught it or not.
+    [Fact]
+    public async Task A_change_made_while_a_new_XDD_is_written_does_not_pass_as_something_the_format_cannot_say()
+    {
+        DeviceDocument created = _service.CreateFromTemplate(
+            Core.Templates.DeviceTemplates.Generic, new Core.Templates.NewDeviceOptions("Vendor", "Product", "Code"));
+        string path = Path.Join(_directory, "new.xdd");
+
+        Task<DeviceDocument> saving = _service.SaveAsync(created, path, Token);
+        created.DeviceInfo.OrderCode = "Changed meanwhile";
+        DeviceDocument saved = await saving;
+
+        saved.NotCarried.Should().NotContain(d => d.Contains("OrderCode", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Other_entries_of_a_list_are_another_difference_than_the_ones_before()
+    {
+        var read = new { Items = new[] { "a" } };
+
+        IReadOnlySet<string> before = XmlSaveCheck.Differences(new { Items = new[] { "a", "b" } }, read);
+        IReadOnlySet<string> after = XmlSaveCheck.Differences(new { Items = new[] { "a", "c" } }, read);
+
+        before.Should().ContainSingle();
+        after.Except(before).Should().ContainSingle("the same number of other entries is not what was accepted");
+    }
+
     private static CanOpenObject Object(DeviceDocument document, ushort index) => document.ObjectDictionary.Objects[index];
 
     private static IReadOnlyList<string> Differences(DeviceDocument first, DeviceDocument second)

@@ -172,6 +172,11 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         // ending is the platform's.
         var options = new CanOpenWriteOptions { Encoding = NewEdsEncoding, NewLine = "\r\n" };
 
+        // What this XML format has no place for (a description of an EDS, say), taken from the model as
+        // it is now: the document stays editable while the file is written, and a change made
+        // meanwhile that misses the file must not pass as something the format cannot say.
+        IReadOnlySet<string>? notCarried = format.IsIni() ? null : NotCarriedBy(format, dataSheet, configuration);
+
         bool isWritten = false;
         try
         {
@@ -219,14 +224,31 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             ? DeviceDocument.ForDataSheet(filePath, format, dataSheet!, written?.Text, written?.Encoding)
             : DeviceDocument.ForConfiguration(filePath, format, configuration, written?.Text, written?.Encoding);
 
-        // The model may say things this XML file has no place for (a description of an EDS, say);
-        // they are not changes that a later save has to write.
-        if (!format.IsIni() && written is { Text: var text } && TryRead(format, text) is { } read)
+        // They are not changes that a later save has to write.
+        if (notCarried is not null)
         {
-            saved.NotCarried = XmlSaveCheck.Differences(Model(saved), Model(read));
+            saved.NotCarried = notCarried;
         }
 
         return saved;
+    }
+
+    private static IReadOnlySet<string>? NotCarriedBy(DeviceDescriptionFormat format, ElectronicDataSheet? dataSheet, DeviceConfigurationFile? configuration)
+    {
+        try
+        {
+            string text = format == DeviceDescriptionFormat.Xdc
+                ? CanOpenFile.Xdc.WriteToString(configuration!)
+                : CanOpenFile.Xdd.WriteToString(dataSheet!);
+            return TryRead(format, text) is { } read
+                ? XmlSaveCheck.Differences((object?)(format == DeviceDescriptionFormat.Xdc ? configuration : dataSheet)!, Model(read))
+                : null;
+        }
+        catch (Exception ex) when (ex is WriteException or ModelValidationException)
+        {
+            // The write that follows reports it.
+            return null;
+        }
     }
 
     private async Task<DeviceDocument> SaveOpenedAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken)

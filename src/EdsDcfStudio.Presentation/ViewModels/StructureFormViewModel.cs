@@ -125,6 +125,9 @@ public sealed partial class StructureFormViewModel : ObservableObject
     /// <summary>Whether the form asks for an index or a sub-index.</summary>
     public bool ShowIndex => Kind != StructureFormKind.AddSubObject;
 
+    /// <summary>Whether the form adds a new object, which could be taken from elsewhere instead.</summary>
+    public bool IsForObject => Kind == StructureFormKind.AddObject;
+
     /// <summary>Whether the form asks for a name.</summary>
     public bool ShowName => Kind is StructureFormKind.AddObject or StructureFormKind.AddSubObject;
 

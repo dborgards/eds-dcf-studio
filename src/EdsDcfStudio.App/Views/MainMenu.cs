@@ -81,6 +81,8 @@ internal sealed class MainMenu
                 new NativeMenuItemSeparator(),
                 Entry("Action_AddObject", viewModel.AddObjectCommand),
                 Entry("Action_AddSubObject", viewModel.AddSubObjectCommand),
+                Entry("Action_InsertObjects", viewModel.InsertObjectsCommand),
+                Entry("Action_SaveObjectGroup", viewModel.SaveObjectGroupCommand),
                 Entry("Action_Duplicate", viewModel.DuplicateObjectCommand),
                 Entry("Action_Move", viewModel.MoveEntryCommand),
 

@@ -30,6 +30,10 @@
                   SelectedItem="{Binding SelectedDataType}" IsEnabled="{Binding CanChooseDataType}"
                   AutomationProperties.Name="{l:Tr Detail_DataType}" />
       </StackPanel>
+      <Button Name="InsertObjectsButton" Classes="command quiet" HorizontalAlignment="Left" IsVisible="{Binding IsForObject}"
+              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).InsertObjectsCommand}">
+        <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_InsertObjects}" />
+      </Button>
       <TextBlock Name="FormError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
                  Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
       <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">

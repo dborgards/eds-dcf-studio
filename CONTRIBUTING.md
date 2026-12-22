@@ -149,6 +149,10 @@ and Japanese**, switchable at run time. English is the source language and the f
   view, `ILocalizer` in a view model.
 - A new key needs a value in **all eight** `Strings*.resx` files. `TranslationTests` fails the
   build otherwise, and also when a translation drops a `{0}` placeholder.
+- The plain-language texts of the validation rules live in `RuleTexts*.resx` beside them and follow
+  the same rule: all eight languages, same placeholders (`RuleTextTests`,
+  [ADR 0014](docs/decisions/0014-plain-language-rule-texts.md)).
+- German addresses the user with "du".
 - Give every key a `<comment>` in `Strings.resx` that tells a translator where the text appears
   and what the placeholders stand for.
 - **Protocol terms are not translated**: object and data type names (`VAR`, `UNSIGNED32`), access

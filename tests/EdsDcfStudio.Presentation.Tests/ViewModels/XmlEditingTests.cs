@@ -91,6 +91,7 @@ public sealed class XmlEditingTests : IDisposable
         entry.CanEditAccess.Should().BeFalse();
         entry.ShowAccessChip.Should().BeTrue();
         entry.CanEditPdoMapping.Should().BeTrue();
+        entry.ShowFlagEditors.Should().BeTrue("the PDO mapping is offered without the access type");
     }
 
     [Fact]

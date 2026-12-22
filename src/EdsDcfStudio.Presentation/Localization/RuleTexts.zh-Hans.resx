@@ -1,0 +1,870 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="INI001_Title" xml:space="preserve">
+    <value>文件中有一行无法读取</value>
+  </data>
+  <data name="INI001_Explanation" xml:space="preserve">
+    <value>发现一行既不是 [1000] 这样的节标题，也不是 Key=Value 形式的条目。该行原本要表达的内容缺失，损坏的标题之后的行也可能受到影响。</value>
+  </data>
+  <data name="INI001_Action" xml:space="preserve">
+    <value>在标记的行处打开文件文本，改正或删除该行。可与相邻的行比较，了解应有的格式。</value>
+  </data>
+  <data name="INI002_Title" xml:space="preserve">
+    <value>同一个节被描述了两次</value>
+  </data>
+  <data name="INI002_Explanation" xml:space="preserve">
+    <value>文件中有两个节描述同一内容：节名称相同，或者同一对象或子索引用两种写法书写（带或不带前导零）。不同工具的处理方式不同，且只会使用其中一个。</value>
+  </data>
+  <data name="INI002_Action" xml:space="preserve">
+    <value>确定哪个描述正确，然后在文件文本中合并两者并删除另一个。如果不确定哪些值正确，请在删除任何内容之前查阅设备文档。</value>
+  </data>
+  <data name="INI003_Title" xml:space="preserve">
+    <value>同一节中某个键设置了两次</value>
+  </data>
+  <data name="INI003_Explanation" xml:space="preserve">
+    <value>同一个键在一个节中出现多次。此处后面的值覆盖前面的值，但其他工具可能保留第一个值。</value>
+  </data>
+  <data name="INI003_Action" xml:space="preserve">
+    <value>删除不需要的条目。如果无法判断哪个值正确，请在删除前查阅设备文档。</value>
+  </data>
+  <data name="INI004_Title" xml:space="preserve">
+    <value>有条目不属于任何节</value>
+  </data>
+  <data name="INI004_Explanation" xml:space="preserve">
+    <value>在第一个节标题之前或损坏的标题之后有一行 Key=Value。这样的行不属于任何节，不会被使用。</value>
+  </data>
+  <data name="INI004_Action" xml:space="preserve">
+    <value>将该行移到它所属的节中，或将其删除。如果它之前有损坏的节标题，请先改正该标题。</value>
+  </data>
+  <data name="OBJ001_Title" xml:space="preserve">
+    <value>对象类型无效</value>
+  </data>
+  <data name="OBJ001_Explanation" xml:space="preserve">
+    <value>该对象的 ObjectType 不是数字，或者不是 CiA 306 定义的代码（例如 VAR 为 0x7、ARRAY 为 0x8、RECORD 为 0x9）。无法判断对象的结构，因此可能跳过对它的部分检查。</value>
+  </data>
+  <data name="OBJ001_Action" xml:space="preserve">
+    <value>将 ObjectType 设置为设备实际实现的类型。如果不确定是哪一种，请在更改前查阅设备文档。</value>
+  </data>
+  <data name="OBJ002_Title" xml:space="preserve">
+    <value>数据类型不是数字</value>
+  </data>
+  <data name="OBJ002_Explanation" xml:space="preserve">
+    <value>DataType 必须是数字，例如 UNSIGNED32 为 0x0007。该条目不是数字，因此无法检查对象的值。</value>
+  </data>
+  <data name="OBJ002_Action" xml:space="preserve">
+    <value>以数字形式输入数据类型。设备文档或对象说明会指明使用哪种类型。</value>
+  </data>
+  <data name="OBJ003_Title" xml:space="preserve">
+    <value>数据类型未知</value>
+  </data>
+  <data name="OBJ003_Explanation" xml:space="preserve">
+    <value>DataType 编号不是 CANopen 标准类型，文件中也没有 DEFTYPE 或 DEFSTRUCT 对象定义它。无法检查该对象的值。</value>
+  </data>
+  <data name="OBJ003_Action" xml:space="preserve">
+    <value>将编号与 CiA 301 的数据类型进行比较。如果是制造商特定类型，请确保定义它的对象包含在文件中。</value>
+  </data>
+  <data name="OBJ004_Title" xml:space="preserve">
+    <value>缺少数据类型</value>
+  </data>
+  <data name="OBJ004_Explanation" xml:space="preserve">
+    <value>该对象或子索引没有 DataType 条目。缺少它就无法检查其值，其他工具可能拒绝它。</value>
+  </data>
+  <data name="OBJ004_Action" xml:space="preserve">
+    <value>按设备使用的类型添加 DataType，例如 UNSIGNED8 为 0x0005。类型请从设备文档中获取。</value>
+  </data>
+  <data name="OBJ005_Title" xml:space="preserve">
+    <value>访问类型缺失或未知</value>
+  </data>
+  <data name="OBJ005_Explanation" xml:space="preserve">
+    <value>AccessType 必须是 ro、wo、rw、rwr、rww 或 const 之一。此处缺失或为其他值，因此不清楚谁可以读取或写入该对象。</value>
+  </data>
+  <data name="OBJ005_Action" xml:space="preserve">
+    <value>设置设备实际支持的访问类型。如果不确定，请先查阅设备文档，因为访问类型决定工具可以向设备写入什么。</value>
+  </data>
+  <data name="OBJ006_Title" xml:space="preserve">
+    <value>子索引数量与文件不一致</value>
+  </data>
+  <data name="OBJ006_Explanation" xml:space="preserve">
+    <value>声明的子索引数量（SubNumber 或 CompactSubObj）与文件中的子索引节不一致，或者该对象类型根本不允许子索引。无法可靠地读取该对象。</value>
+  </data>
+  <data name="OBJ006_Action" xml:space="preserve">
+    <value>使数量与子索引节一致。先根据设备文档确认实际存在哪些子索引，然后改正数量，或相应地添加或删除节。</value>
+  </data>
+  <data name="OBJ007_Title" xml:space="preserve">
+    <value>子索引 0 与其他子索引不一致</value>
+  </data>
+  <data name="OBJ007_Explanation" xml:space="preserve">
+    <value>ARRAY 或 RECORD 的子索引 0 说明后面有多少个子索引。它缺失，或其值与实际描述的最大子索引不同。</value>
+  </data>
+  <data name="OBJ007_Action" xml:space="preserve">
+    <value>确认设备实际实现哪些子索引，然后将子索引 0 设为最大值，或补充缺少的描述。不要仅为了让发现项消失而更改该值。</value>
+  </data>
+  <data name="OBJ008_Title" xml:space="preserve">
+    <value>子索引没有对应的对象</value>
+  </data>
+  <data name="OBJ008_Explanation" xml:space="preserve">
+    <value>文件中有某个子索引的节，但没有它所属对象的节。无法将该子索引放入对象字典。</value>
+  </data>
+  <data name="OBJ008_Action" xml:space="preserve">
+    <value>添加父对象的节；如果该子索引节是残留内容，则删除它。</value>
+  </data>
+  <data name="OBJ009_Title" xml:space="preserve">
+    <value>数量或映射标志的值无效</value>
+  </data>
+  <data name="OBJ009_Explanation" xml:space="preserve">
+    <value>SubNumber 和 CompactSubObj 必须是 0 到 255 的整数，PDOMapping 必须是 0 或 1。标记的条目不符合要求。</value>
+  </data>
+  <data name="OBJ009_Action" xml:space="preserve">
+    <value>改正该条目。仅当对象可以映射到 PDO 时才使用 PDOMapping=1，设备文档中会说明。</value>
+  </data>
+  <data name="OBJ010_Title" xml:space="preserve">
+    <value>对象名称缺失或过长</value>
+  </data>
+  <data name="OBJ010_Explanation" xml:space="preserve">
+    <value>每个对象都需要一个最多 241 个字符的 ParameterName。此名称缺失、为空或超长。</value>
+  </data>
+  <data name="OBJ010_Action" xml:space="preserve">
+    <value>输入简短、易懂的名称，或缩短现有名称。名称是供人和工具使用的标签。</value>
+  </data>
+  <data name="OBJ011_Title" xml:space="preserve">
+    <value>节名称使用了不会被读取的前导零</value>
+  </data>
+  <data name="OBJ011_Explanation" xml:space="preserve">
+    <value>某个对象、子索引或相关节（例如 Value 或 Name）的名称带有前导零。读取器只查找最短写法，因此找不到该节，其内容不会被使用。</value>
+  </data>
+  <data name="OBJ011_Action" xml:space="preserve">
+    <value>将节改名为详细信息中显示的最短写法，例如用 [1018sub1] 代替 [1018sub01]。如果短名称已存在，请先合并两个节。</value>
+  </data>
+  <data name="VAL001_Title" xml:space="preserve">
+    <value>值与其数据类型不匹配</value>
+  </data>
+  <data name="VAL001_Explanation" xml:space="preserve">
+    <value>该条目的值无法按声明的数据类型读取，或者对该类型而言过大或过小。</value>
+  </data>
+  <data name="VAL001_Action" xml:space="preserve">
+    <value>改正值或 DataType 中错误的那一个。如果该值来自设备，请从设备文档中获取正确的值，不要猜测。</value>
+  </data>
+  <data name="VAL002_Title" xml:space="preserve">
+    <value>下限高于上限</value>
+  </data>
+  <data name="VAL002_Explanation" xml:space="preserve">
+    <value>LowLimit 大于 HighLimit，因此允许范围为空。如果上下限包含 $NODEID 公式，这可能只适用于部分节点 ID。</value>
+  </data>
+  <data name="VAL002_Action" xml:space="preserve">
+    <value>在设备文档中确认两个限值中哪一个错误，并改正它。</value>
+  </data>
+  <data name="VAL003_Title" xml:space="preserve">
+    <value>默认值超出允许范围</value>
+  </data>
+  <data name="VAL003_Explanation" xml:space="preserve">
+    <value>DefaultValue 低于 LowLimit 或高于 HighLimit，因此文件自相矛盾。</value>
+  </data>
+  <data name="VAL003_Action" xml:space="preserve">
+    <value>根据设备文档判断是默认值错误还是限值错误，只改正错误的那一项。</value>
+  </data>
+  <data name="VAL004_Title" xml:space="preserve">
+    <value>配置值超出允许范围</value>
+  </data>
+  <data name="VAL004_Explanation" xml:space="preserve">
+    <value>ParameterValue（此 DCF 中配置的值）低于 LowLimit 或高于 HighLimit。下载时设备可能拒绝它。</value>
+  </data>
+  <data name="VAL004_Action" xml:space="preserve">
+    <value>设置一个在限值范围内的值；如果限值错误，则改正限值。允许范围请从设备文档中获取。</value>
+  </data>
+  <data name="VAL005_Title" xml:space="preserve">
+    <value>带前导零的值按八进制读取</value>
+  </data>
+  <data name="VAL005_Explanation" xml:space="preserve">
+    <value>以 0 开头的整数（如 010）在 CiA 306 中是八进制字面量（010 表示 8，而不是 10）。</value>
+  </data>
+  <data name="VAL005_Action" xml:space="preserve">
+    <value>如果本意是十进制数，请删除前导零，或以 0x 开头的十六进制书写。如果确实是八进制，则无需更改。</value>
+  </data>
+  <data name="VAL006_Title" xml:space="preserve">
+    <value>非数值对象上设置了限值</value>
+  </data>
+  <data name="VAL006_Explanation" xml:space="preserve">
+    <value>数据类型不是数字（例如字符串）的对象设置了 LowLimit 或 HighLimit。限值在此没有意义，也不会检查。</value>
+  </data>
+  <data name="VAL006_Action" xml:space="preserve">
+    <value>删除限值，或检查 DataType 是否错误。</value>
+  </data>
+  <data name="VAL007_Title" xml:space="preserve">
+    <value>REAL 值以十六进制书写</value>
+  </data>
+  <data name="VAL007_Explanation" xml:space="preserve">
+    <value>REAL32 和 REAL64 类型的值应为十进制数，例如 1.5。不同工具对十六进制字面量的理解不同。</value>
+  </data>
+  <data name="VAL007_Action" xml:space="preserve">
+    <value>将值写成十进制数。如果十六进制表示的是原始位模式，请先将其换算为所代表的十进制数。</value>
+  </data>
+  <data name="VAL008_Title" xml:space="preserve">
+    <value>配置值属于未描述的子索引</value>
+  </data>
+  <data name="VAL008_Explanation" xml:space="preserve">
+    <value>DCF 中有一个 ParameterValue 属于没有自身节的子索引，因此读取器会丢弃该值。读取文件时该值会丢失。</value>
+  </data>
+  <data name="VAL008_Action" xml:space="preserve">
+    <value>添加该值所属子索引的节；如果该子索引不存在，则删除该值。如果它应当存在，请在设备文档中查阅其说明。</value>
+  </data>
+  <data name="FRM001_Title" xml:space="preserve">
+    <value>$NODEID 公式无效</value>
+  </data>
+  <data name="FRM001_Explanation" xml:space="preserve">
+    <value>该值使用了 $NODEID，但不是 $NODEID+数字 的形式，或者某个操作数不是数字。无法计算结果。</value>
+  </data>
+  <data name="FRM001_Action" xml:space="preserve">
+    <value>将公式改写为 $NODEID+0x200 的形式，或使用十进制数。偏移量请从设备文档中获取，例如根据 PDO 的 COB-ID。</value>
+  </data>
+  <data name="FRM002_Title" xml:space="preserve">
+    <value>$NODEID 不在公式开头</value>
+  </data>
+  <data name="FRM002_Explanation" xml:space="preserve">
+    <value>在 CiA 306 中，公式以 $NODEID 开头，后接加法。如果 $NODEID 位于别处，该条目既不是公式也不是有效数字。</value>
+  </data>
+  <data name="FRM002_Action" xml:space="preserve">
+    <value>先写 $NODEID，再写数字，例如 $NODEID+0x200。</value>
+  </data>
+  <data name="FRM003_Title" xml:space="preserve">
+    <value>非整数对象使用了 $NODEID 公式</value>
+  </data>
+  <data name="FRM003_Explanation" xml:space="preserve">
+    <value>带 $NODEID 的公式只允许用于整数数据类型。该对象是其他类型，例如字符串或 REAL。</value>
+  </data>
+  <data name="FRM003_Action" xml:space="preserve">
+    <value>用固定值代替公式；如果 DataType 错误，则改正它。</value>
+  </data>
+  <data name="FRM004_Title" xml:space="preserve">
+    <value>公式结果超出数据类型范围</value>
+  </data>
+  <data name="FRM004_Explanation" xml:space="preserve">
+    <value>至少对一个节点 ID，公式得出的数字超出该数据类型能容纳的范围。</value>
+  </data>
+  <data name="FRM004_Action" xml:space="preserve">
+    <value>减小加到 $NODEID 上的数字，或检查 DataType 是否过小。预期值请查阅设备文档。</value>
+  </data>
+  <data name="FRM005_Title" xml:space="preserve">
+    <value>公式使用了减法</value>
+  </data>
+  <data name="FRM005_Explanation" xml:space="preserve">
+    <value>CiA 306 只定义了 $NODEID 加数字。带减号的公式可以读取，但其他工具可能拒绝。</value>
+  </data>
+  <data name="FRM005_Action" xml:space="preserve">
+    <value>如果该文件也用于其他工具，请将公式换成只做加法的公式，或换成固定值。</value>
+  </data>
+  <data name="STD001_Title" xml:space="preserve">
+    <value>标准对象的数据类型异常</value>
+  </data>
+  <data name="STD001_Explanation" xml:space="preserve">
+    <value>CiA 301 规定了这个常见条目的数据类型（例如 1000h 为 UNSIGNED32），但文件声明了另一种类型。其他工具可能拒绝这样的文件。</value>
+  </data>
+  <data name="STD001_Action" xml:space="preserve">
+    <value>将 DataType 设置为详细信息中指明的类型。如果设备是有意不同，请在保留之前查阅其固件文档。</value>
+  </data>
+  <data name="PRF001_Title" xml:space="preserve">
+    <value>缺少设备配置文件要求的对象</value>
+  </data>
+  <data name="PRF001_Explanation" xml:space="preserve">
+    <value>1000h 中的设备类型声明了某个 CiA 设备配置文件及功能（例如 CiA 401 中的数字量输入）。文件中缺少它们所需的对象或子索引。</value>
+  </data>
+  <data name="PRF001_Action" xml:space="preserve">
+    <value>将 1000h 中的设备类型与实际设备核对。如果正确，请添加详细信息中指明的对象。如果设备没有该功能，需要改正的是设备类型。更改任何一项之前，请先查阅固件文档。</value>
+  </data>
+  <data name="PRF002_Title" xml:space="preserve">
+    <value>配置文件对象与配置文件规则不符</value>
+  </data>
+  <data name="PRF002_Explanation" xml:space="preserve">
+    <value>所声明的设备配置文件定义的某个对象，其属性与配置文件不同，例如 AccessType、PDOMapping、DefaultValue 或其所在对象列表，或者其索引在该配置文件中为保留项。</value>
+  </data>
+  <data name="PRF002_Action" xml:space="preserve">
+    <value>将该对象与配置文件文档及设备固件文档进行比较。制造商有时会有意偏离，因此只更改实际设备行为不同的部分。该文件仍可使用。</value>
+  </data>
+  <data name="PRF003_Title" xml:space="preserve">
+    <value>设备配置文件的声明相互矛盾</value>
+  </data>
+  <data name="PRF003_Explanation" xml:space="preserve">
+    <value>所声明的设备配置文件中相互关联的值不一致，例如 1000h 中的功能位与现有对象、保留值、所选模式或通道数量不同。</value>
+  </data>
+  <data name="PRF003_Action" xml:space="preserve">
+    <value>根据固件文档确认哪一方与实际设备一致，只改正那一方。不要仅为消除发现项而更改设备类型。该文件仍可编辑。</value>
+  </data>
+  <data name="PRF004_Title" xml:space="preserve">
+    <value>设备配置文件只能部分检查</value>
+  </data>
+  <data name="PRF004_Explanation" xml:space="preserve">
+    <value>无法完整应用设备配置文件规则。可能是 1000h 中的设备类型未说明适用哪个配置文件或功能，也可能是该配置文件或功能尚无规则，或者标准中某个细节尚未确定。这是检查的局限，不一定是文件的错误。</value>
+  </data>
+  <data name="PRF004_Action" xml:space="preserve">
+    <value>除非 1000h 中的设备类型错误，否则无需更改。如果不确定，请在更改前对照固件文档核实。文件仍可编辑，其他检查不受影响。</value>
+  </data>
+  <data name="LST001_Title" xml:space="preserve">
+    <value>对象列表的数量缺失或错误</value>
+  </data>
+  <data name="LST001_Explanation" xml:space="preserve">
+    <value>每个对象列表（[MandatoryObjects]、[OptionalObjects]、[ManufacturerObjects]）都以条目数 SupportedObjects 开头。它缺失、不是数字，或与实际条目不符。</value>
+  </data>
+  <data name="LST001_Action" xml:space="preserve">
+    <value>将 SupportedObjects 设置为列表中的条目数。如果数量正确但条目缺失，请从设备文档或文件的早期版本中恢复。</value>
+  </data>
+  <data name="LST002_Title" xml:space="preserve">
+    <value>列表中的对象没有描述</value>
+  </data>
+  <data name="LST002_Explanation" xml:space="preserve">
+    <value>对象列表中列出了一个在文件中没有节的对象。无法显示或检查它。</value>
+  </data>
+  <data name="LST002_Action" xml:space="preserve">
+    <value>添加该对象的节；如果设备未实现它，则从列表中删除。</value>
+  </data>
+  <data name="LST003_Title" xml:space="preserve">
+    <value>有对象不在任何对象列表中</value>
+  </data>
+  <data name="LST003_Explanation" xml:space="preserve">
+    <value>该对象在文件中有描述，但未列入任何对象列表，因此按列表工作的工具会忽略它。</value>
+  </data>
+  <data name="LST003_Action" xml:space="preserve">
+    <value>将对象添加到它所属的列表并相应增加 SupportedObjects；如果该节是残留内容，则删除它。</value>
+  </data>
+  <data name="LST004_Title" xml:space="preserve">
+    <value>对象被列出多次</value>
+  </data>
+  <data name="LST004_Explanation" xml:space="preserve">
+    <value>同一对象在对象列表中出现了两次。只使用其中一个条目。</value>
+  </data>
+  <data name="LST004_Action" xml:space="preserve">
+    <value>删除重复的条目，并更新该列表的 SupportedObjects。</value>
+  </data>
+  <data name="LST005_Title" xml:space="preserve">
+    <value>必需对象缺失或列在错误的位置</value>
+  </data>
+  <data name="LST005_Explanation" xml:space="preserve">
+    <value>CiA 301 要求每个设备都有对象 1000h、1001h 和 1018h，并列在 [MandatoryObjects] 中。其中一个缺失，或列在其他列表中。</value>
+  </data>
+  <data name="LST005_Action" xml:space="preserve">
+    <value>添加缺少的对象及其节，或将条目移到 [MandatoryObjects] 中并更新两处数量。详细信息中指明了该对象。</value>
+  </data>
+  <data name="LST006_Title" xml:space="preserve">
+    <value>对象列表条目无效</value>
+  </data>
+  <data name="LST006_Explanation" xml:space="preserve">
+    <value>对象列表的条目从 1 编号到 SupportedObjects，每个值必须是对象索引，例如 0x1000。该条目的编号超出此范围，或值不是索引。</value>
+  </data>
+  <data name="LST006_Action" xml:space="preserve">
+    <value>改正该条目，使键在范围内且值为索引，或删除该条目。如果更改了条目数，请更新 SupportedObjects。</value>
+  </data>
+  <data name="LST007_Title" xml:space="preserve">
+    <value>对象位于不常见的对象列表中</value>
+  </data>
+  <data name="LST007_Explanation" xml:space="preserve">
+    <value>按照 CiA 306，2000h 至 5FFFh 的对象应列在 [ManufacturerObjects] 中，其他对象应列在 [MandatoryObjects] 或 [OptionalObjects] 中。该对象在另一个列表中。文件仍可正常处理。</value>
+  </data>
+  <data name="LST007_Action" xml:space="preserve">
+    <value>如果该文件也用于其他工具，请将条目移到详细信息中指明的列表，并更新两处数量。</value>
+  </data>
+  <data name="PDO001_Title" xml:space="preserve">
+    <value>PDO 映射指向不存在的内容</value>
+  </data>
+  <data name="PDO001_Explanation" xml:space="preserve">
+    <value>某个 PDO 映射条目引用了文件中不存在的对象或子索引，或者引用了无效的占位（dummy）条目。</value>
+  </data>
+  <data name="PDO001_Action" xml:space="preserve">
+    <value>对照设备文档检查该映射条目（索引、子索引和位长度）。然后添加缺少的对象或改正条目。</value>
+  </data>
+  <data name="PDO002_Title" xml:space="preserve">
+    <value>映射的对象不能用于此 PDO</value>
+  </data>
+  <data name="PDO002_Explanation" xml:space="preserve">
+    <value>某个 PDO 映射了未标记为可映射到 PDO 的对象，或访问类型与方向不符的对象（例如 RPDO 中的只读对象），或 TPDO 中的虚拟条目。</value>
+  </data>
+  <data name="PDO002_Action" xml:space="preserve">
+    <value>映射其他对象；如果设备确实允许该映射，则改正被映射对象的 PDOMapping 或 AccessType。更改任何一项之前，请先查阅设备文档。</value>
+  </data>
+  <data name="PDO003_Title" xml:space="preserve">
+    <value>映射长度与对象不匹配</value>
+  </data>
+  <data name="PDO003_Explanation" xml:space="preserve">
+    <value>PDO 映射条目中的位长度与被映射对象数据类型的大小不同。</value>
+  </data>
+  <data name="PDO003_Action" xml:space="preserve">
+    <value>使用被映射对象数据类型的位长度，或映射正确的子索引。如果长度是有意设置的，请先查阅设备文档。</value>
+  </data>
+  <data name="PDO004_Title" xml:space="preserve">
+    <value>PDO 映射超过 64 位</value>
+  </data>
+  <data name="PDO004_Explanation" xml:space="preserve">
+    <value>映射对象的总长度超过 64 位，超出了一个 CAN 帧所能承载的数据量。</value>
+  </data>
+  <data name="PDO004_Action" xml:space="preserve">
+    <value>删除部分条目，或将它们分配到更多 PDO。设备支持的映射请查阅设备文档。</value>
+  </data>
+  <data name="PDO005_Title" xml:space="preserve">
+    <value>PDO 多次映射同一个对象</value>
+  </data>
+  <data name="PDO005_Explanation" xml:space="preserve">
+    <value>一个 PDO 中有两个或更多条目指向同一个对象和子索引，因此每一帧都会多次传输该值。CiA 301 并不禁止这样做，但这通常是个错误。</value>
+  </data>
+  <data name="PDO005_Action" xml:space="preserve">
+    <value>请删除多余的条目，或映射原本应放在那里的对象。如果是有意重复，可以保持不变。</value>
+  </data>
+  <data name="MND001_Title" xml:space="preserve">
+    <value>缺少必需的节</value>
+  </data>
+  <data name="MND001_Explanation" xml:space="preserve">
+    <value>文件缺少 CiA 306 要求的节，例如 [FileInfo]、[DeviceInfo]、[MandatoryObjects]，或 DCF 中的 [DeviceComissioning]（按 CiA 306 的拼写）。文件的部分内容无法读取或检查。</value>
+  </data>
+  <data name="MND001_Action" xml:space="preserve">
+    <value>添加该节及其条目，详细信息中指明了节名。可从同一设备的文件或模板中复制。</value>
+  </data>
+  <data name="MND002_Title" xml:space="preserve">
+    <value>必需的条目缺失或为空</value>
+  </data>
+  <data name="MND002_Explanation" xml:space="preserve">
+    <value>[FileInfo]、[DeviceInfo] 或 [DeviceComissioning] 等节缺少 CiA 306 要求的条目，或条目为空。文件仍可使用，但其他工具可能报告问题。</value>
+  </data>
+  <data name="MND002_Action" xml:space="preserve">
+    <value>填写详细信息中指明的条目。对于 EDSVersion，4.0 是当前的 CiA 306 版本。制造商等名称和编号请从设备文档中获取。</value>
+  </data>
+  <data name="MND003_Title" xml:space="preserve">
+    <value>条目格式错误</value>
+  </data>
+  <data name="MND003_Explanation" xml:space="preserve">
+    <value>[FileInfo]、[DeviceInfo] 或 [DeviceComissioning] 中某个条目的值不符合要求的格式，例如日期、数字、0 或 1 标志或文本长度，或者节名称的拼写与 CiA 306 不同。</value>
+  </data>
+  <data name="MND003_Action" xml:space="preserve">
+    <value>按详细信息中显示的格式改正该值。日期写为 mm-dd-yyyy，时间写为 hh:mmAM 或 hh:mmPM。如果该值是比特率或标识设备的编号，请从设备文档中获取。</value>
+  </data>
+  <data name="MND004_Title" xml:space="preserve">
+    <value>未设置任何支持的比特率</value>
+  </data>
+  <data name="MND004_Explanation" xml:space="preserve">
+    <value>[DeviceInfo] 中所有 BaudRate_ 条目均为 0，即文件表明设备不支持任何比特率。</value>
+  </data>
+  <data name="MND004_Action" xml:space="preserve">
+    <value>将设备支持的比特率对应的 BaudRate_ 条目设为 1。请从设备文档中获取。</value>
+  </data>
+  <data name="MND005_Title" xml:space="preserve">
+    <value>设备信息与对象字典矛盾</value>
+  </data>
+  <data name="MND005_Explanation" xml:space="preserve">
+    <value>[DeviceInfo] 中的某个数字（制造商、产品或修订号，或 PDO 数量）与对象字典的描述不一致，例如 1018h 中的标识。</value>
+  </data>
+  <data name="MND005_Action" xml:space="preserve">
+    <value>根据设备标签或文档确认哪一方正确，并改正另一方。标识编号必须与实际设备一致。</value>
+  </data>
+  <data name="DCF001_Title" xml:space="preserve">
+    <value>DCF 没有节点 ID</value>
+  </data>
+  <data name="DCF001_Explanation" xml:space="preserve">
+    <value>调试配置节中没有 NodeID，因此对 1 到 127 的每个节点 ID 检查了含 $NODEID 的公式。</value>
+  </data>
+  <data name="DCF001_Action" xml:space="preserve">
+    <value>输入该设备在网络中的节点 ID。没有它也可以编辑文件，但 DCF 本应描述一个已配置的节点。</value>
+  </data>
+  <data name="DCF002_Title" xml:space="preserve">
+    <value>节点 ID 超出 1 到 127</value>
+  </data>
+  <data name="DCF002_Explanation" xml:space="preserve">
+    <value>NodeID 必须是 1 到 127 的整数。该条目不是数字，或者为 0 或过大。</value>
+  </data>
+  <data name="DCF002_Action" xml:space="preserve">
+    <value>输入网络中为该设备规划的节点 ID。同一总线上的每个设备都需要自己的 ID。</value>
+  </data>
+  <data name="DCF003_Title" xml:space="preserve">
+    <value>调试配置节存在两种拼写</value>
+  </data>
+  <data name="DCF003_Explanation" xml:space="preserve">
+    <value>文件同时包含 [DeviceComissioning]（CiA 306 的拼写）和 [DeviceCommissioning]。读取第一个，忽略第二个。</value>
+  </data>
+  <data name="DCF003_Action" xml:space="preserve">
+    <value>比较两个节，将仍需要的条目移到 [DeviceComissioning] 中，然后删除另一个节。</value>
+  </data>
+  <data name="LIB001_Title" xml:space="preserve">
+    <value>读取器报告了一条说明</value>
+  </data>
+  <data name="LIB001_Explanation" xml:space="preserve">
+    <value>加载文件时，读取器报告了它容忍的某项内容，但没有给出规则代码。详细信息中显示其文本。</value>
+  </data>
+  <data name="LIB001_Action" xml:space="preserve">
+    <value>阅读详细信息中的消息。文件仍可使用和编辑。</value>
+  </data>
+  <data name="LIB002_Title" xml:space="preserve">
+    <value>文件未能完整加载</value>
+  </data>
+  <data name="LIB002_Explanation" xml:space="preserve">
+    <value>读取器在加载文件时因错误而停止，因此需要已加载文件的检查没有运行。对文件文本的检查仍可能显示发现项。</value>
+  </data>
+  <data name="LIB002_Action" xml:space="preserve">
+    <value>先解决文件文本中报告的问题，例如损坏的行或节，然后重新打开文件。详细信息中包含读取器的消息。</value>
+  </data>
+  <data name="LIB003_Title" xml:space="preserve">
+    <value>对已加载文件的检查发现了问题</value>
+  </data>
+  <data name="LIB003_Explanation" xml:space="preserve">
+    <value>对已加载设备描述的检查发现了一个没有规则代码的问题。详细信息中指明了位置并描述了问题。</value>
+  </data>
+  <data name="LIB003_Action" xml:space="preserve">
+    <value>阅读详细信息中的消息，其中指明了位置。更改值之前，请对照设备文档核实。</value>
+  </data>
+  <data name="INI_DUPLICATE_KEY_Title" xml:space="preserve">
+    <value>某个键设置了两次，使用最后一个值</value>
+  </data>
+  <data name="INI_DUPLICATE_KEY_Explanation" xml:space="preserve">
+    <value>同一个键在一个节中出现多次。读取器保留最后一个值，丢弃之前的值。</value>
+  </data>
+  <data name="INI_DUPLICATE_KEY_Action" xml:space="preserve">
+    <value>删除不需要的条目。如果无法判断哪个值适合该设备，请先查阅设备文档。</value>
+  </data>
+  <data name="INI_MALFORMED_SECTION_HEADER_Title" xml:space="preserve">
+    <value>节标题损坏，已跳过</value>
+  </data>
+  <data name="INI_MALFORMED_SECTION_HEADER_Explanation" xml:space="preserve">
+    <value>某行看起来像节标题，但格式错误，例如缺少方括号。读取器忽略该标题及其后的条目。</value>
+  </data>
+  <data name="INI_MALFORMED_SECTION_HEADER_Action" xml:space="preserve">
+    <value>在文件文本中改正标题，使该节能重新被读取。</value>
+  </data>
+  <data name="INI_MISSING_EQUALS_Title" xml:space="preserve">
+    <value>跳过没有 Key=Value 的行</value>
+  </data>
+  <data name="INI_MISSING_EQUALS_Explanation" xml:space="preserve">
+    <value>节中的某一行没有等号或键为空。读取器忽略该行。</value>
+  </data>
+  <data name="INI_MISSING_EQUALS_Action" xml:space="preserve">
+    <value>改正或删除该行。注释必须以分号开头。</value>
+  </data>
+  <data name="INI_DUPLICATE_SECTION_Title" xml:space="preserve">
+    <value>某个节出现两次，已合并</value>
+  </data>
+  <data name="INI_DUPLICATE_SECTION_Explanation" xml:space="preserve">
+    <value>同一个节定义了两次。读取器将第二个合并到第一个中；两者设置同一键时，以后面的值为准。</value>
+  </data>
+  <data name="INI_DUPLICATE_SECTION_Action" xml:space="preserve">
+    <value>自行合并两个节并删除第二个，以便明确哪些值生效。</value>
+  </data>
+  <data name="INI_DECODED_AS_ISO_8859_1_Title" xml:space="preserve">
+    <value>文件不是 UTF-8，已按 Latin-1 读取</value>
+  </data>
+  <data name="INI_DECODED_AS_ISO_8859_1_Explanation" xml:space="preserve">
+    <value>文件文本不是有效的 UTF-8，因此读取器按 ISO-8859-1 解码。只有当文件确实以该编码写入时，变音符号等特殊字符才正确。</value>
+  </data>
+  <data name="INI_DECODED_AS_ISO_8859_1_Action" xml:space="preserve">
+    <value>如果名称显示错误字符，请在其他编辑器中将文件重新保存为 UTF-8。如果显示正确，则无需处理。</value>
+  </data>
+  <data name="INVALID_ENCODED_BYTES_Title" xml:space="preserve">
+    <value>文件中的部分文本无法解码</value>
+  </data>
+  <data name="INVALID_ENCODED_BYTES_Explanation" xml:space="preserve">
+    <value>文件中的某些字节在读取所用编码中不是有效文本。字符可能显示错误，或文件可能无法加载。</value>
+  </data>
+  <data name="INVALID_ENCODED_BYTES_Action" xml:space="preserve">
+    <value>在编辑器中使用文件声明的编码（通常为 UTF-8）保存文件，然后重新打开。</value>
+  </data>
+  <data name="INI_INVALID_DUMMY_USAGE_KEY_Title" xml:space="preserve">
+    <value>DummyUsage 条目名称不可用</value>
+  </data>
+  <data name="INI_INVALID_DUMMY_USAGE_KEY_Explanation" xml:space="preserve">
+    <value>[DummyUsage] 中某个键不是 Dummy 后接十六进制索引的形式（例如 Dummy0005）。读取器忽略它。</value>
+  </data>
+  <data name="INI_INVALID_DUMMY_USAGE_KEY_Action" xml:space="preserve">
+    <value>改正键名或删除该条目。这些条目只说明哪些占位数据类型可用于 PDO 映射。</value>
+  </data>
+  <data name="INI_UNLISTED_OBJECT_SECTION_Title" xml:space="preserve">
+    <value>已描述但未列出的对象不会加载</value>
+  </data>
+  <data name="INI_UNLISTED_OBJECT_SECTION_Explanation" xml:space="preserve">
+    <value>文件中有某个对象的节，但该对象未列入任何对象列表。读取器将该节作为附加文本保留，但不会作为对象加载。</value>
+  </data>
+  <data name="INI_UNLISTED_OBJECT_SECTION_Action" xml:space="preserve">
+    <value>将对象添加到它所属的列表并增加 SupportedObjects；如果该节是残留内容，则删除它。</value>
+  </data>
+  <data name="INI_UNLISTED_MODULE_SECTION_Title" xml:space="preserve">
+    <value>模块的节未加载</value>
+  </data>
+  <data name="INI_UNLISTED_MODULE_SECTION_Explanation" xml:space="preserve">
+    <value>文件包含某个模块的节，但该模块不是 [SupportedModules] 中可读取的条目。读取器保留文本，但不加载该模块。</value>
+  </data>
+  <data name="INI_UNLISTED_MODULE_SECTION_Action" xml:space="preserve">
+    <value>检查 [SupportedModules] 及其数量。在其中添加该模块；如果其节是残留内容，则删除。</value>
+  </data>
+  <data name="INI_ORPHAN_COMPANION_SECTION_Title" xml:space="preserve">
+    <value>附加对象节无法关联，未加载</value>
+  </data>
+  <data name="INI_ORPHAN_COMPANION_SECTION_Explanation" xml:space="preserve">
+    <value>文件中有属于某对象的节（例如其 Value 或 Name 节），但该对象没有自身的节或没有子对象。读取器不加载它。</value>
+  </data>
+  <data name="INI_ORPHAN_COMPANION_SECTION_Action" xml:space="preserve">
+    <value>添加缺少的对象节；如果附加节是残留内容，则删除。</value>
+  </data>
+  <data name="INI_ORPHAN_SUB_OBJECT_SECTION_Title" xml:space="preserve">
+    <value>子索引节未加载</value>
+  </data>
+  <data name="INI_ORPHAN_SUB_OBJECT_SECTION_Explanation" xml:space="preserve">
+    <value>文件中有子索引节，但对象未声明 SubNumber 或 CompactSubObj，或者节名称不是读取器预期的形式。它们不会作为子对象加载。</value>
+  </data>
+  <data name="INI_ORPHAN_SUB_OBJECT_SECTION_Action" xml:space="preserve">
+    <value>在对象上设置 SubNumber 或 CompactSubObj，或将节名称改为详细信息中显示的形式。</value>
+  </data>
+  <data name="INI_VERSION_MAJOR_MINOR_Title" xml:space="preserve">
+    <value>版本以主版本.次版本形式书写</value>
+  </data>
+  <data name="INI_VERSION_MAJOR_MINOR_Explanation" xml:space="preserve">
+    <value>FileVersion 或 FileRevision 以 1.0 的形式书写，但 CiA 306 要求一个整数。读取器只使用主版本部分。</value>
+  </data>
+  <data name="INI_VERSION_MAJOR_MINOR_Action" xml:space="preserve">
+    <value>写一个整数。在去掉次版本部分之前，请先确定该数字在发布流程中应表示什么。</value>
+  </data>
+  <data name="INI_OBJECT_KEY_NOT_SUPPORTED_Title" xml:space="preserve">
+    <value>该对象类型不允许某个条目</value>
+  </data>
+  <data name="INI_OBJECT_KEY_NOT_SUPPORTED_Explanation" xml:space="preserve">
+    <value>对象包含 CiA 306 未为其 ObjectType 定义的键。读取器读取该值，但写入时不保留。</value>
+  </data>
+  <data name="INI_OBJECT_KEY_NOT_SUPPORTED_Action" xml:space="preserve">
+    <value>删除该条目；如果该条目应当存在，请检查 ObjectType。</value>
+  </data>
+  <data name="UNKNOWN_BOOLEAN_TOKEN_Title" xml:space="preserve">
+    <value>是/否值无法识别，按 false 读取</value>
+  </data>
+  <data name="UNKNOWN_BOOLEAN_TOKEN_Explanation" xml:space="preserve">
+    <value>某个标志的值不是 0、1、true、false、yes 或 no。读取器按 false 处理，因此文件目前表示“否”。</value>
+  </data>
+  <data name="UNKNOWN_BOOLEAN_TOKEN_Action" xml:space="preserve">
+    <value>写 0 或 1。如果该标志本应开启，文件目前表达的意思正好相反。</value>
+  </data>
+  <data name="UNKNOWN_ACCESS_TYPE_TOKEN_Title" xml:space="preserve">
+    <value>访问类型无法识别，按 ro 读取</value>
+  </data>
+  <data name="UNKNOWN_ACCESS_TYPE_TOKEN_Explanation" xml:space="preserve">
+    <value>AccessType 不是 ro、wo、rw、rwr、rww 或 const 之一。读取器按 ro（只读）处理，对该对象可能是错误的。</value>
+  </data>
+  <data name="UNKNOWN_ACCESS_TYPE_TOKEN_Action" xml:space="preserve">
+    <value>按设备文档设置设备实际支持的访问类型。</value>
+  </data>
+  <data name="INVALID_OBJECT_TYPE_Title" xml:space="preserve">
+    <value>对象类型无法读取，按 VAR 读取</value>
+  </data>
+  <data name="INVALID_OBJECT_TYPE_Explanation" xml:space="preserve">
+    <value>ObjectType 不是有效数字。读取器将该对象视为 VAR。</value>
+  </data>
+  <data name="INVALID_OBJECT_TYPE_Action" xml:space="preserve">
+    <value>将 ObjectType 设置为正确的代码，例如 VAR 为 0x7、ARRAY 为 0x8、RECORD 为 0x9。如果不确定，请先查阅设备文档。</value>
+  </data>
+  <data name="INVALID_DATA_TYPE_Title" xml:space="preserve">
+    <value>数据类型无法读取</value>
+  </data>
+  <data name="INVALID_DATA_TYPE_Explanation" xml:space="preserve">
+    <value>DataType 不是有效数字。读取器将其替换为 0 或保持未设置，因此对象没有可用的类型。</value>
+  </data>
+  <data name="INVALID_DATA_TYPE_Action" xml:space="preserve">
+    <value>以数字形式输入 DataType，例如 UNSIGNED32 为 0x0007。类型请从设备文档中获取。</value>
+  </data>
+  <data name="INVALID_SUB_NUMBER_Title" xml:space="preserve">
+    <value>子索引数量无法读取，已忽略</value>
+  </data>
+  <data name="INVALID_SUB_NUMBER_Explanation" xml:space="preserve">
+    <value>SubNumber 不是有效数字，因此读取器忽略它。</value>
+  </data>
+  <data name="INVALID_SUB_NUMBER_Action" xml:space="preserve">
+    <value>以整数输入该对象的子索引节数量。如果不确定有多少个，请查阅设备文档。</value>
+  </data>
+  <data name="INVALID_COMPACT_SUB_OBJ_Title" xml:space="preserve">
+    <value>紧凑子索引数量无法读取，已忽略</value>
+  </data>
+  <data name="INVALID_COMPACT_SUB_OBJ_Explanation" xml:space="preserve">
+    <value>CompactSubObj 不是有效数字，因此读取器忽略它，紧凑子索引不会展开。</value>
+  </data>
+  <data name="INVALID_COMPACT_SUB_OBJ_Action" xml:space="preserve">
+    <value>以整数输入紧凑描述的子索引数量，或使用 SubNumber 配合完整的子索引节。</value>
+  </data>
+  <data name="INVALID_OBJ_FLAGS_Title" xml:space="preserve">
+    <value>ObjFlags 无法读取，按 0 读取</value>
+  </data>
+  <data name="INVALID_OBJ_FLAGS_Explanation" xml:space="preserve">
+    <value>ObjFlags 不是有效数字。读取器按 0 处理，表示对象在下载或扫描时没有限制。</value>
+  </data>
+  <data name="INVALID_OBJ_FLAGS_Action" xml:space="preserve">
+    <value>输入有效数字。如果对象没有限制则用 0，否则从设备文档中获取该值。</value>
+  </data>
+  <data name="INI_OBJ_FLAGS_RESERVED_BITS_Title" xml:space="preserve">
+    <value>ObjFlags 使用了 CiA 306 保留的位</value>
+  </data>
+  <data name="INI_OBJ_FLAGS_RESERVED_BITS_Explanation" xml:space="preserve">
+    <value>ObjFlags 设置了 CiA 306 定义的两位（下载时拒绝写入、扫描时拒绝读取）之外的位。该值会保留，但多余的位没有定义含义。文件仍可使用。</value>
+  </data>
+  <data name="INI_OBJ_FLAGS_RESERVED_BITS_Action" xml:space="preserve">
+    <value>查明该值的来源。清除多余的位之前，请咨询文件作者或设备制造商。</value>
+  </data>
+  <data name="INI_OBJECT_LIST_COUNT_MISMATCH_Title" xml:space="preserve">
+    <value>列表数量与条目不一致</value>
+  </data>
+  <data name="INI_OBJECT_LIST_COUNT_MISMATCH_Explanation" xml:space="preserve">
+    <value>列表的数量（如 SupportedObjects）与其编号条目不符。超出数量的条目不会加载，数量范围内的空缺或缺失条目会被跳过。</value>
+  </data>
+  <data name="INI_OBJECT_LIST_COUNT_MISMATCH_Action" xml:space="preserve">
+    <value>使数量等于条目数，或补充缺失的条目。确认没有对象被意外丢失。</value>
+  </data>
+  <data name="INVALID_MODULE_OBJ_EXTEND_Title" xml:space="preserve">
+    <value>模块的 ObjExtend 条目无法读取，已忽略</value>
+  </data>
+  <data name="INVALID_MODULE_OBJ_EXTEND_Explanation" xml:space="preserve">
+    <value>模块的 ObjExtend 条目不是有效数字，因此读取器忽略它。</value>
+  </data>
+  <data name="INVALID_MODULE_OBJ_EXTEND_Action" xml:space="preserve">
+    <value>将该值改为整数；如果不使用模块，则删除该条目。</value>
+  </data>
+  <data name="INVALID_OBJECT_LIST_COUNT_Title" xml:space="preserve">
+    <value>对象列表数量无法读取，按 0 读取</value>
+  </data>
+  <data name="INVALID_OBJECT_LIST_COUNT_Explanation" xml:space="preserve">
+    <value>对象列表的数量不是有效数字。读取器按 0 处理，因此该列表的条目都不会加载。</value>
+  </data>
+  <data name="INVALID_OBJECT_LIST_COUNT_Action" xml:space="preserve">
+    <value>以整数输入列表中的条目数。</value>
+  </data>
+  <data name="INVALID_OBJECT_INDEX_Title" xml:space="preserve">
+    <value>对象列表条目不是索引，已跳过</value>
+  </data>
+  <data name="INVALID_OBJECT_INDEX_Explanation" xml:space="preserve">
+    <value>对象列表中的某个条目不是有效的对象索引（如 0x1000）。读取器跳过它，因此该对象不会通过列表加载。</value>
+  </data>
+  <data name="INVALID_OBJECT_INDEX_Action" xml:space="preserve">
+    <value>将该条目改为对象索引，或删除它。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_PPOFFSET_Title" xml:space="preserve">
+    <value>DynamicChannels 偏移量无法读取</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_PPOFFSET_Explanation" xml:space="preserve">
+    <value>[DynamicChannels] 中的某个 PPOffset 条目不是 offset 或 offset, addressDifference 的形式。读取器对其使用 0。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_PPOFFSET_Action" xml:space="preserve">
+    <value>用其中一种形式改写该条目。值请从设备文档中获取。</value>
+  </data>
+  <data name="INI_DUPLICATE_DEVICE_COMMISSIONING_Title" xml:space="preserve">
+    <value>调试配置节存在两种拼写</value>
+  </data>
+  <data name="INI_DUPLICATE_DEVICE_COMMISSIONING_Explanation" xml:space="preserve">
+    <value>文件同时包含 [DeviceComissioning]（CiA 306 的拼写）和 [DeviceCommissioning]。读取器使用第一个，第二个仅作为附加文本保留。</value>
+  </data>
+  <data name="INI_DUPLICATE_DEVICE_COMMISSIONING_Action" xml:space="preserve">
+    <value>比较两个节，将仍需要的条目移到 [DeviceComissioning] 中，然后删除另一个节。</value>
+  </data>
+  <data name="INVALID_NODE_ID_Title" xml:space="preserve">
+    <value>节点 ID 无法读取或超出范围</value>
+  </data>
+  <data name="INVALID_NODE_ID_Explanation" xml:space="preserve">
+    <value>NodeID 不是整数，或超出 1 到 127。无法读取的值在读取时替换为 1；超出范围的数字会保留。</value>
+  </data>
+  <data name="INVALID_NODE_ID_Action" xml:space="preserve">
+    <value>输入网络中为该设备规划的节点 ID（1 到 127）。不要依赖替换值，因为同一总线上的每个设备都需要自己的 ID。</value>
+  </data>
+  <data name="INVALID_BAUDRATE_Title" xml:space="preserve">
+    <value>比特率无法读取，按 250 读取</value>
+  </data>
+  <data name="INVALID_BAUDRATE_Explanation" xml:space="preserve">
+    <value>调试配置节中的 Baudrate 不是有效数字。读取器改用 250 kbit/s。</value>
+  </data>
+  <data name="INVALID_BAUDRATE_Action" xml:space="preserve">
+    <value>以 kbit/s 为单位输入网络使用的比特率。设备必须支持它，如果不确定，请查阅设备文档。</value>
+  </data>
+  <data name="INVALID_NET_NUMBER_Title" xml:space="preserve">
+    <value>网络号无法读取，按 0 读取</value>
+  </data>
+  <data name="INVALID_NET_NUMBER_Explanation" xml:space="preserve">
+    <value>调试配置节中的 NetNumber 不是有效数字。读取器改用 0。</value>
+  </data>
+  <data name="INVALID_NET_NUMBER_Action" xml:space="preserve">
+    <value>以整数输入网络号；如果不使用网络号，则输入 0。</value>
+  </data>
+  <data name="INVALID_LSS_SERIAL_NUMBER_Title" xml:space="preserve">
+    <value>LSS 序列号无法读取，已忽略</value>
+  </data>
+  <data name="INVALID_LSS_SERIAL_NUMBER_Explanation" xml:space="preserve">
+    <value>调试配置节中的 LSS_SerialNumber 不是有效数字，因此读取器忽略它。</value>
+  </data>
+  <data name="INVALID_LSS_SERIAL_NUMBER_Action" xml:space="preserve">
+    <value>以数字输入设备的序列号，或删除该条目。编号请从设备标签或文档中获取。</value>
+  </data>
+  <data name="INVALID_DEVICE_INFO_NUMBER_Title" xml:space="preserve">
+    <value>DeviceInfo 中的数字无法读取</value>
+  </data>
+  <data name="INVALID_DEVICE_INFO_NUMBER_Explanation" xml:space="preserve">
+    <value>[DeviceInfo] 中的数值条目（如 VendorNumber 或 ProductNumber）不是有效数字。读取器将其替换为默认值，通常为 0。</value>
+  </data>
+  <data name="INVALID_DEVICE_INFO_NUMBER_Action" xml:space="preserve">
+    <value>输入正确的数字。这些条目用于标识设备，请从设备文档中获取，不要猜测。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_COUNT_Title" xml:space="preserve">
+    <value>DynamicChannels 数量无法读取，按 0 读取</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_COUNT_Explanation" xml:space="preserve">
+    <value>[DynamicChannels] 中的 NrOfSeg 不是有效数字。读取器使用 0，因此不加载任何段。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_COUNT_Action" xml:space="preserve">
+    <value>以整数输入段数。请从设备文档中获取。</value>
+  </data>
+  <data name="INVALID_COMMENT_LINE_COUNT_Title" xml:space="preserve">
+    <value>注释行数无法读取，按 0 读取</value>
+  </data>
+  <data name="INVALID_COMMENT_LINE_COUNT_Explanation" xml:space="preserve">
+    <value>[Comments] 中的 Lines 不是有效数字。读取器使用 0，因此注释行可能不会加载。</value>
+  </data>
+  <data name="INVALID_COMMENT_LINE_COUNT_Action" xml:space="preserve">
+    <value>以整数输入注释行数。</value>
+  </data>
+  <data name="INVALID_COMPACT_LIST_COUNT_Title" xml:space="preserve">
+    <value>紧凑列表的条目数无法读取</value>
+  </data>
+  <data name="INVALID_COMPACT_LIST_COUNT_Explanation" xml:space="preserve">
+    <value>紧凑列表（如 Value 或 Name 节）的 NrOfEntries 不是有效数字。条目本身仍会应用。</value>
+  </data>
+  <data name="INVALID_COMPACT_LIST_COUNT_Action" xml:space="preserve">
+    <value>将数量改为该节中的条目数。无需更改其他内容。</value>
+  </data>
+  <data name="INVALID_TOOL_COUNT_Title" xml:space="preserve">
+    <value>工具数量无法读取，按 0 读取</value>
+  </data>
+  <data name="INVALID_TOOL_COUNT_Explanation" xml:space="preserve">
+    <value>[Tools] 中的 Items 不是有效数字。读取器使用 0，因此列出的工具可能不会加载。</value>
+  </data>
+  <data name="INVALID_TOOL_COUNT_Action" xml:space="preserve">
+    <value>以整数输入工具条目数。</value>
+  </data>
+  <data name="INVALID_MODULE_COUNT_Title" xml:space="preserve">
+    <value>模块数量无法读取，按 0 读取</value>
+  </data>
+  <data name="INVALID_MODULE_COUNT_Explanation" xml:space="preserve">
+    <value>[SupportedModules] 中的模块数量不是有效数字。读取器使用 0，因此模块可能不会加载。</value>
+  </data>
+  <data name="INVALID_MODULE_COUNT_Action" xml:space="preserve">
+    <value>以整数输入模块数量。</value>
+  </data>
+  <data name="INVALID_MODULE_VERSION_Title" xml:space="preserve">
+    <value>模块版本无法读取，已替换</value>
+  </data>
+  <data name="INVALID_MODULE_VERSION_Explanation" xml:space="preserve">
+    <value>模块的 ProductVersion 或 ProductRevision 不是有效数字。读取器将其替换为默认值。</value>
+  </data>
+  <data name="INVALID_MODULE_VERSION_Action" xml:space="preserve">
+    <value>按模块文档以整数输入版本。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Title" xml:space="preserve">
+    <value>DynamicChannels 类型无法读取，按 0 读取</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Explanation" xml:space="preserve">
+    <value>[DynamicChannels] 中的某个 Type 条目不是有效数字。读取器改用 0。</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Action" xml:space="preserve">
+    <value>以数字输入类型。请从设备文档中获取。</value>
+  </data>
+</root>

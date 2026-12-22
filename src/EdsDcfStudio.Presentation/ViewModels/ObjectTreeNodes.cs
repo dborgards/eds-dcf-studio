@@ -448,6 +448,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>Whether the PDO mapping can be changed: as <see cref="CanEditFlags"/>, and a save writes it for the object type.</summary>
     public bool CanEditPdoMapping => CanEditAttribute(EntryAttribute.PdoMapping);
 
+    /// <summary>Whether one of the two is offered: an XML file leaves an access type of <c>rwr</c> or <c>rww</c> alone and still takes the PDO mapping.</summary>
+    public bool ShowFlagEditors => CanEditAccess || CanEditPdoMapping;
+
     private bool CanEditAttribute(EntryAttribute attribute) => CanEditFlags && Rules.CanEdit(Model, SubIndex, attribute);
 
     // The model's answer, not the tree's: the sub-objects are added after the first Reload.

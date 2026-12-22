@@ -67,7 +67,8 @@ internal static class XmlSaveCheck
 
             if (one.Count != two.Count)
             {
-                differences.Add(string.Create(CultureInfo.InvariantCulture, $"{path} ({one.Count} entries)"));
+                // With the entries themselves: the same number of other entries is another difference.
+                differences.Add(string.Create(CultureInfo.InvariantCulture, $"{path} ({one.Count} entries: {Describe(one)})"));
                 return;
             }
 
@@ -85,6 +86,20 @@ internal static class XmlSaveCheck
             Walk(property.GetValue(model), property.GetValue(read), $"{path}.{property.Name}", differences);
         }
     }
+
+    private static string Describe(object? value) => value switch
+    {
+        null => string.Empty,
+        string text => text,
+        _ when value.GetType().IsPrimitive || value.GetType().IsEnum => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
+        IDictionary dictionary => "{" + string.Join(", ", dictionary.Keys.Cast<object>().Select(k => $"{Describe(k)}: {Describe(dictionary[k])}")) + "}",
+        IEnumerable items => "[" + string.Join(", ", items.Cast<object>().Select(Describe)) + "]",
+        _ => "{" + string.Join(", ", value.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(p => p.GetIndexParameters().Length == 0)
+            .Select(p => (p.Name, Value: p.GetValue(value)))
+            .Where(p => !IsNothing(p.Value))
+            .Select(p => $"{p.Name}: {Describe(p.Value)}")) + "}",
+    };
 
     private static bool IsNothing(object? value)
         => value is null or "" or ICollection { Count: 0 };

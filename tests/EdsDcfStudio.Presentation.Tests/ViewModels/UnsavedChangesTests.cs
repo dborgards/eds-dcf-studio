@@ -129,6 +129,28 @@ public sealed class UnsavedChangesTests : IDisposable
     }
 
     [Fact]
+    public async Task A_window_that_stays_open_keeps_the_page_that_covers_the_document()
+    {
+        Harness harness = await OpenAsync();
+        Change(harness);
+        harness.Confirmation.Answer = false;
+        harness.Main.InsertObjectsCommand.Execute(null);
+        InsertObjectsViewModel insert = harness.Main.InsertForm!;
+
+        await harness.Main.ConfirmCloseWindowAsync();
+
+        harness.Main.InsertForm.Should().BeSameAs(insert);
+        insert.CancelCommand.Execute(null);
+        harness.Main.CreateDcfCommand.Execute(null);
+        DcfFormViewModel dcf = harness.Main.DcfForm!;
+
+        await harness.Main.ConfirmCloseWindowAsync();
+
+        harness.Main.DcfForm.Should().BeSameAs(dcf);
+        harness.Confirmation.Asked.Should().HaveCount(2);
+    }
+
+    [Fact]
     public async Task Closing_the_window_without_unsaved_changes_asks_nothing()
     {
         Harness harness = await OpenAsync();

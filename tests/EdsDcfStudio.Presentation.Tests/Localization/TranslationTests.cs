@@ -38,7 +38,7 @@ public sealed partial class TranslationTests
         }
     }
 
-    private static IEnumerable<string> Placeholders(string text)
+    internal static IEnumerable<string> Placeholders(string text)
         => PlaceholderPattern().Matches(text).Select(m => m.Value).Distinct().Order();
 
     [GeneratedRegex(@"\{\d+\}")]

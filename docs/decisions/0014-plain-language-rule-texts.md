@@ -21,9 +21,7 @@ stable basis for text.
    advice ("what to do"). They live in their own resource family next to the UI strings,
    `RuleTexts.resx` (English, neutral) and `RuleTexts.<tag>.resx`, with the keys
    `<CODE>_Title`, `<CODE>_Explanation` and `<CODE>_Action`. They are not part of `Strings*.resx`,
-   so the rule `TranslationTests` enforces for the UI (all eight languages) does not apply to them.
-   English and German exist; the other languages fall back to English through .NET's resource
-   fallback until they are translated.
+   but follow the same rule as the UI: they exist in all eight languages.
 2. **`ILocalizer.FindRuleText(code)` returns the texts of a code, or `null`** when the studio has
    none. A view model keeps the code and asks again when the language changes, as with every
    other composed text.
@@ -34,9 +32,10 @@ stable basis for text.
    top, the details open, no empty block. This covers unknown codes and findings without a code.
 5. **Nothing matches on the message text.** The only key is the rule code.
 6. **A tripwire test compares `RuleTexts.resx` with `CanOpenValidationRuleCatalog`**: every rule
-   has all three texts, and no text exists for a code the catalogue lacks. Every translation file
-   has exactly the keys of the English one, so a partly translated file cannot slip in. A new
-   EdsDcfNet version with a new rule fails the build until its texts are written.
+   has all three texts, and no text exists for a code the catalogue lacks. Every shipped language
+   has exactly the keys of the English file, with the same `{n}` placeholders, so a missing or
+   partly translated file cannot slip in. A new EdsDcfNet version with a new rule fails the tests
+   until its texts are written in all languages.
 7. Reports (Core) keep the library's language-neutral text and are unchanged.
 
 ## Alternatives considered
@@ -44,7 +43,7 @@ stable basis for text.
 | Option | Why not |
 | --- | --- |
 | **Wait for fix texts in EdsDcfNet's catalogue** | Open-ended, English only, and the audience of the library is not the audience of the studio. |
-| **Put the texts into `Strings*.resx`** | Would demand eight languages for 282 texts at once, and mix UI text with a catalogue that must follow the library's rules. |
+| **Put the texts into `Strings*.resx`** | Would mix UI text with a catalogue that must follow the library's rules. |
 | **Derive text from the raw message** | Messages are not stable, and one code can have several messages. |
 
 ## Consequences
@@ -52,6 +51,4 @@ stable basis for text.
 - The texts are per code, so they have to be true for every situation the code is raised in; where
   a code has several causes the text is general. Per-cause texts wait for
   [dborgards/eds-dcf-net#762](https://github.com/dborgards/eds-dcf-net/issues/762).
-- Updating EdsDcfNet may require new texts (the tripwire says which).
-- Translating into the remaining six languages means adding `RuleTexts.<tag>.resx` files with all
-  keys; no code changes.
+- Updating EdsDcfNet may require new texts (the tripwire says which), in all eight languages.
