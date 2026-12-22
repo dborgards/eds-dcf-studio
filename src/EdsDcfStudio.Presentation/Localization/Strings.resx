@@ -1310,6 +1310,14 @@
   <data name="Action_Move" xml:space="preserve">
     <value>Move…</value>
   </data>
+  <data name="Action_ExpandObject" xml:space="preserve">
+    <value>Expand into single sub-objects</value>
+    <comment>Command: write an object stored with CompactSubObj as one section per sub-object. CompactSubObj is a protocol term.</comment>
+  </data>
+  <data name="Detail_CompactStorage" xml:space="preserve">
+    <value>Stored with CompactSubObj. “Expand into single sub-objects” (context menu or Edit menu) makes the sub-objects editable; the file then has one section per sub-object.</value>
+    <comment>Note in the details of an object stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj is a protocol term.</comment>
+  </data>
   <data name="Action_Remove" xml:space="preserve">
     <value>Remove</value>
     <comment>Command: remove the selected object or sub-object.</comment>
@@ -1405,6 +1413,10 @@
     <value>{0} is stored with CompactSubObj. Sub-objects cannot be added to it.</value>
     <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
   </data>
+  <data name="Form_Error_CompactObjectExpand" xml:space="preserve">
+    <value>{0} is stored with CompactSubObj. Choose “Expand into single sub-objects” on the object first.</value>
+    <comment>Message in the form when index:sub-index names an object stored with CompactSubObj that can be expanded. The quoted text is Action_ExpandObject. {0} = index.</comment>
+  </data>
   <data name="Form_SubObjectTarget" xml:space="preserve">
     <value>Sub-object {0} of {1}</value>
     <comment>Line below the index box of a new object when index:sub-index adds a sub-object. {0} = address, e.g. 0x1018:05, {1} = name of the object.</comment>
@@ -1437,6 +1449,10 @@
   <data name="Edit_RemoveObject" xml:space="preserve">
     <value>Remove object {0}</value>
     <comment>Description of one edit in the undo history. {0} = index.</comment>
+  </data>
+  <data name="Edit_ExpandObject" xml:space="preserve">
+    <value>Expand {0} into single sub-objects</value>
+    <comment>Name of the step in the undo history. {0} = index.</comment>
   </data>
   <data name="Edit_RemoveSubObject" xml:space="preserve">
     <value>Remove sub-object {0}</value>

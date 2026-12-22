@@ -1136,6 +1136,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanRemoveEntry))]
     private void RemoveEntry() => ActiveDocument?.Run(StructureAction.Remove);
 
+    /// <summary>Writes the selected compact object as single sub-objects; it can be taken back with Undo.</summary>
+    [RelayCommand(CanExecute = nameof(CanExpandObject))]
+    private void ExpandObject() => ActiveDocument?.Run(StructureAction.Expand);
+
+    private bool CanExpandObject() => Allowed(StructureAction.Expand);
+
     private bool CanAddObject() => ShowDocument && ActiveDocument is { CanAddObject: true };
 
     private bool CanAddSubObject() => Allowed(StructureAction.AddSubObject);
@@ -1158,6 +1164,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         DuplicateObjectCommand.NotifyCanExecuteChanged();
         MoveEntryCommand.NotifyCanExecuteChanged();
         RemoveEntryCommand.NotifyCanExecuteChanged();
+        ExpandObjectCommand.NotifyCanExecuteChanged();
         EditSelectedCommand.NotifyCanExecuteChanged();
     }
 
@@ -1715,6 +1722,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_AddSubObject"], () => document?.Run(StructureAction.AddSubObject), () => document?.Allows(entry, StructureAction.AddSubObject) == true),
             new(l => l["Action_Duplicate"], () => document?.Run(StructureAction.Duplicate), () => document?.Allows(entry, StructureAction.Duplicate) == true),
             new(l => l["Action_Move"], () => document?.Run(StructureAction.Move), () => document?.Allows(entry, StructureAction.Move) == true),
+            new(l => l["Action_ExpandObject"], () => document?.Run(StructureAction.Expand), () => document?.Allows(entry, StructureAction.Expand) == true),
             new(l => l["Action_Remove"], () => document?.Run(StructureAction.Remove), () => document?.Allows(entry, StructureAction.Remove) == true, ShortcutText.Remove()),
             new(l => l["Palette_CloseDocument"], () => CloseDocumentCommand.Execute(null), () => CloseDocumentCommand.CanExecute(null), ShortcutText.Command("W")),
             new(l => l["Action_Validate"], () => document?.Validate(), () => document is not null),
