@@ -444,7 +444,7 @@ grouping — none, severity, rule or object. While a filter is active the summar
 findings are shown of how many there are. One list holds the findings of the model validation and
 those of the raw-text validator (EDS and DCF); where both report the same rule at the same object,
 the one with the line is kept. The raw-text validator also checks the device profile the file declares
-(CiA 401, CiA 408) and lists what the reader tolerated in the file's text (a node-ID it replaced, a
+(where EdsDcfNet has rules for it) and lists what the reader tolerated in the file's text (a node-ID it replaced, a
 duplicate key it ignored); both are options, on by default, offered in a flyout behind the options
 button at the right of the panel's header and in the command palette, and stored with the settings.
 The header names the profile the file declares in a small chip ("CiA 401") while profile checking is

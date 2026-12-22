@@ -5,8 +5,8 @@ namespace EdsDcfStudio.Core.Validation;
 /// mapping, mandatory entries).
 /// </summary>
 /// <param name="CheckProfile">
-/// Also check the device profile the file declares (CiA 401 and CiA 408 have rule sets in
-/// EdsDcfNet; for other profiles nothing is checked).
+/// Also check the device profile the file declares (<see cref="DeviceProfiles.Checked"/> lists
+/// the profiles EdsDcfNet has rule sets for; for other profiles nothing is checked).
 /// </param>
 /// <param name="IncludeReaderDiagnostics">
 /// Also load the file with the EdsDcfNet reader and report what it tolerated: values it replaced

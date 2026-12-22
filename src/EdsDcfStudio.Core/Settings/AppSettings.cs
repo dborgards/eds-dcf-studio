@@ -26,8 +26,8 @@ public sealed record AppSettings
     public ThemePreference Theme { get; init; } = ThemePreference.System;
 
     /// <summary>
-    /// Whether the device profile a file declares (CiA 401, 408) is checked and its findings are
-    /// listed. The default is on; settings written before this option existed load with it on.
+    /// Whether the device profile a file declares is checked, where there are rules for it, and its
+    /// findings are listed. The default is on; settings written before this option existed load with it on.
     /// </summary>
     /// <remarks>
     /// Has a setter rather than <see langword="init"/>: the source-generated JSON reader skips the
