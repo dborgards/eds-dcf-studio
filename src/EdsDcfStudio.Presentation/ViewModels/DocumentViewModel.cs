@@ -120,6 +120,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         History.Changed += (_, _) => RaiseHistoryChanged();
         var context = new ObjectEntryContext(localizer, clipboard, CommissionedNodeId, History, document.Configuration is not null)
         {
+            IsDcf = document.Format == DeviceDescriptionFormat.Dcf,
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
             NameOf = NameOf,
             CommitOtherEditing = CommitBeforeOpeningAField,

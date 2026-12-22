@@ -20,6 +20,15 @@ public enum ObjectField
 
     /// <summary><c>ParameterValue</c>: the configured value of a DCF.</summary>
     Value,
+
+    /// <summary><c>Denotation</c>: the application-specific name in a DCF.</summary>
+    Denotation,
+
+    /// <summary><c>UploadFile</c> of a DOMAIN object of a DCF.</summary>
+    UploadFile,
+
+    /// <summary><c>DownloadFile</c> of a DOMAIN object of a DCF.</summary>
+    DownloadFile,
 }
 
 /// <summary>
@@ -51,18 +60,14 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
         ObjectField.DefaultValue => "DefaultValue",
         ObjectField.LowLimit => "LowLimit",
         ObjectField.HighLimit => "HighLimit",
+        ObjectField.Denotation => ObjectDescriptions.DenotationKeyword,
+        ObjectField.UploadFile => ObjectDescriptions.UploadFileKeyword,
+        ObjectField.DownloadFile => ObjectDescriptions.DownloadFileKeyword,
         _ => "ParameterValue",
     };
 
-    /// <summary>The resource key of the label in front of the value.</summary>
-    public string LabelKey => Field switch
-    {
-        ObjectField.Name => "Detail_Name",
-        ObjectField.DefaultValue => "Detail_DefaultValue",
-        ObjectField.LowLimit => "Detail_LowLimit",
-        ObjectField.HighLimit => "Detail_HighLimit",
-        _ => "Detail_Value",
-    };
+    // The attributes that hold a number of the entry's data type, not a text.
+    private bool IsNumber => Field is ObjectField.DefaultValue or ObjectField.LowLimit or ObjectField.HighLimit or ObjectField.Value;
 
     /// <summary>
     /// Whether the details panel shows the attribute: the name always; the others when there is a
@@ -74,7 +79,7 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
     internal void Reload()
     {
         Text = _entry.GetText(Field);
-        Other = Field == ObjectField.Name ? null : _entry.OtherNotation(Text);
+        Other = IsNumber ? _entry.OtherNotation(Text) : null;
         CanEdit = _entry.CanEdit(Field);
         if (!CanEdit)
         {
@@ -86,7 +91,12 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
 
     private protected override Func<ILocalizer, string>? Check(string input, out string? value)
     {
-        ValueInputResult result = ValueInput.Check(input, Field == ObjectField.Name ? null : _entry.DataTypeIndex);
+        ValueInputResult result = Field switch
+        {
+            ObjectField.Name => ValueInput.Check(input, null),
+            _ when IsNumber => ValueInput.Check(input, _entry.DataTypeIndex),
+            _ => ValueInput.CheckText(input),
+        };
         value = result.Value;
         if (!result.IsValid)
         {
@@ -95,6 +105,7 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
                 ValueInputProblem.NotAnInteger => l => l["Edit_Error_NotInteger"],
                 ValueInputProblem.NotAReal => l => l["Edit_Error_NotReal"],
                 ValueInputProblem.NotSingleLine => l => l["Edit_Error_SingleLine"],
+                ValueInputProblem.ControlCharacter => l => l["Edit_Error_ControlCharacter"],
                 _ => l => l.Format("Edit_Error_OutOfRange", result.Range ?? string.Empty),
             };
         }

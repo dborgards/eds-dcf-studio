@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+        xmlns:objects="using:EdsDcfStudio.Core.Objects"
         xmlns:views="using:EdsDcfStudio.App.Views"
         xmlns:l="using:EdsDcfStudio.App.Localization"
         xmlns:c="using:EdsDcfStudio.App.Controls"
@@ -1238,6 +1239,19 @@
                     </StackPanel>
                     <TextBlock Name="SelectionApplies" Classes="label" TextWrapping="Wrap" Text="{Binding AppliesText}"
                                IsVisible="{Binding HasAppliesText}" />
+                    <StackPanel Name="SelectionObjFlagEditors" Spacing="4" IsVisible="{Binding IsEditable}" IsEnabled="{Binding CanChangeObjFlags}">
+                      <TextBlock Classes="label mono" Text="{x:Static objects:ObjectDescriptions.ObjFlagsKeyword}" />
+                      <CheckBox Name="SelectionRefuseWriteChoice" IsChecked="{Binding RefusesWriteOnDownload, Mode=OneWay}"
+                                Command="{Binding ToggleRefuseWriteCommand}">
+                        <TextBlock TextWrapping="Wrap" Text="{l:Tr Detail_RefuseWriteOnDownload}" />
+                      </CheckBox>
+                      <CheckBox Name="SelectionRefuseReadChoice" IsChecked="{Binding RefusesReadOnScan, Mode=OneWay}"
+                                Command="{Binding ToggleRefuseReadCommand}">
+                        <TextBlock TextWrapping="Wrap" Text="{l:Tr Detail_RefuseReadOnScan}" />
+                      </CheckBox>
+                    </StackPanel>
+                    <TextBlock Name="SelectionObjFlagsApplies" Classes="label" TextWrapping="Wrap" Text="{Binding ObjFlagsAppliesText}"
+                               IsVisible="{Binding HasObjFlagsAppliesText}" />
                     <TextBlock Name="SelectionReadOnlyNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_ReadOnly}"
                                IsVisible="{Binding IsReadOnly}" />
                   </StackPanel>
@@ -1271,6 +1285,12 @@
                       </Button>
                     </Grid>
                     <views:FieldView Name="NameField" Classes="name" ToolTip.Tip="{l:Tr Detail_Name}" DataContext="{Binding NameField}" />
+                    <!-- What the object is called in this configuration (DCF). The key is a protocol term. -->
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding DenotationField.IsVisible}">
+                      <TextBlock Classes="label mono" VerticalAlignment="Top" Margin="0,4,0,0" Background="Transparent"
+                                 Text="{Binding DenotationField.Keyword}" ToolTip.Tip="{l:Tr Detail_DenotationTip}" />
+                      <views:FieldView Name="DenotationField" Classes="text" Grid.Column="1" DataContext="{Binding DenotationField}" />
+                    </Grid>
                     <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
                       <Border Name="ObjectTypeChip" Classes="chip" ToolTip.Tip="{l:Tr Detail_ObjectType}" IsVisible="{Binding ShowObjectTypeChip}">
                         <TextBlock Classes="mono" Text="{Binding ObjectType}" />
@@ -1305,6 +1325,20 @@
                       </StackPanel>
                       <CheckBox Name="PdoChoice" VerticalAlignment="Bottom" Content="{l:Tr Detail_PdoMapping}" IsChecked="{Binding IsPdoMapped}" />
                     </WrapPanel>
+                    <!-- The two bits of ObjFlags; an object with sub-objects has them too. Other bits stay as they are. -->
+                    <StackPanel Name="ObjFlagEditors" Spacing="4" IsVisible="{Binding CanEditObjFlags}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="label mono" Text="{x:Static objects:ObjectDescriptions.ObjFlagsKeyword}" />
+                        <SelectableTextBlock Name="OtherObjFlags" Classes="muted mono" Text="{Binding OtherObjFlagsText}"
+                                             IsVisible="{Binding HasOtherObjFlags}" />
+                      </StackPanel>
+                      <CheckBox Name="RefuseWriteChoice" IsChecked="{Binding RefusesWriteOnDownload}">
+                        <TextBlock TextWrapping="Wrap" Text="{l:Tr Detail_RefuseWriteOnDownload}" />
+                      </CheckBox>
+                      <CheckBox Name="RefuseReadChoice" IsChecked="{Binding RefusesReadOnScan}">
+                        <TextBlock TextWrapping="Wrap" Text="{l:Tr Detail_RefuseReadOnScan}" />
+                      </CheckBox>
+                    </StackPanel>
                     <!-- An opened XDD or XDC cannot be saved in place yet; it is shown read-only. -->
                     <TextBlock Name="ReadOnlyNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_ReadOnly}" IsVisible="{Binding IsReadOnly}" />
                   </StackPanel>
@@ -1352,6 +1386,15 @@
                         <TextBlock Name="ValueMapping" Classes="label" TextWrapping="Wrap" TextTrimming="None"
                                    Text="{Binding ValueMappingText}" IsVisible="{Binding HasValueMapping}" />
                       </StackPanel>
+                    </Grid>
+                    <!-- DOMAIN objects of a DCF name the files their content is transferred from and to. -->
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding UploadFileField.IsVisible}">
+                      <TextBlock Classes="label mono" VerticalAlignment="Top" Margin="0,4,0,0" Text="{Binding UploadFileField.Keyword}" />
+                      <views:FieldView Name="UploadFileField" Classes="text" Grid.Column="1" DataContext="{Binding UploadFileField}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="130,*" IsVisible="{Binding DownloadFileField.IsVisible}">
+                      <TextBlock Classes="label mono" VerticalAlignment="Top" Margin="0,4,0,0" Text="{Binding DownloadFileField.Keyword}" />
+                      <views:FieldView Name="DownloadFileField" Classes="text" Grid.Column="1" DataContext="{Binding DownloadFileField}" />
                     </Grid>
                   </StackPanel>
                 </StackPanel>

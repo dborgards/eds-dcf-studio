@@ -88,3 +88,12 @@ read-only one (point 7) and strand such a change. So when something was changed,
 applied, while it was written, the document does not move to the file: it stays the new, editable
 document, the status line says the file is behind, and the next save asks for a place again and
 writes it with the writer.
+
+## Addendum: an editor only where a save writes the change in place
+
+Whether an attribute is offered depends on what `UpdateString` (EdsDcfNet 1.20.0) writes for it, not
+only on the model taking it. The sub-objects of an object stored with `CompactSubObj` have no
+sections of their own: a changed `ObjFlags` would write one out for the sub-object, so the flags are
+not offered there. A `Denotation` has its line in `[xxxxDenotation]`, except for sub-index 0 and FFh,
+which are not in that list. `Denotation`, `UploadFile` and `DownloadFile` are keys of a DCF only; in
+an EDS the library keeps them as unknown entries, so they are neither shown nor changed there.

@@ -106,6 +106,9 @@ public sealed partial class ObjectAreaViewModel : ObjectTreeNodeViewModel
 /// <param name="IsConfiguration">Whether the document is a DCF or XDC, whose entries carry a configured value.</param>
 public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService Clipboard, Func<byte?> NodeId, EditHistory? History = null, bool IsConfiguration = false)
 {
+    /// <summary>Whether the document is a DCF, whose entries take a <c>Denotation</c> and, for DOMAIN, files.</summary>
+    public bool IsDcf { get; init; }
+
     /// <summary>Called when a text box of an entry opens or closes.</summary>
     public Action? EditingChanged { get; init; }
 
@@ -279,6 +282,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     public bool PdoMapping { get; private set; }
 
+    /// <summary><c>ObjFlags</c>; zero when the file has none.</summary>
+    public uint ObjFlags { get; private set; }
+
     /// <summary>The configured value (<c>ParameterValue</c>); only DCF and XDC files carry one.</summary>
     public string? Value { get; private set; }
 
@@ -341,6 +347,15 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     /// <summary>The configured value, as the details panel shows and edits it.</summary>
     public ObjectFieldViewModel ValueField => Fields[(int)ObjectField.Value];
+
+    /// <summary>The denotation of a DCF, as the details panel shows and edits it.</summary>
+    public ObjectFieldViewModel DenotationField => Fields[(int)ObjectField.Denotation];
+
+    /// <summary>The upload file of a DOMAIN object of a DCF.</summary>
+    public ObjectFieldViewModel UploadFileField => Fields[(int)ObjectField.UploadFile];
+
+    /// <summary>The download file of a DOMAIN object of a DCF.</summary>
+    public ObjectFieldViewModel DownloadFileField => Fields[(int)ObjectField.DownloadFile];
 
     /// <summary>
     /// <see langword="true"/> when the document the entry belongs to cannot be edited (an opened
@@ -472,6 +487,44 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         }
     }
 
+    /// <summary>
+    /// Whether the two bits of <c>ObjFlags</c> can be changed: the document is editable and a save
+    /// can write them in place. Unlike <see cref="CanEditFlags"/>, an object with sub-objects has them too.
+    /// </summary>
+    public bool CanEditObjFlags => IsEditable && ObjectAttributes.CanEditObjFlags(Model, SubIndex);
+
+    /// <summary><c>ObjFlags</c> bit 0 for the check box; setting another value changes the entry.</summary>
+    public bool RefusesWriteOnDownload
+    {
+        get => ObjectAttributes.IsSet(ObjFlags, ObjectAttributes.RefuseWriteOnDownload);
+        set
+        {
+            if (value != RefusesWriteOnDownload && CanEditObjFlags)
+            {
+                ApplyObjFlag(ObjectAttributes.RefuseWriteOnDownload, value);
+            }
+        }
+    }
+
+    /// <summary><c>ObjFlags</c> bit 1 for the check box; setting another value changes the entry.</summary>
+    public bool RefusesReadOnScan
+    {
+        get => ObjectAttributes.IsSet(ObjFlags, ObjectAttributes.RefuseReadOnScan);
+        set
+        {
+            if (value != RefusesReadOnScan && CanEditObjFlags)
+            {
+                ApplyObjFlag(ObjectAttributes.RefuseReadOnScan, value);
+            }
+        }
+    }
+
+    /// <summary>The whole value of <c>ObjFlags</c> where it has bits beyond the two boxes; empty otherwise.</summary>
+    public string OtherObjFlagsText => ObjectAttributes.HasOtherBits(ObjFlags) ? ObjectDescriptions.ObjFlags(ObjFlags) : string.Empty;
+
+    /// <summary><see langword="true"/> when <see cref="OtherObjFlagsText"/> has something to show.</summary>
+    public bool HasOtherObjFlags => OtherObjFlagsText.Length > 0;
+
     /// <summary>"16 bit" for a data type of a fixed width; empty otherwise.</summary>
     [ObservableProperty]
     public partial string BitLengthText { get; private set; } = string.Empty;
@@ -514,7 +567,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     public bool HasConfiguredAccessHint => ConfiguredAccessHint.Length > 0;
 
     /// <summary>Whether any of the value rows shows: there is a value to see, or one can be entered.</summary>
-    public bool ShowValues => DefaultValueField.IsVisible || LowLimitField.IsVisible || HighLimitField.IsVisible || ValueField.IsVisible;
+    public bool ShowValues => new[] { DefaultValueField, LowLimitField, HighLimitField, ValueField, UploadFileField, DownloadFileField }.Any(f => f.IsVisible);
 
     /// <summary>Closes the text boxes of this entry without applying what was typed.</summary>
     public void CancelEditing()
@@ -566,6 +619,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         LowLimit = _object is not null ? _object.LowLimit : _sub!.LowLimit;
         HighLimit = _object is not null ? _object.HighLimit : _sub!.HighLimit;
         PdoMapping = _object?.PdoMapping ?? _sub!.PdoMapping;
+        ObjFlags = _object?.ObjFlags ?? _sub!.ObjFlags;
         Value = _object is not null ? _object.ParameterValue : _sub!.ParameterValue;
         ConfiguredLimits = _context.IsConfiguration
             ? ValueLimits.Of(DataTypeIndex, LowLimit, HighLimit, _context.NodeId())
@@ -592,6 +646,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         ObjectField.DefaultValue => DefaultValue,
         ObjectField.LowLimit => LowLimit,
         ObjectField.HighLimit => HighLimit,
+        ObjectField.Denotation => _object is not null ? _object.Denotation : _sub!.Denotation,
+        ObjectField.UploadFile => _object?.UploadFile,
+        ObjectField.DownloadFile => _object?.DownloadFile,
         _ => Value,
     };
 
@@ -644,6 +701,8 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
             {
                 ObjectField.Name => true,
                 ObjectField.Value => _context.IsConfiguration && CanEditFlags,
+                ObjectField.Denotation => _context.IsDcf && ObjectAttributes.CanEditDenotation(Model, SubIndex),
+                ObjectField.UploadFile or ObjectField.DownloadFile => _context.IsDcf && _object is not null && ObjectAttributes.TakesTransferFiles(_object),
                 _ => CanEditFlags,
             };
 
@@ -667,6 +726,31 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     {
         bool previous = PdoMapping;
         return (() => SetPdoMapping(value), () => SetPdoMapping(previous));
+    }
+
+    internal (Action Apply, Action Revert) ObjFlagChange(uint bit, bool set)
+    {
+        uint previous = _object?.ObjFlags ?? _sub!.ObjFlags;
+        uint changed = ObjectAttributes.With(previous, bit, set);
+        return (() => SetObjFlags(changed), () => SetObjFlags(previous));
+    }
+
+    private void ApplyObjFlag(uint bit, bool set)
+    {
+        (Action apply, Action revert) = ObjFlagChange(bit, set);
+        Execute(ObjectDescriptions.ObjFlagsKeyword, apply, revert);
+    }
+
+    private void SetObjFlags(uint flags)
+    {
+        if (_object is not null)
+        {
+            _object.ObjFlags = flags;
+        }
+        else
+        {
+            _sub!.ObjFlags = flags;
+        }
     }
 
     private void ApplyAccess(AccessType type)
@@ -723,8 +807,20 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
             case ObjectField.Value when _object is not null:
                 _object.ParameterValue = value;
                 break;
-            default:
+            case ObjectField.Value:
                 _sub!.ParameterValue = value;
+                break;
+            case ObjectField.Denotation when _object is not null:
+                _object.Denotation = value;
+                break;
+            case ObjectField.Denotation:
+                _sub!.Denotation = value;
+                break;
+            case ObjectField.UploadFile:
+                _object!.UploadFile = value;
+                break;
+            case ObjectField.DownloadFile:
+                _object!.DownloadFile = value;
                 break;
         }
     }
