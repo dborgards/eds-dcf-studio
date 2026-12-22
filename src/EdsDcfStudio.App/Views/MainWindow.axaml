@@ -142,7 +142,7 @@
           <c:StrokeIcon Width="11" Height="11" Data="{StaticResource Icon.SortDescending}" IsVisible="{Binding IsDescending}"
                         TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
         </Panel>
-        <TextBlock Classes="label" Text="{Binding Title}" TextWrapping="Wrap" />
+        <TextBlock Classes="label" Text="{Binding Title}" TextWrapping="Wrap" TextTrimming="None" />
       </DockPanel>
     </DataTemplate>
   </Window.DataTemplates>

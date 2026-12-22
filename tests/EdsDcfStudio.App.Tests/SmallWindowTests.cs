@@ -280,8 +280,17 @@ public sealed class SmallWindowTests : IDisposable
             string[] lines = [.. title.TextLayout.TextLines.Select(
                 line => title.Text!.Substring(line.FirstTextSourceIndex, Math.Min(line.Length, title.Text.Length - line.FirstTextSourceIndex)))];
             lines.Length.Should().BeLessThanOrEqualTo(2, title.Text);
-            lines.SkipLast(1).Should().OnlyContain(
-                line => line.EndsWith(' ') || line.EndsWith('-'), $"no word of \"{title.Text}\" is broken");
+
+            // Chinese, Japanese and Korean text may break between any two characters; which line takes how many
+            // depends on the font the system lends for them.
+            if (language is not ("ja" or "ko" or "zh-Hans"))
+            {
+                lines.SkipLast(1).Should().OnlyContain(
+                    line => line.EndsWith(' ') || line.EndsWith('-'), $"no word of \"{title.Text}\" is broken");
+            }
+
+            title.TextLayout.TextLines.Should().OnlyContain(line => !line.HasCollapsed, title.Text);
+            title.TextLayout.TextLines.Max(line => line.Width).Should().BeLessThanOrEqualTo(title.Bounds.Width + 0.5, title.Text);
 
             StrokeIcon arrow = column.GetVisualDescendants().OfType<StrokeIcon>().Single(i => i.IsEffectivelyVisible);
             Area(arrow, window).Right.Should().BeLessThanOrEqualTo(Area(column, window).Right + 0.5, title.Text);

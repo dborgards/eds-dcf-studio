@@ -370,7 +370,8 @@ public sealed partial class MainWindow : Window
     }
 
     // After every layout of the header, because that is when a new language has reached its texts; the
-    // widths are worked out again only when a title differs.
+    // widths are worked out again only when a title differs. One pixel is spare, because the drawn text may be a
+    // fraction wider than the measured one.
     private void FitHeaders()
     {
         (int Column, TextBlock Text)[] headers =
@@ -389,7 +390,7 @@ public sealed partial class MainWindow : Window
         double[] minimums = [.. CellMinimums];
         foreach ((int column, TextBlock text) in headers)
         {
-            minimums[column] = Math.Max(minimums[column], Math.Ceiling(LongestWord(text) + SortMarkWidth));
+            minimums[column] = Math.Max(minimums[column], Math.Ceiling(LongestWord(text) + SortMarkWidth) + 1);
         }
 
         _columnMinimums = minimums;
