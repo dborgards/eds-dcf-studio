@@ -44,6 +44,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // The file a "Save as" or a first save is writing: opening it has to wait, or a second tab
     // could read what is about to be replaced.
     private (string Path, Task Done)? _writing;
+
+    // Counts the writes that ended: an open that read while one of them ran cannot trust what it read.
+    private int _writesEnded;
     private int _sessionSkipped;
     private Func<ILocalizer, string>? _startupFailure;
 
@@ -647,12 +650,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SetStatus(l => l.Format("Status_Loading", fileName));
         IsBusy = true;
 
+        int writesEnded = _writesEnded;
         try
         {
             DeviceDocument document = await _documents.OpenAsync(filePath);
 
-            // A save to this file may have begun while it was read: read it again when that is over.
-            if (IsBeingWritten(fullPath))
+            // A save may have begun, or begun and ended, while the file was read: read it again.
+            if (IsBeingWritten(fullPath) || _writesEnded != writesEnded)
             {
                 return await OpenCoreAsync(filePath, restoring);
             }
@@ -671,6 +675,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
 
             return true;
+        }
+        catch (DeviceDocumentException) when (IsBeingWritten(fullPath) || _writesEnded != writesEnded)
+        {
+            // The read met a file that was being replaced: what it failed on may be gone.
+            return await OpenCoreAsync(filePath, restoring);
         }
         catch (DeviceDocumentException ex)
         {
@@ -834,6 +843,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
 
             _writing = null;
+            _writesEnded++;
             written.SetResult();
             RaiseEditStateChanged();
         }

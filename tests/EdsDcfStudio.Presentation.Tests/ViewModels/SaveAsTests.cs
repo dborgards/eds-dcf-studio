@@ -242,9 +242,30 @@ public sealed class SaveAsTests : IDisposable
     }
 
     [Fact]
+    public async Task An_open_that_read_the_file_before_a_save_replaced_it_reads_it_again()
+    {
+        var read = new TaskCompletionSource();
+        var documents = new ScriptedDocuments();
+        (Harness harness, DocumentViewModel a, _, string other) = await OpenTwoAsync(documents, openOther: false);
+        documents.AfterRead = path => string.Equals(path, other, StringComparison.Ordinal) ? read.Task : Task.CompletedTask;
+        Task<bool> opening = harness.Main.OpenFileAsync(other);
+        Type(harness, "500");
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+        documents.AfterRead = null;
+        harness.Main.SelectedTab = a;
+        await harness.Main.CloseDocumentCommand.ExecuteAsync(a);
+
+        read.SetResult();
+        (await opening).Should().BeTrue();
+
+        harness.Document.Document.FilePath.Should().Be(other);
+        harness.Document.Document.ObjectDictionary.Objects[0x1017].DefaultValue.Should().Be("500");
+    }
+
+    [Fact]
     public async Task A_clean_tab_of_the_overwritten_file_gives_way()
     {
-        (Harness harness, DocumentViewModel a, DocumentViewModel b, string other) = await OpenTwoAsync();
+        (Harness harness, DocumentViewModel a, _, string other) = await OpenTwoAsync();
         Type(harness, "500");
 
         await harness.Main.SaveAsCommand.ExecuteAsync(null);
