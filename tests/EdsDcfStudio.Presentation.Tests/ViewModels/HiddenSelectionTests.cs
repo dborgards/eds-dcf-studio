@@ -147,6 +147,20 @@ public sealed class HiddenSelectionTests
     }
 
     [Fact]
+    public async Task The_form_for_an_entry_that_is_folded_away_closes()
+    {
+        Harness harness = await OpenAsync(table: false);
+        ObjectEntryViewModel vendor = Entry(harness, "0x1018:01");
+        harness.Document.SelectedNode = vendor;
+        harness.Document.Run(StructureAction.Move);
+        harness.Document.HasStructureForm.Should().BeTrue();
+
+        vendor.Parent!.IsExpanded = false;
+
+        harness.Document.HasStructureForm.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task The_form_for_an_entry_that_is_hidden_closes()
     {
         Harness harness = await OpenAsync();

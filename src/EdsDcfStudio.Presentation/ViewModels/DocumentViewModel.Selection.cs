@@ -259,14 +259,23 @@ public sealed partial class DocumentViewModel
     private void OnNodeFolded(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (IsTableView || _refreshing || e.PropertyName != nameof(ObjectTreeNodeViewModel.IsExpanded)
-            || sender is not ObjectTreeNodeViewModel { IsExpanded: false } folded || SelectedEntry is not { } entry)
+            || sender is not ObjectTreeNodeViewModel { IsExpanded: false } folded)
         {
             return;
         }
 
-        if (ReferenceEquals(folded, entry.Parent) || (folded is ObjectAreaViewModel && folded.Children.Contains(entry.Parent ?? entry)))
+        if (SelectedEntry is { } entry && Hides(folded, entry))
         {
             SelectedNode = null;
         }
+
+        // A form that moves, copies or extends the folded-away entry would change what is not shown.
+        if (FormSource is { } source && Hides(folded, source))
+        {
+            CloseStructureForm();
+        }
     }
+
+    private static bool Hides(ObjectTreeNodeViewModel folded, ObjectEntryViewModel entry)
+        => ReferenceEquals(folded, entry.Parent) || (folded is ObjectAreaViewModel && folded.Children.Contains(entry.Parent ?? entry));
 }

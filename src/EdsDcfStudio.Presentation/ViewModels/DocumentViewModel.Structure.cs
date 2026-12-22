@@ -26,6 +26,9 @@ public sealed partial class DocumentViewModel
     // The entry the open form changes or copies; null for the form of a new object.
     private ObjectEntryViewModel? _formSource;
 
+    // The entry an open move, duplicate or add-sub-object form is about; none for a new object.
+    private ObjectEntryViewModel? FormSource => StructureForm is null ? null : _formSource;
+
     /// <summary><see langword="true"/> while <see cref="StructureForm"/> is open.</summary>
     public bool HasStructureForm => StructureForm is not null;
 
