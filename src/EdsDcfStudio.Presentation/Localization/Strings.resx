@@ -424,6 +424,22 @@
     <value>Profile position mode, one RPDO and one TPDO</value>
     <comment>Template description. 'RPDO' and 'TPDO' stay as they are; 'profile position mode' is a CiA 402 term.</comment>
   </data>
+  <data name="Template_cia404_Title" xml:space="preserve">
+    <value>Measuring device</value>
+    <comment>Template name.</comment>
+  </data>
+  <data name="Template_cia404_Text" xml:space="preserve">
+    <value>One analogue input channel, no controller; TPDO disabled by default</value>
+    <comment>Template description. 'TPDO' stays as it is; 'analogue input' is a CiA 404 term.</comment>
+  </data>
+  <data name="Template_cia406_Title" xml:space="preserve">
+    <value>Encoder</value>
+    <comment>Template name: a rotary or linear position sensor.</comment>
+  </data>
+  <data name="Template_cia406_Text" xml:space="preserve">
+    <value>Multi-turn absolute rotary encoder, class C2, two TPDOs</value>
+    <comment>Template description. 'TPDO' and 'class C2' (CiA 406) are protocol terms.</comment>
+  </data>
   <data name="Template_cia408_Title" xml:space="preserve">
     <value>Hydraulic valve</value>
     <comment>Template name.</comment>

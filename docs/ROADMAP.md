@@ -43,7 +43,7 @@ Three rules decide what comes before what:
 - [x] Solution in three layers (Core, Presentation, App) with the layering enforced by tests
 - [x] Open EDS, DCF, XDD and XDC — file dialog, drag and drop, command-line argument
 - [x] **New** from a device specification: CiA 301 generic device, CiA 401 I/O module, CiA 402
-      drive, CiA 408 hydraulic valve — each a valid device with the objects the profile requires
+      drive, CiA 404 measuring device, CiA 406 encoder, CiA 408 hydraulic valve — each a valid device with the objects the profile requires
 - [x] Save a new device as EDS or XDD (opened EDS and DCF files are saved by M3's lossless path in Core; XDD and XDC stay read-only)
 - [x] Object dictionary tree grouped by CiA 301 area, with sub-objects
 - [x] Search by index, name and sub-object name

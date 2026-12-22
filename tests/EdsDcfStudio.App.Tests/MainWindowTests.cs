@@ -778,9 +778,9 @@ public sealed class MainWindowTests : IDisposable
         page.IsVisible.Should().BeTrue();
         window.FindControl<Grid>("WelcomePanel")!.IsVisible.Should().BeFalse();
         ListBox templates = page.FindControl<ListBox>("TemplateList")!;
-        templates.ItemCount.Should().Be(4);
+        templates.ItemCount.Should().Be(6);
 
-        templates.SelectedIndex = 3;
+        templates.SelectedIndex = 5;
         TextBlock refusal = page.FindControl<TextBlock>("VendorNameError")!;
         refusal.IsEffectivelyVisible.Should().BeFalse();
         page.FindControl<Button>("CreateButton")!.Command!.Execute(null);

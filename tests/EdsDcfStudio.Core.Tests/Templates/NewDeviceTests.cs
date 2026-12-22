@@ -1,6 +1,7 @@
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Templates;
+using EdsDcfStudio.Core.Validation;
 
 namespace EdsDcfStudio.Core.Tests.Templates;
 
@@ -18,9 +19,9 @@ public sealed class NewDeviceTests : IDisposable
     public static TheoryData<string> TemplateIds => [.. DeviceTemplates.All.Select(t => t.Id)];
 
     [Fact]
-    public void The_application_offers_a_generic_device_and_three_device_profiles()
+    public void The_application_offers_a_generic_device_and_five_device_profiles()
         => DeviceTemplates.All.Select(t => (t.Id, t.DeviceProfile)).Should().Equal(
-            ("cia301", null), ("cia401", 401), ("cia402", 402), ("cia408", 408));
+            ("cia301", null), ("cia401", 401), ("cia402", 402), ("cia404", 404), ("cia406", 406), ("cia408", 408));
 
     [Theory]
     [MemberData(nameof(TemplateIds))]
@@ -47,6 +48,8 @@ public sealed class NewDeviceTests : IDisposable
     [InlineData("cia301", 0u)]
     [InlineData("cia401", 401u)]
     [InlineData("cia402", 402u)]
+    [InlineData("cia404", 404u)]
+    [InlineData("cia406", 406u)]
     [InlineData("cia408", 408u)]
     public void A_profile_template_declares_its_profile_in_the_device_type(string id, uint expectedProfile)
     {
@@ -109,6 +112,20 @@ public sealed class NewDeviceTests : IDisposable
         reopened.DeviceInfo.OrderCode.Should().Be("TD-1");
         reopened.ObjectDictionary.Objects.Keys.Should().BeEquivalentTo(created.ObjectDictionary.Objects.Keys);
         reopened.ObjectDictionary.Objects[0x6300].SubObjects.Should().HaveCount(2);
+        _service.Validate(reopened).Where(i => i.Severity == ValidationSeverity.Error).Should().BeEmpty();
+    }
+
+    [Theory]
+    [MemberData(nameof(TemplateIds))]
+    public async Task Every_new_device_saved_as_EDS_opens_again_with_its_objects_and_profile(string id)
+    {
+        DeviceDocument created = Create(id);
+
+        DeviceDocument saved = await _service.SaveAsync(created, Path.Join(_directory, "device.eds"), TestContext.Current.CancellationToken);
+        DeviceDocument reopened = await _service.OpenAsync(saved.FilePath!, TestContext.Current.CancellationToken);
+
+        reopened.ObjectDictionary.Objects.Keys.Should().BeEquivalentTo(created.ObjectDictionary.Objects.Keys);
+        DeviceProfiles.GetDeviceProfile(reopened).Should().Be(DeviceProfiles.GetDeviceProfile(created));
         _service.Validate(reopened).Where(i => i.Severity == ValidationSeverity.Error).Should().BeEmpty();
     }
 
