@@ -22,6 +22,9 @@ namespace EdsDcfStudio.App.Tests;
 /// <summary>What ADR 0030 promises for every screen: names for a screen reader, the keyboard, contrast in both themes.</summary>
 public sealed class AccessibilityTests
 {
+    private static readonly bool[] LightAndDark = [false, true];
+    private static readonly string[] ButtonStates = ["", "PointerOver", "Pressed"];
+
     public static TheoryData<string> Scenes => [.. AccessibilityScenes.All];
 
     private static IEnumerable<ControlAutomationPeer> Peers(AutomationPeer peer)
@@ -93,7 +96,7 @@ public sealed class AccessibilityTests
     [MemberData(nameof(Scenes))]
     public async Task Texts_and_icons_have_enough_contrast(string scene)
     {
-        foreach (bool dark in (bool[])[false, true])
+        foreach (bool dark in LightAndDark)
         {
             using var scenes = new AccessibilityScenes();
             await scenes.ShowAsync(scene, dark);
@@ -134,7 +137,7 @@ public sealed class AccessibilityTests
             below = Solid(background) is { } layer ? Over(layer, below, 1) : below;
         }
 
-        if (opacity == 0)
+        if (opacity <= 0)
         {
             return null;
         }
@@ -177,12 +180,12 @@ public sealed class AccessibilityTests
     [InlineData("ToggleButton")]
     public async Task Buttons_in_the_accent_stay_readable_under_the_pointer(string kind)
     {
-        foreach (bool dark in (bool[])[false, true])
+        foreach (bool dark in LightAndDark)
         {
             using var scenes = new AccessibilityScenes();
             await scenes.ShowAsync("welcome", dark);
             string on = kind == "ToggleButton" ? "Checked" : "";
-            foreach (string state in (string[])["", "PointerOver", "Pressed"])
+            foreach (string state in ButtonStates)
             {
                 Color foreground = Resource($"{kind}Foreground{on}{state}"), background = Resource($"{kind}Background{on}{state}");
                 Ratio(foreground, background).Should().BeGreaterThanOrEqualTo(4.5, $"of {kind} {state}, dark: {dark}");
