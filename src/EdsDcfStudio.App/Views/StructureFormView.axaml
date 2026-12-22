@@ -12,6 +12,8 @@
         <TextBlock Name="IndexLabel" Classes="label" Text="{Binding IndexLabel}" />
         <TextBox Name="IndexBox" Classes="mono" Text="{Binding IndexText}" PlaceholderText="{Binding IndexPlaceholder}"
                  AutomationProperties.Name="{Binding IndexLabel}" />
+        <TextBlock Name="SubObjectTarget" Classes="label" TextWrapping="Wrap" Text="{Binding TargetText}"
+                   IsVisible="{Binding HasTargetText}" />
       </StackPanel>
       <StackPanel Spacing="4" IsVisible="{Binding ShowName}">
         <TextBlock Classes="label" Text="{l:Tr Detail_Name}" />

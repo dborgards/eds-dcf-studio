@@ -109,3 +109,7 @@ one, and sub-index 0's default value follows the highest sub-index. EdsDcfNet sc
 when it reads an ARRAY or RECORD, so the gap is read back (`SaveStructureTests`). An object type
 chosen in the form before the colon was typed is ignored, and the elements of an ARRAY keep their
 common data type.
+
+Because a sub-index is hexadecimal here, `1018:12` is sub-index 18. The form therefore says what will
+be added before it is: its title names the object, and a line below the box gives the address and,
+from 0x0A up, the sub-index in decimal.

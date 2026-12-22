@@ -1001,6 +1001,14 @@
     <value>{0} è memorizzato con CompactSubObj. Non è possibile aggiungervi sotto-oggetti.</value>
     <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
   </data>
+  <data name="Form_SubObjectTarget" xml:space="preserve">
+    <value>Sotto-oggetto {0} di {1}</value>
+    <comment>Line below the index box of a new object when index:sub-index adds a sub-object. {0} = address, e.g. 0x1018:05, {1} = name of the object.</comment>
+  </data>
+  <data name="Form_SubObjectTargetDecimal" xml:space="preserve">
+    <value>Sotto-oggetto {0} (sottoindice {2} decimale) di {1}</value>
+    <comment>Like Form_SubObjectTarget when the decimal sub-index reads differently. {0} = address, e.g. 0x1018:12, {1} = name of the object, {2} = the sub-index in decimal, e.g. 18.</comment>
+  </data>
   <data name="Edit_AddObject" xml:space="preserve">
     <value>Aggiungi oggetto {0}</value>
   </data>

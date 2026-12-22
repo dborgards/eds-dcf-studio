@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfNet;
@@ -42,11 +43,23 @@ public sealed partial class StructureFormViewModel : ObservableObject
     private readonly Action<StructureFormViewModel> _submit;
     private readonly Action _cancel;
 
-    // For the form of a new object: the data type the elements of the ARRAY at the typed index have.
-    private readonly Func<string, ushort?>? _elementTypeOf;
+    // Runs the checks of a submit again, without making the change.
+    private readonly Action<StructureFormViewModel> _check;
+
+    // For the form of a new object: the document, to look up what index:sub-index names.
+    private readonly DeviceDocument? _addingTo;
+
+    // Whether input was refused; from then on the message follows what is typed.
+    private bool _refused;
+
+    // What index:sub-index would add, while it can be added.
+    private (CanOpenObject Parent, byte SubIndex)? _target;
 
     // The data type that is not the user's to choose; null while it is.
     private ushort? _fixedDataType;
+
+    // The object index:sub-index names, when it can take sub-objects.
+    private ushort? _parentIndex;
 
     // What the user chose, kept while another type is fixed.
     private string _chosenDataType = ObjectDescriptions.DataType(CanOpenDataType.Unsigned32);
@@ -59,24 +72,29 @@ public sealed partial class StructureFormViewModel : ObservableObject
         ILocalizer localizer,
         Func<ILocalizer, string> title,
         Action<StructureFormViewModel> submit,
+        Action<StructureFormViewModel> check,
         Action cancel,
         ushort? fixedDataType = null,
-        Func<string, ushort?>? elementTypeOf = null)
+        DeviceDocument? addingTo = null)
     {
         Kind = kind;
         _localizer = localizer;
         _title = title;
         _submit = submit;
+        _check = check;
         _cancel = cancel;
         _fixedDataType = fixedDataType;
-        _elementTypeOf = elementTypeOf;
+        _addingTo = addingTo;
         Title = title(localizer);
     }
 
     /// <summary>What the form asks for.</summary>
     public StructureFormKind Kind { get; }
 
-    /// <summary>"Add object", "Add sub-object to 0x1018", …</summary>
+    /// <summary>
+    /// "Add object", "Add sub-object to 0x1018", … The form of a new object takes the latter while
+    /// its index box holds <c>index:sub-index</c> of an ARRAY or RECORD.
+    /// </summary>
     [ObservableProperty]
     public partial string Title { get; private set; }
 
@@ -132,6 +150,17 @@ public sealed partial class StructureFormViewModel : ObservableObject
     /// <summary>The name as typed.</summary>
     [ObservableProperty]
     public partial string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// What <c>index:sub-index</c> will add, in words: the address as it is written, the sub-index
+    /// in decimal where that differs, and the object's name. Empty while nothing can be added.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTargetText))]
+    public partial string TargetText { get; private set; } = string.Empty;
+
+    /// <summary><see langword="true"/> while <see cref="TargetText"/> has something to show.</summary>
+    public bool HasTargetText => TargetText.Length > 0;
 
     /// <summary><c>VAR</c>, <c>ARRAY</c>, <c>RECORD</c>: protocol terms.</summary>
     public IReadOnlyList<string> ObjectTypes { get; } = [.. ObjectStructure.NewObjectTypes.Select(ObjectDescriptions.ObjectType)];
@@ -248,16 +277,47 @@ public sealed partial class StructureFormViewModel : ObservableObject
         return problem == SubIndexProblem.None;
     }
 
-    // The elements of an ARRAY share their data type: it is shown and cannot be changed while the
-    // index box names one.
     partial void OnIndexTextChanged(string value)
     {
-        if (_elementTypeOf is null)
+        if (_addingTo is { } document)
         {
-            return;
+            FollowTarget(value, document);
         }
 
-        ushort? elementType = StructureInput.SplitAddress(value) is { } address ? _elementTypeOf(address.Index) : null;
+        CheckAgain();
+    }
+
+    partial void OnNameChanged(string value) => CheckAgain();
+
+    private void CheckAgain()
+    {
+        if (_refused)
+        {
+            _check(this);
+        }
+    }
+
+    // Looks up what index:sub-index names, for the title, the line below the box and the data type:
+    // the elements of an ARRAY share theirs, so it is shown and cannot be changed while the index
+    // box names one.
+    private void FollowTarget(string value, DeviceDocument document)
+    {
+        CanOpenObject? parent = null;
+        _target = null;
+        if (StructureInput.SplitAddress(value) is { } address
+            && StructureInput.CheckTarget(address.Index, document) is { Problem: TargetProblem.None, Target: { } found })
+        {
+            parent = found;
+            if (StructureInput.CheckSubIndex(address.SubIndex, document, found) is { Problem: SubIndexProblem.None, SubIndex: var subIndex })
+            {
+                _target = (found, subIndex);
+            }
+        }
+
+        _parentIndex = parent?.Index;
+        DescribeTarget();
+
+        ushort? elementType = parent is null ? null : ObjectStructure.ElementDataType(parent);
         if (elementType == _fixedDataType)
         {
             return;
@@ -269,9 +329,29 @@ public sealed partial class StructureFormViewModel : ObservableObject
         OnPropertyChanged(nameof(CanChooseDataType));
     }
 
+    private void DescribeTarget()
+    {
+        Title = _parentIndex is { } index
+            ? _localizer.Format("Form_AddSubObject", ObjectDescriptions.Index(index))
+            : _title(_localizer);
+
+        if (_target is not { } target)
+        {
+            TargetText = string.Empty;
+            return;
+        }
+
+        string address = string.Create(CultureInfo.InvariantCulture, $"{ObjectDescriptions.Index(target.Parent.Index)}:{target.SubIndex:X2}");
+
+        // Up to 09 both notations read the same.
+        TargetText = target.SubIndex > 9
+            ? _localizer.Format("Form_SubObjectTargetDecimal", address, target.Parent.ParameterName, target.SubIndex)
+            : _localizer.Format("Form_SubObjectTarget", address, target.Parent.ParameterName);
+    }
+
     internal void Relocalize()
     {
-        Title = _title(_localizer);
+        DescribeTarget();
         OnPropertyChanged(nameof(IndexLabel));
         OnPropertyChanged(nameof(IndexPlaceholder));
         OnPropertyChanged(nameof(SubmitText));
@@ -288,6 +368,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
 
     private void SetError(Func<ILocalizer, string>? error)
     {
+        _refused |= error is not null;
         _error = error;
         ErrorText = error?.Invoke(_localizer) ?? string.Empty;
     }

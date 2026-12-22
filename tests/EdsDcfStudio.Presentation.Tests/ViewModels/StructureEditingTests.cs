@@ -272,6 +272,97 @@ public sealed class StructureEditingTests : IDisposable
     }
 
     [Fact]
+    public async Task A_message_follows_what_is_corrected_in_the_form()
+    {
+        Harness harness = await OpenAsync();
+        StructureFormViewModel form = AddObjectForm(harness, "1018:01", "n");
+        form.SubmitCommand.Execute(null);
+        form.ErrorText.Should().Be("There is a sub-object at this sub-index already.");
+
+        form.IndexText = "1018:FF";
+        form.ErrorText.Should().Be("The sub-index must be from 0x01 to 0xFE.");
+
+        form.IndexText = "1018:12";
+        form.HasError.Should().BeFalse();
+
+        form.Name = string.Empty;
+        form.ErrorText.Should().Be("The name must not be empty.");
+
+        form.Name = "Extra";
+        form.HasError.Should().BeFalse();
+        harness.Document.History.CanUndo.Should().BeFalse("only Enter or the button adds");
+    }
+
+    [Fact]
+    public async Task Nothing_is_refused_before_the_form_was_submitted()
+    {
+        Harness harness = await OpenAsync();
+        StructureFormViewModel form = AddObjectForm(harness, "1018:01", "n");
+
+        form.HasError.Should().BeFalse();
+        form.IndexText = string.Empty;
+        form.Name = string.Empty;
+
+        form.HasError.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(StructureAction.Duplicate, null)]
+    [InlineData(StructureAction.Move, null)]
+    [InlineData(StructureAction.Move, (byte)1)]
+    public async Task A_message_about_a_new_address_goes_when_the_address_is_corrected(StructureAction action, byte? subIndex)
+    {
+        Harness harness = await OpenAsync();
+        Select(harness, subIndex is null ? (ushort)0x1017 : (ushort)0x1018, subIndex);
+        harness.Document.Run(action);
+        StructureFormViewModel form = harness.Document.StructureForm!;
+        form.SubmitCommand.Execute(null);
+        form.HasError.Should().BeTrue();
+
+        form.IndexText = subIndex is null ? "2001" : "20";
+
+        form.HasError.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_sub_object_address_names_the_target_in_the_title_and_below_the_box()
+    {
+        Harness harness = await OpenAsync();
+        StructureFormViewModel form = AddObjectForm(harness, "1018", "n");
+        form.Title.Should().Be("Add object");
+        form.HasTargetText.Should().BeFalse();
+
+        form.IndexText = "1018:12";
+
+        string name = harness.Document.Entries.Single(e => e.Index == 0x1018 && !e.IsSubObject).Name;
+        form.Title.Should().Be("Add sub-object to 0x1018");
+        form.TargetText.Should().Be($"Sub-object 0x1018:12 (sub-index 18 decimal) of {name}");
+
+        form.IndexText = "0x1018:9";
+        form.TargetText.Should().Be($"Sub-object 0x1018:09 of {name}");
+
+        harness.Localizer.SetLanguage("de");
+        form.Title.Should().Be("Subobjekt zu 0x1018 hinzufügen");
+        form.TargetText.Should().Be($"Subobjekt 0x1018:09 von {name}");
+        harness.Localizer.SetLanguage("en");
+
+        // An address that cannot be added: no target is announced.
+        form.IndexText = "1018:01";
+        form.Title.Should().Be("Add sub-object to 0x1018");
+        form.HasTargetText.Should().BeFalse();
+
+        form.IndexText = "1018:";
+        form.HasTargetText.Should().BeFalse();
+
+        foreach (string refused in new[] { "1234:12", "1017:1", "zz:1" })
+        {
+            form.IndexText = refused;
+            form.Title.Should().Be("Add object", refused);
+            form.HasTargetText.Should().BeFalse(refused);
+        }
+    }
+
+    [Fact]
     public async Task Duplicating_copies_the_object_with_its_sub_objects()
     {
         Harness harness = await OpenAsync();
