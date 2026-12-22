@@ -337,6 +337,8 @@ public sealed class QuickFixTests : IDisposable
 
         public DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options) => real.CreateFromTemplate(template, options);
 
+        public DeviceDocument CreateConfiguration(DeviceDocument dataSheet, DcfOptions options) => real.CreateConfiguration(dataSheet, options);
+
         public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default)
             => real.SaveAsync(document, filePath, cancellationToken);
 

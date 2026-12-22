@@ -89,6 +89,30 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     }
 
     /// <inheritdoc />
+    public DeviceDocument CreateConfiguration(DeviceDocument dataSheet, DcfOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(dataSheet);
+        ArgumentNullException.ThrowIfNull(options);
+        if (dataSheet is not { Format: DeviceDescriptionFormat.Eds, DataSheet: { } eds })
+        {
+            throw new ArgumentException("A DCF is made from an EDS.", nameof(dataSheet));
+        }
+
+        // The file on disk, not what [FileInfo] calls it; a document that was never saved has none.
+        string lastEds = dataSheet.IsNew ? string.Empty : dataSheet.FileName;
+        string fileName = Path.GetFileNameWithoutExtension(dataSheet.FileName) + ".dcf";
+        DeviceConfigurationFile configuration = DcfFromEds.Convert(eds, lastEds, options);
+
+        configuration.FileInfo.FileName = fileName;
+        configuration.FileInfo.CreatedBy = ToolName;
+        configuration.FileInfo.ModifiedBy = ToolName;
+        StampCreation(configuration.FileInfo);
+        StampModification(configuration.FileInfo);
+
+        return DeviceDocument.ForNewConfiguration(fileName, configuration);
+    }
+
+    /// <inheritdoc />
     public async Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -101,23 +125,24 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
 
     private async Task<DeviceDocument> SaveNewAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken)
     {
-        if (document.DataSheet is not { } dataSheet)
-        {
-            throw new InvalidOperationException("A new document is always an EDS data sheet.");
-        }
+        ElectronicDataSheet? dataSheet = document.DataSheet;
+        DeviceConfigurationFile? configuration = document.Configuration;
 
-        if (!DeviceDescriptionFormats.TryFromPath(filePath, out DeviceDescriptionFormat format) || format.IsConfiguration())
+        // A new EDS may become an XDD as well; a new DCF stays a DCF.
+        if (!DeviceDescriptionFormats.TryFromPath(filePath, out DeviceDescriptionFormat format)
+            || (configuration is null ? format.IsConfiguration() : format != DeviceDescriptionFormat.Dcf))
         {
             throw UnsupportedFormat(filePath);
         }
 
         // ModifiedBy is not touched here: a new device carries the tool's name from the start, and
         // the user may have entered another one.
-        FileStamp previous = FileStamp.Of(dataSheet.FileInfo);
-        dataSheet.FileInfo.FileName = Path.GetFileName(filePath);
-        StampModification(dataSheet.FileInfo);
+        EdsFileInfo fileInfo = document.FileInfo;
+        FileStamp previous = FileStamp.Of(fileInfo);
+        fileInfo.FileName = Path.GetFileName(filePath);
+        StampModification(fileInfo);
 
-        // The same bytes on every platform, for EDS and XDD alike: the library's default line
+        // The same bytes on every platform, for EDS, DCF and XDD alike: the library's default line
         // ending is the platform's.
         var options = new CanOpenWriteOptions { Encoding = NewEdsEncoding, NewLine = "\r\n" };
 
@@ -128,13 +153,17 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                 filePath,
                 async (temporaryPath, token) =>
                 {
-                    if (format == DeviceDescriptionFormat.Eds)
+                    if (configuration is not null)
                     {
-                        await CanOpenFile.Eds.WriteFileAsync(dataSheet, temporaryPath, options, token).ConfigureAwait(false);
+                        await CanOpenFile.Dcf.WriteFileAsync(configuration, temporaryPath, options, token).ConfigureAwait(false);
+                    }
+                    else if (format == DeviceDescriptionFormat.Eds)
+                    {
+                        await CanOpenFile.Eds.WriteFileAsync(dataSheet!, temporaryPath, options, token).ConfigureAwait(false);
                     }
                     else
                     {
-                        await CanOpenFile.Xdd.WriteFileAsync(dataSheet, temporaryPath, options, token).ConfigureAwait(false);
+                        await CanOpenFile.Xdd.WriteFileAsync(dataSheet!, temporaryPath, options, token).ConfigureAwait(false);
                     }
                 },
                 cancellationToken).ConfigureAwait(false);
@@ -148,7 +177,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         {
             if (!isWritten)
             {
-                previous.Restore(dataSheet.FileInfo);
+                previous.Restore(fileInfo);
             }
         }
 
@@ -156,7 +185,9 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         // point: when it cannot be read back, the document is saved all the same and shows the
         // text the library renders instead.
         DecodedSource? written = await TryReadBackAsync(filePath, isXml: format == DeviceDescriptionFormat.Xdd, cancellationToken).ConfigureAwait(false);
-        return DeviceDocument.ForDataSheet(filePath, format, dataSheet, written?.Text, written?.Encoding);
+        return configuration is null
+            ? DeviceDocument.ForDataSheet(filePath, format, dataSheet!, written?.Text, written?.Encoding)
+            : DeviceDocument.ForConfiguration(filePath, format, configuration, written?.Text, written?.Encoding);
     }
 
     private async Task<DeviceDocument> SaveOpenedAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken)
@@ -370,12 +401,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        if (document.SourceText is not null || document.DataSheet is null)
-        {
-            return document.SourceText;
-        }
-
-        return Render(document).Text;
+        return document.SourceText ?? Render(document).Text;
     }
 
     /// <inheritdoc />
@@ -385,11 +411,6 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
 
         if (document.SourceText is not { } originalText)
         {
-            if (document.DataSheet is null)
-            {
-                return new PendingText(null);
-            }
-
             // A saved document without its text is shown as the library writes it, and cannot be
             // saved: a save updates the text the file was read from.
             PendingText rendered = Render(document);
@@ -457,13 +478,13 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     // back): what the library writes for it, in the format the document has.
     private static PendingText Render(DeviceDocument document)
     {
-        ElectronicDataSheet dataSheet = document.DataSheet!;
         try
         {
             return new PendingText(document.Format switch
             {
-                DeviceDescriptionFormat.Eds => CanOpenFile.Eds.WriteToString(dataSheet),
-                DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.WriteToString(dataSheet),
+                DeviceDescriptionFormat.Eds => CanOpenFile.Eds.WriteToString(document.DataSheet!),
+                DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.WriteToString(document.DataSheet!),
+                DeviceDescriptionFormat.Dcf => CanOpenFile.Dcf.WriteToString(document.Configuration!),
                 _ => null,
             });
         }

@@ -54,6 +54,16 @@ public sealed class DeviceDocument
         return new DeviceDocument(null, suggestedFileName, DeviceDescriptionFormat.Eds) { DataSheet = dataSheet };
     }
 
+    /// <summary>Creates a configuration that exists in memory only and has not been saved yet.</summary>
+    /// <param name="suggestedFileName">The name offered when the document is saved for the first time.</param>
+    /// <param name="configuration">The model.</param>
+    public static DeviceDocument ForNewConfiguration(string suggestedFileName, DeviceConfigurationFile configuration)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(suggestedFileName);
+        ArgumentNullException.ThrowIfNull(configuration);
+        return new DeviceDocument(null, suggestedFileName, DeviceDescriptionFormat.Dcf) { Configuration = configuration };
+    }
+
     /// <summary>
     /// Full path of the file the document was read from or saved to; <see langword="null"/> for a
     /// new document that has never been saved.

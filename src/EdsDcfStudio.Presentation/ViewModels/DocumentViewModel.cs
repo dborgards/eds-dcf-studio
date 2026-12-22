@@ -170,6 +170,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasUnsavedChanges))]
     [NotifyPropertyChangedFor(nameof(ShowModifiedMark))]
     [NotifyPropertyChangedFor(nameof(IsReadOnly))]
+    [NotifyPropertyChangedFor(nameof(CanCreateDcf))]
     public partial DeviceDocument Document { get; private set; }
 
     /// <summary>
@@ -183,6 +184,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// cannot be saved in place yet (docs/decisions/0015-lossless-save-through-updatestring.md).
     /// </summary>
     public bool IsReadOnly => !Document.Format.IsIni();
+
+    /// <summary><see langword="true"/> for an EDS, from which a DCF can be derived.</summary>
+    public bool CanCreateDcf => Document is { Format: DeviceDescriptionFormat.Eds, DataSheet: not null };
 
     /// <summary>
     /// <see langword="true"/> when the document differs from the last saved (or opened) state. Undoing

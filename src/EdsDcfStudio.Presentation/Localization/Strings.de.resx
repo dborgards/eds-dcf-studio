@@ -1089,4 +1089,68 @@
     <value>{0} nach {1} verschieben</value>
     <comment>Quick fix for an object in a wrong object list, and its text in the undo history. {0} = index, {1} = name of the object list of the file (never translated).</comment>
   </data>
+  <data name="Action_CreateDcf" xml:space="preserve">
+    <value>DCF erstellen…</value>
+    <comment>Menu, command palette and device card: derives a DCF from the EDS in front. DCF is a protocol term.</comment>
+  </data>
+  <data name="Status_DcfCreated" xml:space="preserve">
+    <value>{0} aus {1} erstellt. Zum Behalten speichern.</value>
+    <comment>Status line. {0} = suggested file name of the new DCF, {1} = file name of the EDS.</comment>
+  </data>
+  <data name="Device_NodeName" xml:space="preserve">
+    <value>Knotenname</value>
+    <comment>Label of NodeName on the device card and the Create DCF page: the name of one configured node.</comment>
+  </data>
+  <data name="Dcf_Title" xml:space="preserve">
+    <value>DCF aus {0} erstellen</value>
+    <comment>Headline of the Create DCF page. {0} = file name of the EDS.</comment>
+  </data>
+  <data name="Dcf_Text" xml:space="preserve">
+    <value>Eine DCF ist die Konfiguration eines Knotens. Sie erhalten ein neues Dokument; die EDS bleibt unverändert.</value>
+    <comment>Body of the Create DCF page. DCF and EDS are protocol terms.</comment>
+  </data>
+  <data name="Dcf_Modified" xml:space="preserve">
+    <value>Die EDS hat ungespeicherte Änderungen. Die DCF entsteht aus dem Dokument, wie Sie es sehen.</value>
+    <comment>Note on the Create DCF page while the EDS has unsaved changes.</comment>
+  </data>
+  <data name="Dcf_NodeIdHint" xml:space="preserve">
+    <value>1 bis 127, dezimal oder hexadezimal mit 0x.</value>
+    <comment>Below the Node-ID box. 0x is the prefix of hexadecimal numbers.</comment>
+  </data>
+  <data name="Dcf_NodeIdInvalid" xml:space="preserve">
+    <value>Geben Sie eine Node-ID von 1 bis 127 ein.</value>
+    <comment>Message below the Node-ID box when the input is no node-ID.</comment>
+  </data>
+  <data name="Dcf_NoBitRates" xml:space="preserve">
+    <value>Die EDS nennt keine unterstützte Bitrate, daher stehen alle zur Wahl.</value>
+    <comment>Below the bit rate choice when the EDS declares no supported bit rate.</comment>
+  </data>
+  <data name="Dcf_NameInvalid" xml:space="preserve">
+    <value>Höchstens {0} Zeichen, ohne Steuerzeichen.</value>
+    <comment>Message below the node name or network name box. {0} = largest number of characters.</comment>
+  </data>
+  <data name="Dcf_Network" xml:space="preserve">
+    <value>Netzwerk (optional)</value>
+    <comment>Heading of the optional network fields of the Create DCF page.</comment>
+  </data>
+  <data name="Dcf_NetworkName" xml:space="preserve">
+    <value>Netzwerkname</value>
+    <comment>Label of the NetworkName box.</comment>
+  </data>
+  <data name="Dcf_NetNumber" xml:space="preserve">
+    <value>Netzwerknummer</value>
+    <comment>Label of the NetNumber box: the number of the CANopen network.</comment>
+  </data>
+  <data name="Dcf_NetNumberInvalid" xml:space="preserve">
+    <value>Geben Sie eine ganze Zahl von 0 bis 4294967295 ein.</value>
+    <comment>Message below the network number box when the input is no number.</comment>
+  </data>
+  <data name="Dcf_Create" xml:space="preserve">
+    <value>DCF erstellen</value>
+    <comment>Button that creates the DCF. DCF is a protocol term.</comment>
+  </data>
+  <data name="Dcf_NameHint" xml:space="preserve">
+    <value>CiA 306 erwartet {0}; ohne die Angabe meldet die Prüfung eine Warnung.</value>
+    <comment>Below the node name and the network name box. {0} = NodeName or NetworkName (keywords of the file, never translated). CiA 306 is the standard.</comment>
+  </data>
 </root>

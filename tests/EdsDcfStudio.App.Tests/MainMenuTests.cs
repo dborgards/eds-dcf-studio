@@ -58,7 +58,7 @@ public sealed class MainMenuTests : IDisposable
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
         Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Add object…", "Add sub-object…", "Duplicate…", "Move…", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save", "Save As…", "Export report…", "Export folder report…", "Close document");
+            .Should().Equal("New…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Export report…", "Export folder report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Documents", "Folder validation", "-", "Tree", "Table", "-", "Source", "-", "Command palette", "Search", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
@@ -78,6 +78,7 @@ public sealed class MainMenuTests : IDisposable
         Item(file, "Open…").Command.Should().BeSameAs(viewModel.OpenCommand);
         Item(file, "Save").Command.Should().BeSameAs(viewModel.SaveCommand);
         Item(file, "Save As…").Command.Should().BeSameAs(viewModel.SaveAsCommand);
+        Item(file, "Create DCF…").Command.Should().BeSameAs(viewModel.CreateDcfCommand);
         Item(file, "Export report…").Command.Should().BeSameAs(viewModel.ExportReportCommand);
         Item(file, "Close document").Command.Should().BeSameAs(viewModel.CloseDocumentCommand);
         Item(view, "Command palette").Command.Should().BeSameAs(viewModel.OpenPaletteCommand);
@@ -149,6 +150,23 @@ public sealed class MainMenuTests : IDisposable
 
         validate.Command.CanExecute(null).Should().BeTrue();
         save.Command.CanExecute(null).Should().BeFalse("a file that was opened and not changed has nothing to save");
+    }
+
+    [AvaloniaFact]
+    public async Task Create_DCF_is_enabled_for_an_EDS_and_not_for_a_DCF()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem create = Item(Top(menu, "File"), "Create DCF…");
+        create.Command!.CanExecute(null).Should().BeFalse();
+
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        Dispatcher.UIThread.RunJobs();
+        create.IsEnabled.Should().BeTrue();
+
+        await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));
+        Dispatcher.UIThread.RunJobs();
+        create.IsEnabled.Should().BeFalse();
     }
 
     [AvaloniaFact]

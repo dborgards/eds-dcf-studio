@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
+             x:Class="EdsDcfStudio.App.Views.DcfFormView"
+             x:DataType="vm:DcfFormViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="40,36" MaxWidth="900" HorizontalAlignment="Center" Spacing="22">
+
+      <StackPanel Spacing="6" MaxWidth="640" HorizontalAlignment="Left">
+        <TextBlock Classes="display" TextWrapping="Wrap" Text="{Binding Title}" />
+        <TextBlock Classes="muted" FontSize="14" TextWrapping="Wrap" Text="{l:Tr Dcf_Text}" />
+        <TextBlock Name="ModifiedNote" Classes="muted" FontSize="14" TextWrapping="Wrap" Text="{l:Tr Dcf_Modified}"
+                   IsVisible="{Binding IsSourceModified}" />
+      </StackPanel>
+
+      <!-- The node -->
+      <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,16,Auto" Width="640" HorizontalAlignment="Left">
+        <StackPanel Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="label" Text="{l:Tr Device_NodeId}" />
+            <TextBlock Classes="label" Text="{l:Tr New_Required}" />
+          </StackPanel>
+          <TextBox Name="NodeIdBox" Classes="mono" Text="{Binding NodeIdText}" AutomationProperties.Name="{l:Tr Device_NodeId}"
+                   AutomationProperties.IsRequiredForForm="True" />
+          <TextBlock Name="NodeIdError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                     Text="{Binding NodeIdError}" IsVisible="{Binding HasNodeIdError}" />
+          <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Dcf_NodeIdHint}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="6">
+          <TextBlock Classes="label" Text="{l:Tr Device_BitRate}" />
+          <ComboBox Name="BitRateBox" HorizontalAlignment="Stretch" ItemsSource="{Binding BitRates}"
+                    SelectedItem="{Binding SelectedBitRate}" AutomationProperties.Name="{l:Tr Device_BitRate}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="x:UInt16">
+                <TextBlock Classes="mono" Text="{Binding StringFormat='{}{0} kbit/s'}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBlock Name="NoBitRateHint" Classes="label" TextWrapping="Wrap" Text="{l:Tr Dcf_NoBitRates}"
+                     IsVisible="{Binding ShowNoBitRateHint}" />
+        </StackPanel>
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Spacing="6">
+          <TextBlock Classes="label" Text="{l:Tr Device_NodeName}" />
+          <TextBox Name="NodeNameBox" Text="{Binding NodeName}" AutomationProperties.Name="{l:Tr Device_NodeName}" />
+          <TextBlock Name="NodeNameError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                     Text="{Binding NodeNameError}" IsVisible="{Binding HasNodeNameError}" />
+          <TextBlock Name="NodeNameHint" Classes="label" TextWrapping="Wrap" Text="{Binding NodeNameHint}" />
+        </StackPanel>
+      </Grid>
+
+      <!-- The network, when there is something to say about it -->
+      <StackPanel Spacing="10" Width="640" HorizontalAlignment="Left">
+        <TextBlock Classes="heading" Text="{l:Tr Dcf_Network}" />
+        <Grid ColumnDefinitions="*,16,*">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="label" Text="{l:Tr Dcf_NetworkName}" />
+            <TextBox Name="NetworkNameBox" Text="{Binding NetworkName}" AutomationProperties.Name="{l:Tr Dcf_NetworkName}" />
+            <TextBlock Name="NetworkNameError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                       Text="{Binding NetworkNameError}" IsVisible="{Binding HasNetworkNameError}" />
+            <TextBlock Name="NetworkNameHint" Classes="label" TextWrapping="Wrap" Text="{Binding NetworkNameHint}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="6">
+            <TextBlock Classes="label" Text="{l:Tr Dcf_NetNumber}" />
+            <TextBox Name="NetNumberBox" Classes="mono" Text="{Binding NetNumberText}" AutomationProperties.Name="{l:Tr Dcf_NetNumber}" />
+            <TextBlock Name="NetNumberError" Classes="label" TextWrapping="Wrap" Foreground="{DynamicResource StudioErrorBrush}"
+                       Text="{Binding NetNumberError}" IsVisible="{Binding HasNetNumberError}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Button Name="DcfCreateButton" Classes="accent command" IsDefault="True" Command="{Binding CreateCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.New}" />
+            <TextBlock Text="{l:Tr Dcf_Create}" />
+          </StackPanel>
+        </Button>
+        <Button Name="DcfCancelButton" Classes="command" IsCancel="True" Command="{Binding CancelCommand}" Content="{l:Tr Common_Cancel}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

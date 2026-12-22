@@ -204,6 +204,18 @@ the field says so, and Create with it empty creates nothing and puts a message b
 The product name may stay empty; a hint below it says what the file then calls the product. The
 page asks for nothing else, and no value is made up for the user.
 
+**Create DCF.** "Create DCF…" derives the configuration of one node from the EDS in front. It is
+in the macOS File menu, in the command palette and, for the windows without a menu bar, as a
+button on the device card; a DCF, an XDD and an XDC have none of them. It opens a page like New,
+which covers the document and names it: node-ID (required, 1 to 127, decimal or `0x`), bit rate
+(the rates the EDS declares, or all of them with a note when it declares none; 250 kbit/s where
+offered, else the highest), node name, and optionally network name and network number. Messages
+appear after the first attempt and then follow the typing. Under the two names a line says that
+the validation warns when they are left empty. When the EDS has unsaved changes the page says that
+the DCF is made from the document as shown; typed text is applied first. The result is a new tab,
+`<EDS name>.dcf`, with the "not saved" badge; the EDS and its history stay as they are. Choosing a
+tab, New or closing (Ctrl+W) leaves the page.
+
 **Object tree.** Areas as groups with colour bar and count; objects as index and name; sub-objects
 below their object. The index is accent-coloured and monospaced. After each validation an object
 or sub-object with findings carries a small warning mark at the end of its row — in the error colour

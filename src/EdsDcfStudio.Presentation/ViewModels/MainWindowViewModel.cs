@@ -142,6 +142,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>The form of the New page.</summary>
     public NewDeviceViewModel NewDevice { get; }
 
+    /// <summary>
+    /// The form of the "Create DCF" page, for the document in front; <see langword="null"/> while the
+    /// page is not open. Like the New page it covers the document.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowDocument))]
+    [NotifyPropertyChangedFor(nameof(ShowDcfPage))]
+    [NotifyPropertyChangedFor(nameof(SelectedTab))]
+    [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
+    public partial DcfFormViewModel? DcfForm { get; private set; }
+
     /// <summary>The open documents, in the order of their tabs.</summary>
     public ObservableCollection<DocumentViewModel> Documents { get; } = [];
 
@@ -173,6 +184,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowWelcome))]
     [NotifyPropertyChangedFor(nameof(ShowDocument))]
     [NotifyPropertyChangedFor(nameof(ShowNewPage))]
+    [NotifyPropertyChangedFor(nameof(ShowDcfPage))]
     [NotifyPropertyChangedFor(nameof(ShowTabs))]
     [NotifyPropertyChangedFor(nameof(ShowFolderPage))]
     [NotifyPropertyChangedFor(nameof(ShowFolderEmpty))]
@@ -220,7 +232,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// </summary>
     public DocumentViewModel? SelectedTab
     {
-        get => IsCreating ? null : ActiveDocument;
+        get => IsPageOpen ? null : ActiveDocument;
         set
         {
             if (value is not null)
@@ -241,11 +253,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>The welcome page shows while the documents are in front and there is nothing else to show.</summary>
     public bool ShowWelcome => IsShowingDocuments && !HasDocuments && !IsCreating;
 
-    /// <summary>The document in front shows: the documents are in front and the New page does not cover it.</summary>
-    public bool ShowDocument => IsShowingDocuments && HasDocument && !IsCreating;
+    /// <summary>The document in front shows: the documents are in front and no page (New, Create DCF) covers it.</summary>
+    public bool ShowDocument => IsShowingDocuments && HasDocument && !IsPageOpen;
 
     /// <summary>The New page shows.</summary>
     public bool ShowNewPage => IsShowingDocuments && IsCreating;
+
+    /// <summary>The "Create DCF" page shows.</summary>
+    public bool ShowDcfPage => IsShowingDocuments && DcfForm is not null;
+
+    // A page that covers the document in front is in progress.
+    private bool IsPageOpen => IsCreating || DcfForm is not null;
 
     /// <summary>The tab strip shows: it belongs to the documents view and needs a document.</summary>
     public bool ShowTabs => IsShowingDocuments && HasDocuments;
@@ -420,8 +438,41 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void New()
     {
         NewDevice.Reset();
+        DcfForm = null;
         ActiveView = ShellView.Documents;
         IsCreating = true;
+    }
+
+    /// <summary>
+    /// Shows the page that derives a DCF from the EDS in front. Text that is typed but not applied
+    /// is applied first, so the DCF holds it.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanCreateDcf))]
+    private void CreateDcf()
+    {
+        if (!CanCreateDcf() || ActiveDocument is not { } source || !source.CommitEditing())
+        {
+            return;
+        }
+
+        source.CloseStructureForm();
+        DcfForm = new DcfFormViewModel(
+            _localizer,
+            source.Document,
+            source.IsModified,
+            options => CreateConfiguration(source, options),
+            () => DcfForm = null);
+    }
+
+    private bool CanCreateDcf() => ShowDocument && ActiveDocument is { CanCreateDcf: true };
+
+    private void CreateConfiguration(DocumentViewModel source, DcfOptions options)
+    {
+        DeviceDocument document = _documents.CreateConfiguration(source.Document, options);
+        string sourceName = source.Title;
+
+        Show(document);
+        SetStatus(l => l.Format("Status_DcfCreated", document.FileName, sourceName));
     }
 
     /// <summary>Asks for a file and opens it.</summary>
@@ -756,8 +807,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // A new document's first save and "Save as": the user chooses the file.
     private async Task SaveToChosenFileAsync(DocumentViewModel active)
     {
-        // An opened file keeps its format; a new document may become an EDS or an XDD.
-        DeviceDescriptionFormat? format = active.IsNew ? null : active.Document.Format;
+        // An opened file keeps its format, as does a new DCF; a new EDS may become an EDS or an XDD.
+        DeviceDescriptionFormat? format = active.IsNew && active.Document.Configuration is null ? null : active.Document.Format;
         if (await _filePicker.PickSaveLocationAsync(active.Title, format) is not { } path)
         {
             return;
@@ -975,6 +1026,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(RedoText));
         SaveCommand.NotifyCanExecuteChanged();
         SaveAsCommand.NotifyCanExecuteChanged();
+        CreateDcfCommand.NotifyCanExecuteChanged();
         UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();
         ValidateCommand.NotifyCanExecuteChanged();
@@ -1193,9 +1245,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        if (document is null && IsCreating)
+        if (document is null && IsPageOpen)
         {
             IsCreating = false;
+            DcfForm = null;
             return;
         }
 
@@ -1259,7 +1312,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // one the command needs what is in front: a folder summary in the folder view, the New page
     // or a document in the documents view.
     private bool CanCloseDocument(DocumentViewModel? document)
-        => document is not null || (IsShowingFolder ? FolderSummary is not null : IsCreating || HasDocument);
+        => document is not null || (IsShowingFolder ? FolderSummary is not null : IsPageOpen || HasDocument);
 
     private DocumentViewModel? FindOpen(string fullPath)
         => Documents.FirstOrDefault(d => IsAt(d, fullPath));
@@ -1275,10 +1328,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     partial void OnIsCreatingChanged(bool value) => RaiseEditStateChanged();
 
+    partial void OnDcfFormChanged(DcfFormViewModel? value) => RaiseEditStateChanged();
+
     partial void OnActiveDocumentChanged(DocumentViewModel? value)
     {
         RaiseEditStateChanged();
         SaveSession();
+
+        // The page was about the document that was in front.
+        DcfForm = null;
         if (value is null)
         {
             return;
@@ -1395,6 +1453,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_Save"], () => SaveCommand.Execute(null), () => SaveCommand.CanExecute(null), ShortcutText.Command("S")),
             new(l => l["Action_SaveAs"], () => SaveAsCommand.Execute(null), () => SaveAsCommand.CanExecute(null), ShortcutText.SaveAs()),
 
+            new(l => l["Action_CreateDcf"], () => CreateDcfCommand.Execute(null), () => CreateDcfCommand.CanExecute(null)),
+
             // Straight to the document: the palette's own text box has the focus while it runs, and its undo is not meant.
             new(_ => UndoText, () => document?.Undo(), () => document is { CanUndo: true }, ShortcutText.Command("Z")),
             new(_ => RedoText, () => document?.Redo(), () => document is { CanRedo: true }, ShortcutText.Redo()),
@@ -1444,6 +1504,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         FolderSummary?.Relocalize();
+        DcfForm?.Relocalize();
         StatusText = _status(_localizer);
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(UndoText));
