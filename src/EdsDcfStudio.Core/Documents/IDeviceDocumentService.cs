@@ -73,7 +73,7 @@ public interface IDeviceDocumentService
     /// is left alone: no write, no backup, and the call still succeeds.
     /// </para>
     /// <para>
-    /// An opened XDD or XDC is read-only until EdsDcfNet can update XML in place
+    /// An opened XDD or XDC is read-only: the studio does not update XML in place yet
     /// (dborgards/eds-dcf-net#763).
     /// </para>
     /// </remarks>

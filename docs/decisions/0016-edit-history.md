@@ -91,7 +91,7 @@ writes it with the writer.
 
 ## Addendum: an editor only where a save writes the change in place
 
-Whether an attribute is offered depends on what `UpdateString` (EdsDcfNet 1.20.0) writes for it, not
+Whether an attribute is offered depends on what `UpdateString` of EdsDcfNet writes for it, not
 only on the model taking it. The sub-objects of an object stored with `CompactSubObj` have no
 sections of their own: a changed `ObjFlags` would write one out for the sub-object, so the flags are
 not offered there. A `Denotation` has its line in `[xxxxDenotation]`, except for sub-index 0 and FFh,
@@ -99,7 +99,8 @@ which are not in that list. `Denotation`, `UploadFile` and `DownloadFile` are ke
 an EDS the library keeps them as unknown entries, so they are neither shown nor changed there.
 
 The object type decides which keys a save writes, for an object and a sub-object, in EDS and DCF.
-What is not written (the line in the file stays as it was, and a missing one is not added):
+What is not written (the line in the file stays as it was, and a missing one is not added; a change
+from a type that writes the key takes the line out):
 
 | Object type | Not written |
 |---|---|
@@ -112,12 +113,17 @@ read-only, access type and PDO mapping as chips, and several selected rows leave
 say so. `ParameterName`, `ObjFlags` and, in a DCF, `ParameterValue` are written for every object
 type.
 
-Two changes of a type are affected too, and neither is offered. For an ARRAY that states a
-`DataType` of its own, another data type would be written to its elements while the line of the ARRAY
-stays, and the file, read again, would show the old type at the ARRAY: its element type has no
-editor. And an ARRAY or RECORD with a `DefaultValue`, `LowLimit` or `HighLimit` in its own section
-is not offered as a VAR, with a note why: `UpdateString` does not take such a line out, and refuses
-the text as soon as the VAR lacks the value, which clearing it after the change would do too. For the
-same reason the index such an object was removed or moved from is not taken for another object until
-the document is saved (`StructureInput`, `IndexProblem.KeepsValues`). `SaveRetypingOwnValuesTests`
-notices when the library changes.
+One change of a type is affected too and is not offered: for an ARRAY that states a `DataType` of
+its own, another data type would be written to its elements while the line of the ARRAY stays, and
+the file, read again, would show the old type at the ARRAY, so its element type has no editor.
+
+An ARRAY or RECORD with a `DefaultValue`, `LowLimit` or `HighLimit` in its own section is offered
+as a VAR; the save takes the lines out. Undoing that after the save does not bring them back into
+the file, as an ARRAY or RECORD does not write them: the model, and so the details panel, shows them
+until the file is opened again.
+
+Where neither the old nor the new object at an index writes such a key, the line stays and the new
+object would be read with it. So after an object with such lines is removed or moved away, its index
+is not taken for an ARRAY, RECORD or (for the limits) DOMAIN until the document is saved
+(`StructureInput`, `IndexProblem.KeepsValues`). `SaveRetypingOwnValuesTests` notices when the
+library changes.

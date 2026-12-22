@@ -1,4 +1,5 @@
 using EdsDcfNet;
+using EdsDcfNet.Exceptions;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
@@ -228,22 +229,29 @@ public sealed partial class SaveStructureTests : IDisposable
         (await SaveAndReadBack(opened, name)).Should().NotContain("2100").And.NotContain("Compact");
     }
 
-    // The library limitation behind ObjectStructure.IsCompact: the change is dropped without a word.
-    // When this fails, sub-objects of compact objects can be allowed.
-    [Fact]
-    public async Task EdsDcfNet_drops_the_removal_of_a_compact_sub_object_without_an_error()
+    // Why ObjectStructure offers no change of the sub-objects of a compact object: the library
+    // would make them up again from the object, and refuses the text.
+    [Theory]
+    [InlineData("compact.eds", false)]
+    [InlineData("compact.dcf", true)]
+    public async Task EdsDcfNet_refuses_the_removal_of_a_compact_sub_object_and_the_file_stays(string name, bool isConfiguration)
     {
-        string text = Lf().Replace("SupportedObjects=1\n1=0x2000", "SupportedObjects=2\n1=0x2000\n2=0x2100", StringComparison.Ordinal)
-            + "\n[2100]\nParameterName=Compact\nObjectType=0x8\nDataType=0x0007\nAccessType=rw\nPDOMapping=0\nCompactSubObj=2\n";
-        ElectronicDataSheet model = CanOpenFile.Eds.ReadString(text);
-        model.ObjectDictionary.Objects[0x2100].SubObjects.Remove(2).Should().BeTrue();
+        (DeviceDocument opened, _) = await OpenText(name, await TextWithCompact(isConfiguration));
+        byte[] before = await File.ReadAllBytesAsync(opened.FilePath!, TestContext.Current.CancellationToken);
+        opened.ObjectDictionary.Objects[0x2100].SubObjects.Remove(2).Should().BeTrue();
 
-        CanOpenFile.Eds.UpdateString(text, model).Should().Be(text);
+        DeviceDocumentException refused = (await FluentActions
+            .Invoking(() => _service.SaveAsync(opened, opened.FilePath!, TestContext.Current.CancellationToken))
+            .Should().ThrowAsync<DeviceDocumentException>()).Which;
+
+        refused.Error.Should().Be(DeviceDocumentError.Unwritable);
+        refused.InnerException.Should().BeAssignableTo<WriteException>().Which.Message.Should().Contain("0x2100:02");
+        (await File.ReadAllBytesAsync(opened.FilePath!, TestContext.Current.CancellationToken)).Should().Equal(before);
     }
 
     [Theory]
     [MemberData(nameof(IniNames))]
-    public async Task A_moved_object_is_written_at_the_new_index_and_gone_from_the_old_one(string name)
+    public async Task A_moved_object_is_gone_from_the_old_index_with_the_comment_lines_directly_above_it(string name)
     {
         (DeviceDocument opened, string before) = await Open(name);
         bool hasSection = before.Contains("[1017]", StringComparison.Ordinal);
@@ -257,8 +265,13 @@ public sealed partial class SaveStructureTests : IDisposable
         (List<string> changedFrom, List<string> changedTo) = Differences(
             WithoutSectionsOf(before, "1017"), WithoutSectionsOf(after, "2017"));
 
-        // Apart from the sections of the object, only the two lists and the stamp change.
-        changedFrom.Where(l => l.Length > 0).Should().OnlyContain(l =>
+        // Apart from the sections of the object, only the two lists and the stamp change, and the
+        // comment lines directly above the section, which belong to it for EdsDcfNet, are gone.
+        string[] above = CommentsDirectlyAbove(before, "[1017]");
+        above.Should().HaveCount(name == "comments.eds" ? 1 : 0);
+        above.Except(changedFrom).Should().BeEmpty();
+        SplitLines(after).Intersect(above).Should().BeEmpty();
+        changedFrom.Where(l => l.Length > 0 && !above.Contains(l)).Should().OnlyContain(l =>
             l.StartsWith("SupportedObjects=", StringComparison.Ordinal) || l.Contains("=0x", StringComparison.Ordinal)
             || l.StartsWith("Modification", StringComparison.Ordinal));
         changedTo.Where(l => l.Length > 0).Select(l => l.TrimEnd()).Should().OnlyContain(l =>
@@ -407,16 +420,21 @@ public sealed partial class SaveStructureTests : IDisposable
         CanOpenFile.Eds.UpdateString(text, model).Should().Contain("[2001ObjectLinks]").And.NotContain("Vendor=x");
     }
 
-    // A moved section is a removed and a new one to the library. What the model holds goes with it,
-    // comments are not part of the model.
-    [Fact]
-    public async Task EdsDcfNet_writes_a_moved_section_anew_without_the_comment_lines_inside_it()
+    // For EdsDcfNet the comment lines directly above a header, without a blank line between, are
+    // part of the section, as are those inside it and after its last key. A moved section is a
+    // removed and a new one to it, and comments are not part of the model.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EdsDcfNet_takes_the_comment_lines_of_a_removed_or_moved_section_with_it(bool move)
     {
-        (DeviceDocument opened, _) = await OpenText("comment.eds", Lf().Replace(
-            "[2000]\n", "; in front\n[2000]\n; inside\n", StringComparison.Ordinal));
-        ObjectStructure.MoveObject(opened, 0x2000, 0x2001).Apply();
+        // 2100h is not the only manufacturer object: an emptied list would go with its own comments.
+        string text = Lf().Replace("SupportedObjects=1\n1=0x2000", "SupportedObjects=2\n1=0x2000\n2=0x2100", StringComparison.Ordinal)
+            + "\n; apart\n\n; in front\n[2100]\n; inside\nParameterName=Next\nObjectType=0x7\nDataType=0x0007\nAccessType=rw\nPDOMapping=0\n; after\n";
+        (DeviceDocument opened, _) = await OpenText("comment.eds", text);
+        (move ? ObjectStructure.MoveObject(opened, 0x2100, 0x2101) : ObjectStructure.RemoveObject(opened, 0x2100)).Apply();
 
-        (await SaveAndReadBack(opened, "comment.eds")).Should().Contain("; in front").And.NotContain("; inside");
+        SplitLines(await SaveAndReadBack(opened, "comment.eds")).Where(l => l.StartsWith(';')).Should().Equal("; apart");
     }
 
     // A RECORD with keys the studio does not know and object links, as sections of lf.eds or lf.dcf.
@@ -512,6 +530,14 @@ public sealed partial class SaveStructureTests : IDisposable
 
             return !inside;
         }));
+    }
+
+    // The comment lines before a header, up to the next blank line or line of another kind.
+    private static string[] CommentsDirectlyAbove(string text, string header)
+    {
+        string[] lines = SplitLines(text);
+        int at = Array.FindIndex(lines, l => l.TrimStart().StartsWith(header, StringComparison.Ordinal));
+        return at < 0 ? [] : [.. lines[..at].Reverse().TakeWhile(l => l.TrimStart().StartsWith(';')).Reverse()];
     }
 
     private static string Stamp(string text, string key) => SplitLines(text).Single(l => l.StartsWith(key, StringComparison.Ordinal));

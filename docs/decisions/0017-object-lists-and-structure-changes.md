@@ -33,10 +33,9 @@ not read again. `SubNumber`, too, is written as stored.
    ones of its index, such as `[1018ObjectLinks]`, which would otherwise stay in the file. An index
    that only such sections use cannot be taken for a new object, which would overwrite them.
 5. **Compact storage** (`CompactSubObj`): the sub-objects of such an object cannot be added or
-   removed. EdsDcfNet 1.20.0 makes them up again from the object when it reads the file, and
-   `UpdateString` returns the original text for a removed one without an error, so the removal
-   would be lost silently. The whole object can be duplicated and removed. A test
-   (`SaveStructureTests`) notices when the library changes.
+   removed. EdsDcfNet makes them up again from the object when it reads the file, and
+   `UpdateString` refuses a model that lacks one. The whole object can be duplicated and removed. A
+   test (`SaveStructureTests`) notices when the library changes.
 
 ## Alternatives considered
 
@@ -50,9 +49,11 @@ not read again. `SubNumber`, too, is written as stored.
 
 - Saving an added object adds its sections and its list lines; a removed one takes them with it.
   `SaveStructureTests` proves it on the round-trip corpus.
-- Comments that stand directly in front of a section header belong, for `UpdateString`, to that
-  section: they stay when the section is removed, in front of the next one. A trailing comment on a
-  numbered list line stays on that line when the numbers move.
+- Comment lines that stand directly above a section header, without a blank line between, belong,
+  for `UpdateString`, to that section, as do those inside it and after its last key: they go when
+  the section is removed. One separated from the header by a blank line stays, unless it follows the
+  last key of a section that goes (an object list that is emptied goes as a whole). A trailing comment
+  on a numbered list line stays on that line when the numbers move.
 - Other references to a removed object (PDO mappings, the object links of another object) are not
   changed; the validation reports what it checks of them.
 
@@ -94,8 +95,8 @@ Undoing before the save leaves the file byte for byte as it was (`SaveRetypingTe
   `[xxxxObjectLinks]` anew from the object; an object for whose index there is any other such section,
   or a key in that one which is not a link, is not offered for a move, because it would be left
   behind or lost. `SaveStructureTests` notices when the library changes.
-- **What a move rewrites:** the sections appear in the library's spelling and order. Comment lines
-  inside them are lost; a comment in front of a section header stays where it is.
+- **What a move rewrites:** the sections appear in the library's spelling and order. Their comment
+  lines are lost, those directly above a header included (see Consequences).
 - **References** follow, see the addendum below.
 - **Moving a sub-object** replaces it with a copy at a free sub-index of the same object (01h to FEh,
   no unloaded section in the way). `SubNumber` stays as the file has it; sub-index 0's default value

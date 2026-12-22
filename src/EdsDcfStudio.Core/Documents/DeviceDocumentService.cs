@@ -223,7 +223,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         if (document.Format.IsIni() is false)
         {
             throw new InvalidOperationException(
-                $"{document.Format.ToString().ToUpperInvariant()} files are read-only: EdsDcfNet cannot update them in place yet (dborgards/eds-dcf-net#763).");
+                $"{document.Format.ToString().ToUpperInvariant()} files are read-only: the studio does not update them in place yet (dborgards/eds-dcf-net#763).");
         }
 
         // "Save as" keeps the format: converting between formats is not offered yet.

@@ -259,7 +259,7 @@ public sealed class ObjectStructureTests
     [InlineData("10000", IndexProblem.OutOfRange, 0)]
     [InlineData("1000", IndexProblem.Exists, 0)]
     public async Task An_index_is_hexadecimal_in_range_and_free(string input, IndexProblem problem, int index)
-        => StructureInput.CheckIndex(input, await Open()).Should().Be((problem, (ushort)index));
+        => StructureInput.CheckIndex(input, await Open(), CanOpenObjectType.Var).Should().Be((problem, (ushort)index));
 
     [Theory]
     [InlineData("2200")]
@@ -271,8 +271,8 @@ public sealed class ObjectStructureTests
         DeviceDocument document = await Open();
         document.DataSheet!.AdditionalSections[section] = [];
 
-        StructureInput.CheckIndex("2200", document).Problem.Should().Be(IndexProblem.UsedByFile);
-        StructureInput.CheckIndex("2201", document).Problem.Should().Be(IndexProblem.None);
+        StructureInput.CheckIndex("2200", document, CanOpenObjectType.Var).Problem.Should().Be(IndexProblem.UsedByFile);
+        StructureInput.CheckIndex("2201", document, CanOpenObjectType.Var).Problem.Should().Be(IndexProblem.None);
     }
 
     [Theory]

@@ -68,31 +68,17 @@ public static class ObjectAttributes
     public static bool CanEdit(CanOpenObject owner, byte? subIndex, EntryAttribute attribute)
     {
         ArgumentNullException.ThrowIfNull(owner);
-        byte type = subIndex is { } sub ? owner.SubObjects[sub].ObjectType : owner.ObjectType;
-        return type switch
+        return Writes(subIndex is { } sub ? owner.SubObjects[sub].ObjectType : owner.ObjectType, attribute);
+    }
+
+    /// <summary>Whether a save writes the key of <paramref name="attribute"/> for an object of <paramref name="objectType"/>.</summary>
+    internal static bool Writes(byte objectType, EntryAttribute attribute)
+        => objectType switch
         {
             CanOpenObjectType.DefStruct or CanOpenObjectType.Array or CanOpenObjectType.Record => false,
             CanOpenObjectType.Domain => attribute is EntryAttribute.AccessType or EntryAttribute.DefaultValue,
             _ => true,
         };
-    }
-
-    /// <summary>
-    /// Whether an object states a <c>DefaultValue</c>, <c>LowLimit</c> or <c>HighLimit</c> that its
-    /// object type does not write. A save cannot take such a line out of an opened file:
-    /// <c>UpdateString</c> refuses a text in which it remains for an object that would not have it.
-    /// </summary>
-    public static bool StatesUnwrittenValue(CanOpenObject owner)
-    {
-        ArgumentNullException.ThrowIfNull(owner);
-        (EntryAttribute Attribute, string? Value)[] values =
-        [
-            (EntryAttribute.DefaultValue, owner.DefaultValue),
-            (EntryAttribute.LowLimit, owner.LowLimit),
-            (EntryAttribute.HighLimit, owner.HighLimit),
-        ];
-        return values.Any(v => !string.IsNullOrEmpty(v.Value) && !CanEdit(owner, null, v.Attribute));
-    }
 
     /// <summary>
     /// Whether <c>Denotation</c> of an entry can be changed. A sub-object of an object stored with

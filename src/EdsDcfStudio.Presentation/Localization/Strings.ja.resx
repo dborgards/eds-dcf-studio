@@ -135,9 +135,6 @@
   <data name="Detail_BitLengthValue" xml:space="preserve">
     <value>{0} ビット</value>
   </data>
-  <data name="Detail_VarWithheld" xml:space="preserve">
-    <value>VAR は選択できません。このオブジェクトには独自の DefaultValue、LowLimit または HighLimit があり、保存時に削除できないためです。</value>
-  </data>
   <data name="Detail_Findings" xml:space="preserve">
     <value>検出項目</value>
   </data>
@@ -986,7 +983,7 @@
     <value>このファイルには、どのオブジェクトリストにも含まれないこのインデックスのセクションがあります。ここにオブジェクトを追加すると上書きされます。</value>
   </data>
   <data name="Form_Error_IndexKeepsValues" xml:space="preserve">
-    <value>このインデックスのオブジェクトについて、ファイルには保存時に削除できない既定値または上下限が記述されています。先にそのオブジェクトを除いて保存すると、インデックスが使えるようになります。</value>
+    <value>このインデックスのオブジェクトについて、ファイルには、この型のオブジェクトに引き継がれてしまう既定値または上下限が記述されています。先にそのオブジェクトを除いて保存すると、インデックスが使えるようになります。</value>
   </data>
   <data name="Form_Move" xml:space="preserve">
     <value>{0} の移動</value>

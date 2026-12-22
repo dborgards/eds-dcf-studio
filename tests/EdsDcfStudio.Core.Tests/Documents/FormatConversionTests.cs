@@ -239,17 +239,19 @@ public sealed partial class FormatConversionTests : IDisposable
             : o.SubObjects.OrderBy(s => s.Key).Select(s => $"{o.Index}.{s.Key}={s.Value.ParameterValue}"))
             .Where(v => !v.EndsWith('=') && !v.StartsWith("4099.", StringComparison.Ordinal));
 
-    [Fact]
-    public async Task The_library_writes_expanded_sub_objects_without_subNumber_which_is_restored()
+    [Theory]
+    [InlineData("convert-device.eds")]
+    [InlineData("convert-node.dcf")]
+    public async Task Sub_objects_expanded_from_CompactSubObj_are_counted_in_the_subNumber_of_the_XML(string name)
     {
-        DeviceDocument eds = await Open("convert-device.eds");
+        DeviceDocument source = await Open(name);
+        source.ObjectDictionary.Objects[0x1003].CompactSubObj.Should().BeGreaterThan(0);
+        source.ObjectDictionary.Objects[0x1003].SubNumber.Should().BeNull("the compact form states no SubNumber");
 
-        // The gap: written and read back as it is, the XDD misses a number its source did not need.
-        ElectronicDataSheet plain = CanOpenFile.Xdd.ReadString(CanOpenFile.Xdd.WriteToString(eds.DataSheet!));
-        plain.ObjectDictionary.Objects[0x1003].SubNumber.Should().BeNull();
+        CanOpenObject converted = _service.Convert(source).Document.ObjectDictionary.Objects[0x1003];
 
-        ConversionResult result = _service.Convert(eds);
-        result.Document.ObjectDictionary.Objects[0x1003].SubNumber.Should().Be(4);
+        converted.SubObjects.Should().HaveCount(4);
+        converted.SubNumber.Should().Be(4);
     }
 
     [Fact]

@@ -161,8 +161,8 @@ device type, object 1000h (`DeviceProfiles`).
       changes only what was edited — comments, order, unknown sections and formatting survive.
       *Done in Core for EDS and DCF* (`UpdateString` of EdsDcfNet 1.20.0, checked against the whole
       corpus) and used by the editor's Save; a test checks that one edited value changes its line and
-      the modification date and time, and nothing else. Open for XDD and XDC
-      (dborgards/eds-dcf-net#763)
+      the modification date and time, and nothing else. Open for XDD and XDC:
+      EdsDcfNet 1.21 can update them in place (dborgards/eds-dcf-net#763), the studio does not yet
 - [x] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save.
       `Description`, `CreatedBy`, `ModifiedBy`, `FileVersion`, `FileRevision` and, in a DCF,
       `LastEDS` are edited in the file card; vendor and product name, revision number and order code
@@ -201,7 +201,8 @@ device type, object 1000h (`DeviceProfiles`).
       ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* adding,
       duplicating, moving or removing sub-objects of an object stored with `CompactSubObj`; moving an
       object for whose index the file has sections that EdsDcfNet keeps as text (other than plain
-      object links); comment lines inside a moved section are not carried to its new place.
+      object links); the comment lines of a moved section, those directly above its header included,
+      are not carried to its new place.
       1000h, 1001h and 1018h cannot be moved, on purpose. *Done as well:* PDO mapping entries
       (1600h–17FFh, 1A00h–1BFFh) and object links that name a moved object or sub-object follow in
       the same step ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* a
@@ -268,7 +269,7 @@ device type, object 1000h (`DeviceProfiles`).
       DCF has them, copied from its EDS) is taken with a warning under the field, which names the
       range ([addendum of ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)); it is also
       reported as a finding (VAL004); a hint for a value on a `ro` or `const` entry.
-      *Open:* XDC, which is read-only until dborgards/eds-dcf-net#763; the EDS file itself is
+      *Open:* XDC, which is read-only when opened; the EDS file itself is
       not read again; `$NODEID` limits in a DCF without node-ID are not applied; a configured value
       is removed by emptying its text box, with no command of its own; configured values are set one
       entry at a time
@@ -276,8 +277,8 @@ device type, object 1000h (`DeviceProfiles`).
 Depends on EdsDcfNet: since 1.20.0 `CanOpenFile.Eds.UpdateString` and `Dcf.UpdateString` apply
 only the semantic difference of the model to the original text, so comments, order, spelling and
 mixed line endings survive. They work on text; the studio owns encoding and byte-order mark
-([ADR 0015](decisions/0015-lossless-save-through-updatestring.md)). XDD and XDC have no such
-function yet (dborgards/eds-dcf-net#763), so opened XDD and XDC are read-only until it exists. The
+([ADR 0015](decisions/0015-lossless-save-through-updatestring.md)). Since 1.21 XDD and XDC have such
+a function too (dborgards/eds-dcf-net#763); until the studio uses it, opened XDD and XDC are read-only. The
 rewriting writers (`WriteToString`) are used for new files only.
 
 ## M4 — Compare

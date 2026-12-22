@@ -29,9 +29,7 @@ wrong with the next release of the library.
 3. Two rules stand beside the comparison, each with a test against the library: comments of the
    source file (`;` lines, XML comments) are not in the model and are counted; and what the INI
    writer leaves unsaid about an array or record once `CompactSubObj` is expanded is not a loss.
-4. One repair of the library's result: the sub-objects expanded from `CompactSubObj` get the
-   `SubNumber` that the XML writer omits, or the converted file would not pass validation although its
-   source does.
+4. The library's result is taken as it is; nothing is repaired.
 5. The report lives with the open document. It is not saved and not part of an export.
 
 ## Consequences

@@ -503,14 +503,14 @@ modified (`IConfirmationService.ConfirmCloseUnsavedAsync`).
 
 **Saving an opened EDS or DCF** is in Core already ([ADR 0015](../decisions/0015-lossless-save-through-updatestring.md)).
 `DeviceDocument` keeps the text it was read from and a `SourceEncoding` (encoding, byte-order
-mark). `SaveAsync` asks EdsDcfNet 1.20.0 for `UpdateString(originalText, model)`, which changes only
+mark). `SaveAsync` asks EdsDcfNet for `UpdateString(originalText, model)`, which changes only
 the lines that carry a difference, encodes the result with the remembered encoding (a character it
 cannot hold is `DeviceDocumentError.UnencodableText`; nothing is written), writes it to a temporary
 file beside the target and replaces the target, which stays as `<name>.bak`. Identical bytes: no
 write, no backup. The corpus (`TestData/roundtrip`) proves it for every EDS and DCF in it. The
-rewriting writer is never a fallback. Opened XDD and XDC are read-only until
-dborgards/eds-dcf-net#763; their `EditHistory` is not editable, so the details panel shows no
-edit affordance and says why.
+rewriting writer is never a fallback. Opened XDD and XDC are read-only (the studio does not use the
+library's XML update yet, dborgards/eds-dcf-net#763); their `EditHistory` is not editable, so the
+details panel shows no edit affordance and says why.
 
 ---
 
@@ -597,7 +597,7 @@ mindmap
 | # | Risk or debt | Consequence | Mitigation |
 | --- | --- | --- | --- |
 | R1 | **Single maintainer.** | Progress and fixes depend on one person's spare time. | Small scope; automated releases; documentation and guard rails that let others — and coding agents — contribute safely. |
-| R2 | **Round-trip fidelity beyond the corpus is unproven.** Lossless saving (Q2) depends on `UpdateString` across the variety of real-world files; XDD and XDC have no such function yet. | The central promise of the editor could fail on some files. | The corpus is in place and every EDS/DCF in it round-trips (section 8.8); `UpdateString` checks itself and throws instead of writing a wrong file; grow the corpus with real files, fix gaps in the library; opened XDD/XDC stay read-only. |
+| R2 | **Round-trip fidelity beyond the corpus is unproven.** Lossless saving (Q2) depends on `UpdateString` across the variety of real-world files; The studio does not update XDD and XDC in place yet. | The central promise of the editor could fail on some files. | The corpus is in place and every EDS/DCF in it round-trips (section 8.8); `UpdateString` checks itself and throws instead of writing a wrong file; grow the corpus with real files, fix gaps in the library; opened XDD/XDC stay read-only. |
 | R3 | **Validation messages are English-only.** They come from EdsDcfNet as finished sentences. | The most text-heavy part of the UI is untranslated for seven of eight languages. | Stable rule codes exist; translate by code in the application, or add message resources to the library (decide in M2; ADR 4). |
 | R4 | **Translations are unreviewed.** All non-English text was drafted with AI assistance. | Wrong or unidiomatic terms, especially for CANopen vocabulary in Chinese, Korean and Japanese. | Native-speaker review before 1.0; easy correction path (`fix(i18n)`). |
 | R5 | **Large object dictionaries.** Tree and table are recomputed on every search keystroke and filter change; the entry view models are created once per document. | Sluggish with thousands of objects (QS-8). | The table is virtualized and reuses the entries; debounce the search if measurements ask for it; measure with a generated 5 000-object file. |
