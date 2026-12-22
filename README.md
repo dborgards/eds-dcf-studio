@@ -53,8 +53,9 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 - **Stays on your machine** — no network access, no telemetry, no account.
 
 On `main`, ahead of the next release: editing values of an opened EDS or DCF, saved losslessly —
-only the edited lines change ([milestone M3](docs/ROADMAP.md#m3--editor)). Opened XDD and XDC
-files are read-only for now.
+only the edited lines change ([milestone M3](docs/ROADMAP.md#m3--editor)), and creating a DCF for
+one node from an EDS, with its node-ID, bit rate, node name and evaluated `$NODEID` values. Opened
+XDD and XDC files are read-only for now.
 
 ## Project rules (`edsdcf-check.json`)
 

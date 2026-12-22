@@ -23,14 +23,26 @@ public interface IDeviceDocumentService
     DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options);
 
     /// <summary>
+    /// Creates a new, unsaved DCF for one node from an EDS document as its model is now (changes
+    /// that are not saved are in it). The EDS stays as it is. The DCF is named after the EDS with
+    /// the extension <c>.dcf</c>; <c>LastEDS</c> names the EDS file and is empty for an EDS that was
+    /// never saved.
+    /// </summary>
+    /// <param name="dataSheet">A document of format EDS.</param>
+    /// <param name="options">The node.</param>
+    /// <exception cref="ArgumentException">The document is not an EDS.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The node-ID or the bit rate is out of range.</exception>
+    DeviceDocument CreateConfiguration(DeviceDocument dataSheet, DcfOptions options);
+
+    /// <summary>
     /// Saves <paramref name="document"/> to <paramref name="filePath"/> and returns the document
     /// that now belongs to that file.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <b>A new document</b> (<see cref="CreateFromTemplate"/>) is written as EDS or XDD, by
-    /// extension, both with CR LF line endings and UTF-8 without a byte-order mark on every
-    /// platform.
+    /// <b>A new document</b> is written as EDS or XDD, by extension
+    /// (<see cref="CreateFromTemplate"/>), or as DCF (<see cref="CreateConfiguration"/>), with CR LF
+    /// line endings and UTF-8 without a byte-order mark on every platform.
     /// </para>
     /// <para>
     /// <b>An opened EDS or DCF</b> is saved to the file it was read from, or to another path of the

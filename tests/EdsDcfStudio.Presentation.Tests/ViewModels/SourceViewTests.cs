@@ -359,6 +359,8 @@ public sealed class SourceViewTests
 
         public DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options) => _inner.CreateFromTemplate(template, options);
 
+        public DeviceDocument CreateConfiguration(DeviceDocument dataSheet, DcfOptions options) => _inner.CreateConfiguration(dataSheet, options);
+
         public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => _inner.SaveAsync(document, filePath, cancellationToken);
 
         public IReadOnlyList<EdsDcfNet.Validation.ValidationIssue> Validate(DeviceDocument document) => _inner.Validate(document);

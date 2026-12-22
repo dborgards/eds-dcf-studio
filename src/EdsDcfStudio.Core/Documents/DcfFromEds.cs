@@ -1,0 +1,144 @@
+using System.Globalization;
+using System.Numerics;
+using EdsDcfNet;
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Objects;
+
+namespace EdsDcfStudio.Core.Documents;
+
+/// <summary>What the user states about the node a configuration is for.</summary>
+/// <param name="NodeId">The node-ID, 1 to 127.</param>
+/// <param name="BitRate">The bit rate in kbit/s, one of <see cref="DcfFromEds.BitRates"/>.</param>
+/// <param name="NodeName"><c>NodeName</c>; empty when the node has none.</param>
+/// <param name="NetNumber"><c>NetNumber</c>; 0 when none was given.</param>
+/// <param name="NetworkName"><c>NetworkName</c>; empty when the network has none.</param>
+public sealed record DcfOptions(byte NodeId, ushort BitRate, string NodeName = "", uint NetNumber = 0, string NetworkName = "");
+
+/// <summary>
+/// Derives the configuration of one node (DCF) from a device type description (EDS). EdsDcfNet
+/// copies the dictionary; what it leaves open — the values of <c>$NODEID</c> expressions — is
+/// filled in here, and what it invents for the commissioning is taken out again.
+/// </summary>
+public static class DcfFromEds
+{
+    /// <summary>The longest <c>NodeName</c> CiA 306 allows.</summary>
+    public const int MaxNodeNameLength = 246;
+
+    /// <summary>The longest <c>NetworkName</c> CiA 306 allows.</summary>
+    public const int MaxNetworkNameLength = 243;
+
+    private const string NodeIdMarker = "$NODEID";
+
+    /// <summary>The bit rates EDS and DCF have a key for, in kbit/s.</summary>
+    public static IReadOnlyList<ushort> BitRates { get; } = [10, 20, 50, 125, 250, 500, 800, 1000];
+
+    /// <summary>The rates of <see cref="BitRates"/> the device says it supports; empty when it names none.</summary>
+    /// <param name="supported">The <c>BaudRate_*</c> entries of <c>[DeviceInfo]</c>.</param>
+    public static IReadOnlyList<ushort> SupportedBitRates(BaudRates supported)
+    {
+        ArgumentNullException.ThrowIfNull(supported);
+        return [.. BitRates.Where(rate => rate switch
+        {
+            10 => supported.BaudRate10,
+            20 => supported.BaudRate20,
+            50 => supported.BaudRate50,
+            125 => supported.BaudRate125,
+            250 => supported.BaudRate250,
+            500 => supported.BaudRate500,
+            800 => supported.BaudRate800,
+            _ => supported.BaudRate1000,
+        })];
+    }
+
+    /// <summary>
+    /// The rate offered first: 250 kbit/s when it is among <paramref name="offered"/> (or nothing
+    /// is), otherwise the highest of them.
+    /// </summary>
+    public static ushort DefaultBitRate(IReadOnlyList<ushort> offered)
+    {
+        ArgumentNullException.ThrowIfNull(offered);
+        return offered.Count == 0 || offered.Contains((ushort)250) ? (ushort)250 : offered.Max();
+    }
+
+    /// <summary>
+    /// The configuration of the node <paramref name="options"/> describe.
+    /// <paramref name="dataSheet"/> is not changed. <c>[FileInfo]</c> keeps the description,
+    /// version and revision of the EDS; the caller records the new file's name and time stamps.
+    /// </summary>
+    /// <param name="dataSheet">The device type description.</param>
+    /// <param name="lastEds">The file name of the EDS (<c>LastEDS</c>); empty when it has none.</param>
+    /// <param name="options">The node.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The node-ID or the bit rate is out of range.</exception>
+    public static DeviceConfigurationFile Convert(ElectronicDataSheet dataSheet, string lastEds, DcfOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(dataSheet);
+        ArgumentNullException.ThrowIfNull(lastEds);
+        ArgumentNullException.ThrowIfNull(options);
+        if (!BitRates.Contains(options.BitRate))
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), options.BitRate, "Not a bit rate of CiA 306.");
+        }
+
+        // The library refuses a node-ID outside 1 to 127.
+        DeviceConfigurationFile dcf = CanOpenFile.Eds.ConvertToDcf(dataSheet, options.NodeId, DateTime.UnixEpoch, options.BitRate, options.NodeName.Trim());
+
+        // The library names a network nobody named.
+        dcf.DeviceCommissioning.NetNumber = options.NetNumber;
+        dcf.DeviceCommissioning.NetworkName = options.NetworkName.Trim();
+
+        // The library rewrites these; a configuration describes the same device as its EDS does.
+        dcf.FileInfo.Description = dataSheet.FileInfo.Description;
+        dcf.FileInfo.FileVersion = dataSheet.FileInfo.FileVersion;
+        dcf.FileInfo.FileRevision = dataSheet.FileInfo.FileRevision;
+        dcf.FileInfo.LastEds = lastEds;
+
+        Configure(dcf, options.NodeId);
+        return dcf;
+    }
+
+    // The library copies $NODEID expressions as they are. The configured value is what the node
+    // gets; DefaultValue keeps its spelling, as CiA 306 has it.
+    private static void Configure(DeviceConfigurationFile dcf, byte nodeId)
+    {
+        foreach (CanOpenObject entry in dcf.ObjectDictionary.Objects.Values)
+        {
+            if (entry.SubObjects.Count == 0)
+            {
+                if (Evaluate(entry.ParameterValue, entry.DefaultValue, entry.DataType, nodeId) is { } value)
+                {
+                    entry.ParameterValue = value;
+                }
+
+                continue;
+            }
+
+            foreach ((CanOpenSubObject sub, string value) in entry.SubObjects.Values
+                .Select(sub => (sub, Value: Evaluate(sub.ParameterValue, sub.DefaultValue, sub.DataType, nodeId)))
+                .Where(pair => pair.Value is not null)
+                .Select(pair => (pair.sub, pair.Value!)))
+            {
+                sub.ParameterValue = value;
+            }
+        }
+    }
+
+    // The number the node's value stands for, or null when there is nothing to fill in: no
+    // expression, or one that cannot be evaluated for this data type (validation says so).
+    private static string? Evaluate(string? configured, string? defaultValue, ushort? dataType, byte nodeId)
+    {
+        string? expression = string.IsNullOrWhiteSpace(configured) ? defaultValue : configured;
+        if (expression is null
+            || !expression.Contains(NodeIdMarker, StringComparison.OrdinalIgnoreCase)
+            || dataType is { } type && !ValueNotation.IsInteger(type)
+            || ValueNotation.ResolveNodeIdNumber(expression.Trim(), dataType, nodeId) is not { } number)
+        {
+            return null;
+        }
+
+        // Hexadecimal, as COB-IDs are read; a signed type would take the digits as a bit pattern.
+        bool signed = dataType is { } declared && (CanOpenDataType.IsSigned(declared) || declared == CanOpenDataType.Boolean);
+        return signed || number < BigInteger.Zero
+            ? number.ToString(CultureInfo.InvariantCulture)
+            : "0x" + number.ToString("X", CultureInfo.InvariantCulture).TrimStart('0').PadLeft(1, '0');
+    }
+}

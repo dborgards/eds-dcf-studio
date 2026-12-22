@@ -406,6 +406,10 @@
                          DataContext="{Binding NewDevice}"
                          IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowNewPage}" />
 
+    <views:DcfFormView Grid.Row="2" Grid.Column="1" Name="DcfPanel"
+                       DataContext="{Binding DcfForm}"
+                       IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowDcfPage}" />
+
     <!-- ═══ Folder summary ════════════════════════════════════════════════════════════════ -->
     <views:FolderSummaryView Grid.Row="2" Grid.Column="1" Name="FolderPanel"
                              DataContext="{Binding FolderSummary}"
@@ -729,7 +733,16 @@
                     <TextBlock Classes="label" Text="{l:Tr Device_BitRate}" />
                     <SelectableTextBlock Classes="value mono" Text="{Binding Document.Commissioning.Baudrate, StringFormat='{}{0} kbit/s'}" />
                   </Grid>
+                  <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding Document.Commissioning.NodeName, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Classes="label" Text="{l:Tr Device_NodeName}" />
+                    <SelectableTextBlock Name="NodeNameValue" Classes="value" TextWrapping="Wrap" Text="{Binding Document.Commissioning.NodeName}" />
+                  </Grid>
                 </StackPanel>
+
+                <Button Name="CreateDcfButton" Classes="command" HorizontalAlignment="Left" IsVisible="{Binding CanCreateDcf}"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CreateDcfCommand}"
+                        Content="{l:Tr Action_CreateDcf}" />
               </StackPanel>
             </Border>
 

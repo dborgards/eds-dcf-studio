@@ -180,7 +180,8 @@ device type, object 1000h (`DeviceProfiles`).
       nothing was edited
 - [x] New files are written the same way on Windows, macOS and Linux: CRLF and UTF-8 without a
       byte-order mark, for EDS and for XDD (plain ASCII as long as the text allows it), tested on
-      bytes. A new DCF or XDC cannot be created yet; they come with "EDS → DCF" in 1.3
+      bytes. A new DCF comes from "Create DCF" (1.3) and is written the same way; a new XDC cannot be
+      created yet
 - [x] Read Windows-1252 where an EDS or DCF is neither marked nor UTF-8, so that `€` and
       typographic quotes show as they were meant; the file card names the encoding a file was
       read with and says when it was assumed
@@ -229,7 +230,16 @@ device type, object 1000h (`DeviceProfiles`).
 
 **1.3 — Convert and configure**
 
-- [ ] EDS → DCF: node-ID, bit rate, node name; `$NODEID` expressions evaluated
+- [x] EDS → DCF: node-ID, bit rate, node name; `$NODEID` expressions evaluated. *Done:* "Create
+      DCF…" derives a new, unsaved DCF from the EDS as it is in the editor, with network name and
+      network number as optional fields; `ParameterValue` holds the evaluated `$NODEID`
+      expressions, `DefaultValue` keeps its spelling, `LastEDS` names the EDS
+      ([ADR 0021](decisions/0021-dcf-derived-as-a-new-document.md)). *Open:* changing node-ID, bit
+      rate, node name and network after creation (the device card shows node-ID, bit rate and node
+      name only; network name and number are seen in the source view); `$NODEID` values are not
+      evaluated again when a node-ID would change; the other entries of `[DeviceComissioning]`
+      (`CANopenManager`, `LSS_SerialNumber`, `NodeRefd`, `NetRefd`); `;` comment lines of the EDS
+      are not carried into the DCF
 - [ ] Convert between INI and XML formats (EDS ↔ XDD, DCF ↔ XDC), with a report of what the
       target format cannot express
 - [ ] Edit configured values of a DCF/XDC against the limits of the underlying description

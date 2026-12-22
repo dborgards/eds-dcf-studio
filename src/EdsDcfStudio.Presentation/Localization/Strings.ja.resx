@@ -1089,4 +1089,68 @@
     <value>{0} を {1} へ移動</value>
     <comment>Quick fix for an object in a wrong object list, and its text in the undo history. {0} = index, {1} = name of the object list of the file (never translated).</comment>
   </data>
+  <data name="Action_CreateDcf" xml:space="preserve">
+    <value>DCF を作成…</value>
+    <comment>Menu, command palette and device card: derives a DCF from the EDS in front. DCF is a protocol term.</comment>
+  </data>
+  <data name="Status_DcfCreated" xml:space="preserve">
+    <value>{1} から {0} を作成しました。残すには保存してください。</value>
+    <comment>Status line. {0} = suggested file name of the new DCF, {1} = file name of the EDS.</comment>
+  </data>
+  <data name="Device_NodeName" xml:space="preserve">
+    <value>ノード名</value>
+    <comment>Label of NodeName on the device card and the Create DCF page: the name of one configured node.</comment>
+  </data>
+  <data name="Dcf_Title" xml:space="preserve">
+    <value>{0} から DCF を作成</value>
+    <comment>Headline of the Create DCF page. {0} = file name of the EDS.</comment>
+  </data>
+  <data name="Dcf_Text" xml:space="preserve">
+    <value>DCF は 1 つのノードの構成です。新しいドキュメントが作成され、EDS は変更されません。</value>
+    <comment>Body of the Create DCF page. DCF and EDS are protocol terms.</comment>
+  </data>
+  <data name="Dcf_Modified" xml:space="preserve">
+    <value>EDS に未保存の変更があります。DCF は表示されているとおりのドキュメントから作成されます。</value>
+    <comment>Note on the Create DCF page while the EDS has unsaved changes.</comment>
+  </data>
+  <data name="Dcf_NodeIdHint" xml:space="preserve">
+    <value>1～127。10 進数、または 0x で始まる 16 進数。</value>
+    <comment>Below the Node-ID box. 0x is the prefix of hexadecimal numbers.</comment>
+  </data>
+  <data name="Dcf_NodeIdInvalid" xml:space="preserve">
+    <value>1～127 の ノード ID を入力してください。</value>
+    <comment>Message below the Node-ID box when the input is no node-ID.</comment>
+  </data>
+  <data name="Dcf_NoBitRates" xml:space="preserve">
+    <value>EDS に対応ビットレートの指定がないため、すべて選択できます。</value>
+    <comment>Below the bit rate choice when the EDS declares no supported bit rate.</comment>
+  </data>
+  <data name="Dcf_NameInvalid" xml:space="preserve">
+    <value>{0} 文字以内で、制御文字は使えません。</value>
+    <comment>Message below the node name or network name box. {0} = largest number of characters.</comment>
+  </data>
+  <data name="Dcf_Network" xml:space="preserve">
+    <value>ネットワーク（省略可）</value>
+    <comment>Heading of the optional network fields of the Create DCF page.</comment>
+  </data>
+  <data name="Dcf_NetworkName" xml:space="preserve">
+    <value>ネットワーク名</value>
+    <comment>Label of the NetworkName box.</comment>
+  </data>
+  <data name="Dcf_NetNumber" xml:space="preserve">
+    <value>ネットワーク番号</value>
+    <comment>Label of the NetNumber box: the number of the CANopen network.</comment>
+  </data>
+  <data name="Dcf_NetNumberInvalid" xml:space="preserve">
+    <value>0～4294967295 の整数を入力してください。</value>
+    <comment>Message below the network number box when the input is no number.</comment>
+  </data>
+  <data name="Dcf_Create" xml:space="preserve">
+    <value>DCF を作成</value>
+    <comment>Button that creates the DCF. DCF is a protocol term.</comment>
+  </data>
+  <data name="Dcf_NameHint" xml:space="preserve">
+    <value>CiA 306 では {0} が必要です。指定しないと検証で警告が表示されます。</value>
+    <comment>Below the node name and the network name box. {0} = NodeName or NetworkName (keywords of the file, never translated). CiA 306 is the standard.</comment>
+  </data>
 </root>
