@@ -386,7 +386,8 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       with VoiceOver, Narrator and NVDA on a real computer
 - [ ] Translations reviewed by native speakers; Traditional Chinese if there is a reviewer
 - [ ] User documentation site
-- [ ] Performance budget met: a 5 000-object file opens in under a second and scrolls smoothly
+- [x] Performance budget met: a 5 000-object file opens in under a second and scrolls smoothly
+      (measured on a four-core cloud machine; [ADR 0031](decisions/0031-the-tree-creates-only-the-rows-in-sight.md))
 - [x] Local crash report: an unexpected error leaves a report on the user's computer that they can
       inspect; nothing is sent by itself
 - [x] A regression test that an XDD or XDC with a reference to an external entity causes no file or
