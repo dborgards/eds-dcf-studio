@@ -85,6 +85,7 @@ internal sealed class MainMenu
                 Entry("Action_SaveObjectGroup", viewModel.SaveObjectGroupCommand),
                 Entry("Action_Duplicate", viewModel.DuplicateObjectCommand),
                 Entry("Action_Move", viewModel.MoveEntryCommand),
+                Entry("Action_ExpandObject", viewModel.ExpandObjectCommand),
 
                 // No key equivalent: ⌘⌫ belongs to the text box that has the focus. The tree and table handle it.
                 Entry("Action_Remove", viewModel.RemoveEntryCommand)),

@@ -301,4 +301,35 @@ public sealed class StructureViewTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         document.Entries.Should().NotContain(e => e.Index == 0x1018);
     }
+
+    // 0x1003 of the file is stored with CompactSubObj.
+    [AvaloniaFact]
+    public async Task A_compact_object_says_so_and_its_context_menu_and_the_Edit_menu_expand_it()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync("convert-node.dcf");
+        document.GoTo(0x1003, null).Should().BeTrue();
+        Dispatcher.UIThread.RunJobs();
+        TextBlock note = window.FindControl<TextBlock>("CompactNote")!;
+        note.IsEffectivelyVisible.Should().BeTrue();
+        note.Text.Should().Contain("one section per sub-object");
+        Control row = window.FindControl<TreeView>("ObjectTree")!.TreeContainerFromItem(document.SelectedEntry!)!;
+        StackPanel content = row.GetVisualDescendants().OfType<StackPanel>().First(p => p.ContextMenu is not null);
+        content.ContextMenu!.Open(content);
+        Dispatcher.UIThread.RunJobs();
+        MenuItem expand = content.ContextMenu.Items.OfType<MenuItem>().Single(i => i.Header as string == "Expand into single sub-objects");
+        expand.IsVisible.Should().BeTrue();
+
+        expand.Command!.Execute(null);
+        content.ContextMenu.Close();
+        Dispatcher.UIThread.RunJobs();
+
+        document.Document.ObjectDictionary.Objects[0x1003].CompactSubObj.Should().BeNull();
+        document.SelectedEntry!.FullAddress.Should().Be("0x1003");
+        window.FindControl<TextBlock>("CompactNote")!.IsEffectivelyVisible.Should().BeFalse();
+        MainWindowViewModel viewModel = (MainWindowViewModel)window.DataContext!;
+        viewModel.ExpandObjectCommand.CanExecute(null).Should().BeFalse();
+        viewModel.UndoCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        viewModel.ExpandObjectCommand.CanExecute(null).Should().BeTrue();
+    }
 }

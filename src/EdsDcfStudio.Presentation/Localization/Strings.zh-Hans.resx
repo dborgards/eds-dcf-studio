@@ -1018,6 +1018,14 @@
   <data name="Action_Move" xml:space="preserve">
     <value>移动…</value>
   </data>
+  <data name="Action_ExpandObject" xml:space="preserve">
+    <value>展开为单独的子对象</value>
+    <comment>Command: write an object stored with CompactSubObj as one section per sub-object. CompactSubObj is a protocol term.</comment>
+  </data>
+  <data name="Detail_CompactStorage" xml:space="preserve">
+    <value>以 CompactSubObj 方式存储。使用“展开为单独的子对象”（右键菜单或“编辑”菜单）后即可编辑子对象；文件中每个子对象将单独占一个节。</value>
+    <comment>Note in the details of an object stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj is a protocol term.</comment>
+  </data>
   <data name="Action_Remove" xml:space="preserve">
     <value>删除</value>
   </data>
@@ -1100,6 +1108,10 @@
     <value>{0} 以 CompactSubObj 方式存储，无法向其添加子对象。</value>
     <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
   </data>
+  <data name="Form_Error_CompactObjectExpand" xml:space="preserve">
+    <value>{0} 以 CompactSubObj 方式存储。请先在该对象上选择“展开为单独的子对象”。</value>
+    <comment>Message in the form when index:sub-index names an object stored with CompactSubObj that can be expanded. The quoted text is Action_ExpandObject. {0} = index.</comment>
+  </data>
   <data name="Form_SubObjectTarget" xml:space="preserve">
     <value>{1} 的子对象 {0}</value>
     <comment>Line below the index box of a new object when index:sub-index adds a sub-object. {0} = address, e.g. 0x1018:05, {1} = name of the object.</comment>
@@ -1128,6 +1140,10 @@
   </data>
   <data name="Edit_RemoveObject" xml:space="preserve">
     <value>删除对象 {0}</value>
+  </data>
+  <data name="Edit_ExpandObject" xml:space="preserve">
+    <value>将 {0} 展开为单独的子对象</value>
+    <comment>Name of the step in the undo history. {0} = index.</comment>
   </data>
   <data name="Edit_RemoveSubObject" xml:space="preserve">
     <value>删除子对象 {0}</value>

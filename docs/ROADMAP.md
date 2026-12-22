@@ -197,8 +197,10 @@ device type, object 1000h (`DeviceProfiles`).
       another sub-index of its object, and duplicated to the next free one; a sub-object can also be
       added at a chosen sub-index by typing `index:sub-index` into the add form), with undo and lossless
       save of an opened EDS or DCF; the lists, `SubNumber` and sub-index 0 follow
-      ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* adding,
-      duplicating, moving or removing sub-objects of an object stored with `CompactSubObj`; moving an
+      ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). An object stored with
+      `CompactSubObj` is expanded into single sub-objects by a command of its own, one step of the
+      history; its sub-objects are then changed like any other. *Open:* a compact VAR or a compact
+      object with a member without data type cannot be expanded; `CompactPDO` stays as it is; moving an
       object for whose index the file has sections that EdsDcfNet keeps as text (other than plain
       object links); the comment lines of a moved section, those directly above its header included,
       are not carried to its new place.
@@ -221,7 +223,9 @@ device type, object 1000h (`DeviceProfiles`).
       `ObjFlags` (also for several selected rows) and, in a DCF, `Denotation` and, for DOMAIN
       objects, `UploadFile` and `DownloadFile`. *Open:* `ParamRefd`, `SRDOMapping`, `InvertedSRAD`
       and `ObjectLinks` have no editor; `ObjFlags` of a sub-object of an object stored with
-      `CompactSubObj` and `Denotation` of its sub-index 0 cannot be changed; other object types (DOMAIN, DEFTYPE, …); objects stored with `CompactSubObj`;
+      `CompactSubObj` and `Denotation` of its sub-index 0 cannot be changed until the object is
+      expanded; other object types (DOMAIN, DEFTYPE, …); the object type and data type of objects
+      stored with `CompactSubObj` until they are expanded;
       ARRAY or RECORD with more than one element to VAR; the command palette
 - [x] Guard rails: a change that would make the file invalid is shown as such before it is saved —
       findings, line numbers and the source pane follow the text a save would write, findings new

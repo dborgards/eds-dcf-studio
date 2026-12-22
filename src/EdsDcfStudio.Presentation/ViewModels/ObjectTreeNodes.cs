@@ -166,6 +166,9 @@ public enum StructureAction
 
     /// <summary>Remove the object or the sub-object.</summary>
     Remove,
+
+    /// <summary>Give up the compact form of the entry's object, so that its sub-objects can be changed.</summary>
+    Expand,
 }
 
 /// <summary>One object or sub-object, with its attributes rendered for display and, where allowed, for editing.</summary>
@@ -376,6 +379,12 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     public bool CanRemove => _context.Allows?.Invoke(this, StructureAction.Remove) == true;
 
     /// <summary>
+    /// Whether the entry's object, stored with <c>CompactSubObj</c>, can be written as single
+    /// sub-objects. The details say then what the command does.
+    /// </summary>
+    public bool CanExpand => _context.Allows?.Invoke(this, StructureAction.Expand) == true;
+
+    /// <summary>
     /// Whether the context menu offers changes of the structure at all: not in a read-only
     /// document, and not for one of several selected rows, which such a change would single out.
     /// </summary>
@@ -388,6 +397,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         OnPropertyChanged(nameof(CanDuplicate));
         OnPropertyChanged(nameof(CanMove));
         OnPropertyChanged(nameof(CanRemove));
+        OnPropertyChanged(nameof(CanExpand));
         OnPropertyChanged(nameof(ShowStructureActions));
     }
 
@@ -402,6 +412,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     [RelayCommand]
     private void Remove() => _context.Structure?.Invoke(this, StructureAction.Remove);
+
+    [RelayCommand]
+    private void Expand() => _context.Structure?.Invoke(this, StructureAction.Expand);
 
     // Brings the entries below an object in line with its sub-objects, moving as little as possible.
     internal void SyncChildren()

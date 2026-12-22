@@ -4,6 +4,7 @@ using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
+using EdsDcfStudio.Core.Objects;
 
 namespace EdsDcfStudio.Core.Tests.Mapping;
 
@@ -164,6 +165,24 @@ public sealed class PdoMappingTests
 
         PdoReader.Read(document).Select(p => PdoMapping.WhyFixed(document, p)).Should().Equal(
             PdoMappingRefusal.NoMapping, PdoMappingRefusal.Multiplexed, PdoMappingRefusal.NoMapping, PdoMappingRefusal.Compact, PdoMappingRefusal.NoMapping);
+    }
+
+    [Fact]
+    public void An_expanded_mapping_parameter_is_not_fixed_for_being_compact()
+    {
+        CanOpenObject compact = Mapping(0x1600, "1", "0x20000008");
+        compact.CompactSubObj = 1;
+        foreach (CanOpenSubObject sub in compact.SubObjects.Values)
+        {
+            sub.DataType = CanOpenDataType.Unsigned32;
+        }
+
+        DeviceDocument document = Eds(new CanOpenObject { Index = 0x1400 }, compact);
+        PdoMapping.WhyFixed(document, Pdo(document, PdoDirection.Receive, 1)).Should().Be(PdoMappingRefusal.Compact);
+
+        ObjectStructure.ExpandCompactObject(document, 0x1600).Apply();
+
+        PdoMapping.WhyFixed(document, Pdo(document, PdoDirection.Receive, 1)).Should().Be(PdoMappingRefusal.None);
     }
 
     [Fact]

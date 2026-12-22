@@ -1018,6 +1018,14 @@
   <data name="Action_Move" xml:space="preserve">
     <value>移動…</value>
   </data>
+  <data name="Action_ExpandObject" xml:space="preserve">
+    <value>個別のサブオブジェクトに展開</value>
+    <comment>Command: write an object stored with CompactSubObj as one section per sub-object. CompactSubObj is a protocol term.</comment>
+  </data>
+  <data name="Detail_CompactStorage" xml:space="preserve">
+    <value>CompactSubObj で格納されています。「個別のサブオブジェクトに展開」（コンテキストメニューまたは編集メニュー）を使うとサブオブジェクトを編集できます。ファイルにはサブオブジェクトごとに 1 つのセクションが書き込まれます。</value>
+    <comment>Note in the details of an object stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj is a protocol term.</comment>
+  </data>
   <data name="Action_Remove" xml:space="preserve">
     <value>削除</value>
   </data>
@@ -1100,6 +1108,10 @@
     <value>{0} は CompactSubObj で格納されています。サブオブジェクトは追加できません。</value>
     <comment>Message in the form when index:sub-index names an object stored with CompactSubObj. {0} = index.</comment>
   </data>
+  <data name="Form_Error_CompactObjectExpand" xml:space="preserve">
+    <value>{0} は CompactSubObj で格納されています。先にオブジェクトで「個別のサブオブジェクトに展開」を選んでください。</value>
+    <comment>Message in the form when index:sub-index names an object stored with CompactSubObj that can be expanded. The quoted text is Action_ExpandObject. {0} = index.</comment>
+  </data>
   <data name="Form_SubObjectTarget" xml:space="preserve">
     <value>{1} のサブオブジェクト {0}</value>
     <comment>Line below the index box of a new object when index:sub-index adds a sub-object. {0} = address, e.g. 0x1018:05, {1} = name of the object.</comment>
@@ -1128,6 +1140,10 @@
   </data>
   <data name="Edit_RemoveObject" xml:space="preserve">
     <value>オブジェクト {0} を削除</value>
+  </data>
+  <data name="Edit_ExpandObject" xml:space="preserve">
+    <value>{0} を個別のサブオブジェクトに展開</value>
+    <comment>Name of the step in the undo history. {0} = index.</comment>
   </data>
   <data name="Edit_RemoveSubObject" xml:space="preserve">
     <value>サブオブジェクト {0} を削除</value>
