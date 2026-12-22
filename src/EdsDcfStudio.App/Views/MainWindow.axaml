@@ -97,8 +97,8 @@
         <Setter Property="Margin" Value="0,6,12,0" />
       </Style>
     </ContainerQuery>
-    <!-- At its narrowest the two view buttons are icons only; the tooltip says what they do. -->
-    <ContainerQuery Name="dictionary" Query="max-width:255">
+    <!-- Where they have no room the view buttons are icons only; the tooltip says what they do. -->
+    <ContainerQuery Name="dictionary" Query="max-width:419">
       <Style Selector="TextBlock.viewcaption">
         <Setter Property="IsVisible" Value="False" />
       </Style>
@@ -514,7 +514,7 @@
               <Border Grid.Column="0" Name="ObjectDictionary" Classes="panel navigation" Classes.table="{Binding IsTableView}"
                       BorderThickness="0,0,1,0">
                 <DockPanel Container.Name="dictionary" Container.Sizing="Width">
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4" Margin="18,16,10,8">
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="4" Margin="18,16,10,8">
                     <TextBlock Classes="heading" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{l:Tr Tree_Header}"
                                ToolTip.Tip="{l:Tr Tree_Header}" />
                     <!-- A new object; only a document that can be edited offers it. -->
@@ -539,6 +539,15 @@
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Pdo}" />
                         <TextBlock Classes="viewcaption" Text="{l:Tr View_Pdos}" />
+                      </StackPanel>
+                    </ToggleButton>
+                    <!-- What the device profile asks for, in the same place. -->
+                    <ToggleButton Grid.Column="4" Name="ProfileButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
+                                  IsChecked="{Binding ShowProfile}" ToolTip.Tip="{l:Tr Profile_Tooltip}"
+                                  AutomationProperties.Name="{l:Tr Profile_Tooltip}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Profile}" />
+                        <TextBlock Classes="viewcaption" Text="{l:Tr View_Profile}" />
                       </StackPanel>
                     </ToggleButton>
                   </Grid>
@@ -1146,6 +1155,17 @@
                   <ContentControl.ContentTemplate>
                     <DataTemplate x:DataType="vm:PdoMapViewModel">
                       <views:PdoMapView />
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+              </Border>
+              <!-- The objects of the device profile, in the same place. -->
+              <Border Name="ProfilePane" Classes="panel source" Classes.centre="{Binding ProfileReplacesOverview}"
+                      IsVisible="{Binding ShowProfile}" ClipToBounds="True">
+                <ContentControl Content="{Binding ProfileObjects}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:ProfileViewModel">
+                      <views:ProfileView />
                     </DataTemplate>
                   </ContentControl.ContentTemplate>
                 </ContentControl>

@@ -23,6 +23,9 @@ internal static class XmlSaveCheck
         return differences;
     }
 
+    /// <summary>How <see cref="Differences"/> states that the model says <paramref name="value"/> at <paramref name="path"/>.</summary>
+    public static string Difference(string path, object? value) => string.Create(CultureInfo.InvariantCulture, $"{path} = {value}");
+
     private static void Walk(object? model, object? read, string path, HashSet<string> differences)
     {
         if (IsNothing(model) && IsNothing(read))
@@ -34,7 +37,7 @@ internal static class XmlSaveCheck
         {
             if (!Equals(model, read))
             {
-                differences.Add(string.Create(CultureInfo.InvariantCulture, $"{path} = {model}"));
+                differences.Add(Difference(path, model));
             }
 
             return;

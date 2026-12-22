@@ -1765,4 +1765,64 @@
   <data name="Status_GroupTargetOpen" xml:space="preserve">
     <value>保存していません: {0} は開かれています。別の名前を選ぶか、先に閉じてください。</value>
   </data>
+  <data name="View_Profile" xml:space="preserve">
+    <value>プロファイル</value>
+  </data>
+  <data name="Profile_Tooltip" xml:space="preserve">
+    <value>デバイスプロファイルが要求・許可するオブジェクトの表示/非表示</value>
+  </data>
+  <data name="Palette_ShowProfile" xml:space="preserve">
+    <value>プロファイルのオブジェクトを表示</value>
+  </data>
+  <data name="Palette_HideProfile" xml:space="preserve">
+    <value>プロファイルのオブジェクトを非表示</value>
+  </data>
+  <data name="Profile_Header" xml:space="preserve">
+    <value>プロファイルのオブジェクト</value>
+  </data>
+  <data name="Profile_SummaryMissing" xml:space="preserve">
+    <value>{0}：必須オブジェクト {2} 個のうち {1} 個がありません</value>
+  </data>
+  <data name="Profile_SummaryComplete" xml:space="preserve">
+    <value>{0}：不足している必須オブジェクトはありません（必須 {1} 個）</value>
+  </data>
+  <data name="Profile_Incomplete" xml:space="preserve">
+    <value>ファイルの情報だけでは、すべての必須オブジェクトを特定できません。</value>
+  </data>
+  <data name="Profile_Unknown" xml:space="preserve">
+    <value>CiA {0} のオブジェクトに対応しています。このファイルのデバイスタイプ (0x1000) は、いずれのプロファイルも示していません。</value>
+  </data>
+  <data name="Profile_NotForXml" xml:space="preserve">
+    <value>プロファイルのオブジェクトは EDS と DCF ファイルでのみ特定できます。表示するにはファイルを変換してください。</value>
+  </data>
+  <data name="Profile_NoText" xml:space="preserve">
+    <value>読み取るファイルのテキストがないため、プロファイルのオブジェクトを特定できません。</value>
+  </data>
+  <data name="Profile_Missing" xml:space="preserve">
+    <value>不足</value>
+  </data>
+  <data name="Profile_Required" xml:space="preserve">
+    <value>必須</value>
+  </data>
+  <data name="Profile_Optional" xml:space="preserve">
+    <value>任意</value>
+  </data>
+  <data name="Profile_ToggleOptional" xml:space="preserve">
+    <value>任意オブジェクトの表示/非表示</value>
+  </data>
+  <data name="Profile_AddAll" xml:space="preserve">
+    <value>{0} 個を追加</value>
+  </data>
+  <data name="Profile_AddAllTip" xml:space="preserve">
+    <value>テンプレートにある不足オブジェクトをすべて追加</value>
+  </data>
+  <data name="Profile_AddFromTemplate" xml:space="preserve">
+    <value>テンプレートからオブジェクトを追加</value>
+  </data>
+  <data name="Profile_AddByForm" xml:space="preserve">
+    <value>オブジェクトを追加（新規オブジェクトのフォームを開きます）</value>
+  </data>
+  <data name="Profile_Alternatives" xml:space="preserve">
+    <value>または {0}</value>
+  </data>
 </root>

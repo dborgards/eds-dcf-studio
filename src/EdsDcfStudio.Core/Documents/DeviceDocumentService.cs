@@ -324,6 +324,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     {
         try
         {
+            using IDisposable? projected = document.Format.IsIni() ? null : XmlProjection.Apply(document, originalText);
             string text = document.Format switch
             {
                 DeviceDescriptionFormat.Eds => CanOpenFile.Eds.UpdateString(originalText, document.DataSheet!),
@@ -331,8 +332,9 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                 DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.UpdateString(originalText, document.DataSheet!),
                 _ => CanOpenFile.Xdc.UpdateString(originalText, document.Configuration!),
             };
-            if (!document.Format.IsIni())
+            if (projected is not null)
             {
+                projected.Dispose();
                 EnsureCarried(document, text);
             }
 

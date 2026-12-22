@@ -1765,4 +1765,64 @@
   <data name="Status_GroupTargetOpen" xml:space="preserve">
     <value>未保存：{0} 已打开。请选择其他名称或先将其关闭。</value>
   </data>
+  <data name="View_Profile" xml:space="preserve">
+    <value>配置文件</value>
+  </data>
+  <data name="Profile_Tooltip" xml:space="preserve">
+    <value>显示或隐藏设备配置文件要求和允许的对象</value>
+  </data>
+  <data name="Palette_ShowProfile" xml:space="preserve">
+    <value>显示配置文件对象</value>
+  </data>
+  <data name="Palette_HideProfile" xml:space="preserve">
+    <value>隐藏配置文件对象</value>
+  </data>
+  <data name="Profile_Header" xml:space="preserve">
+    <value>配置文件对象</value>
+  </data>
+  <data name="Profile_SummaryMissing" xml:space="preserve">
+    <value>{0}：{2} 个必需对象中缺少 {1} 个</value>
+  </data>
+  <data name="Profile_SummaryComplete" xml:space="preserve">
+    <value>{0}：没有缺少必需对象（必需 {1} 个）</value>
+  </data>
+  <data name="Profile_Incomplete" xml:space="preserve">
+    <value>文件中的信息不足以确定所有必需对象。</value>
+  </data>
+  <data name="Profile_Unknown" xml:space="preserve">
+    <value>已知 CiA {0} 的对象。此文件的设备类型 (0x1000) 未指明其中任何配置文件。</value>
+  </data>
+  <data name="Profile_NotForXml" xml:space="preserve">
+    <value>只能为 EDS 和 DCF 文件确定配置文件对象。请转换文件以查看。</value>
+  </data>
+  <data name="Profile_NoText" xml:space="preserve">
+    <value>没有可读取的文件文本，因此无法确定配置文件对象。</value>
+  </data>
+  <data name="Profile_Missing" xml:space="preserve">
+    <value>缺少</value>
+  </data>
+  <data name="Profile_Required" xml:space="preserve">
+    <value>必需</value>
+  </data>
+  <data name="Profile_Optional" xml:space="preserve">
+    <value>可选</value>
+  </data>
+  <data name="Profile_ToggleOptional" xml:space="preserve">
+    <value>显示或隐藏可选对象</value>
+  </data>
+  <data name="Profile_AddAll" xml:space="preserve">
+    <value>添加 {0} 个</value>
+  </data>
+  <data name="Profile_AddAllTip" xml:space="preserve">
+    <value>添加模板中包含的所有缺少对象</value>
+  </data>
+  <data name="Profile_AddFromTemplate" xml:space="preserve">
+    <value>从模板添加对象</value>
+  </data>
+  <data name="Profile_AddByForm" xml:space="preserve">
+    <value>添加对象：打开新对象表单</value>
+  </data>
+  <data name="Profile_Alternatives" xml:space="preserve">
+    <value>或 {0}</value>
+  </data>
 </root>

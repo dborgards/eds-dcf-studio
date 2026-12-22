@@ -272,6 +272,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             IsTableView = false;
             ShowSource = false;
             ShowPdos = false;
+            ShowProfile = false;
         }
 
         return entryClosed && cardsClosed;
@@ -293,6 +294,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         ReloadEditors();
         RefreshSections();
         RaiseHistoryChanged();
+        ProfileObjects?.Render();
         foreach (ValidationIssueViewModel issue in Issues)
         {
             issue.ForgetFix();
@@ -517,7 +519,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     /// <summary>
     /// <see langword="true"/> while the PDOs of the file are shown, in the place the source would
-    /// take: the two are never shown together. Per document, and not kept between sessions.
+    /// take: they are never shown together. Per document, and not kept between sessions.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowOverview))]
@@ -532,14 +534,14 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <summary><see langword="true"/> while the PDOs stand where the file overview was, beside the tree.</summary>
     public bool PdosReplaceOverview => !IsTableView && ShowPdos;
 
-    /// <summary><see langword="true"/> while the source or the PDOs have a pane of their own, to the right of the table.</summary>
-    public bool PaneBesideTable => IsTableView && (ShowSource || ShowPdos);
+    /// <summary><see langword="true"/> while the source, the PDOs or the profile objects have a pane of their own, to the right of the table.</summary>
+    public bool PaneBesideTable => IsTableView && (ShowSource || ShowPdos || ShowProfile);
 
     /// <summary>
     /// <see langword="true"/> while the file overview has the centre: the tree is in front and the
-    /// source and the PDOs are off. The source says what the overview says, so the two are never shown together.
+    /// source, the PDOs and the profile objects are off. The source says what the overview says, so the two are never shown together.
     /// </summary>
-    public bool ShowOverview => !IsTableView && !ShowSource && !ShowPdos;
+    public bool ShowOverview => !IsTableView && !ShowSource && !ShowPdos && !ShowProfile;
 
     /// <summary><see langword="true"/> while the source stands where the file overview was, beside the tree.</summary>
     public bool SourceReplacesOverview => !IsTableView && ShowSource;
@@ -566,6 +568,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SourceReplacesOverview))]
     [NotifyPropertyChangedFor(nameof(SourceBesideTable))]
     [NotifyPropertyChangedFor(nameof(PdosReplaceOverview))]
+    [NotifyPropertyChangedFor(nameof(ProfileReplacesOverview))]
     [NotifyPropertyChangedFor(nameof(PaneBesideTable))]
     public partial bool IsTableView { get; set; }
 
@@ -883,6 +886,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         RebuildProblems();
 
         UpdateSource();
+        ReloadProfile();
     }
 
     // The pane shows the text that was just checked. Its lines are built again only when the text
@@ -1354,6 +1358,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         MultiSelection.Reload();
         StructureForm?.Relocalize();
         Source?.Relocalize();
+        ProfileObjects?.Render();
         Pdos?.Reload();
         UpdateRowSummary();
 
@@ -1439,6 +1444,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             ApplySelectionToSource(reveal: !_navigatingFromSource);
             Pdos?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
+            ProfileObjects?.Select(SelectedEntry?.Index);
         }
     }
 
@@ -1458,6 +1464,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         ShowSource = false;
+        ShowProfile = false;
         Pdos ??= new PdoMapViewModel(this, _localizer);
         Pdos.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
     }
@@ -1470,6 +1477,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         ShowPdos = false;
+        ShowProfile = false;
         if (Source is null)
         {
             Source = new SourceViewModel(Document, _documents, _localizer, _analysis) { ValidationOptions = _effectiveOptions, IsBehindEdits = _isTextStale };
