@@ -1,0 +1,870 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="INI001_Title" xml:space="preserve">
+    <value>No se puede leer una línea del archivo</value>
+  </data>
+  <data name="INI001_Explanation" xml:space="preserve">
+    <value>Studio ha encontrado una línea que no es un encabezado de sección como [1000] ni una entrada con la forma Key=Value. Falta lo que la línea quería indicar, y las líneas que siguen a un encabezado dañado también pueden verse afectadas.</value>
+  </data>
+  <data name="INI001_Action" xml:space="preserve">
+    <value>Abra el texto del archivo en la línea marcada y corrija o elimine la línea. Compárela con una línea vecina para ver la forma esperada.</value>
+  </data>
+  <data name="INI002_Title" xml:space="preserve">
+    <value>La misma sección está descrita dos veces</value>
+  </data>
+  <data name="INI002_Explanation" xml:space="preserve">
+    <value>Dos secciones del archivo describen lo mismo: el mismo nombre de sección, o el mismo objeto o subíndice escrito de dos formas (con y sin ceros a la izquierda). Las herramientas lo tratan de distinta manera y solo se usa una de las dos.</value>
+  </data>
+  <data name="INI002_Action" xml:space="preserve">
+    <value>Decida qué descripción es correcta, combínelas y elimine la otra en el texto del archivo. Si no sabe con seguridad qué valores son correctos, consulte la documentación del dispositivo antes de eliminar nada.</value>
+  </data>
+  <data name="INI003_Title" xml:space="preserve">
+    <value>Una clave aparece dos veces en una sección</value>
+  </data>
+  <data name="INI003_Explanation" xml:space="preserve">
+    <value>La misma clave aparece más de una vez en una sección. Aquí el valor posterior sustituye al anterior, pero otras herramientas pueden conservar el primero.</value>
+  </data>
+  <data name="INI003_Action" xml:space="preserve">
+    <value>Elimine la entrada que no quiera. Si no puede saber qué valor es correcto, consulte la documentación del dispositivo antes de eliminar.</value>
+  </data>
+  <data name="INI004_Title" xml:space="preserve">
+    <value>Una entrada no pertenece a ninguna sección</value>
+  </data>
+  <data name="INI004_Explanation" xml:space="preserve">
+    <value>El archivo tiene una línea Key=Value antes del primer encabezado de sección, o después de un encabezado dañado. Esa línea no pertenece a ninguna sección y no se usa.</value>
+  </data>
+  <data name="INI004_Action" xml:space="preserve">
+    <value>Mueva la línea a la sección a la que pertenece o elimínela. Si la precede un encabezado de sección dañado, corrija primero ese encabezado.</value>
+  </data>
+  <data name="OBJ001_Title" xml:space="preserve">
+    <value>El tipo de objeto no es válido</value>
+  </data>
+  <data name="OBJ001_Explanation" xml:space="preserve">
+    <value>El ObjectType de este objeto no es un número, o no es uno de los códigos que define CiA 306 (como 0x7 para VAR, 0x8 para ARRAY o 0x9 para RECORD). Studio no puede saber cómo está construido el objeto, así que puede que se omitan algunas de sus comprobaciones.</value>
+  </data>
+  <data name="OBJ001_Action" xml:space="preserve">
+    <value>Ponga en ObjectType el tipo que el dispositivo implementa realmente. Si no sabe con seguridad cuál es, consulte la documentación del dispositivo antes de cambiarlo.</value>
+  </data>
+  <data name="OBJ002_Title" xml:space="preserve">
+    <value>El tipo de datos no es un número</value>
+  </data>
+  <data name="OBJ002_Explanation" xml:space="preserve">
+    <value>DataType debe ser un número como 0x0007 para UNSIGNED32. Esta entrada no es un número, así que Studio no puede comprobar los valores del objeto.</value>
+  </data>
+  <data name="OBJ002_Action" xml:space="preserve">
+    <value>Introduzca el tipo de datos como número. La documentación del dispositivo o la descripción del objeto indican qué tipo usa.</value>
+  </data>
+  <data name="OBJ003_Title" xml:space="preserve">
+    <value>El tipo de datos es desconocido</value>
+  </data>
+  <data name="OBJ003_Explanation" xml:space="preserve">
+    <value>El número de DataType no es un tipo estándar de CANopen, y ningún objeto DEFTYPE o DEFSTRUCT del archivo lo define. Studio no puede comprobar los valores de este objeto.</value>
+  </data>
+  <data name="OBJ003_Action" xml:space="preserve">
+    <value>Compare el número con los tipos de datos de CiA 301. Si es un tipo específico del fabricante, asegúrese de que el objeto que lo define forme parte del archivo.</value>
+  </data>
+  <data name="OBJ004_Title" xml:space="preserve">
+    <value>Falta el tipo de datos</value>
+  </data>
+  <data name="OBJ004_Explanation" xml:space="preserve">
+    <value>Este objeto o subíndice no tiene la entrada DataType. Sin ella, Studio no puede comprobar sus valores y otras herramientas pueden rechazarlo.</value>
+  </data>
+  <data name="OBJ004_Action" xml:space="preserve">
+    <value>Añada DataType con el tipo que usa el dispositivo, por ejemplo 0x0005 para UNSIGNED8. Tome el tipo de la documentación del dispositivo.</value>
+  </data>
+  <data name="OBJ005_Title" xml:space="preserve">
+    <value>El tipo de acceso falta o es desconocido</value>
+  </data>
+  <data name="OBJ005_Explanation" xml:space="preserve">
+    <value>AccessType debe ser ro, wo, rw, rwr, rww o const. Aquí falta o tiene otro valor, así que no está claro quién puede leer o escribir el objeto.</value>
+  </data>
+  <data name="OBJ005_Action" xml:space="preserve">
+    <value>Establezca el tipo de acceso que el dispositivo admite realmente. Si no está seguro, consulte primero la documentación del dispositivo, porque el tipo de acceso decide qué pueden escribir las herramientas en el dispositivo.</value>
+  </data>
+  <data name="OBJ006_Title" xml:space="preserve">
+    <value>El número de subíndices no coincide con el archivo</value>
+  </data>
+  <data name="OBJ006_Explanation" xml:space="preserve">
+    <value>El número de subíndices declarado (SubNumber o CompactSubObj) no concuerda con las secciones de subíndice del archivo, o el tipo de objeto no admite subíndices. El objeto no se puede leer de forma fiable.</value>
+  </data>
+  <data name="OBJ006_Action" xml:space="preserve">
+    <value>Haga que el recuento y las secciones de subíndice concuerden. Averigüe primero en la documentación del dispositivo qué subíndices existen realmente y después corrija el recuento o añada o quite secciones según corresponda.</value>
+  </data>
+  <data name="OBJ007_Title" xml:space="preserve">
+    <value>El subíndice 0 no coincide con los demás subíndices</value>
+  </data>
+  <data name="OBJ007_Explanation" xml:space="preserve">
+    <value>El subíndice 0 de un ARRAY o RECORD indica cuántos subíndices le siguen. Falta, o su valor difiere del subíndice más alto que está realmente descrito.</value>
+  </data>
+  <data name="OBJ007_Action" xml:space="preserve">
+    <value>Averigüe qué subíndices implementa realmente el dispositivo y después ponga el subíndice 0 en el más alto o añada la descripción que falta. No cambie el valor solo para que desaparezca el hallazgo.</value>
+  </data>
+  <data name="OBJ008_Title" xml:space="preserve">
+    <value>Un subíndice no tiene objeto</value>
+  </data>
+  <data name="OBJ008_Explanation" xml:space="preserve">
+    <value>El archivo tiene una sección de un subíndice, pero no la sección del objeto al que pertenece. Studio no puede situar el subíndice en el diccionario de objetos.</value>
+  </data>
+  <data name="OBJ008_Action" xml:space="preserve">
+    <value>Añada la sección del objeto principal, o elimine la sección del subíndice si es un resto.</value>
+  </data>
+  <data name="OBJ009_Title" xml:space="preserve">
+    <value>Un recuento o indicador de mapeo tiene un valor no válido</value>
+  </data>
+  <data name="OBJ009_Explanation" xml:space="preserve">
+    <value>SubNumber y CompactSubObj deben ser números enteros de 0 a 255, y PDOMapping debe ser 0 o 1. La entrada marcada no lo cumple.</value>
+  </data>
+  <data name="OBJ009_Action" xml:space="preserve">
+    <value>Corrija la entrada. Use PDOMapping=1 solo si el objeto se puede mapear en un PDO, lo que indica la documentación del dispositivo.</value>
+  </data>
+  <data name="OBJ010_Title" xml:space="preserve">
+    <value>El nombre del objeto falta o es demasiado largo</value>
+  </data>
+  <data name="OBJ010_Explanation" xml:space="preserve">
+    <value>Todo objeto necesita un ParameterName de 241 caracteres como máximo. Este falta, está vacío o es más largo.</value>
+  </data>
+  <data name="OBJ010_Action" xml:space="preserve">
+    <value>Introduzca un nombre corto y descriptivo, o acorte el actual. El nombre es una etiqueta para personas y herramientas.</value>
+  </data>
+  <data name="OBJ011_Title" xml:space="preserve">
+    <value>Un nombre de sección usa ceros a la izquierda que no se leen</value>
+  </data>
+  <data name="OBJ011_Explanation" xml:space="preserve">
+    <value>El nombre de un objeto, un subíndice o una sección relacionada (por ejemplo Value o Name) está escrito con ceros a la izquierda. El lector solo busca la forma más corta, así que esta sección no se encuentra y su contenido no se usa.</value>
+  </data>
+  <data name="OBJ011_Action" xml:space="preserve">
+    <value>Cambie el nombre de la sección a la forma más corta que muestran los detalles, por ejemplo [1018sub1] en lugar de [1018sub01]. Si el nombre corto ya existe, combine primero las dos secciones.</value>
+  </data>
+  <data name="VAL001_Title" xml:space="preserve">
+    <value>Un valor no encaja en su tipo de datos</value>
+  </data>
+  <data name="VAL001_Explanation" xml:space="preserve">
+    <value>El valor de esta entrada no se puede leer como el tipo de datos declarado, o es demasiado grande o demasiado pequeño para él.</value>
+  </data>
+  <data name="VAL001_Action" xml:space="preserve">
+    <value>Corrija el valor o el DataType, el que esté mal. Si el valor procede del dispositivo, tome el correcto de la documentación del dispositivo en lugar de adivinarlo.</value>
+  </data>
+  <data name="VAL002_Title" xml:space="preserve">
+    <value>El límite inferior está por encima del superior</value>
+  </data>
+  <data name="VAL002_Explanation" xml:space="preserve">
+    <value>LowLimit es mayor que HighLimit, así que el rango permitido está vacío. Si los límites contienen una fórmula con $NODEID, esto puede ocurrir solo para algunos Node-ID.</value>
+  </data>
+  <data name="VAL002_Action" xml:space="preserve">
+    <value>Compruebe en la documentación del dispositivo cuál de los dos límites está mal y corrija ese.</value>
+  </data>
+  <data name="VAL003_Title" xml:space="preserve">
+    <value>El valor predeterminado está fuera del rango permitido</value>
+  </data>
+  <data name="VAL003_Explanation" xml:space="preserve">
+    <value>DefaultValue está por debajo de LowLimit o por encima de HighLimit, así que el archivo se contradice.</value>
+  </data>
+  <data name="VAL003_Action" xml:space="preserve">
+    <value>Decida con la documentación del dispositivo si está mal el valor predeterminado o los límites, y corrija solo eso.</value>
+  </data>
+  <data name="VAL004_Title" xml:space="preserve">
+    <value>El valor configurado está fuera del rango permitido</value>
+  </data>
+  <data name="VAL004_Explanation" xml:space="preserve">
+    <value>ParameterValue, el valor configurado en este DCF, está por debajo de LowLimit o por encima de HighLimit. El dispositivo puede rechazarlo al descargarlo.</value>
+  </data>
+  <data name="VAL004_Action" xml:space="preserve">
+    <value>Establezca un valor dentro de los límites, o corrija los límites si están mal. Tome el rango permitido de la documentación del dispositivo.</value>
+  </data>
+  <data name="VAL005_Title" xml:space="preserve">
+    <value>Un valor con un cero inicial se lee como octal</value>
+  </data>
+  <data name="VAL005_Explanation" xml:space="preserve">
+    <value>Un número entero que empieza por 0, como 010, es un literal octal según CiA 306 (010 significa 8, no 10).</value>
+  </data>
+  <data name="VAL005_Action" xml:space="preserve">
+    <value>Si quería decir un número decimal, quite los ceros iniciales o escriba el valor en hexadecimal con 0x. Si de verdad quería octal, no hay que cambiar nada.</value>
+  </data>
+  <data name="VAL006_Title" xml:space="preserve">
+    <value>Hay límites en un objeto no numérico</value>
+  </data>
+  <data name="VAL006_Explanation" xml:space="preserve">
+    <value>LowLimit o HighLimit están definidos en un objeto cuyo tipo de datos no es un número (por ejemplo una cadena). Los límites no tienen sentido ahí y Studio no los comprueba.</value>
+  </data>
+  <data name="VAL006_Action" xml:space="preserve">
+    <value>Quite los límites, o compruebe si DataType está mal.</value>
+  </data>
+  <data name="VAL007_Title" xml:space="preserve">
+    <value>Un valor REAL está escrito en hexadecimal</value>
+  </data>
+  <data name="VAL007_Explanation" xml:space="preserve">
+    <value>Los valores de los tipos REAL32 y REAL64 deberían ser números decimales como 1.5. Cada herramienta entiende un literal hexadecimal de forma distinta.</value>
+  </data>
+  <data name="VAL007_Action" xml:space="preserve">
+    <value>Escriba el valor como número decimal. Si el hexadecimal representaba un patrón de bits, conviértalo primero al número decimal que representa.</value>
+  </data>
+  <data name="VAL008_Title" xml:space="preserve">
+    <value>Un valor configurado pertenece a un subíndice no descrito</value>
+  </data>
+  <data name="VAL008_Explanation" xml:space="preserve">
+    <value>El DCF contiene un ParameterValue para un subíndice que no tiene sección propia, así que el lector descarta el valor. Se pierde al leer el archivo.</value>
+  </data>
+  <data name="VAL008_Action" xml:space="preserve">
+    <value>Añada la sección del subíndice al que pertenece el valor, o quite el valor si ese subíndice no existe. Si debe existir, consulte su descripción en la documentación del dispositivo.</value>
+  </data>
+  <data name="FRM001_Title" xml:space="preserve">
+    <value>Una fórmula con $NODEID no es válida</value>
+  </data>
+  <data name="FRM001_Explanation" xml:space="preserve">
+    <value>El valor usa $NODEID, pero no tiene la forma $NODEID+número, o un operando no es un número. Studio no puede calcular el resultado.</value>
+  </data>
+  <data name="FRM001_Action" xml:space="preserve">
+    <value>Reescriba la fórmula con la forma $NODEID+0x200, o con un número decimal. Tome el desplazamiento de la documentación del dispositivo, por ejemplo del COB-ID del PDO.</value>
+  </data>
+  <data name="FRM002_Title" xml:space="preserve">
+    <value>$NODEID no está al principio de la fórmula</value>
+  </data>
+  <data name="FRM002_Explanation" xml:space="preserve">
+    <value>En CiA 306 una fórmula empieza por $NODEID, seguido de sumas. Con $NODEID en otra posición, la entrada no es ni una fórmula ni un número válido.</value>
+  </data>
+  <data name="FRM002_Action" xml:space="preserve">
+    <value>Escriba primero $NODEID y después el número, por ejemplo $NODEID+0x200.</value>
+  </data>
+  <data name="FRM003_Title" xml:space="preserve">
+    <value>Se usa una fórmula con $NODEID en un objeto no entero</value>
+  </data>
+  <data name="FRM003_Explanation" xml:space="preserve">
+    <value>Las fórmulas con $NODEID solo se permiten en tipos de datos enteros. Este objeto tiene otro tipo, como una cadena o un REAL.</value>
+  </data>
+  <data name="FRM003_Action" xml:space="preserve">
+    <value>Use un valor fijo en lugar de la fórmula, o corrija DataType si está mal.</value>
+  </data>
+  <data name="FRM004_Title" xml:space="preserve">
+    <value>El resultado de una fórmula no cabe en el tipo de datos</value>
+  </data>
+  <data name="FRM004_Explanation" xml:space="preserve">
+    <value>Para al menos un Node-ID, la fórmula da un número que el tipo de datos no puede contener.</value>
+  </data>
+  <data name="FRM004_Action" xml:space="preserve">
+    <value>Reduzca el número que se suma a $NODEID, o compruebe si DataType es demasiado pequeño. Consulte el valor previsto en la documentación del dispositivo.</value>
+  </data>
+  <data name="FRM005_Title" xml:space="preserve">
+    <value>Una fórmula usa una resta</value>
+  </data>
+  <data name="FRM005_Explanation" xml:space="preserve">
+    <value>CiA 306 solo define $NODEID más números. Studio lee una fórmula con un signo menos, pero otras herramientas pueden rechazarla.</value>
+  </data>
+  <data name="FRM005_Action" xml:space="preserve">
+    <value>Si el archivo se usa también con otras herramientas, sustituya la fórmula por una que solo sume, o por un valor fijo.</value>
+  </data>
+  <data name="STD001_Title" xml:space="preserve">
+    <value>Un objeto estándar tiene un tipo de datos inesperado</value>
+  </data>
+  <data name="STD001_Explanation" xml:space="preserve">
+    <value>CiA 301 fija el tipo de datos de esta entrada conocida (por ejemplo, 1000h como UNSIGNED32), pero el archivo declara otro. Otras herramientas pueden rechazar un archivo así.</value>
+  </data>
+  <data name="STD001_Action" xml:space="preserve">
+    <value>Ponga en DataType el tipo que indican los detalles. Si el dispositivo se desvía a propósito, consulte la documentación de su firmware antes de dejarlo así.</value>
+  </data>
+  <data name="PRF001_Title" xml:space="preserve">
+    <value>Falta un objeto obligatorio del perfil de dispositivo</value>
+  </data>
+  <data name="PRF001_Explanation" xml:space="preserve">
+    <value>El tipo de dispositivo en 1000h declara un perfil de dispositivo CiA y funciones (por ejemplo, entradas digitales en CiA 401). Studio espera para ellas un objeto o subíndice que el archivo no contiene.</value>
+  </data>
+  <data name="PRF001_Action" xml:space="preserve">
+    <value>Compruebe el tipo de dispositivo en 1000h con el dispositivo real. Si es correcto, añada el objeto que indican los detalles. Si el dispositivo no tiene esa función, lo que hay que corregir es el tipo de dispositivo. Consulte la documentación del firmware antes de cambiar cualquiera de los dos.</value>
+  </data>
+  <data name="PRF002_Title" xml:space="preserve">
+    <value>Un objeto del perfil difiere de las reglas del perfil</value>
+  </data>
+  <data name="PRF002_Explanation" xml:space="preserve">
+    <value>Un objeto que define el perfil de dispositivo declarado tiene un atributo que difiere del perfil, por ejemplo AccessType, PDOMapping, DefaultValue o su lista de objetos, o su índice está reservado en este perfil.</value>
+  </data>
+  <data name="PRF002_Action" xml:space="preserve">
+    <value>Compare el objeto con el documento del perfil y la documentación del firmware del dispositivo. Los fabricantes a veces se desvían a propósito, así que cambie solo lo que el dispositivo real hace de otra manera. El archivo se puede usar igualmente.</value>
+  </data>
+  <data name="PRF003_Title" xml:space="preserve">
+    <value>Las declaraciones del perfil de dispositivo se contradicen</value>
+  </data>
+  <data name="PRF003_Explanation" xml:space="preserve">
+    <value>Valores que el perfil de dispositivo declarado relaciona entre sí no concuerdan, por ejemplo los bits de función en 1000h y los objetos presentes, un valor reservado, un modo seleccionado o un número de canales distinto.</value>
+  </data>
+  <data name="PRF003_Action" xml:space="preserve">
+    <value>Averigüe en la documentación del firmware qué parte coincide con el dispositivo real y corrija solo esa parte. No cambie el tipo de dispositivo solo para silenciar el hallazgo. El archivo se puede seguir editando.</value>
+  </data>
+  <data name="PRF004_Title" xml:space="preserve">
+    <value>El perfil de dispositivo solo se pudo comprobar en parte</value>
+  </data>
+  <data name="PRF004_Explanation" xml:space="preserve">
+    <value>Studio no ha podido aplicar por completo las reglas del perfil de dispositivo. O bien el tipo de dispositivo en 1000h no indica qué perfil o función se aplica, o todavía no hay reglas para este perfil o función, o la norma deja un detalle sin definir. Es un límite de la comprobación, no necesariamente un fallo del archivo.</value>
+  </data>
+  <data name="PRF004_Action" xml:space="preserve">
+    <value>No hay que cambiar nada salvo que el tipo de dispositivo en 1000h esté mal. Si no está seguro, compruébelo con la documentación del firmware antes de cambiarlo. El archivo se puede seguir editando y las demás comprobaciones no se ven afectadas.</value>
+  </data>
+  <data name="LST001_Title" xml:space="preserve">
+    <value>El recuento de una lista de objetos falta o es incorrecto</value>
+  </data>
+  <data name="LST001_Explanation" xml:space="preserve">
+    <value>Cada lista de objetos ([MandatoryObjects], [OptionalObjects], [ManufacturerObjects]) empieza con SupportedObjects, el número de entradas. Falta, no es un número o difiere de las entradas presentes.</value>
+  </data>
+  <data name="LST001_Action" xml:space="preserve">
+    <value>Ponga en SupportedObjects el número de entradas de la lista. Si el recuento es correcto y faltan entradas, recupérelas de la documentación del dispositivo o de una versión anterior del archivo.</value>
+  </data>
+  <data name="LST002_Title" xml:space="preserve">
+    <value>Un objeto de la lista no está descrito</value>
+  </data>
+  <data name="LST002_Explanation" xml:space="preserve">
+    <value>Una lista de objetos nombra un objeto que no tiene sección en el archivo. Studio y otras herramientas no pueden mostrarlo ni comprobarlo.</value>
+  </data>
+  <data name="LST002_Action" xml:space="preserve">
+    <value>Añada la sección del objeto, o quítelo de la lista si el dispositivo no lo implementa.</value>
+  </data>
+  <data name="LST003_Title" xml:space="preserve">
+    <value>Un objeto no está en ninguna lista de objetos</value>
+  </data>
+  <data name="LST003_Explanation" xml:space="preserve">
+    <value>El objeto está descrito en el archivo pero no figura en ninguna lista de objetos, así que las herramientas que siguen las listas lo ignoran.</value>
+  </data>
+  <data name="LST003_Action" xml:space="preserve">
+    <value>Añada el objeto a la lista a la que pertenece y aumente SupportedObjects en consecuencia, o elimine la sección si es un resto.</value>
+  </data>
+  <data name="LST004_Title" xml:space="preserve">
+    <value>Un objeto figura más de una vez</value>
+  </data>
+  <data name="LST004_Explanation" xml:space="preserve">
+    <value>El mismo objeto aparece dos veces en las listas de objetos. Solo se usa una de las entradas.</value>
+  </data>
+  <data name="LST004_Action" xml:space="preserve">
+    <value>Elimine la entrada duplicada y actualice SupportedObjects de la lista.</value>
+  </data>
+  <data name="LST005_Title" xml:space="preserve">
+    <value>Falta un objeto obligatorio o figura en el lugar equivocado</value>
+  </data>
+  <data name="LST005_Explanation" xml:space="preserve">
+    <value>CiA 301 exige los objetos 1000h, 1001h y 1018h en todos los dispositivos, incluidos en [MandatoryObjects]. Uno de ellos falta o figura en otra lista.</value>
+  </data>
+  <data name="LST005_Action" xml:space="preserve">
+    <value>Añada el objeto que falta con su sección, o mueva la entrada a [MandatoryObjects] y actualice ambos recuentos. Los detalles nombran el objeto.</value>
+  </data>
+  <data name="LST006_Title" xml:space="preserve">
+    <value>Una entrada de una lista de objetos no es válida</value>
+  </data>
+  <data name="LST006_Explanation" xml:space="preserve">
+    <value>Las entradas de una lista de objetos se numeran de 1 a SupportedObjects, y cada valor debe ser un índice de objeto como 0x1000. Esta entrada tiene un número fuera de ese rango, o un valor que no es un índice.</value>
+  </data>
+  <data name="LST006_Action" xml:space="preserve">
+    <value>Corrija la entrada para que la clave esté dentro del rango y el valor sea un índice, o elimine la entrada. Actualice SupportedObjects si cambia el número de entradas.</value>
+  </data>
+  <data name="LST007_Title" xml:space="preserve">
+    <value>Un objeto está en una lista de objetos poco habitual</value>
+  </data>
+  <data name="LST007_Explanation" xml:space="preserve">
+    <value>Según CiA 306, los objetos de 2000h a 5FFFh van en [ManufacturerObjects] y los demás en [MandatoryObjects] u [OptionalObjects]. Este objeto está en otra lista. Studio puede trabajar igualmente con el archivo.</value>
+  </data>
+  <data name="LST007_Action" xml:space="preserve">
+    <value>Si el archivo se usa también con otras herramientas, mueva la entrada a la lista que indican los detalles y actualice ambos recuentos.</value>
+  </data>
+  <data name="PDO001_Title" xml:space="preserve">
+    <value>Un mapeo PDO apunta a algo que no existe</value>
+  </data>
+  <data name="PDO001_Explanation" xml:space="preserve">
+    <value>Una entrada de un mapeo PDO se refiere a un objeto o subíndice que no está en el archivo, o a una entrada de relleno (dummy) que no es válida.</value>
+  </data>
+  <data name="PDO001_Action" xml:space="preserve">
+    <value>Compruebe la entrada de mapeo (índice, subíndice y longitud en bits) con la documentación del dispositivo. Después añada el objeto que falta o corrija la entrada.</value>
+  </data>
+  <data name="PDO002_Title" xml:space="preserve">
+    <value>Un objeto mapeado no se puede usar en este PDO</value>
+  </data>
+  <data name="PDO002_Explanation" xml:space="preserve">
+    <value>Un PDO mapea un objeto que no está marcado como mapeable en PDO, o cuyo tipo de acceso no encaja con la dirección (por ejemplo, un objeto de solo lectura en un RPDO), o una entrada dummy en un TPDO.</value>
+  </data>
+  <data name="PDO002_Action" xml:space="preserve">
+    <value>Mapee otro objeto, o corrija PDOMapping o AccessType del objeto mapeado si el dispositivo permite realmente el mapeo. Consulte la documentación del dispositivo antes de cambiar cualquiera de los dos.</value>
+  </data>
+  <data name="PDO003_Title" xml:space="preserve">
+    <value>La longitud del mapeo no coincide con el objeto</value>
+  </data>
+  <data name="PDO003_Explanation" xml:space="preserve">
+    <value>La longitud en bits de una entrada de mapeo PDO difiere del tamaño del tipo de datos del objeto mapeado.</value>
+  </data>
+  <data name="PDO003_Action" xml:space="preserve">
+    <value>Use la longitud en bits del tipo de datos del objeto mapeado, o mapee el subíndice correcto. Si la longitud es intencionada, consulte primero la documentación del dispositivo.</value>
+  </data>
+  <data name="PDO004_Title" xml:space="preserve">
+    <value>Un PDO mapea más de 64 bits</value>
+  </data>
+  <data name="PDO004_Explanation" xml:space="preserve">
+    <value>Los objetos mapeados suman más de 64 bits, que es más de lo que transporta una trama CAN.</value>
+  </data>
+  <data name="PDO004_Action" xml:space="preserve">
+    <value>Quite entradas o repártalas en más PDO. Consulte en la documentación del dispositivo los mapeos que admite.</value>
+  </data>
+  <data name="PDO005_Title" xml:space="preserve">
+    <value>Un PDO mapea el mismo objeto más de una vez</value>
+  </data>
+  <data name="PDO005_Explanation" xml:space="preserve">
+    <value>Dos o más entradas de un PDO remiten al mismo objeto y subíndice, así que cada trama lleva el valor más de una vez. CiA 301 no lo prohíbe, pero suele ser un error.</value>
+  </data>
+  <data name="PDO005_Action" xml:space="preserve">
+    <value>Quite la entrada sobrante o mapee el objeto que debía ir ahí. Si la repetición es intencionada, puede dejarla como está.</value>
+  </data>
+  <data name="MND001_Title" xml:space="preserve">
+    <value>Falta una sección obligatoria</value>
+  </data>
+  <data name="MND001_Explanation" xml:space="preserve">
+    <value>El archivo no tiene una sección que CiA 306 exige, como [FileInfo], [DeviceInfo], [MandatoryObjects] o, en un DCF, [DeviceComissioning] (escrita como en CiA 306). Partes del archivo no se pueden leer ni comprobar.</value>
+  </data>
+  <data name="MND001_Action" xml:space="preserve">
+    <value>Añada la sección con sus entradas; los detalles la nombran. Cópiela de un archivo del mismo dispositivo o de una plantilla.</value>
+  </data>
+  <data name="MND002_Title" xml:space="preserve">
+    <value>Una entrada obligatoria falta o está vacía</value>
+  </data>
+  <data name="MND002_Explanation" xml:space="preserve">
+    <value>A una sección como [FileInfo], [DeviceInfo] o [DeviceComissioning] le falta una entrada que CiA 306 exige, o la entrada está vacía. El archivo se puede usar igualmente, pero otras herramientas pueden quejarse.</value>
+  </data>
+  <data name="MND002_Action" xml:space="preserve">
+    <value>Rellene la entrada que indican los detalles. Para EDSVersion, 4.0 es la versión actual de CiA 306. Tome nombres y números, como el fabricante, de la documentación del dispositivo.</value>
+  </data>
+  <data name="MND003_Title" xml:space="preserve">
+    <value>Una entrada tiene un formato incorrecto</value>
+  </data>
+  <data name="MND003_Explanation" xml:space="preserve">
+    <value>Una entrada de [FileInfo], [DeviceInfo] o [DeviceComissioning] tiene un valor que no sigue el formato exigido, por ejemplo una fecha, un número, un indicador 0 o 1 o la longitud de un texto, o el nombre de la sección no está escrito como lo escribe CiA 306.</value>
+  </data>
+  <data name="MND003_Action" xml:space="preserve">
+    <value>Corrija el valor al formato que muestran los detalles. Las fechas se escriben mm-dd-yyyy y las horas hh:mmAM o hh:mmPM. Si el valor es una velocidad de transmisión o un número que identifica el dispositivo, tómelo de la documentación del dispositivo.</value>
+  </data>
+  <data name="MND004_Title" xml:space="preserve">
+    <value>No hay ninguna velocidad de transmisión admitida</value>
+  </data>
+  <data name="MND004_Explanation" xml:space="preserve">
+    <value>En [DeviceInfo] todas las entradas BaudRate_ son 0, así que el archivo dice que el dispositivo no admite ninguna velocidad de transmisión.</value>
+  </data>
+  <data name="MND004_Action" xml:space="preserve">
+    <value>Ponga a 1 las entradas BaudRate_ de las velocidades que admite el dispositivo. Tómelas de la documentación del dispositivo.</value>
+  </data>
+  <data name="MND005_Title" xml:space="preserve">
+    <value>La información del dispositivo contradice el diccionario de objetos</value>
+  </data>
+  <data name="MND005_Explanation" xml:space="preserve">
+    <value>Un número de [DeviceInfo] (número de fabricante, producto o revisión, o número de PDO) no coincide con lo que describe el diccionario de objetos, por ejemplo la identidad en 1018h.</value>
+  </data>
+  <data name="MND005_Action" xml:space="preserve">
+    <value>Averigüe cuál de los dos es correcto, con la etiqueta o la documentación del dispositivo, y corrija el otro. Los números de identidad deben coincidir con el dispositivo real.</value>
+  </data>
+  <data name="DCF001_Title" xml:space="preserve">
+    <value>El DCF no tiene Node-ID</value>
+  </data>
+  <data name="DCF001_Explanation" xml:space="preserve">
+    <value>La sección de puesta en servicio no tiene NodeID, así que Studio ha comprobado las fórmulas con $NODEID para todos los Node-ID de 1 a 127.</value>
+  </data>
+  <data name="DCF001_Action" xml:space="preserve">
+    <value>Introduzca el Node-ID que tendrá este dispositivo en su red. El archivo se puede editar sin él, pero un DCF está pensado para describir un nodo configurado.</value>
+  </data>
+  <data name="DCF002_Title" xml:space="preserve">
+    <value>El Node-ID está fuera de 1 a 127</value>
+  </data>
+  <data name="DCF002_Explanation" xml:space="preserve">
+    <value>NodeID debe ser un número entero de 1 a 127. La entrada no es un número, o es 0 o demasiado grande.</value>
+  </data>
+  <data name="DCF002_Action" xml:space="preserve">
+    <value>Introduzca el Node-ID previsto para este dispositivo en su red. Cada dispositivo de un bus necesita su propio ID.</value>
+  </data>
+  <data name="DCF003_Title" xml:space="preserve">
+    <value>La sección de puesta en servicio existe con dos grafías</value>
+  </data>
+  <data name="DCF003_Explanation" xml:space="preserve">
+    <value>El archivo tiene tanto [DeviceComissioning] (la grafía de CiA 306) como [DeviceCommissioning]. Studio lee la primera e ignora la segunda.</value>
+  </data>
+  <data name="DCF003_Action" xml:space="preserve">
+    <value>Compare las dos secciones, mueva a [DeviceComissioning] las entradas que aún necesite y después elimine la otra sección.</value>
+  </data>
+  <data name="LIB001_Title" xml:space="preserve">
+    <value>El lector ha informado de una observación</value>
+  </data>
+  <data name="LIB001_Explanation" xml:space="preserve">
+    <value>Al cargar el archivo, el lector informó de algo que toleró, pero no indicó ningún código de regla. Los detalles muestran su texto.</value>
+  </data>
+  <data name="LIB001_Action" xml:space="preserve">
+    <value>Lea el mensaje en los detalles. El archivo se puede usar y editar igualmente.</value>
+  </data>
+  <data name="LIB002_Title" xml:space="preserve">
+    <value>El archivo no se pudo cargar por completo</value>
+  </data>
+  <data name="LIB002_Explanation" xml:space="preserve">
+    <value>El lector se detuvo con un error al cargar el archivo, así que no se ejecutaron las comprobaciones que necesitan el archivo cargado. Las comprobaciones del texto del archivo aún pueden mostrar hallazgos.</value>
+  </data>
+  <data name="LIB002_Action" xml:space="preserve">
+    <value>Corrija primero los problemas del texto del archivo, como líneas o secciones dañadas, y vuelva a abrir el archivo. Los detalles contienen el mensaje del lector.</value>
+  </data>
+  <data name="LIB003_Title" xml:space="preserve">
+    <value>Una comprobación del archivo cargado ha encontrado un problema</value>
+  </data>
+  <data name="LIB003_Explanation" xml:space="preserve">
+    <value>La comprobación de la descripción de dispositivo cargada ha encontrado un problema sin código de regla. Los detalles indican el lugar y describen el problema.</value>
+  </data>
+  <data name="LIB003_Action" xml:space="preserve">
+    <value>Lea el mensaje en los detalles; indica el lugar. Compruebe el valor con la documentación del dispositivo antes de cambiarlo.</value>
+  </data>
+  <data name="INI_DUPLICATE_KEY_Title" xml:space="preserve">
+    <value>Una clave aparece dos veces; se usa el último valor</value>
+  </data>
+  <data name="INI_DUPLICATE_KEY_Explanation" xml:space="preserve">
+    <value>La misma clave aparece más de una vez en una sección. El lector conserva el último valor y descarta los anteriores.</value>
+  </data>
+  <data name="INI_DUPLICATE_KEY_Action" xml:space="preserve">
+    <value>Elimine la entrada que no quiera. Si no puede saber qué valor es correcto para el dispositivo, consulte primero la documentación del dispositivo.</value>
+  </data>
+  <data name="INI_MALFORMED_SECTION_HEADER_Title" xml:space="preserve">
+    <value>Un encabezado de sección está dañado y se omite</value>
+  </data>
+  <data name="INI_MALFORMED_SECTION_HEADER_Explanation" xml:space="preserve">
+    <value>Una línea parece un encabezado de sección pero está mal formada, por ejemplo porque falta un corchete. El lector ignora el encabezado y las entradas que lo siguen.</value>
+  </data>
+  <data name="INI_MALFORMED_SECTION_HEADER_Action" xml:space="preserve">
+    <value>Corrija el encabezado en el texto del archivo para que la sección se vuelva a leer.</value>
+  </data>
+  <data name="INI_MISSING_EQUALS_Title" xml:space="preserve">
+    <value>Se omite una línea sin Key=Value</value>
+  </data>
+  <data name="INI_MISSING_EQUALS_Explanation" xml:space="preserve">
+    <value>Una línea de una sección no tiene signo igual o tiene la clave vacía. El lector la ignora.</value>
+  </data>
+  <data name="INI_MISSING_EQUALS_Action" xml:space="preserve">
+    <value>Corrija o elimine la línea. Un comentario debe empezar por punto y coma.</value>
+  </data>
+  <data name="INI_DUPLICATE_SECTION_Title" xml:space="preserve">
+    <value>Una sección aparece dos veces y se combina</value>
+  </data>
+  <data name="INI_DUPLICATE_SECTION_Explanation" xml:space="preserve">
+    <value>La misma sección está definida dos veces. El lector combina la segunda con la primera; donde ambas fijan la misma clave, prevalece el valor posterior.</value>
+  </data>
+  <data name="INI_DUPLICATE_SECTION_Action" xml:space="preserve">
+    <value>Combine usted las dos secciones y elimine la segunda, para que quede claro qué valores se aplican.</value>
+  </data>
+  <data name="INI_DECODED_AS_ISO_8859_1_Title" xml:space="preserve">
+    <value>El archivo no es UTF-8 y se ha leído como Latin-1</value>
+  </data>
+  <data name="INI_DECODED_AS_ISO_8859_1_Explanation" xml:space="preserve">
+    <value>El texto del archivo no es UTF-8 válido, así que el lector lo ha decodificado como ISO-8859-1. Los caracteres especiales, como las diéresis, solo son correctos si el archivo se escribió realmente en esa codificación.</value>
+  </data>
+  <data name="INI_DECODED_AS_ISO_8859_1_Action" xml:space="preserve">
+    <value>Si los nombres muestran caracteres erróneos, vuelva a guardar el archivo como UTF-8 en otro editor. Si se ven bien, no hay que hacer nada.</value>
+  </data>
+  <data name="INVALID_ENCODED_BYTES_Title" xml:space="preserve">
+    <value>Parte del texto del archivo no se puede decodificar</value>
+  </data>
+  <data name="INVALID_ENCODED_BYTES_Explanation" xml:space="preserve">
+    <value>Algunos bytes del archivo no son texto válido en la codificación usada para leerlo. Puede que haya caracteres mal mostrados o que el archivo no se cargue.</value>
+  </data>
+  <data name="INVALID_ENCODED_BYTES_Action" xml:space="preserve">
+    <value>Guarde el archivo en un editor con la codificación que declara, normalmente UTF-8, y ábralo de nuevo.</value>
+  </data>
+  <data name="INI_INVALID_DUMMY_USAGE_KEY_Title" xml:space="preserve">
+    <value>Una entrada de DummyUsage tiene un nombre inservible</value>
+  </data>
+  <data name="INI_INVALID_DUMMY_USAGE_KEY_Explanation" xml:space="preserve">
+    <value>En [DummyUsage] una clave no tiene la forma Dummy seguido de un índice hexadecimal, como Dummy0005. El lector la ignora.</value>
+  </data>
+  <data name="INI_INVALID_DUMMY_USAGE_KEY_Action" xml:space="preserve">
+    <value>Corrija el nombre de la clave o elimine la entrada. Estas entradas solo indican qué tipos de datos de relleno se pueden usar en los mapeos PDO.</value>
+  </data>
+  <data name="INI_UNLISTED_OBJECT_SECTION_Title" xml:space="preserve">
+    <value>Un objeto descrito no figura en ninguna lista y no se carga</value>
+  </data>
+  <data name="INI_UNLISTED_OBJECT_SECTION_Explanation" xml:space="preserve">
+    <value>El archivo tiene una sección de un objeto que no figura en ninguna lista de objetos. El lector conserva la sección como texto adicional, pero no la carga como objeto.</value>
+  </data>
+  <data name="INI_UNLISTED_OBJECT_SECTION_Action" xml:space="preserve">
+    <value>Añada el objeto a la lista a la que pertenece y aumente SupportedObjects, o elimine la sección si es un resto.</value>
+  </data>
+  <data name="INI_UNLISTED_MODULE_SECTION_Title" xml:space="preserve">
+    <value>No se cargan las secciones de un módulo</value>
+  </data>
+  <data name="INI_UNLISTED_MODULE_SECTION_Explanation" xml:space="preserve">
+    <value>El archivo contiene secciones de un módulo que no es una entrada legible de [SupportedModules]. El lector conserva el texto, pero no carga el módulo.</value>
+  </data>
+  <data name="INI_UNLISTED_MODULE_SECTION_Action" xml:space="preserve">
+    <value>Revise [SupportedModules] y su recuento. Añada ahí el módulo, o elimine sus secciones si son restos.</value>
+  </data>
+  <data name="INI_ORPHAN_COMPANION_SECTION_Title" xml:space="preserve">
+    <value>Las secciones adicionales de un objeto no se pueden asignar y no se cargan</value>
+  </data>
+  <data name="INI_ORPHAN_COMPANION_SECTION_Explanation" xml:space="preserve">
+    <value>Hay en el archivo una sección que pertenece a un objeto, como su sección Value o Name, pero el objeto no tiene sección propia o no tiene subobjetos. El lector no la carga.</value>
+  </data>
+  <data name="INI_ORPHAN_COMPANION_SECTION_Action" xml:space="preserve">
+    <value>Añada la sección del objeto que falta, o elimine las secciones adicionales si son restos.</value>
+  </data>
+  <data name="INI_ORPHAN_SUB_OBJECT_SECTION_Title" xml:space="preserve">
+    <value>No se cargan las secciones de subíndice</value>
+  </data>
+  <data name="INI_ORPHAN_SUB_OBJECT_SECTION_Explanation" xml:space="preserve">
+    <value>El archivo tiene secciones de subíndice, pero el objeto no declara SubNumber ni CompactSubObj, o el nombre de la sección no tiene la forma que espera el lector. No se cargan como subobjetos.</value>
+  </data>
+  <data name="INI_ORPHAN_SUB_OBJECT_SECTION_Action" xml:space="preserve">
+    <value>Defina SubNumber o CompactSubObj en el objeto, o corrija el nombre de la sección a la forma que muestran los detalles.</value>
+  </data>
+  <data name="INI_VERSION_MAJOR_MINOR_Title" xml:space="preserve">
+    <value>Una versión está escrita como mayor.menor</value>
+  </data>
+  <data name="INI_VERSION_MAJOR_MINOR_Explanation" xml:space="preserve">
+    <value>FileVersion o FileRevision está escrita con la forma 1.0, pero CiA 306 espera un solo número entero. El lector usa solo la parte mayor.</value>
+  </data>
+  <data name="INI_VERSION_MAJOR_MINOR_Action" xml:space="preserve">
+    <value>Escriba un único número entero. Antes de quitar la parte menor, decida qué debe significar el número en su proceso de publicación.</value>
+  </data>
+  <data name="INI_OBJECT_KEY_NOT_SUPPORTED_Title" xml:space="preserve">
+    <value>Una entrada no está permitida para este tipo de objeto</value>
+  </data>
+  <data name="INI_OBJECT_KEY_NOT_SUPPORTED_Explanation" xml:space="preserve">
+    <value>El objeto contiene una clave que CiA 306 no define para su ObjectType. El lector lee el valor, pero no lo conserva al escribir.</value>
+  </data>
+  <data name="INI_OBJECT_KEY_NOT_SUPPORTED_Action" xml:space="preserve">
+    <value>Elimine la entrada, o compruebe ObjectType si la entrada debe estar ahí.</value>
+  </data>
+  <data name="UNKNOWN_BOOLEAN_TOKEN_Title" xml:space="preserve">
+    <value>Un valor sí/no no se reconoce y se lee como falso</value>
+  </data>
+  <data name="UNKNOWN_BOOLEAN_TOKEN_Explanation" xml:space="preserve">
+    <value>Un indicador tiene un valor distinto de 0, 1, true, false, yes o no. El lector lo trata como falso, así que el archivo actualmente dice no.</value>
+  </data>
+  <data name="UNKNOWN_BOOLEAN_TOKEN_Action" xml:space="preserve">
+    <value>Escriba 0 o 1. Si el indicador debía estar activado, el archivo dice ahora lo contrario.</value>
+  </data>
+  <data name="UNKNOWN_ACCESS_TYPE_TOKEN_Title" xml:space="preserve">
+    <value>El tipo de acceso no se reconoce y se lee como ro</value>
+  </data>
+  <data name="UNKNOWN_ACCESS_TYPE_TOKEN_Explanation" xml:space="preserve">
+    <value>AccessType no es ro, wo, rw, rwr, rww ni const. El lector lo trata como ro (solo lectura), lo que puede ser incorrecto para este objeto.</value>
+  </data>
+  <data name="UNKNOWN_ACCESS_TYPE_TOKEN_Action" xml:space="preserve">
+    <value>Establezca el tipo de acceso que el dispositivo admite realmente, tomado de la documentación del dispositivo.</value>
+  </data>
+  <data name="INVALID_OBJECT_TYPE_Title" xml:space="preserve">
+    <value>El tipo de objeto es ilegible y se lee como VAR</value>
+  </data>
+  <data name="INVALID_OBJECT_TYPE_Explanation" xml:space="preserve">
+    <value>ObjectType no es un número válido. El lector trata el objeto como VAR.</value>
+  </data>
+  <data name="INVALID_OBJECT_TYPE_Action" xml:space="preserve">
+    <value>Ponga en ObjectType el código correcto, por ejemplo 0x7 para VAR, 0x8 para ARRAY o 0x9 para RECORD. Si no está seguro, consulte primero la documentación del dispositivo.</value>
+  </data>
+  <data name="INVALID_DATA_TYPE_Title" xml:space="preserve">
+    <value>El tipo de datos es ilegible</value>
+  </data>
+  <data name="INVALID_DATA_TYPE_Explanation" xml:space="preserve">
+    <value>DataType no es un número válido. El lector lo sustituye por 0 o lo deja sin definir, así que el objeto no tiene un tipo utilizable.</value>
+  </data>
+  <data name="INVALID_DATA_TYPE_Action" xml:space="preserve">
+    <value>Introduzca DataType como número, por ejemplo 0x0007 para UNSIGNED32. Tome el tipo de la documentación del dispositivo.</value>
+  </data>
+  <data name="INVALID_SUB_NUMBER_Title" xml:space="preserve">
+    <value>El número de subíndices es ilegible y se ignora</value>
+  </data>
+  <data name="INVALID_SUB_NUMBER_Explanation" xml:space="preserve">
+    <value>SubNumber no es un número válido, así que el lector lo ignora.</value>
+  </data>
+  <data name="INVALID_SUB_NUMBER_Action" xml:space="preserve">
+    <value>Introduzca como número entero el número de secciones de subíndice del objeto. Consulte la documentación del dispositivo si no está seguro de cuántas hay.</value>
+  </data>
+  <data name="INVALID_COMPACT_SUB_OBJ_Title" xml:space="preserve">
+    <value>El número de subíndices compactos es ilegible y se ignora</value>
+  </data>
+  <data name="INVALID_COMPACT_SUB_OBJ_Explanation" xml:space="preserve">
+    <value>CompactSubObj no es un número válido, así que el lector lo ignora y los subíndices compactos no se expanden.</value>
+  </data>
+  <data name="INVALID_COMPACT_SUB_OBJ_Action" xml:space="preserve">
+    <value>Introduzca como número entero el número de subíndices descritos de forma compacta, o use SubNumber con secciones de subíndice completas.</value>
+  </data>
+  <data name="INVALID_OBJ_FLAGS_Title" xml:space="preserve">
+    <value>ObjFlags es ilegible y se lee como 0</value>
+  </data>
+  <data name="INVALID_OBJ_FLAGS_Explanation" xml:space="preserve">
+    <value>ObjFlags no es un número válido. El lector lo trata como 0, lo que significa que el objeto no tiene restricciones de descarga ni de exploración.</value>
+  </data>
+  <data name="INVALID_OBJ_FLAGS_Action" xml:space="preserve">
+    <value>Introduzca un número válido. Use 0 si el objeto no tiene restricciones; en caso contrario, tome el valor de la documentación del dispositivo.</value>
+  </data>
+  <data name="INI_OBJ_FLAGS_RESERVED_BITS_Title" xml:space="preserve">
+    <value>ObjFlags usa bits que CiA 306 reserva</value>
+  </data>
+  <data name="INI_OBJ_FLAGS_RESERVED_BITS_Explanation" xml:space="preserve">
+    <value>ObjFlags activa bits distintos de los dos que define CiA 306 (rechazar la escritura en la descarga, rechazar la lectura en la exploración). El valor se conserva, pero los bits adicionales no tienen un significado definido. El archivo se puede usar igualmente.</value>
+  </data>
+  <data name="INI_OBJ_FLAGS_RESERVED_BITS_Action" xml:space="preserve">
+    <value>Averigüe de dónde procede el valor. Pregunte al autor del archivo o al fabricante del dispositivo antes de borrar los bits adicionales.</value>
+  </data>
+  <data name="INI_OBJECT_LIST_COUNT_MISMATCH_Title" xml:space="preserve">
+    <value>El recuento de una lista y sus entradas no concuerdan</value>
+  </data>
+  <data name="INI_OBJECT_LIST_COUNT_MISMATCH_Explanation" xml:space="preserve">
+    <value>El recuento de una lista, como SupportedObjects, difiere de sus entradas numeradas. Las entradas por encima del recuento no se cargan, y las entradas vacías o que faltan dentro del recuento se omiten.</value>
+  </data>
+  <data name="INI_OBJECT_LIST_COUNT_MISMATCH_Action" xml:space="preserve">
+    <value>Haga que el recuento sea igual al número de entradas, o añada las que faltan. Compruebe que no se haya perdido ningún objeto por accidente.</value>
+  </data>
+  <data name="INVALID_MODULE_OBJ_EXTEND_Title" xml:space="preserve">
+    <value>Una entrada ObjExtend de un módulo es ilegible y se ignora</value>
+  </data>
+  <data name="INVALID_MODULE_OBJ_EXTEND_Explanation" xml:space="preserve">
+    <value>La entrada ObjExtend de un módulo no es un número válido, así que el lector la ignora.</value>
+  </data>
+  <data name="INVALID_MODULE_OBJ_EXTEND_Action" xml:space="preserve">
+    <value>Corrija el valor a un número entero, o elimine la entrada si no usa módulos.</value>
+  </data>
+  <data name="INVALID_OBJECT_LIST_COUNT_Title" xml:space="preserve">
+    <value>El recuento de una lista de objetos es ilegible y se lee como 0</value>
+  </data>
+  <data name="INVALID_OBJECT_LIST_COUNT_Explanation" xml:space="preserve">
+    <value>El recuento de una lista de objetos no es un número válido. El lector lo trata como 0, así que no se carga ninguna entrada de esta lista.</value>
+  </data>
+  <data name="INVALID_OBJECT_LIST_COUNT_Action" xml:space="preserve">
+    <value>Introduzca como número entero el número de entradas de la lista.</value>
+  </data>
+  <data name="INVALID_OBJECT_INDEX_Title" xml:space="preserve">
+    <value>Una entrada de una lista de objetos no es un índice y se omite</value>
+  </data>
+  <data name="INVALID_OBJECT_INDEX_Explanation" xml:space="preserve">
+    <value>Una entrada de una lista de objetos no es un índice de objeto válido como 0x1000. El lector la omite, así que ese objeto no se carga a través de la lista.</value>
+  </data>
+  <data name="INVALID_OBJECT_INDEX_Action" xml:space="preserve">
+    <value>Corrija la entrada a un índice de objeto, o elimínela.</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_PPOFFSET_Title" xml:space="preserve">
+    <value>Un desplazamiento de DynamicChannels es ilegible</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_PPOFFSET_Explanation" xml:space="preserve">
+    <value>Una entrada PPOffset de [DynamicChannels] no tiene la forma offset u offset, addressDifference. El lector usa 0 para ella.</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_PPOFFSET_Action" xml:space="preserve">
+    <value>Reescriba la entrada con una de estas formas. Tome los valores de la documentación del dispositivo.</value>
+  </data>
+  <data name="INI_DUPLICATE_DEVICE_COMMISSIONING_Title" xml:space="preserve">
+    <value>La sección de puesta en servicio existe con dos grafías</value>
+  </data>
+  <data name="INI_DUPLICATE_DEVICE_COMMISSIONING_Explanation" xml:space="preserve">
+    <value>El archivo tiene tanto [DeviceComissioning] (la grafía de CiA 306) como [DeviceCommissioning]. El lector usa la primera y conserva la segunda solo como texto adicional.</value>
+  </data>
+  <data name="INI_DUPLICATE_DEVICE_COMMISSIONING_Action" xml:space="preserve">
+    <value>Compare las dos secciones, mueva a [DeviceComissioning] las entradas que aún necesite y después elimine la otra sección.</value>
+  </data>
+  <data name="INVALID_NODE_ID_Title" xml:space="preserve">
+    <value>El Node-ID es ilegible o está fuera de rango</value>
+  </data>
+  <data name="INVALID_NODE_ID_Explanation" xml:space="preserve">
+    <value>NodeID no es un número entero, o está fuera de 1 a 127. Un valor ilegible se sustituye por 1 al leer; un número fuera de rango se conserva.</value>
+  </data>
+  <data name="INVALID_NODE_ID_Action" xml:space="preserve">
+    <value>Introduzca el Node-ID previsto para este dispositivo en su red, de 1 a 127. No confíe en el valor de sustitución, porque cada dispositivo de un bus necesita su propio ID.</value>
+  </data>
+  <data name="INVALID_BAUDRATE_Title" xml:space="preserve">
+    <value>La velocidad de transmisión es ilegible y se lee como 250</value>
+  </data>
+  <data name="INVALID_BAUDRATE_Explanation" xml:space="preserve">
+    <value>Baudrate en la sección de puesta en servicio no es un número válido. El lector usa 250 kbit/s en su lugar.</value>
+  </data>
+  <data name="INVALID_BAUDRATE_Action" xml:space="preserve">
+    <value>Introduzca la velocidad de transmisión que usa su red, en kbit/s. El dispositivo debe admitirla, así que consulte la documentación del dispositivo si no está seguro.</value>
+  </data>
+  <data name="INVALID_NET_NUMBER_Title" xml:space="preserve">
+    <value>El número de red es ilegible y se lee como 0</value>
+  </data>
+  <data name="INVALID_NET_NUMBER_Explanation" xml:space="preserve">
+    <value>NetNumber en la sección de puesta en servicio no es un número válido. El lector usa 0 en su lugar.</value>
+  </data>
+  <data name="INVALID_NET_NUMBER_Action" xml:space="preserve">
+    <value>Introduzca el número de red como número entero, o 0 si no usa números de red.</value>
+  </data>
+  <data name="INVALID_LSS_SERIAL_NUMBER_Title" xml:space="preserve">
+    <value>El número de serie LSS es ilegible y se ignora</value>
+  </data>
+  <data name="INVALID_LSS_SERIAL_NUMBER_Explanation" xml:space="preserve">
+    <value>LSS_SerialNumber en la sección de puesta en servicio no es un número válido, así que el lector lo ignora.</value>
+  </data>
+  <data name="INVALID_LSS_SERIAL_NUMBER_Action" xml:space="preserve">
+    <value>Introduzca como número el número de serie del dispositivo, o elimine la entrada. Tome el número de la etiqueta o de la documentación del dispositivo.</value>
+  </data>
+  <data name="INVALID_DEVICE_INFO_NUMBER_Title" xml:space="preserve">
+    <value>Un número de DeviceInfo es ilegible</value>
+  </data>
+  <data name="INVALID_DEVICE_INFO_NUMBER_Explanation" xml:space="preserve">
+    <value>Una entrada numérica de [DeviceInfo], como VendorNumber o ProductNumber, no es un número válido. El lector la sustituye por un valor predeterminado, normalmente 0.</value>
+  </data>
+  <data name="INVALID_DEVICE_INFO_NUMBER_Action" xml:space="preserve">
+    <value>Introduzca el número correcto. Estas entradas identifican el dispositivo, así que tómelas de la documentación del dispositivo y no las adivine.</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_COUNT_Title" xml:space="preserve">
+    <value>El recuento de DynamicChannels es ilegible y se lee como 0</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_COUNT_Explanation" xml:space="preserve">
+    <value>NrOfSeg en [DynamicChannels] no es un número válido. El lector usa 0, así que no se carga ningún segmento.</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_COUNT_Action" xml:space="preserve">
+    <value>Introduzca el número de segmentos como número entero. Tómelo de la documentación del dispositivo.</value>
+  </data>
+  <data name="INVALID_COMMENT_LINE_COUNT_Title" xml:space="preserve">
+    <value>El número de líneas de comentario es ilegible y se lee como 0</value>
+  </data>
+  <data name="INVALID_COMMENT_LINE_COUNT_Explanation" xml:space="preserve">
+    <value>Lines en [Comments] no es un número válido. El lector usa 0, así que puede que no se carguen las líneas de comentario.</value>
+  </data>
+  <data name="INVALID_COMMENT_LINE_COUNT_Action" xml:space="preserve">
+    <value>Introduzca el número de líneas de comentario como número entero.</value>
+  </data>
+  <data name="INVALID_COMPACT_LIST_COUNT_Title" xml:space="preserve">
+    <value>El recuento de entradas de una lista compacta es ilegible</value>
+  </data>
+  <data name="INVALID_COMPACT_LIST_COUNT_Explanation" xml:space="preserve">
+    <value>NrOfEntries de una lista compacta, como una sección Value o Name, no es un número válido. Las entradas en sí se aplican igualmente.</value>
+  </data>
+  <data name="INVALID_COMPACT_LIST_COUNT_Action" xml:space="preserve">
+    <value>Corrija el recuento al número de entradas de esa sección. No hay que cambiar nada más.</value>
+  </data>
+  <data name="INVALID_TOOL_COUNT_Title" xml:space="preserve">
+    <value>El número de herramientas es ilegible y se lee como 0</value>
+  </data>
+  <data name="INVALID_TOOL_COUNT_Explanation" xml:space="preserve">
+    <value>Items en [Tools] no es un número válido. El lector usa 0, así que puede que no se carguen las herramientas indicadas.</value>
+  </data>
+  <data name="INVALID_TOOL_COUNT_Action" xml:space="preserve">
+    <value>Introduzca el número de entradas de herramientas como número entero.</value>
+  </data>
+  <data name="INVALID_MODULE_COUNT_Title" xml:space="preserve">
+    <value>El número de módulos es ilegible y se lee como 0</value>
+  </data>
+  <data name="INVALID_MODULE_COUNT_Explanation" xml:space="preserve">
+    <value>El número de módulos en [SupportedModules] no es un número válido. El lector usa 0, así que puede que no se carguen los módulos.</value>
+  </data>
+  <data name="INVALID_MODULE_COUNT_Action" xml:space="preserve">
+    <value>Introduzca el número de módulos como número entero.</value>
+  </data>
+  <data name="INVALID_MODULE_VERSION_Title" xml:space="preserve">
+    <value>Una versión de módulo es ilegible y se sustituye</value>
+  </data>
+  <data name="INVALID_MODULE_VERSION_Explanation" xml:space="preserve">
+    <value>ProductVersion o ProductRevision de un módulo no es un número válido. El lector lo sustituye por un valor predeterminado.</value>
+  </data>
+  <data name="INVALID_MODULE_VERSION_Action" xml:space="preserve">
+    <value>Introduzca la versión como número entero, según la documentación del módulo.</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Title" xml:space="preserve">
+    <value>El tipo de DynamicChannels es ilegible y se lee como 0</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Explanation" xml:space="preserve">
+    <value>Una entrada Type de [DynamicChannels] no es un número válido. El lector usa 0 en su lugar.</value>
+  </data>
+  <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Action" xml:space="preserve">
+    <value>Introduzca el tipo como número. Tómelo de la documentación del dispositivo.</value>
+  </data>
+</root>

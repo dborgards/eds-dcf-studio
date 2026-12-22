@@ -261,7 +261,7 @@
     <value>{0} · {1} Objekte</value>
   </data>
   <data name="Status_Error_UnsupportedFormat" xml:space="preserve">
-    <value>{0} ist kein unterstützter Dateityp. Öffnen Sie eine EDS-, DCF-, XDD- oder XDC-Datei.</value>
+    <value>{0} ist kein unterstützter Dateityp. Öffne eine EDS-, DCF-, XDD- oder XDC-Datei.</value>
   </data>
   <data name="Status_Error_Unreadable" xml:space="preserve">
     <value>{0} konnte nicht gelesen werden: {1}</value>
@@ -291,7 +291,7 @@
     <value>Neue Gerätebeschreibung</value>
   </data>
   <data name="New_Text" xml:space="preserve">
-    <value>Auf einer Gerätespezifikation aufsetzen. Sie erhalten eine gültige Datei mit den dort geforderten Objekten.</value>
+    <value>Auf einer Gerätespezifikation aufsetzen. Du erhältst eine gültige Datei mit den dort geforderten Objekten.</value>
   </data>
   <data name="New_Template" xml:space="preserve">
     <value>Basis</value>
@@ -307,7 +307,7 @@
     <comment>Shown after the label of a field of the New page that must be filled in.</comment>
   </data>
   <data name="New_VendorNameRequired" xml:space="preserve">
-    <value>Geben Sie den Herstellernamen ein. CiA 306 verlangt ihn in der Datei.</value>
+    <value>Gib den Herstellernamen ein. CiA 306 verlangt ihn in der Datei.</value>
     <comment>Message below the vendor name field of the New page when Create is chosen with the field empty.</comment>
   </data>
   <data name="New_ProductNameHint" xml:space="preserve">
@@ -415,7 +415,7 @@
     <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
   <data name="Status_SaveAsTargetUnsaved" xml:space="preserve">
-    <value>Nicht gespeichert: {0} ist mit nicht gespeicherten Änderungen geöffnet. Speichern oder schließen Sie die Datei zuerst, oder wählen Sie einen anderen Namen.</value>
+    <value>Nicht gespeichert: {0} ist mit nicht gespeicherten Änderungen geöffnet. Speichere oder schließe die Datei zuerst, oder wähle einen anderen Namen.</value>
     <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
   </data>
   <data name="Status_SavedWithoutLaterChanges" xml:space="preserve">
@@ -891,7 +891,7 @@
     <value>Die Projektkonfiguration {0} konnte nicht verwendet werden und wurde ignoriert: Diese Datei wurde ohne sie geprüft. Grund: {1}</value>
   </data>
   <data name="Rules_NoticeExcluded" xml:space="preserve">
-    <value>Die Projektkonfiguration {0} schließt diese Datei aus, edsdcf-check prüft sie daher nicht. Hier wird sie geprüft, weil Sie sie geöffnet haben.</value>
+    <value>Die Projektkonfiguration {0} schließt diese Datei aus, edsdcf-check prüft sie daher nicht. Hier wird sie geprüft, weil du sie geöffnet hast.</value>
   </data>
   <data name="Rules_Scope" xml:space="preserve">
     <value>Wird bei jeder Prüfung neu gelesen. Sie ändert die Schwere der Regeln der Textprüfung von EDS- und DCF-Dateien; XDD- und XDC-Dateien sowie Befunde ohne Regelcode bleiben unberührt.</value>
@@ -962,13 +962,13 @@
     <value>Der Name darf nicht leer sein.</value>
   </data>
   <data name="Edit_Error_FileNumber" xml:space="preserve">
-    <value>Geben Sie eine ganze Zahl von 0 bis 255 ein.</value>
+    <value>Gib eine ganze Zahl von 0 bis 255 ein.</value>
   </data>
   <data name="Edit_Error_Unsigned" xml:space="preserve">
-    <value>Geben Sie eine ganze Zahl im Bereich {0} ein, ohne führende Nullen.</value>
+    <value>Gib eine ganze Zahl im Bereich {0} ein, ohne führende Nullen.</value>
   </data>
   <data name="Edit_Error_UnsignedHex" xml:space="preserve">
-    <value>Geben Sie eine ganze Zahl im Bereich {0} ein: dezimal ohne führende Nullen oder hexadezimal mit 0x.</value>
+    <value>Gib eine ganze Zahl im Bereich {0} ein: dezimal ohne führende Nullen oder hexadezimal mit 0x.</value>
   </data>
   <data name="Detail_ReadOnly" xml:space="preserve">
     <value>XDD- und XDC-Dateien lassen sich noch nicht an Ort und Stelle speichern und werden daher schreibgeschützt angezeigt.</value>
@@ -1019,7 +1019,7 @@
     <value>Hexadezimal, 1000 bis FFFF</value>
   </data>
   <data name="Form_Error_NotAnIndex" xml:space="preserve">
-    <value>Geben Sie einen hexadezimalen Index ein, zum Beispiel 2000 oder 0x2000.</value>
+    <value>Gib einen hexadezimalen Index ein, zum Beispiel 2000 oder 0x2000.</value>
   </data>
   <data name="Form_Error_IndexRange" xml:space="preserve">
     <value>Der Index muss zwischen 0x1000 und 0xFFFF liegen.</value>
@@ -1031,7 +1031,7 @@
     <value>Die Datei enthält zu diesem Index Abschnitte, die in keiner Objektliste stehen. Ein Objekt an dieser Stelle würde sie überschreiben.</value>
   </data>
   <data name="Form_Error_IndexKeepsValues" xml:space="preserve">
-    <value>Die Datei nennt für das Objekt an diesem Index einen Standardwert oder Grenzwerte, die ein Objekt dieses Typs übernehmen würde. Speichern Sie zuerst ohne dieses Objekt; danach ist der Index frei.</value>
+    <value>Die Datei nennt für das Objekt an diesem Index einen Standardwert oder Grenzwerte, die ein Objekt dieses Typs übernehmen würde. Speichere zuerst ohne dieses Objekt; danach ist der Index frei.</value>
   </data>
   <data name="Form_Move" xml:space="preserve">
     <value>{0} verschieben</value>
@@ -1049,7 +1049,7 @@
     <value>Hexadezimal, 01 bis FE</value>
   </data>
   <data name="Form_Error_NotASubIndex" xml:space="preserve">
-    <value>Geben Sie einen hexadezimalen Subindex ein, zum Beispiel 01 oder 0x01.</value>
+    <value>Gib einen hexadezimalen Subindex ein, zum Beispiel 01 oder 0x01.</value>
   </data>
   <data name="Form_Error_SubIndexRange" xml:space="preserve">
     <value>Der Subindex muss zwischen 0x01 und 0xFE liegen.</value>
@@ -1181,11 +1181,11 @@
     <comment>Headline of the Create DCF page. {0} = file name of the EDS.</comment>
   </data>
   <data name="Dcf_Text" xml:space="preserve">
-    <value>Eine DCF ist die Konfiguration eines Knotens. Sie erhalten ein neues Dokument; die EDS bleibt unverändert.</value>
+    <value>Eine DCF ist die Konfiguration eines Knotens. Du erhältst ein neues Dokument; die EDS bleibt unverändert.</value>
     <comment>Body of the Create DCF page. DCF and EDS are protocol terms.</comment>
   </data>
   <data name="Dcf_Modified" xml:space="preserve">
-    <value>Die EDS hat ungespeicherte Änderungen. Die DCF entsteht aus dem Dokument, wie Sie es sehen.</value>
+    <value>Die EDS hat ungespeicherte Änderungen. Die DCF entsteht aus dem Dokument, wie du es siehst.</value>
     <comment>Note on the Create DCF page while the EDS has unsaved changes.</comment>
   </data>
   <data name="Dcf_NodeIdHint" xml:space="preserve">
@@ -1193,7 +1193,7 @@
     <comment>Below the Node-ID box. 0x is the prefix of hexadecimal numbers.</comment>
   </data>
   <data name="Dcf_NodeIdInvalid" xml:space="preserve">
-    <value>Geben Sie eine Node-ID von 1 bis 127 ein.</value>
+    <value>Gib eine Node-ID von 1 bis 127 ein.</value>
     <comment>Message below the Node-ID box when the input is no node-ID.</comment>
   </data>
   <data name="Dcf_NoBitRates" xml:space="preserve">
@@ -1217,7 +1217,7 @@
     <comment>Label of the NetNumber box: the number of the CANopen network.</comment>
   </data>
   <data name="Dcf_NetNumberInvalid" xml:space="preserve">
-    <value>Geben Sie eine ganze Zahl von 0 bis 4294967295 ein.</value>
+    <value>Gib eine ganze Zahl von 0 bis 4294967295 ein.</value>
     <comment>Message below the network number box when the input is no number.</comment>
   </data>
   <data name="Dcf_Create" xml:space="preserve">
