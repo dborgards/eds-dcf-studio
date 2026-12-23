@@ -187,13 +187,13 @@ SHA-256 in the script. Dependabot does not see them; to update one, change its U
   installer planned with [M7](ROADMAP.md#m7--distribution) will do the same for the direct
   download.
 
-**Not there yet** (planned with [M7](ROADMAP.md#m7--distribution)): the released executables are **not
-code-signed**, so Windows SmartScreen and macOS Gatekeeper warn on first start, and on macOS the
-quarantine attribute has to be removed by hand
-(`xattr -dr com.apple.quarantine "EdsDcf Studio.app"`). For macOS the release workflow is ready to
-sign and only waits for the credentials ([macOS signature](#macos-signature)); until then the
-executable has the ad-hoc signature the .NET SDK adds, which Apple silicon needs to run it at all,
-and the bundle around it is neither signed nor notarized. There is no installer and no
+**Signatures**: from 1.2.0 on the macOS bundles are signed with a Developer ID and notarized by Apple
+([macOS signature](#macos-signature)), so macOS starts them without a work-around. For 1.1.0 and
+earlier the quarantine attribute has to be removed by hand
+(`xattr -dr com.apple.quarantine "EdsDcf Studio.app"`).
+
+**Not there yet** (planned with [M7](ROADMAP.md#m7--distribution)): the Windows and Linux archives are
+**not code-signed**, so Windows SmartScreen warns on first start. There is no installer and no
 auto-update.
 
 ## macOS signature
@@ -212,6 +212,8 @@ first start needs no network. The reasoning is in [ADR 0032](decisions/0032-maco
 
 ### Setting it up, once
 
+*Done on 2026-12-23; needed again when the certificate expires or the API key is replaced.*
+
 Needed: a paid membership in the [Apple Developer Program](https://developer.apple.com/programs/enroll/),
 activated, and a Mac. The certificate shows the member's name; for an individual that is their legal
 name.
@@ -222,6 +224,9 @@ name.
 2. **Certificate.** Under [Certificates](https://developer.apple.com/account/resources/certificates/list)
    press **+**, choose **Developer ID Application** (not *Installer*), upload the request, download
    the certificate and open it with a double click. Only the Account Holder can do this.
+   `security find-identity -v -p codesigning` in the terminal should now list it. If it is listed only
+   without `-v`, the Mac lacks Apple's intermediate certificate: download
+   [Developer ID - G2](https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer) and open it too.
 3. **Export.** In *Keychain Access → My Certificates* right-click *Developer ID Application: …*,
    choose *Export* and save it as `.p12` with a password. The entry must unfold to show a private key.
 4. **API key.** In [App Store Connect → Users and Access → Integrations](https://appstoreconnect.apple.com/access/integrations/api)
