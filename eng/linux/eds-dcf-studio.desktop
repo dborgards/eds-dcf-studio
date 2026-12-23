@@ -4,6 +4,7 @@ Name=EdsDcf Studio
 GenericName=CANopen device description editor
 Comment=Open and inspect CANopen EDS, DCF, XDD and XDC files
 Exec=EdsDcfStudio %F
+Icon=eds-dcf-studio
 Terminal=false
 Categories=Development;Engineering;
 MimeType=application/x-canopen-eds;application/x-canopen-dcf;application/x-canopen-xdd+xml;application/x-canopen-xdc+xml;

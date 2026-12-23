@@ -10,7 +10,7 @@ Commits on `main` follow [Conventional Commits](https://www.conventionalcommits.
 is cut **by hand** with the *Release* workflow. [semantic-release](https://semantic-release.gitbook.io/)
 reads every commit since the last `vX.Y.Z` tag, derives the next [SemVer](https://semver.org/)
 version, and — if anything releasable happened — writes `CHANGELOG.md`, creates the tag and
-publishes a GitHub Release with six platform archives, their checksums and an SBOM. Nobody types a
+publishes a GitHub Release with six platform archives, two AppImages, their checksums and an SBOM. Nobody types a
 version number, and no version number is stored in the repository.
 
 ## Which commit produces which version
@@ -103,9 +103,10 @@ What the workflow does:
 
 ```mermaid
 flowchart LR
-    V["verify<br/>next version · build · test · SBOM"] --> P["package ×6<br/>publish · archive"]
+    V["verify<br/>next version · build · test · SBOM"] --> P["package ×6<br/>publish · archive · AppImage"]
     V --> M["package msix<br/>Windows · Store bundle"]
     P --> S["sign ×2<br/>macOS · notarize"] --> C["check ×2<br/>macOS · start"] --> R
+    P --> L["check ×2<br/>Linux · start"] --> R
     P --> R["release<br/>checksums · semantic-release"]
     M --> R
     R --> A["attest<br/>build provenance"]
@@ -114,12 +115,13 @@ flowchart LR
 | Job | Runs | Holds |
 | --- | --- | --- |
 | `verify` | resolves the next version, builds, runs all tests, writes the SBOM | no secret |
-| `package` | one self-contained single-file publish per platform, archived | no secret |
+| `package` | one self-contained single-file publish per platform, archived; for Linux also as an [AppImage](#appimage) | no secret |
+| `check` (Linux) | starts the AppImage on a Linux agent of each architecture | no secret |
 | `sign` | signs the two macOS bundles and has Apple notarize them — see [macOS signature](#macos-signature) | signing credentials, environment `macos-signing` |
-| `check` | checks that signature and starts the application, on a Mac of each architecture | no secret |
+| `check` (macOS) | checks that signature and starts the application, on a Mac of each architecture | no secret |
 | `package msix` | the Microsoft Store package, both Windows architectures, bundled — see [Microsoft Store](#microsoft-store) | no secret |
 | `release` | collects the files, writes `SHA256SUMS.txt`, runs semantic-release | `RELEASE_TOKEN` |
-| `attest` | signs SLSA build provenance for every archive | OIDC identity, no secret |
+| `attest` | signs SLSA build provenance for every archive and AppImage | OIDC identity, no secret |
 
 The split is deliberate: every step that compiles or executes project code runs in a job without
 credentials; the job with the release token and the job with the signing credentials run none.
@@ -133,6 +135,7 @@ reports that there is nothing to publish.
 | --- | --- |
 | `EdsDcfStudio-<version>-win-x64.zip`, `…-win-arm64.zip` | Windows 10/11 |
 | `EdsDcfStudio-<version>-linux-x64.tar.gz`, `…-linux-arm64.tar.gz` | Linux (glibc) |
+| `EdsDcfStudio-<version>-linux-x64.AppImage`, `…-linux-arm64.AppImage` | Linux (glibc), one file to start |
 | `EdsDcfStudio-<version>-osx-arm64.tar.gz`, `…-osx-x64.tar.gz` | macOS, Apple silicon and Intel |
 | `EdsDcfStudio-<version>-Manual-en.pdf`, `…-Handbuch-de.pdf` | the [user manual](manual/README.md) |
 | `SHA256SUMS.txt` | SHA-256 of every file above and of the SBOM |
@@ -145,11 +148,32 @@ wrapped in an application bundle, `EdsDcf Studio.app` (identifier `net.eds-dcf.s
 carries the icon; `eng/package-release.sh` assembles it on the Linux build agent, and a macOS agent
 signs it.
 
+### AppImage
+
+The AppImage holds the same executable as the Linux archive, with the manual, the icon, the desktop
+entry and the file types ([ADR 0033](decisions/0033-linux-appimage.md)). A download is not executable
+at first:
+
+```bash
+chmod +x EdsDcfStudio-<version>-linux-x64.AppImage
+./EdsDcfStudio-<version>-linux-x64.AppImage device.eds
+```
+
+Mounting it needs FUSE (`fusermount3`, package `fuse3`), which desktop distributions usually have.
+Without it, `--appimage-extract-and-run` as the first argument unpacks it for that start. It registers nothing by
+itself; a tool such as Gear Lever or AppImageLauncher adds it to the application menu.
+
+`eng/linux/package-appimage.sh` builds it after `eng/package-release.sh`, for both architectures on an
+x64 agent. It downloads two tools, `appimagetool` and the AppImage runtime, pinned by version and
+SHA-256 in the script. Dependabot does not see them; to update one, change its URL and hash there.
+`eng/linux/check-appimage.sh` starts the result; CI does that on every pull request, on both architectures.
+
 ### File associations
 
 - **macOS**: the bundle declares the four file types (`.eds`, `.dcf`, `.xdd`, `.xdc`) as an
   alternate viewer, so Finder offers EdsDcf Studio under "Open With" and for "Change All…".
-- **Linux**: the archive holds `eds-dcf-studio.desktop` and `eds-dcf-studio-mime.xml`. Put the
+- **Linux, AppImage**: integrated by the tool that adds it to the menu, see above.
+- **Linux, archive**: it holds `eds-dcf-studio.desktop` and `eds-dcf-studio-mime.xml`. Put the
   executable on your `PATH` (or edit `Exec=` in the desktop file to its full path), then register
   both for your user:
 

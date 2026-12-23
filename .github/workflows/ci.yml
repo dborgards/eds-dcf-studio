@@ -115,13 +115,19 @@ jobs:
           dotnet-version: 10.0.x
 
       # One archive of each kind — Windows zip, Linux tarball, macOS application bundle: enough to
-      # notice a broken publish or packaging script on a pull request. The release workflow builds
-      # all six.
-      - name: Package win-x64, linux-x64 and osx-arm64
+      # notice a broken publish or packaging script on a pull request. linux-arm64 is there for its
+      # AppImage. The release workflow builds all six.
+      - name: Package win-x64, linux-x64, linux-arm64 and osx-arm64
         run: |
           bash eng/package-release.sh "${{ needs.version.outputs.semver }}" win-x64
           bash eng/package-release.sh "${{ needs.version.outputs.semver }}" linux-x64
+          bash eng/package-release.sh "${{ needs.version.outputs.semver }}" linux-arm64
           bash eng/package-release.sh "${{ needs.version.outputs.semver }}" osx-arm64
+
+      - name: Package the AppImages
+        run: |
+          bash eng/linux/package-appimage.sh "${{ needs.version.outputs.semver }}" linux-x64
+          bash eng/linux/package-appimage.sh "${{ needs.version.outputs.semver }}" linux-arm64
 
       - name: Generate SBOM
         run: |
@@ -135,6 +141,33 @@ jobs:
           path: artifacts/release
           if-no-files-found: error
           retention-days: 7
+
+  # The AppImage starts on both architectures, as the release workflow checks it too.
+  appimage:
+    name: appimage ${{ matrix.rid }} (dry run)
+    needs: package
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: artifacts/packages
+
+      - name: Start the application
+        run: bash eng/linux/check-appimage.sh artifacts/packages/*-${{ matrix.rid }}.AppImage
 
   # The macOS bundle under the hardened runtime, which notarization requires: signed without a
   # certificate, unpacked again and started. The release workflow does the same with the certificate.
