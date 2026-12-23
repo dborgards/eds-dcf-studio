@@ -22,9 +22,9 @@ Inter and Noto Sans CJK installed. From the repository root:
 ```bash
 export EDSDCF_MANUAL_SCREENSHOTS=/tmp/manual-screenshots
 export EDSDCF_MANUAL_DEVICES=/tmp/devices      # a new folder; the pictures show this path
-dotnet build tests/EdsDcfStudio.App.Tests -c Release -p:Version=1.1.0   # the version the pictures show
+dotnet build tests/EdsDcfStudio.App.Tests -c Release -p:Version=1.2.0   # the version the pictures show
 dotnet test tests/EdsDcfStudio.App.Tests -c Release --no-build --filter "FullyQualifiedName~ManualScreenshots"
-python3 docs/manual/build.py "$EDSDCF_MANUAL_SCREENSHOTS" --version 1.1
+python3 docs/manual/build.py "$EDSDCF_MANUAL_SCREENSHOTS" --version 1.2
 ```
 
 The build prints the free space of every page and stops when text runs into the footer. Look at the

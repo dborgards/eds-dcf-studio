@@ -3,16 +3,16 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>EdsDcf Studio – CANopen EDS, DCF, XDD and XDC viewer and validator</title>
-    <meta name="description" content="Inspect and validate CANopen device files offline. Explore the object dictionary or create an EDS or XDD from a device profile on Windows, macOS and Linux.">
+    <title>EdsDcf Studio – CANopen EDS, DCF, XDD and XDC editor and validator</title>
+    <meta name="description" content="Inspect, validate, edit and compare CANopen device files offline. Explore the object dictionary or create an EDS or XDD from a device profile on Windows, macOS and Linux.">
     <meta name="author" content="Dietmar Borgards">
     <link rel="canonical" href="https://studio.eds-dcf.net/">
     <meta property="og:url" content="https://studio.eds-dcf.net/">
     <meta property="og:title" content="EdsDcf Studio – Explore your CANopen device files">
-    <meta property="og:description" content="An open-source desktop application for inspecting, validating and creating CANopen device descriptions.">
+    <meta property="og:description" content="An open-source desktop application for inspecting, validating, editing and creating CANopen device descriptions.">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://studio.eds-dcf.net/media/document-light.png">
-    <meta property="og:image:alt" content="A hydraulic valve’s object dictionary in EdsDcf Studio">
+    <meta property="og:image" content="https://studio.eds-dcf.net/media/overview-light.png">
+    <meta property="og:image:alt" content="A valve controller’s object dictionary in EdsDcf Studio">
     <meta name="theme-color" content="#221d3a">
     <link rel="icon" href="media/app-icon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -58,7 +58,7 @@
             <div class="intro">
                 <p class="stage">Open source <span>·</span> MIT licensed</p>
                 <h1 id="headline">Explore your <em>CANopen</em> files</h1>
-                <p class="lead">Inspect and validate EDS, DCF, XDD and XDC files offline. Browse the object dictionary or create a new device from a profile.</p>
+                <p class="lead">Inspect, validate, edit and compare EDS, DCF, XDD and XDC files offline. Browse the object dictionary or create a new device from a profile.</p>
                 <div class="actions">
                     <a class="button primary" href="#get-started">Get started <svg aria-hidden="true"><use href="#arrow"/></svg></a>
                     <a class="button" href="#screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L6 20"/></svg>Screenshots</a>
@@ -126,9 +126,24 @@
                     <p>See errors and warnings when you open a file. Inspect both default and configured values in DCF and XDC files.</p>
                 </article>
                 <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>
+                    <h3>Edit without side effects</h3>
+                    <p>Change values, or add, move and remove objects, with undo. Saving changes only what you edited and keeps the previous version as a backup.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/><path d="M5.5 9h2m-2 4h2m9-4h2m-2 4h2"/></svg>
+                    <h3>Compare two files</h3>
+                    <p>See what differs, object by object, across all four formats. Take single differences over from one side to the other.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M8 7v10m8-10v10"/></svg>
+                    <h3>Map PDOs</h3>
+                    <p>See the mapped objects drawn to scale in the 64 bits of the frame. Drag an object onto a PDO to map it.</p>
+                </article>
+                <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6m-8 3v7m-3.5-3.5h7"/></svg>
                     <h3>Create a device</h3>
-                    <p>Start from a CiA 301, 401, 402, 404, 406 or 408 profile. Save your new device as EDS or XDD.</p>
+                    <p>Start from a CiA 301, 401, 402, 404, 406 or 408 profile. You can also use an existing EDS. Save the new device as EDS or XDD.</p>
                 </article>
             </div>
         </section>
@@ -137,16 +152,28 @@
             <h2>Inside EdsDcf Studio</h2>
             <p>Open several files in tabs and switch between light and dark themes. The interface is available in eight languages.</p>
             <div class="shots">
-                <a href="media/document-light.png">
-                    <img loading="lazy" src="media/document-light.png" width="1240" height="800" alt="Control object 0x6040 for a hydraulic valve in the light theme">
-                    <span>Object dictionary <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                <a href="media/edit-light.png">
+                    <img loading="lazy" src="media/edit-light.png" width="2560" height="1600" alt="Changing the heartbeat time of an EDS, with a preview of the text that saving would write">
+                    <span>Editing <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
-                <a href="media/document-dark-de.png">
-                    <img loading="lazy" src="media/document-dark-de.png" width="1240" height="800" alt="Vendor ID on a configured node in the German interface">
-                    <span>Node configuration <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                <a href="media/compare-light.png">
+                    <img loading="lazy" src="media/compare-light.png" width="2560" height="1600" alt="Two versions of an EDS compared object by object">
+                    <span>Comparison <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+                <a href="media/pdo-light.png">
+                    <img loading="lazy" src="media/pdo-light.png" width="2560" height="1600" alt="The PDOs of a drive with the mapped objects drawn to scale">
+                    <span>PDO mapping <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+                <a href="media/finding-dark.png">
+                    <img loading="lazy" src="media/finding-dark.png" width="2560" height="1600" alt="An error explained in plain language with a quick fix, in the dark theme">
+                    <span>Validation <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+                <a href="media/overview-light.png">
+                    <img loading="lazy" src="media/overview-light.png" width="2560" height="1600" alt="Device data and object details of a configured node">
+                    <span>Device overview <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/new-device-light.png">
-                    <img loading="lazy" src="media/new-device-light.png" width="1240" height="800" alt="Choosing a device profile for a new file">
+                    <img loading="lazy" src="media/new-device-light.png" width="2560" height="1600" alt="Choosing a device profile for a new file">
                     <span>Device profiles <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
             </div>
@@ -157,10 +184,11 @@
             <div class="start">
                 <div>
                     <h3 id="downloads">Downloads</h3>
-                    <p>Version 1.1.0 opens EDS, DCF, XDD and XDC files, validates a file or a whole folder and exports the findings as a report. You can change values in an opened file, add, duplicate, move and remove objects and sub-objects, undo and redo, and save without rewriting the rest of the file.</p>
+                    <p>Version 1.2.0 opens EDS, DCF, XDD and XDC files, validates a file or a whole folder and exports the findings as a report. You can change values in an opened file, add, duplicate, move and remove objects and sub-objects, undo and redo, and save without rewriting the rest of the file.</p>
                     <p>It also compares two files object by object, shows and edits PDO mappings, derives a DCF from an EDS, converts between EDS and XDD or DCF and XDC, and starts a new device from a profile or from an existing EDS.</p>
-                    <p>Get it from <a href="https://github.com/dborgards/eds-dcf-studio/releases/latest">GitHub Releases</a>: self-contained archives for Windows, macOS and Linux, each for x64 and arm64. From version 1.2.0 on, the macOS app is signed and notarized by Apple. The Windows archives are not code-signed, so Windows warns at the first start.</p>
-                    <p>From version 1.2.0 on, Linux also gets an AppImage for x64 and arm64: one file that starts without unpacking. Make it executable once with <code>chmod +x</code>.</p>
+                    <p>New in 1.2.0: saving no longer overwrites changes that another program made to an open file, so please update if you edit files with 1.1.0. Every screen can be operated by keyboard and names its controls for screen readers, and large files open in about a second.</p>
+                    <p>Get it from <a href="https://github.com/dborgards/eds-dcf-studio/releases/latest">GitHub Releases</a>: self-contained archives for Windows, macOS and Linux, each for x64 and arm64. The macOS app is signed and notarized by Apple. The Windows archives are not code-signed, so Windows warns at the first start.</p>
+                    <p>For Linux there is also an AppImage for x64 and arm64: one file that starts without unpacking. Make it executable once with <code>chmod +x</code>.</p>
                     <p>For Windows there is also the <a href="https://apps.microsoft.com/detail/9P1F1LP0388K">Microsoft Store</a> listing (Store ID <code>9P1F1LP0388K</code>). The Store installs updates, registers the four file types and adds the <code>edsdcf-studio</code> command. A new version arrives there after Microsoft's review, so later than on GitHub.</p>
                     <p><a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/release-process.md#verifying-a-download">Verify a download</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/ROADMAP.md">Roadmap</a></p>
                     <p>User manual (PDF): <a href="manual/EdsDcf-Studio-Manual-en.pdf">English</a> · <a href="manual/EdsDcf-Studio-Handbuch-de.pdf" hreflang="de">Deutsch</a></p>
@@ -191,7 +219,7 @@ dotnet run --project src/EdsDcfStudio.App</code></pre>
             </details>
             <details id="code-signing-policy">
                 <summary>Code signing policy</summary>
-                <p>From version 1.2.0 on, the macOS app on GitHub Releases is signed with the maintainer's Apple Developer ID and notarized by Apple. The Windows and Linux downloads are not code-signed. The Microsoft Store signs the packages it distributes. The project plans to apply to the <a href="https://signpath.org/">SignPath Foundation</a> for Windows code signing. The Foundation has not signed or endorsed this project.</p>
+                <p>The macOS app on GitHub Releases is signed with the maintainer's Apple Developer ID and notarized by Apple. The Windows and Linux downloads are not code-signed. The Microsoft Store signs the packages it distributes. The project plans to apply to the <a href="https://signpath.org/">SignPath Foundation</a> for Windows code signing. The Foundation has not signed or endorsed this project.</p>
                 <p><a href="https://github.com/dborgards">Dietmar Borgards</a> maintains the source and build scripts, reviews external contributions and is responsible for release approval. The planned process requires manual approval of each signing request for Windows executables built from the main branch by GitHub Actions.</p>
                 <p><a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/release-process.md">Release process</a> · <a href="#privacy">Privacy policy</a></p>
             </details>
@@ -212,7 +240,7 @@ dotnet run --project src/EdsDcfStudio.App</code></pre>
     </footer>
     <dialog aria-labelledby="caption">
         <div><strong id="caption"></strong><button type="button" aria-label="Close screenshot" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
-        <img src="media/document-light.png" loading="lazy" alt="">
+        <img src="media/overview-light.png" loading="lazy" alt="">
     </dialog>
 </body>
 </html>

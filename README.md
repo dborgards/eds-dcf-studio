@@ -16,14 +16,15 @@ it, compare it with another, map its PDOs — or start a new device from a devic
 Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 [Avalonia](https://avaloniaui.net/) for the UI. Runs on Windows, Linux and macOS. MIT licensed.
 
-> **Status: version 1.1.0 is released.** It adds the editor, the comparison and the PDO view to the
-> viewer and validator of 1.0.0. See [Get it](#get-it) for downloads.
+> **Status: version 1.2.0 is released.** If you edit files with 1.1.0, please update: 1.1.0 overwrites
+> changes that another program made to an open file. See [Get it](#get-it) for downloads.
 
 ![The welcome page](docs/design/screenshots/welcome-light.png)
 
 | | |
 | --- | --- |
-| ![A new device from the CiA 408 profile](docs/design/screenshots/document-light.png) | ![A DCF in the dark theme, in German](docs/design/screenshots/document-dark-de.png) |
+| ![Editing an EDS, with a preview of the text a save would write](docs/design/screenshots/edit-light.png) | ![An error explained in plain language, in the dark theme](docs/design/screenshots/finding-dark.png) |
+| ![Two versions of an EDS compared object by object](docs/design/screenshots/compare-light.png) | ![The PDOs of a drive, drawn to scale](docs/design/screenshots/pdo-light.png) |
 
 ## What it does
 
@@ -50,6 +51,20 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 - **Opens from the file manager** — native menu bar on macOS; file associations for the macOS
   bundle and Linux, “Open with” everywhere ([how to register them](docs/release-process.md#file-associations)).
 - **Stays on your machine** — no network access, no telemetry, no account.
+
+## New in version 1.2.0
+
+- **Changes made by other programs are safe.** If a file was changed outside the application since you
+  opened it, saving no longer overwrites it. The application says so, keeps your unsaved changes and
+  offers to save them under another name.
+- **Keyboard and screen reader**: every screen can be operated without a mouse and has names for
+  screen readers, and the contrast was raised in both themes. Tried with VoiceOver on macOS; not yet
+  with Narrator or NVDA on Windows.
+- **Large files open faster**: a file with 5,000 objects shows in about a second.
+- **macOS**: the application is signed and notarized by Apple, so it starts without a work-around.
+- **Linux**: an AppImage for x64 and arm64, one file with nothing to unpack.
+
+The [changelog](CHANGELOG.md) lists every change.
 
 ## New in version 1.1.0
 
@@ -143,12 +158,12 @@ does not talk to a CAN bus. See
   machine). The Store installs updates, registers the four file types and adds the
   `edsdcf-studio` command. A new version arrives there after Microsoft's review, so later than on
   the releases page.
-- **Linux** — from version 1.2.0 on, an AppImage for x64 and arm64 on the
+- **Linux** — an AppImage for x64 and arm64 on the
   [releases page](https://github.com/dborgards/eds-dcf-studio/releases): one file, nothing to unpack.
   Make it executable once (`chmod +x`) and start it ([details](docs/release-process.md#appimage)).
 - **Windows, Linux and macOS** — archives for x64 and arm64 on the
   [releases page](https://github.com/dborgards/eds-dcf-studio/releases). They are self-contained.
-  From version 1.2.0 on, the macOS application is signed and notarized by Apple; the archives for
+  The macOS application is signed and notarized by Apple; the archives for
   Windows and Linux are not code-signed. [Verifying a download](docs/release-process.md#verifying-a-download)
   is described in the release process.
 
