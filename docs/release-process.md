@@ -168,7 +168,7 @@ auto-update.
 ## Microsoft Store
 
 *The package is built by CI and by every release. The first submission, version 1.0.0, was made on
-2026-12-21; the listing is live once it has passed certification and is published.*
+2026-12-21 and has been in the Store since December 2026.*
 
 ### What the package is
 
@@ -180,7 +180,7 @@ are installed once and need no extraction at start, which a single-file executab
 
 - **Identity** (from Partner Center, public): name `borgards.biz.EdsDcfStudio`, publisher
   `CN=997C7644-0C9A-4EF7-8665-453A2908D707`, publisher display name `borgards.biz`.
-- **Store listing** (live once the first submission has passed certification): Store ID
+- **Store listing**: Store ID
   `9P1F1LP0388K`, <https://apps.microsoft.com/detail/9P1F1LP0388K>, and the protocol link
   `ms-windows-store://pdp/?productid=9P1F1LP0388K`. The README links it with Microsoft's Store
   badge.
