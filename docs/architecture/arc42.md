@@ -410,11 +410,11 @@ flowchart TB
 
 | Aspect | Decision |
 | --- | --- |
-| Packaging, archives | One self-contained single-file executable per runtime identifier: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. Compiled ahead of time (ReadyToRun), so that starting and the first open do not wait for the compiler; that makes an archive about 70 MB instead of 50 MB. The user manual is in `Manual`. On macOS it sits in an application bundle, `EdsDcf Studio.app`. |
+| Packaging, archives | One self-contained single-file executable per runtime identifier: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. Compiled ahead of time (ReadyToRun), so that starting and the first open do not wait for the compiler; that makes an archive about 70 MB instead of 50 MB. The user manual is in `Manual`. On macOS it sits in an application bundle, `EdsDcf Studio.app`, with the native libraries beside the executable so that they can be signed ([ADR 0032](../decisions/0032-macos-signature.md)). |
 | Packaging, Microsoft Store | An MSIX bundle for `win-x64` and `win-arm64`, built by the release workflow and submitted by hand; the Store signs it ([ADR 0013](../decisions/0013-store-package-version.md)). 1.0.0 is published there; every later version is submitted separately. |
 | Installation | Archives: none. Unpack and run; delete to remove. The Store installs, registers the four file types and adds the `edsdcf-studio` command. Settings live in the per-user configuration directory. |
 | Prerequisites | None beyond the operating system. The .NET runtime is inside the executable. |
-| Build | All six archives on Linux agents — a self-contained publish needs only the target's runtime pack. The Store bundle on a Windows agent. |
+| Build | All six archives on Linux agents — a self-contained publish needs only the target's runtime pack. A macOS agent signs the macOS bundles once the credentials exist. The Store bundle on a Windows agent. |
 | Updates | Archives: manual. The Store updates its package. An opt-in update *notification* is planned with [M7](../ROADMAP.md#m7--distribution). |
 | Not yet | Code signing of the archives, notarization, installers, package-manager distribution — [M7](../ROADMAP.md#m7--distribution). |
 
@@ -577,6 +577,7 @@ whose change XML would not keep.
 | [0029](../decisions/0029-manual-as-pdf-in-every-package.md) | The user manual is a PDF per language, committed and part of every package |
 | [0030](../decisions/0030-names-keyboard-and-contrast-are-tested.md) | Rows say themselves to a screen reader; names, reach of the keyboard and contrast are tested on every screen |
 | [0031](../decisions/0031-the-tree-creates-only-the-rows-in-sight.md) | The object tree creates only the rows in sight, with an own panel; an opened file is shown first and checked after that |
+| [0032](../decisions/0032-macos-signature.md) | The macOS bundle is signed and notarized in a job of its own; its native libraries lie beside the executable. |
 
 ---
 

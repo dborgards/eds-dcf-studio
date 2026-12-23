@@ -370,9 +370,13 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [ ] Windows, direct download and winget: the archive and a later installer signed through the
       SignPath Foundation's programme for open-source projects, which signs what the release
       workflow built. Depends on the project being accepted
-- [ ] macOS: Developer ID signature and notarization of the `.app` in a `.dmg`. Needs the Apple
-      Developer Program (paid, yearly); until then the bundle stays ad-hoc signed and the
-      download needs the documented `xattr` step
+- [ ] macOS: Developer ID signature and notarization of the `.app`
+      ([ADR 0032](decisions/0032-macos-signature.md)). **What exists:** the release workflow signs and
+      notarizes as soon as it has the credentials. **Still to do:** the membership in the Apple
+      Developer Program and the
+      [one-time setup](release-process.md#setting-it-up-once); until then the download needs the
+      documented `xattr` step
+- [ ] macOS: the `.app` in a `.dmg`
 - [ ] Linux: AppImage and Flatpak. Provenance is already covered: every released archive has a
       build attestation (`gh attestation verify`), so no separate signature is planned
 - [ ] Update notification (opt-in; the only network access, and off by default)
