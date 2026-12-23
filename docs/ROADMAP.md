@@ -19,7 +19,7 @@ after updating raises the major version.
 | [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **done**; released in 1.1.0 |
 | [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **done**; released in 1.1.0 |
 | [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | **built** but for the open points listed there; released in 1.1.0 |
-| [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | **in progress**: 1.0.0 submitted to the Microsoft Store, zoom built |
+| [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | **in progress**: 1.0.0 published in the Microsoft Store, zoom built |
 
 What is deliberately *not* on this list is in
 [COMPARISON.md](COMPARISON.md#what-edsdcf-studio-is-not).
@@ -359,14 +359,14 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 
 *Goal: install it like any other application, and rely on it.*
 
-- [ ] Windows, Microsoft Store: an MSIX package (`runFullTrust`) with the file associations for
+- [x] Windows, Microsoft Store: an MSIX package (`runFullTrust`) with the file associations for
       `.eds`, `.dcf`, `.xdd` and `.xdc` and an execution alias. The Store signs the package, so
       this needs no certificate; registration is free for individual developers. Brought forward:
       it was built right after M2, before the editor, for a first Store submission. The name
       "EdsDcf Studio" is reserved in Partner Center. **What exists:** CI and the release workflow
       build the package for x64 and arm64 and bundle it for upload
       ([release process](release-process.md#microsoft-store)); 1.0.0 was submitted on 2026-12-21 with a
-      listing in all eight languages. **Still to do:** passing certification and publishing
+      listing in all eight languages and is published. Later versions are submitted by hand
 - [ ] Windows, direct download and winget: the archive and a later installer signed through the
       SignPath Foundation's programme for open-source projects, which signs what the release
       workflow built. Depends on the project being accepted
