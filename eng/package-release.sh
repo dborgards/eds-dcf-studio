@@ -28,12 +28,20 @@ stage_dir="$root/artifacts/stage/$name"
 rm -rf "$publish_dir" "$stage_dir"
 mkdir -p "$release_dir" "$stage_dir"
 
+# Elsewhere the native libraries travel inside the executable, which unpacks them at start. On macOS
+# they stay files of the bundle: only then can each be signed, and the hardened runtime refuses a
+# library that is not signed like the executable.
+case "$rid" in
+  osx-*) embed_native=false ;;
+  *)     embed_native=true ;;
+esac
+
 dotnet publish "$root/src/EdsDcfStudio.App/EdsDcfStudio.App.csproj" \
   --configuration Release \
   --runtime "$rid" \
   --self-contained true \
   -p:PublishSingleFile=true \
-  -p:IncludeNativeLibrariesForSelfExtract=true \
+  -p:IncludeNativeLibrariesForSelfExtract=$embed_native \
   -p:PublishReadyToRun=true \
   -p:DebugType=none \
   -p:Version="$version" \
@@ -56,11 +64,11 @@ case "$rid" in
     ;;
   osx-*)
     # The bundle is plain directories and one property list, so it is assembled here rather than
-    # by a macOS tool. The executable keeps the ad-hoc signature the .NET SDK gave it; the bundle
-    # as a whole is not signed (see docs/release-process.md).
+    # by a macOS tool. The executable keeps the ad-hoc signature the .NET SDK gave it; the release
+    # workflow signs the bundle afterwards, on macOS (eng/macos/sign.sh).
     contents="$stage_dir/EdsDcf Studio.app/Contents"
     mkdir -p "$contents/MacOS" "$contents/Resources"
-    cp "$publish_dir/$executable" "$contents/MacOS/"
+    cp "$publish_dir/$executable" "$publish_dir"/*.dylib "$contents/MacOS/"
     chmod +x "$contents/MacOS/$executable"
     cp "$root/src/EdsDcfStudio.App/Assets/EdsDcfStudio.icns" "$contents/Resources/"
     # Beside the executable a signature would count the PDFs as code; the application looks here too.

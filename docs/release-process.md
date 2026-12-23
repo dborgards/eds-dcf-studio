@@ -105,6 +105,7 @@ What the workflow does:
 flowchart LR
     V["verify<br/>next version · build · test · SBOM"] --> P["package ×6<br/>publish · archive"]
     V --> M["package msix<br/>Windows · Store bundle"]
+    P --> S["sign ×2<br/>macOS · notarize"] --> C["check ×2<br/>macOS · start"] --> R
     P --> R["release<br/>checksums · semantic-release"]
     M --> R
     R --> A["attest<br/>build provenance"]
@@ -114,14 +115,16 @@ flowchart LR
 | --- | --- | --- |
 | `verify` | resolves the next version, builds, runs all tests, writes the SBOM | no secret |
 | `package` | one self-contained single-file publish per platform, archived | no secret |
+| `sign` | signs the two macOS bundles and has Apple notarize them — see [macOS signature](#macos-signature) | signing credentials, environment `macos-signing` |
+| `check` | checks that signature and starts the application, on a Mac of each architecture | no secret |
 | `package msix` | the Microsoft Store package, both Windows architectures, bundled — see [Microsoft Store](#microsoft-store) | no secret |
 | `release` | collects the files, writes `SHA256SUMS.txt`, runs semantic-release | `RELEASE_TOKEN` |
 | `attest` | signs SLSA build provenance for every archive | OIDC identity, no secret |
 
 The split is deliberate: every step that compiles or executes project code runs in a job without
-credentials, and the one job with the release token runs none.
+credentials; the job with the release token and the job with the signing credentials run none.
 
-If nothing releasable was merged since the last tag, `package` and `package msix` are skipped and semantic-release
+If nothing releasable was merged since the last tag, the packaging and signing jobs are skipped and semantic-release
 reports that there is nothing to publish.
 
 ### What a release contains
@@ -135,10 +138,12 @@ reports that there is nothing to publish.
 | `SHA256SUMS.txt` | SHA-256 of every file above and of the SBOM |
 | `EdsDcfStudio-<version>.cdx.json` | CycloneDX 1.6 SBOM of the application |
 
-Each archive holds one executable — the application with the .NET runtime inside — plus `LICENSE`,
+Each archive holds one executable — the application with the .NET runtime inside; on macOS three native
+libraries lie beside it, so that they can be signed — plus `LICENSE`,
 `THIRD-PARTY-NOTICES.md` and the user manual in `Manual` (on macOS inside the bundle). Nothing is installed; unpack and run. On macOS the executable is
 wrapped in an application bundle, `EdsDcf Studio.app` (identifier `net.eds-dcf.studio`), which
-carries the icon; `eng/package-release.sh` assembles it on the Linux build agent.
+carries the icon; `eng/package-release.sh` assembles it on the Linux build agent, and a macOS agent
+signs it.
 
 ### File associations
 
@@ -158,12 +163,74 @@ carries the icon; `eng/package-release.sh` assembles it on the Linux build agent
   installer planned with [M7](ROADMAP.md#m7--distribution) will do the same for the direct
   download.
 
-**Not there yet** (planned with [M7](ROADMAP.md#m7--distribution)): the executables are **not
-code-signed**. Windows SmartScreen and macOS Gatekeeper will warn on first start, and on macOS the quarantine
-attribute has to be removed by hand (`xattr -dr com.apple.quarantine "EdsDcf Studio.app"`). The
-macOS executable has only the ad-hoc signature the .NET SDK adds, which Apple silicon needs to
-run it at all; the bundle around it is not signed or notarized. There is no installer and no
+**Not there yet** (planned with [M7](ROADMAP.md#m7--distribution)): the released executables are **not
+code-signed**, so Windows SmartScreen and macOS Gatekeeper warn on first start, and on macOS the
+quarantine attribute has to be removed by hand
+(`xattr -dr com.apple.quarantine "EdsDcf Studio.app"`). For macOS the release workflow is ready to
+sign and only waits for the credentials ([macOS signature](#macos-signature)); until then the
+executable has the ad-hoc signature the .NET SDK adds, which Apple silicon needs to run it at all,
+and the bundle around it is neither signed nor notarized. There is no installer and no
 auto-update.
+
+## macOS signature
+
+macOS blocks a downloaded application unless it is signed with a *Developer ID* certificate and
+Apple has checked it (*notarization*, an automatic malware scan). The job `sign` of the *Release*
+workflow does both with `eng/macos/sign.sh`: it signs the libraries and the bundle for the hardened
+runtime, sends the bundle to Apple, waits for the answer and attaches Apple's ticket, so that the
+first start needs no network. The reasoning is in [ADR 0032](decisions/0032-macos-signature.md).
+
+- **Without credentials** the job passes the archives on unsigned and says so with a warning in the
+  run summary. With only some of them it fails, and so does the release.
+- **A dry run signs too**, so it shows whether the credentials work. It publishes nothing.
+- **On pull requests** CI signs the bundle without a certificate, under the same hardened runtime, and
+  starts it (job `macos bundle (dry run)`).
+
+### Setting it up, once
+
+Needed: a paid membership in the [Apple Developer Program](https://developer.apple.com/programs/enroll/),
+activated, and a Mac. The certificate shows the member's name; for an individual that is their legal
+name.
+
+1. **Certificate request.** On the Mac open *Keychain Access → Certificate Assistant → Request a
+   Certificate From a Certificate Authority*. Enter the e-mail address of the Apple account, leave the
+   CA address empty and choose *Saved to disk*. This also creates the private key, on this Mac only.
+2. **Certificate.** Under [Certificates](https://developer.apple.com/account/resources/certificates/list)
+   press **+**, choose **Developer ID Application** (not *Installer*), upload the request, download
+   the certificate and open it with a double click. Only the Account Holder can do this.
+3. **Export.** In *Keychain Access → My Certificates* right-click *Developer ID Application: …*,
+   choose *Export* and save it as `.p12` with a password. The entry must unfold to show a private key.
+4. **API key.** In [App Store Connect → Users and Access → Integrations](https://appstoreconnect.apple.com/access/integrations/api)
+   request access if it asks for it, then create a **team key** with the role *Developer*. Download the
+   `.p8` file (possible only once) and note the key ID and, above the list, the issuer ID.
+5. **GitHub environment.** Under
+   [Settings → Environments](https://github.com/dborgards/eds-dcf-studio/settings/environments) create
+   `macos-signing` (or open it, a release run creates it too), and under *Deployment branches and tags*
+   allow only `main`. Add five **environment secrets**:
+
+   | Secret | Value |
+   | --- | --- |
+   | `MACOS_CERTIFICATE` | the `.p12` file in base64: `base64 -i certificate.p12 \| pbcopy` puts it on the clipboard |
+   | `MACOS_CERTIFICATE_PASSWORD` | the password from step 3 |
+   | `APPLE_API_KEY` | the content of the `.p8` file, with its first and last line |
+   | `APPLE_API_KEY_ID` | the key ID |
+   | `APPLE_API_ISSUER_ID` | the issuer ID |
+
+6. **Try it.** Start the *Release* workflow as a dry run. `sign` and `check` have to be green, without
+   the warning *macOS archive not signed*; `check` prints `source=Notarized Developer ID`.
+7. Keep the `.p12` and the `.p8` in a password manager and delete the files. They belong in no chat,
+   no issue and no commit.
+
+### When something fails
+
+- *No usable certificate*: the `.p12` has no private key, holds another kind of certificate, or the
+  certificate has expired.
+- *Not notarized*: Apple's log is printed above the error and names the file it objects to. Without a
+  log Apple was not done within 90 minutes, which can happen to the first submissions of a new
+  account; run the failed job again later.
+- *Notarization is refused although nothing changed*: Apple may have new terms that the Account Holder
+  has to accept at [developer.apple.com](https://developer.apple.com/account).
+- **A leaked key** is revoked at once: the API key in App Store Connect, the certificate through Apple.
 
 ## Microsoft Store
 

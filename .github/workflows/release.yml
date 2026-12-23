@@ -157,11 +157,84 @@ jobs:
       - name: Upload archive
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-${{ matrix.rid }}
+          # The macOS archives go through sign-macos first; only `release-*` is released.
+          name: ${{ startsWith(matrix.rid, 'osx-') && 'unsigned' || 'release' }}-${{ matrix.rid }}
           path: |
             artifacts/release/*.zip
             artifacts/release/*.tar.gz
           if-no-files-found: error
+
+  # Signs the macOS bundles with the Developer ID certificate and has Apple notarize them. The job
+  # holds the signing credentials, from the environment `macos-signing`, and starts no project code:
+  # it signs what `package` built. Without credentials it passes the archives on unsigned, with a
+  # warning. It runs in a dry run too, so that an expired certificate shows before the release.
+  sign-macos:
+    name: sign ${{ matrix.rid }}
+    needs: package
+    if: needs.package.result == 'success' && github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 110
+    environment: macos-signing
+    strategy:
+      matrix:
+        rid: [osx-x64, osx-arm64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-${{ matrix.rid }}
+          path: artifacts/unsigned
+
+      - name: Sign and notarize
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: bash eng/macos/sign.sh artifacts/unsigned/*.tar.gz artifacts/release
+
+      - name: Upload archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ matrix.rid }}
+          path: artifacts/release/*.tar.gz
+          if-no-files-found: error
+
+  # Starts the signed application, on a Mac of each architecture. A job of its own, because it runs
+  # project code and must not see the signing credentials.
+  check-macos:
+    name: check ${{ matrix.rid }}
+    needs: sign-macos
+    if: needs.sign-macos.result == 'success'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - rid: osx-x64
+            os: macos-26-intel
+          - rid: osx-arm64
+            os: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-${{ matrix.rid }}
+          path: artifacts/release
+
+      - name: Check the signature and start the application
+        run: bash eng/macos/check.sh artifacts/release/*.tar.gz
 
   # The Microsoft Store package: one MSIX per Windows architecture and the bundle of both. No
   # secret: the package is unsigned, the Store signs it on submission. It is deliberately NOT
@@ -210,10 +283,10 @@ jobs:
 
   release:
     name: semantic-release
-    needs: [verify, package, package-msix]
-    # `package` and `package-msix` are skipped when nothing is pending; the release job still runs then, so that a
+    needs: [verify, package, check-macos, package-msix]
+    # The packaging jobs are skipped when nothing is pending; the release job still runs then, so that a
     # dry run reports "no release" instead of ending in a skipped job.
-    if: ${{ always() && needs.verify.result == 'success' && (needs.package.result == 'success' || needs.package.result == 'skipped') && (needs.package-msix.result == 'success' || needs.package-msix.result == 'skipped') && github.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.verify.result == 'success' && (needs.package.result == 'success' || needs.package.result == 'skipped') && (needs.check-macos.result == 'success' || (needs.check-macos.result == 'skipped' && needs.verify.outputs.version == '')) && (needs.package-msix.result == 'success' || needs.package-msix.result == 'skipped') && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     # The only job that sees RELEASE_TOKEN. It runs no project code: no restore, no build, no
     # test. It installs the release tooling without lifecycle scripts, collects the archives the
