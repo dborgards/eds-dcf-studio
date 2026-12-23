@@ -9,7 +9,7 @@ Everything said about other tools comes from their public documentation, linked 
 [Sources](#sources). A cell marked "n/s" means the documentation does not say, not that the
 feature is missing. Nothing here is based on testing those tools side by side.
 
-For EdsDcf Studio the page describes version 1.1.0.
+For EdsDcf Studio the page describes version 1.2.0.
 
 ## What EdsDcf Studio is
 

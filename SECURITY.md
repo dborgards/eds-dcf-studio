@@ -44,6 +44,7 @@ What the application does and does not do:
 - It writes only where the user saves or exports a file, plus its own settings file in the per-user
   configuration directory and, when it ends unexpectedly, a crash report beside it. The report stays
   there until the user deletes it; it is never sent. A file that was opened changes only when the user saves it, and its
-  previous content is kept beside it as `<name>.bak`.
+  previous content is kept beside it as `<name>.bak`. If another program changed the file since it was
+  opened, the save is refused and the file stays as it is (since 1.2.0; 1.1.0 overwrites it).
 - Release archives come with SHA-256 checksums, a CycloneDX SBOM and SLSA build provenance; see
   [docs/release-process.md](docs/release-process.md) for how to verify a download.

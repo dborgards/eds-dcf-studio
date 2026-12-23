@@ -19,7 +19,7 @@ after updating raises the major version.
 | [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **done**; released in 1.1.0 |
 | [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **done**; released in 1.1.0 |
 | [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | **built** but for the open points listed there; released in 1.1.0 |
-| [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | **in progress**: 1.0.0 published in the Microsoft Store, zoom built |
+| [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | **in progress**: 1.0.0 published in the Microsoft Store; accessibility, speed with large files, macOS signature and AppImage released in 1.2.0 |
 
 What is deliberately *not* on this list is in
 [COMPARISON.md](COMPARISON.md#what-edsdcf-studio-is-not).
