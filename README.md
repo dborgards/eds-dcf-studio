@@ -141,7 +141,8 @@ does not talk to a CAN bus. See
 - **Windows** — from the [Microsoft Store](https://apps.microsoft.com/detail/9P1F1LP0388K)
   (Store ID `9P1F1LP0388K`, or `ms-windows-store://pdp/?productid=9P1F1LP0388K` on a Windows
   machine). The Store installs updates, registers the four file types and adds the
-  `edsdcf-studio` command. The page is live once the first submission has passed certification.
+  `edsdcf-studio` command. A new version arrives there after Microsoft's review, so later than on
+  the releases page.
 - **Windows, Linux and macOS** — archives for x64 and arm64 on the
   [releases page](https://github.com/dborgards/eds-dcf-studio/releases). They are self-contained
   and not code-signed; [verifying a download](docs/release-process.md) is described in the
