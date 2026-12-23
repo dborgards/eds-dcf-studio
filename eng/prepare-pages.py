@@ -37,7 +37,8 @@ def prepare(site):
     media = site / "media"
     media.mkdir()
     shutil.copyfile(ROOT / "src/EdsDcfStudio.App/Assets/app-icon.svg", media / "app-icon.svg")
-    for image in ("document-light.png", "document-dark-de.png", "new-device-light.png"):
+    for image in ("overview-light.png", "edit-light.png", "finding-dark.png", "pdo-light.png",
+                  "compare-light.png", "new-device-light.png"):
         shutil.copyfile(ROOT / "docs/design/screenshots" / image, media / image)
 
     (site / "manual").mkdir()

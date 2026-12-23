@@ -11,8 +11,8 @@
     <meta property="og:title" content="EdsDcf Studio – Explore your CANopen device files">
     <meta property="og:description" content="An open-source desktop application for inspecting, validating, editing and creating CANopen device descriptions.">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://studio.eds-dcf.net/media/document-light.png">
-    <meta property="og:image:alt" content="A hydraulic valve’s object dictionary in EdsDcf Studio">
+    <meta property="og:image" content="https://studio.eds-dcf.net/media/overview-light.png">
+    <meta property="og:image:alt" content="A valve controller’s object dictionary in EdsDcf Studio">
     <meta name="theme-color" content="#221d3a">
     <link rel="icon" href="media/app-icon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -126,9 +126,24 @@
                     <p>See errors and warnings when you open a file. Inspect both default and configured values in DCF and XDC files.</p>
                 </article>
                 <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>
+                    <h3>Edit without side effects</h3>
+                    <p>Change values, or add, move and remove objects, with undo. Saving changes only what you edited and keeps the previous version as a backup.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/><path d="M5.5 9h2m-2 4h2m9-4h2m-2 4h2"/></svg>
+                    <h3>Compare two files</h3>
+                    <p>See what differs, object by object, across all four formats. Take single differences over from one side to the other.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M8 7v10m8-10v10"/></svg>
+                    <h3>Map PDOs</h3>
+                    <p>See the mapped objects drawn to scale in the 64 bits of the frame. Drag an object onto a PDO to map it.</p>
+                </article>
+                <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6m-8 3v7m-3.5-3.5h7"/></svg>
                     <h3>Create a device</h3>
-                    <p>Start from a CiA 301, 401, 402, 404, 406 or 408 profile. Save your new device as EDS or XDD.</p>
+                    <p>Start from a CiA 301, 401, 402, 404, 406 or 408 profile. You can also use an existing EDS. Save the new device as EDS or XDD.</p>
                 </article>
             </div>
         </section>
@@ -137,16 +152,28 @@
             <h2>Inside EdsDcf Studio</h2>
             <p>Open several files in tabs and switch between light and dark themes. The interface is available in eight languages.</p>
             <div class="shots">
-                <a href="media/document-light.png">
-                    <img loading="lazy" src="media/document-light.png" width="1240" height="800" alt="Control object 0x6040 for a hydraulic valve in the light theme">
-                    <span>Object dictionary <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                <a href="media/edit-light.png">
+                    <img loading="lazy" src="media/edit-light.png" width="2560" height="1600" alt="Changing the heartbeat time of an EDS, with a preview of the text that saving would write">
+                    <span>Editing <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
-                <a href="media/document-dark-de.png">
-                    <img loading="lazy" src="media/document-dark-de.png" width="1240" height="800" alt="Vendor ID on a configured node in the German interface">
-                    <span>Node configuration <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                <a href="media/compare-light.png">
+                    <img loading="lazy" src="media/compare-light.png" width="2560" height="1600" alt="Two versions of an EDS compared object by object">
+                    <span>Comparison <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+                <a href="media/pdo-light.png">
+                    <img loading="lazy" src="media/pdo-light.png" width="2560" height="1600" alt="The PDOs of a drive with the mapped objects drawn to scale">
+                    <span>PDO mapping <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+                <a href="media/finding-dark.png">
+                    <img loading="lazy" src="media/finding-dark.png" width="2560" height="1600" alt="An error explained in plain language with a quick fix, in the dark theme">
+                    <span>Validation <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+                <a href="media/overview-light.png">
+                    <img loading="lazy" src="media/overview-light.png" width="2560" height="1600" alt="Device data and object details of a configured node">
+                    <span>Device overview <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/new-device-light.png">
-                    <img loading="lazy" src="media/new-device-light.png" width="1240" height="800" alt="Choosing a device profile for a new file">
+                    <img loading="lazy" src="media/new-device-light.png" width="2560" height="1600" alt="Choosing a device profile for a new file">
                     <span>Device profiles <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
             </div>
@@ -213,7 +240,7 @@ dotnet run --project src/EdsDcfStudio.App</code></pre>
     </footer>
     <dialog aria-labelledby="caption">
         <div><strong id="caption"></strong><button type="button" aria-label="Close screenshot" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
-        <img src="media/document-light.png" loading="lazy" alt="">
+        <img src="media/overview-light.png" loading="lazy" alt="">
     </dialog>
 </body>
 </html>

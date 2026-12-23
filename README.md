@@ -23,7 +23,8 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 
 | | |
 | --- | --- |
-| ![A new device from the CiA 408 profile](docs/design/screenshots/document-light.png) | ![A DCF in the dark theme, in German](docs/design/screenshots/document-dark-de.png) |
+| ![Editing an EDS, with a preview of the text a save would write](docs/design/screenshots/edit-light.png) | ![An error explained in plain language, in the dark theme](docs/design/screenshots/finding-dark.png) |
+| ![Two versions of an EDS compared object by object](docs/design/screenshots/compare-light.png) | ![The PDOs of a drive, drawn to scale](docs/design/screenshots/pdo-light.png) |
 
 ## What it does
 

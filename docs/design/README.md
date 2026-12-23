@@ -11,11 +11,14 @@ tool gets a useful answer from a file within a minute, without documentation.
 ## Where things stand
 
 **Implemented:** everything under "Components and behaviour" below, on `main`; version 1.0.0 has the
-viewer and the validator. The screenshots of the running application show the state of milestones M0
-to M2; the editor, the comparison, the PDO view and the guided New page have none here yet:
+viewer and the validator. The first three rows and the New page show version 1.2.0; the other screenshots
+show the state of milestones M0 to M2:
 
 | | |
 | --- | --- |
+| ![Editing](screenshots/edit-light.png) Editing an EDS, with a preview of what a save writes | ![Finding, dark](screenshots/finding-dark.png) A finding with a quick fix, in the dark theme |
+| ![Comparison](screenshots/compare-light.png) Two files compared by object | ![PDO view](screenshots/pdo-light.png) The PDO view |
+| ![Overview](screenshots/overview-light.png) The overview of a DCF | |
 | ![Welcome page](screenshots/welcome-light.png) Welcome: the two ways in | ![New device](screenshots/new-device-light.png) New: start from a device specification |
 | ![Document, light](screenshots/document-light.png) A new CiA 408 device, not saved yet | ![Document, dark, German](screenshots/document-dark-de.png) A DCF in the dark theme, in German |
 | ![Object table](screenshots/table-light.png) The object dictionary as a table | ![Filter, dark, German](screenshots/filter-dark-de.png) The filter, in the dark theme, in German |
