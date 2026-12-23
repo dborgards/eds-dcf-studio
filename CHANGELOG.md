@@ -4,6 +4,43 @@ All notable changes to EdsDcf Studio are recorded here. This file is generated b
 [semantic-release](https://semantic-release.gitbook.io/) from the
 [Conventional Commits](https://www.conventionalcommits.org/) on `main` — do not edit it by hand.
 
+## [1.2.0](https://github.com/dborgards/eds-dcf-studio/compare/v1.1.0...v1.2.0) (2026-12-23)
+
+### Features
+
+* **app:** sign and notarize the macOS application ([aa22291](https://github.com/dborgards/eds-dcf-studio/commit/aa2229135b420f0efe5c2eff3f082485a05dfd6d))
+* **build:** offer the Linux version as an AppImage ([040cea3](https://github.com/dborgards/eds-dcf-studio/commit/040cea3f64221bec7a71fc953f360ba3473c4be5))
+* **ui:** make every screen usable with keyboard and screen reader ([1f8891d](https://github.com/dborgards/eds-dcf-studio/commit/1f8891d104e7239c0f802a907cf4ae1ab6a1829a))
+
+### Bug Fixes
+
+* **app:** check before the profile pane opens and follow a changed row height ([f459124](https://github.com/dborgards/eds-dcf-studio/commit/f4591248ce5183c57ab7b6e985c821361b45ed7a))
+* **core:** do not overwrite a file that was changed outside the application ([f5e0244](https://github.com/dborgards/eds-dcf-studio/commit/f5e0244511d194ced1bdc449d4ebc96c7f9b21c0))
+* **ui:** say findings of PDO entries and objects that are already there ([5f546dc](https://github.com/dborgards/eds-dcf-studio/commit/5f546dc8f4698612d812b207230854c74164985b))
+
+### Performance
+
+* **app:** show large files in about a second ([d1c6af4](https://github.com/dborgards/eds-dcf-studio/commit/d1c6af4cec94c613386fbbfcbdd50b5ef6061cf1))
+* compile the release packages ahead of time ([19ad461](https://github.com/dborgards/eds-dcf-studio/commit/19ad4615fd1c854abf2cc3cda8d9955a2f5e9cb3))
+
+### Documentation
+
+* check the user manual before every release ([7af5ddb](https://github.com/dborgards/eds-dcf-studio/commit/7af5ddbdf4ba2be3aedf4017d3be897acea31b2a))
+* describe version 1.1.0 as the released version ([d50ee16](https://github.com/dborgards/eds-dcf-studio/commit/d50ee1611b2aafaba60f309097cda33366bfdd87))
+* name the AppImage in README, website and manual ([4a5f4da](https://github.com/dborgards/eds-dcf-studio/commit/4a5f4da08be83240b54b01a6b66655d3bd65246b))
+* record the check with VoiceOver ([#139](https://github.com/dborgards/eds-dcf-studio/issues/139)) ([30ae754](https://github.com/dborgards/eds-dcf-studio/commit/30ae754f4ef2df7c97621c5b174065fed6b1e80c))
+* say that the application is in the Microsoft Store ([07a063d](https://github.com/dborgards/eds-dcf-studio/commit/07a063d7a5ce6d23e3af98716299ab2dea4b32ef))
+
+### Tests
+
+* **app:** save by the command in the conflict test ([6167f82](https://github.com/dborgards/eds-dcf-studio/commit/6167f821f8cd9333e89cc8255022ef510abc0b92))
+* **ui:** satisfy the code analysis in the accessibility tests ([40a4926](https://github.com/dborgards/eds-dcf-studio/commit/40a492688191412bf7bf217b43946a486ea27211))
+
+### CI
+
+* keep the signed macOS bundle readable for every user ([bb11b21](https://github.com/dborgards/eds-dcf-studio/commit/bb11b21b89955ffa05f05f737207dd7b36b824f2))
+* sign and notarize the macOS application ([a5a060a](https://github.com/dborgards/eds-dcf-studio/commit/a5a060a81cbfe0c8daff6d1df6fdeba5f5d72bb8))
+
 ## [1.1.0](https://github.com/dborgards/eds-dcf-studio/compare/v1.0.0...v1.1.0) (2026-12-22)
 
 ### Features
