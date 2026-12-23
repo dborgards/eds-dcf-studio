@@ -17,6 +17,15 @@ trap cleanup EXIT
 
 tar -xpzf "$archive" -C "$work"
 app="$work/$name/EdsDcf Studio.app"
+
+# Copied to /Applications, the bundle has to work for every user of the Mac.
+private="$(find "$app" ! -perm -o=r -o -type d ! -perm -o=x)"
+if [ -n "$private" ]; then
+  echo "::error title=Private files::Only one account can read these files of $name:"
+  echo "$private"
+  exit 1
+fi
+
 details="$(codesign --display --verbose=2 "$app" 2>&1 || true)"
 echo "$details"
 

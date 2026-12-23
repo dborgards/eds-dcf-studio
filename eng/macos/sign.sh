@@ -39,7 +39,9 @@ if [ -z "$ad_hoc" ] && [ -n "$missing" ]; then
   exit 1
 fi
 
-umask 077
+# mktemp makes the folder private to this account, which protects the key files in it. The umask stays
+# as it is: codesign and stapler add files to the bundle that every user of a Mac has to read.
+umask 022
 work="$(mktemp -d)"
 keychain="$work/signing.keychain-db"
 cleanup() {
@@ -110,6 +112,5 @@ if [ -z "$ad_hoc" ]; then
 fi
 
 # No AppleDouble files: another tar would unpack them into the bundle and break the signature.
-umask 022
 COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs -C "$work/content" -czf "$output/$name.tar.gz" "$name"
 echo "$output/$name.tar.gz"
