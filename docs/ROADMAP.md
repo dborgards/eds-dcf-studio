@@ -382,8 +382,8 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       the interface scrolling
 - [x] Accessibility pass: screen readers, full keyboard operation, contrast in both themes, checked by
       tests on every screen
-      ([ADR 0030](decisions/0030-names-keyboard-and-contrast-are-tested.md)). *Open:* listening to it
-      with VoiceOver, Narrator and NVDA on a real computer
+      ([ADR 0030](decisions/0030-names-keyboard-and-contrast-are-tested.md)), and tried with
+      VoiceOver on a Mac. *Open:* listening to it with Narrator and NVDA on Windows
 - [ ] Translations reviewed by native speakers; Traditional Chinese if there is a reviewer
 - [ ] User documentation site
 - [x] Performance budget met: a 5 000-object file opens in under a second and scrolls smoothly
