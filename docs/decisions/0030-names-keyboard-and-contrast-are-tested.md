@@ -38,5 +38,6 @@ text block, `ToString()` of the row's view model. The closed value of a combo bo
 - A new screen is added to `AccessibilityScenes`; a new kind of row without a text of its own fails there.
 - `ToString()` of these view models is user-visible text and not free for debugging.
 - The tests see what the application tells the operating system, not what a screen reader makes of it. How
-  VoiceOver, Narrator and NVDA read it has to be tried on a real computer.
+  VoiceOver, Narrator and NVDA read it has to be tried on a real computer. VoiceOver was,
+  on 2026-12-23; Narrator and NVDA are open.
 - Texts over pictures and gradients are not measured; there are none.
