@@ -144,9 +144,10 @@ does not talk to a CAN bus. See
   `edsdcf-studio` command. A new version arrives there after Microsoft's review, so later than on
   the releases page.
 - **Windows, Linux and macOS** — archives for x64 and arm64 on the
-  [releases page](https://github.com/dborgards/eds-dcf-studio/releases). They are self-contained
-  and not code-signed; [verifying a download](docs/release-process.md) is described in the
-  release process.
+  [releases page](https://github.com/dborgards/eds-dcf-studio/releases). They are self-contained.
+  From version 1.2.0 on, the macOS application is signed and notarized by Apple; the archives for
+  Windows and Linux are not code-signed. [Verifying a download](docs/release-process.md#verifying-a-download)
+  is described in the release process.
 
 ## Build and run
 

@@ -118,10 +118,11 @@ def start(b, chapter):
             ("macOS", t("<code>osx-arm64</code> für Apple Silicon, <code>osx-x64</code> für Intel", "<code>osx-arm64</code> for Apple silicon, <code>osx-x64</code> for Intel"), t("Entpacken, <code>EdsDcf Studio.app</code> in den Ordner Programme ziehen", "Extract, drag <code>EdsDcf Studio.app</code> to Applications")),
             ("Linux", "<code>linux-x64</code>, <code>linux-arm64</code>", t("Entpacken, <code>./EdsDcfStudio</code> starten", "Extract, run <code>./EdsDcfStudio</code>")),
             widths=("16%", "38%", "46%")),
-        f'<h2>{t("Warnung beim ersten Start", "Warning at first start")}</h2><p>',
-        t("Die Archive sind nicht signiert. Windows SmartScreen und macOS warnen deshalb beim ersten Start. Prüfe zuerst den Download, wie auf der nächsten Seite beschrieben. Danach entfernst du auf dem Mac die Sperre im Terminal:",
-          "The archives are not code-signed, so Windows SmartScreen and macOS warn at the first start. Verify the download first, as described on the next page. On a Mac, then remove the block in the terminal:"),
-        "</p>", b.code('xattr -dr com.apple.quarantine "/Applications/EdsDcf Studio.app"'),
+        f'<h2>{t("Der erste Start", "The first start")}</h2><p>',
+        t("<strong>macOS:</strong> Die App ist signiert und von Apple geprüft (notarisiert). Der Mac fragt beim ersten Start nur, ob du sie öffnen möchtest.",
+          "<strong>macOS:</strong> The app is signed and notarized by Apple. At the first start the Mac only asks whether you want to open it."), "</p><p>",
+        t("<strong>Windows:</strong> Das Archiv ist nicht signiert, deshalb warnt Windows SmartScreen. Prüfe zuerst den Download, wie auf der nächsten Seite beschrieben. Danach kannst du das Programm trotzdem ausführen. Die Fassung aus dem Microsoft Store ist signiert.",
+          "<strong>Windows:</strong> The archive is not signed, so Windows SmartScreen warns. Verify the download first, as described on the next page. Then you can run the application anyway. The version from the Microsoft Store is signed."), "</p>",
         b.note(t("<strong>Aktualisieren:</strong> Der Store erledigt das selbst. Ein Archiv ersetzt du durch das neue. Deine Einstellungen liegen in einem eigenen Ordner und bleiben erhalten.",
                  "<strong>Updating:</strong> The Store does it for you. Replace an archive with the new one. Your settings are in a folder of their own and are kept.")))
 
@@ -475,6 +476,7 @@ def create(b, chapter):
             t(f"<strong>{k('Ctrl', 'S')} schreibt nur, was du geändert hast.</strong> Kommentare, Leerzeilen, Reihenfolge und Zeichensatz bleiben. In git siehst du nur die Zeilen, um die es geht.", f"<strong>{k('Ctrl', 'S')} writes only what you changed.</strong> Comments, blank lines, order and encoding stay. In git you see only the lines in question."),
             t("<strong>Die vorherige Fassung</strong> liegt danach als <code>.bak</code> neben der Datei.", "<strong>The previous version</strong> is then beside the file as <code>.bak</code>."),
             t(f"<strong>{k('Ctrl', 'Shift', 'S')} speichert unter einem anderen Namen.</strong> Das Format bleibt dabei gleich.", f"<strong>{k('Ctrl', 'Shift', 'S')} saves under another name.</strong> The format stays the same."),
+            t("<strong>Hat ein anderes Programm die Datei geändert,</strong> überschreibt EdsDcf Studio sie nicht. Speichere deine Fassung dann unter einem anderen Namen.", "<strong>If another program changed the file,</strong> EdsDcf Studio does not overwrite it. Save your version under another name then."),
             t("<strong>Passt eine Eingabe nicht,</strong> speichert das Programm nicht, sondern zeigt dir die Stelle.", "<strong>If an input is not valid,</strong> the application does not save but shows you the place.")),
         b.note(t("<strong>Grenzen bei XDD und XDC:</strong> Bestellcode, Revisionsnummer und die Angaben zu Upload- und Download-Dateien lassen sich dort nicht verlustfrei schreiben. Deshalb fehlt an diesen Stellen der Stift.",
                  "<strong>Limits of XDD and XDC:</strong> Order code, revision number and the upload and download files cannot be written there without loss. That is why these places have no pencil.")))
