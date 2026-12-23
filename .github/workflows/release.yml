@@ -154,6 +154,11 @@ jobs:
       - name: Publish and archive
         run: bash eng/package-release.sh "${{ needs.verify.outputs.version }}" "${{ matrix.rid }}"
 
+      # The same executable once more as one file that starts without unpacking.
+      - name: Package the AppImage
+        if: startsWith(matrix.rid, 'linux-')
+        run: bash eng/linux/package-appimage.sh "${{ needs.verify.outputs.version }}" "${{ matrix.rid }}"
+
       - name: Upload archive
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -162,7 +167,37 @@ jobs:
           path: |
             artifacts/release/*.zip
             artifacts/release/*.tar.gz
+            artifacts/release/*.AppImage
           if-no-files-found: error
+
+  # Starts the AppImage on each architecture: an image for the wrong one, or one that cannot start,
+  # must not be released.
+  check-appimage:
+    name: check ${{ matrix.rid }}
+    needs: package
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-${{ matrix.rid }}
+          path: artifacts/release
+
+      - name: Start the application
+        run: bash eng/linux/check-appimage.sh artifacts/release/*.AppImage
 
   # Signs the macOS bundles with the Developer ID certificate and has Apple notarize them. The job
   # holds the signing credentials, from the environment `macos-signing`, and starts no project code:
@@ -283,10 +318,10 @@ jobs:
 
   release:
     name: semantic-release
-    needs: [verify, package, check-macos, package-msix]
+    needs: [verify, package, check-appimage, check-macos, package-msix]
     # The packaging jobs are skipped when nothing is pending; the release job still runs then, so that a
     # dry run reports "no release" instead of ending in a skipped job.
-    if: ${{ always() && needs.verify.result == 'success' && (needs.package.result == 'success' || needs.package.result == 'skipped') && (needs.check-macos.result == 'success' || (needs.check-macos.result == 'skipped' && needs.verify.outputs.version == '')) && (needs.package-msix.result == 'success' || needs.package-msix.result == 'skipped') && github.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.verify.result == 'success' && (needs.package.result == 'success' || needs.package.result == 'skipped') && (needs.check-appimage.result == 'success' || needs.check-appimage.result == 'skipped') && (needs.check-macos.result == 'success' || (needs.check-macos.result == 'skipped' && needs.verify.outputs.version == '')) && (needs.package-msix.result == 'success' || needs.package-msix.result == 'skipped') && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     # The only job that sees RELEASE_TOKEN. It runs no project code: no restore, no build, no
     # test. It installs the release tooling without lifecycle scripts, collects the archives the
@@ -327,8 +362,9 @@ jobs:
         run: |
           set -euo pipefail
           ls -l
-          # Six platform archives and one SBOM, or the release is incomplete.
+          # Six platform archives, two AppImages and one SBOM, or the release is incomplete.
           test "$(ls EdsDcfStudio-*.zip EdsDcfStudio-*.tar.gz | wc -l)" -eq 6
+          test "$(ls EdsDcfStudio-*.AppImage | wc -l)" -eq 2
           test "$(ls EdsDcfStudio-*.cdx.json | wc -l)" -eq 1
           # The user manuals, also as downloads of their own.
           cp ../../docs/manual/EdsDcf-Studio-Handbuch-de.pdf "EdsDcfStudio-$VERSION-Handbuch-de.pdf"
@@ -380,3 +416,4 @@ jobs:
           subject-path: |
             artifacts/release/*.zip
             artifacts/release/*.tar.gz
+            artifacts/release/*.AppImage

@@ -373,8 +373,11 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [x] macOS: Developer ID signature and notarization of the `.app`
       ([ADR 0032](decisions/0032-macos-signature.md)), from 1.2.0 on
 - [ ] macOS: the `.app` in a `.dmg`
-- [ ] Linux: AppImage and Flatpak. Provenance is already covered: every released archive has a
-      build attestation (`gh attestation verify`), so no separate signature is planned
+- [x] Linux: AppImage for x64 and arm64 ([ADR 0033](decisions/0033-linux-appimage.md)). Provenance is
+      covered: every released file has a build attestation (`gh attestation verify`), so no separate
+      signature is planned
+- [ ] Linux: Flatpak. Not for now; the reasons are in
+      [ADR 0033](decisions/0033-linux-appimage.md)
 - [ ] Update notification (opt-in; the only network access, and off by default)
 - [x] Zoom of the whole interface from 50 to 200 %, by keys, menu, command palette and the status
       line ([ADR 0025](decisions/0025-zoom-of-the-whole-interface.md))

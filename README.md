@@ -143,6 +143,9 @@ does not talk to a CAN bus. See
   machine). The Store installs updates, registers the four file types and adds the
   `edsdcf-studio` command. A new version arrives there after Microsoft's review, so later than on
   the releases page.
+- **Linux** — from version 1.2.0 on, an AppImage for x64 and arm64 on the
+  [releases page](https://github.com/dborgards/eds-dcf-studio/releases): one file, nothing to unpack.
+  Make it executable once (`chmod +x`) and start it ([details](docs/release-process.md#appimage)).
 - **Windows, Linux and macOS** — archives for x64 and arm64 on the
   [releases page](https://github.com/dborgards/eds-dcf-studio/releases). They are self-contained.
   From version 1.2.0 on, the macOS application is signed and notarized by Apple; the archives for
