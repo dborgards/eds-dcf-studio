@@ -22,7 +22,7 @@ public sealed record PdoSignalPair(PdoSignal? Left, PdoSignal? Right)
 
     // Zeros in an object that only one version knows show nobody that it is there.
     internal bool ShowsDifference(IReadOnlyList<byte> data)
-        => Differs(data) && (Left is null || Right is null ? (Left ?? Right)!.Read(data) is { Pattern: not 0 } : true);
+        => Differs(data) && ((Left is not null && Right is not null) || (Left ?? Right)!.Read(data) is { Pattern: not 0 });
 }
 
 /// <summary>

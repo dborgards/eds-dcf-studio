@@ -113,10 +113,8 @@ public sealed class PdoSimulatorTests : IDisposable
     }
 
     [Fact]
-    public async Task Every_reason_to_refuse_a_frame_has_a_text()
+    public void Every_reason_to_refuse_a_frame_has_a_text()
     {
-        (Harness harness, _) = await OpenAsync(Drive("drive.eds"));
-
         foreach (CanFrameError error in Enum.GetValues<CanFrameError>().Where(e => e != CanFrameError.None))
         {
             Localizer.Keys.Should().Contain($"Sim_Frame{error}");

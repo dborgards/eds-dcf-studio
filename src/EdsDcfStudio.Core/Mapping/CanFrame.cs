@@ -81,7 +81,8 @@ public sealed partial record CanFrame(uint? Identifier, bool IsExtended, IReadOn
                 : Create(log.Groups["id"].Value, extended: false, [.. data.Chunk(2).Select(c => new string(c))], out frame);
         }
 
-        foreach (Regex format in (Regex[])[Dump(), IdentifierFirst(), DirectionFirst()])
+        Regex[] formats = [Dump(), IdentifierFirst(), DirectionFirst()];
+        foreach (Regex format in formats)
         {
             if (format.Match(line) is not { Success: true } match)
             {
