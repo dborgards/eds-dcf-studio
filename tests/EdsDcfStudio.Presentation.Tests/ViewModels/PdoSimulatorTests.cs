@@ -1,4 +1,7 @@
+using System.Collections.ObjectModel;
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
+using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -337,5 +340,269 @@ public sealed class PdoSimulatorTests : IDisposable
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
 
         simulator.FrameNote.Should().Be("Das PDO hat 6 Byte, das Telegramm 3.");
+    }
+
+    // Types into a field of the document, as its details show it.
+    private static void Type(DocumentViewModel document, ushort index, byte subIndex, string text)
+    {
+        document.GoTo(index, subIndex).Should().BeTrue();
+        ObjectFieldViewModel field = document.SelectedEntry!.DefaultValueField;
+        field.BeginEdit();
+        field.EditText = text;
+        field.Commit().Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task When_the_PDO_goes_another_takes_its_place_and_without_any_the_simulator_closes()
+    {
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("drive.eds"));
+        simulator.FrameText = "205#0F00";
+
+        Type(harness.Document, 0x1600, 0, "0");
+
+        simulator.SelectedPdo!.Title.Should().Be("TPDO 1");
+        simulator.FrameText.Should().Be("00 00 00 00 00 00 00 00");
+        simulator.HasFrameNote.Should().BeFalse();
+
+        while (harness.Document.Pdos!.Simulator is { SelectedPdo: { } pdo })
+        {
+            Type(harness.Document, (ushort)((pdo.Title.StartsWith('R') ? 0x1600 : 0x1A00) + pdo.Number - 1), 0, "0");
+        }
+
+        harness.Document.Pdos.IsSimulating.Should().BeFalse();
+        harness.Document.CanSimulatePdo.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_palette_changes_the_PDO_while_the_simulator_is_open()
+    {
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("drive.eds"));
+
+        harness.Document.Pdos!.Simulate(0x1800);
+        simulator.SelectedPdo!.Title.Should().Be("TPDO 1");
+
+        harness.Document.Pdos.Simulate(null);
+        simulator.SelectedPdo.Title.Should().Be("TPDO 1", "no other was asked for");
+        harness.Document.Pdos.Simulator.Should().BeSameAs(simulator);
+
+        simulator.FrameText = "01";
+        simulator.SelectedPdo = null;
+        simulator.FrameText.Should().Be("01", "a list that is filled anew has no selection for a moment");
+        simulator.Choose(PdoReader.Read(harness.Document.Document)[0] with { Number = 99 });
+        simulator.SelectedPdo.Should().BeNull();
+        simulator.SelectedPdo = new PdoChoiceViewModel(PdoDirection.Transmit, 99, "TPDO 99");
+        simulator.FrameText.Should().Be("01");
+    }
+
+    [Fact]
+    public async Task A_COB_ID_without_the_node_ID_names_no_node()
+    {
+        (_, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("drive.eds", ("$NODEID+0x40000180", "0x185")));
+
+        simulator.FrameText = "185#0000000000000000";
+
+        simulator.FrameNote.Should().Be("CAN-ID 0x185 belongs to TPDO 1.");
+    }
+
+    [Fact]
+    public async Task What_a_screen_reader_says_names_the_values_and_the_test_cases()
+    {
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("drive.eds"));
+        harness.FilePicker.PdoTestsPath = Path.Join(_folder, "drive" + PdoTestFile.Extension);
+        simulator.FrameText = "0F 00";
+        simulator.TestName = "Enabled";
+        await simulator.AddTestCommand.ExecuteAsync(null);
+
+        simulator.SelectedPdo!.ToString().Should().Be("RPDO 1");
+        PdoValueViewModel controlword = simulator.Values[0];
+        controlword.ToString().Should().Contain("0x6040:00").And.Contain("Controlword").And.Contain("15");
+        controlword.ValueLabel.Should().Contain("0x6040:00 Controlword");
+        controlword.AreaName.Should().Be("DeviceProfile");
+        controlword.Placeholder.Should().Be(harness.Localizer["Sim_NotInFrame"]);
+        controlword.HasError.Should().BeFalse();
+        controlword.Text = "x";
+        controlword.HasError.Should().BeTrue();
+
+        PdoTestViewModel test = simulator.Tests[0];
+        (test.Pdo, test.Frame, test.State, test.HasDetails, test.CanShow).Should().Be(("RPDO 1", "0F 00", harness.Localizer["Sim_TestPassed"], false, true));
+        test.ToString().Should().Contain("Enabled").And.Contain("RPDO 1").And.Contain("0F 00").And.Contain(test.State);
+        simulator.HasTestError.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Gaps_single_bits_and_objects_that_are_missing_have_rows_as_well()
+    {
+        string path = Drive("drive.eds", ("DefaultValue=0x60400010", "DefaultValue=0x00050008"), ("DefaultValue=0x607A0020", "DefaultValue=0x30000001"));
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(path);
+        simulator.FrameText = "A5 01";
+
+        PdoValueViewModel gap = simulator.Values[0];
+        (gap.CanEdit, gap.Instead, gap.DataType, gap.Name).Should().Be((false, "0xA5", string.Empty, harness.Localizer.Format("Pdo_Gap", "UNSIGNED8")));
+        PdoValueViewModel bit = simulator.Values[1];
+        (bit.Bits, bit.Name, bit.Text).Should().Be((harness.Localizer.Format("Pdo_Bit", 8), harness.Localizer["Detail_MappingMissing"], "0x1"));
+
+        // What the view writes back into a row without a text box is no value.
+        gap.Text = "1";
+        simulator.FrameText.Should().Be("A5 01");
+
+        simulator.FrameText = string.Empty;
+        simulator.HasFrameError.Should().BeTrue();
+        simulator.FrameText = "7FF#";
+        gap.Instead.Should().Be(harness.Localizer["Sim_NotInFrame"]);
+        simulator.AddTestCommand.CanExecute(null).Should().BeFalse("a frame without bytes tests nothing");
+
+        // Compared with itself, the gap has nothing beside it.
+        harness.FilePicker.OpenPath = Drive("other.eds", ("DefaultValue=0x60400010", "DefaultValue=0x00050008"), ("DefaultValue=0x607A0020", "DefaultValue=0x30000001"));
+        await simulator.ChooseFileCommand.ExecuteAsync(null);
+        (simulator.Values[0].HasOther, simulator.Values[0].Differs).Should().Be((false, false));
+        simulator.Values[1].Other.Should().Be(harness.Localizer["Sim_NotInFrame"]);
+    }
+
+    [Theory]
+    [InlineData("0x21000010", "Temperature")]
+    [InlineData("0x20180120", "Identity object: Vendor ID")]
+    [InlineData("0x20180520", "Identity object")]
+    [InlineData("0x30000010", null)]
+    public async Task An_object_only_the_other_version_has_is_named_as_there(string mapped, string? name)
+    {
+        // The identity object is at an index of its own in the other version, and here neither it nor the temperature is there.
+        string other = Drive("v1.eds", ("0x60400010", mapped), ("1018", "2018"));
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("v2.eds", ("2100", "2101")));
+        harness.FilePicker.OpenPath = other;
+
+        await simulator.ChooseFileCommand.ExecuteAsync(null);
+
+        simulator.Values.Should().ContainSingle(v => !v.CanEdit).Which.Name.Should().Be(name ?? harness.Localizer["Detail_MappingMissing"]);
+        // Read again without another set of rows, the names stay.
+        simulator.FrameText = "01";
+        simulator.Values.Should().ContainSingle(v => !v.CanEdit).Which.Name.Should().Be(name ?? harness.Localizer["Detail_MappingMissing"]);
+    }
+
+    [Fact]
+    public async Task Another_COB_ID_is_told_and_so_is_one_that_is_missing()
+    {
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("v2.eds"));
+        harness.FilePicker.OpenPath = Drive("v1.eds", ("$NODEID+0x200", "$NODEID+0x500"));
+        await simulator.ChooseFileCommand.ExecuteAsync(null);
+        simulator.HasCompareNote.Should().BeTrue();
+        simulator.CompareNote.Should().Be(harness.Localizer.Format("Sim_CobIdDiffers", "$NODEID+0x200", "$NODEID+0x500"));
+        harness.Document.Pdos!.Simulate(0x1A00);
+        simulator.HasCompareNote.Should().BeFalse("the PDOs that are sent are alike");
+
+        harness.Document.Pdos.Simulate(0x1600);
+        harness.FilePicker.OpenPath = Drive("v0.eds", ("DefaultValue=$NODEID+0x200", "DefaultValue="));
+        await simulator.ChooseFileCommand.ExecuteAsync(null);
+        simulator.CompareNote.Should().Be(harness.Localizer.Format("Sim_CobIdDiffers", "$NODEID+0x200", "–"));
+
+        (Harness reversed, PdoSimulatorViewModel without) = await OpenAsync(Path.Join(_folder, "v0.eds"));
+        reversed.FilePicker.OpenPath = Path.Join(_folder, "v2.eds");
+        await without.ChooseFileCommand.ExecuteAsync(null);
+        without.CompareNote.Should().Be(harness.Localizer.Format("Sim_CobIdDiffers", "–", "$NODEID+0x200"));
+    }
+
+    [Fact]
+    public async Task A_file_chosen_again_is_read_again_and_an_open_one_is_taken_from_its_tab()
+    {
+        string first = Drive("v1.eds");
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("v2.eds"));
+        harness.FilePicker.OpenPath = null;
+        await simulator.ChooseFileCommand.ExecuteAsync(null);
+        simulator.IsComparing.Should().BeFalse("the dialog was cancelled");
+
+        harness.FilePicker.OpenPath = first;
+        await simulator.ChooseFileCommand.ExecuteAsync(null);
+        simulator.FindCounterexampleCommand.CanExecute(null).Should().BeFalse();
+        Drive("v1.eds", ("DefaultValue=0x60400010", "DefaultValue=0x60410010"));
+        await simulator.ChooseFileCommand.ExecuteAsync(null);
+        simulator.FindCounterexampleCommand.CanExecute(null).Should().BeTrue();
+        simulator.Sources.Should().ContainSingle();
+
+        // Another file is open in a tab, and is closed while it is not the one compared with.
+        string third = Drive("v3.eds");
+        DocumentViewModel tab = harness.Document;
+        await harness.Main.OpenFileAsync(third);
+        DocumentViewModel opened = harness.Document;
+        harness.FilePicker.OpenPath = third;
+        await simulator.ChooseFileCommand.ExecuteAsync(null);
+        simulator.SelectedSource!.Document.Should().BeSameAs(opened);
+        simulator.SelectedSource = simulator.Sources[0];
+        await simulator.Comparing;
+        harness.Main.CloseDocumentCommand.Execute(opened);
+
+        simulator.Sources.Should().ContainSingle();
+        simulator.IsComparing.Should().BeTrue();
+        harness.Main.Documents.Should().Equal(tab);
+    }
+
+    [Fact]
+    public async Task A_test_case_of_a_PDO_that_is_missing_or_already_removed_changes_nothing()
+    {
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("drive.eds"));
+        string tests = Path.Join(_folder, "mine.json");
+        await PdoTestFile.ChangeAsync(tests, _ => [new PdoTestCase("Gone", PdoDirection.Transmit, 99, [1], [])]);
+        harness.FilePicker.PdoTestsPath = tests;
+        await simulator.OpenTestsCommand.ExecuteAsync(null);
+
+        PdoTestViewModel test = simulator.Tests.Should().ContainSingle().Subject;
+        test.Details.Should().Be("drive.eds has no TPDO 99 with a mapping that can be read.");
+        (test.CanShow, test.HasDetails, test.ShowCommand.CanExecute(null)).Should().Be((false, true, false));
+        simulator.ShowTest(new PdoTestCase("Gone", PdoDirection.Transmit, 99, [1], []));
+        simulator.FrameText.Should().Be("00 00 00 00 00 00");
+
+        PdoTestCase other = new("Added elsewhere", PdoDirection.Receive, 1, [1], []);
+        await PdoTestFile.ChangeAsync(tests, _ => [other]);
+        await test.RemoveCommand.ExecuteAsync(null);
+        simulator.Tests.Should().ContainSingle().Which.Name.Should().Be("Added elsewhere");
+
+        harness.FilePicker.PdoTestsPath = null;
+        await simulator.OpenTestsCommand.ExecuteAsync(null);
+        simulator.Tests.Should().ContainSingle("the dialog was cancelled");
+
+        await File.WriteAllTextAsync(tests, "[]", TestContext.Current.CancellationToken);
+        harness.FilePicker.PdoTestsPath = tests;
+        await simulator.OpenTestsCommand.ExecuteAsync(null);
+        simulator.HasTestError.Should().BeTrue();
+        simulator.Tests.Should().ContainSingle("those that were read stay");
+    }
+
+    [Fact]
+    public async Task A_new_document_suggests_its_name_and_one_that_stands_alone_keeps_no_test_cases()
+    {
+        var harness = new Harness();
+        var service = new DeviceDocumentService();
+        DeviceDocument device = service.CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia402"), new NewDeviceOptions("Vendor", "Product"));
+        ObservableCollection<DocumentViewModel> open = [];
+        var created = new DocumentViewModel(device, service, harness.Localizer, harness.Clipboard)
+        {
+            SimulatorTools = new PdoSimulatorTools(open, service, harness.FilePicker),
+        };
+        created.SimulatePdo();
+        await created.Pdos!.Simulator!.AddTestCommand.ExecuteAsync(null);
+        harness.FilePicker.SuggestedPdoTestsPath.Should().Be(PdoTestFile.PathFor(device.FileName));
+        created.Pdos.Simulator.HasTests.Should().BeFalse("the dialog was cancelled");
+
+        // Test cases that were put somewhere before the first save stay there.
+        harness.FilePicker.PdoTestsPath = Path.Join(_folder, "mine.json");
+        await created.Pdos.Simulator.AddTestCommand.ExecuteAsync(null);
+        created.Saved(DeviceDocument.ForDataSheet(Path.Join(_folder, "saved.eds"), DeviceDescriptionFormat.Eds, device.DataSheet!));
+        created.Pdos.Simulator.TestSummary.Should().Be("1 of 1 passed · mine.json");
+
+        var alone = new DocumentViewModel(device, service, harness.Localizer, harness.Clipboard);
+
+        // An open document without a path is no file that can be chosen.
+        open.Add(alone);
+        harness.FilePicker.OpenPath = Drive("drive.eds");
+        await created.Pdos.Simulator.ChooseFileCommand.ExecuteAsync(null);
+        created.Pdos.Simulator.SelectedSource!.Document.Should().BeNull();
+        created.Pdos.Simulator.Sources.Should().HaveCount(2);
+
+        alone.SimulatePdo();
+        PdoSimulatorViewModel simulator = alone.Pdos!.Simulator!;
+        simulator.AddTestCommand.CanExecute(null).Should().BeFalse();
+        await simulator.ChooseFileCommand.ExecuteAsync(null);
+        await simulator.OpenTestsCommand.ExecuteAsync(null);
+        simulator.Sources.Should().BeEmpty();
+        simulator.CloseCommand.Execute(null);
+        alone.Pdos.IsSimulating.Should().BeFalse();
     }
 }

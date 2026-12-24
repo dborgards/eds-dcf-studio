@@ -120,12 +120,15 @@ public sealed class PdoLayoutTests
     [InlineData(CanOpenDataType.Integer8, 8, "0x100", PdoValueError.OutOfRange)]
     [InlineData(CanOpenDataType.Boolean, 1, "2", PdoValueError.OutOfRange)]
     [InlineData(CanOpenDataType.Real32, 32, "1e39", PdoValueError.OutOfRange)]
+    [InlineData(CanOpenDataType.Real64, 64, "1e309", PdoValueError.OutOfRange)]
+    [InlineData(CanOpenDataType.Unsigned8, 8, null, PdoValueError.NotANumber)]
     [InlineData(CanOpenDataType.Unsigned8, 8, "", PdoValueError.NotANumber)]
     [InlineData(CanOpenDataType.Unsigned8, 8, "1.5", PdoValueError.NotANumber)]
     [InlineData(CanOpenDataType.Real32, 32, "x", PdoValueError.NotANumber)]
     [InlineData(CanOpenDataType.Real32, 32, "2,5", PdoValueError.None)]
+    [InlineData(CanOpenDataType.Real32, 32, "-Infinity", PdoValueError.None)]
     [InlineData(CanOpenDataType.Integer8, 8, "0xFF", PdoValueError.None)]
-    public void A_value_that_does_not_fit_is_refused(ushort dataType, int bits, string text, PdoValueError error)
+    public void A_value_that_does_not_fit_is_refused(ushort dataType, int bits, string? text, PdoValueError error)
         => Layout((0x2000, dataType, bits)).Signals[0].TryParse(text, out _).Should().Be(error);
 
     [Fact]
@@ -134,6 +137,47 @@ public sealed class PdoLayoutTests
         PdoLayout.ReadAll(Device((0x2000, CanOpenDataType.Unsigned64, 64), (0x2001, Unsigned8, 8))).Should().BeEmpty();
         PdoLayout.ReadAll(Device((0x2000, Unsigned8, 0))).Should().BeEmpty();
         PdoLayout.ReadAll(Device()).Should().BeEmpty();
+
+        // The parameter says there is an entry, but has none.
+        DeviceDocument empty = Device((0x2000, Unsigned8, 8));
+        empty.ObjectDictionary.Objects[0x1A00].SubObjects.Remove(1);
+        PdoLayout.ReadAll(empty).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void The_data_type_is_that_of_the_object_or_sub_object_and_unknown_without_one()
+    {
+        DeviceDocument device = Device((0x2000, Unsigned8, 8));
+        CanOpenObject record = Record(0x2001, "1", "0");
+        record.SubObjects[1].DataType = Integer8;
+        device.ObjectDictionary.Objects[0x2001] = record;
+        CanOpenSubObject entry = device.ObjectDictionary.Objects[0x1A00].SubObjects[1];
+
+        foreach ((string mapped, ushort? dataType) in new (string, ushort?)[]
+        {
+            ("0x20000008", Unsigned8), ("0x20000108", null), ("0x20010108", Integer8), ("0x20010208", null), ("0x30000008", null),
+        })
+        {
+            entry.DefaultValue = mapped;
+            PdoLayout.ReadAll(device)[0].Signals[0].DataType.Should().Be(dataType, mapped);
+        }
+    }
+
+    [Theory]
+    [InlineData("00 00 00 00", true)]
+    [InlineData("00 00 80 3F", false)]
+    [InlineData("00 00 00 3F", false)]
+    [InlineData("00 00 80 7F", false)]
+    public void A_REAL_is_the_same_as_a_whole_number_only_when_it_is_that_number(string frame, bool same)
+    {
+        PdoValue real = Layout((0x2000, CanOpenDataType.Real32, 32)).Signals[0].Read(Bytes(frame))!.Value;
+        PdoValue whole = Layout((0x2000, CanOpenDataType.Unsigned32, 32)).Signals[0].Read(Bytes(frame))!.Value;
+
+        real.MeansTheSameAs(whole).Should().Be(same);
+        whole.MeansTheSameAs(real).Should().Be(same);
+        real.MeansTheSameAs(real).Should().BeTrue();
+        real.MeansTheSameAs(new PdoValue(PdoValueKind.Unsigned, 8, 1)).Should().Be(frame == "00 00 80 3F");
+        new PdoValue(PdoValueKind.Unsigned, 8, 1).MeansTheSameAs(real).Should().Be(frame == "00 00 80 3F");
     }
 
     [Theory]
@@ -142,6 +186,7 @@ public sealed class PdoLayoutTests
     [InlineData("$NODEID+0x40000180", (byte)5, 0x185u, true, null)]
     [InlineData("$NODEID+0x180", (byte)5, 0x186u, false, null)]
     [InlineData("0x80000181", null, 0x181u, true, null)]
+    [InlineData("none", null, 0x181u, false, null)]
     public void The_identifier_tells_the_PDO(string cobId, byte? nodeId, uint identifier, bool found, byte? assumed)
     {
         IReadOnlyList<PdoLayout> layouts = PdoLayout.ReadAll(Device(cobId, nodeId, (0x2000, Unsigned8, 8)));
@@ -152,6 +197,43 @@ public sealed class PdoLayoutTests
         match?.NodeId.Should().Be(assumed);
         PdoLayout.Find(layouts, new CanFrame(identifier, true, [])).Should().BeNull();
         PdoLayout.Find(layouts, new CanFrame(null, false, [])).Should().BeNull();
+    }
+
+    [Fact]
+    public void An_identifier_of_29_bits_and_a_PDO_without_a_COB_ID_are_told_apart()
+    {
+        DeviceDocument extended = Device("$NODEID+0x38FF0100", nodeId: null, (0x2000, Unsigned8, 8));
+        PdoLayout.Find(PdoLayout.ReadAll(extended), new CanFrame(0x18FF0105, true, [])).Should().Match<(PdoLayout Layout, byte? NodeId)?>(m => m!.Value.NodeId == 5);
+
+        extended.ObjectDictionary.Objects.Remove(0x1800);
+        PdoLayout.Find(PdoLayout.ReadAll(extended), new CanFrame(0x18FF0105, true, [])).Should().BeNull();
+    }
+
+    [Fact]
+    public void Of_several_PDOs_with_the_identifier_the_preferred_one_is_taken_that_is_switched_on()
+    {
+        PdoLayout Read(string cobId) => PdoLayout.ReadAll(Device(cobId, nodeId: null, (0x2000, Unsigned8, 8)))[0];
+        PdoLayout off = Read("0x80000181");
+        PdoLayout first = Read("0x181");
+        PdoLayout second = Read("0x181");
+        CanFrame frame = new(0x181, false, []);
+
+        PdoLayout.Find([off, first, second], frame)!.Value.Layout.Should().BeSameAs(first);
+        PdoLayout.Find([off, first, second], frame, second)!.Value.Layout.Should().BeSameAs(second);
+        PdoLayout.Find([off, first, second], frame, off)!.Value.Layout.Should().BeSameAs(first);
+    }
+
+    [Fact]
+    public void An_object_behind_the_end_of_the_frame_is_no_difference_unless_one_version_still_has_it()
+    {
+        PdoLayoutComparison comparison = new(Layout((0x2000, Unsigned8, 8), (0x2001, Unsigned8, 8)), Layout((0x2000, Unsigned8, 8), (0x2001, Integer16, 16)));
+
+        comparison.Pairs[1].Differs(Bytes("01")).Should().BeFalse();
+        comparison.Pairs[1].Differs(Bytes("01 02")).Should().BeTrue();
+
+        PdoSignalPair alone = new(null, comparison.Pairs[1].Right);
+        alone.ShowsDifference(Bytes("01 02")).Should().BeFalse("nothing of it is in the frame");
+        alone.ShowsDifference(Bytes("01 02 00")).Should().BeTrue();
     }
 
     [Fact]
@@ -214,6 +296,20 @@ public sealed class PdoLayoutTests
         PdoLayout Read(string cobId, byte? nodeId) => PdoLayout.ReadAll(Device(cobId, nodeId, (0x2000, Unsigned8, 8)))[0];
 
         new PdoLayoutComparison(Read(left, leftNode), Read(right, rightNode)).HasOtherIdentifier.Should().Be(differs);
+        new PdoLayoutComparison(Read(right, rightNode), Read(left, leftNode)).HasOtherIdentifier.Should().Be(differs);
+    }
+
+    [Fact]
+    public void Without_a_COB_ID_on_one_side_the_identifier_is_another()
+    {
+        DeviceDocument without = Device((0x2000, Unsigned8, 8));
+        without.ObjectDictionary.Objects.Remove(0x1800);
+        PdoLayout none = PdoLayout.ReadAll(without)[0];
+        PdoLayout some = Layout((0x2000, Unsigned8, 8));
+
+        new PdoLayoutComparison(none, none).HasOtherIdentifier.Should().BeFalse();
+        new PdoLayoutComparison(none, some).HasOtherIdentifier.Should().BeTrue();
+        new PdoLayoutComparison(some, none).HasOtherIdentifier.Should().BeTrue();
     }
 
     // Every pair of ways to place one object in two bytes, against all 65536 frames.

@@ -124,7 +124,7 @@ public sealed record PdoSignal(byte EntrySubIndex, ushort Index, byte SubIndex, 
             return PdoValueError.NotANumber;
         }
 
-        bool isInfinityMeant = text.Contains("inf", StringComparison.OrdinalIgnoreCase) || text.Contains('∞', StringComparison.Ordinal);
+        bool isInfinityMeant = text.Contains("inf", StringComparison.OrdinalIgnoreCase);
         ulong pattern = BitConverter.DoubleToUInt64Bits(number);
         bool isInfinite = double.IsInfinity(number);
         if (BitLength == 32)
@@ -259,10 +259,14 @@ public sealed record PdoLayout(Pdo Pdo, IReadOnlyList<PdoSignal> Signals)
         }
 
         // One that is switched off sends nothing, but is better than no answer.
-        foreach (PdoLayout layout in layouts
-            .Where(l => l.Pdo.CobId is { } cobId && cobId.IsExtended == frame.IsExtended)
-            .OrderBy(l => l.Pdo.CobId!.IsSwitchedOff)
-            .ThenBy(l => !ReferenceEquals(l, preferred)))
+        PdoLayout[] candidates =
+        [
+            .. layouts
+                .Where(l => l.Pdo.CobId?.IsExtended == frame.IsExtended)
+                .OrderBy(l => l.Pdo.CobId!.IsSwitchedOff)
+                .ThenBy(l => !ReferenceEquals(l, preferred)),
+        ];
+        foreach (PdoLayout layout in candidates)
         {
             PdoCobId cobId = layout.Pdo.CobId!;
             if (cobId.Identifier is { } known)

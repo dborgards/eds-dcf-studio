@@ -29,11 +29,14 @@ public partial class PdoMapView : UserControl
         if (e.Property == ContentControl.ContentProperty && e.OldValue is PdoSimulatorViewModel closed && e.NewValue is null && SimulatorHost.IsKeyboardFocusWithin)
         {
             string? title = closed.SelectedPdo?.Title;
-            Dispatcher.UIThread.Post(() => this.GetVisualDescendants().OfType<Button>()
-                .FirstOrDefault(b => b.Classes.Contains("simulate") && b.DataContext is PdoViewModel pdo && pdo.Title == title)
-                ?.Focus());
+            Dispatcher.UIThread.Post(() => FocusSimulateButton(title));
         }
     }
+
+    private void FocusSimulateButton(string? title)
+        => this.GetVisualDescendants().OfType<Button>()
+            .FirstOrDefault(b => b.Classes.Contains("simulate") && b.DataContext is PdoViewModel pdo && pdo.Title == title)
+            ?.Focus();
 
     // Del takes the entry that has the focus out of its PDO, and so does the key macOS calls "delete".
     private void OnKeyDown(object? sender, KeyEventArgs e)

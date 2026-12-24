@@ -201,7 +201,8 @@ public static partial class PdoTestFile
             throw new PdoTestFileException("A test case or an expected value is null.");
         }
 
-        if (PdoName().Match(test.Pdo) is not { Success: true } pdo)
+        Match pdo = PdoName().Match(test.Pdo);
+        if (!pdo.Success)
         {
             throw new PdoTestFileException($"\"{test.Pdo}\" is no PDO, such as \"TPDO1\".");
         }
@@ -220,9 +221,12 @@ public static partial class PdoTestFile
     }
 
     private static string ReadAddress(string text)
-        => Address().Match(text) is { Success: true } match
+    {
+        Match match = Address().Match(text);
+        return match.Success
             ? $"0x{match.Groups["index"].Value.ToUpperInvariant()}:{match.Groups["sub"].Value.ToUpperInvariant().PadLeft(2, '0')}"
             : throw new PdoTestFileException($"\"{text}\" is no object, such as \"0x6041:00\".");
+    }
 
     [GeneratedRegex(@"^(?<direction>[RT])PDO ?(?<number>[1-9]\d{0,2})$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PdoName();

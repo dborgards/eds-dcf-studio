@@ -147,6 +147,28 @@ public sealed class PdoTestFileTests : IDisposable
     }
 
     [Fact]
+    public async Task A_file_that_cannot_be_read_or_written_says_so()
+    {
+        FluentActions.Invoking(() => PdoTestFile.Read(Path.Join(_folder, "gone.json"))).Should().Throw<PdoTestFileException>();
+
+        // A folder has the name.
+        string path = Path.Join(_folder, "folder.json");
+        Directory.CreateDirectory(path);
+        await FluentActions.Awaiting(() => PdoTestFile.ChangeAsync(path, cases => [.. cases, Case()])).Should().ThrowAsync<PdoTestFileException>();
+    }
+
+    [Fact]
+    public void A_received_PDO_is_named_as_such()
+    {
+        PdoTestCase test = Case() with { Direction = PdoDirection.Receive, Number = 12 };
+
+        string text = PdoTestFile.Render([test]);
+
+        text.Should().Contain("\"RPDO12\"");
+        PdoTestFile.Parse(text).Should().BeEquivalentTo([test]);
+    }
+
+    [Fact]
     public void The_cases_of_a_device_lie_beside_it()
         => PdoTestFile.PathFor(Path.Join(_folder, "valve.v1.eds")).Should().Be(Path.Join(_folder, "valve.v1.pdotests.json"));
 }

@@ -55,6 +55,52 @@ public sealed class PdoSimulatorViewTests : IDisposable
         SimulateButton("RPDO 1").IsFocused.Should().BeTrue();
     }
 
+    [AvaloniaFact]
+    public async Task The_focus_stays_where_it_is_when_the_simulator_did_not_have_it_or_its_PDO_is_gone()
+    {
+        await _scenes.ShowAsync("pdo");
+        PdoMapViewModel map = _scenes.ViewModel.ActiveDocument!.Pdos!;
+
+        // Closed from elsewhere.
+        SimulateButton("RPDO 1").Command!.Execute(null);
+        AccessibilityScenes.Pump();
+        _scenes.Window.GetVisualDescendants().OfType<TextBox>().First(t => t.IsEffectivelyVisible && !t.GetVisualAncestors().OfType<PdoSimulatorView>().Any()).Focus().Should().BeTrue();
+        map.Simulator!.CloseCommand.Execute(null);
+        AccessibilityScenes.Pump();
+        SimulateButton("RPDO 1").IsFocused.Should().BeFalse();
+
+        // No PDO is left to go back to.
+        SimulateButton("RPDO 1").Command!.Execute(null);
+        AccessibilityScenes.Pump();
+        Named<TextBox>("FrameBox").IsFocused.Should().BeTrue();
+        map.Simulator!.SelectedPdo = null;
+        map.Simulator.CloseCommand.Execute(null);
+        AccessibilityScenes.Pump();
+        _scenes.Window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("simulate")).Should().NotBeEmpty().And.OnlyContain(b => !b.IsFocused);
+    }
+
+    [AvaloniaFact]
+    public async Task Another_tab_shows_its_own_simulator()
+    {
+        await _scenes.ShowAsync("simulator");
+        MainWindowViewModel main = _scenes.ViewModel;
+        DocumentViewModel first = main.ActiveDocument!;
+        first.Pdos!.Simulator!.FrameText = "01";
+        DocumentViewModel second = main.Documents.First(d => d != first);
+        main.ActiveDocument = second;
+        second.SimulatePdo();
+        second.Pdos!.Simulator!.FrameText = "02";
+        AccessibilityScenes.Pump();
+        Named<TextBox>("FrameBox").Text.Should().Be("02");
+
+        Named<TextBox>("FrameBox").Focus();
+        main.ActiveDocument = first;
+        AccessibilityScenes.Pump();
+
+        Named<TextBox>("FrameBox").Text.Should().Be("01");
+        Named<ScrollViewer>("PdoScroll").IsEffectivelyVisible.Should().BeFalse();
+    }
+
     [AvaloniaTheory]
     [InlineData("de", 900)]
     [InlineData("fr", 900)]

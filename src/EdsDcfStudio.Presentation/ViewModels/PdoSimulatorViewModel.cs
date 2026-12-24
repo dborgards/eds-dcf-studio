@@ -127,11 +127,9 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
         }
 
         PdoChoiceViewModel[] choices = [.. _layouts.Select(l => new PdoChoiceViewModel(l.Pdo.Direction, l.Pdo.Number, PdoViewModel.TitleOf(l.Pdo)))];
-        Update(() =>
-        {
-            Pdos = choices.SequenceEqual(Pdos) ? Pdos : choices;
-            SelectedPdo = Pdos.First(c => c.Is(layout.Pdo));
-        });
+        IReadOnlyList<PdoChoiceViewModel> pdos = choices.SequenceEqual(Pdos) ? Pdos : choices;
+        PdoChoiceViewModel selected = pdos.First(c => c.Is(layout.Pdo));
+        Update(() => (Pdos, SelectedPdo) = (pdos, selected));
         if (same is null)
         {
             _data = new byte[layout.Length];
@@ -335,13 +333,7 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
 
     /// <summary>Puts a frame in place that the two versions read differently.</summary>
     [RelayCommand(CanExecute = nameof(HasCounterexample))]
-    private void FindCounterexample()
-    {
-        if (_counterexample is { } frame)
-        {
-            SetData(frame, _layout);
-        }
-    }
+    private void FindCounterexample() => SetData(_counterexample!, _layout);
 
     partial void OnSelectedSourceChanged(CompareSourceViewModel? oldValue, CompareSourceViewModel? newValue)
     {
@@ -392,7 +384,7 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
     private void Compare(bool rebuild)
     {
         // An open document is another object after it was saved under another name.
-        DeviceDocument? other = SelectedSource?.Document is { } open && _other is not null ? open.Document : _other;
+        DeviceDocument? other = SelectedSource?.Document?.Document ?? _other;
         PdoLayoutComparison? before = _comparison;
         PdoLayout? layout = other is null
             ? null
@@ -560,9 +552,11 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
     {
         // The file may have changed since it was read: the test case is found by what it says.
         string text = PdoTestFile.Render([test]);
-        return ChangeTestsAsync(_testFile!, cases => cases.FirstOrDefault(c => PdoTestFile.Render([c]) == text) is { } found
-            ? [.. cases.Where(c => !ReferenceEquals(c, found))]
-            : cases);
+        return ChangeTestsAsync(_testFile!, cases =>
+        {
+            int found = cases.Select(c => PdoTestFile.Render([c])).ToList().IndexOf(text);
+            return [.. cases.Where((_, i) => i != found)];
+        });
     }
 
     // The test cases that lie beside the document belong to it, also after it was saved under another
