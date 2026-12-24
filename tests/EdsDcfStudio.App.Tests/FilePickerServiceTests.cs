@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Platform.Storage;
@@ -66,13 +65,11 @@ public sealed class FilePickerServiceTests
     {
         IStorageProvider provider = DispatchProxy.Create<IStorageProvider, Dialogs>();
         Window window = new();
-        StorageProviderOf(window) = provider;
+
+        // The headless platform has no dialogs, and a window takes no other provider.
+        typeof(TopLevel).GetField("_storageProvider", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(window, provider);
         return (new FilePickerService(() => window, Localizer), (Dialogs)provider);
     }
-
-    // The headless platform has no dialogs, and a window takes no other provider.
-    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_storageProvider")]
-    private static extern ref IStorageProvider? StorageProviderOf(TopLevel window);
 
     // Avalonia's storage interfaces are not to be implemented by applications, hence the proxies.
     internal class Dialogs : DispatchProxy
