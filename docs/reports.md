@@ -40,7 +40,7 @@ A finding's **location** is the object's address (`0x1018`, `0x1018:01`) when it
 object, otherwise the path in the model or `[Section] key`. Its **origin** is `model` (the model
 validation), `text` (the base rules of the raw-text validator), `profile` (the `PRFnnn` rules),
 `reader` (a diagnostic of the EdsDcfNet reader) or `datasheet` (the check of a DCF against its EDS, the
-`REFnnn` rules of [ADR 0035](decisions/0035-dcf-checked-against-its-eds.md)). Rule title and reference
+`REFnnn` rules of [ADR 0036](decisions/0036-dcf-checked-against-its-eds.md)). Rule title and reference
 come from EdsDcfNet's rule catalogue, for `REFnnn` from the application, and are absent for a code
 the catalogue does not know.
 

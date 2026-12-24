@@ -10,7 +10,7 @@ namespace EdsDcfStudio.Core.Validation;
 /// <summary>
 /// Checks a DCF against the EDS it is based on: whether it configures the same device, what it says
 /// about the objects that the EDS does not, and whether the configured values keep to the limits of
-/// the EDS (docs/decisions/0035-dcf-checked-against-its-eds.md).
+/// the EDS (docs/decisions/0036-dcf-checked-against-its-eds.md).
 /// </summary>
 /// <remarks>
 /// Only a contradiction is a finding. What the DCF leaves out of an object — tools write default

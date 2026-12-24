@@ -8,7 +8,7 @@ namespace EdsDcfStudio.Presentation.Tests.Localization;
 /// <summary>
 /// Guards the plain-language rule texts (ADR 0014): they follow the rule catalogue of EdsDcfNet,
 /// so a rule the library adds, renames or drops cannot go unnoticed. The studio's own rules
-/// (ADR 0035) are held to the same.
+/// (ADR 0036) are held to the same.
 /// </summary>
 public sealed class RuleTextTests
 {

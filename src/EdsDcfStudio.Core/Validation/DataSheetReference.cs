@@ -27,7 +27,7 @@ public enum DataSheetStatus
 /// <summary>
 /// The EDS a DCF is based on, as far as it could be found. A plain value without a culture, shared by
 /// the problems panel, the folder summary and the reports
-/// (docs/decisions/0035-dcf-checked-against-its-eds.md).
+/// (docs/decisions/0036-dcf-checked-against-its-eds.md).
 /// </summary>
 /// <param name="Status">What came of looking for it.</param>
 /// <param name="FileName">The name of the EDS: the file that was read, else the one <c>LastEDS</c> names; empty when none is named.</param>
