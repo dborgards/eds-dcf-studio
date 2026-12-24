@@ -213,6 +213,166 @@ public sealed class DataSheetCheckTests : IDisposable
     }
 
     [Fact]
+    public async Task Objects_with_an_index_for_dynamic_channels_may_be_missing_in_the_data_sheet()
+    {
+        DeviceDocument eds = await _service.OpenAsync(Copy("sample-device.eds"), Token);
+        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
+        foreach (ushort index in new ushort[] { 0x5FF0, 0xA000, 0xB000 })
+        {
+            dcf.ObjectDictionary.Objects[index] = new CanOpenObject { Index = index, ParameterName = "Added", DataType = 5 };
+        }
+
+        Unknown().Should().Equal(0x5FF0, 0xA000, 0xB000);
+
+        eds.DataSheet!.DynamicChannels = new DynamicChannels();
+        Unknown().Should().Equal([0x5FF0, 0xA000, 0xB000], "no segment is described");
+
+        eds.DataSheet.DynamicChannels.Segments.Add(new DynamicChannelSegment());
+        Unknown().Should().Equal(0x5FF0, 0xB000);
+
+        IEnumerable<ushort?> Unknown() => DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty).Where(f => f.Code == DataSheetCheck.UnknownObject).Select(f => f.ObjectIndex).Order();
+    }
+
+    [Fact]
+    public async Task Many_missing_objects_are_counted_after_the_first_ones()
+    {
+        (string xdc, _) = await WriteXmlPairAsync(xdd: d =>
+        {
+            for (ushort index = 0x3000; index < 0x3020; index++)
+            {
+                d.ObjectDictionary.Objects[index] = new CanOpenObject { Index = index, ParameterName = "Added", ObjectType = 7, DataType = 5, AccessType = AccessType.ReadWrite };
+            }
+        });
+
+        DocumentFinding finding = (await CheckAsync(xdc)).Findings.Should().ContainSingle(f => f.Origin == FindingOrigin.DataSheet).Subject;
+
+        finding.Message.Should().StartWith("In node.xdd, but not in the XDC: 0x3000, ").And.MatchRegex(@" and \d+ more\.$");
+    }
+
+    [Fact]
+    public async Task What_the_configuration_does_not_state_about_the_node_is_not_compared()
+    {
+        const string Limits = "AccessType=rw\nDefaultValue=0\n";
+        (string, string)[] eds = [("BaudRate_250=1", "BaudRate_250=0"), (Limits, Limits + "LowLimit=0\nHighLimit=100\n")];
+        string text = File.ReadAllText(TestFiles.PathOf("sample-node.dcf")).ReplaceLineEndings("\n");
+        string rate = text.Split('\n').Single(l => l.StartsWith("Baudrate=", StringComparison.OrdinalIgnoreCase));
+        string node = text.Split('\n').Single(l => l.StartsWith("NodeID=", StringComparison.OrdinalIgnoreCase));
+
+        (await FindAsync(eds, [("ParameterValue=500", "ParameterValue=$NODEID+500")])).Select(f => f.Code)
+            .Should().BeEquivalentTo(DataSheetCheck.UnsupportedBitRate, DataSheetCheck.OutsideLimits);
+
+        // The reader puts 250 kbit/s and node 1 in the place of what is missing here.
+        (await FindAsync(eds, [("ParameterValue=500", "ParameterValue=$NODEID+500"), (rate + "\n", ""), (node + "\n", "")])).Should().BeEmpty();
+        (await FindAsync(eds, [("ParameterValue=500", "ParameterValue=$NODEID+500"), (rate, "Baudrate="), (node, "NodeID=")])).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Numbers_and_bit_rates_nobody_stated_contradict_nothing()
+    {
+        DeviceDocument eds = await _service.OpenAsync(Copy("sample-device.eds"), Token);
+        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
+        eds.DeviceInfo.SupportedBaudRates = new BaudRates();
+        (eds.DeviceInfo.VendorNumber, eds.DeviceInfo.RevisionNumber) = (0, 0);
+        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty).Should().BeEmpty();
+
+        eds.DeviceInfo.SupportedBaudRates.BaudRate10 = true;
+        (eds.DeviceInfo.VendorNumber, eds.DeviceInfo.RevisionNumber) = (9, 9);
+        (dcf.DeviceInfo.VendorNumber, dcf.DeviceInfo.RevisionNumber) = (0, 0);
+        dcf.Commissioning!.Baudrate = 0;
+        dcf.Commissioning.NodeId = 0;
+        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task The_right_spelling_of_the_commissioning_section_is_found_too()
+    {
+        DocumentFinding finding = (await FindAsync([("BaudRate_250=1", "BaudRate_250=0")], [("[DeviceComissioning]", "[DeviceCommissioning]")])).Should().ContainSingle().Subject;
+
+        (finding.Location, finding.Line is not null).Should().Be(("[DeviceCommissioning] Baudrate", true));
+    }
+
+    [Fact]
+    public async Task Every_way_an_object_can_differ_is_reported_under_its_rule()
+    {
+        DeviceDocument eds = await _service.OpenAsync(Copy("sample-device.eds"), Token);
+        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
+        CanOpenObject described = eds.ObjectDictionary.Objects[0x2000];
+        described.ObjectType = 2;
+        described.PdoMapping = !described.PdoMapping;
+        described.LowLimit = "-5";
+        described.ParameterName = "Another name";
+
+        IReadOnlyList<DocumentFinding> findings = DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty);
+
+        findings.Select(f => f.Code).Should().BeEquivalentTo(DataSheetCheck.OtherType, DataSheetCheck.OtherAccess, DataSheetCheck.OtherValues);
+        findings.Should().OnlyContain(f => f.ObjectIndex == 0x2000 && !f.Message.Contains("name", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData(6, 6, true)]
+    [InlineData(6, 7, false)]
+    [InlineData(6, null, false)]
+    [InlineData(null, 6, false)]
+    [InlineData(null, null, false)]
+    public async Task A_value_is_held_against_the_limits_only_when_both_state_the_same_type(int? type, int? typeInEds, bool isReported)
+    {
+        DeviceDocument eds = await _service.OpenAsync(Copy("sample-device.eds"), Token);
+        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
+        dcf.ObjectDictionary.Objects[0x1017].DataType = (ushort?)type;
+        CanOpenObject described = eds.ObjectDictionary.Objects[0x1017];
+        (described.DataType, described.LowLimit, described.HighLimit) = ((ushort?)typeInEds, "0", "100");
+
+        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty).Any(f => f.Code == DataSheetCheck.OutsideLimits).Should().Be(isReported);
+    }
+
+    [Fact]
+    public async Task A_report_of_a_single_document_needs_no_rules_and_no_resolver()
+    {
+        string eds = Copy("sample-device.eds");
+        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
+
+        DocumentChecker.CreateReport(dcf, _service, SourceValidationOptions.All, "1.0", Now).DataSheetPath.Should().Be(eds);
+    }
+
+    [Fact]
+    public async Task A_document_without_a_file_has_nothing_to_look_for()
+    {
+        DeviceDocument eds = await _service.OpenAsync(Copy("sample-device.eds"), Token);
+
+        new DataSheetResolver().Resolve(_service.CreateConfiguration(eds, new DcfOptions(5, 250))).Should().Be(DataSheetReference.NotApplicable);
+    }
+
+    [Fact]
+    public async Task A_file_that_cannot_be_the_data_sheet_is_not_found()
+    {
+        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
+        File.WriteAllText(Path.Join(_root, "notes.txt"), "text");
+        dcf.FileInfo.LastEds = "notes.txt";
+        new DataSheetResolver().Resolve(dcf).Status.Should().Be(DataSheetStatus.NotFound);
+
+        dcf.FileInfo.LastEds = null!;
+        new DataSheetResolver().Resolve(dcf).Status.Should().Be(DataSheetStatus.NotNamed);
+
+        new DataSheetResolver().Resolve(dcf, chosenPath: Path.Join(_root, "gone.eds"))
+            .Should().Be(new DataSheetReference(DataSheetStatus.NotFound, "gone.eds", IsChosen: true));
+    }
+
+    [Fact]
+    public async Task A_folder_that_is_gone_is_said_and_does_not_throw()
+    {
+        string folder = Path.Join(_root, "removed");
+        Directory.CreateDirectory(folder);
+        File.Move(Copy("sample-node.dcf"), Path.Join(folder, "sample-node.dcf"));
+        DeviceDocument dcf = await _service.OpenAsync(Path.Join(folder, "sample-node.dcf"), Token);
+        Directory.Delete(folder, recursive: true);
+
+        DataSheetReference reference = new DataSheetResolver().Resolve(dcf);
+
+        (reference.Status, reference.FileName).Should().Be((DataSheetStatus.Unreadable, "sample-device.eds"));
+        reference.Error.Should().NotBeNullOrEmpty();
+    }
+
+    [Fact]
     public async Task Without_the_data_sheet_the_check_says_why_and_finds_nothing()
     {
         string dcf = Copy("sample-node.dcf");

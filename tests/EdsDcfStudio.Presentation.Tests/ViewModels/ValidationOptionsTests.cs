@@ -312,6 +312,12 @@ public sealed class ValidationOptionsTests
             palette.Run(palette.Results.First(r => r.Title == title));
         }
 
+        foreach ((string key, bool isOn) in new[] { ("Palette_DataSheetCheckOff", false), ("Palette_DataSheetCheckOn", true) })
+        {
+            Run(harness.Localizer[key]);
+            harness.Settings.CheckDataSheet.Should().Be(isOn);
+        }
+
         Run("Do not check the device profile");
         harness.Settings.CheckDeviceProfile.Should().BeFalse();
         harness.Document.ValidationOptions.CheckProfile.Should().BeFalse();

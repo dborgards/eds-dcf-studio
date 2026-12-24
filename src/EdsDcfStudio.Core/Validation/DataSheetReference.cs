@@ -80,7 +80,7 @@ public sealed class DataSheetResolver
     public DataSheetReference Resolve(DeviceDocument document, bool isOn = true, string? chosenPath = null)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (document is not { Configuration: not null, FilePath: { } ownPath })
+        if (document.Configuration is null || document.FilePath is not { } ownPath)
         {
             return DataSheetReference.NotApplicable;
         }
@@ -132,11 +132,12 @@ public sealed class DataSheetResolver
     // A file system that tells upper from lower case would miss the file a DCF names as Windows would find it.
     private static string? Find(string ownPath, string name, string extension)
     {
-        if (!name.EndsWith(extension, StringComparison.OrdinalIgnoreCase) || System.IO.Path.GetDirectoryName(ownPath) is not { } folder)
+        if (!name.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
 
+        string folder = System.IO.Path.GetDirectoryName(ownPath)!;
         string exact = System.IO.Path.Join(folder, name);
         return File.Exists(exact)
             ? exact

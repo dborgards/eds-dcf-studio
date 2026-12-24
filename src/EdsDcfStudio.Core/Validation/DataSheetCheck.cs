@@ -93,7 +93,10 @@ public static class DataSheetCheck
     {
         private readonly List<DocumentFinding> _findings = [];
         private readonly bool _isXml = !dcf.Format.IsIni();
-        private readonly byte? _nodeId = dcf.Commissioning is { NodeId: > 0 and var id } ? id : null;
+        private readonly string _commissioning =
+            !dcf.Format.IsIni() || analysis.Map.Sections.Any(s => s.Name.Equals("DeviceCommissioning", StringComparison.OrdinalIgnoreCase)) ? "DeviceCommissioning" : "DeviceComissioning";
+
+        private byte? _nodeId;
 
         public List<DocumentFinding> Find()
         {
@@ -101,6 +104,9 @@ public static class DataSheetCheck
             {
                 return _findings;
             }
+
+            byte nodeId = dcf.Commissioning!.NodeId;
+            _nodeId = nodeId > 0 && IsStated("NodeID") ? nodeId : null;
 
             CheckRevision();
             CheckBitRate();
@@ -139,7 +145,8 @@ public static class DataSheetCheck
 
         private void CheckBitRate()
         {
-            if (dcf.Commissioning is not { Baudrate: > 0 and var rate })
+            ushort rate = dcf.Commissioning!.Baudrate;
+            if (rate == 0 || !IsStated("Baudrate"))
             {
                 return;
             }
@@ -147,8 +154,7 @@ public static class DataSheetCheck
             IReadOnlyList<ushort> supported = DcfFromEds.SupportedBitRates(eds.DeviceInfo.SupportedBaudRates);
             if (supported.Count > 0 && !supported.Contains(rate))
             {
-                string section = _isXml || analysis.Map.Sections.Any(s => s.Name.Equals("DeviceCommissioning", StringComparison.OrdinalIgnoreCase)) ? "DeviceCommissioning" : "DeviceComissioning";
-                AddKey(UnsupportedBitRate, section, "Baudrate", string.Create(CultureInfo.InvariantCulture, $"Baudrate is {rate} kbit/s; {eds.FileName} lists {string.Join(", ", supported)} kbit/s."));
+                AddKey(UnsupportedBitRate, _commissioning, "Baudrate", string.Create(CultureInfo.InvariantCulture, $"Baudrate is {rate} kbit/s; {eds.FileName} lists {string.Join(", ", supported)} kbit/s."));
             }
         }
 
@@ -298,24 +304,17 @@ public static class DataSheetCheck
         private DocumentFinding Create(string code, string path, string message, string location)
             => new(RuleCatalog.Find(code)!.DefaultSeverity == IniValidationSeverity.Error, path, message, code, null, null, null, null, null, null, FindingOrigin.DataSheet, location, false, IsXml: _isXml);
 
+        // The line that gives the key a value; null when none does or the text has no sections (XDC, no text).
         private int? LineOf(string section, string key)
-        {
-            if (analysis.Map.Sections.FirstOrDefault(s => s.Name.Equals(section, StringComparison.OrdinalIgnoreCase)) is not { } found)
-            {
-                return null;
-            }
+            => analysis.Map.Sections
+                .Where(s => s.Name.Equals(section, StringComparison.OrdinalIgnoreCase))
+                .SelectMany(s => Enumerable.Range(s.FirstLine, s.LastLine - s.FirstLine + 1))
+                .Where(line => analysis.Lines[line - 1].Split('=', 2, StringSplitOptions.TrimEntries) is [var name, { Length: > 0 }] && name.Equals(key, StringComparison.OrdinalIgnoreCase))
+                .Select(line => (int?)line)
+                .FirstOrDefault();
 
-            for (int line = found.FirstLine; line <= found.LastLine; line++)
-            {
-                string text = analysis.Lines[line - 1];
-                if (text.IndexOf('=', StringComparison.Ordinal) is > 0 and var equals && text.AsSpan(0, equals).Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
-                {
-                    return line;
-                }
-            }
-
-            return found.FirstLine;
-        }
+        // The reader gives a DCF without a node-ID or bit rate a default, which nobody configured.
+        private bool IsStated(string key) => !analysis.IsLinked || LineOf(_commissioning, key) is not null;
 
         private static string Hex(uint number) => "0x" + number.ToString("X8", CultureInfo.InvariantCulture);
     }

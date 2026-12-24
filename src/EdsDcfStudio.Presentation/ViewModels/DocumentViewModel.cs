@@ -50,7 +50,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     private bool _isTextStale;
 
     // The findings of the saved state, to tell which the unsaved changes brought.
-    private (DeviceDocument Document, string Judgement, DeviceDocument? DataSheet, IReadOnlyList<DocumentFinding> Findings)? _saved;
+    private (string Judgement, DeviceDocument? DataSheet, IReadOnlyList<DocumentFinding> Findings)? _saved;
 
     // Set until the first validation of a document that was shown before it.
     private bool _isUnchecked;
@@ -1040,12 +1040,12 @@ public sealed partial class DocumentViewModel : ObservableObject
                 check.Rules.IsExcluded.ToString(), .. check.Rules.Changes.Select(c => c.ToString())]);
         if (!History.IsModified)
         {
-            _saved = (Document, judgement, check.DataSheet.DataSheet, check.Findings);
+            _saved = (judgement, check.DataSheet.DataSheet, check.Findings);
             return [];
         }
 
-        if (_saved is not { } saved || !ReferenceEquals(saved.Document, Document) || saved.Judgement != judgement
-            || !ReferenceEquals(saved.DataSheet, check.DataSheet.DataSheet))
+        // Another document takes the place of this one only by a save, which forgets the saved findings.
+        if (_saved is not { } saved || saved.Judgement != judgement || !ReferenceEquals(saved.DataSheet, check.DataSheet.DataSheet))
         {
             if (_documents.ReadSavedState(Document) is not { } state)
             {
@@ -1053,7 +1053,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             }
 
             IReadOnlyList<DocumentFinding> findings = DocumentChecker.CheckText(state, _documents, state.SourceText, _validationOptions, check.Rules, dataSheet: check.DataSheet).Findings;
-            _saved = saved = (Document, judgement, check.DataSheet.DataSheet, findings);
+            _saved = saved = (judgement, check.DataSheet.DataSheet, findings);
         }
 
         return FindingChanges.Introduced(check.Findings, saved.Findings);

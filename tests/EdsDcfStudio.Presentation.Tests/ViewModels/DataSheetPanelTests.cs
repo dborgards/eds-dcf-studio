@@ -137,6 +137,66 @@ public sealed class DataSheetPanelTests : IDisposable
     }
 
     [Fact]
+    public async Task The_chip_says_why_there_was_no_check()
+    {
+        string eds = StricterDataSheet("chosen.eds");
+        string dcf = _files.Copy("sample-node.dcf");
+        File.WriteAllText(dcf, File.ReadAllText(dcf).Replace("LastEDS=sample-device.eds", "LastEDS=", StringComparison.Ordinal));
+        var harness = new Harness(pickedFile: eds);
+        await harness.Main.OpenFileAsync(dcf);
+        DataSheetViewModel state = harness.Document.DataSheetState;
+        (state.IsMuted, state.ChipText, state.HasPath, state.Summary).Should().Be((true, "EDS", false, harness.Localizer["DataSheet_NotNamed"]));
+
+        await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
+        (state.IsChecked, state.HasPath).Should().Be((true, true));
+
+        File.WriteAllText(eds, "this is no EDS");
+        harness.Main.UseNamedDataSheetCommand.Execute(null);
+        await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
+        (state.IsWarning, state.IsMuted).Should().Be((true, false));
+        state.Summary.Should().Contain("chosen.eds");
+
+        File.Delete(eds);
+        harness.Main.UseNamedDataSheetCommand.Execute(null);
+        await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
+        (state.IsMuted, state.IsChosen, state.Summary).Should().Be((true, true, harness.Localizer.Format("DataSheet_ChosenGone", "chosen.eds", "EDS")));
+    }
+
+    [Fact]
+    public async Task Choosing_does_nothing_without_a_configuration_or_a_file()
+    {
+        var harness = new Harness(pickedFile: StricterDataSheet("chosen.eds"));
+        harness.Main.UseNamedDataSheetCommand.Execute(null);
+        await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
+        harness.Main.ActiveDocument.Should().BeNull();
+
+        await harness.Main.OpenFileAsync(_files.Copy("sample-device.eds"));
+        await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
+        harness.Document.DataSheetState.IsVisible.Should().BeFalse();
+
+        await harness.Main.OpenFileAsync(_files.Copy("sample-node.dcf"));
+        harness.FilePicker.OpenPath = null;
+        await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
+        harness.Document.DataSheetState.IsChosen.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_data_sheet_that_changed_since_the_save_makes_no_finding_look_new()
+    {
+        _files.Copy("sample-device.eds");
+        Harness harness = await OpenAsync("sample-node.dcf");
+        StricterDataSheet();
+
+        harness.Document.GoTo(0x2000, null);
+        harness.Document.SelectedEntry!.HighLimitField.BeginEditCommand.Execute(null);
+        harness.Document.SelectedEntry.HighLimitField.EditText = "2000";
+        harness.Document.SelectedEntry.HighLimitField.Commit();
+
+        harness.Document.Issues.Where(i => i.Origin == FindingOrigin.DataSheet).Select(i => (i.Code, i.IsNewSinceSave))
+            .Should().BeEquivalentTo([(DataSheetCheck.OutsideLimits, false), (DataSheetCheck.OtherValues, true)]);
+    }
+
+    [Fact]
     public async Task An_edit_is_checked_against_the_data_sheet_and_marked_as_new()
     {
         _files.Copy("sample-device.eds");
