@@ -99,6 +99,110 @@ public sealed class NodeIdAnalysisTests
         Problems(Record(0x1400, (1, "$NODEID+0x200")), Record(0x1401, (1, "$NODEID+0x200"))).Should().BeEmpty("two objects may receive the same frame");
     }
 
+    // The identifier 0x10A of node-ID 10 is restricted wherever the COB-ID is in use.
+    [Theory]
+    [InlineData((ushort)0x1005, null, "$NODEID+0x100", true)]
+    [InlineData((ushort)0x1006, null, "$NODEID+0x100", false)]
+    [InlineData((ushort)0x1012, null, "$NODEID+0x100", false)]
+    [InlineData((ushort)0x1012, null, "$NODEID+0x40000100", true)]
+    [InlineData((ushort)0x1012, null, "$NODEID+0x80000100", true)]
+    [InlineData((ushort)0x1014, null, "$NODEID+0x100", true)]
+    [InlineData((ushort)0x1014, null, "$NODEID+0x80000100", false)]
+    [InlineData((ushort)0x1014, (byte)0, "$NODEID+0x100", true)]
+    [InlineData((ushort)0x1014, (byte)1, "$NODEID+0x100", false)]
+    [InlineData((ushort)0x11FF, (byte)1, "$NODEID+0x100", false)]
+    [InlineData((ushort)0x1200, (byte)0, "$NODEID+0x100", false)]
+    [InlineData((ushort)0x1200, (byte)2, "$NODEID+0x100", true)]
+    [InlineData((ushort)0x12FF, (byte)1, "$NODEID+0x100", true)]
+    [InlineData((ushort)0x12FF, (byte)3, "$NODEID+0x100", false)]
+    [InlineData((ushort)0x1300, (byte)1, "$NODEID+0x100", false)]
+    [InlineData((ushort)0x1400, (byte)2, "$NODEID+0x100", false)]
+    [InlineData((ushort)0x1400, null, "$NODEID+0x100", false)]
+    [InlineData((ushort)0x1800, null, "$NODEID+0x100", false)]
+    [InlineData((ushort)0x15FF, (byte)1, "$NODEID+0x100", true)]
+    [InlineData((ushort)0x1600, (byte)1, "$NODEID+0x100", false)]
+    [InlineData((ushort)0x19FF, (byte)1, "$NODEID+0x100", true)]
+    [InlineData((ushort)0x1A00, (byte)1, "$NODEID+0x100", false)]
+    public void Only_a_cob_id_that_is_in_use_is_checked(ushort index, byte? sub, string formula, bool isChecked)
+        => Problems(sub is { } s ? Record(index, (s, formula)) : Var(formula, index: index)).Should().HaveCount(isChecked ? 1 : 0);
+
+    [Theory]
+    [InlineData("$NODEID", "ReservedIdentifier 1-127/127")]
+    [InlineData("$NODEID+0x7F", null)]
+    [InlineData("$NODEID+0x81", null)]
+    [InlineData("$NODEID+0x100", "ReservedIdentifier 1-127/127")]
+    [InlineData("$NODEID+0x180", null)]
+    [InlineData("$NODEID+0x501", null)]
+    [InlineData("$NODEID+0x580", "ReservedIdentifier 1-127/127")]
+    [InlineData("$NODEID+0x660", "ReservedIdentifier 1-31/31")]
+    [InlineData("$NODEID+0x6DF", "ReservedIdentifier 1-127/126")]
+    public void The_restricted_identifiers_are_those_of_cia_301(string formula, string? problem)
+        => Problems(Record(0x1800, (1, formula))).Should().Equal(problem is null ? [] : [problem]);
+
+    // The TPDO sends 0x18A with node-ID 10.
+    [Theory]
+    [InlineData((ushort)0x1005, null, "0x18A")]
+    [InlineData((ushort)0x1012, null, "0xC000018A")]
+    [InlineData((ushort)0x1014, null, "0x18A")]
+    [InlineData((ushort)0x1201, (byte)2, "0x18A")]
+    [InlineData((ushort)0x1280, (byte)1, "0x18A")]
+    public void The_identifier_of_every_service_is_compared(ushort index, byte? sub, string value)
+        => Problems(sub is { } s ? Record(index, (s, value)) : Var(value, index: index), Record(0x1800, (1, "$NODEID+0x180")))
+            .Should().Equal($"SameIdentifier 10-10/1 {index:X4}:{sub}");
+
+    // The RPDO receives 0x20A with node-ID 10, so only a service that sends conflicts with it.
+    [Theory]
+    [InlineData((ushort)0x1005, null, "0x20A", false)]
+    [InlineData((ushort)0x1005, null, "0x4000020A", true)]
+    [InlineData((ushort)0x1012, null, "0x8000020A", false)]
+    [InlineData((ushort)0x1012, null, "0x4000020A", true)]
+    [InlineData((ushort)0x1014, null, "0x20A", true)]
+    [InlineData((ushort)0x1201, (byte)1, "0x20A", false)]
+    [InlineData((ushort)0x1201, (byte)2, "0x20A", true)]
+    [InlineData((ushort)0x1280, (byte)1, "0x20A", true)]
+    [InlineData((ushort)0x1280, (byte)2, "0x20A", false)]
+    public void A_received_identifier_conflicts_only_with_a_sender(ushort index, byte? sub, string value, bool conflicts)
+        => Problems(sub is { } s ? Record(index, (s, value)) : Var(value, index: index), Record(0x1400, (1, "$NODEID+0x200")))
+            .Should().HaveCount(conflicts ? 1 : 0);
+
+    [Theory]
+    [InlineData("", CanOpenDataType.Unsigned32)]
+    [InlineData("-1", CanOpenDataType.Integer32)]
+    [InlineData("0x100000185", CanOpenDataType.Unsigned64)]
+    public void A_value_that_is_no_cob_id_takes_no_part(string value, ushort dataType)
+    {
+        CanOpenObject other = Record(0x1801, (1, value));
+        other.SubObjects[1].DataType = dataType;
+
+        Problems(Record(0x1800, (1, "$NODEID+0x180")), other).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("$NODEID", null)]
+    [InlineData(null, "$NODEID")]
+    public void One_limit_alone_cannot_be_reversed(string? low, string? high)
+        => Problems(Var(null, CanOpenDataType.Unsigned16, low, high)).Should().BeEmpty();
+
+    [Fact]
+    public void A_formula_without_a_data_type_is_evaluated()
+    {
+        CanOpenObject value = Var("$NODEID+0x180");
+        value.DataType = null;
+
+        NodeIdResult result = NodeIdAnalysis.Analyze(Dictionary(value)).Should().ContainSingle().Subject;
+
+        result.Problems.Should().BeEmpty();
+        result.Formula.Describe(1).Should().Be("0x181");
+    }
+
+    [Fact]
+    public void A_signed_result_is_written_in_decimal_and_a_real_has_none()
+    {
+        new NodeIdFormula(0x2000, null, "DefaultValue", CanOpenDataType.Integer16, "$NODEID-10").Describe(1).Should().Be("-9");
+        new NodeIdFormula(0x2000, null, "DefaultValue", CanOpenDataType.Real64, "$NODEID").Describe(1).Should().BeNull();
+        Problems(Var("$NODEID", CanOpenDataType.Real64)).Should().Equal("NotEvaluable 1-127/127");
+    }
+
     [Fact]
     public void A_configured_number_belongs_to_one_node_and_is_not_judged()
     {

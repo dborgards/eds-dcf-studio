@@ -181,7 +181,7 @@ public static class NodeIdAnalysis
             foreach (byte nodeId in AllNodeIds)
             {
                 var used = places
-                    .Select(p => (p.Entry, p.Formula, CobId: CobId.Read(p.Entry.Index, p.Entry.SubIndex, p.Entry.Number(p.Keyword, nodeId))))
+                    .Select(p => (p.Entry, p.Formula, CobId: CobId.Read(p.Entry.Index, p.Entry.SubIndex ?? 0, p.Entry.Number(p.Keyword, nodeId))))
                     .Where(p => p.CobId is not null)
                     .Select(p => (p.Entry, p.Formula, CobId: p.CobId!.Value))
                     .ToArray();
@@ -300,7 +300,7 @@ public static class NodeIdAnalysis
         };
 
         // Null without a value, and for a communication object that is switched off.
-        public static CobId? Read(ushort index, byte? subIndex, BigInteger? value)
+        public static CobId? Read(ushort index, byte subIndex, BigInteger? value)
         {
             if (value is not { } number || number < 0 || number > uint.MaxValue)
             {

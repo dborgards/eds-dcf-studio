@@ -1,4 +1,8 @@
+using System.Globalization;
+using EdsDcfNet;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -163,5 +167,92 @@ public sealed class NodeIdsViewTests : IDisposable
     {
         NodeIdText.Ranges([1, 2, 3, 5, 7, 8]).Should().Be("1–3, 5, 7–8");
         NodeIdText.Ranges([9]).Should().Be("9");
+    }
+
+    private static NodeIdFormula Formula(ushort index, byte? subIndex, ushort? dataType = CanOpenDataType.Unsigned8, string expression = "$NODEID")
+        => new(index, subIndex, "DefaultValue", dataType, expression);
+
+    [Fact]
+    public void More_than_five_addresses_end_with_an_ellipsis()
+    {
+        NodeIdFormula[] formulas = [.. Enumerable.Range(1, 6).Select(i => Formula(0x2000, (byte)i))];
+
+        NodeIdText.Addresses(formulas.Take(5)).Should().Be("0x2000:01, 0x2000:02, 0x2000:03, 0x2000:04, 0x2000:05");
+        NodeIdText.Addresses(formulas).Should().EndWith("0x2000:05, …");
+        NodeIdText.Addresses([Formula(0x1014, null), Formula(0x1014, null)]).Should().Be("0x1014");
+    }
+
+    [Theory]
+    [InlineData(NodeIdProblemKind.NotEvaluable, "The formula cannot be evaluated for any node-ID.")]
+    [InlineData(NodeIdProblemKind.OutOfRange, "Node-ID 1–2: the result does not fit the data type UNSIGNED32.")]
+    [InlineData(NodeIdProblemKind.OutsideLimits, "Node-ID 1–2: the value is outside LowLimit and HighLimit.")]
+    [InlineData(NodeIdProblemKind.LimitsReversed, "Node-ID 1–2: LowLimit is greater than HighLimit.")]
+    [InlineData(NodeIdProblemKind.IdentifierTooLong, "Node-ID 1–2: the CAN-ID needs more than 11 bits, but bit 29 does not mark it as a 29-bit CAN-ID.")]
+    [InlineData(NodeIdProblemKind.ReservedIdentifier, "Node-ID 1–2: CiA 301 restricts this CAN-ID; it must not be used here.")]
+    [InlineData(NodeIdProblemKind.SameIdentifier, "Node-ID 1–2: same CAN-ID as 0x1801:01.")]
+    public void Every_problem_has_its_sentence(NodeIdProblemKind kind, string text)
+    {
+        var problem = new NodeIdProblem(kind, [1, 2], kind == NodeIdProblemKind.SameIdentifier ? (0x1801, 1) : null);
+
+        var row = new NodeIdRowViewModel(new NodeIdResult(Formula(0x1800, 1, dataType: null), [problem]), "COB-ID", new Localizer(CultureInfo.GetCultureInfo("en-US")));
+
+        row.Problems.Should().Equal(text);
+    }
+
+    [Fact]
+    public void A_formula_without_a_result_shows_a_dash()
+    {
+        var row = new NodeIdRowViewModel(new NodeIdResult(Formula(0x2000, null, expression: "$NODEID-10"), []), "Value", new Localizer(CultureInfo.GetCultureInfo("en-US")));
+
+        row.Span.Should().Be("Node 1: – · Node 127: 0x75");
+    }
+
+    [Fact]
+    public async Task The_shown_formulas_follow_the_language_and_the_selection()
+    {
+        Harness harness = await OpenDcfAsync();
+        DocumentViewModel document = harness.Document;
+        document.ShowNodeIds = true;
+        document.GoTo(Narrow(harness).Index, Narrow(harness).SubIndex);
+        document.NodeIds!.SelectedRow!.Expression.Should().Be("$NODEID+0xFFF0");
+
+        harness.Main.Settings.SelectedLanguage = harness.Main.Settings.Languages.Single(l => l.Tag == "de");
+        document.NodeIds.Summary.Should().StartWith("Formeln:");
+        document.NodeIds.SelectedRow.Should().NotBeNull();
+
+        // Taking the choice away in the list selects nothing else in the document.
+        document.NodeIds.SelectedRow = null;
+        document.SelectedEntry.Should().BeSameAs(Narrow(harness));
+
+        document.SelectedNode = null;
+        document.NodeIds.SelectedRow.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task In_the_table_the_formulas_do_not_replace_the_overview()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        harness.Document.IsTableView = true;
+
+        harness.Document.ShowNodeIds = true;
+
+        harness.Document.NodeIdsReplaceOverview.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_palette_offers_to_show_and_then_to_hide_the_formulas()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        CommandPaletteViewModel palette = harness.Main.Palette;
+
+        foreach ((string title, bool shown) in new[] { ("Check formulas for all node-IDs", true), ("Hide the $NODEID formulas", false) })
+        {
+            palette.Open();
+            palette.Query = "formulas";
+            palette.Run(palette.Results.Single(r => r.Title == title));
+            harness.Document.ShowNodeIds.Should().Be(shown);
+        }
     }
 }

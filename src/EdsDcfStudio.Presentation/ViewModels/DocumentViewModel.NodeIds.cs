@@ -69,7 +69,7 @@ public sealed partial class DocumentViewModel : INodeIdHost
     {
         if (ShowNodeIds)
         {
-            NodeIds?.Reload();
+            NodeIds!.Reload();
         }
     }
 
