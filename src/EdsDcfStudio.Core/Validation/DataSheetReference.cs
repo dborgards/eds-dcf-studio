@@ -144,18 +144,19 @@ public sealed class DataSheetResolver
             return last;
         }
 
-        Loaded loaded;
         try
         {
-            loaded = new Loaded(stamp, DeviceDocumentService.ReadDataSheet(path), null);
+            return _last = new Loaded(stamp, DeviceDocumentService.ReadDataSheet(path), null);
+        }
+        catch (DeviceDocumentException ex) when (ex.Error == DeviceDocumentError.Malformed)
+        {
+            return _last = new Loaded(stamp, null, ex.Message);
         }
         catch (DeviceDocumentException ex)
         {
-            loaded = new Loaded(stamp, null, ex.Message);
+            // Not kept: a file that is locked or not permitted can become readable without being changed.
+            return new Loaded(stamp, null, ex.Message);
         }
-
-        _last = loaded;
-        return loaded;
     }
 
     private sealed record Loaded((string Path, DateTime Written, long Length) Stamp, DeviceDocument? DataSheet, string? Error);

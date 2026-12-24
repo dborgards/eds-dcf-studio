@@ -171,12 +171,12 @@ public static class DataSheetCheck
                 }
             }
 
-            foreach (CanOpenObject own in dcf.ObjectDictionary.Objects.Values)
+            foreach ((CanOpenObject own, CanOpenObject described) in OnBothSides())
             {
-                if (eds.ObjectDictionary.Objects.GetValueOrDefault(own.Index) is { } described
-                    && described.SubObjects.Keys.Except(own.SubObjects.Keys).Order().ToArray() is { Length: > 0 } subIndexes)
+                string[] absent = [.. described.SubObjects.Keys.Except(own.SubObjects.Keys).Order().Select(sub => DocumentFinding.FormatAddress(own.Index, sub))];
+                if (absent.Length > 0)
                 {
-                    AddObject(MissingObject, own.Index, null, Missing([.. subIndexes.Select(sub => DocumentFinding.FormatAddress(own.Index, sub))]));
+                    AddObject(MissingObject, own.Index, null, Missing(absent));
                 }
             }
 
@@ -186,6 +186,9 @@ public static class DataSheetCheck
                 Add(MissingObject, "ObjectDictionary", Missing(missing));
             }
         }
+
+        private IEnumerable<(CanOpenObject Own, CanOpenObject Described)> OnBothSides()
+            => dcf.ObjectDictionary.Objects.Values.Join(eds.ObjectDictionary.Objects.Values, own => own.Index, described => described.Index, (own, described) => (own, described));
 
         private string Missing(IReadOnlyList<string> addresses)
         {
@@ -231,13 +234,8 @@ public static class DataSheetCheck
 
         private void CheckConfiguredValues()
         {
-            foreach (CanOpenObject own in dcf.ObjectDictionary.Objects.Values)
+            foreach ((CanOpenObject own, CanOpenObject described) in OnBothSides())
             {
-                if (eds.ObjectDictionary.Objects.GetValueOrDefault(own.Index) is not { } described)
-                {
-                    continue;
-                }
-
                 if (own.SubObjects.Count == 0)
                 {
                     if (described.SubObjects.Count == 0)
@@ -248,12 +246,10 @@ public static class DataSheetCheck
                     continue;
                 }
 
-                foreach (CanOpenSubObject sub in own.SubObjects.Values)
+                foreach ((CanOpenSubObject sub, CanOpenSubObject other) in own.SubObjects.Values
+                    .Join(described.SubObjects.Values, sub => sub.SubIndex, other => other.SubIndex, (sub, other) => (sub, other)))
                 {
-                    if (described.SubObjects.GetValueOrDefault(sub.SubIndex) is { } other)
-                    {
-                        Check(own.Index, sub.SubIndex, sub.ParameterValue, sub.DataType, ObjectComparison.Limits(own, sub.SubIndex, sub), other.DataType, ObjectComparison.Limits(described, sub.SubIndex, other));
-                    }
+                    Check(own.Index, sub.SubIndex, sub.ParameterValue, sub.DataType, ObjectComparison.Limits(own, sub.SubIndex, sub), other.DataType, ObjectComparison.Limits(described, sub.SubIndex, other));
                 }
             }
 

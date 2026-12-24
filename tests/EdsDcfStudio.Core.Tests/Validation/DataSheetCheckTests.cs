@@ -270,6 +270,21 @@ public sealed class DataSheetCheckTests : IDisposable
     }
 
     [Fact]
+    public async Task A_data_sheet_that_was_locked_is_read_at_the_next_check()
+    {
+        string eds = Copy("sample-device.eds");
+        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
+        var resolver = new DataSheetResolver();
+
+        using (new FileStream(eds, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            resolver.Resolve(dcf).Status.Should().Be(DataSheetStatus.Unreadable);
+        }
+
+        resolver.Resolve(dcf).Status.Should().Be(DataSheetStatus.Applied, "the file is the same, but it can be read now");
+    }
+
+    [Fact]
     public async Task A_folder_run_and_the_reports_say_what_was_checked()
     {
         string eds = Copy("sample-device.eds", ("AccessType=rw\n", "AccessType=ro\n"));
