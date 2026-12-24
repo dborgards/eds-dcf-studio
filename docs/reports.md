@@ -271,6 +271,10 @@ model. There is no SARIF or JSON: a difference is not a finding. The model is `C
 - One table: difference (*Only left*, *Only right*, *Changed*), index, name, attribute, left, right.
   Every attribute has a row of its own; in Markdown each row repeats its object. `–` stands for a
   value the file does not state.
+- When the view rates the compatibility ([ADR 0038](decisions/0038-compatibility-rates-the-comparison.md)),
+  the report does too: the verdict with the number of differences of each rating, whatever the filter
+  leaves out, the most severe rows first, and two more columns, *Rating* and *Why*. For a build,
+  `edsdcf-check compatibility` of EdsDcfNet writes JSON and SARIF.
 
 ## PDO tables
 

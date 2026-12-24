@@ -1904,6 +1904,194 @@ Save them under another name to have both versions side by side.</value>
     <value>Selected: {0}</value>
     <comment>{0} = number of rows.</comment>
   </data>
+  <data name="Compat_Toggle" xml:space="preserve">
+    <value>Compatibility</value>
+    <comment>Switch of the comparison: rate what the differences mean for the users of the device.</comment>
+  </data>
+  <data name="Compat_ToggleTip" xml:space="preserve">
+    <value>Rate what each difference means when the right file replaces the left one</value>
+    <comment>Tooltip of that switch.</comment>
+  </data>
+  <data name="Compat_Direction" xml:space="preserve">
+    <value>The left file is the one in use, the right one is to replace it. Only what the files say can be rated.</value>
+    <comment>Note while the ratings show.</comment>
+  </data>
+  <data name="Compat_Impact_Breaking" xml:space="preserve">
+    <value>Breaking</value>
+    <comment>Rating of a difference: something that worked no longer works.</comment>
+  </data>
+  <data name="Compat_Impact_Review" xml:space="preserve">
+    <value>To review</value>
+    <comment>Rating of a difference: whether it matters depends on the use of the device.</comment>
+  </data>
+  <data name="Compat_Impact_Extension" xml:space="preserve">
+    <value>Extension</value>
+    <comment>Rating of a difference: the device can do more than before.</comment>
+  </data>
+  <data name="Compat_Impact_Editorial" xml:space="preserve">
+    <value>Editorial</value>
+    <comment>Rating of a difference: only text or structure, the device behaves the same.</comment>
+  </data>
+  <data name="Compat_NotCompatible" xml:space="preserve">
+    <value>Not compatible.</value>
+    <comment>Verdict: at least one breaking difference.</comment>
+  </data>
+  <data name="Compat_ReviewNeeded" xml:space="preserve">
+    <value>Nothing breaking, but there are changes to review.</value>
+    <comment>Verdict: nothing breaking, but differences to review.</comment>
+  </data>
+  <data name="Compat_Compatible" xml:space="preserve">
+    <value>Compatible.</value>
+    <comment>Verdict: extensions and editorial differences only, or none.</comment>
+  </data>
+  <data name="Compat_Summary" xml:space="preserve">
+    <value>{0} Breaking: {1} · To review: {2} · Extension: {3} · Editorial: {4}</value>
+    <comment>{0} = the verdict, {1} to {4} = number of differences of each rating.</comment>
+  </data>
+  <data name="Compat_Reason" xml:space="preserve">
+    <value>{0} Affects: {1}</value>
+    <comment>{0} = why a difference is rated as it is, one sentence; {1} = who is affected, a list.</comment>
+  </data>
+  <data name="Compat_Audience_ControlProgram" xml:space="preserve">
+    <value>control program</value>
+    <comment>Who is affected: the program of the PLC or another master.</comment>
+  </data>
+  <data name="Compat_Audience_ExistingConfigurations" xml:space="preserve">
+    <value>existing configurations</value>
+    <comment>Who is affected: configurations that exist already, such as the DCF of a machine.</comment>
+  </data>
+  <data name="Compat_Audience_Commissioning" xml:space="preserve">
+    <value>commissioning</value>
+    <comment>Who is affected: putting the machine into operation.</comment>
+  </data>
+  <data name="Compat_Audience_Service" xml:space="preserve">
+    <value>service</value>
+    <comment>Who is affected: replacing and diagnosing the device in the field.</comment>
+  </data>
+  <data name="Compat_Audience_Manufacturer" xml:space="preserve">
+    <value>manufacturer</value>
+    <comment>Who is affected: the manufacturer of the device.</comment>
+  </data>
+  <data name="Compat_CMP000" xml:space="preserve">
+    <value>There is no rule for this difference; check it by hand.</value>
+    <comment>Reason: no rule covers the difference.</comment>
+  </data>
+  <data name="Compat_CMP001" xml:space="preserve">
+    <value>Every access to it now ends with an SDO abort.</value>
+    <comment>Reason: object or sub-object removed. SDO abort is a CANopen term.</comment>
+  </data>
+  <data name="Compat_CMP002" xml:space="preserve">
+    <value>The object has another structure, so its sub-indices no longer mean the same.</value>
+    <comment>Reason: object type changed.</comment>
+  </data>
+  <data name="Compat_CMP003" xml:space="preserve">
+    <value>The access on the bus stays the same, but tools may present the object differently.</value>
+    <comment>Reason: ARRAY and RECORD exchanged.</comment>
+  </data>
+  <data name="Compat_CMP004" xml:space="preserve">
+    <value>Length or meaning of the bytes differs, so existing reads and writes fail or give wrong values.</value>
+    <comment>Reason: data type changed.</comment>
+  </data>
+  <data name="Compat_CMP005" xml:space="preserve">
+    <value>Reading the value now ends with an SDO abort.</value>
+    <comment>Reason: read access lost.</comment>
+  </data>
+  <data name="Compat_CMP006" xml:space="preserve">
+    <value>Writing the value now ends with an SDO abort, also while a stored configuration is downloaded.</value>
+    <comment>Reason: write access lost.</comment>
+  </data>
+  <data name="Compat_CMP007" xml:space="preserve">
+    <value>Reading and writing still work, but a constant may now change or a value may have become constant.</value>
+    <comment>Reason: kind of access changed.</comment>
+  </data>
+  <data name="Compat_CMP008" xml:space="preserve">
+    <value>A PDO or SRDO that carries the object can no longer be configured.</value>
+    <comment>Reason: no longer mappable. PDO and SRDO are CANopen terms.</comment>
+  </data>
+  <data name="Compat_CMP009" xml:space="preserve">
+    <value>Values that were allowed may now be refused.</value>
+    <comment>Reason: limits narrowed.</comment>
+  </data>
+  <data name="Compat_CMP010" xml:space="preserve">
+    <value>A device that was never configured for this value now behaves differently.</value>
+    <comment>Reason: default value changed.</comment>
+  </data>
+  <data name="Compat_CMP011" xml:space="preserve">
+    <value>A master that checks the device type, vendor or product refuses the device.</value>
+    <comment>Reason: identity of the device changed.</comment>
+  </data>
+  <data name="Compat_CMP012" xml:space="preserve">
+    <value>A master that checks the exact revision refuses the device; otherwise the new number is expected.</value>
+    <comment>Reason: revision number changed.</comment>
+  </data>
+  <data name="Compat_CMP013" xml:space="preserve">
+    <value>The bytes of the frame no longer carry what the other side expects.</value>
+    <comment>Reason: PDO or SRDO layout changed.</comment>
+  </data>
+  <data name="Compat_CMP014" xml:space="preserve">
+    <value>The known objects stay in place, but the frame is longer than a receiver may expect.</value>
+    <comment>Reason: a transmit PDO carries more objects.</comment>
+  </data>
+  <data name="Compat_CMP015" xml:space="preserve">
+    <value>The message is sent or expected under another CAN-ID, so it no longer reaches the other side.</value>
+    <comment>Reason: COB-ID changed.</comment>
+  </data>
+  <data name="Compat_CMP016" xml:space="preserve">
+    <value>Messages may come at other times or another number of them.</value>
+    <comment>Reason: communication setting changed.</comment>
+  </data>
+  <data name="Compat_CMP017" xml:space="preserve">
+    <value>The node is set up differently.</value>
+    <comment>Reason: configured value changed.</comment>
+  </data>
+  <data name="Compat_CMP018" xml:space="preserve">
+    <value>A tool may now skip the object while it downloads or reads a configuration, or no longer skip it.</value>
+    <comment>Reason: ObjFlags changed.</comment>
+  </data>
+  <data name="Compat_CMP019" xml:space="preserve">
+    <value>The assignment of the inverted data differs; check the safety configuration.</value>
+    <comment>Reason: InvertedSRAD changed.</comment>
+  </data>
+  <data name="Compat_CMP020" xml:space="preserve">
+    <value>A network that uses it no longer works with the device.</value>
+    <comment>Reason: capability of the device dropped.</comment>
+  </data>
+  <data name="Compat_CMP021" xml:space="preserve">
+    <value>It depends on the use of the capability whether the change matters.</value>
+    <comment>Reason: capability of the device changed.</comment>
+  </data>
+  <data name="Compat_CMP022" xml:space="preserve">
+    <value>Existing accesses are not affected.</value>
+    <comment>Reason: object, sub-object or entry added.</comment>
+  </data>
+  <data name="Compat_CMP023" xml:space="preserve">
+    <value>What was possible stays possible.</value>
+    <comment>Reason: access extended.</comment>
+  </data>
+  <data name="Compat_CMP024" xml:space="preserve">
+    <value>The object can be carried in a PDO or SRDO it could not be carried in before.</value>
+    <comment>Reason: now mappable.</comment>
+  </data>
+  <data name="Compat_CMP025" xml:space="preserve">
+    <value>All values that were allowed stay allowed.</value>
+    <comment>Reason: limits widened.</comment>
+  </data>
+  <data name="Compat_CMP026" xml:space="preserve">
+    <value>The frame did not carry this entry before.</value>
+    <comment>Reason: unused PDO or SRDO entry changed.</comment>
+  </data>
+  <data name="Compat_CMP027" xml:space="preserve">
+    <value>What was possible stays possible.</value>
+    <comment>Reason: capability of the device added.</comment>
+  </data>
+  <data name="Compat_CMP028" xml:space="preserve">
+    <value>Only text for people differs.</value>
+    <comment>Reason: text changed.</comment>
+  </data>
+  <data name="Compat_CMP029" xml:space="preserve">
+    <value>The description is organised differently, the device behaves the same.</value>
+    <comment>Reason: no effect on the bus.</comment>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>Take {0} differences over from {1}</value>
     <comment>{0} = number of differences, {1} = file name.</comment>

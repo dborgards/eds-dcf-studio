@@ -17,7 +17,7 @@ internal sealed class AccessibilityScenes : IDisposable
     public static readonly string[] All =
     [
         "welcome", "overview", "finding", "table", "multi", "source", "pdo", "profile", "edit", "choice", "add", "new", "dcf", "insert",
-        "folder", "compare", "palette", "theme", "language", "about", "filter", "options",
+        "folder", "compare", "compatibility", "palette", "theme", "language", "about", "filter", "options",
     ];
 
     private readonly string _root = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
@@ -188,6 +188,15 @@ internal sealed class AccessibilityScenes : IDisposable
                 await ViewModel.Compare.Running;
                 Pump();
                 ViewModel.Compare.SelectedRow = ViewModel.Compare.Rows[0];
+                break;
+            case "compatibility":
+                await OpenAsync(TestFile("sample-device.eds"));
+                await OpenAsync(Broken());
+                ViewModel.SwitchViewCommand.Execute(ShellView.Compare);
+                Pump();
+                await ViewModel.Compare.Running;
+                ViewModel.Compare.RateCompatibility = true;
+                await ViewModel.Compare.Running;
                 break;
             case "palette":
                 await OpenAsync(TestFile("sample-device.eds"));

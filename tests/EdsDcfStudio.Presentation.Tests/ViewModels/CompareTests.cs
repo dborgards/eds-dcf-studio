@@ -1,4 +1,5 @@
 using EdsDcfStudio.Core.Comparison;
+using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -357,5 +358,136 @@ public sealed class CompareTests : IDisposable
         await EnterAsync(harness);
 
         harness.Main.ExportCompareReportCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    // As MakeRevision, and the heartbeat time can no longer be written.
+    private string MakeIncompatibleRevision()
+    {
+        string path = MakeRevision("incompatible.eds");
+        string text = File.ReadAllText(path);
+        int access = text.IndexOf("AccessType=rw", text.IndexOf("[1017]", StringComparison.Ordinal), StringComparison.Ordinal);
+        File.WriteAllText(path, text[..access] + "AccessType=ro" + text[(access + "AccessType=rw".Length)..]);
+        return path;
+    }
+
+    private static async Task<CompareViewModel> EnterRatedAsync(Harness harness)
+    {
+        CompareViewModel compare = await EnterAsync(harness);
+        compare.RateCompatibility = true;
+        await compare.Running;
+        return compare;
+    }
+
+    [Fact]
+    public async Task The_rating_is_off_until_it_is_asked_for_and_goes_away_again()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        await harness.Main.OpenFileAsync(MakeRevision());
+        CompareViewModel compare = await EnterAsync(harness);
+        compare.HasCompatibility.Should().BeFalse();
+        compare.Rows.Should().OnlyContain(r => !r.HasImpact && r.ImpactText.Length == 0 && !r.HasReason && r.Attributes.All(a => !a.HasReason));
+        string spoken = compare.Rows[0].ToString();
+
+        compare.RateCompatibility = true;
+        await compare.Running;
+        compare.HasCompatibility.Should().BeTrue();
+        compare.Rows.Should().OnlyContain(r => r.HasImpact && r.Attributes.All(a => a.HasReason));
+
+        compare.RateCompatibility = false;
+        await compare.Running;
+        compare.HasCompatibility.Should().BeFalse();
+        compare.Rows[0].ToString().Should().Be(spoken);
+    }
+
+    [Fact]
+    public async Task The_most_severe_difference_comes_first_with_its_reason_and_the_verdict_ignores_the_filter()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        await harness.Main.OpenFileAsync(MakeIncompatibleRevision());
+
+        CompareViewModel compare = await EnterRatedAsync(harness);
+
+        compare.IsIncompatible.Should().BeTrue();
+        ComparisonRowViewModel first = compare.Rows[0];
+        (first.Address, first.IsBreaking, first.IsToReview, first.IsExtension).Should().Be(("0x1017", true, false, false));
+        first.ImpactText.Should().Be(harness.Localizer["Compat_Impact_Breaking"]);
+        first.Attributes.Single(a => a.Name == "AccessType").Reason.Should().Contain(harness.Localizer["Compat_CMP006"]).And.Contain(harness.Localizer["Compat_Audience_ExistingConfigurations"]);
+        first.ToString().Should().Contain(first.ImpactText).And.Contain(harness.Localizer["Compat_CMP006"]);
+        string verdict = compare.CompatibilityText;
+        verdict.Should().StartWith(harness.Localizer["Compat_NotCompatible"]);
+
+        compare.ShowValues = false;
+        compare.ShowStructure = false;
+
+        compare.CompatibilityText.Should().Be(verdict);
+        compare.Rows.Should().ContainSingle().Which.Impact.Should().Be(CompatibilityImpact.Editorial);
+    }
+
+    [Fact]
+    public async Task The_verdict_follows_the_sides_and_the_language()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        await harness.Main.OpenFileAsync(MakeRevision());
+        CompareViewModel compare = await EnterRatedAsync(harness);
+        compare.IsIncompatible.Should().BeFalse();
+        compare.CompatibilityText.Should().StartWith(harness.Localizer["Compat_ReviewNeeded"]);
+
+        harness.Localizer.SetLanguage("de");
+        compare.CompatibilityText.Should().StartWith(harness.Localizer["Compat_ReviewNeeded"]);
+        compare.Rows[0].ImpactText.Should().Be(harness.Localizer["Compat_Impact_Review"]);
+        compare.Rows[0].Attributes[0].Reason.Should().Contain(harness.Localizer["Compat_CMP016"]);
+
+        compare.Left = compare.Right;
+        await compare.Running;
+        compare.Rows.Should().BeEmpty();
+        compare.CompatibilityText.Should().StartWith(harness.Localizer["Compat_Compatible"]);
+    }
+
+    [Fact]
+    public async Task An_object_on_one_side_says_why_in_the_row()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        await harness.Main.OpenFileAsync(MakeRevision());
+        harness.Main.ActiveDocument!.GoTo(0x2000, null);
+        harness.Main.ActiveDocument.Run(StructureAction.Remove);
+
+        CompareViewModel compare = await EnterRatedAsync(harness);
+
+        ComparisonRowViewModel removed = compare.Rows[0];
+        (removed.Address, removed.IsBreaking, removed.HasReason).Should().Be(("0x2000", true, true));
+        removed.ReasonText.Should().Contain(harness.Localizer["Compat_CMP001"]);
+    }
+
+    [Fact]
+    public async Task The_report_has_the_rating_when_the_view_has_it()
+    {
+        string target = Path.Join(_files.Directory, "rated.md");
+        var harness = new Harness(reportTo: target);
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
+        await harness.Main.OpenFileAsync(MakeRevision());
+        await EnterRatedAsync(harness);
+
+        await harness.Main.ExportCompareReportCommand.ExecuteAsync(null);
+
+        File.ReadAllText(target).Should().Contain("**Compatibility:** Review needed").And.Contain("| Rating | Why |");
+    }
+
+    [Fact]
+    public void Every_rule_impact_and_audience_has_a_text()
+    {
+        var harness = new Harness();
+        string[] keys =
+        [
+            .. CompatibilityRules.All.Select(r => $"Compat_{r.Id}"),
+            "Compat_CMP000",
+            .. Enum.GetNames<CompatibilityImpact>().Select(n => $"Compat_Impact_{n}"),
+            .. Enum.GetNames<CompatibilityAudience>().Where(n => n != "None").Select(n => $"Compat_Audience_{n}"),
+        ];
+
+        keys.Should().OnlyContain(k => harness.Localizer[k].Length > 0 && !harness.Localizer[k].Contains(k));
     }
 }

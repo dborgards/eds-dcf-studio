@@ -16,6 +16,19 @@
     <Style Selector="TextBlock.kind.removed">
       <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
     </Style>
+    <Style Selector="TextBlock.impact">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.breaking">
+      <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+    </Style>
+    <Style Selector="TextBlock.impact.review">
+      <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
+    </Style>
+    <Style Selector="TextBlock.impact.extension">
+      <Setter Property="Foreground" Value="{DynamicResource StudioSuccessBrush}" />
+    </Style>
     <!-- Nothing to swap yet: the icon is dimmed, without the grey plate of a disabled button. -->
     <Style Selector="Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
@@ -76,6 +89,8 @@
       <ToggleButton Name="ValuesToggle" Classes="option" Content="{l:Tr Compare_Values}" IsChecked="{Binding ShowValues}" />
       <ToggleButton Name="StructureToggle" Classes="option" Content="{l:Tr Compare_Structure}" IsChecked="{Binding ShowStructure}" />
       <ToggleButton Name="DescriptionsToggle" Classes="option" Content="{l:Tr Compare_Descriptions}" IsChecked="{Binding ShowDescriptions}" />
+      <ToggleButton Name="CompatibilityToggle" Classes="option" Margin="12,0,0,6" Content="{l:Tr Compat_Toggle}" IsChecked="{Binding RateCompatibility}"
+                    ToolTip.Tip="{l:Tr Compat_ToggleTip}" />
       <TextBlock Name="SummaryLabel" AutomationProperties.LiveSetting="Polite" Classes="label" Margin="10,4,16,8" VerticalAlignment="Center" Text="{Binding SummaryText}" />
       <Button Name="CompareAgainButton" Classes="command quiet" Padding="8,3" Margin="0,0,0,6" FontSize="12" Command="{Binding CompareAgainCommand}"
               Content="{l:Tr Compare_Again}" />
@@ -96,8 +111,15 @@
         </Button>
       </StackPanel>
     </WrapPanel>
-    <TextBlock Grid.Row="2" Name="NoteLabel" Classes="label" Margin="24,0,24,8" TextWrapping="Wrap"
-               Text="{Binding NoteText}" IsVisible="{Binding HasNote}" />
+    <StackPanel Grid.Row="2" Margin="24,0">
+      <TextBlock Name="NoteLabel" Classes="label" Margin="0,0,0,8" TextWrapping="Wrap"
+                 Text="{Binding NoteText}" IsVisible="{Binding HasNote}" />
+      <StackPanel Name="CompatibilityPanel" Margin="0,0,0,10" Spacing="3" IsVisible="{Binding HasCompatibility}">
+        <TextBlock Name="CompatibilityLabel" AutomationProperties.LiveSetting="Polite" FontWeight="SemiBold" TextWrapping="Wrap"
+                   Classes.breaking="{Binding IsIncompatible}" Text="{Binding CompatibilityText}" />
+        <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Compat_Direction}" />
+      </StackPanel>
+    </StackPanel>
 
     <!-- ═══ Differences ══════════════════════════════════════════════════════════════════ -->
     <DockPanel Grid.Row="3" IsVisible="{Binding HasResult}">
@@ -144,13 +166,17 @@
                         CommandParameter="{Binding}">
                   <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.Documents}" />
                 </Button>
+                <TextBlock Grid.Row="1" Classes="impact" FontSize="12.5" TextWrapping="Wrap" Text="{Binding ImpactText}" IsVisible="{Binding HasImpact}"
+                           Classes.breaking="{Binding IsBreaking}" Classes.review="{Binding IsToReview}" Classes.extension="{Binding IsExtension}" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Classes="label" TextWrapping="Wrap" Text="{Binding ReasonText}" IsVisible="{Binding HasReason}" />
                 <ItemsControl Grid.Row="1" Grid.Column="2" ItemsSource="{Binding Attributes}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ComparedAttribute">
-                      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" Margin="0,1">
+                      <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" Margin="0,1">
                         <TextBlock Classes="mono label" VerticalAlignment="Top" TextWrapping="Wrap" Text="{Binding Name}" />
                         <TextBlock Grid.Column="1" Classes="mono" TextWrapping="Wrap" Text="{Binding Left}" />
                         <TextBlock Grid.Column="2" Classes="mono" TextWrapping="Wrap" Text="{Binding Right}" />
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="label" Margin="0,0,0,4" TextWrapping="Wrap" Text="{Binding Reason}" IsVisible="{Binding HasReason}" />
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>

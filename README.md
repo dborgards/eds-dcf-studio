@@ -79,6 +79,8 @@ The [changelog](CHANGELOG.md) lists every change.
   carry.
 - **Comparing** two files of any of the four formats, object by object, taking differences over, also
   from git ([as a difftool](#compare-as-a-git-difftool)).
+- **Is the new revision compatible?** The comparison can rate what each difference means for
+  control programs, existing configurations, commissioning and service.
 - **PDOs in one view**, with the mapped objects drawn to scale in the 64 bits of the frame; objects
   are mapped by dragging them from the tree or table onto a PDO.
 - **More ways to a new device**: templates for CiA 404 measuring devices and CiA 406 encoders and

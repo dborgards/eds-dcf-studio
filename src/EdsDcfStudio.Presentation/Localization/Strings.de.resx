@@ -1573,6 +1573,147 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <value>Ausgewählt: {0}</value>
     <comment>{0} = number of rows.</comment>
   </data>
+  <data name="Compat_Toggle" xml:space="preserve">
+    <value>Kompatibilität</value>
+  </data>
+  <data name="Compat_ToggleTip" xml:space="preserve">
+    <value>Bewerten, was jeder Unterschied bedeutet, wenn die rechte Datei die linke ersetzt</value>
+  </data>
+  <data name="Compat_Direction" xml:space="preserve">
+    <value>Die linke Datei ist die bisherige, die rechte soll sie ersetzen. Bewertet wird nur, was in den Dateien steht.</value>
+  </data>
+  <data name="Compat_Impact_Breaking" xml:space="preserve">
+    <value>Inkompatibel</value>
+  </data>
+  <data name="Compat_Impact_Review" xml:space="preserve">
+    <value>Prüfen</value>
+  </data>
+  <data name="Compat_Impact_Extension" xml:space="preserve">
+    <value>Erweiterung</value>
+  </data>
+  <data name="Compat_Impact_Editorial" xml:space="preserve">
+    <value>Redaktionell</value>
+  </data>
+  <data name="Compat_NotCompatible" xml:space="preserve">
+    <value>Nicht kompatibel.</value>
+  </data>
+  <data name="Compat_ReviewNeeded" xml:space="preserve">
+    <value>Nichts Inkompatibles, aber es gibt Änderungen zu prüfen.</value>
+  </data>
+  <data name="Compat_Compatible" xml:space="preserve">
+    <value>Kompatibel.</value>
+  </data>
+  <data name="Compat_Summary" xml:space="preserve">
+    <value>{0} Inkompatibel: {1} · Prüfen: {2} · Erweiterung: {3} · Redaktionell: {4}</value>
+  </data>
+  <data name="Compat_Reason" xml:space="preserve">
+    <value>{0} Betrifft: {1}</value>
+  </data>
+  <data name="Compat_Audience_ControlProgram" xml:space="preserve">
+    <value>Steuerungsprogramm</value>
+  </data>
+  <data name="Compat_Audience_ExistingConfigurations" xml:space="preserve">
+    <value>bestehende Konfigurationen</value>
+  </data>
+  <data name="Compat_Audience_Commissioning" xml:space="preserve">
+    <value>Inbetriebnahme</value>
+  </data>
+  <data name="Compat_Audience_Service" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Compat_Audience_Manufacturer" xml:space="preserve">
+    <value>Gerätehersteller</value>
+  </data>
+  <data name="Compat_CMP000" xml:space="preserve">
+    <value>Für diesen Unterschied gibt es keine Regel, prüfe ihn von Hand.</value>
+  </data>
+  <data name="Compat_CMP001" xml:space="preserve">
+    <value>Jeder Zugriff darauf endet jetzt mit einem SDO-Abbruch.</value>
+  </data>
+  <data name="Compat_CMP002" xml:space="preserve">
+    <value>Das Objekt ist anders aufgebaut, seine Subindizes bedeuten nicht mehr dasselbe.</value>
+  </data>
+  <data name="Compat_CMP003" xml:space="preserve">
+    <value>Der Zugriff über den Bus bleibt gleich, aber Werkzeuge stellen das Objekt eventuell anders dar.</value>
+  </data>
+  <data name="Compat_CMP004" xml:space="preserve">
+    <value>Länge oder Bedeutung der Bytes ist anders. Bestehende Lese- und Schreibzugriffe schlagen fehl oder liefern falsche Werte.</value>
+  </data>
+  <data name="Compat_CMP005" xml:space="preserve">
+    <value>Das Lesen des Werts endet jetzt mit einem SDO-Abbruch.</value>
+  </data>
+  <data name="Compat_CMP006" xml:space="preserve">
+    <value>Das Schreiben des Werts endet jetzt mit einem SDO-Abbruch, auch beim Laden einer gespeicherten Konfiguration.</value>
+  </data>
+  <data name="Compat_CMP007" xml:space="preserve">
+    <value>Lesen und Schreiben gehen weiter, aber eine Konstante kann sich jetzt ändern oder ein Wert ist konstant geworden.</value>
+  </data>
+  <data name="Compat_CMP008" xml:space="preserve">
+    <value>Ein PDO oder SRDO mit diesem Objekt lässt sich nicht mehr konfigurieren.</value>
+  </data>
+  <data name="Compat_CMP009" xml:space="preserve">
+    <value>Bisher erlaubte Werte werden jetzt eventuell abgelehnt.</value>
+  </data>
+  <data name="Compat_CMP010" xml:space="preserve">
+    <value>Ein Gerät, bei dem dieser Wert nie eingestellt wurde, verhält sich jetzt anders.</value>
+  </data>
+  <data name="Compat_CMP011" xml:space="preserve">
+    <value>Ein Master, der Gerätetyp, Hersteller oder Produkt prüft, lehnt das Gerät ab.</value>
+  </data>
+  <data name="Compat_CMP012" xml:space="preserve">
+    <value>Ein Master, der die genaue Revision prüft, lehnt das Gerät ab. Ansonsten ist die neue Nummer zu erwarten.</value>
+  </data>
+  <data name="Compat_CMP013" xml:space="preserve">
+    <value>Die Bytes des Frames enthalten nicht mehr, was die Gegenseite erwartet.</value>
+  </data>
+  <data name="Compat_CMP014" xml:space="preserve">
+    <value>Die bekannten Objekte bleiben an ihrem Platz, aber der Frame ist länger, als ein Empfänger eventuell erwartet.</value>
+  </data>
+  <data name="Compat_CMP015" xml:space="preserve">
+    <value>Die Nachricht wird unter einer anderen CAN-ID gesendet oder erwartet und erreicht die Gegenseite nicht mehr.</value>
+  </data>
+  <data name="Compat_CMP016" xml:space="preserve">
+    <value>Nachrichten kommen eventuell zu anderen Zeiten oder in anderer Anzahl.</value>
+  </data>
+  <data name="Compat_CMP017" xml:space="preserve">
+    <value>Der Knoten ist anders eingestellt.</value>
+  </data>
+  <data name="Compat_CMP018" xml:space="preserve">
+    <value>Ein Werkzeug überspringt das Objekt beim Laden oder Lesen einer Konfiguration jetzt eventuell, oder nicht mehr.</value>
+  </data>
+  <data name="Compat_CMP019" xml:space="preserve">
+    <value>Die Zuordnung der invertierten Daten ist anders, prüfe die Safety-Konfiguration.</value>
+  </data>
+  <data name="Compat_CMP020" xml:space="preserve">
+    <value>Ein Netzwerk, das diese Fähigkeit nutzt, funktioniert mit dem Gerät nicht mehr.</value>
+  </data>
+  <data name="Compat_CMP021" xml:space="preserve">
+    <value>Ob die Änderung wichtig ist, hängt davon ab, ob die Fähigkeit genutzt wird.</value>
+  </data>
+  <data name="Compat_CMP022" xml:space="preserve">
+    <value>Bestehende Zugriffe sind nicht betroffen.</value>
+  </data>
+  <data name="Compat_CMP023" xml:space="preserve">
+    <value>Was möglich war, bleibt möglich.</value>
+  </data>
+  <data name="Compat_CMP024" xml:space="preserve">
+    <value>Das Objekt lässt sich jetzt in einem PDO oder SRDO übertragen, in dem das bisher nicht ging.</value>
+  </data>
+  <data name="Compat_CMP025" xml:space="preserve">
+    <value>Alle bisher erlaubten Werte bleiben erlaubt.</value>
+  </data>
+  <data name="Compat_CMP026" xml:space="preserve">
+    <value>Der Frame hat diesen Eintrag bisher nicht übertragen.</value>
+  </data>
+  <data name="Compat_CMP027" xml:space="preserve">
+    <value>Was möglich war, bleibt möglich.</value>
+  </data>
+  <data name="Compat_CMP028" xml:space="preserve">
+    <value>Nur Text für Menschen ist anders.</value>
+  </data>
+  <data name="Compat_CMP029" xml:space="preserve">
+    <value>Die Beschreibung ist anders gegliedert, das Gerät verhält sich gleich.</value>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>{0} Unterschiede aus {1} übernehmen</value>
     <comment>{0} = number of differences, {1} = file name.</comment>

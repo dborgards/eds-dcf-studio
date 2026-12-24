@@ -1573,6 +1573,147 @@
     <value>已选择：{0}</value>
     <comment>{0} = number of rows.</comment>
   </data>
+  <data name="Compat_Toggle" xml:space="preserve">
+    <value>兼容性</value>
+  </data>
+  <data name="Compat_ToggleTip" xml:space="preserve">
+    <value>评估右侧文件替换左侧文件时每项差异的影响</value>
+  </data>
+  <data name="Compat_Direction" xml:space="preserve">
+    <value>左侧文件是正在使用的文件，右侧文件将替换它。只能评估文件中写明的内容。</value>
+  </data>
+  <data name="Compat_Impact_Breaking" xml:space="preserve">
+    <value>不兼容</value>
+  </data>
+  <data name="Compat_Impact_Review" xml:space="preserve">
+    <value>需检查</value>
+  </data>
+  <data name="Compat_Impact_Extension" xml:space="preserve">
+    <value>扩展</value>
+  </data>
+  <data name="Compat_Impact_Editorial" xml:space="preserve">
+    <value>文字性修改</value>
+  </data>
+  <data name="Compat_NotCompatible" xml:space="preserve">
+    <value>不兼容。</value>
+  </data>
+  <data name="Compat_ReviewNeeded" xml:space="preserve">
+    <value>没有不兼容的更改，但有需要检查的更改。</value>
+  </data>
+  <data name="Compat_Compatible" xml:space="preserve">
+    <value>兼容。</value>
+  </data>
+  <data name="Compat_Summary" xml:space="preserve">
+    <value>{0} 不兼容：{1} · 需检查：{2} · 扩展：{3} · 文字性修改：{4}</value>
+  </data>
+  <data name="Compat_Reason" xml:space="preserve">
+    <value>{0} 影响：{1}</value>
+  </data>
+  <data name="Compat_Audience_ControlProgram" xml:space="preserve">
+    <value>控制程序</value>
+  </data>
+  <data name="Compat_Audience_ExistingConfigurations" xml:space="preserve">
+    <value>现有配置</value>
+  </data>
+  <data name="Compat_Audience_Commissioning" xml:space="preserve">
+    <value>调试</value>
+  </data>
+  <data name="Compat_Audience_Service" xml:space="preserve">
+    <value>维护</value>
+  </data>
+  <data name="Compat_Audience_Manufacturer" xml:space="preserve">
+    <value>制造商</value>
+  </data>
+  <data name="Compat_CMP000" xml:space="preserve">
+    <value>此差异没有对应的规则，请手动检查。</value>
+  </data>
+  <data name="Compat_CMP001" xml:space="preserve">
+    <value>对它的每次访问现在都会以 SDO 中止结束。</value>
+  </data>
+  <data name="Compat_CMP002" xml:space="preserve">
+    <value>对象的结构不同，其子索引的含义不再相同。</value>
+  </data>
+  <data name="Compat_CMP003" xml:space="preserve">
+    <value>总线上的访问保持不变，但工具可能以不同方式呈现该对象。</value>
+  </data>
+  <data name="Compat_CMP004" xml:space="preserve">
+    <value>字节的长度或含义不同，现有的读写会失败或得到错误的值。</value>
+  </data>
+  <data name="Compat_CMP005" xml:space="preserve">
+    <value>读取该值现在会以 SDO 中止结束。</value>
+  </data>
+  <data name="Compat_CMP006" xml:space="preserve">
+    <value>写入该值现在会以 SDO 中止结束，下载已保存的配置时也是如此。</value>
+  </data>
+  <data name="Compat_CMP007" xml:space="preserve">
+    <value>读写仍然有效，但常量现在可能会变化，或某个值已变为常量。</value>
+  </data>
+  <data name="Compat_CMP008" xml:space="preserve">
+    <value>无法再配置承载该对象的 PDO 或 SRDO。</value>
+  </data>
+  <data name="Compat_CMP009" xml:space="preserve">
+    <value>以前允许的值现在可能会被拒绝。</value>
+  </data>
+  <data name="Compat_CMP010" xml:space="preserve">
+    <value>从未配置过此值的设备现在行为会不同。</value>
+  </data>
+  <data name="Compat_CMP011" xml:space="preserve">
+    <value>检查设备类型、厂商或产品的主站会拒绝该设备。</value>
+  </data>
+  <data name="Compat_CMP012" xml:space="preserve">
+    <value>检查确切修订号的主站会拒绝该设备；除此之外，新的编号属于正常情况。</value>
+  </data>
+  <data name="Compat_CMP013" xml:space="preserve">
+    <value>帧的字节不再承载对方所期望的内容。</value>
+  </data>
+  <data name="Compat_CMP014" xml:space="preserve">
+    <value>已知对象的位置不变，但帧可能比接收方预期的更长。</value>
+  </data>
+  <data name="Compat_CMP015" xml:space="preserve">
+    <value>报文以另一个 CAN-ID 发送或接收，因此不再到达对方。</value>
+  </data>
+  <data name="Compat_CMP016" xml:space="preserve">
+    <value>报文到达的时间或数量可能会不同。</value>
+  </data>
+  <data name="Compat_CMP017" xml:space="preserve">
+    <value>节点的设置不同。</value>
+  </data>
+  <data name="Compat_CMP018" xml:space="preserve">
+    <value>工具在下载或读取配置时现在可能会跳过该对象，或不再跳过。</value>
+  </data>
+  <data name="Compat_CMP019" xml:space="preserve">
+    <value>反转数据的分配不同，请检查安全配置。</value>
+  </data>
+  <data name="Compat_CMP020" xml:space="preserve">
+    <value>使用此功能的网络将无法再与该设备配合工作。</value>
+  </data>
+  <data name="Compat_CMP021" xml:space="preserve">
+    <value>更改是否重要取决于该功能的使用情况。</value>
+  </data>
+  <data name="Compat_CMP022" xml:space="preserve">
+    <value>现有访问不受影响。</value>
+  </data>
+  <data name="Compat_CMP023" xml:space="preserve">
+    <value>原来可行的操作仍然可行。</value>
+  </data>
+  <data name="Compat_CMP024" xml:space="preserve">
+    <value>该对象现在可以在以前无法承载它的 PDO 或 SRDO 中传输。</value>
+  </data>
+  <data name="Compat_CMP025" xml:space="preserve">
+    <value>以前允许的所有值仍然允许。</value>
+  </data>
+  <data name="Compat_CMP026" xml:space="preserve">
+    <value>帧以前没有承载此条目。</value>
+  </data>
+  <data name="Compat_CMP027" xml:space="preserve">
+    <value>原来可行的操作仍然可行。</value>
+  </data>
+  <data name="Compat_CMP028" xml:space="preserve">
+    <value>仅供人阅读的文字不同。</value>
+  </data>
+  <data name="Compat_CMP029" xml:space="preserve">
+    <value>描述的组织方式不同，设备行为相同。</value>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>从 {1} 应用 {0} 处差异</value>
     <comment>{0} = number of differences, {1} = file name.</comment>
