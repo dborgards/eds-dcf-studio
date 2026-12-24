@@ -757,6 +757,35 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_problems_panel_names_the_data_sheet_a_configuration_is_checked_against()
+    {
+        // Alone in its folder: the EDS it names is not there.
+        string file = BrokenNodeWithConfiguration(null);
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(file);
+        Dispatcher.UIThread.RunJobs();
+
+        Button button = window.FindControl<Button>("DataSheetChipButton")!;
+        Border chip = window.FindControl<Border>("DataSheetChip")!;
+        button.IsEffectivelyVisible.Should().BeTrue();
+        chip.Classes.Should().Contain("muted").And.NotContain("accent");
+        ToolTip.GetTip(button).Should().Be("Not checked against the EDS: sample-device.eds is not in the folder of this DCF");
+
+        button.Flyout!.ShowAt(button);
+        Dispatcher.UIThread.RunJobs();
+        Control content = button.Flyout.Should().BeOfType<Flyout>().Subject.Content.Should().BeAssignableTo<Control>().Subject;
+        content.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ChooseDataSheetButton").IsEffectivelyVisible.Should().BeTrue();
+        content.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "UseNamedDataSheetButton").IsEffectivelyVisible.Should().BeFalse("nothing was chosen");
+        button.Flyout.Hide();
+
+        File.Copy(TestFile("sample-device.eds"), Path.Join(Path.GetDirectoryName(file)!, "sample-device.eds"));
+        viewModel.ValidateCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        chip.Classes.Should().Contain("accent").And.NotContain("muted");
+    }
+
+    [AvaloniaFact]
     public async Task The_problems_panel_announces_an_invalid_configuration_in_plain_sight()
     {
         string file = BrokenNodeWithConfiguration("{ broken");

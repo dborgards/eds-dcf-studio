@@ -88,6 +88,11 @@ public static class SarifReportWriter
                 json.WriteString("deviceProfile", profile);
             }
 
+            if (report.DataSheetPath is { } dataSheet)
+            {
+                json.WriteString("dataSheetPath", dataSheet);
+            }
+
             if (report.ProjectRules.Found)
             {
                 json.WriteStartObject("projectConfiguration");
@@ -261,6 +266,7 @@ public static class SarifReportWriter
         FindingOrigin.Model => "model validation",
         FindingOrigin.Text => "file text",
         FindingOrigin.Profile => "device profile",
+        FindingOrigin.DataSheet => "check against the EDS",
         _ => "reader diagnostic",
     };
 }

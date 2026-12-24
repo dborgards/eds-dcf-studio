@@ -428,7 +428,8 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
             _ranWith.IncludeReaderDiagnostics,
             State != FolderRunState.Cancelled,
             _skippedFolders,
-            [.. _all.Select(r => r.Result)]);
+            [.. _all.Select(r => r.Result)],
+            _ranWith.CheckDataSheet);
     }
 
     partial void OnOnlyWithFindingsChanged(bool value) => ApplyFilter();

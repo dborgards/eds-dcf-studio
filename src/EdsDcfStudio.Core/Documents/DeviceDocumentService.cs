@@ -66,6 +66,28 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         }
     }
 
+    /// <summary>
+    /// Reads the EDS at <paramref name="filePath"/> at once, for the validation, which is not
+    /// asynchronous; otherwise like <see cref="OpenAsync"/>.
+    /// </summary>
+    /// <exception cref="DeviceDocumentException">The file cannot be read or parsed as an EDS.</exception>
+    internal static DeviceDocument ReadDataSheet(string filePath)
+    {
+        try
+        {
+            DecodedSource decoded = SourceTextDecoder.Decode(File.ReadAllBytes(filePath), isXml: false);
+            return DeviceDocument.ForDataSheet(filePath, DeviceDescriptionFormat.Eds, CanOpenFile.Eds.ReadString(decoded.Text), decoded.Text, decoded.Encoding);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new DeviceDocumentException(DeviceDocumentError.Unreadable, ex.Message, ex);
+        }
+        catch (Exception ex) when (ex is EdsParseException or FormatException)
+        {
+            throw new DeviceDocumentException(DeviceDocumentError.Malformed, ex.Message, ex);
+        }
+    }
+
     /// <inheritdoc />
     public DeviceDocument CreateFromTemplate(DeviceTemplate template, NewDeviceOptions options)
     {

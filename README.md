@@ -39,6 +39,8 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 - **Validation** — the CiA 306 / CiA 311 model checks of EdsDcfNet, run on every file, plus the
   rules of the raw-text validator for EDS and DCF, explained in plain language; the findings of a
   file or a whole folder can be written as a report.
+- **DCF against its EDS** — a DCF is also checked against the EDS it is based on: values outside the
+  limits of the EDS, other data types, missing or additional objects, another device or revision.
 - **Project rules** — an `edsdcf-check.json` beside your files (or in a parent folder) changes the
   severity of rules or turns them off, and excludes files from a folder run; the application and
   `edsdcf-check` in CI read the same file ([details](#project-rules-edsdcf-checkjson)).

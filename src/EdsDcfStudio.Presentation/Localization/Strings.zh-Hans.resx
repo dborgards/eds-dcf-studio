@@ -1869,4 +1869,49 @@
   <data name="Splitter_Name" xml:space="preserve">
     <value>分隔线：左右方向键调整宽度</value>
   </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>对照 EDS 检查 DCF</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>对照 EDS 检查 DCF</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>不对照 EDS 检查 DCF</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>与 EDS 对照</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>所依据的 EDS</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>此 DCF 对照 {0} 进行检查</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>未对照 EDS 检查：检查已在选项中关闭</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>未对照 EDS 检查：LastEDS 为空，此 DCF 未指明 EDS</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>未对照 EDS 检查：{0} 不在此 DCF 所在的文件夹中</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>未对照 EDS 检查：所选文件 {0} 已不存在</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>未对照 EDS 检查：无法读取 {0}。原因：{1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>Studio 会在 DCF 所在的文件夹中查找 LastEDS 指明的文件。在此选择的文件在关闭 DCF 之前有效，不会向 DCF 写入任何内容。</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>选择用于对照的 EDS…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>重新使用 LastEDS 指明的 EDS</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} 不是 EDS 文件。请选择扩展名为 .eds 的文件。</value>
+  </data>
 </root>

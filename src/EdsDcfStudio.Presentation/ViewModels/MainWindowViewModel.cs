@@ -617,6 +617,31 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>Asks for the EDS the DCF in front is checked against, for one that names none or whose EDS lies elsewhere.</summary>
+    [RelayCommand]
+    private async Task ChooseDataSheetAsync()
+    {
+        if (ActiveDocument is not { DataSheetState.IsVisible: true } document || await _filePicker.PickDeviceDescriptionAsync() is not { } path)
+        {
+            return;
+        }
+
+        if (!DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat format) || format != DeviceDescriptionFormat.Eds)
+        {
+            string name = Path.GetFileName(path);
+            SetStatus(l => l.Format("Status_NotAnEds", name));
+            return;
+        }
+
+        // Asking for a check against this file is asking for the check.
+        Settings.CheckDataSheet = true;
+        document.CheckAgainst(Path.GetFullPath(path));
+    }
+
+    /// <summary>Checks the DCF in front against the EDS it names again, instead of the one that was chosen.</summary>
+    [RelayCommand]
+    private void UseNamedDataSheet() => ActiveDocument?.CheckAgainst(null);
+
     /// <summary>Opens a file from the list of recent files; one that is gone leaves the list.</summary>
     [RelayCommand]
     private async Task OpenRecentAsync(RecentFileViewModel? recent)
@@ -1784,6 +1809,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         commands.Add(new(
             l => l[Settings.ShowReaderDiagnostics ? "Palette_ReaderDiagnosticsOff" : "Palette_ReaderDiagnosticsOn"],
             () => Settings.ShowReaderDiagnostics = !Settings.ShowReaderDiagnostics));
+        commands.Add(new(
+            l => l[Settings.CheckDataSheet ? "Palette_DataSheetCheckOff" : "Palette_DataSheetCheckOn"],
+            () => Settings.CheckDataSheet = !Settings.CheckDataSheet));
+        commands.Add(new(l => l["DataSheet_Choose"], () => ChooseDataSheetCommand.Execute(null), () => document is { DataSheetState.IsVisible: true }));
         commands.AddRange(Settings.Themes
             .Where(t => t != Settings.SelectedTheme)
             .Select(option => new PaletteCommand(l => $"{l["Settings_Theme"]}: {l[option.DisplayNameKey]}", () => Settings.SelectedTheme = option)));

@@ -1869,4 +1869,49 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Splitter_Name" xml:space="preserve">
     <value>Divisore: le frecce sinistra e destra modificano la larghezza</value>
   </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>Verifica un DCF rispetto al suo EDS</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>Verifica un DCF rispetto al suo EDS</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>Non verificare un DCF rispetto al suo EDS</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>Confronto con l’EDS</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>EDS di origine</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>Questo DCF viene verificato rispetto a {0}</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>Non verificato rispetto all’EDS: la verifica è disattivata nelle opzioni</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>Non verificato rispetto a un EDS: LastEDS è vuoto, quindi questo DCF non ne indica nessuno</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>Non verificato rispetto all’EDS: {0} non è nella cartella di questo DCF</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>Non verificato rispetto all’EDS: il file scelto {0} non c’è più</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>Non verificato rispetto all’EDS: impossibile leggere {0}. Motivo: {1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>Studio cerca il file indicato da LastEDS nella cartella del DCF. Un file scelto qui vale finché non chiudi il DCF; nel DCF non viene scritto nulla.</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>Scegli l’EDS di riferimento…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>Usa di nuovo l’EDS di LastEDS</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} non è un file EDS. Scegli un file con estensione .eds.</value>
+  </data>
 </root>

@@ -31,16 +31,18 @@ The code is in `EdsDcfStudio.Core/Reports`: `ValidationReport` and `ReportFindin
 | file name, full path | The path is absent for a new document that has no file yet |
 | format | `EDS`, `DCF`, `XDD` or `XDC` |
 | device profile | The profile the file declares (`CiA 401`), whether EdsDcfNet has rules for it, and whether the profile check ran |
-| checks | `model validation` always; `text validation` for EDS and DCF; `device profile` and `reader diagnostics` when the options are on (EDS and DCF only) |
+| checks | `model validation` always; `text validation` for EDS and DCF; `device profile` and `reader diagnostics` when the options are on (EDS and DCF only); `EDS (device.eds)` when a DCF was checked against the EDS it is based on |
 | project configuration | The `edsdcf-check.json` that judged the file: its path, whether it was applied or found invalid (and why), whether it excludes the file, and the rules it changes for this file. Absent when none was found ([rule configuration](#project-configuration)) |
 | tool, version, time | `EdsDcf Studio`, the application's version, when the report was made |
 | findings | Severity, rule code (may be empty), message, location, line (may be absent), origin, rule title and reference |
 
 A finding's **location** is the object's address (`0x1018`, `0x1018:01`) when it belongs to an
 object, otherwise the path in the model or `[Section] key`. Its **origin** is `model` (the model
-validation), `text` (the base rules of the raw-text validator), `profile` (the `PRFnnn` rules) or
-`reader` (a diagnostic of the EdsDcfNet reader). Rule title and reference come from EdsDcfNet's
-rule catalogue and are absent for a code the catalogue does not know.
+validation), `text` (the base rules of the raw-text validator), `profile` (the `PRFnnn` rules),
+`reader` (a diagnostic of the EdsDcfNet reader) or `datasheet` (the check of a DCF against its EDS, the
+`REFnnn` rules of [ADR 0035](decisions/0035-dcf-checked-against-its-eds.md)). Rule title and reference
+come from EdsDcfNet's rule catalogue, for `REFnnn` from the application, and are absent for a code
+the catalogue does not know.
 
 ## JSON
 
@@ -55,7 +57,8 @@ not there.
   "generatedAt": "2026-12-21T09:30:15Z",
   "document": { "fileName": "node.dcf", "filePath": "/home/me/node.dcf", "format": "DCF" },
   "profile": { "declared": 401, "name": "CiA 401", "hasRules": true, "checked": true },
-  "checks": { "model": true, "text": true, "profile": true, "readerDiagnostics": false },
+  "checks": { "model": true, "text": true, "profile": true, "readerDiagnostics": false, "dataSheet": true },
+  "dataSheetPath": "/home/me/device.eds",
   "projectConfiguration": {
     "status": "applied",
     "path": "/home/me/edsdcf-check.json",
@@ -84,7 +87,8 @@ not there.
 | `profile.declared` | number or null | The lower 16 bits of the device type (object 1000h): `401` for CiA 401; null for none |
 | `profile.hasRules` | bool | EdsDcfNet has a rule set for the declared profile |
 | `profile.checked` | bool | The profile check ran and there were rules for the profile |
-| `checks.*` | bool | Which checks ran; `model` is always true |
+| `checks.*` | bool | Which checks ran; `model` is always true; `dataSheet`: a DCF was checked against its EDS |
+| `dataSheetPath` | string or null | The full path of that EDS; null when there was no such check |
 | `projectConfiguration.status` | `"none"`, `"applied"` or `"invalid"` | `none`: no configuration found (`path` and `error` are null); `invalid`: found but not usable, the file was checked without it |
 | `projectConfiguration.path` | string or null | The full path of the configuration file |
 | `projectConfiguration.error` | string or null | For `invalid`: the reason, in the library's or the system's English |
@@ -94,7 +98,7 @@ not there.
 | `findings[].code` | string or null | |
 | `findings[].location` | string | May be empty |
 | `findings[].line` | number or null | 1-based, in the file's text |
-| `findings[].origin` | `"model"`, `"text"`, `"profile"`, `"reader"` | |
+| `findings[].origin` | `"model"`, `"text"`, `"profile"`, `"reader"`, `"datasheet"` | |
 | `findings[].ruleTitle`, `specReference` | string or null | From the rule catalogue |
 
 Findings are ordered as in the problems panel: errors first, then by location.
@@ -115,10 +119,10 @@ reflection).
 | `results[].locations[0].physicalLocation.artifactLocation` | `uri` and `index` 0 (into `artifacts`) |
 | `…physicalLocation.region.startLine` | the line, when the finding has one; otherwise there is no `region` |
 | `…locations[0].logicalLocations[0].fullyQualifiedName` | the finding's location text (`0x1018:01`), when not empty |
-| `results[].properties.origin` | `model`, `text`, `profile` or `reader` |
+| `results[].properties.origin` | `model`, `text`, `profile`, `reader` or `datasheet` |
 | `artifacts[0].location.uri` | the same URI |
 | `invocations[0]` | `executionSuccessful: true` and `endTimeUtc` = the report's time |
-| `properties` of the run | `format`, when declared `deviceProfile`, and when a configuration was found `projectConfiguration`: `path`, `status` (`applied` or `invalid`), `error` (invalid only), `excludesFile`, and `ruleChanges` as an object of rule code to `none`, `error` or `warning` |
+| `properties` of the run | `format`, when declared `deviceProfile`, when a DCF was checked against its EDS `dataSheetPath`, and when a configuration was found `projectConfiguration`: `path`, `status` (`applied` or `invalid`), `error` (invalid only), `excludesFile`, and `ruleChanges` as an object of rule code to `none`, `error` or `warning` |
 
 **The URI.** A document with a file gets the file URI of its full path, escaped by .NET's `Uri`:
 `/home/me/Meine Geräte/node #1.dcf` becomes `file:///home/me/Meine%20Ger%C3%A4te/node%20%231.dcf`
@@ -224,7 +228,7 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
 | `folder.path` | string | The full path of the scanned folder |
 | `folder.complete` | bool | `false` when the scan was cancelled |
 | `folder.skippedFolders` | number | Subfolders that were not entered: links (never followed) and folders that may not be read |
-| `checks.*` | bool | What ran on EDS and DCF files; `profile` and `readerDiagnostics` follow the options of the run |
+| `checks.*` | bool | What ran on EDS and DCF files; `profile`, `readerDiagnostics` and `dataSheet` follow the options of the run |
 | `summary.*` | number | `files` = `filesWithErrors` + `filesWithWarningsOnly` + `cleanFiles` + `unreadableFiles` + `excludedFiles`; `errors` and `warnings` add up the findings of the files that were read |
 | `projectConfigurations[]` | `{ path, status, error, files }` | The configuration files that judged files of the scan, ordered by path; `status` is `"applied"` or `"invalid"`, `files` the number of files it covered |
 | `files[].path` | string | Relative to the folder, `/` separated, ordinal order |

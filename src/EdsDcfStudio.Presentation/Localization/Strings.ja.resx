@@ -1869,4 +1869,49 @@
   <data name="Splitter_Name" xml:space="preserve">
     <value>区切り線：左右の矢印キーで幅を変更</value>
   </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>DCF を元の EDS と照合する</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>DCF を元の EDS と照合する</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>DCF を元の EDS と照合しない</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>EDS との照合</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>元の EDS</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>この DCF は {0} と照合されます</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>EDS と照合されません。オプションで確認がオフになっています</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>EDS と照合されません。LastEDS が空のため、この DCF には EDS の指定がありません</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>EDS と照合されません。{0} がこの DCF のフォルダーにありません</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>EDS と照合されません。選択したファイル {0} が見つかりません</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>EDS と照合されません。{0} を読み込めません。理由: {1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>LastEDS に指定されたファイルを DCF のフォルダー内で探します。ここで選択したファイルは DCF を閉じるまで有効で、DCF には何も書き込まれません。</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>照合する EDS を選択…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>LastEDS の EDS に戻す</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} は EDS ファイルではありません。拡張子が .eds のファイルを選択してください。</value>
+  </data>
 </root>

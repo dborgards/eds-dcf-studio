@@ -1,0 +1,68 @@
+# ADR 0035 — A DCF is checked against the EDS it is based on
+
+| | |
+| --- | --- |
+| Status | Accepted |
+| Date | 2026-12-24 |
+| Quality goals | Q2 Correctness, Q1 Usability |
+| See also | [ADR 0010](0010-shared-validation-path-and-folder-summary.md), [ADR 0014](0014-plain-language-rule-texts.md), [ADR 0023](0023-comparison-by-meaning.md) |
+
+## Context
+
+A DCF carries a copy of what its EDS says about the objects. The validation judged a configured value
+by the limits in that copy. When the EDS has moved on, or a tool dropped the limits, the DCF is valid
+by itself and still wrong for the device. The comparison view shows the differences, but only to
+somebody who suspects them, and it does not say which of them matter.
+
+## Decision
+
+1. **The check is part of the validation.** `DocumentChecker` runs it, so the tab, the folder run and
+   the reports say the same. Its findings are ordinary findings with an origin of their own,
+   `DataSheet`.
+2. **The EDS is the file `LastEDS` names, in the folder of the DCF.** Only the file name counts, in any
+   case; a path in `LastEDS` is not followed, because opening a file from somewhere else must not make
+   the application reach for a place its author chose (a network share, for instance). An EDS that lies elsewhere is
+   chosen by the user. The choice belongs to the tab and is not written into the DCF.
+3. **What was not checked is said.** A chip in the problems panel names the EDS, or is muted and gives
+   the reason: not named, not found, switched off. A missing EDS is no finding: it is no fault of the DCF.
+4. **Only contradictions are findings.** An object that is on one side only, another type, access,
+   PDO mapping, default value or limit, a configured value outside the limits of the EDS, another identity,
+   a bit rate the EDS does not list. What the DCF leaves out of an object is none; names and
+   descriptions are for the comparison view. Objects are compared by `ObjectComparison`, so spelling
+   does not count, and neither does a default evaluated for the node. A value outside the limits of the DCF
+   itself is `VAL004` already and is not reported twice.
+5. **Another device ends the check.** When vendor or product number differ, that is the only finding.
+6. **The rules are the studio's own, `REF001` to `REF009`.** The library's validators see one file.
+   They have plain texts in all languages like the library's rules, and a test fails should the
+   library start to use the prefix.
+
+| Code | Finding | Severity |
+| --- | --- | --- |
+| `REF001` | object or sub-object is not in the EDS | error |
+| `REF002` | objects or sub-objects of the EDS are missing | warning |
+| `REF003` | `ObjectType` or `DataType` differs | error |
+| `REF004` | `AccessType` or `PDOMapping` differs | warning |
+| `REF005` | `DefaultValue`, `LowLimit` or `HighLimit` differs | warning |
+| `REF006` | `ParameterValue` is outside the limits of the EDS | error |
+| `REF007` | vendor or product number differs | error |
+| `REF008` | revision number differs | warning |
+| `REF009` | `Baudrate` is not among the rates of the EDS | error |
+
+## Alternatives considered
+
+| Option | Why not |
+| --- | --- |
+| Search parent folders, or all open documents, for the EDS | Two files of the same name are likely there; checking against the wrong one is worse than saying that none was found. |
+| Report every difference of the comparison | A renamed parameter would stand beside a wrong data type. |
+| Put the rules into EdsDcfNet | Its validators take one file. Worth raising there when `edsdcf-check` is to do the same in CI. |
+
+## Consequences
+
+- `edsdcf-check.json` cannot change these rules: the library refuses a configuration that names a
+  rule it does not know. The check can be switched off as a whole, in the validation options.
+- `edsdcf-check` does not report these findings.
+- The EDS is read again when the file changed, at the next validation. Unsaved changes of an EDS that is
+  open in another tab do not count.
+- With an EDS that describes modules (`[SupportedModules]`), objects it lacks are not reported, since a
+  module may bring them; the same goes for A000h to AFFFh with dynamic channels.
+- An XDC is not checked: it names no file it was made from.

@@ -68,7 +68,7 @@ public sealed class ValidationOptionsTests
         raised.Should().Be(1);
         harness.Store.Current.CheckDeviceProfile.Should().BeFalse();
         harness.Store.Current.ShowReaderDiagnostics.Should().BeTrue();
-        settings.ValidationOptions.Should().Be(new SourceValidationOptions(false, true));
+        settings.ValidationOptions.Should().Be(new SourceValidationOptions(false, true, true));
 
         settings.ShowReaderDiagnostics = false;
 
@@ -124,7 +124,7 @@ public sealed class ValidationOptionsTests
         var harness = new Harness(stored: new AppSettings { ShowReaderDiagnostics = false });
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-node.dcf"));
 
-        harness.Document.ValidationOptions.Should().Be(new SourceValidationOptions(true, false));
+        harness.Document.ValidationOptions.Should().Be(new SourceValidationOptions(true, false, true));
         harness.Document.ValidationSettings.Should().BeSameAs(harness.Settings);
     }
 

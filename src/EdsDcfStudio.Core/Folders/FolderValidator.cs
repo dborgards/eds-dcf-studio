@@ -12,6 +12,9 @@ namespace EdsDcfStudio.Core.Folders;
 /// <param name="rulesLoader">Finds and reads the project configurations (<c>edsdcf-check.json</c>); <see langword="null"/> means EdsDcfNet's own lookup.</param>
 public sealed class FolderValidator(IDeviceDocumentService documents, IProjectRulesLoader? rulesLoader = null)
 {
+    // The nodes of one device often lie side by side: their EDS is read once.
+    private readonly DataSheetResolver _dataSheets = new();
+
     /// <summary>
     /// Finds the device descriptions in <paramref name="folderPath"/> and its subfolders: files
     /// with the extension <c>.eds</c>, <c>.dcf</c>, <c>.xdd</c> or <c>.xdc</c>, in any case, in
@@ -120,7 +123,7 @@ public sealed class FolderValidator(IDeviceDocumentService documents, IProjectRu
         try
         {
             DeviceDocument document = await documents.OpenAsync(file.FullPath, cancellationToken).ConfigureAwait(false);
-            return FolderFileResult.Read(file, format, DocumentChecker.CreateReport(document, documents, options, toolVersion, generatedAt, projectRules));
+            return FolderFileResult.Read(file, format, DocumentChecker.CreateReport(document, documents, options, toolVersion, generatedAt, projectRules, _dataSheets));
         }
         catch (DeviceDocumentException ex)
         {

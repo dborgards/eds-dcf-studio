@@ -97,7 +97,9 @@ public sealed class DocumentAnalysis
 /// <param name="Findings">Model and text findings as one list, in display order.</param>
 /// <param name="Rules">The project configuration this check was made with, or that was found and could not be used.</param>
 /// <param name="Options">The options the text was validated with, including the project configuration; hand them to anything that validates the same text again.</param>
-public sealed record DocumentCheck(DocumentAnalysis Analysis, IReadOnlyList<DocumentFinding> Findings, ProjectRules Rules, SourceValidationOptions Options)
+/// <param name="DataSheet">The EDS a DCF was checked against, or why it was not.</param>
+public sealed record DocumentCheck(
+    DocumentAnalysis Analysis, IReadOnlyList<DocumentFinding> Findings, ProjectRules Rules, SourceValidationOptions Options, DataSheetReference DataSheet)
 {
     /// <summary>The findings as report entries.</summary>
     public IReadOnlyList<ReportFinding> ToReportFindings() => [.. Findings.Select(f => f.ToReportFinding())];
@@ -142,12 +144,15 @@ public static class DocumentChecker
     /// <param name="documents">The service that validates.</param>
     /// <param name="options">What the validation reports beyond the base rules; <see langword="null"/> means the base rules only.</param>
     /// <param name="rules">The project configuration for the document's file.</param>
-    public static DocumentCheck Check(DeviceDocument document, IDeviceDocumentService documents, SourceValidationOptions? options, ProjectRules rules)
+    /// <param name="dataSheets">Finds the EDS a DCF is based on; <see langword="null"/> looks it up and reads it anew.</param>
+    public static DocumentCheck Check(
+        DeviceDocument document, IDeviceDocumentService documents, SourceValidationOptions? options, ProjectRules rules, DataSheetResolver? dataSheets = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
 
-        return CheckText(document, documents, documents.GetSourceText(document), options, rules);
+        DataSheetReference dataSheet = (dataSheets ?? new DataSheetResolver()).Resolve(document, options is { CheckDataSheet: true });
+        return CheckText(document, documents, documents.GetSourceText(document), options, rules, dataSheet: dataSheet);
     }
 
     /// <summary>
@@ -164,8 +169,13 @@ public static class DocumentChecker
     /// <see langword="false"/> when <paramref name="text"/> is older than the model, because the
     /// text of the model as it is cannot be produced: every finding of the model is kept then.
     /// </param>
+    /// <param name="dataSheet">
+    /// The EDS a DCF is based on, from <see cref="DataSheetResolver"/>; the document is checked against
+    /// it when it was found. <see langword="null"/> for none.
+    /// </param>
     public static DocumentCheck CheckText(
-        DeviceDocument document, IDeviceDocumentService documents, string? text, SourceValidationOptions? options, ProjectRules rules, bool textIsCurrent = true)
+        DeviceDocument document, IDeviceDocumentService documents, string? text, SourceValidationOptions? options, ProjectRules rules, bool textIsCurrent = true,
+        DataSheetReference? dataSheet = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(documents);
@@ -174,7 +184,13 @@ public static class DocumentChecker
         SourceValidationOptions effective = (options ?? SourceValidationOptions.BaseRules) with { Rules = rules };
         IReadOnlyList<ValidationIssue> issues = documents.Validate(document);
         DocumentAnalysis analysis = DocumentAnalysis.OfText(document, documents, text, effective);
-        return new DocumentCheck(analysis, DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null, textIsCurrent), rules, effective);
+        IReadOnlyList<DocumentFinding> against = dataSheet?.DataSheet is { } eds ? DataSheetCheck.Find(document, eds, analysis) : [];
+        return new DocumentCheck(
+            analysis,
+            DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null, textIsCurrent, against),
+            rules,
+            effective,
+            dataSheet ?? DataSheetReference.NotApplicable);
     }
 
     /// <summary>Checks <paramref name="document"/> and describes the result as a report.</summary>
@@ -184,15 +200,17 @@ public static class DocumentChecker
     /// <param name="toolVersion">The version of the application, for the report's tool entry.</param>
     /// <param name="generatedAt">The time to stamp the report with.</param>
     /// <param name="rules">The project configuration for the document's file; <see langword="null"/> means none.</param>
+    /// <param name="dataSheets">Finds the EDS a DCF is based on; <see langword="null"/> looks it up and reads it anew.</param>
     public static ValidationReport CreateReport(
         DeviceDocument document,
         IDeviceDocumentService documents,
         SourceValidationOptions? options,
         string toolVersion,
         DateTimeOffset generatedAt,
-        ProjectRules? rules = null)
+        ProjectRules? rules = null,
+        DataSheetResolver? dataSheets = null)
     {
-        DocumentCheck check = Check(document, documents, options, rules ?? ProjectRules.None);
-        return ValidationReport.Create(document, options, check.ToReportFindings(), toolVersion, generatedAt, check.Rules);
+        DocumentCheck check = Check(document, documents, options, rules ?? ProjectRules.None, dataSheets);
+        return ValidationReport.Create(document, options, check.ToReportFindings(), toolVersion, generatedAt, check.Rules, check.DataSheet);
     }
 }

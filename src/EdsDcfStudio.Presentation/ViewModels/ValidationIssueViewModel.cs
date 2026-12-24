@@ -315,6 +315,7 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
             FindingOrigin.Profile when _profile is { } profile => localizer.Format("Finding_Origin_Profile", profile),
             FindingOrigin.Profile => localizer["Finding_Origin_ProfileUnknown"],
             FindingOrigin.Reader => localizer["Finding_Origin_Reader"],
+            FindingOrigin.DataSheet => localizer["Finding_Origin_DataSheet"],
             FindingOrigin.Text => localizer["Finding_Origin_Text"],
             _ => localizer["Finding_Origin_Model"],
         };

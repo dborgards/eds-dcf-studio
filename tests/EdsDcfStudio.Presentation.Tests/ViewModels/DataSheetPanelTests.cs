@@ -1,0 +1,117 @@
+using EdsDcfStudio.Core.Validation;
+using EdsDcfStudio.Presentation.ViewModels;
+
+namespace EdsDcfStudio.Presentation.Tests.ViewModels;
+
+public sealed class DataSheetPanelTests : IDisposable
+{
+    private readonly TempFiles _files = new();
+
+    public void Dispose() => _files.Dispose();
+
+    private async Task<Harness> OpenAsync(string testFile, string? pickedFile = null)
+    {
+        var harness = new Harness(pickedFile: pickedFile);
+        await harness.Main.OpenFileAsync(_files.Copy(testFile));
+        return harness;
+    }
+
+    // The EDS allows a heartbeat time of 100 ms at most; the DCF configures 500.
+    private string StricterDataSheet(string name = "sample-device.eds")
+    {
+        string path = Path.Join(_files.Directory, name);
+        File.WriteAllText(
+            path,
+            File.ReadAllText(Harness.TestFile("sample-device.eds")).ReplaceLineEndings("\n")
+                .Replace("AccessType=rw\nDefaultValue=0\n", "AccessType=rw\nDefaultValue=0\nLowLimit=0\nHighLimit=100\n", StringComparison.Ordinal));
+        return path;
+    }
+
+    [Fact]
+    public async Task The_chip_names_the_data_sheet_and_the_finding_has_plain_words()
+    {
+        string eds = StricterDataSheet();
+
+        Harness harness = await OpenAsync("sample-node.dcf");
+
+        DataSheetViewModel state = harness.Document.DataSheetState;
+        (state.IsVisible, state.IsChecked, state.IsMuted, state.IsWarning).Should().Be((true, true, false, false));
+        (state.ChipText, state.Path, state.Summary).Should().Be(("sample-device.eds", eds, "This DCF is checked against sample-device.eds"));
+        ValidationIssueViewModel issue = harness.Document.Issues.Single(i => i.Origin == FindingOrigin.DataSheet);
+        (issue.Code, issue.Address, issue.OriginText, issue.PlainTitle).Should().Be(
+            (DataSheetCheck.OutsideLimits, "0x1017", "Comparison with the EDS", "Configured value outside the limits of the EDS"));
+
+        harness.Localizer.SetLanguage("de");
+        state.Summary.Should().Be("Diese DCF wird gegen sample-device.eds geprüft");
+    }
+
+    [Fact]
+    public async Task Only_a_configuration_shows_the_chip()
+        => (await OpenAsync("sample-device.eds")).Document.DataSheetState.IsVisible.Should().BeFalse();
+
+    [Fact]
+    public async Task A_data_sheet_that_lies_elsewhere_can_be_chosen_and_given_up_again()
+    {
+        string elsewhere = StricterDataSheet("firmware-2.eds");
+        Harness harness = await OpenAsync("sample-node.dcf", elsewhere);
+        DataSheetViewModel state = harness.Document.DataSheetState;
+        (state.IsMuted, state.Summary).Should().Be((true, "Not checked against the EDS: sample-device.eds is not in the folder of this DCF"));
+
+        await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
+
+        (state.IsChecked, state.IsChosen, state.ChipText).Should().Be((true, true, "firmware-2.eds"));
+        harness.Document.Issues.Should().Contain(i => i.Code == DataSheetCheck.OutsideLimits);
+        harness.Document.IsModified.Should().BeFalse("the choice is not written into the DCF");
+        harness.Document.CreateReport("1.0", DateTimeOffset.UnixEpoch).DataSheetPath.Should().Be(elsewhere);
+
+        harness.Main.UseNamedDataSheetCommand.Execute(null);
+
+        (state.IsMuted, state.IsChosen).Should().Be((true, false));
+        harness.Document.Issues.Should().NotContain(i => i.Origin == FindingOrigin.DataSheet);
+    }
+
+    [Fact]
+    public async Task A_file_of_another_format_is_refused()
+    {
+        Harness harness = await OpenAsync("sample-node.dcf", Harness.TestFile("convert-device.xdd"));
+
+        await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
+
+        harness.Document.DataSheetState.IsChosen.Should().BeFalse();
+        harness.Main.StatusText.Should().StartWith("convert-device.xdd is not an EDS file");
+    }
+
+    [Fact]
+    public async Task The_setting_switches_the_check_off_and_choosing_a_file_on_again()
+    {
+        string eds = StricterDataSheet();
+        Harness harness = await OpenAsync("sample-node.dcf", eds);
+
+        harness.Settings.CheckDataSheet = false;
+
+        harness.Store.Current.CheckDataSheet.Should().BeFalse();
+        harness.Document.DataSheetState.IsMuted.Should().BeTrue();
+        harness.Document.Issues.Should().NotContain(i => i.Origin == FindingOrigin.DataSheet);
+
+        await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
+
+        harness.Settings.CheckDataSheet.Should().BeTrue();
+        harness.Document.DataSheetState.IsChecked.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task An_edit_is_checked_against_the_data_sheet_and_marked_as_new()
+    {
+        _files.Copy("sample-device.eds");
+        Harness harness = await OpenAsync("sample-node.dcf");
+        harness.Document.Issues.Should().NotContain(i => i.Origin == FindingOrigin.DataSheet);
+        harness.Document.GoTo(0x2000, null);
+
+        harness.Document.SelectedEntry!.HighLimitField.BeginEditCommand.Execute(null);
+        harness.Document.SelectedEntry.HighLimitField.EditText = "2000";
+        harness.Document.SelectedEntry.HighLimitField.Commit();
+
+        ValidationIssueViewModel issue = harness.Document.Issues.Single(i => i.Origin == FindingOrigin.DataSheet);
+        (issue.Code, issue.IsNewSinceSave).Should().Be((DataSheetCheck.OtherValues, true));
+    }
+}

@@ -1869,4 +1869,49 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Splitter_Name" xml:space="preserve">
     <value>Separador: las flechas izquierda y derecha cambian el ancho</value>
   </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>Comprobar un DCF con su EDS</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>Comprobar un DCF con su EDS</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>No comprobar un DCF con su EDS</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>Comparación con el EDS</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>EDS de origen</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>Este DCF se comprueba con {0}</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>No se comprueba con el EDS: la comprobación está desactivada en las opciones</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>No se comprueba con un EDS: LastEDS está vacío, así que este DCF no indica ninguno</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>No se comprueba con el EDS: {0} no está en la carpeta de este DCF</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>No se comprueba con el EDS: el archivo elegido {0} ya no está</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>No se comprueba con el EDS: {0} no se puede leer. Motivo: {1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>Studio busca el archivo que indica LastEDS en la carpeta del DCF. Un archivo elegido aquí vale hasta que cierre el DCF; no se escribe nada en el DCF.</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>Elegir el EDS de referencia…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>Volver a usar el EDS de LastEDS</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} no es un archivo EDS. Elija un archivo con la extensión .eds.</value>
+  </data>
 </root>
