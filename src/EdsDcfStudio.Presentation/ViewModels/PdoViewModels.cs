@@ -36,6 +36,41 @@ public sealed partial class PdoMapViewModel : ObservableObject
     /// <summary>Whether objects can be mapped here at all: there is a PDO, and the document can be edited.</summary>
     public bool CanMap => !IsEmpty && _host.CanEdit;
 
+    /// <summary>The simulator, which takes the place of the PDOs while it is open; <see langword="null"/> while it is not.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSimulating))]
+    public partial PdoSimulatorViewModel? Simulator { get; private set; }
+
+    /// <summary><see langword="true"/> while the simulator is shown instead of the PDOs.</summary>
+    public bool IsSimulating => Simulator is not null;
+
+    /// <summary>Opens the simulator.</summary>
+    /// <param name="index">The communication or mapping parameter of the PDO to start with; for any other object it is the first PDO with a frame.</param>
+    internal void Simulate(ushort? index)
+    {
+        IReadOnlyList<PdoLayout> layouts = PdoLayout.ReadAll(_host.Document);
+        if ((layouts.FirstOrDefault(l => index == l.Pdo.MappingIndex || index == l.Pdo.CommunicationIndex) ?? layouts.FirstOrDefault()) is not { } layout)
+        {
+            return;
+        }
+
+        if (Simulator is null)
+        {
+            Simulator = new PdoSimulatorViewModel(_host, _localizer, layout, CloseSimulator);
+        }
+        else if (index is not null)
+        {
+            Simulator.Choose(layout.Pdo);
+        }
+    }
+
+    /// <summary>Goes back to the PDOs.</summary>
+    internal void CloseSimulator()
+    {
+        Simulator?.Detach();
+        Simulator = null;
+    }
+
     /// <summary>Reads the document again: it was changed or saved, or the language is another.</summary>
     internal void Reload()
     {
@@ -47,10 +82,11 @@ public sealed partial class PdoMapViewModel : ObservableObject
                 .GroupBy(p => p.Direction)
                 .Select(g => new PdoGroupViewModel(
                     _localizer[g.Key == PdoDirection.Receive ? "Pdo_Receive" : "Pdo_Transmit"],
-                    [.. g.Select(p => new PdoViewModel(p, repeats, _host, _localizer))])),
+                    [.. g.Select(p => new PdoViewModel(p, repeats, _host, _localizer, Simulate))])),
         ];
         LinkObjects();
         MarkSelected();
+        Simulator?.Reload();
     }
 
     /// <summary>Finds the objects of the tree again, whose findings the view shows: they may be others now.</summary>
@@ -146,12 +182,14 @@ public sealed partial class PdoViewModel : ObservableObject
     private readonly Pdo _pdo;
     private readonly IPdoHost _host;
     private readonly ILocalizer _localizer;
+    private readonly Action<ushort?> _simulate;
     private (ushort Index, byte SubIndex)? _offered;
 
     internal PdoViewModel(
-        Pdo pdo, IReadOnlyDictionary<(ushort MappingIndex, byte SubIndex), PdoRepeat> repeats, IPdoHost host, ILocalizer localizer)
+        Pdo pdo, IReadOnlyDictionary<(ushort MappingIndex, byte SubIndex), PdoRepeat> repeats, IPdoHost host, ILocalizer localizer, Action<ushort?> simulate)
     {
-        (_pdo, _host, _localizer) = (pdo, host, localizer);
+        (_pdo, _host, _localizer, _simulate) = (pdo, host, localizer, simulate);
+        CanSimulate = PdoLayout.Of(host.Document, pdo) is not null;
         CanChange = host.CanEdit && PdoMapping.WhyFixed(host.Document, pdo) == PdoMappingRefusal.None;
         int active = pdo.Entries.Count(e => e.IsActive);
         Entries = [.. pdo.Entries.Where(e => e.IsActive || e.Target is not null).Select(e => new PdoEntryViewModel(this, e, repeats.GetValueOrDefault((pdo.MappingIndex, e.SubIndex)), CanChange ? active : 0, host, localizer))];
@@ -163,8 +201,10 @@ public sealed partial class PdoViewModel : ObservableObject
     /// <summary><c>RPDO 1</c>, <c>TPDO 3</c>; a protocol term, never translated.</summary>
     public string Title => TitleOf(_pdo);
 
-    internal static string TitleOf(Pdo pdo)
-        => string.Create(CultureInfo.InvariantCulture, $"{(pdo.Direction == PdoDirection.Receive ? "RPDO" : "TPDO")} {pdo.Number}");
+    internal static string TitleOf(Pdo pdo) => TitleOf(pdo.Direction, pdo.Number);
+
+    internal static string TitleOf(PdoDirection direction, int number)
+        => string.Create(CultureInfo.InvariantCulture, $"{(direction == PdoDirection.Receive ? "RPDO" : "TPDO")} {number}");
 
     /// <summary>The index of the communication parameter, <c>0x1800</c>.</summary>
     public string CommunicationAddress => ObjectDescriptions.Index(_pdo.CommunicationIndex);
@@ -235,6 +275,13 @@ public sealed partial class PdoViewModel : ObservableObject
     /// <summary>Selects the mapping parameter in the document.</summary>
     [RelayCommand]
     private void GoToMapping() => _host.GoTo(_pdo.MappingIndex, null);
+
+    /// <summary>Whether a frame of the PDO can be read and written: its mapping is complete and fits.</summary>
+    public bool CanSimulate { get; }
+
+    /// <summary>Opens the simulator with this PDO.</summary>
+    [RelayCommand(CanExecute = nameof(CanSimulate))]
+    private void Simulate() => _simulate(_pdo.MappingIndex);
 
     /// <summary>Whether the mapping can be changed here.</summary>
     public bool CanChange { get; }

@@ -1746,6 +1746,147 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>Il subindice 0 del parametro di mappatura ha un valore che CiA 301 non definisce.</value>
   </data>
+  <data name="Palette_SimulatePdo" xml:space="preserve">
+    <value>Simula PDO</value>
+  </data>
+  <data name="Sim_Open" xml:space="preserve">
+    <value>Simula</value>
+  </data>
+  <data name="Sim_OpenHint" xml:space="preserve">
+    <value>Decodifica e codifica un frame CAN di questo PDO</value>
+  </data>
+  <data name="Sim_Title" xml:space="preserve">
+    <value>Simulatore di PDO</value>
+  </data>
+  <data name="Sim_Back" xml:space="preserve">
+    <value>Tutti i PDO</value>
+  </data>
+  <data name="Sim_Frame" xml:space="preserve">
+    <value>Frame CAN</value>
+  </data>
+  <data name="Sim_FrameHint" xml:space="preserve">
+    <value>Byte in esadecimale o una riga di una traccia: candump, PCAN (.trc) o Vector (.asc).</value>
+  </data>
+  <data name="Sim_FrameEmpty" xml:space="preserve">
+    <value>Inserisci un frame, ad esempio 01 02 0A.</value>
+  </data>
+  <data name="Sim_FrameUnreadable" xml:space="preserve">
+    <value>Non sono byte in esadecimale né una riga di un formato di traccia noto.</value>
+  </data>
+  <data name="Sim_FrameTooLong" xml:space="preserve">
+    <value>Un frame CAN ha al massimo 8 byte.</value>
+  </data>
+  <data name="Sim_FrameIncomplete" xml:space="preserve">
+    <value>Il frame è incompleto: mezzo byte o meno byte di quanti ne indica la lunghezza.</value>
+  </data>
+  <data name="Sim_FrameRemote" xml:space="preserve">
+    <value>Un frame remoto (RTR) non trasporta dati.</value>
+  </data>
+  <data name="Sim_IdFound" xml:space="preserve">
+    <value>Il CAN-ID {0} appartiene a {1}.</value>
+  </data>
+  <data name="Sim_IdFoundNode" xml:space="preserve">
+    <value>Il CAN-ID {0} appartiene a {1} del nodo {2}.</value>
+  </data>
+  <data name="Sim_IdUnknown" xml:space="preserve">
+    <value>Nessun PDO di questo file ha il CAN-ID {0}. Il frame è letto come {1}.</value>
+  </data>
+  <data name="Sim_Length" xml:space="preserve">
+    <value>Il PDO ha {0} byte, il frame {1}.</value>
+  </data>
+  <data name="Sim_ValueOf" xml:space="preserve">
+    <value>Valore di {0}</value>
+  </data>
+  <data name="Sim_NotInFrame" xml:space="preserve">
+    <value>non presente nel frame</value>
+  </data>
+  <data name="Sim_NotMapped" xml:space="preserve">
+    <value>non mappato</value>
+  </data>
+  <data name="Sim_NotANumber" xml:space="preserve">
+    <value>Non è un numero.</value>
+  </data>
+  <data name="Sim_OutOfRange" xml:space="preserve">
+    <value>Il numero non sta in {0} bit di tipo {1}.</value>
+  </data>
+  <data name="Sim_Compare" xml:space="preserve">
+    <value>Confronta con un’altra versione</value>
+  </data>
+  <data name="Sim_CompareHint" xml:space="preserve">
+    <value>Scegli un file aperto o dal disco per vedere dove i due leggono lo stesso frame in modo diverso.</value>
+  </data>
+  <data name="Sim_StopCompare" xml:space="preserve">
+    <value>Termina il confronto</value>
+  </data>
+  <data name="Sim_PdoMissing" xml:space="preserve">
+    <value>{0} non ha un {1} con una mappatura leggibile.</value>
+  </data>
+  <data name="Sim_AllAlike" xml:space="preserve">
+    <value>{0} legge ogni frame di questo PDO allo stesso modo.</value>
+  </data>
+  <data name="Sim_FrameAlike" xml:space="preserve">
+    <value>{0} legge questo frame allo stesso modo, ma non tutti.</value>
+  </data>
+  <data name="Sim_FrameDiffers" xml:space="preserve">
+    <value>{0} legge questo frame in modo diverso. Valori diversi: {1}.</value>
+  </data>
+  <data name="Sim_FindCounterexample" xml:space="preserve">
+    <value>Trova controesempio</value>
+  </data>
+  <data name="Sim_CobIdDiffers" xml:space="preserve">
+    <value>Il COB-ID non è lo stesso: {0} qui, {1} là.</value>
+  </data>
+  <data name="Sim_LengthDiffers" xml:space="preserve">
+    <value>Il PDO non ha la stessa lunghezza: {0} byte qui, {1} là.</value>
+  </data>
+  <data name="Sim_Tests" xml:space="preserve">
+    <value>Casi di test</value>
+  </data>
+  <data name="Sim_TestsHint" xml:space="preserve">
+    <value>Un caso di test conserva un frame e i valori letti ora. Tutti vengono rieseguiti dopo ogni modifica e si possono aprire con la versione successiva del file.</value>
+  </data>
+  <data name="Sim_TestName" xml:space="preserve">
+    <value>Nome del caso di test</value>
+  </data>
+  <data name="Sim_AddTest" xml:space="preserve">
+    <value>Aggiungi come caso di test</value>
+  </data>
+  <data name="Sim_OpenTests" xml:space="preserve">
+    <value>Apri casi di test…</value>
+  </data>
+  <data name="Sim_TestsPassed" xml:space="preserve">
+    <value>{0} di {1} superati · {2}</value>
+  </data>
+  <data name="Sim_TestPassed" xml:space="preserve">
+    <value>Superato</value>
+  </data>
+  <data name="Sim_TestFailed" xml:space="preserve">
+    <value>Fallito</value>
+  </data>
+  <data name="Sim_Deviation" xml:space="preserve">
+    <value>{0}: atteso {1}, letto {2}</value>
+  </data>
+  <data name="Sim_DeviationMissing" xml:space="preserve">
+    <value>{0}: atteso {1}, ma l’oggetto non è nel frame</value>
+  </data>
+  <data name="Sim_ShowTest" xml:space="preserve">
+    <value>Mostra nel simulatore</value>
+  </data>
+  <data name="Sim_RemoveTest" xml:space="preserve">
+    <value>Rimuovi il caso di test dal file</value>
+  </data>
+  <data name="Sim_TestsUnreadable" xml:space="preserve">
+    <value>{0} non è utilizzabile per i casi di test: {1}</value>
+  </data>
+  <data name="Sim_TestsFileType" xml:space="preserve">
+    <value>Casi di test PDO</value>
+  </data>
+  <data name="Sim_TestsOpenTitle" xml:space="preserve">
+    <value>Apri casi di test PDO</value>
+  </data>
+  <data name="Sim_TestsSaveTitle" xml:space="preserve">
+    <value>Dove conservare i casi di test PDO</value>
+  </data>
   <data name="Action_InsertObjects" xml:space="preserve">
     <value>Inserisci oggetti…</value>
   </data>

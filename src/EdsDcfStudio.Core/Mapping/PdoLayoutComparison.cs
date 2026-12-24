@@ -1,0 +1,110 @@
+using System.Numerics;
+
+namespace EdsDcfStudio.Core.Mapping;
+
+/// <summary>One object that two versions of a PDO carry, or only one of them.</summary>
+/// <param name="Left">Its place in the first version; <see langword="null"/> when that does not carry it.</param>
+/// <param name="Right">Its place in the second version; <see langword="null"/> when that does not carry it.</param>
+public sealed record PdoSignalPair(PdoSignal? Left, PdoSignal? Right)
+{
+    /// <summary>
+    /// Whether the two versions read something else out of <paramref name="data"/>. An object only one
+    /// of them knows is always something else.
+    /// </summary>
+    /// <param name="data">The bytes of a frame.</param>
+    public bool Differs(IReadOnlyList<byte> data)
+        => Left is null || Right is null || (Left.Read(data), Right.Read(data)) switch
+        {
+            (null, null) => false,
+            ({ } left, { } right) => !left.MeansTheSameAs(right),
+            _ => true,
+        };
+
+    // Zeros in an object that only one version knows show nobody that it is there.
+    internal bool ShowsDifference(IReadOnlyList<byte> data)
+        => Differs(data) && (Left is null || Right is null ? (Left ?? Right)!.Read(data) is { Pattern: not 0 } : true);
+}
+
+/// <summary>
+/// Sets two versions of a PDO side by side, by the objects they carry, and looks for a frame they
+/// read differently.
+/// </summary>
+/// <param name="Left">The first version.</param>
+/// <param name="Right">The second version.</param>
+public sealed record PdoLayoutComparison(PdoLayout Left, PdoLayout Right)
+{
+    /// <summary>The objects of the first version in their order, then those only the second one has. Gaps are left out.</summary>
+    public IReadOnlyList<PdoSignalPair> Pairs { get; } = Pair(Left, Right);
+
+    /// <summary>
+    /// Whether the two are sent with different CAN identifiers. A formula counts as the same as a
+    /// number that a node-ID gives for it; the flags of the COB-ID do not count.
+    /// </summary>
+    public bool HasOtherIdentifier => (Left.Pdo.CobId, Right.Pdo.CobId) switch
+    {
+        ({ } left, { } right) when left.IsExtended != right.IsExtended => true,
+        ({ Identifier: { } left }, { Identifier: { } right }) => left != right,
+        ({ Identifier: { } left }, { } right) => PdoReader.NodeIdFor(right, left) is null,
+        ({ } left, { Identifier: { } right }) => PdoReader.NodeIdFor(left, right) is null,
+        ({ } left, { } right) => PdoReader.IdentifierFor(left, 1) != PdoReader.IdentifierFor(right, 1),
+        var (left, right) => (left is null) != (right is null),
+    };
+
+    /// <summary>
+    /// A frame that the two versions read differently, or <see langword="null"/> when they read every
+    /// frame alike. Taken is one that shows as many differences as possible, with as few bits set as
+    /// possible.
+    /// </summary>
+    /// <remarks>
+    /// It misses none. A whole number is a sum of its bits, each with a weight of its own, so two ways
+    /// to read one that differ at all differ for a frame with a single bit set. A REAL with a single
+    /// bit set is no whole number of the same bits either. Every such frame is tried.
+    /// </remarks>
+    public IReadOnlyList<byte>? FindCounterexample()
+    {
+        int length = Math.Max(Left.Length, Right.Length);
+        return Candidates(length)
+            .Select(frame => (Frame: frame, Shown: Pairs.Count(p => p.ShowsDifference(frame))))
+            .Where(c => c.Shown > 0)
+            .OrderByDescending(c => c.Shown)
+            .ThenBy(c => c.Frame.Sum(b => BitOperations.PopCount(b)))
+            .Select(c => c.Frame)
+            .FirstOrDefault();
+    }
+
+    private static IEnumerable<byte[]> Candidates(int length)
+    {
+        for (int bit = 0; bit < length * 8; bit++)
+        {
+            var frame = new byte[length];
+            frame[bit / 8] = (byte)(1 << (bit % 8));
+            yield return frame;
+        }
+
+        // Every object other than zero, its sign set or not, no two bytes alike.
+        yield return Fill(i => i + 1);
+        yield return Fill(i => 0x80 + i);
+        yield return Fill(_ => 0x80);
+        yield return Fill(_ => 0xFF);
+
+        byte[] Fill(Func<int, int> value) => [.. Enumerable.Range(0, length).Select(i => (byte)value(i))];
+    }
+
+    private static List<PdoSignalPair> Pair(PdoLayout left, PdoLayout right)
+    {
+        List<PdoSignal> rest = [.. right.Signals.Where(s => !s.IsGap)];
+        List<PdoSignalPair> pairs = [];
+        foreach (PdoSignal signal in left.Signals.Where(s => !s.IsGap))
+        {
+            PdoSignal? same = rest.Find(s => (s.Index, s.SubIndex, s.Occurrence) == (signal.Index, signal.SubIndex, signal.Occurrence));
+            pairs.Add(new PdoSignalPair(signal, same));
+            if (same is not null)
+            {
+                rest.Remove(same);
+            }
+        }
+
+        pairs.AddRange(rest.Select(s => new PdoSignalPair(null, s)));
+        return pairs;
+    }
+}

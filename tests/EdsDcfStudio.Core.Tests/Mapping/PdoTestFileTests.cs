@@ -1,0 +1,141 @@
+using EdsDcfNet;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
+
+namespace EdsDcfStudio.Core.Tests.Mapping;
+
+/// <summary>Test cases of PDOs: running them, and the file they are kept in.</summary>
+public sealed class PdoTestFileTests : IDisposable
+{
+    private readonly string _folder = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests").FullName;
+
+    public void Dispose() => Directory.Delete(_folder, recursive: true);
+
+    private static readonly DeviceDocument First = PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned16, 16), (0x2001, CanOpenDataType.Integer8, 8));
+
+    private static PdoTestCase Case(string name = "Größe \"1\"")
+        => PdoTestCase.Record(name, PdoLayout.ReadAll(First)[0], [0x00, 0x80, 0xFF]);
+
+    [Fact]
+    public void A_recorded_case_passes_with_the_description_it_was_made_from()
+    {
+        PdoTestCase test = Case();
+
+        test.Expected.Should().Equal(new PdoExpectation("0x2000:00", "32768"), new PdoExpectation("0x2001:00", "-1"));
+        test.Run(First).Passed.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Another_data_type_place_or_mapping_fails()
+    {
+        PdoTestCase test = Case();
+
+        test.Run(PdoLayoutTests.Device((0x2000, CanOpenDataType.Integer16, 16), (0x2001, CanOpenDataType.Integer8, 8)))
+            .Deviations.Should().Equal(new PdoDeviation(test.Expected[0], "-32768"));
+        test.Run(PdoLayoutTests.Device((0x2001, CanOpenDataType.Integer8, 8), (0x2000, CanOpenDataType.Unsigned16, 16)))
+            .Deviations.Select(d => d.Actual).Should().Equal("65408", "0");
+        test.Run(PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned16, 16)))
+            .Deviations.Should().Equal(new PdoDeviation(test.Expected[1], null));
+
+        PdoTestResult missing = test.Run(PdoLayoutTests.Device());
+        (missing.IsPdoMissing, missing.Passed).Should().Be((true, false));
+    }
+
+    [Fact]
+    public void An_object_that_was_added_behind_does_not_fail_a_case()
+        => Case().Run(PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned16, 16), (0x2001, CanOpenDataType.Integer8, 8), (0x2002, CanOpenDataType.Unsigned8, 8)))
+            .Passed.Should().BeTrue();
+
+    [Fact]
+    public void An_object_that_is_mapped_twice_is_told_apart_by_its_order()
+    {
+        DeviceDocument twice = PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned8, 8), (0x2000, CanOpenDataType.Unsigned8, 8));
+        PdoTestCase test = PdoTestCase.Record("Twice", PdoLayout.ReadAll(twice)[0], [1, 2]);
+
+        test.Expected.Select(e => e.Value).Should().Equal("1", "2");
+        test.Run(twice).Passed.Should().BeTrue();
+    }
+
+    [Fact]
+    public void The_file_is_JSON_that_reads_well()
+    {
+        PdoTestFile.Render([Case("Größe")]).Should().Be(
+            """
+            {
+              "pdoTests": 1,
+              "tests": [
+                {
+                  "name": "Größe",
+                  "pdo": "TPDO1",
+                  "frame": "00 80 FF",
+                  "expected": [
+                    {
+                      "object": "0x2000:00",
+                      "value": "32768"
+                    },
+                    {
+                      "object": "0x2001:00",
+                      "value": "-1"
+                    }
+                  ]
+                }
+              ]
+            }
+
+            """.ReplaceLineEndings("\n"));
+        PdoTestFile.Parse(PdoTestFile.Render([Case()])).Should().BeEquivalentTo([Case()]);
+    }
+
+    [Fact]
+    public void A_file_written_by_hand_may_spell_things_its_own_way()
+    {
+        PdoTestCase test = PdoTestFile.Parse("""{"pdoTests":1,"tests":[{"name":"a","pdo":"tpdo 1","frame":"0080FF","expected":[{"object":"0x2001:0","value":"0xff"}]}]}""")[0];
+
+        test.Expected[0].Object.Should().Be("0x2001:00");
+        test.Run(First).Passed.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("[]")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("""{"pdoTests":2,"tests":[]}""")]
+    [InlineData("""{"pdoTests":1,"tests":[],"more":1}""")]
+    [InlineData("""{"pdoTests":1,"tests":null}""")]
+    [InlineData("""{"pdoTests":1,"tests":[null]}""")]
+    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"PDO1","frame":"00","expected":[]}]}""")]
+    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"x","expected":[]}]}""")]
+    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"00","expected":[{"object":"2000","value":"1"}]}]}""")]
+    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"00","expected":[null]}]}""")]
+    public void Anything_else_is_refused(string text)
+        => FluentActions.Invoking(() => PdoTestFile.Parse(text)).Should().Throw<PdoTestFileException>();
+
+    [Fact]
+    public async Task A_change_keeps_what_was_added_to_the_file_meanwhile()
+    {
+        string path = Path.Join(_folder, "device" + PdoTestFile.Extension);
+        await PdoTestFile.ChangeAsync(path, cases => [.. cases, Case("one")]);
+        await File.WriteAllTextAsync(path, PdoTestFile.Render([Case("one"), Case("from elsewhere")]), TestContext.Current.CancellationToken);
+
+        IReadOnlyList<PdoTestCase> now = await PdoTestFile.ChangeAsync(path, cases => [.. cases, Case("two")]);
+
+        now.Select(c => c.Name).Should().Equal("one", "from elsewhere", "two");
+        PdoTestFile.Read(path).Select(c => c.Name).Should().Equal("one", "from elsewhere", "two");
+    }
+
+    [Fact]
+    public async Task A_file_that_is_not_understood_is_left_alone()
+    {
+        string path = Path.Join(_folder, "other.json");
+        await File.WriteAllTextAsync(path, "{ \"mine\": true }", TestContext.Current.CancellationToken);
+
+        await FluentActions.Awaiting(() => PdoTestFile.ChangeAsync(path, cases => [.. cases, Case()])).Should().ThrowAsync<PdoTestFileException>();
+
+        (await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)).Should().Be("{ \"mine\": true }");
+    }
+
+    [Fact]
+    public void The_cases_of_a_device_lie_beside_it()
+        => PdoTestFile.PathFor(Path.Join(_folder, "valve.v1.eds")).Should().Be(Path.Join(_folder, "valve.v1.pdotests.json"));
+}

@@ -56,6 +56,19 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
         return Task.FromResult(reportPath);
     }
 
+    /// <summary>The file of PDO test cases the user chooses, to open and to save.</summary>
+    public string? PdoTestsPath { get; set; }
+
+    public string? SuggestedPdoTestsPath { get; private set; }
+
+    public Task<string?> PickPdoTestsAsync() => Task.FromResult(PdoTestsPath);
+
+    public Task<string?> PickPdoTestsLocationAsync(string suggestedPath)
+    {
+        SuggestedPdoTestsPath = suggestedPath;
+        return Task.FromResult(PdoTestsPath);
+    }
+
     public string? SuggestedFileName { get; private set; }
 
     /// <summary>The file the user chooses from now on.</summary>
