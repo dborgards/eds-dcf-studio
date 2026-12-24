@@ -1,0 +1,165 @@
+using EdsDcfStudio.Presentation.ViewModels;
+
+namespace EdsDcfStudio.Presentation.Tests.ViewModels;
+
+/// <summary>Where the selected object is used, and what a move says about the references it leaves behind.</summary>
+public sealed class ReferencesTests : IDisposable
+{
+    private static readonly string[] LeftByThePressure =
+        ["0x1381:01", "0x1A00:02", "0x1FA0:01", "0x1FD0:01", "0x2100", "0x2100", "[DynamicChannels] Range1", "[M1SubExtends]"];
+
+    private readonly TempFiles _files = new();
+
+    public void Dispose() => _files.Dispose();
+
+    private async Task<Harness> OpenAsync(string testFile = "references.dcf")
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(_files.Copy(testFile));
+        return harness;
+    }
+
+    private static ObjectEntryViewModel Select(Harness harness, ushort index, byte? subIndex = null)
+    {
+        harness.Document.GoTo(index, subIndex).Should().BeTrue();
+        return harness.Document.SelectedEntry!;
+    }
+
+    private static StructureFormViewModel MoveForm(Harness harness, ushort index, byte? subIndex = null)
+    {
+        Select(harness, index, subIndex).MoveCommand.Execute(null);
+        return harness.Document.StructureForm!;
+    }
+
+    private static void Move(Harness harness, ushort index, byte? subIndex, string to)
+    {
+        StructureFormViewModel form = MoveForm(harness, index, subIndex);
+        form.IndexText = to;
+        form.SubmitCommand.Execute(null);
+        harness.Document.StructureForm.Should().BeNull();
+    }
+
+    private static IEnumerable<string> Left(Harness harness) => harness.Document.LeftBehind.Select(r => r.Address);
+
+    [Fact]
+    public async Task The_places_that_use_the_selected_object_are_listed_and_lead_there()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.ShowReferences.Should().BeFalse("nothing is selected");
+
+        Select(harness, 0x2000);
+
+        harness.Document.ShowReferences.Should().BeTrue();
+        harness.Document.References.Select(r => r.ToString()).Should().Equal(
+            "0x1381:01, Plain data, SRDO 1 · DefaultValue, → 0x2000:01",
+            "0x1A00:01, First object, TPDO 1 · DefaultValue, ParameterValue, → 0x2000:01",
+            "0x1A00:02, Second object, TPDO 1 · DefaultValue, → 0x2000:02",
+            "0x1FA0:01, Block, MPDO · DefaultValue, → 0x2000:01 … 0x2000:02",
+            "0x1FD0:01, Received, MPDO · DefaultValue, → 0x2000:03",
+            "0x2100, Pressure inverted, ObjectLinks 1, → 0x2000",
+            "0x2100, Pressure inverted, ObjectLinks 2, → 0x2000",
+            "0x2100, Pressure inverted, InvertedSRAD, → 0x2000:01",
+            "[DynamicChannels] Range1, → 0x2000 … 0x20FF",
+            "[M1SubExtends], → 0x2000");
+
+        ObjectReferenceViewModel mapping = harness.Document.References[1];
+        mapping.CanGo.Should().BeTrue();
+        harness.Document.References[^1].CanGo.Should().BeFalse();
+        harness.Document.GoToReferenceCommand.Execute(harness.Document.References[^1]);
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x2000", "no object holds that reference");
+
+        harness.Document.GoToReferenceCommand.Execute(mapping);
+
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x1A00:01");
+        harness.Document.HasNoReferences.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task The_list_follows_an_edit_its_undo_and_the_selection()
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel entry = Select(harness, 0x1FA0, 1);
+        entry.DefaultValueField.BeginEditCommand.Execute(null);
+        entry.DefaultValueField.EditText = "0x01600000";
+        entry.DefaultValueField.Commit();
+        Select(harness, 0x6000);
+        harness.Document.References.Should().ContainSingle(r => r.Address == "0x1FA0:01");
+
+        harness.Document.Undo();
+        Select(harness, 0x6000);
+        harness.Document.References.Should().BeEmpty();
+
+        harness.Document.SelectedNode = null;
+        harness.Document.ShowReferences.Should().BeFalse();
+        harness.Document.References.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task The_form_of_a_move_names_what_cannot_follow_in_the_language_of_the_user()
+    {
+        Harness harness = await OpenAsync();
+
+        StructureFormViewModel form = MoveForm(harness, 0x2000);
+
+        form.HasWarning.Should().BeTrue();
+        form.WarningText.Should().Be(
+            "References that cannot be updated and will keep the old address: 8 (0x1381:01, 0x1A00:02, 0x1FA0:01, 0x1FD0:01, 0x2100, …)");
+        harness.Localizer.SetLanguage("de");
+        form.WarningText.Should().StartWith("Verweise, die nicht mitgeführt werden können");
+
+        MoveForm(harness, 0x6040).HasWarning.Should().BeFalse("nothing names it");
+        Select(harness, 0x2000).DuplicateCommand.Execute(null);
+        harness.Document.StructureForm!.HasWarning.Should().BeFalse("a copy leaves the object where it is");
+    }
+
+    [Fact]
+    public async Task A_move_warns_of_what_it_left_behind_until_it_is_taken_back()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.HasLeftBehind.Should().BeFalse();
+
+        Move(harness, 0x2000, null, "2200");
+
+        harness.Main.StatusText.Should().Be("0x2000 moved to 0x2200. References that followed: 2. Left behind: 8.");
+        Left(harness).Should().Equal(LeftByThePressure);
+        harness.Document.References.Select(r => r.Address).Should().Equal("0x1A00:01", "0x2100");
+
+        harness.Document.Undo();
+
+        harness.Main.StatusText.Should().Be("0x2200 moved to 0x2000. References that followed: 2.");
+        harness.Document.HasLeftBehind.Should().BeFalse();
+
+        harness.Document.Redo();
+
+        Left(harness).Should().Equal(LeftByThePressure);
+
+        harness.Document.DismissLeftBehindCommand.Execute(null);
+
+        harness.Document.HasLeftBehind.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_place_that_is_corrected_leaves_the_warning()
+    {
+        Harness harness = await OpenAsync();
+        Move(harness, 0x2000, 3, "9");
+        Left(harness).Should().Equal("0x1FD0:01");
+
+        ObjectEntryViewModel entry = Select(harness, 0x1FD0, 1);
+        entry.DefaultValueField.BeginEditCommand.Execute(null);
+        entry.DefaultValueField.EditText = "0x0120000921000005";
+        entry.DefaultValueField.Commit();
+
+        harness.Document.HasLeftBehind.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_range_the_object_stays_in_is_not_left_behind()
+    {
+        Harness harness = await OpenAsync();
+
+        Move(harness, 0x2000, null, "2080");
+
+        Left(harness).Should().Equal(LeftByThePressure.Where(a => a != "[DynamicChannels] Range1"));
+    }
+}

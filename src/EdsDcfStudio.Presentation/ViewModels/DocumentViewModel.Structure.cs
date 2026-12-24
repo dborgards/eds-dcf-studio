@@ -177,6 +177,7 @@ public sealed partial class DocumentViewModel
     private void OpenMove(ObjectEntryViewModel source)
     {
         string address = source.FullAddress;
+        Func<ILocalizer, string>? warning = WarnOfStaying(source);
         StructureForm = source.IsSubObject
             ? new StructureFormViewModel(
                 StructureFormKind.MoveSubObject,
@@ -184,14 +185,16 @@ public sealed partial class DocumentViewModel
                 l => l.Format("Form_MoveSubObject", address),
                 form => MoveSubObject(form, source),
                 form => form.TryGetSubIndex(Document, source.Model, out _),
-                CloseStructureForm)
+                CloseStructureForm,
+                warning: warning)
             : new StructureFormViewModel(
                 StructureFormKind.Move,
                 _localizer,
                 l => l.Format("Form_Move", address),
                 form => Move(form, source),
                 form => form.TryGetIndex(Document, source.Model.ObjectType, out _),
-                CloseStructureForm);
+                CloseStructureForm,
+                warning: warning);
     }
 
     private IReadOnlyList<byte> ObjectTypeChoices(ObjectEntryViewModel entry)
@@ -308,7 +311,7 @@ public sealed partial class DocumentViewModel
             from,
             target,
             new EntryAddress(index, null),
-            Address(source));
+            new EntryAddress(source.Index, null));
     }
 
     private void MoveSubObject(StructureFormViewModel form, ObjectEntryViewModel source)
@@ -327,22 +330,37 @@ public sealed partial class DocumentViewModel
             from,
             target,
             new EntryAddress(source.Index, to),
-            Address(source));
+            new EntryAddress(source.Index, sub));
     }
 
-    // A move says where to, and how many references followed; taken back, it says the way back.
+    // A move says where to, how many references followed and how many did not; taken back, it says
+    // the way back.
     private void ExecuteMove(
         StructureChange change, Func<ILocalizer, string> description, string from, string to,
-        EntryAddress afterApply, EntryAddress? afterRevert)
+        EntryAddress moved, EntryAddress origin)
     {
         int followed = change.ReferencesFollowed;
-        Execute(change, description, afterApply, afterRevert, kind =>
+        EditCommand command = new(description, change.Apply, change.Revert)
+        {
+            Structure = new StructureSelection(change.Index, moved, origin),
+            Move = (origin, moved),
+            Report = Report,
+        };
+        History.Execute(command);
+
+        Func<ILocalizer, string> Report(EditKind kind)
         {
             (string source, string target) = kind == EditKind.Undo ? (to, from) : (from, to);
+            int left = kind == EditKind.Undo ? 0 : ReferenceRows(LeftBy(origin, moved)).Count;
+            if (left > 0)
+            {
+                return l => l.Format("Status_MovedLeavingReferences", source, target, followed, left);
+            }
+
             return followed > 0
                 ? l => l.Format("Status_MovedWithReferences", source, target, followed)
                 : l => l.Format("Status_Moved", source, target);
-        });
+        }
     }
 
     private void DuplicateSubObject(ObjectEntryViewModel source, byte subIndex)
@@ -454,12 +472,10 @@ public sealed partial class DocumentViewModel
     }
 
     private void Execute(
-        StructureChange change, Func<ILocalizer, string> description, EntryAddress? afterApply, EntryAddress? afterRevert,
-        Func<EditKind, Func<ILocalizer, string>>? report = null)
+        StructureChange change, Func<ILocalizer, string> description, EntryAddress? afterApply, EntryAddress? afterRevert)
         => History.Execute(new EditCommand(description, change.Apply, change.Revert)
         {
             Structure = new StructureSelection(change.Index, afterApply, afterRevert),
-            Report = report,
         });
 
     private static EntryAddress? Address(ObjectEntryViewModel? entry)

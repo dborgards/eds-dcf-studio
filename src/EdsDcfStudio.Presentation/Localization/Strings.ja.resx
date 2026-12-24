@@ -1365,6 +1365,27 @@
     <value>{0} を {1} に移動しました。追従した参照: {2}。</value>
     <comment>Status line after an object or sub-object was moved and PDO mapping entries or object links followed, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, {2} = number of mapping entries and links that were changed with it.</comment>
   </data>
+  <data name="Detail_References" xml:space="preserve">
+    <value>使用箇所</value>
+  </data>
+  <data name="Detail_NoReferences" xml:space="preserve">
+    <value>このファイル内に参照はありません。</value>
+  </data>
+  <data name="Form_MoveLeaves" xml:space="preserve">
+    <value>更新できず、古いアドレスのまま残る参照: {0} ({1})</value>
+  </data>
+  <data name="Status_MovedLeavingReferences" xml:space="preserve">
+    <value>{0} を {1} に移動しました。追従した参照: {2}。追従しなかった参照: {3}。</value>
+  </data>
+  <data name="LeftBehind_Header" xml:space="preserve">
+    <value>追従しなかった参照</value>
+  </data>
+  <data name="LeftBehind_Text" xml:space="preserve">
+    <value>これらの箇所は、移動によって空になったアドレスをまだ指しています。修正するか、移動を元に戻してください。</value>
+  </data>
+  <data name="LeftBehind_Close" xml:space="preserve">
+    <value>警告を閉じる</value>
+  </data>
   <data name="Detail_RefuseWriteOnDownload" xml:space="preserve">
     <value>ダウンロード時の書き込みを拒否</value>
     <comment>ObjFlags bit 0, a check box in the details panel. CiA 306: the object is not written when the configuration is downloaded to the device.</comment>

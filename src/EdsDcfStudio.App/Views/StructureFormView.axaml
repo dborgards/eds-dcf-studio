@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
              xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
              x:Class="EdsDcfStudio.App.Views.StructureFormView"
              x:DataType="vm:StructureFormViewModel">
   <!-- What a new object, sub-object, duplicate or move needs. Enter confirms, Esc closes the form. -->
@@ -35,6 +36,13 @@
               Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).InsertObjectsCommand}">
         <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_InsertObjects}" />
       </Button>
+      <!-- A move that would leave references behind says so before it is made. -->
+      <Grid Name="FormWarning" ColumnDefinitions="Auto,*" IsVisible="{Binding HasWarning}">
+        <c:StrokeIcon Width="14" Height="14" Margin="0,1,6,0" VerticalAlignment="Top" Data="{StaticResource Icon.Issue}"
+                      TextElement.Foreground="{DynamicResource StudioWarningBrush}" />
+        <TextBlock Name="FormWarningText" Grid.Column="1" Classes="label" TextWrapping="Wrap" TextTrimming="None"
+                   Foreground="{DynamicResource StudioWarningBrush}" Text="{Binding WarningText}" />
+      </Grid>
       <TextBlock Name="FormError" Classes="label error" TextWrapping="Wrap"
                  Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
       <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">

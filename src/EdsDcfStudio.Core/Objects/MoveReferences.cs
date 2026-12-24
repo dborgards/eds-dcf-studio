@@ -17,6 +17,8 @@ internal sealed class MoveReferences
 {
     private readonly List<(Action Apply, Action Revert)> _steps = [];
 
+    private readonly HashSet<(ushort Holder, byte? Sub, string Place)> _followed = [];
+
     private readonly ushort _index;
     private readonly byte? _subIndex;
     private readonly ushort _newIndex;
@@ -30,6 +32,24 @@ internal sealed class MoveReferences
 
     /// <summary>How many mapping entries and links follow.</summary>
     public int Count { get; private set; }
+
+    /// <summary>
+    /// Which references would follow a move of the object or sub-object to another place, wherever
+    /// that is: the holder as it is addressed now and <see cref="ObjectReference.Place"/>. Changes nothing.
+    /// </summary>
+    public static IReadOnlySet<(ushort Holder, byte? Sub, string Place)> Followed(DeviceDocument document, ushort index, byte? subIndex)
+    {
+        CanOpenObject target = document.ObjectDictionary.Objects[index];
+        if (subIndex is { } sub)
+        {
+            byte free = ObjectStructure.NextFreeSubIndex(document, target) ?? sub;
+            return OfSubObject(document, target, sub, ObjectCopy.To(target.SubObjects[sub], free))._followed;
+        }
+
+        // Any index the object could have; the references that follow do not depend on it.
+        ushort other = Enumerable.Range(0x2000, 0xE000).Select(i => (ushort)i).First(i => !document.ObjectDictionary.Objects.ContainsKey(i));
+        return OfObject(document, index, ObjectCopy.To(target, other))._followed;
+    }
 
     public void Apply()
     {
@@ -92,12 +112,14 @@ internal sealed class MoveReferences
             {
                 string? previous = entry.DefaultValue;
                 _steps.Add((() => entry.DefaultValue = defaultValue, () => entry.DefaultValue = previous));
+                Remember(holder, entry.SubIndex, ObjectReferences.DefaultValue);
             }
 
             if (document.Configuration is not null && Rewritten(entry.ParameterValue) is { } configured)
             {
                 string? previous = entry.ParameterValue;
                 _steps.Add((() => entry.ParameterValue = configured, () => entry.ParameterValue = previous));
+                Remember(holder, entry.SubIndex, ObjectReferences.ParameterValue);
             }
 
             if (_steps.Count > before)
@@ -106,6 +128,13 @@ internal sealed class MoveReferences
             }
         }
     }
+
+    // What moves is remembered by the address it has before the move.
+    private void Remember(CanOpenObject holder, byte? subIndex, string place)
+        => _followed.Add((
+            holder.Index == _newIndex ? _index : holder.Index,
+            _subIndex is { } moved && holder.Index == _index && subIndex == _newSubIndex ? moved : subIndex,
+            place));
 
     // The mapping value that names the new address, in the notation of the old one; null for a value
     // that does not name the moved address, or is no number ($NODEID).
@@ -163,6 +192,7 @@ internal sealed class MoveReferences
                 && (written is null || string.Equals(written[KeyOf(written, i + 1)!], Written(_index), StringComparison.Ordinal)))
             {
                 FollowLink(links, i, kept);
+                Remember(holder, null, ObjectReferences.LinkPlace(i));
             }
         }
     }

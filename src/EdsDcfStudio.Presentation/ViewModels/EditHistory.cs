@@ -50,6 +50,9 @@ public sealed class EditCommand
     /// </summary>
     public StructureSelection? Structure { get; init; }
 
+    /// <summary>Set for a move of an object or sub-object: the address it leaves and the one it goes to.</summary>
+    public (EntryAddress From, EntryAddress To)? Move { get; init; }
+
     /// <summary>
     /// <see langword="true"/> for a change that alters how every entry is shown (the node-ID, with
     /// which <c>$NODEID</c> expressions are evaluated): the document then reads all of them again.

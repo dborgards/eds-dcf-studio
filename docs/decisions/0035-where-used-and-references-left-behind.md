@@ -1,0 +1,56 @@
+# ADR 0035 — Where an object is used, and what a move leaves behind
+
+| | |
+| --- | --- |
+| Status | Accepted |
+| Date | 2026-12-24 |
+| Quality goals | Q1 Usability; Q2 Correctness |
+| See also | [ADR 0017](0017-object-lists-and-structure-changes.md) |
+
+## Context
+
+A move updates the PDO mapping entries and object links it can write (ADR 0017). Every other place that
+names the object kept the old address, and the status line said nothing about it. There was also no
+way to ask which places name an object before changing it.
+
+## Decision
+
+1. **`Core.Objects.ObjectReferences` is the one place that knows what names an object:**
+
+   | Place | How it names the object |
+   | --- | --- |
+   | PDO mapping, 1600h–17FFh and 1A00h–1BFFh | index, sub-index, bit length |
+   | SRDO mapping, 1381h–13C0h | the same |
+   | Object scanner list, 1FA0h–1FCFh | block size, index, first sub-index |
+   | Object dispatching list, 1FD0h–1FFFh | block size, then the address in this device; the address in the sending device is not a reference to this file |
+   | `[xxxxObjectLinks]` | index |
+   | `InvertedSRAD` | index and sub-index in one number |
+   | `[DynamicChannels]` | a range of indices |
+   | `[MxFixedObjects]`, `[MxSubExtends]` and the mappings of a module's fixed objects | index, or as above |
+
+   Default values count, and in a DCF or XDC the configured values. A `$NODEID` expression is
+   resolved, with any node-ID where the file has none: the node-ID changes the lowest bits only.
+2. **The details of the selected object list these places** under "Where used"; a click selects the
+   one that holds the reference. For a sub-object only places that name its sub-index are listed.
+3. **A move warns twice.** Its form says which references will keep the old address. Afterwards the
+   status line counts them and a card in the details lists them. The card is worked out again after
+   every change, so a corrected place leaves it, and it goes away when the move is undone or the old
+   address is taken again. It can be closed.
+4. **What follows a move stays as ADR 0017 has it.** `MoveReferences` says which references it would
+   change, so the announcement and the move cannot differ; a test compares the two.
+
+## Alternatives considered
+
+| Option | Why not |
+| --- | --- |
+| Let SRDO mappings and MPDO lists follow too | They can be written, but an SRDO mapping is safety-related and covered by a checksum (13FFh) that the studio does not calculate. The user should make that change knowingly. |
+| A finding in the Problems panel | Findings come from EdsDcfNet's rules and are the same in `edsdcf-check` (ADR 0008, ADR 0010). What a move left behind is about an edit of this session. |
+| Refuse the move | Correcting the places by hand afterwards is a normal way to work. |
+
+## Consequences
+
+- A new kind of reference is added in `ObjectReferences`, and both the list and the warnings have it.
+- Not found: entries EdsDcfNet cannot read (a link written `6000h`), and addresses in comments or in
+  manufacturer-specific values.
+- Removing an object does not warn; "Where used" shows beforehand what would be affected.
+- The warning lasts until the tab is closed; it is not stored in the file.

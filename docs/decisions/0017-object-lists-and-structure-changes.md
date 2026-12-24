@@ -140,6 +140,8 @@ both. Removing and duplicating change no reference.
 
 Not followed, and not offered as a choice: what names an index elsewhere (SRDO mappings, MPDO lists,
 `[DynamicChannels]`, module sections, comments).
+Since [ADR 0035](0035-where-used-and-references-left-behind.md) the studio names these places before
+and after the move.
 
 ## Addendum: expanding a compact object
 

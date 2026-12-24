@@ -215,8 +215,13 @@ other profile it says "not checked". The application reads the profile from the 
       updated, because `UpdateString` writes a changed link only in that spelling and cannot write
       such a section at all; default values of a mapping parameter stored with `CompactSubObj`;
       `$NODEID` expressions; other places that name an index (SRDO mappings 1381h–13C0h, MPDO
-      lists 1FA0h–1FFFh, `[DynamicChannels]` ranges, the sections of modules). The status line
-      counts what followed and says nothing about what did not
+      lists 1FA0h–1FFFh, `[DynamicChannels]` ranges, the sections of modules). *Done:* what does
+      not follow is named in the form before the move and in a card after it, until it is corrected
+      ([ADR 0035](decisions/0035-where-used-and-references-left-behind.md))
+- [x] Where used: the details of an object list every place of the file that names it — PDO and SRDO
+      mappings, MPDO lists, object links, `InvertedSRAD`, dynamic channels, modules — and lead there
+      ([ADR 0035](decisions/0035-where-used-and-references-left-behind.md)). *Open:* no warning when an
+      object that is still used is removed; places in sections without an object cannot be selected
 - [ ] Change the object type and the data type of an object, and its remaining attributes
       (`ObjFlags`, denotation, …): sub-objects appear or go with the object type, and default
       value and limits must fit the new data type. *Done:* the data type of a VAR, of the elements
