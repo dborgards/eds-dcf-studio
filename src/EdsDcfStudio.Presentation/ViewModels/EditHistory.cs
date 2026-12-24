@@ -50,8 +50,11 @@ public sealed class EditCommand
     /// </summary>
     public StructureSelection? Structure { get; init; }
 
-    /// <summary>Set for a move of an object or sub-object: the address it leaves and the one it goes to.</summary>
-    public (EntryAddress From, EntryAddress To)? Move { get; init; }
+    /// <summary>
+    /// Set for a change that takes an object or sub-object away from its address: that address and
+    /// the one it moves to, which is <see langword="null"/> when it is removed.
+    /// </summary>
+    public (EntryAddress From, EntryAddress? To)? Vacates { get; init; }
 
     /// <summary>
     /// <see langword="true"/> for a change that alters how every entry is shown (the node-ID, with

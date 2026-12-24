@@ -1377,11 +1377,20 @@
   <data name="Status_MovedLeavingReferences" xml:space="preserve">
     <value>{0}을(를) {1}(으)로 이동했습니다. 함께 갱신된 참조: {2}. 갱신되지 않은 참조: {3}.</value>
   </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0}을(를) 삭제했습니다.</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0}을(를) 삭제했습니다. 아직 참조하는 위치: {1}.</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0}을(를) 복원했습니다.</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
-    <value>갱신되지 않은 참조</value>
+    <value>대상이 없는 참조</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>이 위치들은 이동 후 비어 있는 주소를 아직 가리킵니다. 수정하거나 이동을 실행 취소하세요.</value>
+    <value>이 위치들은 더 이상 오브젝트가 없는 주소를 아직 가리킵니다. 수정하거나 변경을 실행 취소하세요.</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>경고 닫기</value>

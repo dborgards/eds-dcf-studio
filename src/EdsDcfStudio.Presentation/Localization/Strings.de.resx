@@ -1377,11 +1377,20 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Status_MovedLeavingReferences" xml:space="preserve">
     <value>{0} nach {1} verschoben. Mitgeführte Verweise: {2}. Nicht mitgeführt: {3}.</value>
   </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0} entfernt.</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0} entfernt. Stellen, die noch darauf verweisen: {1}.</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0} wiederhergestellt.</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
-    <value>Nicht mitgeführte Verweise</value>
+    <value>Verweise ins Leere</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>Diese Stellen nennen noch eine Adresse, die seit dem Verschieben leer ist. Korrigiere sie oder mach das Verschieben rückgängig.</value>
+    <value>Diese Stellen nennen noch eine Adresse, an der kein Objekt mehr steht. Korrigiere sie oder mach die Änderung rückgängig.</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>Warnung schließen</value>

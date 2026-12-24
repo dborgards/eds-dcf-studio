@@ -1377,11 +1377,20 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Status_MovedLeavingReferences" xml:space="preserve">
     <value>{0} spostato in {1}. Riferimenti aggiornati: {2}. Non aggiornati: {3}.</value>
   </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0} rimosso.</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0} rimosso. Punti che lo indicano ancora: {1}.</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0} ripristinato.</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
-    <value>Riferimenti non aggiornati</value>
+    <value>Riferimenti senza destinazione</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>Questi punti indicano ancora un indirizzo rimasto vuoto dopo lo spostamento. Correggili o annulla lo spostamento.</value>
+    <value>Questi punti indicano ancora un indirizzo in cui non c'è più alcun oggetto. Correggili o annulla la modifica.</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>Chiudi l'avviso</value>

@@ -343,7 +343,7 @@ public sealed partial class DocumentViewModel
         EditCommand command = new(description, change.Apply, change.Revert)
         {
             Structure = new StructureSelection(change.Index, moved, origin),
-            Move = (origin, moved),
+            Vacates = (origin, moved),
             Report = Report,
         };
         History.Execute(command);
@@ -410,13 +410,29 @@ public sealed partial class DocumentViewModel
     {
         EntryAddress? neighbour = NeighbourOf(entry);
         string address = entry.FullAddress;
-        if (entry.SubIndex is { } sub)
+        var origin = new EntryAddress(entry.Index, entry.SubIndex);
+        (StructureChange change, string description) = entry.SubIndex is { } sub
+            ? (ObjectStructure.RemoveSubObject(Document, entry.Model, sub), "Edit_RemoveSubObject")
+            : (ObjectStructure.RemoveObject(Document, entry.Index), "Edit_RemoveObject");
+        History.Execute(new EditCommand(l => l.Format(description, address), change.Apply, change.Revert)
         {
-            Execute(ObjectStructure.RemoveSubObject(Document, entry.Model, sub), l => l.Format("Edit_RemoveSubObject", address), neighbour, Address(entry));
-        }
-        else
+            Structure = new StructureSelection(change.Index, neighbour, origin),
+            Vacates = (origin, null),
+            Report = Report,
+        });
+
+        // Removing asks nothing, since undo brings everything back; it says what still names the address.
+        Func<ILocalizer, string> Report(EditKind kind)
         {
-            Execute(ObjectStructure.RemoveObject(Document, entry.Index), l => l.Format("Edit_RemoveObject", address), neighbour, Address(entry));
+            if (kind == EditKind.Undo)
+            {
+                return l => l.Format("Status_Restored", address);
+            }
+
+            int left = ReferenceRows(LeftBy(origin, null)).Count;
+            return left > 0
+                ? l => l.Format("Status_RemovedLeavingReferences", address, left)
+                : l => l.Format("Status_Removed", address);
         }
     }
 

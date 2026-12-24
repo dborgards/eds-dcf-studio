@@ -1377,11 +1377,20 @@
   <data name="Status_MovedLeavingReferences" xml:space="preserve">
     <value>{0} を {1} に移動しました。追従した参照: {2}。追従しなかった参照: {3}。</value>
   </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0} を削除しました。</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0} を削除しました。まだ参照している箇所: {1}。</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0} を復元しました。</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
-    <value>追従しなかった参照</value>
+    <value>参照先のない参照</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>これらの箇所は、移動によって空になったアドレスをまだ指しています。修正するか、移動を元に戻してください。</value>
+    <value>これらの箇所は、オブジェクトがなくなったアドレスをまだ指しています。修正するか、変更を元に戻してください。</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>警告を閉じる</value>

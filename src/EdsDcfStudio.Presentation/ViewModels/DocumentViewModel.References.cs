@@ -5,15 +5,16 @@ using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
-/// <content>Where the selected entry is used, and the references a move left behind.</content>
+/// <content>Where the selected entry is used, and the references a move or removal left behind.</content>
 public sealed partial class DocumentViewModel
 {
     // How many places the move form names one by one.
     private const int NamedPlaces = 5;
 
-    // The moves whose references are watched. An address that is taken again has nothing left behind,
-    // so undoing a move, or adding an object there, needs no bookkeeping.
-    private readonly HashSet<(EntryAddress From, EntryAddress To)> _moves = [];
+    // The addresses whose references are watched, each with the one its object was last moved to, or
+    // none when it was removed. An address that is taken again has nothing left behind, so undoing
+    // the change, or adding an object there, needs no bookkeeping.
+    private readonly Dictionary<EntryAddress, EntryAddress?> _vacated = [];
 
     // The entry References was made for.
     private ObjectEntryViewModel? _referencesOf;
@@ -29,7 +30,7 @@ public sealed partial class DocumentViewModel
     /// <summary>Whether the details say where the entry is used: one entry is selected.</summary>
     public bool ShowReferences => SelectedEntry is not null && !HasMultiSelection;
 
-    /// <summary>The places that still name an address an object or sub-object was moved away from, while nothing else is there.</summary>
+    /// <summary>The places that still name an address an object or sub-object was moved away or removed from, while nothing else is there.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLeftBehind))]
     public partial IReadOnlyList<ObjectReferenceViewModel> LeftBehind { get; private set; } = [];
@@ -47,11 +48,11 @@ public sealed partial class DocumentViewModel
         }
     }
 
-    /// <summary>Takes the warning about references left behind away; the next move brings its own.</summary>
+    /// <summary>Takes the warning about references left behind away; the next change brings its own.</summary>
     [RelayCommand]
     private void DismissLeftBehind()
     {
-        _moves.Clear();
+        _vacated.Clear();
         UpdateLeftBehind();
     }
 
@@ -66,13 +67,16 @@ public sealed partial class DocumentViewModel
         References = SelectedEntry is { } entry ? ReferenceRows(ObjectReferences.To(Document, entry.Index, entry.SubIndex)) : [];
     }
 
-    private void UpdateLeftBehind() => LeftBehind = ReferenceRows(_moves.SelectMany(m => LeftBy(m.From, m.To)).Distinct());
+    private void UpdateLeftBehind() => LeftBehind = ReferenceRows(_vacated.SelectMany(v => LeftBy(v.Key, v.Value)).Distinct());
 
-    // A range or block that the entry was moved within still names it.
-    private IEnumerable<ObjectReference> LeftBy(EntryAddress from, EntryAddress to)
+    // A range or block that the entry was moved within still names it. A removed entry is not missed
+    // by the range of a dynamic channel, nor by a module, which brings objects of its own.
+    private IEnumerable<ObjectReference> LeftBy(EntryAddress from, EntryAddress? to)
         => _byAddress.ContainsKey((from.Index, from.SubIndex))
             ? []
-            : ObjectReferences.To(Document, from.Index, from.SubIndex).Where(r => !r.Names(to.Index, to.SubIndex));
+            : ObjectReferences.To(Document, from.Index, from.SubIndex).Where(r => to is { } target
+                ? !r.Names(target.Index, target.SubIndex)
+                : r.Kind is not (ObjectReferenceKind.DynamicChannel or ObjectReferenceKind.Module));
 
     private IReadOnlyList<ObjectReferenceViewModel> ReferenceRows(IEnumerable<ObjectReference> references)
         => ObjectReferenceViewModel.Rows(references, (index, sub) => _byAddress.GetValueOrDefault((index, sub))?.Name);

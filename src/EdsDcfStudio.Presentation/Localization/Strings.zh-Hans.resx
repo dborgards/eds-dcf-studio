@@ -1377,11 +1377,20 @@
   <data name="Status_MovedLeavingReferences" xml:space="preserve">
     <value>已将 {0} 移至 {1}。随之更新的引用：{2}。未更新的引用：{3}。</value>
   </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>已删除 {0}。</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>已删除 {0}。仍指向它的位置：{1}。</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>已恢复 {0}。</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
-    <value>未更新的引用</value>
+    <value>失去目标的引用</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>这些位置仍指向移动后已空的地址。请更正它们，或撤销移动。</value>
+    <value>这些位置仍指向已没有对象的地址。请更正它们，或撤销更改。</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>关闭警告</value>

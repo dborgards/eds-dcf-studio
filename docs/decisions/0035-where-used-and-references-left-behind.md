@@ -37,7 +37,10 @@ way to ask which places name an object before changing it.
    status line counts them and a card in the details lists them. The card is worked out again after
    every change, so a corrected place leaves it, and it goes away when the move is undone or the old
    address is taken again. It can be closed.
-4. **What follows a move stays as ADR 0017 has it.** `MoveReferences` says which references it would
+4. **Removing warns afterwards only.** The status line and the same card say what still names the
+   removed object or sub-object. The range of a dynamic channel and the lists of a module are left
+   out: they are right without an object there.
+5. **What follows a move stays as ADR 0017 has it.** `MoveReferences` says which references it would
    change, so the announcement and the move cannot differ; a test compares the two.
 
 ## Alternatives considered
@@ -46,6 +49,7 @@ way to ask which places name an object before changing it.
 | --- | --- |
 | Let SRDO mappings and MPDO lists follow too | They can be written, but an SRDO mapping is safety-related and covered by a checksum (13FFh) that the studio does not calculate. The user should make that change knowingly. |
 | A finding in the Problems panel | Findings come from EdsDcfNet's rules and are the same in `edsdcf-check` (ADR 0008, ADR 0010). What a move left behind is about an edit of this session. |
+| Ask before removing a used object | Removing is one step that undo takes back, and nothing is written before a save. A question would stand in the way each time. |
 | Refuse the move | Correcting the places by hand afterwards is a normal way to work. |
 
 ## Consequences
@@ -53,5 +57,5 @@ way to ask which places name an object before changing it.
 - A new kind of reference is added in `ObjectReferences`, and both the list and the warnings have it.
 - Not found: entries EdsDcfNet cannot read (a link written `6000h`), and addresses in comments or in
   manufacturer-specific values.
-- Removing an object does not warn; "Where used" shows beforehand what would be affected.
+- Objects that go in another way, when the comparison takes one over or the object type changes, do not warn.
 - The warning lasts until the tab is closed; it is not stored in the file.

@@ -1347,7 +1347,7 @@
                       </StackPanel>
                     </Border>
 
-                    <!-- What still names the old address of an object that was moved. It goes when nothing does any more. -->
+                    <!-- What still names the address of an object that was moved or removed. It goes when nothing does any more. -->
                     <Border Name="LeftBehindCard" Classes="card" Padding="14,12" IsVisible="{Binding HasLeftBehind}">
                       <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">

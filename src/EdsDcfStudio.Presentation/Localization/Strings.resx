@@ -1712,12 +1712,24 @@ Save them under another name to have both versions side by side.</value>
     <value>{0} moved to {1}. References that followed: {2}. Left behind: {3}.</value>
     <comment>Status line after a move. {0} = old address, {1} = new address, {2} = number of references updated, {3} = number of references that still name the old address.</comment>
   </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0} removed.</value>
+    <comment>Status line after an object or sub-object was removed. {0} = its address.</comment>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0} removed. Places that still name it: {1}.</value>
+    <comment>Status line after an object or sub-object was removed that other places in the file still name. {0} = its address, {1} = number of those places.</comment>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0} restored.</value>
+    <comment>Status line after the removal of an object or sub-object was undone. {0} = its address.</comment>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>References left behind</value>
-    <comment>Heading of the warning card in the details pane after a move that could not update every reference.</comment>
+    <comment>Heading of the warning card in the details pane: places that still name an address an object was moved away or removed from.</comment>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>These places still name an address that is empty since the move. Correct them, or undo the move.</value>
+    <value>These places still name an address where there is no longer an object. Correct them, or undo the change.</value>
     <comment>Explains that card. Below it is the list of the places.</comment>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">

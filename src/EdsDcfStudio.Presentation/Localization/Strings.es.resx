@@ -1377,11 +1377,20 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Status_MovedLeavingReferences" xml:space="preserve">
     <value>{0} movido a {1}. Referencias actualizadas: {2}. Sin actualizar: {3}.</value>
   </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0} quitado.</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0} quitado. Lugares que aún lo indican: {1}.</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0} restaurado.</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
-    <value>Referencias sin actualizar</value>
+    <value>Referencias sin destino</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>Estos lugares aún indican una dirección que está vacía desde el desplazamiento. Corríjalos o deshaga el desplazamiento.</value>
+    <value>Estos lugares aún indican una dirección en la que ya no hay ningún objeto. Corríjalos o deshaga el cambio.</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>Cerrar la advertencia</value>

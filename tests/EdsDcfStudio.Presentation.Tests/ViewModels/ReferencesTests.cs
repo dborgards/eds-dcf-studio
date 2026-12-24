@@ -154,6 +154,63 @@ public sealed class ReferencesTests : IDisposable
     }
 
     [Fact]
+    public async Task Removing_a_used_object_warns_of_what_still_names_it_until_it_is_taken_back()
+    {
+        Harness harness = await OpenAsync();
+
+        Select(harness, 0x2000).RemoveCommand.Execute(null);
+
+        harness.Main.StatusText.Should().Be("0x2000 removed. Places that still name it: 8.");
+        Left(harness).Should().Equal(
+            ["0x1381:01", "0x1A00:01", "0x1A00:02", "0x1FA0:01", "0x1FD0:01", "0x2100", "0x2100", "0x2100"],
+            "the range of a dynamic channel and the list of a module do without the object");
+
+        harness.Document.Undo();
+
+        harness.Main.StatusText.Should().Be("0x2000 restored.");
+        harness.Document.HasLeftBehind.Should().BeFalse();
+
+        harness.Document.Redo();
+
+        Left(harness).Should().HaveCount(8);
+    }
+
+    [Fact]
+    public async Task Removing_a_sub_object_warns_of_what_names_that_sub_object()
+    {
+        Harness harness = await OpenAsync();
+
+        Select(harness, 0x2000, 3).RemoveCommand.Execute(null);
+
+        harness.Main.StatusText.Should().Be("0x2000:03 removed. Places that still name it: 1.");
+        Left(harness).Should().Equal("0x1FD0:01");
+    }
+
+    [Fact]
+    public async Task Removing_what_nothing_names_does_not_warn()
+    {
+        Harness harness = await OpenAsync();
+
+        Select(harness, 0x6040).RemoveCommand.Execute(null);
+
+        harness.Main.StatusText.Should().Be("0x6040 removed.");
+        harness.Document.HasLeftBehind.Should().BeFalse();
+    }
+
+    // The address was given up by a move once; what counts is how it was given up last.
+    [Fact]
+    public async Task A_removal_after_a_move_that_was_undone_warns_as_a_removal()
+    {
+        Harness harness = await OpenAsync();
+        Move(harness, 0x2000, null, "2200");
+        harness.Document.Undo();
+
+        Select(harness, 0x2000).RemoveCommand.Execute(null);
+
+        Left(harness).Should().HaveCount(8).And.NotContain("[M1SubExtends]");
+    }
+
+    [Fact]
     public async Task A_range_the_object_stays_in_is_not_left_behind()
     {
         Harness harness = await OpenAsync();
