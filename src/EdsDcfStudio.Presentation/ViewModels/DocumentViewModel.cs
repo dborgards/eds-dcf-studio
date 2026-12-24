@@ -402,9 +402,9 @@ public sealed partial class DocumentViewModel : ObservableObject
         Validate();
         MultiSelection.Reload();
 
-        if (e.Kind != EditKind.Undo && e.Command.Vacates is { } vacated)
+        if (e.Command.Vacates is { } vacated)
         {
-            _vacated[vacated.From] = vacated.To;
+            Watch(vacated, e.Kind);
         }
 
         UpdateLeftBehind();

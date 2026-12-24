@@ -210,6 +210,41 @@ public sealed class ReferencesTests : IDisposable
         Left(harness).Should().HaveCount(8).And.NotContain("[M1SubExtends]");
     }
 
+    // 0x1FA0:01 names 0x2200 before anything is there, which is no change's doing.
+    [Fact]
+    public async Task A_removal_that_was_undone_does_not_warn_when_its_address_empties_again()
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel entry = Select(harness, 0x1FA0, 1);
+        entry.DefaultValueField.BeginEditCommand.Execute(null);
+        entry.DefaultValueField.EditText = "0x01220001";
+        entry.DefaultValueField.Commit();
+        Move(harness, 0x6040, null, "2200");
+        Select(harness, 0x2200).RemoveCommand.Execute(null);
+        Left(harness).Should().Equal("0x1FA0:01");
+
+        harness.Document.Undo();
+        harness.Document.Undo();
+
+        harness.Document.GoTo(0x2200, null).Should().BeFalse();
+        harness.Document.HasLeftBehind.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Undoing_a_later_removal_leaves_the_warning_of_an_earlier_one()
+    {
+        Harness harness = await OpenAsync();
+        Select(harness, 0x2000).RemoveCommand.Execute(null);
+        Move(harness, 0x6040, null, "2000");
+        harness.Document.HasLeftBehind.Should().BeFalse("the address is taken again");
+        Select(harness, 0x2000).RemoveCommand.Execute(null);
+
+        harness.Document.Undo();
+        harness.Document.Undo();
+
+        Left(harness).Should().HaveCount(8);
+    }
+
     [Fact]
     public async Task A_range_the_object_stays_in_is_not_left_behind()
     {

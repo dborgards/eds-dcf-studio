@@ -11,10 +11,10 @@ public sealed partial class DocumentViewModel
     // How many places the move form names one by one.
     private const int NamedPlaces = 5;
 
-    // The addresses whose references are watched, each with the one its object was last moved to, or
-    // none when it was removed. An address that is taken again has nothing left behind, so undoing
-    // the change, or adding an object there, needs no bookkeeping.
-    private readonly Dictionary<EntryAddress, EntryAddress?> _vacated = [];
+    // The moves and removals in effect, whose references are watched, in the order they were made; for
+    // an address given up more than once the last one counts. An address that is taken again has
+    // nothing left behind, so adding an object there needs no bookkeeping.
+    private readonly List<(EntryAddress From, EntryAddress? To)> _vacated = [];
 
     // The entry References was made for.
     private ObjectEntryViewModel? _referencesOf;
@@ -67,7 +67,20 @@ public sealed partial class DocumentViewModel
         References = SelectedEntry is { } entry ? ReferenceRows(ObjectReferences.To(Document, entry.Index, entry.SubIndex)) : [];
     }
 
-    private void UpdateLeftBehind() => LeftBehind = ReferenceRows(_vacated.SelectMany(v => LeftBy(v.Key, v.Value)).Distinct());
+    // The warnings may have been closed since, and then there is nothing to take back.
+    private void Watch((EntryAddress From, EntryAddress? To) vacated, EditKind kind)
+    {
+        if (kind != EditKind.Undo)
+        {
+            _vacated.Add(vacated);
+        }
+        else if (_vacated.LastIndexOf(vacated) is >= 0 and var last)
+        {
+            _vacated.RemoveAt(last);
+        }
+    }
+
+    private void UpdateLeftBehind() => LeftBehind = ReferenceRows(_vacated.GroupBy(v => v.From).Select(g => g.Last()).SelectMany(v => LeftBy(v.From, v.To)).Distinct());
 
     // A range or block that the entry was moved within still names it. A removed entry is not missed
     // by the range of a dynamic channel, nor by a module, which brings objects of its own.
