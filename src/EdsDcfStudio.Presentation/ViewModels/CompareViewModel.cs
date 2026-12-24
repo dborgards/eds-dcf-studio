@@ -465,7 +465,8 @@ public sealed partial class CompareViewModel : ObservableObject
         NoteText = RenderNotes();
 
         // The same result leaves the rows alone: the user finds their place again.
-        bool same = HasResult && entries is not null && SameEntries(_entries, entries) && (_assessment is null) == (assessment is null);
+        bool same = HasResult && entries is not null && SameEntries(_entries, entries)
+            && CompatibilityAssessment.SayTheSame(_assessment, assessment, entries);
         _entries = entries ?? [];
         _assessment = assessment;
         IsIncompatible = CountImpact(CompatibilityImpact.Breaking) > 0;

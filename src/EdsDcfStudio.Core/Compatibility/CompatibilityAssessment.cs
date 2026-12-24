@@ -90,6 +90,20 @@ public sealed partial class CompatibilityAssessment
     /// <summary>The entries with the most severe first; those of the same impact keep their order.</summary>
     public IReadOnlyList<ComparisonEntry> Sort(IEnumerable<ComparisonEntry> entries) => [.. entries.OrderByDescending(ImpactOf)];
 
+    /// <summary>
+    /// Whether two assessments say the same about the entries. A rating also depends on what does
+    /// not differ, such as the number of entries of a PDO that are in use.
+    /// </summary>
+    /// <param name="first">An assessment, if there is one.</param>
+    /// <param name="second">Another one, if there is one.</param>
+    /// <param name="entries">The differences both are asked about.</param>
+    public static bool SayTheSame(CompatibilityAssessment? first, CompatibilityAssessment? second, IEnumerable<ComparisonEntry> entries)
+        => first is null || second is null
+            ? first == second
+            : entries.All(e => e.Attributes.Count == 0
+                ? first.RulesFor(e, null).SequenceEqual(second.RulesFor(e, null))
+                : e.Attributes.All(a => first.RulesFor(e, a).SequenceEqual(second.RulesFor(e, a))));
+
     private static CompatibilityRule Fallback(ComparisonEntry entry, AttributeDifference? attribute)
         => (attribute?.Category ?? entry.Category) == DifferenceCategory.Description ? CompatibilityRules.TextChanged
             : attribute is null || entry.Index is null ? CompatibilityRules.NotRated

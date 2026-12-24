@@ -160,6 +160,35 @@ public sealed class CompatibilityAssessmentTests
     }
 
     [Fact]
+    public void The_same_differences_can_have_another_rating()
+    {
+        // The second entry of the PDO differs; it counts when sub-index 0 says 2.
+        DeviceDocument With(string count, string mapped) => Eds(d => d.ObjectDictionary.Objects[0x1A00] = new CanOpenObject
+        {
+            Index = 0x1A00,
+            ParameterName = "Mapping",
+            ObjectType = CanOpenObjectType.Record,
+            SubObjects =
+            {
+                [0] = new CanOpenSubObject { SubIndex = 0, ParameterName = "Count", DataType = CanOpenDataType.Unsigned8, DefaultValue = count },
+                [1] = new CanOpenSubObject { SubIndex = 1, ParameterName = "1", DataType = CanOpenDataType.Unsigned32, DefaultValue = "0x20000010" },
+                [2] = new CanOpenSubObject { SubIndex = 2, ParameterName = "2", DataType = CanOpenDataType.Unsigned32, DefaultValue = mapped },
+            },
+        });
+        IReadOnlyList<ComparisonEntry> changed = DocumentComparison.Compare(With("1", "0x20010010"), With("1", "0x20020010"));
+        CompatibilityAssessment unused = CompatibilityAssessment.Create(With("1", "0x20010010"), With("1", "0x20020010"));
+        CompatibilityAssessment used = CompatibilityAssessment.Create(With("2", "0x20010010"), With("2", "0x20020010"));
+        ComparisonEntry[] added = [new ComparisonEntry(DifferenceKind.Added, 0x3000, null, "New", DifferenceCategory.Structure, [])];
+
+        CompatibilityAssessment.SayTheSame(unused, used, changed).Should().BeFalse();
+        CompatibilityAssessment.SayTheSame(used, used, changed).Should().BeTrue();
+        CompatibilityAssessment.SayTheSame(unused, used, added).Should().BeTrue();
+        CompatibilityAssessment.SayTheSame(null, null, changed).Should().BeTrue();
+        CompatibilityAssessment.SayTheSame(null, used, changed).Should().BeFalse();
+        CompatibilityAssessment.SayTheSame(used, null, changed).Should().BeFalse();
+    }
+
+    [Fact]
     public void An_entry_is_needed()
     {
         CompatibilityAssessment assessment = CompatibilityAssessment.Create(Eds(), Eds());

@@ -490,4 +490,62 @@ public sealed class CompareTests : IDisposable
 
         keys.Should().OnlyContain(k => harness.Localizer[k].Length > 0 && !harness.Localizer[k].Contains(k));
     }
+
+    [Fact]
+    public async Task Comparing_again_rates_the_same_differences_anew()
+    {
+        // Only the second entry of the mapping differs; whether it is in use, sub-index 0 of both files says.
+        string Write(string name, int count, string mapped)
+        {
+            string path = Path.Join(_files.Directory, name);
+            string text = File.ReadAllText(Harness.TestFile("sample-device.eds"));
+            File.WriteAllText(path, text + $"""
+
+                [1A00]
+                ParameterName=Mapping
+                ObjectType=0x9
+                SubNumber=3
+                [1A00sub0]
+                ParameterName=Count
+                DataType=0x0005
+                AccessType=rw
+                DefaultValue={count}
+                [1A00sub1]
+                ParameterName=First
+                DataType=0x0007
+                AccessType=rw
+                DefaultValue=0x20000010
+                [1A00sub2]
+                ParameterName=Second
+                DataType=0x0007
+                AccessType=rw
+                DefaultValue={mapped}
+
+                """);
+            string withList = File.ReadAllText(path);
+            int list = withList.IndexOf("[OptionalObjects]", StringComparison.Ordinal);
+            int supported = withList.IndexOf("SupportedObjects=", list, StringComparison.Ordinal) + "SupportedObjects=".Length;
+            int end = withList.IndexOfAny(['\r', '\n'], supported);
+            int number = int.Parse(withList[supported..end], System.Globalization.CultureInfo.InvariantCulture) + 1;
+            File.WriteAllText(path, $"{withList[..supported]}{number}\n{number}=0x1A00{withList[end..]}");
+            return path;
+        }
+
+        var harness = new Harness();
+        CompareViewModel compare = await EnterAsync(harness);
+        harness.FilePicker.OpenPath = Write("left.eds", 1, "0x20000010");
+        await compare.ChooseLeftFileCommand.ExecuteAsync(null);
+        harness.FilePicker.OpenPath = Write("right.eds", 1, "0x20010010");
+        await compare.ChooseRightFileCommand.ExecuteAsync(null);
+        compare.RateCompatibility = true;
+        await compare.Running;
+        compare.Rows.Should().ContainSingle().Which.Impact.Should().Be(CompatibilityImpact.Extension);
+
+        Write("left.eds", 2, "0x20000010");
+        Write("right.eds", 2, "0x20010010");
+        await compare.CompareAgainCommand.ExecuteAsync(null);
+
+        compare.Rows.Should().ContainSingle().Which.Impact.Should().Be(CompatibilityImpact.Breaking);
+        compare.IsIncompatible.Should().BeTrue();
+    }
 }
