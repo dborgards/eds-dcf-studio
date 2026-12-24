@@ -46,8 +46,13 @@ internal sealed class MoveReferences
             return OfSubObject(document, target, sub, ObjectCopy.To(target.SubObjects[sub], free))._followed;
         }
 
-        // Any index the object could have; the references that follow do not depend on it.
-        ushort other = Enumerable.Range(0x2000, 0xE000).Select(i => (ushort)i).First(i => !document.ObjectDictionary.Objects.ContainsKey(i));
+        // Any free index will do, except that a mapping parameter has to stay one: an entry of its
+        // own that names it follows only then.
+        bool isMapping = PdoMappingEntry.IsMappingParameter(index);
+        ushort other = Enumerable.Range(0x1000, 0xF000).Select(i => (ushort)i)
+            .Where(i => !document.ObjectDictionary.Objects.ContainsKey(i))
+            .OrderByDescending(i => PdoMappingEntry.IsMappingParameter(i) == isMapping)
+            .First();
         return OfObject(document, index, ObjectCopy.To(target, other))._followed;
     }
 

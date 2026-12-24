@@ -79,7 +79,8 @@ public static class ObjectReferences
     /// <summary>The keyword of a configured value, as <see cref="ObjectReference.Place"/> has it.</summary>
     internal const string ParameterValue = "ParameterValue";
 
-    // An expression in a file without a node-ID still names its object: the node-ID goes to the lowest bits.
+    // An expression in a file without a node-ID still names its object: the node-ID goes to the lowest
+    // bits. In a scanner list these are the sub-index, which is then not known.
     private const byte AnyNodeId = 1;
 
     /// <summary>The references to an object, or to one of its sub-objects, in the order of the places that hold them.</summary>
@@ -115,13 +116,13 @@ public static class ObjectReferences
     {
         ArgumentNullException.ThrowIfNull(document);
         bool configured = document.Configuration is not null;
-        byte nodeId = document.Commissioning is { NodeId: > 0 and var id } ? id : AnyNodeId;
+        byte? nodeId = document.Commissioning is { NodeId: > 0 and var id } ? id : null;
         return document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).SelectMany(o => Of(o, null, configured, nodeId))
             .Concat(OfDynamicChannels(document.DynamicChannels))
             .Concat(document.SupportedModules.SelectMany(m => OfModule(m, configured, nodeId)));
     }
 
-    private static IEnumerable<ObjectReference> Of(CanOpenObject holder, int? module, bool configured, byte nodeId)
+    private static IEnumerable<ObjectReference> Of(CanOpenObject holder, int? module, bool configured, byte? nodeId)
     {
         if (ListKind(holder.Index) is { } kind)
         {
@@ -142,12 +143,11 @@ public static class ObjectReferences
             yield return own;
         }
 
-        foreach (CanOpenSubObject sub in holder.SubObjects.Values.Where(s => !string.IsNullOrEmpty(s.InvertedSrad)).OrderBy(s => s.SubIndex))
+        foreach (ObjectReference inverted in holder.SubObjects.Values.OrderBy(s => s.SubIndex)
+            .Select(s => OfInvertedSrad(s.InvertedSrad, holder.Index, s.SubIndex, module))
+            .OfType<ObjectReference>())
         {
-            if (OfInvertedSrad(sub.InvertedSrad, holder.Index, sub.SubIndex, module) is { } inverted)
-            {
-                yield return inverted;
-            }
+            yield return inverted;
         }
     }
 
@@ -165,7 +165,7 @@ public static class ObjectReferences
 
     // Sub-index 0 of such an object is the number of entries, FFh its structure. The default values
     // of a compact object are the object's own, one for all entries.
-    private static IEnumerable<ObjectReference> OfList(CanOpenObject holder, ObjectReferenceKind kind, int? module, bool configured, byte nodeId)
+    private static IEnumerable<ObjectReference> OfList(CanOpenObject holder, ObjectReferenceKind kind, int? module, bool configured, byte? nodeId)
     {
         bool compact = ObjectStructure.IsCompact(holder);
         if (compact && Read(holder.DefaultValue, null, DefaultValue) is { } shared)
@@ -192,7 +192,7 @@ public static class ObjectReferences
                 : null;
     }
 
-    private static (ushort Index, byte First, byte Last)? Target(string? raw, ObjectReferenceKind kind, byte nodeId)
+    private static (ushort Index, byte? First, byte? Last)? Target(string? raw, ObjectReferenceKind kind, byte? nodeId)
     {
         if (string.IsNullOrWhiteSpace(raw))
         {
@@ -200,9 +200,10 @@ public static class ObjectReferences
         }
 
         bool isWide = kind == ObjectReferenceKind.DispatchingList;
-        if (!ValueNotation.TryParseInteger(raw, out BigInteger number))
+        bool isExpression = !ValueNotation.TryParseInteger(raw, out BigInteger number);
+        if (isExpression)
         {
-            number = ValueNotation.ResolveNodeIdNumber(raw.Trim(), isWide ? CanOpenDataType.Unsigned64 : CanOpenDataType.Unsigned32, nodeId)
+            number = ValueNotation.ResolveNodeIdNumber(raw.Trim(), isWide ? CanOpenDataType.Unsigned64 : CanOpenDataType.Unsigned32, nodeId ?? AnyNodeId)
                 ?? BigInteger.Zero;
         }
 
@@ -223,7 +224,14 @@ public static class ObjectReferences
         };
 
         // Below 1000h a data type fills a gap in a PDO.
-        return index < 0x1000 ? null : (index, first, (byte)Math.Min(0xFF, first + Math.Max(1, (int)block) - 1));
+        if (index < 0x1000)
+        {
+            return null;
+        }
+
+        return isExpression && nodeId is null && kind == ObjectReferenceKind.ScannerList
+            ? (index, null, null)
+            : (index, first, (byte)Math.Min(0xFF, first + Math.Max(1, (int)block) - 1));
     }
 
     // Index and sub-index in one number: 0x610101 is 6101h, sub-index 01h.
@@ -250,7 +258,7 @@ public static class ObjectReferences
             => ValueNotation.TryParseInteger(text, out BigInteger number) && number >= 0 && number <= ushort.MaxValue ? (ushort)number : null;
     }
 
-    private static IEnumerable<ObjectReference> OfModule(ModuleInfo module, bool configured, byte nodeId)
+    private static IEnumerable<ObjectReference> OfModule(ModuleInfo module, bool configured, byte? nodeId)
     {
         int number = module.ModuleNumber;
         return Listed(module.FixedObjects, "FixedObjects")

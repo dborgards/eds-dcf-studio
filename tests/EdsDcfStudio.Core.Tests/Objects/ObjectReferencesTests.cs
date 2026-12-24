@@ -68,6 +68,34 @@ public sealed class ObjectReferencesTests
         ObjectReferences.StayingOnMove(document, 0x2000, null).Should().ContainSingle();
     }
 
+    [Theory]
+    [InlineData("$NODEID+0x01200000", null)]
+    [InlineData("0x01200001", (byte)1)]
+    public async Task Without_a_node_ID_an_expression_in_a_scanner_list_names_no_sub_index(string value, byte? named)
+    {
+        DeviceDocument document = await Open("roundtrip/lf.eds");
+        CanOpenObject list = ObjectStructure.CreateObject(0x1FA0, "Scanner list", CanOpenObjectType.Array, 0);
+        ObjectStructure.AddObject(document, list).Apply();
+        ObjectStructure.AddSubObject(document, list, "Entry", CanOpenDataType.Unsigned32).Apply();
+        list.SubObjects[1].DefaultValue = value;
+
+        ObjectReferences.To(document, 0x2000, null).Should().ContainSingle().Which.SubIndex.Should().Be(named);
+        ObjectReferences.To(document, 0x2000, 1).Should().HaveCount(named is null ? 0 : 1);
+    }
+
+    [Fact]
+    public async Task An_entry_that_names_its_own_mapping_parameter_follows_it()
+    {
+        DeviceDocument document = await Open();
+        document.ObjectDictionary.Objects[0x1A00].SubObjects[2].DefaultValue = "0x1A000108";
+
+        ObjectReferences.StayingOnMove(document, 0x1A00, null).Should().BeEmpty();
+        ObjectStructure.MoveObject(document, 0x1A00, 0x1A05).Apply();
+
+        document.ObjectDictionary.Objects[0x1A05].SubObjects[2].DefaultValue.Should().Be("0x1A050108");
+        ObjectReferences.To(document, 0x1A00, null).Should().BeEmpty();
+    }
+
     [Fact]
     public async Task The_default_value_of_a_compact_mapping_is_one_reference_and_stays()
     {
