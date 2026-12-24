@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -67,6 +68,10 @@ public sealed class ReferencesTests : IDisposable
         harness.Document.References[^1].CanGo.Should().BeFalse();
         harness.Document.GoToReferenceCommand.Execute(harness.Document.References[^1]);
         harness.Document.SelectedEntry!.FullAddress.Should().Be("0x2000", "no object holds that reference");
+        harness.Document.GoToReferenceCommand.Execute(null);
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x2000");
+        (mapping.HasName, mapping.HasDetail).Should().Be((true, true));
+        (harness.Document.References[^1].HasName, harness.Document.References[^1].HasDetail).Should().Be((false, false));
 
         harness.Document.GoToReferenceCommand.Execute(mapping);
 
@@ -110,6 +115,7 @@ public sealed class ReferencesTests : IDisposable
         MoveForm(harness, 0x6040).HasWarning.Should().BeFalse("nothing names it");
         Select(harness, 0x2000).DuplicateCommand.Execute(null);
         harness.Document.StructureForm!.HasWarning.Should().BeFalse("a copy leaves the object where it is");
+        harness.Document.StructureForm!.WarningText.Should().BeEmpty();
     }
 
     [Fact]
@@ -243,6 +249,40 @@ public sealed class ReferencesTests : IDisposable
         harness.Document.Undo();
 
         Left(harness).Should().HaveCount(8);
+    }
+
+    [Fact]
+    public async Task A_closed_warning_stays_closed_when_the_removal_is_undone_and_returns_when_it_is_made_again()
+    {
+        Harness harness = await OpenAsync();
+        Select(harness, 0x2000).RemoveCommand.Execute(null);
+        harness.Document.DismissLeftBehindCommand.Execute(null);
+
+        harness.Document.Undo();
+        harness.Document.HasLeftBehind.Should().BeFalse();
+
+        harness.Document.Redo();
+        Left(harness).Should().HaveCount(8);
+    }
+
+    [Fact]
+    public void A_place_in_a_module_says_which_and_leads_nowhere()
+    {
+        var reference = new ObjectReference(ObjectReferenceKind.PdoMapping, 0x1A00, 1, 2, "DefaultValue", 0x2000, 1, 0x2000, 1);
+
+        ObjectReferenceViewModel row = ObjectReferenceViewModel.Rows([reference], (_, _) => "not asked").Single();
+
+        row.ToString().Should().Be("M2 0x1A00:01, TPDO 1 · DefaultValue, → 0x2000:01");
+        row.CanGo.Should().BeFalse();
+    }
+
+    [Fact]
+    public void A_place_whose_object_has_no_entry_is_shown_without_a_name()
+    {
+        var reference = new ObjectReference(ObjectReferenceKind.PdoMapping, 0x1600, 1, null, "DefaultValue", 0x2000, 1, 0x2000, 1);
+
+        ObjectReferenceViewModel.Rows([reference], (_, _) => null).Single().ToString()
+            .Should().Be("0x1600:01, RPDO 1 · DefaultValue, → 0x2000:01");
     }
 
     [Fact]

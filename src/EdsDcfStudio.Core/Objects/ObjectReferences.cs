@@ -63,7 +63,7 @@ public sealed record ObjectReference(
     /// given. One that names an index only is not one to a sub-object.
     /// </summary>
     public bool Names(ushort index, byte? subIndex)
-        => index >= Index && index <= LastIndex && (subIndex is not { } sub || (sub >= SubIndex && sub <= LastSubIndex));
+        => index >= Index && index <= LastIndex && (subIndex is not { } sub || (sub >= SubIndex && sub <= LastSubIndex.GetValueOrDefault()));
 }
 
 /// <summary>

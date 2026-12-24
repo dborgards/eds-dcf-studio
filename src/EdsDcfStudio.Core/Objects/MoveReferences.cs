@@ -138,7 +138,7 @@ internal sealed class MoveReferences
     private void Remember(CanOpenObject holder, byte? subIndex, string place)
         => _followed.Add((
             holder.Index == _newIndex ? _index : holder.Index,
-            _subIndex is { } moved && holder.Index == _index && subIndex == _newSubIndex ? moved : subIndex,
+            holder.Index == _index && Nullable.Equals(subIndex, _newSubIndex) ? _subIndex : subIndex,
             place));
 
     // The mapping value that names the new address, in the notation of the old one; null for a value

@@ -96,6 +96,76 @@ public sealed class ObjectReferencesTests
         ObjectReferences.To(document, 0x1A00, null).Should().BeEmpty();
     }
 
+    // Both name 0x1A00:02, one of them from within it; the other sub-object stays where it is.
+    [Fact]
+    public async Task Entries_that_name_a_moved_entry_of_the_same_mapping_follow_it()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject mapping = document.ObjectDictionary.Objects[0x1A00];
+        mapping.SubObjects[1].DefaultValue = mapping.SubObjects[2].DefaultValue = "0x1A000208";
+
+        ObjectReferences.StayingOnMove(document, 0x1A00, 2).Should().BeEmpty();
+        ObjectStructure.MoveSubObject(document, mapping, 2, 5).Apply();
+
+        mapping.SubObjects[1].DefaultValue.Should().Be("0x1A000508");
+        mapping.SubObjects[5].DefaultValue.Should().Be("0x1A000508");
+    }
+
+    [Theory]
+    [InlineData("0x610101", true)]
+    [InlineData("0x0FFFFF", false)]
+    [InlineData("0x1000000", false)]
+    [InlineData("none", false)]
+    public async Task InvertedSRAD_of_a_sub_object_names_an_index_and_a_sub_index(string value, bool isReference)
+    {
+        DeviceDocument document = await Open();
+        document.ObjectDictionary.Objects[0x2000].SubObjects[1].InvertedSrad = value;
+
+        ObjectReferences.All(document).Where(r => r.HolderIndex == 0x2000).Select(Describe).Should().Equal(
+            isReference ? ["InvertedSrad /2000:01 InvertedSRAD -> 6101:01-6101:01"] : []);
+    }
+
+    [Theory]
+    [InlineData("0x3000-0x30FF", true)]
+    [InlineData("0x3000", true)]
+    [InlineData(null, false)]
+    [InlineData("0x3000-end", false)]
+    [InlineData("0x3000--1", false)]
+    [InlineData("0x3000-0x10000", false)]
+    public async Task Only_a_range_of_indices_names_the_objects_of_a_dynamic_channel(string? range, bool isReference)
+    {
+        DeviceDocument document = await Open();
+        document.DynamicChannels!.Segments[0].Range = range!;
+
+        ObjectReferences.To(document, 0x3000, null).Should().HaveCount(isReference ? 1 : 0);
+    }
+
+    // Sub-index FFh is the structure of an object and no entry, whatever its value looks like.
+    [Fact]
+    public async Task The_structure_of_a_mapping_and_an_expression_that_cannot_be_read_are_no_references()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject mapping = document.ObjectDictionary.Objects[0x1A00];
+        mapping.SubObjects.Add(0xFF, new CanOpenSubObject { SubIndex = 0xFF, DefaultValue = "0x30000008" });
+        document.ObjectDictionary.Objects[0x1FA0].SubObjects[1].DefaultValue = "$NODEID+what";
+
+        ObjectReferences.To(document, 0x3000, null).Should().BeEmpty();
+        ObjectReferences.All(document).Should().NotContain(r => r.HolderIndex == 0x1FA0 && r.HolderSubIndex == 1);
+    }
+
+    [Fact]
+    public async Task A_dispatching_list_can_hold_an_expression_and_a_node_ID_of_0_is_none()
+    {
+        DeviceDocument document = await Open();
+        document.Commissioning!.NodeId = 0;
+        document.ObjectDictionary.Objects[0x1FD0].SubObjects[1].DefaultValue = "$NODEID+0x0130000421000500";
+        document.ObjectDictionary.Objects[0x1FA0].SubObjects[1].DefaultValue = "$NODEID+0x01300000";
+
+        ObjectReferences.To(document, 0x3000, null).Select(Describe).Should().Equal(
+            "ScannerList /1FA0:01 DefaultValue -> 3000:-3000:",
+            "DispatchingList /1FD0:01 DefaultValue -> 3000:04-3000:04");
+    }
+
     [Fact]
     public async Task The_default_value_of_a_compact_mapping_is_one_reference_and_stays()
     {
