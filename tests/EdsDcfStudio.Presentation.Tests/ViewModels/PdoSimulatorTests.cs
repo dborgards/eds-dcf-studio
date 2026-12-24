@@ -148,6 +148,9 @@ public sealed class PdoSimulatorTests : IDisposable
         simulator.FrameNote.Should().StartWith("CAN-ID 0x185 belongs to TPDO 1 of node 5.");
         simulator.Values[0].Text.Should().Be("567");
 
+        simulator.Values[0].Text = "568";
+        simulator.HasFrameNote.Should().BeFalse("the text is bytes now, without a CAN-ID");
+
         simulator.FrameText = "7FF#3702";
         simulator.SelectedPdo.Title.Should().Be("TPDO 1");
         simulator.FrameNote.Should().StartWith("No PDO of this file has CAN-ID 0x7FF. The frame is read as TPDO 1.");
@@ -282,6 +285,32 @@ public sealed class PdoSimulatorTests : IDisposable
         PdoTestFile.Read(tests).Should().ContainSingle();
         (_, PdoSimulatorViewModel again) = await OpenAsync(first);
         again.TestSummary.Should().Be("1 of 1 passed · v1.pdotests.json");
+    }
+
+    [Fact]
+    public async Task After_saving_under_another_name_the_test_cases_are_those_beside_the_new_file()
+    {
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("v1.eds"));
+        harness.FilePicker.PdoTestsPath = Path.Join(_folder, "v1" + PdoTestFile.Extension);
+        await simulator.AddTestCommand.ExecuteAsync(null);
+        string second = Path.Join(_folder, "v2" + PdoTestFile.Extension);
+        await PdoTestFile.ChangeAsync(second, _ => [PdoTestFile.Read(harness.FilePicker.PdoTestsPath)[0] with { Name = "Of v2" }]);
+
+        harness.FilePicker.SavePath = Path.Join(_folder, "v2.eds");
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+        simulator.TestSummary.Should().Be("1 of 1 passed · v2.pdotests.json");
+        simulator.Tests.Should().ContainSingle().Which.Name.Should().Be("Of v2");
+
+        harness.FilePicker.SavePath = Path.Join(_folder, "v3.eds");
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+        simulator.HasTests.Should().BeFalse("nothing lies beside v3.eds");
+
+        // A file that was chosen stays.
+        harness.FilePicker.PdoTestsPath = second;
+        await simulator.OpenTestsCommand.ExecuteAsync(null);
+        harness.FilePicker.SavePath = Path.Join(_folder, "v4.eds");
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+        simulator.TestSummary.Should().Be("1 of 1 passed · v2.pdotests.json");
     }
 
     [Fact]

@@ -76,6 +76,9 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
 
     public Task<string?> PickDeviceDescriptionAsync() => Task.FromResult(OpenPath);
 
+    /// <summary>What the save dialog answers.</summary>
+    public string? SavePath { get; set; } = savePath;
+
     /// <summary>Runs while the save dialog is "open", for what the user does in the meantime.</summary>
     public Action? WhilePickingSaveLocation { get; set; }
 
@@ -86,7 +89,7 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
         SuggestedFileName = suggestedFileName;
         SuggestedFormat = format;
         WhilePickingSaveLocation?.Invoke();
-        return Task.FromResult(savePath);
+        return Task.FromResult(SavePath);
     }
 }
 

@@ -52,6 +52,8 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
     private IReadOnlyList<byte>? _counterexample;
     private Func<ILocalizer, string>? _compareError;
 
+    // The document's path when the test cases beside it were looked for.
+    private string? _documentPath;
     private string? _testFile;
     private IReadOnlyList<PdoTestCase> _cases = [];
     private Func<ILocalizer, string>? _testError;
@@ -68,12 +70,6 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
         {
             _tools.Open.CollectionChanged += OnOpenDocumentsChanged;
             OnOpenDocumentsChanged(null, null);
-        }
-
-        // The test cases that lie beside the file belong to it.
-        if (host.Document.FilePath is { } path && PdoTestFile.PathFor(path) is var tests && File.Exists(tests))
-        {
-            ReadTests(tests);
         }
 
         Reload();
@@ -145,6 +141,7 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
         }
 
         Show(layout);
+        FollowDocument();
         RunTests();
     }
 
@@ -155,7 +152,6 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
             return;
         }
 
-        _identifierNote = null;
         SetData(new byte[layout.Length], layout);
     }
 
@@ -198,11 +194,12 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
         Show(layout);
     }
 
-    // Puts a frame in place that was made here, not typed.
+    // Puts a frame in place that was made here, not typed. It has no CAN identifier.
     private void SetData(IReadOnlyList<byte> data, PdoLayout layout, PdoValueViewModel? typedIn = null)
     {
         _data = data;
         _frameError = null;
+        _identifierNote = null;
         Update(() => FrameText = CanFrame.Write(data));
         Show(layout, typedIn);
     }
@@ -342,7 +339,6 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
     {
         if (_counterexample is { } frame)
         {
-            _identifierNote = null;
             SetData(frame, _layout);
         }
     }
@@ -555,7 +551,6 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
     {
         if (_layouts.FirstOrDefault(l => (l.Pdo.Direction, l.Pdo.Number) == (test.Direction, test.Number)) is { } layout)
         {
-            _identifierNote = null;
             Update(() => Choose(layout.Pdo));
             SetData(test.Frame, layout);
         }
@@ -568,6 +563,25 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
         return ChangeTestsAsync(_testFile!, cases => cases.FirstOrDefault(c => PdoTestFile.Render([c]) == text) is { } found
             ? [.. cases.Where(c => !ReferenceEquals(c, found))]
             : cases);
+    }
+
+    // The test cases that lie beside the document belong to it, also after it was saved under another
+    // name. A file that was chosen from elsewhere stays.
+    private void FollowDocument()
+    {
+        string? before = _documentPath;
+        _documentPath = _host.Document.FilePath;
+        if (_documentPath is not { } path || path == before
+            || (_testFile is not null && (before is null || !FilePaths.AreSameFile(_testFile, PdoTestFile.PathFor(before)))))
+        {
+            return;
+        }
+
+        (_cases, _testFile, _testError) = ([], null, null);
+        if (PdoTestFile.PathFor(path) is var tests && File.Exists(tests))
+        {
+            ReadTests(tests);
+        }
     }
 
     private void ReadTests(string path)

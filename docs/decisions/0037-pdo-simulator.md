@@ -29,6 +29,7 @@ the files shows the changed data type, not what it does to a frame.
 6. **Test cases are a JSON file**, `<device>.pdotests.json`, meant for the repository of the device
    description. Each has a name, a PDO, a frame and the expected values. The file beside the opened
    description is read by itself; any other can be opened, such as that of the previous version.
+   After saving under another name it is the file beside the new one; a file that was chosen stays.
 7. **A test case is written at once** and the file is read again right before, so there is nothing
    unsaved to lose and what others added stays. A file with anything the application does not know is
    refused, because writing it again would lose that.

@@ -125,6 +125,17 @@ public sealed class PdoTestFileTests : IDisposable
     }
 
     [Fact]
+    public async Task Changes_at_the_same_time_are_all_kept()
+    {
+        string path = Path.Join(_folder, "device" + PdoTestFile.Extension);
+        string[] names = [.. Enumerable.Range(1, 20).Select(i => $"case {i}")];
+
+        await Task.WhenAll(names.Select(n => PdoTestFile.ChangeAsync(path, cases => [.. cases, Case(n)])));
+
+        PdoTestFile.Read(path).Select(c => c.Name).Should().BeEquivalentTo(names);
+    }
+
+    [Fact]
     public async Task A_file_that_is_not_understood_is_left_alone()
     {
         string path = Path.Join(_folder, "other.json");

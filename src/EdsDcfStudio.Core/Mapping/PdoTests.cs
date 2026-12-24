@@ -99,6 +99,9 @@ public static partial class PdoTestFile
 
     private const int Version = 1;
 
+    // One change at a time: a second one that read the file before the first was written would undo it.
+    private static readonly SemaphoreSlim Changing = new(1, 1);
+
     private static readonly PdoTestJsonContext Json = new(new JsonSerializerOptions
     {
         WriteIndented = true,
@@ -171,17 +174,21 @@ public static partial class PdoTestFile
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(change);
-        IReadOnlyList<PdoTestCase> cases = change(File.Exists(path) ? Read(path) : []);
+        await Changing.WaitAsync().ConfigureAwait(false);
         try
         {
+            IReadOnlyList<PdoTestCase> cases = change(File.Exists(path) ? Read(path) : []);
             await ReportFile.WriteAsync(path, Render(cases)).ConfigureAwait(false);
+            return cases;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             throw new PdoTestFileException(ex.Message, ex);
         }
-
-        return cases;
+        finally
+        {
+            Changing.Release();
+        }
     }
 
     private static string NameOf(PdoDirection direction, int number)
