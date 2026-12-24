@@ -1918,7 +1918,7 @@
     <value>ノード ID {0}: {1} と同じ CAN-ID です。</value>
   </data>
   <data name="Device_NodeIdUnresolved" xml:space="preserve">
-    <value>ノード ID {0} で有効な結果が得られない $NODEID の式: {1} ({2})。そこの設定値はノード ID に追従しないため、確認してください。</value>
+    <value>ノード ID {0} で有効な結果が得られない $NODEID の式: {1} ({2})。そこの値を確認してください。既定値に有効な結果がない場合、設定値はノード ID に追従しません。</value>
   </data>
   <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
     <value>ノード ID を {0} に変更しました。追従した設定値: {1}。有効な結果が得られなくなった式: {2} ({3})。</value>

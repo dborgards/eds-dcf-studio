@@ -1918,7 +1918,7 @@
     <value>노드 ID {0}: {1}와(과) 같은 CAN-ID입니다.</value>
   </data>
   <data name="Device_NodeIdUnresolved" xml:space="preserve">
-    <value>노드 ID {0}에서 유효한 결과가 없는 $NODEID 수식: {1} ({2}). 해당 설정값은 노드 ID를 따라 변경되지 않으므로 확인하세요.</value>
+    <value>노드 ID {0}에서 유효한 결과가 없는 $NODEID 수식: {1} ({2}). 해당 값을 확인하세요. 기본값에 유효한 결과가 없으면 설정값은 노드 ID를 따라 변경되지 않습니다.</value>
   </data>
   <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
     <value>노드 ID를 {0}(으)로 변경했습니다. 함께 변경된 설정값: {1}. 더 이상 유효한 결과가 없는 수식: {2} ({3}).</value>

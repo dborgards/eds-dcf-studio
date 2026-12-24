@@ -1918,7 +1918,7 @@
     <value>节点 ID {0}：与 {1} 的 CAN-ID 相同。</value>
   </data>
   <data name="Device_NodeIdUnresolved" xml:space="preserve">
-    <value>对节点 ID {0} 没有有效结果的 $NODEID 公式：{1}（{2}）。请检查那里的配置值，它们不会随节点 ID 更新。</value>
+    <value>对节点 ID {0} 没有有效结果的 $NODEID 公式：{1}（{2}）。请检查那里的值：如果默认值没有有效结果，配置值不会随节点 ID 更新。</value>
   </data>
   <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
     <value>节点 ID 已改为 {0}。随之更新的配置值：{1}。不再有有效结果的公式：{2}（{3}）。</value>

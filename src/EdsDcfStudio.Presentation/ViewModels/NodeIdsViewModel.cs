@@ -118,6 +118,9 @@ public sealed partial class NodeIdsViewModel : ObservableObject
     private IReadOnlyList<NodeIdResult> _results = [];
     private (ushort Index, byte? SubIndex)? _selected;
 
+    // Which formula of the entry was chosen; the rows are new objects after every change.
+    private string? _chosenKeyword;
+
     // The selection of the document is being shown; that is not a choice of the user's.
     private bool _marking;
 
@@ -179,6 +182,7 @@ public sealed partial class NodeIdsViewModel : ObservableObject
     {
         if (!_marking && value is not null)
         {
+            _chosenKeyword = value.Keyword;
             _host.GoTo(value.Formula.Index, value.Formula.SubIndex);
         }
     }
@@ -187,11 +191,8 @@ public sealed partial class NodeIdsViewModel : ObservableObject
     private void MarkSelected()
     {
         _marking = true;
-        if (SelectedRow is not { } row || !Rows.Contains(row) || (row.Formula.Index, row.Formula.SubIndex) != _selected)
-        {
-            SelectedRow = Rows.FirstOrDefault(r => (r.Formula.Index, r.Formula.SubIndex) == _selected);
-        }
-
+        NodeIdRowViewModel[] rows = [.. Rows.Where(r => (r.Formula.Index, r.Formula.SubIndex) == _selected)];
+        SelectedRow = Array.Find(rows, r => r.Keyword == _chosenKeyword) ?? rows.FirstOrDefault();
         _marking = false;
     }
 }

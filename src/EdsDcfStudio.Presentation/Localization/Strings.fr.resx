@@ -1918,7 +1918,7 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>Node-ID {0} : même CAN-ID que {1}.</value>
   </data>
   <data name="Device_NodeIdUnresolved" xml:space="preserve">
-    <value>Formules $NODEID sans résultat valide pour le Node-ID {0} : {1} ({2}). Vérifiez-y les valeurs configurées ; elles ne suivent pas le Node-ID.</value>
+    <value>Formules $NODEID sans résultat valide pour le Node-ID {0} : {1} ({2}). Vérifiez-y les valeurs : une valeur configurée ne suit pas le Node-ID si sa valeur par défaut n'a pas de résultat valide.</value>
   </data>
   <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
     <value>Node-ID changé en {0}. Valeurs configurées ajustées en conséquence : {1}. Formules qui n'ont plus de résultat valide : {2} ({3}).</value>

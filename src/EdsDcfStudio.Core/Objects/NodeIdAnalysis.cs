@@ -155,59 +155,66 @@ public static class NodeIdAnalysis
 
     private static IEnumerable<(NodeIdFormula Formula, NodeIdProblem Problem)> Identifiers(IReadOnlyList<Entry> entries)
     {
-        (Entry Entry, string Keyword, NodeIdFormula? Formula)[] places =
-        [
-            .. from entry in entries
-               where CobId.IsAt(entry.Index, entry.SubIndex)
-               let formula = entry.Formulas.FirstOrDefault(f => f.Keyword == ParameterValue) ?? entry.Formulas.FirstOrDefault(f => f.Keyword == DefaultValue)
-               select (entry, formula?.Keyword ?? DefaultValue, formula),
-        ];
+        Entry[] cobIds = [.. entries.Where(e => CobId.IsAt(e.Index, e.SubIndex))];
 
         // Without a formula nothing depends on the node-ID.
-        if (places.All(p => p.Formula is null))
+        if (cobIds.All(e => e.Formulas.Count == 0))
         {
             return [];
         }
 
-        Dictionary<(NodeIdFormula, NodeIdProblemKind, (ushort, byte?)?), List<byte>> found = [];
-        foreach (byte nodeId in AllNodeIds)
+        // The device type as it is, and with the formulas a configuration puts in the place of its defaults.
+        (Entry Entry, string Keyword, NodeIdFormula? Formula)[] defaults = [.. cobIds.Select(e => (e, DefaultValue, e.Formula(DefaultValue)))];
+        (Entry Entry, string Keyword, NodeIdFormula? Formula)[] configured =
+            [.. cobIds.Select(e => e.Formula(ParameterValue) is { } formula ? (e, ParameterValue, formula) : (e, DefaultValue, e.Formula(DefaultValue)))];
+        Dictionary<(NodeIdFormula, NodeIdProblemKind, (ushort, byte?)?), SortedSet<byte>> found = [];
+        FindProblems(defaults);
+        if (configured.Any(c => c.Keyword == ParameterValue))
         {
-            var used = places
-                .Select(p => (p.Entry, p.Formula, CobId: CobId.Read(p.Entry.Index, p.Entry.SubIndex, p.Entry.Number(p.Keyword, nodeId))))
-                .Where(p => p.CobId is not null)
-                .Select(p => (p.Entry, p.Formula, CobId: p.CobId!.Value))
-                .ToArray();
-            foreach (var (_, formula, cobId) in used.Where(u => u.Formula is not null))
-            {
-                if (cobId.IsTooLong)
-                {
-                    Add(formula!, NodeIdProblemKind.IdentifierTooLong, null, nodeId);
-                }
-                else if (cobId.IsReserved)
-                {
-                    Add(formula!, NodeIdProblemKind.ReservedIdentifier, null, nodeId);
-                }
-            }
+            FindProblems(configured);
+        }
 
-            foreach (var same in used.Where(u => !u.CobId.IsTooLong).GroupBy(u => (u.CobId.Identifier, u.CobId.IsExtended)).Select(g => g.ToArray()).Where(g => g.Length > 1))
+        return found.Select(f => (f.Key.Item1, new NodeIdProblem(f.Key.Item2, [.. f.Value], f.Key.Item3)));
+
+        void FindProblems((Entry Entry, string Keyword, NodeIdFormula? Formula)[] places)
+        {
+            foreach (byte nodeId in AllNodeIds)
             {
-                foreach (var one in same.Where(s => s.Formula is not null))
+                var used = places
+                    .Select(p => (p.Entry, p.Formula, CobId: CobId.Read(p.Entry.Index, p.Entry.SubIndex, p.Entry.Number(p.Keyword, nodeId))))
+                    .Where(p => p.CobId is not null)
+                    .Select(p => (p.Entry, p.Formula, CobId: p.CobId!.Value))
+                    .ToArray();
+                foreach (var (_, formula, cobId) in used.Where(u => u.Formula is not null))
                 {
-                    // Two objects may listen to the same frame; a device must not send it in two meanings.
-                    var others = same.Where(o => !ReferenceEquals(o.Entry, one.Entry) && (o.CobId.IsSent || one.CobId.IsSent)).ToArray();
-                    if (others.Length > 0)
+                    if (cobId.IsTooLong)
                     {
-                        Add(one.Formula!, NodeIdProblemKind.SameIdentifier, (others[0].Entry.Index, others[0].Entry.SubIndex), nodeId);
+                        Add(formula!, NodeIdProblemKind.IdentifierTooLong, null, nodeId);
+                    }
+                    else if (cobId.IsReserved)
+                    {
+                        Add(formula!, NodeIdProblemKind.ReservedIdentifier, null, nodeId);
+                    }
+                }
+
+                foreach (var same in used.Where(u => !u.CobId.IsTooLong).GroupBy(u => (u.CobId.Identifier, u.CobId.IsExtended)).Select(g => g.ToArray()).Where(g => g.Length > 1))
+                {
+                    foreach (var one in same.Where(s => s.Formula is not null))
+                    {
+                        // Two objects may listen to the same frame; a device must not send it in two meanings.
+                        var others = same.Where(o => !ReferenceEquals(o.Entry, one.Entry) && (o.CobId.IsSent || one.CobId.IsSent)).ToArray();
+                        if (others.Length > 0)
+                        {
+                            Add(one.Formula!, NodeIdProblemKind.SameIdentifier, (others[0].Entry.Index, others[0].Entry.SubIndex), nodeId);
+                        }
                     }
                 }
             }
         }
 
-        return found.Select(f => (f.Key.Item1, new NodeIdProblem(f.Key.Item2, f.Value, f.Key.Item3)));
-
         void Add(NodeIdFormula formula, NodeIdProblemKind kind, (ushort, byte?)? other, byte nodeId)
         {
-            if (!found.TryGetValue((formula, kind, other), out List<byte>? nodeIds))
+            if (!found.TryGetValue((formula, kind, other), out SortedSet<byte>? nodeIds))
             {
                 found[(formula, kind, other)] = nodeIds = [];
             }
@@ -263,11 +270,13 @@ public static class NodeIdAnalysis
 
         public IReadOnlyList<NodeIdFormula> Formulas { get; }
 
+        public NodeIdFormula? Formula(string keyword) => Formulas.FirstOrDefault(f => f.Keyword == keyword);
+
         public string? Raw(string keyword) => _values[keyword];
 
         // The value as a number: of a formula its result, of a literal the literal.
         public BigInteger? Number(string keyword, byte nodeId)
-            => Formulas.FirstOrDefault(f => f.Keyword == keyword) is { } formula
+            => Formula(keyword) is { } formula
                 ? formula.Evaluate(nodeId)
                 : ValueNotation.ReadInteger(Raw(keyword), DataType);
     }

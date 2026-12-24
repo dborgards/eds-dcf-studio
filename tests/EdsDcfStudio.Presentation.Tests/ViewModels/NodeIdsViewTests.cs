@@ -106,6 +106,25 @@ public sealed class NodeIdsViewTests : IDisposable
     }
 
     [Fact]
+    public async Task The_chosen_formula_of_an_entry_stays_chosen_after_an_edit()
+    {
+        Harness harness = await OpenDcfAsync();
+        DocumentViewModel document = harness.Document;
+        ObjectEntryViewModel entry = Narrow(harness);
+        document.GoTo(entry.Index, entry.SubIndex);
+        entry.HighLimitField.BeginEdit();
+        entry.HighLimitField.EditText = "$NODEID+0xFFF0";
+        entry.HighLimitField.Commit().Should().BeTrue();
+        document.ShowNodeIds = true;
+        document.NodeIds!.SelectedRow = document.NodeIds.Rows.Single(r => r.Keyword == "HighLimit");
+
+        SetNodeId(harness, "6");
+
+        document.NodeIds.SelectedRow!.Keyword.Should().Be("HighLimit");
+        document.NodeIds.Rows.Should().Contain(document.NodeIds.SelectedRow);
+    }
+
+    [Fact]
     public async Task Only_one_of_the_panes_shows()
     {
         var harness = new Harness();

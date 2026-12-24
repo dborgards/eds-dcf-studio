@@ -109,6 +109,19 @@ public sealed class NodeIdAnalysisTests
     }
 
     [Fact]
+    public void A_configured_formula_does_not_hide_the_problems_of_the_default()
+    {
+        CanOpenObject pdo = Record(0x1800, (1, "$NODEID+0x600"));
+        pdo.SubObjects[1].ParameterValue = "$NODEID+0x280";
+        CanOpenObject second = Record(0x1801, (1, "$NODEID+0x280"));
+
+        NodeIdAnalysis.Analyze(Dictionary(pdo, second)).Select(r => $"{r.Formula.Index:X4} {r.Formula.Keyword} {string.Join("; ", r.Problems.Select(Text))}").Should().Equal(
+            "1800 DefaultValue ReservedIdentifier 1-127/127",
+            "1800 ParameterValue SameIdentifier 1-127/127 1801:1",
+            "1801 DefaultValue SameIdentifier 1-127/127 1800:1");
+    }
+
+    [Fact]
     public void Unresolved_names_the_formulas_without_a_result_for_one_node()
     {
         ObjectDictionary dictionary = Dictionary(Var("$NODEID+0xF0", CanOpenDataType.Unsigned8), Var("$NODEID", index: 0x2001));
