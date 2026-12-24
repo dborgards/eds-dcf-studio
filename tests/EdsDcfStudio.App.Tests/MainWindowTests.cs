@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Styling;
@@ -14,8 +15,11 @@ using Avalonia.VisualTree;
 using EdsDcfStudio.App.Controls;
 using EdsDcfStudio.App.Views;
 using EdsDcfStudio.Core.Diagnostics;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Templates;
+using EdsDcfStudio.Presentation.Services;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -37,9 +41,15 @@ public sealed class MainWindowTests : IDisposable
         }
     }
 
-    private (MainWindow Window, MainWindowViewModel ViewModel) ShowWindow()
+    private (MainWindow Window, MainWindowViewModel ViewModel) ShowWindow(IFilePickerService? picker = null)
     {
-        ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, SettingsFile).BuildServiceProvider();
+        IServiceCollection registered = App.ConfigureServices(Application.Current!, () => null, SettingsFile);
+        if (picker is not null)
+        {
+            registered.AddSingleton(picker);
+        }
+
+        ServiceProvider services = registered.BuildServiceProvider();
         MainWindowViewModel viewModel = services.GetRequiredService<MainWindowViewModel>();
         viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == "en");
 
@@ -783,6 +793,48 @@ public sealed class MainWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         chip.Classes.Should().Contain("accent").And.NotContain("muted");
+    }
+
+    [AvaloniaFact]
+    public async Task The_buttons_of_the_data_sheet_flyout_choose_a_file_and_give_it_up()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow(new OneFilePicker(TestFile("sample-device.eds")));
+        await viewModel.OpenFileAsync(BrokenNodeWithConfiguration(null));
+        Dispatcher.UIThread.RunJobs();
+        Button chip = window.FindControl<Button>("DataSheetChipButton")!;
+
+        Click("ChooseDataSheetButton");
+        (viewModel.ActiveDocument!.DataSheetState.IsChosen, viewModel.ActiveDocument.DataSheetState.IsChecked).Should().Be((true, true));
+
+        Click("UseNamedDataSheetButton");
+        (viewModel.ActiveDocument.DataSheetState.IsChosen, viewModel.ActiveDocument.DataSheetState.IsChecked).Should().Be((false, false));
+
+        window.DataContext = null;
+        Click("ChooseDataSheetButton");
+        Click("UseNamedDataSheetButton");
+        viewModel.ActiveDocument.DataSheetState.IsChosen.Should().BeFalse("the window belongs to nothing any more");
+
+        void Click(string name)
+        {
+            chip.Flyout!.ShowAt(chip);
+            Dispatcher.UIThread.RunJobs();
+            var content = (Control)((Flyout)chip.Flyout).Content!;
+            content.GetLogicalDescendants().OfType<Button>().Single(b => b.Name == name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+            chip.Flyout.IsOpen.Should().BeFalse();
+        }
+    }
+
+    /// <summary>Answers every dialog that opens a file with one path.</summary>
+    private sealed class OneFilePicker(string path) : IFilePickerService
+    {
+        public Task<string?> PickDeviceDescriptionAsync() => Task.FromResult<string?>(path);
+
+        public Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null) => throw new NotSupportedException();
+
+        public Task<string?> PickReportLocationAsync(string suggestedFileName, IReadOnlyList<ReportFormat> formats) => throw new NotSupportedException();
+
+        public Task<string?> PickFolderAsync() => throw new NotSupportedException();
     }
 
     [AvaloniaFact]
