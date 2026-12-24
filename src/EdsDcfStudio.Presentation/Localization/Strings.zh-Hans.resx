@@ -1869,4 +1869,58 @@
   <data name="Splitter_Name" xml:space="preserve">
     <value>分隔线：左右方向键调整宽度</value>
   </data>
+  <data name="View_NodeIds" xml:space="preserve">
+    <value>节点 ID</value>
+  </data>
+  <data name="NodeIds_Header" xml:space="preserve">
+    <value>$NODEID 公式</value>
+  </data>
+  <data name="NodeIds_Tooltip" xml:space="preserve">
+    <value>显示或隐藏 $NODEID 公式对每个节点 ID 的结果</value>
+  </data>
+  <data name="Palette_ShowNodeIds" xml:space="preserve">
+    <value>针对所有节点 ID 检查公式</value>
+  </data>
+  <data name="Palette_HideNodeIds" xml:space="preserve">
+    <value>隐藏 $NODEID 公式</value>
+  </data>
+  <data name="NodeIds_None" xml:space="preserve">
+    <value>此文件中没有使用 $NODEID 的值。</value>
+  </data>
+  <data name="NodeIds_SummaryOk" xml:space="preserve">
+    <value>公式：{0}，已针对节点 ID 1 到 {1} 求值。未发现问题。</value>
+  </data>
+  <data name="NodeIds_SummaryProblems" xml:space="preserve">
+    <value>公式：{0}，已针对节点 ID 1 到 {1} 求值。有问题的公式：{2}。</value>
+  </data>
+  <data name="NodeIds_Span" xml:space="preserve">
+    <value>节点 1：{0} · 节点 {1}：{2}</value>
+  </data>
+  <data name="NodeIds_NotEvaluable" xml:space="preserve">
+    <value>该公式对任何节点 ID 都无法求值。</value>
+  </data>
+  <data name="NodeIds_OutOfRange" xml:space="preserve">
+    <value>节点 ID {0}：结果超出数据类型 {1} 的范围。</value>
+  </data>
+  <data name="NodeIds_OutsideLimits" xml:space="preserve">
+    <value>节点 ID {0}：该值超出 LowLimit 和 HighLimit 的范围。</value>
+  </data>
+  <data name="NodeIds_LimitsReversed" xml:space="preserve">
+    <value>节点 ID {0}：LowLimit 大于 HighLimit。</value>
+  </data>
+  <data name="NodeIds_IdentifierTooLong" xml:space="preserve">
+    <value>节点 ID {0}：CAN-ID 需要超过 11 位，但位 29 未将其标记为 29 位 CAN-ID。</value>
+  </data>
+  <data name="NodeIds_ReservedIdentifier" xml:space="preserve">
+    <value>节点 ID {0}：该 CAN-ID 受 CiA 301 限制，不得在此使用。</value>
+  </data>
+  <data name="NodeIds_SameIdentifier" xml:space="preserve">
+    <value>节点 ID {0}：与 {1} 的 CAN-ID 相同。</value>
+  </data>
+  <data name="Device_NodeIdUnresolved" xml:space="preserve">
+    <value>对节点 ID {0} 没有有效结果的 $NODEID 公式：{1}（{2}）。请检查那里的配置值，它们不会随节点 ID 更新。</value>
+  </data>
+  <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
+    <value>节点 ID 已改为 {0}。随之更新的配置值：{1}。不再有有效结果的公式：{2}（{3}）。</value>
+  </data>
 </root>

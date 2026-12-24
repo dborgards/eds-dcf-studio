@@ -2238,4 +2238,58 @@ Save them under another name to have both versions side by side.</value>
     <value>Divider: the left and right arrow keys change the width</value>
     <comment>Screen reader: the line between two panes that changes their width.</comment>
   </data>
+  <data name="View_NodeIds" xml:space="preserve">
+    <value>Node-IDs</value>
+  </data>
+  <data name="NodeIds_Header" xml:space="preserve">
+    <value>$NODEID formulas</value>
+  </data>
+  <data name="NodeIds_Tooltip" xml:space="preserve">
+    <value>Show or hide what the $NODEID formulas give for every node-ID</value>
+  </data>
+  <data name="Palette_ShowNodeIds" xml:space="preserve">
+    <value>Check formulas for all node-IDs</value>
+  </data>
+  <data name="Palette_HideNodeIds" xml:space="preserve">
+    <value>Hide the $NODEID formulas</value>
+  </data>
+  <data name="NodeIds_None" xml:space="preserve">
+    <value>No value in this file uses $NODEID.</value>
+  </data>
+  <data name="NodeIds_SummaryOk" xml:space="preserve">
+    <value>Formulas: {0}, evaluated for node-ID 1 to {1}. No problem found.</value>
+  </data>
+  <data name="NodeIds_SummaryProblems" xml:space="preserve">
+    <value>Formulas: {0}, evaluated for node-ID 1 to {1}. With problems: {2}.</value>
+  </data>
+  <data name="NodeIds_Span" xml:space="preserve">
+    <value>Node 1: {0} · Node {1}: {2}</value>
+  </data>
+  <data name="NodeIds_NotEvaluable" xml:space="preserve">
+    <value>The formula cannot be evaluated for any node-ID.</value>
+  </data>
+  <data name="NodeIds_OutOfRange" xml:space="preserve">
+    <value>Node-ID {0}: the result does not fit the data type {1}.</value>
+  </data>
+  <data name="NodeIds_OutsideLimits" xml:space="preserve">
+    <value>Node-ID {0}: the value is outside LowLimit and HighLimit.</value>
+  </data>
+  <data name="NodeIds_LimitsReversed" xml:space="preserve">
+    <value>Node-ID {0}: LowLimit is greater than HighLimit.</value>
+  </data>
+  <data name="NodeIds_IdentifierTooLong" xml:space="preserve">
+    <value>Node-ID {0}: the CAN-ID needs more than 11 bits, but bit 29 does not mark it as a 29-bit CAN-ID.</value>
+  </data>
+  <data name="NodeIds_ReservedIdentifier" xml:space="preserve">
+    <value>Node-ID {0}: CiA 301 restricts this CAN-ID; it must not be used here.</value>
+  </data>
+  <data name="NodeIds_SameIdentifier" xml:space="preserve">
+    <value>Node-ID {0}: same CAN-ID as {1}.</value>
+  </data>
+  <data name="Device_NodeIdUnresolved" xml:space="preserve">
+    <value>$NODEID formulas without a valid result for node-ID {0}: {1} ({2}). Check the configured values there; they do not follow the node-ID.</value>
+  </data>
+  <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
+    <value>Node-ID changed to {0}. Configured values that followed: {1}. Formulas that no longer have a valid result: {2} ({3}).</value>
+  </data>
 </root>

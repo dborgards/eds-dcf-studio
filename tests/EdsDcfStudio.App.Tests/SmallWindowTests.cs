@@ -113,7 +113,7 @@ public sealed class SmallWindowTests : IDisposable
 
             Rect pane = Area(Named<Border>(window, "ObjectDictionary"), window);
             pane.Width.Should().Be(width);
-            Area(Named<ToggleButton>(window, "ProfileButton"), window).Right.Should().BeLessThanOrEqualTo(pane.Right, $"the tree is {width} wide");
+            Area(Named<ToggleButton>(window, "NodeIdsButton"), window).Right.Should().BeLessThanOrEqualTo(pane.Right, $"the tree is {width} wide");
         }
     }
 
