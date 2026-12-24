@@ -147,7 +147,7 @@ public static class DataSheetCheck
             IReadOnlyList<ushort> supported = DcfFromEds.SupportedBitRates(eds.DeviceInfo.SupportedBaudRates);
             if (supported.Count > 0 && !supported.Contains(rate))
             {
-                string section = analysis.Map.Sections.Any(s => s.Name.Equals("DeviceCommissioning", StringComparison.OrdinalIgnoreCase)) ? "DeviceCommissioning" : "DeviceComissioning";
+                string section = _isXml || analysis.Map.Sections.Any(s => s.Name.Equals("DeviceCommissioning", StringComparison.OrdinalIgnoreCase)) ? "DeviceCommissioning" : "DeviceComissioning";
                 AddKey(UnsupportedBitRate, section, "Baudrate", string.Create(CultureInfo.InvariantCulture, $"Baudrate is {rate} kbit/s; {eds.FileName} lists {string.Join(", ", supported)} kbit/s."));
             }
         }
@@ -282,7 +282,16 @@ public static class DataSheetCheck
         }
 
         private void AddKey(string code, string section, string key, string message)
-            => _findings.Add(Create(code, $"{section}.{key}", message, $"[{section}] {key}") with { Section = section, Key = key, Line = LineOf(section, key) });
+        {
+            if (_isXml)
+            {
+                // An XDC has no sections and keys: the place is the path in the model, as for the model validation.
+                Add(code, $"{section}.{key}", message);
+                return;
+            }
+
+            _findings.Add(Create(code, $"{section}.{key}", message, $"[{section}] {key}") with { Section = section, Key = key, Line = LineOf(section, key) });
+        }
 
         private void Add(string code, string path, string message) => _findings.Add(Create(code, path, message, path));
 

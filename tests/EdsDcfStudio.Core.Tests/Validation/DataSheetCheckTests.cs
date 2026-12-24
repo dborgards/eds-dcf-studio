@@ -304,8 +304,32 @@ public sealed class DataSheetCheckTests : IDisposable
 
         DocumentCheck check = await CheckAsync(xdc);
 
-        (check.DataSheet.Status, check.DataSheet.Path, check.DataSheet.IsXml).Should().Be((DataSheetStatus.Applied, xdd, true));
+        (check.DataSheet.Status, check.DataSheet.IsXml).Should().Be((DataSheetStatus.Applied, true));
+        check.DataSheet.Path.Should().BeEquivalentTo(xdd, "Windows and macOS find the file under either spelling");
         check.Findings.Where(f => f.Origin == FindingOrigin.DataSheet).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(DataSheetCheck.OtherDevice, "DeviceInfo.VendorNumber")]
+    [InlineData(DataSheetCheck.UnsupportedBitRate, "DeviceCommissioning.Baudrate")]
+    public async Task A_finding_of_an_xdc_beside_its_objects_names_no_ini_section(string code, string location)
+    {
+        (string xdc, _) = await WriteXmlPairAsync(xdd: d =>
+        {
+            if (code == DataSheetCheck.OtherDevice)
+            {
+                d.DeviceInfo.VendorNumber++;
+            }
+            else
+            {
+                d.DeviceInfo.SupportedBaudRates = new BaudRates { BaudRate10 = true };
+            }
+        });
+
+        DocumentFinding finding = (await CheckAsync(xdc)).Findings.Should().ContainSingle(f => f.Origin == FindingOrigin.DataSheet).Subject;
+
+        (finding.Code, finding.Location, finding.Path).Should().Be((code, location, location));
+        (finding.Section, finding.Key, finding.Line).Should().Be((null, null, null));
     }
 
     [Fact]
