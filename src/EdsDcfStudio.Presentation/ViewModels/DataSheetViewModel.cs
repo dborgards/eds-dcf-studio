@@ -1,11 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
 /// <summary>
-/// What the problems panel says about the EDS a DCF is checked against: the chip and its flyout. The
+/// What the problems panel says about the EDS a DCF, or the XDD an XDC, is checked against: the chip and its flyout. The
 /// texts are recipes, so that a language change renders them again; the file name, the path and the
 /// library's message are never translated.
 /// </summary>
@@ -13,6 +14,7 @@ public sealed partial class DataSheetViewModel : ObservableObject
 {
     private readonly ILocalizer _localizer;
     private Func<ILocalizer, string> _summary = _ => string.Empty;
+    private bool _isXml;
 
     /// <summary>Creates the state for a document that has no EDS to look for.</summary>
     /// <param name="localizer">Renders the texts.</param>
@@ -24,9 +26,10 @@ public sealed partial class DataSheetViewModel : ObservableObject
         ChipText = string.Empty;
         Path = string.Empty;
         Summary = string.Empty;
+        Scope = string.Empty;
     }
 
-    /// <summary><see langword="true"/> for a DCF with a file: also when it is not checked, so that "no issues" is not read as "fits its EDS".</summary>
+    /// <summary><see langword="true"/> for a DCF or XDC with a file: also when it is not checked, so that "no issues" is not read as "fits its EDS".</summary>
     [ObservableProperty]
     public partial bool IsVisible { get; private set; }
 
@@ -42,7 +45,7 @@ public sealed partial class DataSheetViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsMuted { get; private set; }
 
-    /// <summary>The file name of the EDS, or <c>EDS</c> when none is known. Not translated.</summary>
+    /// <summary>The file name of the EDS, or its format when none is known. Not translated.</summary>
     [ObservableProperty]
     public partial string ChipText { get; private set; }
 
@@ -58,9 +61,16 @@ public sealed partial class DataSheetViewModel : ObservableObject
     [ObservableProperty]
     public partial string Summary { get; private set; }
 
+    /// <summary>Where the file is looked for, and how long a chosen one counts.</summary>
+    [ObservableProperty]
+    public partial string Scope { get; private set; }
+
     /// <summary><see langword="true"/> when the user chose the EDS, which can be taken back.</summary>
     [ObservableProperty]
     public partial bool IsChosen { get; private set; }
+
+    /// <summary>The format the file has to have: XDD for an XDC, else EDS.</summary>
+    public DeviceDescriptionFormat Format => _isXml ? DeviceDescriptionFormat.Xdd : DeviceDescriptionFormat.Eds;
 
     /// <summary>Shows what came of looking for the EDS.</summary>
     /// <param name="reference">The EDS, or why there is none.</param>
@@ -68,28 +78,34 @@ public sealed partial class DataSheetViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(reference);
 
+        _isXml = reference.IsXml;
+        (string configuration, string sheet) = (reference.ConfigurationName, reference.DataSheetName);
         IsVisible = reference.Status != DataSheetStatus.NotApplicable;
         IsChecked = reference.Status == DataSheetStatus.Applied;
         IsWarning = reference.Status == DataSheetStatus.Unreadable;
         IsMuted = !IsChecked && !IsWarning;
         IsChosen = reference.IsChosen;
-        ChipText = reference.FileName.Length > 0 ? reference.FileName : "EDS";
+        ChipText = reference.FileName.Length > 0 ? reference.FileName : sheet;
         Path = reference.Path ?? string.Empty;
 
         string name = reference.FileName;
         string error = reference.Error ?? string.Empty;
         _summary = reference.Status switch
         {
-            DataSheetStatus.Applied => l => l.Format("DataSheet_Checked", name),
-            DataSheetStatus.SwitchedOff => l => l["DataSheet_SwitchedOff"],
+            DataSheetStatus.Applied => l => l.Format("DataSheet_Checked", name, configuration),
+            DataSheetStatus.SwitchedOff => l => l.Format("DataSheet_SwitchedOff", sheet),
             DataSheetStatus.NotNamed => l => l["DataSheet_NotNamed"],
-            DataSheetStatus.NotFound when reference.IsChosen => l => l.Format("DataSheet_ChosenGone", name),
-            DataSheetStatus.NotFound => l => l.Format("DataSheet_NotFound", name),
-            DataSheetStatus.Unreadable => l => l.Format("DataSheet_Unreadable", name, error),
+            DataSheetStatus.NotFound when reference.IsChosen => l => l.Format("DataSheet_ChosenGone", name, sheet),
+            DataSheetStatus.NotFound => l => l.Format("DataSheet_NotFound", name, configuration, sheet),
+            DataSheetStatus.Unreadable => l => l.Format("DataSheet_Unreadable", name, error, sheet),
             _ => _ => string.Empty,
         };
         Relocalize();
     }
 
-    internal void Relocalize() => Summary = _summary(_localizer);
+    internal void Relocalize()
+    {
+        Summary = _summary(_localizer);
+        Scope = _localizer[_isXml ? "DataSheet_ScopeXml" : "DataSheet_Scope"];
+    }
 }

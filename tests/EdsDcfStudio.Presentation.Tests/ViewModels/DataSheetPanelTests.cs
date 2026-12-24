@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -39,7 +40,7 @@ public sealed class DataSheetPanelTests : IDisposable
         (state.ChipText, state.Path, state.Summary).Should().Be(("sample-device.eds", eds, "This DCF is checked against sample-device.eds"));
         ValidationIssueViewModel issue = harness.Document.Issues.Single(i => i.Origin == FindingOrigin.DataSheet);
         (issue.Code, issue.Address, issue.OriginText, issue.PlainTitle).Should().Be(
-            (DataSheetCheck.OutsideLimits, "0x1017", "Comparison with the EDS", "Configured value outside the limits of the EDS"));
+            (DataSheetCheck.OutsideLimits, "0x1017", "Comparison with the EDS/XDD", "Configured value outside the limits of the EDS"));
 
         harness.Localizer.SetLanguage("de");
         state.Summary.Should().Be("Diese DCF wird gegen sample-device.eds geprüft");
@@ -79,6 +80,42 @@ public sealed class DataSheetPanelTests : IDisposable
 
         harness.Document.DataSheetState.IsChosen.Should().BeFalse();
         harness.Main.StatusText.Should().StartWith("convert-device.xdd is not an EDS file");
+    }
+
+    [Fact]
+    public async Task An_xdc_is_checked_against_an_xdd_and_the_texts_say_so()
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument xdc = service.Convert(await service.OpenAsync(Harness.TestFile("sample-node.dcf"), TestContext.Current.CancellationToken)).Document;
+        string path = Path.Join(_files.Directory, "node.xdc");
+        await service.SaveAsync(xdc, path, TestContext.Current.CancellationToken);
+        var harness = new Harness(pickedFile: Harness.TestFile("convert-device.xdd"));
+        await harness.Main.OpenFileAsync(path);
+        DataSheetViewModel state = harness.Document.DataSheetState;
+        (state.IsMuted, state.Summary).Should().Be((true, "Not checked against the XDD: node.xdd is not in the folder of this XDC"));
+        state.Scope.Should().StartWith("An XDC does not name its XDD.");
+
+        await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
+
+        (state.IsChecked, state.Summary).Should().Be((true, "This XDC is checked against convert-device.xdd"));
+        ValidationIssueViewModel issue = harness.Document.Issues.First(i => i.Origin == FindingOrigin.DataSheet);
+        (issue.PlainTitle + issue.Explanation + issue.Action).Should().Contain("XDD").And.NotContain("EDS").And.NotContain("{");
+    }
+
+    [Fact]
+    public async Task An_eds_is_refused_for_an_xdc()
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument xdc = service.Convert(await service.OpenAsync(Harness.TestFile("sample-node.dcf"), TestContext.Current.CancellationToken)).Document;
+        string path = Path.Join(_files.Directory, "node.xdc");
+        await service.SaveAsync(xdc, path, TestContext.Current.CancellationToken);
+        var harness = new Harness(pickedFile: Harness.TestFile("sample-device.eds"));
+        await harness.Main.OpenFileAsync(path);
+
+        await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
+
+        harness.Document.DataSheetState.IsChosen.Should().BeFalse();
+        harness.Main.StatusText.Should().StartWith("sample-device.eds is not an XDD file");
     }
 
     [Fact]

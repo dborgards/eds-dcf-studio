@@ -26,6 +26,7 @@ namespace EdsDcfStudio.Core.Validation;
 /// <param name="Location">The object's address, else the path of the model, else the section and key of the text.</param>
 /// <param name="IsFromSource"><see langword="true"/> when the raw-text validator found it.</param>
 /// <param name="Cause">The stable id of the exact cause (<c>PRF004.cia408-resolution-reserved</c>), when the validator names one.</param>
+/// <param name="IsXml">For <see cref="FindingOrigin.DataSheet"/>: <see langword="true"/> when an XDC was held against its XDD, <see langword="false"/> for DCF and EDS.</param>
 public sealed record DocumentFinding(
     bool IsError,
     string Path,
@@ -40,7 +41,8 @@ public sealed record DocumentFinding(
     FindingOrigin Origin,
     string Location,
     bool IsFromSource,
-    string? Cause = null)
+    string? Cause = null,
+    bool IsXml = false)
 {
     /// <summary><see langword="true"/> when the rule has a code.</summary>
     public bool HasCode => !string.IsNullOrEmpty(Code);

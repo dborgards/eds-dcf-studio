@@ -617,7 +617,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    /// <summary>Asks for the EDS the DCF in front is checked against, for one that names none or whose EDS lies elsewhere.</summary>
+    /// <summary>Asks for the EDS or XDD the configuration in front is checked against, for one whose file is not found by itself.</summary>
     [RelayCommand]
     private async Task ChooseDataSheetAsync()
     {
@@ -626,10 +626,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        if (!DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat format) || format != DeviceDescriptionFormat.Eds)
+        if (!DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat format) || format != document.DataSheetState.Format)
         {
             string name = Path.GetFileName(path);
-            SetStatus(l => l.Format("Status_NotAnEds", name));
+            string key = document.DataSheetState.Format == DeviceDescriptionFormat.Xdd ? "Status_NotAnXdd" : "Status_NotAnEds";
+            SetStatus(l => l.Format(key, name));
             return;
         }
 
@@ -638,7 +639,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         document.CheckAgainst(Path.GetFullPath(path));
     }
 
-    /// <summary>Checks the DCF in front against the EDS it names again, instead of the one that was chosen.</summary>
+    /// <summary>Checks the configuration in front against the file that is found by itself again, instead of the one that was chosen.</summary>
     [RelayCommand]
     private void UseNamedDataSheet() => ActiveDocument?.CheckAgainst(null);
 

@@ -266,7 +266,7 @@ public static class SarifReportWriter
         FindingOrigin.Model => "model validation",
         FindingOrigin.Text => "file text",
         FindingOrigin.Profile => "device profile",
-        FindingOrigin.DataSheet => "check against the EDS",
+        FindingOrigin.DataSheet => "check against the EDS or XDD",
         _ => "reader diagnostic",
     };
 }

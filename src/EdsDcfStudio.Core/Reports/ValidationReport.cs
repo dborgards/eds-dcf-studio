@@ -83,7 +83,7 @@ public sealed record ReportFinding(
 /// <param name="GeneratedAt">When the report was made; passed in, so that a report is reproducible.</param>
 /// <param name="Findings">All findings of the document, not only those a filter lets through.</param>
 /// <param name="Rules">The project configuration (<c>edsdcf-check.json</c>) that applied, or was found and could not be used; <see langword="null"/> or <see cref="ProjectRules.None"/> for none.</param>
-/// <param name="DataSheetPath">The full path of the EDS a DCF was checked against; <see langword="null"/> when it was not.</param>
+/// <param name="DataSheetPath">The full path of the EDS or XDD the configuration was checked against; <see langword="null"/> when it was not.</param>
 public sealed record ValidationReport(
     string FileName,
     string? FilePath,
@@ -177,7 +177,7 @@ public sealed record ValidationReport(
     /// <c>device profile</c>, <c>reader diagnostics</c>, <c>EDS (device.eds)</c>.
     /// </summary>
     public IReadOnlyList<string> ChecksRun
-        => ["model validation", .. TextValidationRan ? new[] { "text validation" } : [], .. ProfileCheckRan ? new[] { "device profile" } : [], .. ReaderDiagnosticsRan ? new[] { "reader diagnostics" } : [], .. DataSheetPath is { } eds ? new[] { $"EDS ({Path.GetFileName(eds)})" } : []];
+        => ["model validation", .. TextValidationRan ? new[] { "text validation" } : [], .. ProfileCheckRan ? new[] { "device profile" } : [], .. ReaderDiagnosticsRan ? new[] { "reader diagnostics" } : [], .. DataSheetPath is { } eds ? new[] { $"{(Format.IsIni() ? "EDS" : "XDD")} ({Path.GetFileName(eds)})" } : []];
 
     /// <summary>
     /// What the report says about the profile: not declared, declared and checked, or declared

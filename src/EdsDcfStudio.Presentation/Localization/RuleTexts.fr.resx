@@ -1048,84 +1048,84 @@
     <value>Saisissez le type sous forme de nombre. Prenez-le dans la documentation de l’appareil.</value>
   </data>
   <data name="REF001_Title" xml:space="preserve">
-    <value>L’objet ne figure pas dans l’EDS</value>
+    <value>L’objet ne figure pas dans l’{1}</value>
   </data>
   <data name="REF001_Explanation" xml:space="preserve">
-    <value>Le DCF configure un objet ou un sous-objet que l’EDS d’origine ne contient pas. L’appareil ne le connaît probablement pas et le rejette lors du téléchargement.</value>
+    <value>Le {0} configure un objet ou un sous-objet que l’{1} d’origine ne contient pas. L’appareil ne le connaît probablement pas et le rejette lors du téléchargement.</value>
   </data>
   <data name="REF001_Action" xml:space="preserve">
-    <value>Vérifiez que le DCF correspond à cette version de l’EDS. Si c’est le cas, supprimez l’entrée du DCF, ou ajoutez-la à l’EDS si elle y manque.</value>
+    <value>Vérifiez que le {0} correspond à cette version de l’{1}. Si c’est le cas, supprimez l’entrée du {0}, ou ajoutez-la à l’{1} si elle y manque.</value>
   </data>
   <data name="REF002_Title" xml:space="preserve">
-    <value>Des objets de l’EDS manquent dans le DCF</value>
+    <value>Des objets de l’{1} manquent dans le {0}</value>
   </data>
   <data name="REF002_Explanation" xml:space="preserve">
-    <value>L’EDS décrit des objets ou des sous-objets que le DCF ne contient pas. Un outil les a peut-être omis, ou l’EDS est plus récent que le DCF. L’appareil conserve ses propres valeurs pour ces objets.</value>
+    <value>L’{1} décrit des objets ou des sous-objets que le {0} ne contient pas. Un outil les a peut-être omis, ou l’{1} est plus récent que le {0}. L’appareil conserve ses propres valeurs pour ces objets.</value>
   </data>
   <data name="REF002_Action" xml:space="preserve">
-    <value>Si l’EDS est plus récent, recréez le DCF à partir de celui-ci ou reprenez les objets manquants dans la vue de comparaison.</value>
+    <value>Si l’{1} est plus récent, recréez le {0} à partir de celui-ci ou reprenez les objets manquants dans la vue de comparaison.</value>
   </data>
   <data name="REF003_Title" xml:space="preserve">
-    <value>Le type d’objet ou de données diffère de l’EDS</value>
+    <value>Le type d’objet ou de données diffère de l’{1}</value>
   </data>
   <data name="REF003_Explanation" xml:space="preserve">
-    <value>Le DCF indique un autre ObjectType ou DataType que l’EDS d’origine. Une valeur écrite avec le mauvais type n’a pas la bonne longueur ; l’appareil la rejette ou l’interprète mal.</value>
+    <value>Le {0} indique un autre ObjectType ou DataType que l’{1} d’origine. Une valeur écrite avec le mauvais type n’a pas la bonne longueur ; l’appareil la rejette ou l’interprète mal.</value>
   </data>
   <data name="REF003_Action" xml:space="preserve">
     <value>Déterminez quel fichier est correct pour votre appareil et corrigez le type dans l’autre. Si le type a changé avec un nouveau firmware, vérifiez aussi la valeur configurée.</value>
   </data>
   <data name="REF004_Title" xml:space="preserve">
-    <value>Le type d’accès ou le mapping PDO diffère de l’EDS</value>
+    <value>Le type d’accès ou le mapping PDO diffère de l’{1}</value>
   </data>
   <data name="REF004_Explanation" xml:space="preserve">
-    <value>Le DCF indique un autre AccessType ou PDOMapping que l’EDS d’origine. La configuration risque alors d’écrire un objet accessible en lecture seule ou de mapper un objet qui ne peut pas l’être.</value>
+    <value>Le {0} indique un autre AccessType ou PDOMapping que l’{1} d’origine. La configuration risque alors d’écrire un objet accessible en lecture seule ou de mapper un objet qui ne peut pas l’être.</value>
   </data>
   <data name="REF004_Action" xml:space="preserve">
-    <value>Reprenez la valeur de l’EDS qui correspond au firmware de votre appareil.</value>
+    <value>Reprenez la valeur de l’{1} qui correspond au firmware de votre appareil.</value>
   </data>
   <data name="REF005_Title" xml:space="preserve">
-    <value>La valeur par défaut ou les limites diffèrent de l’EDS</value>
+    <value>La valeur par défaut ou les limites diffèrent de l’{1}</value>
   </data>
   <data name="REF005_Explanation" xml:space="preserve">
-    <value>DefaultValue, LowLimit ou HighLimit dans le DCF ne sont pas ceux de l’EDS d’origine. Le DCF provient probablement d’un EDS plus ancien : un paramètre non configuré peut se comporter autrement que le DCF ne le laisse penser.</value>
+    <value>DefaultValue, LowLimit ou HighLimit dans le {0} ne sont pas ceux de l’{1} d’origine. Le {0} provient probablement d’un {1} plus ancien : un paramètre non configuré peut se comporter autrement que le {0} ne le laisse penser.</value>
   </data>
   <data name="REF005_Action" xml:space="preserve">
-    <value>Décidez si la valeur configurée doit rester telle quelle ou suivre la nouvelle valeur par défaut. Reprenez ensuite la valeur par défaut et les limites de l’EDS.</value>
+    <value>Décidez si la valeur configurée doit rester telle quelle ou suivre la nouvelle valeur par défaut. Reprenez ensuite la valeur par défaut et les limites de l’{1}.</value>
   </data>
   <data name="REF006_Title" xml:space="preserve">
-    <value>La valeur configurée est hors des limites de l’EDS</value>
+    <value>La valeur configurée est hors des limites de l’{1}</value>
   </data>
   <data name="REF006_Explanation" xml:space="preserve">
-    <value>ParameterValue, la valeur configurée dans ce DCF, est hors de la plage autorisée par l’EDS. Les limites du DCF ne le montrent pas, car elles manquent ou diffèrent. L’appareil peut rejeter la valeur lors du téléchargement.</value>
+    <value>ParameterValue, la valeur configurée dans ce {0}, est hors de la plage autorisée par l’{1}. Les limites du {0} ne le montrent pas, car elles manquent ou diffèrent. L’appareil peut rejeter la valeur lors du téléchargement.</value>
   </data>
   <data name="REF006_Action" xml:space="preserve">
-    <value>Définissez une valeur comprise dans les limites de l’EDS et reprenez ces limites dans le DCF.</value>
+    <value>Définissez une valeur comprise dans les limites de l’{1} et reprenez ces limites dans le {0}.</value>
   </data>
   <data name="REF007_Title" xml:space="preserve">
-    <value>L’EDS décrit un autre appareil</value>
+    <value>L’{1} décrit un autre appareil</value>
   </data>
   <data name="REF007_Explanation" xml:space="preserve">
-    <value>Le numéro de fabricant ou de produit du DCF diffère de celui de l’EDS ; les deux fichiers ne concernent donc pas le même appareil. Les objets n’ont pas été comparés, car les différences ne voudraient rien dire.</value>
+    <value>Le numéro de fabricant ou de produit du {0} diffère de celui de l’{1} ; les deux fichiers ne concernent donc pas le même appareil. Les objets n’ont pas été comparés, car les différences ne voudraient rien dire.</value>
   </data>
   <data name="REF007_Action" xml:space="preserve">
-    <value>Choisissez l’EDS de cet appareil ou corrigez LastEDS. Si l’EDS est le bon, corrigez le numéro dans le DCF.</value>
+    <value>Choisissez l’{1} de cet appareil. Si l’{1} est le bon, corrigez le numéro dans le {0}.</value>
   </data>
   <data name="REF008_Title" xml:space="preserve">
-    <value>L’EDS décrit une autre révision de l’appareil</value>
+    <value>L’{1} décrit une autre révision de l’appareil</value>
   </data>
   <data name="REF008_Explanation" xml:space="preserve">
-    <value>Le numéro de révision du DCF n’est pas celui de l’EDS. L’EDS a probablement été mis à jour après la création du DCF ; des objets, des valeurs par défaut et des limites peuvent donc avoir changé.</value>
+    <value>Le numéro de révision du {0} n’est pas celui de l’{1}. L’{1} a probablement été mis à jour après la création du {0} ; des objets, des valeurs par défaut et des limites peuvent donc avoir changé.</value>
   </data>
   <data name="REF008_Action" xml:space="preserve">
-    <value>Vérifiez la révision de votre appareil. Si c’est celle de l’EDS, parcourez les autres constats de cette vérification, puis corrigez le numéro de révision dans le DCF.</value>
+    <value>Vérifiez la révision de votre appareil. Si c’est celle de l’{1}, parcourez les autres constats de cette vérification, puis corrigez le numéro de révision dans le {0}.</value>
   </data>
   <data name="REF009_Title" xml:space="preserve">
-    <value>L’EDS n’indique pas le débit binaire configuré</value>
+    <value>L’{1} n’indique pas le débit binaire configuré</value>
   </data>
   <data name="REF009_Explanation" xml:space="preserve">
-    <value>Le DCF définit un débit binaire que l’appareil ne prend pas en charge d’après son EDS. Le nœud ne participerait alors pas au réseau ou le perturberait.</value>
+    <value>Le {0} définit un débit binaire que l’appareil ne prend pas en charge d’après son {1}. Le nœud ne participerait alors pas au réseau ou le perturberait.</value>
   </data>
   <data name="REF009_Action" xml:space="preserve">
-    <value>Choisissez un débit binaire indiqué dans l’EDS et pris en charge par tous les nœuds du réseau.</value>
+    <value>Choisissez un débit binaire indiqué dans l’{1} et pris en charge par tous les nœuds du réseau.</value>
   </data>
 </root>

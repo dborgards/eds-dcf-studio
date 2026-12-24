@@ -1048,84 +1048,84 @@
     <value>유형을 숫자로 입력하세요. 값은 장치 문서에서 확인하세요.</value>
   </data>
   <data name="REF001_Title" xml:space="preserve">
-    <value>개체가 EDS에 없습니다</value>
+    <value>개체가 {1}에 없습니다</value>
   </data>
   <data name="REF001_Explanation" xml:space="preserve">
-    <value>DCF가 기반 EDS에 없는 개체 또는 하위 개체를 설정합니다. 장치가 이를 알지 못해 다운로드할 때 거부할 가능성이 높습니다.</value>
+    <value>{0}가 기반 {1}에 없는 개체 또는 하위 개체를 설정합니다. 장치가 이를 알지 못해 다운로드할 때 거부할 가능성이 높습니다.</value>
   </data>
   <data name="REF001_Action" xml:space="preserve">
-    <value>DCF가 이 버전의 EDS에 해당하는지 확인하세요. 해당한다면 DCF에서 항목을 제거하거나, EDS에 빠져 있다면 EDS에 추가하세요.</value>
+    <value>{0}가 이 버전의 {1}에 해당하는지 확인하세요. 해당한다면 {0}에서 항목을 제거하거나, {1}에 빠져 있다면 {1}에 추가하세요.</value>
   </data>
   <data name="REF002_Title" xml:space="preserve">
-    <value>EDS의 개체가 DCF에 없습니다</value>
+    <value>{1}의 개체가 {0}에 없습니다</value>
   </data>
   <data name="REF002_Explanation" xml:space="preserve">
-    <value>EDS에 설명된 개체 또는 하위 개체가 DCF에 없습니다. 도구가 생략했거나 EDS가 DCF보다 최신일 수 있습니다. 이러한 개체에 대해 장치는 자체 값을 유지합니다.</value>
+    <value>{1}에 설명된 개체 또는 하위 개체가 {0}에 없습니다. 도구가 생략했거나 {1}가 {0}보다 최신일 수 있습니다. 이러한 개체에 대해 장치는 자체 값을 유지합니다.</value>
   </data>
   <data name="REF002_Action" xml:space="preserve">
-    <value>EDS가 더 최신이면 EDS에서 DCF를 다시 만들거나, 비교 보기에서 누락된 개체를 가져오세요.</value>
+    <value>{1}가 더 최신이면 {1}에서 {0}를 다시 만들거나, 비교 보기에서 누락된 개체를 가져오세요.</value>
   </data>
   <data name="REF003_Title" xml:space="preserve">
-    <value>개체 유형 또는 데이터 형식이 EDS와 다릅니다</value>
+    <value>개체 유형 또는 데이터 형식이 {1}와 다릅니다</value>
   </data>
   <data name="REF003_Explanation" xml:space="preserve">
-    <value>DCF의 ObjectType 또는 DataType이 기반 EDS와 다릅니다. 잘못된 형식으로 쓴 값은 길이가 맞지 않아 장치가 거부하거나 잘못 해석합니다.</value>
+    <value>{0}의 ObjectType 또는 DataType이 기반 {1}와 다릅니다. 잘못된 형식으로 쓴 값은 길이가 맞지 않아 장치가 거부하거나 잘못 해석합니다.</value>
   </data>
   <data name="REF003_Action" xml:space="preserve">
     <value>어느 파일이 장치에 맞는지 확인하고 다른 파일의 형식을 수정하세요. 새 펌웨어에서 형식이 바뀌었다면 설정값도 확인하세요.</value>
   </data>
   <data name="REF004_Title" xml:space="preserve">
-    <value>액세스 유형 또는 PDO 매핑이 EDS와 다릅니다</value>
+    <value>액세스 유형 또는 PDO 매핑이 {1}와 다릅니다</value>
   </data>
   <data name="REF004_Explanation" xml:space="preserve">
-    <value>DCF의 AccessType 또는 PDOMapping이 기반 EDS와 다릅니다. 이 경우 읽기 전용 개체에 쓰거나 매핑할 수 없는 개체를 매핑하는 구성이 될 수 있습니다.</value>
+    <value>{0}의 AccessType 또는 PDOMapping이 기반 {1}와 다릅니다. 이 경우 읽기 전용 개체에 쓰거나 매핑할 수 없는 개체를 매핑하는 구성이 될 수 있습니다.</value>
   </data>
   <data name="REF004_Action" xml:space="preserve">
-    <value>장치 펌웨어에 맞는 EDS의 값을 사용하세요.</value>
+    <value>장치 펌웨어에 맞는 {1}의 값을 사용하세요.</value>
   </data>
   <data name="REF005_Title" xml:space="preserve">
-    <value>기본값 또는 한계값이 EDS와 다릅니다</value>
+    <value>기본값 또는 한계값이 {1}와 다릅니다</value>
   </data>
   <data name="REF005_Explanation" xml:space="preserve">
-    <value>DCF의 DefaultValue, LowLimit 또는 HighLimit이 기반 EDS와 다릅니다. DCF가 이전 EDS로 만들어졌을 가능성이 높으며, 설정하지 않은 매개변수가 DCF에서 예상되는 것과 다르게 동작할 수 있습니다.</value>
+    <value>{0}의 DefaultValue, LowLimit 또는 HighLimit이 기반 {1}와 다릅니다. {0}가 이전 {1}로 만들어졌을 가능성이 높으며, 설정하지 않은 매개변수가 {0}에서 예상되는 것과 다르게 동작할 수 있습니다.</value>
   </data>
   <data name="REF005_Action" xml:space="preserve">
-    <value>설정값을 그대로 둘지 새 기본값을 따를지 결정하세요. 그런 다음 EDS에서 기본값과 한계값을 가져오세요.</value>
+    <value>설정값을 그대로 둘지 새 기본값을 따를지 결정하세요. 그런 다음 {1}에서 기본값과 한계값을 가져오세요.</value>
   </data>
   <data name="REF006_Title" xml:space="preserve">
-    <value>설정값이 EDS의 한계값을 벗어났습니다</value>
+    <value>설정값이 {1}의 한계값을 벗어났습니다</value>
   </data>
   <data name="REF006_Explanation" xml:space="preserve">
-    <value>이 DCF의 설정값인 ParameterValue가 EDS에서 허용하는 범위를 벗어났습니다. DCF의 한계값이 없거나 달라서 DCF만으로는 드러나지 않습니다. 다운로드할 때 장치가 값을 거부할 수 있습니다.</value>
+    <value>이 {0}의 설정값인 ParameterValue가 {1}에서 허용하는 범위를 벗어났습니다. {0}의 한계값이 없거나 달라서 {0}만으로는 드러나지 않습니다. 다운로드할 때 장치가 값을 거부할 수 있습니다.</value>
   </data>
   <data name="REF006_Action" xml:space="preserve">
-    <value>EDS의 한계값 안의 값을 설정하고 한계값을 DCF로 가져오세요.</value>
+    <value>{1}의 한계값 안의 값을 설정하고 한계값을 {0}로 가져오세요.</value>
   </data>
   <data name="REF007_Title" xml:space="preserve">
-    <value>EDS가 다른 장치를 설명합니다</value>
+    <value>{1}가 다른 장치를 설명합니다</value>
   </data>
   <data name="REF007_Explanation" xml:space="preserve">
-    <value>DCF와 EDS의 공급업체 번호 또는 제품 번호가 달라 두 파일은 같은 장치의 것이 아닙니다. 차이를 비교해도 의미가 없으므로 개체는 비교하지 않았습니다.</value>
+    <value>{0}와 {1}의 공급업체 번호 또는 제품 번호가 달라 두 파일은 같은 장치의 것이 아닙니다. 차이를 비교해도 의미가 없으므로 개체는 비교하지 않았습니다.</value>
   </data>
   <data name="REF007_Action" xml:space="preserve">
-    <value>이 장치에 해당하는 EDS를 선택하거나 LastEDS를 수정하세요. EDS가 맞다면 DCF의 번호를 수정하세요.</value>
+    <value>이 장치에 해당하는 {1}를 선택하세요. {1}가 맞다면 {0}의 번호를 수정하세요.</value>
   </data>
   <data name="REF008_Title" xml:space="preserve">
-    <value>EDS가 장치의 다른 리비전을 설명합니다</value>
+    <value>{1}가 장치의 다른 리비전을 설명합니다</value>
   </data>
   <data name="REF008_Explanation" xml:space="preserve">
-    <value>DCF의 리비전 번호가 EDS와 다릅니다. DCF를 만든 후 EDS가 업데이트되었을 가능성이 높으므로 개체, 기본값, 한계값이 바뀌었을 수 있습니다.</value>
+    <value>{0}의 리비전 번호가 {1}와 다릅니다. {0}를 만든 후 {1}가 업데이트되었을 가능성이 높으므로 개체, 기본값, 한계값이 바뀌었을 수 있습니다.</value>
   </data>
   <data name="REF008_Action" xml:space="preserve">
-    <value>장치의 리비전을 확인하세요. EDS의 리비전과 같다면 이 확인의 다른 결과를 검토한 다음 DCF의 리비전 번호를 수정하세요.</value>
+    <value>장치의 리비전을 확인하세요. {1}의 리비전과 같다면 이 확인의 다른 결과를 검토한 다음 {0}의 리비전 번호를 수정하세요.</value>
   </data>
   <data name="REF009_Title" xml:space="preserve">
-    <value>설정된 비트 전송률이 EDS에 없습니다</value>
+    <value>설정된 비트 전송률이 {1}에 없습니다</value>
   </data>
   <data name="REF009_Explanation" xml:space="preserve">
-    <value>DCF가 EDS에 따르면 장치가 지원하지 않는 비트 전송률을 설정합니다. 그러면 노드가 네트워크에 참여하지 못하거나 네트워크를 방해할 수 있습니다.</value>
+    <value>{0}가 {1}에 따르면 장치가 지원하지 않는 비트 전송률을 설정합니다. 그러면 노드가 네트워크에 참여하지 못하거나 네트워크를 방해할 수 있습니다.</value>
   </data>
   <data name="REF009_Action" xml:space="preserve">
-    <value>EDS에 있고 네트워크의 모든 노드가 지원하는 비트 전송률을 선택하세요.</value>
+    <value>{1}에 있고 네트워크의 모든 노드가 지원하는 비트 전송률을 선택하세요.</value>
   </data>
 </root>

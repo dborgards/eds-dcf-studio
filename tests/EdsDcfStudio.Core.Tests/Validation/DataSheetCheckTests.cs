@@ -1,3 +1,4 @@
+using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Folders;
@@ -282,6 +283,60 @@ public sealed class DataSheetCheckTests : IDisposable
         }
 
         resolver.Resolve(dcf).Status.Should().Be(DataSheetStatus.Applied, "the file is the same, but it can be read now");
+    }
+
+    // The XDC and XDD of the sample pair, with changes to their models before they are written.
+    private async Task<(string Xdc, string Xdd)> WriteXmlPairAsync(Action<DeviceDocument>? xdc = null, Action<DeviceDocument>? xdd = null, string xddName = "node.xdd")
+    {
+        DeviceDocument configuration = _service.Convert(await _service.OpenAsync(TestFiles.PathOf("sample-node.dcf"), Token)).Document;
+        DeviceDocument description = _service.Convert(await _service.OpenAsync(TestFiles.PathOf("sample-device.eds"), Token)).Document;
+        xdc?.Invoke(configuration);
+        xdd?.Invoke(description);
+        return (
+            (await _service.SaveAsync(configuration, Path.Join(_root, "node.xdc"), Token)).FilePath!,
+            (await _service.SaveAsync(description, Path.Join(_root, xddName), Token)).FilePath!);
+    }
+
+    [Fact]
+    public async Task An_xdc_that_fits_the_xdd_of_its_name_has_no_findings()
+    {
+        (string xdc, string xdd) = await WriteXmlPairAsync(xddName: "NODE.xdd");
+
+        DocumentCheck check = await CheckAsync(xdc);
+
+        (check.DataSheet.Status, check.DataSheet.Path, check.DataSheet.IsXml).Should().Be((DataSheetStatus.Applied, xdd, true));
+        check.Findings.Where(f => f.Origin == FindingOrigin.DataSheet).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task An_xdc_is_held_against_its_xdd_like_a_dcf_against_its_eds()
+    {
+        (string xdc, _) = await WriteXmlPairAsync(xdd: d =>
+        {
+            CanOpenObject heartbeat = d.ObjectDictionary.Objects[0x1017];
+            (heartbeat.LowLimit, heartbeat.HighLimit) = ("0", "100");
+            d.ObjectDictionary.Objects[0x6000].DataType = 0x0007;
+        });
+
+        DocumentCheck check = await CheckAsync(xdc);
+
+        DocumentFinding[] findings = [.. check.Findings.Where(f => f.Origin == FindingOrigin.DataSheet)];
+        findings.Select(f => (f.Code, f.Location, f.IsXml)).Should().BeEquivalentTo(
+            [(DataSheetCheck.OutsideLimits, "0x1017", true), (DataSheetCheck.OtherType, "0x6000", true)]);
+        findings.Should().OnlyContain(f => f.Message.Contains("node.xdd"));
+    }
+
+    [Fact]
+    public async Task An_xdc_without_an_xdd_of_its_name_is_not_checked_and_a_chosen_one_is_used()
+    {
+        (string xdc, string xdd) = await WriteXmlPairAsync(xddName: "device.xdd");
+        DeviceDocument document = await _service.OpenAsync(xdc, Token);
+
+        new DataSheetResolver().Resolve(document).Should().Be(new DataSheetReference(DataSheetStatus.NotFound, "node.xdd", IsXml: true));
+        new DataSheetResolver().Resolve(document, chosenPath: xdd).Status.Should().Be(DataSheetStatus.Applied);
+
+        File.WriteAllText(xdd, "<broken");
+        new DataSheetResolver().Resolve(document, chosenPath: xdd).Status.Should().Be(DataSheetStatus.Unreadable);
     }
 
     [Fact]

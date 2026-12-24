@@ -2239,63 +2239,71 @@ Save them under another name to have both versions side by side.</value>
     <comment>Screen reader: the line between two panes that changes their width.</comment>
   </data>
   <data name="Problems_CheckDataSheet" xml:space="preserve">
-    <value>Check a DCF against its EDS</value>
-    <comment>Check box: also check a DCF against the EDS it is based on.</comment>
+    <value>Check a DCF/XDC against its EDS/XDD</value>
+    <comment>Check box: also check a DCF against the EDS, and an XDC against the XDD, it is based on.</comment>
   </data>
   <data name="Palette_DataSheetCheckOn" xml:space="preserve">
-    <value>Check a DCF against its EDS</value>
+    <value>Check a DCF/XDC against its EDS/XDD</value>
     <comment>Command palette entry: turn the check of a DCF against its EDS on.</comment>
   </data>
   <data name="Palette_DataSheetCheckOff" xml:space="preserve">
-    <value>Do not check a DCF against its EDS</value>
+    <value>Do not check a DCF/XDC against its EDS/XDD</value>
     <comment>Command palette entry: turn the check of a DCF against its EDS off.</comment>
   </data>
   <data name="Finding_Origin_DataSheet" xml:space="preserve">
-    <value>Comparison with the EDS</value>
-    <comment>Finding card: the finding comes from the check of the DCF against the EDS it is based on.</comment>
+    <value>Comparison with the EDS/XDD</value>
+    <comment>Finding card: the finding comes from the check of a DCF against its EDS or an XDC against its XDD.</comment>
   </data>
   <data name="DataSheet_FlyoutHeader" xml:space="preserve">
-    <value>Underlying EDS</value>
-    <comment>Heading of the flyout that says which EDS a DCF is checked against.</comment>
+    <value>Underlying EDS/XDD</value>
+    <comment>Heading of the flyout that says which EDS or XDD a configuration is checked against.</comment>
   </data>
   <data name="DataSheet_Checked" xml:space="preserve">
-    <value>This DCF is checked against {0}</value>
-    <comment>Tooltip of the chip with the name of the EDS. {0} is the file name.</comment>
+    <value>This {1} is checked against {0}</value>
+    <comment>Tooltip of the chip with the name of the EDS or XDD. {0} is the file name, {1} is DCF or XDC.</comment>
   </data>
   <data name="DataSheet_SwitchedOff" xml:space="preserve">
-    <value>Not checked against the EDS: the check is switched off in the options</value>
-    <comment>Tooltip of the muted chip: the user switched the check off.</comment>
+    <value>Not checked against the {0}: the check is switched off in the options</value>
+    <comment>Tooltip of the muted chip: the user switched the check off. {0} is EDS or XDD.</comment>
   </data>
   <data name="DataSheet_NotNamed" xml:space="preserve">
     <value>Not checked against an EDS: LastEDS is empty, so this DCF does not name one</value>
     <comment>Tooltip of the muted chip: the DCF does not say which EDS it was made from. LastEDS is a key of the file.</comment>
   </data>
   <data name="DataSheet_NotFound" xml:space="preserve">
-    <value>Not checked against the EDS: {0} is not in the folder of this DCF</value>
-    <comment>Tooltip of the muted chip: the EDS is not beside the DCF. {0} is the file name of the EDS.</comment>
+    <value>Not checked against the {2}: {0} is not in the folder of this {1}</value>
+    <comment>Tooltip of the muted chip: the EDS or XDD is not beside the configuration. {0} is its file name, {1} is DCF or XDC, {2} is EDS or XDD.</comment>
   </data>
   <data name="DataSheet_ChosenGone" xml:space="preserve">
-    <value>Not checked against the EDS: the chosen file {0} is no longer there</value>
-    <comment>Tooltip of the muted chip: the EDS the user chose was moved or deleted. {0} is its file name.</comment>
+    <value>Not checked against the {1}: the chosen file {0} is no longer there</value>
+    <comment>Tooltip of the muted chip: the file the user chose was moved or deleted. {0} is its file name, {1} is EDS or XDD.</comment>
   </data>
   <data name="DataSheet_Unreadable" xml:space="preserve">
-    <value>Not checked against the EDS: {0} cannot be read. Reason: {1}</value>
-    <comment>Tooltip of the warning chip: the EDS was found and cannot be read. {0} is its file name, {1} the reason in the library's English.</comment>
+    <value>Not checked against the {2}: {0} cannot be read. Reason: {1}</value>
+    <comment>Tooltip of the warning chip: the EDS or XDD was found and cannot be read. {0} is its file name, {1} the reason in the library's English, {2} is EDS or XDD.</comment>
   </data>
   <data name="DataSheet_Scope" xml:space="preserve">
     <value>Studio looks for the file LastEDS names in the folder of the DCF. A file you choose here counts until you close the DCF; nothing is written into the DCF.</value>
     <comment>Explanation at the bottom of the flyout. LastEDS is a key of the file.</comment>
   </data>
   <data name="DataSheet_Choose" xml:space="preserve">
-    <value>Choose the EDS to check against…</value>
-    <comment>Button and command palette entry: choose the EDS file the DCF in front is checked against.</comment>
+    <value>Choose the EDS/XDD to check against…</value>
+    <comment>Button and command palette entry: choose the EDS or XDD the configuration in front is checked against.</comment>
   </data>
   <data name="DataSheet_UseNamed" xml:space="preserve">
-    <value>Use the EDS from LastEDS again</value>
-    <comment>Button: forget the chosen EDS and use the one the DCF names in LastEDS again.</comment>
+    <value>Let Studio look for the file again</value>
+    <comment>Button: forget the chosen file and use the one that is found automatically again.</comment>
   </data>
   <data name="Status_NotAnEds" xml:space="preserve">
     <value>{0} is not an EDS file. Choose a file that ends in .eds.</value>
     <comment>Status line: the file chosen as the EDS of a DCF has another extension. {0} is its name.</comment>
+  </data>
+  <data name="DataSheet_ScopeXml" xml:space="preserve">
+    <value>An XDC does not name its XDD. Studio looks for a file with the same name and the extension .xdd in the folder of the XDC. A file you choose here counts until you close the XDC; nothing is written into the XDC.</value>
+    <comment>Like DataSheet_Scope, for an XDC.</comment>
+  </data>
+  <data name="Status_NotAnXdd" xml:space="preserve">
+    <value>{0} is not an XDD file. Choose a file that ends in .xdd.</value>
+    <comment>Status line: the file chosen as the XDD of an XDC has another extension. {0} is its name.</comment>
   </data>
 </root>

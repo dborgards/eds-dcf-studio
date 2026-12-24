@@ -31,7 +31,7 @@ The code is in `EdsDcfStudio.Core/Reports`: `ValidationReport` and `ReportFindin
 | file name, full path | The path is absent for a new document that has no file yet |
 | format | `EDS`, `DCF`, `XDD` or `XDC` |
 | device profile | The profile the file declares (`CiA 401`), whether EdsDcfNet has rules for it, and whether the profile check ran |
-| checks | `model validation` always; `text validation` for EDS and DCF; `device profile` and `reader diagnostics` when the options are on (EDS and DCF only); `EDS (device.eds)` when a DCF was checked against the EDS it is based on |
+| checks | `model validation` always; `text validation` for EDS and DCF; `device profile` and `reader diagnostics` when the options are on (EDS and DCF only); `EDS (device.eds)` or `XDD (device.xdd)` when a DCF or XDC was checked against the file it is based on |
 | project configuration | The `edsdcf-check.json` that judged the file: its path, whether it was applied or found invalid (and why), whether it excludes the file, and the rules it changes for this file. Absent when none was found ([rule configuration](#project-configuration)) |
 | tool, version, time | `EdsDcf Studio`, the application's version, when the report was made |
 | findings | Severity, rule code (may be empty), message, location, line (may be absent), origin, rule title and reference |
@@ -39,7 +39,7 @@ The code is in `EdsDcfStudio.Core/Reports`: `ValidationReport` and `ReportFindin
 A finding's **location** is the object's address (`0x1018`, `0x1018:01`) when it belongs to an
 object, otherwise the path in the model or `[Section] key`. Its **origin** is `model` (the model
 validation), `text` (the base rules of the raw-text validator), `profile` (the `PRFnnn` rules),
-`reader` (a diagnostic of the EdsDcfNet reader) or `datasheet` (the check of a DCF against its EDS, the
+`reader` (a diagnostic of the EdsDcfNet reader) or `datasheet` (the check of a DCF against its EDS or an XDC against its XDD, the
 `REFnnn` rules of [ADR 0036](decisions/0036-dcf-checked-against-its-eds.md)). Rule title and reference
 come from EdsDcfNet's rule catalogue, for `REFnnn` from the application, and are absent for a code
 the catalogue does not know.
@@ -87,8 +87,8 @@ not there.
 | `profile.declared` | number or null | The lower 16 bits of the device type (object 1000h): `401` for CiA 401; null for none |
 | `profile.hasRules` | bool | EdsDcfNet has a rule set for the declared profile |
 | `profile.checked` | bool | The profile check ran and there were rules for the profile |
-| `checks.*` | bool | Which checks ran; `model` is always true; `dataSheet`: a DCF was checked against its EDS |
-| `dataSheetPath` | string or null | The full path of that EDS; null when there was no such check |
+| `checks.*` | bool | Which checks ran; `model` is always true; `dataSheet`: a DCF was checked against its EDS, or an XDC against its XDD |
+| `dataSheetPath` | string or null | The full path of that EDS or XDD; null when there was no such check |
 | `projectConfiguration.status` | `"none"`, `"applied"` or `"invalid"` | `none`: no configuration found (`path` and `error` are null); `invalid`: found but not usable, the file was checked without it |
 | `projectConfiguration.path` | string or null | The full path of the configuration file |
 | `projectConfiguration.error` | string or null | For `invalid`: the reason, in the library's or the system's English |
@@ -122,7 +122,7 @@ reflection).
 | `results[].properties.origin` | `model`, `text`, `profile`, `reader` or `datasheet` |
 | `artifacts[0].location.uri` | the same URI |
 | `invocations[0]` | `executionSuccessful: true` and `endTimeUtc` = the report's time |
-| `properties` of the run | `format`, when declared `deviceProfile`, when a DCF was checked against its EDS `dataSheetPath`, and when a configuration was found `projectConfiguration`: `path`, `status` (`applied` or `invalid`), `error` (invalid only), `excludesFile`, and `ruleChanges` as an object of rule code to `none`, `error` or `warning` |
+| `properties` of the run | `format`, when declared `deviceProfile`, when a DCF or XDC was checked against its EDS or XDD `dataSheetPath`, and when a configuration was found `projectConfiguration`: `path`, `status` (`applied` or `invalid`), `error` (invalid only), `excludesFile`, and `ruleChanges` as an object of rule code to `none`, `error` or `warning` |
 
 **The URI.** A document with a file gets the file URI of its full path, escaped by .NET's `Uri`:
 `/home/me/Meine Geräte/node #1.dcf` becomes `file:///home/me/Meine%20Ger%C3%A4te/node%20%231.dcf`

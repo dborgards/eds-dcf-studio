@@ -67,22 +67,26 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     }
 
     /// <summary>
-    /// Reads the EDS at <paramref name="filePath"/> at once, for the validation, which is not
+    /// Reads the EDS or XDD at <paramref name="filePath"/> at once, for the validation, which is not
     /// asynchronous; otherwise like <see cref="OpenAsync"/>.
     /// </summary>
-    /// <exception cref="DeviceDocumentException">The file cannot be read or parsed as an EDS.</exception>
-    internal static DeviceDocument ReadDataSheet(string filePath)
+    /// <exception cref="DeviceDocumentException">The file cannot be read or parsed in that format.</exception>
+    internal static DeviceDocument ReadDataSheet(string filePath, bool isXml)
     {
         try
         {
-            DecodedSource decoded = SourceTextDecoder.Decode(File.ReadAllBytes(filePath), isXml: false);
-            return DeviceDocument.ForDataSheet(filePath, DeviceDescriptionFormat.Eds, CanOpenFile.Eds.ReadString(decoded.Text), decoded.Text, decoded.Encoding);
+            byte[] bytes = File.ReadAllBytes(filePath);
+            DecodedSource decoded = SourceTextDecoder.Decode(bytes, isXml);
+            using var stream = new MemoryStream(bytes, writable: false);
+            return isXml
+                ? DeviceDocument.ForDataSheet(filePath, DeviceDescriptionFormat.Xdd, CanOpenFile.Xdd.ReadStream(stream), decoded.Text, decoded.Encoding)
+                : DeviceDocument.ForDataSheet(filePath, DeviceDescriptionFormat.Eds, CanOpenFile.Eds.ReadString(decoded.Text), decoded.Text, decoded.Encoding);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             throw new DeviceDocumentException(DeviceDocumentError.Unreadable, ex.Message, ex);
         }
-        catch (Exception ex) when (ex is EdsParseException or FormatException)
+        catch (Exception ex) when (ex is EdsParseException or XmlException or FormatException)
         {
             throw new DeviceDocumentException(DeviceDocumentError.Malformed, ex.Message, ex);
         }

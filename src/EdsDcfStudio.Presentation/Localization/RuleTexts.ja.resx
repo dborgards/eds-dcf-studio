@@ -1048,84 +1048,84 @@
     <value>型を数値で入力してください。値はデバイスのドキュメントから取得してください。</value>
   </data>
   <data name="REF001_Title" xml:space="preserve">
-    <value>オブジェクトが EDS にありません</value>
+    <value>オブジェクトが {1} にありません</value>
   </data>
   <data name="REF001_Explanation" xml:space="preserve">
-    <value>DCF が、元の EDS にないオブジェクトまたはサブオブジェクトを設定しています。デバイスが認識できず、ダウンロード時に拒否する可能性があります。</value>
+    <value>{0} が、元の {1} にないオブジェクトまたはサブオブジェクトを設定しています。デバイスが認識できず、ダウンロード時に拒否する可能性があります。</value>
   </data>
   <data name="REF001_Action" xml:space="preserve">
-    <value>DCF がこの版の EDS に対応しているか確認してください。対応している場合は、DCF からエントリを削除するか、EDS に不足しているなら EDS に追加してください。</value>
+    <value>{0} がこの版の {1} に対応しているか確認してください。対応している場合は、{0} からエントリを削除するか、{1} に不足しているなら {1} に追加してください。</value>
   </data>
   <data name="REF002_Title" xml:space="preserve">
-    <value>EDS のオブジェクトが DCF にありません</value>
+    <value>{1} のオブジェクトが {0} にありません</value>
   </data>
   <data name="REF002_Explanation" xml:space="preserve">
-    <value>EDS に記述されているオブジェクトまたはサブオブジェクトが DCF にありません。ツールが省略したか、EDS のほうが DCF より新しい可能性があります。これらについてはデバイス自身の値が使われます。</value>
+    <value>{1} に記述されているオブジェクトまたはサブオブジェクトが {0} にありません。ツールが省略したか、{1} のほうが {0} より新しい可能性があります。これらについてはデバイス自身の値が使われます。</value>
   </data>
   <data name="REF002_Action" xml:space="preserve">
-    <value>EDS のほうが新しい場合は、EDS から DCF を作成し直すか、比較ビューで不足しているオブジェクトを取り込んでください。</value>
+    <value>{1} のほうが新しい場合は、{1} から {0} を作成し直すか、比較ビューで不足しているオブジェクトを取り込んでください。</value>
   </data>
   <data name="REF003_Title" xml:space="preserve">
-    <value>オブジェクトタイプまたはデータ型が EDS と異なります</value>
+    <value>オブジェクトタイプまたはデータ型が {1} と異なります</value>
   </data>
   <data name="REF003_Explanation" xml:space="preserve">
-    <value>DCF の ObjectType または DataType が元の EDS と異なります。誤った型で書き込まれた値は長さが合わず、デバイスが拒否するか、誤って解釈します。</value>
+    <value>{0} の ObjectType または DataType が元の {1} と異なります。誤った型で書き込まれた値は長さが合わず、デバイスが拒否するか、誤って解釈します。</value>
   </data>
   <data name="REF003_Action" xml:space="preserve">
     <value>どちらのファイルがデバイスに合っているか確認し、もう一方の型を修正してください。新しいファームウェアで型が変わった場合は、設定値も確認してください。</value>
   </data>
   <data name="REF004_Title" xml:space="preserve">
-    <value>アクセスタイプまたは PDO マッピングが EDS と異なります</value>
+    <value>アクセスタイプまたは PDO マッピングが {1} と異なります</value>
   </data>
   <data name="REF004_Explanation" xml:space="preserve">
-    <value>DCF の AccessType または PDOMapping が元の EDS と異なります。そのため、読み取り専用のオブジェクトに書き込んだり、マッピングできないオブジェクトをマッピングしたりするおそれがあります。</value>
+    <value>{0} の AccessType または PDOMapping が元の {1} と異なります。そのため、読み取り専用のオブジェクトに書き込んだり、マッピングできないオブジェクトをマッピングしたりするおそれがあります。</value>
   </data>
   <data name="REF004_Action" xml:space="preserve">
-    <value>デバイスのファームウェアに合った EDS の値を使用してください。</value>
+    <value>デバイスのファームウェアに合った {1} の値を使用してください。</value>
   </data>
   <data name="REF005_Title" xml:space="preserve">
-    <value>デフォルト値または上下限が EDS と異なります</value>
+    <value>デフォルト値または上下限が {1} と異なります</value>
   </data>
   <data name="REF005_Explanation" xml:space="preserve">
-    <value>DCF の DefaultValue、LowLimit、HighLimit のいずれかが元の EDS と異なります。DCF が古い EDS から作成された可能性があり、未設定のパラメーターが DCF から想定される動作と異なることがあります。</value>
+    <value>{0} の DefaultValue、LowLimit、HighLimit のいずれかが元の {1} と異なります。{0} が古い {1} から作成された可能性があり、未設定のパラメーターが {0} から想定される動作と異なることがあります。</value>
   </data>
   <data name="REF005_Action" xml:space="preserve">
-    <value>設定値をそのままにするか、新しいデフォルト値に合わせるかを決めてください。そのうえで、デフォルト値と上下限を EDS から取り込んでください。</value>
+    <value>設定値をそのままにするか、新しいデフォルト値に合わせるかを決めてください。そのうえで、デフォルト値と上下限を {1} から取り込んでください。</value>
   </data>
   <data name="REF006_Title" xml:space="preserve">
-    <value>設定値が EDS の上下限の範囲外です</value>
+    <value>設定値が {1} の上下限の範囲外です</value>
   </data>
   <data name="REF006_Explanation" xml:space="preserve">
-    <value>この DCF の設定値 ParameterValue が、EDS で許可された範囲を外れています。DCF 側の上下限がないか異なるため、DCF だけでは分かりません。ダウンロード時にデバイスが値を拒否することがあります。</value>
+    <value>この {0} の設定値 ParameterValue が、{1} で許可された範囲を外れています。{0} 側の上下限がないか異なるため、{0} だけでは分かりません。ダウンロード時にデバイスが値を拒否することがあります。</value>
   </data>
   <data name="REF006_Action" xml:space="preserve">
-    <value>EDS の上下限の範囲内の値を設定し、上下限を DCF に取り込んでください。</value>
+    <value>{1} の上下限の範囲内の値を設定し、上下限を {0} に取り込んでください。</value>
   </data>
   <data name="REF007_Title" xml:space="preserve">
-    <value>EDS が別のデバイスを記述しています</value>
+    <value>{1} が別のデバイスを記述しています</value>
   </data>
   <data name="REF007_Explanation" xml:space="preserve">
-    <value>DCF と EDS でベンダー番号または製品番号が異なるため、2 つのファイルは同じデバイスのものではありません。違いを調べても意味がないため、オブジェクトは比較していません。</value>
+    <value>{0} と {1} でベンダー番号または製品番号が異なるため、2 つのファイルは同じデバイスのものではありません。違いを調べても意味がないため、オブジェクトは比較していません。</value>
   </data>
   <data name="REF007_Action" xml:space="preserve">
-    <value>このデバイスの EDS を選択するか、LastEDS を修正してください。EDS が正しい場合は、DCF の番号を修正してください。</value>
+    <value>このデバイスの {1} を選択してください。{1} が正しい場合は、{0} の番号を修正してください。</value>
   </data>
   <data name="REF008_Title" xml:space="preserve">
-    <value>EDS がデバイスの別のリビジョンを記述しています</value>
+    <value>{1} がデバイスの別のリビジョンを記述しています</value>
   </data>
   <data name="REF008_Explanation" xml:space="preserve">
-    <value>DCF のリビジョン番号が EDS と異なります。DCF の作成後に EDS が更新された可能性があり、オブジェクト、デフォルト値、上下限が変わっていることがあります。</value>
+    <value>{0} のリビジョン番号が {1} と異なります。{0} の作成後に {1} が更新された可能性があり、オブジェクト、デフォルト値、上下限が変わっていることがあります。</value>
   </data>
   <data name="REF008_Action" xml:space="preserve">
-    <value>デバイスのリビジョンを確認してください。EDS のリビジョンと同じであれば、この確認の他の検出事項を見直してから、DCF のリビジョン番号を修正してください。</value>
+    <value>デバイスのリビジョンを確認してください。{1} のリビジョンと同じであれば、この確認の他の検出事項を見直してから、{0} のリビジョン番号を修正してください。</value>
   </data>
   <data name="REF009_Title" xml:space="preserve">
-    <value>設定されたビットレートが EDS にありません</value>
+    <value>設定されたビットレートが {1} にありません</value>
   </data>
   <data name="REF009_Explanation" xml:space="preserve">
-    <value>DCF に、EDS によればデバイスが対応していないビットレートが設定されています。ノードがネットワークに参加できないか、ネットワークを妨害するおそれがあります。</value>
+    <value>{0} に、{1} によればデバイスが対応していないビットレートが設定されています。ノードがネットワークに参加できないか、ネットワークを妨害するおそれがあります。</value>
   </data>
   <data name="REF009_Action" xml:space="preserve">
-    <value>EDS に記載され、ネットワークのすべてのノードが対応しているビットレートを選択してください。</value>
+    <value>{1} に記載され、ネットワークのすべてのノードが対応しているビットレートを選択してください。</value>
   </data>
 </root>

@@ -276,8 +276,9 @@ other profile it says "not checked". The application reads the profile from the 
       range ([addendum of ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)); it is also
       reported as a finding (VAL004); a hint for a value on a `ro` or `const` entry. The EDS
       itself is read as well: a DCF is checked against the file `LastEDS` names, or one the user chooses
-      ([ADR 0036](decisions/0036-dcf-checked-against-its-eds.md)). *Open:* an XDC is not checked
-      against its XDD; `$NODEID` limits in a DCF without node-ID are not applied; a configured value
+      ([ADR 0036](decisions/0036-dcf-checked-against-its-eds.md)). The same
+      goes for an XDC and the XDD of the same name. *Open:* `$NODEID` limits in a DCF without
+      node-ID are not applied; a configured value
       is removed by emptying its text box, with no command of its own; configured values are set one
       entry at a time
 

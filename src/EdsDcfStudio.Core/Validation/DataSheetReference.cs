@@ -5,7 +5,7 @@ namespace EdsDcfStudio.Core.Validation;
 /// <summary>Whether a configuration could be held against the EDS it is made from.</summary>
 public enum DataSheetStatus
 {
-    /// <summary>The question does not arise: the document is no DCF, or it has no file yet.</summary>
+    /// <summary>The question does not arise: the document is no configuration, or it has no file yet.</summary>
     NotApplicable,
 
     /// <summary>The check is switched off.</summary>
@@ -25,25 +25,33 @@ public enum DataSheetStatus
 }
 
 /// <summary>
-/// The EDS a DCF is based on, as far as it could be found. A plain value without a culture, shared by
+/// The EDS a DCF, or the XDD an XDC, is based on, as far as it could be found. A plain value without a culture, shared by
 /// the problems panel, the folder summary and the reports
 /// (docs/decisions/0036-dcf-checked-against-its-eds.md).
 /// </summary>
 /// <param name="Status">What came of looking for it.</param>
-/// <param name="FileName">The name of the EDS: the file that was read, else the one <c>LastEDS</c> names; empty when none is named.</param>
+/// <param name="FileName">The name of the EDS: the file that was read, else the one looked for; empty when none is named.</param>
 /// <param name="Path">The full path of the file, when one was found.</param>
 /// <param name="Error">Why the file could not be read, as the library or the system words it (English).</param>
 /// <param name="DataSheet">The EDS; only with <see cref="DataSheetStatus.Applied"/>.</param>
-/// <param name="IsChosen"><see langword="true"/> when the user chose the file, <see langword="false"/> when it follows from <c>LastEDS</c>.</param>
+/// <param name="IsChosen"><see langword="true"/> when the user chose the file, <see langword="false"/> when Studio found it by itself.</param>
+/// <param name="IsXml"><see langword="true"/> for an XDC and its XDD, <see langword="false"/> for a DCF and its EDS.</param>
 public sealed record DataSheetReference(
     DataSheetStatus Status,
     string FileName = "",
     string? Path = null,
     string? Error = null,
     DeviceDocument? DataSheet = null,
-    bool IsChosen = false)
+    bool IsChosen = false,
+    bool IsXml = false)
 {
-    /// <summary>For a document that is no DCF, or one without a file.</summary>
+    /// <summary>The format of the configuration as the standards write it: <c>DCF</c> or <c>XDC</c>.</summary>
+    public string ConfigurationName => IsXml ? "XDC" : "DCF";
+
+    /// <summary>The format of the file it is based on: <c>EDS</c> or <c>XDD</c>.</summary>
+    public string DataSheetName => IsXml ? "XDD" : "EDS";
+
+    /// <summary>For a document that is no configuration, or one without a file.</summary>
     public static DataSheetReference NotApplicable { get; } = new(DataSheetStatus.NotApplicable);
 
     /// <summary>The path of the EDS the document was checked against; <see langword="null"/> when it was not.</summary>
@@ -51,8 +59,9 @@ public sealed record DataSheetReference(
 }
 
 /// <summary>
-/// Finds the EDS a DCF is based on: the file the user chose, else the one <c>LastEDS</c> names, in the
-/// folder of the DCF. Never throws for a file that is missing or broken.
+/// Finds the EDS or XDD a configuration is based on: the file the user chose, else, in the folder of the
+/// configuration, the EDS that <c>LastEDS</c> of a DCF names, or the XDD with the name of the XDC, which has no
+/// such entry. Never throws for a file that is missing or broken.
 /// </summary>
 /// <remarks>
 /// Only the file name of <c>LastEDS</c> counts, not a path in it: opening a DCF from somewhere else must
@@ -65,22 +74,23 @@ public sealed class DataSheetResolver
     private Loaded? _last;
 
     /// <summary>The EDS of <paramref name="document"/>.</summary>
-    /// <param name="document">Any document; only a DCF with a file has an EDS to look for.</param>
+    /// <param name="document">Any document; only a DCF or XDC with a file has something to look for.</param>
     /// <param name="isOn">Whether the user wants the check.</param>
-    /// <param name="chosenPath">The EDS the user chose for the document; <see langword="null"/> to follow <c>LastEDS</c>.</param>
+    /// <param name="chosenPath">The EDS the user chose for the document; <see langword="null"/> to look for it.</param>
     public DataSheetReference Resolve(DeviceDocument document, bool isOn = true, string? chosenPath = null)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (document is not { Format: DeviceDescriptionFormat.Dcf, FilePath: { } dcfPath })
+        if (document is not { Configuration: not null, FilePath: { } ownPath })
         {
             return DataSheetReference.NotApplicable;
         }
 
         bool isChosen = chosenPath is not null;
-        string name = NameIn(chosenPath ?? document.FileInfo.LastEds);
+        bool isXml = document.Format == DeviceDescriptionFormat.Xdc;
+        string name = NameIn(chosenPath ?? (isXml ? System.IO.Path.ChangeExtension(ownPath, ".xdd") : document.FileInfo.LastEds));
         if (!isOn)
         {
-            return new DataSheetReference(DataSheetStatus.SwitchedOff, name, IsChosen: isChosen);
+            return new DataSheetReference(DataSheetStatus.SwitchedOff, name, IsChosen: isChosen, IsXml: isXml);
         }
 
         if (name.Length == 0)
@@ -90,24 +100,25 @@ public sealed class DataSheetResolver
 
         try
         {
-            string? path = chosenPath is null ? Find(System.IO.Path.GetFullPath(dcfPath), name) : File.Exists(chosenPath) ? chosenPath : null;
+            string? path = chosenPath is null ? Find(System.IO.Path.GetFullPath(ownPath), name, isXml ? ".xdd" : ".eds") : File.Exists(chosenPath) ? chosenPath : null;
             if (path is null)
             {
-                return new DataSheetReference(DataSheetStatus.NotFound, name, IsChosen: isChosen);
+                return new DataSheetReference(DataSheetStatus.NotFound, name, IsChosen: isChosen, IsXml: isXml);
             }
 
-            Loaded loaded = Load(path);
+            Loaded loaded = Load(path, isXml);
             return new DataSheetReference(
                 loaded.DataSheet is null ? DataSheetStatus.Unreadable : DataSheetStatus.Applied,
                 System.IO.Path.GetFileName(path),
                 path,
                 loaded.Error,
                 loaded.DataSheet,
-                isChosen);
+                isChosen,
+                isXml);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            return new DataSheetReference(DataSheetStatus.Unreadable, name, chosenPath, ex.Message, IsChosen: isChosen);
+            return new DataSheetReference(DataSheetStatus.Unreadable, name, chosenPath, ex.Message, IsChosen: isChosen, IsXml: isXml);
         }
     }
 
@@ -119,9 +130,9 @@ public sealed class DataSheetResolver
     }
 
     // A file system that tells upper from lower case would miss the file a DCF names as Windows would find it.
-    private static string? Find(string dcfPath, string name)
+    private static string? Find(string ownPath, string name, string extension)
     {
-        if (!name.EndsWith(".eds", StringComparison.OrdinalIgnoreCase) || System.IO.Path.GetDirectoryName(dcfPath) is not { } folder)
+        if (!name.EndsWith(extension, StringComparison.OrdinalIgnoreCase) || System.IO.Path.GetDirectoryName(ownPath) is not { } folder)
         {
             return null;
         }
@@ -135,7 +146,7 @@ public sealed class DataSheetResolver
                 .FirstOrDefault();
     }
 
-    private Loaded Load(string path)
+    private Loaded Load(string path, bool isXml)
     {
         var file = new FileInfo(path);
         (string Path, DateTime Written, long Length) stamp = (path, file.LastWriteTimeUtc, file.Length);
@@ -146,7 +157,7 @@ public sealed class DataSheetResolver
 
         try
         {
-            return _last = new Loaded(stamp, DeviceDocumentService.ReadDataSheet(path), null);
+            return _last = new Loaded(stamp, DeviceDocumentService.ReadDataSheet(path, isXml), null);
         }
         catch (DeviceDocumentException ex) when (ex.Error == DeviceDocumentError.Malformed)
         {

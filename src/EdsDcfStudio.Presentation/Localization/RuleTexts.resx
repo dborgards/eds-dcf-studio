@@ -1048,84 +1048,84 @@
     <value>Enter the type as a number. Take it from the device documentation.</value>
   </data>
   <data name="REF001_Title" xml:space="preserve">
-    <value>The object is not in the EDS</value>
+    <value>The object is not in the {1}</value>
   </data>
   <data name="REF001_Explanation" xml:space="preserve">
-    <value>The DCF configures an object or sub-object that the EDS it is based on does not have. The device probably does not know it and rejects the download.</value>
+    <value>The {0} configures an object or sub-object that the {1} it is based on does not have. The device probably does not know it and rejects the download.</value>
   </data>
   <data name="REF001_Action" xml:space="preserve">
-    <value>Check whether the DCF belongs to this version of the EDS. If it does, remove the entry from the DCF or add it to the EDS if it is missing there.</value>
+    <value>Check whether the {0} belongs to this version of the {1}. If it does, remove the entry from the {0} or add it to the {1} if it is missing there.</value>
   </data>
   <data name="REF002_Title" xml:space="preserve">
-    <value>Objects of the EDS are missing in the DCF</value>
+    <value>Objects of the {1} are missing in the {0}</value>
   </data>
   <data name="REF002_Explanation" xml:space="preserve">
-    <value>The EDS describes objects or sub-objects that the DCF does not have. A tool may have left them out, or the EDS is newer than the DCF. The device keeps its own values for them.</value>
+    <value>The {1} describes objects or sub-objects that the {0} does not have. A tool may have left them out, or the {1} is newer than the {0}. The device keeps its own values for them.</value>
   </data>
   <data name="REF002_Action" xml:space="preserve">
-    <value>If the EDS is newer, create the DCF again from it, or take the missing objects over in the comparison view.</value>
+    <value>If the {1} is newer, create the {0} again from it, or take the missing objects over in the comparison view.</value>
   </data>
   <data name="REF003_Title" xml:space="preserve">
-    <value>Object type or data type differs from the EDS</value>
+    <value>Object type or data type differs from the {1}</value>
   </data>
   <data name="REF003_Explanation" xml:space="preserve">
-    <value>The DCF states another ObjectType or DataType than the EDS it is based on. A value written with the wrong type has the wrong length, and the device rejects it or reads it wrongly.</value>
+    <value>The {0} states another ObjectType or DataType than the {1} it is based on. A value written with the wrong type has the wrong length, and the device rejects it or reads it wrongly.</value>
   </data>
   <data name="REF003_Action" xml:space="preserve">
     <value>Find out which file is right for your device and correct the type in the other one. If the type changed with a new firmware, check the configured value too.</value>
   </data>
   <data name="REF004_Title" xml:space="preserve">
-    <value>Access type or PDO mapping differs from the EDS</value>
+    <value>Access type or PDO mapping differs from the {1}</value>
   </data>
   <data name="REF004_Explanation" xml:space="preserve">
-    <value>The DCF states another AccessType or PDOMapping than the EDS it is based on. The configuration may then write an object the device only lets you read, or map one that cannot be mapped.</value>
+    <value>The {0} states another AccessType or PDOMapping than the {1} it is based on. The configuration may then write an object the device only lets you read, or map one that cannot be mapped.</value>
   </data>
   <data name="REF004_Action" xml:space="preserve">
-    <value>Take the value from the EDS that fits your device's firmware.</value>
+    <value>Take the value from the {1} that fits your device's firmware.</value>
   </data>
   <data name="REF005_Title" xml:space="preserve">
-    <value>Default value or limits differ from the EDS</value>
+    <value>Default value or limits differ from the {1}</value>
   </data>
   <data name="REF005_Explanation" xml:space="preserve">
-    <value>DefaultValue, LowLimit or HighLimit in the DCF are not those of the EDS it is based on. The DCF was probably made from an older EDS: a parameter nobody configured may behave differently than the DCF suggests.</value>
+    <value>DefaultValue, LowLimit or HighLimit in the {0} are not those of the {1} it is based on. The {0} was probably made from an older {1}: a parameter nobody configured may behave differently than the {0} suggests.</value>
   </data>
   <data name="REF005_Action" xml:space="preserve">
-    <value>Decide whether the configured value should stay as it is or follow the new default. Then take the default and the limits over from the EDS.</value>
+    <value>Decide whether the configured value should stay as it is or follow the new default. Then take the default and the limits over from the {1}.</value>
   </data>
   <data name="REF006_Title" xml:space="preserve">
-    <value>Configured value outside the limits of the EDS</value>
+    <value>Configured value outside the limits of the {1}</value>
   </data>
   <data name="REF006_Explanation" xml:space="preserve">
-    <value>ParameterValue, the value configured in this DCF, is outside the range the EDS allows. The limits in the DCF do not show it, because they are missing or differ. The device may reject the value when it is downloaded.</value>
+    <value>ParameterValue, the value configured in this {0}, is outside the range the {1} allows. The limits in the {0} do not show it, because they are missing or differ. The device may reject the value when it is downloaded.</value>
   </data>
   <data name="REF006_Action" xml:space="preserve">
-    <value>Set a value inside the limits of the EDS and take the limits over into the DCF.</value>
+    <value>Set a value inside the limits of the {1} and take the limits over into the {0}.</value>
   </data>
   <data name="REF007_Title" xml:space="preserve">
-    <value>The EDS describes another device</value>
+    <value>The {1} describes another device</value>
   </data>
   <data name="REF007_Explanation" xml:space="preserve">
-    <value>Vendor number or product number of the DCF and the EDS differ, so the two files are not about the same device. The objects were not compared, because the differences would say nothing.</value>
+    <value>Vendor number or product number of the {0} and the {1} differ, so the two files are not about the same device. The objects were not compared, because the differences would say nothing.</value>
   </data>
   <data name="REF007_Action" xml:space="preserve">
-    <value>Choose the EDS that belongs to this device, or correct LastEDS. If the EDS is the right one, correct the number in the DCF.</value>
+    <value>Choose the {1} that belongs to this device. If the {1} is the right one, correct the number in the {0}.</value>
   </data>
   <data name="REF008_Title" xml:space="preserve">
-    <value>The EDS describes another revision of the device</value>
+    <value>The {1} describes another revision of the device</value>
   </data>
   <data name="REF008_Explanation" xml:space="preserve">
-    <value>The revision number in the DCF is not that of the EDS. The EDS was probably updated after the DCF was made, so objects, defaults and limits may have changed.</value>
+    <value>The revision number in the {0} is not that of the {1}. The {1} was probably updated after the {0} was made, so objects, defaults and limits may have changed.</value>
   </data>
   <data name="REF008_Action" xml:space="preserve">
-    <value>Check which revision your device has. If it is the one of the EDS, go through the other findings of this check and then correct the revision number in the DCF.</value>
+    <value>Check which revision your device has. If it is the one of the {1}, go through the other findings of this check and then correct the revision number in the {0}.</value>
   </data>
   <data name="REF009_Title" xml:space="preserve">
-    <value>The EDS does not list the configured bit rate</value>
+    <value>The {1} does not list the configured bit rate</value>
   </data>
   <data name="REF009_Explanation" xml:space="preserve">
-    <value>The DCF sets a bit rate that the device does not support according to its EDS. The node would then not take part in the network, or disturb it.</value>
+    <value>The {0} sets a bit rate that the device does not support according to its {1}. The node would then not take part in the network, or disturb it.</value>
   </data>
   <data name="REF009_Action" xml:space="preserve">
-    <value>Choose a bit rate the EDS lists and that all nodes of the network support.</value>
+    <value>Choose a bit rate the {1} lists and that all nodes of the network support.</value>
   </data>
 </root>

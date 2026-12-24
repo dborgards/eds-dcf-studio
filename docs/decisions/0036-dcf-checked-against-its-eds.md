@@ -23,6 +23,8 @@ somebody who suspects them, and it does not say which of them matter.
    case; a path in `LastEDS` is not followed, because opening a file from somewhere else must not make
    the application reach for a place its author chose (a network share, for instance). An EDS that lies elsewhere is
    chosen by the user. The choice belongs to the tab and is not written into the DCF.
+   **An XDC is checked against an XDD in the same way.** It has no entry like `LastEDS`, so the XDD is the
+   file with the name of the XDC and the extension `.xdd` in its folder, or one the user chooses.
 3. **What was not checked is said.** A chip in the problems panel names the EDS, or is muted and gives
    the reason: not named, not found, switched off. A missing EDS is no finding: it is no fault of the DCF.
 4. **Only contradictions are findings.** An object that is on one side only, another type, access,
@@ -52,6 +54,7 @@ somebody who suspects them, and it does not say which of them matter.
 
 | Option | Why not |
 | --- | --- |
+| Take any XDD of the same vendor and product in the folder for an XDC | Two revisions of one device often lie side by side, and every XDD would have to be read. |
 | Search parent folders, or all open documents, for the EDS | Two files of the same name are likely there; checking against the wrong one is worse than saying that none was found. |
 | Report every difference of the comparison | A renamed parameter would stand beside a wrong data type. |
 | Put the rules into EdsDcfNet | Its validators take one file. Worth raising there when `edsdcf-check` is to do the same in CI. |
@@ -65,4 +68,4 @@ somebody who suspects them, and it does not say which of them matter.
   open in another tab do not count.
 - With an EDS that describes modules (`[SupportedModules]`), objects it lacks are not reported, since a
   module may bring them; the same goes for A000h to AFFFh with dynamic channels.
-- An XDC is not checked: it names no file it was made from.
+- The findings and texts name the formats at hand: DCF and EDS, or XDC and XDD.

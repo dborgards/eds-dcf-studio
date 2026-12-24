@@ -8,7 +8,7 @@ using EdsDcfStudio.Core.Objects;
 namespace EdsDcfStudio.Core.Validation;
 
 /// <summary>
-/// Checks a DCF against the EDS it is based on: whether it configures the same device, what it says
+/// Checks a DCF against the EDS, or an XDC against the XDD, it is based on (below, DCF and EDS stand for either pair): whether it configures the same device, what it says
 /// about the objects that the EDS does not, and whether the configured values keep to the limits of
 /// the EDS (docs/decisions/0036-dcf-checked-against-its-eds.md).
 /// </summary>
@@ -60,15 +60,15 @@ public static class DataSheetCheck
     /// </summary>
     public static IReadOnlyList<ValidationRule> Rules { get; } =
     [
-        Rule(UnknownObject, IniValidationSeverity.Error, "Object is not in the EDS the DCF is based on"),
-        Rule(MissingObject, IniValidationSeverity.Warning, "Objects of the EDS are missing in the DCF"),
-        Rule(OtherType, IniValidationSeverity.Error, "ObjectType or DataType differs from the EDS"),
-        Rule(OtherAccess, IniValidationSeverity.Warning, "AccessType or PDOMapping differs from the EDS"),
-        Rule(OtherValues, IniValidationSeverity.Warning, "DefaultValue or a limit differs from the EDS"),
-        Rule(OutsideLimits, IniValidationSeverity.Error, "ParameterValue is outside the limits of the EDS"),
-        Rule(OtherDevice, IniValidationSeverity.Error, "The EDS describes another device"),
-        Rule(OtherRevision, IniValidationSeverity.Warning, "The EDS describes another revision of the device"),
-        Rule(UnsupportedBitRate, IniValidationSeverity.Error, "Baudrate is not supported according to the EDS"),
+        Rule(UnknownObject, IniValidationSeverity.Error, "Object is not in the EDS or XDD the configuration is based on"),
+        Rule(MissingObject, IniValidationSeverity.Warning, "Objects of the EDS or XDD are missing in the configuration"),
+        Rule(OtherType, IniValidationSeverity.Error, "ObjectType or DataType differs from the EDS or XDD"),
+        Rule(OtherAccess, IniValidationSeverity.Warning, "AccessType or PDOMapping differs from the EDS or XDD"),
+        Rule(OtherValues, IniValidationSeverity.Warning, "DefaultValue or a limit differs from the EDS or XDD"),
+        Rule(OutsideLimits, IniValidationSeverity.Error, "ParameterValue is outside the limits of the EDS or XDD"),
+        Rule(OtherDevice, IniValidationSeverity.Error, "The EDS or XDD describes another device"),
+        Rule(OtherRevision, IniValidationSeverity.Warning, "The EDS or XDD describes another revision of the device"),
+        Rule(UnsupportedBitRate, IniValidationSeverity.Error, "Baudrate is not supported according to the EDS or XDD"),
     ];
 
     private static ValidationRule Rule(string id, IniValidationSeverity severity, string title) => new(id, severity, title, null, null);
@@ -77,8 +77,8 @@ public static class DataSheetCheck
     /// What <paramref name="configuration"/> says that <paramref name="dataSheet"/> contradicts. When
     /// the EDS is of another device, that is the only finding: every object would differ.
     /// </summary>
-    /// <param name="configuration">A DCF.</param>
-    /// <param name="dataSheet">The EDS it is based on.</param>
+    /// <param name="configuration">A DCF or XDC.</param>
+    /// <param name="dataSheet">The EDS or XDD it is based on.</param>
     /// <param name="analysis">The text of the DCF, to give the findings a line.</param>
     public static IReadOnlyList<DocumentFinding> Find(DeviceDocument configuration, DeviceDocument dataSheet, DocumentAnalysis analysis)
     {
@@ -92,6 +92,7 @@ public static class DataSheetCheck
     private sealed class Run(DeviceDocument dcf, DeviceDocument eds, DocumentAnalysis analysis)
     {
         private readonly List<DocumentFinding> _findings = [];
+        private readonly bool _isXml = !dcf.Format.IsIni();
         private readonly byte? _nodeId = dcf.Commissioning is { NodeId: > 0 and var id } ? id : null;
 
         public List<DocumentFinding> Find()
@@ -121,7 +122,7 @@ public static class DataSheetCheck
             {
                 if (own != 0 && other != 0 && own != other)
                 {
-                    AddKey(OtherDevice, "DeviceInfo", key, $"{key} is {Hex(own)}, but {Hex(other)} in {eds.FileName}: the EDS describes another device. The objects were not compared.");
+                    AddKey(OtherDevice, "DeviceInfo", key, $"{key} is {Hex(own)}, but {Hex(other)} in {eds.FileName}: the {(_isXml ? "XDD" : "EDS")} describes another device. The objects were not compared.");
                 }
             }
         }
@@ -154,7 +155,7 @@ public static class DataSheetCheck
         private void CheckObjects()
         {
             List<string> missing = [];
-            foreach (ComparisonEntry entry in ObjectComparison.Compare(eds, dcf, xml: false))
+            foreach (ComparisonEntry entry in ObjectComparison.Compare(eds, dcf, xml: _isXml))
             {
                 ushort index = entry.Index!.Value;
                 switch (entry.Kind)
@@ -194,7 +195,7 @@ public static class DataSheetCheck
         {
             string named = string.Join(", ", addresses.Take(NamedAddresses));
             string more = addresses.Count > NamedAddresses ? string.Create(CultureInfo.InvariantCulture, $" and {addresses.Count - NamedAddresses} more") : string.Empty;
-            return $"In {eds.FileName}, but not in the DCF: {named}{more}.";
+            return $"In {eds.FileName}, but not in the {(_isXml ? "XDC" : "DCF")}: {named}{more}.";
         }
 
         // The modules of a modular device and its dynamic channels bring objects the EDS describes elsewhere.
@@ -285,8 +286,8 @@ public static class DataSheetCheck
 
         private void Add(string code, string path, string message) => _findings.Add(Create(code, path, message, path));
 
-        private static DocumentFinding Create(string code, string path, string message, string location)
-            => new(RuleCatalog.Find(code)!.DefaultSeverity == IniValidationSeverity.Error, path, message, code, null, null, null, null, null, null, FindingOrigin.DataSheet, location, false);
+        private DocumentFinding Create(string code, string path, string message, string location)
+            => new(RuleCatalog.Find(code)!.DefaultSeverity == IniValidationSeverity.Error, path, message, code, null, null, null, null, null, null, FindingOrigin.DataSheet, location, false, IsXml: _isXml);
 
         private int? LineOf(string section, string key)
         {
