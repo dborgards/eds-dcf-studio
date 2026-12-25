@@ -67,12 +67,17 @@ public sealed class PdoScalingTests
         signal.Scaling!.Apply(Raw(signal, raw)).Should().BeNull();
     }
 
-    [Fact]
-    public void Zero_is_zero()
+    [Theory]
+    [InlineData(CanOpenDataType.Real32, 32, "0")]
+    [InlineData(CanOpenDataType.Real32, 32, "-0")]
+    [InlineData(CanOpenDataType.Real64, 64, "0")]
+    [InlineData(CanOpenDataType.Real64, 64, "-0")]
+    [InlineData(CanOpenDataType.Unsigned8, 8, "0")]
+    public void Zero_is_zero(ushort dataType, int bits, string raw)
     {
-        PdoSignal signal = Signal(CanOpenDataType.Real32, 32, null, "0.1");
+        PdoSignal signal = Signal(dataType, bits, null, "0.1");
 
-        signal.Scaling!.Apply(Raw(signal, "0")).Should().Be(0);
+        signal.Scaling!.Apply(Raw(signal, raw)).Should().Be(0);
     }
 
     [Fact]

@@ -181,7 +181,8 @@ public readonly record struct PdoValue(PdoValueKind Kind, int BitLength, ulong P
         _ => Hex,
     };
 
-    internal bool IsZero => Kind == PdoValueKind.Real ? Real == 0 : Pattern == 0;
+    // A REAL has a zero of either sign, so its sign bit does not count.
+    internal bool IsZero => (Kind == PdoValueKind.Real ? Pattern << (65 - BitLength) : Pattern) == 0;
 
     private long Signed => (long)(Pattern << (64 - BitLength)) >> (64 - BitLength);
 
