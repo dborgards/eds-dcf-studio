@@ -1096,10 +1096,10 @@
     <value>La valeur configurée est hors des limites de l’{1}</value>
   </data>
   <data name="REF006_Explanation" xml:space="preserve">
-    <value>ParameterValue, la valeur configurée dans ce {0}, est hors de la plage autorisée par l’{1}. Les limites du {0} ne le montrent pas, car elles manquent ou diffèrent. L’appareil peut rejeter la valeur lors du téléchargement.</value>
+    <value>ParameterValue, la valeur configurée dans ce {0}, est hors de la plage autorisée par l’{1}. Aucun autre constat ne signale cette valeur, par exemple parce que les limites du {0} manquent ou diffèrent. L’appareil peut rejeter la valeur lors du téléchargement.</value>
   </data>
   <data name="REF006_Action" xml:space="preserve">
-    <value>Définissez une valeur comprise dans les limites de l’{1} et reprenez ces limites dans le {0}.</value>
+    <value>Définissez une valeur comprise dans les limites de l’{1}. Si le {0} indique d’autres limites ou aucune, reprenez-les.</value>
   </data>
   <data name="REF007_Title" xml:space="preserve">
     <value>L’{1} décrit un autre appareil</value>

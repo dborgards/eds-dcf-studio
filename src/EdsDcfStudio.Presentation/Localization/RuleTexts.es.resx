@@ -1096,10 +1096,10 @@
     <value>El valor configurado está fuera de los límites del {1}</value>
   </data>
   <data name="REF006_Explanation" xml:space="preserve">
-    <value>ParameterValue, el valor configurado en este {0}, está fuera del rango que permite el {1}. Los límites del {0} no lo muestran porque faltan o son distintos. El dispositivo puede rechazar el valor al descargarlo.</value>
+    <value>ParameterValue, el valor configurado en este {0}, está fuera del rango que permite el {1}. Ningún otro hallazgo señala este valor, por ejemplo porque los límites del {0} faltan o son distintos. El dispositivo puede rechazar el valor al descargarlo.</value>
   </data>
   <data name="REF006_Action" xml:space="preserve">
-    <value>Establezca un valor dentro de los límites del {1} e incorpore esos límites al {0}.</value>
+    <value>Establezca un valor dentro de los límites del {1}. Si el {0} indica otros límites o ninguno, incorpórelos.</value>
   </data>
   <data name="REF007_Title" xml:space="preserve">
     <value>El {1} describe otro dispositivo</value>

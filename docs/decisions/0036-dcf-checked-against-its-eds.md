@@ -32,7 +32,8 @@ somebody who suspects them, and it does not say which of them matter.
    a bit rate the EDS does not list. What the DCF leaves out of an object is none; names and
    descriptions are for the comparison view. Objects are compared by `ObjectComparison`, so spelling
    does not count, and neither does a default evaluated for the node. A value outside the limits of the DCF
-   itself is `VAL004` already and is not reported twice.
+   itself is not reported twice when `VAL004` names it. It is `REF006` when `VAL004` does not: in an XDC,
+   whose values no other rule looks at, and where the project configuration switches `VAL004` off.
 5. **Another device ends the check.** When vendor or product number differ, that is the only finding.
 6. **The rules are the studio's own, `REF001` to `REF009`.** The library's validators see one file.
    They have plain texts in all languages like the library's rules, and a test fails should the

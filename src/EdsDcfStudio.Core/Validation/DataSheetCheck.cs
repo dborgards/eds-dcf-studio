@@ -1,5 +1,7 @@
 using System.Globalization;
+using EdsDcfNet.Exceptions;
 using EdsDcfNet.Models;
+using EdsDcfNet.Utilities;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Documents;
@@ -45,6 +47,9 @@ public static class DataSheetCheck
 
     /// <summary>The EDS does not list the configured bit rate.</summary>
     public const string UnsupportedBitRate = "REF009";
+
+    // The library's rule for a configured value outside the limits of its own file.
+    private const string OutsideOwnLimits = "VAL004";
 
     // The objects a node creates for network variables at run time (CiA 302-4).
     private const ushort FirstDynamicIndex = 0xA000;
@@ -96,6 +101,13 @@ public static class DataSheetCheck
         private readonly string _commissioning =
             !dcf.Format.IsIni() || analysis.Map.Sections.Any(s => s.Name.Equals("DeviceCommissioning", StringComparison.OrdinalIgnoreCase)) ? "DeviceCommissioning" : "DeviceComissioning";
 
+        // Where the findings of the document itself, as the project configuration leaves them, name a value outside its own limits.
+        private readonly HashSet<(ushort Index, byte? SubIndex)> _outsideOwnLimits = [.. analysis.Findings
+            .Where(f => f.Code.Equals(OutsideOwnLimits, StringComparison.OrdinalIgnoreCase))
+            .Select(f => DocumentFinding.FromText(f, analysis.Map))
+            .Where(f => f.ObjectIndex is not null)
+            .Select(f => (f.ObjectIndex!.Value, f.SubIndex))];
+
         private byte? _nodeId;
 
         public List<DocumentFinding> Find()
@@ -106,7 +118,7 @@ public static class DataSheetCheck
             }
 
             byte nodeId = dcf.Commissioning!.NodeId;
-            _nodeId = nodeId > 0 && IsStated("NodeID") ? nodeId : null;
+            _nodeId = nodeId > 0 && IsStated("NodeID", 127) ? nodeId : null;
 
             CheckRevision();
             CheckBitRate();
@@ -146,7 +158,7 @@ public static class DataSheetCheck
         private void CheckBitRate()
         {
             ushort rate = dcf.Commissioning!.Baudrate;
-            if (rate == 0 || !IsStated("Baudrate"))
+            if (rate == 0 || !IsStated("Baudrate", ushort.MaxValue))
             {
                 return;
             }
@@ -262,17 +274,23 @@ public static class DataSheetCheck
 
             void Check(ushort index, byte? subIndex, string? value, ushort? type, (string? Low, string? High) own, ushort? typeInEds, (string? Low, string? High) described)
             {
-                // A value outside the limits the DCF states itself is reported for that already (VAL004), one of another type for its type.
+                // One of another type is reported for its type.
                 if (string.IsNullOrWhiteSpace(value)
                     || type != typeInEds
                     || ValueLimits.Of(typeInEds, described.Low, described.High, _nodeId) is not { } limits
                     || limits.Allows(value)
-                    || ValueLimits.Of(type, own.Low, own.High, _nodeId) is { } ownLimits && !ownLimits.Allows(value))
+                    || IsReportedForItsOwnLimits())
                 {
                     return;
                 }
 
                 AddObject(OutsideLimits, index, subIndex, $"ParameterValue {value.Trim()} is outside {limits.Range.Replace('\u00A0', ' ')}, the range in {eds.FileName}.");
+
+                // The limits alone do not tell: no rule looks at the values of an XDC, and a project can switch VAL004 off.
+                bool IsReportedForItsOwnLimits()
+                    => _outsideOwnLimits.Contains((index, subIndex))
+                        && ValueLimits.Of(type, own.Low, own.High, _nodeId) is { } ownLimits
+                        && !ownLimits.Allows(value);
             }
         }
 
@@ -313,8 +331,22 @@ public static class DataSheetCheck
                 .Select(line => (int?)line)
                 .FirstOrDefault();
 
-        // The reader gives a DCF without a node-ID or bit rate a default, which nobody configured.
-        private bool IsStated(string key) => !analysis.IsLinked || LineOf(_commissioning, key) is not null;
+        // The reader puts a default in the place of a node-ID or bit rate that is missing or no number it can hold, which nobody configured.
+        private bool IsStated(string key, uint max)
+            => !analysis.IsLinked
+                || LineOf(_commissioning, key) is { } line && IsNumber(analysis.Lines[line - 1].Split('=', 2)[1], max);
+
+        private static bool IsNumber(string text, uint max)
+        {
+            try
+            {
+                return ValueConverter.ParseInteger(text) <= max;
+            }
+            catch (Exception ex) when (ex is EdsParseException or ArgumentException or NotSupportedException)
+            {
+                return false;
+            }
+        }
 
         private static string Hex(uint number) => "0x" + number.ToString("X8", CultureInfo.InvariantCulture);
     }

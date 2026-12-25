@@ -168,6 +168,53 @@ public sealed class DataSheetCheckTests : IDisposable
         finding.Message.Should().Be("ParameterValue 500 is outside 0 … 100, the range in sample-device.eds.");
     }
 
+    [Theory]
+    [InlineData("{}", "VAL004")]
+    [InlineData("""{ "severity": { "VAL004": "warning" } }""", "VAL004")]
+    [InlineData("""{ "severity": { "VAL004": "none" } }""", DataSheetCheck.OutsideLimits)]
+    public async Task A_value_outside_the_limits_of_both_files_is_reported_once(string projectJson, string expected)
+    {
+        const string Before = "AccessType=rw\nDefaultValue=0\n";
+        const string Limited = Before + "LowLimit=0\nHighLimit=100\n";
+        Copy("sample-device.eds", (Before, Limited));
+        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf", (Before, Limited)), Token);
+        ProjectRules rules = new ProjectRulesResolver(new FixedLoader(Path.Join(_root, "edsdcf-check.json"), projectJson)).Resolve(dcf.FilePath);
+
+        DocumentCheck check = DocumentChecker.Check(dcf, _service, new SourceValidationOptions(CheckDataSheet: true), rules);
+
+        check.Findings.Where(f => f.ObjectIndex == 0x1017).Select(f => f.Code).Should().Equal(expected);
+    }
+
+    [Fact]
+    public async Task A_list_value_outside_the_limits_of_both_files_is_reported_once()
+    {
+        const string List = "SupportedObjects=1\n1=0x2000\n";
+        const string Longer = """
+            SupportedObjects=2
+            1=0x2000
+            2=0x2001
+
+            [2001]
+            ParameterName=List
+            ObjectType=0x8
+            DataType=0x0005
+            AccessType=rw
+            DefaultValue=1
+            LowLimit=0
+            HighLimit=50
+            PDOMapping=0
+            CompactSubObj=3
+
+            """;
+        string longer = Longer.ReplaceLineEndings("\n");
+        Copy("sample-device.eds", (List, longer));
+        string dcf = Copy("sample-node.dcf", (List, longer + "\n[2001Value]\nNrOfEntries=1\n2=60\n"));
+
+        DocumentCheck check = await CheckAsync(dcf);
+
+        check.Findings.Where(f => f.Code is "VAL004" or DataSheetCheck.OutsideLimits).Select(f => f.Code).Should().Equal("VAL004");
+    }
+
     [Fact]
     public async Task A_value_outside_the_limits_of_the_configuration_itself_is_reported_once()
     {
@@ -264,6 +311,28 @@ public sealed class DataSheetCheckTests : IDisposable
         // The reader puts 250 kbit/s and node 1 in the place of what is missing here.
         (await FindAsync(eds, [("ParameterValue=500", "ParameterValue=$NODEID+500"), (rate + "\n", ""), (node + "\n", "")])).Should().BeEmpty();
         (await FindAsync(eds, [("ParameterValue=500", "ParameterValue=$NODEID+500"), (rate, "Baudrate="), (node, "NodeID=")])).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("0xFF", "0xFFFFF")]
+    [InlineData("256", "70000")]
+    [InlineData("bogus", "fast")]
+    [InlineData("0x-1", "0x-1")]
+    [InlineData("$NODEID", "$NODEID")]
+    public async Task A_node_id_or_bit_rate_the_reader_cannot_take_is_not_compared(string nodeId, string bitRate)
+    {
+        const string Limits = "AccessType=rw\nDefaultValue=0\n";
+        DeviceDocument eds = await _service.OpenAsync(Copy("sample-device.eds", ("BaudRate_250=1", "BaudRate_250=0"), (Limits, Limits + "LowLimit=0\nHighLimit=100\n")), Token);
+        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf", ("ParameterValue=500", "ParameterValue=$NODEID+500")), Token);
+        string text = string.Join('\n', _service.GetSourceText(dcf)!.Split('\n').Select(line => line.Split('=')[0].ToUpperInvariant() switch
+        {
+            "NODEID" => "NodeID=" + nodeId,
+            "BAUDRATE" => "Baudrate=" + bitRate,
+            _ => line,
+        }));
+
+        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.OfText(dcf, _service, text)).Should().BeEmpty();
+        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Of(dcf, _service)).Should().HaveCount(2, "the file itself states both");
     }
 
     [Fact]
@@ -508,6 +577,17 @@ public sealed class DataSheetCheckTests : IDisposable
         findings.Select(f => (f.Code, f.Location, f.IsXml)).Should().BeEquivalentTo(
             [(DataSheetCheck.OutsideLimits, "0x1017", true), (DataSheetCheck.OtherType, "0x6000", true)]);
         findings.Should().OnlyContain(f => f.Message.Contains("node.xdd"));
+    }
+
+    [Fact]
+    public async Task An_xdc_value_outside_the_limits_of_both_files_is_an_error()
+    {
+        static void Limit(DeviceDocument d) => (d.ObjectDictionary.Objects[0x1017].LowLimit, d.ObjectDictionary.Objects[0x1017].HighLimit) = ("0", "100");
+        (string xdc, _) = await WriteXmlPairAsync(Limit, Limit);
+
+        DocumentFinding[] findings = [.. (await CheckAsync(xdc)).Findings.Where(f => f.ObjectIndex == 0x1017)];
+
+        findings.Should().ContainSingle().Which.Code.Should().Be(DataSheetCheck.OutsideLimits);
     }
 
     [Fact]
