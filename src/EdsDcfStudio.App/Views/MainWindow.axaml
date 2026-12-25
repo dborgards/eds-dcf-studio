@@ -525,7 +525,7 @@
               <Border Grid.Column="0" Name="ObjectDictionary" Classes="panel navigation" Classes.table="{Binding IsTableView}"
                       BorderThickness="0,0,1,0">
                 <DockPanel Container.Name="dictionary" Container.Sizing="Width">
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="4" Margin="18,16,10,8">
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="4" Margin="18,16,10,8">
                     <TextBlock Classes="heading" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{l:Tr Tree_Header}"
                                ToolTip.Tip="{l:Tr Tree_Header}" />
                     <!-- A new object; only a document that can be edited offers it. -->
@@ -559,6 +559,15 @@
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Profile}" />
                         <TextBlock Classes="viewcaption" Text="{l:Tr View_Profile}" />
+                      </StackPanel>
+                    </ToggleButton>
+                    <!-- What the $NODEID formulas give for every node-ID, in the same place. -->
+                    <ToggleButton Grid.Column="5" Name="NodeIdsButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
+                                  IsChecked="{Binding ShowNodeIds}" ToolTip.Tip="{l:Tr NodeIds_Tooltip}"
+                                  AutomationProperties.Name="{l:Tr View_NodeIds}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.NodeIds}" />
+                        <TextBlock Classes="viewcaption" Text="{l:Tr View_NodeIds}" />
                       </StackPanel>
                     </ToggleButton>
                   </Grid>
@@ -865,6 +874,18 @@
                           <TextBlock Classes="label" Text="{l:Tr Device_NodeId}" />
                           <views:FieldView Name="NodeIdField" Label="{l:Tr Device_NodeId}" DataContext="{Binding NodeIdField}" />
                         </Grid>
+                        <!-- Formulas that have no result with this node-ID; their configured values did not follow it. -->
+                        <StackPanel Name="NodeIdWarning" Spacing="6" IsVisible="{Binding HasNodeIdWarning}">
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <Ellipse Width="8" Height="8" Margin="0,5,0,0" VerticalAlignment="Top" Fill="{DynamicResource StudioWarningBrush}" />
+                            <TextBlock Grid.Column="1" Name="NodeIdWarningText" TextWrapping="Wrap" Text="{Binding NodeIdWarning}"
+                                       AutomationProperties.LiveSetting="Polite" />
+                          </Grid>
+                          <Button Name="NodeIdWarningButton" Classes="command" HorizontalAlignment="Left"
+                                  Command="{Binding OpenNodeIdsCommand}">
+                            <TextBlock TextWrapping="Wrap" Text="{l:Tr Palette_ShowNodeIds}" />
+                          </Button>
+                        </StackPanel>
                         <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <TextBlock Classes="label" Text="{l:Tr Device_BitRate}" />
@@ -1205,6 +1226,17 @@
                   <ContentControl.ContentTemplate>
                     <DataTemplate x:DataType="vm:ProfileViewModel">
                       <views:ProfileView />
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+              </Border>
+              <!-- The $NODEID formulas, in the same place. -->
+              <Border Name="NodeIdsPane" Classes="panel source" Classes.centre="{Binding NodeIdsReplaceOverview}"
+                      IsVisible="{Binding ShowNodeIds}" ClipToBounds="True">
+                <ContentControl Content="{Binding NodeIds}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:NodeIdsViewModel">
+                      <views:NodeIdsView />
                     </DataTemplate>
                   </ContentControl.ContentTemplate>
                 </ContentControl>
