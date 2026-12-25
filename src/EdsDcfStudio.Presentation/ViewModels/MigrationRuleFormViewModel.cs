@@ -123,9 +123,9 @@ public sealed partial class MigrationRuleFormViewModel : ObservableObject
         }
 
         List<ValueReplacement> values = [];
-        foreach (string pair in Values.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (string[] sides in Values.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(pair => pair.Split('=', StringSplitOptions.TrimEntries)))
         {
-            string[] sides = pair.Split('=', StringSplitOptions.TrimEntries);
             if (sides.Length != 2 || sides.Contains(string.Empty))
             {
                 return "Migrate_RuleBadValues";

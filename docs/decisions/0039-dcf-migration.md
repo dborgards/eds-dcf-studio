@@ -30,8 +30,9 @@ the maker of the device knows.
   limits, of another data type, or mappings of objects that are gone are questions as well. Where
   keeping and the new default lead to the same value there is no question.
 - **Nothing is decided silently.** The new DCF can be created only when no decision is open.
-- **A PDO mapping is one thing.** Entries that follow the old default are decided together, and an own
-  mapping is taken over as a whole.
+- **A PDO mapping is one thing.** Entries that follow the old default are kept or replaced together, and an
+  own mapping is taken over as a whole. Another value can be typed only where a single entry is open;
+  everything else is a matter for the PDO editor in the new DCF.
 - **Rules are explicit and belong to the device.** They stand in a JSON file beside the new EDS
   (`valve-2.0.migration.json`), written at once when one is applied, and used for every DCF that goes
   to this EDS. A rule is about one parameter: where it moved, a factor and an addend, values that are

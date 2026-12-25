@@ -348,6 +348,47 @@ public sealed class DcfMigrationTests
         (moved.Denotation, moved.UploadFile, record.Denotation, record.SubObjects[1].Denotation).Should().Be(("Pressure", "up.bin", "Whole", "Part"));
     }
 
+    [Theory]
+    [InlineData("0x2200:01", "0x2200:02", null, "Whole", null)] // moved with all it has
+    [InlineData("0x2200:01", null, "Whole", null, null)] // one entry stays
+    [InlineData("0x2200:01", "0x2300:02", null, null, null)] // torn apart
+    [InlineData("0x2300:01", "0x2300:02", null, null, "Stays")] // moved into one that has its own
+    public void The_keys_of_a_record_go_where_its_entries_go(string first, string? second, string? at2100, string? at2200, string? at2300)
+    {
+        MigrationDevice Version(params ushort[] records) => records.Aggregate(new MigrationDevice(), (d, r) => d.Record(r, (0, U8, "2", AccessType.ReadOnly), (1, U16, "1", AccessType.ReadWrite), (2, U16, "1", AccessType.ReadWrite)));
+        bool isMerged = at2300 is not null;
+        MigrationDevice old = isMerged ? Version(0x2100, 0x2300) : Version(0x2100);
+        DeviceDocument dcf = old.Dcf();
+        dcf.ObjectDictionary.Objects[0x2100].Denotation = "Whole";
+        if (isMerged)
+        {
+            dcf.ObjectDictionary.Objects[0x2300].Denotation = at2300;
+        }
+
+        MigrationRule[] rules = [Rule("0x2100:01", first), .. second is null ? Array.Empty<MigrationRule>() : [Rule("0x2100:02", second)]];
+        Dictionary<ushort, CanOpenObject> made = DcfMigration.Analyze(dcf, old.Eds(), Version(0x2100, 0x2200, 0x2300).Eds(), rules)
+            .Create(new DeviceDocumentService(), NothingDecided).ObjectDictionary.Objects;
+
+        new[] { made[0x2100].Denotation, made[0x2200].Denotation, made[0x2300].Denotation }.Select(d => string.IsNullOrEmpty(d) ? null : d).Should().Equal(at2100, at2200, at2300);
+    }
+
+    [Fact]
+    public void A_broken_entry_is_decided_with_the_rest_of_a_mapping_that_follows_the_default()
+    {
+        DcfMigration migration = Analyze(Mapped(0x2000, U16, "0x20000010", "0x20500010"), Mapped(0x2010, U16, "0x20500010", "0x20100010"), []);
+        MigrationItem[] entries = [.. migration.Items.Where(i => i.NeedsDecision)];
+        DeviceDocument Create(MigrationChoice second) => migration.Create(new DeviceDocumentService(), new Dictionary<ParameterAddress, MigrationDecision>
+        {
+            [At("0x1A00:01")] = new(MigrationChoice.NewDefault),
+            [At("0x1A00:02")] = new(second),
+        });
+
+        entries.Select(i => (i.Outcome, i.Mapping)).Should().Equal((MigrationOutcome.MappingBroken, (ushort?)0x1A00), (MigrationOutcome.DefaultChanged, (ushort?)0x1A00));
+        migration.DecidedWith(entries[0]).Should().Equal(entries);
+        ((Action)(() => Create(MigrationChoice.Keep))).Should().Throw<InvalidOperationException>().WithMessage("*differently*");
+        Get(Create(MigrationChoice.NewDefault), "0x1A00:02").Should().BeNull("the default is not written as a configured value");
+    }
+
     [Fact]
     public void Comments_the_old_version_had_are_not_taken_along()
     {

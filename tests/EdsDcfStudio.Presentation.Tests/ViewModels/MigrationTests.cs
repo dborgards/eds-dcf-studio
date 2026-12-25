@@ -344,7 +344,7 @@ public sealed class MigrationTests : IDisposable
         await EnterAsync();
 
         Select("0x1A00:01");
-        Migration.IsMapping.Should().BeTrue();
+        (Migration.IsMapping, Migration.CanDecideOne, Migration.CanTypeOther, Migration.TakeOtherCommand.CanExecute(null)).Should().Be((true, true, false, false));
         Migration.TakeDefaultCommand.Execute(null);
 
         Migration.Rows.Where(r => r.Address.StartsWith("0x1A00", StringComparison.Ordinal)).Should().HaveCount(2).And.OnlyContain(r => r.IsDecided);
@@ -483,6 +483,25 @@ public sealed class MigrationTests : IDisposable
         await ChooseAsync(Migration.NewSheet, Path.Join(_files.Directory, New));
         await ChooseAsync(Migration.Configuration, Take(Dcf, t => t.Replace("NodeID=5", "NodeID=0", StringComparison.Ordinal), Path.Join(_files.Directory, "none")));
         Migration.ErrorText.Should().Be("machine-4711.dcf cannot be migrated: it has no node-ID from 1 to 127.");
+    }
+
+    [Fact]
+    public async Task Nothing_is_created_while_other_files_are_read()
+    {
+        await StartAsync();
+        Migration.SelectedRows = [.. Migration.Rows.Where(r => r.Item.NeedsDecision)];
+        Migration.TakeDefaultCommand.Execute(null);
+        Migration.CreateCommand.CanExecute(null).Should().BeTrue();
+
+        CompareSourceViewModel sheet = Migration.NewSheet.Selected!;
+        Migration.NewSheet.Selected = Migration.NewSheet.For(Path.Join(_files.Directory, "gone.eds"));
+        (Migration.HasResult, Migration.CreateCommand.CanExecute(null)).Should().Be((true, false));
+        await Migration.Running;
+        Migration.CreateCommand.CanExecute(null).Should().BeFalse();
+
+        Migration.NewSheet.Selected = sheet;
+        await Migration.Running;
+        Migration.IsRunning.Should().BeFalse();
     }
 
     [Fact]

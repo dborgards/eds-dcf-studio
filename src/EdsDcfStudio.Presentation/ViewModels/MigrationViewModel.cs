@@ -127,6 +127,11 @@ public sealed partial class MigrationViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
     public partial bool HasResult { get; private set; }
 
+    /// <summary>The files are being read; until that ends the result is the one before.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    public partial bool IsRunning { get; private set; }
+
     /// <summary>Why there is no result; empty when nothing failed.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
@@ -196,14 +201,17 @@ public sealed partial class MigrationViewModel : ObservableObject
     /// <summary>Whether <see cref="SelectionText"/> says something.</summary>
     public bool HasSeveral => SelectionText.Length > 0;
 
-    /// <summary>Whether a chosen row is a PDO mapping entry, which is decided with the others of its mapping.</summary>
-    public bool IsMapping => SelectedRows.Any(r => r.Item is { NeedsDecision: true, Mapping: not null });
+    /// <summary>Whether a chosen row is a PDO mapping entry that is decided with others of its mapping.</summary>
+    public bool IsMapping => SelectedRows.Any(r => r.Item.NeedsDecision && _migration!.DecidedWith(r.Item).Skip(1).Any());
 
     /// <summary>What keeping the old value writes for the chosen row.</summary>
     public string KeptValue => SelectedRows.Count == 1 ? SelectedRows[0].Item.Kept ?? string.Empty : string.Empty;
 
-    /// <summary>Whether another value can be typed: for one row.</summary>
-    public bool CanTypeOther => SelectedRows is [{ Item.NeedsDecision: true }];
+    /// <summary>Whether one row is chosen and can be decided about, so that its values can be shown.</summary>
+    public bool CanDecideOne => SelectedRows is [{ Item.NeedsDecision: true }];
+
+    /// <summary>Whether another value can be typed: for one row, but not for a part of a PDO mapping.</summary>
+    public bool CanTypeOther => CanDecideOne && !IsMapping;
 
     /// <summary>Another value, as typed.</summary>
     [ObservableProperty]
@@ -318,7 +326,7 @@ public sealed partial class MigrationViewModel : ObservableObject
         _created(_migration!.Create(_documents, Decided()), source);
     }
 
-    private bool CanCreate() => HasResult && OpenDecisions == 0;
+    private bool CanCreate() => HasResult && !IsRunning && OpenDecisions == 0;
 
     /// <summary>Asks for a file with rules.</summary>
     [RelayCommand]
@@ -385,6 +393,7 @@ public sealed partial class MigrationViewModel : ObservableObject
         OnPropertyChanged(nameof(IsMapping));
         OnPropertyChanged(nameof(KeptValue));
         OnPropertyChanged(nameof(CanDecide));
+        OnPropertyChanged(nameof(CanDecideOne));
         OnPropertyChanged(nameof(CanTypeOther));
         KeepCommand.NotifyCanExecuteChanged();
         TakeDefaultCommand.NotifyCanExecuteChanged();
@@ -445,6 +454,7 @@ public sealed partial class MigrationViewModel : ObservableObject
 
     private async Task RunAsync(int run)
     {
+        IsRunning = true;
         OnPropertyChanged(nameof(HasAnySide));
         if (Configuration.Selected is not { } configurationSource || NewSheet.Selected is not { } newSource)
         {
@@ -527,6 +537,7 @@ public sealed partial class MigrationViewModel : ObservableObject
 
         ApplyFilter();
         HasResult = migration is not null;
+        IsRunning = false;
         RenderTexts();
         CreateCommand.NotifyCanExecuteChanged();
     }

@@ -151,13 +151,13 @@
               <Button Name="KeepButton" Classes="command" HorizontalAlignment="Stretch" Command="{Binding KeepCommand}">
                 <StackPanel>
                   <TextBlock TextWrapping="Wrap" Text="{l:Tr Migrate_Keep}" />
-                  <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding KeptValue}" IsVisible="{Binding CanTypeOther}" />
+                  <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding KeptValue}" IsVisible="{Binding CanDecideOne}" />
                 </StackPanel>
               </Button>
               <Button Name="TakeDefaultButton" Classes="command" HorizontalAlignment="Stretch" Command="{Binding TakeDefaultCommand}">
                 <StackPanel>
                   <TextBlock TextWrapping="Wrap" Text="{l:Tr Migrate_TakeDefault}" />
-                  <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding SelectedRow.NewDefault}" IsVisible="{Binding CanTypeOther}" />
+                  <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding SelectedRow.NewDefault}" IsVisible="{Binding CanDecideOne}" />
                 </StackPanel>
               </Button>
               <StackPanel Spacing="4" IsVisible="{Binding CanTypeOther}">

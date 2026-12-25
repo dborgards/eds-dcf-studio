@@ -111,7 +111,7 @@ public sealed class DcfMigration
     /// </summary>
     /// <param name="documents">Creates the configuration.</param>
     /// <param name="decisions">What was decided, by the address in the old version.</param>
-    /// <exception cref="InvalidOperationException">A decision is missing, or keeps a value that cannot be kept.</exception>
+    /// <exception cref="InvalidOperationException">A decision is missing, keeps a value that cannot be kept, or differs within one PDO mapping.</exception>
     public DeviceDocument Create(IDeviceDocumentService documents, IReadOnlyDictionary<ParameterAddress, MigrationDecision> decisions)
     {
         ArgumentNullException.ThrowIfNull(documents);
@@ -130,6 +130,11 @@ public sealed class DcfMigration
             if (item.NeedsDecision && (decision is null || (decision.Choice == MigrationChoice.Keep && !item.CanKeep)))
             {
                 throw new InvalidOperationException($"Nothing that can be done was decided about {item.Source}.");
+            }
+
+            if (DecidedWith(item).Any(i => decisions.GetValueOrDefault(i.Source!.Value)?.Choice != decision?.Choice))
+            {
+                throw new InvalidOperationException($"The entries of the mapping {item.Source} were decided differently.");
             }
 
             // What the new version starts with is in the new configuration already. An own mapping is
@@ -278,6 +283,10 @@ public sealed class DcfMigration
             return done;
         }
 
+        // Of a mapping that follows the old default all open entries are one question. In an own mapping
+        // the rest is taken over, and only what cannot be is asked for.
+        bool isOwnMapping = _ownMappings.Contains(address.Index);
+        item = item with { Mapping = PdoMappingEntry.IsMappingParameter(address.Index) && !isOwnMapping ? address.Index : null };
         if (isBroken)
         {
             return item with { Outcome = MigrationOutcome.MappingBroken };
@@ -288,12 +297,12 @@ public sealed class DcfMigration
             return item with { Outcome = MigrationOutcome.OutOfRange, Range = limits.Range };
         }
 
-        if (!Same(proposal, next.DataType, standard, next.DataType) || _ownMappings.Contains(address.Index))
+        if (!Same(proposal, next.DataType, standard, next.DataType) || isOwnMapping)
         {
             return done;
         }
 
-        return item with { Outcome = MigrationOutcome.DefaultChanged, Mapping = PdoMappingEntry.IsMappingParameter(address.Index) ? address.Index : null };
+        return item with { Outcome = MigrationOutcome.DefaultChanged };
     }
 
     private MigrationItem Added(ParameterAddress address, Entry entry, ParameterAddress? source)
@@ -490,12 +499,12 @@ public sealed class DcfMigration
     // The keys only a configuration has go with their object.
     private void TakeOverKeys(DeviceConfigurationFile old, DeviceConfigurationFile made)
     {
-        foreach (CanOpenObject from in old.ObjectDictionary.Objects.Values)
+        // What stays comes last, so that its keys win over those of an object that moved in.
+        foreach (CanOpenObject from in old.ObjectDictionary.Objects.Values.OrderBy(o => NewIndexOf(o) == o.Index))
         {
             ParameterAddress address = new(from.Index, 0);
             bool isParameter = from.SubObjects.Count == 0;
-            ushort? index = !isParameter ? from.Index : _pairs.TryGetValue(address, out ParameterAddress moved) ? moved.Index : null;
-            if (index is { } at && made.ObjectDictionary.Objects.TryGetValue(at, out CanOpenObject? to) && to.SubObjects.Count == 0 == isParameter)
+            if (NewIndexOf(from) is { } at && made.ObjectDictionary.Objects.TryGetValue(at, out CanOpenObject? to) && to.SubObjects.Count == 0 == isParameter)
             {
                 to.Denotation = from.Denotation ?? to.Denotation;
                 to.ParamRefd = from.ParamRefd ?? to.ParamRefd;
@@ -503,16 +512,29 @@ public sealed class DcfMigration
                 to.DownloadFile = from.DownloadFile ?? to.DownloadFile;
             }
 
-            foreach (CanOpenSubObject sub in from.SubObjects.Values)
+            foreach (CanOpenSubObject sub in from.SubObjects.Values.Where(s => _pairs.ContainsKey(address with { SubIndex = s.SubIndex })))
             {
-                if (_pairs.TryGetValue(address with { SubIndex = sub.SubIndex }, out ParameterAddress target)
-                    && made.ObjectDictionary.Objects[target.Index].SubObjects.GetValueOrDefault(target.SubIndex) is { } next)
+                ParameterAddress target = _pairs[address with { SubIndex = sub.SubIndex }];
+                if (made.ObjectDictionary.Objects[target.Index].SubObjects.GetValueOrDefault(target.SubIndex) is { } next)
                 {
                     next.Denotation = sub.Denotation ?? next.Denotation;
                     next.ParamRefd = sub.ParamRefd ?? next.ParamRefd;
                 }
             }
         }
+    }
+
+    // A record is where its sub-objects are: at its old index as long as one of them is, or at the one
+    // index they all moved to. The number of entries (sub-index 0) says nothing: every record has one.
+    private ushort? NewIndexOf(CanOpenObject from)
+    {
+        if (from.SubObjects.Count == 0)
+        {
+            return _pairs.TryGetValue(new ParameterAddress(from.Index, 0), out ParameterAddress moved) ? moved.Index : null;
+        }
+
+        ushort[] indices = [.. _pairs.Where(p => p.Key.Index == from.Index && p.Key.SubIndex > 0).Select(p => p.Value.Index).Distinct()];
+        return indices.Length == 0 || indices.Contains(from.Index) ? from.Index : indices.Length == 1 ? indices[0] : null;
     }
 
     private static void SetValue(DeviceConfigurationFile made, ParameterAddress address, string? value)

@@ -60,7 +60,7 @@ internal sealed class MigrationDevice
         => Record(index,
         [
             (0, U8, entries.Length.ToString(CultureInfo.InvariantCulture), AccessType.ReadWrite),
-            .. entries.Select((e, i) => ((byte)(i + 1), U32, (string?)e, AccessType.ReadWrite)),
+            .. entries.Select((e, i) => ((byte)(i + 1), U32, e, AccessType.ReadWrite)),
         ]);
 
     public DeviceDocument Eds(string name = "device.eds") => DeviceDocument.ForNewDataSheet(name, Sheet);
