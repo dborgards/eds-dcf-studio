@@ -35,6 +35,18 @@ public interface IFilePickerService
     /// <returns>The chosen folder's path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickFolderAsync();
 
+    /// <summary>Lets the user choose a file with test cases of PDOs.</summary>
+    /// <returns>The chosen file's path, or <see langword="null"/> if the user cancelled.</returns>
+    Task<string?> PickPdoTestsAsync();
+
+    /// <summary>
+    /// Lets the user choose the file in which test cases of PDOs are kept. One that is there already
+    /// is added to, not overwritten.
+    /// </summary>
+    /// <param name="suggestedPath">Where the dialog starts, with the file name; the name alone for a document that was never saved.</param>
+    /// <returns>The chosen path, or <see langword="null"/> if the user cancelled.</returns>
+    Task<string?> PickPdoTestsLocationAsync(string suggestedPath);
+
     /// <summary>Lets the user choose a file with migration rules to read.</summary>
     /// <returns>The chosen file's path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickMigrationRulesAsync();

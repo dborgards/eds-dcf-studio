@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Comparison;
+using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.Localization;
@@ -24,6 +25,7 @@ public sealed partial class CompareViewModel : ObservableObject
     private readonly Func<string, Task<DocumentViewModel?>> _edit;
     private readonly Action<Func<ILocalizer, string>> _report;
     private IReadOnlyList<ComparisonEntry> _entries = [];
+    private CompatibilityAssessment? _assessment;
     private Func<ILocalizer, string>? _error;
     private string[] _noteKeys = [];
     private (ComparedDocument Left, ComparedDocument Right)? _compared;
@@ -70,6 +72,7 @@ public sealed partial class CompareViewModel : ObservableObject
         SummaryText = string.Empty;
         ErrorText = string.Empty;
         NoteText = string.Empty;
+        CompatibilityText = string.Empty;
         foreach (DocumentViewModel document in open)
         {
             Sources.Add(new CompareSourceViewModel(document, documents));
@@ -124,6 +127,22 @@ public sealed partial class CompareViewModel : ObservableObject
     /// <summary>Show differences of descriptive text: names, file information, comments.</summary>
     [ObservableProperty]
     public partial bool ShowDescriptions { get; set; } = true;
+
+    /// <summary>Rate what the differences mean when the right document replaces the left one, the most severe first.</summary>
+    [ObservableProperty]
+    public partial bool RateCompatibility { get; set; }
+
+    /// <summary>The verdict and how many differences of each rating there are, whatever the filter shows; empty without a rating.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCompatibility))]
+    public partial string CompatibilityText { get; private set; }
+
+    /// <summary><see langword="true"/> when the result is rated.</summary>
+    public bool HasCompatibility => CompatibilityText.Length > 0;
+
+    /// <summary><see langword="true"/> when a difference breaks something that worked.</summary>
+    [ObservableProperty]
+    public partial bool IsIncompatible { get; private set; }
 
     /// <summary>A result is there: the two sides were compared.</summary>
     [ObservableProperty]
@@ -204,7 +223,7 @@ public sealed partial class CompareViewModel : ObservableObject
     /// <returns>The report; <see langword="null"/> without a result.</returns>
     internal ComparisonReport? CreateReport(string toolVersion, DateTimeOffset generatedAt)
         => HasResult && _compared is var (left, right)
-            ? new ComparisonReport(left, right, _entries, Filter, ValidationReport.DefaultToolName, toolVersion, generatedAt)
+            ? new ComparisonReport(left, right, _entries, Filter, ValidationReport.DefaultToolName, toolVersion, generatedAt, _assessment)
             : null;
 
     private ComparisonFilter Filter => new(ShowValues, ShowStructure, ShowDescriptions);
@@ -280,6 +299,9 @@ public sealed partial class CompareViewModel : ObservableObject
     partial void OnShowStructureChanged(bool value) => ApplyFilter();
 
     partial void OnShowDescriptionsChanged(bool value) => ApplyFilter();
+
+    // The documents may have been edited since they were compared, so both are done again.
+    partial void OnRateCompatibilityChanged(bool value) => _ = CompareAsync();
 
     private void OnSideChanged()
     {
@@ -397,8 +419,9 @@ public sealed partial class CompareViewModel : ObservableObject
 
             // On this thread: the model of an open document belongs to the editor.
             IReadOnlyList<ComparisonEntry> entries = DocumentComparison.Compare(first, second);
+            CompatibilityAssessment? assessment = RateCompatibility ? CompatibilityAssessment.Create(first, second) : null;
             _compared = (Describe(left, first), Describe(right, second));
-            SetResult(entries, NotesFor(first, second), null);
+            SetResult(entries, NotesFor(first, second), null, assessment);
         }
         catch (DeviceDocumentException ex) when (run == _runs)
         {
@@ -434,7 +457,7 @@ public sealed partial class CompareViewModel : ObservableObject
         return [.. notes];
     }
 
-    private void SetResult(IReadOnlyList<ComparisonEntry>? entries, string[] notes, Func<ILocalizer, string>? error)
+    private void SetResult(IReadOnlyList<ComparisonEntry>? entries, string[] notes, Func<ILocalizer, string>? error, CompatibilityAssessment? assessment = null)
     {
         _error = error;
         _noteKeys = notes;
@@ -442,8 +465,12 @@ public sealed partial class CompareViewModel : ObservableObject
         NoteText = RenderNotes();
 
         // The same result leaves the rows alone: the user finds their place again.
-        bool same = HasResult && entries is not null && SameEntries(_entries, entries);
+        bool same = HasResult && entries is not null && SameEntries(_entries, entries)
+            && CompatibilityAssessment.SayTheSame(_assessment, assessment, entries);
         _entries = entries ?? [];
+        _assessment = assessment;
+        IsIncompatible = CountImpact(CompatibilityImpact.Breaking) > 0;
+        CompatibilityText = RenderCompatibility();
         HasResult = entries is not null;
         if (!same)
         {
@@ -465,8 +492,9 @@ public sealed partial class CompareViewModel : ObservableObject
     private void ApplyFilter()
     {
         ComparisonEntry? chosen = SelectedRow?.Entry;
-        Rows.ReplaceAll(Filter.Apply(_entries)
-            .Select(entry => new ComparisonRowViewModel(entry, _localizer)));
+        IReadOnlyList<ComparisonEntry> wanted = Filter.Apply(_entries);
+        Rows.ReplaceAll((_assessment?.Sort(wanted) ?? wanted)
+            .Select(entry => new ComparisonRowViewModel(entry, _localizer, _assessment)));
         SelectedRows = [];
         SelectedRow = chosen is null ? null : Rows.FirstOrDefault(r => (r.Entry.Index, r.Entry.SubIndex, r.Entry.Name) == (chosen.Index, chosen.SubIndex, chosen.Name));
         UpdateOffers();
@@ -480,6 +508,21 @@ public sealed partial class CompareViewModel : ObservableObject
             ? _localizer.Format("Compare_Summary", Rows.Count(r => r.IsRemoved), Rows.Count(r => r.IsAdded), Rows.Count(r => r.IsChanged))
             : string.Empty;
 
+    private int CountImpact(CompatibilityImpact impact) => _assessment is { } assessment ? _entries.Count(e => assessment.ImpactOf(e) == impact) : 0;
+
+    private string RenderCompatibility()
+    {
+        if (_assessment is null)
+        {
+            return string.Empty;
+        }
+
+        int breaking = CountImpact(CompatibilityImpact.Breaking);
+        int review = CountImpact(CompatibilityImpact.Review);
+        string verdict = _localizer[breaking > 0 ? "Compat_NotCompatible" : review > 0 ? "Compat_ReviewNeeded" : "Compat_Compatible"];
+        return _localizer.Format("Compat_Summary", verdict, breaking, review, CountImpact(CompatibilityImpact.Extension), CountImpact(CompatibilityImpact.Editorial));
+    }
+
     private string RenderNotes() => string.Join(' ', _noteKeys.Select(key => _localizer[key]));
 
     internal void Relocalize()
@@ -491,6 +534,7 @@ public sealed partial class CompareViewModel : ObservableObject
 
         ErrorText = _error?.Invoke(_localizer) ?? string.Empty;
         NoteText = RenderNotes();
+        CompatibilityText = RenderCompatibility();
         SummaryText = RenderSummary();
         TakeSeveralText = RenderTakeSeveral();
     }

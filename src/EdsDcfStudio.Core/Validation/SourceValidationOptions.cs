@@ -12,7 +12,11 @@ namespace EdsDcfStudio.Core.Validation;
 /// Also load the file with the EdsDcfNet reader and report what it tolerated: values it replaced
 /// by a default, keys it ignored, and the like.
 /// </param>
-public sealed record SourceValidationOptions(bool CheckProfile = false, bool IncludeReaderDiagnostics = false)
+/// <param name="CheckDataSheet">
+/// Also check a DCF against the EDS it is based on (<see cref="DataSheetCheck"/>). No part of the
+/// raw-text validation, which sees one file: <see cref="DocumentChecker"/> adds it.
+/// </param>
+public sealed record SourceValidationOptions(bool CheckProfile = false, bool IncludeReaderDiagnostics = false, bool CheckDataSheet = false)
 {
     /// <summary>
     /// The project configuration that judges the document, as <see cref="DocumentChecker"/>
@@ -24,6 +28,6 @@ public sealed record SourceValidationOptions(bool CheckProfile = false, bool Inc
     /// <summary>Base rules only; what the validation reported before the options existed.</summary>
     public static SourceValidationOptions BaseRules { get; } = new();
 
-    /// <summary>Both additions on; the application's default.</summary>
-    public static SourceValidationOptions All { get; } = new(true, true);
+    /// <summary>All additions on; the application's default.</summary>
+    public static SourceValidationOptions All { get; } = new(true, true, true);
 }

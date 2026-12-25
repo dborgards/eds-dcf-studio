@@ -15,6 +15,7 @@ public sealed class PdoRepeatsTests
         HasMapping = true,
         CobId = new PdoCobId("0x180", 0x180, false, switchedOff),
         State = PdoMappingState.Mapped,
+        MappedCount = count,
         Entries = [.. entries.Select((raw, i) => new PdoEntry((byte)(i + 1), raw, PdoMappingEntry.Parse(raw, null), i < count ? i * 8 : null))],
     };
 

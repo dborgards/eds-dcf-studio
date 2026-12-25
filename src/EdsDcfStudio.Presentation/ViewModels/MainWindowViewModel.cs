@@ -618,6 +618,32 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>Asks for the EDS or XDD the configuration in front is checked against, for one whose file is not found by itself.</summary>
+    [RelayCommand]
+    private async Task ChooseDataSheetAsync()
+    {
+        if (ActiveDocument is not { DataSheetState.IsVisible: true } document || await _filePicker.PickDeviceDescriptionAsync() is not { } path)
+        {
+            return;
+        }
+
+        if (!DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat format) || format != document.DataSheetState.Format)
+        {
+            string name = Path.GetFileName(path);
+            string key = document.DataSheetState.Format == DeviceDescriptionFormat.Xdd ? "Status_NotAnXdd" : "Status_NotAnEds";
+            SetStatus(l => l.Format(key, name));
+            return;
+        }
+
+        // Asking for a check against this file is asking for the check.
+        Settings.CheckDataSheet = true;
+        document.CheckAgainst(Path.GetFullPath(path));
+    }
+
+    /// <summary>Checks the configuration in front against the file that is found by itself again, instead of the one that was chosen.</summary>
+    [RelayCommand]
+    private void UseNamedDataSheet() => ActiveDocument?.CheckAgainst(null);
+
     /// <summary>Opens a file from the list of recent files; one that is gone leaves the list.</summary>
     [RelayCommand]
     private async Task OpenRecentAsync(RecentFileViewModel? recent)
@@ -1566,6 +1592,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         int index = Documents.IndexOf(document);
         bool wasActive = ReferenceEquals(document, ActiveDocument);
         Documents.RemoveAt(index);
+        document.Pdos?.CloseSimulator();
 
         if (Documents.Count == 0)
         {
@@ -1649,7 +1676,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private DocumentViewModel Show(DeviceDocument document, bool checksLater = false)
     {
-        var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions, _rulesLoader, checksLater) { ValidationSettings = Settings };
+        var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions, _rulesLoader, checksLater)
+        {
+            ValidationSettings = Settings,
+            SimulatorTools = new PdoSimulatorTools(Documents, _documents, _filePicker),
+        };
         opened.RevealRequested += (_, entry) => RevealRequested?.Invoke(this, entry);
         opened.Reported += (_, report) => SetStatus(report);
         opened.SourceRevealRequested += (sender, line) => SourceRevealRequested?.Invoke(sender, line);
@@ -1737,6 +1768,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         bool showingSource = document?.ShowSource == true;
         bool showingPdos = document?.ShowPdos == true;
         bool showingProfile = document?.ShowProfile == true;
+        bool showingNodeIds = document?.ShowNodeIds == true;
 
         List<PaletteCommand> commands =
         [
@@ -1777,7 +1809,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
             new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),
             new(l => l[showingPdos ? "Palette_HidePdos" : "Palette_ShowPdos"], () => document!.ShowPdos = !document.ShowPdos, () => document is not null),
+            new(l => l["Palette_SimulatePdo"], () => document!.SimulatePdo(), () => document?.CanSimulatePdo == true),
             new(l => l[showingProfile ? "Palette_HideProfile" : "Palette_ShowProfile"], () => document!.ShowProfile = !document.ShowProfile, () => document is not null),
+            new(l => l[showingNodeIds ? "Palette_HideNodeIds" : "Palette_ShowNodeIds"], () => document!.ShowNodeIds = !document.ShowNodeIds, () => document is not null),
             new(l => l["Palette_ExportDictionary"], () => ExportDictionaryCommand.Execute(null), () => document is not null && ExportDictionaryCommand.CanExecute(null)),
             new(l => l["Palette_ExportPdoTable"], () => ExportPdoTableCommand.Execute(null), () => document is not null && ExportPdoTableCommand.CanExecute(null)),
             new(l => l["Filter_Clear"], () => document!.Filter.ClearCommand.Execute(null), () => document?.Filter.ClearCommand.CanExecute(null) == true),
@@ -1797,6 +1831,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         commands.Add(new(
             l => l[Settings.ShowReaderDiagnostics ? "Palette_ReaderDiagnosticsOff" : "Palette_ReaderDiagnosticsOn"],
             () => Settings.ShowReaderDiagnostics = !Settings.ShowReaderDiagnostics));
+        commands.Add(new(
+            l => l[Settings.CheckDataSheet ? "Palette_DataSheetCheckOff" : "Palette_DataSheetCheckOn"],
+            () => Settings.CheckDataSheet = !Settings.CheckDataSheet));
+        commands.Add(new(l => l["DataSheet_Choose"], () => ChooseDataSheetCommand.Execute(null), () => document is { DataSheetState.IsVisible: true }));
         commands.AddRange(Settings.Themes
             .Where(t => t != Settings.SelectedTheme)
             .Select(option => new PaletteCommand(l => $"{l["Settings_Theme"]}: {l[option.DisplayNameKey]}", () => Settings.SelectedTheme = option)));

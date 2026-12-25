@@ -335,15 +335,35 @@ to 0. A
 
 The button above the cards writes the mapping as tables ([reports](../reports.md#pdo-tables)).
 
+**PDO simulator.** "Simulate" on a PDO, or "Simulate PDO" in the command palette, puts the simulator in
+the place of the cards; "All PDOs" leads back, and the focus with it. Only a PDO whose mapping can be
+read and fits a frame has the button. The text box for the frame has the focus and its text is
+selected, so a frame can be pasted at once: bytes, or a line of a trace of candump, PCAN or Vector. A
+CAN-ID in that line chooses the PDO; the line below says which one, and for which node-ID in an EDS.
+Below stand the objects with a text box for the value, the bits in hexadecimal, the data type and the
+place. Typing a value changes the frame, and the other way round; what cannot be read is refused below
+the box, and the last frame stays. A second card sets another version of the file beside it, an open
+one or one from disk: its value stands behind the two arrows, in the warning colour where it is
+another one. "Find counterexample" puts in a frame that both read differently. When there is none, the card says that every
+frame reads the same and the button is off. The third card keeps frames as test cases. They run by themselves
+after every change, and one that fails names the object, the expected and the read value
+([ADR 0037](../decisions/0037-pdo-simulator.md)).
+
 **Profile objects.** A toggle beside "Source" and "PDOs" (also in the macOS View menu and the command
 palette) shows which objects the device profile requires and allows. It takes the same place, and only
-one of the three shows. The objects stand in three groups, missing, required and optional, the last
+one of these panes shows. The objects stand in three groups, missing, required and optional, the last
 one folded, because a profile can allow several hundred. A click on an object that is there selects
 it. A missing or optional object can be added: from a template of the application where one has it,
 else through the form for a new object with the index filled in; one button adds all missing objects
 that a template has, as one step of the history. An XDD or XDC, and a file of a profile without rules,
 gets a sentence that says why there is no list
 ([ADR 0028](../decisions/0028-profile-objects-from-the-validation-rules.md)).
+
+**Node-IDs.** The fourth toggle shows the `$NODEID` formulas of the file, evaluated for every node-ID
+from 1 to 127: the formula, its results for node 1 and node 127, and in words what goes wrong for
+which node-IDs. Formulas with a problem come first, and a click selects the object. In a DCF, a formula
+without a result for its node-ID is also a warning below the node-ID in the device card, with a button
+that opens this view ([ADR 0034](../decisions/0034-node-id-formulas-for-every-node.md)).
 
 **Search.** The box in the command bar narrows tree and table to the entries whose name or index
 contains what was typed. It reads an address as the command palette does (`1018`, `0x1018`,
@@ -582,7 +602,7 @@ input, each with its shortcut where it has one: the file commands (New, New from
 Open, Save, Save As, Create DCF, Convert, Close), Undo and Redo (named after the change they take
 back or make again), the commands that change the structure, insert objects and save an object group,
 Validate and the exports, go to the views of the rail that are not in front, tree and table view,
-source, PDOs and profile objects, clear filter, the copy-as commands for the selected object, zoom, the validation
+source, PDOs, profile objects and `$NODEID` formulas, the PDO simulator, clear filter, the copy-as commands for the selected object, zoom, the validation
 options, the other themes, and one entry per recent file. A command that cannot run
 now is not listed. With no input only the commands are shown. Esc, a click on the backdrop or running a result closes the palette, and the focus returns to
 where it was. It is an overlay in the window, not a window of its own.
@@ -642,7 +662,12 @@ when nothing changed. Ctrl/⌘ W clears the sides and closes no document
 can be changed: it takes over what the row shows, as an unsaved change of that document, which a dot
 beside its name marks. The arrows beside the sums do so for all rows that show, or for the chosen
 ones when several are chosen, as one change. Undo and Redo appear in the toolbar once something was taken over
-([ADR 0024](../decisions/0024-differences-taken-over-and-checked.md)).
+([ADR 0024](../decisions/0024-differences-taken-over-and-checked.md)). A fourth switch,
+Compatibility, is off at first. It rates each row for the case that the right file replaces the left
+one: Breaking in the error colour, To review in the warning colour, Extension in the success colour,
+Editorial muted, always with the word. The most severe rows come first, each attribute has the
+reason and who is affected below its values, and a line above the list gives the verdict and the
+sums, which the filter does not change ([ADR 0038](../decisions/0038-compatibility-rates-the-comparison.md)).
 
 **Migration.** The fourth view of the rail (Ctrl/⌘ 4, palette, "Migrate DCF to another version…")
 answers what becomes of a configuration in another version of its device. Its header holds the three
@@ -708,7 +733,7 @@ menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes
 On macOS the same actions are also in the menu bar, as **File** (New, New from this device, Open, Open Recent, Save,
 Save As, Create DCF, Migrate DCF, Convert, the exports, Close), **Edit** (Undo, Redo — their titles name the change —
 Edit Value, Add object, Add sub-object, Insert objects, Save object group, Duplicate, Move, Expand,
-Remove), **View** (Documents, Folder validation, Compare, Migration, Tree, Table, Source, PDOs, Profile, Command palette,
+Remove), **View** (Documents, Folder validation, Compare, Migration, Tree, Table, Source, PDOs, Profile, Node-IDs, Command palette,
 Search, Zoom in, Zoom out, Actual size, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (Manual, About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no

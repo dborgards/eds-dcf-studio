@@ -1365,6 +1365,36 @@
     <value>已将 {0} 移至 {1}。随之更新的引用：{2}。</value>
     <comment>Status line after an object or sub-object was moved and PDO mapping entries or object links followed, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, {2} = number of mapping entries and links that were changed with it.</comment>
   </data>
+  <data name="Detail_References" xml:space="preserve">
+    <value>使用位置</value>
+  </data>
+  <data name="Detail_NoReferences" xml:space="preserve">
+    <value>此文件中没有对它的引用。</value>
+  </data>
+  <data name="Form_MoveLeaves" xml:space="preserve">
+    <value>无法更新、将保留旧地址的引用：{0}（{1}）</value>
+  </data>
+  <data name="Status_MovedLeavingReferences" xml:space="preserve">
+    <value>已将 {0} 移至 {1}。随之更新的引用：{2}。未更新的引用：{3}。</value>
+  </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>已删除 {0}。</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>已删除 {0}。仍指向它的位置：{1}。</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>已恢复 {0}。</value>
+  </data>
+  <data name="LeftBehind_Header" xml:space="preserve">
+    <value>失去目标的引用</value>
+  </data>
+  <data name="LeftBehind_Text" xml:space="preserve">
+    <value>这些位置仍指向已没有对象的地址。请更正它们，或撤销更改。</value>
+  </data>
+  <data name="LeftBehind_Close" xml:space="preserve">
+    <value>关闭警告</value>
+  </data>
   <data name="Detail_RefuseWriteOnDownload" xml:space="preserve">
     <value>下载时拒绝写入</value>
     <comment>ObjFlags bit 0, a check box in the details panel. CiA 306: the object is not written when the configuration is downloaded to the device.</comment>
@@ -1573,6 +1603,147 @@
     <value>已选择：{0}</value>
     <comment>{0} = number of rows.</comment>
   </data>
+  <data name="Compat_Toggle" xml:space="preserve">
+    <value>兼容性</value>
+  </data>
+  <data name="Compat_ToggleTip" xml:space="preserve">
+    <value>评估右侧文件替换左侧文件时每项差异的影响</value>
+  </data>
+  <data name="Compat_Direction" xml:space="preserve">
+    <value>左侧文件是正在使用的文件，右侧文件将替换它。只能评估文件中写明的内容。</value>
+  </data>
+  <data name="Compat_Impact_Breaking" xml:space="preserve">
+    <value>不兼容</value>
+  </data>
+  <data name="Compat_Impact_Review" xml:space="preserve">
+    <value>需检查</value>
+  </data>
+  <data name="Compat_Impact_Extension" xml:space="preserve">
+    <value>扩展</value>
+  </data>
+  <data name="Compat_Impact_Editorial" xml:space="preserve">
+    <value>文字性修改</value>
+  </data>
+  <data name="Compat_NotCompatible" xml:space="preserve">
+    <value>不兼容。</value>
+  </data>
+  <data name="Compat_ReviewNeeded" xml:space="preserve">
+    <value>没有不兼容的更改，但有需要检查的更改。</value>
+  </data>
+  <data name="Compat_Compatible" xml:space="preserve">
+    <value>兼容。</value>
+  </data>
+  <data name="Compat_Summary" xml:space="preserve">
+    <value>{0} 不兼容：{1} · 需检查：{2} · 扩展：{3} · 文字性修改：{4}</value>
+  </data>
+  <data name="Compat_Reason" xml:space="preserve">
+    <value>{0} 影响：{1}</value>
+  </data>
+  <data name="Compat_Audience_ControlProgram" xml:space="preserve">
+    <value>控制程序</value>
+  </data>
+  <data name="Compat_Audience_ExistingConfigurations" xml:space="preserve">
+    <value>现有配置</value>
+  </data>
+  <data name="Compat_Audience_Commissioning" xml:space="preserve">
+    <value>调试</value>
+  </data>
+  <data name="Compat_Audience_Service" xml:space="preserve">
+    <value>维护</value>
+  </data>
+  <data name="Compat_Audience_Manufacturer" xml:space="preserve">
+    <value>制造商</value>
+  </data>
+  <data name="Compat_CMP000" xml:space="preserve">
+    <value>此差异没有对应的规则，请手动检查。</value>
+  </data>
+  <data name="Compat_CMP001" xml:space="preserve">
+    <value>对它的每次访问现在都会以 SDO 中止结束。</value>
+  </data>
+  <data name="Compat_CMP002" xml:space="preserve">
+    <value>对象的结构不同，其子索引的含义不再相同。</value>
+  </data>
+  <data name="Compat_CMP003" xml:space="preserve">
+    <value>总线上的访问保持不变，但工具可能以不同方式呈现该对象。</value>
+  </data>
+  <data name="Compat_CMP004" xml:space="preserve">
+    <value>字节的长度或含义不同，现有的读写会失败或得到错误的值。</value>
+  </data>
+  <data name="Compat_CMP005" xml:space="preserve">
+    <value>读取该值现在会以 SDO 中止结束。</value>
+  </data>
+  <data name="Compat_CMP006" xml:space="preserve">
+    <value>写入该值现在会以 SDO 中止结束，下载已保存的配置时也是如此。</value>
+  </data>
+  <data name="Compat_CMP007" xml:space="preserve">
+    <value>读写仍然有效，但常量现在可能会变化，或某个值已变为常量。</value>
+  </data>
+  <data name="Compat_CMP008" xml:space="preserve">
+    <value>无法再配置承载该对象的 PDO 或 SRDO。</value>
+  </data>
+  <data name="Compat_CMP009" xml:space="preserve">
+    <value>以前允许的值现在可能会被拒绝。</value>
+  </data>
+  <data name="Compat_CMP010" xml:space="preserve">
+    <value>从未配置过此值的设备现在行为会不同。</value>
+  </data>
+  <data name="Compat_CMP011" xml:space="preserve">
+    <value>检查设备类型、厂商或产品的主站会拒绝该设备。</value>
+  </data>
+  <data name="Compat_CMP012" xml:space="preserve">
+    <value>检查确切修订号的主站会拒绝该设备；除此之外，新的编号属于正常情况。</value>
+  </data>
+  <data name="Compat_CMP013" xml:space="preserve">
+    <value>帧的字节不再承载对方所期望的内容。</value>
+  </data>
+  <data name="Compat_CMP014" xml:space="preserve">
+    <value>已知对象的位置不变，但帧可能比接收方预期的更长。</value>
+  </data>
+  <data name="Compat_CMP015" xml:space="preserve">
+    <value>报文以另一个 CAN-ID 发送或接收，因此不再到达对方。</value>
+  </data>
+  <data name="Compat_CMP016" xml:space="preserve">
+    <value>报文到达的时间或数量可能会不同。</value>
+  </data>
+  <data name="Compat_CMP017" xml:space="preserve">
+    <value>节点的设置不同。</value>
+  </data>
+  <data name="Compat_CMP018" xml:space="preserve">
+    <value>工具在下载或读取配置时现在可能会跳过该对象，或不再跳过。</value>
+  </data>
+  <data name="Compat_CMP019" xml:space="preserve">
+    <value>反转数据的分配不同，请检查安全配置。</value>
+  </data>
+  <data name="Compat_CMP020" xml:space="preserve">
+    <value>使用此功能的网络将无法再与该设备配合工作。</value>
+  </data>
+  <data name="Compat_CMP021" xml:space="preserve">
+    <value>更改是否重要取决于该功能的使用情况。</value>
+  </data>
+  <data name="Compat_CMP022" xml:space="preserve">
+    <value>现有访问不受影响。</value>
+  </data>
+  <data name="Compat_CMP023" xml:space="preserve">
+    <value>原来可行的操作仍然可行。</value>
+  </data>
+  <data name="Compat_CMP024" xml:space="preserve">
+    <value>该对象现在可以在以前无法承载它的 PDO 或 SRDO 中传输。</value>
+  </data>
+  <data name="Compat_CMP025" xml:space="preserve">
+    <value>以前允许的所有值仍然允许。</value>
+  </data>
+  <data name="Compat_CMP026" xml:space="preserve">
+    <value>帧以前没有承载此条目。</value>
+  </data>
+  <data name="Compat_CMP027" xml:space="preserve">
+    <value>原来可行的操作仍然可行。</value>
+  </data>
+  <data name="Compat_CMP028" xml:space="preserve">
+    <value>仅供人阅读的文字不同。</value>
+  </data>
+  <data name="Compat_CMP029" xml:space="preserve">
+    <value>描述的组织方式不同，设备行为相同。</value>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>从 {1} 应用 {0} 处差异</value>
     <comment>{0} = number of differences, {1} = file name.</comment>
@@ -1746,6 +1917,147 @@
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>映射参数的子索引 0 的值未在 CiA 301 中定义。</value>
   </data>
+  <data name="Palette_SimulatePdo" xml:space="preserve">
+    <value>模拟 PDO</value>
+  </data>
+  <data name="Sim_Open" xml:space="preserve">
+    <value>模拟</value>
+  </data>
+  <data name="Sim_OpenHint" xml:space="preserve">
+    <value>解码和编码此 PDO 的 CAN 帧</value>
+  </data>
+  <data name="Sim_Title" xml:space="preserve">
+    <value>PDO 模拟器</value>
+  </data>
+  <data name="Sim_Back" xml:space="preserve">
+    <value>所有 PDO</value>
+  </data>
+  <data name="Sim_Frame" xml:space="preserve">
+    <value>CAN 帧</value>
+  </data>
+  <data name="Sim_FrameHint" xml:space="preserve">
+    <value>十六进制字节，或跟踪文件中的一行：candump、PCAN (.trc) 或 Vector (.asc)。</value>
+  </data>
+  <data name="Sim_FrameEmpty" xml:space="preserve">
+    <value>请输入一帧，例如 01 02 0A。</value>
+  </data>
+  <data name="Sim_FrameUnreadable" xml:space="preserve">
+    <value>既不是十六进制字节，也不是已知跟踪格式的行。</value>
+  </data>
+  <data name="Sim_FrameTooLong" xml:space="preserve">
+    <value>CAN 帧最多 8 个字节。</value>
+  </data>
+  <data name="Sim_FrameIncomplete" xml:space="preserve">
+    <value>帧不完整：有半个字节，或字节数少于其长度。</value>
+  </data>
+  <data name="Sim_FrameRemote" xml:space="preserve">
+    <value>远程帧 (RTR) 不携带数据。</value>
+  </data>
+  <data name="Sim_IdFound" xml:space="preserve">
+    <value>CAN-ID {0} 属于 {1}。</value>
+  </data>
+  <data name="Sim_IdFoundNode" xml:space="preserve">
+    <value>CAN-ID {0} 属于节点 {2} 的 {1}。</value>
+  </data>
+  <data name="Sim_IdUnknown" xml:space="preserve">
+    <value>此文件中没有 CAN-ID 为 {0} 的 PDO。该帧按 {1} 读取。</value>
+  </data>
+  <data name="Sim_Length" xml:space="preserve">
+    <value>PDO 有 {0} 个字节，帧有 {1} 个字节。</value>
+  </data>
+  <data name="Sim_ValueOf" xml:space="preserve">
+    <value>{0} 的值</value>
+  </data>
+  <data name="Sim_NotInFrame" xml:space="preserve">
+    <value>不在帧中</value>
+  </data>
+  <data name="Sim_NotMapped" xml:space="preserve">
+    <value>未映射</value>
+  </data>
+  <data name="Sim_NotANumber" xml:space="preserve">
+    <value>这不是数字。</value>
+  </data>
+  <data name="Sim_OutOfRange" xml:space="preserve">
+    <value>该数字超出 {0} 位 {1} 类型的范围。</value>
+  </data>
+  <data name="Sim_Compare" xml:space="preserve">
+    <value>与另一版本比较</value>
+  </data>
+  <data name="Sim_CompareHint" xml:space="preserve">
+    <value>选择已打开的文件或磁盘上的文件，查看两者对同一帧的解读有何不同。</value>
+  </data>
+  <data name="Sim_StopCompare" xml:space="preserve">
+    <value>停止比较</value>
+  </data>
+  <data name="Sim_PdoMissing" xml:space="preserve">
+    <value>{0} 中没有映射可读取的 {1}。</value>
+  </data>
+  <data name="Sim_AllAlike" xml:space="preserve">
+    <value>{0} 对此 PDO 每一帧的解读都相同。</value>
+  </data>
+  <data name="Sim_FrameAlike" xml:space="preserve">
+    <value>{0} 对此帧的解读相同，但并非每一帧都相同。</value>
+  </data>
+  <data name="Sim_FrameDiffers" xml:space="preserve">
+    <value>{0} 对此帧的解读不同。不同的值：{1}。</value>
+  </data>
+  <data name="Sim_FindCounterexample" xml:space="preserve">
+    <value>查找反例</value>
+  </data>
+  <data name="Sim_CobIdDiffers" xml:space="preserve">
+    <value>COB-ID 不同：此处为 {0}，另一文件为 {1}。</value>
+  </data>
+  <data name="Sim_LengthDiffers" xml:space="preserve">
+    <value>PDO 长度不同：此处 {0} 个字节，另一文件 {1} 个字节。</value>
+  </data>
+  <data name="Sim_Tests" xml:space="preserve">
+    <value>测试用例</value>
+  </data>
+  <data name="Sim_TestsHint" xml:space="preserve">
+    <value>测试用例保存一帧以及当前从中读取的值。每次更改后都会重新运行全部用例，也可在文件的下一版本中打开。</value>
+  </data>
+  <data name="Sim_TestName" xml:space="preserve">
+    <value>测试用例名称</value>
+  </data>
+  <data name="Sim_AddTest" xml:space="preserve">
+    <value>添加为测试用例</value>
+  </data>
+  <data name="Sim_OpenTests" xml:space="preserve">
+    <value>打开测试用例…</value>
+  </data>
+  <data name="Sim_TestsPassed" xml:space="preserve">
+    <value>{1} 个中 {0} 个通过 · {2}</value>
+  </data>
+  <data name="Sim_TestPassed" xml:space="preserve">
+    <value>通过</value>
+  </data>
+  <data name="Sim_TestFailed" xml:space="preserve">
+    <value>失败</value>
+  </data>
+  <data name="Sim_Deviation" xml:space="preserve">
+    <value>{0}：预期 {1}，读取到 {2}</value>
+  </data>
+  <data name="Sim_DeviationMissing" xml:space="preserve">
+    <value>{0}：预期 {1}，但该对象不在帧中</value>
+  </data>
+  <data name="Sim_ShowTest" xml:space="preserve">
+    <value>在模拟器中显示</value>
+  </data>
+  <data name="Sim_RemoveTest" xml:space="preserve">
+    <value>从文件中删除测试用例</value>
+  </data>
+  <data name="Sim_TestsUnreadable" xml:space="preserve">
+    <value>{0} 无法用于测试用例：{1}</value>
+  </data>
+  <data name="Sim_TestsFileType" xml:space="preserve">
+    <value>PDO 测试用例</value>
+  </data>
+  <data name="Sim_TestsOpenTitle" xml:space="preserve">
+    <value>打开 PDO 测试用例</value>
+  </data>
+  <data name="Sim_TestsSaveTitle" xml:space="preserve">
+    <value>PDO 测试用例的保存位置</value>
+  </data>
   <data name="Action_InsertObjects" xml:space="preserve">
     <value>插入对象…</value>
   </data>
@@ -1868,6 +2180,111 @@
   </data>
   <data name="Splitter_Name" xml:space="preserve">
     <value>分隔线：左右方向键调整宽度</value>
+  </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>对照 EDS/XDD 检查 DCF/XDC</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>对照 EDS/XDD 检查 DCF/XDC</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>不对照 EDS/XDD 检查 DCF/XDC</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>与 EDS/XDD 对照</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>所依据的 EDS/XDD</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>此 {1} 对照 {0} 进行检查</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>未对照 {0} 检查：检查已在选项中关闭</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>未对照 EDS 检查：LastEDS 为空，此 DCF 未指明 EDS</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>未对照 {2} 检查：{0} 不在此 {1} 所在的文件夹中</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>未对照 {1} 检查：所选文件 {0} 已不存在</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>未对照 {2} 检查：无法读取 {0}。原因：{1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>Studio 会在 DCF 所在的文件夹中查找 LastEDS 指明的文件。在此选择的文件在关闭 DCF 之前有效，不会向 DCF 写入任何内容。</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>选择用于对照的 EDS/XDD…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>重新自动查找文件</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} 不是 EDS 文件。请选择扩展名为 .eds 的文件。</value>
+  </data>
+  <data name="DataSheet_ScopeXml" xml:space="preserve">
+    <value>XDC 不会指明其 XDD。Studio 会在 XDC 所在的文件夹中查找同名且扩展名为 .xdd 的文件。在此选择的文件在关闭 XDC 之前有效，不会向 XDC 写入任何内容。</value>
+  </data>
+  <data name="Status_NotAnXdd" xml:space="preserve">
+    <value>{0} 不是 XDD 文件。请选择扩展名为 .xdd 的文件。</value>
+  </data>
+  <data name="View_NodeIds" xml:space="preserve">
+    <value>节点 ID</value>
+  </data>
+  <data name="NodeIds_Header" xml:space="preserve">
+    <value>$NODEID 公式</value>
+  </data>
+  <data name="NodeIds_Tooltip" xml:space="preserve">
+    <value>显示或隐藏 $NODEID 公式对每个节点 ID 的结果</value>
+  </data>
+  <data name="Palette_ShowNodeIds" xml:space="preserve">
+    <value>针对所有节点 ID 检查公式</value>
+  </data>
+  <data name="Palette_HideNodeIds" xml:space="preserve">
+    <value>隐藏 $NODEID 公式</value>
+  </data>
+  <data name="NodeIds_None" xml:space="preserve">
+    <value>此文件中没有使用 $NODEID 的值。</value>
+  </data>
+  <data name="NodeIds_SummaryOk" xml:space="preserve">
+    <value>公式：{0}，已针对节点 ID 1 到 {1} 求值。未发现问题。</value>
+  </data>
+  <data name="NodeIds_SummaryProblems" xml:space="preserve">
+    <value>公式：{0}，已针对节点 ID 1 到 {1} 求值。有问题的公式：{2}。</value>
+  </data>
+  <data name="NodeIds_Span" xml:space="preserve">
+    <value>节点 1：{0} · 节点 {1}：{2}</value>
+  </data>
+  <data name="NodeIds_NotEvaluable" xml:space="preserve">
+    <value>该公式对任何节点 ID 都无法求值。</value>
+  </data>
+  <data name="NodeIds_OutOfRange" xml:space="preserve">
+    <value>节点 ID {0}：结果超出数据类型 {1} 的范围。</value>
+  </data>
+  <data name="NodeIds_OutsideLimits" xml:space="preserve">
+    <value>节点 ID {0}：该值超出 LowLimit 和 HighLimit 的范围。</value>
+  </data>
+  <data name="NodeIds_LimitsReversed" xml:space="preserve">
+    <value>节点 ID {0}：LowLimit 大于 HighLimit。</value>
+  </data>
+  <data name="NodeIds_IdentifierTooLong" xml:space="preserve">
+    <value>节点 ID {0}：CAN-ID 需要超过 11 位，但位 29 未将其标记为 29 位 CAN-ID。</value>
+  </data>
+  <data name="NodeIds_ReservedIdentifier" xml:space="preserve">
+    <value>节点 ID {0}：该 CAN-ID 受 CiA 301 限制，不得在此使用。</value>
+  </data>
+  <data name="NodeIds_SameIdentifier" xml:space="preserve">
+    <value>节点 ID {0}：与 {1} 的 CAN-ID 相同。</value>
+  </data>
+  <data name="Device_NodeIdUnresolved" xml:space="preserve">
+    <value>对节点 ID {0} 没有有效结果的 $NODEID 公式：{1}（{2}）。请检查那里的值：如果默认值没有有效结果，配置值不会随节点 ID 更新。</value>
+  </data>
+  <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
+    <value>节点 ID 已改为 {0}。随之更新的配置值：{1}。不再有有效结果的公式：{2}（{3}）。</value>
   </data>
   <data name="Rail_Migrate" xml:space="preserve">
     <value>迁移</value>

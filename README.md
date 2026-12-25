@@ -39,6 +39,8 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 - **Validation** — the CiA 306 / CiA 311 model checks of EdsDcfNet, run on every file, plus the
   rules of the raw-text validator for EDS and DCF, explained in plain language; the findings of a
   file or a whole folder can be written as a report.
+- **DCF against its EDS, XDC against its XDD** — a configuration is also checked against the device
+  description it is based on: values outside its limits, other data types, missing or additional objects, another device or revision.
 - **Project rules** — an `edsdcf-check.json` beside your files (or in a parent folder) changes the
   severity of rules or turns them off, and excludes files from a folder run; the application and
   `edsdcf-check` in CI read the same file ([details](#project-rules-edsdcf-checkjson)).
@@ -83,8 +85,12 @@ The [changelog](CHANGELOG.md) lists every change.
   carry.
 - **Comparing** two files of any of the four formats, object by object, taking differences over, also
   from git ([as a difftool](#compare-as-a-git-difftool)).
+- **Is the new revision compatible?** The comparison can rate what each difference means for
+  control programs, existing configurations, commissioning and service.
 - **PDOs in one view**, with the mapped objects drawn to scale in the 64 bits of the frame; objects
   are mapped by dragging them from the tree or table onto a PDO.
+- **A PDO simulator** that decodes a CAN frame pasted from a trace and encodes changed values, finds a
+  frame that two versions of a device read differently, and keeps test cases beside the device file.
 - **More ways to a new device**: templates for CiA 404 measuring devices and CiA 406 encoders and
   variants for CiA 401, 402 and 408; identity numbers, bit rates and number of PDOs on the New page;
   an existing EDS as the starting point; groups of objects saved and inserted elsewhere;

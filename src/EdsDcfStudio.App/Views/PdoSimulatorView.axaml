@@ -1,0 +1,209 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             x:Class="EdsDcfStudio.App.Views.PdoSimulatorView"
+             x:DataType="vm:PdoSimulatorViewModel">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.simulator">
+      <Setter Property="Margin" Value="24,20" />
+    </Style>
+    <Style Selector="Border.value">
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Margin" Value="0,1" />
+    </Style>
+    <Style Selector="Border.value.differs">
+      <Setter Property="Background" Value="{DynamicResource StudioSunkenBrush}" />
+    </Style>
+    <Style Selector="TextBlock.other.differs, TextBlock.verdict.differs">
+      <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.state">
+      <Setter Property="Foreground" Value="{DynamicResource StudioSuccessBrush}" />
+    </Style>
+    <Style Selector="TextBlock.state.failed">
+      <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+    </Style>
+    <Style Selector="Button.rowaction">
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="MinWidth" Value="0" />
+    </Style>
+    <Style Selector="TextBox.frame">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Margin" Value="8,0,0,0" />
+    </Style>
+    <!-- Beside the table the pane can be as narrow as 220: the frame goes below the choice of the PDO. -->
+    <ContainerQuery Name="simulator" Query="max-width:320">
+      <Style Selector="StackPanel.simulator">
+        <Setter Property="Margin" Value="8,12" />
+      </Style>
+      <Style Selector="Border.card">
+        <Setter Property="Padding" Value="10" />
+      </Style>
+      <Style Selector="TextBox.frame">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+
+  <ScrollViewer Name="SimulatorScroll" Container.Name="simulator" Container.Sizing="Width">
+    <StackPanel Classes="simulator" Spacing="12" MaxWidth="980" HorizontalAlignment="Stretch">
+      <WrapPanel ItemSpacing="12" LineSpacing="6">
+        <Button Name="BackButton" Classes="command quiet" Padding="8,3" FontSize="12" Command="{Binding CloseCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:StrokeIcon Width="13" Height="13" Data="{StaticResource Icon.Back}" />
+            <TextBlock Text="{l:Tr Sim_Back}" />
+          </StackPanel>
+        </Button>
+        <TextBlock Classes="heading" VerticalAlignment="Center" Text="{l:Tr Sim_Title}" />
+      </WrapPanel>
+
+      <!-- ═══ The frame ═══════════════════════════════════════════════════════════════════ -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="label" Text="{l:Tr Sim_Frame}" />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+            <ComboBox Name="PdoBox" MinWidth="110" ItemsSource="{Binding Pdos}" SelectedItem="{Binding SelectedPdo}"
+                      AutomationProperties.Name="PDO">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PdoChoiceViewModel">
+                  <TextBlock Text="{Binding Title}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBox Name="FrameBox" Classes="mono frame" Text="{Binding FrameText}"
+                     AutomationProperties.Name="{l:Tr Sim_Frame}" AutomationProperties.HelpText="{Binding FrameError}" />
+          </Grid>
+          <TextBlock Name="FrameErrorLabel" Classes="label error" TextWrapping="Wrap" Text="{Binding FrameError}" IsVisible="{Binding HasFrameError}" />
+          <TextBlock Name="FrameNoteLabel" Classes="label" TextWrapping="Wrap" Text="{Binding FrameNote}" IsVisible="{Binding HasFrameNote}"
+                     AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Sim_FrameHint}" />
+
+          <!-- What is in it. -->
+          <ItemsControl Name="ValueRows" ItemsSource="{Binding Values}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PdoValueViewModel">
+                <Border Classes="value" Classes.differs="{Binding Differs}">
+                  <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+                      <Border Classes="area" Tag="{Binding AreaName}" />
+                      <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Address}" />
+                      <TextBlock Grid.Column="2" TextTrimming="CharacterEllipsis" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                    </Grid>
+                    <WrapPanel ItemSpacing="12" LineSpacing="4">
+                      <TextBox Classes="mono" Width="180" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" IsVisible="{Binding CanEdit}"
+                               AutomationProperties.Name="{Binding ValueLabel}" AutomationProperties.HelpText="{Binding Error}" />
+                      <TextBlock Classes="label mono hex" VerticalAlignment="Center" Text="{Binding Hex}" IsVisible="{Binding CanEdit}" />
+                      <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Instead}" IsVisible="{Binding !CanEdit}" />
+                      <!-- The same object in the other version. -->
+                      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding HasOther}">
+                        <c:StrokeIcon Width="13" Height="13" Data="{StaticResource Icon.Swap}" />
+                        <TextBlock Classes="mono other" Classes.differs="{Binding Differs}" Text="{Binding Other}" />
+                      </StackPanel>
+                      <TextBlock Classes="label mono" VerticalAlignment="Center" Text="{Binding DataType}" IsVisible="{Binding DataType.Length}" />
+                      <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Bits}" />
+                    </WrapPanel>
+                    <TextBlock Classes="label error" TextWrapping="Wrap" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- ═══ Another version ═════════════════════════════════════════════════════════════ -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="heading" Text="{l:Tr Sim_Compare}" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+            <ComboBox Name="VersionBox" HorizontalAlignment="Stretch" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"
+                      PlaceholderText="{l:Tr Compare_ChooseDocument}" ToolTip.Tip="{Binding SelectedSource.Path}"
+                      AutomationProperties.Name="{l:Tr Sim_Compare}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:CompareSourceViewModel">
+                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="1" Name="VersionFileButton" Classes="tool" Command="{Binding ChooseFileCommand}"
+                    ToolTip.Tip="{l:Tr Compare_ChooseFile}" AutomationProperties.Name="{l:Tr Compare_ChooseFile}">
+              <c:StrokeIcon Data="{StaticResource Icon.Open}" />
+            </Button>
+            <Button Grid.Column="2" Name="StopCompareButton" Classes="tool" Command="{Binding StopComparingCommand}" IsVisible="{Binding IsComparing}"
+                    ToolTip.Tip="{l:Tr Sim_StopCompare}" AutomationProperties.Name="{l:Tr Sim_StopCompare}">
+              <c:StrokeIcon Data="{StaticResource Icon.Close}" />
+            </Button>
+          </Grid>
+          <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Sim_CompareHint}" IsVisible="{Binding !IsComparing}" />
+          <TextBlock Name="CompareErrorLabel" Classes="label error" TextWrapping="Wrap" Text="{Binding CompareError}" IsVisible="{Binding HasCompareError}" />
+          <TextBlock Name="VerdictLabel" Classes="verdict" Classes.differs="{Binding FrameDiffers}" TextWrapping="Wrap" Text="{Binding Verdict}"
+                     IsVisible="{Binding HasVerdict}" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Name="CompareNoteLabel" Classes="label" TextWrapping="Wrap" Text="{Binding CompareNote}" IsVisible="{Binding HasCompareNote}" />
+          <Button Name="CounterexampleButton" Classes="command" HorizontalAlignment="Left" Command="{Binding FindCounterexampleCommand}"
+                  IsVisible="{Binding HasVerdict}">
+            <DockPanel HorizontalSpacing="8">
+              <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.Search}" />
+              <TextBlock TextWrapping="Wrap" Text="{l:Tr Sim_FindCounterexample}" />
+            </DockPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <!-- ═══ Test cases ══════════════════════════════════════════════════════════════════ -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="heading" Text="{l:Tr Sim_Tests}" />
+          <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Sim_TestsHint}" />
+          <TextBox Name="TestNameBox" Text="{Binding TestName}" PlaceholderText="{l:Tr Sim_TestName}"
+                   AutomationProperties.Name="{l:Tr Sim_TestName}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button Name="AddTestButton" Classes="command" Command="{Binding AddTestCommand}">
+              <DockPanel HorizontalSpacing="8">
+                <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.Add}" />
+                <TextBlock TextWrapping="Wrap" Text="{l:Tr Sim_AddTest}" />
+              </DockPanel>
+            </Button>
+            <Button Name="OpenTestsButton" Classes="command quiet" Command="{Binding OpenTestsCommand}">
+              <TextBlock TextWrapping="Wrap" Text="{l:Tr Sim_OpenTests}" />
+            </Button>
+          </WrapPanel>
+          <TextBlock Name="TestErrorLabel" Classes="label error" TextWrapping="Wrap" Text="{Binding TestError}" IsVisible="{Binding HasTestError}" />
+          <TextBlock Name="TestSummaryLabel" Classes="state" Classes.failed="{Binding HasFailedTest}" TextWrapping="Wrap" Text="{Binding TestSummary}"
+                     IsVisible="{Binding HasTests}" AutomationProperties.LiveSetting="Polite" />
+          <ItemsControl Name="TestRows" ItemsSource="{Binding Tests}" IsVisible="{Binding HasTests}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PdoTestViewModel">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="0,5">
+                  <StackPanel Spacing="2">
+                    <WrapPanel ItemSpacing="10" LineSpacing="2">
+                      <TextBlock Classes="state" Classes.failed="{Binding !Passed}" FontSize="12.5" VerticalAlignment="Center" Text="{Binding State}" />
+                      <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Name}" />
+                      <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Pdo}" />
+                      <TextBlock Classes="label mono" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Frame}" />
+                    </WrapPanel>
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding Details}" IsVisible="{Binding HasDetails}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="tool rowaction" VerticalAlignment="Top" Command="{Binding ShowCommand}" ToolTip.Tip="{l:Tr Sim_ShowTest}"
+                          AutomationProperties.Name="{l:Tr Sim_ShowTest}" AutomationProperties.HelpText="{Binding Name}">
+                    <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Simulate}" />
+                  </Button>
+                  <Button Grid.Column="2" Classes="tool rowaction" VerticalAlignment="Top" Command="{Binding RemoveCommand}" ToolTip.Tip="{l:Tr Sim_RemoveTest}"
+                          AutomationProperties.Name="{l:Tr Sim_RemoveTest}" AutomationProperties.HelpText="{Binding Name}">
+                    <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Close}" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

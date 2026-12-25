@@ -1696,6 +1696,46 @@ Save them under another name to have both versions side by side.</value>
     <value>{0} moved to {1}. References that followed: {2}.</value>
     <comment>Status line after an object or sub-object was moved and PDO mapping entries or object links followed, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, {2} = number of mapping entries and links that were changed with it.</comment>
   </data>
+  <data name="Detail_References" xml:space="preserve">
+    <value>Where used</value>
+    <comment>Heading in the object details, above the list of places in the file that name the selected object (PDO mappings, object links, …).</comment>
+  </data>
+  <data name="Detail_NoReferences" xml:space="preserve">
+    <value>Nothing in this file refers to it.</value>
+    <comment>Shown instead of that list when it is empty.</comment>
+  </data>
+  <data name="Form_MoveLeaves" xml:space="preserve">
+    <value>References that cannot be updated and will keep the old address: {0} ({1})</value>
+    <comment>Warning in the form that moves an object, before the move. {0} = number of places, {1} = their addresses, e.g. 0x1381:01, 0x1FA0:02.</comment>
+  </data>
+  <data name="Status_MovedLeavingReferences" xml:space="preserve">
+    <value>{0} moved to {1}. References that followed: {2}. Left behind: {3}.</value>
+    <comment>Status line after a move. {0} = old address, {1} = new address, {2} = number of references updated, {3} = number of references that still name the old address.</comment>
+  </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0} removed.</value>
+    <comment>Status line after an object or sub-object was removed. {0} = its address.</comment>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0} removed. Places that still name it: {1}.</value>
+    <comment>Status line after an object or sub-object was removed that other places in the file still name. {0} = its address, {1} = number of those places.</comment>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0} restored.</value>
+    <comment>Status line after the removal of an object or sub-object was undone. {0} = its address.</comment>
+  </data>
+  <data name="LeftBehind_Header" xml:space="preserve">
+    <value>References left behind</value>
+    <comment>Heading of the warning card in the details pane: places that still name an address an object was moved away or removed from.</comment>
+  </data>
+  <data name="LeftBehind_Text" xml:space="preserve">
+    <value>These places still name an address where there is no longer an object. Correct them, or undo the change.</value>
+    <comment>Explains that card. Below it is the list of the places.</comment>
+  </data>
+  <data name="LeftBehind_Close" xml:space="preserve">
+    <value>Close the warning</value>
+    <comment>Tooltip and spoken name of the button that closes that card.</comment>
+  </data>
   <data name="Detail_RefuseWriteOnDownload" xml:space="preserve">
     <value>Refuse write on download</value>
     <comment>ObjFlags bit 0, a check box in the details panel. CiA 306: the object is not written when the configuration is downloaded to the device.</comment>
@@ -1904,6 +1944,194 @@ Save them under another name to have both versions side by side.</value>
     <value>Selected: {0}</value>
     <comment>{0} = number of rows.</comment>
   </data>
+  <data name="Compat_Toggle" xml:space="preserve">
+    <value>Compatibility</value>
+    <comment>Switch of the comparison: rate what the differences mean for the users of the device.</comment>
+  </data>
+  <data name="Compat_ToggleTip" xml:space="preserve">
+    <value>Rate what each difference means when the right file replaces the left one</value>
+    <comment>Tooltip of that switch.</comment>
+  </data>
+  <data name="Compat_Direction" xml:space="preserve">
+    <value>The left file is the one in use, the right one is to replace it. Only what the files say can be rated.</value>
+    <comment>Note while the ratings show.</comment>
+  </data>
+  <data name="Compat_Impact_Breaking" xml:space="preserve">
+    <value>Breaking</value>
+    <comment>Rating of a difference: something that worked no longer works.</comment>
+  </data>
+  <data name="Compat_Impact_Review" xml:space="preserve">
+    <value>To review</value>
+    <comment>Rating of a difference: whether it matters depends on the use of the device.</comment>
+  </data>
+  <data name="Compat_Impact_Extension" xml:space="preserve">
+    <value>Extension</value>
+    <comment>Rating of a difference: the device can do more than before.</comment>
+  </data>
+  <data name="Compat_Impact_Editorial" xml:space="preserve">
+    <value>Editorial</value>
+    <comment>Rating of a difference: only text or structure, the device behaves the same.</comment>
+  </data>
+  <data name="Compat_NotCompatible" xml:space="preserve">
+    <value>Not compatible.</value>
+    <comment>Verdict: at least one breaking difference.</comment>
+  </data>
+  <data name="Compat_ReviewNeeded" xml:space="preserve">
+    <value>Nothing breaking, but there are changes to review.</value>
+    <comment>Verdict: nothing breaking, but differences to review.</comment>
+  </data>
+  <data name="Compat_Compatible" xml:space="preserve">
+    <value>Compatible.</value>
+    <comment>Verdict: extensions and editorial differences only, or none.</comment>
+  </data>
+  <data name="Compat_Summary" xml:space="preserve">
+    <value>{0} Breaking: {1} · To review: {2} · Extension: {3} · Editorial: {4}</value>
+    <comment>{0} = the verdict, {1} to {4} = number of differences of each rating.</comment>
+  </data>
+  <data name="Compat_Reason" xml:space="preserve">
+    <value>{0} Affects: {1}</value>
+    <comment>{0} = why a difference is rated as it is, one sentence; {1} = who is affected, a list.</comment>
+  </data>
+  <data name="Compat_Audience_ControlProgram" xml:space="preserve">
+    <value>control program</value>
+    <comment>Who is affected: the program of the PLC or another master.</comment>
+  </data>
+  <data name="Compat_Audience_ExistingConfigurations" xml:space="preserve">
+    <value>existing configurations</value>
+    <comment>Who is affected: configurations that exist already, such as the DCF of a machine.</comment>
+  </data>
+  <data name="Compat_Audience_Commissioning" xml:space="preserve">
+    <value>commissioning</value>
+    <comment>Who is affected: putting the machine into operation.</comment>
+  </data>
+  <data name="Compat_Audience_Service" xml:space="preserve">
+    <value>service</value>
+    <comment>Who is affected: replacing and diagnosing the device in the field.</comment>
+  </data>
+  <data name="Compat_Audience_Manufacturer" xml:space="preserve">
+    <value>manufacturer</value>
+    <comment>Who is affected: the manufacturer of the device.</comment>
+  </data>
+  <data name="Compat_CMP000" xml:space="preserve">
+    <value>There is no rule for this difference; check it by hand.</value>
+    <comment>Reason: no rule covers the difference.</comment>
+  </data>
+  <data name="Compat_CMP001" xml:space="preserve">
+    <value>Every access to it now ends with an SDO abort.</value>
+    <comment>Reason: object or sub-object removed. SDO abort is a CANopen term.</comment>
+  </data>
+  <data name="Compat_CMP002" xml:space="preserve">
+    <value>The object has another structure, so its sub-indices no longer mean the same.</value>
+    <comment>Reason: object type changed.</comment>
+  </data>
+  <data name="Compat_CMP003" xml:space="preserve">
+    <value>The access on the bus stays the same, but tools may present the object differently.</value>
+    <comment>Reason: ARRAY and RECORD exchanged.</comment>
+  </data>
+  <data name="Compat_CMP004" xml:space="preserve">
+    <value>Length or meaning of the bytes differs, so existing reads and writes fail or give wrong values.</value>
+    <comment>Reason: data type changed.</comment>
+  </data>
+  <data name="Compat_CMP005" xml:space="preserve">
+    <value>Reading the value now ends with an SDO abort.</value>
+    <comment>Reason: read access lost.</comment>
+  </data>
+  <data name="Compat_CMP006" xml:space="preserve">
+    <value>Writing the value now ends with an SDO abort, also while a stored configuration is downloaded.</value>
+    <comment>Reason: write access lost.</comment>
+  </data>
+  <data name="Compat_CMP007" xml:space="preserve">
+    <value>Reading and writing still work, but a constant may now change or a value may have become constant.</value>
+    <comment>Reason: kind of access changed.</comment>
+  </data>
+  <data name="Compat_CMP008" xml:space="preserve">
+    <value>A PDO or SRDO that carries the object can no longer be configured.</value>
+    <comment>Reason: no longer mappable. PDO and SRDO are CANopen terms.</comment>
+  </data>
+  <data name="Compat_CMP009" xml:space="preserve">
+    <value>Values that were allowed may now be refused.</value>
+    <comment>Reason: limits narrowed.</comment>
+  </data>
+  <data name="Compat_CMP010" xml:space="preserve">
+    <value>A device that was never configured for this value now behaves differently.</value>
+    <comment>Reason: default value changed.</comment>
+  </data>
+  <data name="Compat_CMP011" xml:space="preserve">
+    <value>A master that checks the device type, vendor or product refuses the device.</value>
+    <comment>Reason: identity of the device changed.</comment>
+  </data>
+  <data name="Compat_CMP012" xml:space="preserve">
+    <value>A master that checks the exact revision refuses the device; otherwise the new number is expected.</value>
+    <comment>Reason: revision number changed.</comment>
+  </data>
+  <data name="Compat_CMP013" xml:space="preserve">
+    <value>The bytes of the frame no longer carry what the other side expects.</value>
+    <comment>Reason: PDO or SRDO layout changed.</comment>
+  </data>
+  <data name="Compat_CMP014" xml:space="preserve">
+    <value>The known objects stay in place, but the frame is longer than a receiver may expect.</value>
+    <comment>Reason: a transmit PDO carries more objects.</comment>
+  </data>
+  <data name="Compat_CMP015" xml:space="preserve">
+    <value>The message is sent or expected under another CAN-ID, so it no longer reaches the other side.</value>
+    <comment>Reason: COB-ID changed.</comment>
+  </data>
+  <data name="Compat_CMP016" xml:space="preserve">
+    <value>Messages may come at other times or another number of them.</value>
+    <comment>Reason: communication setting changed.</comment>
+  </data>
+  <data name="Compat_CMP017" xml:space="preserve">
+    <value>The node is set up differently.</value>
+    <comment>Reason: configured value changed.</comment>
+  </data>
+  <data name="Compat_CMP018" xml:space="preserve">
+    <value>A tool may now skip the object while it downloads or reads a configuration, or no longer skip it.</value>
+    <comment>Reason: ObjFlags changed.</comment>
+  </data>
+  <data name="Compat_CMP019" xml:space="preserve">
+    <value>The assignment of the inverted data differs; check the safety configuration.</value>
+    <comment>Reason: InvertedSRAD changed.</comment>
+  </data>
+  <data name="Compat_CMP020" xml:space="preserve">
+    <value>A network that uses it no longer works with the device.</value>
+    <comment>Reason: capability of the device dropped.</comment>
+  </data>
+  <data name="Compat_CMP021" xml:space="preserve">
+    <value>It depends on the use of the capability whether the change matters.</value>
+    <comment>Reason: capability of the device changed.</comment>
+  </data>
+  <data name="Compat_CMP022" xml:space="preserve">
+    <value>Existing accesses are not affected.</value>
+    <comment>Reason: object, sub-object or entry added.</comment>
+  </data>
+  <data name="Compat_CMP023" xml:space="preserve">
+    <value>What was possible stays possible.</value>
+    <comment>Reason: access extended.</comment>
+  </data>
+  <data name="Compat_CMP024" xml:space="preserve">
+    <value>The object can be carried in a PDO or SRDO it could not be carried in before.</value>
+    <comment>Reason: now mappable.</comment>
+  </data>
+  <data name="Compat_CMP025" xml:space="preserve">
+    <value>All values that were allowed stay allowed.</value>
+    <comment>Reason: limits widened.</comment>
+  </data>
+  <data name="Compat_CMP026" xml:space="preserve">
+    <value>The frame did not carry this entry before.</value>
+    <comment>Reason: unused PDO or SRDO entry changed.</comment>
+  </data>
+  <data name="Compat_CMP027" xml:space="preserve">
+    <value>What was possible stays possible.</value>
+    <comment>Reason: capability of the device added.</comment>
+  </data>
+  <data name="Compat_CMP028" xml:space="preserve">
+    <value>Only text for people differs.</value>
+    <comment>Reason: text changed.</comment>
+  </data>
+  <data name="Compat_CMP029" xml:space="preserve">
+    <value>The description is organised differently, the device behaves the same.</value>
+    <comment>Reason: no effect on the bus.</comment>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>Take {0} differences over from {1}</value>
     <comment>{0} = number of differences, {1} = file name.</comment>
@@ -2094,6 +2322,188 @@ Save them under another name to have both versions side by side.</value>
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>Sub-index 0 of the mapping parameter has a value CiA 301 does not define.</value>
   </data>
+  <data name="Palette_SimulatePdo" xml:space="preserve">
+    <value>Simulate PDO</value>
+    <comment>Command palette: opens the PDO simulator.</comment>
+  </data>
+  <data name="Sim_Open" xml:space="preserve">
+    <value>Simulate</value>
+    <comment>PDO view, button on a PDO: opens the simulator with it.</comment>
+  </data>
+  <data name="Sim_OpenHint" xml:space="preserve">
+    <value>Decode and encode a CAN frame of this PDO</value>
+    <comment>Tooltip of the button.</comment>
+  </data>
+  <data name="Sim_Title" xml:space="preserve">
+    <value>PDO simulator</value>
+    <comment>Heading of the simulator.</comment>
+  </data>
+  <data name="Sim_Back" xml:space="preserve">
+    <value>All PDOs</value>
+    <comment>Simulator, button: back to the list of all PDOs.</comment>
+  </data>
+  <data name="Sim_Frame" xml:space="preserve">
+    <value>CAN frame</value>
+    <comment>Simulator: label of the text box for the CAN frame.</comment>
+  </data>
+  <data name="Sim_FrameHint" xml:space="preserve">
+    <value>Bytes in hexadecimal, or a line of a trace: candump, PCAN (.trc) or Vector (.asc).</value>
+    <comment>Below the text box.</comment>
+  </data>
+  <data name="Sim_FrameEmpty" xml:space="preserve">
+    <value>Enter a frame, for example 01 02 0A.</value>
+    <comment>The text box is empty.</comment>
+  </data>
+  <data name="Sim_FrameUnreadable" xml:space="preserve">
+    <value>These are neither bytes in hexadecimal nor a line of a known trace format.</value>
+  </data>
+  <data name="Sim_FrameTooLong" xml:space="preserve">
+    <value>A CAN frame has at most 8 bytes.</value>
+  </data>
+  <data name="Sim_FrameIncomplete" xml:space="preserve">
+    <value>The frame is incomplete: half a byte, or fewer bytes than its length says.</value>
+    <comment>Half a byte, or fewer bytes than the length in the line says.</comment>
+  </data>
+  <data name="Sim_FrameRemote" xml:space="preserve">
+    <value>A remote frame carries no data.</value>
+  </data>
+  <data name="Sim_IdFound" xml:space="preserve">
+    <value>CAN-ID {0} belongs to {1}.</value>
+    <comment>{0} = CAN-ID, {1} = the PDO, TPDO 1.</comment>
+  </data>
+  <data name="Sim_IdFoundNode" xml:space="preserve">
+    <value>CAN-ID {0} belongs to {1} of node {2}.</value>
+    <comment>{0} = CAN-ID, {1} = the PDO, {2} = node-ID.</comment>
+  </data>
+  <data name="Sim_IdUnknown" xml:space="preserve">
+    <value>No PDO of this file has CAN-ID {0}. The frame is read as {1}.</value>
+    <comment>{0} = CAN-ID, {1} = the PDO that is chosen.</comment>
+  </data>
+  <data name="Sim_Length" xml:space="preserve">
+    <value>The PDO has {0} bytes, the frame {1}.</value>
+    <comment>{0} = bytes of the PDO, {1} = bytes of the frame.</comment>
+  </data>
+  <data name="Sim_ValueOf" xml:space="preserve">
+    <value>Value of {0}</value>
+    <comment>Screen reader: the text box for a value. {0} = address and name of the object.</comment>
+  </data>
+  <data name="Sim_NotInFrame" xml:space="preserve">
+    <value>not in the frame</value>
+    <comment>In place of a value: the frame ends before the object.</comment>
+  </data>
+  <data name="Sim_NotMapped" xml:space="preserve">
+    <value>not mapped</value>
+    <comment>In place of a value of the other file: its PDO does not carry the object.</comment>
+  </data>
+  <data name="Sim_NotANumber" xml:space="preserve">
+    <value>This is not a number.</value>
+  </data>
+  <data name="Sim_OutOfRange" xml:space="preserve">
+    <value>The number does not fit into {0} bits of type {1}.</value>
+    <comment>{0} = bits, {1} = data type.</comment>
+  </data>
+  <data name="Sim_Compare" xml:space="preserve">
+    <value>Compare with another version</value>
+    <comment>Heading: comparing with another version of the file.</comment>
+  </data>
+  <data name="Sim_CompareHint" xml:space="preserve">
+    <value>Choose an open file or one from disk to see where both read the same frame differently.</value>
+    <comment>Below the heading, while nothing is chosen.</comment>
+  </data>
+  <data name="Sim_StopCompare" xml:space="preserve">
+    <value>Stop comparing</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Sim_PdoMissing" xml:space="preserve">
+    <value>{0} has no {1} with a mapping that can be read.</value>
+    <comment>{0} = file name, {1} = the PDO.</comment>
+  </data>
+  <data name="Sim_AllAlike" xml:space="preserve">
+    <value>{0} reads every frame of this PDO the same way.</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Sim_FrameAlike" xml:space="preserve">
+    <value>{0} reads this frame the same way, but not every frame.</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Sim_FrameDiffers" xml:space="preserve">
+    <value>{0} reads this frame differently. Values that differ: {1}.</value>
+    <comment>{0} = file name, {1} = number of values.</comment>
+  </data>
+  <data name="Sim_FindCounterexample" xml:space="preserve">
+    <value>Find counterexample</value>
+    <comment>Button: puts a frame into the simulator that the two files read differently.</comment>
+  </data>
+  <data name="Sim_CobIdDiffers" xml:space="preserve">
+    <value>The COB-ID is not the same: {0} here, {1} there.</value>
+    <comment>{0} = COB-ID here, {1} = COB-ID in the other file.</comment>
+  </data>
+  <data name="Sim_LengthDiffers" xml:space="preserve">
+    <value>The PDO is not the same length: {0} bytes here, {1} there.</value>
+    <comment>{0} = bytes here, {1} = bytes in the other file.</comment>
+  </data>
+  <data name="Sim_Tests" xml:space="preserve">
+    <value>Test cases</value>
+    <comment>Heading.</comment>
+  </data>
+  <data name="Sim_TestsHint" xml:space="preserve">
+    <value>A test case keeps a frame and the values read from it now. All are run again after every change, and can be opened with the next version of the file.</value>
+    <comment>Below the heading.</comment>
+  </data>
+  <data name="Sim_TestName" xml:space="preserve">
+    <value>Name of the test case</value>
+    <comment>Label and placeholder of a text box.</comment>
+  </data>
+  <data name="Sim_AddTest" xml:space="preserve">
+    <value>Add as test case</value>
+    <comment>Button: keeps the frame that shows as a test case.</comment>
+  </data>
+  <data name="Sim_OpenTests" xml:space="preserve">
+    <value>Open test cases…</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Sim_TestsPassed" xml:space="preserve">
+    <value>{0} of {1} passed · {2}</value>
+    <comment>{0} = number passed, {1} = number of all, {2} = file name.</comment>
+  </data>
+  <data name="Sim_TestPassed" xml:space="preserve">
+    <value>Passed</value>
+  </data>
+  <data name="Sim_TestFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Sim_Deviation" xml:space="preserve">
+    <value>{0}: {1} expected, {2} read</value>
+    <comment>{0} = object, {1} = expected value, {2} = value read.</comment>
+  </data>
+  <data name="Sim_DeviationMissing" xml:space="preserve">
+    <value>{0}: {1} expected, but the object is not in the frame</value>
+    <comment>{0} = object, {1} = expected value.</comment>
+  </data>
+  <data name="Sim_ShowTest" xml:space="preserve">
+    <value>Show in the simulator</value>
+    <comment>Tooltip: puts the frame of the test case into the simulator.</comment>
+  </data>
+  <data name="Sim_RemoveTest" xml:space="preserve">
+    <value>Remove test case from the file</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="Sim_TestsUnreadable" xml:space="preserve">
+    <value>{0} cannot be used for test cases: {1}</value>
+    <comment>{0} = file name, {1} = reason, in English.</comment>
+  </data>
+  <data name="Sim_TestsFileType" xml:space="preserve">
+    <value>PDO test cases</value>
+    <comment>File dialog: name of the file type.</comment>
+  </data>
+  <data name="Sim_TestsOpenTitle" xml:space="preserve">
+    <value>Open PDO test cases</value>
+    <comment>Title of the file dialog.</comment>
+  </data>
+  <data name="Sim_TestsSaveTitle" xml:space="preserve">
+    <value>Where to keep the PDO test cases</value>
+    <comment>Title of the file dialog.</comment>
+  </data>
   <data name="Action_InsertObjects" xml:space="preserve">
     <value>Insert objects…</value>
     <comment>Command: copy objects from a template or another file into the document in front; opens a page.</comment>
@@ -2237,6 +2647,128 @@ Save them under another name to have both versions side by side.</value>
   <data name="Splitter_Name" xml:space="preserve">
     <value>Divider: the left and right arrow keys change the width</value>
     <comment>Screen reader: the line between two panes that changes their width.</comment>
+  </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>Check a DCF/XDC against its EDS/XDD</value>
+    <comment>Check box: also check a DCF against the EDS, and an XDC against the XDD, it is based on.</comment>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>Check a DCF/XDC against its EDS/XDD</value>
+    <comment>Command palette entry: turn the check of a DCF against its EDS on.</comment>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>Do not check a DCF/XDC against its EDS/XDD</value>
+    <comment>Command palette entry: turn the check of a DCF against its EDS off.</comment>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>Comparison with the EDS/XDD</value>
+    <comment>Finding card: the finding comes from the check of a DCF against its EDS or an XDC against its XDD.</comment>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>Underlying EDS/XDD</value>
+    <comment>Heading of the flyout that says which EDS or XDD a configuration is checked against.</comment>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>This {1} is checked against {0}</value>
+    <comment>Tooltip of the chip with the name of the EDS or XDD. {0} is the file name, {1} is DCF or XDC.</comment>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>Not checked against the {0}: the check is switched off in the options</value>
+    <comment>Tooltip of the muted chip: the user switched the check off. {0} is EDS or XDD.</comment>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>Not checked against an EDS: LastEDS is empty, so this DCF does not name one</value>
+    <comment>Tooltip of the muted chip: the DCF does not say which EDS it was made from. LastEDS is a key of the file.</comment>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>Not checked against the {2}: {0} is not in the folder of this {1}</value>
+    <comment>Tooltip of the muted chip: the EDS or XDD is not beside the configuration. {0} is its file name, {1} is DCF or XDC, {2} is EDS or XDD.</comment>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>Not checked against the {1}: the chosen file {0} is no longer there</value>
+    <comment>Tooltip of the muted chip: the file the user chose was moved or deleted. {0} is its file name, {1} is EDS or XDD.</comment>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>Not checked against the {2}: {0} cannot be read. Reason: {1}</value>
+    <comment>Tooltip of the warning chip: the EDS or XDD was found and cannot be read. {0} is its file name, {1} the reason in the library's English, {2} is EDS or XDD.</comment>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>Studio looks for the file LastEDS names in the folder of the DCF. A file you choose here counts until you close the DCF; nothing is written into the DCF.</value>
+    <comment>Explanation at the bottom of the flyout. LastEDS is a key of the file.</comment>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>Choose the EDS/XDD to check against…</value>
+    <comment>Button and command palette entry: choose the EDS or XDD the configuration in front is checked against.</comment>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>Let Studio look for the file again</value>
+    <comment>Button: forget the chosen file and use the one that is found automatically again.</comment>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} is not an EDS file. Choose a file that ends in .eds.</value>
+    <comment>Status line: the file chosen as the EDS of a DCF has another extension. {0} is its name.</comment>
+  </data>
+  <data name="DataSheet_ScopeXml" xml:space="preserve">
+    <value>An XDC does not name its XDD. Studio looks for a file with the same name and the extension .xdd in the folder of the XDC. A file you choose here counts until you close the XDC; nothing is written into the XDC.</value>
+    <comment>Like DataSheet_Scope, for an XDC.</comment>
+  </data>
+  <data name="Status_NotAnXdd" xml:space="preserve">
+    <value>{0} is not an XDD file. Choose a file that ends in .xdd.</value>
+    <comment>Status line: the file chosen as the XDD of an XDC has another extension. {0} is its name.</comment>
+  </data>
+  <data name="View_NodeIds" xml:space="preserve">
+    <value>Node-IDs</value>
+  </data>
+  <data name="NodeIds_Header" xml:space="preserve">
+    <value>$NODEID formulas</value>
+  </data>
+  <data name="NodeIds_Tooltip" xml:space="preserve">
+    <value>Show or hide what the $NODEID formulas give for every node-ID</value>
+  </data>
+  <data name="Palette_ShowNodeIds" xml:space="preserve">
+    <value>Check formulas for all node-IDs</value>
+  </data>
+  <data name="Palette_HideNodeIds" xml:space="preserve">
+    <value>Hide the $NODEID formulas</value>
+  </data>
+  <data name="NodeIds_None" xml:space="preserve">
+    <value>No value in this file uses $NODEID.</value>
+  </data>
+  <data name="NodeIds_SummaryOk" xml:space="preserve">
+    <value>Formulas: {0}, evaluated for node-ID 1 to {1}. No problem found.</value>
+  </data>
+  <data name="NodeIds_SummaryProblems" xml:space="preserve">
+    <value>Formulas: {0}, evaluated for node-ID 1 to {1}. With problems: {2}.</value>
+  </data>
+  <data name="NodeIds_Span" xml:space="preserve">
+    <value>Node 1: {0} · Node {1}: {2}</value>
+  </data>
+  <data name="NodeIds_NotEvaluable" xml:space="preserve">
+    <value>The formula cannot be evaluated for any node-ID.</value>
+  </data>
+  <data name="NodeIds_OutOfRange" xml:space="preserve">
+    <value>Node-ID {0}: the result does not fit the data type {1}.</value>
+  </data>
+  <data name="NodeIds_OutsideLimits" xml:space="preserve">
+    <value>Node-ID {0}: the value is outside LowLimit and HighLimit.</value>
+  </data>
+  <data name="NodeIds_LimitsReversed" xml:space="preserve">
+    <value>Node-ID {0}: LowLimit is greater than HighLimit.</value>
+  </data>
+  <data name="NodeIds_IdentifierTooLong" xml:space="preserve">
+    <value>Node-ID {0}: the CAN-ID needs more than 11 bits, but bit 29 does not mark it as a 29-bit CAN-ID.</value>
+  </data>
+  <data name="NodeIds_ReservedIdentifier" xml:space="preserve">
+    <value>Node-ID {0}: CiA 301 restricts this CAN-ID; it must not be used here.</value>
+  </data>
+  <data name="NodeIds_SameIdentifier" xml:space="preserve">
+    <value>Node-ID {0}: same CAN-ID as {1}.</value>
+  </data>
+  <data name="Device_NodeIdUnresolved" xml:space="preserve">
+    <value>$NODEID formulas without a valid result for node-ID {0}: {1} ({2}). Check the values there: a configured value does not follow the node-ID when its default has no valid result.</value>
+  </data>
+  <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
+    <value>Node-ID changed to {0}. Configured values that followed: {1}. Formulas that no longer have a valid result: {2} ({3}).</value>
   </data>
   <data name="Rail_Migrate" xml:space="preserve">
     <value>Migration</value>

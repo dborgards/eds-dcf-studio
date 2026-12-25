@@ -16,8 +16,8 @@ internal sealed class AccessibilityScenes : IDisposable
 {
     public static readonly string[] All =
     [
-        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "profile", "edit", "choice", "add", "new", "dcf", "insert",
-        "folder", "compare", "migration", "palette", "theme", "language", "about", "filter", "options",
+        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "simulator", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
+        "references", "folder", "compare", "compatibility", "migration", "palette", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
     private readonly string _root = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
@@ -59,6 +59,19 @@ internal sealed class AccessibilityScenes : IDisposable
         File.WriteAllLines(path, File.ReadLines(TestFile("sample-device.eds"))
             .Where(l => !l.StartsWith("VendorName=", StringComparison.Ordinal))
             .Select(l => l.StartsWith("DefaultValue=", StringComparison.Ordinal) ? "DefaultValue=7" : l));
+        return path;
+    }
+
+    // The next version of a drive: a position without a sign, and the test cases of the first version beside it.
+    private string PdoVersion()
+    {
+        string path = Path.Join(_root, "drive-2.eds");
+        File.WriteAllText(path, File.ReadAllText(TestFile("pdo-drive.eds")).Replace("0x607A0020", "0x60710020", StringComparison.OrdinalIgnoreCase));
+        File.WriteAllText(Path.Join(_root, "drive-2.pdotests.json"), """
+            { "pdoTests": 1, "tests": [
+              { "name": "Enabled", "pdo": "RPDO1", "frame": "0F 00 01 00 00 00", "expected": [ { "object": "0x6040:00", "value": "15" } ] },
+              { "name": "Target", "pdo": "RPDO1", "frame": "0F 00 01 00 00 00", "expected": [ { "object": "0x607A:00", "value": "1" } ] } ] }
+            """);
         return path;
     }
 
@@ -130,6 +143,17 @@ internal sealed class AccessibilityScenes : IDisposable
                 document.ShowPdos = true;
                 document.GoTo(0x1600, 1);
                 break;
+            case "simulator":
+                await OpenAsync(TestFile("pdo-drive.eds"));
+                document = await OpenAsync(PdoVersion());
+                document.SimulatePdo();
+                PdoSimulatorViewModel simulator = document.Pdos!.Simulator!;
+                simulator.SelectedSource = simulator.Sources[0];
+                await simulator.Comparing;
+                simulator.FindCounterexampleCommand.Execute(null);
+                Pump();
+                simulator.Values[0].Text = "70000";
+                break;
             case "profile":
                 ViewModel.NewCommand.Execute(null);
                 ViewModel.NewDevice.SelectedTemplate = ViewModel.NewDevice.Templates.Single(t => t.Template.Id == "cia402");
@@ -139,6 +163,14 @@ internal sealed class AccessibilityScenes : IDisposable
                 document.GoTo(0x6041, null);
                 document.Run(StructureAction.Remove);
                 document.ShowProfile = true;
+                break;
+            case "nodeids":
+                document = await OpenAsync(TestFile("pdo-drive.eds"));
+                document.GoTo(0x1800, 1);
+                document.SelectedEntry!.DefaultValueField.BeginEdit();
+                document.SelectedEntry.DefaultValueField.EditText = "$NODEID+0x7F0";
+                document.SelectedEntry.DefaultValueField.Commit();
+                document.ShowNodeIds = true;
                 break;
             case "edit":
                 document = await OpenAsync(TestFile("sample-device.eds"));
@@ -175,6 +207,15 @@ internal sealed class AccessibilityScenes : IDisposable
                 InsertObjectsViewModel form = ViewModel.InsertForm!;
                 form.SelectedSource = form.Sources.First(source => source.ToString().StartsWith("CiA 402", StringComparison.Ordinal));
                 break;
+            case "references":
+                document = await OpenAsync(TestFile("references.dcf"));
+                document.GoTo(0x2000, 3);
+                document.Run(StructureAction.Move);
+                document.StructureForm!.IndexText = "9";
+                document.StructureForm.SubmitCommand.Execute(null);
+                document.GoTo(0x2000, null);
+                document.Run(StructureAction.Move);
+                break;
             case "folder":
                 Broken();
                 File.Copy(TestFile("sample-device.eds"), Path.Join(_root, "devices", "sample-device.eds"));
@@ -188,6 +229,15 @@ internal sealed class AccessibilityScenes : IDisposable
                 await ViewModel.Compare.Running;
                 Pump();
                 ViewModel.Compare.SelectedRow = ViewModel.Compare.Rows[0];
+                break;
+            case "compatibility":
+                await OpenAsync(TestFile("sample-device.eds"));
+                await OpenAsync(Broken());
+                ViewModel.SwitchViewCommand.Execute(ShellView.Compare);
+                Pump();
+                await ViewModel.Compare.Running;
+                ViewModel.Compare.RateCompatibility = true;
+                await ViewModel.Compare.Running;
                 break;
             case "migration":
                 await OpenAsync(TestFile("machine-4711.dcf"));
@@ -223,6 +273,10 @@ internal sealed class AccessibilityScenes : IDisposable
             case "options":
                 await OpenAsync(TestFile("pdo-drive.eds"));
                 OpenFlyout("ValidationOptionsButton");
+                break;
+            case "datasheet":
+                await OpenAsync(TestFile("sample-node.dcf"));
+                OpenFlyout("DataSheetChipButton");
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(scene), scene, null);

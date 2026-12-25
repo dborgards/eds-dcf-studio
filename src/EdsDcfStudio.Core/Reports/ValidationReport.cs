@@ -83,6 +83,7 @@ public sealed record ReportFinding(
 /// <param name="GeneratedAt">When the report was made; passed in, so that a report is reproducible.</param>
 /// <param name="Findings">All findings of the document, not only those a filter lets through.</param>
 /// <param name="Rules">The project configuration (<c>edsdcf-check.json</c>) that applied, or was found and could not be used; <see langword="null"/> or <see cref="ProjectRules.None"/> for none.</param>
+/// <param name="DataSheetPath">The full path of the EDS or XDD the configuration was checked against; <see langword="null"/> when it was not.</param>
 public sealed record ValidationReport(
     string FileName,
     string? FilePath,
@@ -96,7 +97,8 @@ public sealed record ValidationReport(
     string ToolVersion,
     DateTimeOffset GeneratedAt,
     IReadOnlyList<ReportFinding> Findings,
-    ProjectRules? Rules = null)
+    ProjectRules? Rules = null,
+    string? DataSheetPath = null)
 {
     /// <summary>The name the tools use for themselves in reports.</summary>
     public const string DefaultToolName = "EdsDcf Studio";
@@ -112,13 +114,15 @@ public sealed record ValidationReport(
     /// <param name="toolVersion">The version of the application, for the report's tool entry.</param>
     /// <param name="generatedAt">The time to stamp the report with.</param>
     /// <param name="rules">The project configuration for the document's file; <see langword="null"/> means none.</param>
+    /// <param name="dataSheet">The EDS a DCF was checked against, or why it was not.</param>
     public static ValidationReport Create(
         DeviceDocument document,
         SourceValidationOptions? options,
         IReadOnlyList<ReportFinding> findings,
         string toolVersion,
         DateTimeOffset generatedAt,
-        ProjectRules? rules = null)
+        ProjectRules? rules = null,
+        DataSheetReference? dataSheet = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(findings);
@@ -140,7 +144,8 @@ public sealed record ValidationReport(
             toolVersion,
             generatedAt,
             findings,
-            rules is { Found: true } ? rules : null);
+            rules is { Found: true } ? rules : null,
+            dataSheet?.CheckedPath);
     }
 
     /// <summary>The project configuration of the document; <see cref="ProjectRules.None"/> when there was none.</summary>
@@ -169,10 +174,10 @@ public sealed record ValidationReport(
 
     /// <summary>
     /// The checks that ran, in words: <c>model validation</c>, <c>text validation</c>,
-    /// <c>device profile</c>, <c>reader diagnostics</c>.
+    /// <c>device profile</c>, <c>reader diagnostics</c>, <c>EDS (device.eds)</c>.
     /// </summary>
     public IReadOnlyList<string> ChecksRun
-        => ["model validation", .. TextValidationRan ? new[] { "text validation" } : [], .. ProfileCheckRan ? new[] { "device profile" } : [], .. ReaderDiagnosticsRan ? new[] { "reader diagnostics" } : []];
+        => ["model validation", .. TextValidationRan ? new[] { "text validation" } : [], .. ProfileCheckRan ? new[] { "device profile" } : [], .. ReaderDiagnosticsRan ? new[] { "reader diagnostics" } : [], .. DataSheetPath is { } eds ? new[] { $"{(Format.IsIni() ? "EDS" : "XDD")} ({Path.GetFileName(eds)})" } : []];
 
     /// <summary>
     /// What the report says about the profile: not declared, declared and checked, or declared

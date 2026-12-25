@@ -44,6 +44,13 @@ public sealed record AppSettings
     public bool ShowReaderDiagnostics { get; set; } = true;
 
     /// <summary>
+    /// Whether a DCF is checked against the EDS it is based on, where that is found. The default is
+    /// on; settings written before this option existed load with it on.
+    /// </summary>
+    /// <remarks>See <see cref="CheckDeviceProfile"/> for why this has a setter.</remarks>
+    public bool CheckDataSheet { get; set; } = true;
+
+    /// <summary>
     /// The size of the whole interface in percent (see <see cref="ZoomLevels"/>). The default is
     /// 100; a stored value outside the levels is brought to the nearest one when it is applied.
     /// </summary>
@@ -69,10 +76,11 @@ public sealed record AppSettings
             && Theme == other.Theme
             && CheckDeviceProfile == other.CheckDeviceProfile
             && ShowReaderDiagnostics == other.ShowReaderDiagnostics
+            && CheckDataSheet == other.CheckDataSheet
             && ProblemsCollapsed == other.ProblemsCollapsed
             && ZoomPercent == other.ZoomPercent
             && RecentFiles.SequenceEqual(other.RecentFiles, StringComparer.Ordinal)
             && Equals(Session, other.Session);
 
-    public override int GetHashCode() => HashCode.Combine(Language, Theme, RecentFiles.Count, CheckDeviceProfile, ShowReaderDiagnostics, HashCode.Combine(ProblemsCollapsed, ZoomPercent));
+    public override int GetHashCode() => HashCode.Combine(Language, Theme, RecentFiles.Count, CheckDeviceProfile, ShowReaderDiagnostics, HashCode.Combine(ProblemsCollapsed, ZoomPercent, CheckDataSheet));
 }

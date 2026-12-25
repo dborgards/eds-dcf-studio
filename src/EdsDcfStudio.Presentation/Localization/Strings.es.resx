@@ -1365,6 +1365,36 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <value>{0} movido a {1}. Referencias actualizadas: {2}.</value>
     <comment>Status line after an object or sub-object was moved and PDO mapping entries or object links followed, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, {2} = number of mapping entries and links that were changed with it.</comment>
   </data>
+  <data name="Detail_References" xml:space="preserve">
+    <value>Usado en</value>
+  </data>
+  <data name="Detail_NoReferences" xml:space="preserve">
+    <value>Nada en este archivo hace referencia a él.</value>
+  </data>
+  <data name="Form_MoveLeaves" xml:space="preserve">
+    <value>Referencias que no se pueden actualizar y conservarán la dirección antigua: {0} ({1})</value>
+  </data>
+  <data name="Status_MovedLeavingReferences" xml:space="preserve">
+    <value>{0} movido a {1}. Referencias actualizadas: {2}. Sin actualizar: {3}.</value>
+  </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0} quitado.</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0} quitado. Lugares que aún lo indican: {1}.</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0} restaurado.</value>
+  </data>
+  <data name="LeftBehind_Header" xml:space="preserve">
+    <value>Referencias sin destino</value>
+  </data>
+  <data name="LeftBehind_Text" xml:space="preserve">
+    <value>Estos lugares aún indican una dirección en la que ya no hay ningún objeto. Corríjalos o deshaga el cambio.</value>
+  </data>
+  <data name="LeftBehind_Close" xml:space="preserve">
+    <value>Cerrar la advertencia</value>
+  </data>
   <data name="Detail_RefuseWriteOnDownload" xml:space="preserve">
     <value>Rechazar escritura al descargar</value>
     <comment>ObjFlags bit 0, a check box in the details panel. CiA 306: the object is not written when the configuration is downloaded to the device.</comment>
@@ -1573,6 +1603,147 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <value>Seleccionadas: {0}</value>
     <comment>{0} = number of rows.</comment>
   </data>
+  <data name="Compat_Toggle" xml:space="preserve">
+    <value>Compatibilidad</value>
+  </data>
+  <data name="Compat_ToggleTip" xml:space="preserve">
+    <value>Valorar qué significa cada diferencia cuando el archivo derecho sustituye al izquierdo</value>
+  </data>
+  <data name="Compat_Direction" xml:space="preserve">
+    <value>El archivo izquierdo es el que está en uso, el derecho debe sustituirlo. Solo se puede valorar lo que dicen los archivos.</value>
+  </data>
+  <data name="Compat_Impact_Breaking" xml:space="preserve">
+    <value>Incompatible</value>
+  </data>
+  <data name="Compat_Impact_Review" xml:space="preserve">
+    <value>Por revisar</value>
+  </data>
+  <data name="Compat_Impact_Extension" xml:space="preserve">
+    <value>Ampliación</value>
+  </data>
+  <data name="Compat_Impact_Editorial" xml:space="preserve">
+    <value>Editorial</value>
+  </data>
+  <data name="Compat_NotCompatible" xml:space="preserve">
+    <value>No compatible.</value>
+  </data>
+  <data name="Compat_ReviewNeeded" xml:space="preserve">
+    <value>Nada incompatible, pero hay cambios por revisar.</value>
+  </data>
+  <data name="Compat_Compatible" xml:space="preserve">
+    <value>Compatible.</value>
+  </data>
+  <data name="Compat_Summary" xml:space="preserve">
+    <value>{0} Incompatible: {1} · Por revisar: {2} · Ampliación: {3} · Editorial: {4}</value>
+  </data>
+  <data name="Compat_Reason" xml:space="preserve">
+    <value>{0} Afecta a: {1}</value>
+  </data>
+  <data name="Compat_Audience_ControlProgram" xml:space="preserve">
+    <value>programa de control</value>
+  </data>
+  <data name="Compat_Audience_ExistingConfigurations" xml:space="preserve">
+    <value>configuraciones existentes</value>
+  </data>
+  <data name="Compat_Audience_Commissioning" xml:space="preserve">
+    <value>puesta en marcha</value>
+  </data>
+  <data name="Compat_Audience_Service" xml:space="preserve">
+    <value>servicio técnico</value>
+  </data>
+  <data name="Compat_Audience_Manufacturer" xml:space="preserve">
+    <value>fabricante</value>
+  </data>
+  <data name="Compat_CMP000" xml:space="preserve">
+    <value>No hay ninguna regla para esta diferencia; revísela manualmente.</value>
+  </data>
+  <data name="Compat_CMP001" xml:space="preserve">
+    <value>Todo acceso termina ahora con un aborto SDO.</value>
+  </data>
+  <data name="Compat_CMP002" xml:space="preserve">
+    <value>El objeto tiene otra estructura, por lo que sus subíndices ya no significan lo mismo.</value>
+  </data>
+  <data name="Compat_CMP003" xml:space="preserve">
+    <value>El acceso por el bus sigue igual, pero las herramientas pueden mostrar el objeto de otra forma.</value>
+  </data>
+  <data name="Compat_CMP004" xml:space="preserve">
+    <value>La longitud o el significado de los bytes es distinto: las lecturas y escrituras existentes fallan o dan valores erróneos.</value>
+  </data>
+  <data name="Compat_CMP005" xml:space="preserve">
+    <value>La lectura del valor termina ahora con un aborto SDO.</value>
+  </data>
+  <data name="Compat_CMP006" xml:space="preserve">
+    <value>La escritura del valor termina ahora con un aborto SDO, también al cargar una configuración guardada.</value>
+  </data>
+  <data name="Compat_CMP007" xml:space="preserve">
+    <value>La lectura y la escritura siguen funcionando, pero una constante puede cambiar ahora o un valor se ha vuelto constante.</value>
+  </data>
+  <data name="Compat_CMP008" xml:space="preserve">
+    <value>Ya no se puede configurar un PDO o SRDO que lleve el objeto.</value>
+  </data>
+  <data name="Compat_CMP009" xml:space="preserve">
+    <value>Valores que estaban permitidos pueden rechazarse ahora.</value>
+  </data>
+  <data name="Compat_CMP010" xml:space="preserve">
+    <value>Un dispositivo en el que nunca se configuró este valor se comporta ahora de otra forma.</value>
+  </data>
+  <data name="Compat_CMP011" xml:space="preserve">
+    <value>Un maestro que comprueba el tipo de dispositivo, el fabricante o el producto rechaza el dispositivo.</value>
+  </data>
+  <data name="Compat_CMP012" xml:space="preserve">
+    <value>Un maestro que comprueba la revisión exacta rechaza el dispositivo; por lo demás, el número nuevo es lo esperado.</value>
+  </data>
+  <data name="Compat_CMP013" xml:space="preserve">
+    <value>Los bytes de la trama ya no llevan lo que espera el otro lado.</value>
+  </data>
+  <data name="Compat_CMP014" xml:space="preserve">
+    <value>Los objetos conocidos siguen en su sitio, pero la trama es más larga de lo que puede esperar un receptor.</value>
+  </data>
+  <data name="Compat_CMP015" xml:space="preserve">
+    <value>El mensaje se envía o se espera con otro CAN-ID, por lo que ya no llega al otro lado.</value>
+  </data>
+  <data name="Compat_CMP016" xml:space="preserve">
+    <value>Los mensajes pueden llegar en otros momentos o en otra cantidad.</value>
+  </data>
+  <data name="Compat_CMP017" xml:space="preserve">
+    <value>El nodo está configurado de otra forma.</value>
+  </data>
+  <data name="Compat_CMP018" xml:space="preserve">
+    <value>Una herramienta puede omitir ahora el objeto al cargar o leer una configuración, o dejar de omitirlo.</value>
+  </data>
+  <data name="Compat_CMP019" xml:space="preserve">
+    <value>La asignación de los datos invertidos es distinta; revise la configuración de seguridad.</value>
+  </data>
+  <data name="Compat_CMP020" xml:space="preserve">
+    <value>Una red que la utiliza ya no funciona con el dispositivo.</value>
+  </data>
+  <data name="Compat_CMP021" xml:space="preserve">
+    <value>La importancia del cambio depende del uso de la función.</value>
+  </data>
+  <data name="Compat_CMP022" xml:space="preserve">
+    <value>Los accesos existentes no se ven afectados.</value>
+  </data>
+  <data name="Compat_CMP023" xml:space="preserve">
+    <value>Lo que era posible sigue siéndolo.</value>
+  </data>
+  <data name="Compat_CMP024" xml:space="preserve">
+    <value>El objeto puede transportarse en un PDO o SRDO en el que antes no era posible.</value>
+  </data>
+  <data name="Compat_CMP025" xml:space="preserve">
+    <value>Todos los valores permitidos siguen permitidos.</value>
+  </data>
+  <data name="Compat_CMP026" xml:space="preserve">
+    <value>La trama no llevaba antes esta entrada.</value>
+  </data>
+  <data name="Compat_CMP027" xml:space="preserve">
+    <value>Lo que era posible sigue siéndolo.</value>
+  </data>
+  <data name="Compat_CMP028" xml:space="preserve">
+    <value>Solo cambia texto para personas.</value>
+  </data>
+  <data name="Compat_CMP029" xml:space="preserve">
+    <value>La descripción está organizada de otra forma, el dispositivo se comporta igual.</value>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>Aplicar {0} diferencias de {1}</value>
     <comment>{0} = number of differences, {1} = file name.</comment>
@@ -1746,6 +1917,147 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>El subíndice 0 del parámetro de mapeo tiene un valor que CiA 301 no define.</value>
   </data>
+  <data name="Palette_SimulatePdo" xml:space="preserve">
+    <value>Simular PDO</value>
+  </data>
+  <data name="Sim_Open" xml:space="preserve">
+    <value>Simular</value>
+  </data>
+  <data name="Sim_OpenHint" xml:space="preserve">
+    <value>Decodificar y codificar una trama CAN de este PDO</value>
+  </data>
+  <data name="Sim_Title" xml:space="preserve">
+    <value>Simulador de PDO</value>
+  </data>
+  <data name="Sim_Back" xml:space="preserve">
+    <value>Todos los PDO</value>
+  </data>
+  <data name="Sim_Frame" xml:space="preserve">
+    <value>Trama CAN</value>
+  </data>
+  <data name="Sim_FrameHint" xml:space="preserve">
+    <value>Bytes en hexadecimal o una línea de una traza: candump, PCAN (.trc) o Vector (.asc).</value>
+  </data>
+  <data name="Sim_FrameEmpty" xml:space="preserve">
+    <value>Introduzca una trama, por ejemplo 01 02 0A.</value>
+  </data>
+  <data name="Sim_FrameUnreadable" xml:space="preserve">
+    <value>No son bytes en hexadecimal ni una línea de un formato de traza conocido.</value>
+  </data>
+  <data name="Sim_FrameTooLong" xml:space="preserve">
+    <value>Una trama CAN tiene como máximo 8 bytes.</value>
+  </data>
+  <data name="Sim_FrameIncomplete" xml:space="preserve">
+    <value>La trama está incompleta: medio byte o menos bytes de los que indica su longitud.</value>
+  </data>
+  <data name="Sim_FrameRemote" xml:space="preserve">
+    <value>Una trama remota (RTR) no transporta datos.</value>
+  </data>
+  <data name="Sim_IdFound" xml:space="preserve">
+    <value>El CAN-ID {0} corresponde a {1}.</value>
+  </data>
+  <data name="Sim_IdFoundNode" xml:space="preserve">
+    <value>El CAN-ID {0} corresponde a {1} del nodo {2}.</value>
+  </data>
+  <data name="Sim_IdUnknown" xml:space="preserve">
+    <value>Ningún PDO de este archivo tiene el CAN-ID {0}. La trama se lee como {1}.</value>
+  </data>
+  <data name="Sim_Length" xml:space="preserve">
+    <value>El PDO tiene {0} bytes; la trama, {1}.</value>
+  </data>
+  <data name="Sim_ValueOf" xml:space="preserve">
+    <value>Valor de {0}</value>
+  </data>
+  <data name="Sim_NotInFrame" xml:space="preserve">
+    <value>no está en la trama</value>
+  </data>
+  <data name="Sim_NotMapped" xml:space="preserve">
+    <value>no mapeado</value>
+  </data>
+  <data name="Sim_NotANumber" xml:space="preserve">
+    <value>No es un número.</value>
+  </data>
+  <data name="Sim_OutOfRange" xml:space="preserve">
+    <value>El número no cabe en {0} bits de tipo {1}.</value>
+  </data>
+  <data name="Sim_Compare" xml:space="preserve">
+    <value>Comparar con otra versión</value>
+  </data>
+  <data name="Sim_CompareHint" xml:space="preserve">
+    <value>Elija un archivo abierto o del disco para ver dónde leen ambos la misma trama de forma distinta.</value>
+  </data>
+  <data name="Sim_StopCompare" xml:space="preserve">
+    <value>Terminar la comparación</value>
+  </data>
+  <data name="Sim_PdoMissing" xml:space="preserve">
+    <value>{0} no tiene ningún {1} con un mapeo legible.</value>
+  </data>
+  <data name="Sim_AllAlike" xml:space="preserve">
+    <value>{0} lee todas las tramas de este PDO de la misma manera.</value>
+  </data>
+  <data name="Sim_FrameAlike" xml:space="preserve">
+    <value>{0} lee esta trama de la misma manera, pero no todas.</value>
+  </data>
+  <data name="Sim_FrameDiffers" xml:space="preserve">
+    <value>{0} lee esta trama de otra manera. Valores distintos: {1}.</value>
+  </data>
+  <data name="Sim_FindCounterexample" xml:space="preserve">
+    <value>Buscar contraejemplo</value>
+  </data>
+  <data name="Sim_CobIdDiffers" xml:space="preserve">
+    <value>El COB-ID no es el mismo: {0} aquí, {1} allí.</value>
+  </data>
+  <data name="Sim_LengthDiffers" xml:space="preserve">
+    <value>El PDO no tiene la misma longitud: {0} bytes aquí, {1} allí.</value>
+  </data>
+  <data name="Sim_Tests" xml:space="preserve">
+    <value>Casos de prueba</value>
+  </data>
+  <data name="Sim_TestsHint" xml:space="preserve">
+    <value>Un caso de prueba conserva una trama y los valores que se leen ahora de ella. Todos se ejecutan de nuevo tras cada cambio y pueden abrirse con la siguiente versión del archivo.</value>
+  </data>
+  <data name="Sim_TestName" xml:space="preserve">
+    <value>Nombre del caso de prueba</value>
+  </data>
+  <data name="Sim_AddTest" xml:space="preserve">
+    <value>Añadir como caso de prueba</value>
+  </data>
+  <data name="Sim_OpenTests" xml:space="preserve">
+    <value>Abrir casos de prueba…</value>
+  </data>
+  <data name="Sim_TestsPassed" xml:space="preserve">
+    <value>{0} de {1} superados · {2}</value>
+  </data>
+  <data name="Sim_TestPassed" xml:space="preserve">
+    <value>Superado</value>
+  </data>
+  <data name="Sim_TestFailed" xml:space="preserve">
+    <value>Fallido</value>
+  </data>
+  <data name="Sim_Deviation" xml:space="preserve">
+    <value>{0}: se esperaba {1}, se leyó {2}</value>
+  </data>
+  <data name="Sim_DeviationMissing" xml:space="preserve">
+    <value>{0}: se esperaba {1}, pero el objeto no está en la trama</value>
+  </data>
+  <data name="Sim_ShowTest" xml:space="preserve">
+    <value>Mostrar en el simulador</value>
+  </data>
+  <data name="Sim_RemoveTest" xml:space="preserve">
+    <value>Quitar el caso de prueba del archivo</value>
+  </data>
+  <data name="Sim_TestsUnreadable" xml:space="preserve">
+    <value>{0} no se puede usar para casos de prueba: {1}</value>
+  </data>
+  <data name="Sim_TestsFileType" xml:space="preserve">
+    <value>Casos de prueba de PDO</value>
+  </data>
+  <data name="Sim_TestsOpenTitle" xml:space="preserve">
+    <value>Abrir casos de prueba de PDO</value>
+  </data>
+  <data name="Sim_TestsSaveTitle" xml:space="preserve">
+    <value>Dónde guardar los casos de prueba de PDO</value>
+  </data>
   <data name="Action_InsertObjects" xml:space="preserve">
     <value>Insertar objetos…</value>
   </data>
@@ -1868,6 +2180,111 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   </data>
   <data name="Splitter_Name" xml:space="preserve">
     <value>Separador: las flechas izquierda y derecha cambian el ancho</value>
+  </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>Comprobar un DCF/XDC con su EDS/XDD</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>Comprobar un DCF/XDC con su EDS/XDD</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>No comprobar un DCF/XDC con su EDS/XDD</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>Comparación con el EDS/XDD</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>EDS/XDD de origen</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>Este {1} se comprueba con {0}</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>No se comprueba con el {0}: la comprobación está desactivada en las opciones</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>No se comprueba con un EDS: LastEDS está vacío, así que este DCF no indica ninguno</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>No se comprueba con el {2}: {0} no está en la carpeta de este {1}</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>No se comprueba con el {1}: el archivo elegido {0} ya no está</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>No se comprueba con el {2}: {0} no se puede leer. Motivo: {1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>Studio busca el archivo que indica LastEDS en la carpeta del DCF. Un archivo elegido aquí vale hasta que cierre el DCF; no se escribe nada en el DCF.</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>Elegir el EDS/XDD de referencia…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>Volver a buscar el archivo automáticamente</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} no es un archivo EDS. Elija un archivo con la extensión .eds.</value>
+  </data>
+  <data name="DataSheet_ScopeXml" xml:space="preserve">
+    <value>Un XDC no indica su XDD. Studio busca en la carpeta del XDC un archivo con el mismo nombre y la extensión .xdd. Un archivo elegido aquí vale hasta que cierre el XDC; no se escribe nada en el XDC.</value>
+  </data>
+  <data name="Status_NotAnXdd" xml:space="preserve">
+    <value>{0} no es un archivo XDD. Elija un archivo con la extensión .xdd.</value>
+  </data>
+  <data name="View_NodeIds" xml:space="preserve">
+    <value>Node-ID</value>
+  </data>
+  <data name="NodeIds_Header" xml:space="preserve">
+    <value>Fórmulas $NODEID</value>
+  </data>
+  <data name="NodeIds_Tooltip" xml:space="preserve">
+    <value>Mostrar u ocultar el resultado de las fórmulas $NODEID para cada Node-ID</value>
+  </data>
+  <data name="Palette_ShowNodeIds" xml:space="preserve">
+    <value>Comprobar las fórmulas para todos los Node-ID</value>
+  </data>
+  <data name="Palette_HideNodeIds" xml:space="preserve">
+    <value>Ocultar las fórmulas $NODEID</value>
+  </data>
+  <data name="NodeIds_None" xml:space="preserve">
+    <value>Ningún valor de este archivo usa $NODEID.</value>
+  </data>
+  <data name="NodeIds_SummaryOk" xml:space="preserve">
+    <value>Fórmulas: {0}, evaluadas para Node-ID de 1 a {1}. No se ha encontrado ningún problema.</value>
+  </data>
+  <data name="NodeIds_SummaryProblems" xml:space="preserve">
+    <value>Fórmulas: {0}, evaluadas para Node-ID de 1 a {1}. Con problemas: {2}.</value>
+  </data>
+  <data name="NodeIds_Span" xml:space="preserve">
+    <value>Nodo 1: {0} · Nodo {1}: {2}</value>
+  </data>
+  <data name="NodeIds_NotEvaluable" xml:space="preserve">
+    <value>La fórmula no se puede evaluar para ningún Node-ID.</value>
+  </data>
+  <data name="NodeIds_OutOfRange" xml:space="preserve">
+    <value>Node-ID {0}: el resultado no cabe en el tipo de datos {1}.</value>
+  </data>
+  <data name="NodeIds_OutsideLimits" xml:space="preserve">
+    <value>Node-ID {0}: el valor está fuera de LowLimit y HighLimit.</value>
+  </data>
+  <data name="NodeIds_LimitsReversed" xml:space="preserve">
+    <value>Node-ID {0}: LowLimit es mayor que HighLimit.</value>
+  </data>
+  <data name="NodeIds_IdentifierTooLong" xml:space="preserve">
+    <value>Node-ID {0}: el CAN-ID necesita más de 11 bits, pero el bit 29 no lo marca como CAN-ID de 29 bits.</value>
+  </data>
+  <data name="NodeIds_ReservedIdentifier" xml:space="preserve">
+    <value>Node-ID {0}: CiA 301 restringe este CAN-ID; no se debe usar aquí.</value>
+  </data>
+  <data name="NodeIds_SameIdentifier" xml:space="preserve">
+    <value>Node-ID {0}: mismo CAN-ID que {1}.</value>
+  </data>
+  <data name="Device_NodeIdUnresolved" xml:space="preserve">
+    <value>Fórmulas $NODEID sin resultado válido para el Node-ID {0}: {1} ({2}). Compruebe los valores allí: un valor configurado no sigue al Node-ID si su valor predeterminado no tiene un resultado válido.</value>
+  </data>
+  <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
+    <value>Node-ID cambiado a {0}. Valores configurados actualizados con él: {1}. Fórmulas que ya no tienen un resultado válido: {2} ({3}).</value>
   </data>
   <data name="Rail_Migrate" xml:space="preserve">
     <value>Migración</value>

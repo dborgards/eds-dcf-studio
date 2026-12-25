@@ -1,4 +1,7 @@
+using EdsDcfNet;
+using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Comparison;
+using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Reports;
 
@@ -121,5 +124,64 @@ public sealed class ComparisonReportTests
 
         render.Should().Throw<ArgumentOutOfRangeException>();
         ComparisonReportFormats.All.Should().NotContain(format);
+    }
+
+    // Rated by the real rules: the sample device against itself with one change each.
+    private static ComparisonReport Rated(Action<ElectronicDataSheet> change, ComparisonFilter? filter = null)
+    {
+        DeviceDocument left = Device(_ => { });
+        DeviceDocument right = Device(change);
+        ComparisonReport plain = Sample(filter, entries: [.. DocumentComparison.Compare(left, right)]);
+        return new ComparisonReport(
+            plain.Left, plain.Right, plain.AllEntries, plain.Filter, plain.ToolName, plain.ToolVersion, plain.GeneratedAt, CompatibilityAssessment.Create(left, right));
+
+        static DeviceDocument Device(Action<ElectronicDataSheet> change)
+        {
+            string text = File.ReadAllText(TestFiles.SampleEds);
+            ElectronicDataSheet model = CanOpenFile.Eds.ReadString(text);
+            change(model);
+            return DeviceDocument.ForDataSheet("a.eds", DeviceDescriptionFormat.Eds, model, text);
+        }
+    }
+
+    private static void ChangeOneOfEach(ElectronicDataSheet device)
+    {
+        device.ObjectDictionary.Objects[0x1000].ParameterName = "Type";
+        device.ObjectDictionary.Objects[0x1017].DefaultValue = "777";
+        device.ObjectDictionary.Objects[0x3000] = new CanOpenObject { Index = 0x3000, ParameterName = "New" };
+        device.ObjectDictionary.Objects.Remove(0x2000);
+        device.ObjectDictionary.ManufacturerObjects.Remove(0x2000);
+    }
+
+    [Fact]
+    public void A_rated_Markdown_report_has_the_verdict_and_the_most_severe_first()
+    {
+        string text = ComparisonReportFormats.Render(Rated(ChangeOneOfEach), ReportFormat.Markdown);
+
+        text.Should().Contain("**Compatibility:** Not compatible: 1 breaking, 1 to review, 1 extension, 1 editorial. The left file is the one in use, the right one is to replace it.");
+        text.Should().Contain("| Left | Right | Rating | Why |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Only left | 0x2000 |");
+        text.Should().Contain("| | | Breaking | Object or sub-object removed. Every access to it now ends with an SDO abort. |\n| Changed | 0x1017 |");
+        text.Should().Contain("| 777 | To review | ").And.Contain("| | | Extension | ").And.Contain("| Type | Editorial | ");
+    }
+
+    [Fact]
+    public void A_rated_HTML_report_has_the_two_columns()
+    {
+        string html = ComparisonReportFormats.Render(Rated(ChangeOneOfEach), ReportFormat.Html);
+
+        html.Should().Contain("<th>Rating</th><th>Why</th>").And.Contain("<td>Breaking</td><td class=\"message\">Object or sub-object removed.");
+        html.Should().Contain("<td>To review</td>").And.Contain("Not compatible: 1 breaking");
+    }
+
+    [Theory]
+    [InlineData(true, "Review needed: 0 breaking, 1 to review")]
+    [InlineData(false, "Compatible: 0 breaking, 0 to review")]
+    public void The_verdict_counts_what_the_filter_leaves_out(bool changeDefault, string expected)
+    {
+        ComparisonReport report = Rated(
+            d => d.ObjectDictionary.Objects[0x1017].DefaultValue = changeDefault ? "777" : d.ObjectDictionary.Objects[0x1017].DefaultValue,
+            new ComparisonFilter(Values: false));
+
+        ComparisonReportFormats.Render(report, ReportFormat.Markdown).Should().Contain(expected);
     }
 }

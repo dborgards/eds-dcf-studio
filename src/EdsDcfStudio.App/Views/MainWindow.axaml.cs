@@ -780,6 +780,19 @@ public sealed partial class MainWindow : Window
         LanguageButton.Flyout?.Hide();
     }
 
+    // Both close the flyout first: the file dialog comes in front of it, and the chip behind it changes.
+    private void OnDataSheetChosen(object? sender, RoutedEventArgs e)
+    {
+        DataSheetChipButton.Flyout?.Hide();
+        ViewModel?.ChooseDataSheetCommand.Execute(null);
+    }
+
+    private void OnNamedDataSheetWanted(object? sender, RoutedEventArgs e)
+    {
+        DataSheetChipButton.Flyout?.Hide();
+        ViewModel?.UseNamedDataSheetCommand.Execute(null);
+    }
+
     private static string? DroppedDeviceDescription(DragEventArgs e)
         => e.DataTransfer.TryGetFiles()?
             .Select(f => f.TryGetLocalPath())

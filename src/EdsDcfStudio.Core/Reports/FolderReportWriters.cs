@@ -280,6 +280,7 @@ public static class FolderJsonReportWriter
             json.WriteBoolean("text", true);
             json.WriteBoolean("profile", report.ProfileCheckRan);
             json.WriteBoolean("readerDiagnostics", report.ReaderDiagnosticsRan);
+            json.WriteBoolean("dataSheet", report.DataSheetCheckRan);
             json.WriteEndObject();
 
             FolderTotals totals = report.Totals;

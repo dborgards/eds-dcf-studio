@@ -17,6 +17,9 @@ public enum FindingOrigin
 
     /// <summary>A diagnostic of the EdsDcfNet reader: something it tolerated, or the reason it gave up.</summary>
     Reader,
+
+    /// <summary>The check of a DCF against the EDS it is based on (<c>REFnnn</c>, <see cref="DataSheetCheck"/>).</summary>
+    DataSheet,
 }
 
 /// <summary>Tells the origin of a raw-text finding from its rule code.</summary>
