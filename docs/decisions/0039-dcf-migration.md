@@ -1,0 +1,78 @@
+# ADR 0039 — A DCF is migrated by value, with rules for what the files cannot say
+
+| | |
+| --- | --- |
+| Status | Accepted |
+| Date | 2026-12-25 |
+| Quality goals | Q1 Usability, Q2 Correctness |
+| See also | [ADR 0011](0011-one-active-view.md), [ADR 0021](0021-dcf-derived-as-a-new-document.md), [ADR 0023](0023-comparison-by-meaning.md) |
+
+## Context
+
+A machine has a DCF for each node. When a device gets a new firmware with a new EDS, somebody has to
+bring the configuration over: keep what was set on purpose, notice what no longer fits, and not miss
+a default that changed. The comparison (ADR 0023) shows that two files differ, but not what that means
+for the values of this one node, and it makes no new DCF.
+
+Two things cannot be read from the files. A configured value that equals the old default may be chosen
+or merely written by a tool. And that an object moved, or that a pressure is now given in 0.1 bar, only
+the maker of the device knows.
+
+## Decision
+
+- **Three files, one new document.** The migration reads the DCF, the EDS it was made from and the new
+  EDS, and creates the new DCF from the new EDS, as "Create DCF" does (ADR 0021). It is unsaved;
+  none of the three files is written. The old EDS is optional: without it the defaults in the DCF count
+  as the old ones, and a note says so. It is found by the name in `LastEDS` in the folder of the DCF.
+- **Every parameter gets one outcome**: taken over, changed by a rule, new, lost, or to be decided. A
+  value set on purpose is kept even when the default changed. A value that equals the old default is a
+  question when the new default differs, whether it is configured or not. Values outside the new
+  limits, of another data type, or mappings of objects that are gone are questions as well. Where
+  keeping and the new default lead to the same value there is no question.
+- **Nothing is decided silently.** The new DCF can be created only when no decision is open.
+- **A PDO mapping is one thing.** Entries that follow the old default are kept or replaced together, and an
+  own mapping is taken over as a whole. Another value can be typed only where a single entry is open;
+  everything else is a matter for the PDO editor in the new DCF.
+- **Rules are explicit and belong to the device.** They stand in a JSON file beside the new EDS
+  (`valve-2.0.migration.json`), written at once when one is applied, and used for every DCF that goes
+  to this EDS. A rule is about one parameter: where it moved, a factor and an addend, values that are
+  replaced, and a note. The studio never guesses one. A file with an unknown key, two rules for one
+  object or two objects moved to one place is refused, because half a rule set gives wrong values.
+- **A fourth view of the rail.** The files, decisions and filter stay while another view is in front.
+- **The analysis is Core** (`Migration.DcfMigration`) and returns plain items, so that a report, a test
+  or a later command line use the same result.
+
+The format of the file:
+
+```json
+{
+  "dcfMigration": 1,
+  "rules": [
+    { "object": "0x2000:00", "factor": 10, "note": "Now in 0.1 bar" },
+    { "object": "0x2003:00", "values": [{ "from": "3", "to": "5" }] },
+    { "object": "0x2100:02", "movedTo": "0x2200:02" }
+  ]
+}
+```
+
+## Consequences
+
+- Only DCF and EDS. An XDC or XDD has to be converted first.
+- A record that moved needs a rule for each sub-object.
+- Mapping entries follow objects that a rule moved. Other references, in SRDOs, object links or
+  multiplexed PDOs, are not followed.
+- The files are migrated one at a time. The rules are kept, the decisions are not.
+- Whether the machine still works cannot be read from files; the result says what is different, not
+  that it is safe.
+
+## Alternatives considered
+
+- **Apply the differences of the comparison to the DCF.** The result would be the old file with
+  changes: the object lists, limits and names of the new version would have to be brought in piece
+  by piece, and one that was missed stays unnoticed.
+- **Treat a configured value as chosen in any case.** Simpler, but tools write defaults as configured
+  values, and a changed default would then never be noticed.
+- **Suggest moved objects by name or similarity.** A wrong suggestion sets a wrong parameter in a
+  machine. The maker states it, or somebody decides.
+- **Rules in the settings of the application.** They belong to the device and its repository, and
+  others need them too.

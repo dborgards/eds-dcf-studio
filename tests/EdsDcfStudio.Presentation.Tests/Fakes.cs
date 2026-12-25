@@ -44,6 +44,22 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
         return Task.FromResult(folderPath);
     }
 
+    /// <summary>The file with migration rules the user chooses to read.</summary>
+    public string? RulesPath { get; set; }
+
+    public Task<string?> PickMigrationRulesAsync() => Task.FromResult(RulesPath);
+
+    /// <summary>Where the user wants the migration rules written; <see langword="null"/> cancels.</summary>
+    public string? RulesLocation { get; set; }
+
+    public string? SuggestedRulesPath { get; private set; }
+
+    public Task<string?> PickMigrationRulesLocationAsync(string suggestedPath)
+    {
+        SuggestedRulesPath = suggestedPath;
+        return Task.FromResult(RulesLocation);
+    }
+
     public string? SuggestedReportName { get; private set; }
 
     /// <summary>The formats the last report could be written in.</summary>

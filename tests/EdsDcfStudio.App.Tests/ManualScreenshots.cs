@@ -559,5 +559,9 @@ public sealed class ManualScreenshots
         public Task<string?> PickPdoTestsAsync() => Task.FromResult(Path);
 
         public Task<string?> PickPdoTestsLocationAsync(string suggestedPath) => Task.FromResult(Path);
+
+        public Task<string?> PickMigrationRulesAsync() => Task.FromResult(Path);
+
+        public Task<string?> PickMigrationRulesLocationAsync(string suggestedPath) => Task.FromResult(Path);
     }
 }

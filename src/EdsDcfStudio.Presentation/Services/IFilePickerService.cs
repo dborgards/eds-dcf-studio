@@ -46,4 +46,16 @@ public interface IFilePickerService
     /// <param name="suggestedPath">Where the dialog starts, with the file name; the name alone for a document that was never saved.</param>
     /// <returns>The chosen path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickPdoTestsLocationAsync(string suggestedPath);
+
+    /// <summary>Lets the user choose a file with migration rules to read.</summary>
+    /// <returns>The chosen file's path, or <see langword="null"/> if the user cancelled.</returns>
+    Task<string?> PickMigrationRulesAsync();
+
+    /// <summary>
+    /// Lets the user choose the file migration rules are written to. An existing one is added to, not
+    /// replaced, so the dialog does not warn about it.
+    /// </summary>
+    /// <param name="suggestedPath">Where the rules belong: beside the new device description. A name alone when that was never saved.</param>
+    /// <returns>The chosen path, or <see langword="null"/> if the user cancelled.</returns>
+    Task<string?> PickMigrationRulesLocationAsync(string suggestedPath);
 }

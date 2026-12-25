@@ -59,9 +59,9 @@ public sealed class MainMenuTests : IDisposable
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
         Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Add object…", "Add sub-object…", "Insert objects…", "Save selection as object group…", "Duplicate…", "Move…", "Expand into single sub-objects", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "New from this device…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export folder report…", "Export comparison report…", "Close document");
+            .Should().Equal("New…", "New from this device…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Migrate DCF to another version…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export folder report…", "Export comparison report…", "Export migration report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("Documents", "Folder validation", "Compare", "-", "Tree", "Table", "-", "Source", "PDOs", "Profile", "Node-IDs", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
+            .Should().Equal("Documents", "Folder validation", "Compare", "Migration", "-", "Tree", "Table", "-", "Source", "PDOs", "Profile", "Node-IDs", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Next Issue", "Previous Issue", "-", "Validate", "Validate folder…");
     }
@@ -145,12 +145,14 @@ public sealed class MainMenuTests : IDisposable
 
         Item(Top(menu, "File"), "Export folder report…").Command.Should().BeSameAs(viewModel.ExportFolderReportCommand);
         Item(Top(menu, "File"), "Export comparison report…").Command.Should().BeSameAs(viewModel.ExportCompareReportCommand);
+        Item(Top(menu, "File"), "Export migration report…").Command.Should().BeSameAs(viewModel.ExportMigrationReportCommand);
+        Item(Top(menu, "File"), "Migrate DCF to another version…").Command.Should().BeSameAs(viewModel.MigrateDcfCommand);
         Item(Top(menu, "Go"), "Validate folder…").Command.Should().BeSameAs(viewModel.ValidateFolderCommand);
         Item(Top(menu, "File"), "Export folder report…").Command!.CanExecute(null).Should().BeFalse("there is no summary yet");
     }
 
     [AvaloniaFact]
-    public void The_view_entries_switch_the_view_with_Cmd_1_to_Cmd_3()
+    public void The_view_entries_switch_the_view_with_Cmd_1_to_Cmd_4()
     {
         (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
         MainMenu menu = Build(viewModel, localizer);
@@ -165,6 +167,8 @@ public sealed class MainMenuTests : IDisposable
         Item(view, "Compare").Command.Should().BeSameAs(viewModel.SwitchViewCommand);
         Item(view, "Compare").CommandParameter.Should().Be(ShellView.Compare);
         Item(view, "Compare").Gesture.Should().Be(new KeyGesture(Key.D3, KeyModifiers.Meta));
+        Item(view, "Migration").CommandParameter.Should().Be(ShellView.Migration);
+        Item(view, "Migration").Gesture.Should().Be(new KeyGesture(Key.D4, KeyModifiers.Meta));
         documents.Gesture.Should().Be(new KeyGesture(Key.D1, KeyModifiers.Meta));
         folder.Gesture.Should().Be(new KeyGesture(Key.D2, KeyModifiers.Meta));
 
@@ -400,16 +404,16 @@ public sealed class MainMenuTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         KeyGesture[] gestures = [.. window.KeyBindings.Select(b => b.Gesture)];
-        gestures.Should().HaveCount(24);
+        gestures.Should().HaveCount(25);
         gestures.Should().Contain(new KeyGesture(Key.F8)).And.Contain(new KeyGesture(Key.F8, KeyModifiers.Shift));
-        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.S, Key.W, Key.Z, Key.Y, Key.Z, Key.F2, Key.K, Key.F, Key.D1, Key.D2, Key.D3, Key.F8, Key.F8, Key.F1,
+        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.S, Key.W, Key.Z, Key.Y, Key.Z, Key.F2, Key.K, Key.F, Key.D1, Key.D2, Key.D3, Key.D4, Key.F8, Key.F8, Key.F1,
             Key.OemPlus, Key.OemPlus, Key.Add, Key.OemMinus, Key.Subtract, Key.D0, Key.NumPad0]);
 
         window.MenuOwnsShortcuts = true;
         window.KeyBindings.Should().BeEmpty("the menu's key equivalents carry every one of them, F8 included");
 
         window.MenuOwnsShortcuts = false;
-        window.KeyBindings.Should().HaveCount(24);
+        window.KeyBindings.Should().HaveCount(25);
     }
 
     // The menu of macOS says "=" for "Zoom in". A German keyboard has a key that says "+" by itself, and an
