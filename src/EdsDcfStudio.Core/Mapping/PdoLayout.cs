@@ -195,6 +195,13 @@ public readonly record struct PdoValue(PdoValueKind Kind, int BitLength, ulong P
         _ => Whole == other.Whole,
     };
 
+    // A round-trip float string can be a different integer that rounds to the same float.
+    internal string ExpectedText => Kind == PdoValueKind.Real && double.IsInteger(Real)
+        ? new BigInteger(Real).ToString(CultureInfo.InvariantCulture)
+        : Text;
+
+    internal bool EqualsInteger(BigInteger expected) => Kind == PdoValueKind.Real ? IsWhole(Real, expected) : Whole == expected;
+
     private BigInteger Whole => Kind == PdoValueKind.Signed ? Signed : Pattern;
 
     private static bool IsWhole(double real, BigInteger whole) => double.IsInteger(real) && new BigInteger(real) == whole;
