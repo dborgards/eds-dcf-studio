@@ -1,4 +1,5 @@
 using EdsDcfNet.Validation;
+using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -71,6 +72,15 @@ public sealed class FindingTextsTests
         new[] { finding.PlainTitle!, finding.Explanation!, finding.Action! }.Should().NotEqual(english);
         changed.Should().Contain(["PlainTitle", "Explanation", "Action", "DisplayTitle"]);
     }
+
+    [Theory]
+    [InlineData("REF001", "The object is not in the EDS")]
+    [InlineData("REF002", "Objects of the EDS are missing in the DCF")]
+    [InlineData("PDO005", "A PDO maps the same object more than once")]
+    [InlineData("NOPE999", "")]
+    public void The_list_of_changed_rules_names_the_formats_in_a_title(string code, string title)
+        => new RuleChangeViewModel(new RuleChange(code, IniValidationSeverity.Warning), new Harness().Localizer)
+            .DisplayTitle.Should().Be(title);
 
     [Fact]
     public void The_copied_text_leads_with_the_plain_texts_and_keeps_code_and_message()

@@ -588,6 +588,33 @@
   <data name="PDO005_Action" xml:space="preserve">
     <value>Remove the extra entry, or map the object that was meant there. If the repetition is deliberate, you can leave it as it is.</value>
   </data>
+  <data name="COB001_Title" xml:space="preserve">
+    <value>A CAN-ID needs more than 11 bits</value>
+  </data>
+  <data name="COB001_Explanation" xml:space="preserve">
+    <value>The value of this COB-ID results in a CAN-ID above 0x7FF, but bit 29 does not mark it as a 29-bit CAN-ID. If the value contains a $NODEID formula, this may only apply to some node-IDs.</value>
+  </data>
+  <data name="COB001_Action" xml:space="preserve">
+    <value>Correct the CAN-ID or the offset of the formula. If a 29-bit CAN-ID is meant, set bit 29 (0x20000000) as well.</value>
+  </data>
+  <data name="COB002_Title" xml:space="preserve">
+    <value>The CAN-ID is restricted by CiA 301</value>
+  </data>
+  <data name="COB002_Explanation" xml:space="preserve">
+    <value>This COB-ID results in a CAN-ID that CiA 301 keeps for other services, for example NMT, the default SDO or heartbeat. Frames with it can disturb these services. If the value contains a $NODEID formula, this may only apply to some node-IDs.</value>
+  </data>
+  <data name="COB002_Action" xml:space="preserve">
+    <value>Choose a CAN-ID that is not restricted. For PDOs, the default ranges from 0x181 to 0x57F are a good choice.</value>
+  </data>
+  <data name="COB003_Title" xml:space="preserve">
+    <value>Two objects of the device use the same CAN-ID</value>
+  </data>
+  <data name="COB003_Explanation" xml:space="preserve">
+    <value>The CAN-ID of this COB-ID is already used by another communication object of the same device, and at least one of the two is sent. Receivers cannot tell the frames apart. If a $NODEID formula is involved, this may only apply to some node-IDs.</value>
+  </data>
+  <data name="COB003_Action" xml:space="preserve">
+    <value>Give one of the two objects another CAN-ID, or switch off the one you do not need. For SDOs and PDOs, set bit 31 of the COB-ID for that.</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>A required section is missing</value>
   </data>

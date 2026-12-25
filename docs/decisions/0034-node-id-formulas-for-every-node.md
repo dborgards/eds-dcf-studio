@@ -28,8 +28,9 @@ the old number stayed without a word.
 3. It judges the device type. In a DCF the number in a `ParameterValue` belongs to one node and is not
    judged; a formula there is.
 4. The result is a view in the place of the overview, like the source, the PDOs and the profile objects.
-   It is no finding of the validation: rules live in EdsDcfNet, so that `edsdcf-check` and the
-   application judge a file the same way.
+   It adds no finding to the validation: rules live in EdsDcfNet, so that `edsdcf-check` and the
+   application judge a file the same way. Since EdsDcfNet 1.22 the library has rules for the CAN-IDs
+   too (`COB001` to `COB003`), and the validation reports them for EDS and DCF.
 5. After a change of the node-ID, the status line names the formulas that lost their result. A warning
    below the node-ID names all formulas without a result for it. It is worked out from the document, so
    it follows undo and is there again when the file is opened.
@@ -38,7 +39,8 @@ the old number stayed without a word.
 
 - The configured value of such a formula is not changed or removed; which number is right is for the
   user to say.
-- Reports and the folder validation do not contain the problems. That needs rules in the library.
+- Reports and the folder validation contain the CAN-ID problems of EDS and DCF as findings. EdsDcfNet
+  has no such rules for XDD and XDC, so there only this view shows them.
 - Two nodes of the same type can still collide, for instance `$NODEID+0x1C0` of node 65 with
   `$NODEID+0x200` of node 1. That is a question about a network, which one file does not describe.
 - SRDOs (0x1301 and up) and the EMCY consumer object (0x1028) are not checked as COB-IDs.

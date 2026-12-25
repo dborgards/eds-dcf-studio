@@ -588,6 +588,33 @@
   <data name="PDO005_Action" xml:space="preserve">
     <value>Supprimez l’entrée en trop ou mappez l’objet qui était voulu à cet endroit. Si la répétition est voulue, vous pouvez la laisser telle quelle.</value>
   </data>
+  <data name="COB001_Title" xml:space="preserve">
+    <value>Un CAN-ID demande plus de 11 bits</value>
+  </data>
+  <data name="COB001_Explanation" xml:space="preserve">
+    <value>La valeur de ce COB-ID donne un CAN-ID supérieur à 0x7FF, mais le bit 29 ne l’indique pas comme CAN-ID de 29 bits. Si la valeur contient une formule $NODEID, cela peut ne concerner que certains Node-ID.</value>
+  </data>
+  <data name="COB001_Action" xml:space="preserve">
+    <value>Corrigez le CAN-ID ou le décalage de la formule. Si un CAN-ID de 29 bits est voulu, mettez aussi le bit 29 à 1 (0x20000000).</value>
+  </data>
+  <data name="COB002_Title" xml:space="preserve">
+    <value>Le CAN-ID est réservé par CiA 301</value>
+  </data>
+  <data name="COB002_Explanation" xml:space="preserve">
+    <value>Ce COB-ID donne un CAN-ID que CiA 301 réserve à d’autres services, par exemple NMT, le SDO par défaut ou heartbeat. Des trames avec ce CAN-ID peuvent perturber ces services. Si la valeur contient une formule $NODEID, cela peut ne concerner que certains Node-ID.</value>
+  </data>
+  <data name="COB002_Action" xml:space="preserve">
+    <value>Choisissez un CAN-ID qui n’est pas réservé. Pour les PDO, les plages par défaut de 0x181 à 0x57F conviennent bien.</value>
+  </data>
+  <data name="COB003_Title" xml:space="preserve">
+    <value>Deux objets de l’appareil utilisent le même CAN-ID</value>
+  </data>
+  <data name="COB003_Explanation" xml:space="preserve">
+    <value>Le CAN-ID de ce COB-ID est déjà utilisé par un autre objet de communication du même appareil, et au moins l’un des deux est émis. Les récepteurs ne peuvent pas distinguer les trames. Si une formule $NODEID est en jeu, cela peut ne concerner que certains Node-ID.</value>
+  </data>
+  <data name="COB003_Action" xml:space="preserve">
+    <value>Donnez un autre CAN-ID à l’un des deux objets, ou désactivez celui dont vous n’avez pas besoin. Pour les SDO et les PDO, mettez pour cela le bit 31 du COB-ID à 1.</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>Une section requise manque</value>
   </data>

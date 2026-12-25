@@ -588,6 +588,33 @@
   <data name="PDO005_Action" xml:space="preserve">
     <value>남는 항목을 제거하거나 원래 그 자리에 두려던 오브젝트를 매핑하세요. 의도한 반복이라면 그대로 두어도 됩니다.</value>
   </data>
+  <data name="COB001_Title" xml:space="preserve">
+    <value>CAN-ID에 11비트보다 많은 비트가 필요합니다</value>
+  </data>
+  <data name="COB001_Explanation" xml:space="preserve">
+    <value>이 COB-ID의 값에서 나오는 CAN-ID가 0x7FF보다 크지만, 비트 29로 29비트 CAN-ID임을 표시하지 않았습니다. 값에 $NODEID 수식이 있으면 일부 노드 ID에만 해당할 수 있습니다.</value>
+  </data>
+  <data name="COB001_Action" xml:space="preserve">
+    <value>CAN-ID 또는 수식의 오프셋을 수정하세요. 29비트 CAN-ID를 의도했다면 비트 29(0x20000000)도 설정하세요.</value>
+  </data>
+  <data name="COB002_Title" xml:space="preserve">
+    <value>CiA 301에서 제한하는 CAN-ID입니다</value>
+  </data>
+  <data name="COB002_Explanation" xml:space="preserve">
+    <value>이 COB-ID에서 나오는 CAN-ID는 CiA 301이 NMT, 기본 SDO, 하트비트 등 다른 서비스를 위해 남겨 둔 것입니다. 이 CAN-ID를 쓰는 프레임은 해당 서비스를 방해할 수 있습니다. 값에 $NODEID 수식이 있으면 일부 노드 ID에만 해당할 수 있습니다.</value>
+  </data>
+  <data name="COB002_Action" xml:space="preserve">
+    <value>제한되지 않은 CAN-ID를 선택하세요. PDO에는 0x181부터 0x57F까지의 기본 범위가 적합합니다.</value>
+  </data>
+  <data name="COB003_Title" xml:space="preserve">
+    <value>장치의 두 오브젝트가 같은 CAN-ID를 사용합니다</value>
+  </data>
+  <data name="COB003_Explanation" xml:space="preserve">
+    <value>이 COB-ID의 CAN-ID를 같은 장치의 다른 통신 오브젝트가 이미 사용하고 있으며, 둘 중 적어도 하나는 전송됩니다. 수신 측은 프레임을 구분할 수 없습니다. $NODEID 수식이 관련되어 있으면 일부 노드 ID에만 해당할 수 있습니다.</value>
+  </data>
+  <data name="COB003_Action" xml:space="preserve">
+    <value>두 오브젝트 중 하나에 다른 CAN-ID를 지정하거나 필요 없는 쪽을 끄세요. SDO와 PDO는 COB-ID의 비트 31을 설정하면 꺼집니다.</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>필수 섹션이 없습니다</value>
   </data>

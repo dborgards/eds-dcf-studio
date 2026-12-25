@@ -588,6 +588,33 @@
   <data name="PDO005_Action" xml:space="preserve">
     <value>请删除多余的条目，或映射原本应放在那里的对象。如果是有意重复，可以保持不变。</value>
   </data>
+  <data name="COB001_Title" xml:space="preserve">
+    <value>CAN-ID 需要超过 11 位</value>
+  </data>
+  <data name="COB001_Explanation" xml:space="preserve">
+    <value>此 COB-ID 的值得出的 CAN-ID 大于 0x7FF，但位 29 未将其标记为 29 位 CAN-ID。如果该值包含 $NODEID 公式，则可能只涉及部分节点 ID。</value>
+  </data>
+  <data name="COB001_Action" xml:space="preserve">
+    <value>请更正 CAN-ID 或公式的偏移量。如果确实要使用 29 位 CAN-ID，请同时设置位 29 (0x20000000)。</value>
+  </data>
+  <data name="COB002_Title" xml:space="preserve">
+    <value>该 CAN-ID 受 CiA 301 限制</value>
+  </data>
+  <data name="COB002_Explanation" xml:space="preserve">
+    <value>此 COB-ID 得出的 CAN-ID 由 CiA 301 保留给其他服务，例如 NMT、默认 SDO 或心跳。使用它的帧可能会干扰这些服务。如果该值包含 $NODEID 公式，则可能只涉及部分节点 ID。</value>
+  </data>
+  <data name="COB002_Action" xml:space="preserve">
+    <value>请选择不受限制的 CAN-ID。对于 PDO，0x181 到 0x57F 的默认范围是合适的选择。</value>
+  </data>
+  <data name="COB003_Title" xml:space="preserve">
+    <value>设备的两个对象使用相同的 CAN-ID</value>
+  </data>
+  <data name="COB003_Explanation" xml:space="preserve">
+    <value>此 COB-ID 的 CAN-ID 已被同一设备的另一个通信对象使用，并且两者中至少有一个会被发送。接收方无法区分这些帧。如果涉及 $NODEID 公式，则可能只涉及部分节点 ID。</value>
+  </data>
+  <data name="COB003_Action" xml:space="preserve">
+    <value>请为其中一个对象指定另一个 CAN-ID，或关闭不需要的对象。对于 SDO 和 PDO，设置 COB-ID 的位 31 即可关闭。</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>缺少必需的节</value>
   </data>

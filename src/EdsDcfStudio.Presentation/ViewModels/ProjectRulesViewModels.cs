@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
@@ -49,7 +50,11 @@ public sealed partial class RuleChangeViewModel : ObservableObject
             EdsDcfNet.Validation.IniValidationSeverity.Error => "Rules_SettingError",
             _ => "Rules_SettingWarning",
         }];
-        DisplayTitle = localizer.FindRuleText(Change.Code)?.Title ?? RuleTitle;
+
+        // The titles of the rules about two files name their formats; a project configuration applies to INI files.
+        DisplayTitle = localizer.FindRuleText(Change.Code) is { } text
+            ? string.Format(CultureInfo.InvariantCulture, text.Title, "DCF", "EDS")
+            : RuleTitle;
     }
 }
 

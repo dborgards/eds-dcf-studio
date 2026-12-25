@@ -588,6 +588,33 @@
   <data name="PDO005_Action" xml:space="preserve">
     <value>余分なエントリを削除するか、本来そこに置くはずだったオブジェクトをマッピングしてください。意図した繰り返しであれば、そのままで構いません。</value>
   </data>
+  <data name="COB001_Title" xml:space="preserve">
+    <value>CAN-ID に 11 ビットを超える幅が必要です</value>
+  </data>
+  <data name="COB001_Explanation" xml:space="preserve">
+    <value>この COB-ID の値から得られる CAN-ID は 0x7FF を超えていますが、ビット 29 で 29 ビット CAN-ID と示されていません。値に $NODEID の式が含まれる場合、一部のノード ID だけが該当することがあります。</value>
+  </data>
+  <data name="COB001_Action" xml:space="preserve">
+    <value>CAN-ID または式のオフセットを修正してください。29 ビット CAN-ID を意図している場合は、ビット 29 (0x20000000) も設定してください。</value>
+  </data>
+  <data name="COB002_Title" xml:space="preserve">
+    <value>CAN-ID は CiA 301 で制限されています</value>
+  </data>
+  <data name="COB002_Explanation" xml:space="preserve">
+    <value>この COB-ID から得られる CAN-ID は、CiA 301 が NMT、デフォルト SDO、ハートビートなど他のサービスのために確保しているものです。この CAN-ID のフレームはそれらのサービスを妨げるおそれがあります。値に $NODEID の式が含まれる場合、一部のノード ID だけが該当することがあります。</value>
+  </data>
+  <data name="COB002_Action" xml:space="preserve">
+    <value>制限されていない CAN-ID を選んでください。PDO には 0x181 から 0x57F までのデフォルトの範囲が適しています。</value>
+  </data>
+  <data name="COB003_Title" xml:space="preserve">
+    <value>デバイスの 2 つのオブジェクトが同じ CAN-ID を使用しています</value>
+  </data>
+  <data name="COB003_Explanation" xml:space="preserve">
+    <value>この COB-ID の CAN-ID は、同じデバイスの別の通信オブジェクトがすでに使用しており、少なくとも一方は送信されます。受信側はフレームを区別できません。$NODEID の式が関係する場合、一部のノード ID だけが該当することがあります。</value>
+  </data>
+  <data name="COB003_Action" xml:space="preserve">
+    <value>どちらかのオブジェクトに別の CAN-ID を割り当てるか、不要な方を無効にしてください。SDO と PDO では、COB-ID のビット 31 を設定すると無効になります。</value>
+  </data>
   <data name="MND001_Title" xml:space="preserve">
     <value>必須のセクションがありません</value>
   </data>
