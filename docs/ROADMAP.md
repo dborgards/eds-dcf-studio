@@ -222,8 +222,9 @@ other profile it says "not checked". The application reads the profile from the 
 - [x] Where used: the details of an object list every place of the file that names it — PDO and SRDO
       mappings, MPDO lists, object links, `InvertedSRAD`, dynamic channels, modules — and lead there
       ([ADR 0035](decisions/0035-where-used-and-references-left-behind.md)). Removing an object that is still
-      used shows the places that name it, like a move. *Open:* places in sections without an object
-      cannot be selected
+      used shows the places that name it, like a move, and so does a take-over from the comparison or a
+      change of the object type. Places in sections without an object lead to their line in the source
+      text
 - [ ] Change the object type and the data type of an object, and its remaining attributes
       (`ObjFlags`, denotation, …): sub-objects appear or go with the object type, and default
       value and limits must fit the new data type. *Done:* the data type of a VAR, of the elements

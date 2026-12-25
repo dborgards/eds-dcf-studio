@@ -1386,6 +1386,12 @@
   <data name="Status_Restored" xml:space="preserve">
     <value>{0} を復元しました。</value>
   </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>なくなったものを参照している箇所: {0}。</value>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>元に戻しました: {0}</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>参照先のない参照</value>
   </data>

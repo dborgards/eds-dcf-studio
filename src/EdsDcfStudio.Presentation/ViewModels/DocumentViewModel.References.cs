@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
 
@@ -11,10 +12,10 @@ public sealed partial class DocumentViewModel
     // How many places the move form names one by one.
     private const int NamedPlaces = 5;
 
-    // The moves and removals in effect, whose references are watched, in the order they were made; for
-    // an address given up more than once the last one counts. An address that is taken again has
-    // nothing left behind, so adding an object there needs no bookkeeping.
-    private readonly List<(EntryAddress From, EntryAddress? To)> _vacated = [];
+    // The addresses given up by the changes in effect, whose references are watched, in the order
+    // the changes were made; for an address given up more than once the last one counts. An address
+    // that is taken again has nothing left behind, so adding an object there needs no bookkeeping.
+    private readonly List<(EditCommand Command, EntryAddress From, EntryAddress? To)> _vacated = [];
 
     // The entry References was made for.
     private ObjectEntryViewModel? _referencesOf;
@@ -38,14 +39,23 @@ public sealed partial class DocumentViewModel
     /// <summary><see langword="true"/> when <see cref="LeftBehind"/> has something to show.</summary>
     public bool HasLeftBehind => LeftBehind.Count > 0;
 
-    /// <summary>Selects the entry that holds the reference.</summary>
+    /// <summary>Selects the entry that holds the reference; where none does, shows its line in the text of the file.</summary>
     [RelayCommand]
     private void GoToReference(ObjectReferenceViewModel? reference)
     {
-        if (reference is { CanGo: true })
+        if (reference is not { CanGo: true })
+        {
+            return;
+        }
+
+        if (reference.HasEntry)
         {
             GoTo(reference.HolderIndex, reference.HolderSubIndex);
+            return;
         }
+
+        ShowSource = true;
+        RevealInSource(source => source.RevealReference(reference.Reference));
     }
 
     /// <summary>Takes the warning about references left behind away; the next change brings its own.</summary>
@@ -67,29 +77,73 @@ public sealed partial class DocumentViewModel
         References = SelectedEntry is { } entry ? ReferenceRows(ObjectReferences.To(Document, entry.Index, entry.SubIndex)) : [];
     }
 
-    // The warnings may have been closed since, and then there is nothing to take back.
-    private void Watch((EntryAddress From, EntryAddress? To) vacated, EditKind kind)
+    // A move or removal says itself which address it gives up. What else is gone went along with
+    // another change: taken over from another file, or dropped with the object type.
+    private void Watch(EditCommand command, EditKind kind, IReadOnlyList<EntryAddress> gone)
     {
-        if (kind != EditKind.Undo)
+        if (kind == EditKind.Undo)
         {
-            _vacated.Add(vacated);
+            _vacated.RemoveAll(v => v.Command == command);
         }
-        else if (_vacated.LastIndexOf(vacated) is >= 0 and var last)
+        else if (command.Vacates is { } vacated)
         {
-            _vacated.RemoveAt(last);
+            _vacated.Add((command, vacated.From, vacated.To));
+        }
+        else
+        {
+            _vacated.AddRange(gone.Select(a => (command, a, (EntryAddress?)null)));
         }
     }
 
-    private void UpdateLeftBehind() => LeftBehind = ReferenceRows(_vacated.GroupBy(v => v.From).Select(g => g.Last()).SelectMany(v => LeftBy(v.From, v.To)).Distinct());
+    // The addresses that were there before a change and are not any more: the object alone where all
+    // of it went. Sub-index 0 is not missed while the object is there, because a mapping names an
+    // object without sub-objects that way.
+    private List<EntryAddress> GoneSince(IEnumerable<(ushort Index, byte? SubIndex)> before)
+        => [.. before
+            .Where(a => !_byAddress.ContainsKey(a) && (a.SubIndex is not { } sub || (sub != 0 && _byAddress.ContainsKey((a.Index, null)))))
+            .Select(a => new EntryAddress(a.Index, a.SubIndex))];
+
+    private void UpdateLeftBehind()
+    {
+        ObjectReference[] all = _vacated.Count > 0 ? [.. ObjectReferences.All(Document)] : [];
+        LeftBehind = ReferenceRows(_vacated.GroupBy(v => v.From).Select(g => g.Last()).SelectMany(v => LeftBy(all, v.From, v.To)).Distinct());
+    }
+
+    // What a change says in the status line, and how many places name what went along with it.
+    private Func<ILocalizer, string>? ReportOf(EditCommand command, EditKind kind, IReadOnlyList<EntryAddress> gone)
+    {
+        Func<ILocalizer, string>? report = ReportOf(command)?.Invoke(kind);
+        if (kind == EditKind.Undo && command.Structure is not null)
+        {
+            // Otherwise the status line would go on saying what the change left behind.
+            return report ?? (l => l.Format("Status_TakenBackEdit", command.Description(l)));
+        }
+
+        if (command.Vacates is not null || gone.Count == 0)
+        {
+            return report;
+        }
+
+        ObjectReference[] all = [.. ObjectReferences.All(Document)];
+        int left = ReferenceRows(gone.SelectMany(a => LeftBy(all, a, null)).Distinct()).Count;
+        if (left == 0)
+        {
+            return report;
+        }
+
+        return report is null
+            ? l => l.Format("Status_LeavingReferences", left)
+            : l => $"{report(l)} {l.Format("Status_LeavingReferences", left)}";
+    }
 
     // Only the range of a dynamic channel may have an empty address in it: it is left behind when the
     // object moved out of it. The block of a scanner or dispatching list names each of its
     // sub-indices, so one that is empty is missed even where the block has the new one too. A module
     // brings objects of its own and does not miss a removed one.
-    private IEnumerable<ObjectReference> LeftBy(EntryAddress from, EntryAddress? to)
+    private IEnumerable<ObjectReference> LeftBy(IEnumerable<ObjectReference> all, EntryAddress from, EntryAddress? to)
         => _byAddress.ContainsKey((from.Index, from.SubIndex))
             ? []
-            : ObjectReferences.To(Document, from.Index, from.SubIndex).Where(r => r.Kind switch
+            : all.Where(r => r.Names(from.Index, from.SubIndex) && r.Kind switch
             {
                 ObjectReferenceKind.DynamicChannel => to is { } target && !r.Names(target.Index, target.SubIndex),
                 ObjectReferenceKind.Module => to is not null,
@@ -97,7 +151,7 @@ public sealed partial class DocumentViewModel
             });
 
     private IReadOnlyList<ObjectReferenceViewModel> ReferenceRows(IEnumerable<ObjectReference> references)
-        => ObjectReferenceViewModel.Rows(references, (index, sub) => _byAddress.GetValueOrDefault((index, sub))?.Name);
+        => ObjectReferenceViewModel.Rows(references, (index, sub) => _byAddress.GetValueOrDefault((index, sub))?.Name, Document.Format.IsIni());
 
     // What the form of a move says before it is made; nothing when every reference follows.
     private Func<ILocalizer, string>? WarnOfStaying(ObjectEntryViewModel entry)

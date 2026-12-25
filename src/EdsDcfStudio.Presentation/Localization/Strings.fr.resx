@@ -1386,6 +1386,12 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Status_Restored" xml:space="preserve">
     <value>{0} rétabli.</value>
   </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>Emplacements qui désignent ce qui n’existe plus : {0}.</value>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>Annulé : {0}</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>Références sans cible</value>
   </data>

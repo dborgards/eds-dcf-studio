@@ -1724,6 +1724,14 @@ Save them under another name to have both versions side by side.</value>
     <value>{0} restored.</value>
     <comment>Status line after the removal of an object or sub-object was undone. {0} = its address.</comment>
   </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>Places that name what is gone: {0}.</value>
+    <comment>Status line, alone or as a second sentence after what a change did: a change of the object type or a take-over from another file dropped objects or sub-objects that other places in the file still name. {0} = number of those places.</comment>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>Taken back: {0}</value>
+    <comment>Status line after a change of the structure was undone. {0} = the change, as the undo command names it, e.g. Change object type of 0x2000.</comment>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>References left behind</value>
     <comment>Heading of the warning card in the details pane: places that still name an address an object was moved away or removed from.</comment>

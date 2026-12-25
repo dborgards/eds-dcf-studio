@@ -1386,6 +1386,12 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Status_Restored" xml:space="preserve">
     <value>{0} wiederhergestellt.</value>
   </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>Stellen, die ins Leere verweisen: {0}.</value>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>Rückgängig gemacht: {0}</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>Verweise ins Leere</value>
   </data>

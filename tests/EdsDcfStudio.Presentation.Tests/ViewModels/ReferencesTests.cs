@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -65,9 +66,6 @@ public sealed class ReferencesTests : IDisposable
 
         ObjectReferenceViewModel mapping = harness.Document.References[1];
         mapping.CanGo.Should().BeTrue();
-        harness.Document.References[^1].CanGo.Should().BeFalse();
-        harness.Document.GoToReferenceCommand.Execute(harness.Document.References[^1]);
-        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x2000", "no object holds that reference");
         harness.Document.GoToReferenceCommand.Execute(null);
         harness.Document.SelectedEntry!.FullAddress.Should().Be("0x2000");
         (mapping.HasName, mapping.HasDetail).Should().Be((true, true));
@@ -77,6 +75,35 @@ public sealed class ReferencesTests : IDisposable
 
         harness.Document.SelectedEntry!.FullAddress.Should().Be("0x1A00:01");
         harness.Document.HasNoReferences.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("[DynamicChannels] Range1", "Range1=0x2000-0x20FF")]
+    [InlineData("[M1SubExtends]", "1=0x2000")]
+    public async Task A_place_no_object_holds_leads_to_its_line_in_the_text(string place, string line)
+    {
+        Harness harness = await OpenAsync();
+        Select(harness, 0x2000);
+        ObjectReferenceViewModel reference = harness.Document.References.Single(r => r.Address == place);
+        reference.CanGo.Should().BeTrue();
+
+        harness.Document.GoToReferenceCommand.Execute(reference);
+
+        harness.Document.ShowSource.Should().BeTrue();
+        harness.Document.Source!.SelectedLine!.Text.Should().Be(line);
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x2000", "the list stays in sight");
+    }
+
+    [Fact]
+    public async Task A_place_the_text_does_not_have_opens_the_text_only()
+    {
+        Harness harness = await OpenAsync("sample-device.eds");
+        var reference = new ObjectReference(ObjectReferenceKind.DynamicChannel, null, null, null, "[DynamicChannels] Range1", 0x2000, null, 0x20FF, null);
+
+        harness.Document.GoToReferenceCommand.Execute(ObjectReferenceViewModel.Rows([reference], (_, _) => null, hasSections: true).Single());
+
+        harness.Document.ShowSource.Should().BeTrue();
+        harness.Document.Source!.SelectedLine.Should().BeNull();
     }
 
     [Fact]
@@ -297,7 +324,7 @@ public sealed class ReferencesTests : IDisposable
     {
         var reference = new ObjectReference(ObjectReferenceKind.PdoMapping, 0x1A00, 1, 2, "DefaultValue", 0x2000, 1, 0x2000, 1);
 
-        ObjectReferenceViewModel row = ObjectReferenceViewModel.Rows([reference], (_, _) => "not asked").Single();
+        ObjectReferenceViewModel row = ObjectReferenceViewModel.Rows([reference], (_, _) => "not asked", hasSections: false).Single();
 
         row.ToString().Should().Be("M2 0x1A00:01, TPDO 1 · DefaultValue, → 0x2000:01");
         row.CanGo.Should().BeFalse();
@@ -308,8 +335,116 @@ public sealed class ReferencesTests : IDisposable
     {
         var reference = new ObjectReference(ObjectReferenceKind.PdoMapping, 0x1600, 1, null, "DefaultValue", 0x2000, 1, 0x2000, 1);
 
-        ObjectReferenceViewModel.Rows([reference], (_, _) => null).Single().ToString()
+        ObjectReferenceViewModel.Rows([reference], (_, _) => null, hasSections: false).Single().ToString()
             .Should().Be("0x1600:01, RPDO 1 · DefaultValue, → 0x2000:01");
+    }
+
+    [Fact]
+    public async Task A_sub_object_that_goes_with_the_object_type_leaves_a_warning_until_that_is_taken_back()
+    {
+        Harness harness = await OpenWithOneChannelAsync(text => text);
+        ObjectEntryViewModel entry = Select(harness, 0x2000);
+
+        ChooseVar(entry);
+
+        harness.Document.Document.ObjectDictionary.Objects[0x2000].SubObjects.Should().BeEmpty();
+        Left(harness).Should().BeEquivalentTo(["0x1381:01", "0x1A00:01", "0x1FA0:01", "0x2100"], "the object itself is still there");
+        harness.Main.StatusText.Should().Be("Places that name what is gone: 4.");
+
+        harness.Document.Undo();
+
+        harness.Document.HasLeftBehind.Should().BeFalse();
+        harness.Main.StatusText.Should().Be("Taken back: Change object type of 0x2000");
+
+        harness.Document.Redo();
+
+        Left(harness).Should().HaveCount(4);
+    }
+
+    [Fact]
+    public async Task Sub_index_0_is_not_missed_because_it_names_an_object_without_sub_objects()
+    {
+        Harness harness = await OpenWithOneChannelAsync(text => text.Replace("0x02200001", "0x01200000", StringComparison.Ordinal));
+
+        ChooseVar(Select(harness, 0x2000));
+
+        Left(harness).Should().Contain("0x1A00:01").And.NotContain("0x1FA0:01");
+    }
+
+    [Fact]
+    public async Task What_nothing_names_goes_with_the_object_type_without_a_warning()
+    {
+        Harness harness = await OpenAsync();
+
+        ChooseVar(Select(harness, 0x1FD0));
+
+        harness.Document.Document.ObjectDictionary.Objects[0x1FD0].SubObjects.Should().BeEmpty();
+        harness.Document.HasLeftBehind.Should().BeFalse();
+        harness.Main.StatusText.Should().NotContain("gone");
+    }
+
+    [Fact]
+    public async Task Objects_that_go_with_a_take_over_leave_a_warning()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(_files.Copy("references.dcf"));
+        DocumentViewModel used = harness.Document;
+        string other = Path.Join(_files.Directory, "other.dcf");
+        string text = File.ReadAllText(Harness.TestFile("references.dcf"));
+        await File.WriteAllTextAsync(other, WithoutPressure(text), TestContext.Current.CancellationToken);
+        await harness.Main.OpenFileAsync(other);
+        harness.Main.SwitchViewCommand.Execute(ShellView.Compare);
+        await harness.Main.Compare.Running;
+
+        await harness.Main.Compare.TakeToLeftCommand.ExecuteAsync(harness.Main.Compare.Rows.First(r => r.Address == "0x2000"));
+
+        used.Document.ObjectDictionary.Objects.Should().NotContainKey(0x2000);
+        used.LeftBehind.Should().HaveCount(8);
+        harness.Main.StatusText.Should().Be("0x2000 taken over into references.dcf, not saved yet. Places that name what is gone: 8.");
+
+        used.Undo();
+
+        used.HasLeftBehind.Should().BeFalse();
+        harness.Main.StatusText.Should().Be("0x2000 in references.dcf is as it was before.");
+    }
+
+    [Fact]
+    public async Task A_document_without_a_status_line_keeps_the_warning_in_its_card()
+    {
+        Harness harness = await OpenWithOneChannelAsync(text => text);
+        var alone = new DocumentViewModel(harness.Document.Document, new DeviceDocumentService(), harness.Localizer, harness.Clipboard);
+        alone.GoTo(0x2000, null);
+
+        ChooseVar(alone.SelectedEntry!);
+
+        alone.LeftBehind.Should().HaveCount(4);
+    }
+
+    private static void ChooseVar(ObjectEntryViewModel entry)
+    {
+        entry.ObjectTypeField.BeginEdit();
+        entry.ObjectTypeField.Choose("VAR");
+    }
+
+    // Only an ARRAY of one element can become a VAR.
+    private async Task<Harness> OpenWithOneChannelAsync(Func<string, string> change)
+    {
+        string text = await File.ReadAllTextAsync(Harness.TestFile("references.dcf"), TestContext.Current.CancellationToken);
+        int second = text.IndexOf("[2000sub2]", StringComparison.Ordinal);
+        int next = text.IndexOf("[2100]", StringComparison.Ordinal);
+        string path = Path.Join(_files.Directory, "one-channel.dcf");
+        await File.WriteAllTextAsync(path, change(text[..second] + text[next..]), TestContext.Current.CancellationToken);
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(path);
+        return harness;
+    }
+
+    // The same file without the sections of 0x2000.
+    private static string WithoutPressure(string text)
+    {
+        int first = text.IndexOf("[2000]", StringComparison.Ordinal);
+        int next = text.IndexOf("[2100]", StringComparison.Ordinal);
+        return text[..first] + text[next..];
     }
 
     [Fact]

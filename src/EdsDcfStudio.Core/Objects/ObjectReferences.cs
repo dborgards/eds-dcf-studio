@@ -107,8 +107,9 @@ public static class ObjectReferences
             || !followed.Contains((r.HolderIndex!.Value, r.HolderSubIndex, r.Place)))];
     }
 
-    /// <summary>Every reference of the document.</summary>
-    internal static IEnumerable<ObjectReference> All(DeviceDocument document)
+    /// <summary>Every reference of the document, in the order of the places that hold them.</summary>
+    /// <param name="document">The document.</param>
+    public static IEnumerable<ObjectReference> All(DeviceDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
         bool configured = document.Configuration is not null;

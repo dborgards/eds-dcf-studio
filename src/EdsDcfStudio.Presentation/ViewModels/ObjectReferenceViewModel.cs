@@ -12,12 +12,13 @@ public sealed class ObjectReferenceViewModel
 {
     private readonly ObjectReference _reference;
 
-    private ObjectReferenceViewModel(IReadOnlyList<ObjectReference> places, Func<ushort, byte?, string?> nameOf)
+    private ObjectReferenceViewModel(IReadOnlyList<ObjectReference> places, Func<ushort, byte?, string?> nameOf, bool hasSections)
     {
         _reference = places[0];
-        CanGo = _reference is { HolderIndex: not null, Module: null };
+        HasEntry = _reference is { HolderIndex: not null, Module: null };
+        CanGo = HasEntry || hasSections;
         Address = HolderAddress(_reference);
-        Name = CanGo ? nameOf(_reference.HolderIndex!.Value, _reference.HolderSubIndex) ?? string.Empty : string.Empty;
+        Name = HasEntry ? nameOf(_reference.HolderIndex!.Value, _reference.HolderSubIndex) ?? string.Empty : string.Empty;
         string? keys = _reference.HolderIndex is null ? null : string.Join(", ", places.Select(p => p.Place));
         Detail = string.Join(" · ", new[] { Service(_reference), keys }.Where(t => t is not null));
         Target = TargetText(_reference);
@@ -41,18 +42,27 @@ public sealed class ObjectReferenceViewModel
     /// <summary>What it names, as an address or a range of them, after an arrow.</summary>
     public string Target { get; }
 
-    /// <summary>Whether an entry of the object dictionary holds it, which can be selected.</summary>
+    /// <summary>Whether the row leads somewhere: to the entry that holds it, or else to its line in the text.</summary>
     public bool CanGo { get; }
+
+    /// <summary>Whether an entry of the object dictionary holds it, which can be selected.</summary>
+    internal bool HasEntry { get; }
+
+    internal ObjectReference Reference => _reference;
 
     internal ushort HolderIndex => _reference.HolderIndex.GetValueOrDefault();
 
     internal byte? HolderSubIndex => _reference.HolderSubIndex;
 
     /// <summary>One row for each place in <paramref name="references"/>.</summary>
-    internal static IReadOnlyList<ObjectReferenceViewModel> Rows(IEnumerable<ObjectReference> references, Func<ushort, byte?, string?> nameOf)
+    /// <param name="references">The places.</param>
+    /// <param name="nameOf">The name of an object or sub-object.</param>
+    /// <param name="hasSections">Whether the text of the file has sections, in which a place without an entry can be shown.</param>
+    internal static IReadOnlyList<ObjectReferenceViewModel> Rows(
+        IEnumerable<ObjectReference> references, Func<ushort, byte?, string?> nameOf, bool hasSections)
         => [.. references
             .GroupBy(r => r with { Place = r.HolderIndex is null || r.Kind == ObjectReferenceKind.ObjectLink ? r.Place : string.Empty })
-            .Select(g => new ObjectReferenceViewModel([.. g], nameOf))];
+            .Select(g => new ObjectReferenceViewModel([.. g], nameOf, hasSections))];
 
     /// <summary>What a screen reader says for the row.</summary>
     public override string ToString() => SpokenText.Join(Address, Name, Detail, Target);
