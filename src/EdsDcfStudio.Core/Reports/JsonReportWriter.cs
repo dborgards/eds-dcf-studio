@@ -81,7 +81,10 @@ public static class JsonReportWriter
         json.WriteBoolean("text", report.TextValidationRan);
         json.WriteBoolean("profile", report.ProfileCheckRan);
         json.WriteBoolean("readerDiagnostics", report.ReaderDiagnosticsRan);
+        json.WriteBoolean("dataSheet", report.DataSheetPath is not null);
         json.WriteEndObject();
+
+        WriteNullable(json, "dataSheetPath", report.DataSheetPath);
 
         WriteProjectRules(json, report.ProjectRules);
 

@@ -1899,6 +1899,57 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Splitter_Name" xml:space="preserve">
     <value>Divisore: le frecce sinistra e destra modificano la larghezza</value>
   </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>Verifica un DCF/XDC rispetto al suo EDS/XDD</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>Verifica un DCF/XDC rispetto al suo EDS/XDD</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>Non verificare un DCF/XDC rispetto al suo EDS/XDD</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>Confronto con l’EDS/XDD</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>EDS/XDD di origine</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>Questo {1} viene verificato rispetto a {0}</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>Non verificato rispetto all’{0}: la verifica è disattivata nelle opzioni</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>Non verificato rispetto a un EDS: LastEDS è vuoto, quindi questo DCF non ne indica nessuno</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>Non verificato rispetto all’{2}: {0} non è nella cartella di questo {1}</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>Non verificato rispetto all’{1}: il file scelto {0} non c’è più</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>Non verificato rispetto all’{2}: impossibile leggere {0}. Motivo: {1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>Studio cerca il file indicato da LastEDS nella cartella del DCF. Un file scelto qui vale finché non chiudi il DCF; nel DCF non viene scritto nulla.</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>Scegli l’EDS/XDD di riferimento…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>Cerca di nuovo il file automaticamente</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} non è un file EDS. Scegli un file con estensione .eds.</value>
+  </data>
+  <data name="DataSheet_ScopeXml" xml:space="preserve">
+    <value>Un XDC non indica il suo XDD. Studio cerca nella cartella del XDC un file con lo stesso nome e l’estensione .xdd. Un file scelto qui vale finché non chiudi il XDC; nel XDC non viene scritto nulla.</value>
+  </data>
+  <data name="Status_NotAnXdd" xml:space="preserve">
+    <value>{0} non è un file XDD. Scegli un file con estensione .xdd.</value>
+  </data>
   <data name="View_NodeIds" xml:space="preserve">
     <value>Node-ID</value>
   </data>

@@ -91,6 +91,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         SelectedTheme = Themes.First(t => t.Preference == _settings.Theme);
         CheckDeviceProfile = _settings.CheckDeviceProfile;
         ShowReaderDiagnostics = _settings.ShowReaderDiagnostics;
+        CheckDataSheet = _settings.CheckDataSheet;
         ProblemsCollapsed = _settings.ProblemsCollapsed;
         ZoomPercent = ZoomLevels.Normalize(_settings.ZoomPercent);
 
@@ -121,6 +122,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowReaderDiagnostics { get; set; }
 
+    /// <summary>Whether a DCF is checked against the EDS it is based on, where that is found. On by default.</summary>
+    [ObservableProperty]
+    public partial bool CheckDataSheet { get; set; }
+
     /// <summary>
     /// Whether the problems panel shows only its header. It applies to every document and is
     /// remembered, so a small screen stays the way it was arranged.
@@ -128,8 +133,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ProblemsCollapsed { get; set; }
 
-    /// <summary>What the two validation settings ask the raw-text validation to report.</summary>
-    public SourceValidationOptions ValidationOptions => new(CheckDeviceProfile, ShowReaderDiagnostics);
+    /// <summary>What the validation settings ask the validation to report beyond its base rules.</summary>
+    public SourceValidationOptions ValidationOptions => new(CheckDeviceProfile, ShowReaderDiagnostics, CheckDataSheet);
 
     /// <summary>Raised after <see cref="ValidationOptions"/> changed and was stored, so that open documents validate again.</summary>
     public event EventHandler? ValidationOptionsChanged;
@@ -145,6 +150,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnShowReaderDiagnosticsChanged(bool value)
     {
         if (value != _settings.ShowReaderDiagnostics)
+        {
+            PersistValidation();
+        }
+    }
+
+    partial void OnCheckDataSheetChanged(bool value)
+    {
+        if (value != _settings.CheckDataSheet)
         {
             PersistValidation();
         }
@@ -206,7 +219,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private void PersistValidation()
     {
-        Persist(_settings with { CheckDeviceProfile = CheckDeviceProfile, ShowReaderDiagnostics = ShowReaderDiagnostics });
+        Persist(_settings with { CheckDeviceProfile = CheckDeviceProfile, ShowReaderDiagnostics = ShowReaderDiagnostics, CheckDataSheet = CheckDataSheet });
         ValidationOptionsChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -243,6 +256,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             Theme = settings.Theme,
             CheckDeviceProfile = settings.CheckDeviceProfile,
             ShowReaderDiagnostics = settings.ShowReaderDiagnostics,
+            CheckDataSheet = settings.CheckDataSheet,
             ProblemsCollapsed = settings.ProblemsCollapsed,
             ZoomPercent = settings.ZoomPercent,
         };

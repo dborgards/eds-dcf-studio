@@ -1021,6 +1021,8 @@
                                       IsChecked="{Binding ValidationSettings.CheckDeviceProfile}" />
                             <CheckBox Name="ReaderDiagnosticsOption" Content="{l:Tr Problems_ReaderDiagnostics}"
                                       IsChecked="{Binding ValidationSettings.ShowReaderDiagnostics}" />
+                            <CheckBox Name="CheckDataSheetOption" Content="{l:Tr Problems_CheckDataSheet}"
+                                      IsChecked="{Binding ValidationSettings.CheckDataSheet}" />
                           </StackPanel>
                         </Flyout>
                       </Button.Flyout>
@@ -1074,6 +1076,30 @@
                                 </ItemsControl.ItemTemplate>
                               </ItemsControl>
                               <TextBlock Name="RulesScope" Classes="label" TextWrapping="Wrap" Text="{l:Tr Rules_Scope}" />
+                            </StackPanel>
+                          </Flyout>
+                        </Button.Flyout>
+                      </Button>
+                      <!-- The EDS or XDD a configuration is checked against; muted when there was no check, with the reason as tooltip and a way to choose the file in the flyout. -->
+                      <Button Name="DataSheetChipButton" Classes="tool" Padding="0" VerticalAlignment="Center"
+                              IsVisible="{Binding DataSheetState.IsVisible}"
+                              ToolTip.Tip="{Binding DataSheetState.Summary}"
+                              AutomationProperties.Name="{Binding DataSheetState.Summary}">
+                        <Border Name="DataSheetChip" Classes="chip" Classes.accent="{Binding DataSheetState.IsChecked}"
+                                Classes.muted="{Binding DataSheetState.IsMuted}" Classes.warning="{Binding DataSheetState.IsWarning}">
+                          <TextBlock Classes="mono" MaxWidth="200" TextTrimming="CharacterEllipsis" Text="{Binding DataSheetState.ChipText}" />
+                        </Border>
+                        <Button.Flyout>
+                          <Flyout Placement="TopEdgeAlignedLeft">
+                            <StackPanel Spacing="6" MinWidth="280" MaxWidth="420" x:DataType="vm:DocumentViewModel">
+                              <TextBlock Classes="heading" Margin="0,2,0,0" Text="{l:Tr DataSheet_FlyoutHeader}" />
+                              <SelectableTextBlock Name="DataSheetPath" Classes="label mono" TextWrapping="Wrap" Text="{Binding DataSheetState.Path}"
+                                                   IsVisible="{Binding DataSheetState.HasPath}" />
+                              <TextBlock Name="DataSheetSummary" TextWrapping="Wrap" Text="{Binding DataSheetState.Summary}" />
+                              <Button Name="ChooseDataSheetButton" Content="{l:Tr DataSheet_Choose}" Click="OnDataSheetChosen" />
+                              <Button Name="UseNamedDataSheetButton" Content="{l:Tr DataSheet_UseNamed}" Click="OnNamedDataSheetWanted"
+                                      IsVisible="{Binding DataSheetState.IsChosen}" />
+                              <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding DataSheetState.Scope}" />
                             </StackPanel>
                           </Flyout>
                         </Button.Flyout>

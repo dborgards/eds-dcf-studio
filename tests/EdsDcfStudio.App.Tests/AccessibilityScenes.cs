@@ -17,7 +17,7 @@ internal sealed class AccessibilityScenes : IDisposable
     public static readonly string[] All =
     [
         "welcome", "overview", "finding", "table", "multi", "source", "pdo", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
-        "references", "folder", "compare", "palette", "theme", "language", "about", "filter", "options",
+        "references", "folder", "compare", "palette", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
     private readonly string _root = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
@@ -228,6 +228,10 @@ internal sealed class AccessibilityScenes : IDisposable
             case "options":
                 await OpenAsync(TestFile("pdo-drive.eds"));
                 OpenFlyout("ValidationOptionsButton");
+                break;
+            case "datasheet":
+                await OpenAsync(TestFile("sample-node.dcf"));
+                OpenFlyout("DataSheetChipButton");
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(scene), scene, null);

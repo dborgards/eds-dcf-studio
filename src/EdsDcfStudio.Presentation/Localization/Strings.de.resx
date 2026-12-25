@@ -1899,6 +1899,57 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Splitter_Name" xml:space="preserve">
     <value>Trennlinie: Pfeiltasten links und rechts ändern die Breite</value>
   </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>DCF/XDC gegen ihre EDS/XDD prüfen</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>DCF/XDC gegen ihre EDS/XDD prüfen</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>DCF/XDC nicht gegen ihre EDS/XDD prüfen</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>Abgleich mit der EDS/XDD</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>Zugrunde liegende EDS/XDD</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>Diese {1} wird gegen {0} geprüft</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>Nicht gegen die {0} geprüft: Die Prüfung ist in den Optionen abgeschaltet</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>Nicht gegen eine EDS geprüft: LastEDS ist leer, die DCF nennt also keine</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>Nicht gegen die {2} geprüft: {0} liegt nicht im Ordner dieser {1}</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>Nicht gegen die {1} geprüft: Die gewählte Datei {0} ist nicht mehr da</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>Nicht gegen die {2} geprüft: {0} lässt sich nicht lesen. Grund: {1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>Studio sucht die in LastEDS genannte Datei im Ordner der DCF. Eine hier gewählte Datei gilt, bis du die DCF schließt; in die DCF wird nichts geschrieben.</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>EDS/XDD für die Prüfung wählen…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>Datei wieder automatisch suchen</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} ist keine EDS-Datei. Wähle eine Datei mit der Endung .eds.</value>
+  </data>
+  <data name="DataSheet_ScopeXml" xml:space="preserve">
+    <value>Eine XDC nennt ihre XDD nicht. Studio sucht im Ordner der XDC eine Datei mit demselben Namen und der Endung .xdd. Eine hier gewählte Datei gilt, bis du die XDC schließt; in die XDC wird nichts geschrieben.</value>
+  </data>
+  <data name="Status_NotAnXdd" xml:space="preserve">
+    <value>{0} ist keine XDD-Datei. Wähle eine Datei mit der Endung .xdd.</value>
+  </data>
   <data name="View_NodeIds" xml:space="preserve">
     <value>Node-IDs</value>
   </data>

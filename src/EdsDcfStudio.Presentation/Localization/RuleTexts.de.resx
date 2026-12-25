@@ -1047,4 +1047,85 @@
   <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Action" xml:space="preserve">
     <value>Trage den Typ als Zahl ein. Er steht in der Gerätedokumentation.</value>
   </data>
+  <data name="REF001_Title" xml:space="preserve">
+    <value>Das Objekt steht nicht in der {1}</value>
+  </data>
+  <data name="REF001_Explanation" xml:space="preserve">
+    <value>Die {0} konfiguriert ein Objekt oder Subobjekt, das die zugrunde liegende {1} nicht hat. Das Gerät kennt es wahrscheinlich nicht und lehnt es beim Laden ab.</value>
+  </data>
+  <data name="REF001_Action" xml:space="preserve">
+    <value>Prüfe, ob die {0} zu diesem Stand der {1} gehört. Wenn ja, entferne den Eintrag aus der {0} oder ergänze ihn in der {1}, falls er dort fehlt.</value>
+  </data>
+  <data name="REF002_Title" xml:space="preserve">
+    <value>Objekte der {1} fehlen in der {0}</value>
+  </data>
+  <data name="REF002_Explanation" xml:space="preserve">
+    <value>Die {1} beschreibt Objekte oder Subobjekte, die die {0} nicht hat. Vielleicht hat ein Werkzeug sie weggelassen, oder die {1} ist neuer als die {0}. Das Gerät behält dafür seine eigenen Werte.</value>
+  </data>
+  <data name="REF002_Action" xml:space="preserve">
+    <value>Ist die {1} neuer, erstelle die {0} neu daraus oder übernimm die fehlenden Objekte in der Vergleichsansicht.</value>
+  </data>
+  <data name="REF003_Title" xml:space="preserve">
+    <value>Objekttyp oder Datentyp weicht von der {1} ab</value>
+  </data>
+  <data name="REF003_Explanation" xml:space="preserve">
+    <value>Die {0} nennt einen anderen ObjectType oder DataType als die zugrunde liegende {1}. Ein Wert mit falschem Typ hat die falsche Länge, das Gerät lehnt ihn ab oder liest ihn falsch.</value>
+  </data>
+  <data name="REF003_Action" xml:space="preserve">
+    <value>Finde heraus, welche Datei für dein Gerät stimmt, und korrigiere den Typ in der anderen. Hat sich der Typ mit einer neuen Firmware geändert, prüfe auch den konfigurierten Wert.</value>
+  </data>
+  <data name="REF004_Title" xml:space="preserve">
+    <value>Zugriffstyp oder PDO-Mapping weicht von der {1} ab</value>
+  </data>
+  <data name="REF004_Explanation" xml:space="preserve">
+    <value>Die {0} nennt einen anderen AccessType oder ein anderes PDOMapping als die zugrunde liegende {1}. Die Konfiguration beschreibt dann vielleicht ein Objekt, das sich nur lesen lässt, oder mappt eines, das nicht mappbar ist.</value>
+  </data>
+  <data name="REF004_Action" xml:space="preserve">
+    <value>Übernimm den Wert aus der {1}, die zur Firmware deines Geräts passt.</value>
+  </data>
+  <data name="REF005_Title" xml:space="preserve">
+    <value>Standardwert oder Grenzen weichen von der {1} ab</value>
+  </data>
+  <data name="REF005_Explanation" xml:space="preserve">
+    <value>DefaultValue, LowLimit oder HighLimit in der {0} sind nicht die der zugrunde liegenden {1}. Wahrscheinlich stammt die {0} von einer älteren {1}: Ein nicht konfigurierter Parameter verhält sich dann vielleicht anders, als die {0} vermuten lässt.</value>
+  </data>
+  <data name="REF005_Action" xml:space="preserve">
+    <value>Entscheide, ob der konfigurierte Wert bleiben oder dem neuen Standardwert folgen soll. Übernimm dann Standardwert und Grenzen aus der {1}.</value>
+  </data>
+  <data name="REF006_Title" xml:space="preserve">
+    <value>Konfigurierter Wert außerhalb der Grenzen der {1}</value>
+  </data>
+  <data name="REF006_Explanation" xml:space="preserve">
+    <value>ParameterValue, der in dieser {0} konfigurierte Wert, liegt außerhalb des Bereichs, den die {1} erlaubt. Kein anderer Befund nennt diesen Wert, zum Beispiel weil die Grenzen in der {0} fehlen oder abweichen. Das Gerät lehnt den Wert beim Laden möglicherweise ab.</value>
+  </data>
+  <data name="REF006_Action" xml:space="preserve">
+    <value>Setze einen Wert innerhalb der Grenzen der {1}. Nennt die {0} andere oder keine Grenzen, übernimm sie.</value>
+  </data>
+  <data name="REF007_Title" xml:space="preserve">
+    <value>Die {1} beschreibt ein anderes Gerät</value>
+  </data>
+  <data name="REF007_Explanation" xml:space="preserve">
+    <value>Hersteller- oder Produktnummer von {0} und {1} unterscheiden sich, die Dateien gehören also nicht zum selben Gerät. Die Objekte wurden nicht verglichen, weil die Unterschiede nichts aussagen würden.</value>
+  </data>
+  <data name="REF007_Action" xml:space="preserve">
+    <value>Wähle die {1}, die zu diesem Gerät gehört. Ist die {1} die richtige, korrigiere die Nummer in der {0}.</value>
+  </data>
+  <data name="REF008_Title" xml:space="preserve">
+    <value>Die {1} beschreibt eine andere Revision des Geräts</value>
+  </data>
+  <data name="REF008_Explanation" xml:space="preserve">
+    <value>Die Revisionsnummer in der {0} ist nicht die der {1}. Wahrscheinlich wurde die {1} aktualisiert, nachdem die {0} entstanden ist; Objekte, Standardwerte und Grenzen können sich also geändert haben.</value>
+  </data>
+  <data name="REF008_Action" xml:space="preserve">
+    <value>Prüfe, welche Revision dein Gerät hat. Ist es die der {1}, geh die übrigen Befunde dieser Prüfung durch und korrigiere danach die Revisionsnummer in der {0}.</value>
+  </data>
+  <data name="REF009_Title" xml:space="preserve">
+    <value>Die {1} nennt die konfigurierte Bitrate nicht</value>
+  </data>
+  <data name="REF009_Explanation" xml:space="preserve">
+    <value>Die {0} stellt eine Bitrate ein, die das Gerät laut seiner {1} nicht unterstützt. Der Knoten nähme dann nicht am Netzwerk teil oder würde es stören.</value>
+  </data>
+  <data name="REF009_Action" xml:space="preserve">
+    <value>Wähle eine Bitrate, die in der {1} steht und die alle Knoten des Netzwerks unterstützen.</value>
+  </data>
 </root>

@@ -1047,4 +1047,85 @@
   <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Action" xml:space="preserve">
     <value>以数字输入类型。请从设备文档中获取。</value>
   </data>
+  <data name="REF001_Title" xml:space="preserve">
+    <value>{1} 中没有该对象</value>
+  </data>
+  <data name="REF001_Explanation" xml:space="preserve">
+    <value>{0} 配置了其所依据的 {1} 中没有的对象或子对象。设备很可能不认识它，并在下载时拒绝。</value>
+  </data>
+  <data name="REF001_Action" xml:space="preserve">
+    <value>检查 {0} 是否属于此版本的 {1}。如果是，请从 {0} 中删除该条目；如果是 {1} 遗漏了它，则将其补充到 {1} 中。</value>
+  </data>
+  <data name="REF002_Title" xml:space="preserve">
+    <value>{0} 中缺少 {1} 的对象</value>
+  </data>
+  <data name="REF002_Explanation" xml:space="preserve">
+    <value>{1} 描述了 {0} 中没有的对象或子对象。可能是某个工具省略了它们，或者 {1} 比 {0} 更新。对于这些对象，设备保留自身的值。</value>
+  </data>
+  <data name="REF002_Action" xml:space="preserve">
+    <value>如果 {1} 更新，请由它重新创建 {0}，或在比较视图中采用缺少的对象。</value>
+  </data>
+  <data name="REF003_Title" xml:space="preserve">
+    <value>对象类型或数据类型与 {1} 不同</value>
+  </data>
+  <data name="REF003_Explanation" xml:space="preserve">
+    <value>{0} 中的 ObjectType 或 DataType 与其所依据的 {1} 不同。以错误类型写入的值长度不正确，设备会拒绝它或错误解读它。</value>
+  </data>
+  <data name="REF003_Action" xml:space="preserve">
+    <value>确定哪个文件符合您的设备，并改正另一个文件中的类型。如果类型是随新固件而改变的，还请检查配置值。</value>
+  </data>
+  <data name="REF004_Title" xml:space="preserve">
+    <value>访问类型或 PDO 映射与 {1} 不同</value>
+  </data>
+  <data name="REF004_Explanation" xml:space="preserve">
+    <value>{0} 中的 AccessType 或 PDOMapping 与其所依据的 {1} 不同。配置可能因此写入设备只允许读取的对象，或映射不可映射的对象。</value>
+  </data>
+  <data name="REF004_Action" xml:space="preserve">
+    <value>采用与设备固件相符的 {1} 中的值。</value>
+  </data>
+  <data name="REF005_Title" xml:space="preserve">
+    <value>默认值或限值与 {1} 不同</value>
+  </data>
+  <data name="REF005_Explanation" xml:space="preserve">
+    <value>{0} 中的 DefaultValue、LowLimit 或 HighLimit 与其所依据的 {1} 不同。{0} 很可能由较旧的 {1} 创建：未配置的参数，其行为可能与 {0} 所示不同。</value>
+  </data>
+  <data name="REF005_Action" xml:space="preserve">
+    <value>决定配置值是保持不变，还是跟随新的默认值。然后从 {1} 采用默认值和限值。</value>
+  </data>
+  <data name="REF006_Title" xml:space="preserve">
+    <value>配置值超出 {1} 的限值</value>
+  </data>
+  <data name="REF006_Explanation" xml:space="preserve">
+    <value>ParameterValue（此 {0} 中配置的值）超出 {1} 允许的范围。没有其他发现项指出该值，例如因为 {0} 中的限值缺失或不同。下载时设备可能拒绝该值。</value>
+  </data>
+  <data name="REF006_Action" xml:space="preserve">
+    <value>设置一个在 {1} 限值范围内的值。如果 {0} 中的限值缺失或不同，请采用 {1} 的限值。</value>
+  </data>
+  <data name="REF007_Title" xml:space="preserve">
+    <value>{1} 描述的是另一台设备</value>
+  </data>
+  <data name="REF007_Explanation" xml:space="preserve">
+    <value>{0} 与 {1} 的厂商编号或产品编号不同，因此两个文件不属于同一设备。由于差异没有意义，未比较对象。</value>
+  </data>
+  <data name="REF007_Action" xml:space="preserve">
+    <value>选择属于此设备的 {1}。如果 {1} 是正确的，则改正 {0} 中的编号。</value>
+  </data>
+  <data name="REF008_Title" xml:space="preserve">
+    <value>{1} 描述的是设备的另一个修订版本</value>
+  </data>
+  <data name="REF008_Explanation" xml:space="preserve">
+    <value>{0} 中的修订号与 {1} 不同。{1} 很可能在创建 {0} 之后更新过，因此对象、默认值和限值可能已改变。</value>
+  </data>
+  <data name="REF008_Action" xml:space="preserve">
+    <value>检查您的设备是哪个修订版本。如果与 {1} 一致，请先处理此项检查的其他发现，然后改正 {0} 中的修订号。</value>
+  </data>
+  <data name="REF009_Title" xml:space="preserve">
+    <value>{1} 未列出所配置的比特率</value>
+  </data>
+  <data name="REF009_Explanation" xml:space="preserve">
+    <value>{0} 设置了一个根据 {1} 设备并不支持的比特率。该节点将无法加入网络，或会干扰网络。</value>
+  </data>
+  <data name="REF009_Action" xml:space="preserve">
+    <value>选择 {1} 中列出且网络中所有节点都支持的比特率。</value>
+  </data>
 </root>
