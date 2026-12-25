@@ -748,6 +748,7 @@ public sealed class FolderSummaryTests : IDisposable
         NetworkConflictViewModel conflict = summary.Conflicts.Should().ContainSingle().Subject;
         conflict.Text.Should().Be("Node-ID 5 is used by several devices");
         conflict.Places.Select(p => p.Text).Should().Equal("sample-nodeid.dcf", "second.dcf");
+        conflict.HasMore.Should().BeFalse();
 
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
         conflict.Text.Should().Be("Node-ID 5 wird von mehreren Geräten verwendet");
@@ -785,5 +786,21 @@ public sealed class FolderSummaryTests : IDisposable
 
         harness.Main.FolderSummary!.Conflicts.Should().BeEmpty();
         harness.Main.FolderSummary.NetworkText.Should().Be("Devices compared: 2. No node-ID and no sent CAN-ID is used twice.");
+    }
+
+    [Fact]
+    public async Task A_conflict_of_many_devices_names_the_first_and_counts_the_rest()
+    {
+        string folder = MakeFolder("line");
+        for (int i = 0; i < NetworkConflictViewModel.MaxPlaces + 3; i++)
+        {
+            Copy(folder, "sample-nodeid.dcf", $"{i:00}/deep/node.dcf");
+        }
+
+        NetworkConflictViewModel conflict = (await ValidatedAsync(folder)).Main.FolderSummary!.Conflicts.Should().ContainSingle().Subject;
+
+        conflict.Places.Should().HaveCount(NetworkConflictViewModel.MaxPlaces);
+        conflict.HasMore.Should().BeTrue();
+        conflict.MoreText.Should().Be("and 3 more");
     }
 }

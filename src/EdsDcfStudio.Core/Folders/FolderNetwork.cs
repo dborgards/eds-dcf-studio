@@ -21,10 +21,12 @@ public sealed record SentIdentifier(uint Identifier, bool IsExtended, ushort Ind
 
 /// <summary>A configured device as a node of a network.</summary>
 /// <param name="File">The DCF or XDC.</param>
+/// <param name="Format">Which of the two.</param>
 /// <param name="NodeId">Its node-ID, 1 to 127.</param>
+/// <param name="NodeName">Its node name; empty when the file has none.</param>
 /// <param name="NetNumber">The number of its network; 0 when the file has none.</param>
 /// <param name="Sent">The CAN-IDs it sends with, by object. One that is switched off, or does not fit its frame, is not among them.</param>
-public sealed record NetworkDevice(FolderFile File, byte NodeId, uint NetNumber, IReadOnlyList<SentIdentifier> Sent)
+public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Format, byte NodeId, string NodeName, uint NetNumber, IReadOnlyList<SentIdentifier> Sent)
 {
     /// <summary>The node <paramref name="document"/> configures; <see langword="null"/> when it states no valid node-ID.</summary>
     /// <param name="file">The file it was read from.</param>
@@ -34,7 +36,7 @@ public sealed record NetworkDevice(FolderFile File, byte NodeId, uint NetNumber,
         ArgumentNullException.ThrowIfNull(file);
         ArgumentNullException.ThrowIfNull(document);
         return document.Commissioning is { NodeId: > 0 and <= CommissioningInput.MaxNodeId } commissioning
-            ? new NetworkDevice(file, commissioning.NodeId, commissioning.NetNumber, [.. SentBy(document, commissioning.NodeId)])
+            ? new NetworkDevice(file, document.Format, commissioning.NodeId, commissioning.NodeName, commissioning.NetNumber, [.. SentBy(document, commissioning.NodeId)])
             : null;
     }
 
@@ -94,33 +96,38 @@ public sealed record NetworkConflict(NetworkConflictKind Kind, IReadOnlyList<Net
 }
 
 /// <summary>
-/// The configured devices that are taken for one network: the DCF and XDC files of one folder,
-/// without its subfolders, that have the same network number.
+/// The configured devices that are taken for one network: the DCF and XDC files of a folder and all
+/// its subfolders that have the same network number.
 /// </summary>
-/// <param name="Folder">The path relative to the scanned folder, with <c>/</c>; empty for the folder itself.</param>
 /// <param name="NetNumber">The network number the files state; 0 when they state none.</param>
 /// <param name="Nodes">The devices, two or more, in the order of the scan.</param>
 /// <param name="Conflicts">What they must not share: node-IDs first, then CAN-IDs, both ascending.</param>
-public sealed record FolderNetwork(string Folder, uint NetNumber, IReadOnlyList<NetworkDevice> Nodes, IReadOnlyList<NetworkConflict> Conflicts)
+public sealed record FolderNetwork(uint NetNumber, IReadOnlyList<NetworkDevice> Nodes, IReadOnlyList<NetworkConflict> Conflicts)
 {
-    /// <summary>The networks of two devices or more among <paramref name="results"/>, by folder and network number.</summary>
+    /// <summary>The networks of two devices or more among <paramref name="results"/>, by network number.</summary>
     /// <param name="results">The results of a folder run.</param>
-    /// <remarks>Files that differ in their extension only are one device: a DCF and the XDC it was converted to.</remarks>
     public static IReadOnlyList<FolderNetwork> Of(IEnumerable<FolderFileResult> results)
     {
         ArgumentNullException.ThrowIfNull(results);
         return [.. results
             .Select(r => r.Node)
             .OfType<NetworkDevice>()
-            .DistinctBy(n => (Path.ChangeExtension(n.File.RelativePath, null), n.NodeId, n.NetNumber))
-            .GroupBy(n => (Folder: FolderOf(n.File.RelativePath), n.NetNumber))
-            .Where(g => g.Skip(1).Any())
-            .OrderBy(g => g.Key.Folder, StringComparer.Ordinal)
-            .ThenBy(g => g.Key.NetNumber)
-            .Select(g => new FolderNetwork(g.Key.Folder, g.Key.NetNumber, [.. g], [.. ConflictsOf([.. g])]))];
+            .GroupBy(n => n.NetNumber)
+            .OrderBy(g => g.Key)
+            .Select(g => (NetNumber: g.Key, Nodes: WithoutConversions([.. g])))
+            .Where(n => n.Nodes.Length > 1)
+            .Select(n => new FolderNetwork(n.NetNumber, n.Nodes, [.. ConflictsOf(n.Nodes)]))];
     }
 
-    private static string FolderOf(string relativePath) => relativePath[..Math.Max(0, relativePath.LastIndexOf('/'))];
+    // A DCF and the XDC it was converted to are one device, wherever the two lie: they have the same file
+    // name, node-ID and node name. Two files of one format never are, so the format with more files stays.
+    private static NetworkDevice[] WithoutConversions(NetworkDevice[] nodes)
+    {
+        HashSet<NetworkDevice> kept = [.. nodes
+            .GroupBy(n => (Path.GetFileNameWithoutExtension(n.File.FullPath), n.NodeId, n.NodeName))
+            .SelectMany(same => same.GroupBy(n => n.Format).MaxBy(g => g.Count())!)];
+        return [.. nodes.Where(kept.Contains)];
+    }
 
     private static IEnumerable<NetworkConflict> ConflictsOf(NetworkDevice[] nodes)
         => nodes

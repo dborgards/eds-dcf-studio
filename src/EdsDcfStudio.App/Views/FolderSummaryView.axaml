@@ -152,6 +152,12 @@
         </StackPanel>
         <ScrollViewer Classes="conflicts" Margin="0,6,0,0" IsVisible="{Binding Conflicts.Count}">
           <ItemsControl Name="ConflictRows" ItemsSource="{Binding Conflicts}">
+            <!-- A large folder can have thousands of conflicts. -->
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <VirtualizingStackPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:NetworkConflictViewModel">
                 <StackPanel Margin="0,2,12,6" Spacing="2">
@@ -167,11 +173,12 @@
                         <Button Classes="tool" Padding="6,2" Margin="0,0,6,0" ToolTip.Tip="{l:Tr Folder_OpenFile}"
                                 Command="{Binding $parent[UserControl].((vm:FolderSummaryViewModel)DataContext).OpenPlaceCommand}"
                                 CommandParameter="{Binding}">
-                          <TextBlock Classes="mono" Text="{Binding Text}" />
+                          <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding Text}" />
                         </Button>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
+                  <TextBlock Classes="label" Margin="6,0,0,0" Text="{Binding MoreText}" IsVisible="{Binding HasMore}" />
                 </StackPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>

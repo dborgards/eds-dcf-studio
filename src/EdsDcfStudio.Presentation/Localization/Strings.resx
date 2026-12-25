@@ -1120,7 +1120,7 @@
     <comment>Heading in the folder validation above what devices of one network must not share.</comment>
   </data>
   <data name="Network_Hint" xml:space="preserve">
-    <value>Configurations (DCF, XDC) in one folder with the same network number are taken for one network. Subfolders are networks of their own.</value>
+    <value>Configurations (DCF, XDC) in this folder and all its subfolders with the same network number are taken for one network. To check a single network, validate its folder.</value>
     <comment>Tooltip: which files count as one network.</comment>
   </data>
   <data name="Network_Conflicts" xml:space="preserve">
@@ -1130,6 +1130,10 @@
   <data name="Network_NoConflicts" xml:space="preserve">
     <value>Devices compared: {0}. No node-ID and no sent CAN-ID is used twice.</value>
     <comment>{0} = number of devices. Shown when there is no conflict.</comment>
+  </data>
+  <data name="Network_More" xml:space="preserve">
+    <value>and {0} more</value>
+    <comment>Below the files of a conflict. {0} = number of files that are not listed.</comment>
   </data>
   <data name="Network_SameNodeId" xml:space="preserve">
     <value>Node-ID {0} is used by several devices</value>

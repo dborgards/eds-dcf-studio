@@ -40,7 +40,7 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
   rules of the raw-text validator for EDS and DCF, explained in plain language; the findings of a
   file or a whole folder can be written as a report.
 - **Devices of one network** (from the next release on) — a folder run also compares the DCF and XDC
-  files of a folder with each other: node-IDs that are used twice and CAN-IDs that several devices send with
+  files of a folder and its subfolders with each other: node-IDs that are used twice and CAN-IDs that several devices send with
   ([ADR 0045](docs/decisions/0045-devices-of-a-folder-as-a-network.md)).
 - **DCF against its EDS, XDC against its XDD** — a configuration is also checked against the device
   description it is based on: values outside its limits, other data types, missing or additional objects, another device or revision.

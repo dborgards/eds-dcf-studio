@@ -869,13 +869,16 @@
     <value>Dispositivos de la misma red</value>
   </data>
   <data name="Network_Hint" xml:space="preserve">
-    <value>Las configuraciones (DCF, XDC) de una carpeta con el mismo número de red se consideran una red. Las subcarpetas son redes propias.</value>
+    <value>Las configuraciones (DCF, XDC) de esta carpeta y de todas sus subcarpetas con el mismo número de red se consideran una red. Para comprobar una sola red, valide su carpeta.</value>
   </data>
   <data name="Network_Conflicts" xml:space="preserve">
     <value>Dispositivos comparados: {0}. Conflictos: {1}</value>
   </data>
   <data name="Network_NoConflicts" xml:space="preserve">
     <value>Dispositivos comparados: {0}. Ningún Node-ID ni CAN-ID enviado está repetido.</value>
+  </data>
+  <data name="Network_More" xml:space="preserve">
+    <value>y {0} más</value>
   </data>
   <data name="Network_SameNodeId" xml:space="preserve">
     <value>Varios dispositivos usan el Node-ID {0}</value>

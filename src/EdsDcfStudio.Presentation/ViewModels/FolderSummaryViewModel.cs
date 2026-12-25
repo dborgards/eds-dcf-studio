@@ -165,6 +165,9 @@ public sealed record NetworkPlaceViewModel(string Text, string FullPath);
 /// <summary>A node-ID or CAN-ID that several devices of a network use.</summary>
 public sealed partial class NetworkConflictViewModel : ObservableObject
 {
+    /// <summary>How many devices a row names; the reports name all.</summary>
+    public const int MaxPlaces = 20;
+
     private readonly NetworkConflict _conflict;
 
     /// <summary>Creates the row of <paramref name="conflict"/>.</summary>
@@ -176,10 +179,11 @@ public sealed partial class NetworkConflictViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(localizer);
 
         _conflict = conflict;
-        Places = [.. conflict.Places.Select(p => new NetworkPlaceViewModel(
+        Places = [.. conflict.Places.Take(MaxPlaces).Select(p => new NetworkPlaceViewModel(
             p.Sent is { } sent ? $"{p.Node.File.RelativePath} · {sent.Location}" : p.Node.File.RelativePath,
             p.Node.File.FullPath))];
         Text = string.Empty;
+        MoreText = string.Empty;
         Relocalize(localizer);
     }
 
@@ -187,11 +191,23 @@ public sealed partial class NetworkConflictViewModel : ObservableObject
     [ObservableProperty]
     public partial string Text { get; private set; }
 
-    /// <summary>The devices that share it.</summary>
+    /// <summary>How many devices are not named; empty when all are.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMore))]
+    public partial string MoreText { get; private set; }
+
+    /// <summary><see langword="true"/> when not all devices are named.</summary>
+    public bool HasMore => MoreText.Length > 0;
+
+    /// <summary>The devices that share it, up to <see cref="MaxPlaces"/>.</summary>
     public IReadOnlyList<NetworkPlaceViewModel> Places { get; }
 
     internal void Relocalize(ILocalizer localizer)
-        => Text = localizer.Format(_conflict.Kind == NetworkConflictKind.NodeId ? "Network_SameNodeId" : "Network_SameIdentifier", _conflict.Number);
+    {
+        Text = localizer.Format(_conflict.Kind == NetworkConflictKind.NodeId ? "Network_SameNodeId" : "Network_SameIdentifier", _conflict.Number);
+        int more = _conflict.Places.Count - Places.Count;
+        MoreText = more > 0 ? localizer.Format("Network_More", more) : string.Empty;
+    }
 }
 
 /// <summary>

@@ -73,11 +73,11 @@ public static class FolderReportFormats
             CultureInfo.InvariantCulture,
             $"{Plural(totals.Files, "file")}: {totals.FilesWithErrors} with errors, {totals.FilesWithWarningsOnly} with warnings only, {totals.CleanFiles} clean, {totals.UnreadableFiles} unreadable{(totals.ExcludedFiles > 0 ? $", {totals.ExcludedFiles} excluded" : string.Empty)}. {Plural(totals.Errors, "error")}, {Plural(totals.Warnings, "warning")}.");
 
-    /// <summary>The networks of a run, one line each: where it is, its number and how many devices it has.</summary>
+    /// <summary>The networks of a run, one line each: the number and how many devices it has.</summary>
     internal static string NetworkLine(FolderNetwork network)
         => string.Create(
             CultureInfo.InvariantCulture,
-            $"{(network.Folder.Length == 0 ? "This folder" : network.Folder)}{(network.NetNumber == 0 ? string.Empty : $", network number {network.NetNumber}")}: {Plural(network.Nodes.Count, "device")}, {Plural(network.Conflicts.Count, "conflict")}");
+            $"{(network.NetNumber == 0 ? "No network number" : $"Network number {network.NetNumber}")}: {Plural(network.Nodes.Count, "device")}, {Plural(network.Conflicts.Count, "conflict")}");
 
     /// <summary>What is wrong, in a sentence.</summary>
     internal static string ConflictText(NetworkConflict conflict)
@@ -435,7 +435,6 @@ public static class FolderJsonReportWriter
     private static void WriteNetwork(Utf8JsonWriter json, FolderNetwork network)
     {
         json.WriteStartObject();
-        json.WriteString("folder", network.Folder);
         json.WriteNumber("netNumber", network.NetNumber);
         json.WriteStartArray("devices");
         foreach (NetworkDevice node in network.Nodes)
@@ -529,6 +528,7 @@ public static class FolderSarifReportWriter
         FolderFileResult[] failed = [.. report.Files.Where(f => f.Report is null && !f.IsExcluded)];
         List<string> ruleIds = SarifReportWriter.RuleIdsOf(findings);
         NetworkConflict[] conflicts = [.. report.Networks.SelectMany(n => n.Conflicts)];
+        Dictionary<string, int> indexes = report.Files.Select((f, i) => (f.File.RelativePath, Index: i)).ToDictionary(f => f.RelativePath, f => f.Index, StringComparer.Ordinal);
         string[] folderRules = [.. failed.Select(FailureRuleId).Concat(conflicts.Select(ConflictRuleId)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
 
         var buffer = new ArrayBufferWriter<byte>();
@@ -608,7 +608,7 @@ public static class FolderSarifReportWriter
 
             foreach (NetworkConflict conflict in conflicts)
             {
-                WriteConflictResults(json, conflict, report, baseUri, baseId, ruleIds.Count + Array.IndexOf(folderRules, ConflictRuleId(conflict)));
+                WriteConflictResults(json, conflict, report, indexes, baseUri, baseId, ruleIds.Count + Array.IndexOf(folderRules, ConflictRuleId(conflict)));
             }
 
             json.WriteEndArray();
@@ -652,21 +652,30 @@ public static class FolderSarifReportWriter
     private static string FailureRuleId(FolderFileResult file)
         => file.Failure == DeviceDocumentError.Malformed ? MalformedRuleId : UnreadableRuleId;
 
+    // Every file has a result of its own, so a few names are enough.
+    private static string OtherFiles(NetworkConflict conflict, NetworkPlace place)
+    {
+        const int Named = 5;
+        int more = conflict.Places.Count - 1 - Named;
+        string names = string.Join(", ", conflict.Places.Where(p => p != place).Take(Named).Select(p => p.Node.File.RelativePath));
+        return more > 0 ? string.Create(CultureInfo.InvariantCulture, $"{names} and {FolderReportFormats.Plural(more, "more file")}") : names;
+    }
+
     private static string ConflictRuleId(NetworkConflict conflict)
         => conflict.Kind == NetworkConflictKind.NodeId ? NodeIdRuleId : CanIdRuleId;
 
     // One result for each file, so that every file of a conflict is marked.
-    private static void WriteConflictResults(Utf8JsonWriter json, NetworkConflict conflict, FolderReport report, string? baseUri, string? baseId, int ruleIndex)
+    private static void WriteConflictResults(Utf8JsonWriter json, NetworkConflict conflict, FolderReport report, Dictionary<string, int> indexes, string? baseUri, string? baseId, int ruleIndex)
     {
         foreach (NetworkPlace place in conflict.Places)
         {
-            int index = report.Files.TakeWhile(f => f.File != place.Node.File).Count();
+            int index = indexes[place.Node.File.RelativePath];
             json.WriteStartObject();
             json.WriteString("ruleId", ConflictRuleId(conflict));
             json.WriteNumber("ruleIndex", ruleIndex);
             json.WriteString("level", "error");
             json.WriteStartObject("message");
-            json.WriteString("text", $"{FolderReportFormats.ConflictText(conflict)}; also in {string.Join(", ", conflict.Places.Where(p => p != place).Select(p => p.Node.File.RelativePath))}");
+            json.WriteString("text", $"{FolderReportFormats.ConflictText(conflict)}; also in {OtherFiles(conflict, place)}");
             json.WriteEndObject();
             json.WriteStartArray("locations");
             json.WriteStartObject();

@@ -869,13 +869,16 @@
     <value>同じネットワークのデバイス</value>
   </data>
   <data name="Network_Hint" xml:space="preserve">
-    <value>同じフォルダーにあり、ネットワーク番号が同じ構成 (DCF、XDC) を 1 つのネットワークとみなします。サブフォルダーは別のネットワークです。</value>
+    <value>このフォルダーとすべてのサブフォルダーにあり、ネットワーク番号が同じ構成 (DCF、XDC) を 1 つのネットワークとみなします。1 つのネットワークだけを確認するには、そのフォルダーを検証してください。</value>
   </data>
   <data name="Network_Conflicts" xml:space="preserve">
     <value>比較したデバイス: {0}。競合: {1}</value>
   </data>
   <data name="Network_NoConflicts" xml:space="preserve">
     <value>比較したデバイス: {0}。ノード ID と送信する CAN-ID に重複はありません。</value>
+  </data>
+  <data name="Network_More" xml:space="preserve">
+    <value>ほか {0} 件</value>
   </data>
   <data name="Network_SameNodeId" xml:space="preserve">
     <value>ノード ID {0} が複数のデバイスで使われています</value>

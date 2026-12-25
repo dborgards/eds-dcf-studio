@@ -869,13 +869,16 @@
     <value>Dispositivi nella stessa rete</value>
   </data>
   <data name="Network_Hint" xml:space="preserve">
-    <value>Le configurazioni (DCF, XDC) di una cartella con lo stesso numero di rete sono considerate una rete. Le sottocartelle sono reti a sé.</value>
+    <value>Le configurazioni (DCF, XDC) di questa cartella e di tutte le sottocartelle con lo stesso numero di rete sono considerate una rete. Per controllare una sola rete, convalida la sua cartella.</value>
   </data>
   <data name="Network_Conflicts" xml:space="preserve">
     <value>Dispositivi confrontati: {0}. Conflitti: {1}</value>
   </data>
   <data name="Network_NoConflicts" xml:space="preserve">
     <value>Dispositivi confrontati: {0}. Nessun Node-ID e nessun CAN-ID inviato è usato due volte.</value>
+  </data>
+  <data name="Network_More" xml:space="preserve">
+    <value>e altri {0}</value>
   </data>
   <data name="Network_SameNodeId" xml:space="preserve">
     <value>Il Node-ID {0} è usato da più dispositivi</value>
