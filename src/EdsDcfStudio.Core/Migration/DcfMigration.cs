@@ -39,12 +39,16 @@ public sealed class DcfMigration
         _target = Read(newSheet);
         Pair(source);
         FindOwnMappings(source);
-        Items =
+        MigrationItem[] items =
         [
             .. source.Select(e => Migrate(e.Key, e.Value)).OfType<MigrationItem>()
                 .Concat(_target.Where(e => e.Value.IsWritable && !_pairs.ContainsValue(e.Key)).Select(e => Added(e.Key, e.Value, null)))
                 .OrderBy(i => i.Source ?? i.Target),
         ];
+
+        // A mapping is kept as a whole or not at all.
+        HashSet<ushort?> cannotStay = [.. items.Where(i => i is { Mapping: not null, CanKeep: false }).Select(i => i.Mapping)];
+        Items = [.. items.Select(i => cannotStay.Contains(i.Mapping) ? i with { CanKeep = false } : i)];
         Notes = [.. FindNotes(source)];
     }
 
@@ -257,6 +261,11 @@ public sealed class DcfMigration
         string? kept = Convert(value, item.Rule, entry.DataType, next.DataType);
         string? standard = item.OldDefault is { } text ? Convert(text, item.Rule, entry.DataType, next.DataType) : null;
         bool follows = false, isBroken = false;
+
+        // Of a mapping that follows the old default all open entries are one question. In an own mapping
+        // the rest is taken over, and only what cannot be is asked for.
+        bool isOwnMapping = _ownMappings.Contains(address.Index);
+        item = item with { Mapping = PdoMappingEntry.IsMappingParameter(address.Index) && !isOwnMapping ? address.Index : null };
         if (isMapping)
         {
             (kept, follows, isBroken) = Follow(kept);
@@ -270,7 +279,7 @@ public sealed class DcfMigration
 
         bool fits = Fits(proposal, next.DataType), isConverted = item.Rule is { ConvertsValue: true };
         item = item with { Kept = proposal, CanKeep = fits };
-        MigrationItem done = item with { Outcome = follows || address != target || isConverted ? MigrationOutcome.ByRule : MigrationOutcome.Unchanged };
+        MigrationItem done = item with { Outcome = follows || address != target || isConverted ? MigrationOutcome.ByRule : MigrationOutcome.Unchanged, Mapping = null };
         bool isNewDefault = Same(proposal, next.DataType, item.NewDefault, next.DataType);
         if (!fits || (entry.DataType != next.DataType && !isNewDefault && !isConverted))
         {
@@ -283,10 +292,6 @@ public sealed class DcfMigration
             return done;
         }
 
-        // Of a mapping that follows the old default all open entries are one question. In an own mapping
-        // the rest is taken over, and only what cannot be is asked for.
-        bool isOwnMapping = _ownMappings.Contains(address.Index);
-        item = item with { Mapping = PdoMappingEntry.IsMappingParameter(address.Index) && !isOwnMapping ? address.Index : null };
         if (isBroken)
         {
             return item with { Outcome = MigrationOutcome.MappingBroken };
@@ -526,6 +531,7 @@ public sealed class DcfMigration
 
     // A record is where its sub-objects are: at its old index as long as one of them is, or at the one
     // index they all moved to. The number of entries (sub-index 0) says nothing: every record has one.
+    // Without any of them it is gone, whatever has its index now.
     private ushort? NewIndexOf(CanOpenObject from)
     {
         if (from.SubObjects.Count == 0)
@@ -534,7 +540,7 @@ public sealed class DcfMigration
         }
 
         ushort[] indices = [.. _pairs.Where(p => p.Key.Index == from.Index && p.Key.SubIndex > 0).Select(p => p.Value.Index).Distinct()];
-        return indices.Length == 0 || indices.Contains(from.Index) ? from.Index : indices.Length == 1 ? indices[0] : null;
+        return indices.Contains(from.Index) ? from.Index : indices.Length == 1 ? indices[0] : null;
     }
 
     private static void SetValue(DeviceConfigurationFile made, ParameterAddress address, string? value)

@@ -352,18 +352,13 @@ public sealed class DcfMigrationTests
     [InlineData("0x2200:01", "0x2200:02", null, "Whole", null)] // moved with all it has
     [InlineData("0x2200:01", null, "Whole", null, null)] // one entry stays
     [InlineData("0x2200:01", "0x2300:02", null, null, null)] // torn apart
-    [InlineData("0x2300:01", "0x2300:02", null, null, "Stays")] // moved into one that has its own
+    [InlineData("0x2300:01", "0x2300:02", null, null, "Whole")] // moved to where another was
     public void The_keys_of_a_record_go_where_its_entries_go(string first, string? second, string? at2100, string? at2200, string? at2300)
     {
         MigrationDevice Version(params ushort[] records) => records.Aggregate(new MigrationDevice(), (d, r) => d.Record(r, (0, U8, "2", AccessType.ReadOnly), (1, U16, "1", AccessType.ReadWrite), (2, U16, "1", AccessType.ReadWrite)));
-        bool isMerged = at2300 is not null;
-        MigrationDevice old = isMerged ? Version(0x2100, 0x2300) : Version(0x2100);
+        MigrationDevice old = Version(0x2100);
         DeviceDocument dcf = old.Dcf();
         dcf.ObjectDictionary.Objects[0x2100].Denotation = "Whole";
-        if (isMerged)
-        {
-            dcf.ObjectDictionary.Objects[0x2300].Denotation = at2300;
-        }
 
         MigrationRule[] rules = [Rule("0x2100:01", first), .. second is null ? Array.Empty<MigrationRule>() : [Rule("0x2100:02", second)]];
         Dictionary<ushort, CanOpenObject> made = DcfMigration.Analyze(dcf, old.Eds(), Version(0x2100, 0x2200, 0x2300).Eds(), rules)
@@ -387,6 +382,35 @@ public sealed class DcfMigrationTests
         migration.DecidedWith(entries[0]).Should().Equal(entries);
         ((Action)(() => Create(MigrationChoice.Keep))).Should().Throw<InvalidOperationException>().WithMessage("*differently*");
         Get(Create(MigrationChoice.NewDefault), "0x1A00:02").Should().BeNull("the default is not written as a configured value");
+    }
+
+    [Theory]
+    [InlineData(false, "Moved")]
+    [InlineData(true, "There before")]
+    public void A_record_that_moves_in_brings_its_keys_unless_one_is_there(bool stays, string expected)
+    {
+        MigrationDevice Records(params (ushort Index, byte[] Subs)[] records) => records.Aggregate(new MigrationDevice(), (d, r) => d.Record(
+            r.Index, [(0, U8, "2", AccessType.ReadOnly), .. r.Subs.Select(s => (s, U16, "1", AccessType.ReadWrite))]));
+        MigrationDevice old = Records((0x2300, [1]), (0x2200, [1])), next = Records((0x2200, stays ? [1, 2] : [2]));
+        DeviceDocument dcf = old.Dcf();
+        (dcf.ObjectDictionary.Objects[0x2300].Denotation, dcf.ObjectDictionary.Objects[0x2200].Denotation) = ("Moved", "There before");
+
+        DcfMigration.Analyze(dcf, old.Eds(), next.Eds(), [Rule("0x2300:01", "0x2200:02")]).Create(new DeviceDocumentService(), NothingDecided)
+            .ObjectDictionary.Objects[0x2200].Denotation.Should().Be(expected);
+    }
+
+    [Fact]
+    public void A_mapping_with_an_entry_that_cannot_be_kept_can_only_be_replaced()
+    {
+        MigrationDevice old = Mapped(0x2000, U16, "0x20000010", "0x20500010"), next = Mapped(0x2000, U16, "0x20500010", "0x20000010");
+        next.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[1].DataType = U8;
+
+        DcfMigration migration = Analyze(old, next, []);
+        MigrationItem[] entries = [.. migration.Items.Where(i => i.NeedsDecision)];
+
+        entries.Select(i => (i.Outcome, i.CanKeep, i.Mapping)).Should().Equal(
+            (MigrationOutcome.DataTypeChanged, false, (ushort?)0x1A00), (MigrationOutcome.DefaultChanged, false, (ushort?)0x1A00));
+        migration.DecidedWith(entries[0]).Should().Equal(entries);
     }
 
     [Fact]
