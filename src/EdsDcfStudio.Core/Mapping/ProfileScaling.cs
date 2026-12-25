@@ -123,19 +123,35 @@ internal static class ProfileScaling
         }
 
         CanOpenSubObject? prefix = found.SubObjects.GetValueOrDefault((byte)3);
-        bool isRecord = prefix is null
-            ? IsNamed(unit, "unit")
-            : prefix.DataType == CanOpenDataType.Integer8
-                && ((profile == 408 && target.Index is >= 0x6000 and <= 0x9FFF) || (IsNamed(unit, "unit") && IsNamed(prefix, "prefix")));
-        if (!isRecord
-            || Read(document, target.Index, 2) is not { } code || code < 0 || code > byte.MaxValue
-            || (prefix is null ? 0 : Read(document, target.Index, 3)) is not { } power)
+        if (!IsRecord(target.Index, unit, prefix, profile))
+        {
+            return null;
+        }
+
+        BigInteger? prefixValue = prefix is null ? 0 : Read(document, target.Index, 3);
+        if (prefixValue is not { } power || Read(document, target.Index, 2) is not { } code || code < 0 || code > byte.MaxValue)
         {
             return null;
         }
 
         string[] sources = prefix is null ? [Address(target.Index, 2)] : [Address(target.Index, 2), Address(target.Index, 3)];
         return Create(power, Name((byte)code, profile), sources);
+    }
+
+    private static bool IsRecord(ushort index, CanOpenSubObject unit, CanOpenSubObject? prefix, ushort profile)
+    {
+        if (prefix is null)
+        {
+            return IsNamed(unit, "unit");
+        }
+
+        if (prefix.DataType != CanOpenDataType.Integer8)
+        {
+            return false;
+        }
+
+        bool isOfProfile = profile == 408 && index is >= 0x6000 and <= 0x9FFF;
+        return isOfProfile || (IsNamed(unit, "unit") && IsNamed(prefix, "prefix"));
     }
 
     // CiA 401: the value as REAL32 is in the unit. The integer beside it is what the converter gives.
