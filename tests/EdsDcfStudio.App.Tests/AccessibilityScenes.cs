@@ -16,7 +16,7 @@ internal sealed class AccessibilityScenes : IDisposable
 {
     public static readonly string[] All =
     [
-        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
+        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "simulator", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
         "references", "folder", "compare", "palette", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
@@ -59,6 +59,19 @@ internal sealed class AccessibilityScenes : IDisposable
         File.WriteAllLines(path, File.ReadLines(TestFile("sample-device.eds"))
             .Where(l => !l.StartsWith("VendorName=", StringComparison.Ordinal))
             .Select(l => l.StartsWith("DefaultValue=", StringComparison.Ordinal) ? "DefaultValue=7" : l));
+        return path;
+    }
+
+    // The next version of a drive: a position without a sign, and the test cases of the first version beside it.
+    private string PdoVersion()
+    {
+        string path = Path.Join(_root, "drive-2.eds");
+        File.WriteAllText(path, File.ReadAllText(TestFile("pdo-drive.eds")).Replace("0x607A0020", "0x60710020", StringComparison.OrdinalIgnoreCase));
+        File.WriteAllText(Path.Join(_root, "drive-2.pdotests.json"), """
+            { "pdoTests": 1, "tests": [
+              { "name": "Enabled", "pdo": "RPDO1", "frame": "0F 00 01 00 00 00", "expected": [ { "object": "0x6040:00", "value": "15" } ] },
+              { "name": "Target", "pdo": "RPDO1", "frame": "0F 00 01 00 00 00", "expected": [ { "object": "0x607A:00", "value": "1" } ] } ] }
+            """);
         return path;
     }
 
@@ -129,6 +142,17 @@ internal sealed class AccessibilityScenes : IDisposable
                 document = await OpenAsync(TestFile("pdo-drive.eds"));
                 document.ShowPdos = true;
                 document.GoTo(0x1600, 1);
+                break;
+            case "simulator":
+                await OpenAsync(TestFile("pdo-drive.eds"));
+                document = await OpenAsync(PdoVersion());
+                document.SimulatePdo();
+                PdoSimulatorViewModel simulator = document.Pdos!.Simulator!;
+                simulator.SelectedSource = simulator.Sources[0];
+                await simulator.Comparing;
+                simulator.FindCounterexampleCommand.Execute(null);
+                Pump();
+                simulator.Values[0].Text = "70000";
                 break;
             case "profile":
                 ViewModel.NewCommand.Execute(null);

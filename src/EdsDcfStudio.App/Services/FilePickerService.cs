@@ -108,4 +108,49 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
 
         return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
     }
+
+    /// <inheritdoc />
+    public async Task<string?> PickPdoTestsAsync()
+    {
+        if (owner() is not { } topLevel)
+        {
+            return null;
+        }
+
+        IReadOnlyList<IStorageFile> files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = localizer["Sim_TestsOpenTitle"],
+            AllowMultiple = false,
+            FileTypeFilter = [PdoTests()],
+        });
+
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+    }
+
+    /// <inheritdoc />
+    public async Task<string?> PickPdoTestsLocationAsync(string suggestedPath)
+    {
+        if (owner() is not { } topLevel)
+        {
+            return null;
+        }
+
+        IStorageFile? file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = localizer["Sim_TestsSaveTitle"],
+            SuggestedFileName = Path.GetFileName(suggestedPath),
+            SuggestedStartLocation = Path.GetDirectoryName(suggestedPath) is { Length: > 0 } folder
+                ? await topLevel.StorageProvider.TryGetFolderFromPathAsync(folder)
+                : null,
+            DefaultExtension = "json",
+
+            // The test case is added to a file that is there.
+            ShowOverwritePrompt = false,
+            FileTypeChoices = [PdoTests()],
+        });
+
+        return file?.TryGetLocalPath();
+    }
+
+    private FilePickerFileType PdoTests() => new(localizer["Sim_TestsFileType"]) { Patterns = ["*.json"] };
 }

@@ -1776,6 +1776,147 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>El subíndice 0 del parámetro de mapeo tiene un valor que CiA 301 no define.</value>
   </data>
+  <data name="Palette_SimulatePdo" xml:space="preserve">
+    <value>Simular PDO</value>
+  </data>
+  <data name="Sim_Open" xml:space="preserve">
+    <value>Simular</value>
+  </data>
+  <data name="Sim_OpenHint" xml:space="preserve">
+    <value>Decodificar y codificar una trama CAN de este PDO</value>
+  </data>
+  <data name="Sim_Title" xml:space="preserve">
+    <value>Simulador de PDO</value>
+  </data>
+  <data name="Sim_Back" xml:space="preserve">
+    <value>Todos los PDO</value>
+  </data>
+  <data name="Sim_Frame" xml:space="preserve">
+    <value>Trama CAN</value>
+  </data>
+  <data name="Sim_FrameHint" xml:space="preserve">
+    <value>Bytes en hexadecimal o una línea de una traza: candump, PCAN (.trc) o Vector (.asc).</value>
+  </data>
+  <data name="Sim_FrameEmpty" xml:space="preserve">
+    <value>Introduzca una trama, por ejemplo 01 02 0A.</value>
+  </data>
+  <data name="Sim_FrameUnreadable" xml:space="preserve">
+    <value>No son bytes en hexadecimal ni una línea de un formato de traza conocido.</value>
+  </data>
+  <data name="Sim_FrameTooLong" xml:space="preserve">
+    <value>Una trama CAN tiene como máximo 8 bytes.</value>
+  </data>
+  <data name="Sim_FrameIncomplete" xml:space="preserve">
+    <value>La trama está incompleta: medio byte o menos bytes de los que indica su longitud.</value>
+  </data>
+  <data name="Sim_FrameRemote" xml:space="preserve">
+    <value>Una trama remota (RTR) no transporta datos.</value>
+  </data>
+  <data name="Sim_IdFound" xml:space="preserve">
+    <value>El CAN-ID {0} corresponde a {1}.</value>
+  </data>
+  <data name="Sim_IdFoundNode" xml:space="preserve">
+    <value>El CAN-ID {0} corresponde a {1} del nodo {2}.</value>
+  </data>
+  <data name="Sim_IdUnknown" xml:space="preserve">
+    <value>Ningún PDO de este archivo tiene el CAN-ID {0}. La trama se lee como {1}.</value>
+  </data>
+  <data name="Sim_Length" xml:space="preserve">
+    <value>El PDO tiene {0} bytes; la trama, {1}.</value>
+  </data>
+  <data name="Sim_ValueOf" xml:space="preserve">
+    <value>Valor de {0}</value>
+  </data>
+  <data name="Sim_NotInFrame" xml:space="preserve">
+    <value>no está en la trama</value>
+  </data>
+  <data name="Sim_NotMapped" xml:space="preserve">
+    <value>no mapeado</value>
+  </data>
+  <data name="Sim_NotANumber" xml:space="preserve">
+    <value>No es un número.</value>
+  </data>
+  <data name="Sim_OutOfRange" xml:space="preserve">
+    <value>El número no cabe en {0} bits de tipo {1}.</value>
+  </data>
+  <data name="Sim_Compare" xml:space="preserve">
+    <value>Comparar con otra versión</value>
+  </data>
+  <data name="Sim_CompareHint" xml:space="preserve">
+    <value>Elija un archivo abierto o del disco para ver dónde leen ambos la misma trama de forma distinta.</value>
+  </data>
+  <data name="Sim_StopCompare" xml:space="preserve">
+    <value>Terminar la comparación</value>
+  </data>
+  <data name="Sim_PdoMissing" xml:space="preserve">
+    <value>{0} no tiene ningún {1} con un mapeo legible.</value>
+  </data>
+  <data name="Sim_AllAlike" xml:space="preserve">
+    <value>{0} lee todas las tramas de este PDO de la misma manera.</value>
+  </data>
+  <data name="Sim_FrameAlike" xml:space="preserve">
+    <value>{0} lee esta trama de la misma manera, pero no todas.</value>
+  </data>
+  <data name="Sim_FrameDiffers" xml:space="preserve">
+    <value>{0} lee esta trama de otra manera. Valores distintos: {1}.</value>
+  </data>
+  <data name="Sim_FindCounterexample" xml:space="preserve">
+    <value>Buscar contraejemplo</value>
+  </data>
+  <data name="Sim_CobIdDiffers" xml:space="preserve">
+    <value>El COB-ID no es el mismo: {0} aquí, {1} allí.</value>
+  </data>
+  <data name="Sim_LengthDiffers" xml:space="preserve">
+    <value>El PDO no tiene la misma longitud: {0} bytes aquí, {1} allí.</value>
+  </data>
+  <data name="Sim_Tests" xml:space="preserve">
+    <value>Casos de prueba</value>
+  </data>
+  <data name="Sim_TestsHint" xml:space="preserve">
+    <value>Un caso de prueba conserva una trama y los valores que se leen ahora de ella. Todos se ejecutan de nuevo tras cada cambio y pueden abrirse con la siguiente versión del archivo.</value>
+  </data>
+  <data name="Sim_TestName" xml:space="preserve">
+    <value>Nombre del caso de prueba</value>
+  </data>
+  <data name="Sim_AddTest" xml:space="preserve">
+    <value>Añadir como caso de prueba</value>
+  </data>
+  <data name="Sim_OpenTests" xml:space="preserve">
+    <value>Abrir casos de prueba…</value>
+  </data>
+  <data name="Sim_TestsPassed" xml:space="preserve">
+    <value>{0} de {1} superados · {2}</value>
+  </data>
+  <data name="Sim_TestPassed" xml:space="preserve">
+    <value>Superado</value>
+  </data>
+  <data name="Sim_TestFailed" xml:space="preserve">
+    <value>Fallido</value>
+  </data>
+  <data name="Sim_Deviation" xml:space="preserve">
+    <value>{0}: se esperaba {1}, se leyó {2}</value>
+  </data>
+  <data name="Sim_DeviationMissing" xml:space="preserve">
+    <value>{0}: se esperaba {1}, pero el objeto no está en la trama</value>
+  </data>
+  <data name="Sim_ShowTest" xml:space="preserve">
+    <value>Mostrar en el simulador</value>
+  </data>
+  <data name="Sim_RemoveTest" xml:space="preserve">
+    <value>Quitar el caso de prueba del archivo</value>
+  </data>
+  <data name="Sim_TestsUnreadable" xml:space="preserve">
+    <value>{0} no se puede usar para casos de prueba: {1}</value>
+  </data>
+  <data name="Sim_TestsFileType" xml:space="preserve">
+    <value>Casos de prueba de PDO</value>
+  </data>
+  <data name="Sim_TestsOpenTitle" xml:space="preserve">
+    <value>Abrir casos de prueba de PDO</value>
+  </data>
+  <data name="Sim_TestsSaveTitle" xml:space="preserve">
+    <value>Dónde guardar los casos de prueba de PDO</value>
+  </data>
   <data name="Action_InsertObjects" xml:space="preserve">
     <value>Insertar objetos…</value>
   </data>

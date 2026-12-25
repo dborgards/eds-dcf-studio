@@ -56,12 +56,28 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
         return Task.FromResult(reportPath);
     }
 
+    /// <summary>The file of PDO test cases the user chooses, to open and to save.</summary>
+    public string? PdoTestsPath { get; set; }
+
+    public string? SuggestedPdoTestsPath { get; private set; }
+
+    public Task<string?> PickPdoTestsAsync() => Task.FromResult(PdoTestsPath);
+
+    public Task<string?> PickPdoTestsLocationAsync(string suggestedPath)
+    {
+        SuggestedPdoTestsPath = suggestedPath;
+        return Task.FromResult(PdoTestsPath);
+    }
+
     public string? SuggestedFileName { get; private set; }
 
     /// <summary>The file the user chooses from now on.</summary>
     public string? OpenPath { get; set; } = openPath;
 
     public Task<string?> PickDeviceDescriptionAsync() => Task.FromResult(OpenPath);
+
+    /// <summary>What the save dialog answers.</summary>
+    public string? SavePath { get; set; } = savePath;
 
     /// <summary>Runs while the save dialog is "open", for what the user does in the meantime.</summary>
     public Action? WhilePickingSaveLocation { get; set; }
@@ -73,7 +89,7 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
         SuggestedFileName = suggestedFileName;
         SuggestedFormat = format;
         WhilePickingSaveLocation?.Invoke();
-        return Task.FromResult(savePath);
+        return Task.FromResult(SavePath);
     }
 }
 

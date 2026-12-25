@@ -83,6 +83,8 @@ The [changelog](CHANGELOG.md) lists every change.
   from git ([as a difftool](#compare-as-a-git-difftool)).
 - **PDOs in one view**, with the mapped objects drawn to scale in the 64 bits of the frame; objects
   are mapped by dragging them from the tree or table onto a PDO.
+- **A PDO simulator** that decodes a CAN frame pasted from a trace and encodes changed values, finds a
+  frame that two versions of a device read differently, and keeps test cases beside the device file.
 - **More ways to a new device**: templates for CiA 404 measuring devices and CiA 406 encoders and
   variants for CiA 401, 402 and 408; identity numbers, bit rates and number of PDOs on the New page;
   an existing EDS as the starting point; groups of objects saved and inserted elsewhere;

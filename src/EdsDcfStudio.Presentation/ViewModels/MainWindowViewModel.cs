@@ -1584,6 +1584,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         int index = Documents.IndexOf(document);
         bool wasActive = ReferenceEquals(document, ActiveDocument);
         Documents.RemoveAt(index);
+        document.Pdos?.CloseSimulator();
 
         if (Documents.Count == 0)
         {
@@ -1665,7 +1666,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private DocumentViewModel Show(DeviceDocument document, bool checksLater = false)
     {
-        var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions, _rulesLoader, checksLater) { ValidationSettings = Settings };
+        var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions, _rulesLoader, checksLater)
+        {
+            ValidationSettings = Settings,
+            SimulatorTools = new PdoSimulatorTools(Documents, _documents, _filePicker),
+        };
         opened.RevealRequested += (_, entry) => RevealRequested?.Invoke(this, entry);
         opened.Reported += (_, report) => SetStatus(report);
         opened.SourceRevealRequested += (sender, line) => SourceRevealRequested?.Invoke(sender, line);
@@ -1791,6 +1796,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
             new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),
             new(l => l[showingPdos ? "Palette_HidePdos" : "Palette_ShowPdos"], () => document!.ShowPdos = !document.ShowPdos, () => document is not null),
+            new(l => l["Palette_SimulatePdo"], () => document!.SimulatePdo(), () => document?.CanSimulatePdo == true),
             new(l => l[showingProfile ? "Palette_HideProfile" : "Palette_ShowProfile"], () => document!.ShowProfile = !document.ShowProfile, () => document is not null),
             new(l => l[showingNodeIds ? "Palette_HideNodeIds" : "Palette_ShowNodeIds"], () => document!.ShowNodeIds = !document.ShowNodeIds, () => document is not null),
             new(l => l["Palette_ExportDictionary"], () => ExportDictionaryCommand.Execute(null), () => document is not null && ExportDictionaryCommand.CanExecute(null)),

@@ -1776,6 +1776,147 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>Subindex 0 des Mapping-Parameters hat einen Wert, den CiA 301 nicht festlegt.</value>
   </data>
+  <data name="Palette_SimulatePdo" xml:space="preserve">
+    <value>PDO simulieren</value>
+  </data>
+  <data name="Sim_Open" xml:space="preserve">
+    <value>Simulieren</value>
+  </data>
+  <data name="Sim_OpenHint" xml:space="preserve">
+    <value>Ein CAN-Telegramm dieses PDOs dekodieren und kodieren</value>
+  </data>
+  <data name="Sim_Title" xml:space="preserve">
+    <value>PDO-Simulator</value>
+  </data>
+  <data name="Sim_Back" xml:space="preserve">
+    <value>Alle PDOs</value>
+  </data>
+  <data name="Sim_Frame" xml:space="preserve">
+    <value>CAN-Telegramm</value>
+  </data>
+  <data name="Sim_FrameHint" xml:space="preserve">
+    <value>Bytes hexadezimal oder eine Zeile aus einem Trace: candump, PCAN (.trc) oder Vector (.asc).</value>
+  </data>
+  <data name="Sim_FrameEmpty" xml:space="preserve">
+    <value>Gib ein Telegramm ein, zum Beispiel 01 02 0A.</value>
+  </data>
+  <data name="Sim_FrameUnreadable" xml:space="preserve">
+    <value>Das sind weder hexadezimale Bytes noch eine Zeile in einem bekannten Trace-Format.</value>
+  </data>
+  <data name="Sim_FrameTooLong" xml:space="preserve">
+    <value>Ein CAN-Telegramm hat höchstens 8 Byte.</value>
+  </data>
+  <data name="Sim_FrameIncomplete" xml:space="preserve">
+    <value>Das Telegramm ist unvollständig: ein halbes Byte oder weniger Bytes, als seine Länge angibt.</value>
+  </data>
+  <data name="Sim_FrameRemote" xml:space="preserve">
+    <value>Ein Remote-Telegramm (RTR) trägt keine Daten.</value>
+  </data>
+  <data name="Sim_IdFound" xml:space="preserve">
+    <value>CAN-ID {0} gehört zu {1}.</value>
+  </data>
+  <data name="Sim_IdFoundNode" xml:space="preserve">
+    <value>CAN-ID {0} gehört zu {1} von Node {2}.</value>
+  </data>
+  <data name="Sim_IdUnknown" xml:space="preserve">
+    <value>Kein PDO dieser Datei hat die CAN-ID {0}. Das Telegramm wird als {1} gelesen.</value>
+  </data>
+  <data name="Sim_Length" xml:space="preserve">
+    <value>Das PDO hat {0} Byte, das Telegramm {1}.</value>
+  </data>
+  <data name="Sim_ValueOf" xml:space="preserve">
+    <value>Wert von {0}</value>
+  </data>
+  <data name="Sim_NotInFrame" xml:space="preserve">
+    <value>nicht im Telegramm</value>
+  </data>
+  <data name="Sim_NotMapped" xml:space="preserve">
+    <value>nicht gemappt</value>
+  </data>
+  <data name="Sim_NotANumber" xml:space="preserve">
+    <value>Das ist keine Zahl.</value>
+  </data>
+  <data name="Sim_OutOfRange" xml:space="preserve">
+    <value>Die Zahl passt nicht in {0} Bit vom Typ {1}.</value>
+  </data>
+  <data name="Sim_Compare" xml:space="preserve">
+    <value>Mit einer anderen Version vergleichen</value>
+  </data>
+  <data name="Sim_CompareHint" xml:space="preserve">
+    <value>Wähle eine offene Datei oder eine vom Datenträger, um zu sehen, wo beide dasselbe Telegramm unterschiedlich lesen.</value>
+  </data>
+  <data name="Sim_StopCompare" xml:space="preserve">
+    <value>Vergleich beenden</value>
+  </data>
+  <data name="Sim_PdoMissing" xml:space="preserve">
+    <value>{0} hat kein {1} mit einem lesbaren Mapping.</value>
+  </data>
+  <data name="Sim_AllAlike" xml:space="preserve">
+    <value>{0} liest jedes Telegramm dieses PDOs genauso.</value>
+  </data>
+  <data name="Sim_FrameAlike" xml:space="preserve">
+    <value>{0} liest dieses Telegramm genauso, aber nicht jedes.</value>
+  </data>
+  <data name="Sim_FrameDiffers" xml:space="preserve">
+    <value>{0} liest dieses Telegramm anders. Abweichende Werte: {1}.</value>
+  </data>
+  <data name="Sim_FindCounterexample" xml:space="preserve">
+    <value>Gegenbeispiel finden</value>
+  </data>
+  <data name="Sim_CobIdDiffers" xml:space="preserve">
+    <value>Die COB-ID ist nicht dieselbe: {0} hier, {1} dort.</value>
+  </data>
+  <data name="Sim_LengthDiffers" xml:space="preserve">
+    <value>Das PDO ist nicht gleich lang: {0} Byte hier, {1} dort.</value>
+  </data>
+  <data name="Sim_Tests" xml:space="preserve">
+    <value>Testfälle</value>
+  </data>
+  <data name="Sim_TestsHint" xml:space="preserve">
+    <value>Ein Testfall hält ein Telegramm und die jetzt daraus gelesenen Werte fest. Alle laufen nach jeder Änderung erneut und lassen sich mit der nächsten Version der Datei öffnen.</value>
+  </data>
+  <data name="Sim_TestName" xml:space="preserve">
+    <value>Name des Testfalls</value>
+  </data>
+  <data name="Sim_AddTest" xml:space="preserve">
+    <value>Als Testfall speichern</value>
+  </data>
+  <data name="Sim_OpenTests" xml:space="preserve">
+    <value>Testfälle öffnen…</value>
+  </data>
+  <data name="Sim_TestsPassed" xml:space="preserve">
+    <value>{0} von {1} bestanden · {2}</value>
+  </data>
+  <data name="Sim_TestPassed" xml:space="preserve">
+    <value>Bestanden</value>
+  </data>
+  <data name="Sim_TestFailed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+  </data>
+  <data name="Sim_Deviation" xml:space="preserve">
+    <value>{0}: {1} erwartet, {2} gelesen</value>
+  </data>
+  <data name="Sim_DeviationMissing" xml:space="preserve">
+    <value>{0}: {1} erwartet, aber das Objekt ist nicht im Telegramm</value>
+  </data>
+  <data name="Sim_ShowTest" xml:space="preserve">
+    <value>Im Simulator zeigen</value>
+  </data>
+  <data name="Sim_RemoveTest" xml:space="preserve">
+    <value>Testfall aus der Datei entfernen</value>
+  </data>
+  <data name="Sim_TestsUnreadable" xml:space="preserve">
+    <value>{0} lässt sich nicht für Testfälle verwenden: {1}</value>
+  </data>
+  <data name="Sim_TestsFileType" xml:space="preserve">
+    <value>PDO-Testfälle</value>
+  </data>
+  <data name="Sim_TestsOpenTitle" xml:space="preserve">
+    <value>PDO-Testfälle öffnen</value>
+  </data>
+  <data name="Sim_TestsSaveTitle" xml:space="preserve">
+    <value>Speicherort der PDO-Testfälle</value>
+  </data>
   <data name="Action_InsertObjects" xml:space="preserve">
     <value>Objekte einfügen…</value>
   </data>

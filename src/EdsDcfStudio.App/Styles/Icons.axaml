@@ -30,6 +30,8 @@
   <StreamGeometry x:Key="Icon.Code">M16 18l6-6-6-6 M8 6l-6 6 6 6</StreamGeometry>
   <StreamGeometry x:Key="Icon.Source">M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z M14 2v4a2 2 0 0 0 2 2h4 M10 9H8 M16 13H8 M16 17H8</StreamGeometry>
   <StreamGeometry x:Key="Icon.Pdo">M4 7h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M8 7v10 M15 7v10</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Simulate">M7 4l12 8-12 8z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Back">M19 12H5 M12 19l-7-7 7-7</StreamGeometry>
   <StreamGeometry x:Key="Icon.Profile">M3 17l2 2 4-4 M3 7l2 2 4-4 M13 6h8 M13 12h8 M13 18h8</StreamGeometry>
   <StreamGeometry x:Key="Icon.NodeIds">M4 9h16 M4 15h16 M10 3L8 21 M16 3l-2 18</StreamGeometry>
   <StreamGeometry x:Key="Icon.Options">M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6</StreamGeometry>

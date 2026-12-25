@@ -1776,6 +1776,147 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>Le sous-index 0 du paramètre de mappage a une valeur que CiA 301 ne définit pas.</value>
   </data>
+  <data name="Palette_SimulatePdo" xml:space="preserve">
+    <value>Simuler un PDO</value>
+  </data>
+  <data name="Sim_Open" xml:space="preserve">
+    <value>Simuler</value>
+  </data>
+  <data name="Sim_OpenHint" xml:space="preserve">
+    <value>Décoder et encoder une trame CAN de ce PDO</value>
+  </data>
+  <data name="Sim_Title" xml:space="preserve">
+    <value>Simulateur de PDO</value>
+  </data>
+  <data name="Sim_Back" xml:space="preserve">
+    <value>Tous les PDO</value>
+  </data>
+  <data name="Sim_Frame" xml:space="preserve">
+    <value>Trame CAN</value>
+  </data>
+  <data name="Sim_FrameHint" xml:space="preserve">
+    <value>Octets en hexadécimal, ou une ligne de trace : candump, PCAN (.trc) ou Vector (.asc).</value>
+  </data>
+  <data name="Sim_FrameEmpty" xml:space="preserve">
+    <value>Saisissez une trame, par exemple 01 02 0A.</value>
+  </data>
+  <data name="Sim_FrameUnreadable" xml:space="preserve">
+    <value>Ce ne sont ni des octets en hexadécimal ni une ligne d’un format de trace connu.</value>
+  </data>
+  <data name="Sim_FrameTooLong" xml:space="preserve">
+    <value>Une trame CAN contient au plus 8 octets.</value>
+  </data>
+  <data name="Sim_FrameIncomplete" xml:space="preserve">
+    <value>La trame est incomplète : un demi-octet, ou moins d’octets que sa longueur ne l’indique.</value>
+  </data>
+  <data name="Sim_FrameRemote" xml:space="preserve">
+    <value>Une trame de requête (RTR) ne transporte pas de données.</value>
+  </data>
+  <data name="Sim_IdFound" xml:space="preserve">
+    <value>Le CAN-ID {0} correspond à {1}.</value>
+  </data>
+  <data name="Sim_IdFoundNode" xml:space="preserve">
+    <value>Le CAN-ID {0} correspond à {1} du nœud {2}.</value>
+  </data>
+  <data name="Sim_IdUnknown" xml:space="preserve">
+    <value>Aucun PDO de ce fichier n’a le CAN-ID {0}. La trame est lue comme {1}.</value>
+  </data>
+  <data name="Sim_Length" xml:space="preserve">
+    <value>Le PDO compte {0} octets, la trame {1}.</value>
+  </data>
+  <data name="Sim_ValueOf" xml:space="preserve">
+    <value>Valeur de {0}</value>
+  </data>
+  <data name="Sim_NotInFrame" xml:space="preserve">
+    <value>absent de la trame</value>
+  </data>
+  <data name="Sim_NotMapped" xml:space="preserve">
+    <value>non mappé</value>
+  </data>
+  <data name="Sim_NotANumber" xml:space="preserve">
+    <value>Ce n’est pas un nombre.</value>
+  </data>
+  <data name="Sim_OutOfRange" xml:space="preserve">
+    <value>Le nombre ne tient pas dans {0} bits de type {1}.</value>
+  </data>
+  <data name="Sim_Compare" xml:space="preserve">
+    <value>Comparer avec une autre version</value>
+  </data>
+  <data name="Sim_CompareHint" xml:space="preserve">
+    <value>Choisissez un fichier ouvert ou sur le disque pour voir où les deux lisent la même trame différemment.</value>
+  </data>
+  <data name="Sim_StopCompare" xml:space="preserve">
+    <value>Arrêter la comparaison</value>
+  </data>
+  <data name="Sim_PdoMissing" xml:space="preserve">
+    <value>{0} n’a pas de {1} dont le mapping soit lisible.</value>
+  </data>
+  <data name="Sim_AllAlike" xml:space="preserve">
+    <value>{0} lit chaque trame de ce PDO de la même façon.</value>
+  </data>
+  <data name="Sim_FrameAlike" xml:space="preserve">
+    <value>{0} lit cette trame de la même façon, mais pas toutes les trames.</value>
+  </data>
+  <data name="Sim_FrameDiffers" xml:space="preserve">
+    <value>{0} lit cette trame différemment. Valeurs différentes : {1}.</value>
+  </data>
+  <data name="Sim_FindCounterexample" xml:space="preserve">
+    <value>Trouver un contre-exemple</value>
+  </data>
+  <data name="Sim_CobIdDiffers" xml:space="preserve">
+    <value>Le COB-ID n’est pas le même : {0} ici, {1} là.</value>
+  </data>
+  <data name="Sim_LengthDiffers" xml:space="preserve">
+    <value>Le PDO n’a pas la même longueur : {0} octets ici, {1} là.</value>
+  </data>
+  <data name="Sim_Tests" xml:space="preserve">
+    <value>Cas de test</value>
+  </data>
+  <data name="Sim_TestsHint" xml:space="preserve">
+    <value>Un cas de test conserve une trame et les valeurs qui y sont lues maintenant. Tous sont relancés après chaque modification et peuvent être ouverts avec la version suivante du fichier.</value>
+  </data>
+  <data name="Sim_TestName" xml:space="preserve">
+    <value>Nom du cas de test</value>
+  </data>
+  <data name="Sim_AddTest" xml:space="preserve">
+    <value>Ajouter comme cas de test</value>
+  </data>
+  <data name="Sim_OpenTests" xml:space="preserve">
+    <value>Ouvrir des cas de test…</value>
+  </data>
+  <data name="Sim_TestsPassed" xml:space="preserve">
+    <value>{0} sur {1} réussis · {2}</value>
+  </data>
+  <data name="Sim_TestPassed" xml:space="preserve">
+    <value>Réussi</value>
+  </data>
+  <data name="Sim_TestFailed" xml:space="preserve">
+    <value>Échoué</value>
+  </data>
+  <data name="Sim_Deviation" xml:space="preserve">
+    <value>{0} : {1} attendu, {2} lu</value>
+  </data>
+  <data name="Sim_DeviationMissing" xml:space="preserve">
+    <value>{0} : {1} attendu, mais l’objet n’est pas dans la trame</value>
+  </data>
+  <data name="Sim_ShowTest" xml:space="preserve">
+    <value>Afficher dans le simulateur</value>
+  </data>
+  <data name="Sim_RemoveTest" xml:space="preserve">
+    <value>Supprimer le cas de test du fichier</value>
+  </data>
+  <data name="Sim_TestsUnreadable" xml:space="preserve">
+    <value>{0} ne peut pas servir pour les cas de test : {1}</value>
+  </data>
+  <data name="Sim_TestsFileType" xml:space="preserve">
+    <value>Cas de test PDO</value>
+  </data>
+  <data name="Sim_TestsOpenTitle" xml:space="preserve">
+    <value>Ouvrir des cas de test PDO</value>
+  </data>
+  <data name="Sim_TestsSaveTitle" xml:space="preserve">
+    <value>Emplacement des cas de test PDO</value>
+  </data>
   <data name="Action_InsertObjects" xml:space="preserve">
     <value>Insérer des objets…</value>
   </data>

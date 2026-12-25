@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -19,7 +20,23 @@ public partial class PdoMapView : UserControl
         AddHandler(DragDrop.DragLeaveEvent, (_, _) => Mark(null));
         AddHandler(DragDrop.DropEvent, OnDrop);
         KeyDown += OnKeyDown;
+        SimulatorHost.PropertyChanged += OnSimulatorHostChanged;
     }
+
+    // The button that opened the simulator has the focus again after it. The PDO may be another one by then.
+    private void OnSimulatorHostChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == ContentControl.ContentProperty && e.OldValue is PdoSimulatorViewModel closed && e.NewValue is null && SimulatorHost.IsKeyboardFocusWithin)
+        {
+            string? title = closed.SelectedPdo?.Title;
+            Dispatcher.UIThread.Post(() => FocusSimulateButton(title));
+        }
+    }
+
+    private void FocusSimulateButton(string? title)
+        => this.GetVisualDescendants().OfType<Button>()
+            .FirstOrDefault(b => b.Classes.Contains("simulate") && b.DataContext is PdoViewModel pdo && pdo.Title == title)
+            ?.Focus();
 
     // Del takes the entry that has the focus out of its PDO, and so does the key macOS calls "delete".
     private void OnKeyDown(object? sender, KeyEventArgs e)

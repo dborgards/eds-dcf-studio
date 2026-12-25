@@ -835,6 +835,10 @@ public sealed class MainWindowTests : IDisposable
         public Task<string?> PickReportLocationAsync(string suggestedFileName, IReadOnlyList<ReportFormat> formats) => throw new NotSupportedException();
 
         public Task<string?> PickFolderAsync() => throw new NotSupportedException();
+
+        public Task<string?> PickPdoTestsAsync() => throw new NotSupportedException();
+
+        public Task<string?> PickPdoTestsLocationAsync(string suggestedPath) => throw new NotSupportedException();
     }
 
     [AvaloniaFact]

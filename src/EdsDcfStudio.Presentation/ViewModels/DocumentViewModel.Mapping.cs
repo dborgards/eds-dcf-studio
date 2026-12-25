@@ -13,6 +13,9 @@ internal interface IPdoHost
     /// <summary>Whether the document can be changed and saved.</summary>
     bool CanEdit { get; }
 
+    /// <summary>What the simulator needs beyond the document; <see langword="null"/> for a document that stands alone.</summary>
+    PdoSimulatorTools? SimulatorTools { get; }
+
     /// <summary>The name of an object or sub-object; <see langword="null"/> when there is none.</summary>
     string? NameOf(ushort index, byte subIndex);
 
@@ -35,6 +38,21 @@ internal interface IPdoHost
 /// <content>Changes of PDO mappings, made in the PDO view.</content>
 public sealed partial class DocumentViewModel : IPdoHost
 {
+    /// <summary>The other documents and the dialogs, for the PDO simulator.</summary>
+    internal PdoSimulatorTools? SimulatorTools { get; init; }
+
+    PdoSimulatorTools? IPdoHost.SimulatorTools => SimulatorTools;
+
+    /// <summary>Whether a PDO of the document has a frame that can be simulated.</summary>
+    public bool CanSimulatePdo => PdoLayout.ReadAll(Document).Count > 0;
+
+    /// <summary>Shows the PDO simulator, with the PDO whose parameter is selected or else the first one it can simulate.</summary>
+    public void SimulatePdo()
+    {
+        ShowPdos = true;
+        Pdos!.Simulate(SelectedEntry?.Index);
+    }
+
     bool IPdoHost.CanEdit => History.IsEditable;
 
     string? IPdoHost.NameOf(ushort index, byte subIndex) => NameOf(index, subIndex);

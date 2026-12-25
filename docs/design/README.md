@@ -335,6 +335,20 @@ to 0. A
 
 The button above the cards writes the mapping as tables ([reports](../reports.md#pdo-tables)).
 
+**PDO simulator.** "Simulate" on a PDO, or "Simulate PDO" in the command palette, puts the simulator in
+the place of the cards; "All PDOs" leads back, and the focus with it. Only a PDO whose mapping can be
+read and fits a frame has the button. The text box for the frame has the focus and its text is
+selected, so a frame can be pasted at once: bytes, or a line of a trace of candump, PCAN or Vector. A
+CAN-ID in that line chooses the PDO; the line below says which one, and for which node-ID in an EDS.
+Below stand the objects with a text box for the value, the bits in hexadecimal, the data type and the
+place. Typing a value changes the frame, and the other way round; what cannot be read is refused below
+the box, and the last frame stays. A second card sets another version of the file beside it, an open
+one or one from disk: its value stands behind the two arrows, in the warning colour where it is
+another one. "Find counterexample" puts in a frame that both read differently. When there is none, the card says that every
+frame reads the same and the button is off. The third card keeps frames as test cases. They run by themselves
+after every change, and one that fails names the object, the expected and the read value
+([ADR 0037](../decisions/0037-pdo-simulator.md)).
+
 **Profile objects.** A toggle beside "Source" and "PDOs" (also in the macOS View menu and the command
 palette) shows which objects the device profile requires and allows. It takes the same place, and only
 one of these panes shows. The objects stand in three groups, missing, required and optional, the last
@@ -588,7 +602,7 @@ input, each with its shortcut where it has one: the file commands (New, New from
 Open, Save, Save As, Create DCF, Convert, Close), Undo and Redo (named after the change they take
 back or make again), the commands that change the structure, insert objects and save an object group,
 Validate and the exports, go to the views of the rail that are not in front, tree and table view,
-source, PDOs, profile objects and `$NODEID` formulas, clear filter, the copy-as commands for the selected object, zoom, the validation
+source, PDOs, profile objects and `$NODEID` formulas, the PDO simulator, clear filter, the copy-as commands for the selected object, zoom, the validation
 options, the other themes, and one entry per recent file. A command that cannot run
 now is not listed. With no input only the commands are shown. Esc, a click on the backdrop or running a result closes the palette, and the focus returns to
 where it was. It is an overlay in the window, not a window of its own.

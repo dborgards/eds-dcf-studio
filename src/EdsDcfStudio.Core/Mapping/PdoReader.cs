@@ -29,6 +29,24 @@ public static class PdoReader
         return [.. Read(document, PdoDirection.Receive, 0x1400), .. Read(document, PdoDirection.Transmit, 0x1800)];
     }
 
+    /// <summary>The node-ID with which a COB-ID that depends on it has <paramref name="identifier"/>; <see langword="null"/> when there is none.</summary>
+    internal static byte? NodeIdFor(PdoCobId cobId, uint identifier)
+    {
+        for (byte nodeId = 1; nodeId <= 127; nodeId++)
+        {
+            if (IdentifierFor(cobId, nodeId) == identifier)
+            {
+                return nodeId;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The CAN identifier a COB-ID stands for with a node-ID.</summary>
+    internal static uint? IdentifierFor(PdoCobId cobId, byte nodeId)
+        => Values.Resolve(cobId.Raw, nodeId) & (cobId.IsExtended ? ExtendedIdentifier : BaseIdentifier);
+
     private static IEnumerable<Pdo> Read(DeviceDocument document, PdoDirection direction, int first)
     {
         var objects = document.ObjectDictionary.Objects;
@@ -58,6 +76,7 @@ public static class PdoReader
                 InhibitTime = values.Parameter(communication, 3),
                 EventTimer = values.Parameter(communication, 5),
                 State = state,
+                MappedCount = count,
                 Entries = mapping is null ? [] : Entries(values, mapping, count),
             };
         }

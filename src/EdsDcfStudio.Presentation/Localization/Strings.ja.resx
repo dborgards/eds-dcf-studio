@@ -1776,6 +1776,147 @@
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>マッピングパラメータのサブインデックス 0 が CiA 301 に定義のない値です。</value>
   </data>
+  <data name="Palette_SimulatePdo" xml:space="preserve">
+    <value>PDO をシミュレート</value>
+  </data>
+  <data name="Sim_Open" xml:space="preserve">
+    <value>シミュレート</value>
+  </data>
+  <data name="Sim_OpenHint" xml:space="preserve">
+    <value>この PDO の CAN フレームをデコード・エンコードする</value>
+  </data>
+  <data name="Sim_Title" xml:space="preserve">
+    <value>PDO シミュレーター</value>
+  </data>
+  <data name="Sim_Back" xml:space="preserve">
+    <value>すべての PDO</value>
+  </data>
+  <data name="Sim_Frame" xml:space="preserve">
+    <value>CAN フレーム</value>
+  </data>
+  <data name="Sim_FrameHint" xml:space="preserve">
+    <value>16 進数のバイト列、またはトレースの 1 行：candump、PCAN (.trc)、Vector (.asc)。</value>
+  </data>
+  <data name="Sim_FrameEmpty" xml:space="preserve">
+    <value>フレームを入力してください。例：01 02 0A</value>
+  </data>
+  <data name="Sim_FrameUnreadable" xml:space="preserve">
+    <value>16 進数のバイト列でも、既知のトレース形式の行でもありません。</value>
+  </data>
+  <data name="Sim_FrameTooLong" xml:space="preserve">
+    <value>CAN フレームは最大 8 バイトです。</value>
+  </data>
+  <data name="Sim_FrameIncomplete" xml:space="preserve">
+    <value>フレームが不完全です。半端な桁があるか、長さの指定よりバイト数が足りません。</value>
+  </data>
+  <data name="Sim_FrameRemote" xml:space="preserve">
+    <value>リモートフレーム (RTR) はデータを運びません。</value>
+  </data>
+  <data name="Sim_IdFound" xml:space="preserve">
+    <value>CAN-ID {0} は {1} のものです。</value>
+  </data>
+  <data name="Sim_IdFoundNode" xml:space="preserve">
+    <value>CAN-ID {0} はノード {2} の {1} のものです。</value>
+  </data>
+  <data name="Sim_IdUnknown" xml:space="preserve">
+    <value>このファイルに CAN-ID {0} の PDO はありません。フレームは {1} として読み取ります。</value>
+  </data>
+  <data name="Sim_Length" xml:space="preserve">
+    <value>PDO は {0} バイト、フレームは {1} バイトです。</value>
+  </data>
+  <data name="Sim_ValueOf" xml:space="preserve">
+    <value>{0} の値</value>
+  </data>
+  <data name="Sim_NotInFrame" xml:space="preserve">
+    <value>フレームにありません</value>
+  </data>
+  <data name="Sim_NotMapped" xml:space="preserve">
+    <value>マッピングなし</value>
+  </data>
+  <data name="Sim_NotANumber" xml:space="preserve">
+    <value>数値ではありません。</value>
+  </data>
+  <data name="Sim_OutOfRange" xml:space="preserve">
+    <value>数値が {1} 型の {0} ビットに収まりません。</value>
+  </data>
+  <data name="Sim_Compare" xml:space="preserve">
+    <value>別のバージョンと比較</value>
+  </data>
+  <data name="Sim_CompareHint" xml:space="preserve">
+    <value>開いているファイルまたはディスク上のファイルを選ぶと、同じフレームの読み方が異なる箇所を確認できます。</value>
+  </data>
+  <data name="Sim_StopCompare" xml:space="preserve">
+    <value>比較を終了</value>
+  </data>
+  <data name="Sim_PdoMissing" xml:space="preserve">
+    <value>{0} には、マッピングを読み取れる {1} がありません。</value>
+  </data>
+  <data name="Sim_AllAlike" xml:space="preserve">
+    <value>{0} はこの PDO のすべてのフレームを同じように読み取ります。</value>
+  </data>
+  <data name="Sim_FrameAlike" xml:space="preserve">
+    <value>{0} はこのフレームを同じように読み取りますが、すべてのフレームがそうではありません。</value>
+  </data>
+  <data name="Sim_FrameDiffers" xml:space="preserve">
+    <value>{0} はこのフレームを異なる値として読み取ります。異なる値：{1}。</value>
+  </data>
+  <data name="Sim_FindCounterexample" xml:space="preserve">
+    <value>反例を探す</value>
+  </data>
+  <data name="Sim_CobIdDiffers" xml:space="preserve">
+    <value>COB-ID が異なります。こちらは {0}、もう一方は {1} です。</value>
+  </data>
+  <data name="Sim_LengthDiffers" xml:space="preserve">
+    <value>PDO の長さが異なります。こちらは {0} バイト、もう一方は {1} バイトです。</value>
+  </data>
+  <data name="Sim_Tests" xml:space="preserve">
+    <value>テストケース</value>
+  </data>
+  <data name="Sim_TestsHint" xml:space="preserve">
+    <value>テストケースは、フレームと現在読み取った値を保存します。変更のたびにすべて再実行され、ファイルの次のバージョンでも開けます。</value>
+  </data>
+  <data name="Sim_TestName" xml:space="preserve">
+    <value>テストケース名</value>
+  </data>
+  <data name="Sim_AddTest" xml:space="preserve">
+    <value>テストケースとして追加</value>
+  </data>
+  <data name="Sim_OpenTests" xml:space="preserve">
+    <value>テストケースを開く…</value>
+  </data>
+  <data name="Sim_TestsPassed" xml:space="preserve">
+    <value>{1} 件中 {0} 件合格 · {2}</value>
+  </data>
+  <data name="Sim_TestPassed" xml:space="preserve">
+    <value>合格</value>
+  </data>
+  <data name="Sim_TestFailed" xml:space="preserve">
+    <value>不合格</value>
+  </data>
+  <data name="Sim_Deviation" xml:space="preserve">
+    <value>{0}：期待値 {1}、読み取り値 {2}</value>
+  </data>
+  <data name="Sim_DeviationMissing" xml:space="preserve">
+    <value>{0}：期待値 {1}、オブジェクトがフレームにありません</value>
+  </data>
+  <data name="Sim_ShowTest" xml:space="preserve">
+    <value>シミュレーターに表示</value>
+  </data>
+  <data name="Sim_RemoveTest" xml:space="preserve">
+    <value>テストケースをファイルから削除</value>
+  </data>
+  <data name="Sim_TestsUnreadable" xml:space="preserve">
+    <value>{0} はテストケースに使用できません：{1}</value>
+  </data>
+  <data name="Sim_TestsFileType" xml:space="preserve">
+    <value>PDO テストケース</value>
+  </data>
+  <data name="Sim_TestsOpenTitle" xml:space="preserve">
+    <value>PDO テストケースを開く</value>
+  </data>
+  <data name="Sim_TestsSaveTitle" xml:space="preserve">
+    <value>PDO テストケースの保存先</value>
+  </data>
   <data name="Action_InsertObjects" xml:space="preserve">
     <value>オブジェクトを挿入…</value>
   </data>

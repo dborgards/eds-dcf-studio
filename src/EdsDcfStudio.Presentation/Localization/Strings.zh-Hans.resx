@@ -1776,6 +1776,147 @@
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>映射参数的子索引 0 的值未在 CiA 301 中定义。</value>
   </data>
+  <data name="Palette_SimulatePdo" xml:space="preserve">
+    <value>模拟 PDO</value>
+  </data>
+  <data name="Sim_Open" xml:space="preserve">
+    <value>模拟</value>
+  </data>
+  <data name="Sim_OpenHint" xml:space="preserve">
+    <value>解码和编码此 PDO 的 CAN 帧</value>
+  </data>
+  <data name="Sim_Title" xml:space="preserve">
+    <value>PDO 模拟器</value>
+  </data>
+  <data name="Sim_Back" xml:space="preserve">
+    <value>所有 PDO</value>
+  </data>
+  <data name="Sim_Frame" xml:space="preserve">
+    <value>CAN 帧</value>
+  </data>
+  <data name="Sim_FrameHint" xml:space="preserve">
+    <value>十六进制字节，或跟踪文件中的一行：candump、PCAN (.trc) 或 Vector (.asc)。</value>
+  </data>
+  <data name="Sim_FrameEmpty" xml:space="preserve">
+    <value>请输入一帧，例如 01 02 0A。</value>
+  </data>
+  <data name="Sim_FrameUnreadable" xml:space="preserve">
+    <value>既不是十六进制字节，也不是已知跟踪格式的行。</value>
+  </data>
+  <data name="Sim_FrameTooLong" xml:space="preserve">
+    <value>CAN 帧最多 8 个字节。</value>
+  </data>
+  <data name="Sim_FrameIncomplete" xml:space="preserve">
+    <value>帧不完整：有半个字节，或字节数少于其长度。</value>
+  </data>
+  <data name="Sim_FrameRemote" xml:space="preserve">
+    <value>远程帧 (RTR) 不携带数据。</value>
+  </data>
+  <data name="Sim_IdFound" xml:space="preserve">
+    <value>CAN-ID {0} 属于 {1}。</value>
+  </data>
+  <data name="Sim_IdFoundNode" xml:space="preserve">
+    <value>CAN-ID {0} 属于节点 {2} 的 {1}。</value>
+  </data>
+  <data name="Sim_IdUnknown" xml:space="preserve">
+    <value>此文件中没有 CAN-ID 为 {0} 的 PDO。该帧按 {1} 读取。</value>
+  </data>
+  <data name="Sim_Length" xml:space="preserve">
+    <value>PDO 有 {0} 个字节，帧有 {1} 个字节。</value>
+  </data>
+  <data name="Sim_ValueOf" xml:space="preserve">
+    <value>{0} 的值</value>
+  </data>
+  <data name="Sim_NotInFrame" xml:space="preserve">
+    <value>不在帧中</value>
+  </data>
+  <data name="Sim_NotMapped" xml:space="preserve">
+    <value>未映射</value>
+  </data>
+  <data name="Sim_NotANumber" xml:space="preserve">
+    <value>这不是数字。</value>
+  </data>
+  <data name="Sim_OutOfRange" xml:space="preserve">
+    <value>该数字超出 {0} 位 {1} 类型的范围。</value>
+  </data>
+  <data name="Sim_Compare" xml:space="preserve">
+    <value>与另一版本比较</value>
+  </data>
+  <data name="Sim_CompareHint" xml:space="preserve">
+    <value>选择已打开的文件或磁盘上的文件，查看两者对同一帧的解读有何不同。</value>
+  </data>
+  <data name="Sim_StopCompare" xml:space="preserve">
+    <value>停止比较</value>
+  </data>
+  <data name="Sim_PdoMissing" xml:space="preserve">
+    <value>{0} 中没有映射可读取的 {1}。</value>
+  </data>
+  <data name="Sim_AllAlike" xml:space="preserve">
+    <value>{0} 对此 PDO 每一帧的解读都相同。</value>
+  </data>
+  <data name="Sim_FrameAlike" xml:space="preserve">
+    <value>{0} 对此帧的解读相同，但并非每一帧都相同。</value>
+  </data>
+  <data name="Sim_FrameDiffers" xml:space="preserve">
+    <value>{0} 对此帧的解读不同。不同的值：{1}。</value>
+  </data>
+  <data name="Sim_FindCounterexample" xml:space="preserve">
+    <value>查找反例</value>
+  </data>
+  <data name="Sim_CobIdDiffers" xml:space="preserve">
+    <value>COB-ID 不同：此处为 {0}，另一文件为 {1}。</value>
+  </data>
+  <data name="Sim_LengthDiffers" xml:space="preserve">
+    <value>PDO 长度不同：此处 {0} 个字节，另一文件 {1} 个字节。</value>
+  </data>
+  <data name="Sim_Tests" xml:space="preserve">
+    <value>测试用例</value>
+  </data>
+  <data name="Sim_TestsHint" xml:space="preserve">
+    <value>测试用例保存一帧以及当前从中读取的值。每次更改后都会重新运行全部用例，也可在文件的下一版本中打开。</value>
+  </data>
+  <data name="Sim_TestName" xml:space="preserve">
+    <value>测试用例名称</value>
+  </data>
+  <data name="Sim_AddTest" xml:space="preserve">
+    <value>添加为测试用例</value>
+  </data>
+  <data name="Sim_OpenTests" xml:space="preserve">
+    <value>打开测试用例…</value>
+  </data>
+  <data name="Sim_TestsPassed" xml:space="preserve">
+    <value>{1} 个中 {0} 个通过 · {2}</value>
+  </data>
+  <data name="Sim_TestPassed" xml:space="preserve">
+    <value>通过</value>
+  </data>
+  <data name="Sim_TestFailed" xml:space="preserve">
+    <value>失败</value>
+  </data>
+  <data name="Sim_Deviation" xml:space="preserve">
+    <value>{0}：预期 {1}，读取到 {2}</value>
+  </data>
+  <data name="Sim_DeviationMissing" xml:space="preserve">
+    <value>{0}：预期 {1}，但该对象不在帧中</value>
+  </data>
+  <data name="Sim_ShowTest" xml:space="preserve">
+    <value>在模拟器中显示</value>
+  </data>
+  <data name="Sim_RemoveTest" xml:space="preserve">
+    <value>从文件中删除测试用例</value>
+  </data>
+  <data name="Sim_TestsUnreadable" xml:space="preserve">
+    <value>{0} 无法用于测试用例：{1}</value>
+  </data>
+  <data name="Sim_TestsFileType" xml:space="preserve">
+    <value>PDO 测试用例</value>
+  </data>
+  <data name="Sim_TestsOpenTitle" xml:space="preserve">
+    <value>打开 PDO 测试用例</value>
+  </data>
+  <data name="Sim_TestsSaveTitle" xml:space="preserve">
+    <value>PDO 测试用例的保存位置</value>
+  </data>
   <data name="Action_InsertObjects" xml:space="preserve">
     <value>插入对象…</value>
   </data>

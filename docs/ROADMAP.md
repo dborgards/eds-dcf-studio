@@ -329,6 +329,10 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] Map by dragging an object onto a PDO; only mappable objects are offered
 - [x] Checks: length overflow, objects mapped twice, access type against direction, dummy mapping
 - [x] Mapping table export for documentation
+- [x] PDO simulator: read the values out of a CAN frame or a line of a trace, put values into it, find
+      a frame that two versions of a file read differently, and keep frames with their values as test
+      cases ([ADR 0037](decisions/0037-pdo-simulator.md)). *Open:* running the test cases in a pipeline,
+      which `edsdcf-check` of EdsDcfNet would have to do; the scaling and units of an XDD are not applied
 
 ## M6 — Create
 
