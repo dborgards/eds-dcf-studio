@@ -292,7 +292,7 @@ internal static class ComparedValue
     private static bool HasNodeId(string text) => text.Contains(NodeIdMarker, StringComparison.OrdinalIgnoreCase);
 
     // An entry without a data type is read as the number it looks like, as the details show it.
-    private static bool IsNumber(ushort? type) => type is not { } known || ValueNotation.IsInteger(known);
+    internal static bool IsNumber(ushort? type) => type is not { } known || ValueNotation.IsInteger(known);
 
     private static bool IsReal(ushort? type) => type is CanOpenDataType.Real32 or CanOpenDataType.Real64;
 }

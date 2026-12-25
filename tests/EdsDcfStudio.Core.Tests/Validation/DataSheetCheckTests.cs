@@ -314,6 +314,22 @@ public sealed class DataSheetCheckTests : IDisposable
     }
 
     [Theory]
+    [InlineData(0x0006, false)]
+    [InlineData(0x0009, true)]
+    public async Task Without_a_node_id_only_a_number_may_stand_for_an_expression(int type, bool isReported)
+    {
+        DeviceDocument eds = await _service.OpenAsync(Copy("sample-device.eds"), Token);
+        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
+        CanOpenObject described = eds.ObjectDictionary.Objects[0x1017];
+        CanOpenObject configured = dcf.ObjectDictionary.Objects[0x1017];
+        (described.DataType, described.DefaultValue) = ((ushort)type, "$NODEID");
+        (configured.DataType, configured.DefaultValue, configured.ParameterValue) = ((ushort)type, "5", null);
+        dcf.Commissioning!.NodeId = 0;
+
+        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty).Any(f => f.Code == DataSheetCheck.OtherValues).Should().Be(isReported);
+    }
+
+    [Theory]
     [InlineData("0xFF", "0xFFFFF")]
     [InlineData("256", "70000")]
     [InlineData("bogus", "fast")]
