@@ -112,6 +112,18 @@ public sealed class PdoTestFileTests : IDisposable
         => (Case() with { Frame = [value, 0, 0], Expected = [new PdoExpectation("0x2000:00", expected)] }).Run(First).Passed.Should().Be(passes);
 
     [Fact]
+    public void A_REAL_with_a_fraction_is_recorded_as_it_reads_and_what_is_no_number_does_not_pass()
+    {
+        DeviceDocument real = PdoLayoutTests.Device((0x2000, CanOpenDataType.Real32, 32));
+        PdoTestCase test = PdoTestCase.Record("Fraction", PdoLayout.ReadAll(real)[0], [0x00, 0x00, 0x20, 0x40]);
+
+        test.Expected.Should().Equal(new PdoExpectation("0x2000:00", "2.5"));
+        test.Run(real).Passed.Should().BeTrue();
+        (test with { Expected = [new PdoExpectation("0x2000:00", "2.6")] }).Run(real).Passed.Should().BeFalse();
+        (test with { Expected = [new PdoExpectation("0x2000:00", "x")] }).Run(real).Passed.Should().BeFalse();
+    }
+
+    [Fact]
     public void The_file_is_JSON_that_reads_well()
     {
         PdoTestFile.Render([Case("Größe")]).Should().Be(
