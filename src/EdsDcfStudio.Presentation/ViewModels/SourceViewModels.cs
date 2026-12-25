@@ -298,7 +298,7 @@ public sealed partial class SourceViewModel : ObservableObject
 
         MarkedLineCount = 0;
         IEnumerable<(int? Line, bool IsError, string? Code, string Message)> findings = analysis.Findings
-            .Select(i => (i.Line, i.Severity == IniValidationSeverity.Error, (string?)i.Code, i.Message))
+            .Select<IniValidationIssue, (int? Line, bool IsError, string? Code, string Message)>(i => (i.Line, i.Severity == IniValidationSeverity.Error, i.Code, i.Message))
             .Concat(analysis.XmlFindings.Select(f => (f.Line, f.IsError, f.Code, f.Message)));
         foreach (var atLine in findings.Where(f => f.Line >= 1 && f.Line <= _lines.Length).GroupBy(f => f.Line!.Value))
         {

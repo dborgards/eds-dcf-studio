@@ -82,12 +82,9 @@ internal sealed partial class XmlSourceLines
         }
 
         _objectList = _network?.First("ApplicationLayers")?.First("CANopenObjectList");
-        foreach (Element item in _objectList?.All("CANopenObject") ?? [])
+        foreach ((Element item, ushort? index) in (_objectList?.All("CANopenObject") ?? []).Select(o => (o, ParseHex(o.Value("index")))).Where(o => o.Item2 is not null))
         {
-            if (TryParseHex(item.Value("index"), out ushort index))
-            {
-                Add(item, index);
-            }
+            Add(item, index!.Value);
         }
     }
 
@@ -234,7 +231,7 @@ internal sealed partial class XmlSourceLines
         HashSet<int> taken = [item.Line];
         foreach (Element sub in item.All("CANopenSubObject"))
         {
-            if (!TryParseHex(sub.Value("subIndex") ?? "0", out ushort number) || number > byte.MaxValue)
+            if (ParseHex(sub.Value("subIndex") ?? "0") is not (<= byte.MaxValue and var number))
             {
                 continue;
             }
@@ -251,7 +248,7 @@ internal sealed partial class XmlSourceLines
         }
     }
 
-    private static bool TryParseHex(string? text, out ushort number)
+    private static ushort? ParseHex(string? text)
     {
         ReadOnlySpan<char> digits = text.AsSpan().Trim();
         if (digits.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
@@ -259,7 +256,7 @@ internal sealed partial class XmlSourceLines
             digits = digits[2..];
         }
 
-        return ushort.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out number);
+        return ushort.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort number) ? number : null;
     }
 
     // The tree with the lines of elements and attributes. XDocument would know where an element
