@@ -56,6 +56,8 @@ public sealed class ConversionViewTests : IDisposable
         ListBox list = window.FindControl<ListBox>("ConversionEntries")!;
         list.IsEffectivelyVisible.Should().BeFalse();
 
+        window.FindControl<Button>("ConversionExport")!.IsEffectivelyEnabled.Should().BeTrue();
+
         window.FindControl<Button>("ConversionToggle")!.Command!.Execute(null);
         Dispatcher.UIThread.RunJobs();
 

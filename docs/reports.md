@@ -280,6 +280,22 @@ model. There is no SARIF or JSON: a difference is not a finding. The model is `C
   leaves out, the most severe rows first, and two more columns, *Rating* and *Why*. For a build,
   `edsdcf-check compatibility` of EdsDcfNet writes JSON and SARIF.
 
+## Conversion reports
+
+A document that was converted between EDS and XDD or DCF and XDC
+([ADR 0022](decisions/0022-conversion-reports-its-losses.md)) can have its differences from the source
+written as **HTML or Markdown**, with the rules of the comparison reports. The model is
+`ConversionReport`; `ConversionReportFormats.Render(report, format)` picks the writer.
+
+- The facts name both files with path and format. A source that was converted with changes that are not
+  in its file is marked *with unsaved changes*.
+- *Result* counts the differences. A table for each kind follows: *Not carried over*, *Changed* and
+  *Added*, each with the object and its name, the place as the source format spells it (a section or an
+  element path), the entry, and the values in full. *(all of it)* stands for a whole section or element.
+- The comments of the source file are counted, not listed.
+- The report tells the state at the conversion; later changes to either file are not in it.
+- Without differences it says *Everything was carried over.*
+
 ## Migration reports
 
 The migration of a DCF or XDC ([ADR 0039](decisions/0039-dcf-migration.md)) can be written as **HTML or

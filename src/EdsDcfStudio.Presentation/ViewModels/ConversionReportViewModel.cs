@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -14,25 +15,27 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 public sealed partial class ConversionReportViewModel : ObservableObject
 {
     private readonly ILocalizer _localizer;
-    private readonly string _sourceName;
+    private readonly ComparedDocument _source;
+    private readonly IReadOnlyList<NamedConversionLoss> _losses;
     private readonly Action<ConversionLoss> _goTo;
 
     /// <summary>Creates the report.</summary>
     /// <param name="localizer">The texts.</param>
-    /// <param name="sourceName">The file name of the source.</param>
+    /// <param name="source">The source, as it was at the conversion.</param>
     /// <param name="losses">The differences.</param>
     /// <param name="goTo">Selects the object a difference belongs to.</param>
-    public ConversionReportViewModel(ILocalizer localizer, string sourceName, IReadOnlyList<ConversionLoss> losses, Action<ConversionLoss> goTo)
+    public ConversionReportViewModel(ILocalizer localizer, ComparedDocument source, IReadOnlyList<NamedConversionLoss> losses, Action<ConversionLoss> goTo)
     {
         ArgumentNullException.ThrowIfNull(localizer);
-        ArgumentNullException.ThrowIfNull(sourceName);
+        ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(losses);
         ArgumentNullException.ThrowIfNull(goTo);
 
         _localizer = localizer;
-        _sourceName = sourceName;
+        _source = source;
+        _losses = losses;
         _goTo = goTo;
-        Entries = [.. losses.Select(loss => new ConversionEntryViewModel(loss))];
+        Entries = [.. losses.Select(l => new ConversionEntryViewModel(l.Loss))];
         Summary = string.Empty;
         ToggleText = string.Empty;
         Relocalize();
@@ -73,11 +76,18 @@ public sealed partial class ConversionReportViewModel : ObservableObject
         }
     }
 
+    /// <summary>The report as a document for people.</summary>
+    /// <param name="target">The converted document as it is now.</param>
+    /// <param name="toolVersion">The version of this application.</param>
+    /// <param name="generatedAt">The time of the report.</param>
+    internal ConversionReport CreateReport(ComparedDocument target, string toolVersion, DateTimeOffset generatedAt)
+        => new(_source, target, _losses, ValidationReport.DefaultToolName, toolVersion, generatedAt);
+
     internal void Relocalize()
     {
         Summary = Entries.Count == 0
-            ? _localizer.Format("Conversion_Complete", _sourceName)
-            : _localizer.Format("Conversion_Differences", _sourceName, Entries.Count.ToString(CultureInfo.CurrentCulture));
+            ? _localizer.Format("Conversion_Complete", _source.FileName)
+            : _localizer.Format("Conversion_Differences", _source.FileName, Entries.Count.ToString(CultureInfo.CurrentCulture));
         UpdateToggleText();
         foreach (ConversionEntryViewModel entry in Entries)
         {

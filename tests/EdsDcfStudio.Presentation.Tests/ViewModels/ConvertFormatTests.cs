@@ -1,4 +1,5 @@
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -195,5 +196,85 @@ public sealed class ConvertFormatTests : IDisposable
         rows.Where(r => r.IsEditable).Select(r => r.Label)
             .Should().NotContain(["File revision", "Description"], "a text typed there would be gone with the save")
             .And.Contain("Created by");
+    }
+
+    [Theory]
+    [InlineData("report.html", "<!DOCTYPE html>")]
+    [InlineData("report.md", "# Conversion: convert-device.eds to XDD")]
+    public async Task The_differences_are_written_as_the_extension_says(string fileName, string expected)
+    {
+        string target = Path.Join(_directory, fileName);
+        var harness = new Harness(reportTo: target);
+        harness.Main.ExportConversionReportCommand.CanExecute(null).Should().BeFalse("no document is open");
+        await harness.Main.OpenFileAsync(Harness.TestFile("convert-device.eds"));
+        DocumentViewModel source = harness.Document;
+        harness.Main.ExportConversionReportCommand.CanExecute(null).Should().BeFalse("an opened file was not converted");
+        bool told = false;
+        harness.Main.ExportConversionReportCommand.CanExecuteChanged += (_, _) => told = harness.Main.ExportConversionReportCommand.CanExecute(null);
+
+        harness.Main.ConvertFormatCommand.Execute(null);
+        told.Should().BeTrue("the button and the menu follow the command");
+        await harness.Main.ExportConversionReportCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedReportName.Should().Be("convert-device-conversion");
+        harness.FilePicker.OfferedReportFormats.Should().Equal(ConversionReportFormats.All);
+        File.ReadAllText(target).Should().StartWith(expected).And.Contain("CompactPDO").And.Contain("rww")
+            .And.Contain("convert-device.xdd (XDD, with unsaved changes)").And.NotContain("(EDS, with unsaved changes)");
+        harness.Main.StatusText.Should().Be($"Report written to {fileName}");
+
+        harness.Main.ActiveDocument = source;
+        harness.Main.ExportConversionReportCommand.CanExecute(null).Should().BeFalse("the source has no report");
+    }
+
+    [Fact]
+    public async Task The_report_tells_the_source_as_it_was_at_the_conversion()
+    {
+        string target = Path.Join(_directory, "report.md");
+        var harness = new Harness(reportTo: target);
+        await harness.Main.OpenFileAsync(Harness.TestFile("convert-device.eds"));
+        DocumentViewModel source = harness.Document;
+        string name = source.Document.ObjectDictionary.Objects[0x2000].ParameterName;
+        harness.Main.ConvertFormatCommand.Execute(null);
+
+        source.Document.ObjectDictionary.Objects[0x2000].ParameterName = "Renamed later";
+        harness.Document.Document.ObjectDictionary.Objects[0x2000].ParameterName = "Renamed later";
+        await harness.Main.ExportConversionReportCommand.ExecuteAsync(null);
+
+        File.ReadAllText(target).Should().Contain($"| 0x2000 | {name} |").And.NotContain("Renamed later");
+    }
+
+    [Fact]
+    public async Task A_conversion_that_loses_nothing_can_be_exported_too()
+    {
+        string target = Path.Join(_directory, "report.md");
+        var harness = new Harness(reportTo: target);
+        await harness.Main.OpenFileAsync(Harness.TestFile("roundtrip/crlf.xdd"));
+        harness.Main.ConvertFormatCommand.Execute(null);
+
+        await harness.Main.ExportConversionReportCommand.ExecuteAsync(null);
+
+        File.ReadAllText(target).Should().EndWith("Everything was carried over.\n");
+    }
+
+    [Fact]
+    public async Task The_export_is_in_the_palette_dropped_with_the_dialog_and_refuses_other_extensions()
+    {
+        Harness harness = await Opened();
+        harness.Main.ConvertFormatCommand.Execute(null);
+        string before = harness.Main.StatusText;
+        harness.Main.OpenPaletteCommand.Execute(null);
+        CommandPaletteViewModel palette = harness.Main.Palette;
+        palette.Query = "Export conversion report";
+        palette.RunSelected();
+        harness.FilePicker.SuggestedReportName.Should().Be("convert-device-conversion");
+        harness.Main.StatusText.Should().Be(before);
+
+        string target = Path.Join(_directory, "report.json");
+        harness = new Harness(reportTo: target);
+        await harness.Main.OpenFileAsync(Harness.TestFile("convert-device.eds"));
+        harness.Main.ConvertFormatCommand.Execute(null);
+        await harness.Main.ExportConversionReportCommand.ExecuteAsync(null);
+        harness.Main.StatusText.Should().Be("Report not written: report.json must end in .html or .md");
+        File.Exists(target).Should().BeFalse();
     }
 }

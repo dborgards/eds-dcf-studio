@@ -272,9 +272,10 @@ other profile it says "not checked". The application reads the profile from the 
 - [x] Convert between INI and XML formats (EDS ↔ XDD, DCF ↔ XDC), with a report of what the
       target format cannot express. *Done:* "Convert to …" turns the document as it is in the
       editor, opened XDD and XDC included, into a new, unsaved document of the counterpart format,
-      whose overview lists what is not carried over, changed or added, with a jump to the object
+      whose overview lists what is not carried over, changed or added, with a jump to the object and
+      an export as HTML or Markdown ([format](reports.md#conversion-reports))
       ([ADR 0022](decisions/0022-conversion-reports-its-losses.md)). *Open:* the report is as
-      complete as the library's writers: it is not saved or exported; XML places are element names,
+      complete as the library's writers and is gone when the tab closes; XML places are element names,
       not line numbers; EDS modules (`[SupportedModules]`, `[MxModuleInfo]`), tools, `ObjectLinks`,
       `CompactPDO`, vendor sections and keys, `rwr`/`rww`, the description and the file revision do
       not reach an XDD or XDC, and the application process, device manager and further XDD-only

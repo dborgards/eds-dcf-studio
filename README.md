@@ -226,7 +226,7 @@ website/                       static homepage for GitHub Pages
 | [Scope and comparison](docs/COMPARISON.md) | What this is, what it is not, and the alternatives (as of December 2026) |
 | [Architecture](docs/architecture/arc42.md) | arc42 documentation with the decisions behind it |
 | [Design](docs/design/README.md) | UI principles and the target design |
-| [Reports](docs/reports.md) | The exported findings: HTML, Markdown, SARIF 2.1.0 and the JSON shape; the comparison, PDO tables, safety parameters and object dictionary |
+| [Reports](docs/reports.md) | The exported findings: HTML, Markdown, SARIF 2.1.0 and the JSON shape; the comparison, conversion, PDO tables, safety parameters and object dictionary |
 | [Release process](docs/release-process.md) | Versioning, cutting a release, verifying a download |
 | [Website](website/README.md) | Previewing and publishing the Studio homepage |
 | [Contributing](CONTRIBUTING.md) | Setup, commit conventions, tests, translations |
