@@ -59,12 +59,9 @@ public sealed record NetworkDevice(FolderFile File, byte NodeId, uint NetNumber,
         // An SRDO has a CAN-ID for each of its two frames, always one of 11 bits. Its direction is a parameter of its own.
         foreach (Srdo srdo in SrdoReader.Read(document).Where(s => s.Direction == SrdoDirection.Transmit))
         {
-            foreach (PdoParameter parameter in new[] { srdo.PlainCobId, srdo.InvertedCobId }.OfType<PdoParameter>())
+            foreach (PdoParameter parameter in new[] { srdo.PlainCobId, srdo.InvertedCobId }.OfType<PdoParameter>().Where(p => p.Number <= CobId.BaseIdentifier))
             {
-                if (parameter.Number is { } identifier and <= CobId.BaseIdentifier)
-                {
-                    yield return new SentIdentifier(identifier, false, srdo.CommunicationIndex, parameter.SubIndex);
-                }
+                yield return new SentIdentifier(parameter.Number!.Value, false, srdo.CommunicationIndex, parameter.SubIndex);
             }
         }
     }
