@@ -60,8 +60,8 @@ public static class DataSheetCheck
 
     /// <summary>
     /// The rules, in the form of the library's catalogue: these are the studio's own, because they
-    /// need two files and the library's validators see one. No code of the library starts with
-    /// <c>REF</c>, which a test guards.
+    /// cover an XDC against its XDD as well. A library that has rules with <c>REF</c> codes has to mean
+    /// the same by them, which a test guards.
     /// </summary>
     public static IReadOnlyList<ValidationRule> Rules { get; } =
     [

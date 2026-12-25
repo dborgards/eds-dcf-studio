@@ -23,13 +23,9 @@ public static class RuleCatalog
             return false;
         }
 
-        if (CanOpenValidationRuleCatalog.TryGet(code, out rule))
-        {
-            return true;
-        }
-
+        // The studio's rule comes first: it also covers an XDC against its XDD, which the library's rule of the same code does not.
         rule = DataSheetCheck.Rules.FirstOrDefault(r => r.Id.Equals(code.Trim(), StringComparison.OrdinalIgnoreCase));
-        return rule is not null;
+        return rule is not null || CanOpenValidationRuleCatalog.TryGet(code, out rule);
     }
 
     /// <summary>The rule with the given code, or <see langword="null"/> when the catalogue does not know it.</summary>

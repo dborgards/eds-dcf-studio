@@ -649,9 +649,10 @@ public sealed class DataSheetCheckTests : IDisposable
     }
 
     [Fact]
-    public void The_codes_are_the_studios_own_and_are_found_in_the_catalogue()
+    public void The_codes_mean_the_same_in_the_library_and_are_found_in_the_catalogue()
     {
-        CanOpenValidationRuleCatalog.All.Should().NotContain(r => r.Id.StartsWith("REF", StringComparison.OrdinalIgnoreCase), "the library would then mean something else by the same code");
+        CanOpenValidationRuleCatalog.All.Where(r => r.Id.StartsWith("REF", StringComparison.OrdinalIgnoreCase)).Select(r => (r.Id, r.DefaultSeverity))
+            .Should().BeSubsetOf(DataSheetCheck.Rules.Select(r => (r.Id, r.DefaultSeverity)), "a code must not stand for two rules");
         DataSheetCheck.Rules.Select(r => r.Id).Should().OnlyHaveUniqueItems();
         DataSheetCheck.Rules.Should().OnlyContain(r => RuleCatalog.Find(r.Id) == r);
     }

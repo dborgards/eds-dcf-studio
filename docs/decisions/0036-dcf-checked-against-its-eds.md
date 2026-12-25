@@ -37,7 +37,7 @@ somebody who suspects them, and it does not say which of them matter.
 5. **Another device ends the check.** When vendor or product number differ, that is the only finding.
 6. **The rules are the studio's own, `REF001` to `REF009`.** The library's validators see one file.
    They have plain texts in all languages like the library's rules, and a test fails should the
-   library start to use the prefix.
+   library have a `REF` rule that is not one of these with the same severity.
 
 | Code | Finding | Severity |
 | --- | --- | --- |
