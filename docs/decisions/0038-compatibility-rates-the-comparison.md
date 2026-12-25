@@ -29,10 +29,9 @@ A build should be able to ask the same question, and it must get the same answer
 5. **What no rule covers is to be reviewed**, not left out: entries EdsDcfNet does not interpret and
    modules, for example (`CMP000`, a code of the studio only).
 6. **The rules belong to EdsDcfNet** (`CMP001` to `CMP029`, dborgards/eds-dcf-net#811), where
-   `edsdcf-check compatibility` uses them. Until a release of the library has them,
-   `Core/Compatibility` holds a copy with the same codes. The upgrade removes `CompatibilityFinding`,
-   `CompatibilityRules`, `DeviceInfoCompatibility`, `ObjectCompatibility`, `ComparedNumber` and
-   their tests; `CompatibilityAssessment`, which brings findings and rows together, stays.
+   `edsdcf-check compatibility` uses them. The studio takes them from there since EdsDcfNet 1.22;
+   before that, `Core/Compatibility` held a copy. `CompatibilityAssessment` brings the library's
+   findings and the rows together.
 
 ## Alternatives considered
 
@@ -45,6 +44,7 @@ A build should be able to ask the same question, and it must get the same answer
 
 ## Consequences
 
-- Until the library is upgraded, a change of a rule has to be made in both repositories.
+- A change of a rule is made in EdsDcfNet and reaches the studio with an upgrade. A new rule needs its
+  texts here; a test fails until they are written.
 - The texts of the rules exist in eight languages in the studio; the report and the command line are English.
 - The rating knows only the files. A firmware can change its behaviour and leave its description as it is.

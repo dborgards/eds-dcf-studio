@@ -1,3 +1,4 @@
+using EdsDcfNet.Compatibility;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Reports;

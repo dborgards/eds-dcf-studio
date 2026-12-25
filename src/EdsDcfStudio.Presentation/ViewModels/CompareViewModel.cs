@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EdsDcfNet.Compatibility;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Documents;

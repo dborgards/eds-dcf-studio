@@ -1,4 +1,5 @@
 using EdsDcfNet;
+using EdsDcfNet.Compatibility;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Compatibility;
@@ -114,7 +115,7 @@ public sealed class CompatibilityAssessmentTests
         DeviceDocument right = Eds(ChangeEverything);
         string[] shown = [.. DocumentComparison.Compare(left, right).SelectMany(e => e.Attributes.Select(a => $"{e.Address} {a.Name}".ToUpperInvariant()))];
 
-        CanOpenCompatibility.Compare(left.DataSheet!, right.DataSheet!)
+        CanOpenCompatibility.Compare(left.DataSheet!, right.DataSheet!, TestContext.Current.CancellationToken)
             .Select(f => $"{f.Address} {f.Attribute}".ToUpperInvariant()).Should().BeSubsetOf(shown);
     }
 
@@ -126,6 +127,7 @@ public sealed class CompatibilityAssessmentTests
         Rate(Dcf(), Dcf(Configure)).Should().ContainSingle().Which.Should().StartWith("0x1017 ParameterValue CMP01");
 
         Rate(Eds(), Dcf(Configure)).Should().Contain(l => l.StartsWith("0x1017 ParameterValue", StringComparison.Ordinal) && l.EndsWith("CMP017", StringComparison.Ordinal));
+        Rate(Dcf(Configure), Eds()).Should().Contain(l => l.StartsWith("0x1017 ParameterValue", StringComparison.Ordinal) && l.EndsWith("CMP017", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -283,5 +285,22 @@ public sealed class CompatibilityAssessmentTests
             "ApplicationLayers/dummyUsage dummy CMP008", "ApplicationLayers/dummyUsage dummy CMP024");
         Rate(Xdd(d => d.ObjectDictionary.DummyUsage[0x1B] = true), Xdd(d => d.ObjectDictionary.DummyUsage[0x1B] = false))
             .Should().Equal("ApplicationLayers/dummyUsage/dummy @entry CMP008");
+    }
+
+    [Fact]
+    public void A_DCF_without_a_node_ID_has_none_when_it_is_compared_to_an_XDC()
+    {
+        DeviceDocument dcf = Read("$NODEID+0x80");
+        string xdc = CanOpenFile.Xdc.WriteToString(Read("0x81").Configuration!);
+
+        Rate(dcf, DeviceDocument.ForConfiguration("a.xdc", DeviceDescriptionFormat.Xdc, CanOpenFile.Xdc.ReadString(xdc), xdc))
+            .Should().Contain("0x1014 ParameterValue CMP015", "the conversion for the comparison states the node-ID 1 the reader assumed");
+
+        static DeviceDocument Read(string value)
+        {
+            string text = "[DeviceInfo]\nVendorName=V\n[DeviceComissioning]\nNodeName=N\n[OptionalObjects]\nSupportedObjects=1\n1=0x1014\n"
+                + $"[1014]\nParameterName=EMCY\nObjectType=7\nDataType=7\nAccessType=rw\nParameterValue={value}\n";
+            return DeviceDocument.ForConfiguration("a.dcf", DeviceDescriptionFormat.Dcf, CanOpenFile.Dcf.ReadString(text), text);
+        }
     }
 }
