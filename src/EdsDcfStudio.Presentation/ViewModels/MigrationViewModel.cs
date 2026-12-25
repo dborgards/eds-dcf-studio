@@ -488,8 +488,13 @@ public sealed partial class MigrationViewModel : ObservableObject
         OnPropertyChanged(nameof(HasAnySide));
         if (Configuration.Selected is not { } configurationSource || NewSheet.Selected is not { } newSource)
         {
-            RulesPath = _chosenRules;
-            _ruleCount = 0;
+            // Several configurations keep the rules they were analyzed with.
+            if (!HasBatch || NewSheet.Selected is null)
+            {
+                RulesPath = _chosenRules;
+                _ruleCount = 0;
+            }
+
             SetResult(null, null);
             return;
         }

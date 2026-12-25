@@ -122,9 +122,16 @@ public sealed partial class MigrationViewModel
         {
             Dictionary<ParameterAddress, MigrationItem> items = row.Migration!.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value);
             int before = row.Decisions.Count;
-            foreach ((ParameterAddress address, MigrationDecision decision) in row.Migration.DecisionsLike(_migration!, decided))
+
+            // A mapping of which a part is decided already is left open: two answers would split it.
+            KeyValuePair<ParameterAddress, MigrationDecision>[] fitting =
+            [
+                .. row.Migration.DecisionsLike(_migration!, decided)
+                    .Where(d => !row.Migration.DecidedWith(items[d.Key]).Any(i => row.Decisions.ContainsKey(i.Source!.Value))),
+            ];
+            foreach ((ParameterAddress address, MigrationDecision decision) in fitting)
             {
-                row.Decisions.TryAdd(address, (items[address], decision));
+                row.Decisions.Add(address, (items[address], decision));
             }
 
             if (row.Decisions.Count > before)
@@ -242,7 +249,12 @@ public sealed partial class MigrationViewModel
             try
             {
                 next = await newSource.ReadAsync();
+
+                // The run before did not look for them when the configuration that shows cannot be migrated.
+                RulesPath = _chosenRules ?? MigrationRuleFile.Find(next);
                 rules = RulesPath is { } path ? MigrationRuleFile.Read(path) : [];
+                _ruleCount = rules.Count;
+                RenderTexts();
             }
             catch (DeviceDocumentException ex)
             {

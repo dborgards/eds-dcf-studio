@@ -156,6 +156,52 @@ public sealed class MigrationBatchTests : IDisposable
     }
 
     [Fact]
+    public async Task A_mapping_that_is_decided_in_part_is_not_split()
+    {
+        Take(Old);
+        await EnterAsync();
+        await ChooseAsync(Migration.NewSheet, Take(New, change: t => t.Replace("DefaultValue=0x20060010", "DefaultValue=0x20000010", StringComparison.Ordinal)));
+        await AddAsync(Machine("a.dcf"), Machine("b.dcf"));
+        await DecideAllAsync();
+        MigrationBatchRowViewModel other = Migration.BatchRows[1];
+        MigrationItem[] mapping = [.. other.Migration!.Items.Where(i => i.NeedsDecision && i.Mapping == 0x1A00)];
+        mapping.Should().HaveCount(2);
+        other.Decisions.Add(mapping[0].Source!.Value, (mapping[0], new MigrationDecision(MigrationChoice.Keep)));
+
+        Migration.ShareDecisionsCommand.Execute(null);
+
+        other.StateText.Should().Be("Open decisions: 1");
+        other.Decisions[mapping[0].Source!.Value].Decision.Choice.Should().Be(MigrationChoice.Keep);
+        other.Decisions.Should().NotContainKey(mapping[1].Source!.Value);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_rules_hold_for_all_even_when_the_one_that_shows_cannot_be_migrated(bool isShown)
+    {
+        Take(Old);
+        File.WriteAllText(Path.Join(_files.Directory, "valve-2.0.migration.json"), """{ "dcfMigration": 1, "rules": [ { "object": "0x2000:00", "factor": 10 } ] }""");
+        await EnterAsync();
+        await AddAsync(Machine("a.dcf", t => t.Replace("NodeID=5", "NodeID=0", StringComparison.Ordinal)), Machine("b.dcf"));
+        if (!isShown)
+        {
+            Migration.Configuration.Selected = null;
+        }
+
+        await ChooseAsync(Migration.NewSheet, Take(New));
+
+        Migration.HasResult.Should().BeFalse();
+        Migration.BatchRows[1].Migration!.Items.Should().Contain(i => i.Rule != null);
+        Migration.RulesText.Should().Be("Rules: valve-2.0.migration.json (1)");
+
+        // Without a choice the rows, and the rules they were analyzed with, stay.
+        Migration.Configuration.Selected = isShown ? null : Migration.Configuration.Sources[0];
+        await Migration.Running;
+        Migration.CreateBatchReport("1", DateTimeOffset.UnixEpoch)!.RulesPath.Should().EndWith("valve-2.0.migration.json");
+    }
+
+    [Fact]
     public async Task Every_ready_one_is_written_beside_the_old_file()
     {
         await StartAsync("a.dcf", "b.dcf", "c.dcf");
