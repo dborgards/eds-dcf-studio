@@ -218,7 +218,8 @@ public sealed class SrdoMapViewTests
         AccessibilityScenes.Pump();
 
         scenes.Window.GetVisualDescendants().OfType<CheckBox>().Single(c => c.Name == "SrdoChoice").IsChecked.Should().BeTrue();
-        foreach (string name in (string[])["InvertedSradField", "ObjectLinksField", "ParamRefdField"])
+        string[] fields = ["InvertedSradField", "ObjectLinksField", "ParamRefdField"];
+        foreach (string name in fields)
         {
             scenes.Window.GetVisualDescendants().OfType<FieldView>().Single(f => f.Name == name).IsEffectivelyVisible.Should().BeTrue(name);
         }
