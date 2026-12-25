@@ -31,7 +31,7 @@ public sealed class SourceAnalysis
     public bool IsProfileReadable { get; private init; } = true;
 
     /// <summary>A document without text.</summary>
-    public static SourceAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null);
+    public static SourceAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null) { IsProfileReadable = false };
 
     /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
     public string? Text { get; }

@@ -220,6 +220,8 @@ public sealed class ValidationOptionsTests
         var document = new DocumentViewModel(device, new DeviceDocumentService(), harness.Localizer, harness.Clipboard, SourceValidationOptions.All) { ShowProfile = true };
 
         document.ProfileObjects!.Summary.Should().Contain("has no text to read them from");
+        document.CreateReport("1.0", DateTimeOffset.UnixEpoch).ProfileStatus.Should().Be("CiA 402 (not checked)");
+        DocumentChecker.CreateReport(device, new DeviceDocumentService(), SourceValidationOptions.All, "1.0", DateTimeOffset.UnixEpoch).ProfileStatus.Should().Be("CiA 402 (not checked)");
     }
 
     [Fact]

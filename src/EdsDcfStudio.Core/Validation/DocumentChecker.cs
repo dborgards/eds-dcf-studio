@@ -22,7 +22,7 @@ public sealed class DocumentAnalysis
     }
 
     /// <summary>A document without text.</summary>
-    public static DocumentAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null);
+    public static DocumentAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null) { IsProfileReadable = false };
 
     /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
     public string? Text { get; }
@@ -48,7 +48,7 @@ public sealed class DocumentAnalysis
 
     /// <summary>
     /// <see langword="false"/> when the options asked for the profile check and an XDD or XDC has
-    /// something the profile rules cannot read, so that they did not run.
+    /// something the profile rules cannot read, or the document has no text, so that they did not run.
     /// </summary>
     public bool IsProfileReadable { get; private init; } = true;
 
