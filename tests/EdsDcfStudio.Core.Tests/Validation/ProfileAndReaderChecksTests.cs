@@ -97,6 +97,25 @@ public sealed class ProfileAndReaderChecksTests
             .Should().NotContain(i => i.Code == "PRF004", "the library's 'not checked' note is the panel's chip, not a finding");
     }
 
+    [Theory]
+    [InlineData("$NODEID+0x790", "COB001", "COB001.identifier-too-long", true)]
+    [InlineData("$NODEID+0x600", "COB002", "COB002.restricted-identifier", false)]
+    [InlineData("$NODEID+0x180", "COB003", "COB003.identifier-repeated", false)]
+    public void A_COB_ID_with_a_CAN_ID_that_does_not_work_is_a_finding_at_its_value(string cobId, string code, string cause, bool isError)
+    {
+        (DeviceDocument document, string text) = Template("cia406");
+        string changed = ChangeFirstAfter(text, "[1801sub1]", "DefaultValue=$NODEID+0x280", $"DefaultValue={cobId}");
+
+        IniValidationIssue finding = _service.ValidateSource(document, changed, SourceValidationOptions.BaseRules)
+            .Should().ContainSingle(i => i.Code == code).Subject;
+
+        finding.Section.Should().Be("1801sub1");
+        finding.Key.Should().Be("DefaultValue");
+        finding.Cause.Should().Be(cause);
+        (finding.Severity == IniValidationSeverity.Error).Should().Be(isError);
+        FindingOrigins.OfRaw(finding.Code).Should().Be(FindingOrigin.Text);
+    }
+
     [Fact]
     public void A_wrong_attribute_in_a_profile_object_is_a_profile_finding_with_its_line()
     {
