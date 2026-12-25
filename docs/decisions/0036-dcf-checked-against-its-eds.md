@@ -25,6 +25,8 @@ somebody who suspects them, and it does not say which of them matter.
    chosen by the user. The choice belongs to the tab and is not written into the DCF.
    **An XDC is checked against an XDD in the same way.** It has no entry like `LastEDS`, so the XDD is the
    file with the name of the XDC and the extension `.xdd` in its folder, or one the user chooses.
+   A folder run checks project exclusions before loading either kind of data sheet, even from its
+   cache. A tab can still use an excluded file.
 3. **What was not checked is said.** A chip in the problems panel names the EDS, or is muted and gives
    the reason: not named, not found, switched off. A missing EDS is no finding: it is no fault of the DCF.
 4. **Only contradictions are findings.** An object that is on one side only, another type, access,
