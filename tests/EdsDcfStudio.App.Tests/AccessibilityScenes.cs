@@ -224,6 +224,8 @@ internal sealed class AccessibilityScenes : IDisposable
             case "folder":
                 Broken();
                 File.Copy(TestFile("sample-device.eds"), Path.Join(_root, "devices", "sample-device.eds"));
+                File.Copy(TestFile("sample-nodeid.dcf"), Path.Join(_root, "devices", "valve-1.dcf"));
+                File.Copy(TestFile("sample-nodeid.dcf"), Path.Join(_root, "devices", "valve-2.dcf"));
                 await ViewModel.ValidateFolderAsync(Path.Join(_root, "devices"));
                 break;
             case "compare":

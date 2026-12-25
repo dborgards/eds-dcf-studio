@@ -646,6 +646,10 @@ read and checked exactly the way an opened document is — the same findings, wi
   while the run goes, the sentence alone afterwards ("Done. Files checked: 480", or "Cancelled: 12
   of 480 files checked"); the scan runs off the UI thread, the page fills as files are done;
   cancelling keeps the rows found so far;
+- the **devices in the same network**, when at least two configurations belong together: how many were
+  compared, and each node-ID or CAN-ID that several use, with a button for every file it is in
+  ([ADR 0045](../decisions/0045-devices-of-a-folder-as-a-network.md)). A conflict also leaves the error dot
+  at the rail;
 - a **filter**, "Only files with findings", and a note "Skipped folders: n" when folders were not
   entered (links to folders are never followed, so a link cannot make a scan endless; folders the
   user may not read are skipped and counted);

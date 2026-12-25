@@ -73,6 +73,18 @@ public static class FolderReportFormats
             CultureInfo.InvariantCulture,
             $"{Plural(totals.Files, "file")}: {totals.FilesWithErrors} with errors, {totals.FilesWithWarningsOnly} with warnings only, {totals.CleanFiles} clean, {totals.UnreadableFiles} unreadable{(totals.ExcludedFiles > 0 ? $", {totals.ExcludedFiles} excluded" : string.Empty)}. {Plural(totals.Errors, "error")}, {Plural(totals.Warnings, "warning")}.");
 
+    /// <summary>The networks of a run, one line each: where it is, its number and how many devices it has.</summary>
+    internal static string NetworkLine(FolderNetwork network)
+        => string.Create(
+            CultureInfo.InvariantCulture,
+            $"{(network.Folder.Length == 0 ? "This folder" : network.Folder)}{(network.NetNumber == 0 ? string.Empty : $", network number {network.NetNumber}")}: {Plural(network.Nodes.Count, "device")}, {Plural(network.Conflicts.Count, "conflict")}");
+
+    /// <summary>What is wrong, in a sentence.</summary>
+    internal static string ConflictText(NetworkConflict conflict)
+        => conflict.Kind == NetworkConflictKind.NodeId
+            ? $"Node-ID {conflict.Number} is used by several devices"
+            : $"CAN-ID {conflict.Number} is sent by several devices";
+
     internal static string Plural(int count, string noun)
         => string.Create(CultureInfo.InvariantCulture, $"{count} {noun}{(count == 1 ? string.Empty : "s")}");
 }
@@ -127,6 +139,7 @@ public static class FolderMarkdownReportWriter
                 .Append(" |\n");
         }
 
+        AppendNetworks(text, report.Networks);
         foreach (FolderFileResult file in report.Files.Where(f => f.Status != FolderFileStatus.Clean))
         {
             text.Append("\n## ").Append(MarkdownReportWriter.Escape(file.File.RelativePath)).Append("\n\n");
@@ -151,6 +164,37 @@ public static class FolderMarkdownReportWriter
         }
 
         return text.ToString();
+    }
+
+    private static void AppendNetworks(StringBuilder text, IReadOnlyList<FolderNetwork> networks)
+    {
+        if (networks.Count == 0)
+        {
+            return;
+        }
+
+        text.Append("\n## Devices in the same network\n\n");
+        foreach (FolderNetwork network in networks)
+        {
+            text.Append("- ").Append(MarkdownReportWriter.Escape(FolderReportFormats.NetworkLine(network))).Append('\n');
+        }
+
+        NetworkConflict[] conflicts = [.. networks.SelectMany(n => n.Conflicts)];
+        if (conflicts.Length == 0)
+        {
+            return;
+        }
+
+        text.Append("\n| Conflict | File | Object |\n| --- | --- | --- |\n");
+        foreach (NetworkConflict conflict in conflicts)
+        {
+            foreach (NetworkPlace place in conflict.Places)
+            {
+                text.Append("| ").Append(FolderReportFormats.ConflictText(conflict))
+                    .Append(" | ").Append(MarkdownReportWriter.Escape(place.Node.File.RelativePath))
+                    .Append(" | ").Append(place.Sent?.Location).Append(" |\n");
+            }
+        }
     }
 }
 
@@ -213,6 +257,7 @@ public static class FolderHtmlReportWriter
         }
 
         html.Append("</tbody>\n</table>\n");
+        AppendNetworks(html, report.Networks);
 
         foreach (FolderFileResult file in report.Files.Where(f => f.Status != FolderFileStatus.Clean))
         {
@@ -238,6 +283,40 @@ public static class FolderHtmlReportWriter
 
         html.Append("</body>\n</html>\n");
         return html.ToString();
+    }
+
+    private static void AppendNetworks(StringBuilder html, IReadOnlyList<FolderNetwork> networks)
+    {
+        if (networks.Count == 0)
+        {
+            return;
+        }
+
+        html.Append("<h2>Devices in the same network</h2>\n<ul>\n");
+        foreach (FolderNetwork network in networks)
+        {
+            html.Append("<li>").Append(HtmlReportWriter.Encode(FolderReportFormats.NetworkLine(network))).Append("</li>\n");
+        }
+
+        html.Append("</ul>\n");
+        NetworkConflict[] conflicts = [.. networks.SelectMany(n => n.Conflicts)];
+        if (conflicts.Length == 0)
+        {
+            return;
+        }
+
+        html.Append("<table>\n<thead>\n<tr><th>Conflict</th><th>File</th><th>Object</th></tr>\n</thead>\n<tbody>\n");
+        foreach (NetworkConflict conflict in conflicts)
+        {
+            foreach (NetworkPlace place in conflict.Places)
+            {
+                html.Append("<tr><td class=\"error\">").Append(FolderReportFormats.ConflictText(conflict))
+                    .Append("</td><td><code>").Append(HtmlReportWriter.Encode(place.Node.File.RelativePath))
+                    .Append("</code></td><td>").Append(place.Sent?.Location).Append("</td></tr>\n");
+            }
+        }
+
+        html.Append("</tbody>\n</table>\n");
     }
 }
 
@@ -308,6 +387,14 @@ public static class FolderJsonReportWriter
 
             json.WriteEndArray();
 
+            json.WriteStartArray("networks");
+            foreach (FolderNetwork network in report.Networks)
+            {
+                WriteNetwork(json, network);
+            }
+
+            json.WriteEndArray();
+
             json.WriteStartArray("files");
             foreach (FolderFileResult file in report.Files)
             {
@@ -344,6 +431,44 @@ public static class FolderJsonReportWriter
 
         return Encoding.UTF8.GetString(buffer.WrittenSpan) + "\n";
     }
+
+    private static void WriteNetwork(Utf8JsonWriter json, FolderNetwork network)
+    {
+        json.WriteStartObject();
+        json.WriteString("folder", network.Folder);
+        json.WriteNumber("netNumber", network.NetNumber);
+        json.WriteStartArray("devices");
+        foreach (NetworkDevice node in network.Nodes)
+        {
+            json.WriteStartObject();
+            json.WriteString("path", node.File.RelativePath);
+            json.WriteNumber("nodeId", node.NodeId);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+        json.WriteStartArray("conflicts");
+        foreach (NetworkConflict conflict in network.Conflicts)
+        {
+            json.WriteStartObject();
+            json.WriteString("kind", conflict.Kind == NetworkConflictKind.NodeId ? "nodeId" : "canId");
+            json.WriteString("value", conflict.Number);
+            json.WriteStartArray("places");
+            foreach (NetworkPlace place in conflict.Places)
+            {
+                json.WriteStartObject();
+                json.WriteString("path", place.Node.File.RelativePath);
+                JsonReportWriter.WriteNullable(json, "location", place.Sent?.Location);
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+        json.WriteEndObject();
+    }
 }
 
 /// <summary>
@@ -360,6 +485,12 @@ public static class FolderSarifReportWriter
 
     /// <summary>The rule id of a file that could not be read.</summary>
     public const string UnreadableRuleId = "FOLDER-UNREADABLE";
+
+    /// <summary>The rule id of a node-ID that several devices of a network use.</summary>
+    public const string NodeIdRuleId = "NETWORK-NODE-ID";
+
+    /// <summary>The rule id of a CAN-ID that several devices of a network send with.</summary>
+    public const string CanIdRuleId = "NETWORK-CAN-ID";
 
     /// <summary>
     /// The URI of the folder for <c>originalUriBaseIds</c>: a file URI that ends with a slash, every
@@ -397,7 +528,8 @@ public static class FolderSarifReportWriter
         IReadOnlyList<ReportFinding> findings = [.. report.Files.Where(f => f.Report is not null).SelectMany(f => f.Report!.Findings)];
         FolderFileResult[] failed = [.. report.Files.Where(f => f.Report is null && !f.IsExcluded)];
         List<string> ruleIds = SarifReportWriter.RuleIdsOf(findings);
-        string[] failureRules = [.. failed.Select(FailureRuleId).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+        NetworkConflict[] conflicts = [.. report.Networks.SelectMany(n => n.Conflicts)];
+        string[] folderRules = [.. failed.Select(FailureRuleId).Concat(conflicts.Select(ConflictRuleId)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
 
         var buffer = new ArrayBufferWriter<byte>();
         using (var json = new Utf8JsonWriter(buffer, JsonReportWriter.Options))
@@ -408,7 +540,7 @@ public static class FolderSarifReportWriter
             json.WriteStartArray("runs");
             json.WriteStartObject();
 
-            SarifReportWriter.WriteDriver(json, report.ToolName, report.ToolVersion, ruleIds, findings, w => WriteFailureRules(w, failureRules));
+            SarifReportWriter.WriteDriver(json, report.ToolName, report.ToolVersion, ruleIds, findings, w => WriteFolderRules(w, folderRules));
 
             if (baseUri is not null)
             {
@@ -470,8 +602,13 @@ public static class FolderSarifReportWriter
                 }
                 else if (!file.IsExcluded)
                 {
-                    WriteFailureResult(json, file, artifact, ruleIds.Count + Array.IndexOf(failureRules, FailureRuleId(file)));
+                    WriteFailureResult(json, file, artifact, ruleIds.Count + Array.IndexOf(folderRules, FailureRuleId(file)));
                 }
+            }
+
+            foreach (NetworkConflict conflict in conflicts)
+            {
+                WriteConflictResults(json, conflict, report, baseUri, baseId, ruleIds.Count + Array.IndexOf(folderRules, ConflictRuleId(conflict)));
             }
 
             json.WriteEndArray();
@@ -515,14 +652,56 @@ public static class FolderSarifReportWriter
     private static string FailureRuleId(FolderFileResult file)
         => file.Failure == DeviceDocumentError.Malformed ? MalformedRuleId : UnreadableRuleId;
 
-    private static void WriteFailureRules(Utf8JsonWriter json, IEnumerable<string> ids)
+    private static string ConflictRuleId(NetworkConflict conflict)
+        => conflict.Kind == NetworkConflictKind.NodeId ? NodeIdRuleId : CanIdRuleId;
+
+    // One result for each file, so that every file of a conflict is marked.
+    private static void WriteConflictResults(Utf8JsonWriter json, NetworkConflict conflict, FolderReport report, string? baseUri, string? baseId, int ruleIndex)
+    {
+        foreach (NetworkPlace place in conflict.Places)
+        {
+            int index = report.Files.TakeWhile(f => f.File != place.Node.File).Count();
+            json.WriteStartObject();
+            json.WriteString("ruleId", ConflictRuleId(conflict));
+            json.WriteNumber("ruleIndex", ruleIndex);
+            json.WriteString("level", "error");
+            json.WriteStartObject("message");
+            json.WriteString("text", $"{FolderReportFormats.ConflictText(conflict)}; also in {string.Join(", ", conflict.Places.Where(p => p != place).Select(p => p.Node.File.RelativePath))}");
+            json.WriteEndObject();
+            json.WriteStartArray("locations");
+            json.WriteStartObject();
+            json.WriteStartObject("physicalLocation");
+            SarifReportWriter.WriteArtifactLocation(json, new SarifReportWriter.ArtifactReference(ArtifactUri(report.Files[index], baseUri), baseId, index));
+            json.WriteEndObject();
+            if (place.Sent is { } sent)
+            {
+                json.WriteStartArray("logicalLocations");
+                json.WriteStartObject();
+                json.WriteString("fullyQualifiedName", sent.Location);
+                json.WriteEndObject();
+                json.WriteEndArray();
+            }
+
+            json.WriteEndObject();
+            json.WriteEndArray();
+            json.WriteEndObject();
+        }
+    }
+
+    private static void WriteFolderRules(Utf8JsonWriter json, IEnumerable<string> ids)
     {
         foreach (string id in ids)
         {
             json.WriteStartObject();
             json.WriteString("id", id);
             json.WriteStartObject("shortDescription");
-            json.WriteString("text", id == MalformedRuleId ? "The file is not a valid device description" : "The file could not be read");
+            json.WriteString("text", id switch
+            {
+                MalformedRuleId => "The file is not a valid device description",
+                UnreadableRuleId => "The file could not be read",
+                NodeIdRuleId => "Several devices of a network use the same node-ID",
+                _ => "Several devices of a network send with the same CAN-ID",
+            });
             json.WriteEndObject();
             json.WriteEndObject();
         }

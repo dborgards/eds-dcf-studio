@@ -865,6 +865,24 @@
   <data name="Folder_NoFindings" xml:space="preserve">
     <value>Nessun file ha rilevamenti.</value>
   </data>
+  <data name="Network_Title" xml:space="preserve">
+    <value>Dispositivi nella stessa rete</value>
+  </data>
+  <data name="Network_Hint" xml:space="preserve">
+    <value>Le configurazioni (DCF, XDC) di una cartella con lo stesso numero di rete sono considerate una rete. Le sottocartelle sono reti a sé.</value>
+  </data>
+  <data name="Network_Conflicts" xml:space="preserve">
+    <value>Dispositivi confrontati: {0}. Conflitti: {1}</value>
+  </data>
+  <data name="Network_NoConflicts" xml:space="preserve">
+    <value>Dispositivi confrontati: {0}. Nessun Node-ID e nessun CAN-ID inviato è usato due volte.</value>
+  </data>
+  <data name="Network_SameNodeId" xml:space="preserve">
+    <value>Il Node-ID {0} è usato da più dispositivi</value>
+  </data>
+  <data name="Network_SameIdentifier" xml:space="preserve">
+    <value>Il CAN-ID {0} è inviato da più dispositivi</value>
+  </data>
   <data name="Status_FolderValidating" xml:space="preserve">
     <value>Convalida della cartella {0}…</value>
   </data>

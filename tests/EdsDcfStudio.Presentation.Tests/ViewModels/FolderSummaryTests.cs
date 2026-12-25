@@ -731,4 +731,59 @@ public sealed class FolderSummaryTests : IDisposable
 
         harness.Main.StatusText.Should().Be(status);
     }
+
+    // ── Devices of one network ────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Devices_with_the_same_node_id_are_named_and_a_place_opens_its_file()
+    {
+        string folder = MakeFolder("line", "sample-nodeid.dcf");
+        Copy(folder, "sample-nodeid.dcf", "second.dcf");
+
+        Harness harness = await ValidatedAsync(folder);
+
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+        summary.HasNetworks.Should().BeTrue();
+        summary.NetworkText.Should().Be("Devices compared: 2. Conflicts: 1");
+        NetworkConflictViewModel conflict = summary.Conflicts.Should().ContainSingle().Subject;
+        conflict.Text.Should().Be("Node-ID 5 is used by several devices");
+        conflict.Places.Select(p => p.Text).Should().Equal("sample-nodeid.dcf", "second.dcf");
+
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
+        conflict.Text.Should().Be("Node-ID 5 wird von mehreren Geräten verwendet");
+        summary.NetworkText.Should().Be("Verglichene Geräte: 2. Konflikte: 1");
+
+        await summary.OpenPlaceCommand.ExecuteAsync(conflict.Places[1]);
+        harness.Main.SelectedTab!.Document.FileName.Should().Be("second.dcf");
+        harness.Main.FolderMark.Should().Be(RailMark.Errors, "a conflict is something to look at");
+    }
+
+    [Fact]
+    public async Task A_can_id_two_devices_send_with_names_the_parameters()
+    {
+        string folder = MakeFolder("safety", "safety-encoder.dcf");
+        string second = await File.ReadAllTextAsync(Harness.TestFile("safety-encoder.dcf"), TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(Path.Join(folder, "second.dcf"), second.Replace("NodeID=0x05", "NodeID=0x06", StringComparison.Ordinal), TestContext.Current.CancellationToken);
+
+        Harness harness = await ValidatedAsync(folder);
+
+        NetworkConflictViewModel conflict = harness.Main.FolderSummary!.Conflicts[0];
+        conflict.Text.Should().Be("CAN-ID 0x101 is sent by several devices");
+        conflict.Places.Select(p => p.Text).Should().Equal("safety-encoder.dcf · 0x1301:05", "second.dcf · 0x1301:05");
+    }
+
+    [Fact]
+    public async Task Devices_without_a_conflict_are_counted_and_one_device_is_no_network()
+    {
+        string folder = MakeFolder("line", "sample-nodeid.dcf");
+        (await ValidatedAsync(folder)).Main.FolderSummary!.HasNetworks.Should().BeFalse();
+
+        string second = await File.ReadAllTextAsync(Harness.TestFile("sample-nodeid.dcf"), TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(Path.Join(folder, "second.dcf"), second.Replace("NodeID=5", "NodeID=6", StringComparison.Ordinal), TestContext.Current.CancellationToken);
+
+        Harness harness = await ValidatedAsync(folder);
+
+        harness.Main.FolderSummary!.Conflicts.Should().BeEmpty();
+        harness.Main.FolderSummary.NetworkText.Should().Be("Devices compared: 2. No node-ID and no sent CAN-ID is used twice.");
+    }
 }

@@ -33,9 +33,18 @@
     <Style Selector="TextBlock.state.muted">
       <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
     </Style>
+    <!-- In a low window the conflicts leave room for the table of files. -->
+    <Style Selector="ScrollViewer.conflicts">
+      <Setter Property="MaxHeight" Value="150" />
+    </Style>
+    <ContainerQuery Name="folder" Query="max-height:600">
+      <Style Selector="ScrollViewer.conflicts">
+        <Setter Property="MaxHeight" Value="48" />
+      </Style>
+    </ContainerQuery>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" Container.Name="folder" Container.Sizing="Height">
 
     <!-- ═══ Header: folder and actions ═══════════════════════════════════════════════════ -->
     <Border Grid.Row="0" Classes="panel" BorderThickness="0,0,0,1" Padding="24,18,24,16">
@@ -134,15 +143,52 @@
     <TextBlock Grid.Row="3" Name="ConfigurationLabel" Classes="label mono" Margin="24,0,24,0" TextWrapping="Wrap"
                Text="{Binding ConfigurationText}" IsVisible="{Binding HasConfiguration}" />
 
+    <!-- ═══ Devices of one network: what they must not share ═════════════════════════════ -->
+    <Border Grid.Row="4" Name="NetworkPanel" Classes="card" Margin="24,8,24,4" Padding="14,10" IsVisible="{Binding HasNetworks}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="2">
+          <TextBlock Classes="heading" Text="{l:Tr Network_Title}" />
+          <TextBlock Name="NetworkLabel" TextWrapping="Wrap" Text="{Binding NetworkText}" ToolTip.Tip="{l:Tr Network_Hint}" />
+        </StackPanel>
+        <ScrollViewer Classes="conflicts" Margin="0,6,0,0" IsVisible="{Binding Conflicts.Count}">
+          <ItemsControl Name="ConflictRows" ItemsSource="{Binding Conflicts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:NetworkConflictViewModel">
+                <StackPanel Margin="0,2,12,6" Spacing="2">
+                  <TextBlock Classes="state error" TextWrapping="Wrap" Text="{Binding Text}" />
+                  <ItemsControl ItemsSource="{Binding Places}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:NetworkPlaceViewModel">
+                        <Button Classes="tool" Padding="6,2" Margin="0,0,6,0" ToolTip.Tip="{l:Tr Folder_OpenFile}"
+                                Command="{Binding $parent[UserControl].((vm:FolderSummaryViewModel)DataContext).OpenPlaceCommand}"
+                                CommandParameter="{Binding}">
+                          <TextBlock Classes="mono" Text="{Binding Text}" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
     <!-- ═══ Filter ═══════════════════════════════════════════════════════════════════════ -->
-    <Grid Grid.Row="4" Margin="24,4,24,8" ColumnDefinitions="Auto,*">
+    <Grid Grid.Row="5" Margin="24,4,24,8" ColumnDefinitions="Auto,*">
       <CheckBox Name="OnlyFindingsCheck" Content="{l:Tr Folder_OnlyFindings}" IsChecked="{Binding OnlyWithFindings}" />
       <TextBlock Grid.Column="1" Name="SkippedLabel" Classes="label" HorizontalAlignment="Right" Text="{Binding SkippedText}"
                  IsVisible="{Binding HasSkipped}" />
     </Grid>
 
     <!-- ═══ Table ════════════════════════════════════════════════════════════════════════ -->
-    <DockPanel Grid.Row="5" Name="FolderTable">
+    <DockPanel Grid.Row="6" Name="FolderTable">
       <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StudioLineBrush}" BorderThickness="0,1,0,1"
               Background="{DynamicResource StudioSunkenBrush}" Padding="24,0,24,0">
         <Grid Name="FolderTableHeader" ColumnDefinitions="*,64,210,70,90,110,32" ColumnSpacing="8">

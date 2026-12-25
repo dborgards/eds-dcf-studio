@@ -865,6 +865,24 @@
   <data name="Folder_NoFindings" xml:space="preserve">
     <value>Ningún archivo tiene hallazgos.</value>
   </data>
+  <data name="Network_Title" xml:space="preserve">
+    <value>Dispositivos de la misma red</value>
+  </data>
+  <data name="Network_Hint" xml:space="preserve">
+    <value>Las configuraciones (DCF, XDC) de una carpeta con el mismo número de red se consideran una red. Las subcarpetas son redes propias.</value>
+  </data>
+  <data name="Network_Conflicts" xml:space="preserve">
+    <value>Dispositivos comparados: {0}. Conflictos: {1}</value>
+  </data>
+  <data name="Network_NoConflicts" xml:space="preserve">
+    <value>Dispositivos comparados: {0}. Ningún Node-ID ni CAN-ID enviado está repetido.</value>
+  </data>
+  <data name="Network_SameNodeId" xml:space="preserve">
+    <value>Varios dispositivos usan el Node-ID {0}</value>
+  </data>
+  <data name="Network_SameIdentifier" xml:space="preserve">
+    <value>Varios dispositivos envían el CAN-ID {0}</value>
+  </data>
   <data name="Status_FolderValidating" xml:space="preserve">
     <value>Validando la carpeta {0}…</value>
   </data>

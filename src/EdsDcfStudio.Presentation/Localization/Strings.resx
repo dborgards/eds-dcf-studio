@@ -1115,6 +1115,30 @@
     <value>No file has findings.</value>
     <comment>Shown instead of the table when the filter "only files with findings" leaves nothing.</comment>
   </data>
+  <data name="Network_Title" xml:space="preserve">
+    <value>Devices in the same network</value>
+    <comment>Heading in the folder validation above what devices of one network must not share.</comment>
+  </data>
+  <data name="Network_Hint" xml:space="preserve">
+    <value>Configurations (DCF, XDC) in one folder with the same network number are taken for one network. Subfolders are networks of their own.</value>
+    <comment>Tooltip: which files count as one network.</comment>
+  </data>
+  <data name="Network_Conflicts" xml:space="preserve">
+    <value>Devices compared: {0}. Conflicts: {1}</value>
+    <comment>{0} = number of devices, {1} = number of conflicts; there is at least one.</comment>
+  </data>
+  <data name="Network_NoConflicts" xml:space="preserve">
+    <value>Devices compared: {0}. No node-ID and no sent CAN-ID is used twice.</value>
+    <comment>{0} = number of devices. Shown when there is no conflict.</comment>
+  </data>
+  <data name="Network_SameNodeId" xml:space="preserve">
+    <value>Node-ID {0} is used by several devices</value>
+    <comment>{0} = the node-ID, decimal. The files follow below.</comment>
+  </data>
+  <data name="Network_SameIdentifier" xml:space="preserve">
+    <value>CAN-ID {0} is sent by several devices</value>
+    <comment>{0} = the CAN-ID, e.g. 0x185. The files follow below.</comment>
+  </data>
   <data name="Status_FolderValidating" xml:space="preserve">
     <value>Validating folder {0}…</value>
     <comment>Status line while a folder is validated. {0} = folder name.</comment>

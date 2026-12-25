@@ -193,4 +193,39 @@ public sealed class FolderSummaryViewTests : IDisposable
         window.FindControl<Grid>("FolderEmptyPanel")!.IsEffectivelyVisible.Should().BeTrue("the folder view stays in front and shows its empty state");
         window.FindControl<Grid>("WelcomePanel")!.IsEffectivelyVisible.Should().BeFalse();
     }
+
+    [AvaloniaFact]
+    public async Task A_conflict_between_two_devices_is_shown_above_the_table_and_its_button_opens_the_file()
+    {
+        string folder = MakeFolder();
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.ValidateFolderAsync(folder);
+        Dispatcher.UIThread.RunJobs();
+        Part<Border>(window, "NetworkPanel").IsVisible.Should().BeFalse("there is one configuration only");
+
+        foreach (string name in new[] { "valve-1.dcf", "valve-2.dcf" })
+        {
+            File.Copy(Path.Join(AppContext.BaseDirectory, "TestData", "sample-nodeid.dcf"), Path.Join(folder, name));
+        }
+
+        await viewModel.ValidateFolderAsync(folder);
+        Dispatcher.UIThread.RunJobs();
+
+        Part<Border>(window, "NetworkPanel").IsEffectivelyVisible.Should().BeTrue();
+        Text(window, "NetworkLabel").Should().Contain("Conflicts: 1");
+
+        // The smallest window still shows files below the conflicts.
+        (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
+        Dispatcher.UIThread.RunJobs();
+        Part<ListBox>(window, "FolderRows").Bounds.Height.Should().BeGreaterThan(60);
+
+        Button[] places = [.. Part<ItemsControl>(window, "ConflictRows").GetVisualDescendants().OfType<Button>()];
+        places.Should().HaveCount(3, "the broken node has the same node-ID").And.OnlyContain(b => b.IsEffectivelyVisible);
+        places[2].Command!.Execute(places[2].CommandParameter);
+        await Task.Yield();
+        Dispatcher.UIThread.RunJobs();
+        viewModel.FolderSummary!.OpenPlaceCommand.ExecutionTask.Should().NotBeNull();
+        await viewModel.FolderSummary.OpenPlaceCommand.ExecutionTask!;
+        viewModel.SelectedTab!.Document.FileName.Should().Be("valve-2.dcf");
+    }
 }

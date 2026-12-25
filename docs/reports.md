@@ -173,6 +173,9 @@ What a folder report holds:
 - The **configuration files** that judged the files, each with the number of files it covered;
   different files of one scan can have different ones (the nearest wins for each file). One that
   was found invalid is named with the reason; the files below it were checked without it.
+- The **networks** among the files ([ADR 0045](decisions/0045-devices-of-a-folder-as-a-network.md)): which
+  configurations were compared with each other, and the node-IDs and CAN-IDs that several of them use. A
+  conflict belongs to no single file and is counted neither in the totals nor in the state of a file.
 - The target is never an open document and never one of the device files the scan read.
 
 **Markdown and HTML** show the facts (folder, checks, tool, time, skipped folders, "cancelled" when
@@ -180,7 +183,8 @@ it was), a summary line (`5 files: 1 with errors, 1 with warnings only, 1 clean,
 errors, 4 warnings.`; `, 1 excluded` follows the unreadable count when files were excluded), one
 "Project configuration" fact for each configuration file that was used, a table with one row per file (file, format, device profile, errors,
 warnings, state) and then one section for every file that has findings or could not be read, with
-the findings table of the single report. Clean files appear in the table only. File names and
+the findings table of the single report. Between the two, *Devices in the same network* lists the
+networks and a table of their conflicts; it is missing when no two configurations belong together. Clean files appear in the table only. File names and
 messages are escaped as in the single report.
 
 ### Folder JSON
@@ -202,6 +206,20 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
   },
   "projectConfigurations": [
     { "path": "/home/me/devices/edsdcf-check.json", "status": "applied", "error": null, "files": 5 }
+  ],
+  "networks": [
+    {
+      "folder": "sub dir",
+      "netNumber": 1,
+      "devices": [ { "path": "sub dir/node.dcf", "nodeId": 1 }, { "path": "sub dir/pump.dcf", "nodeId": 2 } ],
+      "conflicts": [
+        {
+          "kind": "canId",
+          "value": "0x205",
+          "places": [ { "path": "sub dir/node.dcf", "location": "0x1800:01" }, { "path": "sub dir/pump.dcf", "location": "0x1801:01" } ]
+        }
+      ]
+    }
   ],
   "files": [
     {
@@ -231,6 +249,8 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
 | `checks.*` | bool | What ran on EDS and DCF files; `profile`, `readerDiagnostics` and `dataSheet` follow the options of the run |
 | `summary.*` | number | `files` = `filesWithErrors` + `filesWithWarningsOnly` + `cleanFiles` + `unreadableFiles` + `excludedFiles`; `errors` and `warnings` add up the findings of the files that were read |
 | `projectConfigurations[]` | `{ path, status, error, files }` | The configuration files that judged files of the scan, ordered by path; `status` is `"applied"` or `"invalid"`, `files` the number of files it covered |
+| `networks[]` | `{ folder, netNumber, devices, conflicts }` | The configurations taken for one network, two or more; `folder` is relative to the scanned folder and empty for the folder itself, `netNumber` is 0 when the files state none |
+| `networks[].conflicts[]` | `{ kind, value, places }` | `kind` is `"nodeId"` (`value` decimal) or `"canId"` (`value` hexadecimal); each place has the `path` of the file and the `location` of the COB-ID, `null` for a node-ID |
 | `files[].path` | string | Relative to the folder, `/` separated, ordinal order |
 | `files[].status` | `"clean"`, `"warnings"`, `"errors"`, `"unreadable"`, `"excluded"` | |
 | `files[]` (read) | | `document`, `profile`, `checks`, `summary`, `findings` as in the single-file shape |
@@ -248,6 +268,7 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
 | `results[].locations[0].physicalLocation.artifactLocation` | The same relative `uri`, `uriBaseId` `SCANROOT`, and `index` into `artifacts` |
 | `results[]` of a finding | As in the single-file mapping: `ruleId`, `ruleIndex`, `level`, `message`, `region.startLine`, `logicalLocations`, `properties.origin` |
 | `results[]` of an unreadable file | `ruleId` `FOLDER-MALFORMED` (not a valid device description) or `FOLDER-UNREADABLE` (I/O error), level `error`, the reason as the message, no region. Such rules come after the rules of the findings in `driver.rules` |
+| `results[]` of a conflict in a network | `ruleId` `NETWORK-NODE-ID` or `NETWORK-CAN-ID`, level `error`, one result for each file that takes part; the message names the others |
 | `invocations[0].executionSuccessful` | `false` when the scan was cancelled |
 | `artifacts[i].properties` of an excluded file | `excludedByProjectConfiguration: true`; the file has no result |
 | `properties` of the run | `scanComplete`, `skippedFolders`, `excludedFiles` and `projectConfigurations`: an array of `path`, `status` (`applied` or `invalid`), `error` (invalid only) and `files` |
