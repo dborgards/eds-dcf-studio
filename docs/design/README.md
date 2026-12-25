@@ -689,19 +689,27 @@ Editorial muted, always with the word. The most severe rows come first, each att
 reason and who is affected below its values, and a line above the list gives the verdict and the
 sums, which the filter does not change ([ADR 0038](../decisions/0038-compatibility-rates-the-comparison.md)).
 
-**Migration.** The fourth view of the rail (Ctrl/⌘ 4, palette, "Migrate DCF to another version…")
+**Migration.** The fourth view of the rail (Ctrl/⌘ 4, palette, "Migrate configuration to another version…")
 answers what becomes of a configuration in another version of its device. Its header holds the three
 files, each a list of the open documents of the right format and a button that chooses a file, and
-below them the file with the rules. The old EDS is found by itself when it lies beside the DCF. Five
+below them the file with the rules. A DCF goes with EDS files and an XDC with
+XDD files. The old one is found by itself when it lies beside the configuration. Five
 switches carry the numbers: to decide, lost, new, by rule, taken over; the last is off at first,
 because those are the many that need no attention. A row has the outcome in words and colour, address
 and name with the reason below, the old and the new value; a question mark stands for an open
 decision. The panel at the right acts on the chosen rows: keep the old value, take the new default, or,
 for one row, type another value, which is checked against the data type. Below it is the form for a rule
 about the chosen parameter; applying it writes the rules file and analyses again, and decisions stay
-where the question is the same. "Create new DCF" is available when nothing is open; the DCF comes to the
-front as an unsaved document. Ctrl/⌘ W clears the files and closes no document
+where the question is the same. "Create new file" is available when nothing is open; the new
+configuration comes to the front as an unsaved document. Ctrl/⌘ W clears the files and closes no document
 ([ADR 0039](../decisions/0039-dcf-migration.md)).
+
+"Add several configurations…" puts a list between the header and the switches: file, node-ID and state,
+which is the number of open decisions, ready, the name of the new file, or why it cannot be migrated. The
+chosen row is the configuration that shows below. Above the list are the sums and what acts on all: create
+all that are ready, use the decisions of the shown one for the same questions of the others, export the
+overview, close the list. The list takes a share of the window's height and scrolls, so that the parameters keep
+theirs ([ADR 0043](../decisions/0043-migration-of-several-configurations.md)).
 
 **Status bar.** What just happened, in a sentence; at the right the version and the zoom ("100 %"),
 which is a button: a click shows the actual size again.
@@ -751,7 +759,7 @@ while the tree or the table has the focus and no typed text is waiting to be app
 menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes.
 
 On macOS the same actions are also in the menu bar, as **File** (New, New from this device, Open, Open Recent, Save,
-Save As, Create DCF, Migrate DCF, Convert, the exports, Close), **Edit** (Undo, Redo — their titles name the change —
+Save As, Create DCF, Migrate configuration, Convert, the exports, Close), **Edit** (Undo, Redo — their titles name the change —
 Edit Value, Add object, Add sub-object, Insert objects, Save object group, Duplicate, Move, Expand,
 Remove), **View** (Documents, Folder validation, Compare, Migration, Tree, Table, Source, PDOs, SRDOs, Profile, Node-IDs, Command palette,
 Search, Zoom in, Zoom out, Actual size, Theme, Language),

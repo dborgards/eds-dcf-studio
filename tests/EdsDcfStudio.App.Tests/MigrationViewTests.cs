@@ -5,7 +5,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Presentation.Services;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -25,6 +27,8 @@ public sealed class MigrationViewTests : IDisposable
 
     private static string TestFile(string name) => Path.Join(AppContext.BaseDirectory, "TestData", name);
 
+    private readonly PathPicker _picker = new();
+
     private static async Task SettleAsync(MainWindowViewModel viewModel)
     {
         Dispatcher.UIThread.RunJobs();
@@ -34,7 +38,7 @@ public sealed class MigrationViewTests : IDisposable
 
     private async Task<(MainWindow Window, MainWindowViewModel ViewModel, MigrationView View)> ShowAsync(string language = "en", double width = 1240, double height = 900)
     {
-        ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_root, "settings.json")).BuildServiceProvider();
+        ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_root, "settings.json")).AddSingleton<IFilePickerService>(_picker).BuildServiceProvider();
         MainWindowViewModel viewModel = services.GetRequiredService<MainWindowViewModel>();
         viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == language);
         var window = new MainWindow { DataContext = viewModel, Width = width, Height = height };
@@ -111,6 +115,73 @@ public sealed class MigrationViewTests : IDisposable
             corner.X.Should().BeLessThanOrEqualTo(window.ClientSize.Width, name);
             button.Bounds.Width.Should().BeGreaterThan(15, name);
         }
+    }
+
+    private async Task AddAsync(MainWindowViewModel viewModel, MigrationView view, int count)
+    {
+        // Copies, because the new files are written beside them.
+        _picker.Configurations = [.. Enumerable.Range(1, count).Select(i => Path.Join(_root, $"node-{i}.dcf"))];
+        Directory.CreateDirectory(_root);
+        File.Copy(TestFile("valve-1.0.eds"), Path.Join(_root, "valve-1.0.eds"));
+        foreach (string path in _picker.Configurations)
+        {
+            File.Copy(TestFile("machine-4711.dcf"), path);
+        }
+
+        await ((IAsyncRelayCommand)view.FindControl<Button>("AddConfigurationsButton")!.Command!).ExecuteAsync(null);
+        await SettleAsync(viewModel);
+    }
+
+    [AvaloniaFact]
+    public async Task Several_configurations_are_a_list_above_the_parameters()
+    {
+        (MainWindow window, MainWindowViewModel viewModel, MigrationView view) = await ShowAsync();
+        view.FindControl<Border>("BatchPanel")!.IsEffectivelyVisible.Should().BeFalse();
+
+        await AddAsync(viewModel, view, 2);
+
+        view.FindControl<Border>("BatchPanel")!.IsEffectivelyVisible.Should().BeTrue();
+        ListBox list = view.FindControl<ListBox>("BatchRows")!;
+        list.ItemCount.Should().Be(3, "the one that showed is the first");
+        list.SelectedItem.Should().BeSameAs(viewModel.Migration.BatchRows[0]);
+        list.SelectedIndex = 1;
+        await SettleAsync(viewModel);
+        viewModel.Migration.Configuration.Selected!.Title.Should().Be("node-1.dcf");
+        view.FindControl<ListBox>("MigrationRows")!.SelectAll();
+        view.FindControl<Button>("TakeDefaultButton")!.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        Button share = view.FindControl<Button>("ShareDecisionsButton")!, create = view.FindControl<Button>("CreateBatchButton")!;
+        share.IsEffectivelyEnabled.Should().BeTrue();
+        create.IsEffectivelyEnabled.Should().BeTrue();
+        view.FindControl<Button>("ExportOverviewButton")!.IsEffectivelyEnabled.Should().BeTrue();
+        await ((IAsyncRelayCommand)create.Command!).ExecuteAsync(null);
+        await SettleAsync(viewModel);
+        File.Exists(Path.Join(_root, "node-1-migrated.dcf")).Should().BeTrue();
+        list.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).Should().Contain("Created as node-1-migrated.dcf");
+
+        view.FindControl<Button>("CloseBatchButton")!.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        view.FindControl<Border>("BatchPanel")!.IsEffectivelyVisible.Should().BeFalse();
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData("de")]
+    [InlineData("fr")]
+    public async Task In_the_smallest_window_the_list_leaves_room_for_the_parameters(string language)
+    {
+        (MainWindow window, MainWindowViewModel viewModel, MigrationView view) = await ShowAsync(language, 900, 560);
+        await AddAsync(viewModel, view, 6);
+
+        view.FindControl<ListBox>("MigrationRows")!.Bounds.Height.Should().BeGreaterThan(80);
+        foreach (string name in new[] { "AddConfigurationsButton", "CreateBatchButton", "ShareDecisionsButton", "ExportOverviewButton", "CloseBatchButton" })
+        {
+            Button button = view.FindControl<Button>(name)!;
+            button.TranslatePoint(new Point(button.Bounds.Width, 0), window)!.Value.X.Should().BeLessThanOrEqualTo(window.ClientSize.Width, name);
+        }
+
+        window.Close();
     }
 
     [AvaloniaFact]

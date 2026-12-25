@@ -47,10 +47,11 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 - **Project rules** — an `edsdcf-check.json` beside your files (or in a parent folder) changes the
   severity of rules or turns them off, and excludes files from a folder run; the application and
   `edsdcf-check` in CI read the same file ([details](#project-rules-edsdcf-checkjson)).
-- **Migration of a configuration** (from the next release on) — takes the DCF of a machine to a new
+- **Migration of a configuration** (from the next release on) — takes the DCF or XDC of a machine to a new
   version of its device: what can be kept, what is lost and what has to be decided, with rules for
-  moved objects and changed units, the new DCF and a report
-  ([ADR 0039](docs/decisions/0039-dcf-migration.md)).
+  moved objects and changed units, the new file and a report; several machines in one go
+  ([ADR 0039](docs/decisions/0039-dcf-migration.md),
+  [ADR 0043](docs/decisions/0043-migration-of-several-configurations.md)).
 - **Eight languages, switchable at run time** — English, Deutsch, Français, Español, Italiano,
   简体中文, 한국어, 日本語. The default follows the operating system.
 - **Light, dark or system theme** — switchable at run time; the default follows the operating

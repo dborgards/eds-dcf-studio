@@ -57,12 +57,12 @@ The format of the file:
 
 ## Consequences
 
-- Only DCF and EDS. An XDC or XDD has to be converted first.
+- XDC with XDD, and several configurations at once, came with [ADR 0043](0043-migration-of-several-configurations.md).
 - A record that moved needs a rule for each sub-object.
 - Mapping entries follow objects that a rule moved. Since
   [ADR 0041](0041-editing-srdos.md) those of SRDOs do as well, and their signatures are calculated anew.
   Object links and the lists of multiplexed PDOs are not followed.
-- The files are migrated one at a time. The rules are kept, the decisions are not.
+- The rules are kept, the decisions are not.
 - Whether the machine still works cannot be read from files; the result says what is different, not
   that it is safe.
 

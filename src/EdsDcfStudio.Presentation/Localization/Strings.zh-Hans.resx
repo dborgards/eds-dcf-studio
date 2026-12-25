@@ -2313,7 +2313,7 @@
     <comment>Command palette: shows the migration view.</comment>
   </data>
   <data name="Action_MigrateDcf" xml:space="preserve">
-    <value>将 DCF 迁移到其他版本…</value>
+    <value>将配置迁移到其他版本…</value>
     <comment>Command: takes the DCF in front to the migration view.</comment>
   </data>
   <data name="Palette_ExportMigrationReport" xml:space="preserve">
@@ -2329,15 +2329,15 @@
     <comment>Heading of the migration view.</comment>
   </data>
   <data name="Migrate_Configuration" xml:space="preserve">
-    <value>现有 DCF</value>
+    <value>现有 DCF 或 XDC</value>
     <comment>One of the three files; DCF is a format name.</comment>
   </data>
   <data name="Migrate_OldSheet" xml:space="preserve">
-    <value>旧 EDS（可选）</value>
+    <value>旧 EDS 或 XDD（可选）</value>
     <comment>One of the three files: the EDS the DCF was made from.</comment>
   </data>
   <data name="Migrate_NewSheet" xml:space="preserve">
-    <value>新 EDS</value>
+    <value>新 EDS 或 XDD</value>
     <comment>One of the three files: the EDS of the version to go to.</comment>
   </data>
   <data name="Migrate_WrongFormat" xml:space="preserve">
@@ -2345,7 +2345,7 @@
     <comment>{0} a file name, {1} a format name such as EDS.</comment>
   </data>
   <data name="Migrate_Prompt" xml:space="preserve">
-    <value>请选择节点的 DCF 和新设备版本的 EDS。您将看到哪些值可以沿用、哪些会丢失以及哪些需要您决定。提供旧 EDS 可使结果更准确。</value>
+    <value>请选择节点的 DCF 或 XDC 以及新设备版本的 EDS 或 XDD。您将看到哪些值可以沿用、哪些会丢失以及哪些需要您决定。提供旧 EDS 或 XDD 可使结果更准确。</value>
     <comment>Shown until the files are chosen.</comment>
   </data>
   <data name="Migrate_NoNodeId" xml:space="preserve">
@@ -2381,11 +2381,11 @@
     <comment>{0} a number.</comment>
   </data>
   <data name="Migrate_Ready" xml:space="preserve">
-    <value>全部已决定。可以创建新的 DCF。</value>
+    <value>全部已决定。可以创建新文件。</value>
     <comment>Shown when nothing is left to decide.</comment>
   </data>
   <data name="Migrate_Create" xml:space="preserve">
-    <value>创建新 DCF</value>
+    <value>创建新文件</value>
     <comment>Button: makes the new configuration.</comment>
   </data>
   <data name="Migrate_Rules" xml:space="preserve">
@@ -2525,7 +2525,7 @@
     <comment>{0} an address such as 0x2100:01.</comment>
   </data>
   <data name="Migrate_RuleHint" xml:space="preserve">
-    <value>用于制造商在版本之间所做的更改。规则会立即写入规则文件，并适用于该设备的每个 DCF。</value>
+    <value>用于制造商在版本之间所做的更改。规则会立即写入规则文件，并适用于该设备的每个配置。</value>
     <comment>Under the heading of the rule form.</comment>
   </data>
   <data name="Migrate_RuleMovedTo" xml:space="preserve">
@@ -2573,15 +2573,15 @@
     <comment>Refusal in the rule form.</comment>
   </data>
   <data name="Migrate_NoteNoOldDataSheet" xml:space="preserve">
-    <value>没有旧 EDS 时，以 DCF 中的默认值作为旧默认值。</value>
+    <value>没有旧 EDS 或 XDD 时，以配置中的默认值作为旧默认值。</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteOldOfOtherDevice" xml:space="preserve">
-    <value>旧 EDS 的厂商号或产品号与 DCF 不同。</value>
+    <value>旧设备描述的厂商号或产品号与配置不同。</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteNewOfOtherDevice" xml:space="preserve">
-    <value>新 EDS 的厂商号或产品号与 DCF 不同。</value>
+    <value>新设备描述的厂商号或产品号与配置不同。</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteBitRateNotSupported" xml:space="preserve">
@@ -2593,12 +2593,80 @@
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteRuleWithoutSource" xml:space="preserve">
-    <value>存在 {0} 的规则，但 DCF 中没有该对象。</value>
+    <value>存在 {0} 的规则，但 配置中没有该对象。</value>
     <comment>A note above the list; {0} an address.</comment>
   </data>
   <data name="Migrate_NoteRuleWithoutTarget" xml:space="preserve">
     <value>某规则将对象移至 {0}，但新版本中没有它。</value>
     <comment>A note above the list; {0} an address.</comment>
+  </data>
+  <data name="Migrate_MixedFormats" xml:space="preserve">
+    <value>无法使用这些文件迁移 {0}：DCF 需要 EDS 文件，XDC 需要 XDD 文件。</value>
+    <comment>{0} a file name.</comment>
+  </data>
+  <data name="Migrate_NoteParameterValuesDropped" xml:space="preserve">
+    <value>XDC 将值赋给了其 ApplicationProcess 的参数而非对象；这些值不会被沿用。</value>
+    <comment>ApplicationProcess is the name of a part of the XML file.</comment>
+  </data>
+  <data name="Migrate_AddConfigurations" xml:space="preserve">
+    <value>添加多个配置…</value>
+    <comment>Button and title of the dialog: chooses more DCF or XDC files to migrate together.</comment>
+  </data>
+  <data name="Migrate_BatchTitle" xml:space="preserve">
+    <value>配置</value>
+    <comment>Name of the list of configurations that are migrated together.</comment>
+  </data>
+  <data name="Migrate_BatchSummary" xml:space="preserve">
+    <value>文件：{0} · 就绪：{1} · 待决定：{2} · 无法迁移：{3}</value>
+    <comment>{0} number of files, {1} of finished ones, {2} of those with open decisions, {3} of those that failed.</comment>
+  </data>
+  <data name="Migrate_BatchWaiting" xml:space="preserve">
+    <value>等待新版本</value>
+    <comment>State of a configuration while the new version is not chosen.</comment>
+  </data>
+  <data name="Migrate_BatchReady" xml:space="preserve">
+    <value>就绪</value>
+    <comment>State of a configuration: nothing is left to decide.</comment>
+  </data>
+  <data name="Migrate_BatchCreated" xml:space="preserve">
+    <value>已创建为 {0}</value>
+    <comment>State of a configuration. {0} name of the new file.</comment>
+  </data>
+  <data name="Migrate_BatchExists" xml:space="preserve">
+    <value>{0} 已存在，未替换</value>
+    <comment>State of a configuration. {0} name of the new file.</comment>
+  </data>
+  <data name="Migrate_ShareDecisions" xml:space="preserve">
+    <value>将决定用于全部</value>
+    <comment>Button: answers the same open questions in the other configurations.</comment>
+  </data>
+  <data name="Migrate_ShareDecisionsHint" xml:space="preserve">
+    <value>对其他配置中参数和值都相同的未决问题作出回答。已在那里作出的决定保持不变。</value>
+    <comment>Tooltip of that button.</comment>
+  </data>
+  <data name="Migrate_Shared" xml:space="preserve">
+    <value>已沿用的决定：{0}（文件：{1}）</value>
+    <comment>Status line. {0} number of decisions, {1} number of files.</comment>
+  </data>
+  <data name="Migrate_CreateBatch" xml:space="preserve">
+    <value>创建所有就绪项</value>
+    <comment>Button: writes the new files of all configurations that are ready.</comment>
+  </data>
+  <data name="Migrate_CreateBatchHint" xml:space="preserve">
+    <value>将每个新文件写在旧文件旁，名称中带有 -migrated。不会替换已有文件。</value>
+    <comment>Tooltip of that button.</comment>
+  </data>
+  <data name="Migrate_BatchWritten" xml:space="preserve">
+    <value>已写入新文件：{0}/{1}</value>
+    <comment>Status line. {0} number of files written, {1} number of configurations.</comment>
+  </data>
+  <data name="Migrate_CloseBatch" xml:space="preserve">
+    <value>关闭列表</value>
+    <comment>Button: back to a single configuration.</comment>
+  </data>
+  <data name="Palette_ExportMigrationOverview" xml:space="preserve">
+    <value>导出迁移概览…</value>
+    <comment>Command and button: writes a report about all configurations.</comment>
   </data>
   <data name="View_Srdos" xml:space="preserve">
     <value>SRDOs</value>

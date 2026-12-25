@@ -59,6 +59,26 @@ public sealed class SrdoMigrationTests
     }
 
     [Fact]
+    public void In_an_XDC_the_signature_is_calculated_anew_too()
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument xdc = service.Convert(SafetyDevice.Dcf()).Document, old = service.Convert(SafetyDevice.Eds()).Document, next = service.Convert(NewVersion()).Document;
+        DcfMigration migration = DcfMigration.Analyze(xdc, old, next, [Rule("0x6121", "0x6125")]);
+
+        DeviceDocument made = Create(migration);
+
+        made.Format.Should().Be(DeviceDescriptionFormat.Xdc);
+        (made.Sub(0x1381, 2).ParameterValue ?? made.Sub(0x1381, 2).DefaultValue).Should().Be("0x61250010");
+        made.Srdo(1).SignatureState.Should().Be(SrdoSignatureState.Matches);
+        var file = new MigrationBatchFile(new ComparedDocument("a.xdc", null, DeviceDescriptionFormat.Xdc), migration, new Dictionary<ParameterAddress, MigrationDecision>());
+        int byRule = migration.Items.Count(i => i.Outcome == MigrationOutcome.ByRule), anew = migration.Items.Count(i => i.Outcome == MigrationOutcome.Recalculated);
+        anew.Should().BePositive();
+        string row = MigrationReportFormats.Render(new MigrationBatchReport(new ComparedDocument("b.xdd", null, DeviceDescriptionFormat.Xdd), null, [file], "Tool", "1", DateTimeOffset.UnixEpoch), ReportFormat.Markdown)
+            .Split('\n').First(l => l.StartsWith("| a.xdc", StringComparison.Ordinal));
+        row.Split('|')[6].Trim().Should().Be($"{byRule + anew}", "a signature counts like what a rule changed, as in the view");
+    }
+
+    [Fact]
     public void A_signature_that_was_wrong_is_a_value_like_any_other()
     {
         DeviceDocument dcf = SafetyDevice.Dcf();

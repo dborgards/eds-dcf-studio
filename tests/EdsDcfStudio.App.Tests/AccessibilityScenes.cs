@@ -6,6 +6,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Presentation.Services;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,12 +18,14 @@ internal sealed class AccessibilityScenes : IDisposable
     public static readonly string[] All =
     [
         "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
-        "references", "folder", "compare", "compatibility", "migration", "palette", "theme", "language", "about", "filter", "options", "datasheet",
+        "references", "folder", "compare", "compatibility", "migration", "migrations", "palette", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
     private readonly string _root = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
 
     public AccessibilityScenes() => Directory.CreateDirectory(_root);
+
+    public PathPicker Picker { get; } = new();
 
     public MainWindow Window { get; private set; } = null!;
 
@@ -78,7 +81,7 @@ internal sealed class AccessibilityScenes : IDisposable
     public async Task ShowAsync(string scene, bool dark = false)
     {
         Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
-        ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_root, "settings.json")).BuildServiceProvider();
+        ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_root, "settings.json")).AddSingleton<IFilePickerService>(Picker).BuildServiceProvider();
         ViewModel = services.GetRequiredService<MainWindowViewModel>();
         ViewModel.Settings.SelectedLanguage = ViewModel.Settings.Languages.Single(l => l.Tag == "en");
         ViewModel.Settings.SelectedTheme = ViewModel.Settings.Themes.Single(t => t.Preference.ToString() == (dark ? "Dark" : "Light"));
@@ -257,6 +260,14 @@ internal sealed class AccessibilityScenes : IDisposable
                 Pump();
                 ViewModel.Migration.TakeOtherCommand.Execute(null);
                 await ViewModel.Migration.RuleForm!.ApplyCommand.ExecuteAsync(null);
+                break;
+            case "migrations":
+                await OpenAsync(TestFile("machine-4711.dcf"));
+                await OpenAsync(TestFile("valve-2.0.eds"));
+                ViewModel.SwitchViewCommand.Execute(ShellView.Migration);
+                Pump();
+                Picker.Configurations = [TestFile("machine-4711.dcf"), TestFile("sample-node.dcf")];
+                await ViewModel.Migration.AddConfigurationsCommand.ExecuteAsync(null);
                 break;
             case "palette":
                 await OpenAsync(TestFile("sample-device.eds"));

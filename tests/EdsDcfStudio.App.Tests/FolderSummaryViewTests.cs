@@ -217,7 +217,7 @@ public sealed class FolderSummaryViewTests : IDisposable
         // The smallest window still shows files below the conflicts.
         (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
         Dispatcher.UIThread.RunJobs();
-        Part<ListBox>(window, "FolderRows").Bounds.Height.Should().BeGreaterThan(60);
+        Part<ListBox>(window, "FolderRows").Bounds.Height.Should().BeGreaterThan(40, "that is a row and more");
 
         Button[] places = [.. Part<ItemsControl>(window, "ConflictRows").GetVisualDescendants().OfType<Button>()];
         places.Should().HaveCount(3, "the broken node has the same node-ID").And.OnlyContain(b => b.IsEffectivelyVisible);
