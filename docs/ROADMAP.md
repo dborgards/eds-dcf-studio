@@ -342,6 +342,13 @@ rewriting writers (`WriteToString`) are used for new files only.
       a frame that two versions of a file read differently, and keep frames with their values as test
       cases ([ADR 0037](decisions/0037-pdo-simulator.md)). *Open:* running the test cases in a pipeline,
       which `edsdcf-check` of EdsDcfNet would have to do; the scaling and units of an XDD are not applied
+- [x] SRDOs of CANopen Safety, reading only: the plain and the inverted data drawn to scale, a check of
+      the mapping and the parameters, the signature of 0x13FF calculated again, a comparison of two
+      files with only the safety-relevant objects, and an export for the documentation
+      ([ADR 0040](decisions/0040-srdo-view.md)). A check of the file, no safety assessment
+- [ ] Edit SRDOs: map and remove pairs, write the signature after a change, let the references of an
+      SRDO follow a moved object and a migration; editors for `SRDOMapping`, `InvertedSRAD`,
+      `ObjectLinks` and `ParamRefd`
 
 ## M6 — Create
 

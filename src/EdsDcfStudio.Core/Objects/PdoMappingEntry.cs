@@ -4,7 +4,8 @@ using EdsDcfNet;
 namespace EdsDcfStudio.Core.Objects;
 
 /// <summary>
-/// What one entry of a PDO mapping parameter (0x1600…0x17FF, 0x1A00…0x1BFF) points at: CiA 301
+/// What one entry of a PDO mapping parameter (0x1600…0x17FF, 0x1A00…0x1BFF) or of an SRDO mapping
+/// parameter (0x1381…0x13C0), which is written the same way, points at: CiA 301
 /// packs index, sub-index and bit length into its 32 bits, <c>0x60410010</c> being 16 bits of
 /// 0x6041:00.
 /// </summary>
@@ -18,6 +19,12 @@ public readonly record struct PdoMappingEntry(ushort Index, byte SubIndex, byte 
 
     /// <summary><see langword="true"/> for the index of an RPDO or TPDO mapping parameter.</summary>
     public static bool IsMappingParameter(ushort index) => index is (>= 0x1600 and <= 0x17FF) or (>= 0x1A00 and <= 0x1BFF);
+
+    /// <summary><see langword="true"/> for the index of an SRDO mapping parameter.</summary>
+    public static bool IsSrdoMappingParameter(ushort index) => index is >= 0x1381 and <= 0x13C0;
+
+    /// <summary><see langword="true"/> for the index of a mapping parameter, of a PDO or of an SRDO.</summary>
+    public static bool IsAnyMappingParameter(ushort index) => IsMappingParameter(index) || IsSrdoMappingParameter(index);
 
     /// <summary>
     /// Reads the value of a mapping entry; <see langword="null"/> for no value, for 0 (an unused

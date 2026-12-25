@@ -89,6 +89,8 @@
       <ToggleButton Name="ValuesToggle" Classes="option" Content="{l:Tr Compare_Values}" IsChecked="{Binding ShowValues}" />
       <ToggleButton Name="StructureToggle" Classes="option" Content="{l:Tr Compare_Structure}" IsChecked="{Binding ShowStructure}" />
       <ToggleButton Name="DescriptionsToggle" Classes="option" Content="{l:Tr Compare_Descriptions}" IsChecked="{Binding ShowDescriptions}" />
+      <ToggleButton Name="SafetyToggle" Classes="option" Content="{l:Tr Compare_SafetyOnly}" IsChecked="{Binding ShowSafetyOnly}"
+                    IsVisible="{Binding HasSafetyObjects}" ToolTip.Tip="{l:Tr Compare_SafetyOnlyTip}" />
       <ToggleButton Name="CompatibilityToggle" Classes="option" Margin="12,0,0,6" Content="{l:Tr Compat_Toggle}" IsChecked="{Binding RateCompatibility}"
                     ToolTip.Tip="{l:Tr Compat_ToggleTip}" />
       <TextBlock Name="SummaryLabel" AutomationProperties.LiveSetting="Polite" Classes="label" Margin="10,4,16,8" VerticalAlignment="Center" Text="{Binding SummaryText}" />

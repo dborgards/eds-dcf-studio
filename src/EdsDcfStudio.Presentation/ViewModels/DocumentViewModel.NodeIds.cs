@@ -52,6 +52,7 @@ public sealed partial class DocumentViewModel : INodeIdHost
         ShowSource = false;
         ShowPdos = false;
         ShowProfile = false;
+        ShowSrdos = false;
         if (NodeIds is { } shown)
         {
             shown.Reload();

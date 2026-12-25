@@ -349,6 +349,15 @@ frame reads the same and the button is off. The third card keeps frames as test 
 after every change, and one that fails names the object, the expected and the read value
 ([ADR 0037](../decisions/0037-pdo-simulator.md)).
 
+**SRDOs.** A device with SRDOs (0x1301 to 0x1340, 0x1381 to 0x13C0) has a toggle for them behind "PDOs";
+others are not offered it. The first line says that the view checks the file and is no assessment of
+functional safety. Each SRDO is a card. Two frames share one scale of bytes, the plain data above the
+inverted data, so that the two halves of a pair stand in the same place and a wrong length is seen at
+once. Selecting an entry frames its counterpart too. What does not fit stands above in sentences that
+name the pair. The last line compares the signature stored in 0x13FF with the calculated one. Two
+buttons at the top lead to the comparison, with "Safety-relevant only" switched on, and to the export.
+Nothing can be changed here ([ADR 0040](../decisions/0040-srdo-view.md)).
+
 **Profile objects.** A toggle beside "Source" and "PDOs" (also in the macOS View menu and the command
 palette) shows which objects the device profile requires and allows. It takes the same place, and only
 one of these panes shows. The objects stand in three groups, missing, required and optional, the last
@@ -359,7 +368,7 @@ that a template has, as one step of the history. An XDD or XDC, and a file of a 
 gets a sentence that says why there is no list
 ([ADR 0028](../decisions/0028-profile-objects-from-the-validation-rules.md)).
 
-**Node-IDs.** The fourth toggle shows the `$NODEID` formulas of the file, evaluated for every node-ID
+**Node-IDs.** The last toggle shows the `$NODEID` formulas of the file, evaluated for every node-ID
 from 1 to 127: the formula, its results for node 1 and node 127, and in words what goes wrong for
 which node-IDs. Formulas with a problem come first, and a click selects the object. In a DCF, a formula
 without a result for its node-ID is also a warning below the node-ID in the device card, with a button
@@ -602,7 +611,7 @@ input, each with its shortcut where it has one: the file commands (New, New from
 Open, Save, Save As, Create DCF, Convert, Close), Undo and Redo (named after the change they take
 back or make again), the commands that change the structure, insert objects and save an object group,
 Validate and the exports, go to the views of the rail that are not in front, tree and table view,
-source, PDOs, profile objects and `$NODEID` formulas, the PDO simulator, clear filter, the copy-as commands for the selected object, zoom, the validation
+source, PDOs, SRDOs, profile objects and `$NODEID` formulas, the comparison of safety configurations, the PDO simulator, clear filter, the copy-as commands for the selected object, zoom, the validation
 options, the other themes, and one entry per recent file. A command that cannot run
 now is not listed. With no input only the commands are shown. Esc, a click on the backdrop or running a result closes the palette, and the focus returns to
 where it was. It is an overlay in the window, not a window of its own.
@@ -651,7 +660,8 @@ and warnings, or that the run was cancelled. The decision behind the view and it
 between two files. Its header holds the two sides, left and right: a list of the open documents, a
 button that chooses a file without opening it, and between them a button that swaps the sides. On
 first entry the document in front is on the right and, when exactly one other is open, that one on
-the left. Below stand three switches — Values, Structure, Descriptive text — the sums of what shows,
+the left. Below stand three switches — Values, Structure, Descriptive text —, a fourth one, "Safety-relevant
+only", when one of the files has objects of CANopen Safety, the sums of what shows,
 and, for files of different formats, a sentence on what is left out. The list has one row for each
 object, sub-object or section that differs: its state in words and colour (Only left, Only right,
 Changed), its address and name, and under the name one line for each attribute with the left and the
@@ -733,7 +743,7 @@ menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes
 On macOS the same actions are also in the menu bar, as **File** (New, New from this device, Open, Open Recent, Save,
 Save As, Create DCF, Migrate DCF, Convert, the exports, Close), **Edit** (Undo, Redo — their titles name the change —
 Edit Value, Add object, Add sub-object, Insert objects, Save object group, Duplicate, Move, Expand,
-Remove), **View** (Documents, Folder validation, Compare, Migration, Tree, Table, Source, PDOs, Profile, Node-IDs, Command palette,
+Remove), **View** (Documents, Folder validation, Compare, Migration, Tree, Table, Source, PDOs, SRDOs, Profile, Node-IDs, Command palette,
 Search, Zoom in, Zoom out, Actual size, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (Manual, About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no

@@ -544,7 +544,7 @@ public sealed partial class DocumentViewModel
     // change may add, remove or rename what an entry maps.
     private void ReloadMappingEntries()
     {
-        foreach (ObjectEntryViewModel entry in _entries.Where(e => PdoMappingEntry.IsMappingParameter(e.Index)))
+        foreach (ObjectEntryViewModel entry in _entries.Where(e => PdoMappingEntry.IsAnyMappingParameter(e.Index)))
         {
             entry.Reload();
         }

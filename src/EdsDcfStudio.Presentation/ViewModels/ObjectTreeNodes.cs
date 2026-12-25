@@ -728,7 +728,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     };
 
     /// <summary>
-    /// For an entry of a PDO mapping parameter, what its default value maps: the address, the name
+    /// For an entry of a PDO or SRDO mapping parameter, what its default value maps: the address, the name
     /// of the object and the bit length, e.g. <c>0x6041:00 · Statusword · 16 bit</c>. Empty otherwise.
     /// </summary>
     public string DefaultMappingText => MappingText(DefaultValue);
@@ -753,7 +753,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     private string MappingText(string? raw)
     {
-        if (SubIndex is null or 0 || !PdoMappingEntry.IsMappingParameter(Index) || PdoMappingEntry.Parse(raw, _context.NodeId()) is not { } entry)
+        if (SubIndex is null or 0 || !PdoMappingEntry.IsAnyMappingParameter(Index) || PdoMappingEntry.Parse(raw, _context.NodeId()) is not { } entry)
         {
             return string.Empty;
         }

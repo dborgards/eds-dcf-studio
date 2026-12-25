@@ -181,6 +181,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportSafetyReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
@@ -213,6 +214,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportSafetyReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
@@ -1250,6 +1252,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ValidateCommand.NotifyCanExecuteChanged();
         ExportReportCommand.NotifyCanExecuteChanged();
         ExportPdoTableCommand.NotifyCanExecuteChanged();
+        ExportSafetyReportCommand.NotifyCanExecuteChanged();
         ExportDictionaryCommand.NotifyCanExecuteChanged();
         RaiseStructureStateChanged();
     }
@@ -1339,6 +1342,32 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 format => (PdoReportFormats.Render(report, format), report.Pdos.Count));
         }
     }
+
+    /// <summary>
+    /// Writes the safety-relevant parameters of the document in front for a documentation, in HTML or
+    /// Markdown as the chosen file's extension says.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanExportSafetyReport))]
+    private async Task ExportSafetyReportAsync()
+    {
+        if (ActiveDocument is not { } active || !active.CommitEditing())
+        {
+            return;
+        }
+
+        // Made before the dialog opens: what is written is what the user saw.
+        SrdoReport report = new(active.Document, active.HasUnsavedChanges, ValidationReport.DefaultToolName, _about.Version, _time.GetUtcNow());
+        if (await _filePicker.PickReportLocationAsync(Path.GetFileNameWithoutExtension(active.Title) + "-safety", SrdoReportFormats.All) is { } path)
+        {
+            await WriteReportAsync(
+                path,
+                SrdoReportFormats.All,
+                "Status_CompareReportFormatUnknown",
+                format => (SrdoReportFormats.Render(report, format), report.Srdos.Count));
+        }
+    }
+
+    private bool CanExportSafetyReport() => CanWorkOnDocument && ActiveDocument!.HasSrdos;
 
     /// <summary>
     /// Writes the object dictionary of the document in front for a documentation, in HTML, Markdown
@@ -1769,6 +1798,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         bool showingPdos = document?.ShowPdos == true;
         bool showingProfile = document?.ShowProfile == true;
         bool showingNodeIds = document?.ShowNodeIds == true;
+        bool showingSrdos = document?.ShowSrdos == true;
 
         List<PaletteCommand> commands =
         [
@@ -1809,11 +1839,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
             new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),
             new(l => l[showingPdos ? "Palette_HidePdos" : "Palette_ShowPdos"], () => document!.ShowPdos = !document.ShowPdos, () => document is not null),
+            new(l => l[showingSrdos ? "Palette_HideSrdos" : "Palette_ShowSrdos"], () => document!.ShowSrdos = !document.ShowSrdos, () => document?.OffersSrdos == true),
+            new(l => l["Srdo_Compare"], () => CompareSafetyCommand.Execute(null), () => document?.HasSrdos == true),
             new(l => l["Palette_SimulatePdo"], () => document!.SimulatePdo(), () => document?.CanSimulatePdo == true),
             new(l => l[showingProfile ? "Palette_HideProfile" : "Palette_ShowProfile"], () => document!.ShowProfile = !document.ShowProfile, () => document is not null),
             new(l => l[showingNodeIds ? "Palette_HideNodeIds" : "Palette_ShowNodeIds"], () => document!.ShowNodeIds = !document.ShowNodeIds, () => document is not null),
             new(l => l["Palette_ExportDictionary"], () => ExportDictionaryCommand.Execute(null), () => document is not null && ExportDictionaryCommand.CanExecute(null)),
             new(l => l["Palette_ExportPdoTable"], () => ExportPdoTableCommand.Execute(null), () => document is not null && ExportPdoTableCommand.CanExecute(null)),
+            new(l => l["Palette_ExportSafetyReport"], () => ExportSafetyReportCommand.Execute(null), () => ExportSafetyReportCommand.CanExecute(null)),
             new(l => l["Filter_Clear"], () => document!.Filter.ClearCommand.Execute(null), () => document?.Filter.ClearCommand.CanExecute(null) == true),
             new(l => l["Copy_Index"], () => entry!.CopyIndexCommand.Execute(null), () => entry is not null),
             new(l => l["Copy_IndexSub"], () => entry!.CopyAddressCommand.Execute(null), () => entry is not null),

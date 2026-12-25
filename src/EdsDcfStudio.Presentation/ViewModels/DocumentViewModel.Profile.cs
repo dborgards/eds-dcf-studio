@@ -78,6 +78,7 @@ public sealed partial class DocumentViewModel : IProfileHost
         ShowSource = false;
         ShowPdos = false;
         ShowNodeIds = false;
+        ShowSrdos = false;
         EnsureChecked();
         if (ProfileObjects is { } shown)
         {

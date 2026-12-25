@@ -309,6 +309,21 @@ format)` picks the writer. It holds what the view shows, as two tables:
 
 Findings are not part of it; they are in the validation report.
 
+## Safety parameters
+
+The SRDO view can write the safety-relevant parameters of a document for its documentation, as **HTML
+or Markdown** and with the rules of the comparison reports. The model is `SrdoReport`;
+`SrdoReportFormats.Render(report, format)` picks the writer. The head says that the report is a static
+check of the file and no assessment of functional safety. Below stand:
+
+- **SRDOs:** the indices of the two parameters, direction, both COB-IDs, refresh time or SCT, SRVT, how
+  many bits are mapped, the signature stored in 0x13FF, the calculated one, and whether they match.
+- **Mapped objects:** SRDO, pair, plain or inverted data, bits counted from 0, object, name, data type
+  and access.
+- **Findings:** what does not fit, as the view says it.
+
+A configured value counts before the default. Texts are English, like those of the other reports.
+
 ## Object dictionary
 
 "Export object dictionary…" writes every object and sub-object of a document for its documentation,

@@ -86,6 +86,7 @@ public sealed record ComparisonReport(
         Filter.Values ? null : "values",
         Filter.Structure ? null : "structure",
         Filter.Descriptions ? null : "descriptive text",
+        Filter.SafetyObjects is null ? null : "everything that is not safety-relevant",
     }.Where(kind => kind is not null));
 
     /// <summary>What a comparison of two different formats does not look at; one sentence each.</summary>

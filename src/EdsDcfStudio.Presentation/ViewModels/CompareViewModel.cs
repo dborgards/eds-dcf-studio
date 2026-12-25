@@ -5,6 +5,7 @@ using EdsDcfNet.Compatibility;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
@@ -30,6 +31,7 @@ public sealed partial class CompareViewModel : ObservableObject
     private Func<ILocalizer, string>? _error;
     private string[] _noteKeys = [];
     private (ComparedDocument Left, ComparedDocument Right)? _compared;
+    private IReadOnlySet<ushort> _safetyObjects = new HashSet<ushort>();
 
     // True while the list of sources is rebuilt or both sides change: a list that loses its
     // selected item hands an empty choice back, which is not the user's.
@@ -129,6 +131,13 @@ public sealed partial class CompareViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowDescriptions { get; set; } = true;
 
+    /// <summary>Show only the safety-relevant objects of the two sides; the button is there when one has any.</summary>
+    [ObservableProperty]
+    public partial bool ShowSafetyOnly { get; set; }
+
+    /// <summary>Whether one of the two sides has SRDOs or objects for them.</summary>
+    public bool HasSafetyObjects => _safetyObjects.Count > 0;
+
     /// <summary>Rate what the differences mean when the right document replaces the left one, the most severe first.</summary>
     [ObservableProperty]
     public partial bool RateCompatibility { get; set; }
@@ -204,6 +213,21 @@ public sealed partial class CompareViewModel : ObservableObject
         return CompareAsync();
     }
 
+    /// <summary>
+    /// Gets ready to compare the safety configuration of a document: it goes to the right unless it is on
+    /// a side already, and only the safety-relevant objects show. Compares when the view comes to the front.
+    /// </summary>
+    /// <param name="document">An open document.</param>
+    internal void PrepareSafety(DocumentViewModel document)
+    {
+        ShowSafetyOnly = true;
+        if (HasAnySide && !ReferenceEquals(Left?.Document, document) && !ReferenceEquals(Right?.Document, document))
+        {
+            CompareSourceViewModel? right = Sources.FirstOrDefault(s => ReferenceEquals(s.Document, document));
+            Arrange(() => Right = right);
+        }
+    }
+
     /// <summary>Puts two files on the sides, without opening them as documents.</summary>
     /// <param name="left">The full path for the left side; <see langword="null"/> leaves it to be chosen.</param>
     /// <param name="right">The full path for the right side; <see langword="null"/> leaves it to be chosen.</param>
@@ -227,7 +251,7 @@ public sealed partial class CompareViewModel : ObservableObject
             ? new ComparisonReport(left, right, _entries, Filter, ValidationReport.DefaultToolName, toolVersion, generatedAt, _assessment)
             : null;
 
-    private ComparisonFilter Filter => new(ShowValues, ShowStructure, ShowDescriptions);
+    private ComparisonFilter Filter => new(ShowValues, ShowStructure, ShowDescriptions, ShowSafetyOnly && HasSafetyObjects ? _safetyObjects : null);
 
     /// <summary>Gives up both sides and the files that were chosen for them.</summary>
     internal void Clear()
@@ -300,6 +324,8 @@ public sealed partial class CompareViewModel : ObservableObject
     partial void OnShowStructureChanged(bool value) => ApplyFilter();
 
     partial void OnShowDescriptionsChanged(bool value) => ApplyFilter();
+
+    partial void OnShowSafetyOnlyChanged(bool value) => ApplyFilter();
 
     // The documents may have been edited since they were compared, so both are done again.
     partial void OnRateCompatibilityChanged(bool value) => _ = CompareAsync();
@@ -422,6 +448,8 @@ public sealed partial class CompareViewModel : ObservableObject
             IReadOnlyList<ComparisonEntry> entries = DocumentComparison.Compare(first, second);
             CompatibilityAssessment? assessment = RateCompatibility ? CompatibilityAssessment.Create(first, second) : null;
             _compared = (Describe(left, first), Describe(right, second));
+            _safetyObjects = SafetyObjects.Of(first).Union(SafetyObjects.Of(second)).ToHashSet();
+            OnPropertyChanged(nameof(HasSafetyObjects));
             SetResult(entries, NotesFor(first, second), null, assessment);
         }
         catch (DeviceDocumentException ex) when (run == _runs)

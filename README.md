@@ -89,6 +89,9 @@ The [changelog](CHANGELOG.md) lists every change.
   control programs, existing configurations, commissioning and service.
 - **PDOs in one view**, with the mapped objects drawn to scale in the 64 bits of the frame; objects
   are mapped by dragging them from the tree or table onto a PDO.
+- **SRDOs of CANopen Safety**, plain and inverted data one below the other, with a check of the mapping,
+  the signature calculated again, and a comparison of two safety configurations. It checks what the
+  file says; it is no assessment of functional safety.
 - **A PDO simulator** that decodes a CAN frame pasted from a trace and encodes changed values, finds a
   frame that two versions of a device read differently, and keeps test cases beside the device file.
 - **More ways to a new device**: templates for CiA 404 measuring devices and CiA 406 encoders and
@@ -222,7 +225,7 @@ website/                       static homepage for GitHub Pages
 | [Scope and comparison](docs/COMPARISON.md) | What this is, what it is not, and the alternatives (as of December 2026) |
 | [Architecture](docs/architecture/arc42.md) | arc42 documentation with the decisions behind it |
 | [Design](docs/design/README.md) | UI principles and the target design |
-| [Reports](docs/reports.md) | The exported findings: HTML, Markdown, SARIF 2.1.0 and the JSON shape; the comparison, PDO tables and object dictionary |
+| [Reports](docs/reports.md) | The exported findings: HTML, Markdown, SARIF 2.1.0 and the JSON shape; the comparison, PDO tables, safety parameters and object dictionary |
 | [Release process](docs/release-process.md) | Versioning, cutting a release, verifying a download |
 | [Website](website/README.md) | Previewing and publishing the Studio homepage |
 | [Contributing](CONTRIBUTING.md) | Setup, commit conventions, tests, translations |

@@ -397,10 +397,10 @@ public static class PdoMapping
 
     private static bool IsReadOnly(CanOpenSubObject entry) => entry.AccessType is AccessType.ReadOnly or AccessType.Constant;
 
-    private readonly record struct Target(ushort? DataType, AccessType Access, PdoMappingMode Mode);
+    internal readonly record struct Target(ushort? DataType, AccessType Access, PdoMappingMode Mode);
 
     // An object with sub-objects is mapped by them, one without by itself.
-    private static Target? Find(DeviceDocument document, ushort index, byte subIndex)
+    internal static Target? Find(DeviceDocument document, ushort index, byte subIndex)
     {
         if (!document.ObjectDictionary.Objects.TryGetValue(index, out CanOpenObject? holder))
         {
@@ -417,11 +417,11 @@ public static class PdoMapping
             : null;
     }
 
-    private static bool Fits(AccessType access, PdoMappingMode mode, PdoDirection direction)
+    internal static bool Fits(AccessType access, PdoMappingMode mode, PdoDirection direction)
         => direction == PdoDirection.Receive
             ? access is AccessType.ReadWrite or AccessType.WriteOnly or AccessType.ReadWriteOutput && mode != PdoMappingMode.Tpdo
             : access is AccessType.ReadWrite or AccessType.ReadOnly or AccessType.ReadWriteInput or AccessType.Constant && mode != PdoMappingMode.Rpdo;
 
-    private static int? BitLength(ushort? dataType)
+    internal static int? BitLength(ushort? dataType)
         => dataType is { } type && CanOpenDataType.TryGetBitLength(type) is { } bits and > 0 and <= Pdo.FrameBits ? bits : null;
 }

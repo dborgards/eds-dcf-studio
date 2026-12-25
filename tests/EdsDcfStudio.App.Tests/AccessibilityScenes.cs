@@ -16,7 +16,7 @@ internal sealed class AccessibilityScenes : IDisposable
 {
     public static readonly string[] All =
     [
-        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "simulator", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
+        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
         "references", "folder", "compare", "compatibility", "migration", "palette", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
@@ -142,6 +142,11 @@ internal sealed class AccessibilityScenes : IDisposable
                 document = await OpenAsync(TestFile("pdo-drive.eds"));
                 document.ShowPdos = true;
                 document.GoTo(0x1600, 1);
+                break;
+            case "srdo":
+                document = await OpenAsync(TestFile("safety-encoder.dcf"));
+                document.ShowSrdos = true;
+                document.GoTo(0x1381, 1);
                 break;
             case "simulator":
                 await OpenAsync(TestFile("pdo-drive.eds"));

@@ -2582,4 +2582,115 @@
     <value>某规则将对象移至 {0}，但新版本中没有它。</value>
     <comment>A note above the list; {0} an address.</comment>
   </data>
+  <data name="View_Srdos" xml:space="preserve">
+    <value>SRDOs</value>
+  </data>
+  <data name="Srdo_Tooltip" xml:space="preserve">
+    <value>显示或隐藏设备的安全相关数据对象 (SRDO)</value>
+  </data>
+  <data name="Palette_ShowSrdos" xml:space="preserve">
+    <value>显示 SRDO</value>
+  </data>
+  <data name="Palette_HideSrdos" xml:space="preserve">
+    <value>隐藏 SRDO</value>
+  </data>
+  <data name="Palette_ExportSafetyReport" xml:space="preserve">
+    <value>导出安全参数…</value>
+  </data>
+  <data name="Srdo_Empty" xml:space="preserve">
+    <value>此文件未描述任何 SRDO：没有 0x1301 至 0x1340 或 0x1381 至 0x13C0 的对象。</value>
+  </data>
+  <data name="Srdo_Scope" xml:space="preserve">
+    <value>此视图仅检查文件中的内容，不是功能安全评估。</value>
+  </data>
+  <data name="Srdo_Compare" xml:space="preserve">
+    <value>比较安全配置…</value>
+  </data>
+  <data name="Srdo_DirectionOff" xml:space="preserve">
+    <value>未使用</value>
+  </data>
+  <data name="Srdo_DirectionTransmit" xml:space="preserve">
+    <value>发送</value>
+  </data>
+  <data name="Srdo_DirectionReceive" xml:space="preserve">
+    <value>接收</value>
+  </data>
+  <data name="Srdo_DirectionUnknown" xml:space="preserve">
+    <value>方向未知</value>
+  </data>
+  <data name="Srdo_Plain" xml:space="preserve">
+    <value>正常数据</value>
+  </data>
+  <data name="Srdo_Inverted" xml:space="preserve">
+    <value>反转数据</value>
+  </data>
+  <data name="Srdo_CobIdPlain" xml:space="preserve">
+    <value>COB-ID（正常数据）</value>
+  </data>
+  <data name="Srdo_CobIdInverted" xml:space="preserve">
+    <value>COB-ID（反转数据）</value>
+  </data>
+  <data name="Srdo_CycleTime" xml:space="preserve">
+    <value>刷新时间或 SCT</value>
+  </data>
+  <data name="Srdo_PairProblem" xml:space="preserve">
+    <value>第 {0} 对：{1}</value>
+  </data>
+  <data name="Srdo_ProblemDirection" xml:space="preserve">
+    <value>信息方向不是 0、1 或 2。</value>
+  </data>
+  <data name="Srdo_ProblemCobIds" xml:space="preserve">
+    <value>第一个 COB-ID 必须是 0x101 至 0x17F 的奇数，第二个必须是其后一个数。</value>
+  </data>
+  <data name="Srdo_ProblemTimes" xml:space="preserve">
+    <value>刷新时间 (SCT) 或 SRVT 为 0，因此不起监视作用。</value>
+  </data>
+  <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
+    <value>缺少正常条目或反转条目。</value>
+  </data>
+  <data name="Srdo_ProblemTooLong" xml:space="preserve">
+    <value>映射的数据超过一帧的 64 位。</value>
+  </data>
+  <data name="Srdo_ProblemPairLength" xml:space="preserve">
+    <value>正常条目与反转条目的长度不同。</value>
+  </data>
+  <data name="Srdo_ProblemObjectMissing" xml:space="preserve">
+    <value>映射的对象不在对象字典中。</value>
+  </data>
+  <data name="Srdo_ProblemNotMappable" xml:space="preserve">
+    <value>映射对象的 SRDOMapping 不允许映射。</value>
+  </data>
+  <data name="Srdo_ProblemObjectLength" xml:space="preserve">
+    <value>映射长度与对象数据类型的长度不符。</value>
+  </data>
+  <data name="Srdo_ProblemAccess" xml:space="preserve">
+    <value>映射对象的访问类型与方向不符。</value>
+  </data>
+  <data name="Srdo_ProblemCounterpart" xml:space="preserve">
+    <value>正常对象的 InvertedSRAD 指向的对象与映射不同。</value>
+  </data>
+  <data name="Srdo_SignatureMatches" xml:space="preserve">
+    <value>签名 {0} 与参数一致。</value>
+  </data>
+  <data name="Srdo_SignatureDiffers" xml:space="preserve">
+    <value>存储的签名 {0} 与参数不符，计算结果为 {1}。</value>
+  </data>
+  <data name="Srdo_SignatureMissing" xml:space="preserve">
+    <value>0x13FF 中没有此 SRDO 的签名。参数的计算结果为 {0}。</value>
+  </data>
+  <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
+    <value>无法计算签名，因为以下条目没有可用的值：{0}。</value>
+  </data>
+  <data name="Srdo_NoMapping" xml:space="preserve">
+    <value>文件中没有此 SRDO 的映射参数 {0}。</value>
+  </data>
+  <data name="Srdo_NothingMapped" xml:space="preserve">
+    <value>未映射任何内容。</value>
+  </data>
+  <data name="Compare_SafetyOnly" xml:space="preserve">
+    <value>仅安全相关</value>
+  </data>
+  <data name="Compare_SafetyOnlyTip" xml:space="preserve">
+    <value>仅显示 SRDO 参数、其签名以及映射到 SRDO 的对象</value>
+  </data>
 </root>
