@@ -233,16 +233,20 @@ public sealed class MultiSelectionValueTests : IDisposable
         harness.Document.History.CanUndo.Should().BeFalse();
     }
 
-    [Fact]
-    public async Task What_was_typed_does_not_reach_the_rows_a_search_leaves()
+    [Theory]
+    [InlineData("0x1017", "0x2000", "0x6040")]
+    [InlineData("0x6040", "0x1017", "0x2000")]
+    public async Task What_was_typed_is_dropped_when_a_search_hides_rows(params string[] addresses)
     {
+        // The last one is the primary entry: the search leaves it in the first case and hides it in the second.
         Harness harness = await OpenAsync();
-        Select(harness, "0x1017", "0x2000", "0x6040");
+        Select(harness, addresses);
         Type(harness, "7");
 
         harness.Document.SearchText = "Word";
 
         harness.Document.MultiSelection.Value.IsEditing.Should().BeFalse();
+        harness.Document.History.CanUndo.Should().BeFalse();
         Row(harness, "0x6040").HasConfiguredValue.Should().BeFalse();
     }
 

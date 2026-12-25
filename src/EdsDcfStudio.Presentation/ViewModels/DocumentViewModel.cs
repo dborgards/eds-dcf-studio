@@ -1549,7 +1549,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         // While rows are being selected they are in place already: SelectRows has seen to the text box.
-        if (!_selectingRows)
+        // A refresh is no going on to another entry; if it hides rows, what was typed for them is dropped.
+        if (!_selectingRows && !_refreshing)
         {
             MultiSelection.LeaveValue();
         }
