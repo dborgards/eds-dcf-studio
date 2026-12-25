@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
@@ -9,8 +10,8 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 
 /// <summary>
 /// The SRDOs of one document (EN 50325-5): the plain and the inverted data drawn to scale one below the
-/// other, the communication parameters, the signature, and what the check of the file found. It only
-/// shows; nothing is changed here (docs/decisions/0040-srdo-view.md).
+/// other, the communication parameters, the signature, and what the check of the file found
+/// (docs/decisions/0040-srdo-view.md). Pairs are mapped and removed here (0041-editing-srdos.md).
 /// </summary>
 public sealed partial class SrdoMapViewModel : ObservableObject
 {
@@ -56,6 +57,10 @@ public sealed partial class SrdoMapViewModel : ObservableObject
         }
     }
 
+    /// <summary>Whether one of the SRDOs can take <paramref name="entry"/>.</summary>
+    /// <param name="entry">An object or sub-object of the same document.</param>
+    public bool Accepts(ObjectEntryViewModel entry) => Srdos.Any(s => s.Accepts(entry));
+
     /// <summary>Marks the entry that is selected in the document, and the one that belongs to it.</summary>
     internal void Select(ushort? index, byte? subIndex)
     {
@@ -76,6 +81,8 @@ public sealed partial class SrdoMapViewModel : ObservableObject
                     entry.IsCounterpart = chosen is not null && !entry.IsSelected;
                 }
             }
+
+            srdo.Offer(_selected);
         }
     }
 }
@@ -101,9 +108,36 @@ public sealed record SrdoBlockViewModel(int StartBit, int BitLength, SrdoEntryVi
 }
 
 /// <summary>A plain entry and the inverted one that belongs to it.</summary>
-/// <param name="Number">The number of the pair, from 1.</param>
-/// <param name="Entries">The plain entry and, where there is one, the inverted one.</param>
-public sealed record SrdoPairViewModel(string Number, IReadOnlyList<SrdoEntryViewModel> Entries);
+public sealed partial class SrdoPairViewModel
+{
+    private readonly int _number;
+
+    internal SrdoPairViewModel(SrdoViewModel srdo, SrdoPair pair, IPdoHost host, ILocalizer localizer)
+    {
+        (Srdo, _number) = (srdo, pair.Number);
+        RemoveName = SpokenText.Join(localizer["Srdo_RemovePair"], Number);
+        Entries = [.. pair.Entries.Select(e => new SrdoEntryViewModel(this, e, host, localizer))];
+    }
+
+    /// <summary>The SRDO the pair belongs to.</summary>
+    public SrdoViewModel Srdo { get; }
+
+    /// <summary>The number of the pair, from 1.</summary>
+    public string Number => _number.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>The plain entry and, where there is one, the inverted one.</summary>
+    public IReadOnlyList<SrdoEntryViewModel> Entries { get; }
+
+    /// <summary>What a screen reader says for the button that removes the pair.</summary>
+    public string RemoveName { get; }
+
+    /// <summary>Whether the pair can be removed.</summary>
+    public bool CanRemove => Srdo.CanChange;
+
+    /// <summary>Takes both entries out of the mapping.</summary>
+    [RelayCommand(CanExecute = nameof(CanRemove))]
+    private void Remove() => Srdo.Remove(_number, Entries[0].Address);
+}
 
 /// <summary>One SRDO.</summary>
 public sealed partial class SrdoViewModel : ObservableObject
@@ -111,11 +145,14 @@ public sealed partial class SrdoViewModel : ObservableObject
     private readonly Srdo _srdo;
     private readonly IPdoHost _host;
     private readonly ILocalizer _localizer;
+    private (ushort Index, byte SubIndex)? _offered;
 
     internal SrdoViewModel(Srdo srdo, IPdoHost host, ILocalizer localizer)
     {
         (_srdo, _host, _localizer) = (srdo, host, localizer);
-        Pairs = [.. srdo.Pairs.Select(PairOf)];
+        CanChange = host.CanEdit && SrdoMapping.WhyFixed(host.Document, srdo) == SrdoMappingRefusal.None;
+        CanStoreSignature = host.CanEdit && SrdoSignature.Store(host.Document, srdo) is not null;
+        Pairs = [.. srdo.Pairs.Select(p => new SrdoPairViewModel(this, p, host, localizer))];
         TotalBits = Math.Max(Pdo.FrameBits, (Math.Max(srdo.UsedBits, InvertedBits) + 7) / 8 * 8);
         Frames = srdo.Pairs.Count == 0 ? [] : [FrameOf("Srdo_Plain", false, srdo.UsedBits), FrameOf("Srdo_Inverted", true, InvertedBits)];
         Facts = [.. ReadFacts()];
@@ -124,7 +161,9 @@ public sealed partial class SrdoViewModel : ObservableObject
     }
 
     /// <summary><c>SRDO 1</c>; a protocol term, never translated.</summary>
-    public string Title => string.Create(CultureInfo.InvariantCulture, $"SRDO {_srdo.Number}");
+    public string Title => TitleOf(_srdo.Number);
+
+    internal static string TitleOf(int number) => string.Create(CultureInfo.InvariantCulture, $"SRDO {number}");
 
     /// <summary>The index of the communication parameter, <c>0x1301</c>.</summary>
     public string CommunicationAddress => ObjectDescriptions.Index(_srdo.CommunicationIndex);
@@ -212,11 +251,121 @@ public sealed partial class SrdoViewModel : ObservableObject
     /// <summary>The address of the signature, <c>0x13FF:01</c>.</summary>
     public string SignatureAddress => PdoEntryViewModel.AddressOf(SrdoSignature.Index, (byte)_srdo.Number);
 
-    private int InvertedBits => _srdo.Pairs.Sum(p => p.Inverted?.BitLength ?? 0);
+    /// <summary>Whether the calculated signature can be stored: it is another one than the file has.</summary>
+    public bool CanStoreSignature { get; }
 
-    private SrdoPairViewModel PairOf(SrdoPair pair) => new(
-        pair.Number.ToString(CultureInfo.InvariantCulture),
-        [.. pair.Entries.Select(e => new SrdoEntryViewModel(MappingIndex, e, _host, _localizer))]);
+    /// <summary>Stores the calculated signature.</summary>
+    [RelayCommand(CanExecute = nameof(CanStoreSignature))]
+    private void StoreSignature() => _host.StoreSignature(_srdo.Number);
+
+    /// <summary>Whether pairs can be mapped and removed.</summary>
+    public bool CanChange { get; }
+
+    /// <summary>"Map 0x6120:00 with 0x6121:00" when the selected object can be mapped here; empty otherwise.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOffer))]
+    [NotifyCanExecuteChangedFor(nameof(MapOfferedCommand))]
+    public partial string OfferText { get; private set; } = string.Empty;
+
+    /// <summary><see langword="true"/> when the selected object can be mapped here.</summary>
+    public bool HasOffer => OfferText.Length > 0;
+
+    /// <summary>Why the selected object cannot be mapped here, where that is of use; empty otherwise.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOfferNote))]
+    public partial string OfferNote { get; private set; } = string.Empty;
+
+    /// <summary><see langword="true"/> when <see cref="OfferNote"/> has something to say.</summary>
+    public bool HasOfferNote => OfferNote.Length > 0;
+
+    /// <summary>Whether an object that can be mapped here is being dragged over the SRDO.</summary>
+    [ObservableProperty]
+    public partial bool IsDropTarget { get; set; }
+
+    // As with the PDOs, the selected object is tried on every SRDO; one that cannot be mapped into any,
+    // or goes the other way, is not mentioned.
+    internal void Offer((ushort Index, byte? SubIndex)? selected)
+    {
+        _offered = null;
+        (string text, string note) = (string.Empty, string.Empty);
+        if (_host.CanEdit && selected is { } s && SubIndexToMap(s.Index, s.SubIndex) is { } subIndex)
+        {
+            string address = PdoEntryViewModel.AddressOf(s.Index, subIndex);
+            switch (SrdoMapping.WhyNot(_host.Document, _srdo, s.Index, subIndex))
+            {
+                case SrdoMappingRefusal.None:
+                    _offered = (s.Index, subIndex);
+                    InvertedSrad inverted = SrdoMapping.InvertedOf(_host.Document, s.Index, subIndex)!.Value;
+                    text = _localizer.Format("Srdo_Map", address, PdoEntryViewModel.AddressOf(inverted.Index, inverted.SubIndex));
+                    break;
+                case SrdoMappingRefusal.NoInverted:
+                    note = _localizer.Format("Srdo_MapNoInverted", address);
+                    break;
+                case SrdoMappingRefusal.NoRoom:
+                    note = _localizer.Format("Pdo_MapNoRoom", address);
+                    break;
+                case SrdoMappingRefusal.NoEntryLeft:
+                    note = _localizer.Format("Pdo_MapNoEntry", address);
+                    break;
+            }
+        }
+
+        (OfferText, OfferNote) = (text, note);
+    }
+
+    /// <summary>Whether <paramref name="entry"/> can be mapped into this SRDO, with its inverted counterpart.</summary>
+    /// <param name="entry">An object or sub-object of the same document.</param>
+    public bool Accepts(ObjectEntryViewModel? entry)
+        => entry is not null && _host.CanEdit && ReferenceEquals(_host.ObjectAt(entry.Index, entry.SubIndex), entry)
+            && SubIndexToMap(entry.Index, entry.SubIndex) is { } subIndex
+            && SrdoMapping.WhyNot(_host.Document, _srdo, entry.Index, subIndex) == SrdoMappingRefusal.None;
+
+    // An object with sub-objects is not mapped itself, and must not stand for its first one.
+    private byte? SubIndexToMap(ushort index, byte? subIndex)
+        => subIndex ?? (_host.Document.ObjectDictionary.Objects.TryGetValue(index, out CanOpenObject? holder) && holder.SubObjects.Count == 0 ? (byte)0 : null);
+
+    /// <summary>Maps an object and its inverted counterpart behind the others; does nothing when it cannot be mapped.</summary>
+    /// <param name="entry">The object or sub-object with the plain data.</param>
+    public void Map(ObjectEntryViewModel entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        if (Accepts(entry))
+        {
+            Map(entry.Index, entry.SubIndex ?? 0);
+        }
+    }
+
+    /// <summary>Maps the object selected in the document.</summary>
+    [RelayCommand(CanExecute = nameof(HasOffer))]
+    private void MapOffered()
+    {
+        if (_offered is { } offered)
+        {
+            Map(offered.Index, offered.SubIndex);
+        }
+    }
+
+    private void Map(ushort index, byte subIndex)
+    {
+        string address = PdoEntryViewModel.AddressOf(index, subIndex);
+        _host.Change(
+            () => Current() is { } srdo && SrdoMapping.WhyNot(_host.Document, srdo, index, subIndex) == SrdoMappingRefusal.None
+                ? SrdoMapping.Add(_host.Document, srdo, index, subIndex)
+                : null,
+            l => l.Format("Edit_MapObject", address, Title));
+    }
+
+    internal void Remove(int pair, string address)
+        => _host.Change(
+            () => Current() is { } srdo && SrdoMapping.WhyFixed(_host.Document, srdo) == SrdoMappingRefusal.None && pair <= srdo.Pairs.Count
+                ? SrdoMapping.Remove(_host.Document, srdo, pair)
+                : null,
+            l => l.Format("Edit_UnmapObject", address, Title));
+
+    // Text that was still being typed may have changed the mapping just now.
+    private Srdo? Current() => SrdoReader.Read(_host.Document).FirstOrDefault(s => s.Number == _srdo.Number);
+
+    private int InvertedBits => _srdo.Pairs.Sum(p => p.Inverted?.BitLength ?? 0);
 
     private SrdoFrameViewModel FrameOf(string label, bool isInverted, int used)
     {
@@ -288,12 +437,11 @@ public sealed partial class SrdoViewModel : ObservableObject
 public sealed partial class SrdoEntryViewModel : ObservableObject
 {
     private readonly IPdoHost _host;
-    private readonly ushort _mappingIndex;
     private readonly string _role;
 
-    internal SrdoEntryViewModel(ushort mappingIndex, PdoEntry entry, IPdoHost host, ILocalizer localizer)
+    internal SrdoEntryViewModel(SrdoPairViewModel pair, PdoEntry entry, IPdoHost host, ILocalizer localizer)
     {
-        (_mappingIndex, _host) = (mappingIndex, host);
+        (Pair, _host) = (pair, host);
         SubIndex = entry.SubIndex;
         IsInverted = entry.SubIndex % 2 == 0;
         _role = localizer[IsInverted ? "Srdo_Inverted" : "Srdo_Plain"];
@@ -322,6 +470,9 @@ public sealed partial class SrdoEntryViewModel : ObservableObject
             Name = localizer["Pdo_EmptyEntry"];
         }
     }
+
+    /// <summary>The pair the entry belongs to; it is removed as a whole.</summary>
+    public SrdoPairViewModel Pair { get; }
 
     internal byte SubIndex { get; }
 
@@ -376,5 +527,5 @@ public sealed partial class SrdoEntryViewModel : ObservableObject
 
     /// <summary>Selects the entry of the mapping parameter in the document.</summary>
     [RelayCommand]
-    private void GoTo() => _host.GoTo(_mappingIndex, SubIndex);
+    private void GoTo() => _host.GoTo(Pair.Srdo.MappingIndex, SubIndex);
 }

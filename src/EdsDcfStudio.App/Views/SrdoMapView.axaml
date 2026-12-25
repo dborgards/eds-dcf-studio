@@ -36,7 +36,7 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:SrdoViewModel">
-            <Border Classes="card pdo" Container.Name="pdo" Container.Sizing="Width">
+            <Border Classes="card pdo" Classes.droptarget="{Binding IsDropTarget}" Container.Name="pdo" Container.Sizing="Width">
               <StackPanel Spacing="10">
                 <WrapPanel ItemSpacing="8" LineSpacing="4">
                   <TextBlock FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" Text="{Binding Title}" />
@@ -126,6 +126,11 @@
                                         <Button Classes="block" Classes.selected="{Binding IsSelected}" Classes.counterpart="{Binding IsCounterpart}" Focusable="False"
                                                 Classes.toolong="{Binding $parent[ContentControl].((vm:SrdoBlockViewModel)DataContext).IsTooLong}"
                                                 Command="{Binding GoToCommand}" AutomationProperties.Name="{Binding Address}">
+                                          <Button.ContextMenu>
+                                            <ContextMenu>
+                                              <MenuItem Header="{l:Tr Srdo_RemovePair}" Command="{Binding Pair.RemoveCommand}" InputGesture="Delete" />
+                                            </ContextMenu>
+                                          </Button.ContextMenu>
                                           <StackPanel>
                                             <Border Classes="area" Tag="{Binding AreaName}" Width="NaN" CornerRadius="0" Height="4" />
                                             <StackPanel Margin="5,3,3,0">
@@ -151,7 +156,7 @@
                 <ItemsControl Classes="entries" ItemsSource="{Binding Pairs}" IsVisible="{Binding ShowFrames}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:SrdoPairViewModel">
-                      <Grid ColumnDefinitions="20,*" Margin="0,0,0,4">
+                      <Grid ColumnDefinitions="20,*,Auto" Margin="0,0,0,4">
                         <TextBlock Classes="label mono" Margin="0,5,0,0" Text="{Binding Number}" />
                         <Border Grid.Column="1" BorderThickness="2,0,0,0" BorderBrush="{DynamicResource StudioLineBrush}" Padding="4,0,0,0">
                           <ItemsControl ItemsSource="{Binding Entries}">
@@ -159,6 +164,11 @@
                               <DataTemplate x:DataType="vm:SrdoEntryViewModel">
                                 <Button Classes="entry" Classes.selected="{Binding IsSelected}" Command="{Binding GoToCommand}"
                                         AutomationProperties.Name="{Binding AccessibleName}">
+                                  <Button.ContextMenu>
+                                    <ContextMenu>
+                                      <MenuItem Header="{l:Tr Srdo_RemovePair}" Command="{Binding Pair.RemoveCommand}" InputGesture="Delete" />
+                                    </ContextMenu>
+                                  </Button.ContextMenu>
                                   <Grid ColumnDefinitions="24,12,Auto,*,Auto,14" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="6">
                                     <TextBlock Classes="label mono" VerticalAlignment="Center" Text="{Binding Number}" />
                                     <Border Grid.Column="1" Classes="area" Tag="{Binding AreaName}" HorizontalAlignment="Left" />
@@ -174,10 +184,22 @@
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
                         </Border>
+                        <Button Grid.Column="2" Classes="tool removepair" VerticalAlignment="Center" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
+                                ToolTip.Tip="{l:Tr Srdo_RemovePair}" AutomationProperties.Name="{Binding RemoveName}">
+                          <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Close}" />
+                        </Button>
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <Button Classes="command quiet map" Padding="8,3" FontSize="12" HorizontalAlignment="Left" Command="{Binding MapOfferedCommand}" IsVisible="{Binding HasOffer}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Add}" />
+                    <TextBlock Text="{Binding OfferText}" />
+                  </StackPanel>
+                </Button>
+                <TextBlock Classes="label offernote" TextWrapping="Wrap" Text="{Binding OfferNote}" IsVisible="{Binding HasOfferNote}" />
 
                 <!-- The checksum the device compares as well. -->
                 <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource StudioLineBrush}" Padding="0,8,0,0">
@@ -191,6 +213,8 @@
                     <WrapPanel Grid.Column="1" ItemSpacing="6" LineSpacing="2">
                       <Button Classes="index signature" Content="{Binding SignatureAddress}" Command="{Binding GoToSignatureCommand}" IsVisible="{Binding HasSignature}" />
                       <TextBlock Classes="signaturetext" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding SignatureText}" />
+                      <Button Classes="command quiet storesignature" Padding="8,3" FontSize="12" Content="{l:Tr Srdo_StoreSignature}" ToolTip.Tip="{l:Tr Srdo_StoreSignatureTip}"
+                              Command="{Binding StoreSignatureCommand}" IsVisible="{Binding CanStoreSignature}" />
                     </WrapPanel>
                   </Grid>
                 </Border>

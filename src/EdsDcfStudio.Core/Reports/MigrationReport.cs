@@ -62,6 +62,7 @@ public sealed record MigrationReport(
             });
             Add("Changed by a rule", ["Object", "Name", "Old value", "New value", "Note"], Of(MigrationOutcome.ByRule),
                 i => [i.Address, i.Name, Value(i.OldValue), Value(i.Kept), i.Rule?.Note ?? string.Empty]);
+            Add("Signatures that are calculated anew", ["Object", "Name", "Old value"], Of(MigrationOutcome.Recalculated), i => [i.Address, i.Name, Value(i.OldValue)]);
             Add("Values that are lost", ["Object", "Name", "Reason", "Old value", "Old default"], Of(MigrationOutcome.Removed, MigrationOutcome.ReadOnly),
                 i => [i.Address, i.Name, OutcomeText(i.Outcome), Value(i.OldValue), Value(i.OldDefault)]);
             Add("New parameters", ["Object", "Name", "Default"], Of(MigrationOutcome.New), i => [i.Address, i.Name, Value(i.NewDefault)]);
@@ -89,6 +90,7 @@ public sealed record MigrationReport(
     {
         MigrationOutcome.Unchanged => "Taken over unchanged",
         MigrationOutcome.ByRule => "Changed by a rule",
+        MigrationOutcome.Recalculated => "Signature calculated anew",
         MigrationOutcome.DefaultChanged => "Default value changed",
         MigrationOutcome.OutOfRange => "Outside the new limits",
         MigrationOutcome.DataTypeChanged => "Data type changed or does not fit",

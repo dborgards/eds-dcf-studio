@@ -1,0 +1,116 @@
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
+using EdsDcfStudio.Core.Migration;
+using EdsDcfStudio.Core.Reports;
+using EdsDcfStudio.Core.Tests.Mapping;
+using static EdsDcfStudio.Core.Tests.Migration.MigrationDevice;
+
+namespace EdsDcfStudio.Core.Tests.Migration;
+
+public sealed class SrdoMigrationTests
+{
+    private static MigrationItem Item(DcfMigration migration, string address) => migration.Items.Single(i => i.Source == At(address));
+
+    // The new version has the inverted position elsewhere.
+    private static DeviceDocument NewVersion()
+    {
+        DeviceDocument next = SafetyDevice.Eds();
+        CanOpenObject inverted = next.Object(0x6121);
+        next.ObjectDictionary.Objects.Remove(0x6121);
+        next.ObjectDictionary.OptionalObjects.Remove(0x6121);
+        next.ObjectDictionary.OptionalObjects.Add(0x6125);
+        next.ObjectDictionary.Objects[0x6125] = new CanOpenObject
+        {
+            Index = 0x6125,
+            ParameterName = inverted.ParameterName,
+            ObjectType = inverted.ObjectType,
+            DataType = inverted.DataType,
+            AccessType = inverted.AccessType,
+            SrdoMapping = true,
+        };
+        next.Sub(0x1381, 2).DefaultValue = "0x61250010";
+        next.Sub(0x13FF, 1).DefaultValue = "0x0000";
+        return next;
+    }
+
+    private static DeviceDocument Create(DcfMigration migration)
+        => migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.Keep)));
+
+    [Fact]
+    public void A_mapping_follows_a_moved_object_and_its_signature_is_calculated_anew()
+    {
+        DeviceDocument dcf = SafetyDevice.Dcf();
+        dcf.Sub(0x1301, 2).ParameterValue = "40";
+        SrdoSignature.Store(dcf, dcf.Srdo(1))!.Apply();
+        DcfMigration migration = DcfMigration.Analyze(dcf, SafetyDevice.Eds(), NewVersion(), [Rule("0x6121", "0x6125")]);
+
+        Item(migration, "0x1381:02").Should().Match<MigrationItem>(i => i.Outcome == MigrationOutcome.ByRule && i.Kept == "0x61250010");
+        MigrationItem signature = Item(migration, "0x13FF:01");
+        signature.Should().Match<MigrationItem>(i => i.Outcome == MigrationOutcome.Recalculated && !i.NeedsDecision && !i.IsLost && i.NewValue(null) == null);
+
+        DeviceDocument made = Create(migration);
+
+        made.Srdo(1).Should().Match<Srdo>(s => s.SignatureState == SrdoSignatureState.Matches && s.CycleTime!.Number == 40);
+        made.Srdo(1).StoredSignature!.Raw.Should().NotBe(dcf.Srdo(1).StoredSignature!.Raw);
+        made.Srdo(2).SignatureState.Should().Be(SrdoSignatureState.Matches);
+        MigrationReportFormats.Render(new MigrationReport(new ComparedDocument("a.dcf", null, DeviceDescriptionFormat.Dcf, false), null, new ComparedDocument("b.eds", null, DeviceDescriptionFormat.Eds, false), null, migration, new Dictionary<ParameterAddress, MigrationDecision>(), "Tool", "1", DateTimeOffset.UnixEpoch), ReportFormat.Markdown)
+            .Should().Contain("Signatures that are calculated anew").And.Contain("Signature calculated anew");
+    }
+
+    [Fact]
+    public void In_an_XDC_the_signature_is_calculated_anew_too()
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument xdc = service.Convert(SafetyDevice.Dcf()).Document, old = service.Convert(SafetyDevice.Eds()).Document, next = service.Convert(NewVersion()).Document;
+        DcfMigration migration = DcfMigration.Analyze(xdc, old, next, [Rule("0x6121", "0x6125")]);
+
+        DeviceDocument made = Create(migration);
+
+        made.Format.Should().Be(DeviceDescriptionFormat.Xdc);
+        (made.Sub(0x1381, 2).ParameterValue ?? made.Sub(0x1381, 2).DefaultValue).Should().Be("0x61250010");
+        made.Srdo(1).SignatureState.Should().Be(SrdoSignatureState.Matches);
+        var file = new MigrationBatchFile(new ComparedDocument("a.xdc", null, DeviceDescriptionFormat.Xdc), migration, new Dictionary<ParameterAddress, MigrationDecision>());
+        int byRule = migration.Items.Count(i => i.Outcome == MigrationOutcome.ByRule), anew = migration.Items.Count(i => i.Outcome == MigrationOutcome.Recalculated);
+        anew.Should().BePositive();
+        string row = MigrationReportFormats.Render(new MigrationBatchReport(new ComparedDocument("b.xdd", null, DeviceDescriptionFormat.Xdd), null, [file], "Tool", "1", DateTimeOffset.UnixEpoch), ReportFormat.Markdown)
+            .Split('\n').First(l => l.StartsWith("| a.xdc", StringComparison.Ordinal));
+        row.Split('|')[6].Trim().Should().Be($"{byRule + anew}", "a signature counts like what a rule changed, as in the view");
+    }
+
+    [Fact]
+    public void A_signature_that_was_wrong_is_a_value_like_any_other()
+    {
+        DeviceDocument dcf = SafetyDevice.Dcf();
+        dcf.Sub(0x13FF, 1).ParameterValue = "0x1234";
+        DcfMigration migration = DcfMigration.Analyze(dcf, SafetyDevice.Eds(), SafetyDevice.Eds(), []);
+
+        Item(migration, "0x13FF:01").Should().Match<MigrationItem>(i => i.Outcome == MigrationOutcome.Unchanged && i.Kept == "0x1234");
+        Create(migration).Srdo(1).SignatureState.Should().Be(SrdoSignatureState.Differs);
+    }
+
+    [Fact]
+    public void A_rule_for_a_signature_counts()
+    {
+        DcfMigration migration = DcfMigration.Analyze(SafetyDevice.Dcf(), SafetyDevice.Eds(), SafetyDevice.Eds(), [Rule("0x13FF:01", values: ("0x5609", "0x0001"))]);
+
+        Item(migration, "0x13FF:01").Kept.Should().Be("0x0001");
+    }
+
+    [Theory]
+    [InlineData(false, MigrationOutcome.MappingBroken)]
+    [InlineData(null, MigrationOutcome.Unchanged)] // the key is not there: nothing forbids it
+    public void What_the_new_version_does_not_let_be_mapped_breaks_the_mapping(bool? srdoMapping, MigrationOutcome expected)
+    {
+        DeviceDocument next = SafetyDevice.Eds();
+        next.Object(0x6120).SrdoMapping = false;
+        next.Object(0x6120).SrdoMappingSpecified = srdoMapping is not null;
+        next.Sub(0x6126, 1).SrdoMappingSpecified = srdoMapping is not null;
+        DeviceDocument dcf = SafetyDevice.Dcf();
+        dcf.Sub(0x1381, 1).ParameterValue = "0x61200010";
+        dcf.Sub(0x1381, 0).ParameterValue = "2"; // an own mapping
+        next.Sub(0x1381, 1).DefaultValue = "0";
+
+        Item(DcfMigration.Analyze(dcf, SafetyDevice.Eds(), next, []), "0x1381:01").Outcome.Should().Be(expected);
+    }
+}

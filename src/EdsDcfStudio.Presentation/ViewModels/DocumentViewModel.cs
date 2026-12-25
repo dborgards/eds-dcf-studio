@@ -136,7 +136,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             new ProblemGroupingOptionViewModel(ProblemGrouping.Object, "Problems_GroupObject", localizer),
         ];
 
-        History = new EditHistory();
+        History = new EditHistory { Signatures = FollowSignatures };
         History.Applied += OnEditApplied;
         History.Changed += (_, _) => RaiseHistoryChanged();
         var context = new ObjectEntryContext(localizer, clipboard, CommissionedNodeId, History, document.Configuration is not null)
@@ -145,6 +145,9 @@ public sealed partial class DocumentViewModel : ObservableObject
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
             NameOf = NameOf,
             CommitOtherEditing = CommitBeforeOpeningAField,
+            HasSrdos = () => HasSrdos,
+            CanEditLinks = holder => ObjectLinkList.CanEdit(Document, holder),
+            ChangeLinks = (holder, links) => ObjectLinkList.Change(Document, holder, links),
             Allows = Allows,
             Structure = Run,
             ObjectTypeChoices = ObjectTypeChoices,
@@ -161,6 +164,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             SourceEncoding = () => Document.SourceEncoding,
             EditingChanged = () => OnPropertyChanged(nameof(IsEditingValue)),
         };
+        _offeredSafety = HasSrdos;
         SyncEntries(changed: null);
         Filter = new ObjectFilterViewModel(_entries, localizer);
         Filter.Changed += (_, _) =>
@@ -387,6 +391,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             OnPropertyChanged(nameof(ObjectCount));
         }
 
+        ReloadSafety(e.Command);
         _cardFields.Reload();
         UpdateNodeIdWarning();
 
@@ -423,7 +428,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         UpdateLeftBehind();
-        if (e.Command.Report is { } report)
+        if (ReportOf(e.Command) is { } report)
         {
             Reported?.Invoke(this, report(e.Kind));
         }

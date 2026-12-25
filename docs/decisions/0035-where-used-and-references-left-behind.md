@@ -50,7 +50,7 @@ way to ask which places name an object before changing it.
 
 | Option | Why not |
 | --- | --- |
-| Let SRDO mappings and MPDO lists follow too | They can be written, but an SRDO mapping is safety-related and covered by a checksum (13FFh) that the studio does not calculate. The user should make that change knowingly. |
+| Let SRDO mappings follow too | They are covered by a checksum (13FFh) that the studio did not calculate. Since [ADR 0041](0041-editing-srdos.md) it does, and they follow. MPDO lists still do not. |
 | A finding in the Problems panel | Findings come from EdsDcfNet's rules and are the same in `edsdcf-check` (ADR 0008, ADR 0010). What a move left behind is about an edit of this session. |
 | Ask before removing a used object | Removing is one step that undo takes back, and nothing is written before a save. A question would stand in the way each time. |
 | Refuse the move | Correcting the places by hand afterwards is a normal way to work. |

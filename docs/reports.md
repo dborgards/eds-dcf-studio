@@ -289,7 +289,8 @@ Markdown**, with the rules of the comparison reports. The model is `MigrationRep
 - The facts name the three files and the file with the rules, and repeat the notes of the view, such as
   a missing old EDS or a bit rate the new version does not support.
 - *Result* counts the parameters for each outcome. The tables after it hold the decisions with their
-  reason and what was decided, what a rule changed with its note, the values that are lost, the new
+  reason and what was decided, what a rule changed with its note, the signatures of SRDOs that are
+  calculated anew, the values that are lost, the new
   parameters, and what was taken over.
 - Unlike the comparison report it does **not** follow the filter: it is the record of the whole step. A
   report that is written before everything is decided says *open* for what is missing.

@@ -59,10 +59,10 @@ public sealed class PdoMappingChange
 
     private readonly List<byte> _changed = [];
 
-    /// <summary>The entry the mapping parameter is given for this change; <see langword="null"/> when the ones it has are enough.</summary>
+    /// <summary>The last entry the mapping parameter is given for this change; <see langword="null"/> when the ones it has are enough.</summary>
     public byte? Added { get; private set; }
 
-    /// <summary>The entry that is taken from the mapping parameter with this change; <see langword="null"/> when it keeps all.</summary>
+    /// <summary>The first of the entries that are taken from the mapping parameter with this change, which are its last ones; <see langword="null"/> when it keeps all.</summary>
     public byte? Removed { get; private set; }
 
     internal void Add(CanOpenObject parameter, CanOpenSubObject entry)
@@ -224,16 +224,16 @@ public static class PdoMapping
 
     private static bool NeedsEntry(Pdo pdo, CanOpenObject parameter) => pdo.Entries.Count(e => e.IsActive) >= Slots(parameter).Count;
 
-    // A limit of sub-index 0 says how many entries the device can take.
     private static byte? NextEntry(DeviceDocument document, CanOpenObject parameter)
     {
         int next = Slots(parameter).Count + 1;
-        return next <= Pdo.FrameBits
-            && ObjectStructure.CanInsertSubObject(document, parameter, (byte)next)
-            && !(ValueNotation.TryParseInteger(parameter.SubObjects[0].HighLimit ?? string.Empty, out BigInteger limit) && next > limit)
-                ? (byte)next
-                : null;
+        return next <= Pdo.FrameBits && CanTakeEntry(document, parameter, next) ? (byte)next : null;
     }
+
+    // A limit of sub-index 0 says how many entries the device can take.
+    internal static bool CanTakeEntry(DeviceDocument document, CanOpenObject parameter, int subIndex)
+        => ObjectStructure.CanInsertSubObject(document, parameter, (byte)subIndex)
+            && !(ValueNotation.TryParseInteger(parameter.SubObjects[0].HighLimit ?? string.Empty, out BigInteger limit) && subIndex > limit);
 
     /// <summary>Whether an object can be mapped into a PDO of one direction, whatever room there is.</summary>
     /// <param name="document">The document.</param>
@@ -278,22 +278,28 @@ public static class PdoMapping
     {
         List<string> entries = Editable(document, pdo, entry);
         entries.RemoveAt(entry - 1);
-        if (document.Configuration is not null)
-        {
-            return Change(document, pdo, entries, entry);
-        }
+        return document.Configuration is not null
+            ? Change(document, pdo, entries, entry)
+            : TakeOut(Parameter(document, pdo)!, entry, 1, entries.Count);
+    }
 
-        // All behind it move up, the ones sub-index 0 does not count too, and the last sub-object goes.
-        CanOpenObject parameter = Parameter(document, pdo)!;
+    // Takes sub-objects out of the mapping parameter of a device type. All behind them move up, the
+    // ones sub-index 0 does not count too, and the last sub-objects go.
+    internal static PdoMappingChange TakeOut(CanOpenObject parameter, byte first, int number, int countAfter)
+    {
         List<CanOpenSubObject> slots = Slots(parameter);
-        PdoMappingChange change = new(parameter.Index, entry);
-        for (int i = entry; i < slots.Count; i++)
+        PdoMappingChange change = new(parameter.Index, first);
+        for (int i = first - 1 + number; i < slots.Count; i++)
         {
-            change.Set(slots[i - 1], configured: false, slots[i].DefaultValue ?? "0");
+            change.Set(slots[i - number], configured: false, slots[i].DefaultValue ?? "0");
         }
 
-        change.Remove(parameter, slots[^1]);
-        SetCount(change, parameter, configured: false, entries.Count);
+        foreach (CanOpenSubObject last in slots.TakeLast(number).Reverse())
+        {
+            change.Remove(parameter, last);
+        }
+
+        SetCount(change, parameter, configured: false, countAfter);
         return change;
     }
 
@@ -326,25 +332,30 @@ public static class PdoMapping
     }
 
     // As the file writes them, so that an entry that only moves keeps its notation.
-    private static List<string> Active(Pdo pdo) => [.. pdo.Entries.Where(e => e.IsActive).Select(e => e.Raw.Length > 0 ? e.Raw : "0")];
+    private static List<string> Active(Pdo pdo) => Active(pdo.Entries);
+
+    internal static List<string> Active(IEnumerable<PdoEntry> entries) => [.. entries.Where(e => e.IsActive).Select(e => e.Raw.Length > 0 ? e.Raw : "0")];
 
     private static PdoMappingChange Change(DeviceDocument document, Pdo pdo, List<string> entries, byte about)
+        => Change(Parameter(document, pdo)!, document.Configuration is not null, pdo.Entries, entries, about);
+
+    // Writes the entries that sub-index 0 counts; what was one before and is none any more becomes 0.
+    internal static PdoMappingChange Change(CanOpenObject parameter, bool configured, IReadOnlyList<PdoEntry> now, List<string> entries, byte about)
     {
-        CanOpenObject parameter = Parameter(document, pdo)!;
-        bool configured = document.Configuration is not null;
         PdoMappingChange change = new(parameter.Index, about);
-        int before = pdo.Entries.Count(e => e.IsActive);
+        int before = now.Count(e => e.IsActive);
+        CanOpenSubObject? added = null;
         for (int i = 0; i < Math.Max(before, entries.Count); i++)
         {
             if (!parameter.SubObjects.TryGetValue((byte)(i + 1), out CanOpenSubObject? slot))
             {
-                change.Add(parameter, NewEntry(parameter, (byte)(i + 1), entries[i], configured));
+                added = NewEntry(added ?? parameter.SubObjects.GetValueOrDefault((byte)i), (byte)(i + 1), entries[i], configured);
+                change.Add(parameter, added);
                 continue;
             }
 
-            string now = pdo.Entries.First(e => e.SubIndex == i + 1).Raw;
             string value = i < entries.Count ? entries[i] : "0";
-            if (now != value)
+            if (now.First(e => e.SubIndex == i + 1).Raw != value)
             {
                 change.Set(slot, configured, value);
             }
@@ -366,9 +377,9 @@ public static class PdoMapping
     }
 
     // Like the entry before it. In a configuration nothing is mapped there by default.
-    private static CanOpenSubObject NewEntry(CanOpenObject parameter, byte subIndex, string value, bool configured)
+    private static CanOpenSubObject NewEntry(CanOpenSubObject? before, byte subIndex, string value, bool configured)
     {
-        CanOpenSubObject? like = subIndex > 1 ? parameter.SubObjects[(byte)(subIndex - 1)] : null;
+        CanOpenSubObject? like = subIndex > 1 ? before : null;
         string number = (subIndex - 1).ToString(CultureInfo.InvariantCulture);
         string name = like?.ParameterName ?? string.Empty;
         bool isNumbered = name.EndsWith(number, StringComparison.Ordinal)
@@ -389,13 +400,13 @@ public static class PdoMapping
         => document.ObjectDictionary.Objects.GetValueOrDefault(pdo.MappingIndex);
 
     // The entries from 1 on, up to the first one that is missing.
-    private static List<CanOpenSubObject> Slots(CanOpenObject parameter)
-        => [.. Enumerable.Range(1, 64)
+    internal static List<CanOpenSubObject> Slots(CanOpenObject parameter)
+        => [.. Enumerable.Range(1, SrdoReader.MaxEntries)
             .Select(i => parameter.SubObjects.GetValueOrDefault((byte)i))
             .TakeWhile(s => s is not null)
             .Select(s => s!)];
 
-    private static bool IsReadOnly(CanOpenSubObject entry) => entry.AccessType is AccessType.ReadOnly or AccessType.Constant;
+    internal static bool IsReadOnly(CanOpenSubObject entry) => entry.AccessType is AccessType.ReadOnly or AccessType.Constant;
 
     internal readonly record struct Target(ushort? DataType, AccessType Access, PdoMappingMode Mode);
 

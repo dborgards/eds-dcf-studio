@@ -9,6 +9,9 @@ public enum MigrationOutcome
     /// <summary>The value or its place follows from a rule, or a mapping entry follows an object a rule moved.</summary>
     ByRule,
 
+    /// <summary>The signature of an SRDO (0x13FF) that was right for the old parameters is calculated for the new ones.</summary>
+    Recalculated,
+
     /// <summary>The value is the default of the old version, and the new one has another.</summary>
     DefaultChanged,
 
@@ -18,7 +21,7 @@ public enum MigrationOutcome
     /// <summary>The data type changed, or the value does not fit it.</summary>
     DataTypeChanged,
 
-    /// <summary>The PDO mapping entry names an object that is gone, cannot be mapped or has another length.</summary>
+    /// <summary>The PDO or SRDO mapping entry names an object that is gone, cannot be mapped or has another length.</summary>
     MappingBroken,
 
     /// <summary>The rule cannot convert the value: it is no number, or the result is no whole one where that is needed.</summary>
@@ -49,7 +52,7 @@ public enum MigrationOutcome
 /// <param name="NewType">The data type in the new version.</param>
 /// <param name="Range">What the limits of the new version leave, for a value outside of them.</param>
 /// <param name="Rule">The rule that applies to it.</param>
-/// <param name="Mapping">The PDO mapping parameter whose entries can only be decided together.</param>
+/// <param name="Mapping">The PDO or SRDO mapping parameter whose entries can only be decided together.</param>
 public sealed record MigrationItem(
     MigrationOutcome Outcome,
     ParameterAddress? Source,
@@ -87,12 +90,12 @@ public sealed record MigrationItem(
 
     /// <summary>The value the new configuration gets.</summary>
     /// <param name="decision">What was decided; only asked for where <see cref="NeedsDecision"/>.</param>
-    /// <returns><see langword="null"/> for none, and while the decision is open.</returns>
+    /// <returns><see langword="null"/> for none, while the decision is open, and for a signature, which is calculated at the end.</returns>
     public string? NewValue(MigrationDecision? decision) => Outcome switch
     {
         MigrationOutcome.Unchanged or MigrationOutcome.ByRule => Kept,
         MigrationOutcome.New or MigrationOutcome.ReadOnly => NewDefault,
-        MigrationOutcome.Removed => null,
+        MigrationOutcome.Removed or MigrationOutcome.Recalculated => null,
         _ => decision is null ? null : Decided(decision),
     };
 

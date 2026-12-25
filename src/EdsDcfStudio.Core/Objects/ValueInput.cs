@@ -27,6 +27,15 @@ public enum ValueInputProblem
 
     /// <summary>The text has a control character other than a tab, which no line of the file can hold.</summary>
     ControlCharacter,
+
+    /// <summary>The text is longer than CiA 306 allows; <see cref="ValueInputResult.Range"/> says how long it can be.</summary>
+    TooLong,
+
+    /// <summary>The text is no address of an object or sub-object.</summary>
+    NotAnAddress,
+
+    /// <summary>The text is no list of indices.</summary>
+    NotAnIndexList,
 }
 
 /// <summary>The outcome of <see cref="ValueInput.Check"/>.</summary>
@@ -35,7 +44,7 @@ public enum ValueInputProblem
 /// What to store when the input is accepted: the input trimmed, but otherwise exactly as typed
 /// (<c>0x10</c> stays <c>0x10</c>); <see langword="null"/> when the input was empty, which removes the value.
 /// </param>
-/// <param name="Range">For <see cref="ValueInputProblem.OutOfRange"/> the range of the type (<c>0 … 255</c>); otherwise <see langword="null"/>.</param>
+/// <param name="Range">For <see cref="ValueInputProblem.OutOfRange"/> the range of the type (<c>0 … 255</c>), for <see cref="ValueInputProblem.TooLong"/> the number of characters; otherwise <see langword="null"/>.</param>
 public sealed record ValueInputResult(ValueInputProblem Problem, string? Value, string? Range = null)
 {
     /// <summary><see langword="true"/> when the input may be stored.</summary>
@@ -56,6 +65,7 @@ public sealed record ValueInputResult(ValueInputProblem Problem, string? Value, 
 public static class ValueInput
 {
     private const string NodeIdMarker = "$NODEID";
+    private const int MaxReferenceDesignator = 249;
 
     /// <summary>
     /// Checks a <c>FileVersion</c> or <c>FileRevision</c> (CiA 306 Unsigned8): a required decimal
@@ -116,6 +126,16 @@ public static class ValueInput
         ValueInputResult result = Check(input, null);
         return result.Value is { } text && text.Any(c => c != '\t' && c < ' ')
             ? new ValueInputResult(ValueInputProblem.ControlCharacter, null)
+            : result;
+    }
+
+    /// <summary>Checks <c>ParamRefd</c>: a text as <see cref="CheckText"/> takes it, of at most 249 characters (CiA 306-1, Table 11).</summary>
+    /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
+    public static ValueInputResult CheckReferenceDesignator(string? input)
+    {
+        ValueInputResult result = CheckText(input);
+        return result.Value is { Length: > MaxReferenceDesignator }
+            ? new ValueInputResult(ValueInputProblem.TooLong, null, MaxReferenceDesignator.ToString(CultureInfo.InvariantCulture))
             : result;
     }
 

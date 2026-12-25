@@ -44,5 +44,5 @@ also keeps a signature of each SRDO in 0x13FF, and nobody can tell from the file
 - Only devices with SRDOs show the button.
 - A signature that a device forms in another way is shown as different. One published example confirms
   the calculation; no device was tested.
-- A moved object still leaves its SRDO entries behind, as ADR 0035 says, until the signature can be
-  written with them.
+- Editing followed with [ADR 0041](0041-editing-srdos.md), which also lets the SRDO entries follow a
+  moved object.

@@ -38,7 +38,7 @@ public sealed class ReferencesViewTests
         using var scenes = new AccessibilityScenes();
         await scenes.ShowAsync("references");
         scenes.Window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "FormWarningText")
-            .Text.Should().Contain("0x1381:01");
+            .Text.Should().Contain("0x1FD0:01");
         Border card = scenes.Window.FindControl<Border>("LeftBehindCard")!;
         card.IsVisible.Should().BeTrue();
         Buttons(scenes.Window.FindControl<ItemsControl>("LeftBehindList")!).Should().ContainSingle();

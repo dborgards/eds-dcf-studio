@@ -78,6 +78,23 @@ public sealed class EditRules
         => _format == DeviceDescriptionFormat.Dcf && ObjectAttributes.TakesTransferFiles(owner);
 
     /// <summary>
+    /// Whether <c>SRDOMapping</c> and <c>InvertedSRAD</c> of an entry can be changed: in an EDS or DCF,
+    /// where the PDO mapping can be. An entry of a compact object would get a section of its own.
+    /// </summary>
+    public bool CanEditSrdoMapping(CanOpenObject owner, byte? subIndex)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        return !IsXml && !ObjectStructure.IsCompact(owner) && ObjectAttributes.CanEdit(owner, subIndex, EntryAttribute.PdoMapping);
+    }
+
+    /// <summary>
+    /// Whether <c>ParamRefd</c> of an entry can be changed: in a DCF only; a sub-object of a compact
+    /// object would get a section of its own.
+    /// </summary>
+    public bool CanEditParamRefd(CanOpenObject owner, byte? subIndex)
+        => _format == DeviceDescriptionFormat.Dcf && (subIndex is null || !ObjectStructure.IsCompact(owner));
+
+    /// <summary>
     /// Whether a save writes a change of an entry of <c>[FileInfo]</c>, <c>[DeviceInfo]</c> or
     /// <c>[DeviceComissioning]</c>, named by its keyword.
     /// </summary>

@@ -121,6 +121,18 @@ public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService 
     /// </summary>
     public Func<EditRules> Rules { get; init; } = () => EditRules.For(DeviceDescriptionFormat.Eds);
 
+    /// <summary>
+    /// Whether the device has SRDOs. Only then an entry offers <c>SRDOMapping</c> and
+    /// <c>InvertedSRAD</c> where the file does not have them; most devices never need them.
+    /// </summary>
+    public Func<bool> HasSrdos { get; init; } = () => false;
+
+    /// <summary>Whether a save writes a change of an object's links.</summary>
+    public Func<CanOpenObject, bool> CanEditLinks { get; init; } = _ => false;
+
+    /// <summary>The change that gives an object other links.</summary>
+    public Func<CanOpenObject, IReadOnlyList<ushort>, (Action Apply, Action Revert)>? ChangeLinks { get; init; }
+
     /// <summary>Called when a text box of an entry opens or closes.</summary>
     public Action? EditingChanged { get; init; }
 
@@ -293,6 +305,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     public bool PdoMapping { get; private set; }
 
+    /// <summary><c>SRDOMapping</c>: whether the entry can be mapped into an SRDO.</summary>
+    public bool SrdoMapping { get; private set; }
+
     /// <summary><c>ObjFlags</c>; zero when the file has none.</summary>
     public uint ObjFlags { get; private set; }
 
@@ -386,6 +401,15 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     /// <summary>The download file of a DOMAIN object of a DCF.</summary>
     public ObjectFieldViewModel DownloadFileField => Fields[(int)ObjectField.DownloadFile];
+
+    /// <summary>The parameter reference designator of a DCF.</summary>
+    public ObjectFieldViewModel ParamRefdField => Fields[(int)ObjectField.ParamRefd];
+
+    /// <summary>The address of the object with the inverted data.</summary>
+    public ObjectFieldViewModel InvertedSradField => Fields[(int)ObjectField.InvertedSrad];
+
+    /// <summary>The links of an object to others.</summary>
+    public ObjectFieldViewModel ObjectLinksField => Fields[(int)ObjectField.ObjectLinks];
 
     /// <summary>Whether a sub-object can be added to the entry's object (an ARRAY or RECORD).</summary>
     public bool CanAddSubObject => _context.Allows?.Invoke(this, StructureAction.AddSubObject) == true;
@@ -487,6 +511,11 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>Whether one of the two is offered: an XML file leaves an access type of <c>rwr</c> or <c>rww</c> alone and still takes the PDO mapping.</summary>
     public bool ShowFlagEditors => CanEditAccess || CanEditPdoMapping;
 
+    /// <summary>Whether <c>SRDOMapping</c> can be changed: a save writes it, and the device has SRDOs or the entry has it.</summary>
+    public bool CanEditSrdoMapping => CanEditSafety && (SrdoMapping || _context.HasSrdos());
+
+    private bool CanEditSafety => CanEditFlags && Rules.CanEditSrdoMapping(Model, SubIndex);
+
     private bool CanEditAttribute(EntryAttribute attribute) => CanEditFlags && Rules.CanEdit(Model, SubIndex, attribute);
 
     // The model's answer, not the tree's: the sub-objects are added after the first Reload.
@@ -497,6 +526,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     /// <summary>The PDO mapping shows as a chip: it is on and cannot be changed here.</summary>
     public bool ShowPdoChip => PdoMapping && !CanEditPdoMapping;
+
+    /// <summary>The SRDO mapping shows as a chip: it is on and cannot be changed here.</summary>
+    public bool ShowSrdoChip => SrdoMapping && !CanEditSrdoMapping;
 
     /// <summary>The access types to choose from (<c>ro</c>, <c>wo</c>, <c>rw</c>, <c>rwr</c>, <c>rww</c>, <c>const</c>), protocol terms that are never translated.</summary>
     public static IReadOnlyList<string> AccessChoices { get; } = [.. AccessChoiceTable.Select(c => c.Keyword)];
@@ -543,6 +575,20 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
             if (value != PdoMapping && CanEditPdoMapping)
             {
                 ApplyPdoMapping(value);
+            }
+        }
+    }
+
+    /// <summary>The SRDO mapping for the toggle; setting another value changes the entry.</summary>
+    public bool IsSrdoMapped
+    {
+        get => SrdoMapping;
+        set
+        {
+            if (value != SrdoMapping && CanEditSrdoMapping)
+            {
+                bool wasSpecified = _object?.SrdoMappingSpecified ?? _sub!.SrdoMappingSpecified;
+                Execute(ObjectDescriptions.SrdoMappingKeyword, () => SetSrdoMapping(value, isSpecified: true), () => SetSrdoMapping(!value, wasSpecified));
             }
         }
     }
@@ -697,6 +743,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         LowLimit = _object is not null ? _object.LowLimit : _sub!.LowLimit;
         HighLimit = _object is not null ? _object.HighLimit : _sub!.HighLimit;
         PdoMapping = _object?.PdoMapping ?? _sub!.PdoMapping;
+        SrdoMapping = _object?.SrdoMapping ?? _sub!.SrdoMapping;
         ObjFlags = _object?.ObjFlags ?? _sub!.ObjFlags;
         Value = _object is not null ? _object.ParameterValue : _sub!.ParameterValue;
         ConfiguredLimits = _context.IsConfiguration
@@ -724,6 +771,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         ObjectField.Denotation => _object is not null ? _object.Denotation : _sub!.Denotation,
         ObjectField.UploadFile => _object?.UploadFile,
         ObjectField.DownloadFile => _object?.DownloadFile,
+        ObjectField.ParamRefd => _object is not null ? _object.ParamRefd : _sub!.ParamRefd,
+        ObjectField.InvertedSrad => _object is not null ? _object.InvertedSrad : _sub!.InvertedSrad,
+        ObjectField.ObjectLinks => _object is null ? null : ObjectLinkList.Write(_object.ObjectLinks),
         _ => Value,
     };
 
@@ -779,6 +829,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
                 ObjectField.Value => _context.IsConfiguration && CanEditFlags,
                 ObjectField.Denotation => Rules.CanEditDenotation(Model, SubIndex),
                 ObjectField.UploadFile or ObjectField.DownloadFile => _object is not null && Rules.CanEditTransferFiles(_object),
+                ObjectField.ParamRefd => Rules.CanEditParamRefd(Model, SubIndex),
+                ObjectField.InvertedSrad => CanEditSafety && (_context.HasSrdos() || !string.IsNullOrEmpty(GetText(field))),
+                ObjectField.ObjectLinks => _object is not null && _context.CanEditLinks(_object),
                 ObjectField.DefaultValue => CanEditAttribute(EntryAttribute.DefaultValue),
                 ObjectField.LowLimit => CanEditAttribute(EntryAttribute.LowLimit),
                 ObjectField.HighLimit => CanEditAttribute(EntryAttribute.HighLimit),
@@ -790,6 +843,14 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     {
         string? previous = field == ObjectField.Name ? Name : GetText(field);
         string keyword = Fields[(int)field].Keyword;
+        if (field == ObjectField.ObjectLinks)
+        {
+            // The check has read the list already.
+            (Action apply, Action revert) = _context.ChangeLinks!(_object!, ObjectLinkList.Parse(value)!);
+            Execute(keyword, apply, revert);
+            return;
+        }
+
         Execute(keyword, () => SetText(field, value), () => SetText(field, previous));
     }
 
@@ -902,6 +963,18 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
             case ObjectField.DownloadFile:
                 _object!.DownloadFile = value;
                 break;
+            case ObjectField.ParamRefd when _object is not null:
+                _object.ParamRefd = value;
+                break;
+            case ObjectField.ParamRefd:
+                _sub!.ParamRefd = value;
+                break;
+            case ObjectField.InvertedSrad when _object is not null:
+                _object.InvertedSrad = value;
+                break;
+            case ObjectField.InvertedSrad:
+                _sub!.InvertedSrad = value;
+                break;
         }
     }
 
@@ -926,6 +999,21 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         else
         {
             _sub!.PdoMappingMode = mode;
+        }
+    }
+
+    // Whether the key is there is kept too, so that undo leaves the file as it was.
+    private void SetSrdoMapping(bool value, bool isSpecified)
+    {
+        if (_object is not null)
+        {
+            _object.SrdoMapping = value;
+            _object.SrdoMappingSpecified = isSpecified;
+        }
+        else
+        {
+            _sub!.SrdoMapping = value;
+            _sub.SrdoMappingSpecified = isSpecified;
         }
     }
 

@@ -91,8 +91,8 @@ The [changelog](CHANGELOG.md) lists every change.
 - **PDOs in one view**, with the mapped objects drawn to scale in the 64 bits of the frame; objects
   are mapped by dragging them from the tree or table onto a PDO.
 - **SRDOs of CANopen Safety**, plain and inverted data one below the other, with a check of the mapping,
-  the signature calculated again, and a comparison of two safety configurations. It checks what the
-  file says; it is no assessment of functional safety.
+  the signature calculated again and kept right when pairs or parameters change, and a comparison of two
+  safety configurations. It checks what the file says; it is no assessment of functional safety.
 - **A PDO simulator** that decodes a CAN frame pasted from a trace and encodes changed values, finds a
   frame that two versions of a device read differently, and keeps test cases beside the device file.
 - **More ways to a new device**: templates for CiA 404 measuring devices and CiA 406 encoders and

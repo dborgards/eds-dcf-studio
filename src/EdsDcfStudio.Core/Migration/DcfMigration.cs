@@ -4,6 +4,7 @@ using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Core.Validation;
 
@@ -30,11 +31,15 @@ public sealed class DcfMigration
     // The mapping parameters the DCF maps differently than the old version did.
     private readonly HashSet<ushort> _ownMappings = [];
 
+    // The SRDOs whose signature in the DCF is the one of their parameters.
+    private readonly IReadOnlyDictionary<int, string> _signatures;
+
     private DcfMigration(DeviceDocument configuration, DeviceDocument? oldSheet, DeviceDocument newSheet, IReadOnlyList<MigrationRule> rules)
     {
         (_configuration, _oldSheet, _newSheet) = (configuration, oldSheet, newSheet);
         _nodeId = configuration.Commissioning!.NodeId;
         _rules = rules.ToDictionary(r => r.Object);
+        _signatures = SrdoSignature.Right(configuration);
         SortedDictionary<ParameterAddress, Entry> source = Read(configuration);
         _defaults = oldSheet is null ? source : Read(oldSheet);
         _target = Read(newSheet);
@@ -143,7 +148,7 @@ public sealed class DcfMigration
     /// </summary>
     /// <param name="documents">Creates the configuration.</param>
     /// <param name="decisions">What was decided, by the address in the old version.</param>
-    /// <exception cref="InvalidOperationException">A decision is missing, keeps a value that cannot be kept, or differs within one PDO mapping.</exception>
+    /// <exception cref="InvalidOperationException">A decision is missing, keeps a value that cannot be kept, or differs within one mapping.</exception>
     public DeviceDocument Create(IDeviceDocumentService documents, IReadOnlyDictionary<ParameterAddress, MigrationDecision> decisions)
     {
         ArgumentNullException.ThrowIfNull(documents);
@@ -174,7 +179,7 @@ public sealed class DcfMigration
             bool isTaken = item.Outcome switch
             {
                 MigrationOutcome.Unchanged or MigrationOutcome.ByRule => item.IsConfigured || _ownMappings.Contains(item.Source.Value.Index),
-                MigrationOutcome.New or MigrationOutcome.ReadOnly => false,
+                MigrationOutcome.New or MigrationOutcome.ReadOnly or MigrationOutcome.Recalculated => false,
                 _ => decision!.Choice != MigrationChoice.NewDefault,
             };
             if (isTaken)
@@ -185,7 +190,15 @@ public sealed class DcfMigration
 
         string fileName = MigratedName(_configuration.FileName);
         made.FileInfo.FileName = fileName;
-        return DeviceDocument.ForNewConfiguration(fileName, made, _configuration.Format);
+        DeviceDocument document = DeviceDocument.ForNewConfiguration(fileName, made, _configuration.Format);
+        int[] recalculated = [.. Items.Where(i => i.Outcome == MigrationOutcome.Recalculated).Select(i => (int)i.Target!.Value.SubIndex)];
+        Srdo[] srdos = [.. SrdoReader.Read(document).Where(s => recalculated.Contains(s.Number))];
+        foreach (Srdo srdo in srdos)
+        {
+            SrdoSignature.Store(document, srdo)?.Apply();
+        }
+
+        return document;
     }
 
     /// <summary>The name of the file that is made from another: <c>valve-migrated.dcf</c> from <c>valve.dcf</c>.</summary>
@@ -215,7 +228,7 @@ public sealed class DcfMigration
 
     /// <summary>
     /// The parameters that a decision about <paramref name="item"/> covers: itself, or all entries of its
-    /// PDO mapping that differ, because half of one mapping and half of another is neither.
+    /// PDO or SRDO mapping that differ, because half of one mapping and half of another is neither.
     /// </summary>
     /// <param name="item">One of <see cref="Items"/>.</param>
     public IEnumerable<MigrationItem> DecidedWith(MigrationItem item)
@@ -262,7 +275,7 @@ public sealed class DcfMigration
     // Either all of a mapping is what the old version had, or it is somebody's own.
     private void FindOwnMappings(SortedDictionary<ParameterAddress, Entry> source)
     {
-        foreach ((ParameterAddress address, Entry entry) in source.Where(e => PdoMappingEntry.IsMappingParameter(e.Key.Index)))
+        foreach ((ParameterAddress address, Entry entry) in source.Where(e => PdoMappingEntry.IsAnyMappingParameter(e.Key.Index)))
         {
             if (entry.Value is { } value && !Same(value, entry.DataType, OldDefaultOf(address, entry), entry.DataType))
             {
@@ -296,6 +309,12 @@ public sealed class DcfMigration
                 : null;
         }
 
+        // One that was wrong before is taken over like any other value: nobody confirmed those parameters.
+        if (address == target && rule is null && address.Index == SrdoSignature.Index && _signatures.ContainsKey(address.SubIndex))
+        {
+            return item with { Outcome = MigrationOutcome.Recalculated };
+        }
+
         if (!entry.IsWritable && !isOwn)
         {
             return Added(target, next, address);
@@ -310,7 +329,7 @@ public sealed class DcfMigration
     private MigrationItem Migrate(MigrationItem item, Entry entry, Entry next, string value)
     {
         (ParameterAddress address, ParameterAddress target) = (item.Source!.Value, item.Target!.Value);
-        bool isMapping = PdoMappingEntry.IsMappingParameter(address.Index) && address.SubIndex > 0;
+        bool isMapping = PdoMappingEntry.IsAnyMappingParameter(address.Index) && address.SubIndex > 0;
         string? kept = Convert(value, item.Rule, entry.DataType, next.DataType);
         string? standard = item.OldDefault is { } text ? Convert(text, item.Rule, entry.DataType, next.DataType) : null;
         bool follows = false, isBroken = false;
@@ -318,11 +337,11 @@ public sealed class DcfMigration
         // Of a mapping that follows the old default all open entries are one question. In an own mapping
         // the rest is taken over, and only what cannot be is asked for.
         bool isOwnMapping = _ownMappings.Contains(address.Index);
-        item = item with { Mapping = PdoMappingEntry.IsMappingParameter(address.Index) && !isOwnMapping ? address.Index : null };
+        item = item with { Mapping = PdoMappingEntry.IsAnyMappingParameter(address.Index) && !isOwnMapping ? address.Index : null };
         if (isMapping)
         {
-            (kept, follows, isBroken) = Follow(kept);
-            (standard, _, _) = Follow(standard);
+            (kept, follows, isBroken) = Follow(kept, PdoMappingEntry.IsSrdoMappingParameter(address.Index));
+            (standard, _, _) = Follow(standard, PdoMappingEntry.IsSrdoMappingParameter(address.Index));
         }
 
         if (kept is not { } proposal)
@@ -368,7 +387,7 @@ public sealed class DcfMigration
 
     // A mapping entry names an object. It follows one that a rule moved, and it is broken when the new
     // version cannot map what it names.
-    private (string? Value, bool Follows, bool IsBroken) Follow(string? mapping)
+    private (string? Value, bool Follows, bool IsBroken) Follow(string? mapping, bool isSrdo)
     {
         if (PdoMappingEntry.Parse(mapping, _nodeId) is not { IsDummy: false } mapped)
         {
@@ -381,7 +400,7 @@ public sealed class DcfMigration
             to = from;
         }
 
-        bool isBroken = !_target.TryGetValue(to, out Entry? entry) || !entry.IsMappable
+        bool isBroken = !_target.TryGetValue(to, out Entry? entry) || !(isSrdo ? entry.IsSrdoMappable : entry.IsMappable)
             || DataTypeLimits.Of(entry.DataType) is { } limits && limits.BitLength != mapped.BitLength;
         return to == from
             ? (mapping, false, isBroken)
@@ -619,7 +638,7 @@ public sealed class DcfMigration
 
     // What the analysis asks of an object without sub-objects and of a sub-object alike.
     private sealed record Entry(
-        string Name, bool IsSub, ushort? DataType, AccessType Access, bool IsMappable, string? DefaultValue, string? ParameterValue, string? LowLimit, string? HighLimit)
+        string Name, bool IsSub, ushort? DataType, AccessType Access, bool IsMappable, bool IsSrdoMappable, string? DefaultValue, string? ParameterValue, string? LowLimit, string? HighLimit)
     {
         public bool IsWritable => Access is not (AccessType.ReadOnly or AccessType.Constant);
 
@@ -636,7 +655,7 @@ public sealed class DcfMigration
             if (o.SubObjects.Count == 0)
             {
                 entries.Add(new ParameterAddress(o.Index, 0), new Entry(
-                    o.ParameterName, false, o.DataType, o.AccessType, o.PdoMapping, o.DefaultValue, o.ParameterValue, o.LowLimit, o.HighLimit));
+                    o.ParameterName, false, o.DataType, o.AccessType, o.PdoMapping, o.SrdoMapping || !o.SrdoMappingSpecified, o.DefaultValue, o.ParameterValue, o.LowLimit, o.HighLimit));
                 continue;
             }
 
@@ -644,7 +663,7 @@ public sealed class DcfMigration
             {
                 (string? low, string? high) = ObjectComparison.Limits(o, s.SubIndex, s);
                 entries.Add(new ParameterAddress(o.Index, s.SubIndex), new Entry(
-                    $"{o.ParameterName} / {s.ParameterName}", true, s.DataType, s.AccessType, s.PdoMapping, s.DefaultValue, s.ParameterValue, low, high));
+                    $"{o.ParameterName} / {s.ParameterName}", true, s.DataType, s.AccessType, s.PdoMapping, s.SrdoMapping || !s.SrdoMappingSpecified, s.DefaultValue, s.ParameterValue, low, high));
             }
         }
 

@@ -2347,7 +2347,7 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
     <comment>Filter switch; {0} a number.</comment>
   </data>
   <data name="Migrate_FilterByRule" xml:space="preserve">
-    <value>Per regola: {0}</value>
+    <value>Adattati: {0}</value>
     <comment>Filter switch; {0} a number.</comment>
   </data>
   <data name="Migrate_FilterUnchanged" xml:space="preserve">
@@ -2760,5 +2760,53 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   </data>
   <data name="Compare_SafetyOnlyTip" xml:space="preserve">
     <value>Mostra solo i parametri degli SRDO, le loro firme e gli oggetti mappati negli SRDO</value>
+  </data>
+  <data name="Detail_SrdoMapping" xml:space="preserve">
+    <value>Mappatura SRDO</value>
+  </data>
+  <data name="Detail_ParamRefdTip" xml:space="preserve">
+    <value>Il designatore di riferimento del parametro in questa configurazione.</value>
+  </data>
+  <data name="Detail_InvertedSradTip" xml:space="preserve">
+    <value>L’oggetto che contiene i dati invertiti bit per bit di questo oggetto rilevante per la sicurezza.</value>
+  </data>
+  <data name="Detail_ObjectLinksTip" xml:space="preserve">
+    <value>Gli oggetti a cui questo è collegato, come indici.</value>
+  </data>
+  <data name="Edit_Error_TooLong" xml:space="preserve">
+    <value>Il testo può avere al massimo {0} caratteri.</value>
+  </data>
+  <data name="Edit_Error_NotAnAddress" xml:space="preserve">
+    <value>Inserisci l’indirizzo di un oggetto in esadecimale, ad esempio 0x6121 o 0x6121:01.</value>
+  </data>
+  <data name="Edit_Error_NotAnIndexList" xml:space="preserve">
+    <value>Inserisci gli indici in esadecimale separati da virgole, ad esempio 0x6100, 0x6200.</value>
+  </data>
+  <data name="Edit_StoreSignature" xml:space="preserve">
+    <value>Scrivi la firma di {0}</value>
+  </data>
+  <data name="Status_SignaturesWritten" xml:space="preserve">
+    <value>La firma in 0x13FF è stata ricalcolata: {0}.</value>
+  </data>
+  <data name="Status_SignaturesRestored" xml:space="preserve">
+    <value>La firma in 0x13FF è di nuovo quella precedente: {0}.</value>
+  </data>
+  <data name="Srdo_Map" xml:space="preserve">
+    <value>Mappa {0} con {1}</value>
+  </data>
+  <data name="Srdo_MapNoInverted" xml:space="preserve">
+    <value>InvertedSRAD di {0} non indica alcun oggetto mappabile della stessa lunghezza</value>
+  </data>
+  <data name="Srdo_RemovePair" xml:space="preserve">
+    <value>Rimuovi la coppia dallo SRDO</value>
+  </data>
+  <data name="Srdo_StoreSignature" xml:space="preserve">
+    <value>Scrivi la firma calcolata</value>
+  </data>
+  <data name="Srdo_StoreSignatureTip" xml:space="preserve">
+    <value>Scrive la firma calcolata in 0x13FF. Controlla prima i parametri: con la firma li confermi.</value>
+  </data>
+  <data name="Migrate_Recalculated" xml:space="preserve">
+    <value>Firma ricalcolata</value>
   </data>
 </root>

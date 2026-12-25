@@ -71,7 +71,7 @@ public sealed record MigrationBatchReport(
                     f.Migration is { } migration ? Text(migration.NodeId) : MigrationReport.None,
                     f.State,
                     Count(f, i => i.Outcome == MigrationOutcome.Unchanged),
-                    Count(f, i => i.Outcome == MigrationOutcome.ByRule),
+                    Count(f, i => i.Outcome is MigrationOutcome.ByRule or MigrationOutcome.Recalculated),
                     Count(f, i => i.NeedsDecision),
                     f.Migration is null ? MigrationReport.None : Text(f.OpenDecisions),
                     Count(f, i => i.IsLost),
