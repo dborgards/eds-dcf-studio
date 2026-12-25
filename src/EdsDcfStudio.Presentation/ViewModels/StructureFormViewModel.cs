@@ -40,6 +40,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
 {
     private readonly ILocalizer _localizer;
     private readonly Func<ILocalizer, string> _title;
+    private readonly Func<ILocalizer, string>? _warning;
     private readonly Action<StructureFormViewModel> _submit;
     private readonly Action _cancel;
 
@@ -75,7 +76,8 @@ public sealed partial class StructureFormViewModel : ObservableObject
         Action<StructureFormViewModel> check,
         Action cancel,
         ushort? fixedDataType = null,
-        DeviceDocument? addingTo = null)
+        DeviceDocument? addingTo = null,
+        Func<ILocalizer, string>? warning = null)
     {
         Kind = kind;
         _localizer = localizer;
@@ -85,6 +87,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
         _cancel = cancel;
         _fixedDataType = fixedDataType;
         _addingTo = addingTo;
+        _warning = warning;
         Title = title(localizer);
     }
 
@@ -200,6 +203,12 @@ public sealed partial class StructureFormViewModel : ObservableObject
 
     /// <summary><see langword="true"/> while the form shows a message.</summary>
     public bool HasError => ErrorText.Length > 0;
+
+    /// <summary>What the user should know before confirming: the references that will not follow a move. Empty for none.</summary>
+    public string WarningText => _warning?.Invoke(_localizer) ?? string.Empty;
+
+    /// <summary><see langword="true"/> when <see cref="WarningText"/> has something to show.</summary>
+    public bool HasWarning => _warning is not null;
 
     // Whether something was typed that closing the form would drop.
     internal bool HasTypedText => IndexText.Length > 0 || Name.Length > 0;
@@ -363,6 +372,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
         OnPropertyChanged(nameof(IndexLabel));
         OnPropertyChanged(nameof(IndexPlaceholder));
         OnPropertyChanged(nameof(SubmitText));
+        OnPropertyChanged(nameof(WarningText));
         SetError(_error);
     }
 
