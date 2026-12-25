@@ -2347,7 +2347,7 @@
     <comment>Filter switch; {0} a number.</comment>
   </data>
   <data name="Migrate_FilterByRule" xml:space="preserve">
-    <value>規則による: {0}</value>
+    <value>変換済み：{0}</value>
     <comment>Filter switch; {0} a number.</comment>
   </data>
   <data name="Migrate_FilterUnchanged" xml:space="preserve">
@@ -2692,5 +2692,53 @@
   </data>
   <data name="Compare_SafetyOnlyTip" xml:space="preserve">
     <value>SRDO のパラメータ、署名、および SRDO にマッピングされたオブジェクトのみを表示</value>
+  </data>
+  <data name="Detail_SrdoMapping" xml:space="preserve">
+    <value>SRDO マッピング</value>
+  </data>
+  <data name="Detail_ParamRefdTip" xml:space="preserve">
+    <value>この構成でのパラメータの参照指定。</value>
+  </data>
+  <data name="Detail_InvertedSradTip" xml:space="preserve">
+    <value>この安全関連オブジェクトのビット反転データを持つオブジェクト。</value>
+  </data>
+  <data name="Detail_ObjectLinksTip" xml:space="preserve">
+    <value>このオブジェクトがリンクするオブジェクトのインデックス。</value>
+  </data>
+  <data name="Edit_Error_TooLong" xml:space="preserve">
+    <value>テキストは {0} 文字以内で入力してください。</value>
+  </data>
+  <data name="Edit_Error_NotAnAddress" xml:space="preserve">
+    <value>オブジェクトのアドレスを 16 進数で入力してください（例：0x6121、0x6121:01）。</value>
+  </data>
+  <data name="Edit_Error_NotAnIndexList" xml:space="preserve">
+    <value>インデックスを 16 進数で、カンマ区切りで入力してください（例：0x6100, 0x6200）。</value>
+  </data>
+  <data name="Edit_StoreSignature" xml:space="preserve">
+    <value>{0} の署名を書き込む</value>
+  </data>
+  <data name="Status_SignaturesWritten" xml:space="preserve">
+    <value>0x13FF の署名を再計算しました：{0}。</value>
+  </data>
+  <data name="Status_SignaturesRestored" xml:space="preserve">
+    <value>0x13FF の署名を元に戻しました：{0}。</value>
+  </data>
+  <data name="Srdo_Map" xml:space="preserve">
+    <value>{0} を {1} とともにマッピング</value>
+  </data>
+  <data name="Srdo_MapNoInverted" xml:space="preserve">
+    <value>{0} の InvertedSRAD は同じ長さのオブジェクトを指していません</value>
+  </data>
+  <data name="Srdo_RemovePair" xml:space="preserve">
+    <value>ペアを SRDO から削除</value>
+  </data>
+  <data name="Srdo_StoreSignature" xml:space="preserve">
+    <value>計算した署名を書き込む</value>
+  </data>
+  <data name="Srdo_StoreSignatureTip" xml:space="preserve">
+    <value>計算した署名を 0x13FF に書き込みます。署名はパラメータの確認を意味するため、先にパラメータを確認してください。</value>
+  </data>
+  <data name="Migrate_Recalculated" xml:space="preserve">
+    <value>署名を再計算</value>
   </data>
 </root>

@@ -33,6 +33,10 @@ internal interface IPdoHost
     /// <param name="description">The text of the step.</param>
     /// <returns>The change; <see langword="null"/> when none was made.</returns>
     PdoMappingChange? Change(Func<PdoMappingChange?> prepare, Func<ILocalizer, string> description);
+
+    /// <summary>Stores the calculated signature of an SRDO as one step of the history; does nothing when it is stored already or cannot be.</summary>
+    /// <param name="number">The number of the SRDO.</param>
+    void StoreSignature(int number);
 }
 
 /// <content>Changes of PDO mappings, made in the PDO view.</content>
@@ -70,7 +74,7 @@ public sealed partial class DocumentViewModel : IPdoHost
         // stays so, so that the object can go into the next PDO as well; an entry that is gone leaves
         // the selection to the one before it, or to the mapping parameter.
         EntryAddress? selected = Address(SelectedEntry);
-        EntryAddress? after = change.Removed is { } removed && selected == new EntryAddress(change.MappingIndex, removed)
+        EntryAddress? after = change.Removed is { } removed && selected is { SubIndex: { } sub } at && at.Index == change.MappingIndex && sub >= removed
             ? new EntryAddress(change.MappingIndex, removed > 1 ? (byte)(removed - 1) : null)
             : selected;
         History.Execute(change is { Added: null, Removed: null }

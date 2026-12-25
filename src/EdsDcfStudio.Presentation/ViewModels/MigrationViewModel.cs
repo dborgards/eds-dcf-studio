@@ -165,7 +165,7 @@ public sealed partial class MigrationViewModel : ObservableObject
     public string NewText => Counted("Migrate_FilterNew", i => i.Outcome == MigrationOutcome.New);
 
     /// <summary>The caption of the switch for <see cref="ShowByRule"/>, with the number.</summary>
-    public string ByRuleText => Counted("Migrate_FilterByRule", i => i.Outcome == MigrationOutcome.ByRule);
+    public string ByRuleText => Counted("Migrate_FilterByRule", i => i.Outcome is MigrationOutcome.ByRule or MigrationOutcome.Recalculated);
 
     /// <summary>The caption of the switch for <see cref="ShowUnchanged"/>, with the number.</summary>
     public string UnchangedText => Counted("Migrate_FilterUnchanged", i => i.Outcome == MigrationOutcome.Unchanged);
@@ -558,7 +558,7 @@ public sealed partial class MigrationViewModel : ObservableObject
     private bool IsShown(MigrationItem item) => item.Outcome switch
     {
         MigrationOutcome.Unchanged => ShowUnchanged,
-        MigrationOutcome.ByRule => ShowByRule,
+        MigrationOutcome.ByRule or MigrationOutcome.Recalculated => ShowByRule,
         MigrationOutcome.New => ShowNew,
         MigrationOutcome.Removed or MigrationOutcome.ReadOnly => ShowLost,
         _ => ShowDecisions,

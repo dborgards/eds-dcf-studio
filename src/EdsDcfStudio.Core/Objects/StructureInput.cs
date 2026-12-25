@@ -224,7 +224,7 @@ public static class StructureInput
     }
 
     // The digits of a hexadecimal number as typed, without 0x; null when it is none.
-    private static string? HexDigits(string? input)
+    internal static string? HexDigits(string? input)
     {
         string text = input?.Trim() ?? string.Empty;
         if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase))

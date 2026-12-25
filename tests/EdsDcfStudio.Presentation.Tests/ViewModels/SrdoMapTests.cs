@@ -166,7 +166,7 @@ public sealed class SrdoMapTests : IDisposable
         SrdoViewModel second = map.Srdos[1];
         second.Problems.Should().Equal("Pair 1: The plain or the inverted entry is missing.");
         second.Pairs.Single().Entries.Should().ContainSingle();
-        second.IsSignatureRight.Should().BeFalse("nothing writes the signature");
+        second.IsSignatureRight.Should().BeTrue("it was right before and follows the change");
 
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
         map.Srdos[1].Problems[0].Should().Be("Paar 1: Der normale oder der invertierte Eintrag fehlt.");

@@ -17,4 +17,7 @@ internal static class SafetyDevice
     public static CanOpenObject Object(this DeviceDocument document, ushort index) => document.ObjectDictionary.Objects[index];
 
     public static CanOpenSubObject Sub(this DeviceDocument document, ushort index, byte subIndex) => document.Object(index).SubObjects[subIndex];
+
+    public static string?[] Defaults(this DeviceDocument document, ushort index)
+        => [.. document.Object(index).SubObjects.OrderBy(s => s.Key).Select(s => s.Value.DefaultValue)];
 }

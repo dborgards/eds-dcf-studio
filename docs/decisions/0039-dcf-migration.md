@@ -59,8 +59,9 @@ The format of the file:
 
 - Only DCF and EDS. An XDC or XDD has to be converted first.
 - A record that moved needs a rule for each sub-object.
-- Mapping entries follow objects that a rule moved. Other references, in SRDOs, object links or
-  multiplexed PDOs, are not followed.
+- Mapping entries follow objects that a rule moved. Since
+  [ADR 0041](0041-editing-srdos.md) those of SRDOs do as well, and their signatures are calculated anew.
+  Object links and the lists of multiplexed PDOs are not followed.
 - The files are migrated one at a time. The rules are kept, the decisions are not.
 - Whether the machine still works cannot be read from files; the result says what is different, not
   that it is safe.

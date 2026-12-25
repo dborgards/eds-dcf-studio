@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 using EdsDcfNet;
 using EdsDcfNet.Exceptions;
@@ -8,8 +7,8 @@ using EdsDcfStudio.Core.Documents;
 namespace EdsDcfStudio.Core.Objects;
 
 /// <summary>
-/// The references inside a file that follow an object or sub-object that is moved: PDO mapping
-/// entries and, for a whole object, the object links that name it
+/// The references inside a file that follow an object or sub-object that is moved: the entries of
+/// PDO and SRDO mappings, <c>InvertedSRAD</c> and, for a whole object, the object links that name it
 /// (docs/decisions/0017-object-lists-and-structure-changes.md). The values to write are taken when
 /// this is made, so that <see cref="Apply"/> and <see cref="Revert"/> are exact.
 /// </summary>
@@ -30,7 +29,7 @@ internal sealed class MoveReferences
     private MoveReferences(ushort index, byte? subIndex, ushort newIndex, byte? newSubIndex)
         => (_index, _subIndex, _newIndex, _newSubIndex) = (index, subIndex, newIndex, newSubIndex);
 
-    /// <summary>How many mapping entries and links follow.</summary>
+    /// <summary>How many mapping entries, links and values of <c>InvertedSRAD</c> follow.</summary>
     public int Count { get; private set; }
 
     /// <summary>
@@ -48,13 +47,16 @@ internal sealed class MoveReferences
 
         // Any free index will do, except that a mapping parameter has to stay one: an entry of its
         // own that names it follows only then.
-        bool isMapping = PdoMappingEntry.IsMappingParameter(index);
+        (bool, bool) kind = MappingKind(index);
         ushort other = Enumerable.Range(0x1000, 0xF000).Select(i => (ushort)i)
             .Where(i => !document.ObjectDictionary.Objects.ContainsKey(i))
-            .OrderByDescending(i => PdoMappingEntry.IsMappingParameter(i) == isMapping)
+            .OrderByDescending(i => MappingKind(i) == kind)
             .First();
         return OfObject(document, index, ObjectCopy.To(target, other))._followed;
     }
+
+    private static (bool IsPdo, bool IsSrdo) MappingKind(ushort index)
+        => (PdoMappingEntry.IsMappingParameter(index), PdoMappingEntry.IsSrdoMappingParameter(index));
 
     public void Apply()
     {
@@ -78,11 +80,12 @@ internal sealed class MoveReferences
         var references = new MoveReferences(index, null, moved.Index, null);
         foreach (CanOpenObject holder in document.ObjectDictionary.Objects.Values.Where(o => o.Index != index).Append(moved))
         {
-            if (PdoMappingEntry.IsMappingParameter(holder.Index))
+            if (PdoMappingEntry.IsAnyMappingParameter(holder.Index))
             {
                 references.FollowMappings(document, holder, holder.SubObjects);
             }
 
+            references.FollowInverted(holder, holder.SubObjects.Values);
             references.FollowLinks(document, holder);
         }
 
@@ -93,12 +96,17 @@ internal sealed class MoveReferences
     public static MoveReferences OfSubObject(DeviceDocument document, CanOpenObject target, byte subIndex, CanOpenSubObject moved)
     {
         var references = new MoveReferences(target.Index, subIndex, target.Index, moved.SubIndex);
-        foreach (CanOpenObject holder in document.ObjectDictionary.Objects.Values.Where(o => PdoMappingEntry.IsMappingParameter(o.Index)))
+        foreach (CanOpenObject holder in document.ObjectDictionary.Objects.Values)
         {
             IEnumerable<KeyValuePair<byte, CanOpenSubObject>> entries = ReferenceEquals(holder, target)
                 ? holder.SubObjects.Where(s => s.Key != subIndex).Append(KeyValuePair.Create(moved.SubIndex, moved))
                 : holder.SubObjects;
-            references.FollowMappings(document, holder, entries);
+            if (PdoMappingEntry.IsAnyMappingParameter(holder.Index))
+            {
+                references.FollowMappings(document, holder, entries);
+            }
+
+            references.FollowInverted(holder, entries.Select(e => e.Value));
         }
 
         return references;
@@ -131,6 +139,30 @@ internal sealed class MoveReferences
             {
                 Count++;
             }
+        }
+    }
+
+    // The entries of a compact object have no key of their own; writing one would add a section.
+    private void FollowInverted(CanOpenObject holder, IEnumerable<CanOpenSubObject> entries)
+    {
+        Follow(holder.InvertedSrad, value => holder.InvertedSrad = value, null);
+        foreach (CanOpenSubObject entry in ObjectStructure.IsCompact(holder) ? [] : entries)
+        {
+            Follow(entry.InvertedSrad, value => entry.InvertedSrad = value, entry.SubIndex);
+        }
+
+        void Follow(string? raw, Action<string?> write, byte? subIndex)
+        {
+            if (InvertedSrad.Parse(raw) is not { } named || named.Index != _index || (_subIndex is { } only && named.SubIndex != only))
+            {
+                return;
+            }
+
+            uint number = ((uint)_newIndex << 8) | (_newSubIndex ?? named.SubIndex);
+            string followed = ValueNotation.WriteLike(number, raw!, CanOpenDataType.Unsigned32);
+            _steps.Add((() => write(followed), () => write(raw)));
+            Remember(holder, subIndex, ObjectDescriptions.InvertedSradKeyword);
+            Count++;
         }
     }
 
@@ -179,7 +211,7 @@ internal sealed class MoveReferences
                 return;
             }
 
-            written = LinkSection(text, holder.Index);
+            written = ObjectLinkList.SectionIn(text, holder.Index);
             if (written is not null && !HoldsEveryLink(written, links))
             {
                 return;
@@ -188,13 +220,13 @@ internal sealed class MoveReferences
 
         // The model of an EDS keeps the text of the section as well, which is kept in step.
         Dictionary<string, string>? kept = ObjectStructure.SectionsOf(document)
-            .Where(s => IsLinkSection(s.Key, holder.Index))
+            .Where(s => ObjectLinkList.IsSection(s.Key, holder.Index))
             .Select(s => s.Value)
             .FirstOrDefault();
         for (int i = 0; i < links.Count; i++)
         {
             if (links[i] == _index
-                && (written is null || string.Equals(written[KeyOf(written, i + 1)!], Written(_index), StringComparison.Ordinal)))
+                && (written is null || string.Equals(written[ObjectLinkList.KeyOf(written, i + 1)!], ObjectDescriptions.Index(_index), StringComparison.Ordinal)))
             {
                 FollowLink(links, i, kept);
                 Remember(holder, null, ObjectReferences.LinkPlace(i));
@@ -206,15 +238,13 @@ internal sealed class MoveReferences
     {
         ushort previous = _index, followed = _newIndex;
         _steps.Add((() => links[position] = followed, () => links[position] = previous));
-        if (kept is not null && KeyOf(kept, position + 1) is { } key && kept[key] is var text && text == Written(previous))
+        if (kept is not null && ObjectLinkList.KeyOf(kept, position + 1) is { } key && kept[key] is var text && text == ObjectDescriptions.Index(previous))
         {
-            _steps.Add((() => kept[key] = Written(followed), () => kept[key] = text));
+            _steps.Add((() => kept[key] = ObjectDescriptions.Index(followed), () => kept[key] = text));
         }
 
         Count++;
     }
-
-    private static string Written(ushort index) => string.Create(CultureInfo.InvariantCulture, $"0x{index:X4}");
 
     // Null when the library cannot write the model into the text; a save fails then as well.
     private static string? Updated(DeviceDocument document, string original)
@@ -231,45 +261,11 @@ internal sealed class MoveReferences
         }
     }
 
-    private static bool IsLinkSection(string section, ushort index)
-        => section.EndsWith("ObjectLinks", StringComparison.OrdinalIgnoreCase) && ObjectStructure.BelongsTo(section, index);
-
-    // The entries of the object's link section in the text; null when it has none.
-    private static Dictionary<string, string>? LinkSection(string text, ushort index)
-    {
-        string[] lines = SourceMap.SplitLines(text);
-        SourceSection? section = SourceMap.Parse(lines).Sections.FirstOrDefault(s => IsLinkSection(s.Name, index));
-        if (section is null)
-        {
-            return null;
-        }
-
-        Dictionary<string, string> entries = new(StringComparer.OrdinalIgnoreCase);
-        foreach (string[] parts in lines[section.FirstLine..section.LastLine]
-            .Select(l => l.Trim())
-            .Where(l => !l.StartsWith(';'))
-            .Select(l => l.Split('=', 2))
-            .Where(p => p.Length == 2))
-        {
-            entries.TryAdd(parts[0].Trim(), parts[1].Trim());
-        }
-
-        return entries;
-    }
-
-    // Whether the section declares as many links as the model holds, numbered 1 to that count, each
-    // the number the model has for it.
+    // Whether the section holds as many links as the model and as it declares. The library reads only
+    // what is numbered from 1 and an index, so that then it is the same links.
     private static bool HoldsEveryLink(Dictionary<string, string> section, List<ushort> links)
         => section.TryGetValue("ObjectLinks", out string? declared)
             && ValueNotation.TryParseInteger(declared, out BigInteger count)
             && count == links.Count
-            && links.Select((link, i) => IsLink(section, i + 1, link)).All(held => held);
-
-    private static bool IsLink(Dictionary<string, string> section, int number, ushort link)
-        => KeyOf(section, number) is { } key
-            && ValueNotation.TryParseInteger(section[key], out BigInteger written)
-            && written == link;
-
-    private static string? KeyOf(Dictionary<string, string> section, int number)
-        => section.Keys.FirstOrDefault(k => int.TryParse(k, NumberStyles.None, CultureInfo.InvariantCulture, out int found) && found == number);
+            && section.Count - 1 == links.Count;
 }

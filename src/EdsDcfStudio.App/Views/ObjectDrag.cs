@@ -8,8 +8,8 @@ using EdsDcfStudio.Presentation.ViewModels;
 namespace EdsDcfStudio.App.Views;
 
 /// <summary>
-/// Lets the objects of a tree or table be dragged onto a PDO. A drag starts only while the PDOs are
-/// shown and one of them can take the object, so that nothing is dragged that has no place to go.
+/// Lets the objects of a tree or table be dragged onto a PDO or SRDO. A drag starts only while
+/// those are shown and one of them can take the object, so that nothing is dragged that has no place to go.
 /// </summary>
 internal static class ObjectDrag
 {
@@ -35,6 +35,10 @@ internal static class ObjectDrag
         data.Add(item);
         return data;
     }
+
+    /// <summary>Whether the view that shows the PDOs or the SRDOs has a place for the object.</summary>
+    internal static bool IsTaken(DocumentViewModel document, ObjectEntryViewModel entry)
+        => (document.ShowPdos && document.Pdos!.Accepts(entry)) || (document.ShowSrdos && document.Srdos!.Accepts(entry));
 
     /// <summary>Makes the objects shown in <paramref name="source"/> draggable.</summary>
     /// <param name="source">The tree or the table.</param>
@@ -69,7 +73,7 @@ internal static class ObjectDrag
             }
 
             pressed = null;
-            if (document() is { ShowPdos: true, Pdos: { } pdos } && pdos.Accepts(start.Entry))
+            if (document() is { } shown && IsTaken(shown, start.Entry))
             {
                 await DragDrop.DoDragDropAsync(start.Args, Data(start.Entry), DragDropEffects.Link);
             }

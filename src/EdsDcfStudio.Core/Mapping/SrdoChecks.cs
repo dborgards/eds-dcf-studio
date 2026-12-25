@@ -109,7 +109,7 @@ public static class SrdoChecks
         }
 
         if (pair is { Plain: { Target: { } from }, Inverted: { Target: { } to } }
-            && InvertedOf(document, from.Index, from.SubIndex) is { } stated
+            && SrdoMapping.InvertedOf(document, from.Index, from.SubIndex) is { } stated
             && stated != new InvertedSrad(to.Index, to.SubIndex))
         {
             yield return SrdoProblemKind.Counterpart;
@@ -136,7 +136,7 @@ public static class SrdoChecks
             yield break;
         }
 
-        if (!MayBeMapped(document, target.Index, target.SubIndex))
+        if (!SrdoMapping.MayBeMapped(document, target.Index, target.SubIndex))
         {
             yield return SrdoProblemKind.NotMappable;
         }
@@ -146,34 +146,11 @@ public static class SrdoChecks
             yield return SrdoProblemKind.ObjectLength;
         }
 
-        if (!Fits(found.Access, srdo.Direction))
+        if (!SrdoMapping.Fits(found.Access, srdo.Direction))
         {
             yield return SrdoProblemKind.Access;
         }
     }
-
-    private static InvertedSrad? InvertedOf(DeviceDocument document, ushort index, byte subIndex)
-    {
-        CanOpenObject? holder = document.ObjectDictionary.Objects.GetValueOrDefault(index);
-        return InvertedSrad.Parse(holder?.SubObjects.GetValueOrDefault(subIndex)?.InvertedSrad ?? holder?.InvertedSrad);
-    }
-
-    // A file that does not have the key SRDOMapping says nothing.
-    private static bool MayBeMapped(DeviceDocument document, ushort index, byte subIndex)
-    {
-        CanOpenObject holder = document.ObjectDictionary.Objects[index];
-        return holder.SubObjects.TryGetValue(subIndex, out CanOpenSubObject? sub)
-            ? sub.SrdoMapping || !sub.SrdoMappingSpecified
-            : holder.SrdoMapping || !holder.SrdoMappingSpecified;
-    }
-
-    // For an SRDO that says no direction, both will do.
-    private static bool Fits(AccessType access, SrdoDirection direction) => direction switch
-    {
-        SrdoDirection.Transmit => PdoMapping.Fits(access, PdoMappingMode.Optional, PdoDirection.Transmit),
-        SrdoDirection.Receive => PdoMapping.Fits(access, PdoMappingMode.Optional, PdoDirection.Receive),
-        _ => true,
-    };
 
     private static bool IsZero(PdoParameter? time) => time?.Number == 0;
 }

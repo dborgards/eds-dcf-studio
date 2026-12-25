@@ -2347,7 +2347,7 @@
     <comment>Filter switch; {0} a number.</comment>
   </data>
   <data name="Migrate_FilterByRule" xml:space="preserve">
-    <value>按规则：{0}</value>
+    <value>已调整：{0}</value>
     <comment>Filter switch; {0} a number.</comment>
   </data>
   <data name="Migrate_FilterUnchanged" xml:space="preserve">
@@ -2692,5 +2692,53 @@
   </data>
   <data name="Compare_SafetyOnlyTip" xml:space="preserve">
     <value>仅显示 SRDO 参数、其签名以及映射到 SRDO 的对象</value>
+  </data>
+  <data name="Detail_SrdoMapping" xml:space="preserve">
+    <value>SRDO 映射</value>
+  </data>
+  <data name="Detail_ParamRefdTip" xml:space="preserve">
+    <value>此配置中参数的参照代号。</value>
+  </data>
+  <data name="Detail_InvertedSradTip" xml:space="preserve">
+    <value>承载此安全相关对象按位取反数据的对象。</value>
+  </data>
+  <data name="Detail_ObjectLinksTip" xml:space="preserve">
+    <value>与此对象关联的对象（以索引表示）。</value>
+  </data>
+  <data name="Edit_Error_TooLong" xml:space="preserve">
+    <value>文本最多可包含 {0} 个字符。</value>
+  </data>
+  <data name="Edit_Error_NotAnAddress" xml:space="preserve">
+    <value>请以十六进制输入对象地址，例如 0x6121 或 0x6121:01。</value>
+  </data>
+  <data name="Edit_Error_NotAnIndexList" xml:space="preserve">
+    <value>请输入以逗号分隔的十六进制索引，例如 0x6100, 0x6200。</value>
+  </data>
+  <data name="Edit_StoreSignature" xml:space="preserve">
+    <value>写入 {0} 的签名</value>
+  </data>
+  <data name="Status_SignaturesWritten" xml:space="preserve">
+    <value>已重新计算 0x13FF 中的签名：{0}。</value>
+  </data>
+  <data name="Status_SignaturesRestored" xml:space="preserve">
+    <value>0x13FF 中的签名已恢复为之前的值：{0}。</value>
+  </data>
+  <data name="Srdo_Map" xml:space="preserve">
+    <value>将 {0} 与 {1} 一起映射</value>
+  </data>
+  <data name="Srdo_MapNoInverted" xml:space="preserve">
+    <value>{0} 的 InvertedSRAD 未指向长度相同的对象</value>
+  </data>
+  <data name="Srdo_RemovePair" xml:space="preserve">
+    <value>从 SRDO 中移除此对</value>
+  </data>
+  <data name="Srdo_StoreSignature" xml:space="preserve">
+    <value>写入计算出的签名</value>
+  </data>
+  <data name="Srdo_StoreSignatureTip" xml:space="preserve">
+    <value>将计算出的签名写入 0x13FF。请先检查参数：写入签名即表示确认这些参数。</value>
+  </data>
+  <data name="Migrate_Recalculated" xml:space="preserve">
+    <value>重新计算签名</value>
   </data>
 </root>

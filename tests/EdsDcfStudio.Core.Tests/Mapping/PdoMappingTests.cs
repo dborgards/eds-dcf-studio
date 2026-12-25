@@ -377,4 +377,26 @@ public sealed class PdoMappingTests
         PdoMapping.WhyNot(document, Pdo(document, direction, 1), 0x2000, 0)
             .Should().Be(reported ? PdoMappingRefusal.WrongDirection : PdoMappingRefusal.None);
     }
+
+    [Fact]
+    public void An_entry_without_a_value_counts_as_nothing_mapped_when_it_moves_up()
+    {
+        DeviceDocument document = Eds(Mapping(0x1600, "3", "0x20000008", null, "0x20010008"), Variable(0x2000), Variable(0x2001));
+
+        PdoMapping.Remove(document, Pdo(document, PdoDirection.Receive, 1), 1).Apply();
+
+        document.ObjectDictionary.Objects[0x1600].SubObjects.Values.Select(s => s.DefaultValue).Should().Equal("2", "0", "0x20010008");
+
+        DeviceDocument configuration = Dcf(Mapping(0x1600, "2", null, "0x20000008"), Variable(0x2000));
+        PdoMapping.Move(configuration, Pdo(configuration, PdoDirection.Receive, 1), 1, 2).Apply();
+        Pdo(configuration, PdoDirection.Receive, 1).Entries.Select(e => e.Raw).Should().Equal("0x20000008", "0");
+    }
+
+    [Fact]
+    public void A_PDO_has_no_more_than_64_entries()
+    {
+        DeviceDocument document = Eds(Mapping(0x1600, ["64", .. Enumerable.Repeat("0", 64)]), Variable(0x2000));
+
+        PdoMapping.WhyNot(document, Pdo(document, PdoDirection.Receive, 1), 0x2000, 0).Should().Be(PdoMappingRefusal.NoEntryLeft);
+    }
 }

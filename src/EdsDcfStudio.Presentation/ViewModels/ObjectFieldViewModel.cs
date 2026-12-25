@@ -29,6 +29,15 @@ public enum ObjectField
 
     /// <summary><c>DownloadFile</c> of a DOMAIN object of a DCF.</summary>
     DownloadFile,
+
+    /// <summary><c>ParamRefd</c>: the parameter reference designator in a DCF.</summary>
+    ParamRefd,
+
+    /// <summary><c>InvertedSRAD</c>: the object with the inverted data of a safety-relevant one.</summary>
+    InvertedSrad,
+
+    /// <summary><c>ObjectLinks</c>: the objects an object is linked to.</summary>
+    ObjectLinks,
 }
 
 /// <summary>
@@ -63,6 +72,9 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
         ObjectField.Denotation => ObjectDescriptions.DenotationKeyword,
         ObjectField.UploadFile => ObjectDescriptions.UploadFileKeyword,
         ObjectField.DownloadFile => ObjectDescriptions.DownloadFileKeyword,
+        ObjectField.ParamRefd => ObjectDescriptions.ParamRefdKeyword,
+        ObjectField.InvertedSrad => ObjectDescriptions.InvertedSradKeyword,
+        ObjectField.ObjectLinks => ObjectDescriptions.ObjectLinksKeyword,
         _ => "ParameterValue",
     };
 
@@ -79,7 +91,9 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
     internal void Reload()
     {
         Text = _entry.GetText(Field);
-        Other = IsNumber ? _entry.OtherNotation(Text) : null;
+        Other = IsNumber ? _entry.OtherNotation(Text)
+            : Field == ObjectField.InvertedSrad && InvertedSrad.Parse(Text) is { } inverted ? PdoEntryViewModel.AddressOf(inverted.Index, inverted.SubIndex)
+            : null;
         CanEdit = _entry.CanEdit(Field);
         if (!CanEdit)
         {
@@ -94,6 +108,9 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
         ValueInputResult result = Field switch
         {
             ObjectField.Name => ValueInput.Check(input, null),
+            ObjectField.ParamRefd => ValueInput.CheckReferenceDesignator(input),
+            ObjectField.InvertedSrad => InvertedSrad.Check(input),
+            ObjectField.ObjectLinks => ObjectLinkList.Check(input),
             _ when IsNumber => ValueInput.Check(input, _entry.DataTypeIndex),
             _ => ValueInput.CheckText(input),
         };
@@ -114,6 +131,9 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
         ValueInputProblem.NotAReal => l => l["Edit_Error_NotReal"],
         ValueInputProblem.NotSingleLine => l => l["Edit_Error_SingleLine"],
         ValueInputProblem.ControlCharacter => l => l["Edit_Error_ControlCharacter"],
+        ValueInputProblem.TooLong => l => l.Format("Edit_Error_TooLong", result.Range!),
+        ValueInputProblem.NotAnAddress => l => l["Edit_Error_NotAnAddress"],
+        ValueInputProblem.NotAnIndexList => l => l["Edit_Error_NotAnIndexList"],
         _ => l => l.Format("Edit_Error_OutOfRange", result.Range ?? string.Empty),
     };
 

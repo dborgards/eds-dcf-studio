@@ -356,7 +356,10 @@ inverted data, so that the two halves of a pair stand in the same place and a wr
 once. Selecting an entry frames its counterpart too. What does not fit stands above in sentences that
 name the pair. The last line compares the signature stored in 0x13FF with the calculated one. Two
 buttons at the top lead to the comparison, with "Safety-relevant only" switched on, and to the export.
-Nothing can be changed here ([ADR 0040](../decisions/0040-srdo-view.md)).
+The selected object is offered to every SRDO that can take it, with its inverted counterpart; it can be
+dropped there too. A pair is removed as a whole, with its button, the context menu, Del or ⌫. A signature
+that was right follows each change; beside one that was not, a button writes the calculated one
+([ADR 0040](../decisions/0040-srdo-view.md), [ADR 0041](../decisions/0041-editing-srdos.md)).
 
 **Profile objects.** A toggle beside "Source" and "PDOs" (also in the macOS View menu and the command
 palette) shows which objects the device profile requires and allows. It takes the same place, and only
@@ -429,7 +432,10 @@ low and high limit and, in a DCF, the configured value; the access type is a cho
 `rw`, `rwr`, `rww`, `const`) and the PDO mapping a check box, both applying at once. Below them,
 under the key `ObjFlags`, two check boxes say what CiA 306 defines for its bits ("Refuse write on
 download", "Refuse read on scan"); other bits a file sets stay as they are, and the whole value then
-stands beside the key. A DCF has a `Denotation` row below the name, and a DOMAIN object of a DCF the
+stands beside the key. `ObjectLinks` is a row with the indices of the linked objects. Where a device has
+SRDOs, or the file has the keys, there are a check box for `SRDOMapping` and a row for `InvertedSRAD`,
+which takes an address (`0x6121:01`) as well as the number of the file. A DCF has a `Denotation` and a
+`ParamRefd` row below the name, and a DOMAIN object of a DCF the
 rows `UploadFile` and `DownloadFile` below the configured value; the labels are the keys, and an
 empty text removes the entry. An object that has sub-objects has a name, `ObjFlags` and, in a DCF,
 `Denotation` to edit. After each change, undo and redo the tree, the table, the
