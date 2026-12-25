@@ -300,7 +300,8 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <returns><see langword="false"/> when a text box stays open because its text is invalid.</returns>
     public bool CommitEditing()
     {
-        bool entryClosed = SelectedEntry?.CommitEditing() != false & MultiSelection.Value.Commit();
+        bool entryClosed = SelectedEntry?.CommitEditing() != false;
+        bool selectionClosed = MultiSelection.Value.Commit();
         bool cardsClosed = _cardFields.Commit();
         if (!cardsClosed)
         {
@@ -313,7 +314,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             ShowSrdos = false;
         }
 
-        return entryClosed && cardsClosed;
+        return entryClosed && selectionClosed && cardsClosed;
     }
 
     // Something was typed, into a text box or the form of the object dictionary, that is not applied.
