@@ -63,7 +63,9 @@ public sealed class AccessibilityTests
         await scenes.ShowAsync(scene);
         TopLevel top = TopLevel.GetTopLevel(scenes.Root)!;
         var reached = new HashSet<IInputElement>();
-        for (int again = 0; again < 20;)
+
+        // It does not end in a text box: while one has the focus, Undo and Redo are offered for its text.
+        for (int again = 0; again < 20 || top.FocusManager!.GetFocusedElement() is TextBox;)
         {
             top.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
             AccessibilityScenes.Pump();

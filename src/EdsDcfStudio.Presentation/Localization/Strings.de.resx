@@ -1365,6 +1365,36 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <value>{0} nach {1} verschoben. Mitgeführte Verweise: {2}.</value>
     <comment>Status line after an object or sub-object was moved and PDO mapping entries or object links followed, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, {2} = number of mapping entries and links that were changed with it.</comment>
   </data>
+  <data name="Detail_References" xml:space="preserve">
+    <value>Verwendet in</value>
+  </data>
+  <data name="Detail_NoReferences" xml:space="preserve">
+    <value>Nichts in dieser Datei verweist darauf.</value>
+  </data>
+  <data name="Form_MoveLeaves" xml:space="preserve">
+    <value>Verweise, die nicht mitgeführt werden können und die alte Adresse behalten: {0} ({1})</value>
+  </data>
+  <data name="Status_MovedLeavingReferences" xml:space="preserve">
+    <value>{0} nach {1} verschoben. Mitgeführte Verweise: {2}. Nicht mitgeführt: {3}.</value>
+  </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0} entfernt.</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0} entfernt. Stellen, die noch darauf verweisen: {1}.</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0} wiederhergestellt.</value>
+  </data>
+  <data name="LeftBehind_Header" xml:space="preserve">
+    <value>Verweise ins Leere</value>
+  </data>
+  <data name="LeftBehind_Text" xml:space="preserve">
+    <value>Diese Stellen nennen noch eine Adresse, an der kein Objekt mehr steht. Korrigiere sie oder mach die Änderung rückgängig.</value>
+  </data>
+  <data name="LeftBehind_Close" xml:space="preserve">
+    <value>Warnung schließen</value>
+  </data>
   <data name="Detail_RefuseWriteOnDownload" xml:space="preserve">
     <value>Schreiben beim Laden verweigern</value>
     <comment>ObjFlags bit 0, a check box in the details panel. CiA 306: the object is not written when the configuration is downloaded to the device.</comment>
@@ -1887,6 +1917,147 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>Subindex 0 des Mapping-Parameters hat einen Wert, den CiA 301 nicht festlegt.</value>
   </data>
+  <data name="Palette_SimulatePdo" xml:space="preserve">
+    <value>PDO simulieren</value>
+  </data>
+  <data name="Sim_Open" xml:space="preserve">
+    <value>Simulieren</value>
+  </data>
+  <data name="Sim_OpenHint" xml:space="preserve">
+    <value>Ein CAN-Telegramm dieses PDOs dekodieren und kodieren</value>
+  </data>
+  <data name="Sim_Title" xml:space="preserve">
+    <value>PDO-Simulator</value>
+  </data>
+  <data name="Sim_Back" xml:space="preserve">
+    <value>Alle PDOs</value>
+  </data>
+  <data name="Sim_Frame" xml:space="preserve">
+    <value>CAN-Telegramm</value>
+  </data>
+  <data name="Sim_FrameHint" xml:space="preserve">
+    <value>Bytes hexadezimal oder eine Zeile aus einem Trace: candump, PCAN (.trc) oder Vector (.asc).</value>
+  </data>
+  <data name="Sim_FrameEmpty" xml:space="preserve">
+    <value>Gib ein Telegramm ein, zum Beispiel 01 02 0A.</value>
+  </data>
+  <data name="Sim_FrameUnreadable" xml:space="preserve">
+    <value>Das sind weder hexadezimale Bytes noch eine Zeile in einem bekannten Trace-Format.</value>
+  </data>
+  <data name="Sim_FrameTooLong" xml:space="preserve">
+    <value>Ein CAN-Telegramm hat höchstens 8 Byte.</value>
+  </data>
+  <data name="Sim_FrameIncomplete" xml:space="preserve">
+    <value>Das Telegramm ist unvollständig: ein halbes Byte oder weniger Bytes, als seine Länge angibt.</value>
+  </data>
+  <data name="Sim_FrameRemote" xml:space="preserve">
+    <value>Ein Remote-Telegramm (RTR) trägt keine Daten.</value>
+  </data>
+  <data name="Sim_IdFound" xml:space="preserve">
+    <value>CAN-ID {0} gehört zu {1}.</value>
+  </data>
+  <data name="Sim_IdFoundNode" xml:space="preserve">
+    <value>CAN-ID {0} gehört zu {1} von Node {2}.</value>
+  </data>
+  <data name="Sim_IdUnknown" xml:space="preserve">
+    <value>Kein PDO dieser Datei hat die CAN-ID {0}. Das Telegramm wird als {1} gelesen.</value>
+  </data>
+  <data name="Sim_Length" xml:space="preserve">
+    <value>Das PDO hat {0} Byte, das Telegramm {1}.</value>
+  </data>
+  <data name="Sim_ValueOf" xml:space="preserve">
+    <value>Wert von {0}</value>
+  </data>
+  <data name="Sim_NotInFrame" xml:space="preserve">
+    <value>nicht im Telegramm</value>
+  </data>
+  <data name="Sim_NotMapped" xml:space="preserve">
+    <value>nicht gemappt</value>
+  </data>
+  <data name="Sim_NotANumber" xml:space="preserve">
+    <value>Das ist keine Zahl.</value>
+  </data>
+  <data name="Sim_OutOfRange" xml:space="preserve">
+    <value>Die Zahl passt nicht in {0} Bit vom Typ {1}.</value>
+  </data>
+  <data name="Sim_Compare" xml:space="preserve">
+    <value>Mit einer anderen Version vergleichen</value>
+  </data>
+  <data name="Sim_CompareHint" xml:space="preserve">
+    <value>Wähle eine offene Datei oder eine vom Datenträger, um zu sehen, wo beide dasselbe Telegramm unterschiedlich lesen.</value>
+  </data>
+  <data name="Sim_StopCompare" xml:space="preserve">
+    <value>Vergleich beenden</value>
+  </data>
+  <data name="Sim_PdoMissing" xml:space="preserve">
+    <value>{0} hat kein {1} mit einem lesbaren Mapping.</value>
+  </data>
+  <data name="Sim_AllAlike" xml:space="preserve">
+    <value>{0} liest jedes Telegramm dieses PDOs genauso.</value>
+  </data>
+  <data name="Sim_FrameAlike" xml:space="preserve">
+    <value>{0} liest dieses Telegramm genauso, aber nicht jedes.</value>
+  </data>
+  <data name="Sim_FrameDiffers" xml:space="preserve">
+    <value>{0} liest dieses Telegramm anders. Abweichende Werte: {1}.</value>
+  </data>
+  <data name="Sim_FindCounterexample" xml:space="preserve">
+    <value>Gegenbeispiel finden</value>
+  </data>
+  <data name="Sim_CobIdDiffers" xml:space="preserve">
+    <value>Die COB-ID ist nicht dieselbe: {0} hier, {1} dort.</value>
+  </data>
+  <data name="Sim_LengthDiffers" xml:space="preserve">
+    <value>Das PDO ist nicht gleich lang: {0} Byte hier, {1} dort.</value>
+  </data>
+  <data name="Sim_Tests" xml:space="preserve">
+    <value>Testfälle</value>
+  </data>
+  <data name="Sim_TestsHint" xml:space="preserve">
+    <value>Ein Testfall hält ein Telegramm und die jetzt daraus gelesenen Werte fest. Alle laufen nach jeder Änderung erneut und lassen sich mit der nächsten Version der Datei öffnen.</value>
+  </data>
+  <data name="Sim_TestName" xml:space="preserve">
+    <value>Name des Testfalls</value>
+  </data>
+  <data name="Sim_AddTest" xml:space="preserve">
+    <value>Als Testfall speichern</value>
+  </data>
+  <data name="Sim_OpenTests" xml:space="preserve">
+    <value>Testfälle öffnen…</value>
+  </data>
+  <data name="Sim_TestsPassed" xml:space="preserve">
+    <value>{0} von {1} bestanden · {2}</value>
+  </data>
+  <data name="Sim_TestPassed" xml:space="preserve">
+    <value>Bestanden</value>
+  </data>
+  <data name="Sim_TestFailed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+  </data>
+  <data name="Sim_Deviation" xml:space="preserve">
+    <value>{0}: {1} erwartet, {2} gelesen</value>
+  </data>
+  <data name="Sim_DeviationMissing" xml:space="preserve">
+    <value>{0}: {1} erwartet, aber das Objekt ist nicht im Telegramm</value>
+  </data>
+  <data name="Sim_ShowTest" xml:space="preserve">
+    <value>Im Simulator zeigen</value>
+  </data>
+  <data name="Sim_RemoveTest" xml:space="preserve">
+    <value>Testfall aus der Datei entfernen</value>
+  </data>
+  <data name="Sim_TestsUnreadable" xml:space="preserve">
+    <value>{0} lässt sich nicht für Testfälle verwenden: {1}</value>
+  </data>
+  <data name="Sim_TestsFileType" xml:space="preserve">
+    <value>PDO-Testfälle</value>
+  </data>
+  <data name="Sim_TestsOpenTitle" xml:space="preserve">
+    <value>PDO-Testfälle öffnen</value>
+  </data>
+  <data name="Sim_TestsSaveTitle" xml:space="preserve">
+    <value>Speicherort der PDO-Testfälle</value>
+  </data>
   <data name="Action_InsertObjects" xml:space="preserve">
     <value>Objekte einfügen…</value>
   </data>
@@ -2009,5 +2180,110 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   </data>
   <data name="Splitter_Name" xml:space="preserve">
     <value>Trennlinie: Pfeiltasten links und rechts ändern die Breite</value>
+  </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>DCF/XDC gegen ihre EDS/XDD prüfen</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>DCF/XDC gegen ihre EDS/XDD prüfen</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>DCF/XDC nicht gegen ihre EDS/XDD prüfen</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>Abgleich mit der EDS/XDD</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>Zugrunde liegende EDS/XDD</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>Diese {1} wird gegen {0} geprüft</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>Nicht gegen die {0} geprüft: Die Prüfung ist in den Optionen abgeschaltet</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>Nicht gegen eine EDS geprüft: LastEDS ist leer, die DCF nennt also keine</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>Nicht gegen die {2} geprüft: {0} liegt nicht im Ordner dieser {1}</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>Nicht gegen die {1} geprüft: Die gewählte Datei {0} ist nicht mehr da</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>Nicht gegen die {2} geprüft: {0} lässt sich nicht lesen. Grund: {1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>Studio sucht die in LastEDS genannte Datei im Ordner der DCF. Eine hier gewählte Datei gilt, bis du die DCF schließt; in die DCF wird nichts geschrieben.</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>EDS/XDD für die Prüfung wählen…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>Datei wieder automatisch suchen</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} ist keine EDS-Datei. Wähle eine Datei mit der Endung .eds.</value>
+  </data>
+  <data name="DataSheet_ScopeXml" xml:space="preserve">
+    <value>Eine XDC nennt ihre XDD nicht. Studio sucht im Ordner der XDC eine Datei mit demselben Namen und der Endung .xdd. Eine hier gewählte Datei gilt, bis du die XDC schließt; in die XDC wird nichts geschrieben.</value>
+  </data>
+  <data name="Status_NotAnXdd" xml:space="preserve">
+    <value>{0} ist keine XDD-Datei. Wähle eine Datei mit der Endung .xdd.</value>
+  </data>
+  <data name="View_NodeIds" xml:space="preserve">
+    <value>Node-IDs</value>
+  </data>
+  <data name="NodeIds_Header" xml:space="preserve">
+    <value>$NODEID-Formeln</value>
+  </data>
+  <data name="NodeIds_Tooltip" xml:space="preserve">
+    <value>Anzeigen oder ausblenden, was die $NODEID-Formeln für jede Node-ID ergeben</value>
+  </data>
+  <data name="Palette_ShowNodeIds" xml:space="preserve">
+    <value>Formeln für alle Node-IDs prüfen</value>
+  </data>
+  <data name="Palette_HideNodeIds" xml:space="preserve">
+    <value>$NODEID-Formeln ausblenden</value>
+  </data>
+  <data name="NodeIds_None" xml:space="preserve">
+    <value>Kein Wert in dieser Datei verwendet $NODEID.</value>
+  </data>
+  <data name="NodeIds_SummaryOk" xml:space="preserve">
+    <value>Formeln: {0}, ausgewertet für Node-ID 1 bis {1}. Kein Problem gefunden.</value>
+  </data>
+  <data name="NodeIds_SummaryProblems" xml:space="preserve">
+    <value>Formeln: {0}, ausgewertet für Node-ID 1 bis {1}. Mit Problemen: {2}.</value>
+  </data>
+  <data name="NodeIds_Span" xml:space="preserve">
+    <value>Node 1: {0} · Node {1}: {2}</value>
+  </data>
+  <data name="NodeIds_NotEvaluable" xml:space="preserve">
+    <value>Die Formel lässt sich für keine Node-ID auswerten.</value>
+  </data>
+  <data name="NodeIds_OutOfRange" xml:space="preserve">
+    <value>Node-ID {0}: Das Ergebnis passt nicht in den Datentyp {1}.</value>
+  </data>
+  <data name="NodeIds_OutsideLimits" xml:space="preserve">
+    <value>Node-ID {0}: Der Wert liegt außerhalb von LowLimit und HighLimit.</value>
+  </data>
+  <data name="NodeIds_LimitsReversed" xml:space="preserve">
+    <value>Node-ID {0}: LowLimit ist größer als HighLimit.</value>
+  </data>
+  <data name="NodeIds_IdentifierTooLong" xml:space="preserve">
+    <value>Node-ID {0}: Die CAN-ID braucht mehr als 11 Bit, ist aber nicht mit Bit 29 als 29-Bit-CAN-ID gekennzeichnet.</value>
+  </data>
+  <data name="NodeIds_ReservedIdentifier" xml:space="preserve">
+    <value>Node-ID {0}: Diese CAN-ID ist nach CiA 301 eingeschränkt und darf hier nicht verwendet werden.</value>
+  </data>
+  <data name="NodeIds_SameIdentifier" xml:space="preserve">
+    <value>Node-ID {0}: Gleiche CAN-ID wie {1}.</value>
+  </data>
+  <data name="Device_NodeIdUnresolved" xml:space="preserve">
+    <value>$NODEID-Formeln ohne gültiges Ergebnis für Node-ID {0}: {1} ({2}). Prüfe die Werte dort: Ein konfigurierter Wert folgt der Node-ID nicht, wenn sein Standardwert kein gültiges Ergebnis hat.</value>
+  </data>
+  <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
+    <value>Node-ID auf {0} geändert. Mitgeführte konfigurierte Werte: {1}. Nicht mehr auswertbare Formeln: {2} ({3}).</value>
   </data>
 </root>

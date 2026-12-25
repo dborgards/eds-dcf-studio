@@ -46,7 +46,8 @@ evaluates `$NODEID`, but a `ParameterValue` is a number in the file.
 - Any other configured value is the user's and stays, as does one that is an expression itself.
 - The values follow in the same undo step as the node-ID, and the status line says how many did.
 - Nothing follows from a DCF without a node-ID (0), since nothing was evaluated for it, nor where
-  the default cannot be evaluated with the new node-ID; there the old number stays.
+  the default cannot be evaluated with the new node-ID; there the old number stays, and the user is
+  told ([ADR 0034](0034-node-id-formulas-for-every-node.md)).
 
 The rule is judged from the file alone, without a record of where a value came from: a value the
 user typed that happens to equal the evaluated default follows too.

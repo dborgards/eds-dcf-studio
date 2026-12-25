@@ -305,9 +305,9 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
         }
 
         RuleText? text = localizer.FindRuleText(Code, Finding.Cause);
-        PlainTitle = text?.Title;
-        Explanation = text?.Explanation;
-        Action = text?.Action;
+        PlainTitle = Named(text?.Title);
+        Explanation = Named(text?.Explanation);
+        Action = Named(text?.Action);
         OnPropertyChanged(nameof(DetailsExpanded));
         LineText = Line is { } line ? localizer.Format("Problems_Line", line) : string.Empty;
         OriginText = Origin switch
@@ -315,9 +315,16 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
             FindingOrigin.Profile when _profile is { } profile => localizer.Format("Finding_Origin_Profile", profile),
             FindingOrigin.Profile => localizer["Finding_Origin_ProfileUnknown"],
             FindingOrigin.Reader => localizer["Finding_Origin_Reader"],
+            FindingOrigin.DataSheet => localizer["Finding_Origin_DataSheet"],
             FindingOrigin.Text => localizer["Finding_Origin_Text"],
             _ => localizer["Finding_Origin_Model"],
         };
         OnPropertyChanged(nameof(AccessibleName));
+
+        // The texts about two files say which formats these are; only they have placeholders.
+        string? Named(string? part)
+            => part is not null && Origin == FindingOrigin.DataSheet
+                ? string.Format(CultureInfo.InvariantCulture, part, Finding.IsXml ? "XDC" : "DCF", Finding.IsXml ? "XDD" : "EDS")
+                : part;
     }
 }

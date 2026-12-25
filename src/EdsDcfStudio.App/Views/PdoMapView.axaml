@@ -127,7 +127,16 @@
     </Style>
   </UserControl.Styles>
 
-  <ScrollViewer Name="PdoScroll" Container.Name="pdos" Container.Sizing="Width">
+  <Panel>
+  <!-- The simulator of one PDO, in place of all of them. -->
+  <ContentControl Name="SimulatorHost" Focusable="False" Content="{Binding Simulator}" IsVisible="{Binding IsSimulating}">
+    <ContentControl.ContentTemplate>
+      <DataTemplate x:DataType="vm:PdoSimulatorViewModel">
+        <v:PdoSimulatorView />
+      </DataTemplate>
+    </ContentControl.ContentTemplate>
+  </ContentControl>
+  <ScrollViewer Name="PdoScroll" Container.Name="pdos" Container.Sizing="Width" IsVisible="{Binding !IsSimulating}">
     <StackPanel Classes="pdos" Spacing="10" MaxWidth="980" HorizontalAlignment="Stretch">
       <TextBlock Name="PdoEmpty" Classes="muted" TextWrapping="Wrap" Text="{l:Tr Pdo_Empty}" IsVisible="{Binding IsEmpty}" />
       <DockPanel HorizontalSpacing="12" LastChildFill="True">
@@ -165,6 +174,13 @@
                           </Border>
                           <TextBlock Classes="label usage" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Usage}"
                                      Classes.toolong="{Binding IsTooLong}" />
+                          <Button Classes="command quiet simulate" Padding="8,3" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding CanSimulate}"
+                                  Command="{Binding SimulateCommand}" ToolTip.Tip="{l:Tr Sim_OpenHint}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <c:StrokeIcon Width="13" Height="13" Data="{StaticResource Icon.Simulate}" />
+                              <TextBlock Text="{l:Tr Sim_Open}" />
+                            </StackPanel>
+                          </Button>
                         </WrapPanel>
 
                         <!-- When it is sent. -->
@@ -314,4 +330,5 @@
       </ItemsControl>
     </StackPanel>
   </ScrollViewer>
+  </Panel>
 </UserControl>

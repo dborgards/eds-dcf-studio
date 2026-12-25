@@ -525,7 +525,7 @@
               <Border Grid.Column="0" Name="ObjectDictionary" Classes="panel navigation" Classes.table="{Binding IsTableView}"
                       BorderThickness="0,0,1,0">
                 <DockPanel Container.Name="dictionary" Container.Sizing="Width">
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="4" Margin="18,16,10,8">
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="4" Margin="18,16,10,8">
                     <TextBlock Classes="heading" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{l:Tr Tree_Header}"
                                ToolTip.Tip="{l:Tr Tree_Header}" />
                     <!-- A new object; only a document that can be edited offers it. -->
@@ -559,6 +559,15 @@
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Profile}" />
                         <TextBlock Classes="viewcaption" Text="{l:Tr View_Profile}" />
+                      </StackPanel>
+                    </ToggleButton>
+                    <!-- What the $NODEID formulas give for every node-ID, in the same place. -->
+                    <ToggleButton Grid.Column="5" Name="NodeIdsButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
+                                  IsChecked="{Binding ShowNodeIds}" ToolTip.Tip="{l:Tr NodeIds_Tooltip}"
+                                  AutomationProperties.Name="{l:Tr View_NodeIds}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.NodeIds}" />
+                        <TextBlock Classes="viewcaption" Text="{l:Tr View_NodeIds}" />
                       </StackPanel>
                     </ToggleButton>
                   </Grid>
@@ -865,6 +874,18 @@
                           <TextBlock Classes="label" Text="{l:Tr Device_NodeId}" />
                           <views:FieldView Name="NodeIdField" Label="{l:Tr Device_NodeId}" DataContext="{Binding NodeIdField}" />
                         </Grid>
+                        <!-- Formulas that have no result with this node-ID; their configured values did not follow it. -->
+                        <StackPanel Name="NodeIdWarning" Spacing="6" IsVisible="{Binding HasNodeIdWarning}">
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <Ellipse Width="8" Height="8" Margin="0,5,0,0" VerticalAlignment="Top" Fill="{DynamicResource StudioWarningBrush}" />
+                            <TextBlock Grid.Column="1" Name="NodeIdWarningText" TextWrapping="Wrap" Text="{Binding NodeIdWarning}"
+                                       AutomationProperties.LiveSetting="Polite" />
+                          </Grid>
+                          <Button Name="NodeIdWarningButton" Classes="command" HorizontalAlignment="Left"
+                                  Command="{Binding OpenNodeIdsCommand}">
+                            <TextBlock TextWrapping="Wrap" Text="{l:Tr Palette_ShowNodeIds}" />
+                          </Button>
+                        </StackPanel>
                         <Grid Classes="fieldrow" RowDefinitions="Auto,Auto" ColumnSpacing="20" IsVisible="{Binding Document.Commissioning, Converter={x:Static ObjectConverters.IsNotNull}}">
                           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                           <TextBlock Classes="label" Text="{l:Tr Device_BitRate}" />
@@ -1000,6 +1021,8 @@
                                       IsChecked="{Binding ValidationSettings.CheckDeviceProfile}" />
                             <CheckBox Name="ReaderDiagnosticsOption" Content="{l:Tr Problems_ReaderDiagnostics}"
                                       IsChecked="{Binding ValidationSettings.ShowReaderDiagnostics}" />
+                            <CheckBox Name="CheckDataSheetOption" Content="{l:Tr Problems_CheckDataSheet}"
+                                      IsChecked="{Binding ValidationSettings.CheckDataSheet}" />
                           </StackPanel>
                         </Flyout>
                       </Button.Flyout>
@@ -1053,6 +1076,30 @@
                                 </ItemsControl.ItemTemplate>
                               </ItemsControl>
                               <TextBlock Name="RulesScope" Classes="label" TextWrapping="Wrap" Text="{l:Tr Rules_Scope}" />
+                            </StackPanel>
+                          </Flyout>
+                        </Button.Flyout>
+                      </Button>
+                      <!-- The EDS or XDD a configuration is checked against; muted when there was no check, with the reason as tooltip and a way to choose the file in the flyout. -->
+                      <Button Name="DataSheetChipButton" Classes="tool" Padding="0" VerticalAlignment="Center"
+                              IsVisible="{Binding DataSheetState.IsVisible}"
+                              ToolTip.Tip="{Binding DataSheetState.Summary}"
+                              AutomationProperties.Name="{Binding DataSheetState.Summary}">
+                        <Border Name="DataSheetChip" Classes="chip" Classes.accent="{Binding DataSheetState.IsChecked}"
+                                Classes.muted="{Binding DataSheetState.IsMuted}" Classes.warning="{Binding DataSheetState.IsWarning}">
+                          <TextBlock Classes="mono" MaxWidth="200" TextTrimming="CharacterEllipsis" Text="{Binding DataSheetState.ChipText}" />
+                        </Border>
+                        <Button.Flyout>
+                          <Flyout Placement="TopEdgeAlignedLeft">
+                            <StackPanel Spacing="6" MinWidth="280" MaxWidth="420" x:DataType="vm:DocumentViewModel">
+                              <TextBlock Classes="heading" Margin="0,2,0,0" Text="{l:Tr DataSheet_FlyoutHeader}" />
+                              <SelectableTextBlock Name="DataSheetPath" Classes="label mono" TextWrapping="Wrap" Text="{Binding DataSheetState.Path}"
+                                                   IsVisible="{Binding DataSheetState.HasPath}" />
+                              <TextBlock Name="DataSheetSummary" TextWrapping="Wrap" Text="{Binding DataSheetState.Summary}" />
+                              <Button Name="ChooseDataSheetButton" Content="{l:Tr DataSheet_Choose}" Click="OnDataSheetChosen" />
+                              <Button Name="UseNamedDataSheetButton" Content="{l:Tr DataSheet_UseNamed}" Click="OnNamedDataSheetWanted"
+                                      IsVisible="{Binding DataSheetState.IsChosen}" />
+                              <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding DataSheetState.Scope}" />
                             </StackPanel>
                           </Flyout>
                         </Button.Flyout>
@@ -1179,6 +1226,17 @@
                   <ContentControl.ContentTemplate>
                     <DataTemplate x:DataType="vm:ProfileViewModel">
                       <views:ProfileView />
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+              </Border>
+              <!-- The $NODEID formulas, in the same place. -->
+              <Border Name="NodeIdsPane" Classes="panel source" Classes.centre="{Binding NodeIdsReplaceOverview}"
+                      IsVisible="{Binding ShowNodeIds}" ClipToBounds="True">
+                <ContentControl Content="{Binding NodeIds}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:NodeIdsViewModel">
+                      <views:NodeIdsView />
                     </DataTemplate>
                   </ContentControl.ContentTemplate>
                 </ContentControl>
@@ -1344,6 +1402,29 @@
                             </Grid>
                           </StackPanel>
                         </Expander>
+                      </StackPanel>
+                    </Border>
+
+                    <!-- What still names the address of an object that was moved or removed. It goes when nothing does any more. -->
+                    <Border Name="LeftBehindCard" Classes="card" Padding="14,12" IsVisible="{Binding HasLeftBehind}">
+                      <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                          <c:StrokeIcon Width="16" Height="16" VerticalAlignment="Center" Data="{StaticResource Icon.Issue}"
+                                        TextElement.Foreground="{DynamicResource StudioWarningBrush}" />
+                          <TextBlock Grid.Column="1" Classes="heading" VerticalAlignment="Center" TextWrapping="Wrap" Text="{l:Tr LeftBehind_Header}" />
+                          <Button Name="CloseLeftBehindButton" Grid.Column="2" Classes="tool" Padding="6" Command="{Binding DismissLeftBehindCommand}"
+                                  ToolTip.Tip="{l:Tr LeftBehind_Close}" AutomationProperties.Name="{l:Tr LeftBehind_Close}">
+                            <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Close}" />
+                          </Button>
+                        </Grid>
+                        <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr LeftBehind_Text}" />
+                        <ItemsControl Name="LeftBehindList" ItemsSource="{Binding LeftBehind}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ObjectReferenceViewModel">
+                              <views:ObjectReferenceView />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                       </StackPanel>
                     </Border>
 
@@ -1572,6 +1653,21 @@
                                 <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Text="{Binding Message}" />
                               </Grid>
                             </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Every place of the file that names the selected object. -->
+                    <StackPanel Name="WhereUsed" Spacing="8" IsVisible="{Binding ShowReferences}">
+                      <Border Height="1" Background="{DynamicResource StudioLineBrush}" />
+                      <TextBlock Classes="heading" Text="{l:Tr Detail_References}" />
+                      <TextBlock Name="NoReferences" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_NoReferences}"
+                                 IsVisible="{Binding HasNoReferences}" />
+                      <ItemsControl Name="ReferenceList" ItemsSource="{Binding References}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ObjectReferenceViewModel">
+                            <views:ObjectReferenceView />
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>

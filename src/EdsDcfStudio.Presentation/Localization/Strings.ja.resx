@@ -1365,6 +1365,36 @@
     <value>{0} を {1} に移動しました。追従した参照: {2}。</value>
     <comment>Status line after an object or sub-object was moved and PDO mapping entries or object links followed, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, {2} = number of mapping entries and links that were changed with it.</comment>
   </data>
+  <data name="Detail_References" xml:space="preserve">
+    <value>使用箇所</value>
+  </data>
+  <data name="Detail_NoReferences" xml:space="preserve">
+    <value>このファイル内に参照はありません。</value>
+  </data>
+  <data name="Form_MoveLeaves" xml:space="preserve">
+    <value>更新できず、古いアドレスのまま残る参照: {0} ({1})</value>
+  </data>
+  <data name="Status_MovedLeavingReferences" xml:space="preserve">
+    <value>{0} を {1} に移動しました。追従した参照: {2}。追従しなかった参照: {3}。</value>
+  </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0} を削除しました。</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0} を削除しました。まだ参照している箇所: {1}。</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0} を復元しました。</value>
+  </data>
+  <data name="LeftBehind_Header" xml:space="preserve">
+    <value>参照先のない参照</value>
+  </data>
+  <data name="LeftBehind_Text" xml:space="preserve">
+    <value>これらの箇所は、オブジェクトがなくなったアドレスをまだ指しています。修正するか、変更を元に戻してください。</value>
+  </data>
+  <data name="LeftBehind_Close" xml:space="preserve">
+    <value>警告を閉じる</value>
+  </data>
   <data name="Detail_RefuseWriteOnDownload" xml:space="preserve">
     <value>ダウンロード時の書き込みを拒否</value>
     <comment>ObjFlags bit 0, a check box in the details panel. CiA 306: the object is not written when the configuration is downloaded to the device.</comment>
@@ -1887,6 +1917,147 @@
   <data name="Pdo_StateInvalid" xml:space="preserve">
     <value>マッピングパラメータのサブインデックス 0 が CiA 301 に定義のない値です。</value>
   </data>
+  <data name="Palette_SimulatePdo" xml:space="preserve">
+    <value>PDO をシミュレート</value>
+  </data>
+  <data name="Sim_Open" xml:space="preserve">
+    <value>シミュレート</value>
+  </data>
+  <data name="Sim_OpenHint" xml:space="preserve">
+    <value>この PDO の CAN フレームをデコード・エンコードする</value>
+  </data>
+  <data name="Sim_Title" xml:space="preserve">
+    <value>PDO シミュレーター</value>
+  </data>
+  <data name="Sim_Back" xml:space="preserve">
+    <value>すべての PDO</value>
+  </data>
+  <data name="Sim_Frame" xml:space="preserve">
+    <value>CAN フレーム</value>
+  </data>
+  <data name="Sim_FrameHint" xml:space="preserve">
+    <value>16 進数のバイト列、またはトレースの 1 行：candump、PCAN (.trc)、Vector (.asc)。</value>
+  </data>
+  <data name="Sim_FrameEmpty" xml:space="preserve">
+    <value>フレームを入力してください。例：01 02 0A</value>
+  </data>
+  <data name="Sim_FrameUnreadable" xml:space="preserve">
+    <value>16 進数のバイト列でも、既知のトレース形式の行でもありません。</value>
+  </data>
+  <data name="Sim_FrameTooLong" xml:space="preserve">
+    <value>CAN フレームは最大 8 バイトです。</value>
+  </data>
+  <data name="Sim_FrameIncomplete" xml:space="preserve">
+    <value>フレームが不完全です。半端な桁があるか、長さの指定よりバイト数が足りません。</value>
+  </data>
+  <data name="Sim_FrameRemote" xml:space="preserve">
+    <value>リモートフレーム (RTR) はデータを運びません。</value>
+  </data>
+  <data name="Sim_IdFound" xml:space="preserve">
+    <value>CAN-ID {0} は {1} のものです。</value>
+  </data>
+  <data name="Sim_IdFoundNode" xml:space="preserve">
+    <value>CAN-ID {0} はノード {2} の {1} のものです。</value>
+  </data>
+  <data name="Sim_IdUnknown" xml:space="preserve">
+    <value>このファイルに CAN-ID {0} の PDO はありません。フレームは {1} として読み取ります。</value>
+  </data>
+  <data name="Sim_Length" xml:space="preserve">
+    <value>PDO は {0} バイト、フレームは {1} バイトです。</value>
+  </data>
+  <data name="Sim_ValueOf" xml:space="preserve">
+    <value>{0} の値</value>
+  </data>
+  <data name="Sim_NotInFrame" xml:space="preserve">
+    <value>フレームにありません</value>
+  </data>
+  <data name="Sim_NotMapped" xml:space="preserve">
+    <value>マッピングなし</value>
+  </data>
+  <data name="Sim_NotANumber" xml:space="preserve">
+    <value>数値ではありません。</value>
+  </data>
+  <data name="Sim_OutOfRange" xml:space="preserve">
+    <value>数値が {1} 型の {0} ビットに収まりません。</value>
+  </data>
+  <data name="Sim_Compare" xml:space="preserve">
+    <value>別のバージョンと比較</value>
+  </data>
+  <data name="Sim_CompareHint" xml:space="preserve">
+    <value>開いているファイルまたはディスク上のファイルを選ぶと、同じフレームの読み方が異なる箇所を確認できます。</value>
+  </data>
+  <data name="Sim_StopCompare" xml:space="preserve">
+    <value>比較を終了</value>
+  </data>
+  <data name="Sim_PdoMissing" xml:space="preserve">
+    <value>{0} には、マッピングを読み取れる {1} がありません。</value>
+  </data>
+  <data name="Sim_AllAlike" xml:space="preserve">
+    <value>{0} はこの PDO のすべてのフレームを同じように読み取ります。</value>
+  </data>
+  <data name="Sim_FrameAlike" xml:space="preserve">
+    <value>{0} はこのフレームを同じように読み取りますが、すべてのフレームがそうではありません。</value>
+  </data>
+  <data name="Sim_FrameDiffers" xml:space="preserve">
+    <value>{0} はこのフレームを異なる値として読み取ります。異なる値：{1}。</value>
+  </data>
+  <data name="Sim_FindCounterexample" xml:space="preserve">
+    <value>反例を探す</value>
+  </data>
+  <data name="Sim_CobIdDiffers" xml:space="preserve">
+    <value>COB-ID が異なります。こちらは {0}、もう一方は {1} です。</value>
+  </data>
+  <data name="Sim_LengthDiffers" xml:space="preserve">
+    <value>PDO の長さが異なります。こちらは {0} バイト、もう一方は {1} バイトです。</value>
+  </data>
+  <data name="Sim_Tests" xml:space="preserve">
+    <value>テストケース</value>
+  </data>
+  <data name="Sim_TestsHint" xml:space="preserve">
+    <value>テストケースは、フレームと現在読み取った値を保存します。変更のたびにすべて再実行され、ファイルの次のバージョンでも開けます。</value>
+  </data>
+  <data name="Sim_TestName" xml:space="preserve">
+    <value>テストケース名</value>
+  </data>
+  <data name="Sim_AddTest" xml:space="preserve">
+    <value>テストケースとして追加</value>
+  </data>
+  <data name="Sim_OpenTests" xml:space="preserve">
+    <value>テストケースを開く…</value>
+  </data>
+  <data name="Sim_TestsPassed" xml:space="preserve">
+    <value>{1} 件中 {0} 件合格 · {2}</value>
+  </data>
+  <data name="Sim_TestPassed" xml:space="preserve">
+    <value>合格</value>
+  </data>
+  <data name="Sim_TestFailed" xml:space="preserve">
+    <value>不合格</value>
+  </data>
+  <data name="Sim_Deviation" xml:space="preserve">
+    <value>{0}：期待値 {1}、読み取り値 {2}</value>
+  </data>
+  <data name="Sim_DeviationMissing" xml:space="preserve">
+    <value>{0}：期待値 {1}、オブジェクトがフレームにありません</value>
+  </data>
+  <data name="Sim_ShowTest" xml:space="preserve">
+    <value>シミュレーターに表示</value>
+  </data>
+  <data name="Sim_RemoveTest" xml:space="preserve">
+    <value>テストケースをファイルから削除</value>
+  </data>
+  <data name="Sim_TestsUnreadable" xml:space="preserve">
+    <value>{0} はテストケースに使用できません：{1}</value>
+  </data>
+  <data name="Sim_TestsFileType" xml:space="preserve">
+    <value>PDO テストケース</value>
+  </data>
+  <data name="Sim_TestsOpenTitle" xml:space="preserve">
+    <value>PDO テストケースを開く</value>
+  </data>
+  <data name="Sim_TestsSaveTitle" xml:space="preserve">
+    <value>PDO テストケースの保存先</value>
+  </data>
   <data name="Action_InsertObjects" xml:space="preserve">
     <value>オブジェクトを挿入…</value>
   </data>
@@ -2009,5 +2180,110 @@
   </data>
   <data name="Splitter_Name" xml:space="preserve">
     <value>区切り線：左右の矢印キーで幅を変更</value>
+  </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>DCF/XDC を元の EDS/XDD と照合する</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>DCF/XDC を元の EDS/XDD と照合する</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>DCF/XDC を元の EDS/XDD と照合しない</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>EDS/XDD との照合</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>元の EDS/XDD</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>この {1} は {0} と照合されます</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>{0} と照合されません。オプションで確認がオフになっています</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>EDS と照合されません。LastEDS が空のため、この DCF には EDS の指定がありません</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>{2} と照合されません。{0} がこの {1} のフォルダーにありません</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>{1} と照合されません。選択したファイル {0} が見つかりません</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>{2} と照合されません。{0} を読み込めません。理由: {1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>LastEDS に指定されたファイルを DCF のフォルダー内で探します。ここで選択したファイルは DCF を閉じるまで有効で、DCF には何も書き込まれません。</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>照合する EDS/XDD を選択…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>ファイルの自動検索に戻す</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} は EDS ファイルではありません。拡張子が .eds のファイルを選択してください。</value>
+  </data>
+  <data name="DataSheet_ScopeXml" xml:space="preserve">
+    <value>XDC には元の XDD の指定がありません。XDC のフォルダー内で、同じ名前で拡張子が .xdd のファイルを探します。ここで選択したファイルは XDC を閉じるまで有効で、XDC には何も書き込まれません。</value>
+  </data>
+  <data name="Status_NotAnXdd" xml:space="preserve">
+    <value>{0} は XDD ファイルではありません。拡張子が .xdd のファイルを選択してください。</value>
+  </data>
+  <data name="View_NodeIds" xml:space="preserve">
+    <value>ノード ID</value>
+  </data>
+  <data name="NodeIds_Header" xml:space="preserve">
+    <value>$NODEID の式</value>
+  </data>
+  <data name="NodeIds_Tooltip" xml:space="preserve">
+    <value>各ノード ID に対する $NODEID の式の結果の表示/非表示</value>
+  </data>
+  <data name="Palette_ShowNodeIds" xml:space="preserve">
+    <value>すべてのノード ID で式を確認</value>
+  </data>
+  <data name="Palette_HideNodeIds" xml:space="preserve">
+    <value>$NODEID の式を非表示</value>
+  </data>
+  <data name="NodeIds_None" xml:space="preserve">
+    <value>このファイルには $NODEID を使う値がありません。</value>
+  </data>
+  <data name="NodeIds_SummaryOk" xml:space="preserve">
+    <value>式: {0}。ノード ID 1～{1} で評価しました。問題は見つかりませんでした。</value>
+  </data>
+  <data name="NodeIds_SummaryProblems" xml:space="preserve">
+    <value>式: {0}。ノード ID 1～{1} で評価しました。問題のある式: {2}。</value>
+  </data>
+  <data name="NodeIds_Span" xml:space="preserve">
+    <value>ノード 1: {0} · ノード {1}: {2}</value>
+  </data>
+  <data name="NodeIds_NotEvaluable" xml:space="preserve">
+    <value>この式はどのノード ID でも評価できません。</value>
+  </data>
+  <data name="NodeIds_OutOfRange" xml:space="preserve">
+    <value>ノード ID {0}: 結果がデータ型 {1} に収まりません。</value>
+  </data>
+  <data name="NodeIds_OutsideLimits" xml:space="preserve">
+    <value>ノード ID {0}: 値が LowLimit と HighLimit の範囲外です。</value>
+  </data>
+  <data name="NodeIds_LimitsReversed" xml:space="preserve">
+    <value>ノード ID {0}: LowLimit が HighLimit より大きくなっています。</value>
+  </data>
+  <data name="NodeIds_IdentifierTooLong" xml:space="preserve">
+    <value>ノード ID {0}: CAN-ID に 11 ビットを超える幅が必要ですが、ビット 29 で 29 ビット CAN-ID と示されていません。</value>
+  </data>
+  <data name="NodeIds_ReservedIdentifier" xml:space="preserve">
+    <value>ノード ID {0}: この CAN-ID は CiA 301 で制限されており、ここでは使用できません。</value>
+  </data>
+  <data name="NodeIds_SameIdentifier" xml:space="preserve">
+    <value>ノード ID {0}: {1} と同じ CAN-ID です。</value>
+  </data>
+  <data name="Device_NodeIdUnresolved" xml:space="preserve">
+    <value>ノード ID {0} で有効な結果が得られない $NODEID の式: {1} ({2})。そこの値を確認してください。既定値に有効な結果がない場合、設定値はノード ID に追従しません。</value>
+  </data>
+  <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
+    <value>ノード ID を {0} に変更しました。追従した設定値: {1}。有効な結果が得られなくなった式: {2} ({3})。</value>
   </data>
 </root>

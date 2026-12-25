@@ -215,8 +215,14 @@ other profile it says "not checked". The application reads the profile from the 
       updated, because `UpdateString` writes a changed link only in that spelling and cannot write
       such a section at all; default values of a mapping parameter stored with `CompactSubObj`;
       `$NODEID` expressions; other places that name an index (SRDO mappings 1381h–13C0h, MPDO
-      lists 1FA0h–1FFFh, `[DynamicChannels]` ranges, the sections of modules). The status line
-      counts what followed and says nothing about what did not
+      lists 1FA0h–1FFFh, `[DynamicChannels]` ranges, the sections of modules). *Done:* what does
+      not follow is named in the form before the move and in a card after it, until it is corrected
+      ([ADR 0035](decisions/0035-where-used-and-references-left-behind.md))
+- [x] Where used: the details of an object list every place of the file that names it — PDO and SRDO
+      mappings, MPDO lists, object links, `InvertedSRAD`, dynamic channels, modules — and lead there
+      ([ADR 0035](decisions/0035-where-used-and-references-left-behind.md)). Removing an object that is still
+      used shows the places that name it, like a move. *Open:* places in sections without an object
+      cannot be selected
 - [ ] Change the object type and the data type of an object, and its remaining attributes
       (`ObjFlags`, denotation, …): sub-objects appear or go with the object type, and default
       value and limits must fit the new data type. *Done:* the data type of a VAR, of the elements
@@ -256,8 +262,10 @@ other profile it says "not checked". The application reads the profile from the 
       ([ADR 0021](decisions/0021-dcf-derived-as-a-new-document.md)). `[DeviceComissioning]` of a
       DCF can be edited afterwards (node-ID, bit rate, node name, network name and number,
       `CANopenManager`, `LSS_SerialNumber`), and configured values computed from `$NODEID` follow a
-      new node-ID. *Open:* `NodeRefd` and `NetRefd` are shown only; a value whose default cannot be evaluated with the new node-ID keeps the old number
-      without a word about it; a DCF without a `[DeviceComissioning]` section gets a whole one,
+      new node-ID. A value whose
+      default has no result with the new node-ID keeps the old number, and a warning below the node-ID
+      and the status line name it ([ADR 0034](decisions/0034-node-id-formulas-for-every-node.md)).
+      *Open:* `NodeRefd` and `NetRefd` are shown only; a DCF without a `[DeviceComissioning]` section gets a whole one,
       with `Baudrate=0` unless a rate is chosen, on the first change to it; `;` comment lines of
       the EDS are not carried into the DCF
 - [x] Convert between INI and XML formats (EDS ↔ XDD, DCF ↔ XDC), with a report of what the
@@ -270,12 +278,21 @@ other profile it says "not checked". The application reads the profile from the 
       `CompactPDO`, vendor sections and keys, `rwr`/`rww`, the description and the file revision do
       not reach an XDD or XDC, and the application process, device manager and further XDD-only
       content do not reach an EDS or DCF
+- [x] Check the `$NODEID` formulas for every node-ID from 1 to 127, in a view beside source, PDOs and
+      profile: results the data type cannot hold, values outside their limits, COB-IDs that need more
+      than 11 bits, use a CAN-ID that CiA 301 restricts or one the device sends already
+      ([ADR 0034](decisions/0034-node-id-formulas-for-every-node.md)). *Open:* the problems are not in
+      the validation and its reports; two nodes of the same type with the same CAN-ID are not looked
+      for; SRDOs and the EMCY consumer object are left out
 - [x] Edit configured values of a DCF/XDC against the limits of the underlying description.
       *Done:* a configured value outside the entry's `LowLimit`/`HighLimit` (as the DCF or XDC has
       them, copied from its EDS or XDD) is taken with a warning under the field, which names the
       range ([addendum of ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)); it is also
-      reported as a finding (VAL004); a hint for a value on a `ro` or `const` entry. *Open:* the
-      EDS or XDD itself is not read again; `$NODEID` limits in a DCF without node-ID are not applied; a configured value
+      reported as a finding (VAL004); a hint for a value on a `ro` or `const` entry. The EDS
+      itself is read as well: a DCF is checked against the file `LastEDS` names, or one the user chooses
+      ([ADR 0036](decisions/0036-dcf-checked-against-its-eds.md)). The same
+      goes for an XDC and the XDD of the same name. *Open:* `$NODEID` limits in a DCF without
+      node-ID are not applied; a configured value
       is removed by emptying its text box, with no command of its own; configured values are set one
       entry at a time
 
@@ -317,6 +334,10 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] Map by dragging an object onto a PDO; only mappable objects are offered
 - [x] Checks: length overflow, objects mapped twice, access type against direction, dummy mapping
 - [x] Mapping table export for documentation
+- [x] PDO simulator: read the values out of a CAN frame or a line of a trace, put values into it, find
+      a frame that two versions of a file read differently, and keep frames with their values as test
+      cases ([ADR 0037](decisions/0037-pdo-simulator.md)). *Open:* running the test cases in a pipeline,
+      which `edsdcf-check` of EdsDcfNet would have to do; the scaling and units of an XDD are not applied
 
 ## M6 — Create
 

@@ -165,6 +165,7 @@ public sealed record FolderTotals(int Files, int FilesWithErrors, int FilesWithW
 /// <param name="IsComplete"><see langword="false"/> when the scan was cancelled: the files are those reached so far.</param>
 /// <param name="SkippedFolders">The number of subfolders that were not entered.</param>
 /// <param name="Files">The result for each file, in the scan's order.</param>
+/// <param name="DataSheetCheckRan"><see langword="true"/> when DCF and XDC files were checked against the EDS or XDD they are based on, where it was found.</param>
 public sealed record FolderReport(
     string FolderPath,
     string ToolName,
@@ -174,7 +175,8 @@ public sealed record FolderReport(
     bool ReaderDiagnosticsRan,
     bool IsComplete,
     int SkippedFolders,
-    IReadOnlyList<FolderFileResult> Files)
+    IReadOnlyList<FolderFileResult> Files,
+    bool DataSheetCheckRan = false)
 {
     /// <summary>The sums over <see cref="Files"/>.</summary>
     public FolderTotals Totals => FolderTotals.Of(Files);
@@ -194,5 +196,5 @@ public sealed record FolderReport(
 
     /// <summary>The checks that ran on EDS and DCF files, in words, after the model validation that every file gets.</summary>
     public IReadOnlyList<string> ChecksRun
-        => ["model validation", "text validation (EDS, DCF)", .. ProfileCheckRan ? new[] { "device profile (EDS, DCF)" } : [], .. ReaderDiagnosticsRan ? new[] { "reader diagnostics (EDS, DCF)" } : []];
+        => ["model validation", "text validation (EDS, DCF)", .. ProfileCheckRan ? new[] { "device profile (EDS, DCF)" } : [], .. ReaderDiagnosticsRan ? new[] { "reader diagnostics (EDS, DCF)" } : [], .. DataSheetCheckRan ? new[] { "EDS of each DCF, XDD of each XDC" } : []];
 }
