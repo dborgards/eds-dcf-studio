@@ -317,6 +317,8 @@ public sealed class DataSheetCheckTests : IDisposable
     [InlineData("0xFF", "0xFFFFF")]
     [InlineData("256", "70000")]
     [InlineData("bogus", "fast")]
+    [InlineData("-5", "-250")]
+    [InlineData("5 ; valve", "250 ; kbit/s")]
     [InlineData("0x-1", "0x-1")]
     [InlineData("$NODEID", "$NODEID")]
     public async Task A_node_id_or_bit_rate_the_reader_cannot_take_is_not_compared(string nodeId, string bitRate)
