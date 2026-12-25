@@ -11,8 +11,11 @@ namespace EdsDcfStudio.Core.Compatibility;
 /// </summary>
 internal sealed class ComparedNumber
 {
-    private const byte FirstNodeId = 1;
-    private const byte LastNodeId = 127;
+    /// <summary>The first end of the node-ID range.</summary>
+    public const byte FirstNodeId = 1;
+
+    /// <summary>The last end of the node-ID range.</summary>
+    public const byte LastNodeId = 127;
 
     private readonly IComparable _first;
     private readonly IComparable _last;
@@ -22,7 +25,8 @@ internal sealed class ComparedNumber
     /// <summary>Reads a value; <see langword="null"/> when there is none or it is no number of its type.</summary>
     /// <param name="text">The value, trimmed; empty when the file states none.</param>
     /// <param name="dataType">The data type of the entry; without one the value is read as the number it looks like.</param>
-    public static ComparedNumber? Read(string text, ushort? dataType)
+    /// <param name="nodeId">The node the value is for; without one it is read for both ends of the range.</param>
+    public static ComparedNumber? Read(string text, ushort? dataType, byte? nodeId = null)
     {
         if (text.Length == 0)
         {
@@ -38,8 +42,8 @@ internal sealed class ComparedNumber
 
         try
         {
-            IComparable? first = Number(CanOpenValueConverter.Parse(text, type, FirstNodeId));
-            IComparable? last = Number(CanOpenValueConverter.Parse(text, type, LastNodeId));
+            IComparable? first = Number(CanOpenValueConverter.Parse(text, type, nodeId ?? FirstNodeId));
+            IComparable? last = Number(CanOpenValueConverter.Parse(text, type, nodeId ?? LastNodeId));
             return first is null ? null : new ComparedNumber(first, last!);
         }
         catch (Exception ex) when (ex is FormatException or OverflowException or NotSupportedException or ArgumentException or EdsParseException)
@@ -49,17 +53,17 @@ internal sealed class ComparedNumber
     }
 
     /// <summary>Whether two values say the same: the same text or the same number.</summary>
-    public static bool AreSame(string before, ushort? typeBefore, string after, ushort? typeAfter)
+    public static bool AreSame(string before, ushort? typeBefore, string after, ushort? typeAfter, byte? nodeBefore = null, byte? nodeAfter = null)
         => string.Equals(before, after, StringComparison.Ordinal)
-            || (Read(before, typeBefore) is { } first && Read(after, typeAfter) is { } second
+            || (Read(before, typeBefore, nodeBefore) is { } first && Read(after, typeAfter, nodeAfter) is { } second
                 && Compare(first._first, second._first) == 0 && Compare(first._last, second._last) == 0);
 
     /// <summary>Whether this is below <paramref name="other"/> for any node.</summary>
     public bool IsBelow(ComparedNumber other) => Compare(_first, other._first) < 0 || Compare(_last, other._last) < 0;
 
-    /// <summary>The number for the first node as an unsigned one of up to 32 bits; <see langword="null"/> when it is none.</summary>
-    public static uint? ReadUnsigned(string text)
-        => Read(text, CanOpenDataType.Unsigned32) is { } number ? (uint)(BigInteger)number._first : null;
+    /// <summary>The number for a node as an unsigned one of up to 32 bits; <see langword="null"/> when it is none.</summary>
+    public static uint? ReadUnsigned(string text, byte nodeId = FirstNodeId)
+        => Read(text, CanOpenDataType.Unsigned32, nodeId) is { } number ? (uint)(BigInteger)number._first : null;
 
     /// <summary>The smallest or largest number of an integer type; <see langword="null"/> for any other type.</summary>
     public static ComparedNumber? BoundOf(ushort? dataType, bool upper)

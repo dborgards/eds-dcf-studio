@@ -8,19 +8,26 @@ namespace EdsDcfStudio.Core.Tests.Compatibility;
 internal static class CanOpenCompatibility
 {
     public static IReadOnlyList<CompatibilityFinding> Compare(ElectronicDataSheet baseline, ElectronicDataSheet candidate)
-        => Compare((baseline.DeviceInfo, baseline.ObjectDictionary), (candidate.DeviceInfo, candidate.ObjectDictionary), false);
+        => Compare((baseline.DeviceInfo, baseline.ObjectDictionary), (candidate.DeviceInfo, candidate.ObjectDictionary), false, null);
 
     public static IReadOnlyList<CompatibilityFinding> Compare(DeviceConfigurationFile baseline, DeviceConfigurationFile candidate)
-        => Compare((baseline.DeviceInfo, baseline.ObjectDictionary), (candidate.DeviceInfo, candidate.ObjectDictionary), true);
+        => Compare(
+            (baseline.DeviceInfo, baseline.ObjectDictionary),
+            (candidate.DeviceInfo, candidate.ObjectDictionary),
+            true,
+            baseline.DeviceCommissioning.NodeId > 0 && candidate.DeviceCommissioning.NodeId > 0
+                ? (baseline.DeviceCommissioning.NodeId, candidate.DeviceCommissioning.NodeId)
+                : null);
 
     private static List<CompatibilityFinding> Compare(
         (DeviceInfo Info, ObjectDictionary Objects) baseline,
         (DeviceInfo Info, ObjectDictionary Objects) candidate,
-        bool configured)
+        bool configured,
+        (byte, byte)? nodeIds)
     {
         List<CompatibilityFinding> findings = [];
         DeviceInfoCompatibility.Compare(baseline.Info, candidate.Info, findings);
-        new ObjectCompatibility(baseline.Objects, candidate.Objects, configured, findings).Compare(CancellationToken.None);
+        new ObjectCompatibility(baseline.Objects, candidate.Objects, configured, nodeIds, findings).Compare(CancellationToken.None);
         return findings;
     }
 

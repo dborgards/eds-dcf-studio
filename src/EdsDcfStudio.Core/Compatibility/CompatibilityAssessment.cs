@@ -45,13 +45,14 @@ public sealed partial class CompatibilityAssessment
     /// <exception cref="DeviceDocumentException">A model cannot be brought into the form it is compared in.</exception>
     public static CompatibilityAssessment Create(DeviceDocument left, DeviceDocument right)
     {
+        (byte, byte)? nodeIds = NodeIdOf(left) is { } first && NodeIdOf(right) is { } second ? (first, second) : null;
         (left, right) = DocumentComparison.InOneSyntax(left, right);
 
         // Between a device type and a configuration, the question is what the device can do.
         bool configured = left.Configuration is not null && right.Configuration is not null;
         List<CompatibilityFinding> findings = [];
         DeviceInfoCompatibility.Compare(InfoOf(left), InfoOf(right), findings);
-        new ObjectCompatibility(left.ObjectDictionary, right.ObjectDictionary, configured, findings).Compare(CancellationToken.None);
+        new ObjectCompatibility(left.ObjectDictionary, right.ObjectDictionary, configured, nodeIds, findings).Compare(CancellationToken.None);
 
         // Of a <dummy> element that came or went, the comparison does not say which data type it was.
         findings.AddRange([.. findings.Where(f => f.Name == "DummyUsage").Select(f => f with { Attribute = f.Baseline == "1" ? LostDummy : NewDummy })]);
@@ -135,6 +136,15 @@ public sealed partial class CompatibilityAssessment
         string name = attribute.Name.TrimStart('@');
         return values.Length > 0 ? values : [XmlNames.GetValueOrDefault(name, name)];
     }
+
+    // The node a configuration is for. The reader takes 1 where a DCF does not say it.
+    private static byte? NodeIdOf(DeviceDocument document)
+        => document.Commissioning is not { NodeId: > 0 and var nodeId } ? null
+            : document.Format.IsIni() && document.SourceText is { } text && !StatedNodeId().IsMatch(text) ? null
+            : nodeId;
+
+    [GeneratedRegex(@"^[ \t]*NodeID[ \t]*=[ \t]*[0-9]", RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex StatedNodeId();
 
     [GeneratedRegex("(?<rate>[0-9]+) Kbps|Dummy[0-9A-Fa-f]{4}", RegexOptions.CultureInvariant)]
     private static partial Regex EntryInValue();

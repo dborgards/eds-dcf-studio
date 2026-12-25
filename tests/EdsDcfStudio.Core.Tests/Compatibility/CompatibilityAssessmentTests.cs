@@ -128,6 +128,54 @@ public sealed class CompatibilityAssessmentTests
         Rate(Eds(), Dcf(Configure)).Should().Contain(l => l.StartsWith("0x1017 ParameterValue", StringComparison.Ordinal) && l.EndsWith("CMP017", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("NodeID=5", "0x85", "CMP029")]
+    [InlineData("NodeID=5", "0x86", "CMP015")]
+    [InlineData("NodeName=N", "0x81", "CMP015")] // the reader takes 1, the file does not say it
+    public void A_formula_counts_for_the_node_both_files_state(string entry, string cobId, string code)
+    {
+        Rate(Read("$NODEID+0x80"), Read(cobId)).Should().Equal($"0x1014 ParameterValue {code}");
+
+        DeviceDocument Read(string value)
+        {
+            string text = $"[DeviceInfo]\nVendorName=V\n[DeviceComissioning]\n{entry}\n[OptionalObjects]\nSupportedObjects=1\n1=0x1014\n"
+                + $"[1014]\nParameterName=EMCY\nObjectType=7\nDataType=7\nAccessType=rw\nParameterValue={value}\n";
+            return DeviceDocument.ForConfiguration("a.dcf", DeviceDescriptionFormat.Dcf, CanOpenFile.Dcf.ReadString(text), text);
+        }
+    }
+
+    [Fact]
+    public void A_formula_counts_for_the_node_of_a_new_document_and_of_an_XDC()
+    {
+        Rate(New("$NODEID+0x80"), New("0x85")).Should().Equal("0x1014 ParameterValue CMP029");
+        Rate(Xdc("$NODEID+0x80"), Xdc("0x85")).Should().Equal("0x1014 ParameterValue CMP029");
+
+        static DeviceConfigurationFile Model(string cobId)
+        {
+            DeviceConfigurationFile model = CanOpenFile.Dcf.ReadFile(TestFiles.SampleDcf);
+            model.DeviceCommissioning.NodeId = 5;
+            model.ObjectDictionary.OptionalObjects.Add(0x1014);
+            model.ObjectDictionary.Objects[0x1014] = new CanOpenObject
+            {
+                Index = 0x1014,
+                ParameterName = "COB-ID EMCY",
+                ObjectType = 7,
+                DataType = 7,
+                AccessType = AccessType.ReadWrite,
+                ParameterValue = cobId,
+            };
+            return model;
+        }
+
+        static DeviceDocument New(string cobId) => DeviceDocument.ForNewConfiguration("a.dcf", Model(cobId));
+
+        static DeviceDocument Xdc(string cobId)
+        {
+            string text = CanOpenFile.Xdc.WriteToString(Model(cobId));
+            return DeviceDocument.ForConfiguration("a.xdc", DeviceDescriptionFormat.Xdc, CanOpenFile.Xdc.ReadString(text), text);
+        }
+    }
+
     [Fact]
     public void What_no_rule_covers_is_to_be_looked_at_and_text_is_editorial()
     {
