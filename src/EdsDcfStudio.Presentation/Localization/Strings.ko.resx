@@ -1869,4 +1869,58 @@
   <data name="Splitter_Name" xml:space="preserve">
     <value>구분선: 왼쪽/오른쪽 화살표 키로 너비 변경</value>
   </data>
+  <data name="View_NodeIds" xml:space="preserve">
+    <value>노드 ID</value>
+  </data>
+  <data name="NodeIds_Header" xml:space="preserve">
+    <value>$NODEID 수식</value>
+  </data>
+  <data name="NodeIds_Tooltip" xml:space="preserve">
+    <value>모든 노드 ID에 대한 $NODEID 수식의 결과를 표시하거나 숨깁니다</value>
+  </data>
+  <data name="Palette_ShowNodeIds" xml:space="preserve">
+    <value>모든 노드 ID에 대해 수식 검사</value>
+  </data>
+  <data name="Palette_HideNodeIds" xml:space="preserve">
+    <value>$NODEID 수식 숨기기</value>
+  </data>
+  <data name="NodeIds_None" xml:space="preserve">
+    <value>이 파일에는 $NODEID를 사용하는 값이 없습니다.</value>
+  </data>
+  <data name="NodeIds_SummaryOk" xml:space="preserve">
+    <value>수식: {0}. 노드 ID 1에서 {1}까지 계산했습니다. 문제가 없습니다.</value>
+  </data>
+  <data name="NodeIds_SummaryProblems" xml:space="preserve">
+    <value>수식: {0}. 노드 ID 1에서 {1}까지 계산했습니다. 문제가 있는 수식: {2}.</value>
+  </data>
+  <data name="NodeIds_Span" xml:space="preserve">
+    <value>노드 1: {0} · 노드 {1}: {2}</value>
+  </data>
+  <data name="NodeIds_NotEvaluable" xml:space="preserve">
+    <value>이 수식은 어떤 노드 ID로도 계산할 수 없습니다.</value>
+  </data>
+  <data name="NodeIds_OutOfRange" xml:space="preserve">
+    <value>노드 ID {0}: 결과가 데이터 타입 {1}의 범위를 벗어납니다.</value>
+  </data>
+  <data name="NodeIds_OutsideLimits" xml:space="preserve">
+    <value>노드 ID {0}: 값이 LowLimit와 HighLimit 범위를 벗어납니다.</value>
+  </data>
+  <data name="NodeIds_LimitsReversed" xml:space="preserve">
+    <value>노드 ID {0}: LowLimit가 HighLimit보다 큽니다.</value>
+  </data>
+  <data name="NodeIds_IdentifierTooLong" xml:space="preserve">
+    <value>노드 ID {0}: CAN-ID에 11비트보다 많은 비트가 필요하지만, 비트 29로 29비트 CAN-ID임을 표시하지 않았습니다.</value>
+  </data>
+  <data name="NodeIds_ReservedIdentifier" xml:space="preserve">
+    <value>노드 ID {0}: 이 CAN-ID는 CiA 301에서 제한되어 있어 여기에 사용할 수 없습니다.</value>
+  </data>
+  <data name="NodeIds_SameIdentifier" xml:space="preserve">
+    <value>노드 ID {0}: {1}와(과) 같은 CAN-ID입니다.</value>
+  </data>
+  <data name="Device_NodeIdUnresolved" xml:space="preserve">
+    <value>노드 ID {0}에서 유효한 결과가 없는 $NODEID 수식: {1} ({2}). 해당 값을 확인하세요. 기본값에 유효한 결과가 없으면 설정값은 노드 ID를 따라 변경되지 않습니다.</value>
+  </data>
+  <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
+    <value>노드 ID를 {0}(으)로 변경했습니다. 함께 변경된 설정값: {1}. 더 이상 유효한 결과가 없는 수식: {2} ({3}).</value>
+  </data>
 </root>
