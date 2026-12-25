@@ -77,6 +77,17 @@ public sealed record MigrationItem(
     /// <summary>Whether the value the node has is lost.</summary>
     public bool IsLost => Outcome == MigrationOutcome.Removed || Outcome == MigrationOutcome.ReadOnly;
 
+    /// <summary>
+    /// Whether another item is the same question, so that a decision about one stands for the other. The
+    /// rule does not count: what it does to the value is in <see cref="Kept"/>.
+    /// </summary>
+    /// <param name="other">The other item.</param>
+    public bool AsksSameAs(MigrationItem other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return this with { Rule = other.Rule } == other;
+    }
+
     /// <summary>The value the new configuration gets.</summary>
     /// <param name="decision">What was decided; only asked for where <see cref="NeedsDecision"/>.</param>
     /// <returns><see langword="null"/> for none, while the decision is open, and for a signature, which is calculated at the end.</returns>
@@ -134,6 +145,9 @@ public enum MigrationNoteKind
 
     /// <summary>The new version does not have the modules that are plugged into the node.</summary>
     ModulesDropped,
+
+    /// <summary>An XDC has values at the parameters of its application process, which are not taken over.</summary>
+    ParameterValuesDropped,
 
     /// <summary>A rule is about an object the DCF does not have.</summary>
     RuleWithoutSource,

@@ -697,6 +697,10 @@ public sealed partial class PdoValueViewModel : ObservableObject
     [ObservableProperty]
     public partial string Scaled { get; set; } = string.Empty;
 
+    /// <summary>The placeholder of its text box: the frame ends before the object, or the number is too large or too small to be scaled.</summary>
+    [ObservableProperty]
+    public partial string ScaledPlaceholder { get; private set; } = string.Empty;
+
     /// <summary>What a screen reader calls the text box for it.</summary>
     public string ScaledLabel => _simulator.Localizer.Format("Sim_ScaledValueOf", SpokenText.Join($"{Address} {Name}", Unit));
 
@@ -814,6 +818,8 @@ public sealed partial class PdoValueViewModel : ObservableObject
         {
             Scaled = HasScaled && value is { } raw && Signal!.Scaling!.Apply(raw) is { } scaled ? PdoScaling.Write(scaled) : string.Empty;
         }
+
+        ScaledPlaceholder = localizer[value is null ? "Sim_NotInFrame" : "Sim_NotScalable"];
 
         _showing = false;
         if (!keepText)

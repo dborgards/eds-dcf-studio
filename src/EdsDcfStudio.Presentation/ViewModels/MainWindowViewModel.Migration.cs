@@ -8,7 +8,7 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 /// <summary>The migration view (docs/decisions/0039-dcf-migration.md).</summary>
 public sealed partial class MainWindowViewModel
 {
-    /// <summary>The migration of a DCF; there is one, and it keeps its files and decisions while another view is in front.</summary>
+    /// <summary>The migration of configurations; there is one, and it keeps its files and decisions while another view is in front.</summary>
     public MigrationViewModel Migration { get; }
 
     /// <summary><see langword="true"/> while the migration is in front.</summary>
@@ -30,6 +30,10 @@ public sealed partial class MainWindowViewModel
             {
                 ExportMigrationReportCommand.NotifyCanExecuteChanged();
             }
+            else if (e.PropertyName == nameof(MigrationViewModel.CanExportBatch))
+            {
+                ExportMigrationOverviewCommand.NotifyCanExecuteChanged();
+            }
         };
         return migration;
     }
@@ -38,6 +42,7 @@ public sealed partial class MainWindowViewModel
     {
         OnPropertyChanged(nameof(IsShowingMigration));
         ExportMigrationReportCommand.NotifyCanExecuteChanged();
+        ExportMigrationOverviewCommand.NotifyCanExecuteChanged();
         if (IsShowingMigration)
         {
             _ = Migration.EnterAsync(ActiveDocument);
@@ -52,7 +57,7 @@ public sealed partial class MainWindowViewModel
     }
 
     /// <summary>
-    /// Takes the DCF in front to the migration view. Text that is typed but not applied is applied
+    /// Takes the DCF or XDC in front to the migration view. Text that is typed but not applied is applied
     /// first, so that the migration sees it.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanMigrateDcf))]
@@ -65,7 +70,7 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    private bool CanMigrateDcf() => ShowDocument && ActiveDocument!.Document.Format == DeviceDescriptionFormat.Dcf;
+    private bool CanMigrateDcf() => ShowDocument && ActiveDocument!.Document.Format.IsConfiguration();
 
     /// <summary>
     /// Writes what becomes of the parameters, and what was decided, as a report in HTML or Markdown,
@@ -92,4 +97,26 @@ public sealed partial class MainWindowViewModel
     }
 
     private bool CanExportMigrationReport() => IsShowingMigration && Migration.HasResult;
+
+    /// <summary>Writes the overview of several configurations: how far each is, what was decided and what is lost.</summary>
+    [RelayCommand(CanExecute = nameof(CanExportMigrationOverview))]
+    private async Task ExportMigrationOverviewAsync()
+    {
+        if (!IsShowingMigration || Migration.CreateBatchReport(_about.Version, _time.GetUtcNow()) is not { } report)
+        {
+            return;
+        }
+
+        string name = Path.GetFileNameWithoutExtension(report.NewSheet.FileName) + "-migrations";
+        if (await _filePicker.PickReportLocationAsync(name, MigrationReportFormats.All) is { } path)
+        {
+            await WriteReportAsync(
+                path,
+                MigrationReportFormats.All,
+                "Status_CompareReportFormatUnknown",
+                format => (MigrationReportFormats.Render(report, format), report.Files.Count));
+        }
+    }
+
+    private bool CanExportMigrationOverview() => IsShowingMigration && Migration.CanExportBatch;
 }

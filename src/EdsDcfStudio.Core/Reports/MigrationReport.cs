@@ -1,4 +1,5 @@
 using System.Globalization;
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Migration;
 using EdsDcfStudio.Core.Objects;
 
@@ -8,9 +9,9 @@ namespace EdsDcfStudio.Core.Reports;
 /// What becomes of a configuration in another version of its device, with what was decided. Like the
 /// other reports it is a plain model and English (docs/reports.md).
 /// </summary>
-/// <param name="Configuration">The DCF.</param>
-/// <param name="OldSheet">The EDS it was made from; <see langword="null"/> without one.</param>
-/// <param name="NewSheet">The EDS of the new version.</param>
+/// <param name="Configuration">The DCF or XDC.</param>
+/// <param name="OldSheet">The EDS or XDD it was made from; <see langword="null"/> without one.</param>
+/// <param name="NewSheet">The EDS or XDD of the new version.</param>
 /// <param name="RulesPath">The file with the rules; <see langword="null"/> without one.</param>
 /// <param name="Migration">The migration.</param>
 /// <param name="Decisions">What was decided so far, by the address in the old version.</param>
@@ -28,9 +29,9 @@ public sealed record MigrationReport(
     string ToolVersion,
     DateTimeOffset GeneratedAt)
 {
-    private const string None = "–";
+    internal const string None = "–";
 
-    internal string Title => $"DCF migration: {Configuration.FileName} to {NewSheet.FileName}";
+    internal string Title => $"{NameOf(Configuration.Format)} migration: {Configuration.FileName} to {NewSheet.FileName}";
 
     internal IReadOnlyList<(string Name, string Value)> Facts =>
     [
@@ -38,7 +39,7 @@ public sealed record MigrationReport(
         ("Old version", OldSheet?.Description ?? None),
         ("New version", NewSheet.Description),
         ("Rules", RulesPath ?? None),
-        .. Migration.Notes.Select(n => ("Note", NoteText(n))),
+        .. Migration.Notes.Select(n => ("Note", NoteText(n, Configuration.Format))),
         ("Tool", $"{ToolName} {ToolVersion}"),
         ("Generated", GeneratedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)),
     ];
@@ -81,9 +82,11 @@ public sealed record MigrationReport(
 
     private MigrationItem[] Of(params MigrationOutcome[] outcomes) => [.. Migration.Items.Where(i => outcomes.Contains(i.Outcome))];
 
-    private static string Value(string? value) => value ?? None;
+    internal static string NameOf(DeviceDescriptionFormat format) => format.ToString().ToUpperInvariant();
 
-    private static string OutcomeText(MigrationOutcome outcome) => outcome switch
+    internal static string Value(string? value) => value ?? None;
+
+    internal static string OutcomeText(MigrationOutcome outcome) => outcome switch
     {
         MigrationOutcome.Unchanged => "Taken over unchanged",
         MigrationOutcome.ByRule => "Changed by a rule",
@@ -98,14 +101,14 @@ public sealed record MigrationReport(
         _ => "New parameter",
     };
 
-    private static string ReasonText(MigrationItem item) => item switch
+    internal static string ReasonText(MigrationItem item) => item switch
     {
         { Range: { } range } => $"{OutcomeText(item.Outcome)} ({range})",
         { Outcome: MigrationOutcome.DataTypeChanged } => $"{OutcomeText(item.Outcome)} ({ObjectDescriptions.DataType(item.OldType)} → {ObjectDescriptions.DataType(item.NewType)})",
         _ => OutcomeText(item.Outcome),
     };
 
-    private static string DecisionText(MigrationDecision? decision) => decision?.Choice switch
+    internal static string DecisionText(MigrationDecision? decision) => decision?.Choice switch
     {
         null => "open",
         MigrationChoice.Keep => "old value",
@@ -113,16 +116,21 @@ public sealed record MigrationReport(
         _ => "other value",
     };
 
-    private static string NoteText(MigrationNote note) => note.Kind switch
+    internal static string NoteText(MigrationNote note, DeviceDescriptionFormat format)
     {
-        MigrationNoteKind.NoOldDataSheet => "There is no old EDS; the default values in the DCF were used.",
-        MigrationNoteKind.OldOfOtherDevice => "The old EDS has another vendor or product number than the DCF.",
-        MigrationNoteKind.NewOfOtherDevice => "The new EDS has another vendor or product number than the DCF.",
-        MigrationNoteKind.BitRateNotSupported => $"The new version does not support the bit rate of the node, {note.Detail} kbit/s.",
-        MigrationNoteKind.ModulesDropped => "The new version does not have all modules of the node; the list of modules was not taken over.",
-        MigrationNoteKind.RuleWithoutSource => $"There is a rule for {note.Detail}, which the DCF does not have.",
-        _ => $"A rule moves an object to {note.Detail}, which the new version does not have.",
-    };
+        string configuration = NameOf(format), sheet = format.IsIni() ? "EDS" : "XDD";
+        return note.Kind switch
+        {
+            MigrationNoteKind.NoOldDataSheet => $"There is no old {sheet}; the default values in the {configuration} were used.",
+            MigrationNoteKind.OldOfOtherDevice => $"The old {sheet} has another vendor or product number than the {configuration}.",
+            MigrationNoteKind.NewOfOtherDevice => $"The new {sheet} has another vendor or product number than the {configuration}.",
+            MigrationNoteKind.BitRateNotSupported => $"The new version does not support the bit rate of the node, {note.Detail} kbit/s.",
+            MigrationNoteKind.ModulesDropped => "The new version does not have all modules of the node; the list of modules was not taken over.",
+            MigrationNoteKind.ParameterValuesDropped => "Values the XDC gives parameters of its ApplicationProcess instead of objects were not taken over.",
+            MigrationNoteKind.RuleWithoutSource => $"There is a rule for {note.Detail}, which the {configuration} does not have.",
+            _ => $"A rule moves an object to {note.Detail}, which the new version does not have.",
+        };
+    }
 }
 
 /// <summary>Renders a <see cref="MigrationReport"/> in one of the formats it has.</summary>
@@ -136,11 +144,21 @@ public static class MigrationReportFormats
     public static string Render(MigrationReport report, ReportFormat format)
     {
         ArgumentNullException.ThrowIfNull(report);
-        return format switch
-        {
-            ReportFormat.Html => TableReportWriter.Html(report.Title, report.Facts, report.Tables, string.Empty),
-            ReportFormat.Markdown => TableReportWriter.Markdown(report.Title, report.Facts, report.Tables, string.Empty),
-            _ => throw new ArgumentOutOfRangeException(nameof(format), format, null),
-        };
+        return Render(report.Title, report.Facts, report.Tables, format);
     }
+
+    /// <summary>Renders the overview of several configurations in <paramref name="format"/>, like the report about one.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is not in <see cref="All"/>.</exception>
+    public static string Render(MigrationBatchReport report, ReportFormat format)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return Render(report.Title, report.Facts, report.Tables, format);
+    }
+
+    private static string Render(string title, IReadOnlyList<(string Name, string Value)> facts, IReadOnlyList<ReportTable> tables, ReportFormat format) => format switch
+    {
+        ReportFormat.Html => TableReportWriter.Html(title, facts, tables, string.Empty),
+        ReportFormat.Markdown => TableReportWriter.Markdown(title, facts, tables, string.Empty),
+        _ => throw new ArgumentOutOfRangeException(nameof(format), format, null),
+    };
 }

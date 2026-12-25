@@ -282,7 +282,7 @@ model. There is no SARIF or JSON: a difference is not a finding. The model is `C
 
 ## Migration reports
 
-The migration of a DCF ([ADR 0039](decisions/0039-dcf-migration.md)) can be written as **HTML or
+The migration of a DCF or XDC ([ADR 0039](decisions/0039-dcf-migration.md)) can be written as **HTML or
 Markdown**, with the rules of the comparison reports. The model is `MigrationReport`;
 `MigrationReportFormats.Render(report, format)` picks the writer.
 
@@ -294,6 +294,9 @@ Markdown**, with the rules of the comparison reports. The model is `MigrationRep
   parameters, and what was taken over.
 - Unlike the comparison report it does **not** follow the filter: it is the record of the whole step. A
   report that is written before everything is decided says *open* for what is missing.
+- For several configurations ([ADR 0043](decisions/0043-migration-of-several-configurations.md)) there is an
+  overview, `MigrationBatchReport`, in the same formats: one row for each file with its node-ID, its state
+  and the sums, then the notes, the decisions and the lost values of all of them.
 
 ## PDO tables
 

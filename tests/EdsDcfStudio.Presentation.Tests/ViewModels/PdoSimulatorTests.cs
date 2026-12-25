@@ -775,5 +775,8 @@ public sealed class PdoSimulatorTests : IDisposable
         simulator.Values[0].Text = "1E+30";
 
         (simulator.Values[0].Scaled, simulator.Values[0].Other).Should().Be(("", "1E+30"));
+        simulator.Values[0].ScaledPlaceholder.Should().Be("not scalable");
+        simulator.FrameText = "01";
+        simulator.Values[0].ScaledPlaceholder.Should().Be("not in the frame");
     }
 }

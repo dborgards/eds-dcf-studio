@@ -105,7 +105,7 @@
                       <!-- What the file makes of the value: scaled, in its unit. -->
                       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasScaled}" ToolTip.Tip="{Binding ScalingHint}">
                         <TextBlock Classes="label mono" VerticalAlignment="Center" Text="=" />
-                        <TextBox Classes="mono scaled" Width="120" Text="{Binding Scaled}" PlaceholderText="{Binding Placeholder}"
+                        <TextBox Classes="mono scaled" Width="120" Text="{Binding Scaled}" PlaceholderText="{Binding ScaledPlaceholder}"
                                  AutomationProperties.Name="{Binding ScaledLabel}" AutomationProperties.HelpText="{Binding ScaledHelp}" />
                         <TextBlock Classes="unit" VerticalAlignment="Center" Text="{Binding Unit}" />
                       </StackPanel>

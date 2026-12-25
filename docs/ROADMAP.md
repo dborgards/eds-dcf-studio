@@ -327,8 +327,9 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] Take the rules from EdsDcfNet, so that the studio and `edsdcf-check compatibility` share one set
 - [x] Migrate a DCF to another version of its device: what is taken over, what is lost and what has to
       be decided, with rules for moved objects and changed units, the new DCF and a report
-      ([ADR 0039](decisions/0039-dcf-migration.md)). *Open:* XDC and XDD; one rule for a whole
-      object; several DCFs at once
+      ([ADR 0039](decisions/0039-dcf-migration.md)). *Open:* one rule for a whole object
+- [x] Migrate XDC files with their XDD, and several configurations in one go with an overview report
+      ([ADR 0043](decisions/0043-migration-of-several-configurations.md))
 
 ## M5 — PDO mapping
 
