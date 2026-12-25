@@ -64,8 +64,7 @@ public sealed record MigrationBatchReport(
         {
             var tables = new List<ReportTable>
             {
-                new("Files", ["File", "Path", "Node-ID", "State", "Taken over", "By rule", "To decide", "Open", "Lost", "New"], Files.Select(f => (string[])
-                [
+                new("Files", ["File", "Path", "Node-ID", "State", "Taken over", "By rule", "To decide", "Open", "Lost", "New"], Files.Select(f => Row(
                     f.Configuration.FileName,
                     f.Configuration.FilePath ?? MigrationReport.None,
                     f.Migration is { } migration ? Text(migration.NodeId) : MigrationReport.None,
@@ -75,22 +74,21 @@ public sealed record MigrationBatchReport(
                     Count(f, i => i.NeedsDecision),
                     f.Migration is null ? MigrationReport.None : Text(f.OpenDecisions),
                     Count(f, i => i.IsLost),
-                    Count(f, i => i.Outcome == MigrationOutcome.New),
-                ])),
+                    Count(f, i => i.Outcome == MigrationOutcome.New)))),
             };
-            Add("Notes", ["File", "Note"], f => f.Migration!.Notes.Select(n => (string[])[MigrationReport.NoteText(n, f.Configuration.Format)]));
+            Add("Notes", ["File", "Note"], f => f.Migration!.Notes.Select(n => Row(MigrationReport.NoteText(n, f.Configuration.Format))));
             Add("Decisions", ["File", "Object", "Name", "Reason", "Old value", "Decision", "New value"], f => f.Migration!.Items.Where(i => i.NeedsDecision).Select(i =>
             {
                 MigrationDecision? decision = f.Decisions.GetValueOrDefault(i.Source!.Value);
-                return (string[])[i.Address, i.Name, MigrationReport.ReasonText(i), MigrationReport.Value(i.OldValue), MigrationReport.DecisionText(decision), MigrationReport.Value(i.NewValue(decision))];
+                return Row(i.Address, i.Name, MigrationReport.ReasonText(i), MigrationReport.Value(i.OldValue), MigrationReport.DecisionText(decision), MigrationReport.Value(i.NewValue(decision)));
             }));
             Add("Values that are lost", ["File", "Object", "Name", "Reason", "Old value"], f => f.Migration!.Items.Where(i => i.IsLost)
-                .Select(i => (string[])[i.Address, i.Name, MigrationReport.OutcomeText(i.Outcome), MigrationReport.Value(i.OldValue)]));
+                .Select(i => Row(i.Address, i.Name, MigrationReport.OutcomeText(i.Outcome), MigrationReport.Value(i.OldValue))));
             return tables;
 
             void Add(string title, string[] heads, Func<MigrationBatchFile, IEnumerable<string[]>> rowsOf)
             {
-                string[][] rows = [.. Files.Where(f => f.Migration is not null).SelectMany(f => rowsOf(f).Select(r => (string[])[f.Configuration.FileName, .. r]))];
+                string[][] rows = [.. Files.Where(f => f.Migration is not null).SelectMany(f => rowsOf(f).Select(r => r.Prepend(f.Configuration.FileName).ToArray()))];
                 if (rows.Length > 0)
                 {
                     tables.Add(new ReportTable(title, heads, rows));
@@ -100,6 +98,8 @@ public sealed record MigrationBatchReport(
     }
 
     private static string Count(MigrationBatchFile file, Func<MigrationItem, bool> of) => file.Migration is { } migration ? Text(migration.Items.Count(of)) : MigrationReport.None;
+
+    private static string[] Row(params string[] cells) => cells;
 
     private static string Text(int number) => number.ToString(CultureInfo.InvariantCulture);
 }
