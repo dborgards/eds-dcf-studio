@@ -400,6 +400,17 @@ public sealed class DcfMigrationTests
     }
 
     [Fact]
+    public void A_record_with_nothing_but_the_number_of_entries_keeps_its_keys()
+    {
+        MigrationDevice device = new MigrationDevice().Mapping(0x1A00);
+        DeviceDocument dcf = device.Dcf();
+        dcf.ObjectDictionary.Objects[0x1A00].Denotation = "Unused";
+
+        DcfMigration.Analyze(dcf, device.Eds(), device.Eds(), []).Create(new DeviceDocumentService(), NothingDecided)
+            .ObjectDictionary.Objects[0x1A00].Denotation.Should().Be("Unused");
+    }
+
+    [Fact]
     public void A_mapping_with_an_entry_that_cannot_be_kept_can_only_be_replaced()
     {
         MigrationDevice old = Mapped(0x2000, U16, "0x20000010", "0x20500010"), next = Mapped(0x2000, U16, "0x20500010", "0x20000010");
