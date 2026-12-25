@@ -137,10 +137,10 @@ public sealed partial class CompatibilityAssessment
         return values.Length > 0 ? values : [XmlNames.GetValueOrDefault(name, name)];
     }
 
-    // The node a configuration is for. The reader takes 1 where a DCF does not say it.
+    // The node a configuration is for. The reader takes 1 where a DCF does not say it; any other number was read or entered.
     private static byte? NodeIdOf(DeviceDocument document)
         => document.Commissioning is not { NodeId: > 0 and var nodeId } ? null
-            : document.Format.IsIni() && document.SourceText is { } text && !StatedNodeId().IsMatch(text) ? null
+            : nodeId == 1 && document.Format.IsIni() && document.SourceText is { } text && !StatedNodeId().IsMatch(text) ? null
             : nodeId;
 
     [GeneratedRegex(@"^[ \t]*NodeID[ \t]*=[ \t]*[0-9]", RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

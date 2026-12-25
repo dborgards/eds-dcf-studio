@@ -131,6 +131,7 @@ public sealed class CompatibilityAssessmentTests
     [Theory]
     [InlineData("NodeID=5", "0x85", "CMP029")]
     [InlineData("NodeID=5", "0x86", "CMP015")]
+    [InlineData("NodeID=1", "0x81", "CMP029")]
     [InlineData("NodeName=N", "0x81", "CMP015")] // the reader takes 1, the file does not say it
     public void A_formula_counts_for_the_node_both_files_state(string entry, string cobId, string code)
     {
@@ -145,15 +146,32 @@ public sealed class CompatibilityAssessmentTests
     }
 
     [Fact]
-    public void A_formula_counts_for_the_node_of_a_new_document_and_of_an_XDC()
+    public void A_formula_counts_for_a_node_that_is_not_saved_yet()
     {
-        Rate(New("$NODEID+0x80"), New("0x85")).Should().Equal("0x1014 ParameterValue CMP029");
-        Rate(Xdc("$NODEID+0x80"), Xdc("0x85")).Should().Equal("0x1014 ParameterValue CMP029");
+        Rate(Edited("$NODEID+0x80"), Edited("0x85")).Should().Equal("0x1014 ParameterValue CMP029");
 
-        static DeviceConfigurationFile Model(string cobId)
+        static DeviceDocument Edited(string cobId)
+        {
+            string text = "[DeviceInfo]\nVendorName=V\n[DeviceComissioning]\nNodeName=N\n[OptionalObjects]\nSupportedObjects=1\n1=0x1014\n"
+                + $"[1014]\nParameterName=EMCY\nObjectType=7\nDataType=7\nAccessType=rw\nParameterValue={cobId}\n";
+            DeviceConfigurationFile model = CanOpenFile.Dcf.ReadString(text);
+            model.DeviceCommissioning.NodeId = 5;
+            return DeviceDocument.ForConfiguration("a.dcf", DeviceDescriptionFormat.Dcf, model, text);
+        }
+    }
+
+    [Theory]
+    [InlineData(1, "0x81")]
+    [InlineData(5, "0x85")]
+    public void A_formula_counts_for_the_node_of_a_new_document_and_of_an_XDC(byte nodeId, string value)
+    {
+        Rate(New("$NODEID+0x80"), New(value)).Should().Equal("0x1014 ParameterValue CMP029");
+        Rate(Xdc("$NODEID+0x80"), Xdc(value)).Should().Equal("0x1014 ParameterValue CMP029");
+
+        DeviceConfigurationFile Model(string cobId)
         {
             DeviceConfigurationFile model = CanOpenFile.Dcf.ReadFile(TestFiles.SampleDcf);
-            model.DeviceCommissioning.NodeId = 5;
+            model.DeviceCommissioning.NodeId = nodeId;
             model.ObjectDictionary.OptionalObjects.Add(0x1014);
             model.ObjectDictionary.Objects[0x1014] = new CanOpenObject
             {
@@ -167,9 +185,9 @@ public sealed class CompatibilityAssessmentTests
             return model;
         }
 
-        static DeviceDocument New(string cobId) => DeviceDocument.ForNewConfiguration("a.dcf", Model(cobId));
+        DeviceDocument New(string cobId) => DeviceDocument.ForNewConfiguration("a.dcf", Model(cobId));
 
-        static DeviceDocument Xdc(string cobId)
+        DeviceDocument Xdc(string cobId)
         {
             string text = CanOpenFile.Xdc.WriteToString(Model(cobId));
             return DeviceDocument.ForConfiguration("a.xdc", DeviceDescriptionFormat.Xdc, CanOpenFile.Xdc.ReadString(text), text);
