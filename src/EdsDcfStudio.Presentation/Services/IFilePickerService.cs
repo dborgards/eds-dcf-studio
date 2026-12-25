@@ -47,6 +47,10 @@ public interface IFilePickerService
     /// <returns>The chosen path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickPdoTestsLocationAsync(string suggestedPath);
 
+    /// <summary>Lets the user choose one or more configurations (DCF, XDC) to migrate.</summary>
+    /// <returns>The paths of the chosen files; empty if the user cancelled.</returns>
+    Task<IReadOnlyList<string>> PickConfigurationsAsync();
+
     /// <summary>Lets the user choose a file with migration rules to read.</summary>
     /// <returns>The chosen file's path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickMigrationRulesAsync();

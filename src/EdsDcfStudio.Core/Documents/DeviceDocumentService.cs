@@ -125,15 +125,18 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     {
         ArgumentNullException.ThrowIfNull(dataSheet);
         ArgumentNullException.ThrowIfNull(options);
-        if (dataSheet is not { Format: DeviceDescriptionFormat.Eds, DataSheet: { } eds })
+        if (dataSheet.DataSheet is not { } model)
         {
-            throw new ArgumentException("A DCF is made from an EDS.", nameof(dataSheet));
+            throw new ArgumentException("A configuration is made from an EDS or XDD.", nameof(dataSheet));
         }
 
+        DeviceDescriptionFormat format = dataSheet.Format.IsIni() ? DeviceDescriptionFormat.Dcf : DeviceDescriptionFormat.Xdc;
+
         // The file on disk, not what [FileInfo] calls it; a document that was never saved has none.
-        string lastEds = dataSheet.IsNew ? string.Empty : dataSheet.FileName;
-        string fileName = Path.GetFileNameWithoutExtension(dataSheet.FileName) + ".dcf";
-        DeviceConfigurationFile configuration = DcfFromEds.Convert(eds, lastEds, options);
+        // An XDC has no entry for it.
+        string lastEds = dataSheet.IsNew || format == DeviceDescriptionFormat.Xdc ? string.Empty : dataSheet.FileName;
+        string fileName = $"{Path.GetFileNameWithoutExtension(dataSheet.FileName)}.{format.ToString().ToLowerInvariant()}";
+        DeviceConfigurationFile configuration = DcfFromEds.Convert(model, lastEds, options);
 
         configuration.FileInfo.FileName = fileName;
         configuration.FileInfo.CreatedBy = ToolName;
@@ -141,7 +144,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         StampCreation(configuration.FileInfo);
         StampModification(configuration.FileInfo);
 
-        return DeviceDocument.ForNewConfiguration(fileName, configuration);
+        return DeviceDocument.ForNewConfiguration(fileName, configuration, format);
     }
 
     /// <inheritdoc />

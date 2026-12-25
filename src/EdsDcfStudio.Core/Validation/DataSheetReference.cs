@@ -134,14 +134,14 @@ public sealed class DataSheetResolver
     }
 
     // The last part of a path in either notation: a DCF written on Windows is read on Linux too.
-    private static string NameIn(string? path)
+    internal static string NameIn(string? path)
     {
         string text = path?.Trim() ?? string.Empty;
         return text[(text.LastIndexOfAny(['/', '\\']) + 1)..];
     }
 
     // A file system that tells upper from lower case would miss the file a DCF names as Windows would find it.
-    private static string? Find(string ownPath, string name, string extension)
+    internal static string? Find(string ownPath, string name, string extension)
     {
         if (!name.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
         {

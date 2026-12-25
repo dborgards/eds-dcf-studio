@@ -29,13 +29,13 @@ public interface IDeviceDocumentService
 
     /// <summary>
     /// Creates a new, unsaved DCF for one node from an EDS document as its model is now (changes
-    /// that are not saved are in it). The EDS stays as it is. The DCF is named after the EDS with
-    /// the extension <c>.dcf</c>; <c>LastEDS</c> names the EDS file and is empty for an EDS that was
-    /// never saved.
+    /// that are not saved are in it), or an XDC from an XDD. The source stays as it is. The
+    /// configuration is named after it with the extension <c>.dcf</c> or <c>.xdc</c>; <c>LastEDS</c>
+    /// names the EDS file and is empty for an EDS that was never saved, and in an XDC.
     /// </summary>
-    /// <param name="dataSheet">A document of format EDS.</param>
+    /// <param name="dataSheet">A document of format EDS or XDD.</param>
     /// <param name="options">The node.</param>
-    /// <exception cref="ArgumentException">The document is not an EDS.</exception>
+    /// <exception cref="ArgumentException">The document is a configuration.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The node-ID or the bit rate is out of range.</exception>
     DeviceDocument CreateConfiguration(DeviceDocument dataSheet, DcfOptions options);
 
