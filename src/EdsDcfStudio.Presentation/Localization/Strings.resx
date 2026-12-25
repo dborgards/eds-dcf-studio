@@ -3246,7 +3246,7 @@ Save them under another name to have both versions side by side.</value>
     <comment>SRDO view, button on an SRDO: maps the selected object and its inverted counterpart. {0}, {1} = addresses.</comment>
   </data>
   <data name="Srdo_MapNoInverted" xml:space="preserve">
-    <value>InvertedSRAD of {0} names no object of the same length</value>
+    <value>InvertedSRAD of {0} names no object of the same length that can be mapped</value>
     <comment>SRDO view, instead of the button. {0} = address. InvertedSRAD is a key of the file.</comment>
   </data>
   <data name="Srdo_RemovePair" xml:space="preserve">

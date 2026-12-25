@@ -2727,7 +2727,7 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
     <value>Mappa {0} con {1}</value>
   </data>
   <data name="Srdo_MapNoInverted" xml:space="preserve">
-    <value>InvertedSRAD di {0} non indica alcun oggetto della stessa lunghezza</value>
+    <value>InvertedSRAD di {0} non indica alcun oggetto mappabile della stessa lunghezza</value>
   </data>
   <data name="Srdo_RemovePair" xml:space="preserve">
     <value>Rimuovi la coppia dallo SRDO</value>

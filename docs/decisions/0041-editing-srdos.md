@@ -18,7 +18,8 @@ themselves, `SRDOMapping` and `InvertedSRAD`, could not be changed either.
 
 1. **A pair is mapped and removed as a whole.** The user picks the object with the plain data; the
    inverted one comes from its `InvertedSRAD`. Unlike the check of ADR 0040, mapping asks for a clear
-   permission: `SRDOMapping=1`, a counterpart of the same length, a fitting access type and room.
+   permission: `SRDOMapping=1`, a counterpart of the same length that does not forbid it, a fitting
+   access type and room.
 2. **A signature that was right follows the change, in the same step of the history.** Undo and redo take
    it along, and the status line says that it was calculated anew. This holds for every change of the
    document, whatever makes it: a value, a move, a node-ID, a take-over from the comparison.

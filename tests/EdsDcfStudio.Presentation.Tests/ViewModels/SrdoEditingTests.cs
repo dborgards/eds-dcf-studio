@@ -173,7 +173,7 @@ public sealed class SrdoEditingTests : IDisposable
         Srdo(harness, 1).OfferNote.Should().Be("0x6120:00 needs more bits than are free");
 
         Type(Select(harness, 0x6120).InvertedSradField, string.Empty).Should().BeTrue();
-        Srdo(harness, 2).OfferNote.Should().Be("InvertedSRAD of 0x6120:00 names no object of the same length");
+        Srdo(harness, 2).OfferNote.Should().Be("InvertedSRAD of 0x6120:00 names no object of the same length that can be mapped");
     }
 
     [Fact]

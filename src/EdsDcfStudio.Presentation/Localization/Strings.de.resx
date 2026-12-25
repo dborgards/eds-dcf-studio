@@ -2727,7 +2727,7 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <value>{0} mit {1} mappen</value>
   </data>
   <data name="Srdo_MapNoInverted" xml:space="preserve">
-    <value>InvertedSRAD von {0} nennt kein Objekt gleicher Länge</value>
+    <value>InvertedSRAD von {0} nennt kein mappbares Objekt gleicher Länge</value>
   </data>
   <data name="Srdo_RemovePair" xml:space="preserve">
     <value>Paar aus dem SRDO entfernen</value>

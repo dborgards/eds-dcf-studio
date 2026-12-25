@@ -2727,7 +2727,7 @@
     <value>将 {0} 与 {1} 一起映射</value>
   </data>
   <data name="Srdo_MapNoInverted" xml:space="preserve">
-    <value>{0} 的 InvertedSRAD 未指向长度相同的对象</value>
+    <value>{0} 的 InvertedSRAD 未指向长度相同且可映射的对象</value>
   </data>
   <data name="Srdo_RemovePair" xml:space="preserve">
     <value>从 SRDO 中移除此对</value>

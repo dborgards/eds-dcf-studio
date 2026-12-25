@@ -85,6 +85,7 @@ public static class SrdoMapping
 
         if (InvertedOf(document, index, subIndex) is not { } address
             || PdoMapping.Find(document, address.Index, address.SubIndex) is not { } inverted
+            || !MayBeMapped(document, address.Index, address.SubIndex)
             || PdoMapping.BitLength(inverted.DataType) != bits)
         {
             return SrdoMappingRefusal.NoInverted;

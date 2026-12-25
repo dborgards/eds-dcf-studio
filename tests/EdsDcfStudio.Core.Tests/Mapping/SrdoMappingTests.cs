@@ -190,4 +190,16 @@ public sealed class SrdoMappingTests
         holder.ObjectLinks.Should().Equal((ushort)0x2001, (ushort)0x2001, (ushort)0x2001);
         section.Values.Should().Equal("3", "0x2001", "8192");
     }
+
+    [Fact]
+    public void A_counterpart_that_forbids_it_is_not_mapped_and_one_that_says_nothing_is()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x6127, 1).SrdoMapping = false;
+        document.Sub(0x6127, 1).SrdoMappingSpecified = true;
+        SrdoMapping.WhyNot(document, document.Srdo(1), 0x6126, 1).Should().Be(SrdoMappingRefusal.NoInverted);
+
+        document.Sub(0x6127, 1).SrdoMappingSpecified = false;
+        SrdoMapping.WhyNot(document, document.Srdo(1), 0x6126, 1).Should().Be(SrdoMappingRefusal.None);
+    }
 }

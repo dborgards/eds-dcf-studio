@@ -2727,7 +2727,7 @@
     <value>{0} を {1} とともにマッピング</value>
   </data>
   <data name="Srdo_MapNoInverted" xml:space="preserve">
-    <value>{0} の InvertedSRAD は同じ長さのオブジェクトを指していません</value>
+    <value>{0} の InvertedSRAD は、マッピング可能な同じ長さのオブジェクトを指していません</value>
   </data>
   <data name="Srdo_RemovePair" xml:space="preserve">
     <value>ペアを SRDO から削除</value>
