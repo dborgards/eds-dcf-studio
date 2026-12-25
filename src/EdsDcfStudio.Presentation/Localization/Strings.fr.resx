@@ -2645,8 +2645,8 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Srdo_ProblemTimes" xml:space="preserve">
     <value>Le temps de rafraîchissement (SCT) ou le SRVT est 0 et ne surveille donc rien.</value>
   </data>
-  <data name="Srdo_ProblemOddCount" xml:space="preserve">
-    <value>Le nombre d’entrées mappées est impair : la dernière n’a pas d’équivalent inversé.</value>
+  <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
+    <value>L’entrée normale ou l’entrée inversée manque.</value>
   </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>Plus de 64 bits, la taille d’une trame, sont mappés.</value>

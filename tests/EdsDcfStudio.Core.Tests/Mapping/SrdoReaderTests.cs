@@ -16,7 +16,7 @@ public sealed class SrdoReaderTests
             (1, 0x1301, 0x1381, SrdoDirection.Transmit, 24, 40), (2, 0x1302, 0x1382, SrdoDirection.Transmit, 16, 48), (3, 0x1303, 0x1383, SrdoDirection.Receive, 8, 56));
         Srdo first = srdos[0];
         (first.CycleTime!.Number, first.ValidationTime!.Number, first.PlainCobId!.Number, first.InvertedCobId!.Number, first.MappedCount).Should().Be((25u, 20u, 0x101u, 0x102u, 4u));
-        first.Pairs.Select(p => (p.Number, p.Plain.Raw, p.Inverted!.Raw, p.Plain.StartBit, p.Inverted.StartBit)).Should().Equal(
+        first.Pairs.Select(p => (p.Number, p.Plain!.Raw, p.Inverted!.Raw, p.Plain.StartBit, p.Inverted.StartBit)).Should().Equal(
             (1, "0x61200010", "0x61210010", 0, 0), (2, "0x61300008", "0x61310008", 16, 16));
         srdos.Select(s => s.SignatureState).Should().Equal(SrdoSignatureState.Matches, SrdoSignatureState.Matches, SrdoSignatureState.Differs);
     }
@@ -94,6 +94,20 @@ public sealed class SrdoReaderTests
         srdo.Entries.Should().HaveCount(4);
         srdo.Entries[3].IsActive.Should().BeFalse();
         srdo.Pairs[1].Should().Match<SrdoPair>(p => p.Inverted == null && p.HasSameLength);
+    }
+
+    [Fact]
+    public void An_inverted_entry_without_its_plain_one_is_a_pair_too()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Object(0x1382).SubObjects.Remove(1);
+        document.Sub(0x1382, 2).DefaultValue = "0x7FFF0010";
+
+        Srdo srdo = document.Srdo(2);
+
+        srdo.UsedBits.Should().Be(0);
+        srdo.Pairs.Single().Should().Match<SrdoPair>(p => p.Number == 1 && p.Plain == null && p.Inverted!.SubIndex == 2);
+        SrdoChecks.Of(document, srdo).Should().Contain(new SrdoProblem(SrdoProblemKind.HalfMissing, 1)).And.Contain(new SrdoProblem(SrdoProblemKind.ObjectMissing, 1));
     }
 
     [Fact]

@@ -36,12 +36,15 @@ public enum SrdoSignatureState
 
 /// <summary>A plain entry of an SRDO mapping and the inverted one that belongs to it.</summary>
 /// <param name="Number">The number of the pair, from 1.</param>
-/// <param name="Plain">The entry with the odd sub-index, sent in the first frame.</param>
-/// <param name="Inverted">The entry behind it, sent in the second frame; <see langword="null"/> when the mapping ends before it.</param>
-public sealed record SrdoPair(int Number, PdoEntry Plain, PdoEntry? Inverted)
+/// <param name="Plain">The entry with the odd sub-index, sent in the first frame; <see langword="null"/> when the file lacks it.</param>
+/// <param name="Inverted">The entry behind it, sent in the second frame; <see langword="null"/> when the mapping ends before it or the file lacks it.</param>
+public sealed record SrdoPair(int Number, PdoEntry? Plain, PdoEntry? Inverted)
 {
-    /// <summary>Whether both entries take the same number of bits.</summary>
-    public bool HasSameLength => Inverted is null || Inverted.BitLength == Plain.BitLength;
+    /// <summary>The entries that are there, the plain one first.</summary>
+    public IEnumerable<PdoEntry> Entries => new[] { Plain, Inverted }.OfType<PdoEntry>();
+
+    /// <summary>Whether both entries take the same number of bits; one alone contradicts nothing.</summary>
+    public bool HasSameLength => Entries.Select(e => e.BitLength).Distinct().Count() < 2;
 }
 
 /// <summary>
@@ -102,7 +105,7 @@ public sealed record Srdo
     public required IReadOnlyList<(ushort Index, byte SubIndex)> MissingValues { get; init; }
 
     /// <summary>How many bits the entries of the plain frame take together.</summary>
-    public int UsedBits => Pairs.Sum(p => p.Plain.BitLength);
+    public int UsedBits => Pairs.Sum(p => p.Plain?.BitLength ?? 0);
 
     /// <summary>How many bits of a frame are left.</summary>
     public int FreeBits => Math.Max(0, Pdo.FrameBits - UsedBits);

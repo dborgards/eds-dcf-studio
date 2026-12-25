@@ -97,13 +97,7 @@ public sealed class SrdoReport(DeviceDocument document, bool hasUnsavedChanges, 
     ];
 
     private static IEnumerable<string[]> Rows(DeviceDocument document, Srdo srdo, SrdoPair pair)
-    {
-        yield return Entry(document, srdo, pair, pair.Plain, "plain");
-        if (pair.Inverted is { } inverted)
-        {
-            yield return Entry(document, srdo, pair, inverted, "inverted");
-        }
-    }
+        => pair.Entries.Select(e => Entry(document, srdo, pair, e, e.SubIndex % 2 == 1 ? "plain" : "inverted"));
 
     private static string[] Entry(DeviceDocument document, Srdo srdo, SrdoPair pair, PdoEntry entry, string data)
     {
@@ -158,7 +152,7 @@ public sealed class SrdoReport(DeviceDocument document, bool hasUnsavedChanges, 
         SrdoProblemKind.Direction => "The information direction is none of 0, 1 and 2.",
         SrdoProblemKind.CobIds => "The COB-IDs are no pair of an odd number from 0x101 to 0x17F and the next one.",
         SrdoProblemKind.Times => "The refresh time or the validation time is 0.",
-        SrdoProblemKind.OddCount => "The number of mapped entries is odd; the last one has no inverted counterpart.",
+        SrdoProblemKind.HalfMissing => "The plain or the inverted entry is missing.",
         SrdoProblemKind.TooLong => "More bits are mapped than a CAN frame carries.",
         SrdoProblemKind.PairLength => "The plain and the inverted entry do not have the same length.",
         SrdoProblemKind.ObjectMissing => "A mapped object is not in the object dictionary.",

@@ -81,7 +81,7 @@ public sealed class SrdoReportTests
 
         string text = Render(document);
 
-        foreach (string finding in new[] { "none of 0, 1 and 2", "no pair of an odd", "is 0.", "is odd", "than a CAN frame", "same length", "not in the object dictionary.", "SRDOMapping of", "not the one of the object's", "does not fit the direction", "names another object" })
+        foreach (string finding in new[] { "none of 0, 1 and 2", "no pair of an odd", "is 0.", "or the inverted entry is missing", "than a CAN frame", "same length", "not in the object dictionary.", "SRDOMapping of", "not the one of the object's", "does not fit the direction", "names another object" })
         {
             text.Should().Contain(finding);
         }

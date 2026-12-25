@@ -16,11 +16,11 @@ public enum SrdoProblemKind
     /// <summary>The refresh time or the validation time is 0, so that nothing would be monitored.</summary>
     Times,
 
-    /// <summary>The number of mapped entries is odd, so that one has no counterpart.</summary>
-    OddCount,
-
     /// <summary>More bits are mapped than a CAN frame carries.</summary>
     TooLong,
+
+    /// <summary>A pair has only its plain or only its inverted entry.</summary>
+    HalfMissing,
 
     /// <summary>The plain and the inverted entry of a pair do not have the same length.</summary>
     PairLength,
@@ -82,11 +82,6 @@ public static class SrdoChecks
             yield return SrdoProblemKind.Times;
         }
 
-        if (srdo.Pairs.Any(p => p.Inverted is null))
-        {
-            yield return SrdoProblemKind.OddCount;
-        }
-
         if (Math.Max(srdo.UsedBits, srdo.Pairs.Sum(p => p.Inverted?.BitLength ?? 0)) > Pdo.FrameBits)
         {
             yield return SrdoProblemKind.TooLong;
@@ -95,12 +90,17 @@ public static class SrdoChecks
 
     private static IEnumerable<SrdoProblemKind> OfPair(DeviceDocument document, Srdo srdo, SrdoPair pair)
     {
+        if (pair.Entries.Count() < 2)
+        {
+            yield return SrdoProblemKind.HalfMissing;
+        }
+
         if (!pair.HasSameLength)
         {
             yield return SrdoProblemKind.PairLength;
         }
 
-        foreach (PdoEntry entry in new[] { pair.Plain, pair.Inverted }.OfType<PdoEntry>())
+        foreach (PdoEntry entry in pair.Entries)
         {
             foreach (SrdoProblemKind problem in OfEntry(document, srdo, entry))
             {
@@ -108,7 +108,7 @@ public static class SrdoChecks
             }
         }
 
-        if (pair is { Plain.Target: { } from, Inverted.Target: { } to }
+        if (pair is { Plain: { Target: { } from }, Inverted: { Target: { } to } }
             && InvertedOf(document, from.Index, from.SubIndex) is { } stated
             && stated != new InvertedSrad(to.Index, to.SubIndex))
         {

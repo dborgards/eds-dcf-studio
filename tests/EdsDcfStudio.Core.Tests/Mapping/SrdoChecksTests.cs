@@ -24,7 +24,9 @@ public sealed class SrdoChecksTests
         { SrdoProblemKind.CobIds, null, d => d.Sub(0x1301, 6).DefaultValue = "0x104" },
         { SrdoProblemKind.Times, null, d => d.Sub(0x1301, 2).DefaultValue = "0" },
         { SrdoProblemKind.Times, null, d => d.Sub(0x1301, 3).DefaultValue = "0" },
-        { SrdoProblemKind.OddCount, null, d => d.Sub(0x1381, 0).DefaultValue = "3" },
+        { SrdoProblemKind.HalfMissing, 2, d => d.Sub(0x1381, 0).DefaultValue = "3" },
+        { SrdoProblemKind.HalfMissing, 2, d => d.Object(0x1381).SubObjects.Remove(4) }, // the count is still even
+        { SrdoProblemKind.HalfMissing, 1, d => d.Object(0x1381).SubObjects.Remove(1) },
         { SrdoProblemKind.PairLength, 2, d => (d.Sub(0x1381, 4).DefaultValue, d.Object(0x6131).DataType) = ("0x61310010", CanOpenDataType.Unsigned16) },
         { SrdoProblemKind.ObjectMissing, 1, d => d.Sub(0x1381, 1).DefaultValue = "0" },
         { SrdoProblemKind.ObjectMissing, 2, d => d.ObjectDictionary.Objects.Remove(0x6131) },

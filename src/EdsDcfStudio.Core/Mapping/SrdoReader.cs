@@ -93,8 +93,10 @@ public static class SrdoReader
         return entries;
     }
 
+    // By the number and not by the plain entry: the file can lack either half.
     private static List<SrdoPair> Pairs(List<PdoEntry> entries)
         => [.. entries
-            .Where(e => e.IsActive && e.SubIndex % 2 == 1)
-            .Select(plain => new SrdoPair((plain.SubIndex + 1) / 2, plain, entries.Find(e => e.IsActive && e.SubIndex == plain.SubIndex + 1)))];
+            .Where(e => e.IsActive)
+            .GroupBy(e => (e.SubIndex + 1) / 2)
+            .Select(p => new SrdoPair(p.Key, p.FirstOrDefault(e => e.SubIndex % 2 == 1), p.FirstOrDefault(e => e.SubIndex % 2 == 0)))];
 }

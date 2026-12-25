@@ -2645,8 +2645,8 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Srdo_ProblemTimes" xml:space="preserve">
     <value>Il tempo di aggiornamento (SCT) o l’SRVT è 0 e quindi non sorveglia nulla.</value>
   </data>
-  <data name="Srdo_ProblemOddCount" xml:space="preserve">
-    <value>Il numero di voci mappate è dispari: all’ultima manca la voce invertita.</value>
+  <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
+    <value>Manca la voce normale o quella invertita.</value>
   </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>Sono mappati più dei 64 bit di un frame.</value>

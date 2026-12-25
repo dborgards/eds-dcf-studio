@@ -216,7 +216,7 @@ public sealed partial class SrdoViewModel : ObservableObject
 
     private SrdoPairViewModel PairOf(SrdoPair pair) => new(
         pair.Number.ToString(CultureInfo.InvariantCulture),
-        [.. new[] { pair.Plain, pair.Inverted }.OfType<PdoEntry>().Select(e => new SrdoEntryViewModel(MappingIndex, e, _host, _localizer))]);
+        [.. pair.Entries.Select(e => new SrdoEntryViewModel(MappingIndex, e, _host, _localizer))]);
 
     private SrdoFrameViewModel FrameOf(string label, bool isInverted, int used)
     {

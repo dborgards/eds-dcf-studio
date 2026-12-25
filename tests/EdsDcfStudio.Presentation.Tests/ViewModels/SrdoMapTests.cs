@@ -164,12 +164,12 @@ public sealed class SrdoMapTests : IDisposable
         Set(harness, 0x1382, 0, "1");
 
         SrdoViewModel second = map.Srdos[1];
-        second.Problems.Should().Equal("The number of mapped entries is odd: the last one has no inverted counterpart.");
+        second.Problems.Should().Equal("Pair 1: The plain or the inverted entry is missing.");
         second.Pairs.Single().Entries.Should().ContainSingle();
         second.IsSignatureRight.Should().BeFalse("nothing writes the signature");
 
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
-        map.Srdos[1].Problems[0].Should().StartWith("Die Zahl der gemappten Einträge ist ungerade");
+        map.Srdos[1].Problems[0].Should().Be("Paar 1: Der normale oder der invertierte Eintrag fehlt.");
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "en");
 
         Set(harness, 0x1382, 0, "0");
@@ -211,6 +211,20 @@ public sealed class SrdoMapTests : IDisposable
         (first.HasCommunication, first.HasMapping).Should().Be((true, false));
         first.Mapping.Should().BeNull();
         first.Note.Should().Be("The file has no mapping parameter 0x1381 for this SRDO.");
+    }
+
+    [Fact]
+    public async Task An_inverted_entry_without_its_plain_one_is_drawn_alone()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.GoTo(0x1383, 1);
+        harness.Document.Run(StructureAction.Remove);
+
+        SrdoViewModel third = Show(harness).Srdos[2];
+
+        third.ShowFrames.Should().BeTrue();
+        third.Problems.Should().Contain("Pair 1: The plain or the inverted entry is missing.");
+        third.Frames.Select(f => f.Blocks.Count(b => !b.IsFree)).Should().Equal(0, 1);
     }
 
     [Fact]

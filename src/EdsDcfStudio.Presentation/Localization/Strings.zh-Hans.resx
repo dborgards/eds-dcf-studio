@@ -2645,8 +2645,8 @@
   <data name="Srdo_ProblemTimes" xml:space="preserve">
     <value>刷新时间 (SCT) 或 SRVT 为 0，因此不起监视作用。</value>
   </data>
-  <data name="Srdo_ProblemOddCount" xml:space="preserve">
-    <value>映射条目数为奇数：最后一个条目缺少对应的反转条目。</value>
+  <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
+    <value>缺少正常条目或反转条目。</value>
   </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>映射的数据超过一帧的 64 位。</value>

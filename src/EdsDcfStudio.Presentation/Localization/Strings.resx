@@ -3146,8 +3146,8 @@ Save them under another name to have both versions side by side.</value>
     <value>The refresh time (SCT) or the SRVT is 0, so that it monitors nothing.</value>
     <comment>SRVT and SCT are protocol terms.</comment>
   </data>
-  <data name="Srdo_ProblemOddCount" xml:space="preserve">
-    <value>The number of mapped entries is odd: the last one has no inverted counterpart.</value>
+  <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
+    <value>The plain or the inverted entry is missing.</value>
   </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>More is mapped than the 64 bits of a frame.</value>

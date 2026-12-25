@@ -2645,8 +2645,8 @@
   <data name="Srdo_ProblemTimes" xml:space="preserve">
     <value>リフレッシュ時間（SCT）または SRVT が 0 のため、監視されません。</value>
   </data>
-  <data name="Srdo_ProblemOddCount" xml:space="preserve">
-    <value>マッピングされたエントリの数が奇数です。最後のエントリに対応する反転データがありません。</value>
+  <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
+    <value>通常エントリまたは反転エントリがありません。</value>
   </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>1 フレームの 64 ビットを超えてマッピングされています。</value>

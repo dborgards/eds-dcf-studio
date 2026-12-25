@@ -2645,8 +2645,8 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Srdo_ProblemTimes" xml:space="preserve">
     <value>Die Refresh-Zeit (SCT) oder die SRVT ist 0 und überwacht damit nichts.</value>
   </data>
-  <data name="Srdo_ProblemOddCount" xml:space="preserve">
-    <value>Die Zahl der gemappten Einträge ist ungerade: Dem letzten fehlt das invertierte Gegenstück.</value>
+  <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
+    <value>Der normale oder der invertierte Eintrag fehlt.</value>
   </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>Es ist mehr gemappt als die 64 Bit eines Telegramms.</value>

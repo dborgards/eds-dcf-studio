@@ -2645,8 +2645,8 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Srdo_ProblemTimes" xml:space="preserve">
     <value>El tiempo de refresco (SCT) o el SRVT es 0, de modo que no supervisa nada.</value>
   </data>
-  <data name="Srdo_ProblemOddCount" xml:space="preserve">
-    <value>El número de entradas mapeadas es impar: a la última le falta la entrada invertida.</value>
+  <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
+    <value>Falta la entrada normal o la invertida.</value>
   </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>Hay mapeados más de los 64 bits de una trama.</value>
