@@ -62,7 +62,7 @@ internal sealed class ComparedNumber
     public bool IsBelow(ComparedNumber other) => Compare(_first, other._first) < 0 || Compare(_last, other._last) < 0;
 
     /// <summary>The number for a node as an unsigned one of up to 32 bits; <see langword="null"/> when it is none.</summary>
-    public static uint? ReadUnsigned(string text, byte nodeId = FirstNodeId)
+    public static uint? ReadUnsigned(string text, byte nodeId)
         => Read(text, CanOpenDataType.Unsigned32, nodeId) is { } number ? (uint)(BigInteger)number._first : null;
 
     /// <summary>The smallest or largest number of an integer type; <see langword="null"/> for any other type.</summary>
