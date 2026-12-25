@@ -249,6 +249,10 @@ public sealed partial class MigrationViewModel
             try
             {
                 next = await newSource.ReadAsync();
+                if (run != _runs)
+                {
+                    return;
+                }
 
                 // The run before did not look for them when the configuration that shows cannot be migrated.
                 RulesPath = _chosenRules ?? MigrationRuleFile.Find(next);

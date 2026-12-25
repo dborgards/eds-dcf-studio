@@ -295,6 +295,44 @@ public sealed class MigrationBatchTests : IDisposable
     }
 
     [Fact]
+    public async Task A_run_that_was_overtaken_leaves_the_rules_alone()
+    {
+        Take(Old);
+        File.WriteAllText(Path.Join(_files.Directory, "valve-2.0.migration.json"), """{ "dcfMigration": 1, "rules": [ { "object": "0x2000:00", "factor": 10 } ] }""");
+        await EnterAsync();
+        await AddAsync(Machine("a.dcf"), Machine("b.dcf"));
+
+        // The first read is for the configuration that shows, the second for the list.
+        int reads = 0;
+        var reached = new TaskCompletionSource();
+        var chosen = new TaskCompletionSource();
+        _documents.AfterRead = path =>
+        {
+            if (path.EndsWith(New, StringComparison.Ordinal) && ++reads == 2)
+            {
+                reached.SetResult();
+                return chosen.Task;
+            }
+
+            return Task.CompletedTask;
+        };
+        _harness.FilePicker.OpenPath = Take(New);
+        await Migration.NewSheet.ChooseFileCommand.ExecuteAsync(null);
+        Task first = Migration.Running;
+        await reached.Task;
+
+        await ChooseAsync(Migration.NewSheet, Take("valve-2.1.eds", New));
+        string rules = Migration.RulesText;
+        chosen.SetResult();
+        await first;
+
+        rules.Should().NotContain("valve-2.0");
+        Migration.RulesText.Should().Be(rules);
+        Migration.RulesPath.Should().BeNull();
+        Migration.BatchRows.Should().OnlyContain(r => r.Migration!.Items.All(i => i.Rule == null));
+    }
+
+    [Fact]
     public async Task Without_the_old_version_the_list_works_too()
     {
         await EnterAsync();
