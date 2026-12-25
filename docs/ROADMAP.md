@@ -262,8 +262,10 @@ other profile it says "not checked". The application reads the profile from the 
       ([ADR 0021](decisions/0021-dcf-derived-as-a-new-document.md)). `[DeviceComissioning]` of a
       DCF can be edited afterwards (node-ID, bit rate, node name, network name and number,
       `CANopenManager`, `LSS_SerialNumber`), and configured values computed from `$NODEID` follow a
-      new node-ID. *Open:* `NodeRefd` and `NetRefd` are shown only; a value whose default cannot be evaluated with the new node-ID keeps the old number
-      without a word about it; a DCF without a `[DeviceComissioning]` section gets a whole one,
+      new node-ID. A value whose
+      default has no result with the new node-ID keeps the old number, and a warning below the node-ID
+      and the status line name it ([ADR 0034](decisions/0034-node-id-formulas-for-every-node.md)).
+      *Open:* `NodeRefd` and `NetRefd` are shown only; a DCF without a `[DeviceComissioning]` section gets a whole one,
       with `Baudrate=0` unless a rate is chosen, on the first change to it; `;` comment lines of
       the EDS are not carried into the DCF
 - [x] Convert between INI and XML formats (EDS ↔ XDD, DCF ↔ XDC), with a report of what the
@@ -276,6 +278,12 @@ other profile it says "not checked". The application reads the profile from the 
       `CompactPDO`, vendor sections and keys, `rwr`/`rww`, the description and the file revision do
       not reach an XDD or XDC, and the application process, device manager and further XDD-only
       content do not reach an EDS or DCF
+- [x] Check the `$NODEID` formulas for every node-ID from 1 to 127, in a view beside source, PDOs and
+      profile: results the data type cannot hold, values outside their limits, COB-IDs that need more
+      than 11 bits, use a CAN-ID that CiA 301 restricts or one the device sends already
+      ([ADR 0034](decisions/0034-node-id-formulas-for-every-node.md)). *Open:* the problems are not in
+      the validation and its reports; two nodes of the same type with the same CAN-ID are not looked
+      for; SRDOs and the EMCY consumer object are left out
 - [x] Edit configured values of a DCF/XDC against the limits of the underlying description.
       *Done:* a configured value outside the entry's `LowLimit`/`HighLimit` (as the DCF or XDC has
       them, copied from its EDS or XDD) is taken with a warning under the field, which names the
