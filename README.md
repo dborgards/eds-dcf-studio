@@ -81,6 +81,8 @@ The [changelog](CHANGELOG.md) lists every change.
   carry.
 - **Comparing** two files of any of the four formats, object by object, taking differences over, also
   from git ([as a difftool](#compare-as-a-git-difftool)).
+- **Is the new revision compatible?** The comparison can rate what each difference means for
+  control programs, existing configurations, commissioning and service.
 - **PDOs in one view**, with the mapped objects drawn to scale in the 64 bits of the frame; objects
   are mapped by dragging them from the tree or table onto a PDO.
 - **A PDO simulator** that decodes a CAN frame pasted from a trace and encodes changed values, finds a

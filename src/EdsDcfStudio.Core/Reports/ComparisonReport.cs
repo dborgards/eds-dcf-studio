@@ -1,5 +1,6 @@
 using System.Globalization;
 using EdsDcfStudio.Core.Comparison;
+using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Documents;
 
 namespace EdsDcfStudio.Core.Reports;
@@ -27,6 +28,7 @@ public sealed record ComparedDocument(string FileName, string? FilePath, DeviceD
 /// <param name="ToolName">The name of the tool that made the report.</param>
 /// <param name="ToolVersion">The tool's version.</param>
 /// <param name="GeneratedAt">When the report was made; passed in, so that a report is reproducible.</param>
+/// <param name="Compatibility">What the differences mean when the right document replaces the left one; <see langword="null"/> when that is not asked for.</param>
 public sealed record ComparisonReport(
     ComparedDocument Left,
     ComparedDocument Right,
@@ -34,10 +36,45 @@ public sealed record ComparisonReport(
     ComparisonFilter Filter,
     string ToolName,
     string ToolVersion,
-    DateTimeOffset GeneratedAt)
+    DateTimeOffset GeneratedAt,
+    CompatibilityAssessment? Compatibility = null)
 {
-    /// <summary>The differences the filter lets through, which are the ones the report lists.</summary>
-    public IReadOnlyList<ComparisonEntry> Entries { get; } = Filter.Apply(AllEntries);
+    /// <summary>The differences the filter lets through, which are the ones the report lists; with a rating, the most severe first.</summary>
+    public IReadOnlyList<ComparisonEntry> Entries { get; } = Compatibility?.Sort(Filter.Apply(AllEntries)) ?? Filter.Apply(AllEntries);
+
+    /// <summary>The verdict and the number of differences of each rating, whatever the filter leaves out; <see langword="null"/> without a rating.</summary>
+    internal string? CompatibilitySummary
+    {
+        get
+        {
+            if (Compatibility is not { } compatibility)
+            {
+                return null;
+            }
+
+            ILookup<CompatibilityImpact, ComparisonEntry> byImpact = AllEntries.ToLookup(compatibility.ImpactOf);
+            int breaking = byImpact[CompatibilityImpact.Breaking].Count();
+            int review = byImpact[CompatibilityImpact.Review].Count();
+            string verdict = breaking > 0 ? "Not compatible" : review > 0 ? "Review needed" : "Compatible";
+            return string.Create(
+                CultureInfo.InvariantCulture,
+                $"{verdict}: {breaking} breaking, {review} to review, {byImpact[CompatibilityImpact.Extension].Count()} extension, {byImpact[CompatibilityImpact.Editorial].Count()} editorial. The left file is the one in use, the right one is to replace it.");
+        }
+    }
+
+    /// <summary>The rating of a row and the reasons for it; empty without a rating.</summary>
+    internal (string Rating, string Reason) RatingOf(ComparisonEntry entry, AttributeDifference? attribute)
+        => Compatibility?.RulesFor(entry, attribute) is { } rules
+            ? (ImpactText(rules[0].Impact), string.Join(' ', rules.Select(r => $"{r.Title}. {r.Reason}")))
+            : (string.Empty, string.Empty);
+
+    private static string ImpactText(CompatibilityImpact impact) => impact switch
+    {
+        CompatibilityImpact.Breaking => "Breaking",
+        CompatibilityImpact.Review => "To review",
+        CompatibilityImpact.Extension => "Extension",
+        _ => "Editorial",
+    };
 
     /// <summary>The time of <see cref="GeneratedAt"/> in UTC as ISO 8601.</summary>
     public string GeneratedAtText => GeneratedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);

@@ -662,7 +662,12 @@ when nothing changed. Ctrl/⌘ W clears the sides and closes no document
 can be changed: it takes over what the row shows, as an unsaved change of that document, which a dot
 beside its name marks. The arrows beside the sums do so for all rows that show, or for the chosen
 ones when several are chosen, as one change. Undo and Redo appear in the toolbar once something was taken over
-([ADR 0024](../decisions/0024-differences-taken-over-and-checked.md)).
+([ADR 0024](../decisions/0024-differences-taken-over-and-checked.md)). A fourth switch,
+Compatibility, is off at first. It rates each row for the case that the right file replaces the left
+one: Breaking in the error colour, To review in the warning colour, Extension in the success colour,
+Editorial muted, always with the word. The most severe rows come first, each attribute has the
+reason and who is affected below its values, and a line above the list gives the verdict and the
+sums, which the filter does not change ([ADR 0038](../decisions/0038-compatibility-rates-the-comparison.md)).
 
 **Status bar.** What just happened, in a sentence; at the right the version and the zoom ("100 %"),
 which is a button: a click shows the actual size again.

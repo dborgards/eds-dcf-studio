@@ -1603,6 +1603,147 @@
     <value>選択中: {0}</value>
     <comment>{0} = number of rows.</comment>
   </data>
+  <data name="Compat_Toggle" xml:space="preserve">
+    <value>互換性</value>
+  </data>
+  <data name="Compat_ToggleTip" xml:space="preserve">
+    <value>右のファイルが左のファイルを置き換える場合に、各相違点が何を意味するかを評価します</value>
+  </data>
+  <data name="Compat_Direction" xml:space="preserve">
+    <value>左のファイルが使用中のもの、右のファイルがそれを置き換えるものです。評価できるのはファイルに書かれている内容だけです。</value>
+  </data>
+  <data name="Compat_Impact_Breaking" xml:space="preserve">
+    <value>互換性なし</value>
+  </data>
+  <data name="Compat_Impact_Review" xml:space="preserve">
+    <value>要確認</value>
+  </data>
+  <data name="Compat_Impact_Extension" xml:space="preserve">
+    <value>拡張</value>
+  </data>
+  <data name="Compat_Impact_Editorial" xml:space="preserve">
+    <value>編集上の変更</value>
+  </data>
+  <data name="Compat_NotCompatible" xml:space="preserve">
+    <value>互換性がありません。</value>
+  </data>
+  <data name="Compat_ReviewNeeded" xml:space="preserve">
+    <value>互換性を失う変更はありませんが、確認が必要な変更があります。</value>
+  </data>
+  <data name="Compat_Compatible" xml:space="preserve">
+    <value>互換性があります。</value>
+  </data>
+  <data name="Compat_Summary" xml:space="preserve">
+    <value>{0} 互換性なし: {1} · 要確認: {2} · 拡張: {3} · 編集上の変更: {4}</value>
+  </data>
+  <data name="Compat_Reason" xml:space="preserve">
+    <value>{0} 影響を受けるもの: {1}</value>
+  </data>
+  <data name="Compat_Audience_ControlProgram" xml:space="preserve">
+    <value>制御プログラム</value>
+  </data>
+  <data name="Compat_Audience_ExistingConfigurations" xml:space="preserve">
+    <value>既存の構成</value>
+  </data>
+  <data name="Compat_Audience_Commissioning" xml:space="preserve">
+    <value>試運転</value>
+  </data>
+  <data name="Compat_Audience_Service" xml:space="preserve">
+    <value>保守</value>
+  </data>
+  <data name="Compat_Audience_Manufacturer" xml:space="preserve">
+    <value>メーカー</value>
+  </data>
+  <data name="Compat_CMP000" xml:space="preserve">
+    <value>この相違点に対する規則はありません。手作業で確認してください。</value>
+  </data>
+  <data name="Compat_CMP001" xml:space="preserve">
+    <value>アクセスはすべて SDO アボートで終わるようになります。</value>
+  </data>
+  <data name="Compat_CMP002" xml:space="preserve">
+    <value>オブジェクトの構造が異なるため、サブインデックスの意味が変わります。</value>
+  </data>
+  <data name="Compat_CMP003" xml:space="preserve">
+    <value>バス上のアクセスは同じですが、ツールでの表示が変わることがあります。</value>
+  </data>
+  <data name="Compat_CMP004" xml:space="preserve">
+    <value>バイトの長さまたは意味が異なるため、既存の読み書きは失敗するか誤った値になります。</value>
+  </data>
+  <data name="Compat_CMP005" xml:space="preserve">
+    <value>値の読み出しは SDO アボートで終わるようになります。</value>
+  </data>
+  <data name="Compat_CMP006" xml:space="preserve">
+    <value>値の書き込みは、保存済み構成のダウンロード中も含めて SDO アボートで終わるようになります。</value>
+  </data>
+  <data name="Compat_CMP007" xml:space="preserve">
+    <value>読み書きは引き続き可能ですが、定数が変化するようになったか、値が定数になった可能性があります。</value>
+  </data>
+  <data name="Compat_CMP008" xml:space="preserve">
+    <value>このオブジェクトを運ぶ PDO または SRDO は設定できなくなります。</value>
+  </data>
+  <data name="Compat_CMP009" xml:space="preserve">
+    <value>これまで許可されていた値が拒否されることがあります。</value>
+  </data>
+  <data name="Compat_CMP010" xml:space="preserve">
+    <value>この値を一度も設定していない機器の動作が変わります。</value>
+  </data>
+  <data name="Compat_CMP011" xml:space="preserve">
+    <value>機器タイプ、ベンダー、製品を確認するマスターは機器を拒否します。</value>
+  </data>
+  <data name="Compat_CMP012" xml:space="preserve">
+    <value>リビジョンの完全一致を確認するマスターは機器を拒否します。それ以外では新しい番号は想定どおりです。</value>
+  </data>
+  <data name="Compat_CMP013" xml:space="preserve">
+    <value>フレームのバイトの内容が、相手側の想定と一致しなくなります。</value>
+  </data>
+  <data name="Compat_CMP014" xml:space="preserve">
+    <value>既知のオブジェクトの位置は同じですが、フレームが受信側の想定より長くなります。</value>
+  </data>
+  <data name="Compat_CMP015" xml:space="preserve">
+    <value>メッセージが別の CAN-ID で送信または待機されるため、相手側に届かなくなります。</value>
+  </data>
+  <data name="Compat_CMP016" xml:space="preserve">
+    <value>メッセージのタイミングや数が変わることがあります。</value>
+  </data>
+  <data name="Compat_CMP017" xml:space="preserve">
+    <value>ノードの設定が異なります。</value>
+  </data>
+  <data name="Compat_CMP018" xml:space="preserve">
+    <value>ツールが構成のダウンロードや読み出しの際にこのオブジェクトを飛ばすか、飛ばさなくなることがあります。</value>
+  </data>
+  <data name="Compat_CMP019" xml:space="preserve">
+    <value>反転データの割り当てが異なります。安全構成を確認してください。</value>
+  </data>
+  <data name="Compat_CMP020" xml:space="preserve">
+    <value>この機能を使用するネットワークは、この機器では動作しなくなります。</value>
+  </data>
+  <data name="Compat_CMP021" xml:space="preserve">
+    <value>変更の影響は、この機能の使い方によって決まります。</value>
+  </data>
+  <data name="Compat_CMP022" xml:space="preserve">
+    <value>既存のアクセスには影響しません。</value>
+  </data>
+  <data name="Compat_CMP023" xml:space="preserve">
+    <value>これまで可能だったことは引き続き可能です。</value>
+  </data>
+  <data name="Compat_CMP024" xml:space="preserve">
+    <value>これまで運べなかった PDO または SRDO でオブジェクトを運べるようになります。</value>
+  </data>
+  <data name="Compat_CMP025" xml:space="preserve">
+    <value>許可されていた値はすべて引き続き許可されます。</value>
+  </data>
+  <data name="Compat_CMP026" xml:space="preserve">
+    <value>フレームはこれまでこのエントリを運んでいませんでした。</value>
+  </data>
+  <data name="Compat_CMP027" xml:space="preserve">
+    <value>これまで可能だったことは引き続き可能です。</value>
+  </data>
+  <data name="Compat_CMP028" xml:space="preserve">
+    <value>人が読むための文字だけが異なります。</value>
+  </data>
+  <data name="Compat_CMP029" xml:space="preserve">
+    <value>記述の構成が異なるだけで、機器の動作は同じです。</value>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>{1} の {0} 件の違いを反映</value>
     <comment>{0} = number of differences, {1} = file name.</comment>

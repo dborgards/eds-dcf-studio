@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -155,5 +156,31 @@ public sealed class CompareViewTests : IDisposable
         viewModel.Compare.Rows.Where(r => r.IsObject).Select(r => r.Address).Should().Equal("0x1017");
         rows.ContainerFromItem(viewModel.Compare.SelectedRow!)!.IsKeyboardFocusWithin.Should().BeTrue();
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task The_compatibility_switch_shows_the_verdict_and_the_rating_of_each_row()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = await ShowTwoDocumentsAsync();
+        viewModel.ActiveDocument!.GoTo(0x2000, null);
+        viewModel.ActiveDocument.Run(StructureAction.Remove);
+        viewModel.SwitchViewCommand.Execute(ShellView.Compare);
+        await viewModel.Compare.Running;
+        Dispatcher.UIThread.RunJobs();
+        CompareView view = View(window);
+        view.FindControl<StackPanel>("CompatibilityPanel")!.IsEffectivelyVisible.Should().BeFalse();
+
+        view.FindControl<ToggleButton>("CompatibilityToggle")!.IsChecked = true;
+        await viewModel.Compare.Running;
+        Dispatcher.UIThread.RunJobs();
+
+        view.FindControl<StackPanel>("CompatibilityPanel")!.IsEffectivelyVisible.Should().BeTrue();
+        TextBlock verdict = view.FindControl<TextBlock>("CompatibilityLabel")!;
+        verdict.Text.Should().Be(viewModel.Compare.CompatibilityText);
+        verdict.Classes.Should().Contain("breaking");
+        TextBlock[] impacts = [.. view.FindControl<ListBox>("CompareRows")!.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("impact"))];
+        impacts.Select(t => t.Text).Should().Equal("Breaking", "Editorial");
+        impacts[0].Classes.Should().Contain("breaking");
+        impacts[1].Classes.Should().NotContain("breaking");
     }
 }

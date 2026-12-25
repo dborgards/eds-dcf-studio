@@ -26,12 +26,7 @@ public static class DocumentComparison
         ArgumentNullException.ThrowIfNull(left);
         ArgumentNullException.ThrowIfNull(right);
 
-        if (left.Format.IsIni() != right.Format.IsIni())
-        {
-            left = ToCommonForm(left);
-            right = ToCommonForm(right);
-        }
-
+        (left, right) = InOneSyntax(left, right);
         bool xml = !left.Format.IsIni();
         bool sameKind = (left.Configuration is null) == (right.Configuration is null);
         return
@@ -40,6 +35,11 @@ public static class DocumentComparison
             .. ObjectComparison.Compare(left, right, xml),
         ];
     }
+
+    /// <summary>The documents as they are compared: an INI file and an XML file both as INI, with what either can say.</summary>
+    /// <exception cref="DeviceDocumentException">A model cannot be brought into that form.</exception>
+    internal static (DeviceDocument Left, DeviceDocument Right) InOneSyntax(DeviceDocument left, DeviceDocument right)
+        => left.Format.IsIni() == right.Format.IsIni() ? (left, right) : (ToCommonForm(left), ToCommonForm(right));
 
     // An INI file and an XML file meet in the INI model, and the INI side goes through XML first:
     // both sides then lack what either format cannot say (ADR 0022 lists what that is).

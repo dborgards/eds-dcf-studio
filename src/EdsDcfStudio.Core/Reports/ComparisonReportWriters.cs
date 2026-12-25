@@ -26,19 +26,25 @@ internal static class ComparisonMarkdownReportWriter
         text.Append("- **Tool:** ").Append(Escape(report.ToolName)).Append(' ').Append(Escape(report.ToolVersion)).Append('\n');
         text.Append("- **Generated:** ").Append(report.GeneratedAtText).Append("\n\n");
         text.Append("**Summary:** ").Append(report.Summary).Append('\n');
+        if (report.CompatibilitySummary is { } compatibility)
+        {
+            text.Append("\n**Compatibility:** ").Append(compatibility).Append('\n');
+        }
+
         if (report.Entries.Count == 0)
         {
             return text.ToString();
         }
 
-        text.Append("\n| Difference | Index | Name | Attribute | Left | Right |\n");
-        text.Append("| --- | --- | --- | --- | --- | --- |\n");
+        bool rated = report.Compatibility is not null;
+        text.Append("\n| Difference | Index | Name | Attribute | Left | Right |").Append(rated ? " Rating | Why |\n" : "\n");
+        text.Append("| --- | --- | --- | --- | --- | --- |").Append(rated ? " --- | --- |\n" : "\n");
         foreach (ComparisonEntry entry in report.Entries)
         {
             string start = $"| {ComparisonReport.KindText(entry.Kind)} | {entry.Address} | {Escape(ComparisonReport.NameText(entry))} | ";
             if (entry.Attributes.Count == 0)
             {
-                text.Append(start).Append(" | | |\n");
+                text.Append(start).Append(" | | |").Append(Rating(entry, null)).Append('\n');
                 continue;
             }
 
@@ -48,11 +54,17 @@ internal static class ComparisonMarkdownReportWriter
                 text.Append(start).Append(Escape(ComparisonReport.AttributeText(attribute)))
                     .Append(" | ").Append(Escape(ComparisonReport.ValueText(attribute.Left)))
                     .Append(" | ").Append(Escape(ComparisonReport.ValueText(attribute.Right)))
-                    .Append(" |\n");
+                    .Append(" |").Append(Rating(entry, attribute)).Append('\n');
             }
         }
 
         return text.ToString();
+
+        string Rating(ComparisonEntry entry, AttributeDifference? attribute)
+        {
+            (string rating, string reason) = report.RatingOf(entry, attribute);
+            return rated ? $" {rating} | {Escape(reason)} |" : string.Empty;
+        }
     }
 
     private static string Escape(string text) => MarkdownReportWriter.Escape(text);
@@ -84,13 +96,18 @@ internal static class ComparisonHtmlReportWriter
         HtmlReportWriter.Fact(html, "Generated", report.GeneratedAtText);
         html.Append("</dl>\n");
         html.Append("<p class=\"summary\">").Append(report.Summary).Append("</p>\n");
+        if (report.CompatibilitySummary is { } compatibility)
+        {
+            html.Append("<p class=\"summary\">").Append(HtmlReportWriter.Encode(compatibility)).Append("</p>\n");
+        }
 
         if (report.Entries.Count > 0)
         {
-            html.Append("<table>\n<thead>\n<tr><th>Difference</th><th>Index</th><th>Name</th><th>Attribute</th><th>Left</th><th>Right</th></tr>\n</thead>\n");
+            html.Append("<table>\n<thead>\n<tr><th>Difference</th><th>Index</th><th>Name</th><th>Attribute</th><th>Left</th><th>Right</th>")
+                .Append(report.Compatibility is null ? string.Empty : "<th>Rating</th><th>Why</th>").Append("</tr>\n</thead>\n");
             foreach (ComparisonEntry entry in report.Entries)
             {
-                AppendEntry(html, entry);
+                AppendEntry(html, report, entry);
             }
 
             html.Append("</table>\n");
@@ -101,7 +118,7 @@ internal static class ComparisonHtmlReportWriter
     }
 
     // One table body for each entry; its first cells reach over the rows of its attributes.
-    private static void AppendEntry(StringBuilder html, ComparisonEntry entry)
+    private static void AppendEntry(StringBuilder html, ComparisonReport report, ComparisonEntry entry)
     {
         string span = entry.Attributes.Count > 1
             ? string.Create(CultureInfo.InvariantCulture, $" rowspan=\"{entry.Attributes.Count}\"")
@@ -111,7 +128,7 @@ internal static class ComparisonHtmlReportWriter
             .Append("<td").Append(span).Append('>').Append(HtmlReportWriter.Encode(ComparisonReport.NameText(entry))).Append("</td>");
         if (entry.Attributes.Count == 0)
         {
-            html.Append("<td></td><td></td><td></td></tr>\n");
+            html.Append("<td></td><td></td><td></td>").Append(Rating(null)).Append("</tr>\n");
         }
 
         for (int i = 0; i < entry.Attributes.Count; i++)
@@ -120,9 +137,16 @@ internal static class ComparisonHtmlReportWriter
             html.Append(i == 0 ? string.Empty : "<tr>")
                 .Append("<td>").Append(HtmlReportWriter.Encode(ComparisonReport.AttributeText(attribute))).Append("</td>")
                 .Append("<td class=\"message\"><code>").Append(HtmlReportWriter.Encode(ComparisonReport.ValueText(attribute.Left))).Append("</code></td>")
-                .Append("<td class=\"message\"><code>").Append(HtmlReportWriter.Encode(ComparisonReport.ValueText(attribute.Right))).Append("</code></td></tr>\n");
+                .Append("<td class=\"message\"><code>").Append(HtmlReportWriter.Encode(ComparisonReport.ValueText(attribute.Right))).Append("</code></td>")
+                .Append(Rating(attribute)).Append("</tr>\n");
         }
 
         html.Append("</tbody>\n");
+
+        string Rating(AttributeDifference? attribute)
+        {
+            (string rating, string reason) = report.RatingOf(entry, attribute);
+            return rating.Length == 0 ? string.Empty : $"<td>{rating}</td><td class=\"message\">{HtmlReportWriter.Encode(reason)}</td>";
+        }
     }
 }

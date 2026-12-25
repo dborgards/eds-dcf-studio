@@ -319,6 +319,11 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] Difference report: HTML and Markdown, with what the filter shows ([reports](reports.md#comparison-reports))
 - [x] Command-line entry point `--diff LEFT RIGHT`, so the comparison can be a git difftool
       ([how to set it up](../README.md#compare-as-a-git-difftool))
+- [x] Compatibility: rate what each difference means when the right file replaces the left one —
+      breaking, to review, extension, editorial — with the reason and who is affected
+      ([ADR 0038](decisions/0038-compatibility-rates-the-comparison.md))
+- [ ] Take the rules from EdsDcfNet once a release has them (dborgards/eds-dcf-net#811), so that the
+      studio and `edsdcf-check compatibility` share one set
 
 ## M5 — PDO mapping
 
