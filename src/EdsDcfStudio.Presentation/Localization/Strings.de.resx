@@ -1744,6 +1744,51 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Compat_CMP029" xml:space="preserve">
     <value>Die Beschreibung ist anders gegliedert, das Gerät verhält sich gleich.</value>
   </data>
+  <data name="Compat_CMP030" xml:space="preserve">
+    <value>Die Konfiguration setzt diesen Wert, und ihr Laden endet jetzt mit einem SDO-Abbruch.</value>
+  </data>
+  <data name="Compat_CMP031" xml:space="preserve">
+    <value>Der Wert der Konfiguration liegt außerhalb der neuen Grenzen, das Gerät kann ihn ablehnen.</value>
+  </data>
+  <data name="Compat_CMP032" xml:space="preserve">
+    <value>Ein PDO oder SRDO, das diese Konfiguration nutzt, lässt sich nicht mehr einrichten, oder seine Bytes bedeuten etwas anderes.</value>
+  </data>
+  <data name="Compat_CMP033" xml:space="preserve">
+    <value>Die Konfiguration hängt nicht davon ab. Betroffen ist nur ein Programm, das per SDO auf das Objekt zugreift.</value>
+  </data>
+  <data name="Compat_CMP034" xml:space="preserve">
+    <value>Die Konfiguration schreibt einen eigenen Wert, der wie bisher funktioniert.</value>
+  </data>
+  <data name="Compat_CMP035" xml:space="preserve">
+    <value>Weder die PDOs und SRDOs der Konfiguration noch ihre Bitrate hängen davon ab.</value>
+  </data>
+  <data name="Compat_CMP036" xml:space="preserve">
+    <value>Die Konfiguration schreibt weiterhin den alten Standardwert. Entscheide, ob der Knoten den neuen verwenden soll.</value>
+  </data>
+  <data name="Compat_RatedFor" xml:space="preserve">
+    <value>Bewertet für</value>
+  </data>
+  <data name="Compat_AnyUse" xml:space="preserve">
+    <value>Jede Nutzung des Geräts</value>
+  </data>
+  <data name="Compat_AddConfigurations" xml:space="preserve">
+    <value>Maschinen hinzufügen…</value>
+  </data>
+  <data name="Compat_AddConfigurationsTip" xml:space="preserve">
+    <value>DCF- oder XDC-Dateien von Maschinen wählen und sehen, was die neue Revision für jede bedeutet</value>
+  </data>
+  <data name="Compat_RemoveConfiguration" xml:space="preserve">
+    <value>Aus der Liste entfernen</value>
+  </data>
+  <data name="Compat_OtherDevice" xml:space="preserve">
+    <value>Die Konfiguration gehört zu einem anderen Hersteller oder Produkt als die linke Datei.</value>
+  </data>
+  <data name="Compat_NoConfiguration" xml:space="preserve">
+    <value>Diese Datei ist keine Konfiguration eines Knotens (DCF oder XDC).</value>
+  </data>
+  <data name="ConfigurationsDialog_Title" xml:space="preserve">
+    <value>Konfigurationen von Maschinen wählen</value>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>{0} Unterschiede aus {1} übernehmen</value>
     <comment>{0} = number of differences, {1} = file name.</comment>

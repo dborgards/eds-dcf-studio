@@ -18,6 +18,11 @@ public sealed record ComparedDocument(string FileName, string? FilePath, DeviceD
         => $"{FilePath ?? FileName} ({Format.ToString().ToUpperInvariant()}{(HasUnsavedChanges ? ", with unsaved changes" : string.Empty)})";
 }
 
+/// <summary>What the differences mean for one configuration of the device.</summary>
+/// <param name="FilePath">The full path of the configuration.</param>
+/// <param name="Compatibility">The ratings for it.</param>
+public sealed record RatedConfiguration(string FilePath, CompatibilityAssessment Compatibility);
+
 /// <summary>
 /// What a report says about the comparison of two documents. A plain model without a culture, like
 /// <see cref="ValidationReport"/>; the reports are English (docs/reports.md).
@@ -43,24 +48,28 @@ public sealed record ComparisonReport(
     /// <summary>The differences the filter lets through, which are the ones the report lists; with a rating, the most severe first.</summary>
     public IReadOnlyList<ComparisonEntry> Entries { get; } = Compatibility?.Sort(Filter.Apply(AllEntries)) ?? Filter.Apply(AllEntries);
 
+    /// <summary>The path of the configuration <see cref="Compatibility"/> is for; <see langword="null"/> for any use of the device.</summary>
+    public string? RatedFor { get; init; }
+
+    /// <summary>The configurations the differences were rated for; the report has the verdict for each.</summary>
+    public IReadOnlyList<RatedConfiguration> Configurations { get; init; } = [];
+
     /// <summary>The verdict and the number of differences of each rating, whatever the filter leaves out; <see langword="null"/> without a rating.</summary>
     internal string? CompatibilitySummary
-    {
-        get
-        {
-            if (Compatibility is not { } compatibility)
-            {
-                return null;
-            }
+        => Compatibility is { } compatibility
+            ? $"{(RatedFor is null ? string.Empty : $"For {Path.GetFileName(RatedFor)}: ")}{SummaryOf(compatibility)} The left file is the one in use, the right one is to replace it."
+            : null;
 
-            ILookup<CompatibilityImpact, ComparisonEntry> byImpact = AllEntries.ToLookup(compatibility.ImpactOf);
-            int breaking = byImpact[CompatibilityImpact.Breaking].Count();
-            int review = byImpact[CompatibilityImpact.Review].Count();
-            string verdict = breaking > 0 ? "Not compatible" : review > 0 ? "Review needed" : "Compatible";
-            return string.Create(
-                CultureInfo.InvariantCulture,
-                $"{verdict}: {breaking} breaking, {review} to review, {byImpact[CompatibilityImpact.Extension].Count()} extension, {byImpact[CompatibilityImpact.Editorial].Count()} editorial. The left file is the one in use, the right one is to replace it.");
-        }
+    /// <summary>The verdict and the number of differences of each rating.</summary>
+    internal string SummaryOf(CompatibilityAssessment compatibility)
+    {
+        ILookup<CompatibilityImpact, ComparisonEntry> byImpact = AllEntries.ToLookup(compatibility.ImpactOf);
+        int breaking = byImpact[CompatibilityImpact.Breaking].Count();
+        int review = byImpact[CompatibilityImpact.Review].Count();
+        string verdict = breaking > 0 ? "Not compatible" : review > 0 ? "Review needed" : "Compatible";
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"{verdict}: {breaking} breaking, {review} to review, {byImpact[CompatibilityImpact.Extension].Count()} extension, {byImpact[CompatibilityImpact.Editorial].Count()} editorial.");
     }
 
     /// <summary>The rating of a row and the reasons for it; empty without a rating.</summary>

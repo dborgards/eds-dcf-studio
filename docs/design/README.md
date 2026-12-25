@@ -684,6 +684,9 @@ one: Breaking in the error colour, To review in the warning colour, Extension in
 Editorial muted, always with the word. The most severe rows come first, each attribute has the
 reason and who is affected below its values, and a line above the list gives the verdict and the
 sums, which the filter does not change ([ADR 0038](../decisions/0038-compatibility-rates-the-comparison.md)).
+Below it, cards say what the rating is for: any use of the device, and each DCF or XDC of a machine
+that was added, with its own verdict. Choosing a card rates the rows for it; a configuration of
+another device says so ([ADR 0042](../decisions/0042-compatibility-for-machines.md)).
 
 **Migration.** The fourth view of the rail (Ctrl/⌘ 4, palette, "Migrate DCF to another version…")
 answers what becomes of a configuration in another version of its device. Its header holds the three

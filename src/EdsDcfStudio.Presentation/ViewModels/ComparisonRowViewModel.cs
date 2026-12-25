@@ -138,9 +138,11 @@ public sealed partial class ComparisonRowViewModel : ObservableObject
         ];
 
         string Reason(AttributeDifference? attribute)
-            => string.Join(' ', _assessment?.RulesFor(Entry, attribute).Select(rule => localizer.Format(
-                "Compat_Reason",
-                localizer[$"Compat_{rule.Id}"],
-                string.Join(", ", Audiences.Where(a => rule.Affected.HasFlag(a)).Select(a => localizer[$"Compat_Audience_{a}"])))) ?? []);
+            => string.Join(' ', _assessment?.RulesFor(Entry, attribute).Select(rule => rule.Affected == CompatibilityAudience.None
+                ? localizer[$"Compat_{rule.Id}"]
+                : localizer.Format(
+                    "Compat_Reason",
+                    localizer[$"Compat_{rule.Id}"],
+                    string.Join(", ", Audiences.Where(a => rule.Affected.HasFlag(a)).Select(a => localizer[$"Compat_Audience_{a}"])))) ?? []);
     }
 }

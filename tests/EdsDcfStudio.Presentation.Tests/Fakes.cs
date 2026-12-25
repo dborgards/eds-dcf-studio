@@ -85,6 +85,11 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
         return Task.FromResult(PdoTestsPath);
     }
 
+    /// <summary>The configurations of machines the user chooses.</summary>
+    public IReadOnlyList<string> ConfigurationPaths { get; set; } = [];
+
+    public Task<IReadOnlyList<string>> PickConfigurationsAsync() => Task.FromResult(ConfigurationPaths);
+
     public string? SuggestedFileName { get; private set; }
 
     /// <summary>The file the user chooses from now on.</summary>

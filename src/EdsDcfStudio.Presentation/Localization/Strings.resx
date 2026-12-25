@@ -2132,6 +2132,66 @@ Save them under another name to have both versions side by side.</value>
     <value>The description is organised differently, the device behaves the same.</value>
     <comment>Reason: no effect on the bus.</comment>
   </data>
+  <data name="Compat_CMP030" xml:space="preserve">
+    <value>The configuration sets this value, and its download now ends with an SDO abort.</value>
+    <comment>Reason: configured value can no longer be written.</comment>
+  </data>
+  <data name="Compat_CMP031" xml:space="preserve">
+    <value>The value of the configuration is outside the new limits, so the device may refuse it.</value>
+    <comment>Reason: configured value no longer allowed.</comment>
+  </data>
+  <data name="Compat_CMP032" xml:space="preserve">
+    <value>A PDO or SRDO this configuration uses can no longer be set up, or its bytes mean something else.</value>
+    <comment>Reason: a PDO or SRDO in use no longer works.</comment>
+  </data>
+  <data name="Compat_CMP033" xml:space="preserve">
+    <value>The configuration does not depend on it; only a program that accesses the object by SDO is affected.</value>
+    <comment>Reason: not used by the configuration.</comment>
+  </data>
+  <data name="Compat_CMP034" xml:space="preserve">
+    <value>The configuration writes its own value, which works as before.</value>
+    <comment>Reason: set by the configuration.</comment>
+  </data>
+  <data name="Compat_CMP035" xml:space="preserve">
+    <value>Neither the PDOs and SRDOs of the configuration nor its bit rate depend on it.</value>
+    <comment>Reason: not used by the node.</comment>
+  </data>
+  <data name="Compat_CMP036" xml:space="preserve">
+    <value>The configuration still writes the old default value; decide whether the node is to use the new one.</value>
+    <comment>Reason: configured value was the default.</comment>
+  </data>
+  <data name="Compat_RatedFor" xml:space="preserve">
+    <value>Rated for</value>
+    <comment>Label above the list of machines the differences can be rated for.</comment>
+  </data>
+  <data name="Compat_AnyUse" xml:space="preserve">
+    <value>Any use of the device</value>
+    <comment>First entry of that list: no certain machine.</comment>
+  </data>
+  <data name="Compat_AddConfigurations" xml:space="preserve">
+    <value>Add machines…</value>
+    <comment>Button: choose configurations (DCF, XDC) of machines.</comment>
+  </data>
+  <data name="Compat_AddConfigurationsTip" xml:space="preserve">
+    <value>Choose the DCF or XDC files of machines, and see what the new revision means for each</value>
+    <comment>Tooltip of that button.</comment>
+  </data>
+  <data name="Compat_RemoveConfiguration" xml:space="preserve">
+    <value>Remove from the list</value>
+    <comment>Button: take a machine off that list. The file stays.</comment>
+  </data>
+  <data name="Compat_OtherDevice" xml:space="preserve">
+    <value>The configuration is of another vendor or product than the left file.</value>
+    <comment>Note behind the verdict for a machine.</comment>
+  </data>
+  <data name="Compat_NoConfiguration" xml:space="preserve">
+    <value>This file is not a configuration of a node (DCF or XDC).</value>
+    <comment>A file on that list cannot be used.</comment>
+  </data>
+  <data name="ConfigurationsDialog_Title" xml:space="preserve">
+    <value>Choose configurations of machines</value>
+    <comment>Title of the dialog that chooses them.</comment>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>Take {0} differences over from {1}</value>
     <comment>{0} = number of differences, {1} = file name.</comment>

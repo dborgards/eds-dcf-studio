@@ -10,6 +10,10 @@ public interface IFilePickerService
     /// <returns>The chosen file's path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickDeviceDescriptionAsync();
 
+    /// <summary>Lets the user choose configurations of nodes (DCF and XDC), several at once.</summary>
+    /// <returns>The chosen files' paths; empty if the user cancelled.</returns>
+    Task<IReadOnlyList<string>> PickConfigurationsAsync();
+
     /// <summary>Lets the user choose where to save a device description.</summary>
     /// <param name="suggestedFileName">The file name the dialog starts with.</param>
     /// <param name="format">

@@ -279,6 +279,8 @@ model. There is no SARIF or JSON: a difference is not a finding. The model is `C
   the report does too: the verdict with the number of differences of each rating, whatever the filter
   leaves out, the most severe rows first, and two more columns, *Rating* and *Why*. For a build,
   `edsdcf-check compatibility` of EdsDcfNet writes JSON and SARIF.
+- With machines added ([ADR 0042](decisions/0042-compatibility-for-machines.md)), a second table has the
+  verdict of each configuration, and the rows are rated for the one that is chosen in the view.
 
 ## Migration reports
 

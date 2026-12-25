@@ -183,4 +183,36 @@ public sealed class CompareViewTests : IDisposable
         impacts[0].Classes.Should().Contain("breaking");
         impacts[1].Classes.Should().NotContain("breaking");
     }
+
+    [AvaloniaFact]
+    public async Task Each_machine_has_its_verdict_in_the_list_and_the_chosen_one_rates_the_rows()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = await ShowTwoDocumentsAsync();
+        viewModel.ActiveDocument!.GoTo(0x2000, null);
+        viewModel.ActiveDocument.Run(StructureAction.Remove);
+        viewModel.SwitchViewCommand.Execute(ShellView.Compare);
+        await viewModel.Compare.Running;
+        CompareView view = View(window);
+        view.FindControl<StackPanel>("ConfigurationsPanel")!.IsEffectivelyVisible.Should().BeFalse();
+
+        viewModel.Compare.RateCompatibility = true;
+        await viewModel.Compare.AddConfigurationsAsync([TestFile("sample-node.dcf")]);
+        Dispatcher.UIThread.RunJobs();
+
+        view.FindControl<StackPanel>("ConfigurationsPanel")!.IsEffectivelyVisible.Should().BeTrue();
+        ListBox list = view.FindControl<ListBox>("ConfigurationList")!;
+        list.ItemCount.Should().Be(2);
+        list.SelectedIndex.Should().Be(0);
+        list.GetVisualDescendants().OfType<Button>().Where(b => b.Name == "RemoveConfigurationButton").Select(b => b.IsEffectivelyVisible).Should().Equal(false, true);
+
+        list.SelectedIndex = 1;
+        Dispatcher.UIThread.RunJobs();
+        view.FindControl<TextBlock>("CompatibilityLabel")!.Text.Should().Be(viewModel.Compare.CompatibilityText);
+        viewModel.Compare.SelectedConfiguration!.Title.Should().Be("sample-node.dcf");
+
+        list.GetVisualDescendants().OfType<Button>().Last(b => b.Name == "RemoveConfigurationButton").Command!.Execute(viewModel.Compare.SelectedConfiguration);
+        Dispatcher.UIThread.RunJobs();
+        list.ItemCount.Should().Be(1);
+        list.SelectedIndex.Should().Be(0);
+    }
 }

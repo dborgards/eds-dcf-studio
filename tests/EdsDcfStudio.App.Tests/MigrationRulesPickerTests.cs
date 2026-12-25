@@ -51,11 +51,27 @@ public sealed class MigrationRulesPickerTests
     }
 
     [AvaloniaFact]
+    public async Task Several_configurations_can_be_chosen()
+    {
+        (FilePickerService picker, Dialogs dialogs) = Create();
+        (await picker.PickConfigurationsAsync()).Should().BeEmpty("the dialog was cancelled");
+
+        dialogs.Answer = Path.Join(Path.GetTempPath(), "machine.dcf");
+        (await picker.PickConfigurationsAsync()).Should().Equal(dialogs.Answer);
+
+        FilePickerOpenOptions options = dialogs.Asked.Should().BeOfType<FilePickerOpenOptions>().Subject;
+        options.Title.Should().Be(Localizer["ConfigurationsDialog_Title"]);
+        options.AllowMultiple.Should().BeTrue();
+        options.FileTypeFilter.Should().ContainSingle().Which.Patterns.Should().Equal("*.dcf", "*.xdc");
+    }
+
+    [AvaloniaFact]
     public async Task Without_a_window_nothing_is_asked()
     {
         FilePickerService picker = new(() => null, Localizer);
 
         (await picker.PickMigrationRulesAsync()).Should().BeNull();
+        (await picker.PickConfigurationsAsync()).Should().BeEmpty();
         (await picker.PickMigrationRulesLocationAsync("new.migration.json")).Should().BeNull();
     }
 

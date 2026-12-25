@@ -550,6 +550,8 @@ public sealed class ManualScreenshots
 
         public Task<string?> PickDeviceDescriptionAsync() => Task.FromResult(Path);
 
+        public Task<IReadOnlyList<string>> PickConfigurationsAsync() => Task.FromResult<IReadOnlyList<string>>(Path is null ? [] : [Path]);
+
         public Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null) => Task.FromResult(Path);
 
         public Task<string?> PickReportLocationAsync(string suggestedFileName, IReadOnlyList<ReportFormat> formats) => Task.FromResult(Path);

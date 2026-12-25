@@ -1744,6 +1744,51 @@
   <data name="Compat_CMP029" xml:space="preserve">
     <value>기술 구조만 다르고 장치의 동작은 같습니다.</value>
   </data>
+  <data name="Compat_CMP030" xml:space="preserve">
+    <value>구성에서 이 값을 설정하며, 이제 그 다운로드가 SDO 중단으로 끝납니다.</value>
+  </data>
+  <data name="Compat_CMP031" xml:space="preserve">
+    <value>구성의 값이 새 한계를 벗어나므로 장치가 거부할 수 있습니다.</value>
+  </data>
+  <data name="Compat_CMP032" xml:space="preserve">
+    <value>이 구성이 사용하는 PDO 또는 SRDO를 더 이상 설정할 수 없거나 그 바이트의 의미가 달라집니다.</value>
+  </data>
+  <data name="Compat_CMP033" xml:space="preserve">
+    <value>구성은 이에 의존하지 않습니다. SDO로 개체에 액세스하는 프로그램만 영향을 받습니다.</value>
+  </data>
+  <data name="Compat_CMP034" xml:space="preserve">
+    <value>구성이 자체 값을 쓰며, 이전과 같이 작동합니다.</value>
+  </data>
+  <data name="Compat_CMP035" xml:space="preserve">
+    <value>구성의 PDO와 SRDO도, 비트 전송률도 이에 의존하지 않습니다.</value>
+  </data>
+  <data name="Compat_CMP036" xml:space="preserve">
+    <value>구성은 여전히 이전 기본값을 씁니다. 노드가 새 값을 사용할지 결정하십시오.</value>
+  </data>
+  <data name="Compat_RatedFor" xml:space="preserve">
+    <value>평가 대상</value>
+  </data>
+  <data name="Compat_AnyUse" xml:space="preserve">
+    <value>장치의 모든 사용</value>
+  </data>
+  <data name="Compat_AddConfigurations" xml:space="preserve">
+    <value>기계 추가…</value>
+  </data>
+  <data name="Compat_AddConfigurationsTip" xml:space="preserve">
+    <value>기계의 DCF 또는 XDC 파일을 선택하여 새 리비전이 각각에 어떤 의미인지 확인합니다</value>
+  </data>
+  <data name="Compat_RemoveConfiguration" xml:space="preserve">
+    <value>목록에서 제거</value>
+  </data>
+  <data name="Compat_OtherDevice" xml:space="preserve">
+    <value>이 구성은 왼쪽 파일과 다른 공급업체 또는 제품의 것입니다.</value>
+  </data>
+  <data name="Compat_NoConfiguration" xml:space="preserve">
+    <value>이 파일은 노드의 구성(DCF 또는 XDC)이 아닙니다.</value>
+  </data>
+  <data name="ConfigurationsDialog_Title" xml:space="preserve">
+    <value>기계 구성 선택</value>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>{1}의 차이 {0}개 반영</value>
     <comment>{0} = number of differences, {1} = file name.</comment>
