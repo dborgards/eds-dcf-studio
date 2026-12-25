@@ -42,6 +42,9 @@ public sealed record PdoScaling
     // The unit by its symbol, which is the same in every language.
     private string? Symbol { get; }
 
+    // Within CiA 311 a missing multiplier is 1. Beside the prefix of a device profile it says nothing.
+    internal bool IsSilentBeside(PdoScaling other) => Source is null && !IsStated && other.Source is not null;
+
     internal bool IsStated => !string.IsNullOrWhiteSpace(OffsetText) || !string.IsNullOrWhiteSpace(MultiplierText) || Unit is not null;
 
     /// <summary>The unit of a parameter; <see langword="null"/> when that names none.</summary>

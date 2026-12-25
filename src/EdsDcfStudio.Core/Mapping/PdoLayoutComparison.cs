@@ -23,7 +23,8 @@ public sealed record PdoSignalPair(PdoSignal? Left, PdoSignal? Right)
 
     private bool MeanTheSame(PdoValue left, PdoValue right)
     {
-        if (Left!.Scaling is not { IsReadable: true } scaling || Right!.Scaling is not { IsReadable: true } other)
+        if (Left!.Scaling is not { IsReadable: true } scaling || Right!.Scaling is not { IsReadable: true } other
+            || scaling.IsSilentBeside(other) || other.IsSilentBeside(scaling))
         {
             return left.MeansTheSameAs(right);
         }

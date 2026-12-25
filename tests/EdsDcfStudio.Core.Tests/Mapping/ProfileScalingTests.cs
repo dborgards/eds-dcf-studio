@@ -220,12 +220,13 @@ public sealed class ProfileScalingTests
     public void A_new_prefix_or_unit_is_a_counterexample_and_the_same_unit_in_an_XDD_is_not()
     {
         static PdoLayout Valve(string unit, string prefix) => PdoLayout.ReadAll(Device(408, "6381:01", I16, ("6381:02", U8, unit), ("6381:03", I8, prefix)))[0];
-        PdoLayout Xdd(string? label)
+        PdoLayout Xdd(string? label, string? multiplier = "0.001")
         {
             DeviceDocument document = Device(0, "6381:01", I16);
-            ApParameter parameter = new() { UniqueId = "P", Multiplier = "0.001", Unit = new ApUnit() };
+            ApParameter parameter = new() { UniqueId = "P", Multiplier = multiplier };
             if (label is not null)
             {
+                parameter.Unit = new ApUnit();
                 parameter.Unit.LabelGroup.Labels.Add(new ApLabel { Lang = "de", Text = label });
             }
 
@@ -244,6 +245,10 @@ public sealed class ProfileScalingTests
         Differ(valve, Xdd("bar")).Should().BeFalse();
         Differ(Xdd("psi"), valve).Should().BeTrue();
         Differ(valve, Xdd(null)).Should().BeFalse();
+        Differ(valve, Xdd(null, null)).Should().BeFalse("the parameter states nothing");
+        Differ(Xdd(null, null), valve).Should().BeFalse();
+        Differ(Xdd(null, null), Xdd(null)).Should().BeTrue("without a multiplier it is 1 in CiA 311");
+        Differ(valve, Xdd("bar", null)).Should().BeTrue();
         Differ(valve, Valve("0", "-3")).Should().BeFalse("one of them names no unit");
         Differ(Valve("0", "-3"), valve).Should().BeFalse();
         Differ(Valve("0", "-3"), Valve("0", "-3")).Should().BeFalse();

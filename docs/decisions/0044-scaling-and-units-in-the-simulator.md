@@ -29,7 +29,8 @@ objects of their own, coded as in CiA 303-2, and the file has the values of thes
 4. **It is calculated in decimal**, with 28 digits, so that 3 times 0.1 is 0.3. A REAL that is too large
    or too small for that shows its raw value only.
 5. **Two versions differ when the engineering values differ**, or the units, if both files state them.
-   When only one does, the raw values are compared: what a file does not say is no difference. Units are
+   When only one does, the raw values are compared: what a file does not say is no difference. A parameter that states nothing is such a silence beside the
+   objects of a device profile; beside another parameter its multiplier is 1, as in CiA 311. Units are
    compared by their label in a language both have, so "bar" and "mbar" always count as different, also
    when the multiplier makes up for it. The values with their units stand side by side for that.
 6. **Test cases stay raw.** Their file is shared with `edsdcf-check pdo-test` of EdsDcfNet, and an EDS
