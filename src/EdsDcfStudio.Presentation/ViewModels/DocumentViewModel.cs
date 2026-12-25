@@ -1813,7 +1813,8 @@ public sealed partial class DocumentViewModel : ObservableObject
             toolVersion,
             generatedAt,
             _projectRules,
-            _dataSheet);
+            _dataSheet,
+            _analysis.IsProfileReadable);
     }
 
     private void UpdateProfileChip()
@@ -1833,13 +1834,16 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         bool known = DeviceProfiles.IsChecked(number);
         bool on = _validationOptions.CheckProfile;
+        bool readable = _analysis.IsProfileReadable;
         ProfileText = $"CiA {number}";
-        IsProfileUnchecked = !known || !on;
+        IsProfileUnchecked = !known || !on || !readable;
         _profileTip = !on
             ? l => l.Format("Problems_ProfileSwitchedOff", number)
-            : known
-                ? l => l.Format("Problems_ProfileChecked", number)
-                : l => l.Format("Problems_ProfileNotChecked", number);
+            : !known
+                ? l => l.Format("Problems_ProfileNotChecked", number)
+                : readable
+                    ? l => l.Format("Problems_ProfileChecked", number)
+                    : l => l.Format("Problems_ProfileNotReadable", number);
         ProfileTooltip = _profileTip(_localizer);
     }
 
@@ -1856,7 +1860,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         int errors = Issues.Count(i => i.IsError);
         int warnings = Issues.Count - errors;
         IssueSummary = Issues.Count == 0
-            ? _analysis.Profile is { } profile && (!_validationOptions.CheckProfile || !DeviceProfiles.IsChecked(profile))
+            ? _analysis.Profile is { } profile && IsProfileUnchecked
                 ? _localizer.Format("Issues_NoneProfileUnchecked", profile)
                 : _localizer["Issues_None"]
             : IsProblemFilterActive

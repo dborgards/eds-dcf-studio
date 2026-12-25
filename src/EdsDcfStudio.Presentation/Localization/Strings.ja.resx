@@ -739,6 +739,9 @@
   <data name="Problems_ProfileNotChecked" xml:space="preserve">
     <value>デバイスプロファイル CiA {0} は確認されません。EdsDcfNet にはまだこのプロファイルの規則がありません</value>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>デバイスプロファイル CiA {0} は確認されません。ファイル内のテキストに、プロファイルの規則では読み取れない改行またはその他の制御文字が含まれています</value>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>由来</value>
   </data>
@@ -2136,8 +2139,8 @@
   <data name="Profile_Unknown" xml:space="preserve">
     <value>CiA {0} のオブジェクトに対応しています。このファイルのデバイスタイプ (0x1000) は、いずれのプロファイルも示していません。</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>プロファイルのオブジェクトは EDS と DCF ファイルでのみ特定できます。表示するにはファイルを変換してください。</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>プロファイルのオブジェクトを特定できません。ファイル内のテキストに、プロファイルの規則では読み取れない改行またはその他の制御文字が含まれています。</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>読み取るファイルのテキストがないため、プロファイルのオブジェクトを特定できません。</value>

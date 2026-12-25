@@ -739,6 +739,9 @@
   <data name="Problems_ProfileNotChecked" xml:space="preserve">
     <value>设备配置文件 CiA {0} 未检查：EdsDcfNet 尚无相应规则</value>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>设备配置文件 CiA {0} 未检查：文件中的某个文本包含换行符或其他控制字符，配置文件规则无法读取</value>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>来源</value>
   </data>
@@ -2136,8 +2139,8 @@
   <data name="Profile_Unknown" xml:space="preserve">
     <value>已知 CiA {0} 的对象。此文件的设备类型 (0x1000) 未指明其中任何配置文件。</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>只能为 EDS 和 DCF 文件确定配置文件对象。请转换文件以查看。</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>无法确定配置文件对象：文件中的某个文本包含换行符或其他控制字符，配置文件规则无法读取。</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>没有可读取的文件文本，因此无法确定配置文件对象。</value>

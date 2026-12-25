@@ -123,8 +123,8 @@ public sealed partial class FolderRowViewModel : ObservableObject
     public partial string StateText { get; private set; }
 
     /// <summary>
-    /// Whether the declared profile was checked ("checked", "not checked"); empty for XDD and XDC,
-    /// which have no profile check, and for a file that declares no profile.
+    /// Whether the declared profile was checked ("checked", "not checked"); empty for a file
+    /// that declares no profile.
     /// </summary>
     [ObservableProperty]
     public partial string ProfileCheckText { get; private set; }
@@ -151,7 +151,7 @@ public sealed partial class FolderRowViewModel : ObservableObject
             ? localizer.Format("Folder_ExcludedBy", Result.ProjectRules.ConfigurationPath ?? string.Empty)
             : Result.FailureMessage ?? string.Empty;
 
-        ProfileCheckText = Result.Report is { DeviceProfile: not null, TextValidationRan: true } report
+        ProfileCheckText = Result.Report is { DeviceProfile: not null } report
             ? localizer[report.ProfileCheckRan && report.ProfileHasRules ? "Folder_ProfileChecked" : "Folder_ProfileNotChecked"]
             : string.Empty;
     }

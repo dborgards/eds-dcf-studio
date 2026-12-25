@@ -367,8 +367,8 @@ one of these panes shows. The objects stand in three groups, missing, required a
 one folded, because a profile can allow several hundred. A click on an object that is there selects
 it. A missing or optional object can be added: from a template of the application where one has it,
 else through the form for a new object with the index filled in; one button adds all missing objects
-that a template has, as one step of the history. An XDD or XDC, and a file of a profile without rules,
-gets a sentence that says why there is no list
+that a template has, as one step of the history. A file of a profile without rules, and an XDD
+or XDC with a text the rules cannot read, gets a sentence that says why there is no list
 ([ADR 0028](../decisions/0028-profile-objects-from-the-validation-rules.md)).
 
 **Node-IDs.** The last toggle shows the `$NODEID` formulas of the file, evaluated for every node-ID
@@ -540,8 +540,9 @@ the one with the line is kept. The raw-text validator also checks the device pro
 duplicate key it ignored); both are options, on by default, offered in a flyout behind the options
 button at the right of the panel's header and in the command palette, and stored with the settings.
 The header names the profile the file declares in a small chip ("CiA 401") while profile checking is
-on; for a profile EdsDcfNet has no rules for (CiA 410, say) the chip is muted and its tooltip says so. An XDD or
-XDC has no chip: the profile rules run on EDS and DCF text only. A
+on; for a profile EdsDcfNet has no rules for (CiA 410, say) the chip is muted and its tooltip says so. So it
+is for an XDD or XDC with a text the rules cannot read (a name with a line break). The profile findings of
+these formats lead to the object, but name no line. A
 change of an option validates the open documents again. Each row shows a severity mark, the rule code in the monospaced face
 (when the rule has one), the location — the object's address such as `0x1018:01`, else the path or
 `[Section] key` — the line number when there is one, and the message. Without grouping the list is
@@ -650,7 +651,7 @@ read and checked exactly the way an opened document is — the same findings, wi
   entered (links to folders are never followed, so a link cannot make a scan endless; folders the
   user may not read are skipped and counted);
 - the **table**, one row per file: path relative to the folder, format, the device profile the file
-  declares with "checked" / "not checked" (EDS and DCF only; XDD and XDC have no profile check),
+  declares with "checked" / "not checked",
   errors, warnings, state (Clean, Warnings, Errors, Unreadable) and a button that opens the file. A
   file that cannot be read (malformed, I/O error) is a row of its own, state Unreadable, with the
   reason under its path. Double click, Enter or the button opens the file as a normal tab.

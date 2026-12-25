@@ -119,7 +119,8 @@ likely to bring people to the application.
       PRF001 and PRF004 have texts of their own; every other cause shows the text of its rule
 - [ ] Rule codes for the findings of the model validation that have none, so that they are explained
       too (needs EdsDcfNet)
-- [x] Profile checks for CiA 401, 402, 404, 406 and 408, as offered by EdsDcfNet's checker profiles
+- [x] Profile checks for CiA 401, 402, 404, 406 and 408, as offered by EdsDcfNet's checker profiles,
+      in all four formats
 - [ ] Profile checks for further profiles, as EdsDcfNet gains rule sets for them
 - [x] Validation as you go: findings shown on the object in the tree and in the details
 - [x] Parse diagnostics next to model findings — tolerated deviations in the file's text
@@ -372,8 +373,7 @@ guided path — it needs the editor of M3 to be worth more than a skeleton.
       not carried over
 - [x] Profile awareness while editing: which objects the profile requires, which are optional,
       which are missing, and adding the missing ones
-      ([ADR 0028](decisions/0028-profile-objects-from-the-validation-rules.md)). *Open:* XDD and XDC
-      files are not evaluated
+      ([ADR 0028](decisions/0028-profile-objects-from-the-validation-rules.md)), in all four formats
 - [x] Reusable object groups: save a selection as an EDS of its own, insert it into another device;
       objects can be taken from the templates and from any other device description as well
       ([ADR 0027](decisions/0027-object-groups-are-eds-files.md))

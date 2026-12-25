@@ -161,7 +161,7 @@ public sealed class FolderSummaryTests : IDisposable
             row.Result.Report!.Findings.Should().Equal([.. tab.Issues.Select(i => i.ToReportFinding())], row.RelativePath);
             row.ErrorCount.Should().Be(tab.Issues.Count(i => i.IsError));
             row.WarningCount.Should().Be(tab.Issues.Count(i => i.IsWarning));
-            row.Result.Report.ProfileCheckRan.Should().Be(document.Format.IsIni() && checkProfile);
+            row.Result.Report.ProfileCheckRan.Should().Be(checkProfile);
             row.Result.Report.ReaderDiagnosticsRan.Should().Be(document.Format.IsIni() && readerDiagnostics);
         }
     }
@@ -214,19 +214,23 @@ public sealed class FolderSummaryTests : IDisposable
     }
 
     [Fact]
-    public async Task A_row_names_the_declared_profile_and_whether_it_was_checked_for_EDS_and_DCF_only()
+    public async Task A_row_names_the_declared_profile_and_whether_it_was_checked()
     {
         string folder = MakeFolder("profiles", "sample-device.eds");
         Directory.CreateDirectory(Path.Join(folder, "cia"));
         File.WriteAllText(Path.Join(folder, "cia", "device.eds"), ReadTemplate("cia401"));
-        File.WriteAllText(Path.Join(folder, "cia", "device.xdd"), new DeviceDocumentService().GetSourceText(
-            new DeviceDocumentService().CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia401"), new NewDeviceOptions("V", "P")))!);
+        File.WriteAllText(Path.Join(folder, "cia", "generic.eds"), ReadTemplate("cia301"));
+        File.WriteAllText(Path.Join(folder, "cia", "device.xdd"), EdsDcfNet.CanOpenFile.Xdd.WriteToString(
+            new DeviceDocumentService().CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia401"), new NewDeviceOptions("V", "P")).DataSheet!));
         Harness harness = await ValidatedAsync(folder);
 
         FolderRowViewModel eds = harness.Main.FolderSummary!.Rows.Single(r => r.RelativePath == "cia/device.eds");
 
         eds.ProfileText.Should().Be("CiA 401");
         eds.ProfileCheckText.Should().Be("checked");
+        FolderRowViewModel xdd = harness.Main.FolderSummary.Rows.Single(r => r.RelativePath == "cia/device.xdd");
+        (xdd.ProfileText, xdd.ProfileCheckText).Should().Be(("CiA 401", "checked"));
+        harness.Main.FolderSummary.Rows.Single(r => r.RelativePath == "cia/generic.eds").ProfileCheckText.Should().BeEmpty("it declares no profile");
 
         harness.Settings.CheckDeviceProfile = false;
         await harness.Main.FolderSummary.ValidateAgainCommand.ExecuteAsync(null);

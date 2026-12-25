@@ -179,7 +179,7 @@ public sealed class ValidationOptionsTests
     }
 
     [Fact]
-    public async Task There_is_no_chip_for_an_xml_file_because_its_profile_is_not_checked()
+    public async Task An_xml_file_has_a_chip_that_says_whether_the_rules_could_read_it()
     {
         var harness = new Harness();
         var service = new DeviceDocumentService();
@@ -192,12 +192,34 @@ public sealed class ValidationOptionsTests
 
             var document = new DocumentViewModel(device, service, harness.Localizer, harness.Clipboard, SourceValidationOptions.All);
 
-            document.ShowProfileChip.Should().BeFalse();
+            (document.ShowProfileChip, document.ProfileText, document.IsProfileUnchecked).Should().Be((true, "CiA 401", false));
+            document.ProfileTooltip.Should().Be("Checked against device profile CiA 401");
+
+            device.ObjectDictionary.Objects[0x1000].ParameterName = "Device\ntype";
+            document = new DocumentViewModel(device, service, harness.Localizer, harness.Clipboard, SourceValidationOptions.All);
+
+            document.IsProfileUnchecked.Should().BeTrue();
+            document.ProfileTooltip.Should().StartWith("Device profile CiA 401 is not checked: a text in the file contains a line break");
+            document.CreateReport("1.0", DateTimeOffset.UnixEpoch).ProfileCheckRan.Should().BeFalse();
+            document.ShowProfile = true;
+            document.ProfileObjects!.Summary.Should().Contain("contains a line break");
         }
         finally
         {
             File.Delete(path);
         }
+    }
+
+    [Fact]
+    public void A_new_device_that_cannot_be_written_has_no_text_to_read_the_profile_objects_from()
+    {
+        var harness = new Harness();
+        DeviceDocument device = Template("cia402");
+        device.ObjectDictionary.Objects[0x1000].ParameterName = "Device\ntype";
+
+        var document = new DocumentViewModel(device, new DeviceDocumentService(), harness.Localizer, harness.Clipboard, SourceValidationOptions.All) { ShowProfile = true };
+
+        document.ProfileObjects!.Summary.Should().Contain("has no text to read them from");
     }
 
     [Fact]

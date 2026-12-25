@@ -31,13 +31,13 @@ The code is in `EdsDcfStudio.Core/Reports`: `ValidationReport` and `ReportFindin
 | file name, full path | The path is absent for a new document that has no file yet |
 | format | `EDS`, `DCF`, `XDD` or `XDC` |
 | device profile | The profile the file declares (`CiA 401`), whether EdsDcfNet has rules for it, and whether the profile check ran |
-| checks | `model validation` always; `text validation` for EDS and DCF; `device profile` and `reader diagnostics` when the options are on (EDS and DCF only); `EDS (device.eds)` or `XDD (device.xdd)` when a DCF or XDC was checked against the file it is based on |
+| checks | `model validation` always; `text validation` for EDS and DCF; `device profile` when the option is on; `reader diagnostics` when the option is on (EDS and DCF only); `EDS (device.eds)` or `XDD (device.xdd)` when a DCF or XDC was checked against the file it is based on |
 | project configuration | The `edsdcf-check.json` that judged the file: its path, whether it was applied or found invalid (and why), whether it excludes the file, and the rules it changes for this file. Absent when none was found ([rule configuration](#project-configuration)) |
 | tool, version, time | `EdsDcf Studio`, the application's version, when the report was made |
 | findings | Severity, rule code (may be empty), message, location, line (may be absent), origin, rule title and reference |
 
 A finding's **location** is the object's address (`0x1018`, `0x1018:01`) when it belongs to an
-object, otherwise the path in the model or `[Section] key`. Its **origin** is `model` (the model
+object, otherwise the path in the model or `[Section] key`. A profile finding of an XDD or XDC has no line. Its **origin** is `model` (the model
 validation), `text` (the base rules of the raw-text validator), `profile` (the `PRFnnn` rules),
 `reader` (a diagnostic of the EdsDcfNet reader) or `datasheet` (the check of a DCF against its EDS or an XDC against its XDD, the
 `REFnnn` rules of [ADR 0036](decisions/0036-dcf-checked-against-its-eds.md)). Rule title and reference

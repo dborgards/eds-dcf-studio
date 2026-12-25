@@ -27,6 +27,9 @@ public sealed class SourceAnalysis
     /// </summary>
     public bool IsPreview { get; private init; }
 
+    /// <inheritdoc cref="DocumentAnalysis.IsProfileReadable"/>
+    public bool IsProfileReadable { get; private init; } = true;
+
     /// <summary>A document without text.</summary>
     public static SourceAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null);
 
@@ -71,6 +74,6 @@ public sealed class SourceAnalysis
 
         return ReferenceEquals(analysis, DocumentAnalysis.Empty)
             ? Empty
-            : new SourceAnalysis(analysis.Text, analysis.Lines, analysis.IsLinked, analysis.Map, analysis.Findings, analysis.Profile) { IsPreview = isPreview };
+            : new SourceAnalysis(analysis.Text, analysis.Lines, analysis.IsLinked, analysis.Map, analysis.Findings, analysis.Profile) { IsPreview = isPreview, IsProfileReadable = analysis.IsProfileReadable };
     }
 }
