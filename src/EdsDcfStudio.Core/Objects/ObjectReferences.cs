@@ -79,10 +79,6 @@ public static class ObjectReferences
     /// <summary>The keyword of a configured value, as <see cref="ObjectReference.Place"/> has it.</summary>
     internal const string ParameterValue = "ParameterValue";
 
-    // An expression in a file without a node-ID still names its object: the node-ID goes to the lowest
-    // bits. In a scanner list these are the sub-index, which is then not known.
-    private const byte AnyNodeId = 1;
-
     /// <summary>The references to an object, or to one of its sub-objects, in the order of the places that hold them.</summary>
     /// <param name="document">The document.</param>
     /// <param name="index">The object. It need not exist.</param>
@@ -168,45 +164,83 @@ public static class ObjectReferences
     private static IEnumerable<ObjectReference> OfList(CanOpenObject holder, ObjectReferenceKind kind, int? module, bool configured, byte? nodeId)
     {
         bool compact = ObjectStructure.IsCompact(holder);
-        if (compact && Read(holder.DefaultValue, null, DefaultValue) is { } shared)
+        if (compact)
         {
-            yield return shared;
+            foreach (ObjectReference shared in Read(holder.DefaultValue, null, DefaultValue))
+            {
+                yield return shared;
+            }
         }
 
         foreach (CanOpenSubObject entry in holder.SubObjects.Values.Where(s => s.SubIndex is not (0 or 0xFF)).OrderBy(s => s.SubIndex))
         {
-            if (!compact && Read(entry.DefaultValue, entry.SubIndex, DefaultValue) is { } byDefault)
+            if (!compact)
             {
-                yield return byDefault;
+                foreach (ObjectReference byDefault in Read(entry.DefaultValue, entry.SubIndex, DefaultValue))
+                {
+                    yield return byDefault;
+                }
             }
 
-            if (configured && Read(entry.ParameterValue, entry.SubIndex, ParameterValue) is { } set)
+            if (configured)
             {
-                yield return set;
+                foreach (ObjectReference set in Read(entry.ParameterValue, entry.SubIndex, ParameterValue))
+                {
+                    yield return set;
+                }
             }
         }
 
-        ObjectReference? Read(string? raw, byte? subIndex, string place)
-            => Target(raw, kind, nodeId) is { } target
-                ? new ObjectReference(kind, holder.Index, subIndex, module, place, target.Index, target.First, target.Index, target.Last)
-                : null;
+        IEnumerable<ObjectReference> Read(string? raw, byte? subIndex, string place)
+        {
+            foreach (var target in Targets(raw, kind, nodeId))
+            {
+                yield return new ObjectReference(kind, holder.Index, subIndex, module, place, target.Index, target.First, target.Index, target.Last);
+            }
+        }
     }
 
-    private static (ushort Index, byte? First, byte? Last)? Target(string? raw, ObjectReferenceKind kind, byte? nodeId)
+    private static IEnumerable<(ushort Index, byte? First, byte? Last)> Targets(string? raw, ObjectReferenceKind kind, byte? nodeId)
     {
         if (string.IsNullOrWhiteSpace(raw))
         {
-            return null;
+            yield break;
         }
 
-        bool isWide = kind == ObjectReferenceKind.DispatchingList;
-        bool isExpression = !ValueNotation.TryParseInteger(raw, out BigInteger number);
-        if (isExpression)
+        if (ValueNotation.TryParseInteger(raw, out BigInteger literal))
         {
-            number = ValueNotation.ResolveNodeIdNumber(raw.Trim(), isWide ? CanOpenDataType.Unsigned64 : CanOpenDataType.Unsigned32, nodeId ?? AnyNodeId)
-                ?? BigInteger.Zero;
+            if (Target(literal, kind, false) is { } target)
+            {
+                yield return target;
+            }
+
+            yield break;
         }
 
+        // A carry out of the low byte can change the address. Group equal targets of this place only.
+        string expression = raw.Trim();
+        if (!expression.StartsWith("$NODEID", StringComparison.OrdinalIgnoreCase))
+        {
+            yield break;
+        }
+
+        ushort type = kind == ObjectReferenceKind.DispatchingList ? CanOpenDataType.Unsigned64 : CanOpenDataType.Unsigned32;
+        bool unknownSubIndex = nodeId is null && kind == ObjectReferenceKind.ScannerList;
+        (ushort Index, byte? First, byte? Last)? previous = null;
+        for (int id = nodeId ?? 1; id <= (nodeId ?? CommissioningInput.MaxNodeId); id++)
+        {
+            if (ValueNotation.ResolveNodeIdNumber(expression, type, (byte)id) is { } number
+                && Target(number, kind, unknownSubIndex) is { } current && current != previous)
+            {
+                yield return current;
+                previous = current;
+            }
+        }
+    }
+
+    private static (ushort Index, byte? First, byte? Last)? Target(BigInteger number, ObjectReferenceKind kind, bool unknownSubIndex)
+    {
+        bool isWide = kind == ObjectReferenceKind.DispatchingList;
         if (number <= 0 || number > (isWide ? ulong.MaxValue : uint.MaxValue))
         {
             return null;
@@ -229,7 +263,7 @@ public static class ObjectReferences
             return null;
         }
 
-        return isExpression && nodeId is null && kind == ObjectReferenceKind.ScannerList
+        return unknownSubIndex
             ? (index, null, null)
             : (index, first, (byte)Math.Min(0xFF, first + Math.Max(1, (int)block) - 1));
     }
