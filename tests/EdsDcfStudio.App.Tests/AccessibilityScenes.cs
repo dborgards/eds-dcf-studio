@@ -17,7 +17,7 @@ internal sealed class AccessibilityScenes : IDisposable
     public static readonly string[] All =
     [
         "welcome", "overview", "finding", "table", "multi", "source", "pdo", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
-        "folder", "compare", "palette", "theme", "language", "about", "filter", "options",
+        "references", "folder", "compare", "palette", "theme", "language", "about", "filter", "options",
     ];
 
     private readonly string _root = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
@@ -182,6 +182,15 @@ internal sealed class AccessibilityScenes : IDisposable
                 Pump();
                 InsertObjectsViewModel form = ViewModel.InsertForm!;
                 form.SelectedSource = form.Sources.First(source => source.ToString().StartsWith("CiA 402", StringComparison.Ordinal));
+                break;
+            case "references":
+                document = await OpenAsync(TestFile("references.dcf"));
+                document.GoTo(0x2000, 3);
+                document.Run(StructureAction.Move);
+                document.StructureForm!.IndexText = "9";
+                document.StructureForm.SubmitCommand.Execute(null);
+                document.GoTo(0x2000, null);
+                document.Run(StructureAction.Move);
                 break;
             case "folder":
                 Broken();

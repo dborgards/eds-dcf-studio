@@ -1379,6 +1379,29 @@
                       </StackPanel>
                     </Border>
 
+                    <!-- What still names the address of an object that was moved or removed. It goes when nothing does any more. -->
+                    <Border Name="LeftBehindCard" Classes="card" Padding="14,12" IsVisible="{Binding HasLeftBehind}">
+                      <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                          <c:StrokeIcon Width="16" Height="16" VerticalAlignment="Center" Data="{StaticResource Icon.Issue}"
+                                        TextElement.Foreground="{DynamicResource StudioWarningBrush}" />
+                          <TextBlock Grid.Column="1" Classes="heading" VerticalAlignment="Center" TextWrapping="Wrap" Text="{l:Tr LeftBehind_Header}" />
+                          <Button Name="CloseLeftBehindButton" Grid.Column="2" Classes="tool" Padding="6" Command="{Binding DismissLeftBehindCommand}"
+                                  ToolTip.Tip="{l:Tr LeftBehind_Close}" AutomationProperties.Name="{l:Tr LeftBehind_Close}">
+                            <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Close}" />
+                          </Button>
+                        </Grid>
+                        <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr LeftBehind_Text}" />
+                        <ItemsControl Name="LeftBehindList" ItemsSource="{Binding LeftBehind}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ObjectReferenceViewModel">
+                              <views:ObjectReferenceView />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Border>
+
                     <Panel>
                       <TextBlock Name="DetailEmpty" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Top" Text="{l:Tr Detail_Empty}"
                                  IsVisible="{Binding SelectedEntry, Converter={x:Static ObjectConverters.IsNull}}" />
@@ -1604,6 +1627,21 @@
                                 <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Text="{Binding Message}" />
                               </Grid>
                             </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Every place of the file that names the selected object. -->
+                    <StackPanel Name="WhereUsed" Spacing="8" IsVisible="{Binding ShowReferences}">
+                      <Border Height="1" Background="{DynamicResource StudioLineBrush}" />
+                      <TextBlock Classes="heading" Text="{l:Tr Detail_References}" />
+                      <TextBlock Name="NoReferences" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_NoReferences}"
+                                 IsVisible="{Binding HasNoReferences}" />
+                      <ItemsControl Name="ReferenceList" ItemsSource="{Binding References}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ObjectReferenceViewModel">
+                            <views:ObjectReferenceView />
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>

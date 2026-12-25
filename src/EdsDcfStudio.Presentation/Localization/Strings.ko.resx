@@ -1365,6 +1365,36 @@
     <value>{0}을(를) {1}(으)로 이동했습니다. 함께 갱신된 참조: {2}.</value>
     <comment>Status line after an object or sub-object was moved and PDO mapping entries or object links followed, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, {2} = number of mapping entries and links that were changed with it.</comment>
   </data>
+  <data name="Detail_References" xml:space="preserve">
+    <value>사용 위치</value>
+  </data>
+  <data name="Detail_NoReferences" xml:space="preserve">
+    <value>이 파일에는 참조가 없습니다.</value>
+  </data>
+  <data name="Form_MoveLeaves" xml:space="preserve">
+    <value>갱신할 수 없어 이전 주소로 남는 참조: {0} ({1})</value>
+  </data>
+  <data name="Status_MovedLeavingReferences" xml:space="preserve">
+    <value>{0}을(를) {1}(으)로 이동했습니다. 함께 갱신된 참조: {2}. 갱신되지 않은 참조: {3}.</value>
+  </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0}을(를) 삭제했습니다.</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0}을(를) 삭제했습니다. 아직 참조하는 위치: {1}.</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0}을(를) 복원했습니다.</value>
+  </data>
+  <data name="LeftBehind_Header" xml:space="preserve">
+    <value>대상이 없는 참조</value>
+  </data>
+  <data name="LeftBehind_Text" xml:space="preserve">
+    <value>이 위치들은 더 이상 오브젝트가 없는 주소를 아직 가리킵니다. 수정하거나 변경을 실행 취소하세요.</value>
+  </data>
+  <data name="LeftBehind_Close" xml:space="preserve">
+    <value>경고 닫기</value>
+  </data>
   <data name="Detail_RefuseWriteOnDownload" xml:space="preserve">
     <value>다운로드 시 쓰기 거부</value>
     <comment>ObjFlags bit 0, a check box in the details panel. CiA 306: the object is not written when the configuration is downloaded to the device.</comment>

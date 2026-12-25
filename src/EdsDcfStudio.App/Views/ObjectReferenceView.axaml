@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             x:Class="EdsDcfStudio.App.Views.ObjectReferenceView"
+             x:DataType="vm:ObjectReferenceViewModel">
+  <!-- One place that names an object. It leads there where an entry of the object dictionary holds it. -->
+  <UserControl.Resources>
+    <DataTemplate x:Key="Place" x:DataType="vm:ObjectReferenceViewModel">
+      <StackPanel Spacing="3">
+        <WrapPanel ItemSpacing="8" LineSpacing="3">
+          <TextBlock Classes="mono" Text="{Binding Address}" TextWrapping="Wrap" />
+          <TextBlock Classes="mono muted" Text="{Binding Target}" TextWrapping="Wrap" />
+        </WrapPanel>
+        <TextBlock TextWrapping="Wrap" Text="{Binding Name}" IsVisible="{Binding HasName}" />
+        <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Panel>
+    <Button Name="ReferenceButton" Classes="recent" Padding="6,6" IsVisible="{Binding CanGo}" AutomationProperties.Name="{Binding}"
+            Command="{Binding $parent[ItemsControl].((vm:DocumentViewModel)DataContext).GoToReferenceCommand}" CommandParameter="{Binding}"
+            Content="{Binding}" ContentTemplate="{StaticResource Place}" />
+    <ContentControl Margin="7,7" IsVisible="{Binding !CanGo}" Content="{Binding}" ContentTemplate="{StaticResource Place}" />
+  </Panel>
+</UserControl>

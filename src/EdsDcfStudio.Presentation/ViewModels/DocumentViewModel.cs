@@ -405,6 +405,12 @@ public sealed partial class DocumentViewModel : ObservableObject
         Validate();
         MultiSelection.Reload();
 
+        if (e.Command.Vacates is { } vacated)
+        {
+            Watch(vacated, e.Kind);
+        }
+
+        UpdateLeftBehind();
         if (e.Command.Report is { } report)
         {
             Reported?.Invoke(this, report(e.Kind));
@@ -424,6 +430,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             ShowChanged(e.Command.Entries);
         }
+
+        UpdateReferences(changed: true);
     }
 
     /// <summary>
@@ -619,6 +627,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasSelectedEntryIssues))]
     [NotifyPropertyChangedFor(nameof(ShowDetails))]
     [NotifyPropertyChangedFor(nameof(ShowEntryFindings))]
+    [NotifyPropertyChangedFor(nameof(ShowReferences))]
     public partial ObjectTreeNodeViewModel? SelectedNode { get; set; }
 
     /// <summary>
@@ -1528,6 +1537,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             Pdos?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
             ProfileObjects?.Select(SelectedEntry?.Index);
             NodeIds?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
+            UpdateReferences();
         }
     }
 
@@ -1668,6 +1678,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         // The selection may have been dropped with the rows it was in; the pane follows, without scrolling.
         ApplySelectionToSource(reveal: false);
+        UpdateReferences();
     }
 
     private void RefreshCore(ObjectEntryViewModel? selected)
