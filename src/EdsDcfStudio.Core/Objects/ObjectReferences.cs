@@ -192,12 +192,8 @@ public static class ObjectReferences
         }
 
         IEnumerable<ObjectReference> Read(string? raw, byte? subIndex, string place)
-        {
-            foreach (var target in Targets(raw, kind, nodeId))
-            {
-                yield return new ObjectReference(kind, holder.Index, subIndex, module, place, target.Index, target.First, target.Index, target.Last);
-            }
-        }
+            => Targets(raw, kind, nodeId).Select(target
+                => new ObjectReference(kind, holder.Index, subIndex, module, place, target.Index, target.First, target.Index, target.Last));
     }
 
     private static IEnumerable<(ushort Index, byte? First, byte? Last)> Targets(string? raw, ObjectReferenceKind kind, byte? nodeId)
@@ -230,7 +226,7 @@ public static class ObjectReferences
         for (int id = nodeId ?? 1; id <= (nodeId ?? CommissioningInput.MaxNodeId); id++)
         {
             if (ValueNotation.ResolveNodeIdNumber(expression, type, (byte)id) is { } number
-                && Target(number, kind, unknownSubIndex) is { } current && current != previous)
+                && Target(number, kind, unknownSubIndex) is { } current && !Nullable.Equals(current, previous))
             {
                 yield return current;
                 previous = current;
