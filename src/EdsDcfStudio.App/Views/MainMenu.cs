@@ -84,6 +84,7 @@ internal sealed class MainMenu
                 Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
                 Entry("Palette_ExportCompareReport", viewModel.ExportCompareReportCommand),
                 Entry("Palette_ExportMigrationReport", viewModel.ExportMigrationReportCommand),
+                Entry("Palette_ExportMigrationOverview", viewModel.ExportMigrationOverviewCommand),
                 Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))),
             Submenu("Menu_Edit",
                 Dynamic(viewModel.UndoCommand, new KeyGesture(Key.Z, _command), () => viewModel.UndoText),

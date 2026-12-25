@@ -6,11 +6,12 @@ using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Objects;
+using EdsDcfStudio.Core.Validation;
 
 namespace EdsDcfStudio.Core.Migration;
 
 /// <summary>
-/// Brings the configuration of a node (DCF) to another version of its device: which values can be
+/// Brings the configuration of a node (DCF or XDC) to another version of its device: which values can be
 /// taken over, which are to be decided about, and the new DCF (docs/decisions/0039-dcf-migration.md).
 /// No document that goes in is changed.
 /// </summary>
@@ -57,6 +58,9 @@ public sealed class DcfMigration
         Notes = [.. FindNotes(source)];
     }
 
+    /// <summary>The node the configuration is for.</summary>
+    public byte NodeId => _nodeId;
+
     /// <summary>The parameters, in the order of their addresses.</summary>
     public IReadOnlyList<MigrationItem> Items { get; }
 
@@ -64,24 +68,24 @@ public sealed class DcfMigration
     public IReadOnlyList<MigrationNote> Notes { get; }
 
     /// <summary>Looks at a configuration and the two versions of its device.</summary>
-    /// <param name="configuration">The DCF.</param>
-    /// <param name="oldSheet">The EDS the DCF was made from; without it the defaults in the DCF count.</param>
-    /// <param name="newSheet">The EDS of the version to go to.</param>
+    /// <param name="configuration">The DCF or XDC.</param>
+    /// <param name="oldSheet">The EDS or XDD it was made from; without it the defaults in the configuration count.</param>
+    /// <param name="newSheet">The EDS, for an XDC the XDD, of the version to go to.</param>
     /// <param name="rules">What the maker of the device states about the step; may be empty.</param>
-    /// <exception cref="ArgumentException">A document has another format, or the DCF no node-ID from 1 to 127.</exception>
+    /// <exception cref="ArgumentException">A document has another format than the others need, or the configuration no node-ID from 1 to 127.</exception>
     public static DcfMigration Analyze(DeviceDocument configuration, DeviceDocument? oldSheet, DeviceDocument newSheet, IReadOnlyList<MigrationRule> rules)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(newSheet);
         ArgumentNullException.ThrowIfNull(rules);
-        if (configuration.Format != DeviceDescriptionFormat.Dcf || !HasNodeId(configuration))
+        if (!HasNodeId(configuration))
         {
-            throw new ArgumentException("Not a DCF with a node-ID.", nameof(configuration));
+            throw new ArgumentException("Not a configuration with a node-ID.", nameof(configuration));
         }
 
-        if (newSheet.Format != DeviceDescriptionFormat.Eds || oldSheet is { Format: not DeviceDescriptionFormat.Eds })
+        if (!IsVersionFor(configuration, newSheet) || (oldSheet is not null && !IsVersionFor(configuration, oldSheet)))
         {
-            throw new ArgumentException("A version of the device is described by an EDS.", nameof(newSheet));
+            throw new ArgumentException("A version of the device is described by an EDS for a DCF, and by an XDD for an XDC.", nameof(newSheet));
         }
 
         return new DcfMigration(configuration, oldSheet, newSheet, rules);
@@ -96,8 +100,21 @@ public sealed class DcfMigration
     }
 
     /// <summary>
-    /// The EDS a configuration names as the one it was made from (<c>LastEDS</c>), looked for in the
-    /// folder of the configuration.
+    /// Whether a file can describe a version of the device for a configuration: an EDS for a DCF and an XDD
+    /// for an XDC. Across the two, what only one of them can say would be lost without a word.
+    /// </summary>
+    /// <param name="configuration">The configuration.</param>
+    /// <param name="sheet">The file.</param>
+    public static bool IsVersionFor(DeviceDocument configuration, DeviceDocument sheet)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        ArgumentNullException.ThrowIfNull(sheet);
+        return sheet.Format == (configuration.Format.IsIni() ? DeviceDescriptionFormat.Eds : DeviceDescriptionFormat.Xdd);
+    }
+
+    /// <summary>
+    /// The file a configuration was made from, looked for in its folder: the EDS a DCF names
+    /// (<c>LastEDS</c>), or the XDD with the name of the XDC, which names none.
     /// </summary>
     /// <param name="configuration">The configuration.</param>
     /// <returns>The path; <see langword="null"/> when there is no such file.</returns>
@@ -105,13 +122,24 @@ public sealed class DcfMigration
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
+        if (configuration.FilePath is not { } own)
+        {
+            return null;
+        }
+
         // Some tools write a path, of the computer they ran on; only the name says something here.
-        string name = Path.GetFileName((configuration.FileInfo.LastEds ?? string.Empty).Trim().Replace('\\', '/'));
-        return Path.GetExtension(name).Equals(".eds", StringComparison.OrdinalIgnoreCase)
-            && Path.GetDirectoryName(configuration.FilePath) is { } folder
-            && Path.Join(folder, name) is var path && File.Exists(path)
-                ? path
-                : null;
+        (string name, string extension) = configuration.Format.IsIni()
+            ? (DataSheetResolver.NameIn(configuration.FileInfo.LastEds), ".eds")
+            : (Path.GetFileNameWithoutExtension(own) + ".xdd", ".xdd");
+        try
+        {
+            return DataSheetResolver.Find(own, name, extension);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The configuration may be an open document whose folder is gone.
+            return null;
+        }
     }
 
     /// <summary>
@@ -160,9 +188,9 @@ public sealed class DcfMigration
             }
         }
 
-        string fileName = Path.GetFileNameWithoutExtension(_configuration.FileName) + "-migrated.dcf";
+        string fileName = MigratedName(_configuration.FileName);
         made.FileInfo.FileName = fileName;
-        DeviceDocument document = DeviceDocument.ForNewConfiguration(fileName, made);
+        DeviceDocument document = DeviceDocument.ForNewConfiguration(fileName, made, _configuration.Format);
         int[] recalculated = [.. Items.Where(i => i.Outcome == MigrationOutcome.Recalculated).Select(i => (int)i.Target!.Value.SubIndex)];
         Srdo[] srdos = [.. SrdoReader.Read(document).Where(s => recalculated.Contains(s.Number))];
         foreach (Srdo srdo in srdos)
@@ -171,6 +199,31 @@ public sealed class DcfMigration
         }
 
         return document;
+    }
+
+    /// <summary>The name of the file that is made from another: <c>valve-migrated.dcf</c> from <c>valve.dcf</c>.</summary>
+    /// <param name="fileName">The name, or the path, of the configuration.</param>
+    public static string MigratedName(string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(fileName);
+        return $"{Path.GetFileNameWithoutExtension(fileName)}-migrated{Path.GetExtension(fileName).ToLowerInvariant()}";
+    }
+
+    /// <summary>
+    /// The decisions about another configuration that answer a question of this one as well: the same
+    /// parameter with the same values in both. A PDO mapping is answered as a whole or not at all.
+    /// </summary>
+    /// <param name="other">The migration that was decided about.</param>
+    /// <param name="decisions">What was decided there, by the address in the old version.</param>
+    public IReadOnlyDictionary<ParameterAddress, MigrationDecision> DecisionsLike(DcfMigration other, IReadOnlyDictionary<ParameterAddress, MigrationDecision> decisions)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        ArgumentNullException.ThrowIfNull(decisions);
+        Dictionary<ParameterAddress, MigrationItem> decided = other.Items
+            .Where(i => i.NeedsDecision && decisions.ContainsKey(i.Source!.Value)).ToDictionary(i => i.Source!.Value);
+        return Items
+            .Where(i => i.NeedsDecision && DecidedWith(i).All(m => decided.TryGetValue(m.Source!.Value, out MigrationItem? same) && m.AsksSameAs(same)))
+            .ToDictionary(i => i.Source!.Value, i => decisions[i.Source!.Value]);
     }
 
     /// <summary>
@@ -448,6 +501,12 @@ public sealed class DcfMigration
         if (_configuration.Configuration!.ConnectedModules.Count > 0 && !HasConnectedModules)
         {
             yield return new MigrationNote(MigrationNoteKind.ModulesDropped);
+        }
+
+        // The library reads the values of the objects, not those an XDC gives the parameters beside them.
+        if (_configuration.Configuration!.ApplicationProcess?.ParameterList.Any(p => p.ActualValue is not null) == true)
+        {
+            yield return new MigrationNote(MigrationNoteKind.ParameterValuesDropped);
         }
 
         foreach (MigrationRule rule in _rules.Values.OrderBy(r => r.Object))

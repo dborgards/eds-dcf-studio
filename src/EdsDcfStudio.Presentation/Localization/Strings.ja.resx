@@ -1786,9 +1786,6 @@
   <data name="Compat_NoConfiguration" xml:space="preserve">
     <value>このファイルはノードの構成 (DCF または XDC) ではありません。</value>
   </data>
-  <data name="ConfigurationsDialog_Title" xml:space="preserve">
-    <value>機械の構成を選択</value>
-  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>{1} の {0} 件の違いを反映</value>
     <comment>{0} = number of differences, {1} = file name.</comment>
@@ -2340,7 +2337,7 @@
     <comment>Command palette: shows the migration view.</comment>
   </data>
   <data name="Action_MigrateDcf" xml:space="preserve">
-    <value>DCF を別のバージョンへ移行…</value>
+    <value>設定を別のバージョンへ移行…</value>
     <comment>Command: takes the DCF in front to the migration view.</comment>
   </data>
   <data name="Palette_ExportMigrationReport" xml:space="preserve">
@@ -2356,15 +2353,15 @@
     <comment>Heading of the migration view.</comment>
   </data>
   <data name="Migrate_Configuration" xml:space="preserve">
-    <value>既存の DCF</value>
+    <value>既存の DCF または XDC</value>
     <comment>One of the three files; DCF is a format name.</comment>
   </data>
   <data name="Migrate_OldSheet" xml:space="preserve">
-    <value>旧 EDS (任意)</value>
+    <value>旧 EDS または XDD (任意)</value>
     <comment>One of the three files: the EDS the DCF was made from.</comment>
   </data>
   <data name="Migrate_NewSheet" xml:space="preserve">
-    <value>新 EDS</value>
+    <value>新 EDS または XDD</value>
     <comment>One of the three files: the EDS of the version to go to.</comment>
   </data>
   <data name="Migrate_WrongFormat" xml:space="preserve">
@@ -2372,7 +2369,7 @@
     <comment>{0} a file name, {1} a format name such as EDS.</comment>
   </data>
   <data name="Migrate_Prompt" xml:space="preserve">
-    <value>ノードの DCF と新しいデバイスバージョンの EDS を選択してください。引き継げる値、失われる値、判断が必要な値が表示されます。旧 EDS があると結果がより正確になります。</value>
+    <value>ノードの DCF または XDC と新しいデバイスバージョンの EDS または XDD を選択してください。引き継げる値、失われる値、判断が必要な値が表示されます。旧 EDS または XDD があると結果がより正確になります。</value>
     <comment>Shown until the files are chosen.</comment>
   </data>
   <data name="Migrate_NoNodeId" xml:space="preserve">
@@ -2408,11 +2405,11 @@
     <comment>{0} a number.</comment>
   </data>
   <data name="Migrate_Ready" xml:space="preserve">
-    <value>すべて決定済みです。新しい DCF を作成できます。</value>
+    <value>すべて決定済みです。新しいファイルを作成できます。</value>
     <comment>Shown when nothing is left to decide.</comment>
   </data>
   <data name="Migrate_Create" xml:space="preserve">
-    <value>新しい DCF を作成</value>
+    <value>新しいファイルを作成</value>
     <comment>Button: makes the new configuration.</comment>
   </data>
   <data name="Migrate_Rules" xml:space="preserve">
@@ -2552,7 +2549,7 @@
     <comment>{0} an address such as 0x2100:01.</comment>
   </data>
   <data name="Migrate_RuleHint" xml:space="preserve">
-    <value>バージョン間でメーカーが変更した内容のための規則です。規則はすぐに規則ファイルへ書き込まれ、このデバイスのすべての DCF に適用できます。</value>
+    <value>バージョン間でメーカーが変更した内容のための規則です。規則はすぐに規則ファイルへ書き込まれ、このデバイスのすべての設定に適用できます。</value>
     <comment>Under the heading of the rule form.</comment>
   </data>
   <data name="Migrate_RuleMovedTo" xml:space="preserve">
@@ -2600,15 +2597,15 @@
     <comment>Refusal in the rule form.</comment>
   </data>
   <data name="Migrate_NoteNoOldDataSheet" xml:space="preserve">
-    <value>旧 EDS がないため、DCF の既定値を旧既定値とみなします。</value>
+    <value>旧 EDS または XDD がないため、設定ファイルの既定値を旧既定値とみなします。</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteOldOfOtherDevice" xml:space="preserve">
-    <value>旧 EDS のベンダー番号または製品番号が DCF と異なります。</value>
+    <value>旧デバイス記述のベンダー番号または製品番号が 設定ファイルと異なります。</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteNewOfOtherDevice" xml:space="preserve">
-    <value>新 EDS のベンダー番号または製品番号が DCF と異なります。</value>
+    <value>新デバイス記述のベンダー番号または製品番号が 設定ファイルと異なります。</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteBitRateNotSupported" xml:space="preserve">
@@ -2620,12 +2617,80 @@
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteRuleWithoutSource" xml:space="preserve">
-    <value>{0} の規則がありますが、DCF にそのオブジェクトがありません。</value>
+    <value>{0} の規則がありますが、設定ファイルにそのオブジェクトがありません。</value>
     <comment>A note above the list; {0} an address.</comment>
   </data>
   <data name="Migrate_NoteRuleWithoutTarget" xml:space="preserve">
     <value>規則の移動先 {0} が新バージョンにありません。</value>
     <comment>A note above the list; {0} an address.</comment>
+  </data>
+  <data name="Migrate_MixedFormats" xml:space="preserve">
+    <value>{0} はこれらのファイルでは移行できません。DCF には EDS ファイル、XDC には XDD ファイルが必要です。</value>
+    <comment>{0} a file name.</comment>
+  </data>
+  <data name="Migrate_NoteParameterValuesDropped" xml:space="preserve">
+    <value>XDC はオブジェクトではなく ApplicationProcess のパラメーターに値を持っています。これらは引き継がれません。</value>
+    <comment>ApplicationProcess is the name of a part of the XML file.</comment>
+  </data>
+  <data name="Migrate_AddConfigurations" xml:space="preserve">
+    <value>複数の設定を追加…</value>
+    <comment>Button and title of the dialog: chooses more DCF or XDC files to migrate together.</comment>
+  </data>
+  <data name="Migrate_BatchTitle" xml:space="preserve">
+    <value>設定</value>
+    <comment>Name of the list of configurations that are migrated together.</comment>
+  </data>
+  <data name="Migrate_BatchSummary" xml:space="preserve">
+    <value>ファイル: {0} · 準備完了: {1} · 要判断: {2} · 不可: {3}</value>
+    <comment>{0} number of files, {1} of finished ones, {2} of those with open decisions, {3} of those that failed.</comment>
+  </data>
+  <data name="Migrate_BatchWaiting" xml:space="preserve">
+    <value>新しいバージョン待ち</value>
+    <comment>State of a configuration while the new version is not chosen.</comment>
+  </data>
+  <data name="Migrate_BatchReady" xml:space="preserve">
+    <value>準備完了</value>
+    <comment>State of a configuration: nothing is left to decide.</comment>
+  </data>
+  <data name="Migrate_BatchCreated" xml:space="preserve">
+    <value>{0} として作成済み</value>
+    <comment>State of a configuration. {0} name of the new file.</comment>
+  </data>
+  <data name="Migrate_BatchExists" xml:space="preserve">
+    <value>{0} は既に存在するため置き換えませんでした</value>
+    <comment>State of a configuration. {0} name of the new file.</comment>
+  </data>
+  <data name="Migrate_ShareDecisions" xml:space="preserve">
+    <value>決定をすべてに適用</value>
+    <comment>Button: answers the same open questions in the other configurations.</comment>
+  </data>
+  <data name="Migrate_ShareDecisionsHint" xml:space="preserve">
+    <value>ほかの設定で、同じパラメーターが同じ値を持つ未決の項目に答えます。既に決めた内容はそのままです。</value>
+    <comment>Tooltip of that button.</comment>
+  </data>
+  <data name="Migrate_Shared" xml:space="preserve">
+    <value>適用した決定: {0} (ファイル: {1})</value>
+    <comment>Status line. {0} number of decisions, {1} number of files.</comment>
+  </data>
+  <data name="Migrate_CreateBatch" xml:space="preserve">
+    <value>準備完了のものをすべて作成</value>
+    <comment>Button: writes the new files of all configurations that are ready.</comment>
+  </data>
+  <data name="Migrate_CreateBatchHint" xml:space="preserve">
+    <value>新しいファイルを元のファイルと同じ場所に、名前に -migrated を付けて書き込みます。既存のファイルは置き換えません。</value>
+    <comment>Tooltip of that button.</comment>
+  </data>
+  <data name="Migrate_BatchWritten" xml:space="preserve">
+    <value>書き込んだ新しいファイル: {1} 件中 {0} 件</value>
+    <comment>Status line. {0} number of files written, {1} number of configurations.</comment>
+  </data>
+  <data name="Migrate_CloseBatch" xml:space="preserve">
+    <value>リストを閉じる</value>
+    <comment>Button: back to a single configuration.</comment>
+  </data>
+  <data name="Palette_ExportMigrationOverview" xml:space="preserve">
+    <value>移行の概要をエクスポート…</value>
+    <comment>Command and button: writes a report about all configurations.</comment>
   </data>
   <data name="View_Srdos" xml:space="preserve">
     <value>SRDOs</value>

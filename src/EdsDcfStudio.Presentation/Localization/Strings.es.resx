@@ -1786,9 +1786,6 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Compat_NoConfiguration" xml:space="preserve">
     <value>Este archivo no es la configuración de un nodo (DCF o XDC).</value>
   </data>
-  <data name="ConfigurationsDialog_Title" xml:space="preserve">
-    <value>Elegir configuraciones de máquinas</value>
-  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>Aplicar {0} diferencias de {1}</value>
     <comment>{0} = number of differences, {1} = file name.</comment>
@@ -2340,7 +2337,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <comment>Command palette: shows the migration view.</comment>
   </data>
   <data name="Action_MigrateDcf" xml:space="preserve">
-    <value>Migrar DCF a otra versión…</value>
+    <value>Migrar configuración a otra versión…</value>
     <comment>Command: takes the DCF in front to the migration view.</comment>
   </data>
   <data name="Palette_ExportMigrationReport" xml:space="preserve">
@@ -2356,15 +2353,15 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <comment>Heading of the migration view.</comment>
   </data>
   <data name="Migrate_Configuration" xml:space="preserve">
-    <value>DCF existente</value>
+    <value>DCF o XDC existente</value>
     <comment>One of the three files; DCF is a format name.</comment>
   </data>
   <data name="Migrate_OldSheet" xml:space="preserve">
-    <value>EDS antiguo (opcional)</value>
+    <value>EDS o XDD antiguo (opcional)</value>
     <comment>One of the three files: the EDS the DCF was made from.</comment>
   </data>
   <data name="Migrate_NewSheet" xml:space="preserve">
-    <value>EDS nuevo</value>
+    <value>EDS o XDD nuevo</value>
     <comment>One of the three files: the EDS of the version to go to.</comment>
   </data>
   <data name="Migrate_WrongFormat" xml:space="preserve">
@@ -2372,7 +2369,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <comment>{0} a file name, {1} a format name such as EDS.</comment>
   </data>
   <data name="Migrate_Prompt" xml:space="preserve">
-    <value>Elija el DCF de un nodo y el EDS de la nueva versión del dispositivo. Verá qué valores se pueden conservar, qué se pierde y qué tiene que decidir. El EDS antiguo hace el resultado más preciso.</value>
+    <value>Elija el DCF o XDC de un nodo y el EDS o XDD de la nueva versión del dispositivo. Verá qué valores se pueden conservar, qué se pierde y qué tiene que decidir. El EDS o XDD antiguo hace el resultado más preciso.</value>
     <comment>Shown until the files are chosen.</comment>
   </data>
   <data name="Migrate_NoNodeId" xml:space="preserve">
@@ -2408,11 +2405,11 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <comment>{0} a number.</comment>
   </data>
   <data name="Migrate_Ready" xml:space="preserve">
-    <value>Todo está decidido. Se puede crear el nuevo DCF.</value>
+    <value>Todo está decidido. Se puede crear el nuevo archivo.</value>
     <comment>Shown when nothing is left to decide.</comment>
   </data>
   <data name="Migrate_Create" xml:space="preserve">
-    <value>Crear nuevo DCF</value>
+    <value>Crear nuevo archivo</value>
     <comment>Button: makes the new configuration.</comment>
   </data>
   <data name="Migrate_Rules" xml:space="preserve">
@@ -2552,7 +2549,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <comment>{0} an address such as 0x2100:01.</comment>
   </data>
   <data name="Migrate_RuleHint" xml:space="preserve">
-    <value>Para lo que el fabricante cambió entre las versiones. La regla se escribe enseguida en el archivo de reglas y vale para cualquier DCF de este dispositivo.</value>
+    <value>Para lo que el fabricante cambió entre las versiones. La regla se escribe enseguida en el archivo de reglas y vale para cualquier configuración de este dispositivo.</value>
     <comment>Under the heading of the rule form.</comment>
   </data>
   <data name="Migrate_RuleMovedTo" xml:space="preserve">
@@ -2600,15 +2597,15 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <comment>Refusal in the rule form.</comment>
   </data>
   <data name="Migrate_NoteNoOldDataSheet" xml:space="preserve">
-    <value>Sin el EDS antiguo, los valores predeterminados del DCF cuentan como los antiguos.</value>
+    <value>Sin el EDS o XDD antiguo, los valores predeterminados de la configuración cuentan como los antiguos.</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteOldOfOtherDevice" xml:space="preserve">
-    <value>El EDS antiguo tiene otro número de fabricante o de producto que el DCF.</value>
+    <value>La descripción antigua del dispositivo tiene otro número de fabricante o de producto que la configuración.</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteNewOfOtherDevice" xml:space="preserve">
-    <value>El EDS nuevo tiene otro número de fabricante o de producto que el DCF.</value>
+    <value>La descripción nueva del dispositivo tiene otro número de fabricante o de producto que la configuración.</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteBitRateNotSupported" xml:space="preserve">
@@ -2620,12 +2617,80 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteRuleWithoutSource" xml:space="preserve">
-    <value>Hay una regla para {0}, pero el DCF no tiene ese objeto.</value>
+    <value>Hay una regla para {0}, pero la configuración no tiene ese objeto.</value>
     <comment>A note above the list; {0} an address.</comment>
   </data>
   <data name="Migrate_NoteRuleWithoutTarget" xml:space="preserve">
     <value>Una regla mueve un objeto a {0}, que la nueva versión no tiene.</value>
     <comment>A note above the list; {0} an address.</comment>
+  </data>
+  <data name="Migrate_MixedFormats" xml:space="preserve">
+    <value>{0} no se puede migrar con estos archivos: un DCF necesita archivos EDS y un XDC, archivos XDD.</value>
+    <comment>{0} a file name.</comment>
+  </data>
+  <data name="Migrate_NoteParameterValuesDropped" xml:space="preserve">
+    <value>El XDC da valores a parámetros de su ApplicationProcess en lugar de a objetos; esos valores no se conservan.</value>
+    <comment>ApplicationProcess is the name of a part of the XML file.</comment>
+  </data>
+  <data name="Migrate_AddConfigurations" xml:space="preserve">
+    <value>Añadir varias configuraciones…</value>
+    <comment>Button and title of the dialog: chooses more DCF or XDC files to migrate together.</comment>
+  </data>
+  <data name="Migrate_BatchTitle" xml:space="preserve">
+    <value>Configuraciones</value>
+    <comment>Name of the list of configurations that are migrated together.</comment>
+  </data>
+  <data name="Migrate_BatchSummary" xml:space="preserve">
+    <value>Archivos: {0} · listos: {1} · por decidir: {2} · no es posible: {3}</value>
+    <comment>{0} number of files, {1} of finished ones, {2} of those with open decisions, {3} of those that failed.</comment>
+  </data>
+  <data name="Migrate_BatchWaiting" xml:space="preserve">
+    <value>Esperando la nueva versión</value>
+    <comment>State of a configuration while the new version is not chosen.</comment>
+  </data>
+  <data name="Migrate_BatchReady" xml:space="preserve">
+    <value>Listo</value>
+    <comment>State of a configuration: nothing is left to decide.</comment>
+  </data>
+  <data name="Migrate_BatchCreated" xml:space="preserve">
+    <value>Creado como {0}</value>
+    <comment>State of a configuration. {0} name of the new file.</comment>
+  </data>
+  <data name="Migrate_BatchExists" xml:space="preserve">
+    <value>{0} ya existe y no se ha reemplazado</value>
+    <comment>State of a configuration. {0} name of the new file.</comment>
+  </data>
+  <data name="Migrate_ShareDecisions" xml:space="preserve">
+    <value>Usar decisiones para todas</value>
+    <comment>Button: answers the same open questions in the other configurations.</comment>
+  </data>
+  <data name="Migrate_ShareDecisionsHint" xml:space="preserve">
+    <value>Responde a las preguntas abiertas de las otras configuraciones cuando el mismo parámetro tiene los mismos valores. Las decisiones ya tomadas se mantienen.</value>
+    <comment>Tooltip of that button.</comment>
+  </data>
+  <data name="Migrate_Shared" xml:space="preserve">
+    <value>Decisiones aplicadas: {0} (archivos: {1})</value>
+    <comment>Status line. {0} number of decisions, {1} number of files.</comment>
+  </data>
+  <data name="Migrate_CreateBatch" xml:space="preserve">
+    <value>Crear todas las listas</value>
+    <comment>Button: writes the new files of all configurations that are ready.</comment>
+  </data>
+  <data name="Migrate_CreateBatchHint" xml:space="preserve">
+    <value>Escribe cada archivo nuevo junto al antiguo, con -migrated en el nombre. No se reemplazan archivos existentes.</value>
+    <comment>Tooltip of that button.</comment>
+  </data>
+  <data name="Migrate_BatchWritten" xml:space="preserve">
+    <value>Archivos nuevos escritos: {0} de {1}</value>
+    <comment>Status line. {0} number of files written, {1} number of configurations.</comment>
+  </data>
+  <data name="Migrate_CloseBatch" xml:space="preserve">
+    <value>Cerrar lista</value>
+    <comment>Button: back to a single configuration.</comment>
+  </data>
+  <data name="Palette_ExportMigrationOverview" xml:space="preserve">
+    <value>Exportar resumen de migraciones…</value>
+    <comment>Command and button: writes a report about all configurations.</comment>
   </data>
   <data name="View_Srdos" xml:space="preserve">
     <value>SRDOs</value>

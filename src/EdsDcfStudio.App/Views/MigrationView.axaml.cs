@@ -9,6 +9,14 @@ public sealed partial class MigrationView : UserControl
     /// <summary>Creates the view; its data context is a <see cref="MigrationViewModel"/>.</summary>
     public MigrationView() => InitializeComponent();
 
+    /// <summary>The list of configurations takes its share of the height, so that the parameters below it keep theirs.</summary>
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnSizeChanged(e);
+        BatchRows.MaxHeight = Math.Clamp((e.NewSize.Height - 300) / 3, 62, 180);
+    }
+
     // In the order of the list, whatever order they were chosen in.
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {

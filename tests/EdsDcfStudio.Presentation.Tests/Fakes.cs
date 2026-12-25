@@ -44,6 +44,11 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
         return Task.FromResult(folderPath);
     }
 
+    /// <summary>The configurations the user chooses to migrate together.</summary>
+    public IReadOnlyList<string> ConfigurationPaths { get; set; } = [];
+
+    public Task<IReadOnlyList<string>> PickConfigurationsAsync() => Task.FromResult(ConfigurationPaths);
+
     /// <summary>The file with migration rules the user chooses to read.</summary>
     public string? RulesPath { get; set; }
 
@@ -84,11 +89,6 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
         SuggestedPdoTestsPath = suggestedPath;
         return Task.FromResult(PdoTestsPath);
     }
-
-    /// <summary>The configurations of machines the user chooses.</summary>
-    public IReadOnlyList<string> ConfigurationPaths { get; set; } = [];
-
-    public Task<IReadOnlyList<string>> PickConfigurationsAsync() => Task.FromResult(ConfigurationPaths);
 
     public string? SuggestedFileName { get; private set; }
 

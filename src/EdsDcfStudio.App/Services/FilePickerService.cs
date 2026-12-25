@@ -38,24 +38,6 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<string>> PickConfigurationsAsync()
-    {
-        if (owner() is not { } topLevel)
-        {
-            return [];
-        }
-
-        IReadOnlyList<IStorageFile> files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = localizer["ConfigurationsDialog_Title"],
-            AllowMultiple = true,
-            FileTypeFilter = [new FilePickerFileType("DCF, XDC") { Patterns = ["*.dcf", "*.xdc"] }],
-        });
-
-        return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
-    }
-
-    /// <inheritdoc />
     public async Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null)
     {
         if (owner() is not { } topLevel)
@@ -172,6 +154,24 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
     }
 
     private FilePickerFileType PdoTests() => new(localizer["Sim_TestsFileType"]) { Patterns = ["*.json"] };
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> PickConfigurationsAsync()
+    {
+        if (owner() is not { } topLevel)
+        {
+            return [];
+        }
+
+        IReadOnlyList<IStorageFile> files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = localizer["Migrate_AddConfigurations"],
+            AllowMultiple = true,
+            FileTypeFilter = [new FilePickerFileType("DCF, XDC") { Patterns = ["*.dcf", "*.xdc"] }, FilePickerFileTypes.All],
+        });
+
+        return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
+    }
 
     /// <inheritdoc />
     public async Task<string?> PickMigrationRulesAsync()

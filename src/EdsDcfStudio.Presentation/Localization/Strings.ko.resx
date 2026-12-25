@@ -1786,9 +1786,6 @@
   <data name="Compat_NoConfiguration" xml:space="preserve">
     <value>이 파일은 노드의 구성(DCF 또는 XDC)이 아닙니다.</value>
   </data>
-  <data name="ConfigurationsDialog_Title" xml:space="preserve">
-    <value>기계 구성 선택</value>
-  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>{1}의 차이 {0}개 반영</value>
     <comment>{0} = number of differences, {1} = file name.</comment>
@@ -2340,7 +2337,7 @@
     <comment>Command palette: shows the migration view.</comment>
   </data>
   <data name="Action_MigrateDcf" xml:space="preserve">
-    <value>DCF를 다른 버전으로 마이그레이션…</value>
+    <value>구성을 다른 버전으로 마이그레이션…</value>
     <comment>Command: takes the DCF in front to the migration view.</comment>
   </data>
   <data name="Palette_ExportMigrationReport" xml:space="preserve">
@@ -2356,15 +2353,15 @@
     <comment>Heading of the migration view.</comment>
   </data>
   <data name="Migrate_Configuration" xml:space="preserve">
-    <value>기존 DCF</value>
+    <value>기존 DCF 또는 XDC</value>
     <comment>One of the three files; DCF is a format name.</comment>
   </data>
   <data name="Migrate_OldSheet" xml:space="preserve">
-    <value>이전 EDS(선택 사항)</value>
+    <value>이전 EDS 또는 XDD(선택 사항)</value>
     <comment>One of the three files: the EDS the DCF was made from.</comment>
   </data>
   <data name="Migrate_NewSheet" xml:space="preserve">
-    <value>새 EDS</value>
+    <value>새 EDS 또는 XDD</value>
     <comment>One of the three files: the EDS of the version to go to.</comment>
   </data>
   <data name="Migrate_WrongFormat" xml:space="preserve">
@@ -2372,7 +2369,7 @@
     <comment>{0} a file name, {1} a format name such as EDS.</comment>
   </data>
   <data name="Migrate_Prompt" xml:space="preserve">
-    <value>노드의 DCF와 새 장치 버전의 EDS를 선택하세요. 이어받을 수 있는 값, 없어지는 값, 결정해야 할 값을 볼 수 있습니다. 이전 EDS가 있으면 결과가 더 정확해집니다.</value>
+    <value>노드의 DCF 또는 XDC와 새 장치 버전의 EDS 또는 XDD를 선택하세요. 이어받을 수 있는 값, 없어지는 값, 결정해야 할 값을 볼 수 있습니다. 이전 EDS 또는 XDD가 있으면 결과가 더 정확해집니다.</value>
     <comment>Shown until the files are chosen.</comment>
   </data>
   <data name="Migrate_NoNodeId" xml:space="preserve">
@@ -2408,11 +2405,11 @@
     <comment>{0} a number.</comment>
   </data>
   <data name="Migrate_Ready" xml:space="preserve">
-    <value>모두 결정되었습니다. 새 DCF를 만들 수 있습니다.</value>
+    <value>모두 결정되었습니다. 새 파일을 만들 수 있습니다.</value>
     <comment>Shown when nothing is left to decide.</comment>
   </data>
   <data name="Migrate_Create" xml:space="preserve">
-    <value>새 DCF 만들기</value>
+    <value>새 파일 만들기</value>
     <comment>Button: makes the new configuration.</comment>
   </data>
   <data name="Migrate_Rules" xml:space="preserve">
@@ -2552,7 +2549,7 @@
     <comment>{0} an address such as 0x2100:01.</comment>
   </data>
   <data name="Migrate_RuleHint" xml:space="preserve">
-    <value>제조사가 버전 사이에 변경한 내용을 위한 것입니다. 규칙은 바로 규칙 파일에 기록되며 이 장치의 모든 DCF에 쓸 수 있습니다.</value>
+    <value>제조사가 버전 사이에 변경한 내용을 위한 것입니다. 규칙은 바로 규칙 파일에 기록되며 이 장치의 모든 구성에 쓸 수 있습니다.</value>
     <comment>Under the heading of the rule form.</comment>
   </data>
   <data name="Migrate_RuleMovedTo" xml:space="preserve">
@@ -2600,15 +2597,15 @@
     <comment>Refusal in the rule form.</comment>
   </data>
   <data name="Migrate_NoteNoOldDataSheet" xml:space="preserve">
-    <value>이전 EDS가 없으므로 DCF의 기본값을 이전 기본값으로 봅니다.</value>
+    <value>이전 EDS 또는 XDD가 없으므로 구성의 기본값을 이전 기본값으로 봅니다.</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteOldOfOtherDevice" xml:space="preserve">
-    <value>이전 EDS의 제조사 번호 또는 제품 번호가 DCF와 다릅니다.</value>
+    <value>이전 장치 설명의 제조사 번호 또는 제품 번호가 구성과 다릅니다.</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteNewOfOtherDevice" xml:space="preserve">
-    <value>새 EDS의 제조사 번호 또는 제품 번호가 DCF와 다릅니다.</value>
+    <value>새 장치 설명의 제조사 번호 또는 제품 번호가 구성과 다릅니다.</value>
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteBitRateNotSupported" xml:space="preserve">
@@ -2620,12 +2617,80 @@
     <comment>A note above the list.</comment>
   </data>
   <data name="Migrate_NoteRuleWithoutSource" xml:space="preserve">
-    <value>{0}에 대한 규칙이 있지만 DCF에 그 객체가 없습니다.</value>
+    <value>{0}에 대한 규칙이 있지만 구성에 그 객체가 없습니다.</value>
     <comment>A note above the list; {0} an address.</comment>
   </data>
   <data name="Migrate_NoteRuleWithoutTarget" xml:space="preserve">
     <value>규칙이 객체를 {0}(으)로 옮기지만 새 버전에는 없습니다.</value>
     <comment>A note above the list; {0} an address.</comment>
+  </data>
+  <data name="Migrate_MixedFormats" xml:space="preserve">
+    <value>이 파일들로는 {0}을(를) 마이그레이션할 수 없습니다. DCF에는 EDS 파일, XDC에는 XDD 파일이 필요합니다.</value>
+    <comment>{0} a file name.</comment>
+  </data>
+  <data name="Migrate_NoteParameterValuesDropped" xml:space="preserve">
+    <value>XDC가 객체가 아니라 ApplicationProcess의 매개변수에 값을 지정합니다. 이 값은 이어받지 않습니다.</value>
+    <comment>ApplicationProcess is the name of a part of the XML file.</comment>
+  </data>
+  <data name="Migrate_AddConfigurations" xml:space="preserve">
+    <value>여러 구성 추가…</value>
+    <comment>Button and title of the dialog: chooses more DCF or XDC files to migrate together.</comment>
+  </data>
+  <data name="Migrate_BatchTitle" xml:space="preserve">
+    <value>구성</value>
+    <comment>Name of the list of configurations that are migrated together.</comment>
+  </data>
+  <data name="Migrate_BatchSummary" xml:space="preserve">
+    <value>파일: {0} · 준비됨: {1} · 결정 필요: {2} · 불가: {3}</value>
+    <comment>{0} number of files, {1} of finished ones, {2} of those with open decisions, {3} of those that failed.</comment>
+  </data>
+  <data name="Migrate_BatchWaiting" xml:space="preserve">
+    <value>새 버전 대기 중</value>
+    <comment>State of a configuration while the new version is not chosen.</comment>
+  </data>
+  <data name="Migrate_BatchReady" xml:space="preserve">
+    <value>준비됨</value>
+    <comment>State of a configuration: nothing is left to decide.</comment>
+  </data>
+  <data name="Migrate_BatchCreated" xml:space="preserve">
+    <value>{0}(으)로 만듦</value>
+    <comment>State of a configuration. {0} name of the new file.</comment>
+  </data>
+  <data name="Migrate_BatchExists" xml:space="preserve">
+    <value>{0}이(가) 이미 있어 바꾸지 않았습니다</value>
+    <comment>State of a configuration. {0} name of the new file.</comment>
+  </data>
+  <data name="Migrate_ShareDecisions" xml:space="preserve">
+    <value>결정을 모두에 적용</value>
+    <comment>Button: answers the same open questions in the other configurations.</comment>
+  </data>
+  <data name="Migrate_ShareDecisionsHint" xml:space="preserve">
+    <value>다른 구성에서 같은 매개변수의 값이 같은 미결 항목에 답합니다. 이미 내린 결정은 그대로 유지됩니다.</value>
+    <comment>Tooltip of that button.</comment>
+  </data>
+  <data name="Migrate_Shared" xml:space="preserve">
+    <value>적용한 결정: {0}(파일: {1})</value>
+    <comment>Status line. {0} number of decisions, {1} number of files.</comment>
+  </data>
+  <data name="Migrate_CreateBatch" xml:space="preserve">
+    <value>준비된 항목 모두 만들기</value>
+    <comment>Button: writes the new files of all configurations that are ready.</comment>
+  </data>
+  <data name="Migrate_CreateBatchHint" xml:space="preserve">
+    <value>새 파일을 이전 파일 옆에 이름에 -migrated를 붙여 씁니다. 이미 있는 파일은 바꾸지 않습니다.</value>
+    <comment>Tooltip of that button.</comment>
+  </data>
+  <data name="Migrate_BatchWritten" xml:space="preserve">
+    <value>새로 쓴 파일: {1}개 중 {0}개</value>
+    <comment>Status line. {0} number of files written, {1} number of configurations.</comment>
+  </data>
+  <data name="Migrate_CloseBatch" xml:space="preserve">
+    <value>목록 닫기</value>
+    <comment>Button: back to a single configuration.</comment>
+  </data>
+  <data name="Palette_ExportMigrationOverview" xml:space="preserve">
+    <value>마이그레이션 개요 내보내기…</value>
+    <comment>Command and button: writes a report about all configurations.</comment>
   </data>
   <data name="View_Srdos" xml:space="preserve">
     <value>SRDOs</value>

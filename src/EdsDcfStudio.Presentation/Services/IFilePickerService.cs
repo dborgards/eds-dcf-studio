@@ -10,10 +10,6 @@ public interface IFilePickerService
     /// <returns>The chosen file's path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickDeviceDescriptionAsync();
 
-    /// <summary>Lets the user choose configurations of nodes (DCF and XDC), several at once.</summary>
-    /// <returns>The chosen files' paths; empty if the user cancelled.</returns>
-    Task<IReadOnlyList<string>> PickConfigurationsAsync();
-
     /// <summary>Lets the user choose where to save a device description.</summary>
     /// <param name="suggestedFileName">The file name the dialog starts with.</param>
     /// <param name="format">
@@ -50,6 +46,10 @@ public interface IFilePickerService
     /// <param name="suggestedPath">Where the dialog starts, with the file name; the name alone for a document that was never saved.</param>
     /// <returns>The chosen path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickPdoTestsLocationAsync(string suggestedPath);
+
+    /// <summary>Lets the user choose one or more configurations (DCF, XDC).</summary>
+    /// <returns>The paths of the chosen files; empty if the user cancelled.</returns>
+    Task<IReadOnlyList<string>> PickConfigurationsAsync();
 
     /// <summary>Lets the user choose a file with migration rules to read.</summary>
     /// <returns>The chosen file's path, or <see langword="null"/> if the user cancelled.</returns>

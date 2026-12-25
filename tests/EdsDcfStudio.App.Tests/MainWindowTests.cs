@@ -830,13 +830,13 @@ public sealed class MainWindowTests : IDisposable
     {
         public Task<string?> PickDeviceDescriptionAsync() => Task.FromResult<string?>(path);
 
-        public Task<IReadOnlyList<string>> PickConfigurationsAsync() => Task.FromResult<IReadOnlyList<string>>([path]);
-
         public Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null) => throw new NotSupportedException();
 
         public Task<string?> PickReportLocationAsync(string suggestedFileName, IReadOnlyList<ReportFormat> formats) => throw new NotSupportedException();
 
         public Task<string?> PickFolderAsync() => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<string>> PickConfigurationsAsync() => throw new NotSupportedException();
 
         public Task<string?> PickMigrationRulesAsync() => throw new NotSupportedException();
 

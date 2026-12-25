@@ -7,7 +7,7 @@ using EdsDcfStudio.Presentation.Services;
 namespace EdsDcfStudio.Presentation.ViewModels;
 
 /// <summary>
-/// One of the three files of a migration: an open document of the right format, or a file that is not
+/// One of the three files of a migration: an open document of a right format, or a file that is not
 /// open.
 /// </summary>
 public sealed partial class MigrationSideViewModel : ObservableObject
@@ -16,36 +16,36 @@ public sealed partial class MigrationSideViewModel : ObservableObject
     private readonly IDeviceDocumentService _documents;
     private readonly IFilePickerService _filePicker;
     private readonly Action<MigrationSideViewModel> _changed;
-    private readonly Action<string, DeviceDescriptionFormat> _refused;
+    private readonly Action<string, IReadOnlyList<DeviceDescriptionFormat>> _refused;
 
     // True while the list is rebuilt: a list that loses its selected item hands an empty choice back,
     // which is not the user's.
     private bool _arranging;
 
     /// <summary>Creates the side.</summary>
-    /// <param name="format">The format of its file.</param>
-    /// <param name="open">The open documents; those of the format are offered.</param>
+    /// <param name="formats">The formats its file can have.</param>
+    /// <param name="open">The open documents; those of the formats are offered.</param>
     /// <param name="documents">Reads the files that are not open.</param>
     /// <param name="filePicker">Asks for a file.</param>
     /// <param name="changed">Called when another file was chosen.</param>
     /// <param name="refused">Called with the name of a chosen file that has another format.</param>
     internal MigrationSideViewModel(
-        DeviceDescriptionFormat format,
+        IReadOnlyList<DeviceDescriptionFormat> formats,
         ObservableCollection<DocumentViewModel> open,
         IDeviceDocumentService documents,
         IFilePickerService filePicker,
         Action<MigrationSideViewModel> changed,
-        Action<string, DeviceDescriptionFormat> refused)
+        Action<string, IReadOnlyList<DeviceDescriptionFormat>> refused)
     {
-        (Format, _open, _documents, _filePicker, _changed, _refused) = (format, open, documents, filePicker, changed, refused);
+        (Formats, _open, _documents, _filePicker, _changed, _refused) = (formats, open, documents, filePicker, changed, refused);
         Follow();
         open.CollectionChanged += (_, _) => Follow();
     }
 
-    /// <summary>The format of the file.</summary>
-    public DeviceDescriptionFormat Format { get; }
+    /// <summary>The formats the file can have.</summary>
+    public IReadOnlyList<DeviceDescriptionFormat> Formats { get; }
 
-    /// <summary>What is offered: the open documents of the format and the files that were chosen.</summary>
+    /// <summary>What is offered: the open documents of the formats and the files that were chosen.</summary>
     public ObservableCollection<CompareSourceViewModel> Sources { get; } = [];
 
     /// <summary>The chosen one.</summary>
@@ -95,14 +95,22 @@ public sealed partial class MigrationSideViewModel : ObservableObject
             return;
         }
 
-        if (DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat format) && format == Format)
+        if (Takes(path))
         {
             Selected = For(Path.GetFullPath(path));
         }
-        else
+    }
+
+    /// <summary>Whether a file has one of the formats; says so when it has not.</summary>
+    internal bool Takes(string path)
+    {
+        if (DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat format) && Formats.Contains(format))
         {
-            _refused(Path.GetFileName(path), Format);
+            return true;
         }
+
+        _refused(Path.GetFileName(path), Formats);
+        return false;
     }
 
     partial void OnSelectedChanged(CompareSourceViewModel? value)
@@ -128,7 +136,7 @@ public sealed partial class MigrationSideViewModel : ObservableObject
             }
         }
 
-        foreach (DocumentViewModel opened in _open.Where(d => d.Document.Format == Format && For(d) is null).ToArray())
+        foreach (DocumentViewModel opened in _open.Where(d => Formats.Contains(d.Document.Format) && For(d) is null).ToArray())
         {
             var source = new CompareSourceViewModel(opened, _documents);
             if (opened.Document.FilePath is { } path && Sources.FirstOrDefault(s => s.IsFile(path)) is { } file)
