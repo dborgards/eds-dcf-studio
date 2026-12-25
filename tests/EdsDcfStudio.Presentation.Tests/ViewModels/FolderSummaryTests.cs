@@ -220,6 +220,9 @@ public sealed class FolderSummaryTests : IDisposable
         Directory.CreateDirectory(Path.Join(folder, "cia"));
         File.WriteAllText(Path.Join(folder, "cia", "device.eds"), ReadTemplate("cia401"));
         File.WriteAllText(Path.Join(folder, "cia", "generic.eds"), ReadTemplate("cia301"));
+        DeviceDocument unknown = DeviceTemplates.All.Single(t => t.Id == "cia301").ReadDocument();
+        unknown.ObjectDictionary.Objects[0x1000].DefaultValue = "0x0000019A";
+        File.WriteAllText(Path.Join(folder, "cia", "inclinometer.eds"), EdsDcfNet.CanOpenFile.Eds.WriteToString(unknown.DataSheet!));
         File.WriteAllText(Path.Join(folder, "cia", "device.xdd"), EdsDcfNet.CanOpenFile.Xdd.WriteToString(
             new DeviceDocumentService().CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia401"), new NewDeviceOptions("V", "P")).DataSheet!));
         Harness harness = await ValidatedAsync(folder);
@@ -231,6 +234,8 @@ public sealed class FolderSummaryTests : IDisposable
         FolderRowViewModel xdd = harness.Main.FolderSummary.Rows.Single(r => r.RelativePath == "cia/device.xdd");
         (xdd.ProfileText, xdd.ProfileCheckText).Should().Be(("CiA 401", "checked"));
         harness.Main.FolderSummary.Rows.Single(r => r.RelativePath == "cia/generic.eds").ProfileCheckText.Should().BeEmpty("it declares no profile");
+        FolderRowViewModel withoutRules = harness.Main.FolderSummary.Rows.Single(r => r.RelativePath == "cia/inclinometer.eds");
+        (withoutRules.ProfileText, withoutRules.ProfileCheckText).Should().Be(("CiA 410", "not checked"));
 
         harness.Settings.CheckDeviceProfile = false;
         await harness.Main.FolderSummary.ValidateAgainCommand.ExecuteAsync(null);
