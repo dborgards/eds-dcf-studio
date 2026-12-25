@@ -139,6 +139,7 @@ public sealed class CommissioningFieldViewModel : SectionFieldViewModel
         // The configured values that were filled in from $NODEID follow in the same step.
         byte old = Commissioning.NodeId, nodeId = byte.Parse(value!, CultureInfo.InvariantCulture);
         IReadOnlyList<FollowedValue> followed = DcfFromEds.FollowNodeId(Owner.Configuration!, old, nodeId);
+        NodeIdFormula[] unresolved = Lost(old, nodeId), unresolvedBefore = Lost(nodeId, old);
         string keyword = Keyword, section = SectionName;
         return new EditCommand(
             l => l.Format("Edit_Change", keyword, section),
@@ -146,8 +147,19 @@ public sealed class CommissioningFieldViewModel : SectionFieldViewModel
             () => Set(old, f => f.Previous))
         {
             ReloadsEntries = true,
-            Report = kind => l => l.Format("Status_NodeIdChanged", kind == EditKind.Undo ? old : nodeId, followed.Count),
+            Report = kind =>
+            {
+                (byte now, NodeIdFormula[] lost) = kind == EditKind.Undo ? (old, unresolvedBefore) : (nodeId, unresolved);
+                return lost.Length == 0
+                    ? l => l.Format("Status_NodeIdChanged", now, followed.Count)
+                    : l => l.Format("Status_NodeIdChangedUnresolved", now, followed.Count, lost.Length, NodeIdText.Addresses(lost));
+            },
         };
+
+        // The formulas that had a result with one node-ID and have none with the other. Their
+        // configured values keep the number they have.
+        NodeIdFormula[] Lost(byte from, byte to)
+            => to == 0 ? [] : [.. NodeIdAnalysis.Unresolved(Owner.Configuration!.ObjectDictionary, to).Where(f => from == 0 || f.Evaluate(from) is not null)];
 
         void Set(byte id, Func<FollowedValue, string> configured)
         {

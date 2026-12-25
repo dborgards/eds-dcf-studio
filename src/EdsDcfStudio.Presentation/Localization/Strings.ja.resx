@@ -1869,4 +1869,58 @@
   <data name="Splitter_Name" xml:space="preserve">
     <value>区切り線：左右の矢印キーで幅を変更</value>
   </data>
+  <data name="View_NodeIds" xml:space="preserve">
+    <value>ノード ID</value>
+  </data>
+  <data name="NodeIds_Header" xml:space="preserve">
+    <value>$NODEID の式</value>
+  </data>
+  <data name="NodeIds_Tooltip" xml:space="preserve">
+    <value>各ノード ID に対する $NODEID の式の結果の表示/非表示</value>
+  </data>
+  <data name="Palette_ShowNodeIds" xml:space="preserve">
+    <value>すべてのノード ID で式を確認</value>
+  </data>
+  <data name="Palette_HideNodeIds" xml:space="preserve">
+    <value>$NODEID の式を非表示</value>
+  </data>
+  <data name="NodeIds_None" xml:space="preserve">
+    <value>このファイルには $NODEID を使う値がありません。</value>
+  </data>
+  <data name="NodeIds_SummaryOk" xml:space="preserve">
+    <value>式: {0}。ノード ID 1～{1} で評価しました。問題は見つかりませんでした。</value>
+  </data>
+  <data name="NodeIds_SummaryProblems" xml:space="preserve">
+    <value>式: {0}。ノード ID 1～{1} で評価しました。問題のある式: {2}。</value>
+  </data>
+  <data name="NodeIds_Span" xml:space="preserve">
+    <value>ノード 1: {0} · ノード {1}: {2}</value>
+  </data>
+  <data name="NodeIds_NotEvaluable" xml:space="preserve">
+    <value>この式はどのノード ID でも評価できません。</value>
+  </data>
+  <data name="NodeIds_OutOfRange" xml:space="preserve">
+    <value>ノード ID {0}: 結果がデータ型 {1} に収まりません。</value>
+  </data>
+  <data name="NodeIds_OutsideLimits" xml:space="preserve">
+    <value>ノード ID {0}: 値が LowLimit と HighLimit の範囲外です。</value>
+  </data>
+  <data name="NodeIds_LimitsReversed" xml:space="preserve">
+    <value>ノード ID {0}: LowLimit が HighLimit より大きくなっています。</value>
+  </data>
+  <data name="NodeIds_IdentifierTooLong" xml:space="preserve">
+    <value>ノード ID {0}: CAN-ID に 11 ビットを超える幅が必要ですが、ビット 29 で 29 ビット CAN-ID と示されていません。</value>
+  </data>
+  <data name="NodeIds_ReservedIdentifier" xml:space="preserve">
+    <value>ノード ID {0}: この CAN-ID は CiA 301 で制限されており、ここでは使用できません。</value>
+  </data>
+  <data name="NodeIds_SameIdentifier" xml:space="preserve">
+    <value>ノード ID {0}: {1} と同じ CAN-ID です。</value>
+  </data>
+  <data name="Device_NodeIdUnresolved" xml:space="preserve">
+    <value>ノード ID {0} で有効な結果が得られない $NODEID の式: {1} ({2})。そこの値を確認してください。既定値に有効な結果がない場合、設定値はノード ID に追従しません。</value>
+  </data>
+  <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
+    <value>ノード ID を {0} に変更しました。追従した設定値: {1}。有効な結果が得られなくなった式: {2} ({3})。</value>
+  </data>
 </root>
