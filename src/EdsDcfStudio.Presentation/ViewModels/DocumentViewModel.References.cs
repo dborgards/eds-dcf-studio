@@ -91,7 +91,10 @@ public sealed partial class DocumentViewModel
         }
         else
         {
-            _vacated.AddRange(gone.Select(a => (command, a, (EntryAddress?)null)));
+            foreach (EntryAddress address in gone)
+            {
+                _vacated.Add((command, address, null));
+            }
         }
     }
 
