@@ -238,12 +238,13 @@ public static class DataSheetCheck
                 }
             }
 
-            // Some tools write the number a $NODEID expression gives for the node. Without a node-ID there is nothing to compare it with.
-            // In a string, $NODEID is text like any other.
+            // Some tools write the number a $NODEID expression gives for the node. Without a node-ID, that of any node may be meant.
             bool IsEvaluated(AttributeDifference a)
                 => a.Left.Contains("$NODEID", StringComparison.OrdinalIgnoreCase)
                     && !a.Right.Contains("$NODEID", StringComparison.OrdinalIgnoreCase)
-                    && (_nodeId is null ? ComparedValue.IsNumber(TypeIn(eds)) : ComparedValue.IsValueFor(a.Right, TypeIn(dcf), a.Left, TypeIn(eds), _nodeId));
+                    && (_nodeId is { } known ? IsFor(a, known) : Enumerable.Range(1, 127).Any(id => IsFor(a, (byte)id)));
+
+            bool IsFor(AttributeDifference a, byte nodeId) => ComparedValue.IsValueFor(a.Right, TypeIn(dcf), a.Left, TypeIn(eds), nodeId);
 
             ushort? TypeIn(DeviceDocument document)
             {
