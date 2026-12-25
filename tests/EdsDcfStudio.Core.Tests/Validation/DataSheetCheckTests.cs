@@ -624,6 +624,31 @@ public sealed class DataSheetCheckTests : IDisposable
         new DataSheetResolver().Resolve(document, chosenPath: xdd).Status.Should().Be(DataSheetStatus.Unreadable);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_folder_run_never_uses_an_excluded_data_sheet_even_as_a_reference(bool xml)
+    {
+        (string node, string sheet) = xml
+            ? await WriteXmlPairAsync()
+            : (Copy("sample-node.dcf"), Copy("sample-device.eds", ("AccessType=rw\n", "AccessType=ro\n")));
+        File.WriteAllText(Path.Join(_root, "edsdcf-check.json"), """{ "exclude": [ "sample-device.eds", "node.xdd" ] }""");
+
+        var validator = new FolderValidator(_service);
+        FolderListing listing = await validator.ListAsync(_root, Token);
+        List<FolderFileResult> results = [];
+        await foreach (FolderFileResult result in validator.ValidateAsync(listing, SourceValidationOptions.All, "1.0", Now, Token))
+        {
+            results.Add(result);
+        }
+
+        results.Single(r => r.Format == (xml ? DeviceDescriptionFormat.Xdd : DeviceDescriptionFormat.Eds)).IsExcluded.Should().BeTrue();
+        ValidationReport report = results.Single(r => r.Format == (xml ? DeviceDescriptionFormat.Xdc : DeviceDescriptionFormat.Dcf)).Report!;
+        report.DataSheetPath.Should().BeNull();
+        report.Findings.Should().NotContain(f => f.Code.StartsWith("REF", StringComparison.Ordinal));
+        (await CheckAsync(node)).DataSheet.CheckedPath.Should().Be(sheet);
+    }
+
     [Fact]
     public async Task A_folder_run_and_the_reports_say_what_was_checked()
     {
