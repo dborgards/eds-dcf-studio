@@ -159,6 +159,33 @@ public sealed class ReferencesTests : IDisposable
         harness.Document.HasLeftBehind.Should().BeFalse();
     }
 
+    // The first address is empty and the block asks for it, even though it has the new one as well.
+    [Theory]
+    [InlineData((byte)1, (ushort)0x1FA0, "0x04200001", "0x01200004")]
+    [InlineData((byte)3, (ushort)0x1FD0, "0x0220000321000005", "0x0120000421000005")]
+    public async Task A_block_of_an_MPDO_list_with_the_old_and_the_new_sub_index_stays_in_the_warning(
+        byte moved, ushort list, string both, string corrected)
+    {
+        Harness harness = await OpenAsync();
+        string address = FormattableString.Invariant($"0x{list:X4}:01");
+        Move(harness, 0x2000, moved, "4");
+        Left(harness).Should().Contain(address);
+
+        SetEntry(both);
+        Left(harness).Should().Contain(address);
+
+        SetEntry(corrected);
+        Left(harness).Should().NotContain(address);
+
+        void SetEntry(string value)
+        {
+            ObjectEntryViewModel entry = Select(harness, list, 1);
+            entry.DefaultValueField.BeginEditCommand.Execute(null);
+            entry.DefaultValueField.EditText = value;
+            entry.DefaultValueField.Commit();
+        }
+    }
+
     [Fact]
     public async Task Removing_a_used_object_warns_of_what_still_names_it_until_it_is_taken_back()
     {

@@ -36,7 +36,9 @@ way to ask which places name an object before changing it.
 3. **A move warns twice.** Its form says which references will keep the old address. Afterwards the
    status line counts them and a card in the details lists them. The card is worked out again after
    every change, so a corrected place leaves it, and it goes away when the move is undone or the old
-   address is taken again. It can be closed.
+   address is taken again. It can be closed. A block of an MPDO list that has the old and the new
+   sub-index stays in it, since the device would still look for the old one; the range of a dynamic
+   channel that has both does not, since it may have empty addresses.
 4. **Removing warns afterwards only.** The status line and the same card say what still names the
    removed object or sub-object. The range of a dynamic channel and the lists of a module are left
    out: they are right without an object there.

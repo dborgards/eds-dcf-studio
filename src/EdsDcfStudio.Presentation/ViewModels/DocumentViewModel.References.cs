@@ -82,14 +82,19 @@ public sealed partial class DocumentViewModel
 
     private void UpdateLeftBehind() => LeftBehind = ReferenceRows(_vacated.GroupBy(v => v.From).Select(g => g.Last()).SelectMany(v => LeftBy(v.From, v.To)).Distinct());
 
-    // A range or block that the entry was moved within still names it. A removed entry is not missed
-    // by the range of a dynamic channel, nor by a module, which brings objects of its own.
+    // Only the range of a dynamic channel may have an empty address in it: it is left behind when the
+    // object moved out of it. The block of a scanner or dispatching list names each of its
+    // sub-indices, so one that is empty is missed even where the block has the new one too. A module
+    // brings objects of its own and does not miss a removed one.
     private IEnumerable<ObjectReference> LeftBy(EntryAddress from, EntryAddress? to)
         => _byAddress.ContainsKey((from.Index, from.SubIndex))
             ? []
-            : ObjectReferences.To(Document, from.Index, from.SubIndex).Where(r => to is { } target
-                ? !r.Names(target.Index, target.SubIndex)
-                : r.Kind is not (ObjectReferenceKind.DynamicChannel or ObjectReferenceKind.Module));
+            : ObjectReferences.To(Document, from.Index, from.SubIndex).Where(r => r.Kind switch
+            {
+                ObjectReferenceKind.DynamicChannel => to is { } target && !r.Names(target.Index, target.SubIndex),
+                ObjectReferenceKind.Module => to is not null,
+                _ => true,
+            });
 
     private IReadOnlyList<ObjectReferenceViewModel> ReferenceRows(IEnumerable<ObjectReference> references)
         => ObjectReferenceViewModel.Rows(references, (index, sub) => _byAddress.GetValueOrDefault((index, sub))?.Name);
