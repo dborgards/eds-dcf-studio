@@ -180,7 +180,7 @@ public sealed class MigrationTests : IDisposable
         Migration.TakeOtherCommand.Execute(null);
         Migration.HasOtherError.Should().BeFalse();
         (Row("0x2004").DecisionText, Row("0x2004").NewValue).Should().Be(("Other value", "12"));
-        Migration.SummaryText.Should().Be("Everything is decided. The new DCF can be created.");
+        Migration.SummaryText.Should().Be("Everything is decided. The new file can be created.");
 
         Migration.CreateCommand.Execute(null);
 
@@ -360,7 +360,7 @@ public sealed class MigrationTests : IDisposable
         Migration.NewSheet.Selected!.Title.Should().Be(New);
         Migration.Configuration.Selected!.Title.Should().Be(Dcf);
         Migration.OldSheet.Selected.Should().BeNull();
-        Migration.NoteText.Should().Be("Without the old EDS, the defaults in the DCF count as the old ones.");
+        Migration.NoteText.Should().Be("Without the old EDS or XDD, the defaults in the configuration count as the old ones.");
         _harness.Main.CloseDocumentCommand.CanExecute(null).Should().BeTrue();
         await ChooseAsync(Migration.NewSheet, Harness.TestFile("sample-device.eds"));
 
@@ -407,7 +407,7 @@ public sealed class MigrationTests : IDisposable
         await EnterAsync();
         await ChooseAsync(Migration.Configuration, Take(New));
         Migration.Configuration.Selected.Should().BeNull();
-        _harness.Main.StatusText.Should().Be("valve-2.0.eds was not taken: the format needed here is DCF.");
+        _harness.Main.StatusText.Should().Be("valve-2.0.eds was not taken: the format needed here is DCF/XDC.");
 
         await ChooseAsync(Migration.OldSheet, Path.Join(_files.Directory, "notes.txt"));
         _harness.Main.StatusText.Should().StartWith("notes.txt was not taken");
@@ -587,7 +587,7 @@ public sealed class MigrationTests : IDisposable
     {
         await _harness.Main.OpenFileAsync(Take(New));
         await _harness.Main.OpenFileAsync(Take(Dcf));
-        Run("Migrate DCF to another version…");
+        Run("Migrate configuration to another version…");
         _harness.Main.IsShowingMigration.Should().BeTrue();
         await ChooseAsync(Migration.NewSheet, Path.Join(_files.Directory, New));
 

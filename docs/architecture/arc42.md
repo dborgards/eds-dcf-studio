@@ -34,7 +34,7 @@ The essential features, in the order they are built ([roadmap](../ROADMAP.md)):
 | F6 | Compare two device descriptions semantically; take differences over | M4 ✔ |
 | F7 | Visualize and edit PDO mappings | M5 ✔ |
 | F8 | Derive a DCF from an EDS; convert between the INI and XML formats | M3 ✔ |
-| F9 | Migrate a DCF to another version of its device, with decisions, rules and a report | M4 ✔ |
+| F9 | Migrate DCF and XDC files to another version of their device, one or several, with decisions, rules and a report | M4 ✔ |
 
 Scope boundaries — at present no code generation for third-party stacks, no bus access — are set out in
 [COMPARISON.md](../COMPARISON.md#what-edsdcf-studio-is-not).
@@ -239,9 +239,9 @@ predecessor project, where it kept the view models buildable on machines without
 | `Comparison.DocumentComparison`, `ComparisonEntry`, `ComparisonFilter` | Compares two documents of any format by meaning: objects attribute by attribute on the model, every other section in the canonical text of the library's writers; the filter keeps differences of values, structure or descriptive text ([ADR 0023](../decisions/0023-comparison-by-meaning.md)). |
 | `Comparison.TakeOver` | Prepares the change that makes one document say what the other says about one or several differences, and keeps only those about which the text a save would write says the same ([ADR 0024](../decisions/0024-differences-taken-over-and-checked.md)). |
 | `Compatibility.CompatibilityAssessment` | Rates the differences of a comparison for the case that the right document replaces the left one: breaking, to review, extension or editorial, with the reason and who is affected. The rules are those of EdsDcfNet ([ADR 0038](../decisions/0038-compatibility-rates-the-comparison.md)). |
-| `Migration.DcfMigration`, `MigrationItem`, `MigrationDecision` | What becomes of each parameter of a DCF in another version of its device, and the new DCF once everything is decided ([ADR 0039](../decisions/0039-dcf-migration.md)). |
+| `Migration.DcfMigration`, `MigrationItem`, `MigrationDecision` | What becomes of each parameter of a DCF or XDC in another version of its device, and the new file once everything is decided ([ADR 0039](../decisions/0039-dcf-migration.md)). |
 | `Migration.MigrationRule`, `MigrationRuleFile` | What the maker of a device states about the step between two versions, as a JSON file beside the new EDS. |
-| `Reports.MigrationReport`, `MigrationReportFormats` | The outcome for every parameter and the decisions, as an HTML or Markdown report ([Reports](../reports.md#migration-reports)). |
+| `Reports.MigrationReport`, `MigrationBatchReport`, `MigrationReportFormats` | The outcome for every parameter and the decisions, or the overview of several configurations, as an HTML or Markdown report ([Reports](../reports.md#migration-reports)). |
 | `Reports.ComparisonReport`, `ComparisonReportFormats` | The differences the filter lets through, with the facts about both files, as an HTML or Markdown report ([Reports](../reports.md#comparison-reports)). |
 | `Validation.ProfileObjects`, `ProfileObjectList` | The objects the device profile requires or allows and which are missing, from the rules of the profile validation; names and insertable objects from the templates ([ADR 0028](../decisions/0028-profile-objects-from-the-validation-rules.md)). |
 | `Mapping.PdoReader`, `Pdo`, `PdoEntry` | The PDOs of a document as CiA 301 defines them: COB-ID, transmission type and times from the communication parameter, and which bits of the frame each mapping entry takes. Reads only; what is wrong with a mapping, the validation says. |
@@ -277,7 +277,7 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | `ViewModels.ConversionReportViewModel` | The card of a converted document: how many differences there are and the list, with the jump to the object. |
 | `ViewModels.FolderSummaryViewModel`, `FolderRowViewModel` | The folder summary page: runs a folder validation, keeps one row for each file, the totals, progress and filter; opens a row's file through the main view model. One exists at a time. |
 | `ViewModels.CompareViewModel`, `CompareSourceViewModel`, `ComparisonRowViewModel` | The comparison view: the two sides (an open document or a file), the filter, the rating of the compatibility, one row for each difference, the jump to the object. |
-| `ViewModels.MigrationViewModel`, `MigrationSideViewModel`, `MigrationRowViewModel`, `MigrationRuleFormViewModel` | The migration view: the three files, one row for each parameter, the decisions, the form for a rule. |
+| `ViewModels.MigrationViewModel`, `MigrationSideViewModel`, `MigrationRowViewModel`, `MigrationBatchRowViewModel`, `MigrationRuleFormViewModel` | The migration view: the three files, the list of several configurations ([ADR 0043](../decisions/0043-migration-of-several-configurations.md)), one row for each parameter, the decisions, the form for a rule. |
 | `ViewModels.AboutViewModel` | The About panel: build information, project links and the user manual ([ADR 0029](../decisions/0029-manual-as-pdf-in-every-package.md)). |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. `Controls.ObjectTreeView` and `ObjectTreePanel` in the application show them and create only the rows in sight ([ADR 0031](../decisions/0031-the-tree-creates-only-the-rows-in-sight.md)). |
 | `ViewModels.EditHistory`, `EditCommand`, `EditPoint` | The undo and redo stacks of one document and its "modified" flag: a command changes the model and knows how to take that back and how to describe itself (a recipe, so it follows the language). Unlimited within a session. Modified means "the history is not at the position of the last save" ([ADR 0016](../decisions/0016-edit-history.md)). |
@@ -603,6 +603,7 @@ whose change XML would not keep.
 | [0038](../decisions/0038-compatibility-rates-the-comparison.md) | The compatibility check rates the rows of the comparison; the rules belong to EdsDcfNet |
 | [0039](../decisions/0039-dcf-migration.md) | A DCF is migrated by value from three files into a new document; what the files cannot say is decided or stated in a rule file beside the new EDS |
 | [0040](../decisions/0040-srdo-view.md) | SRDOs have a view that only reads: both frames, a check of the file and the calculated signature; it is stated everywhere that this is no safety assessment |
+| [0043](../decisions/0043-migration-of-several-configurations.md) | Several configurations are migrated in one list, each with its own decisions; written beside the old files, replacing none; an XDC goes with XDD files |
 
 ---
 

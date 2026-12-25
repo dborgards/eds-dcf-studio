@@ -1834,6 +1834,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Palette_ValidateFolderAgain"], () => FolderSummary?.ValidateAgainCommand.Execute(null), () => FolderSummary?.ValidateAgainCommand.CanExecute(null) == true),
             new(l => l["Palette_ExportFolderReport"], () => ExportFolderReportCommand.Execute(null), () => ExportFolderReportCommand.CanExecute(null)),
             new(l => l["Palette_ExportCompareReport"], () => ExportCompareReportCommand.Execute(null), () => ExportCompareReportCommand.CanExecute(null)),
+            new(l => l["Palette_ExportMigrationOverview"], () => ExportMigrationOverviewCommand.Execute(null), () => ExportMigrationOverviewCommand.CanExecute(null)),
             new(l => l["Palette_ExportMigrationReport"], () => ExportMigrationReportCommand.Execute(null), () => ExportMigrationReportCommand.CanExecute(null)),
             new(l => l["View_Tree"], () => document!.IsTableView = false, () => document is not null && tableView),
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),

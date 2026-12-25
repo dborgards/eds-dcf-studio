@@ -28,7 +28,7 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <Grid RowDefinitions="Auto,Auto,Auto,*">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
 
     <!-- ═══ Header: the three files and the rules ════════════════════════════════════════ -->
     <Border Classes="panel" BorderThickness="0,0,0,1" Padding="24,18,24,14">
@@ -79,12 +79,45 @@
           <TextBlock Name="RulesLabel" Classes="label" VerticalAlignment="Center" Text="{Binding RulesText}" ToolTip.Tip="{Binding RulesPath}" />
           <Button Name="ChooseRulesButton" Classes="command quiet" Padding="8,3" FontSize="12" Command="{Binding ChooseRulesCommand}"
                   Content="{l:Tr Migrate_ChooseRules}" />
+          <Button Name="AddConfigurationsButton" Classes="command quiet" Padding="8,3" FontSize="12" Command="{Binding AddConfigurationsCommand}"
+                  Content="{l:Tr Migrate_AddConfigurations}" />
         </StackPanel>
       </StackPanel>
     </Border>
 
+    <!-- ═══ Several configurations, one of which shows below ═════════════════════════════ -->
+    <Border Grid.Row="1" Name="BatchPanel" Classes="panel" BorderThickness="0,0,0,1" Padding="0,10,0,8" IsVisible="{Binding HasBatch}">
+      <StackPanel Spacing="6">
+        <WrapPanel Margin="24,0">
+          <TextBlock Name="BatchLabel" AutomationProperties.LiveSetting="Polite" Classes="label" Margin="0,4,16,6" VerticalAlignment="Center" Text="{Binding BatchText}" />
+          <Button Name="CreateBatchButton" Classes="command" Padding="10,3" Margin="0,0,8,6" FontSize="12" Command="{Binding CreateBatchCommand}"
+                  Content="{l:Tr Migrate_CreateBatch}" ToolTip.Tip="{l:Tr Migrate_CreateBatchHint}" AutomationProperties.HelpText="{l:Tr Migrate_CreateBatchHint}" />
+          <Button Name="ShareDecisionsButton" Classes="command quiet" Padding="8,3" Margin="0,0,8,6" FontSize="12" Command="{Binding ShareDecisionsCommand}"
+                  Content="{l:Tr Migrate_ShareDecisions}" ToolTip.Tip="{l:Tr Migrate_ShareDecisionsHint}" AutomationProperties.HelpText="{l:Tr Migrate_ShareDecisionsHint}" />
+          <Button Name="ExportOverviewButton" Classes="command quiet" Padding="8,3" Margin="0,0,8,6" FontSize="12"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportMigrationOverviewCommand}"
+                  Content="{l:Tr Palette_ExportMigrationOverview}" />
+          <Button Name="CloseBatchButton" Classes="command quiet" Padding="8,3" Margin="0,0,0,6" FontSize="12" Command="{Binding CloseBatchCommand}"
+                  Content="{l:Tr Migrate_CloseBatch}" />
+        </WrapPanel>
+        <ListBox Name="BatchRows" Classes="rows" AutomationProperties.Name="{l:Tr Migrate_BatchTitle}" ItemsSource="{Binding BatchRows}"
+                 SelectedItem="{Binding SelectedBatchRow}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:MigrationBatchRowViewModel">
+              <Grid ColumnDefinitions="2*,60,3*" ColumnSpacing="10" Margin="6,0,8,0" ToolTip.Tip="{Binding Path}">
+                <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding NodeId}" />
+                <TextBlock Grid.Column="2" Classes="outcome" FontSize="12.5" TextWrapping="Wrap" Text="{Binding StateText}"
+                           Classes.open="{Binding IsOpen}" Classes.decided="{Binding IsCreated}" Classes.lost="{Binding HasProblem}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </Border>
+
     <!-- ═══ Filter, sums and what comes out ══════════════════════════════════════════════ -->
-    <WrapPanel Grid.Row="1" Name="FilterPanel" Margin="24,12,24,2" IsVisible="{Binding HasResult}">
+    <WrapPanel Grid.Row="2" Name="FilterPanel" Margin="24,12,24,2" IsVisible="{Binding HasResult}">
       <ToggleButton Name="DecisionsToggle" Classes="option" Content="{Binding DecisionsText}" IsChecked="{Binding ShowDecisions}" />
       <ToggleButton Name="LostToggle" Classes="option" Content="{Binding LostText}" IsChecked="{Binding ShowLost}" />
       <ToggleButton Name="NewToggle" Classes="option" Content="{Binding NewText}" IsChecked="{Binding ShowNew}" />
@@ -97,11 +130,11 @@
               Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportMigrationReportCommand}"
               Content="{l:Tr Action_ExportReport}" />
     </WrapPanel>
-    <TextBlock Grid.Row="2" Name="NoteLabel" Classes="label" Margin="24,0,24,8" TextWrapping="Wrap"
+    <TextBlock Grid.Row="3" Name="NoteLabel" Classes="label" Margin="24,0,24,8" TextWrapping="Wrap"
                Text="{Binding NoteText}" IsVisible="{Binding HasNote}" />
 
     <!-- ═══ Parameters, and the panel for the chosen ones ════════════════════════════════ -->
-    <Grid Grid.Row="3" ColumnDefinitions="*,300" IsVisible="{Binding HasResult}">
+    <Grid Grid.Row="4" ColumnDefinitions="*,300" IsVisible="{Binding HasResult}">
       <DockPanel>
         <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StudioLineBrush}" BorderThickness="0,1,0,1"
                 Background="{DynamicResource StudioSunkenBrush}" Padding="24,0,24,0">
@@ -221,13 +254,13 @@
     </Grid>
 
     <!-- ═══ Nothing to migrate yet, or not possible ══════════════════════════════════════ -->
-    <StackPanel Grid.Row="3" Name="PromptPanel" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="480" Margin="32"
+    <StackPanel Grid.Row="4" Name="PromptPanel" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="480" Margin="32"
                 Spacing="14" IsVisible="{Binding ShowPrompt}">
       <c:StrokeIcon Width="28" Height="28" HorizontalAlignment="Center" Data="{StaticResource Icon.Migrate}"
                     TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
       <TextBlock Classes="muted" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Migrate_Prompt}" />
     </StackPanel>
-    <TextBlock Grid.Row="3" Name="ErrorLabel" HorizontalAlignment="Center" VerticalAlignment="Top" TextAlignment="Center" TextWrapping="Wrap"
+    <TextBlock Grid.Row="4" Name="ErrorLabel" HorizontalAlignment="Center" VerticalAlignment="Top" TextAlignment="Center" TextWrapping="Wrap"
                Margin="24,32,24,0" AutomationProperties.LiveSetting="Assertive" Foreground="{DynamicResource StudioErrorBrush}" Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
   </Grid>
 </UserControl>

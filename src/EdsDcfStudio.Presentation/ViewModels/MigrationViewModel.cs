@@ -24,16 +24,17 @@ public sealed partial class MigrationViewModel : ObservableObject
     private readonly Action<DeviceDocument, string> _created;
     private readonly Action<Func<ILocalizer, string>> _report;
 
-    private readonly Dictionary<ParameterAddress, (MigrationItem Item, MigrationDecision Decision)> _decisions = [];
+    // About the configuration that shows; each one of several has its own.
+    private Dictionary<ParameterAddress, (MigrationItem Item, MigrationDecision Decision)> _decisions = [];
     private DcfMigration? _migration;
     private (ComparedDocument Configuration, ComparedDocument? Old, ComparedDocument New)? _files;
     private Func<ILocalizer, string>? _error;
 
-    // A file of rules that was opened stays; otherwise it is the one beside the new EDS.
+    // A file of rules that was opened stays; otherwise it is the one beside the new EDS or XDD.
     private string? _chosenRules;
     private int _ruleCount;
 
-    // Whether the old EDS was found by its name in the DCF; it then follows the DCF.
+    // Whether the old EDS or XDD was found through the configuration; it then follows that.
     private bool _foundOld;
 
     // Counts the runs that were started: one that ends after a newer one began is dropped.
@@ -61,22 +62,22 @@ public sealed partial class MigrationViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(created);
         ArgumentNullException.ThrowIfNull(report);
         (_open, _documents, _filePicker, _localizer, _created, _report) = (open, documents, filePicker, localizer, created, report);
-        Configuration = Side(DeviceDescriptionFormat.Dcf);
-        OldSheet = Side(DeviceDescriptionFormat.Eds);
-        NewSheet = Side(DeviceDescriptionFormat.Eds);
+        Configuration = Side(DeviceDescriptionFormat.Dcf, DeviceDescriptionFormat.Xdc);
+        OldSheet = Side(DeviceDescriptionFormat.Eds, DeviceDescriptionFormat.Xdd);
+        NewSheet = Side(DeviceDescriptionFormat.Eds, DeviceDescriptionFormat.Xdd);
         RenderTexts();
 
-        MigrationSideViewModel Side(DeviceDescriptionFormat format)
-            => new(format, open, documents, filePicker, OnSideChanged, (name, wanted) => _report(l => l.Format("Migrate_WrongFormat", name, wanted.ToString().ToUpperInvariant())));
+        MigrationSideViewModel Side(params DeviceDescriptionFormat[] formats)
+            => new(formats, open, documents, filePicker, OnSideChanged, (name, wanted) => _report(l => l.Format("Migrate_WrongFormat", name, string.Join('/', wanted.Select(NameOf)))));
     }
 
     /// <summary>The configuration to migrate.</summary>
     public MigrationSideViewModel Configuration { get; }
 
-    /// <summary>The EDS the configuration was made from; may be missing.</summary>
+    /// <summary>The EDS or XDD the configuration was made from; may be missing.</summary>
     public MigrationSideViewModel OldSheet { get; }
 
-    /// <summary>The EDS of the version to go to.</summary>
+    /// <summary>The EDS or XDD of the version to go to.</summary>
     public MigrationSideViewModel NewSheet { get; }
 
     /// <summary>The analysis that runs, or the last one; ends when its result shows.</summary>
@@ -130,6 +131,7 @@ public sealed partial class MigrationViewModel : ObservableObject
     /// <summary>The files are being read; until that ends the result is the one before.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ShareDecisionsCommand))]
     public partial bool IsRunning { get; private set; }
 
     /// <summary>Why there is no result; empty when nothing failed.</summary>
@@ -177,7 +179,7 @@ public sealed partial class MigrationViewModel : ObservableObject
     public bool HasNote => NoteText.Length > 0;
 
     /// <summary><see langword="true"/> when there is a file to clear.</summary>
-    public bool HasAnySide => Configuration.Selected is not null || OldSheet.Selected is not null || NewSheet.Selected is not null;
+    public bool HasAnySide => Configuration.Selected is not null || OldSheet.Selected is not null || NewSheet.Selected is not null || HasBatch;
 
     /// <summary><see langword="true"/> while a file is still to be chosen.</summary>
     public bool ShowPrompt => !HasResult && !HasError;
@@ -235,7 +237,7 @@ public sealed partial class MigrationViewModel : ObservableObject
 
     /// <summary>
     /// The view came to the front. Without any file yet it starts with the document in front, and with
-    /// the only open DCF. Then it looks at the files, again if it did before.
+    /// the only open configuration. Then it looks at the files, again if it did before.
     /// </summary>
     /// <param name="inFront">The document in front in the documents view.</param>
     /// <returns>A task that ends when the result shows.</returns>
@@ -247,11 +249,12 @@ public sealed partial class MigrationViewModel : ObservableObject
             Configuration.Set(Configuration.For(inFront) ?? (Configuration.Sources.Count == 1 ? Configuration.Sources[0] : null));
         }
 
+        _isBatchStale = true;
         return RunAsync();
     }
 
     /// <summary>Chooses the configuration to migrate.</summary>
-    /// <param name="document">An open DCF.</param>
+    /// <param name="document">An open DCF or XDC.</param>
     internal void Start(DocumentViewModel document) => Configuration.Selected = Configuration.For(document);
 
     /// <summary>Gives up the files, the rules and the decisions.</summary>
@@ -260,7 +263,8 @@ public sealed partial class MigrationViewModel : ObservableObject
         Configuration.Clear();
         OldSheet.Clear();
         NewSheet.Clear();
-        _decisions.Clear();
+        ClearBatch();
+        _decisions = [];
         _chosenRules = null;
         _ = RunAsync();
     }
@@ -279,6 +283,11 @@ public sealed partial class MigrationViewModel : ObservableObject
         foreach (MigrationRowViewModel row in Rows)
         {
             row.Relocalize(_localizer);
+        }
+
+        foreach (MigrationBatchRowViewModel row in BatchRows)
+        {
+            row.Relocalize();
         }
 
         RuleForm?.Relocalize();
@@ -335,6 +344,7 @@ public sealed partial class MigrationViewModel : ObservableObject
         if (await _filePicker.PickMigrationRulesAsync() is { } path)
         {
             _chosenRules = Path.GetFullPath(path);
+            _isBatchStale = true;
             await RunAsync();
         }
     }
@@ -368,6 +378,8 @@ public sealed partial class MigrationViewModel : ObservableObject
     {
         SummaryText = RenderSummary();
         CreateCommand.NotifyCanExecuteChanged();
+        BatchRowOf(Configuration.Selected)?.Refresh();
+        OnBatchChanged();
     }
 
     partial void OnShowDecisionsChanged(bool value) => ApplyFilter();
@@ -428,6 +440,7 @@ public sealed partial class MigrationViewModel : ObservableObject
             _chosenRules = Path.GetFullPath(target);
         }
 
+        _isBatchStale = true;
         await RunAsync();
     }
 
@@ -436,7 +449,9 @@ public sealed partial class MigrationViewModel : ObservableObject
         if (ReferenceEquals(side, Configuration))
         {
             // Decisions are about one node.
-            _decisions.Clear();
+            MigrationBatchRowViewModel? row = BatchRowOf(side.Selected);
+            _decisions = row?.Decisions ?? [];
+            SelectBatchRow(row);
             if (_foundOld)
             {
                 OldSheet.Set(null);
@@ -445,12 +460,27 @@ public sealed partial class MigrationViewModel : ObservableObject
         else if (ReferenceEquals(side, OldSheet))
         {
             _foundOld = false;
+            _isBatchStale = true;
+        }
+        else
+        {
+            _isBatchStale = true;
         }
 
         _ = RunAsync();
     }
 
-    private Task RunAsync() => Running = RunAsync(++_runs);
+    private Task RunAsync()
+    {
+        int run = ++_runs;
+        return Running = RunAllAsync();
+
+        async Task RunAllAsync()
+        {
+            await RunAsync(run);
+            await RunBatchAsync(run);
+        }
+    }
 
     private async Task RunAsync(int run)
     {
@@ -468,7 +498,7 @@ public sealed partial class MigrationViewModel : ObservableObject
         try
         {
             DeviceDocument configuration = await configurationSource.ReadAsync();
-            if (run == _runs && OldSheet.Selected is null && DcfMigration.FindOldSheet(configuration) is { } found)
+            if (run == _runs && OldSheet.Selected is null && FindOldSheet(configuration, newSource) is { } found)
             {
                 OldSheet.Set(OldSheet.For(found));
                 _foundOld = true;
@@ -484,10 +514,9 @@ public sealed partial class MigrationViewModel : ObservableObject
                 return;
             }
 
-            if (!DcfMigration.HasNodeId(configuration))
+            if (Refusal(configurationSource.Title, configuration, old, next) is { } refusal)
             {
-                string name = configurationSource.Title;
-                SetResult(null, l => l.Format("Migrate_NoNodeId", name));
+                SetResult(null, refusal);
                 return;
             }
 
@@ -499,7 +528,7 @@ public sealed partial class MigrationViewModel : ObservableObject
 
             // On this thread: the model of an open document belongs to the editor.
             DcfMigration migration = DcfMigration.Analyze(configuration, old, next, rules);
-            _files = (Describe(configurationSource, configuration), oldSource is null ? null : Describe(oldSource, old!), Describe(newSource, next));
+            _files = (Describe(configurationSource, configuration.Format), oldSource is null ? null : Describe(oldSource, old!.Format), Describe(newSource, next.Format));
             SetResult(migration, null);
         }
         catch (DeviceDocumentException ex)
@@ -517,22 +546,29 @@ public sealed partial class MigrationViewModel : ObservableObject
         }
     }
 
-    private static ComparedDocument Describe(CompareSourceViewModel source, DeviceDocument document)
-        => new(source.Title, source.Path.Length > 0 ? source.Path : null, document.Format, source.IsModified);
+    // An EDS or XDD that was replaced by the new version in its place says nothing about the old one.
+    private static string? FindOldSheet(DeviceDocument configuration, CompareSourceViewModel newSheet)
+        => DcfMigration.FindOldSheet(configuration) is { } found && !(newSheet.Path.Length > 0 && FilePaths.AreSameFile(found, newSheet.Path)) ? found : null;
+
+    // Why a configuration that can be read cannot be migrated with these files.
+    private static Func<ILocalizer, string>? Refusal(string name, DeviceDocument configuration, DeviceDocument? old, DeviceDocument next)
+        => !DcfMigration.HasNodeId(configuration) ? l => l.Format("Migrate_NoNodeId", name)
+            : !DcfMigration.IsVersionFor(configuration, next) || (old is not null && !DcfMigration.IsVersionFor(configuration, old)) ? l => l.Format("Migrate_MixedFormats", name)
+            : null;
+
+    private static string NameOf(DeviceDescriptionFormat format) => format.ToString().ToUpperInvariant();
+
+    private static ComparedDocument Describe(CompareSourceViewModel source, DeviceDescriptionFormat format)
+        => new(source.Title, source.Path.Length > 0 ? source.Path : null, format, source.IsModified);
 
     private void SetResult(DcfMigration? migration, Func<ILocalizer, string>? error)
     {
         _migration = migration;
         _error = error;
 
-        // A decision stands as long as the question is the same.
-        Dictionary<ParameterAddress, MigrationItem> asked = Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value);
-        foreach ((ParameterAddress address, (MigrationItem before, MigrationDecision _)) in _decisions.ToArray())
+        if (migration is not null)
         {
-            if (migration is not null && !(asked.TryGetValue(address, out MigrationItem? now) && now with { Rule = before.Rule } == before))
-            {
-                _decisions.Remove(address);
-            }
+            DropOutdated(_decisions, migration);
         }
 
         ApplyFilter();
@@ -540,6 +576,19 @@ public sealed partial class MigrationViewModel : ObservableObject
         IsRunning = false;
         RenderTexts();
         CreateCommand.NotifyCanExecuteChanged();
+    }
+
+    // A decision stands as long as the question is the same.
+    private static void DropOutdated(Dictionary<ParameterAddress, (MigrationItem Item, MigrationDecision Decision)> decisions, DcfMigration migration)
+    {
+        Dictionary<ParameterAddress, MigrationItem> asked = migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value);
+        foreach ((ParameterAddress address, (MigrationItem before, MigrationDecision _)) in decisions.ToArray())
+        {
+            if (!(asked.TryGetValue(address, out MigrationItem? now) && now.AsksSameAs(before)))
+            {
+                decisions.Remove(address);
+            }
+        }
     }
 
     private void ApplyFilter()
@@ -573,6 +622,7 @@ public sealed partial class MigrationViewModel : ObservableObject
     {
         ErrorText = _error?.Invoke(_localizer) ?? string.Empty;
         NoteText = string.Join(' ', _migration?.Notes.Select(n => _localizer.Format($"Migrate_Note{n.Kind}", n.Detail)) ?? []);
+        BatchText = RenderBatch();
         SummaryText = RenderSummary();
         RulesText = RulesPath is { } path ? _localizer.Format("Migrate_Rules", Path.GetFileName(path), _ruleCount) : _localizer["Migrate_NoRules"];
         OnPropertyChanged(nameof(DecisionsText));
