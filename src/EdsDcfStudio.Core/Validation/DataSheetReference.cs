@@ -22,6 +22,9 @@ public enum DataSheetStatus
 
     /// <summary>The EDS was read; the DCF is checked against it.</summary>
     Applied,
+
+    /// <summary>The project excludes this data sheet from the folder run.</summary>
+    Excluded,
 }
 
 /// <summary>
@@ -73,6 +76,9 @@ public sealed class DataSheetResolver
 {
     private Loaded? _last;
 
+    // Only folder runs omit excluded files. An opened tab may still use them.
+    internal ProjectRulesResolver? FolderRules { get; init; }
+
     /// <summary>The EDS of <paramref name="document"/>.</summary>
     /// <param name="document">Any document; only a DCF or XDC with a file has something to look for.</param>
     /// <param name="isOn">Whether the user wants the check.</param>
@@ -104,6 +110,11 @@ public sealed class DataSheetResolver
             if (path is null)
             {
                 return new DataSheetReference(DataSheetStatus.NotFound, name, IsChosen: isChosen, IsXml: isXml);
+            }
+
+            if (!isChosen && FolderRules?.Resolve(path).IsExcluded == true)
+            {
+                return new DataSheetReference(DataSheetStatus.Excluded, System.IO.Path.GetFileName(path), IsXml: isXml);
             }
 
             Loaded loaded = Load(path, isXml);
