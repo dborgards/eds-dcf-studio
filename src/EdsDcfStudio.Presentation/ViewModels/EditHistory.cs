@@ -51,6 +51,12 @@ public sealed class EditCommand
     public StructureSelection? Structure { get; init; }
 
     /// <summary>
+    /// Set for a change that takes an object or sub-object away from its address: that address and
+    /// the one it moves to, which is <see langword="null"/> when it is removed.
+    /// </summary>
+    public (EntryAddress From, EntryAddress? To)? Vacates { get; init; }
+
+    /// <summary>
     /// <see langword="true"/> for a change that alters how every entry is shown (the node-ID, with
     /// which <c>$NODEID</c> expressions are evaluated): the document then reads all of them again.
     /// </summary>

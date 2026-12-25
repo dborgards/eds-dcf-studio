@@ -50,7 +50,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     private bool _isTextStale;
 
     // The findings of the saved state, to tell which the unsaved changes brought.
-    private (DeviceDocument Document, string Judgement, IReadOnlyList<DocumentFinding> Findings)? _saved;
+    private (string Judgement, DeviceDocument? DataSheet, IReadOnlyList<DocumentFinding> Findings)? _saved;
 
     // Set until the first validation of a document that was shown before it.
     private bool _isUnchecked;
@@ -72,6 +72,15 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     // The configuration of the last validation; the report names it.
     private ProjectRules _projectRules = ProjectRules.None;
+
+    // Finds the EDS a DCF is based on; keeps it, so that an edit does not read it again.
+    private readonly DataSheetResolver _dataSheets = new();
+
+    // The EDS the user chose instead of the one LastEDS names.
+    private string? _chosenDataSheet;
+
+    // What the last validation checked the DCF against; the report names it.
+    private DataSheetReference _dataSheet = DataSheetReference.NotApplicable;
 
     // How the profile chip's tooltip is written; kept so it follows a language change.
     private Func<ILocalizer, string> _profileTip = _ => string.Empty;
@@ -108,6 +117,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         _effectiveOptions = _validationOptions;
         _rulesResolver = new ProjectRulesResolver(rulesLoader);
         ProjectRulesState = new ProjectRulesViewModel(localizer);
+        DataSheetState = new DataSheetViewModel(localizer);
         Document = document;
         ProfileText = string.Empty;
         ProfileTooltip = string.Empty;
@@ -405,6 +415,12 @@ public sealed partial class DocumentViewModel : ObservableObject
         Validate();
         MultiSelection.Reload();
 
+        if (e.Command.Vacates is { } vacated)
+        {
+            Watch(vacated, e.Kind);
+        }
+
+        UpdateLeftBehind();
         if (e.Command.Report is { } report)
         {
             Reported?.Invoke(this, report(e.Kind));
@@ -424,6 +440,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             ShowChanged(e.Command.Entries);
         }
+
+        UpdateReferences(changed: true);
     }
 
     /// <summary>
@@ -619,6 +637,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasSelectedEntryIssues))]
     [NotifyPropertyChangedFor(nameof(ShowDetails))]
     [NotifyPropertyChangedFor(nameof(ShowEntryFindings))]
+    [NotifyPropertyChangedFor(nameof(ShowReferences))]
     public partial ObjectTreeNodeViewModel? SelectedNode { get; set; }
 
     /// <summary>
@@ -824,6 +843,21 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     public ProjectRulesViewModel ProjectRulesState { get; }
 
+    /// <summary>What the problems panel says about the EDS this DCF is checked against: the chip and its flyout.</summary>
+    public DataSheetViewModel DataSheetState { get; }
+
+    /// <summary>
+    /// Checks the document against the EDS at <paramref name="path"/> from now on, or against the one
+    /// <c>LastEDS</c> names again when it is <see langword="null"/>. The choice is not written into the
+    /// DCF and ends with the tab.
+    /// </summary>
+    /// <param name="path">The full path of an EDS file.</param>
+    public void CheckAgainst(string? path)
+    {
+        _chosenDataSheet = path;
+        Validate();
+    }
+
     /// <summary>"CiA 401": the device profile the document declares, a protocol term. Empty when there is none.</summary>
     [ObservableProperty]
     public partial string ProfileText { get; private set; }
@@ -893,9 +927,12 @@ public sealed partial class DocumentViewModel : ObservableObject
         UpdateSaveNotice(pending);
 
         ProjectRules rules = _rulesResolver.Resolve(Document.FilePath);
-        DocumentCheck check = DocumentChecker.CheckText(Document, _documents, text, _validationOptions, rules, textIsCurrent: !_isTextStale);
+        DocumentCheck check = DocumentChecker.CheckText(Document, _documents, text, _validationOptions, rules, textIsCurrent: !_isTextStale, ResolveDataSheet(Document, _validationOptions, _chosenDataSheet));
         Apply(check, isPreview: (Document.IsNew || modified) && !lostText && !_isTextStale);
     }
+
+    private DataSheetReference ResolveDataSheet(DeviceDocument document, SourceValidationOptions options, string? chosen)
+        => _dataSheets.Resolve(document, options.CheckDataSheet, chosen);
 
     /// <summary>
     /// Makes the first validation of a document that was created without one, away from the UI
@@ -913,11 +950,12 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         SourceValidationOptions options = _validationOptions;
         ProjectRules rules = _rulesResolver.Resolve(document.FilePath);
+        string? chosen = _chosenDataSheet;
         int validations = _validations;
         DocumentCheck check;
         try
         {
-            check = await Task.Run(() => DocumentChecker.CheckText(document, _documents, text, options, rules));
+            check = await Task.Run(() => DocumentChecker.CheckText(document, _documents, text, options, rules, dataSheet: ResolveDataSheet(document, options, chosen)));
         }
 #pragma warning disable CA1031 // Whatever an edit made while the model was read caused: the validation that followed the edit counts.
         catch (Exception) when (_validations != validations)
@@ -952,6 +990,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         _projectRules = check.Rules;
         _effectiveOptions = check.Options;
         ProjectRulesState.Update(check.Rules);
+        _dataSheet = check.DataSheet;
+        DataSheetState.Update(check.DataSheet);
         UpdateProfileChip();
         SelectedIssue = null;
         IReadOnlyList<ValidationIssueViewModel> merged = [.. check.Findings.Select(f => CreateIssue(f, introduced.Contains(f)))];
@@ -1014,19 +1054,20 @@ public sealed partial class DocumentViewModel : ObservableObject
                 check.Rules.IsExcluded.ToString(), .. check.Rules.Changes.Select(c => c.ToString())]);
         if (!History.IsModified)
         {
-            _saved = (Document, judgement, check.Findings);
+            _saved = (judgement, check.DataSheet.DataSheet, check.Findings);
             return [];
         }
 
-        if (_saved is not { } saved || !ReferenceEquals(saved.Document, Document) || saved.Judgement != judgement)
+        // Another document takes the place of this one only by a save, which forgets the saved findings.
+        if (_saved is not { } saved || saved.Judgement != judgement || !ReferenceEquals(saved.DataSheet, check.DataSheet.DataSheet))
         {
             if (_documents.ReadSavedState(Document) is not { } state)
             {
                 return [];
             }
 
-            IReadOnlyList<DocumentFinding> findings = DocumentChecker.CheckText(state, _documents, state.SourceText, _validationOptions, check.Rules).Findings;
-            _saved = saved = (Document, judgement, findings);
+            IReadOnlyList<DocumentFinding> findings = DocumentChecker.CheckText(state, _documents, state.SourceText, _validationOptions, check.Rules, dataSheet: check.DataSheet).Findings;
+            _saved = saved = (judgement, check.DataSheet.DataSheet, findings);
         }
 
         return FindingChanges.Introduced(check.Findings, saved.Findings);
@@ -1456,6 +1497,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         ProfileTooltip = _profileTip(_localizer);
         ProjectRulesState.Relocalize();
+        DataSheetState.Relocalize();
         SaveNotice = _saveNotice(_localizer);
 
         // The headers of the groups are made again, in the new language.
@@ -1528,6 +1570,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             Pdos?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
             ProfileObjects?.Select(SelectedEntry?.Index);
             NodeIds?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
+            UpdateReferences();
         }
     }
 
@@ -1668,6 +1711,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         // The selection may have been dropped with the rows it was in; the pane follows, without scrolling.
         ApplySelectionToSource(reveal: false);
+        UpdateReferences();
     }
 
     private void RefreshCore(ObjectEntryViewModel? selected)
@@ -1755,7 +1799,8 @@ public sealed partial class DocumentViewModel : ObservableObject
             [.. Issues.Select(i => i.ToReportFinding())],
             toolVersion,
             generatedAt,
-            _projectRules);
+            _projectRules,
+            _dataSheet);
     }
 
     private void UpdateProfileChip()

@@ -1365,6 +1365,36 @@
     <value>{0} を {1} に移動しました。追従した参照: {2}。</value>
     <comment>Status line after an object or sub-object was moved and PDO mapping entries or object links followed, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, {2} = number of mapping entries and links that were changed with it.</comment>
   </data>
+  <data name="Detail_References" xml:space="preserve">
+    <value>使用箇所</value>
+  </data>
+  <data name="Detail_NoReferences" xml:space="preserve">
+    <value>このファイル内に参照はありません。</value>
+  </data>
+  <data name="Form_MoveLeaves" xml:space="preserve">
+    <value>更新できず、古いアドレスのまま残る参照: {0} ({1})</value>
+  </data>
+  <data name="Status_MovedLeavingReferences" xml:space="preserve">
+    <value>{0} を {1} に移動しました。追従した参照: {2}。追従しなかった参照: {3}。</value>
+  </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0} を削除しました。</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0} を削除しました。まだ参照している箇所: {1}。</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0} を復元しました。</value>
+  </data>
+  <data name="LeftBehind_Header" xml:space="preserve">
+    <value>参照先のない参照</value>
+  </data>
+  <data name="LeftBehind_Text" xml:space="preserve">
+    <value>これらの箇所は、オブジェクトがなくなったアドレスをまだ指しています。修正するか、変更を元に戻してください。</value>
+  </data>
+  <data name="LeftBehind_Close" xml:space="preserve">
+    <value>警告を閉じる</value>
+  </data>
   <data name="Detail_RefuseWriteOnDownload" xml:space="preserve">
     <value>ダウンロード時の書き込みを拒否</value>
     <comment>ObjFlags bit 0, a check box in the details panel. CiA 306: the object is not written when the configuration is downloaded to the device.</comment>
@@ -2009,6 +2039,57 @@
   </data>
   <data name="Splitter_Name" xml:space="preserve">
     <value>区切り線：左右の矢印キーで幅を変更</value>
+  </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>DCF/XDC を元の EDS/XDD と照合する</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>DCF/XDC を元の EDS/XDD と照合する</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>DCF/XDC を元の EDS/XDD と照合しない</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>EDS/XDD との照合</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>元の EDS/XDD</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>この {1} は {0} と照合されます</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>{0} と照合されません。オプションで確認がオフになっています</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>EDS と照合されません。LastEDS が空のため、この DCF には EDS の指定がありません</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>{2} と照合されません。{0} がこの {1} のフォルダーにありません</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>{1} と照合されません。選択したファイル {0} が見つかりません</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>{2} と照合されません。{0} を読み込めません。理由: {1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>LastEDS に指定されたファイルを DCF のフォルダー内で探します。ここで選択したファイルは DCF を閉じるまで有効で、DCF には何も書き込まれません。</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>照合する EDS/XDD を選択…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>ファイルの自動検索に戻す</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} は EDS ファイルではありません。拡張子が .eds のファイルを選択してください。</value>
+  </data>
+  <data name="DataSheet_ScopeXml" xml:space="preserve">
+    <value>XDC には元の XDD の指定がありません。XDC のフォルダー内で、同じ名前で拡張子が .xdd のファイルを探します。ここで選択したファイルは XDC を閉じるまで有効で、XDC には何も書き込まれません。</value>
+  </data>
+  <data name="Status_NotAnXdd" xml:space="preserve">
+    <value>{0} は XDD ファイルではありません。拡張子が .xdd のファイルを選択してください。</value>
   </data>
   <data name="View_NodeIds" xml:space="preserve">
     <value>ノード ID</value>

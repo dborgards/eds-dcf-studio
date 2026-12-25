@@ -55,6 +55,9 @@ public sealed class ReportWritersTests
         report.ProfileStatus.Should().Be("CiA 401 (checked)");
         report.GeneratedAtText.Should().Be("2026-12-21T07:30:15Z");
         report.ChecksRun.Should().Equal("model validation", "text validation", "device profile");
+        (report with { TextValidationRan = false, ProfileCheckRan = false, ReaderDiagnosticsRan = true, DataSheetPath = "/x/device.eds" }).ChecksRun
+            .Should().Equal("model validation", "reader diagnostics", "EDS (device.eds)");
+        (report with { Format = DeviceDescriptionFormat.Xdc, DataSheetPath = "/x/device.xdd" }).ChecksRun.Should().Contain("XDD (device.xdd)");
     }
 
     [Fact]
@@ -255,8 +258,15 @@ public sealed class ReportWritersTests
     [InlineData(FindingOrigin.Text, "NOCODE-TEXT")]
     [InlineData(FindingOrigin.Profile, "NOCODE-PROFILE")]
     [InlineData(FindingOrigin.Reader, "NOCODE-READER")]
+    [InlineData(FindingOrigin.DataSheet, "NOCODE-DATASHEET")]
     public void Findings_without_a_code_get_a_placeholder_rule_per_origin(FindingOrigin origin, string expected)
-        => SarifReportWriter.PlaceholderRuleId(origin).Should().Be(expected);
+    {
+        SarifReportWriter.PlaceholderRuleId(origin).Should().Be(expected);
+
+        string sarif = SarifReportWriter.Write(Report(null, ReportFinding.Create(ReportSeverity.Error, null, "No code.", "0x1000", null, origin)));
+
+        sarif.Should().Contain(expected).And.Contain("Finding without a rule code (");
+    }
 
     [Fact]
     public void The_sarif_uri_of_a_path_with_spaces_and_non_ASCII_characters_is_escaped()

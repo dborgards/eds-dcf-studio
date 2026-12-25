@@ -215,8 +215,14 @@ other profile it says "not checked". The application reads the profile from the 
       updated, because `UpdateString` writes a changed link only in that spelling and cannot write
       such a section at all; default values of a mapping parameter stored with `CompactSubObj`;
       `$NODEID` expressions; other places that name an index (SRDO mappings 1381h–13C0h, MPDO
-      lists 1FA0h–1FFFh, `[DynamicChannels]` ranges, the sections of modules). The status line
-      counts what followed and says nothing about what did not
+      lists 1FA0h–1FFFh, `[DynamicChannels]` ranges, the sections of modules). *Done:* what does
+      not follow is named in the form before the move and in a card after it, until it is corrected
+      ([ADR 0035](decisions/0035-where-used-and-references-left-behind.md))
+- [x] Where used: the details of an object list every place of the file that names it — PDO and SRDO
+      mappings, MPDO lists, object links, `InvertedSRAD`, dynamic channels, modules — and lead there
+      ([ADR 0035](decisions/0035-where-used-and-references-left-behind.md)). Removing an object that is still
+      used shows the places that name it, like a move. *Open:* places in sections without an object
+      cannot be selected
 - [ ] Change the object type and the data type of an object, and its remaining attributes
       (`ObjFlags`, denotation, …): sub-objects appear or go with the object type, and default
       value and limits must fit the new data type. *Done:* the data type of a VAR, of the elements
@@ -282,8 +288,11 @@ other profile it says "not checked". The application reads the profile from the 
       *Done:* a configured value outside the entry's `LowLimit`/`HighLimit` (as the DCF or XDC has
       them, copied from its EDS or XDD) is taken with a warning under the field, which names the
       range ([addendum of ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)); it is also
-      reported as a finding (VAL004); a hint for a value on a `ro` or `const` entry. *Open:* the
-      EDS or XDD itself is not read again; `$NODEID` limits in a DCF without node-ID are not applied; a configured value
+      reported as a finding (VAL004); a hint for a value on a `ro` or `const` entry. The EDS
+      itself is read as well: a DCF is checked against the file `LastEDS` names, or one the user chooses
+      ([ADR 0036](decisions/0036-dcf-checked-against-its-eds.md)). The same
+      goes for an XDC and the XDD of the same name. *Open:* `$NODEID` limits in a DCF without
+      node-ID are not applied; a configured value
       is removed by emptying its text box, with no command of its own; configured values are set one
       entry at a time
 

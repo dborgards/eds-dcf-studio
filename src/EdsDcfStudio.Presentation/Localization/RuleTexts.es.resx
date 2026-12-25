@@ -1047,4 +1047,85 @@
   <data name="INVALID_DYNAMIC_CHANNEL_TYPE_Action" xml:space="preserve">
     <value>Introduzca el tipo como número. Tómelo de la documentación del dispositivo.</value>
   </data>
+  <data name="REF001_Title" xml:space="preserve">
+    <value>El objeto no está en el {1}</value>
+  </data>
+  <data name="REF001_Explanation" xml:space="preserve">
+    <value>El {0} configura un objeto o subobjeto que el {1} de origen no tiene. Es probable que el dispositivo no lo conozca y lo rechace al descargarlo.</value>
+  </data>
+  <data name="REF001_Action" xml:space="preserve">
+    <value>Compruebe si el {0} corresponde a esta versión del {1}. Si es así, elimine la entrada del {0} o añádala al {1} si falta allí.</value>
+  </data>
+  <data name="REF002_Title" xml:space="preserve">
+    <value>Faltan en el {0} objetos del {1}</value>
+  </data>
+  <data name="REF002_Explanation" xml:space="preserve">
+    <value>El {1} describe objetos o subobjetos que el {0} no tiene. Puede que una herramienta los haya omitido o que el {1} sea más reciente que el {0}. El dispositivo conserva sus propios valores para ellos.</value>
+  </data>
+  <data name="REF002_Action" xml:space="preserve">
+    <value>Si el {1} es más reciente, vuelva a crear el {0} a partir de él o incorpore los objetos que faltan en la vista de comparación.</value>
+  </data>
+  <data name="REF003_Title" xml:space="preserve">
+    <value>El tipo de objeto o de datos difiere del {1}</value>
+  </data>
+  <data name="REF003_Explanation" xml:space="preserve">
+    <value>El {0} indica un ObjectType o DataType distinto del {1} de origen. Un valor escrito con el tipo equivocado tiene una longitud equivocada, y el dispositivo lo rechaza o lo interpreta mal.</value>
+  </data>
+  <data name="REF003_Action" xml:space="preserve">
+    <value>Averigüe qué archivo es correcto para su dispositivo y corrija el tipo en el otro. Si el tipo ha cambiado con un firmware nuevo, compruebe también el valor configurado.</value>
+  </data>
+  <data name="REF004_Title" xml:space="preserve">
+    <value>El tipo de acceso o el mapeo PDO difiere del {1}</value>
+  </data>
+  <data name="REF004_Explanation" xml:space="preserve">
+    <value>El {0} indica un AccessType o PDOMapping distinto del {1} de origen. La configuración podría entonces escribir un objeto de solo lectura o mapear uno que no se puede mapear.</value>
+  </data>
+  <data name="REF004_Action" xml:space="preserve">
+    <value>Tome el valor del {1} que corresponde al firmware de su dispositivo.</value>
+  </data>
+  <data name="REF005_Title" xml:space="preserve">
+    <value>El valor predeterminado o los límites difieren del {1}</value>
+  </data>
+  <data name="REF005_Explanation" xml:space="preserve">
+    <value>DefaultValue, LowLimit o HighLimit del {0} no son los del {1} de origen. Probablemente el {0} se creó con un {1} anterior: un parámetro sin configurar puede comportarse de forma distinta a lo que indica el {0}.</value>
+  </data>
+  <data name="REF005_Action" xml:space="preserve">
+    <value>Decida si el valor configurado debe quedarse como está o seguir el nuevo valor predeterminado. Después tome del {1} el valor predeterminado y los límites.</value>
+  </data>
+  <data name="REF006_Title" xml:space="preserve">
+    <value>El valor configurado está fuera de los límites del {1}</value>
+  </data>
+  <data name="REF006_Explanation" xml:space="preserve">
+    <value>ParameterValue, el valor configurado en este {0}, está fuera del rango que permite el {1}. Ningún otro hallazgo señala este valor, por ejemplo porque los límites del {0} faltan o son distintos. El dispositivo puede rechazar el valor al descargarlo.</value>
+  </data>
+  <data name="REF006_Action" xml:space="preserve">
+    <value>Establezca un valor dentro de los límites del {1}. Si el {0} indica otros límites o ninguno, incorpórelos.</value>
+  </data>
+  <data name="REF007_Title" xml:space="preserve">
+    <value>El {1} describe otro dispositivo</value>
+  </data>
+  <data name="REF007_Explanation" xml:space="preserve">
+    <value>El número de fabricante o de producto del {0} y del {1} no coincide, así que los dos archivos no son del mismo dispositivo. Los objetos no se han comparado porque las diferencias no dirían nada.</value>
+  </data>
+  <data name="REF007_Action" xml:space="preserve">
+    <value>Elija el {1} que corresponde a este dispositivo. Si el {1} es el correcto, corrija el número en el {0}.</value>
+  </data>
+  <data name="REF008_Title" xml:space="preserve">
+    <value>El {1} describe otra revisión del dispositivo</value>
+  </data>
+  <data name="REF008_Explanation" xml:space="preserve">
+    <value>El número de revisión del {0} no es el del {1}. Probablemente el {1} se actualizó después de crear el {0}, así que pueden haber cambiado objetos, valores predeterminados y límites.</value>
+  </data>
+  <data name="REF008_Action" xml:space="preserve">
+    <value>Compruebe qué revisión tiene su dispositivo. Si es la del {1}, repase los demás hallazgos de esta comprobación y corrija después el número de revisión en el {0}.</value>
+  </data>
+  <data name="REF009_Title" xml:space="preserve">
+    <value>El {1} no indica la velocidad de transmisión configurada</value>
+  </data>
+  <data name="REF009_Explanation" xml:space="preserve">
+    <value>El {0} establece una velocidad de transmisión que el dispositivo no admite según su {1}. El nodo no participaría en la red o la perturbaría.</value>
+  </data>
+  <data name="REF009_Action" xml:space="preserve">
+    <value>Elija una velocidad de transmisión que figure en el {1} y que admitan todos los nodos de la red.</value>
+  </data>
 </root>

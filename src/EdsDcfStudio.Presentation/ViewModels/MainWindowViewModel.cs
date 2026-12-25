@@ -617,6 +617,32 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>Asks for the EDS or XDD the configuration in front is checked against, for one whose file is not found by itself.</summary>
+    [RelayCommand]
+    private async Task ChooseDataSheetAsync()
+    {
+        if (ActiveDocument is not { DataSheetState.IsVisible: true } document || await _filePicker.PickDeviceDescriptionAsync() is not { } path)
+        {
+            return;
+        }
+
+        if (!DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat format) || format != document.DataSheetState.Format)
+        {
+            string name = Path.GetFileName(path);
+            string key = document.DataSheetState.Format == DeviceDescriptionFormat.Xdd ? "Status_NotAnXdd" : "Status_NotAnEds";
+            SetStatus(l => l.Format(key, name));
+            return;
+        }
+
+        // Asking for a check against this file is asking for the check.
+        Settings.CheckDataSheet = true;
+        document.CheckAgainst(Path.GetFullPath(path));
+    }
+
+    /// <summary>Checks the configuration in front against the file that is found by itself again, instead of the one that was chosen.</summary>
+    [RelayCommand]
+    private void UseNamedDataSheet() => ActiveDocument?.CheckAgainst(null);
+
     /// <summary>Opens a file from the list of recent files; one that is gone leaves the list.</summary>
     [RelayCommand]
     private async Task OpenRecentAsync(RecentFileViewModel? recent)
@@ -1792,6 +1818,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         commands.Add(new(
             l => l[Settings.ShowReaderDiagnostics ? "Palette_ReaderDiagnosticsOff" : "Palette_ReaderDiagnosticsOn"],
             () => Settings.ShowReaderDiagnostics = !Settings.ShowReaderDiagnostics));
+        commands.Add(new(
+            l => l[Settings.CheckDataSheet ? "Palette_DataSheetCheckOff" : "Palette_DataSheetCheckOn"],
+            () => Settings.CheckDataSheet = !Settings.CheckDataSheet));
+        commands.Add(new(l => l["DataSheet_Choose"], () => ChooseDataSheetCommand.Execute(null), () => document is { DataSheetState.IsVisible: true }));
         commands.AddRange(Settings.Themes
             .Where(t => t != Settings.SelectedTheme)
             .Select(option => new PaletteCommand(l => $"{l["Settings_Theme"]}: {l[option.DisplayNameKey]}", () => Settings.SelectedTheme = option)));

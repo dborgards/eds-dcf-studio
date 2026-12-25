@@ -1365,6 +1365,36 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>{0} déplacé vers {1}. Références mises à jour : {2}.</value>
     <comment>Status line after an object or sub-object was moved and PDO mapping entries or object links followed, or the move was undone or redone. {0} = the address it was at, {1} = the address it is at now, {2} = number of mapping entries and links that were changed with it.</comment>
   </data>
+  <data name="Detail_References" xml:space="preserve">
+    <value>Utilisé dans</value>
+  </data>
+  <data name="Detail_NoReferences" xml:space="preserve">
+    <value>Rien dans ce fichier n'y fait référence.</value>
+  </data>
+  <data name="Form_MoveLeaves" xml:space="preserve">
+    <value>Références qui ne peuvent pas être mises à jour et garderont l'ancienne adresse : {0} ({1})</value>
+  </data>
+  <data name="Status_MovedLeavingReferences" xml:space="preserve">
+    <value>{0} déplacé vers {1}. Références mises à jour : {2}. Non mises à jour : {3}.</value>
+  </data>
+  <data name="Status_Removed" xml:space="preserve">
+    <value>{0} supprimé.</value>
+  </data>
+  <data name="Status_RemovedLeavingReferences" xml:space="preserve">
+    <value>{0} supprimé. Emplacements qui le désignent encore : {1}.</value>
+  </data>
+  <data name="Status_Restored" xml:space="preserve">
+    <value>{0} rétabli.</value>
+  </data>
+  <data name="LeftBehind_Header" xml:space="preserve">
+    <value>Références sans cible</value>
+  </data>
+  <data name="LeftBehind_Text" xml:space="preserve">
+    <value>Ces emplacements désignent encore une adresse où il n’y a plus d’objet. Corrigez-les ou annulez la modification.</value>
+  </data>
+  <data name="LeftBehind_Close" xml:space="preserve">
+    <value>Fermer l'avertissement</value>
+  </data>
   <data name="Detail_RefuseWriteOnDownload" xml:space="preserve">
     <value>Refuser l’écriture au téléchargement</value>
     <comment>ObjFlags bit 0, a check box in the details panel. CiA 306: the object is not written when the configuration is downloaded to the device.</comment>
@@ -2009,6 +2039,57 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   </data>
   <data name="Splitter_Name" xml:space="preserve">
     <value>Séparateur : les flèches gauche et droite modifient la largeur</value>
+  </data>
+  <data name="Problems_CheckDataSheet" xml:space="preserve">
+    <value>Vérifier un DCF/XDC par rapport à son EDS/XDD</value>
+  </data>
+  <data name="Palette_DataSheetCheckOn" xml:space="preserve">
+    <value>Vérifier un DCF/XDC par rapport à son EDS/XDD</value>
+  </data>
+  <data name="Palette_DataSheetCheckOff" xml:space="preserve">
+    <value>Ne pas vérifier un DCF/XDC par rapport à son EDS/XDD</value>
+  </data>
+  <data name="Finding_Origin_DataSheet" xml:space="preserve">
+    <value>Comparaison avec l’EDS/XDD</value>
+  </data>
+  <data name="DataSheet_FlyoutHeader" xml:space="preserve">
+    <value>EDS/XDD d’origine</value>
+  </data>
+  <data name="DataSheet_Checked" xml:space="preserve">
+    <value>Ce {1} est vérifié par rapport à {0}</value>
+  </data>
+  <data name="DataSheet_SwitchedOff" xml:space="preserve">
+    <value>Non vérifié par rapport à l’{0} : la vérification est désactivée dans les options</value>
+  </data>
+  <data name="DataSheet_NotNamed" xml:space="preserve">
+    <value>Non vérifié par rapport à un EDS : LastEDS est vide, ce DCF n’en indique donc aucun</value>
+  </data>
+  <data name="DataSheet_NotFound" xml:space="preserve">
+    <value>Non vérifié par rapport à l’{2} : {0} ne se trouve pas dans le dossier de ce {1}</value>
+  </data>
+  <data name="DataSheet_ChosenGone" xml:space="preserve">
+    <value>Non vérifié par rapport à l’{1} : le fichier choisi {0} n’existe plus</value>
+  </data>
+  <data name="DataSheet_Unreadable" xml:space="preserve">
+    <value>Non vérifié par rapport à l’{2} : {0} ne peut pas être lu. Raison : {1}</value>
+  </data>
+  <data name="DataSheet_Scope" xml:space="preserve">
+    <value>Studio cherche le fichier indiqué par LastEDS dans le dossier du DCF. Un fichier choisi ici est utilisé jusqu’à la fermeture du DCF ; rien n’est écrit dans le DCF.</value>
+  </data>
+  <data name="DataSheet_Choose" xml:space="preserve">
+    <value>Choisir l’EDS/XDD de référence…</value>
+  </data>
+  <data name="DataSheet_UseNamed" xml:space="preserve">
+    <value>Rechercher de nouveau le fichier automatiquement</value>
+  </data>
+  <data name="Status_NotAnEds" xml:space="preserve">
+    <value>{0} n’est pas un fichier EDS. Choisissez un fichier dont l’extension est .eds.</value>
+  </data>
+  <data name="DataSheet_ScopeXml" xml:space="preserve">
+    <value>Un XDC n’indique pas son XDD. Studio cherche dans le dossier du XDC un fichier du même nom avec l’extension .xdd. Un fichier choisi ici est utilisé jusqu’à la fermeture du XDC ; rien n’est écrit dans le XDC.</value>
+  </data>
+  <data name="Status_NotAnXdd" xml:space="preserve">
+    <value>{0} n’est pas un fichier XDD. Choisissez un fichier dont l’extension est .xdd.</value>
   </data>
   <data name="View_NodeIds" xml:space="preserve">
     <value>Node-ID</value>

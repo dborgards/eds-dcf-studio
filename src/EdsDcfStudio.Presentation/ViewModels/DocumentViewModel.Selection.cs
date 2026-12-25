@@ -222,6 +222,7 @@ public sealed partial class DocumentViewModel
         OnPropertyChanged(nameof(HasMultiSelection));
         OnPropertyChanged(nameof(ShowDetails));
         OnPropertyChanged(nameof(ShowEntryFindings));
+        OnPropertyChanged(nameof(ShowReferences));
     }
 
     private bool IsOneOfSeveral(ObjectEntryViewModel entry) => HasMultiSelection && SelectedRows.Contains(entry);

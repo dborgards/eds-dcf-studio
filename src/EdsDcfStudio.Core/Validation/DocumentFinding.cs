@@ -26,6 +26,7 @@ namespace EdsDcfStudio.Core.Validation;
 /// <param name="Location">The object's address, else the path of the model, else the section and key of the text.</param>
 /// <param name="IsFromSource"><see langword="true"/> when the raw-text validator found it.</param>
 /// <param name="Cause">The stable id of the exact cause (<c>PRF004.cia408-resolution-reserved</c>), when the validator names one.</param>
+/// <param name="IsXml">For <see cref="FindingOrigin.DataSheet"/>: <see langword="true"/> when an XDC was held against its XDD, <see langword="false"/> for DCF and EDS.</param>
 public sealed record DocumentFinding(
     bool IsError,
     string Path,
@@ -40,7 +41,8 @@ public sealed record DocumentFinding(
     FindingOrigin Origin,
     string Location,
     bool IsFromSource,
-    string? Cause = null)
+    string? Cause = null,
+    bool IsXml = false)
 {
     /// <summary><see langword="true"/> when the rule has a code.</summary>
     public bool HasCode => !string.IsNullOrEmpty(Code);
@@ -133,7 +135,7 @@ public sealed record DocumentFinding(
             ? string.Create(CultureInfo.InvariantCulture, $"0x{index:X4}:{sub:X2}")
             : string.Create(CultureInfo.InvariantCulture, $"0x{index:X4}");
 
-    private static string FormatPath(ushort index, byte? subIndex)
+    internal static string FormatPath(ushort index, byte? subIndex)
         => subIndex is { } sub
             ? string.Create(CultureInfo.InvariantCulture, $"ObjectDictionary.Objects[0x{index:X4}].SubObjects[0x{sub:X2}]")
             : string.Create(CultureInfo.InvariantCulture, $"ObjectDictionary.Objects[0x{index:X4}]");
@@ -155,7 +157,9 @@ public static class DocumentFindings
     /// <see langword="false"/> when <paramref name="text"/> comes from an older text than the model:
     /// then no finding of the model is dropped, because the raw one may say what is no longer true.
     /// </param>
-    public static IReadOnlyList<DocumentFinding> Merge(IEnumerable<ValidationIssue> model, IEnumerable<IniValidationIssue> text, SourceMap? map, bool textIsCurrent = true)
+    /// <param name="further">Findings of another check to put in order with them, such as those of <see cref="DataSheetCheck"/>.</param>
+    public static IReadOnlyList<DocumentFinding> Merge(
+        IEnumerable<ValidationIssue> model, IEnumerable<IniValidationIssue> text, SourceMap? map, bool textIsCurrent = true, IEnumerable<DocumentFinding>? further = null)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(text);
@@ -169,7 +173,7 @@ public static class DocumentFindings
             .Select(i => DocumentFinding.FromModel(i, map))
             .Where(m => !(textIsCurrent && m.HasCode && m.ObjectIndex is { } index && located.Contains((m.Code!, index, m.SubIndex))));
 
-        return [.. raw.Concat(fromModel)
+        return [.. raw.Concat(fromModel).Concat(further ?? [])
             .OrderByDescending(i => i.IsError)
             .ThenBy(i => i.Path, StringComparer.Ordinal)
             .ThenBy(i => i.Line ?? int.MaxValue)

@@ -17,7 +17,7 @@ internal sealed class AccessibilityScenes : IDisposable
     public static readonly string[] All =
     [
         "welcome", "overview", "finding", "table", "multi", "source", "pdo", "simulator", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
-        "folder", "compare", "palette", "theme", "language", "about", "filter", "options",
+        "references", "folder", "compare", "palette", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
     private readonly string _root = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
@@ -207,6 +207,15 @@ internal sealed class AccessibilityScenes : IDisposable
                 InsertObjectsViewModel form = ViewModel.InsertForm!;
                 form.SelectedSource = form.Sources.First(source => source.ToString().StartsWith("CiA 402", StringComparison.Ordinal));
                 break;
+            case "references":
+                document = await OpenAsync(TestFile("references.dcf"));
+                document.GoTo(0x2000, 3);
+                document.Run(StructureAction.Move);
+                document.StructureForm!.IndexText = "9";
+                document.StructureForm.SubmitCommand.Execute(null);
+                document.GoTo(0x2000, null);
+                document.Run(StructureAction.Move);
+                break;
             case "folder":
                 Broken();
                 File.Copy(TestFile("sample-device.eds"), Path.Join(_root, "devices", "sample-device.eds"));
@@ -243,6 +252,10 @@ internal sealed class AccessibilityScenes : IDisposable
             case "options":
                 await OpenAsync(TestFile("pdo-drive.eds"));
                 OpenFlyout("ValidationOptionsButton");
+                break;
+            case "datasheet":
+                await OpenAsync(TestFile("sample-node.dcf"));
+                OpenFlyout("DataSheetChipButton");
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(scene), scene, null);

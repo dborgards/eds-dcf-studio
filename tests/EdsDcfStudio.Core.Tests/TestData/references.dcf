@@ -1,0 +1,326 @@
+; Every kind of place that names an object: PDO and SRDO mapping, the lists of multiplexed PDOs,
+; object links, InvertedSRAD, dynamic channels and a module. All of them name 0x2000.
+
+[FileInfo]
+FileName=references.dcf
+FileVersion=1
+FileRevision=0
+EDSVersion=4.0
+Description=Sample device for the EdsDcf Studio tests
+CreationTime=10:00AM
+CreationDate=12-20-2026
+CreatedBy=EdsDcf Studio
+ModificationTime=10:00AM
+ModificationDate=12-20-2026
+ModifiedBy=EdsDcf Studio
+LastEDS=sample-device.eds
+
+[DeviceInfo]
+VendorName=Example Vendor
+VendorNumber=0x00000001
+ProductName=Sample Valve Controller
+ProductNumber=0x00000002
+RevisionNumber=0x00010002
+OrderCode=SVC-100
+BaudRate_10=0
+BaudRate_20=0
+BaudRate_50=0
+BaudRate_125=1
+BaudRate_250=1
+BaudRate_500=1
+BaudRate_800=0
+BaudRate_1000=1
+SimpleBootUpMaster=0
+SimpleBootUpSlave=1
+Granularity=8
+DynamicChannelsSupported=1
+GroupMessaging=0
+NrOfRXPDO=0
+NrOfTXPDO=1
+LSS_Supported=0
+
+[DeviceComissioning]
+NodeID=5
+NodeName=Valve 5
+Baudrate=250
+NetNumber=1
+NetworkName=Test Network
+CANopenManager=0
+
+[DummyUsage]
+Dummy0001=0
+Dummy0002=0
+Dummy0003=0
+Dummy0004=0
+Dummy0005=0
+Dummy0006=0
+Dummy0007=0
+
+[Comments]
+Lines=0
+
+[MandatoryObjects]
+SupportedObjects=3
+1=0x1000
+2=0x1001
+3=0x1018
+
+[1000]
+ParameterName=Device Type
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00000000
+PDOMapping=0
+
+[1001]
+ParameterName=Error Register
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+PDOMapping=1
+
+[1018]
+ParameterName=Identity Object
+ObjectType=0x9
+SubNumber=3
+
+[1018sub0]
+ParameterName=Number of Entries
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=2
+PDOMapping=0
+
+[1018sub1]
+ParameterName=Vendor ID
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00000001
+PDOMapping=0
+
+[1018sub2]
+ParameterName=Product Code
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00000002
+PDOMapping=0
+
+[OptionalObjects]
+SupportedObjects=7
+1=0x1017
+2=0x1381
+3=0x1A00
+4=0x1FA0
+5=0x1FD0
+6=0x6000
+7=0x6040
+
+[1017]
+ParameterName=Producer Heartbeat Time
+ObjectType=0x7
+DataType=0x0006
+AccessType=rw
+DefaultValue=0
+PDOMapping=0
+ParameterValue=500
+
+[6000]
+ParameterName=Status Word
+ObjectType=0x7
+DataType=0x0006
+AccessType=ro
+PDOMapping=1
+
+[6040]
+ParameterName=Control Word
+ObjectType=0x7
+DataType=0x0006
+AccessType=rww
+PDOMapping=1
+
+[ManufacturerObjects]
+SupportedObjects=2
+1=0x2000
+2=0x2100
+
+[1381]
+ParameterName=SRDO mapping parameter
+ObjectType=0x8
+SubNumber=3
+
+[1381sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=2
+
+[1381sub1]
+ParameterName=Plain data
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x20000110
+
+[1381sub2]
+ParameterName=Inverted data
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x21000010
+
+[1A00]
+ParameterName=TPDO mapping parameter
+ObjectType=0x8
+SubNumber=4
+
+[1A00sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=3
+
+[1A00sub1]
+ParameterName=First object
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x20000110
+ParameterValue=0x20000110
+
+[1A00sub2]
+ParameterName=Second object
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=$NODEID+0x20000200
+
+[1A00sub3]
+ParameterName=Gap
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00050008
+
+[1FA0]
+ParameterName=Object scanner list
+ObjectType=0x8
+SubNumber=3
+
+[1FA0sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=2
+
+[1FA0sub1]
+ParameterName=Block
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x02200001
+
+[1FA0sub2]
+ParameterName=Single
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x01210000
+
+[1FD0]
+ParameterName=Object dispatching list
+ObjectType=0x8
+SubNumber=2
+
+[1FD0sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=1
+
+[1FD0sub1]
+ParameterName=Received
+ObjectType=0x7
+DataType=0x001B
+AccessType=rw
+DefaultValue=0x0120000321000005
+
+[2000]
+ParameterName=Pressure
+ObjectType=0x8
+SubNumber=4
+
+[2000sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=3
+
+[2000sub1]
+ParameterName=Channel 1
+ObjectType=0x7
+DataType=0x0003
+AccessType=rw
+PDOMapping=1
+
+[2000sub2]
+ParameterName=Channel 2
+ObjectType=0x7
+DataType=0x0003
+AccessType=rw
+PDOMapping=1
+
+[2000sub3]
+ParameterName=Channel 3
+ObjectType=0x7
+DataType=0x0003
+AccessType=rw
+PDOMapping=1
+
+[2100]
+ParameterName=Pressure inverted
+ObjectType=0x7
+DataType=0x0003
+AccessType=rw
+InvertedSRAD=0x200001
+
+[2100ObjectLinks]
+ObjectLinks=2
+1=0x2000
+2=8192
+
+[DynamicChannels]
+NrOfSeg=1
+Type1=0x0003
+Dir1=rww
+Range1=0x2000-0x20FF
+PPOffset1=0
+
+[SupportedModules]
+NrOfEntries=1
+
+[M1ModuleInfo]
+ProductName=Input module
+ProductVersion=1
+ProductRevision=0
+OrderCode=IN-1
+
+[M1SubExtends]
+NrOfEntries=1
+1=0x2000
+
+[M1SubExt2000]
+ParameterName=Channel
+ObjectType=0x7
+DataType=0x0003
+AccessType=rw
+Count=1
+ObjExtend=0
