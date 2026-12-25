@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using EdsDcfNet.Compatibility;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Presentation.Localization;

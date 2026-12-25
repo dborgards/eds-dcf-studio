@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using EdsDcfNet.Compatibility;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Documents;
@@ -8,10 +9,23 @@ namespace EdsDcfStudio.Core.Compatibility;
 /// <summary>
 /// What the differences between two documents mean for those who use the device
 /// (docs/decisions/0038-compatibility-rates-the-comparison.md): the left document is the one in
-/// use, the right one is to replace it. Every difference the comparison finds has a rating.
+/// use, the right one is to replace it. Every difference the comparison finds has a rating. The rules
+/// are EdsDcfNet's (<see cref="CompatibilityRules"/>), and <see cref="NotRated"/> for the rest.
 /// </summary>
 public sealed partial class CompatibilityAssessment
 {
+    /// <summary>
+    /// For a difference the comparison shows and no rule covers: an entry EdsDcfNet does not
+    /// interpret, a module, a section of its own. It is not a rule of the library.
+    /// </summary>
+    public static readonly CompatibilityRule NotRated = new(
+        "CMP000", CompatibilityImpact.Review, "Not rated",
+        "There is no rule for this difference; check it by hand.", CompatibilityAudience.Manufacturer);
+
+    private static readonly CompatibilityRule ConfiguredValueChanged = RuleOf("CMP017");
+    private static readonly CompatibilityRule TextChanged = RuleOf("CMP028");
+    private static readonly CompatibilityRule NoEffect = RuleOf("CMP029");
+
     // XML spells the entries of [DeviceInfo] its own way.
     private static readonly Dictionary<string, string> XmlNames = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -45,18 +59,31 @@ public sealed partial class CompatibilityAssessment
     /// <exception cref="DeviceDocumentException">A model cannot be brought into the form it is compared in.</exception>
     public static CompatibilityAssessment Create(DeviceDocument left, DeviceDocument right)
     {
-        (byte, byte)? nodeIds = NodeIdOf(left) is { } first && NodeIdOf(right) is { } second ? (first, second) : null;
+        // The conversion states a node-ID also where the file has none.
+        (byte leftNode, byte rightNode) = (NodeIdOf(left), NodeIdOf(right));
         (left, right) = DocumentComparison.InOneSyntax(left, right);
 
         // Between a device type and a configuration, the question is what the device can do.
-        bool configured = left.Configuration is not null && right.Configuration is not null;
-        List<CompatibilityFinding> findings = [];
-        DeviceInfoCompatibility.Compare(InfoOf(left), InfoOf(right), findings);
-        new ObjectCompatibility(left.ObjectDictionary, right.ObjectDictionary, configured, nodeIds, findings).Compare(CancellationToken.None);
+        List<CompatibilityFinding> findings = left.Configuration is not null && right.Configuration is not null
+            ? [.. CanOpenCompatibility.Compare(ConfigurationOf(left, leftNode), ConfigurationOf(right, rightNode))]
+            : [.. CanOpenCompatibility.Compare(DeviceTypeOf(left), DeviceTypeOf(right))];
 
         // Of a <dummy> element that came or went, the comparison does not say which data type it was.
         findings.AddRange([.. findings.Where(f => f.Name == "DummyUsage").Select(f => f with { Attribute = f.Baseline == "1" ? LostDummy : NewDummy })]);
         return new CompatibilityAssessment(findings);
+
+        static DeviceConfigurationFile ConfigurationOf(DeviceDocument document, byte nodeId) => new()
+        {
+            DeviceInfo = InfoOf(document),
+            ObjectDictionary = document.ObjectDictionary,
+            DeviceCommissioning = new DeviceCommissioning { NodeId = nodeId },
+        };
+
+        static ElectronicDataSheet DeviceTypeOf(DeviceDocument document) => new()
+        {
+            DeviceInfo = InfoOf(document),
+            ObjectDictionary = document.ObjectDictionary,
+        };
 
         static DeviceInfo InfoOf(DeviceDocument document) => document.Configuration?.DeviceInfo ?? document.DataSheet!.DeviceInfo;
     }
@@ -105,12 +132,14 @@ public sealed partial class CompatibilityAssessment
                 ? first.RulesFor(e, null).SequenceEqual(second.RulesFor(e, null))
                 : e.Attributes.All(a => first.RulesFor(e, a).SequenceEqual(second.RulesFor(e, a))));
 
+    private static CompatibilityRule RuleOf(string id) => CompatibilityRules.All.Single(r => r.Id == id);
+
     private static CompatibilityRule Fallback(ComparisonEntry entry, AttributeDifference? attribute)
-        => (attribute?.Category ?? entry.Category) == DifferenceCategory.Description ? CompatibilityRules.TextChanged
-            : attribute is null || entry.Index is null ? CompatibilityRules.NotRated
-            : attribute.Name == "ParameterValue" ? CompatibilityRules.ConfiguredValueChanged
-            : SaidBySubObjects.Contains(attribute.Name) ? CompatibilityRules.NoEffect
-            : CompatibilityRules.NotRated;
+        => (attribute?.Category ?? entry.Category) == DifferenceCategory.Description ? TextChanged
+            : attribute is null || entry.Index is null ? NotRated
+            : attribute.Name == "ParameterValue" ? ConfiguredValueChanged
+            : SaidBySubObjects.Contains(attribute.Name) ? NoEffect
+            : NotRated;
 
     // The names the rules use for an attribute; one line of XML can stand for two of them.
     private static IEnumerable<string?> NamesOf(ComparisonEntry entry, AttributeDifference? attribute)
@@ -137,10 +166,10 @@ public sealed partial class CompatibilityAssessment
         return values.Length > 0 ? values : [XmlNames.GetValueOrDefault(name, name)];
     }
 
-    // The node a configuration is for. The reader takes 1 where a DCF does not say it; any other number was read or entered.
-    private static byte? NodeIdOf(DeviceDocument document)
-        => document.Commissioning is not { NodeId: > 0 and var nodeId } ? null
-            : nodeId == 1 && document.Format.IsIni() && document.SourceText is { } text && !StatedNodeId().IsMatch(text) ? null
+    // The node a configuration is for; 0 when it is not known. The reader takes 1 where a DCF does not say it; any other number was read or entered.
+    private static byte NodeIdOf(DeviceDocument document)
+        => document.Commissioning is not { NodeId: var nodeId } ? (byte)0
+            : nodeId == 1 && document.Format.IsIni() && document.SourceText is { } text && !StatedNodeId().IsMatch(text) ? (byte)0
             : nodeId;
 
     [GeneratedRegex(@"^[ \t]*NodeID[ \t]*=[ \t]*[0-9]", RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

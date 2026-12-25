@@ -323,8 +323,7 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] Compatibility: rate what each difference means when the right file replaces the left one —
       breaking, to review, extension, editorial — with the reason and who is affected
       ([ADR 0038](decisions/0038-compatibility-rates-the-comparison.md))
-- [ ] Take the rules from EdsDcfNet once a release has them (dborgards/eds-dcf-net#811), so that the
-      studio and `edsdcf-check compatibility` share one set
+- [x] Take the rules from EdsDcfNet, so that the studio and `edsdcf-check compatibility` share one set
 
 ## M5 — PDO mapping
 

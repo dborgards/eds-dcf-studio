@@ -1,4 +1,5 @@
 using EdsDcfNet;
+using EdsDcfNet.Compatibility;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Compatibility;
