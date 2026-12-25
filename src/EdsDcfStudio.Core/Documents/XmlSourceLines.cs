@@ -47,6 +47,17 @@ internal sealed partial class XmlSourceLines
         ["RevisionNumber"] = "version",
     };
 
+    // The keys of [DeviceInfo] and [FileInfo] whose attribute has another name; the others differ in case only.
+    private static readonly Dictionary<string, string> OtherNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["CreatedBy"] = "fileCreator",
+        ["SimpleBootUpSlave"] = "bootUpSlave",
+        ["SimpleBootUpMaster"] = "bootUpMaster",
+        ["LSS_Supported"] = "layerSettingServiceSlave",
+        ["LssSupported"] = "layerSettingServiceSlave",
+        ["DynamicChannelsSupported"] = "dynamicChannels",
+    };
+
     private readonly Element? _device;
     private readonly Element? _network;
     private readonly Element? _objectList;
@@ -127,7 +138,7 @@ internal sealed partial class XmlSourceLines
         return parts[0] switch
         {
             "ObjectDictionary" => _objectList?.Line,
-            "FileInfo" => (_device ?? _network) is { } body ? body.LineOfAttribute(key) ?? body.LineOfAttribute("file" + key) ?? body.Line : null,
+            "FileInfo" => (_device ?? _network) is { } body ? body.LineOfAttribute(OtherNames.GetValueOrDefault(key, key)) ?? body.LineOfAttribute("file" + key) ?? body.Line : null,
             "DeviceInfo" => LineOfDeviceInfo(key),
             "DeviceCommissioning" => LineOfCommissioning(key),
             "ApplicationProcess" when _device?.First("ApplicationProcess") is { } process => LineInApplicationProcess(process, parts.Skip(1)),
@@ -156,7 +167,11 @@ internal sealed partial class XmlSourceLines
     {
         if (!IdentityElements.TryGetValue(key, out string? name))
         {
-            return _network?.First("NetworkManagement")?.First("CANopenGeneralFeatures")?.LineOfAttribute(key);
+            string attribute = OtherNames.GetValueOrDefault(key, key);
+            Element[] features = _network?.First("NetworkManagement") is { } management
+                ? [.. management.All("CANopenGeneralFeatures"), .. management.All("CANopenMasterFeatures")]
+                : [];
+            return features.Select(f => f.LineOfAttribute(attribute)).FirstOrDefault(line => line is not null);
         }
 
         Element? identity = _device?.First("DeviceIdentity");

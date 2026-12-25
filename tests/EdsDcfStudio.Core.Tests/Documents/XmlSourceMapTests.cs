@@ -39,6 +39,9 @@ public sealed class XmlSourceMapTests
                     </interfaceList>
                   </functionType>
                 </functionTypeList>
+                <functionInstanceList>
+                  <functionInstance name="I" uniqueID="UID_I" typeIDRef="UID_F" />
+                </functionInstanceList>
                 <parameterList>
                   <parameter uniqueID="UID_P1" />
                   <parameter uniqueID="UID_P2">
@@ -74,7 +77,13 @@ public sealed class XmlSourceMapTests
               </ApplicationLayers>
               <NetworkManagement>
                 <CANopenGeneralFeatures
-                  granularity="8" />
+                  granularity="8"
+                  bootUpSlave="true"
+                  layerSettingServiceSlave="true"
+                  dynamicChannels="0" />
+                <CANopenMasterFeatures
+                  flyingMaster="true"
+                  bootUpMaster="true" />
                 <deviceCommissioning nodeName="N"
                   nodeID="5"
                   actualBaudRate="250 Kbps"
@@ -185,6 +194,7 @@ public sealed class XmlSourceMapTests
     [InlineData("ObjectDictionary.MandatoryObjects", "<co:CANopenObjectList>")]
     [InlineData("ObjectDictionary", "<co:CANopenObjectList>")]
     [InlineData("FileInfo.FileName", "fileName=")]
+    [InlineData("FileInfo.CreatedBy", "fileCreator=")]
     [InlineData("FileInfo.Creator", "fileCreator=")]
     [InlineData("FileInfo.ModificationDate", "ProfileBody_Device_CANopen")]
     [InlineData("DeviceInfo.VendorName", "<co:vendorName>")]
@@ -193,7 +203,12 @@ public sealed class XmlSourceMapTests
     [InlineData("DeviceInfo.RevisionNumber", "versionType=\"FW\"")]
     [InlineData("DeviceInfo.ProductName", "<co:DeviceIdentity>")]
     [InlineData("DeviceInfo.Granularity", "granularity=")]
-    [InlineData("DeviceInfo.LSS_Supported", null)]
+    [InlineData("DeviceInfo.SimpleBootUpSlave", "bootUpSlave=")]
+    [InlineData("DeviceInfo.LSS_Supported", "layerSettingServiceSlave=")]
+    [InlineData("DeviceInfo.DynamicChannelsSupported", "dynamicChannels=")]
+    [InlineData("DeviceInfo.FlyingMaster", "flyingMaster=")]
+    [InlineData("DeviceInfo.SimpleBootUpMaster", "bootUpMaster=")]
+    [InlineData("DeviceInfo.CompactPDO", null)]
     [InlineData("DeviceCommissioning.NodeId", "nodeID=")]
     [InlineData("DeviceCommissioning.Baudrate", "actualBaudRate=")]
     [InlineData("DeviceCommissioning.NetNumber", "networkNumber=")]
@@ -203,6 +218,7 @@ public sealed class XmlSourceMapTests
     [InlineData("ApplicationProcess.DataTypeList.Structs[0].VarDeclarations[1].UniqueId", "uniqueID=\"UID_S_b\"")]
     [InlineData("ApplicationProcess.DataTypeList.Structs[4].UniqueId", "<dataTypeList>")]
     [InlineData("ApplicationProcess.FunctionTypeList[0].InterfaceList.InputVars[0].UniqueId", "UID_IN")]
+    [InlineData("ApplicationProcess.FunctionInstanceList.FunctionInstances[0].TypeIdRef", "<functionInstance name=")]
     [InlineData("ApplicationProcess.ParameterList[1].AllowedValues.TemplateIdRef", "templateIDRef=")]
     [InlineData("ApplicationProcess.ParameterList[1].AllowedValues", "<allowedValues")]
     [InlineData("ApplicationProcess.ParameterGroupList[0].SubGroups[0].ParameterRefs", "UID_G_G")]
