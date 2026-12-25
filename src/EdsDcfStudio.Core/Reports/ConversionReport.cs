@@ -16,7 +16,7 @@ public sealed record NamedConversionLoss(ConversionLoss Loss, string ObjectName)
 /// model and English (docs/reports.md).
 /// </summary>
 /// <param name="Source">The document that was converted, as it was then.</param>
-/// <param name="Target">The document the conversion made.</param>
+/// <param name="Target">The document the conversion made, as it is now.</param>
 /// <param name="Losses">The differences, in the order of the source; see <see cref="NameLosses"/>.</param>
 /// <param name="ToolName">The name of the tool that made the report.</param>
 /// <param name="ToolVersion">The tool's version.</param>
@@ -31,12 +31,16 @@ public sealed record ConversionReport(
 {
     private const string None = "–";
 
-    internal string Title => $"Conversion: {Source.FileName} to {NameOf(Target.Format)}";
+    // Not the one of the target: a new EDS can be saved as XDD afterwards, and the other way round.
+    private string TargetFormat => NameOf(FormatConversion.CounterpartOf(Source.Format));
+
+    internal string Title => $"Conversion: {Source.FileName} to {TargetFormat}";
 
     internal IReadOnlyList<(string Name, string Value)> Facts =>
     [
         ("Source", Source.Description),
-        ("Converted to", Target.Description),
+        ("Converted to", TargetFormat),
+        ("New file", Target.Description),
         ("Note", "The differences are those at the conversion. Later changes to either file are not in this report."),
         ("Tool", $"{ToolName} {ToolVersion}"),
         ("Generated", GeneratedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)),
@@ -51,7 +55,7 @@ public sealed record ConversionReport(
                 return [];
             }
 
-            string source = $"Value in the {NameOf(Source.Format)}", target = $"Value in the {NameOf(Target.Format)}";
+            string source = $"Value in the {NameOf(Source.Format)}", target = $"Value in the {TargetFormat}";
             (string Title, string[] ValueHeads, NamedConversionLoss[] Losses)[] kinds =
             [
                 .. new[]

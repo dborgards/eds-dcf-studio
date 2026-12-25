@@ -257,6 +257,21 @@ public sealed class ConvertFormatTests : IDisposable
     }
 
     [Fact]
+    public async Task The_report_names_the_format_of_the_conversion_after_the_new_file_was_saved_in_another()
+    {
+        string target = Path.Join(_directory, "report.md");
+        var harness = new Harness(saveTo: Path.Join(_directory, "again.xdd"), reportTo: target);
+        await harness.Main.OpenFileAsync(Harness.TestFile("roundtrip/crlf.xdd"));
+        harness.Main.ConvertFormatCommand.Execute(null);
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+        harness.Document.FormatName.Should().Be("XDD", "a new EDS can be saved as XDD");
+
+        await harness.Main.ExportConversionReportCommand.ExecuteAsync(null);
+
+        File.ReadAllText(target).Should().StartWith("# Conversion: crlf.xdd to EDS\n").And.Contain("- **Converted to:** EDS\n").And.Contain("again.xdd (XDD)");
+    }
+
+    [Fact]
     public async Task The_export_is_in_the_palette_dropped_with_the_dialog_and_refuses_other_extensions()
     {
         Harness harness = await Opened();

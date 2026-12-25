@@ -49,7 +49,7 @@ finding, so there is no SARIF or JSON.
 
 - The report tells the state **at the conversion**. The source with its path, whether it had unsaved
   changes, and the names of the objects are kept then, because both documents can be edited afterwards
-  and the source can be closed. Only the name and path of the new document are those of the export.
+  and the source can be closed. Only name, path and format of the new file are those of the export, as it can be saved as the other format.
 - It can be exported as long as the converted document is open, also after it was saved. A document
   that is opened again has no report; converting the source again makes one.
 - A conversion without differences can be exported too: that nothing was lost is worth keeping.

@@ -28,7 +28,8 @@ public sealed class ConversionReportTests
             # Conversion: valve.eds to XDD
 
             - **Source:** /devices/valve.eds (EDS, with unsaved changes)
-            - **Converted to:** valve.xdd (XDD)
+            - **Converted to:** XDD
+            - **New file:** valve.xdd (XDD)
             - **Note:** The differences are those at the conversion. Later changes to either file are not in this report.
             - **Tool:** EdsDcf Studio 1.3.0
             - **Generated:** 2026-12-25T09:00:00Z
