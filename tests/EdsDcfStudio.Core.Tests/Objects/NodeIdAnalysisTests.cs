@@ -139,6 +139,17 @@ public sealed class NodeIdAnalysisTests
     public void The_restricted_identifiers_are_those_of_cia_301(string formula, string? problem)
         => Problems(Record(0x1800, (1, formula))).Should().Equal(problem is null ? [] : [problem]);
 
+    [Theory]
+    [InlineData((ushort)0x1200, "$NODEID+0x600", "$NODEID+0x580", null, null)]
+    [InlineData((ushort)0x1280, "$NODEID+0x600", "$NODEID+0x580", null, null)]
+    [InlineData((ushort)0x12FF, "$NODEID+0x600", "$NODEID+0x580", null, null)]
+    [InlineData((ushort)0x1200, "$NODEID+0x580", "$NODEID+0x600", "ReservedIdentifier 1-127/127", "ReservedIdentifier 1-127/127")]
+    [InlineData((ushort)0x1280, "$NODEID+0x580", "$NODEID+0x600", "ReservedIdentifier 1-127/127", "ReservedIdentifier 1-127/127")]
+    [InlineData((ushort)0x1201, "$NODEID+0x600", "$NODEID+0x580", "ReservedIdentifier 1-127/127", "ReservedIdentifier 1-127/127")]
+    [InlineData((ushort)0x1200, "$NODEID+0x601", "$NODEID+0x57F", "ReservedIdentifier 1-126/126", "ReservedIdentifier 2-127/126")]
+    public void The_default_sdo_has_its_identifiers_only_in_their_direction(ushort index, string toServer, string fromServer, string? first, string? second)
+        => Problems(Record(index, (1, toServer), (2, fromServer))).Should().Equal(new[] { first, second }.OfType<string>());
+
     // The TPDO sends 0x18A with node-ID 10.
     [Theory]
     [InlineData((ushort)0x1005, null, "0x18A")]
