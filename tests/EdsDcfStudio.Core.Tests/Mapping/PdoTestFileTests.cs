@@ -41,6 +41,41 @@ public sealed class PdoTestFileTests : IDisposable
         (missing.IsPdoMissing, missing.Passed).Should().Be((true, false));
     }
 
+    [Theory]
+    [InlineData((byte)0, true)]
+    [InlineData((byte)1, false)]
+    public void A_new_REAL32_mapping_cannot_round_a_recorded_integer_into_a_match(byte low, bool passes)
+    {
+        DeviceDocument before = PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned32, 32));
+        DeviceDocument after = PdoLayoutTests.Device((0x0007, 0, 32), (0x2000, CanOpenDataType.Real32, 32));
+        PdoTestCase test = PdoTestCase.Record("Moved", PdoLayout.ReadAll(before)[0], [low, 0, 0, 1, 0, 0, 0x80, 0x4B]);
+
+        test.Run(before).Passed.Should().BeTrue();
+        test.Run(after).Passed.Should().Be(passes);
+    }
+
+    [Theory]
+    [InlineData("9007199254740993", false)]
+    [InlineData("9007199254740992", true)]
+    [InlineData("0x4340000000000000", true)]
+    public void A_REAL64_matches_only_the_exact_expected_integer_or_bit_pattern(string expected, bool passes)
+    {
+        DeviceDocument device = PdoLayoutTests.Device((0x2000, CanOpenDataType.Real64, 64));
+        PdoTestCase test = Case() with { Frame = [0, 0, 0, 0, 0, 0, 0x40, 0x43], Expected = [new PdoExpectation("0x2000:00", expected)] };
+
+        test.Run(device).Passed.Should().Be(passes);
+    }
+
+    [Fact]
+    public void A_recorded_whole_REAL32_survives_the_file_without_decimal_rounding()
+    {
+        DeviceDocument device = PdoLayoutTests.Device((0x2000, CanOpenDataType.Real32, 32));
+        PdoTestCase test = PdoTestCase.Record("Whole", PdoLayout.ReadAll(device)[0], [0xA3, 0x79, 0xEB, 0x4C]);
+
+        test.Expected.Single().Value.Should().Be("123456792");
+        PdoTestFile.Parse(PdoTestFile.Render([test])).Single().Run(device).Passed.Should().BeTrue();
+    }
+
     [Fact]
     public void An_object_that_was_added_behind_does_not_fail_a_case()
         => Case().Run(PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned16, 16), (0x2001, CanOpenDataType.Integer8, 8), (0x2002, CanOpenDataType.Unsigned8, 8)))
