@@ -2347,7 +2347,7 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <comment>Filter switch; {0} a number.</comment>
   </data>
   <data name="Migrate_FilterByRule" xml:space="preserve">
-    <value>Per Regel: {0}</value>
+    <value>Angepasst: {0}</value>
     <comment>Filter switch; {0} a number.</comment>
   </data>
   <data name="Migrate_FilterUnchanged" xml:space="preserve">
@@ -2692,5 +2692,53 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   </data>
   <data name="Compare_SafetyOnlyTip" xml:space="preserve">
     <value>Nur die SRDO-Parameter, ihre Prüfsummen und die in SRDOs gemappten Objekte zeigen</value>
+  </data>
+  <data name="Detail_SrdoMapping" xml:space="preserve">
+    <value>SRDO-Mapping</value>
+  </data>
+  <data name="Detail_ParamRefdTip" xml:space="preserve">
+    <value>Das Referenzkennzeichen des Parameters in dieser Konfiguration.</value>
+  </data>
+  <data name="Detail_InvertedSradTip" xml:space="preserve">
+    <value>Das Objekt mit den bitweise invertierten Daten dieses sicherheitsrelevanten Objekts.</value>
+  </data>
+  <data name="Detail_ObjectLinksTip" xml:space="preserve">
+    <value>Die Objekte, mit denen dieses verknüpft ist, als Indizes.</value>
+  </data>
+  <data name="Edit_Error_TooLong" xml:space="preserve">
+    <value>Der Text darf höchstens {0} Zeichen lang sein.</value>
+  </data>
+  <data name="Edit_Error_NotAnAddress" xml:space="preserve">
+    <value>Gib die Adresse eines Objekts hexadezimal ein, zum Beispiel 0x6121 oder 0x6121:01.</value>
+  </data>
+  <data name="Edit_Error_NotAnIndexList" xml:space="preserve">
+    <value>Gib Indizes hexadezimal und durch Kommas getrennt ein, zum Beispiel 0x6100, 0x6200.</value>
+  </data>
+  <data name="Edit_StoreSignature" xml:space="preserve">
+    <value>Prüfsumme von {0} schreiben</value>
+  </data>
+  <data name="Status_SignaturesWritten" xml:space="preserve">
+    <value>Die Prüfsumme in 0x13FF wurde neu berechnet: {0}.</value>
+  </data>
+  <data name="Status_SignaturesRestored" xml:space="preserve">
+    <value>Die Prüfsumme in 0x13FF ist wie vorher: {0}.</value>
+  </data>
+  <data name="Srdo_Map" xml:space="preserve">
+    <value>{0} mit {1} mappen</value>
+  </data>
+  <data name="Srdo_MapNoInverted" xml:space="preserve">
+    <value>InvertedSRAD von {0} nennt kein mappbares Objekt gleicher Länge</value>
+  </data>
+  <data name="Srdo_RemovePair" xml:space="preserve">
+    <value>Paar aus dem SRDO entfernen</value>
+  </data>
+  <data name="Srdo_StoreSignature" xml:space="preserve">
+    <value>Berechnete Prüfsumme schreiben</value>
+  </data>
+  <data name="Srdo_StoreSignatureTip" xml:space="preserve">
+    <value>Schreibt die berechnete Prüfsumme in 0x13FF. Prüfe vorher die Parameter: Mit der Prüfsumme bestätigst du sie.</value>
+  </data>
+  <data name="Migrate_Recalculated" xml:space="preserve">
+    <value>Prüfsumme neu berechnet</value>
   </data>
 </root>

@@ -7,7 +7,7 @@ namespace EdsDcfStudio.Presentation.Tests.ViewModels;
 public sealed class ReferencesTests : IDisposable
 {
     private static readonly string[] LeftByThePressure =
-        ["0x1381:01", "0x1A00:02", "0x1FA0:01", "0x1FD0:01", "0x2100", "0x2100", "[DynamicChannels] Range1", "[M1SubExtends]"];
+        ["0x1A00:02", "0x1FA0:01", "0x1FD0:01", "0x2100", "[DynamicChannels] Range1", "[M1SubExtends]"];
 
     private readonly TempFiles _files = new();
 
@@ -108,7 +108,7 @@ public sealed class ReferencesTests : IDisposable
 
         form.HasWarning.Should().BeTrue();
         form.WarningText.Should().Be(
-            "References that cannot be updated and will keep the old address: 8 (0x1381:01, 0x1A00:02, 0x1FA0:01, 0x1FD0:01, 0x2100, …)");
+            "References that cannot be updated and will keep the old address: 6 (0x1A00:02, 0x1FA0:01, 0x1FD0:01, 0x2100, [DynamicChannels] Range1, …)");
         harness.Localizer.SetLanguage("de");
         form.WarningText.Should().StartWith("Verweise, die nicht mitgeführt werden können");
 
@@ -126,13 +126,13 @@ public sealed class ReferencesTests : IDisposable
 
         Move(harness, 0x2000, null, "2200");
 
-        harness.Main.StatusText.Should().Be("0x2000 moved to 0x2200. References that followed: 2. Left behind: 8.");
+        harness.Main.StatusText.Should().Be("0x2000 moved to 0x2200. References that followed: 4. Left behind: 6.");
         Left(harness).Should().Equal(LeftByThePressure);
-        harness.Document.References.Select(r => r.Address).Should().Equal("0x1A00:01", "0x2100");
+        harness.Document.References.Select(r => r.Address).Should().Equal("0x1381:01", "0x1A00:01", "0x2100", "0x2100");
 
         harness.Document.Undo();
 
-        harness.Main.StatusText.Should().Be("0x2200 moved to 0x2000. References that followed: 2.");
+        harness.Main.StatusText.Should().Be("0x2200 moved to 0x2000. References that followed: 4.");
         harness.Document.HasLeftBehind.Should().BeFalse();
 
         harness.Document.Redo();

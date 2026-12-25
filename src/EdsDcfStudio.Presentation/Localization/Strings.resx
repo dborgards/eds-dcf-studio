@@ -2831,7 +2831,7 @@ Save them under another name to have both versions side by side.</value>
     <comment>Filter switch; {0} a number.</comment>
   </data>
   <data name="Migrate_FilterByRule" xml:space="preserve">
-    <value>By rule: {0}</value>
+    <value>Adapted: {0}</value>
     <comment>Filter switch; {0} a number.</comment>
   </data>
   <data name="Migrate_FilterUnchanged" xml:space="preserve">
@@ -3202,5 +3202,67 @@ Save them under another name to have both versions side by side.</value>
   <data name="Compare_SafetyOnlyTip" xml:space="preserve">
     <value>Show only the SRDO parameters, their signatures and the objects mapped into SRDOs</value>
     <comment>Tooltip of Compare_SafetyOnly.</comment>
+  </data>
+  <data name="Detail_SrdoMapping" xml:space="preserve">
+    <value>SRDO mapping</value>
+    <comment>Check box and chip: the object can be mapped into an SRDO (key SRDOMapping).</comment>
+  </data>
+  <data name="Detail_ParamRefdTip" xml:space="preserve">
+    <value>The reference designator of the parameter in this configuration.</value>
+    <comment>Tooltip of the key ParamRefd.</comment>
+  </data>
+  <data name="Detail_InvertedSradTip" xml:space="preserve">
+    <value>The object that carries the bitwise inverted data of this safety-relevant object.</value>
+    <comment>Tooltip of the key InvertedSRAD.</comment>
+  </data>
+  <data name="Detail_ObjectLinksTip" xml:space="preserve">
+    <value>The objects this one is linked to, as indices.</value>
+    <comment>Tooltip of the key ObjectLinks.</comment>
+  </data>
+  <data name="Edit_Error_TooLong" xml:space="preserve">
+    <value>The text can have at most {0} characters.</value>
+    <comment>{0} = the largest number of characters.</comment>
+  </data>
+  <data name="Edit_Error_NotAnAddress" xml:space="preserve">
+    <value>Enter the address of an object in hexadecimal, for example 0x6121 or 0x6121:01.</value>
+  </data>
+  <data name="Edit_Error_NotAnIndexList" xml:space="preserve">
+    <value>Enter indices in hexadecimal, separated by commas, for example 0x6100, 0x6200.</value>
+  </data>
+  <data name="Edit_StoreSignature" xml:space="preserve">
+    <value>Write the signature of {0}</value>
+    <comment>Undo text. {0} = SRDO 1.</comment>
+  </data>
+  <data name="Status_SignaturesWritten" xml:space="preserve">
+    <value>The signature in 0x13FF was calculated anew: {0}.</value>
+    <comment>{0} = SRDO 1, SRDO 3.</comment>
+  </data>
+  <data name="Status_SignaturesRestored" xml:space="preserve">
+    <value>The signature in 0x13FF is as before: {0}.</value>
+    <comment>After undo. {0} = SRDO 1, SRDO 3.</comment>
+  </data>
+  <data name="Srdo_Map" xml:space="preserve">
+    <value>Map {0} with {1}</value>
+    <comment>SRDO view, button on an SRDO: maps the selected object and its inverted counterpart. {0}, {1} = addresses.</comment>
+  </data>
+  <data name="Srdo_MapNoInverted" xml:space="preserve">
+    <value>InvertedSRAD of {0} names no object of the same length that can be mapped</value>
+    <comment>SRDO view, instead of the button. {0} = address. InvertedSRAD is a key of the file.</comment>
+  </data>
+  <data name="Srdo_RemovePair" xml:space="preserve">
+    <value>Remove the pair from the SRDO</value>
+    <comment>SRDO view: takes the plain and the inverted entry out of the mapping.</comment>
+  </data>
+  <data name="Srdo_StoreSignature" xml:space="preserve">
+    <value>Write the calculated signature</value>
+    <comment>Button beside the signature.</comment>
+  </data>
+  <data name="Srdo_StoreSignatureTip" xml:space="preserve">
+    <value>Writes the calculated signature to 0x13FF. Check the parameters first: with the signature you confirm them.</value>
+    <comment>Tooltip of Srdo_StoreSignature.</comment>
+  </data>
+  <data name="Migrate_Recalculated" xml:space="preserve">
+    <value>Signature calculated anew</value>
+    <comment>Result in the migration: the signature of an SRDO in 0x13FF.</comment>
   </data>
 </root>

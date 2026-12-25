@@ -1539,6 +1539,11 @@
                                        Text="{Binding DenotationField.Keyword}" ToolTip.Tip="{l:Tr Detail_DenotationTip}" />
                             <views:FieldView Name="DenotationField" Label="{Binding Keyword}" Classes="text" Grid.Column="1" DataContext="{Binding DenotationField}" />
                           </Grid>
+                          <Grid ColumnDefinitions="130,*" IsVisible="{Binding ParamRefdField.IsVisible}">
+                            <TextBlock Classes="label mono" VerticalAlignment="Top" Margin="0,4,0,0" Background="Transparent"
+                                       Text="{Binding ParamRefdField.Keyword}" ToolTip.Tip="{l:Tr Detail_ParamRefdTip}" />
+                            <views:FieldView Name="ParamRefdField" Label="{Binding Keyword}" Classes="text" Grid.Column="1" DataContext="{Binding ParamRefdField}" />
+                          </Grid>
                           <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
                             <Border Name="ObjectTypeChip" Classes="chip" ToolTip.Tip="{l:Tr Detail_ObjectType}" IsVisible="{Binding ShowObjectTypeChip}">
                               <TextBlock Classes="mono" Text="{Binding ObjectType}" />
@@ -1551,6 +1556,9 @@
                             </Border>
                             <Border Name="PdoChip" Classes="chip accent" IsVisible="{Binding ShowPdoChip}">
                               <TextBlock Text="{l:Tr Detail_PdoMapping}" />
+                            </Border>
+                            <Border Name="SrdoChip" Classes="chip accent" IsVisible="{Binding ShowSrdoChip}">
+                              <TextBlock Text="{l:Tr Detail_SrdoMapping}" />
                             </Border>
                           </WrapPanel>
                           <!-- Where the types can be changed they are rows with a pencil instead of chips. -->
@@ -1573,7 +1581,20 @@
                             </StackPanel>
                             <CheckBox Name="PdoChoice" VerticalAlignment="Bottom" Content="{l:Tr Detail_PdoMapping}" IsChecked="{Binding IsPdoMapped}"
                                       IsVisible="{Binding CanEditPdoMapping}" />
+                            <CheckBox Name="SrdoChoice" VerticalAlignment="Bottom" Content="{l:Tr Detail_SrdoMapping}" IsChecked="{Binding IsSrdoMapped}"
+                                      IsVisible="{Binding CanEditSrdoMapping}" />
                           </WrapPanel>
+                          <!-- What the entry names: the object with its inverted data, and the objects it is linked to. -->
+                          <Grid ColumnDefinitions="130,*" IsVisible="{Binding InvertedSradField.IsVisible}">
+                            <TextBlock Classes="label mono" VerticalAlignment="Top" Margin="0,4,0,0" Background="Transparent"
+                                       Text="{Binding InvertedSradField.Keyword}" ToolTip.Tip="{l:Tr Detail_InvertedSradTip}" />
+                            <views:FieldView Name="InvertedSradField" Label="{Binding Keyword}" Classes="text" Grid.Column="1" DataContext="{Binding InvertedSradField}" />
+                          </Grid>
+                          <Grid ColumnDefinitions="130,*" IsVisible="{Binding ObjectLinksField.IsVisible}">
+                            <TextBlock Classes="label mono" VerticalAlignment="Top" Margin="0,4,0,0" Background="Transparent"
+                                       Text="{Binding ObjectLinksField.Keyword}" ToolTip.Tip="{l:Tr Detail_ObjectLinksTip}" />
+                            <views:FieldView Name="ObjectLinksField" Label="{Binding Keyword}" Classes="text" Grid.Column="1" DataContext="{Binding ObjectLinksField}" />
+                          </Grid>
                           <!-- The two bits of ObjFlags; an object with sub-objects has them too. Other bits stay as they are. -->
                           <StackPanel Name="ObjFlagEditors" Spacing="4" IsVisible="{Binding CanEditObjFlags}">
                             <StackPanel Orientation="Horizontal" Spacing="8">

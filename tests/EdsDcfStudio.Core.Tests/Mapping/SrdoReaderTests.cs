@@ -144,5 +144,72 @@ public sealed class SrdoReaderTests
         srdo.MissingValues.Should().Contain((index, subIndex));
         srdo.CalculatedSignature.Should().BeNull();
         srdo.SignatureState.Should().Be(SrdoSignatureState.NotCalculable);
+        SrdoSignature.Store(document, srdo).Should().BeNull();
+    }
+
+    [Fact]
+    public void Storing_a_signature_can_be_taken_back()
+    {
+        DeviceDocument eds = SafetyDevice.Eds(), dcf = SafetyDevice.Dcf();
+        SrdoSignatureChange inEds = SrdoSignature.Store(eds, eds.Srdo(3))!, inDcf = SrdoSignature.Store(dcf, dcf.Srdo(3))!;
+        inEds.Apply();
+        inDcf.Apply();
+
+        inEds.Number.Should().Be(3);
+        eds.Sub(0x13FF, 3).DefaultValue.Should().Be("0x122E");
+        dcf.Sub(0x13FF, 3).Should().Match<CanOpenSubObject>(s => s.DefaultValue == "0x0000" && s.ParameterValue != null);
+        dcf.Srdo(3).SignatureState.Should().Be(SrdoSignatureState.Matches);
+        SrdoSignature.Store(eds, eds.Srdo(3)).Should().BeNull("it is stored");
+
+        inEds.Revert();
+        inDcf.Revert();
+        eds.Sub(0x13FF, 3).DefaultValue.Should().Be("0x0000");
+        dcf.Sub(0x13FF, 3).ParameterValue.Should().BeNullOrEmpty();
+    }
+
+    [Fact]
+    public void A_signature_is_written_in_the_notation_of_the_one_before()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x13FF, 2).DefaultValue = "17";
+        SrdoSignature.Store(document, document.Srdo(2))!.Apply();
+
+        document.Sub(0x13FF, 2).DefaultValue.Should().Be("46522");
+    }
+
+    [Fact]
+    public void A_signature_without_a_place_that_can_be_written_is_not_stored()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Object(0x13FF).CompactSubObj = 3;
+        SrdoSignature.Store(document, document.Srdo(3)).Should().BeNull("the default is that of all entries");
+        document.Object(0x13FF).SubObjects.Remove(3);
+        document.Srdo(3).SignatureState.Should().Be(SrdoSignatureState.Missing);
+        SrdoSignature.Store(document, document.Srdo(3)).Should().BeNull();
+        document.ObjectDictionary.Objects.Remove(0x13FF);
+        SrdoSignature.Store(document, document.Srdo(3)).Should().BeNull();
+
+        DeviceDocument dcf = SafetyDevice.Dcf();
+        dcf.Sub(0x13FF, 3).AccessType = AccessType.ReadOnly;
+        SrdoSignature.Store(dcf, dcf.Srdo(3)).Should().BeNull();
+        dcf.Sub(0x13FF, 3).AccessType = AccessType.Constant;
+        SrdoSignature.Store(dcf, dcf.Srdo(3)).Should().BeNull();
+    }
+
+    [Fact]
+    public void Only_a_signature_that_was_right_goes_out_of_date()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        IReadOnlyDictionary<int, string> right = SrdoSignature.Right(document);
+        right.Keys.Should().Equal(1, 2);
+        SrdoSignature.Outdated(document, right).Should().BeEmpty();
+
+        document.Sub(0x1301, 2).DefaultValue = "30";
+        document.Sub(0x1302, 2).DefaultValue = "30";
+        document.Sub(0x1303, 2).DefaultValue = "30";
+        document.Sub(0x13FF, 2).DefaultValue = "0x1234"; // somebody wrote it
+
+        SrdoSignature.Outdated(document, right).Select(s => s.Number).Should().Equal(1);
+        SrdoSignature.Outdated(document, new Dictionary<int, string>()).Should().BeEmpty();
     }
 }

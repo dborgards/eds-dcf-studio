@@ -208,13 +208,14 @@ other profile it says "not checked". The application reads the profile from the 
       object links); the comment lines of a moved section, those directly above its header included,
       are not carried to its new place.
       1000h, 1001h and 1018h cannot be moved, on purpose. *Done as well:* PDO mapping entries
-      (1600h–17FFh, 1A00h–1BFFh) and object links that name a moved object or sub-object follow in
+      (1600h–17FFh, 1A00h–1BFFh), SRDO mapping entries (1381h–13C0h), `InvertedSRAD` and object links
+      that name a moved object or sub-object follow in
       the same step ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* a
       link that the file does not write as `0x` and four upper-case digits (`8192`, `0x200a`), and
       the links of a section with a gap in its numbers or an entry EdsDcfNet cannot read, are not
       updated, because `UpdateString` writes a changed link only in that spelling and cannot write
       such a section at all; default values of a mapping parameter stored with `CompactSubObj`;
-      `$NODEID` expressions; other places that name an index (SRDO mappings 1381h–13C0h, MPDO
+      `$NODEID` expressions; other places that name an index (MPDO
       lists 1FA0h–1FFFh, `[DynamicChannels]` ranges, the sections of modules). *Done:* what does
       not follow is named in the form before the move and in a card after it, until it is corrected
       ([ADR 0035](decisions/0035-where-used-and-references-left-behind.md))
@@ -230,8 +231,8 @@ other profile it says "not checked". The application reads the profile from the 
       ARRAY and RECORD; values the new data type does not take are removed
       ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Done:* the two bits of
       `ObjFlags` (also for several selected rows) and, in a DCF, `Denotation` and, for DOMAIN
-      objects, `UploadFile` and `DownloadFile`. *Open:* `ParamRefd`, `SRDOMapping`, `InvertedSRAD`
-      and `ObjectLinks` have no editor; `ObjFlags` of a sub-object of an object stored with
+      objects, `UploadFile` and `DownloadFile`; `ParamRefd` in a DCF, `SRDOMapping`, `InvertedSRAD`
+      and `ObjectLinks` ([ADR 0041](decisions/0041-editing-srdos.md)). *Open:* `ObjFlags` of a sub-object of an object stored with
       `CompactSubObj` and `Denotation` of its sub-index 0 cannot be changed until the object is
       expanded; other object types (DOMAIN, DEFTYPE, …); the object type and data type of objects
       stored with `CompactSubObj` until they are expanded;
@@ -346,9 +347,10 @@ rewriting writers (`WriteToString`) are used for new files only.
       the mapping and the parameters, the signature of 0x13FF calculated again, a comparison of two
       files with only the safety-relevant objects, and an export for the documentation
       ([ADR 0040](decisions/0040-srdo-view.md)). A check of the file, no safety assessment
-- [ ] Edit SRDOs: map and remove pairs, write the signature after a change, let the references of an
-      SRDO follow a moved object and a migration; editors for `SRDOMapping`, `InvertedSRAD`,
-      `ObjectLinks` and `ParamRefd`
+- [x] Edit SRDOs: pairs are mapped and removed as a whole, a signature that was right is calculated anew
+      with every change, and the references of an SRDO follow a moved object and a migration
+      ([ADR 0041](decisions/0041-editing-srdos.md)). *Open:* the order of the pairs cannot be changed; the
+      calculation is confirmed by a published example, not by a device
 
 ## M6 — Create
 

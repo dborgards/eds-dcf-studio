@@ -103,7 +103,7 @@ public static class ObjectReferences
 
         IReadOnlySet<(ushort Holder, byte? Sub, string Place)> followed = MoveReferences.Followed(document, index, subIndex);
         return [.. all.Where(r => r.Module is not null
-            || r.Kind is not (ObjectReferenceKind.PdoMapping or ObjectReferenceKind.ObjectLink)
+            || r.Kind is not (ObjectReferenceKind.PdoMapping or ObjectReferenceKind.SrdoMapping or ObjectReferenceKind.ObjectLink or ObjectReferenceKind.InvertedSrad)
             || !followed.Contains((r.HolderIndex!.Value, r.HolderSubIndex, r.Place)))];
     }
 
@@ -267,7 +267,7 @@ public static class ObjectReferences
     private static ObjectReference? OfInvertedSrad(string? raw, ushort holder, byte? subIndex, int? module)
         => InvertedSrad.Parse(raw) is { } named
             ? new ObjectReference(
-                ObjectReferenceKind.InvertedSrad, holder, subIndex, module, "InvertedSRAD",
+                ObjectReferenceKind.InvertedSrad, holder, subIndex, module, ObjectDescriptions.InvertedSradKeyword,
                 named.Index, named.SubIndex, named.Index, named.SubIndex)
             : null;
 

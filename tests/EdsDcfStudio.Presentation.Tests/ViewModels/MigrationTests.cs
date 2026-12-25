@@ -98,7 +98,7 @@ public sealed class MigrationTests : IDisposable
         Migration.DecisionsText.Should().Be("To decide: 4");
         Migration.LostText.Should().Be("Lost: 2");
         Migration.NewText.Should().Be("New: 2");
-        Migration.ByRuleText.Should().Be("By rule: 0");
+        Migration.ByRuleText.Should().Be("Adapted: 0");
         Migration.UnchangedText.Should().StartWith("Taken over: ");
         Migration.SummaryText.Should().Be("Open decisions: 4");
 
@@ -207,7 +207,7 @@ public sealed class MigrationTests : IDisposable
 
         MigrationRowViewModel pressure = Row("0x2000");
         (pressure.OutcomeText, pressure.NewValue, pressure.ReasonText).Should().Be(("By rule", "2800", "Now in 0.1 bar"));
-        Migration.ByRuleText.Should().Be("By rule: 1");
+        Migration.ByRuleText.Should().Be("Adapted: 1");
         Migration.RulesText.Should().Be("Rules: valve-2.0.migration.json (1)");
 
         await ApplyAsync("0x2100:02", f => f.MovedTo = "2200:2");

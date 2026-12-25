@@ -22,6 +22,18 @@ public static class ObjectDescriptions
     /// <summary>The key of the file a DOMAIN object of a DCF is downloaded from.</summary>
     public const string DownloadFileKeyword = "DownloadFile";
 
+    /// <summary>The keyword of the parameter reference designator of a DCF, as CiA 306 writes it.</summary>
+    public const string ParamRefdKeyword = "ParamRefd";
+
+    /// <summary>The keyword of the permission to map an entry into an SRDO, as CiA 306 writes it.</summary>
+    public const string SrdoMappingKeyword = "SRDOMapping";
+
+    /// <summary>The keyword of the object with the inverted data of a safety-relevant one, as CiA 306 writes it.</summary>
+    public const string InvertedSradKeyword = "InvertedSRAD";
+
+    /// <summary>The keyword of the links to other objects, as CiA 306 writes it.</summary>
+    public const string ObjectLinksKeyword = "ObjectLinks";
+
     /// <summary>Formats the value of <c>ObjFlags</c> as <c>0x80000001</c>.</summary>
     public static string ObjFlags(uint flags) => string.Create(CultureInfo.InvariantCulture, $"0x{flags:X}");
 

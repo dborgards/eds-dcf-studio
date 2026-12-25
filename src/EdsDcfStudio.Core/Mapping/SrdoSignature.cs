@@ -1,6 +1,42 @@
+using EdsDcfNet;
 using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Objects;
 
 namespace EdsDcfStudio.Core.Mapping;
+
+/// <summary>A stored signature that is written anew, which can be taken back.</summary>
+public sealed class SrdoSignatureChange
+{
+    private readonly CanOpenSubObject _entry;
+    private readonly bool _configured;
+    private readonly string? _previous;
+    private readonly string _value;
+
+    internal SrdoSignatureChange(int number, CanOpenSubObject entry, bool configured, string value)
+        => (Number, _entry, _configured, _previous, _value) = (number, entry, configured, configured ? entry.ParameterValue : entry.DefaultValue, value);
+
+    /// <summary>The number of the SRDO, which is the sub-index in 0x13FF.</summary>
+    public int Number { get; }
+
+    /// <summary>Writes the signature.</summary>
+    public void Apply() => Set(_value);
+
+    /// <summary>Puts back what was there.</summary>
+    public void Revert() => Set(_previous);
+
+    private void Set(string? value)
+    {
+        if (_configured)
+        {
+            _entry.ParameterValue = value;
+        }
+        else
+        {
+            _entry.DefaultValue = value;
+        }
+    }
+}
 
 /// <summary>
 /// The safety configuration signature (0x13FF): a checksum over the parameters of each SRDO, which the
@@ -29,6 +65,56 @@ public static class SrdoSignature
 
         return crc;
     }
+
+    /// <summary>The change that stores the calculated signature of an SRDO.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="srdo">An SRDO that was read from the document as it is now.</param>
+    /// <returns><see langword="null"/> when it is stored already, cannot be calculated or cannot be written.</returns>
+    public static SrdoSignatureChange? Store(DeviceDocument document, Srdo srdo)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(srdo);
+        if (srdo.CalculatedSignature is not { } signature || srdo.SignatureState == SrdoSignatureState.Matches || Entry(document, srdo.Number) is not { } entry)
+        {
+            return null;
+        }
+
+        string value = srdo.StoredSignature?.Raw is { } like && ValueNotation.TryParseInteger(like, out var stored) && !stored.IsZero
+            ? ValueNotation.WriteLike(signature, like, CanOpenDataType.Unsigned16)
+            : ObjectDescriptions.Index(signature);
+        return new SrdoSignatureChange(srdo.Number, entry, document.Configuration is not null, value);
+    }
+
+    /// <summary>
+    /// Remembers which signatures are right, so that they can be kept right after a change
+    /// (<see cref="Outdated"/>). One that is wrong is left out: it says that the parameters were not
+    /// confirmed, and writing it anew would hide that.
+    /// </summary>
+    /// <param name="document">The document before the change.</param>
+    /// <returns>The stored values by the number of the SRDO.</returns>
+    public static IReadOnlyDictionary<int, string> Right(DeviceDocument document)
+        => SrdoReader.Read(document).Where(s => s.SignatureState == SrdoSignatureState.Matches).ToDictionary(s => s.Number, s => s.StoredSignature!.Raw);
+
+    /// <summary>The SRDOs whose signature was right and is not any more, although nobody changed the signature itself.</summary>
+    /// <param name="document">The document after the change.</param>
+    /// <param name="right">What <see cref="Right"/> returned before it.</param>
+    public static IReadOnlyList<Srdo> Outdated(DeviceDocument document, IReadOnlyDictionary<int, string> right)
+    {
+        ArgumentNullException.ThrowIfNull(right);
+        return right.Count == 0
+            ? []
+            : [.. SrdoReader.Read(document).Where(s => s.SignatureState is SrdoSignatureState.Differs or SrdoSignatureState.NotCalculable
+                && right.TryGetValue(s.Number, out string? raw) && raw == s.StoredSignature!.Raw)];
+    }
+
+    // The entry a save writes: not one the device does not let be written, nor a default that a
+    // compact object has in common for all entries.
+    private static CanOpenSubObject? Entry(DeviceDocument document, int number)
+        => document.ObjectDictionary.Objects.TryGetValue(Index, out CanOpenObject? holder)
+            && holder.SubObjects.TryGetValue((byte)number, out CanOpenSubObject? entry)
+            && (document.Configuration is not null ? entry.AccessType is not (AccessType.ReadOnly or AccessType.Constant) : !ObjectStructure.IsCompact(holder))
+                ? entry
+                : null;
 
     internal static (ushort? Signature, IReadOnlyList<(ushort Index, byte SubIndex)> Missing) Calculate(
         ParameterValues values, CanOpenObject? communication, ushort communicationIndex, CanOpenObject? mapping, ushort mappingIndex)

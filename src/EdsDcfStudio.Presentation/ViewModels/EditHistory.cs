@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -74,9 +75,36 @@ public sealed class EditCommand
     /// </summary>
     public Func<EditKind, Func<ILocalizer, string>>? Report { get; init; }
 
-    internal void Apply() => _apply();
+    /// <summary>The signatures of SRDOs that were calculated anew with the change; they belong to it for undo and redo.</summary>
+    internal IReadOnlyList<SrdoSignatureChange> Signatures { get; private set; } = [];
 
-    internal void Revert() => _revert();
+    internal void Apply()
+    {
+        _apply();
+        foreach (SrdoSignatureChange signature in Signatures)
+        {
+            signature.Apply();
+        }
+    }
+
+    internal void Revert()
+    {
+        foreach (SrdoSignatureChange signature in Signatures)
+        {
+            signature.Revert();
+        }
+
+        _revert();
+    }
+
+    internal void AddSignatures(IReadOnlyList<SrdoSignatureChange> signatures)
+    {
+        Signatures = signatures;
+        foreach (SrdoSignatureChange signature in signatures)
+        {
+            signature.Apply();
+        }
+    }
 }
 
 /// <summary>The address of an object or sub-object.</summary>
@@ -126,6 +154,12 @@ public sealed class EditHistory
     /// </summary>
     public bool IsEditable { get; internal set; } = true;
 
+    /// <summary>
+    /// Asked before a new change is made; what it returns is asked after it, for the signatures that
+    /// have to follow the change.
+    /// </summary>
+    internal Func<Func<IReadOnlyList<SrdoSignatureChange>>>? Signatures { get; init; }
+
     /// <summary>Raised after every change of the history: a command was done, undone or redone, or the saved position moved.</summary>
     public event EventHandler? Changed;
 
@@ -164,7 +198,13 @@ public sealed class EditHistory
     {
         ArgumentNullException.ThrowIfNull(command);
 
+        Func<IReadOnlyList<SrdoSignatureChange>>? signatures = Signatures?.Invoke();
         command.Apply();
+        if (signatures is not null)
+        {
+            command.AddSignatures(signatures());
+        }
+
         if (_undone.Count > 0)
         {
             _undone.Clear();
