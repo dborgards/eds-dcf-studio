@@ -142,7 +142,7 @@ public sealed partial class DocumentViewModel
 
     // One text box at a time: the form of a new object makes way for the field that opens, in the
     // object details as much as in the cards of the overview.
-    private bool CommitBeforeOpeningAField()
+    internal bool CommitBeforeOpeningAField()
     {
         CloseStructureForm();
         return CommitEditing();

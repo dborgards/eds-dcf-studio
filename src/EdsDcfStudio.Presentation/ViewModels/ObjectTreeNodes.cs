@@ -502,6 +502,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// </summary>
     public bool CanEditFlags => IsEditable && !HasSubObjects;
 
+    /// <summary>Whether a configured value can be set: as <see cref="CanEditFlags"/>, and in a DCF or XDC only.</summary>
+    public bool CanEditValue => _context.IsConfiguration && CanEditFlags;
+
     /// <summary>Whether the access type can be changed: as <see cref="CanEditFlags"/>, and a save writes it for the object type.</summary>
     public bool CanEditAccess => CanEditAttribute(EntryAttribute.AccessType);
 
@@ -668,12 +671,17 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary><see langword="true"/> when <see cref="ConfiguredRangeText"/> has something to show.</summary>
     public bool HasConfiguredRange => ConfiguredRangeText.Length > 0;
 
+    // Both asked for every selected row, without making the editors of the entry.
+    internal bool HasValueOutsideLimits => ConfiguredLimits?.Allows(Value) == false;
+
+    internal bool HasUnexpectedValue => HasConfiguredValue && Access is "ro" or "const";
+
     /// <summary>
     /// Says that a value is configured for an entry that cannot take one (<c>ro</c>, <c>const</c>);
     /// empty otherwise. A hint only: neither CiA 306 validation of EdsDcfNet nor saving refuses it.
     /// </summary>
     public string ConfiguredAccessHint
-        => HasConfiguredValue && Access is "ro" or "const"
+        => HasUnexpectedValue
             ? _context.Localizer.Format("Detail_ValueNotExpected", Access)
             : string.Empty;
 
@@ -826,7 +834,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
             && field switch
             {
                 ObjectField.Name => true,
-                ObjectField.Value => _context.IsConfiguration && CanEditFlags,
+                ObjectField.Value => CanEditValue,
                 ObjectField.Denotation => Rules.CanEditDenotation(Model, SubIndex),
                 ObjectField.UploadFile or ObjectField.DownloadFile => _object is not null && Rules.CanEditTransferFiles(_object),
                 ObjectField.ParamRefd => Rules.CanEditParamRefd(Model, SubIndex),
@@ -861,6 +869,15 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         AccessType previous = _object?.AccessType ?? _sub!.AccessType;
         return (() => SetAccess(type), () => SetAccess(previous));
     }
+
+    internal (Action Apply, Action Revert) ValueChange(string? value)
+    {
+        string? previous = Value;
+        return (() => SetText(ObjectField.Value, value), () => SetText(ObjectField.Value, previous));
+    }
+
+    // The configured value that is the default value; null when there is nothing to change.
+    internal string? ValueFromDefault => ConfiguredValues.FromDefault(Value, DefaultValue, DataTypeIndex, _context.NodeId());
 
     internal (Action Apply, Action Revert) PdoMappingChange(bool value)
     {

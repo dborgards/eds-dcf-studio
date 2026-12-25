@@ -61,3 +61,21 @@ search or the filter took its row out of the table, so that the details kept sho
 Keeping the details and switching every change off was not chosen: the pane would need a state of
 its own that explains why nothing works, and each new command would have to remember it.
 
+
+## Addendum (2026-12-25): the configured value of several rows
+
+In a DCF or XDC the card of the selected rows also holds the configured value (`ParameterValue`). It
+can be set to one value for all rows, to the default value of each row, or removed.
+
+- **One value the rows do not all take changes none of them.** Unlike the access type, a typed value is
+  checked against the data type of each row. Setting it where it fits and leaving the rest would hide in
+  a long selection which rows were left out; the message names them instead.
+- **Rows that cannot have a value do not count as refusing it.** An ARRAY or RECORD with sub-objects is
+  skipped, as for the access type, and the card says for how many rows the change is.
+- **Limits and access warn, as for one entry.** Values outside `LowLimit` and `HighLimit`, and values of
+  `ro` and `const` entries, are taken; the card names the rows.
+- **The default value is taken as written, with `$NODEID` evaluated** as in a DCF created from an EDS
+  ([ADR 0021](0021-dcf-derived-as-a-new-document.md)). A row whose value is the default already, also in
+  another notation, is not part of the change.
+- **The text box is one of the document's text boxes.** Saving, or selecting other rows, applies what was
+  typed to the rows it was typed for. Where the rows change under it (a search, a filter), it is dropped.

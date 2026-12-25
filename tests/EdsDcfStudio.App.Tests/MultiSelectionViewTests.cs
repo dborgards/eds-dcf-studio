@@ -40,7 +40,7 @@ public sealed class MultiSelectionViewTests : IDisposable
         }
     }
 
-    private async Task<(MainWindow Window, DocumentViewModel Document, ListBox Rows)> OpenTableAsync()
+    private async Task<(MainWindow Window, DocumentViewModel Document, ListBox Rows)> OpenTableAsync(string file = "sample-device.eds")
     {
         ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_settingsDirectory, "settings.json"))
             .AddSingleton<IClipboardService>(_clipboard)
@@ -49,7 +49,7 @@ public sealed class MultiSelectionViewTests : IDisposable
         viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == "en");
         var window = new MainWindow { DataContext = viewModel };
         window.Show();
-        await viewModel.OpenFileAsync(Path.Join(AppContext.BaseDirectory, "TestData", "sample-device.eds"));
+        await viewModel.OpenFileAsync(Path.Join(AppContext.BaseDirectory, "TestData", file));
         viewModel.ActiveDocument!.IsTableView = true;
         Dispatcher.UIThread.RunJobs();
         return (window, viewModel.ActiveDocument, window.FindControl<ListBox>("ObjectRows")!);
@@ -225,6 +225,43 @@ public sealed class MultiSelectionViewTests : IDisposable
 
         document.History.CanUndo.Should().BeFalse();
         pdo.IsChecked.Should().BeNull();
+    }
+
+    [AvaloniaFact]
+    public async Task The_configured_value_of_a_DCF_is_typed_once_for_all_rows()
+    {
+        (MainWindow window, DocumentViewModel document, ListBox rows) = await OpenTableAsync("sample-node.dcf");
+        Click(window, rows, "0x2000");
+        Click(window, rows, "0x6000", RawInputModifiers.Control);
+        FieldView value = window.FindControl<FieldView>("SelectionValueField")!;
+        Shown(window, "SelectionValueEditors").Should().BeTrue();
+        Shown(window, "SelectionOutsideLimits").Should().BeFalse();
+
+        ClickOn(window, value.FindControl<Button>("EditButton")!);
+        value.FindControl<TextBox>("EditBox")!.IsFocused.Should().BeTrue();
+        window.KeyTextInput("1500");
+        Press(window, Key.Enter, PhysicalKey.Enter);
+
+        document.SelectedRows.Should().HaveCount(2).And.OnlyContain(r => r.Value == "1500");
+        Shown(window, "SelectionOutsideLimits").Should().BeTrue();
+        Shown(window, "SelectionUnexpectedValues").Should().BeTrue();
+
+        ClickOn(window, window.FindControl<Button>("SelectionUseDefaultsButton")!);
+        document.SelectedRows.Select(r => r.Value).Should().Equal("0", "1500");
+
+        ClickOn(window, window.FindControl<Button>("SelectionRemoveValuesButton")!);
+        document.SelectedRows.Should().OnlyContain(r => !r.HasConfiguredValue);
+    }
+
+    [AvaloniaFact]
+    public async Task An_EDS_offers_no_configured_value()
+    {
+        (MainWindow window, _, ListBox rows) = await OpenTableAsync();
+        Click(window, rows, "0x1017");
+        Click(window, rows, "0x6040", RawInputModifiers.Control);
+
+        Shown(window, "SelectionCard").Should().BeTrue();
+        Shown(window, "SelectionValueEditors").Should().BeFalse();
     }
 
     [AvaloniaFact]

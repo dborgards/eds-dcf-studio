@@ -289,7 +289,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <see langword="true"/> while a text box of the selected entry or of the overview is open:
     /// there is typed text that is not applied yet.
     /// </summary>
-    public bool IsEditingValue => SelectedEntry?.IsEditing == true || _cardFields.IsEditing;
+    public bool IsEditingValue => SelectedEntry?.IsEditing == true || MultiSelection.Value.IsEditing || _cardFields.IsEditing;
+
+    internal void RaiseIsEditingValue() => OnPropertyChanged(nameof(IsEditingValue));
 
     /// <summary>
     /// Applies what an open text box holds, as Enter would; saving and closing do this first, so
@@ -298,7 +300,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <returns><see langword="false"/> when a text box stays open because its text is invalid.</returns>
     public bool CommitEditing()
     {
-        bool entryClosed = SelectedEntry?.CommitEditing() != false;
+        bool entryClosed = SelectedEntry?.CommitEditing() != false & MultiSelection.Value.Commit();
         bool cardsClosed = _cardFields.Commit();
         if (!cardsClosed)
         {
@@ -316,7 +318,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     // Something was typed, into a text box or the form of the object dictionary, that is not applied.
     internal bool HasTypedText
-        => _cardFields.HasTypedText || StructureForm?.HasTypedText == true || _entries.Any(e => e.HasTypedText);
+        => _cardFields.HasTypedText || MultiSelection.Value.HasTypedText || StructureForm?.HasTypedText == true || _entries.Any(e => e.HasTypedText);
 
     /// <summary>
     /// Keeps the document as it is while its file is overwritten from another tab, and releases it
@@ -354,6 +356,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     public void CancelEditing()
     {
         _cardFields.Cancel();
+        MultiSelection.Value.Cancel();
         foreach (ObjectEntryViewModel entry in _entries)
         {
             entry.CancelEditing();
@@ -1486,6 +1489,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         Filter.Relocalize(_localizer);
         MultiSelection.Reload();
+        MultiSelection.Value.Relocalize();
         StructureForm?.Relocalize();
         Source?.Relocalize();
         ProfileObjects?.Render();
@@ -1541,6 +1545,12 @@ public sealed partial class DocumentViewModel : ObservableObject
         if (SelectedEntry is { IsEditing: true } leaving && !ReferenceEquals(leaving, value) && !leaving.CommitEditing())
         {
             leaving.CancelEditing();
+        }
+
+        // While rows are being selected they are in place already: SelectRows has seen to the text box.
+        if (!_selectingRows)
+        {
+            MultiSelection.LeaveValue();
         }
     }
 

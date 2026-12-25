@@ -6,8 +6,9 @@ using EdsDcfStudio.Presentation.Localization;
 namespace EdsDcfStudio.Presentation.ViewModels;
 
 /// <summary>
-/// The inspector's card for several selected rows: their access type, PDO mapping and the two bits of
-/// <c>ObjFlags</c>, as far as they have one in common, and setting them for all of them.
+/// The inspector's card for several selected rows: their access type, PDO mapping, the two bits of
+/// <c>ObjFlags</c> and, in a DCF or XDC, the configured value, as far as they have one in common, and
+/// setting them for all of them.
 /// </summary>
 public sealed partial class MultiSelectionViewModel : ObservableObject
 {
@@ -19,6 +20,7 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     {
         _document = document;
         _localizer = localizer;
+        Value = new SelectionValueFieldViewModel(document, localizer);
     }
 
     /// <summary>"3 objects selected"; sub-objects count as objects here.</summary>
@@ -98,6 +100,48 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     /// <summary>Whether <see cref="ObjFlagsAppliesText"/> has something to say.</summary>
     public bool HasObjFlagsAppliesText => ObjFlagsAppliesText.Length > 0;
 
+    /// <summary>The configured value the rows share, and the text box that sets it for all of them.</summary>
+    public SelectionValueFieldViewModel Value { get; }
+
+    /// <summary>
+    /// "2 selected rows have a value outside their limits: …"; empty when none has. A warning only,
+    /// as for a single entry.
+    /// </summary>
+    public string OutsideLimitsText { get; private set; } = string.Empty;
+
+    /// <summary>Whether <see cref="OutsideLimitsText"/> has something to say.</summary>
+    public bool HasOutsideLimitsText => OutsideLimitsText.Length > 0;
+
+    /// <summary>
+    /// "2 selected rows have a configured value although their access type is ro or const: …"; empty
+    /// when none has. A hint only, as for a single entry.
+    /// </summary>
+    public string UnexpectedValuesText { get; private set; } = string.Empty;
+
+    /// <summary>Whether <see cref="UnexpectedValuesText"/> has something to say.</summary>
+    public bool HasUnexpectedValuesText => UnexpectedValuesText.Length > 0;
+
+    // Any row that has a default value and is configured with something else, or with nothing.
+    private bool CanUseDefaults { get; set; }
+
+    // Any row with a configured value.
+    private bool CanRemoveValues { get; set; }
+
+    [RelayCommand(CanExecute = nameof(CanUseDefaults))]
+    private void UseDefaults() => _document.SetValueOfSelectedRowsToDefault();
+
+    [RelayCommand(CanExecute = nameof(CanRemoveValues))]
+    private void RemoveValues() => _document.SetValueOfSelectedRows(null);
+
+    // The rows are about to be left: what was typed for them is applied, and dropped if it is invalid.
+    internal void LeaveValue()
+    {
+        if (!Value.Commit())
+        {
+            Value.Cancel();
+        }
+    }
+
     [RelayCommand]
     private void ToggleRefuseWrite()
     {
@@ -133,6 +177,7 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
         ReloadAccess(rows, withFlags);
         ReloadPdoMapping(rows, withFlags);
         ReloadObjFlags(rows);
+        ReloadValues(rows);
         OnPropertyChanged(string.Empty);
     }
 
@@ -161,6 +206,24 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
         RefusesWriteOnDownload = Common(able.Select(r => r.RefusesWriteOnDownload));
         RefusesReadOnScan = Common(able.Select(r => r.RefusesReadOnScan));
         ObjFlagsAppliesText = IsEditable && able.Length < rows.Count ? _localizer.Format("Selection_ObjFlagsAppliesTo", able.Length, rows.Count) : string.Empty;
+    }
+
+    private void ReloadValues(IReadOnlyList<ObjectEntryViewModel> rows)
+    {
+        Value.Reload(_localizer["Selection_Mixed"]);
+        ObjectEntryViewModel[] able = [.. rows.Where(r => r.CanEditValue)];
+        CanUseDefaults = able.Any(r => r.ValueFromDefault is not null);
+        CanRemoveValues = able.Any(r => r.HasConfiguredValue);
+        OutsideLimitsText = Tell("Selection_ValuesOutsideLimits", able.Where(r => r.HasValueOutsideLimits));
+        UnexpectedValuesText = Tell("Selection_ValuesNotExpected", able.Where(r => r.HasUnexpectedValue));
+        UseDefaultsCommand.NotifyCanExecuteChanged();
+        RemoveValuesCommand.NotifyCanExecuteChanged();
+    }
+
+    private string Tell(string key, IEnumerable<ObjectEntryViewModel> rows)
+    {
+        string[] addresses = [.. rows.Select(r => r.FullAddress)];
+        return addresses.Length > 0 ? _localizer.Format(key, addresses.Length, NodeIdText.Addresses(addresses)) : string.Empty;
     }
 
     private static bool? Common(IEnumerable<bool> values) => values.Distinct().ToArray() is [var value] ? value : null;

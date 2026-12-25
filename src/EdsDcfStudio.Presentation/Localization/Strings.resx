@@ -1537,7 +1537,7 @@ Save them under another name to have both versions side by side.</value>
     <comment>Shown in a choice box when the selected rows have different values.</comment>
   </data>
   <data name="Selection_AppliesTo" xml:space="preserve">
-    <value>Applies to {0} of {1} selected rows. An ARRAY or RECORD with sub-objects has no access type or PDO mapping of its own.</value>
+    <value>Applies to {0} of {1} selected rows. An ARRAY or RECORD with sub-objects has no access type, PDO mapping or value of its own.</value>
     <comment>{0} = number of selected rows that can take the change, {1} = number of selected rows. ARRAY, RECORD are protocol terms.</comment>
   </data>
   <data name="Edit_SetAccess" xml:space="preserve">
@@ -1767,6 +1767,46 @@ Save them under another name to have both versions side by side.</value>
   <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
     <value>ObjFlags apply to {0} of {1} selected rows. A sub-object of an object stored with CompactSubObj keeps its own.</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>
+  </data>
+  <data name="Selection_UseDefaults" xml:space="preserve">
+    <value>Use default values</value>
+    <comment>Button in the card for several selected rows: sets the configured value (ParameterValue) of each row to its default value.</comment>
+  </data>
+  <data name="Selection_UseDefaultsTip" xml:space="preserve">
+    <value>Sets the configured value of each row to its own default value; $NODEID is calculated. Rows without a default value stay as they are.</value>
+    <comment>Tooltip of Selection_UseDefaults. $NODEID is a protocol term.</comment>
+  </data>
+  <data name="Selection_RemoveValues" xml:space="preserve">
+    <value>Remove values</value>
+    <comment>Button in the card for several selected rows: removes their configured values (ParameterValue).</comment>
+  </data>
+  <data name="Selection_ValuesOutsideLimits" xml:space="preserve">
+    <value>Rows with a configured value outside the limits: {0} ({1})</value>
+    <comment>{0} = number of rows, {1} = their addresses (0x2000, 0x2001:01, …).</comment>
+  </data>
+  <data name="Selection_ValuesNotExpected" xml:space="preserve">
+    <value>Rows with access type ro or const, where a configured value is not expected: {0} ({1})</value>
+    <comment>{0} = number of rows, {1} = their addresses. ro and const are protocol terms.</comment>
+  </data>
+  <data name="Selection_ValueRefusedByOne" xml:space="preserve">
+    <value>No row was changed. {0}: {1}</value>
+    <comment>{0} = address of the row that does not take the typed value, {1} = the reason, a whole sentence.</comment>
+  </data>
+  <data name="Selection_ValueRefused" xml:space="preserve">
+    <value>No row was changed: {0} of {1} rows do not take the value ({2}). {3}: {4}</value>
+    <comment>{0} = number of rows that do not take the typed value, {1} = number of rows it was typed for, {2} = addresses of the rows that do not take it, {3} = address of the first of them, {4} = its reason, a whole sentence.</comment>
+  </data>
+  <data name="Edit_SetValue" xml:space="preserve">
+    <value>Set configured value of {0} objects</value>
+    <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Edit_RemoveValue" xml:space="preserve">
+    <value>Remove configured value of {0} objects</value>
+    <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Edit_ValueFromDefault" xml:space="preserve">
+    <value>Use default value for {0} objects</value>
+    <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
   </data>
   <data name="Zoom_In" xml:space="preserve">
     <value>Zoom in</value>
