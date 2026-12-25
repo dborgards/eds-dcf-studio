@@ -55,10 +55,11 @@ public sealed record NodeIdFormula(ushort Index, byte? SubIndex, string Keyword,
             : DataType is { } type && CanOpenDataType.IsSigned(type) ? number.ToString(CultureInfo.InvariantCulture)
             : "0x" + number.ToString("X", CultureInfo.InvariantCulture).TrimStart('0').PadLeft(1, '0');
 
-    // Whether the formula has a result at all, whatever the data type can hold.
+    // The result increases with the node-ID. Subtraction is least likely to underflow at
+    // the last node, addition least likely to overflow at the first.
     internal bool IsReadable
         => (DataType is not { } type || (ValueNotation.IsInteger(type) && type != CanOpenDataType.Boolean))
-            && (ValueNotation.ResolveNodeIdNumber(Expression.Trim(), CanOpenDataType.Integer64, 1)
+            && (ValueNotation.ResolveNodeIdNumber(Expression.Trim(), CanOpenDataType.Integer64, CommissioningInput.MaxNodeId)
                 ?? ValueNotation.ResolveNodeIdNumber(Expression.Trim(), CanOpenDataType.Unsigned64, 1)) is not null;
 }
 
