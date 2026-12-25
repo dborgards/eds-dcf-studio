@@ -99,7 +99,16 @@
                     <WrapPanel ItemSpacing="12" LineSpacing="4">
                       <TextBox Classes="mono" Width="180" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" IsVisible="{Binding CanEdit}"
                                AutomationProperties.Name="{Binding ValueLabel}" AutomationProperties.HelpText="{Binding Error}" />
+                      <TextBlock Classes="unit" VerticalAlignment="Center" Text="{Binding Unit}" IsVisible="{Binding HasPlainUnit}"
+                                 ToolTip.Tip="{Binding ScalingHint}" />
                       <TextBlock Classes="label mono hex" VerticalAlignment="Center" Text="{Binding Hex}" IsVisible="{Binding CanEdit}" />
+                      <!-- What the file makes of the value: scaled, in its unit. -->
+                      <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasScaled}" ToolTip.Tip="{Binding ScalingHint}">
+                        <TextBlock Classes="label mono" VerticalAlignment="Center" Text="=" />
+                        <TextBox Classes="mono scaled" Width="120" Text="{Binding Scaled}" PlaceholderText="{Binding Placeholder}"
+                                 AutomationProperties.Name="{Binding ScaledLabel}" AutomationProperties.HelpText="{Binding ScaledHelp}" />
+                        <TextBlock Classes="unit" VerticalAlignment="Center" Text="{Binding Unit}" />
+                      </StackPanel>
                       <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Instead}" IsVisible="{Binding !CanEdit}" />
                       <!-- The same object in the other version. -->
                       <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding HasOther}">
@@ -110,6 +119,8 @@
                       <TextBlock Classes="label" VerticalAlignment="Center" Text="{Binding Bits}" />
                     </WrapPanel>
                     <TextBlock Classes="label error" TextWrapping="Wrap" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding ScalingNote}" IsVisible="{Binding HasScalingNote}"
+                               AutomationProperties.LiveSetting="Polite" />
                   </StackPanel>
                 </Border>
               </DataTemplate>

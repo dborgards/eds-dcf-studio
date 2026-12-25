@@ -123,6 +123,9 @@ public sealed class DeviceDocument
     /// <summary>The object dictionary.</summary>
     public EdsDcfNet.Models.ObjectDictionary ObjectDictionary => DataSheet?.ObjectDictionary ?? Configuration!.ObjectDictionary;
 
+    /// <summary>The parameters of the application; only an XDD or XDC has them.</summary>
+    public ApplicationProcess? ApplicationProcess => DataSheet is null ? Configuration!.ApplicationProcess : DataSheet.ApplicationProcess;
+
     /// <summary>The <c>[DeviceComissioning]</c> section; only configurations have one.</summary>
     public DeviceCommissioning? Commissioning => Configuration?.DeviceCommissioning;
 

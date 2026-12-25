@@ -1968,6 +1968,21 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Sim_ValueOf" xml:space="preserve">
     <value>Valeur de {0}</value>
   </data>
+  <data name="Sim_ScaledValueOf" xml:space="preserve">
+    <value>Valeur mise à l’échelle de {0}</value>
+  </data>
+  <data name="Sim_Scaling" xml:space="preserve">
+    <value>Mise à l’échelle dans le fichier : (valeur brute + {0}) × {1}</value>
+  </data>
+  <data name="Sim_UnitMultiplier" xml:space="preserve">
+    <value>Le fichier donne à l’unité elle-même le multiplicateur {0}. Il n’est pas pris en compte dans le calcul.</value>
+  </data>
+  <data name="Sim_Rounded" xml:space="preserve">
+    <value>Arrondi à la valeur la plus proche que l’objet peut prendre : {0}</value>
+  </data>
+  <data name="Sim_ScalingUnreadable" xml:space="preserve">
+    <value>La mise à l’échelle du fichier est illisible, seule la valeur brute est affichée : offset « {0} », multiplicateur « {1} ».</value>
+  </data>
   <data name="Sim_NotInFrame" xml:space="preserve">
     <value>absent de la trame</value>
   </data>
