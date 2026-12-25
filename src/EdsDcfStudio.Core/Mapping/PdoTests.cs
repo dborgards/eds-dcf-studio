@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -36,7 +37,7 @@ public sealed record PdoTestCase(string Name, PdoDirection Direction, int Number
 
         return new PdoTestCase(
             name, layout.Pdo.Direction, layout.Pdo.Number, frame,
-            [.. layout.Signals.Where(s => !s.IsGap).Select(s => (s.Address, Value: s.Read(frame))).Where(v => v.Value is not null).Select(v => new PdoExpectation(v.Address, v.Value!.Value.Text))]);
+            [.. layout.Signals.Where(s => !s.IsGap).Select(s => (s.Address, Value: s.Read(frame))).Where(v => v.Value is not null).Select(v => new PdoExpectation(v.Address, v.Value!.Value.ExpectedText))]);
     }
 
     /// <summary>Reads the frame as <paramref name="document"/> describes it and compares.</summary>
@@ -62,15 +63,24 @@ public sealed record PdoTestCase(string Name, PdoDirection Direction, int Number
             PdoSignal? signal = layout.Signals.FirstOrDefault(s => s.Address == expected.Object && s.Occurrence == occurrence);
             PdoValue? actual = signal?.Read(Frame);
 
-            // Read as the object is now: a number that no longer fits its data type is a deviation as well.
-            if (actual is not { } value || signal!.TryParse(expected.Value, out PdoValue wanted) != PdoValueError.None
-                || !wanted.MeansTheSameAs(value))
+            if (actual is not { } value || !Matches(signal!, value, expected.Value))
             {
                 deviations.Add(new PdoDeviation(expected, actual?.Text));
             }
         }
 
         return new PdoTestResult(this, IsPdoMissing: false, deviations);
+    }
+
+    private static bool Matches(PdoSignal signal, PdoValue actual, string expected)
+    {
+        // Keep decimal integers exact even if the new mapping would round them to REAL32 or REAL64.
+        if (BigInteger.TryParse(expected, NumberStyles.Integer, CultureInfo.InvariantCulture, out BigInteger integer))
+        {
+            return actual.EqualsInteger(integer);
+        }
+
+        return signal.TryParse(expected, out PdoValue wanted) == PdoValueError.None && wanted.MeansTheSameAs(actual);
     }
 }
 
