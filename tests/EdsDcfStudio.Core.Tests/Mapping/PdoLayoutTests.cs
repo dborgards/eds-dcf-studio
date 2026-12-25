@@ -144,6 +144,32 @@ public sealed class PdoLayoutTests
         PdoLayout.ReadAll(empty).Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Without_one_of_the_entries_that_are_counted_no_place_is_certain(byte missing)
+    {
+        DeviceDocument device = Device((0x2000, Unsigned8, 8), (0x2001, Unsigned8, 8), (0x2002, Unsigned8, 8));
+        PdoLayout.ReadAll(device).Should().ContainSingle();
+
+        device.ObjectDictionary.Objects[0x1A00].SubObjects.Remove(missing);
+
+        PdoLayout.ReadAll(device).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(CanOpenDataType.Unsigned16, "010", "10")]
+    [InlineData(CanOpenDataType.Unsigned16, "08", "8")]
+    [InlineData(CanOpenDataType.Integer16, "-010", "-10")]
+    [InlineData(CanOpenDataType.Unsigned16, "0x010", "16")]
+    public void A_leading_zero_does_not_make_a_number_octal(ushort dataType, string text, string value)
+    {
+        Layout((0x2000, dataType, 16)).Signals[0].TryParse(text, out PdoValue parsed).Should().Be(PdoValueError.None);
+
+        parsed.Text.Should().Be(value);
+    }
+
     [Fact]
     public void The_data_type_is_that_of_the_object_or_sub_object_and_unknown_without_one()
     {

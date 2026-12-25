@@ -100,6 +100,9 @@ public sealed record Pdo
     /// <summary>What sub-index 0 of the mapping parameter says.</summary>
     public required PdoMappingState State { get; init; }
 
+    /// <summary>How many entries sub-index 0 counts; 0 unless <see cref="State"/> is <see cref="PdoMappingState.Mapped"/>.</summary>
+    public required int MappedCount { get; init; }
+
     /// <summary>The entries of the mapping parameter by sub-index, the ones that are not counted included.</summary>
     public required IReadOnlyList<PdoEntry> Entries { get; init; }
 

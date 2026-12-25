@@ -76,6 +76,7 @@ public static class PdoReader
                 InhibitTime = values.Parameter(communication, 3),
                 EventTimer = values.Parameter(communication, 5),
                 State = state,
+                MappedCount = count,
                 Entries = mapping is null ? [] : Entries(values, mapping, count),
             };
         }

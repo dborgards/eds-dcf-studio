@@ -46,6 +46,9 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
     private Func<ILocalizer, string>? _frameError;
     private Func<ILocalizer, string>? _identifierNote;
 
+    // The frame of a trace, while its bytes are those that show: its CAN identifier says which PDO it is.
+    private CanFrame? _traced;
+
     // The other version: its document, and the comparison with its PDO of the same number, if it has one.
     private DeviceDocument? _other;
     private PdoLayoutComparison? _comparison;
@@ -134,11 +137,12 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
         {
             _data = new byte[layout.Length];
             _frameError = null;
-            _identifierNote = null;
+            Trace(null, layout);
             Update(() => FrameText = CanFrame.Write(_data));
         }
 
-        Show(layout);
+        // With another COB-ID or node-ID the frame can be that of another PDO, or of none.
+        Show(Trace(_traced, layout));
         FollowDocument();
         RunTests();
     }
@@ -168,28 +172,33 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
             return;
         }
 
-        PdoLayout layout = _layout;
+        _data = frame.Data;
+        Show(Trace(frame, _layout));
+    }
+
+    // Finds the PDO a frame with a CAN identifier belongs to, chooses it and says so. Without an
+    // identifier, or a PDO that has it, the current one stays.
+    private PdoLayout Trace(CanFrame? frame, PdoLayout current)
+    {
+        _traced = frame;
         _identifierNote = null;
-        if (frame.Identifier is { } identifier)
+        if (frame?.Identifier is not { } identifier)
         {
-            string id = "0x" + identifier.ToString("X", CultureInfo.InvariantCulture);
-            if (PdoLayout.Find(_layouts, frame, _layout) is var (found, nodeId))
-            {
-                // The frame says itself which PDO it is.
-                layout = found;
-                string title = PdoViewModel.TitleOf(found.Pdo);
-                _identifierNote = nodeId is { } node ? l => l.Format("Sim_IdFoundNode", id, title, node) : l => l.Format("Sim_IdFound", id, title);
-                Update(() => Choose(found.Pdo));
-            }
-            else
-            {
-                string title = PdoViewModel.TitleOf(_layout.Pdo);
-                _identifierNote = l => l.Format("Sim_IdUnknown", id, title);
-            }
+            return current;
         }
 
-        _data = frame.Data;
-        Show(layout);
+        string id = "0x" + identifier.ToString("X", CultureInfo.InvariantCulture);
+        if (PdoLayout.Find(_layouts, frame, current) is not var (found, nodeId))
+        {
+            string unknown = PdoViewModel.TitleOf(current.Pdo);
+            _identifierNote = l => l.Format("Sim_IdUnknown", id, unknown);
+            return current;
+        }
+
+        string title = PdoViewModel.TitleOf(found.Pdo);
+        _identifierNote = nodeId is { } node ? l => l.Format("Sim_IdFoundNode", id, title, node) : l => l.Format("Sim_IdFound", id, title);
+        Update(() => Choose(found.Pdo));
+        return found;
     }
 
     // Puts a frame in place that was made here, not typed. It has no CAN identifier.
@@ -197,7 +206,7 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
     {
         _data = data;
         _frameError = null;
-        _identifierNote = null;
+        Trace(null, layout);
         Update(() => FrameText = CanFrame.Write(data));
         Show(layout, typedIn);
     }
@@ -509,7 +518,7 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
     /// <summary><see langword="true"/> when <see cref="TestError"/> has something to say.</summary>
     public bool HasTestError => TestError.Length > 0;
 
-    private bool CanAddTest => !HasFrameError && _tools is not null && _data.Count > 0;
+    private bool CanAddTest => !HasFrameError && _tools is not null && _layout.HasValueIn(_data);
 
     /// <summary>
     /// Keeps the frame and its values as a test case, in the file that is open; without one it asks

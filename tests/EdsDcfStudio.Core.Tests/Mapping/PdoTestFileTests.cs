@@ -57,6 +57,26 @@ public sealed class PdoTestFileTests : IDisposable
     }
 
     [Fact]
+    public void A_case_that_expects_nothing_cannot_be_recorded_and_does_not_pass()
+    {
+        PdoLayout layout = PdoLayout.ReadAll(First)[0];
+
+        FluentActions.Invoking(() => PdoTestCase.Record("One byte of two", layout, [0xAA])).Should().Throw<ArgumentException>();
+        (Case() with { Expected = [] }).Run(First).Passed.Should().BeFalse();
+
+        PdoTestCase first = PdoTestCase.Record("The first object only", layout, [1, 0]);
+        first.Expected.Should().ContainSingle();
+        first.Run(First).Passed.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("010", 10, true)]
+    [InlineData("08", 8, true)]
+    [InlineData("010", 8, false)]
+    public void An_expected_value_with_a_leading_zero_is_decimal(string expected, byte value, bool passes)
+        => (Case() with { Frame = [value, 0, 0], Expected = [new PdoExpectation("0x2000:00", expected)] }).Run(First).Passed.Should().Be(passes);
+
+    [Fact]
     public void The_file_is_JSON_that_reads_well()
     {
         PdoTestFile.Render([Case("Größe")]).Should().Be(
@@ -104,8 +124,10 @@ public sealed class PdoTestFileTests : IDisposable
     [InlineData("""{"pdoTests":1,"tests":[],"more":1}""")]
     [InlineData("""{"pdoTests":1,"tests":null}""")]
     [InlineData("""{"pdoTests":1,"tests":[null]}""")]
-    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"PDO1","frame":"00","expected":[]}]}""")]
-    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"x","expected":[]}]}""")]
+    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"PDO1","frame":"00","expected":[{"object":"0x2000:00","value":"1"}]}]}""")]
+    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"00","expected":[]}]}""")]
+    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1２","frame":"00","expected":[{"object":"0x2000:00","value":"1"}]}]}""")]
+    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"x","expected":[{"object":"0x2000:00","value":"1"}]}]}""")]
     [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"00","expected":[{"object":"2000","value":"1"}]}]}""")]
     [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"00","expected":[null]}]}""")]
     public void Anything_else_is_refused(string text)

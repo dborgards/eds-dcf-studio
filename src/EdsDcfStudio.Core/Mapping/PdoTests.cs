@@ -24,10 +24,16 @@ public sealed record PdoTestCase(string Name, PdoDirection Direction, int Number
     /// <summary>A test case that holds what <paramref name="layout"/> reads out of a frame now.</summary>
     /// <param name="name">What to call it.</param>
     /// <param name="layout">The PDO.</param>
-    /// <param name="frame">The bytes.</param>
+    /// <param name="frame">The bytes. An object behind their end is not part of the test case.</param>
+    /// <exception cref="ArgumentException">The frame has the value of no object, so there is nothing to test.</exception>
     public static PdoTestCase Record(string name, PdoLayout layout, IReadOnlyList<byte> frame)
     {
         ArgumentNullException.ThrowIfNull(layout);
+        if (!layout.HasValueIn(frame))
+        {
+            throw new ArgumentException("The frame has the value of no object.", nameof(frame));
+        }
+
         return new PdoTestCase(
             name, layout.Pdo.Direction, layout.Pdo.Number, frame,
             [.. layout.Signals.Where(s => !s.IsGap).Select(s => (s.Address, Value: s.Read(frame))).Where(v => v.Value is not null).Select(v => new PdoExpectation(v.Address, v.Value!.Value.Text))]);
@@ -79,8 +85,8 @@ public sealed record PdoDeviation(PdoExpectation Expected, string? Actual);
 /// <param name="Deviations">The values that are not the expected ones.</param>
 public sealed record PdoTestResult(PdoTestCase Case, bool IsPdoMissing, IReadOnlyList<PdoDeviation> Deviations)
 {
-    /// <summary>Whether everything came out as expected.</summary>
-    public bool Passed => !IsPdoMissing && Deviations.Count == 0;
+    /// <summary>Whether everything came out as expected. Where nothing is expected, nothing was tested.</summary>
+    public bool Passed => !IsPdoMissing && Case.Expected.Count > 0 && Deviations.Count == 0;
 }
 
 /// <summary>A file that is not one of test cases, or cannot be read as one.</summary>
@@ -201,6 +207,11 @@ public static partial class PdoTestFile
             throw new PdoTestFileException("A test case or an expected value is null.");
         }
 
+        if (test.Expected.Count == 0)
+        {
+            throw new PdoTestFileException($"The test case \"{test.Name}\" expects no value.");
+        }
+
         Match pdo = PdoName().Match(test.Pdo);
         if (!pdo.Success)
         {
@@ -228,7 +239,7 @@ public static partial class PdoTestFile
             : throw new PdoTestFileException($"\"{text}\" is no object, such as \"0x6041:00\".");
     }
 
-    [GeneratedRegex(@"^(?<direction>[RT])PDO ?(?<number>[1-9]\d{0,2})$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?<direction>[RT])PDO ?(?<number>[1-9][0-9]{0,2})$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PdoName();
 
     [GeneratedRegex("^0x(?<index>[0-9A-F]{4}):(?<sub>[0-9A-F]{1,2})$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

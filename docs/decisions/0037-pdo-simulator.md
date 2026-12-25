@@ -55,7 +55,8 @@ the files shows the changed data type, not what it does to a frame.
 }
 ```
 
-Bytes and object addresses are hexadecimal. A value is decimal, or `0x…` for the pattern of the bits.
+Bytes and object addresses are hexadecimal. A value is decimal, also with a
+leading zero, or `0x…` for the pattern of the bits. A test case expects at least one value.
 An object that is mapped twice is listed twice, in the order of the mapping.
 
 ## Consequences

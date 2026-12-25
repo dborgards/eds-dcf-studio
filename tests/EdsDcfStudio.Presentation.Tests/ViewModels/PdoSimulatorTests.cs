@@ -539,17 +539,17 @@ public sealed class PdoSimulatorTests : IDisposable
     {
         (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("drive.eds"));
         string tests = Path.Join(_folder, "mine.json");
-        await PdoTestFile.ChangeAsync(tests, _ => [new PdoTestCase("Gone", PdoDirection.Transmit, 99, [1], [])]);
+        await PdoTestFile.ChangeAsync(tests, _ => [new PdoTestCase("Gone", PdoDirection.Transmit, 99, [1], [new PdoExpectation("0x2000:00", "1")])]);
         harness.FilePicker.PdoTestsPath = tests;
         await simulator.OpenTestsCommand.ExecuteAsync(null);
 
         PdoTestViewModel test = simulator.Tests.Should().ContainSingle().Subject;
         test.Details.Should().Be("drive.eds has no TPDO 99 with a mapping that can be read.");
         (test.CanShow, test.HasDetails, test.ShowCommand.CanExecute(null)).Should().Be((false, true, false));
-        simulator.ShowTest(new PdoTestCase("Gone", PdoDirection.Transmit, 99, [1], []));
+        simulator.ShowTest(new PdoTestCase("Gone", PdoDirection.Transmit, 99, [1], [new PdoExpectation("0x2000:00", "1")]));
         simulator.FrameText.Should().Be("00 00 00 00 00 00");
 
-        PdoTestCase other = new("Added elsewhere", PdoDirection.Receive, 1, [1], []);
+        PdoTestCase other = new("Added elsewhere", PdoDirection.Receive, 1, [1, 0], [new PdoExpectation("0x6040:00", "1")]);
         await PdoTestFile.ChangeAsync(tests, _ => [other]);
         await test.RemoveCommand.ExecuteAsync(null);
         simulator.Tests.Should().ContainSingle().Which.Name.Should().Be("Added elsewhere");
@@ -604,5 +604,52 @@ public sealed class PdoSimulatorTests : IDisposable
         simulator.Sources.Should().BeEmpty();
         simulator.CloseCommand.Execute(null);
         alone.Pdos.IsSimulating.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_frame_too_short_for_any_object_is_no_test_case()
+    {
+        (_, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("drive.eds"));
+
+        simulator.FrameText = "AA";
+        simulator.AddTestCommand.CanExecute(null).Should().BeFalse("the first object has two bytes");
+
+        simulator.FrameText = "AA 00";
+        simulator.AddTestCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_typed_value_with_a_leading_zero_is_decimal()
+    {
+        (_, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("drive.eds"));
+
+        simulator.Values[0].Text = "010";
+        simulator.FrameText.Should().Be("0A 00 00 00 00 00");
+        simulator.Values[0].Text = "08";
+        simulator.FrameText.Should().Be("08 00 00 00 00 00");
+        simulator.Values[0].HasError.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_CAN_ID_is_looked_up_again_when_a_COB_ID_changes()
+    {
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("drive.eds"));
+        simulator.FrameText = "205#010000000000";
+        simulator.FrameNote.Should().Be("CAN-ID 0x205 belongs to RPDO 1 of node 5.");
+
+        Type(harness.Document, 0x1400, 1, "0x350");
+        simulator.FrameNote.Should().Be("No PDO of this file has CAN-ID 0x205. The frame is read as RPDO 1.");
+        (simulator.FrameText, simulator.Values[0].Text).Should().Be(("205#010000000000", "1"));
+
+        // Now it is that of another PDO.
+        Type(harness.Document, 0x1800, 1, "0x205");
+        simulator.SelectedPdo!.Title.Should().Be("TPDO 1");
+        simulator.FrameNote.Should().StartWith("CAN-ID 0x205 belongs to TPDO 1.");
+        simulator.FrameText.Should().Be("205#010000000000");
+
+        harness.Document.Undo();
+        harness.Document.Undo();
+        simulator.SelectedPdo.Title.Should().Be("RPDO 1");
+        simulator.FrameNote.Should().Be("CAN-ID 0x205 belongs to RPDO 1 of node 5.");
     }
 }

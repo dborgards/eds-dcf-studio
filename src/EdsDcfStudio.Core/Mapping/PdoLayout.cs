@@ -99,7 +99,10 @@ public sealed record PdoSignal(byte EntrySubIndex, ushort Index, byte SubIndex, 
             return TryParseReal(trimmed.Replace(',', '.'), out value);
         }
 
-        if (!ValueNotation.TryParseInteger(trimmed, out BigInteger number))
+        // Not as in a device description, where a leading zero makes a number octal.
+        if (!(isPattern
+            ? ValueNotation.TryParseInteger(trimmed, out BigInteger number)
+            : BigInteger.TryParse(trimmed, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out number)))
         {
             return PdoValueError.NotANumber;
         }
@@ -205,9 +208,14 @@ public sealed record PdoLayout(Pdo Pdo, IReadOnlyList<PdoSignal> Signals)
     /// <summary>How many bytes the PDO has.</summary>
     public int Length => (Pdo.UsedBits + 7) / 8;
 
+    /// <summary>Whether <paramref name="frame"/> is long enough for the value of at least one object.</summary>
+    /// <param name="frame">The bytes.</param>
+    public bool HasValueIn(IReadOnlyList<byte> frame) => Signals.Any(s => !s.IsGap && s.Read(frame) is not null);
+
     /// <summary>
     /// The layout of <paramref name="pdo"/>; <see langword="null"/> when there is no frame to read: no
-    /// mapping, a multiplexed one, entries that cannot be read, or more than a frame carries.
+    /// mapping, a multiplexed one, entries that are missing or cannot be read, or more than a frame
+    /// carries. Behind an entry whose length is not known no place is certain.
     /// </summary>
     /// <param name="document">The document the PDO was read from; it knows the data types.</param>
     /// <param name="pdo">The PDO.</param>
@@ -216,7 +224,8 @@ public sealed record PdoLayout(Pdo Pdo, IReadOnlyList<PdoSignal> Signals)
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(pdo);
         PdoEntry[] entries = [.. pdo.Entries.Where(e => e.IsActive)];
-        if (pdo.State != PdoMappingState.Mapped || entries.Length == 0 || pdo.UsedBits > Pdo.FrameBits || entries.Any(e => e.BitLength == 0))
+        if (pdo.State != PdoMappingState.Mapped || pdo.UsedBits > Pdo.FrameBits || entries.Any(e => e.BitLength == 0)
+            || !entries.Select(e => (int)e.SubIndex).SequenceEqual(Enumerable.Range(1, pdo.MappedCount)))
         {
             return null;
         }

@@ -164,15 +164,15 @@ public sealed partial record CanFrame(uint? Identifier, bool IsExtended, IReadOn
     private static partial Regex Log();
 
     // candump: can0  181   [8]  01 02 …
-    [GeneratedRegex(@"(?:^|\s)(?<id>[0-9A-F]{3,8})\s+\[(?<count>\d{1,2})\](?<data>.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?:^|\s)(?<id>[0-9A-F]{3,8})\s+\[(?<count>[0-9]{1,2})\](?<data>.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Dump();
 
     // Vector ASC: 0.0234 1 181 Rx d 8 01 02 …, an x behind an identifier of 29 bits;
     // PCAN 2.x: 1 1059.9 DT 0181 Rx 8 01 02 …, or with "Rx -  8"
-    [GeneratedRegex(@"(?:^|\s)(?<id>[0-9A-F]{1,8})(?<extended>x?)\s+(?:Rx|Tx)\s+(?:(?:d|-|(?<remote>r))\s+)?(?<count>\d{1,2})(?=\s|$)(?<data>.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?:^|\s)(?<id>[0-9A-F]{1,8})(?<extended>x?)\s+(?:Rx|Tx)\s+(?:(?:d|-|(?<remote>r))\s+)?(?<count>[0-9]{1,2})(?=\s|$)(?<data>.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex IdentifierFirst();
 
     // PCAN 1.x: 1) 1059.9 Rx 0181 8 01 02 …
-    [GeneratedRegex(@"\s(?:Rx|Tx)\s+(?<id>[0-9A-F]{4,8})\s+(?:-\s+)?(?<count>\d{1,2})(?=\s|$)(?<data>.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\s(?:Rx|Tx)\s+(?<id>[0-9A-F]{4,8})\s+(?:-\s+)?(?<count>[0-9]{1,2})(?=\s|$)(?<data>.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DirectionFirst();
 }
