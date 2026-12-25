@@ -304,6 +304,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             ShowPdos = false;
             ShowProfile = false;
             ShowNodeIds = false;
+            ShowSrdos = false;
         }
 
         return entryClosed && cardsClosed;
@@ -363,6 +364,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
         Pdos?.Reload();
+        ReloadSrdos();
     }
 
     // The model changed: show the new values everywhere and validate again, against the text a
@@ -578,14 +580,14 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <summary><see langword="true"/> while the PDOs stand where the file overview was, beside the tree.</summary>
     public bool PdosReplaceOverview => !IsTableView && ShowPdos;
 
-    /// <summary><see langword="true"/> while the source, the PDOs, the profile objects or the formulas have a pane of their own, to the right of the table.</summary>
-    public bool PaneBesideTable => IsTableView && (ShowSource || ShowPdos || ShowProfile || ShowNodeIds);
+    /// <summary><see langword="true"/> while the source, the PDOs, the SRDOs, the profile objects or the formulas have a pane of their own, to the right of the table.</summary>
+    public bool PaneBesideTable => IsTableView && (ShowSource || ShowPdos || ShowProfile || ShowNodeIds || ShowSrdos);
 
     /// <summary>
     /// <see langword="true"/> while the file overview has the centre: the tree is in front and the
-    /// source, the PDOs, the profile objects and the formulas are off. The source says what the overview says, so the two are never shown together.
+    /// source, the PDOs, the SRDOs, the profile objects and the formulas are off. The source says what the overview says, so the two are never shown together.
     /// </summary>
-    public bool ShowOverview => !IsTableView && !ShowSource && !ShowPdos && !ShowProfile && !ShowNodeIds;
+    public bool ShowOverview => !IsTableView && !ShowSource && !ShowPdos && !ShowProfile && !ShowNodeIds && !ShowSrdos;
 
     /// <summary><see langword="true"/> while the source stands where the file overview was, beside the tree.</summary>
     public bool SourceReplacesOverview => !IsTableView && ShowSource;
@@ -614,6 +616,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PdosReplaceOverview))]
     [NotifyPropertyChangedFor(nameof(ProfileReplacesOverview))]
     [NotifyPropertyChangedFor(nameof(NodeIdsReplaceOverview))]
+    [NotifyPropertyChangedFor(nameof(SrdosReplaceOverview))]
     [NotifyPropertyChangedFor(nameof(PaneBesideTable))]
     public partial bool IsTableView { get; set; }
 
@@ -1129,6 +1132,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         Pdos?.LinkObjects();
+        Srdos?.LinkObjects();
         foreach (ObjectAreaViewModel area in Areas.OfType<ObjectAreaViewModel>())
         {
             UpdateAreaFindings(area);
@@ -1483,6 +1487,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         NodeIds?.Render();
         UpdateNodeIdWarning();
         Pdos?.Reload();
+        ReloadSrdos();
         UpdateRowSummary();
 
         foreach (ValidationIssueViewModel issue in Issues)
@@ -1570,6 +1575,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             Pdos?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
             ProfileObjects?.Select(SelectedEntry?.Index);
             NodeIds?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
+            Srdos?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
             UpdateReferences();
         }
     }
@@ -1592,6 +1598,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         ShowSource = false;
         ShowProfile = false;
         ShowNodeIds = false;
+        ShowSrdos = false;
         Pdos ??= new PdoMapViewModel(this, _localizer);
         Pdos.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
     }
@@ -1606,6 +1613,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         ShowPdos = false;
         ShowProfile = false;
         ShowNodeIds = false;
+        ShowSrdos = false;
         EnsureChecked();
         if (Source is null)
         {

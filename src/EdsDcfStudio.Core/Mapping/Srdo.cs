@@ -1,0 +1,117 @@
+using EdsDcfStudio.Core.Objects;
+
+namespace EdsDcfStudio.Core.Mapping;
+
+/// <summary>What the information direction of an SRDO says (sub-index 1 of its communication parameter), seen from the device.</summary>
+public enum SrdoDirection
+{
+    /// <summary>The file states no direction, or a number that is none.</summary>
+    Unknown,
+
+    /// <summary>0: the SRDO is not used.</summary>
+    Off,
+
+    /// <summary>1: the device sends it.</summary>
+    Transmit,
+
+    /// <summary>2: the device receives it.</summary>
+    Receive,
+}
+
+/// <summary>Why the signature of an SRDO is, or is not, the one of its parameters.</summary>
+public enum SrdoSignatureState
+{
+    /// <summary>The file has no entry for it in 0x13FF, or one without a number.</summary>
+    Missing,
+
+    /// <summary>A value it is calculated from is missing, is no number or depends on a node-ID that is not known.</summary>
+    NotCalculable,
+
+    /// <summary>The stored signature is the calculated one.</summary>
+    Matches,
+
+    /// <summary>The stored signature is another one. A device refuses such a configuration.</summary>
+    Differs,
+}
+
+/// <summary>A plain entry of an SRDO mapping and the inverted one that belongs to it.</summary>
+/// <param name="Number">The number of the pair, from 1.</param>
+/// <param name="Plain">The entry with the odd sub-index, sent in the first frame.</param>
+/// <param name="Inverted">The entry behind it, sent in the second frame; <see langword="null"/> when the mapping ends before it.</param>
+public sealed record SrdoPair(int Number, PdoEntry Plain, PdoEntry? Inverted)
+{
+    /// <summary>Whether both entries take the same number of bits.</summary>
+    public bool HasSameLength => Inverted is null || Inverted.BitLength == Plain.BitLength;
+}
+
+/// <summary>
+/// One safety-relevant data object (EN 50325-5): the same data in two CAN frames, the second one
+/// with every bit inverted.
+/// </summary>
+public sealed record Srdo
+{
+    /// <summary>The number of the SRDO, from 1 to 64.</summary>
+    public required int Number { get; init; }
+
+    /// <summary>The index of its communication parameter, whether or not the file has it.</summary>
+    public required ushort CommunicationIndex { get; init; }
+
+    /// <summary>The index of its mapping parameter, whether or not the file has it.</summary>
+    public required ushort MappingIndex { get; init; }
+
+    /// <summary>Whether the file has the communication parameter.</summary>
+    public required bool HasCommunication { get; init; }
+
+    /// <summary>Whether the file has the mapping parameter.</summary>
+    public required bool HasMapping { get; init; }
+
+    /// <summary>Sub-index 1 of the communication parameter.</summary>
+    public required SrdoDirection Direction { get; init; }
+
+    /// <summary>Sub-index 2, in milliseconds: how often it is sent, or how long the receiver waits for the next one.</summary>
+    public PdoParameter? CycleTime { get; init; }
+
+    /// <summary>Sub-index 3, in milliseconds: how far the two frames may be apart.</summary>
+    public PdoParameter? ValidationTime { get; init; }
+
+    /// <summary>Sub-index 5: the COB-ID of the frame with the plain data.</summary>
+    public PdoParameter? PlainCobId { get; init; }
+
+    /// <summary>Sub-index 6: the COB-ID of the frame with the inverted data.</summary>
+    public PdoParameter? InvertedCobId { get; init; }
+
+    /// <summary>What sub-index 0 of the mapping parameter says: <see langword="null"/> without a number.</summary>
+    public uint? MappedCount { get; init; }
+
+    /// <summary>
+    /// The entries of the mapping parameter by sub-index, the ones that are not counted included. The
+    /// start bit is the one in the frame the entry belongs to.
+    /// </summary>
+    public required IReadOnlyList<PdoEntry> Entries { get; init; }
+
+    /// <summary>The entries that sub-index 0 counts, by twos.</summary>
+    public required IReadOnlyList<SrdoPair> Pairs { get; init; }
+
+    /// <summary>What 0x13FF has for this SRDO; <see langword="null"/> without a value.</summary>
+    public PdoParameter? StoredSignature { get; init; }
+
+    /// <summary>The signature of the parameters as they are; <see langword="null"/> when it cannot be calculated.</summary>
+    public ushort? CalculatedSignature { get; init; }
+
+    /// <summary>The values that are needed to calculate the signature and are missing or no numbers.</summary>
+    public required IReadOnlyList<(ushort Index, byte SubIndex)> MissingValues { get; init; }
+
+    /// <summary>How many bits the entries of the plain frame take together.</summary>
+    public int UsedBits => Pairs.Sum(p => p.Plain.BitLength);
+
+    /// <summary>How many bits of a frame are left.</summary>
+    public int FreeBits => Math.Max(0, Pdo.FrameBits - UsedBits);
+
+    /// <summary>How the stored signature compares with the calculated one.</summary>
+    public SrdoSignatureState SignatureState => (StoredSignature?.Number, CalculatedSignature) switch
+    {
+        (null, _) => SrdoSignatureState.Missing,
+        ({ } stored, { } calculated) => stored == calculated ? SrdoSignatureState.Matches : SrdoSignatureState.Differs,
+        _ => SrdoSignatureState.NotCalculable,
+    };
+}

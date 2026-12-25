@@ -1,4 +1,3 @@
-using System.Numerics;
 using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
@@ -45,12 +44,12 @@ public static class PdoReader
 
     /// <summary>The CAN identifier a COB-ID stands for with a node-ID.</summary>
     internal static uint? IdentifierFor(PdoCobId cobId, byte nodeId)
-        => Values.Resolve(cobId.Raw, nodeId) & (cobId.IsExtended ? ExtendedIdentifier : BaseIdentifier);
+        => ParameterValues.Resolve(cobId.Raw, nodeId) & (cobId.IsExtended ? ExtendedIdentifier : BaseIdentifier);
 
     private static IEnumerable<Pdo> Read(DeviceDocument document, PdoDirection direction, int first)
     {
         var objects = document.ObjectDictionary.Objects;
-        Values values = new(document.Configuration is not null, document.Commissioning is { NodeId: > 0 and var id } ? id : null);
+        var values = ParameterValues.Of(document);
         for (int i = 0; i < PerDirection; i++)
         {
             var communicationIndex = (ushort)(first + i);
@@ -82,7 +81,7 @@ public static class PdoReader
         }
     }
 
-    private static (PdoMappingState State, int Count) Count(Values values, CanOpenObject? mapping)
+    private static (PdoMappingState State, int Count) Count(ParameterValues values, CanOpenObject? mapping)
         => values.Parameter(mapping, 0)?.Number switch
         {
             null => (PdoMappingState.Unknown, 0),
@@ -92,7 +91,7 @@ public static class PdoReader
             _ => (PdoMappingState.Invalid, 0),
         };
 
-    private static PdoCobId? CobId(Values values, CanOpenObject? communication)
+    private static PdoCobId? CobId(ParameterValues values, CanOpenObject? communication)
     {
         if (values.Parameter(communication, 1) is not { } parameter)
         {
@@ -100,7 +99,7 @@ public static class PdoReader
         }
 
         // The flags are the same for every node: a node-ID has seven bits.
-        uint flags = parameter.Number ?? Values.Resolve(parameter.Raw, 1) ?? 0;
+        uint flags = parameter.Number ?? ParameterValues.Resolve(parameter.Raw, 1) ?? 0;
         bool extended = (flags & ExtendedFlag) != 0;
         return new PdoCobId(
             parameter.Raw,
@@ -110,7 +109,7 @@ public static class PdoReader
     }
 
     // The entries follow one another without a gap, in the order of their sub-indices.
-    private static List<PdoEntry> Entries(Values values, CanOpenObject mapping, int count)
+    private static List<PdoEntry> Entries(ParameterValues values, CanOpenObject mapping, int count)
     {
         List<PdoEntry> entries = [];
         int bit = 0;
@@ -123,31 +122,5 @@ public static class PdoReader
         }
 
         return entries;
-    }
-
-    private readonly record struct Values(bool IsConfiguration, byte? NodeId)
-    {
-        // What the device starts with: the configured value where there is one, else the default.
-        public string? Raw(CanOpenObject? holder, byte subIndex)
-        {
-            if (holder?.SubObjects.GetValueOrDefault(subIndex) is not { } sub)
-            {
-                return null;
-            }
-
-            string? raw = IsConfiguration && !string.IsNullOrWhiteSpace(sub.ParameterValue) ? sub.ParameterValue : sub.DefaultValue;
-            return string.IsNullOrWhiteSpace(raw) ? null : raw.Trim();
-        }
-
-        public PdoParameter? Parameter(CanOpenObject? holder, byte subIndex)
-            => Raw(holder, subIndex) is { } raw ? new PdoParameter(subIndex, raw, Resolve(raw, NodeId)) : null;
-
-        public static uint? Resolve(string raw, byte? nodeId)
-        {
-            BigInteger? number = ValueNotation.TryParseInteger(raw, out BigInteger literal)
-                ? literal
-                : nodeId is { } id ? ValueNotation.ResolveNodeIdNumber(raw, CanOpenDataType.Unsigned32, id) : null;
-            return number is { } value && value >= 0 && value <= uint.MaxValue ? (uint)value : null;
-        }
     }
 }

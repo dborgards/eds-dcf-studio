@@ -2582,4 +2582,115 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
     <value>Una regola sposta un oggetto in {0}, che la nuova versione non ha.</value>
     <comment>A note above the list; {0} an address.</comment>
   </data>
+  <data name="View_Srdos" xml:space="preserve">
+    <value>SRDOs</value>
+  </data>
+  <data name="Srdo_Tooltip" xml:space="preserve">
+    <value>Mostra o nascondi gli oggetti dati rilevanti per la sicurezza (SRDO) del dispositivo</value>
+  </data>
+  <data name="Palette_ShowSrdos" xml:space="preserve">
+    <value>Mostra gli SRDO</value>
+  </data>
+  <data name="Palette_HideSrdos" xml:space="preserve">
+    <value>Nascondi gli SRDO</value>
+  </data>
+  <data name="Palette_ExportSafetyReport" xml:space="preserve">
+    <value>Esporta i parametri di sicurezza…</value>
+  </data>
+  <data name="Srdo_Empty" xml:space="preserve">
+    <value>Questo file non descrive alcun SRDO: non ha oggetti da 0x1301 a 0x1340 né da 0x1381 a 0x13C0.</value>
+  </data>
+  <data name="Srdo_Scope" xml:space="preserve">
+    <value>Questa vista controlla ciò che dice il file. Non è una valutazione della sicurezza funzionale.</value>
+  </data>
+  <data name="Srdo_Compare" xml:space="preserve">
+    <value>Confronta configurazioni di sicurezza…</value>
+  </data>
+  <data name="Srdo_DirectionOff" xml:space="preserve">
+    <value>non usato</value>
+  </data>
+  <data name="Srdo_DirectionTransmit" xml:space="preserve">
+    <value>inviato</value>
+  </data>
+  <data name="Srdo_DirectionReceive" xml:space="preserve">
+    <value>ricevuto</value>
+  </data>
+  <data name="Srdo_DirectionUnknown" xml:space="preserve">
+    <value>direzione sconosciuta</value>
+  </data>
+  <data name="Srdo_Plain" xml:space="preserve">
+    <value>Dati normali</value>
+  </data>
+  <data name="Srdo_Inverted" xml:space="preserve">
+    <value>Dati invertiti</value>
+  </data>
+  <data name="Srdo_CobIdPlain" xml:space="preserve">
+    <value>COB-ID, dati normali</value>
+  </data>
+  <data name="Srdo_CobIdInverted" xml:space="preserve">
+    <value>COB-ID, dati invertiti</value>
+  </data>
+  <data name="Srdo_CycleTime" xml:space="preserve">
+    <value>Tempo di aggiornamento o SCT</value>
+  </data>
+  <data name="Srdo_PairProblem" xml:space="preserve">
+    <value>Coppia {0}: {1}</value>
+  </data>
+  <data name="Srdo_ProblemDirection" xml:space="preserve">
+    <value>La direzione dell’informazione non è 0, 1 né 2.</value>
+  </data>
+  <data name="Srdo_ProblemCobIds" xml:space="preserve">
+    <value>Il primo COB-ID deve essere un numero dispari da 0x101 a 0x17F e il secondo il numero successivo.</value>
+  </data>
+  <data name="Srdo_ProblemTimes" xml:space="preserve">
+    <value>Il tempo di aggiornamento (SCT) o l’SRVT è 0 e quindi non sorveglia nulla.</value>
+  </data>
+  <data name="Srdo_ProblemOddCount" xml:space="preserve">
+    <value>Il numero di voci mappate è dispari: all’ultima manca la voce invertita.</value>
+  </data>
+  <data name="Srdo_ProblemTooLong" xml:space="preserve">
+    <value>Sono mappati più dei 64 bit di un frame.</value>
+  </data>
+  <data name="Srdo_ProblemPairLength" xml:space="preserve">
+    <value>La voce normale e quella invertita non hanno la stessa lunghezza.</value>
+  </data>
+  <data name="Srdo_ProblemObjectMissing" xml:space="preserve">
+    <value>Un oggetto mappato non è nel dizionario degli oggetti.</value>
+  </data>
+  <data name="Srdo_ProblemNotMappable" xml:space="preserve">
+    <value>SRDOMapping di un oggetto mappato non consente la mappatura.</value>
+  </data>
+  <data name="Srdo_ProblemObjectLength" xml:space="preserve">
+    <value>La lunghezza mappata non è quella del tipo di dati dell’oggetto.</value>
+  </data>
+  <data name="Srdo_ProblemAccess" xml:space="preserve">
+    <value>Il tipo di accesso di un oggetto mappato non corrisponde alla direzione.</value>
+  </data>
+  <data name="Srdo_ProblemCounterpart" xml:space="preserve">
+    <value>InvertedSRAD dell’oggetto normale indica un oggetto diverso dalla mappatura.</value>
+  </data>
+  <data name="Srdo_SignatureMatches" xml:space="preserve">
+    <value>La firma {0} corrisponde ai parametri.</value>
+  </data>
+  <data name="Srdo_SignatureDiffers" xml:space="preserve">
+    <value>La firma salvata {0} non corrisponde ai parametri, che danno {1}.</value>
+  </data>
+  <data name="Srdo_SignatureMissing" xml:space="preserve">
+    <value>0x13FF non ha una firma per questo SRDO. I parametri danno {0}.</value>
+  </data>
+  <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
+    <value>La firma non può essere calcolata perché queste voci non hanno un valore utilizzabile: {0}.</value>
+  </data>
+  <data name="Srdo_NoMapping" xml:space="preserve">
+    <value>Il file non ha il parametro di mappatura {0} di questo SRDO.</value>
+  </data>
+  <data name="Srdo_NothingMapped" xml:space="preserve">
+    <value>Non è mappato nulla.</value>
+  </data>
+  <data name="Compare_SafetyOnly" xml:space="preserve">
+    <value>Solo dati di sicurezza</value>
+  </data>
+  <data name="Compare_SafetyOnlyTip" xml:space="preserve">
+    <value>Mostra solo i parametri degli SRDO, le loro firme e gli oggetti mappati negli SRDO</value>
+  </data>
 </root>

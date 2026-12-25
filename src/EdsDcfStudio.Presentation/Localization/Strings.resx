@@ -3066,4 +3066,141 @@ Save them under another name to have both versions side by side.</value>
     <value>A rule moves an object to {0}, which the new version does not have.</value>
     <comment>A note above the list; {0} an address.</comment>
   </data>
+  <data name="View_Srdos" xml:space="preserve">
+    <value>SRDOs</value>
+    <comment>Button and menu entry of the SRDO view. SRDO is a protocol term.</comment>
+  </data>
+  <data name="Srdo_Tooltip" xml:space="preserve">
+    <value>Show or hide the safety-relevant data objects (SRDOs) of the device</value>
+    <comment>Tooltip of the button that opens the SRDO view.</comment>
+  </data>
+  <data name="Palette_ShowSrdos" xml:space="preserve">
+    <value>Show SRDOs</value>
+  </data>
+  <data name="Palette_HideSrdos" xml:space="preserve">
+    <value>Hide SRDOs</value>
+  </data>
+  <data name="Palette_ExportSafetyReport" xml:space="preserve">
+    <value>Export safety parameters…</value>
+    <comment>Command: writes the safety-relevant parameters as a document.</comment>
+  </data>
+  <data name="Srdo_Empty" xml:space="preserve">
+    <value>This file describes no SRDO: it has no object from 0x1301 to 0x1340 or from 0x1381 to 0x13C0.</value>
+    <comment>SRDO view of a device without SRDOs.</comment>
+  </data>
+  <data name="Srdo_Scope" xml:space="preserve">
+    <value>This view checks what the file says. It is not an assessment of functional safety.</value>
+    <comment>SRDO view, at the top. It must be clear that nobody may take the check for a safety assessment.</comment>
+  </data>
+  <data name="Srdo_Compare" xml:space="preserve">
+    <value>Compare safety configurations…</value>
+    <comment>SRDO view, button: opens the comparison with only the safety-relevant objects.</comment>
+  </data>
+  <data name="Srdo_DirectionOff" xml:space="preserve">
+    <value>not used</value>
+    <comment>Chip on an SRDO.</comment>
+  </data>
+  <data name="Srdo_DirectionTransmit" xml:space="preserve">
+    <value>transmitted</value>
+    <comment>Chip on an SRDO: the device sends it.</comment>
+  </data>
+  <data name="Srdo_DirectionReceive" xml:space="preserve">
+    <value>received</value>
+    <comment>Chip on an SRDO: the device receives it.</comment>
+  </data>
+  <data name="Srdo_DirectionUnknown" xml:space="preserve">
+    <value>direction unknown</value>
+    <comment>Chip on an SRDO whose direction the file does not state.</comment>
+  </data>
+  <data name="Srdo_Plain" xml:space="preserve">
+    <value>Plain data</value>
+    <comment>SRDO view: the first of the two frames, with the data as they are.</comment>
+  </data>
+  <data name="Srdo_Inverted" xml:space="preserve">
+    <value>Inverted data</value>
+    <comment>SRDO view: the second frame, with every bit of the data inverted.</comment>
+  </data>
+  <data name="Srdo_CobIdPlain" xml:space="preserve">
+    <value>COB-ID, plain data</value>
+    <comment>Label. COB-ID is a protocol term.</comment>
+  </data>
+  <data name="Srdo_CobIdInverted" xml:space="preserve">
+    <value>COB-ID, inverted data</value>
+    <comment>Label. COB-ID is a protocol term.</comment>
+  </data>
+  <data name="Srdo_CycleTime" xml:space="preserve">
+    <value>Refresh time or SCT</value>
+    <comment>Label. SCT (safeguard cycle time) is a protocol term.</comment>
+  </data>
+  <data name="Srdo_PairProblem" xml:space="preserve">
+    <value>Pair {0}: {1}</value>
+    <comment>{0} = number of the pair of plain and inverted data, {1} = what is wrong with it, a whole sentence.</comment>
+  </data>
+  <data name="Srdo_ProblemDirection" xml:space="preserve">
+    <value>The information direction is none of 0, 1 and 2.</value>
+  </data>
+  <data name="Srdo_ProblemCobIds" xml:space="preserve">
+    <value>The first COB-ID must be an odd number from 0x101 to 0x17F, the second one the next number.</value>
+  </data>
+  <data name="Srdo_ProblemTimes" xml:space="preserve">
+    <value>The refresh time (SCT) or the SRVT is 0, so that it monitors nothing.</value>
+    <comment>SRVT and SCT are protocol terms.</comment>
+  </data>
+  <data name="Srdo_ProblemOddCount" xml:space="preserve">
+    <value>The number of mapped entries is odd: the last one has no inverted counterpart.</value>
+  </data>
+  <data name="Srdo_ProblemTooLong" xml:space="preserve">
+    <value>More is mapped than the 64 bits of a frame.</value>
+  </data>
+  <data name="Srdo_ProblemPairLength" xml:space="preserve">
+    <value>The plain and the inverted entry do not have the same length.</value>
+  </data>
+  <data name="Srdo_ProblemObjectMissing" xml:space="preserve">
+    <value>A mapped object is not in the object dictionary.</value>
+  </data>
+  <data name="Srdo_ProblemNotMappable" xml:space="preserve">
+    <value>SRDOMapping of a mapped object does not allow it to be mapped.</value>
+    <comment>SRDOMapping is a key of the file and never translated.</comment>
+  </data>
+  <data name="Srdo_ProblemObjectLength" xml:space="preserve">
+    <value>The mapped length is not the one of the object’s data type.</value>
+  </data>
+  <data name="Srdo_ProblemAccess" xml:space="preserve">
+    <value>The access type of a mapped object does not fit the direction.</value>
+  </data>
+  <data name="Srdo_ProblemCounterpart" xml:space="preserve">
+    <value>InvertedSRAD of the plain object names another object than the mapping.</value>
+    <comment>InvertedSRAD is a key of the file and never translated.</comment>
+  </data>
+  <data name="Srdo_SignatureMatches" xml:space="preserve">
+    <value>The signature {0} matches the parameters.</value>
+    <comment>{0} = the signature, 0xB5BA.</comment>
+  </data>
+  <data name="Srdo_SignatureDiffers" xml:space="preserve">
+    <value>The stored signature {0} does not match the parameters, which give {1}.</value>
+    <comment>{0} = the stored signature, {1} = the calculated one.</comment>
+  </data>
+  <data name="Srdo_SignatureMissing" xml:space="preserve">
+    <value>0x13FF has no signature for this SRDO. The parameters give {0}.</value>
+    <comment>{0} = the calculated signature.</comment>
+  </data>
+  <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
+    <value>The signature cannot be calculated, because these entries have no usable value: {0}.</value>
+    <comment>{0} = addresses, 0x1301:02, 0x1301:03.</comment>
+  </data>
+  <data name="Srdo_NoMapping" xml:space="preserve">
+    <value>The file has no mapping parameter {0} for this SRDO.</value>
+    <comment>{0} = index of the mapping parameter.</comment>
+  </data>
+  <data name="Srdo_NothingMapped" xml:space="preserve">
+    <value>Nothing is mapped.</value>
+  </data>
+  <data name="Compare_SafetyOnly" xml:space="preserve">
+    <value>Safety-relevant only</value>
+    <comment>Comparison, filter: only the objects of CANopen Safety.</comment>
+  </data>
+  <data name="Compare_SafetyOnlyTip" xml:space="preserve">
+    <value>Show only the SRDO parameters, their signatures and the objects mapped into SRDOs</value>
+    <comment>Tooltip of Compare_SafetyOnly.</comment>
+  </data>
 </root>

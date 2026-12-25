@@ -2582,4 +2582,115 @@
     <value>規則の移動先 {0} が新バージョンにありません。</value>
     <comment>A note above the list; {0} an address.</comment>
   </data>
+  <data name="View_Srdos" xml:space="preserve">
+    <value>SRDOs</value>
+  </data>
+  <data name="Srdo_Tooltip" xml:space="preserve">
+    <value>デバイスの安全関連データオブジェクト（SRDO）の表示を切り替える</value>
+  </data>
+  <data name="Palette_ShowSrdos" xml:space="preserve">
+    <value>SRDO を表示</value>
+  </data>
+  <data name="Palette_HideSrdos" xml:space="preserve">
+    <value>SRDO を非表示</value>
+  </data>
+  <data name="Palette_ExportSafetyReport" xml:space="preserve">
+    <value>安全パラメータをエクスポート…</value>
+  </data>
+  <data name="Srdo_Empty" xml:space="preserve">
+    <value>このファイルには SRDO の記述がありません（0x1301～0x1340、0x1381～0x13C0 のオブジェクトなし）。</value>
+  </data>
+  <data name="Srdo_Scope" xml:space="preserve">
+    <value>この表示はファイルの記述を検査するものです。機能安全の評価ではありません。</value>
+  </data>
+  <data name="Srdo_Compare" xml:space="preserve">
+    <value>安全構成を比較…</value>
+  </data>
+  <data name="Srdo_DirectionOff" xml:space="preserve">
+    <value>不使用</value>
+  </data>
+  <data name="Srdo_DirectionTransmit" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="Srdo_DirectionReceive" xml:space="preserve">
+    <value>受信</value>
+  </data>
+  <data name="Srdo_DirectionUnknown" xml:space="preserve">
+    <value>方向不明</value>
+  </data>
+  <data name="Srdo_Plain" xml:space="preserve">
+    <value>通常データ</value>
+  </data>
+  <data name="Srdo_Inverted" xml:space="preserve">
+    <value>反転データ</value>
+  </data>
+  <data name="Srdo_CobIdPlain" xml:space="preserve">
+    <value>COB-ID（通常データ）</value>
+  </data>
+  <data name="Srdo_CobIdInverted" xml:space="preserve">
+    <value>COB-ID（反転データ）</value>
+  </data>
+  <data name="Srdo_CycleTime" xml:space="preserve">
+    <value>リフレッシュ時間または SCT</value>
+  </data>
+  <data name="Srdo_PairProblem" xml:space="preserve">
+    <value>ペア {0}：{1}</value>
+  </data>
+  <data name="Srdo_ProblemDirection" xml:space="preserve">
+    <value>情報方向が 0、1、2 のいずれでもありません。</value>
+  </data>
+  <data name="Srdo_ProblemCobIds" xml:space="preserve">
+    <value>1 番目の COB-ID は 0x101～0x17F の奇数、2 番目はその次の番号でなければなりません。</value>
+  </data>
+  <data name="Srdo_ProblemTimes" xml:space="preserve">
+    <value>リフレッシュ時間（SCT）または SRVT が 0 のため、監視されません。</value>
+  </data>
+  <data name="Srdo_ProblemOddCount" xml:space="preserve">
+    <value>マッピングされたエントリの数が奇数です。最後のエントリに対応する反転データがありません。</value>
+  </data>
+  <data name="Srdo_ProblemTooLong" xml:space="preserve">
+    <value>1 フレームの 64 ビットを超えてマッピングされています。</value>
+  </data>
+  <data name="Srdo_ProblemPairLength" xml:space="preserve">
+    <value>通常エントリと反転エントリの長さが異なります。</value>
+  </data>
+  <data name="Srdo_ProblemObjectMissing" xml:space="preserve">
+    <value>マッピングされたオブジェクトがオブジェクトディクショナリにありません。</value>
+  </data>
+  <data name="Srdo_ProblemNotMappable" xml:space="preserve">
+    <value>マッピングされたオブジェクトの SRDOMapping がマッピングを許可していません。</value>
+  </data>
+  <data name="Srdo_ProblemObjectLength" xml:space="preserve">
+    <value>マッピングされた長さがオブジェクトのデータ型の長さと異なります。</value>
+  </data>
+  <data name="Srdo_ProblemAccess" xml:space="preserve">
+    <value>マッピングされたオブジェクトのアクセス種別が方向と一致しません。</value>
+  </data>
+  <data name="Srdo_ProblemCounterpart" xml:space="preserve">
+    <value>通常オブジェクトの InvertedSRAD がマッピングとは別のオブジェクトを指しています。</value>
+  </data>
+  <data name="Srdo_SignatureMatches" xml:space="preserve">
+    <value>署名 {0} はパラメータと一致しています。</value>
+  </data>
+  <data name="Srdo_SignatureDiffers" xml:space="preserve">
+    <value>保存された署名 {0} はパラメータと一致しません。計算値は {1} です。</value>
+  </data>
+  <data name="Srdo_SignatureMissing" xml:space="preserve">
+    <value>0x13FF にこの SRDO の署名がありません。パラメータからの計算値は {0} です。</value>
+  </data>
+  <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
+    <value>次のエントリに使用できる値がないため、署名を計算できません：{0}。</value>
+  </data>
+  <data name="Srdo_NoMapping" xml:space="preserve">
+    <value>この SRDO のマッピングパラメータ {0} がファイルにありません。</value>
+  </data>
+  <data name="Srdo_NothingMapped" xml:space="preserve">
+    <value>何もマッピングされていません。</value>
+  </data>
+  <data name="Compare_SafetyOnly" xml:space="preserve">
+    <value>安全関連のみ</value>
+  </data>
+  <data name="Compare_SafetyOnlyTip" xml:space="preserve">
+    <value>SRDO のパラメータ、署名、および SRDO にマッピングされたオブジェクトのみを表示</value>
+  </data>
 </root>

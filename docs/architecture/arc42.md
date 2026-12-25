@@ -248,6 +248,9 @@ predecessor project, where it kept the view models buildable on machines without
 | `Mapping.PdoMapping`, `PdoRepeats` | Changes a mapping: adds, moves and takes out entries as one reversible change of values, or says why an object does not go into a PDO, by the same rules as the validation. `PdoRepeats` finds objects mapped more than once. |
 | `Mapping.CanFrame`, `PdoLayout`, `PdoSignal`, `PdoValue` | A CAN frame out of bytes or a line of a trace; the objects of a PDO at their places in it, and their values read and written ([ADR 0037](../decisions/0037-pdo-simulator.md)). |
 | `Mapping.PdoLayoutComparison`, `PdoTestCase`, `PdoTestFile` | Two versions of a PDO beside each other, with a frame they read differently; frames with the values expected of them, run against a document and kept in a JSON file. |
+| `Mapping.SrdoReader`, `Srdo`, `SrdoSignature` | The SRDOs of a document as EN 50325-5 defines them: plain and inverted data by pairs, COB-IDs and times, and the signature of 0x13FF calculated again. Reads only ([ADR 0040](../decisions/0040-srdo-view.md)). |
+| `Mapping.SrdoChecks`, `SafetyObjects` | What does not fit in the mapping and the parameters of an SRDO; which objects of a file are safety-relevant, for the comparison. |
+| `Reports.SrdoReport`, `SrdoReportFormats` | The safety-relevant parameters for a documentation, in HTML and Markdown ([Reports](../reports.md#safety-parameters)). |
 | `Reports.PdoReport`, `PdoReportFormats` | The mapping as tables for a documentation, in HTML and Markdown. |
 | `Reports.DictionaryReport`, `DictionaryReportFormats` | The object dictionary for a documentation, in HTML, Markdown and CSV ([Reports](../reports.md#object-dictionary)). |
 | `Settings.AppSettings`, `SessionState`, `ISettingsStore`, `JsonSettingsStore` | Language, theme, zoom, validation options, the recent files and the last session, persisted as JSON; never fails the application. |
@@ -263,6 +266,7 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | `ViewModels.DocumentViewModel` | One open document, one per tab: the object dictionary as a tree and as a sortable table, the search and the filter that narrow both, the selection they share, validation results. Switching tabs loses none of them. |
 | `ViewModels.SourceViewModel`, `SourceLineViewModel` | The file's text beside the structured view: one light row for each line, the section of the selected object marked, the findings of the raw-text validator in the gutter (the same ones the problems panel lists); built when the source is first shown ([ADR 0007](../decisions/0007-source-pane-as-a-line-list.md)). `DocumentViewModel` links it to the selection in both directions. |
 | `ViewModels.PdoMapViewModel`, `PdoViewModel`, `PdoEntryViewModel` | The PDOs of a document in the place of the source pane: facts, blocks and rows of each, read again after every change; `DocumentViewModel` links the selection in both directions. `IPdoHost` is what they need of the document; changes go through its history. `Controls.BitPanel` in the application places the blocks to scale, `Views.ObjectDrag` starts a drag in tree and table. |
+| `ViewModels.SrdoMapViewModel`, `SrdoViewModel`, `SrdoPairViewModel`, `SrdoEntryViewModel` | The SRDOs of a document in the same place: two frames, the pairs, what the check found, the signature. It changes nothing ([ADR 0040](../decisions/0040-srdo-view.md)). |
 | `ViewModels.ObjectReferenceViewModel` | A row of "Where used" in the object details and of the card about references a move left behind ([ADR 0035](../decisions/0035-where-used-and-references-left-behind.md)). |
 | `ViewModels.ProfileViewModel` and its rows | The profile objects of a document in the place of the overview: missing, required and optional; read again after every change. `IProfileHost` is what they need of the document ([ADR 0028](../decisions/0028-profile-objects-from-the-validation-rules.md)). |
 | `ViewModels.PdoSimulatorViewModel`, `PdoValueViewModel`, `PdoTestViewModel` | The simulator of one PDO, in the place of the PDOs: frame, values, another version, test cases. It reads the document again after every change and changes nothing in it. |
@@ -301,7 +305,7 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | `Views.FieldView` | The in-place editor of one attribute in the details panel: value text with a pencil, a text box in its place while editing; opens, closes and focuses, and passes Enter, F2 and Esc on to `ObjectFieldViewModel`. |
 | `Views.MainMenu` | The native menu bar of the main window (File, Edit, View, Go, Help), built from `MainWindowViewModel`'s commands and the `ILocalizer`; attached on macOS only, where its key equivalents replace the window's key bindings (`MainWindow.MenuOwnsShortcuts`). Buildable and testable on every platform. |
 | `Views.NewDeviceView`, `DcfFormView`, `InsertObjectsView`, `StructureFormView` | The New, "Create DCF" and "Insert objects" pages; the form at the top of the object dictionary. |
-| `Views.PdoMapView`, `PdoSimulatorView`, `FolderSummaryView`, `CompareView`, `MigrationView`, `AboutView` | The PDOs, the folder summary page, the comparison, the migration and the About panel. |
+| `Views.PdoMapView`, `SrdoMapView`, `PdoSimulatorView`, `FolderSummaryView`, `CompareView`, `MigrationView`, `AboutView` | The PDOs, the SRDOs, the PDO simulator, the folder summary page, the comparison, the migration and the About panel. |
 | `Controls.StrokeIcon`, `Controls.LanguageFlag` | Line icons drawn in the text colour; the flags of the language menu, drawn in code. |
 | `Converters` | Presentation-only mappings (theme choice → icon). |
 | `Localization.TrExtension` | `{l:Tr Key}` — binds a control property to a text that follows the language. |
@@ -598,6 +602,7 @@ whose change XML would not keep.
 | [0037](../decisions/0037-pdo-simulator.md) | The PDO simulator reads frames without a CAN adapter; a counterexample is searched for among frames with a single bit set, which misses none; test cases are a JSON file beside the device description |
 | [0038](../decisions/0038-compatibility-rates-the-comparison.md) | The compatibility check rates the rows of the comparison; the rules belong to EdsDcfNet |
 | [0039](../decisions/0039-dcf-migration.md) | A DCF is migrated by value from three files into a new document; what the files cannot say is decided or stated in a rule file beside the new EDS |
+| [0040](../decisions/0040-srdo-view.md) | SRDOs have a view that only reads: both frames, a check of the file and the calculated signature; it is stated everywhere that this is no safety assessment |
 
 ---
 

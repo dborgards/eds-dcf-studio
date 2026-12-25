@@ -1,0 +1,570 @@
+[FileInfo]
+FileName=safety-encoder.eds
+FileVersion=1
+FileRevision=0
+EDSVersion=4.0
+Description=Safety encoder with three SRDOs
+CreationTime=09:00AM
+CreationDate=12-25-2026
+CreatedBy=EdsDcf Studio
+ModificationTime=09:00AM
+ModificationDate=12-25-2026
+ModifiedBy=EdsDcf Studio
+
+[DeviceInfo]
+VendorName=Example Devices
+VendorNumber=0x0000
+ProductName=Safety encoder
+ProductNumber=0x0001
+RevisionNumber=0x00010000
+OrderCode=SE-100
+BaudRate_10=0
+BaudRate_20=0
+BaudRate_50=0
+BaudRate_125=1
+BaudRate_250=1
+BaudRate_500=1
+BaudRate_800=0
+BaudRate_1000=0
+SimpleBootUpMaster=0
+SimpleBootUpSlave=1
+Granularity=0
+DynamicChannelsSupported=0
+GroupMessaging=0
+NrOfRXPDO=0
+NrOfTXPDO=0
+LSS_Supported=0
+
+[DummyUsage]
+Dummy0001=0
+Dummy0002=1
+Dummy0003=1
+Dummy0004=1
+Dummy0005=1
+Dummy0006=1
+Dummy0007=1
+
+[MandatoryObjects]
+SupportedObjects=3
+1=0x1000
+2=0x1001
+3=0x1018
+
+[1000]
+ParameterName=Device type
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x000A0196
+PDOMapping=0
+
+[1001]
+ParameterName=Error register
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=0
+PDOMapping=0
+
+[1018]
+ParameterName=Identity object
+ObjectType=0x9
+SubNumber=2
+
+[1018sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=1
+PDOMapping=0
+
+[1018sub1]
+ParameterName=Vendor-ID
+ObjectType=0x7
+DataType=0x0007
+AccessType=ro
+DefaultValue=0x00000000
+PDOMapping=0
+
+[OptionalObjects]
+SupportedObjects=17
+1=0x1300
+2=0x1301
+3=0x1302
+4=0x1303
+5=0x1381
+6=0x1382
+7=0x1383
+8=0x13FE
+9=0x13FF
+10=0x6120
+11=0x6121
+12=0x6126
+13=0x6127
+14=0x6130
+15=0x6131
+16=0x6200
+17=0x6201
+
+[1300]
+ParameterName=Global fail-safe command parameter
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=0
+PDOMapping=0
+
+[1301]
+ParameterName=SRDO communication parameter 1
+ObjectType=0x9
+SubNumber=7
+
+[1301sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=6
+PDOMapping=0
+
+[1301sub1]
+ParameterName=Information direction
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=1
+PDOMapping=0
+
+[1301sub2]
+ParameterName=Refresh time / SCT
+ObjectType=0x7
+DataType=0x0006
+AccessType=rw
+DefaultValue=25
+PDOMapping=0
+
+[1301sub3]
+ParameterName=SRVT
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=20
+PDOMapping=0
+
+[1301sub4]
+ParameterName=Transmission type
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=254
+PDOMapping=0
+
+[1301sub5]
+ParameterName=COB-ID 1
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00000101
+PDOMapping=0
+
+[1301sub6]
+ParameterName=COB-ID 2
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00000102
+PDOMapping=0
+
+[1302]
+ParameterName=SRDO communication parameter 2
+ObjectType=0x9
+SubNumber=7
+
+[1302sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=6
+PDOMapping=0
+
+[1302sub1]
+ParameterName=Information direction
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=1
+PDOMapping=0
+
+[1302sub2]
+ParameterName=Refresh time / SCT
+ObjectType=0x7
+DataType=0x0006
+AccessType=rw
+DefaultValue=25
+PDOMapping=0
+
+[1302sub3]
+ParameterName=SRVT
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=20
+PDOMapping=0
+
+[1302sub4]
+ParameterName=Transmission type
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=254
+PDOMapping=0
+
+[1302sub5]
+ParameterName=COB-ID 1
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00000111
+PDOMapping=0
+
+[1302sub6]
+ParameterName=COB-ID 2
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00000112
+PDOMapping=0
+
+[1303]
+ParameterName=SRDO communication parameter 3
+ObjectType=0x9
+SubNumber=7
+
+[1303sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=6
+PDOMapping=0
+
+[1303sub1]
+ParameterName=Information direction
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=2
+PDOMapping=0
+
+[1303sub2]
+ParameterName=Refresh time / SCT
+ObjectType=0x7
+DataType=0x0006
+AccessType=rw
+DefaultValue=50
+PDOMapping=0
+
+[1303sub3]
+ParameterName=SRVT
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=20
+PDOMapping=0
+
+[1303sub4]
+ParameterName=Transmission type
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=254
+PDOMapping=0
+
+[1303sub5]
+ParameterName=COB-ID 1
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00000121
+PDOMapping=0
+
+[1303sub6]
+ParameterName=COB-ID 2
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00000122
+PDOMapping=0
+
+[1381]
+ParameterName=SRDO mapping parameter 1
+ObjectType=0x9
+SubNumber=5
+
+[1381sub0]
+ParameterName=Number of mapped objects
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=4
+PDOMapping=0
+
+[1381sub1]
+ParameterName=Plain data 1
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x61200010
+PDOMapping=0
+
+[1381sub2]
+ParameterName=Inverted data 1
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x61210010
+PDOMapping=0
+
+[1381sub3]
+ParameterName=Plain data 2
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x61300008
+PDOMapping=0
+
+[1381sub4]
+ParameterName=Inverted data 2
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x61310008
+PDOMapping=0
+
+[1382]
+ParameterName=SRDO mapping parameter 2
+ObjectType=0x9
+SubNumber=3
+
+[1382sub0]
+ParameterName=Number of mapped objects
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=2
+PDOMapping=0
+
+[1382sub1]
+ParameterName=Plain data 1
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x61260110
+PDOMapping=0
+
+[1382sub2]
+ParameterName=Inverted data 1
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x61270110
+PDOMapping=0
+
+[1383]
+ParameterName=SRDO mapping parameter 3
+ObjectType=0x9
+SubNumber=3
+
+[1383sub0]
+ParameterName=Number of mapped objects
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=2
+PDOMapping=0
+
+[1383sub1]
+ParameterName=Plain data 1
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x62000008
+PDOMapping=0
+
+[1383sub2]
+ParameterName=Inverted data 1
+ObjectType=0x7
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x62010008
+PDOMapping=0
+
+[13FE]
+ParameterName=Safety configuration valid
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=0
+PDOMapping=0
+
+[13FF]
+ParameterName=Safety configuration signature
+ObjectType=0x8
+SubNumber=4
+
+[13FFsub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=3
+PDOMapping=0
+
+[13FFsub1]
+ParameterName=Signature SRDO 1
+ObjectType=0x7
+DataType=0x0006
+AccessType=rw
+DefaultValue=0x5609
+PDOMapping=0
+
+[13FFsub2]
+ParameterName=Signature SRDO 2
+ObjectType=0x7
+DataType=0x0006
+AccessType=rw
+DefaultValue=0xB5BA
+PDOMapping=0
+
+[13FFsub3]
+ParameterName=Signature SRDO 3
+ObjectType=0x7
+DataType=0x0006
+AccessType=rw
+DefaultValue=0x0000
+PDOMapping=0
+
+[6120]
+ParameterName=Safety position
+ObjectType=0x7
+DataType=0x0006
+AccessType=ro
+DefaultValue=0
+PDOMapping=0
+SRDOMapping=1
+InvertedSRAD=0x612100
+
+[6121]
+ParameterName=Safety position, inverted
+ObjectType=0x7
+DataType=0x0006
+AccessType=ro
+DefaultValue=0xFFFF
+PDOMapping=0
+SRDOMapping=1
+
+[6126]
+ParameterName=Safety speed
+ObjectType=0x8
+SubNumber=2
+
+[6126sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=1
+PDOMapping=0
+
+[6126sub1]
+ParameterName=Speed channel 1
+ObjectType=0x7
+DataType=0x0003
+AccessType=ro
+DefaultValue=0
+PDOMapping=0
+SRDOMapping=1
+InvertedSRAD=0x612701
+
+[6127]
+ParameterName=Safety speed, inverted
+ObjectType=0x8
+SubNumber=2
+
+[6127sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=1
+PDOMapping=0
+
+[6127sub1]
+ParameterName=Speed channel 1, inverted
+ObjectType=0x7
+DataType=0x0003
+AccessType=ro
+DefaultValue=-1
+PDOMapping=0
+SRDOMapping=1
+
+[6130]
+ParameterName=Safety status
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=0
+PDOMapping=0
+SRDOMapping=1
+InvertedSRAD=0x613100
+
+[6130ObjectLinks]
+ObjectLinks=2
+1=0x6120
+2=0x6126
+
+[6131]
+ParameterName=Safety status, inverted
+ObjectType=0x7
+DataType=0x0005
+AccessType=ro
+DefaultValue=0xFF
+PDOMapping=0
+SRDOMapping=1
+
+[6200]
+ParameterName=Safe outputs
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=0
+PDOMapping=0
+SRDOMapping=1
+InvertedSRAD=0x620100
+
+[6201]
+ParameterName=Safe outputs, inverted
+ObjectType=0x7
+DataType=0x0005
+AccessType=rw
+DefaultValue=0xFF
+PDOMapping=0
+SRDOMapping=1
+
+[ManufacturerObjects]
+SupportedObjects=1
+1=0x2100
+
+[2100]
+ParameterName=Filter time
+ObjectType=0x7
+DataType=0x0006
+AccessType=rw
+DefaultValue=10
+PDOMapping=0
+
+[2100ObjectLinks]
+ObjectLinks=1
+1=0x6120

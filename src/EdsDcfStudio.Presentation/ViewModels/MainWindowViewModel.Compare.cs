@@ -88,6 +88,17 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    /// <summary>Compares the safety configuration of the document in front with that of another file.</summary>
+    [RelayCommand]
+    private void CompareSafety()
+    {
+        if (ActiveDocument is { } document)
+        {
+            Compare.PrepareSafety(document);
+            ActiveView = ShellView.Compare;
+        }
+    }
+
     /// <summary>
     /// Writes the differences that show as a report, in HTML or Markdown as the chosen file's
     /// extension says. The report names what the filter leaves out.

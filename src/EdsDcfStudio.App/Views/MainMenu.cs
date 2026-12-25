@@ -30,6 +30,7 @@ internal sealed class MainMenu
     private readonly NativeMenuItem _table;
     private readonly NativeMenuItem _source;
     private readonly NativeMenuItem _pdos;
+    private readonly NativeMenuItem _srdos;
     private readonly NativeMenuItem _profile;
     private readonly NativeMenuItem _nodeIds;
     private readonly List<(NativeMenuItem Item, ThemeOptionViewModel Option)> _themes = [];
@@ -56,6 +57,8 @@ internal sealed class MainMenu
         _source.Click += (_, _) => ToggleSource();
         _pdos = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
         _pdos.Click += (_, _) => TogglePdos();
+        _srdos = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
+        _srdos.Click += (_, _) => ToggleSrdos();
         _profile = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
         _profile.Click += (_, _) => ToggleProfile();
         _nodeIds = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
@@ -77,6 +80,7 @@ internal sealed class MainMenu
                 Entry("Action_ExportReport", viewModel.ExportReportCommand),
                 Entry("Palette_ExportDictionary", viewModel.ExportDictionaryCommand),
                 Entry("Palette_ExportPdoTable", viewModel.ExportPdoTableCommand),
+                Entry("Palette_ExportSafetyReport", viewModel.ExportSafetyReportCommand),
                 Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
                 Entry("Palette_ExportCompareReport", viewModel.ExportCompareReportCommand),
                 Entry("Palette_ExportMigrationReport", viewModel.ExportMigrationReportCommand),
@@ -108,6 +112,7 @@ internal sealed class MainMenu
                 new NativeMenuItemSeparator(),
                 Titled(_source, "View_Source"),
                 Titled(_pdos, "View_Pdos"),
+                Titled(_srdos, "View_Srdos"),
                 Titled(_profile, "View_Profile"),
                 Titled(_nodeIds, "View_NodeIds"),
                 new NativeMenuItemSeparator(),
@@ -314,6 +319,8 @@ internal sealed class MainMenu
         _source.IsChecked = enabled && _observedDocument!.ShowSource;
         _pdos.IsEnabled = enabled;
         _pdos.IsChecked = enabled && _observedDocument!.ShowPdos;
+        _srdos.IsEnabled = enabled && _observedDocument!.OffersSrdos;
+        _srdos.IsChecked = enabled && _observedDocument!.ShowSrdos;
         _profile.IsEnabled = enabled;
         _profile.IsChecked = enabled && _observedDocument!.ShowProfile;
         _nodeIds.IsEnabled = enabled;
@@ -325,7 +332,8 @@ internal sealed class MainMenu
     private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(DocumentViewModel.IsTableView) or nameof(DocumentViewModel.ShowSource)
-            or nameof(DocumentViewModel.ShowPdos) or nameof(DocumentViewModel.ShowProfile) or nameof(DocumentViewModel.ShowNodeIds))
+            or nameof(DocumentViewModel.ShowPdos) or nameof(DocumentViewModel.ShowProfile) or nameof(DocumentViewModel.ShowNodeIds)
+            or nameof(DocumentViewModel.OffersSrdos))
         {
             RefreshViewChoice();
         }
@@ -346,6 +354,17 @@ internal sealed class MainMenu
         if (_viewModel is { ShowDocument: true, ActiveDocument: { } document })
         {
             document.ShowPdos = !document.ShowPdos;
+        }
+
+        RefreshViewChoice();
+    }
+
+    private void ToggleSrdos()
+    {
+        // Enabled only while a document shows that has the view.
+        if (_srdos.IsEnabled)
+        {
+            _observedDocument!.ShowSrdos = !_observedDocument.ShowSrdos;
         }
 
         RefreshViewChoice();

@@ -536,7 +536,7 @@
               <Border Grid.Column="0" Name="ObjectDictionary" Classes="panel navigation" Classes.table="{Binding IsTableView}"
                       BorderThickness="0,0,1,0">
                 <DockPanel Container.Name="dictionary" Container.Sizing="Width">
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="4" Margin="18,16,10,8">
+                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="4" Margin="18,16,10,8">
                     <TextBlock Classes="heading" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{l:Tr Tree_Header}"
                                ToolTip.Tip="{l:Tr Tree_Header}" />
                     <!-- A new object; only a document that can be edited offers it. -->
@@ -563,8 +563,17 @@
                         <TextBlock Classes="viewcaption" Text="{l:Tr View_Pdos}" />
                       </StackPanel>
                     </ToggleButton>
+                    <!-- The safety-relevant data objects, for a device that has them. -->
+                    <ToggleButton Grid.Column="4" Name="SrdosButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
+                                  IsVisible="{Binding OffersSrdos}" IsChecked="{Binding ShowSrdos}" ToolTip.Tip="{l:Tr Srdo_Tooltip}"
+                                  AutomationProperties.Name="{l:Tr View_Srdos}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Srdo}" />
+                        <TextBlock Classes="viewcaption" Text="{l:Tr View_Srdos}" />
+                      </StackPanel>
+                    </ToggleButton>
                     <!-- What the device profile asks for, in the same place. -->
-                    <ToggleButton Grid.Column="4" Name="ProfileButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
+                    <ToggleButton Grid.Column="5" Name="ProfileButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
                                   IsChecked="{Binding ShowProfile}" ToolTip.Tip="{l:Tr Profile_Tooltip}"
                                   AutomationProperties.Name="{l:Tr View_Profile}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
@@ -573,7 +582,7 @@
                       </StackPanel>
                     </ToggleButton>
                     <!-- What the $NODEID formulas give for every node-ID, in the same place. -->
-                    <ToggleButton Grid.Column="5" Name="NodeIdsButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
+                    <ToggleButton Grid.Column="6" Name="NodeIdsButton" Classes="option" Margin="0" Padding="8,3" VerticalAlignment="Center"
                                   IsChecked="{Binding ShowNodeIds}" ToolTip.Tip="{l:Tr NodeIds_Tooltip}"
                                   AutomationProperties.Name="{l:Tr View_NodeIds}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
@@ -1226,6 +1235,17 @@
                   <ContentControl.ContentTemplate>
                     <DataTemplate x:DataType="vm:PdoMapViewModel">
                       <views:PdoMapView />
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+              </Border>
+              <!-- The SRDOs, in the same place. -->
+              <Border Name="SrdoPane" Classes="panel source" Classes.centre="{Binding SrdosReplaceOverview}"
+                      IsVisible="{Binding ShowSrdos}" ClipToBounds="True">
+                <ContentControl Content="{Binding Srdos}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:SrdoMapViewModel">
+                      <views:SrdoMapView />
                     </DataTemplate>
                   </ContentControl.ContentTemplate>
                 </ContentControl>

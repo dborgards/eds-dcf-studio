@@ -72,7 +72,8 @@ public sealed record ComparisonEntry(
 /// <param name="Values">Show differences of <see cref="DifferenceCategory.Value"/>.</param>
 /// <param name="Structure">Show differences of <see cref="DifferenceCategory.Structure"/>.</param>
 /// <param name="Descriptions">Show differences of <see cref="DifferenceCategory.Description"/>.</param>
-public sealed record ComparisonFilter(bool Values = true, bool Structure = true, bool Descriptions = true)
+/// <param name="SafetyObjects">Show these objects only, the safety-relevant ones (<see cref="Mapping.SafetyObjects"/>); <see langword="null"/> for everything.</param>
+public sealed record ComparisonFilter(bool Values = true, bool Structure = true, bool Descriptions = true, IReadOnlySet<ushort>? SafetyObjects = null)
 {
     /// <summary>Whether differences of <paramref name="category"/> are wanted.</summary>
     public bool Includes(DifferenceCategory category) => category switch
@@ -90,7 +91,7 @@ public sealed record ComparisonFilter(bool Values = true, bool Structure = true,
     {
         ArgumentNullException.ThrowIfNull(entries);
         List<ComparisonEntry> wanted = [];
-        foreach (ComparisonEntry entry in entries)
+        foreach (ComparisonEntry entry in entries.Where(e => SafetyObjects is null || (e.Index is { } index && SafetyObjects.Contains(index))))
         {
             if (entry.Kind != DifferenceKind.Changed)
             {

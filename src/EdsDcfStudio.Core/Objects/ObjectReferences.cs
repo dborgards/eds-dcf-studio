@@ -153,7 +153,7 @@ public static class ObjectReferences
     private static ObjectReferenceKind? ListKind(ushort index) => index switch
     {
         _ when PdoMappingEntry.IsMappingParameter(index) => ObjectReferenceKind.PdoMapping,
-        >= 0x1381 and <= 0x13C0 => ObjectReferenceKind.SrdoMapping,
+        _ when PdoMappingEntry.IsSrdoMappingParameter(index) => ObjectReferenceKind.SrdoMapping,
         >= 0x1FA0 and <= 0x1FCF => ObjectReferenceKind.ScannerList,
         >= 0x1FD0 and <= 0x1FFF => ObjectReferenceKind.DispatchingList,
         _ => null,
@@ -264,12 +264,11 @@ public static class ObjectReferences
             : (index, first, (byte)Math.Min(0xFF, first + Math.Max(1, (int)block) - 1));
     }
 
-    // Index and sub-index in one number: 0x610101 is 6101h, sub-index 01h.
     private static ObjectReference? OfInvertedSrad(string? raw, ushort holder, byte? subIndex, int? module)
-        => ValueNotation.TryParseInteger(raw, out BigInteger number) && number >= 0x100000 && number <= 0xFFFFFF
+        => InvertedSrad.Parse(raw) is { } named
             ? new ObjectReference(
                 ObjectReferenceKind.InvertedSrad, holder, subIndex, module, "InvertedSRAD",
-                (ushort)((uint)number >> 8), (byte)((uint)number & 0xFF), (ushort)((uint)number >> 8), (byte)((uint)number & 0xFF))
+                named.Index, named.SubIndex, named.Index, named.SubIndex)
             : null;
 
     private static IEnumerable<ObjectReference> OfDynamicChannels(DynamicChannels? channels)

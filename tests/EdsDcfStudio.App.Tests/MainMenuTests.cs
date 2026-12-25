@@ -59,11 +59,30 @@ public sealed class MainMenuTests : IDisposable
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
         Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Add object…", "Add sub-object…", "Insert objects…", "Save selection as object group…", "Duplicate…", "Move…", "Expand into single sub-objects", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "New from this device…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Migrate DCF to another version…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export folder report…", "Export comparison report…", "Export migration report…", "Close document");
+            .Should().Equal("New…", "New from this device…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Migrate DCF to another version…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export safety parameters…", "Export folder report…", "Export comparison report…", "Export migration report…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("Documents", "Folder validation", "Compare", "Migration", "-", "Tree", "Table", "-", "Source", "PDOs", "Profile", "Node-IDs", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
+            .Should().Equal("Documents", "Folder validation", "Compare", "Migration", "-", "Tree", "Table", "-", "Source", "PDOs", "SRDOs", "Profile", "Node-IDs", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Next Issue", "Previous Issue", "-", "Validate", "Validate folder…");
+    }
+
+    [AvaloniaFact]
+    public async Task The_SRDO_entry_is_there_for_a_device_that_has_them()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        MainMenu menu = Build(viewModel, localizer);
+        NativeMenuItem srdos = Item(Top(menu, "View"), "SRDOs");
+        Click(srdos);
+        (srdos.IsEnabled, srdos.IsChecked).Should().Be((false, false));
+
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        srdos.IsEnabled.Should().BeFalse();
+
+        await viewModel.OpenFileAsync(TestFile("safety-encoder.eds"));
+        (srdos.IsEnabled, srdos.IsChecked).Should().Be((true, false));
+        Click(srdos);
+        viewModel.ActiveDocument!.ShowSrdos.Should().BeTrue();
+        srdos.IsChecked.Should().BeTrue();
     }
 
     [AvaloniaFact]

@@ -1,0 +1,134 @@
+using System.Text;
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
+
+namespace EdsDcfStudio.Core.Tests.Mapping;
+
+public sealed class SrdoReaderTests
+{
+    [Fact]
+    public void An_SRDO_has_its_parameters_and_its_data_by_pairs()
+    {
+        IReadOnlyList<Srdo> srdos = SrdoReader.Read(SafetyDevice.Eds());
+
+        srdos.Select(s => (s.Number, s.CommunicationIndex, s.MappingIndex, s.Direction, s.UsedBits, s.FreeBits)).Should().Equal(
+            (1, 0x1301, 0x1381, SrdoDirection.Transmit, 24, 40), (2, 0x1302, 0x1382, SrdoDirection.Transmit, 16, 48), (3, 0x1303, 0x1383, SrdoDirection.Receive, 8, 56));
+        Srdo first = srdos[0];
+        (first.CycleTime!.Number, first.ValidationTime!.Number, first.PlainCobId!.Number, first.InvertedCobId!.Number, first.MappedCount).Should().Be((25u, 20u, 0x101u, 0x102u, 4u));
+        first.Pairs.Select(p => (p.Number, p.Plain.Raw, p.Inverted!.Raw, p.Plain.StartBit, p.Inverted.StartBit)).Should().Equal(
+            (1, "0x61200010", "0x61210010", 0, 0), (2, "0x61300008", "0x61310008", 16, 16));
+        srdos.Select(s => s.SignatureState).Should().Equal(SrdoSignatureState.Matches, SrdoSignatureState.Matches, SrdoSignatureState.Differs);
+    }
+
+    [Fact]
+    public void Of_a_configuration_the_configured_values_count()
+        => SafetyDevice.Dcf().Srdo(3).CycleTime.Should().Be(new PdoParameter(2, "100", 100));
+
+    [Theory]
+    [InlineData("$NODEID+0x101", null)] // no node-ID to put in
+    [InlineData("-1", null)]
+    [InlineData("0x100000000", null)]
+    [InlineData("0xFFFFFFFF", 0xFFFFFFFFu)]
+    public void Only_what_fits_a_parameter_is_its_number(string raw, uint? expected)
+    {
+        DeviceDocument document = SafetyDevice.Dcf();
+        document.Commissioning!.NodeId = 0;
+        document.Sub(0x1301, 5).DefaultValue = raw;
+
+        document.Srdo(1).PlainCobId.Should().Be(new PdoParameter(5, raw, expected));
+    }
+
+    [Fact]
+    public void The_structure_sub_index_FF_is_no_entry()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Object(0x1381).SubObjects[0xFF] = new CanOpenSubObject { SubIndex = 0xFF, DefaultValue = "0x61200010" };
+
+        document.Srdo(1).Entries.Should().HaveCount(4);
+    }
+
+    [Fact]
+    public void One_of_the_two_parameters_makes_an_SRDO()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.ObjectDictionary.Objects.Remove(0x1301);
+        document.ObjectDictionary.Objects.Remove(0x1382);
+
+        document.Srdo(1).Should().Match<Srdo>(s => !s.HasCommunication && s.HasMapping && s.Direction == SrdoDirection.Unknown);
+        document.Srdo(2).Should().Match<Srdo>(s => s.HasCommunication && !s.HasMapping && s.Pairs.Count == 0 && s.MappedCount == null);
+    }
+
+    [Fact]
+    public void A_device_without_SRDOs_has_none()
+    {
+        SrdoReader.HasAny(SafetyDevice.Eds()).Should().BeTrue();
+        DeviceDocument other = DeviceDocument.ForNewDataSheet("device.eds", new ElectronicDataSheet());
+        SrdoReader.HasAny(other).Should().BeFalse();
+        SrdoReader.Read(other).Should().BeEmpty();
+        other.ObjectDictionary.Objects[0x13C0] = new CanOpenObject { Index = 0x13C0 };
+        SrdoReader.HasAny(other).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("0", SrdoDirection.Off)]
+    [InlineData("3", SrdoDirection.Unknown)]
+    [InlineData(null, SrdoDirection.Unknown)]
+    public void The_direction_can_be_off_or_unknown(string? value, SrdoDirection expected)
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x1301, 1).DefaultValue = value;
+
+        document.Srdo(1).Direction.Should().Be(expected);
+    }
+
+    [Fact]
+    public void An_entry_that_is_not_counted_belongs_to_no_pair()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x1381, 0).DefaultValue = "3";
+        document.Sub(0x1381, 4).DefaultValue = null;
+
+        Srdo srdo = document.Srdo(1);
+
+        srdo.Entries.Should().HaveCount(4);
+        srdo.Entries[3].IsActive.Should().BeFalse();
+        srdo.Pairs[1].Should().Match<SrdoPair>(p => p.Inverted == null && p.HasSameLength);
+    }
+
+    [Fact]
+    public void The_check_value_of_CRC_16_XMODEM_comes_out()
+        => SrdoSignature.Crc(Encoding.ASCII.GetBytes("123456789")).Should().Be(0x31C3);
+
+    // Manual of the encoder SIKO SGH25 with CANopen Safety, the example for the signature of SRDO 2.
+    [Fact]
+    public void The_signature_of_a_published_example_comes_out()
+        => SafetyDevice.Eds().Srdo(2).CalculatedSignature.Should().Be(0xB5BA);
+
+    [Fact]
+    public void The_transmission_type_is_not_part_of_the_signature()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x1302, 4).DefaultValue = "1";
+
+        document.Srdo(2).SignatureState.Should().Be(SrdoSignatureState.Matches);
+    }
+
+    [Theory]
+    [InlineData((ushort)0x1302, (byte)2, null)]
+    [InlineData((ushort)0x1302, (byte)3, "256")] // more than the parameter holds
+    [InlineData((ushort)0x1302, (byte)5, "$NODEID+0x111")]
+    [InlineData((ushort)0x1382, (byte)0, "129")]
+    [InlineData((ushort)0x1382, (byte)2, "text")]
+    public void Without_all_values_there_is_no_signature(ushort index, byte subIndex, string? value)
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(index, subIndex).DefaultValue = value;
+
+        Srdo srdo = document.Srdo(2);
+
+        srdo.MissingValues.Should().Contain((index, subIndex));
+        srdo.CalculatedSignature.Should().BeNull();
+        srdo.SignatureState.Should().Be(SrdoSignatureState.NotCalculable);
+    }
+}
