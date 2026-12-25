@@ -29,8 +29,9 @@ way to ask which places name an object before changing it.
    | `[MxFixedObjects]`, `[MxSubExtends]` and the mappings of a module's fixed objects | index, or as above |
 
    Default values count, and in a DCF or XDC the configured values. A `$NODEID` expression is
-   resolved, with any node-ID where the file has none: the node-ID changes the lowest bits only. In a
-   scanner list these are the sub-index, so there such an expression names the index alone.
+   resolved at the configured node-ID. Without one, each distinct target for IDs 1 through 127
+   counts once per place, since a carry can change the address. In a scanner list only the possible
+   indices are known in that case.
 2. **The details of the selected object list these places** under "Where used"; a click selects the
    one that holds the reference. For a sub-object only places that name its sub-index are listed.
 3. **A move warns twice.** Its form says which references will keep the old address. Afterwards the
