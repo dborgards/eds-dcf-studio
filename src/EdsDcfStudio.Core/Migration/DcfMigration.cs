@@ -532,7 +532,7 @@ public sealed class DcfMigration
     // A record is where its sub-objects are: at its old index as long as one of them is, or at the one
     // index they all moved to. The number of entries (sub-index 0) says nothing, because every
     // record has one; it only counts where there is nothing else. Without any sub-object left the
-    // record is gone, whatever has its index now.
+    // record is gone, whatever has its index now. Sub-index FFh describes the record and is no entry.
     private ushort? NewIndexOf(CanOpenObject from)
     {
         if (from.SubObjects.Count == 0)
@@ -540,7 +540,7 @@ public sealed class DcfMigration
             return _pairs.TryGetValue(new ParameterAddress(from.Index, 0), out ParameterAddress moved) ? moved.Index : null;
         }
 
-        bool isCountOnly = from.SubObjects.Keys.All(s => s == 0);
+        bool isCountOnly = from.SubObjects.Keys.All(s => s is 0 or 0xFF);
         ushort[] indices = [.. _pairs.Where(p => p.Key.Index == from.Index && (p.Key.SubIndex > 0 || isCountOnly)).Select(p => p.Value.Index).Distinct()];
         return indices.Contains(from.Index) ? from.Index : indices.Length == 1 ? indices[0] : null;
     }

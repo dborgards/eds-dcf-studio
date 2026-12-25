@@ -399,10 +399,13 @@ public sealed class DcfMigrationTests
             .ObjectDictionary.Objects[0x2200].Denotation.Should().Be(expected);
     }
 
-    [Fact]
-    public void A_record_with_nothing_but_the_number_of_entries_keeps_its_keys()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // sub-index FFh describes the record
+    public void A_record_with_nothing_but_the_number_of_entries_keeps_its_keys(bool isDescribed)
     {
-        MigrationDevice device = new MigrationDevice().Mapping(0x1A00);
+        (byte, ushort, string?, AccessType) count = (0, U8, "0", AccessType.ReadWrite), description = (0xFF, U32, "0x0509", AccessType.Constant);
+        MigrationDevice device = new MigrationDevice().Record(0x1A00, isDescribed ? [count, description] : [count]);
         DeviceDocument dcf = device.Dcf();
         dcf.ObjectDictionary.Objects[0x1A00].Denotation = "Unused";
 
