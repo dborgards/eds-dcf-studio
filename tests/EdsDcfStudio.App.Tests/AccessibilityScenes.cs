@@ -16,7 +16,7 @@ internal sealed class AccessibilityScenes : IDisposable
 {
     public static readonly string[] All =
     [
-        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "simulator", "profile", "edit", "choice", "add", "new", "dcf", "insert",
+        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "simulator", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
         "folder", "compare", "palette", "theme", "language", "about", "filter", "options",
     ];
 
@@ -163,6 +163,14 @@ internal sealed class AccessibilityScenes : IDisposable
                 document.GoTo(0x6041, null);
                 document.Run(StructureAction.Remove);
                 document.ShowProfile = true;
+                break;
+            case "nodeids":
+                document = await OpenAsync(TestFile("pdo-drive.eds"));
+                document.GoTo(0x1800, 1);
+                document.SelectedEntry!.DefaultValueField.BeginEdit();
+                document.SelectedEntry.DefaultValueField.EditText = "$NODEID+0x7F0";
+                document.SelectedEntry.DefaultValueField.Commit();
+                document.ShowNodeIds = true;
                 break;
             case "edit":
                 document = await OpenAsync(TestFile("sample-device.eds"));

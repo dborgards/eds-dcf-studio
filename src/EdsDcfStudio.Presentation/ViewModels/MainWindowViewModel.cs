@@ -1732,6 +1732,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         bool showingSource = document?.ShowSource == true;
         bool showingPdos = document?.ShowPdos == true;
         bool showingProfile = document?.ShowProfile == true;
+        bool showingNodeIds = document?.ShowNodeIds == true;
 
         List<PaletteCommand> commands =
         [
@@ -1771,6 +1772,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l[showingPdos ? "Palette_HidePdos" : "Palette_ShowPdos"], () => document!.ShowPdos = !document.ShowPdos, () => document is not null),
             new(l => l["Palette_SimulatePdo"], () => document!.SimulatePdo(), () => document?.CanSimulatePdo == true),
             new(l => l[showingProfile ? "Palette_HideProfile" : "Palette_ShowProfile"], () => document!.ShowProfile = !document.ShowProfile, () => document is not null),
+            new(l => l[showingNodeIds ? "Palette_HideNodeIds" : "Palette_ShowNodeIds"], () => document!.ShowNodeIds = !document.ShowNodeIds, () => document is not null),
             new(l => l["Palette_ExportDictionary"], () => ExportDictionaryCommand.Execute(null), () => document is not null && ExportDictionaryCommand.CanExecute(null)),
             new(l => l["Palette_ExportPdoTable"], () => ExportPdoTableCommand.Execute(null), () => document is not null && ExportPdoTableCommand.CanExecute(null)),
             new(l => l["Filter_Clear"], () => document!.Filter.ClearCommand.Execute(null), () => document?.Filter.ClearCommand.CanExecute(null) == true),
