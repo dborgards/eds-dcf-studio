@@ -272,6 +272,20 @@ model. There is no SARIF or JSON: a difference is not a finding. The model is `C
   Every attribute has a row of its own; in Markdown each row repeats its object. `–` stands for a
   value the file does not state.
 
+## Migration reports
+
+The migration of a DCF ([ADR 0039](decisions/0039-dcf-migration.md)) can be written as **HTML or
+Markdown**, with the rules of the comparison reports. The model is `MigrationReport`;
+`MigrationReportFormats.Render(report, format)` picks the writer.
+
+- The facts name the three files and the file with the rules, and repeat the notes of the view, such as
+  a missing old EDS or a bit rate the new version does not support.
+- *Result* counts the parameters for each outcome. The tables after it hold the decisions with their
+  reason and what was decided, what a rule changed with its note, the values that are lost, the new
+  parameters, and what was taken over.
+- Unlike the comparison report it does **not** follow the filter: it is the record of the whole step. A
+  report that is written before everything is decided says *open* for what is missing.
+
 ## PDO tables
 
 The PDO view can write the mapping of a document for its documentation, as **HTML or Markdown** and

@@ -356,6 +356,12 @@
                       ToolTip.Tip="{Binding CompareRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Compare}">
                 <c:StrokeIcon Data="{StaticResource Icon.Compare}" />
               </RadioButton>
+              <RadioButton Name="RailMigrateButton" Classes="rail" GroupName="Rail" Theme="{StaticResource {x:Type Button}}"
+                      IsChecked="{Binding IsShowingMigration, Mode=OneWay}" Classes.active="{Binding IsShowingMigration}"
+                      Command="{Binding SwitchViewCommand}" CommandParameter="{x:Static vm:ShellView.Migration}"
+                      ToolTip.Tip="{Binding MigrationRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Migrate}">
+                <c:StrokeIcon Data="{StaticResource Icon.Migrate}" />
+              </RadioButton>
             </StackPanel>
           </Border>
 
@@ -496,6 +502,11 @@
           <views:CompareView Grid.Row="2" Grid.Column="1" Name="ComparePanel"
                              DataContext="{Binding Compare}"
                              IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsShowingCompare}" />
+
+          <!-- ═══ Migration ══════════════════════════════════════════════════════════════════════ -->
+          <views:MigrationView Grid.Row="2" Grid.Column="1" Name="MigrationPanel"
+                               DataContext="{Binding Migration}"
+                               IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsShowingMigration}" />
 
           <!-- ═══ Folder validation, nothing validated yet ═════════════════════════════════════ -->
           <Grid Grid.Row="2" Grid.Column="1" Name="FolderEmptyPanel" IsVisible="{Binding ShowFolderEmpty}">

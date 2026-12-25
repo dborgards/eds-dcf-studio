@@ -302,6 +302,10 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] Difference report: HTML and Markdown, with what the filter shows ([reports](reports.md#comparison-reports))
 - [x] Command-line entry point `--diff LEFT RIGHT`, so the comparison can be a git difftool
       ([how to set it up](../README.md#compare-as-a-git-difftool))
+- [x] Migrate a DCF to another version of its device: what is taken over, what is lost and what has to
+      be decided, with rules for moved objects and changed units, the new DCF and a report
+      ([ADR 0039](decisions/0039-dcf-migration.md)). *Open:* XDC and XDD; one rule for a whole
+      object; several DCFs at once
 
 ## M5 — PDO mapping
 

@@ -1869,4 +1869,300 @@
   <data name="Splitter_Name" xml:space="preserve">
     <value>구분선: 왼쪽/오른쪽 화살표 키로 너비 변경</value>
   </data>
+  <data name="Rail_Migrate" xml:space="preserve">
+    <value>마이그레이션</value>
+    <comment>Name of the view and of its button in the activity rail.</comment>
+  </data>
+  <data name="Palette_GoMigrate" xml:space="preserve">
+    <value>마이그레이션 보기로 이동</value>
+    <comment>Command palette: shows the migration view.</comment>
+  </data>
+  <data name="Action_MigrateDcf" xml:space="preserve">
+    <value>DCF를 다른 버전으로 마이그레이션…</value>
+    <comment>Command: takes the DCF in front to the migration view.</comment>
+  </data>
+  <data name="Palette_ExportMigrationReport" xml:space="preserve">
+    <value>마이그레이션 보고서 내보내기…</value>
+    <comment>Command.</comment>
+  </data>
+  <data name="Status_Migrated" xml:space="preserve">
+    <value>{1}에서 {0}을(를) 만들었습니다. 보관하려면 저장하세요.</value>
+    <comment>{0} the new file, {1} the DCF it was made from.</comment>
+  </data>
+  <data name="Migrate_Title" xml:space="preserve">
+    <value>구성을 다른 장치 버전으로 마이그레이션</value>
+    <comment>Heading of the migration view.</comment>
+  </data>
+  <data name="Migrate_Configuration" xml:space="preserve">
+    <value>기존 DCF</value>
+    <comment>One of the three files; DCF is a format name.</comment>
+  </data>
+  <data name="Migrate_OldSheet" xml:space="preserve">
+    <value>이전 EDS(선택 사항)</value>
+    <comment>One of the three files: the EDS the DCF was made from.</comment>
+  </data>
+  <data name="Migrate_NewSheet" xml:space="preserve">
+    <value>새 EDS</value>
+    <comment>One of the three files: the EDS of the version to go to.</comment>
+  </data>
+  <data name="Migrate_WrongFormat" xml:space="preserve">
+    <value>{0}을(를) 사용할 수 없습니다. 여기에는 {1} 파일이 필요합니다.</value>
+    <comment>{0} a file name, {1} a format name such as EDS.</comment>
+  </data>
+  <data name="Migrate_Prompt" xml:space="preserve">
+    <value>노드의 DCF와 새 장치 버전의 EDS를 선택하세요. 이어받을 수 있는 값, 없어지는 값, 결정해야 할 값을 볼 수 있습니다. 이전 EDS가 있으면 결과가 더 정확해집니다.</value>
+    <comment>Shown until the files are chosen.</comment>
+  </data>
+  <data name="Migrate_NoNodeId" xml:space="preserve">
+    <value>{0}을(를) 마이그레이션할 수 없습니다. 1~127의 노드 ID가 없습니다.</value>
+    <comment>{0} a file name.</comment>
+  </data>
+  <data name="Migrate_FilterDecisions" xml:space="preserve">
+    <value>결정 필요: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterLost" xml:space="preserve">
+    <value>없어짐: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterNew" xml:space="preserve">
+    <value>새 항목: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterByRule" xml:space="preserve">
+    <value>규칙 적용: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterUnchanged" xml:space="preserve">
+    <value>이어받음: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_NoRows" xml:space="preserve">
+    <value>표시된 종류의 매개변수가 없습니다.</value>
+    <comment>Shown when the filter leaves nothing.</comment>
+  </data>
+  <data name="Migrate_OpenDecisions" xml:space="preserve">
+    <value>미결정: {0}</value>
+    <comment>{0} a number.</comment>
+  </data>
+  <data name="Migrate_Ready" xml:space="preserve">
+    <value>모두 결정되었습니다. 새 DCF를 만들 수 있습니다.</value>
+    <comment>Shown when nothing is left to decide.</comment>
+  </data>
+  <data name="Migrate_Create" xml:space="preserve">
+    <value>새 DCF 만들기</value>
+    <comment>Button: makes the new configuration.</comment>
+  </data>
+  <data name="Migrate_Rules" xml:space="preserve">
+    <value>규칙: {0} ({1})</value>
+    <comment>{0} a file name, {1} the number of rules in it.</comment>
+  </data>
+  <data name="Migrate_NoRules" xml:space="preserve">
+    <value>마이그레이션 규칙 없음</value>
+    <comment>Shown when there is no file with migration rules.</comment>
+  </data>
+  <data name="Migrate_ChooseRules" xml:space="preserve">
+    <value>마이그레이션 규칙 열기…</value>
+    <comment>Button and title of the file dialog.</comment>
+  </data>
+  <data name="Migrate_RulesLocation" xml:space="preserve">
+    <value>마이그레이션 규칙 저장 위치</value>
+    <comment>Title of the dialog for the file the rules are written to.</comment>
+  </data>
+  <data name="Migrate_RulesFilter" xml:space="preserve">
+    <value>마이그레이션 규칙</value>
+    <comment>Name of the file type in the dialogs.</comment>
+  </data>
+  <data name="Migrate_RulesFailed" xml:space="preserve">
+    <value>{0}의 규칙을 사용할 수 없습니다: {1}</value>
+    <comment>{0} a file name, {1} the reason, in English.</comment>
+  </data>
+  <data name="Migrate_RulesNotWritten" xml:space="preserve">
+    <value>규칙을 {0}에 쓰지 못했습니다: {1}</value>
+    <comment>{0} a file name, {1} the reason, in English.</comment>
+  </data>
+  <data name="Migrate_Unchanged" xml:space="preserve">
+    <value>이어받음</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_ByRule" xml:space="preserve">
+    <value>규칙 적용</value>
+    <comment>What becomes of a parameter: a migration rule applies.</comment>
+  </data>
+  <data name="Migrate_DefaultChanged" xml:space="preserve">
+    <value>기본값 변경됨</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_OutOfRange" xml:space="preserve">
+    <value>한계 벗어남</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_DataTypeChanged" xml:space="preserve">
+    <value>데이터 형식 변경됨</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_MappingBroken" xml:space="preserve">
+    <value>매핑이 맞지 않음</value>
+    <comment>What becomes of a parameter: the mapped object is gone, has another length or cannot be mapped.</comment>
+  </data>
+  <data name="Migrate_RuleFailed" xml:space="preserve">
+    <value>규칙을 적용할 수 없음</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_Removed" xml:space="preserve">
+    <value>제거됨</value>
+    <comment>What becomes of a parameter: the new version does not have it.</comment>
+  </data>
+  <data name="Migrate_ReadOnly" xml:space="preserve">
+    <value>이제 읽기 전용</value>
+    <comment>What becomes of a parameter: the new version does not let it be written.</comment>
+  </data>
+  <data name="Migrate_New" xml:space="preserve">
+    <value>새 항목</value>
+    <comment>What becomes of a parameter: only the new version has it.</comment>
+  </data>
+  <data name="Migrate_ReasonRange" xml:space="preserve">
+    <value>허용 범위: {0}</value>
+    <comment>{0} a range such as 0 to 500.</comment>
+  </data>
+  <data name="Migrate_ReasonDefault" xml:space="preserve">
+    <value>기본값: {0} → {1}</value>
+    <comment>{0} the default of the old version, {1} that of the new one.</comment>
+  </data>
+  <data name="Migrate_Open" xml:space="preserve">
+    <value>미결정</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_Kept" xml:space="preserve">
+    <value>이전 값 유지</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_DefaultTaken" xml:space="preserve">
+    <value>새 기본값 사용</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_OtherTaken" xml:space="preserve">
+    <value>다른 값</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_ColParameter" xml:space="preserve">
+    <value>매개변수</value>
+    <comment>Column heading.</comment>
+  </data>
+  <data name="Migrate_ColOldValue" xml:space="preserve">
+    <value>이전 값</value>
+    <comment>Column heading: the value the node has now.</comment>
+  </data>
+  <data name="Migrate_ColNewValue" xml:space="preserve">
+    <value>새 값</value>
+    <comment>Column heading: the value in the new DCF.</comment>
+  </data>
+  <data name="Migrate_Decision" xml:space="preserve">
+    <value>결정</value>
+    <comment>Heading of the part of the panel with the decision.</comment>
+  </data>
+  <data name="Migrate_Keep" xml:space="preserve">
+    <value>이전 값 유지</value>
+    <comment>Button: the decision.</comment>
+  </data>
+  <data name="Migrate_TakeDefault" xml:space="preserve">
+    <value>새 기본값 사용</value>
+    <comment>Button: the decision.</comment>
+  </data>
+  <data name="Migrate_Other" xml:space="preserve">
+    <value>다른 값</value>
+    <comment>Label of the box for another value.</comment>
+  </data>
+  <data name="Migrate_TakeOther" xml:space="preserve">
+    <value>사용</value>
+    <comment>Button: takes the typed value.</comment>
+  </data>
+  <data name="Migrate_OtherEmpty" xml:space="preserve">
+    <value>값을 입력하세요.</value>
+    <comment>Refusal under the box.</comment>
+  </data>
+  <data name="Migrate_MappingHint" xml:space="preserve">
+    <value>PDO 매핑의 항목은 함께 유지되거나 교체됩니다.</value>
+    <comment>Shown for PDO mapping entries.</comment>
+  </data>
+  <data name="Migrate_RuleTitle" xml:space="preserve">
+    <value>{0}의 규칙</value>
+    <comment>{0} an address such as 0x2100:01.</comment>
+  </data>
+  <data name="Migrate_RuleHint" xml:space="preserve">
+    <value>제조사가 버전 사이에 변경한 내용을 위한 것입니다. 규칙은 바로 규칙 파일에 기록되며 이 장치의 모든 DCF에 쓸 수 있습니다.</value>
+    <comment>Under the heading of the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleMovedTo" xml:space="preserve">
+    <value>이동 위치(0x2200:03)</value>
+    <comment>Label of a box for an address.</comment>
+  </data>
+  <data name="Migrate_RuleFactor" xml:space="preserve">
+    <value>곱하기</value>
+    <comment>Label of a box for a number.</comment>
+  </data>
+  <data name="Migrate_RuleOffset" xml:space="preserve">
+    <value>더하기</value>
+    <comment>Label of a box for a number, added after the multiplication.</comment>
+  </data>
+  <data name="Migrate_RuleValues" xml:space="preserve">
+    <value>바뀐 값(3=5; 4=6)</value>
+    <comment>Label of a box for pairs of values.</comment>
+  </data>
+  <data name="Migrate_RuleNote" xml:space="preserve">
+    <value>메모</value>
+    <comment>Label of a text box: why the rule exists.</comment>
+  </data>
+  <data name="Migrate_RuleApply" xml:space="preserve">
+    <value>규칙 적용</value>
+    <comment>Button: writes the rule.</comment>
+  </data>
+  <data name="Migrate_RuleRemove" xml:space="preserve">
+    <value>규칙 제거</value>
+    <comment>Button: takes the rule out of the file.</comment>
+  </data>
+  <data name="Migrate_RuleBadAddress" xml:space="preserve">
+    <value>새 위치를 0x2200:03 형식으로 입력하세요.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleBadNumber" xml:space="preserve">
+    <value>곱하는 값과 더하는 값은 숫자여야 하며 곱하는 값은 0이 아니어야 합니다.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleBadValues" xml:space="preserve">
+    <value>바뀐 값을 3=5 형식으로 입력하고 여러 개는 세미콜론으로 구분하세요.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleEmpty" xml:space="preserve">
+    <value>무엇이 바뀌었는지(위치 또는 값) 입력하세요.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_NoteNoOldDataSheet" xml:space="preserve">
+    <value>이전 EDS가 없으므로 DCF의 기본값을 이전 기본값으로 봅니다.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteOldOfOtherDevice" xml:space="preserve">
+    <value>이전 EDS의 제조사 번호 또는 제품 번호가 DCF와 다릅니다.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteNewOfOtherDevice" xml:space="preserve">
+    <value>새 EDS의 제조사 번호 또는 제품 번호가 DCF와 다릅니다.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteBitRateNotSupported" xml:space="preserve">
+    <value>새 버전은 노드의 비트 전송률을 지원하지 않습니다: {0} kbit/s.</value>
+    <comment>A note above the list; {0} a bit rate.</comment>
+  </data>
+  <data name="Migrate_NoteModulesDropped" xml:space="preserve">
+    <value>새 버전에 장착된 모듈이 없어 제외됩니다.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteRuleWithoutSource" xml:space="preserve">
+    <value>{0}에 대한 규칙이 있지만 DCF에 그 객체가 없습니다.</value>
+    <comment>A note above the list; {0} an address.</comment>
+  </data>
+  <data name="Migrate_NoteRuleWithoutTarget" xml:space="preserve">
+    <value>규칙이 객체를 {0}(으)로 옮기지만 새 버전에는 없습니다.</value>
+    <comment>A note above the list; {0} an address.</comment>
+  </data>
 </root>

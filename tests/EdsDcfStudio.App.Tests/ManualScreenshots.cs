@@ -555,5 +555,9 @@ public sealed class ManualScreenshots
         public Task<string?> PickReportLocationAsync(string suggestedFileName, IReadOnlyList<ReportFormat> formats) => Task.FromResult(Path);
 
         public Task<string?> PickFolderAsync() => Task.FromResult(Path);
+
+        public Task<string?> PickMigrationRulesAsync() => Task.FromResult(Path);
+
+        public Task<string?> PickMigrationRulesLocationAsync(string suggestedPath) => Task.FromResult(Path);
     }
 }

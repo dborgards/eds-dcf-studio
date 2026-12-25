@@ -34,6 +34,7 @@ The essential features, in the order they are built ([roadmap](../ROADMAP.md)):
 | F6 | Compare two device descriptions semantically; take differences over | M4 ✔ |
 | F7 | Visualize and edit PDO mappings | M5 ✔ |
 | F8 | Derive a DCF from an EDS; convert between the INI and XML formats | M3 ✔ |
+| F9 | Migrate a DCF to another version of its device, with decisions, rules and a report | M4 ✔ |
 
 Scope boundaries — at present no code generation for third-party stacks, no bus access — are set out in
 [COMPARISON.md](../COMPARISON.md#what-edsdcf-studio-is-not).
@@ -234,6 +235,9 @@ predecessor project, where it kept the view models buildable on machines without
 | `Folders.FolderValidator`, `FolderListing`, `FolderFileResult`, `FolderTotals`, `FolderReport` | Validates a folder: lazy, link-safe listing in ordinal order; each file read and checked off the caller's thread with `DocumentChecker`, results delivered one by one and cancellable; a file that cannot be read is a result with its reason. `Reports.FolderReportFormats` and the four `Folder…ReportWriter`s write the result as one report file, reusing the building blocks of the single-file writers. |
 | `Comparison.DocumentComparison`, `ComparisonEntry`, `ComparisonFilter` | Compares two documents of any format by meaning: objects attribute by attribute on the model, every other section in the canonical text of the library's writers; the filter keeps differences of values, structure or descriptive text ([ADR 0023](../decisions/0023-comparison-by-meaning.md)). |
 | `Comparison.TakeOver` | Prepares the change that makes one document say what the other says about one or several differences, and keeps only those about which the text a save would write says the same ([ADR 0024](../decisions/0024-differences-taken-over-and-checked.md)). |
+| `Migration.DcfMigration`, `MigrationItem`, `MigrationDecision` | What becomes of each parameter of a DCF in another version of its device, and the new DCF once everything is decided ([ADR 0039](../decisions/0039-dcf-migration.md)). |
+| `Migration.MigrationRule`, `MigrationRuleFile` | What the maker of a device states about the step between two versions, as a JSON file beside the new EDS. |
+| `Reports.MigrationReport`, `MigrationReportFormats` | The outcome for every parameter and the decisions, as an HTML or Markdown report ([Reports](../reports.md#migration-reports)). |
 | `Reports.ComparisonReport`, `ComparisonReportFormats` | The differences the filter lets through, with the facts about both files, as an HTML or Markdown report ([Reports](../reports.md#comparison-reports)). |
 | `Validation.ProfileObjects`, `ProfileObjectList` | The objects the device profile requires or allows and which are missing, from the rules of the profile validation; names and insertable objects from the templates ([ADR 0028](../decisions/0028-profile-objects-from-the-validation-rules.md)). |
 | `Mapping.PdoReader`, `Pdo`, `PdoEntry` | The PDOs of a document as CiA 301 defines them: COB-ID, transmission type and times from the communication parameter, and which bits of the frame each mapping entry takes. Reads only; what is wrong with a mapping, the validation says. |
@@ -249,7 +253,7 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 
 | Element | Responsibility |
 | --- | --- |
-| `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which view is in front (`ActiveView`: documents, folder validation or comparison, [ADR 0011](../decisions/0011-one-active-view.md)) and, from that, which page shows (welcome, new device, document, folder summary or its empty state); the rail's marks. |
+| `ViewModels.MainWindowViewModel` | The open documents and the one in front, the commands that work on it, the recent files, status; which view is in front (`ActiveView`: documents, folder validation, comparison or migration, [ADR 0011](../decisions/0011-one-active-view.md)) and, from that, which page shows (welcome, new device, document, folder summary or its empty state); the rail's marks. |
 | `ViewModels.DocumentViewModel` | One open document, one per tab: the object dictionary as a tree and as a sortable table, the search and the filter that narrow both, the selection they share, validation results. Switching tabs loses none of them. |
 | `ViewModels.SourceViewModel`, `SourceLineViewModel` | The file's text beside the structured view: one light row for each line, the section of the selected object marked, the findings of the raw-text validator in the gutter (the same ones the problems panel lists); built when the source is first shown ([ADR 0007](../decisions/0007-source-pane-as-a-line-list.md)). `DocumentViewModel` links it to the selection in both directions. |
 | `ViewModels.PdoMapViewModel`, `PdoViewModel`, `PdoEntryViewModel` | The PDOs of a document in the place of the source pane: facts, blocks and rows of each, read again after every change; `DocumentViewModel` links the selection in both directions. `IPdoHost` is what they need of the document; changes go through its history. `Controls.BitPanel` in the application places the blocks to scale, `Views.ObjectDrag` starts a drag in tree and table. |
@@ -260,6 +264,7 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | `ViewModels.ConversionReportViewModel` | The card of a converted document: how many differences there are and the list, with the jump to the object. |
 | `ViewModels.FolderSummaryViewModel`, `FolderRowViewModel` | The folder summary page: runs a folder validation, keeps one row for each file, the totals, progress and filter; opens a row's file through the main view model. One exists at a time. |
 | `ViewModels.CompareViewModel`, `CompareSourceViewModel`, `ComparisonRowViewModel` | The comparison view: the two sides (an open document or a file), the filter, one row for each difference, the jump to the object. |
+| `ViewModels.MigrationViewModel`, `MigrationSideViewModel`, `MigrationRowViewModel`, `MigrationRuleFormViewModel` | The migration view: the three files, one row for each parameter, the decisions, the form for a rule. |
 | `ViewModels.AboutViewModel` | The About panel: build information, project links and the user manual ([ADR 0029](../decisions/0029-manual-as-pdf-in-every-package.md)). |
 | `ViewModels.ObjectTreeNodeViewModel` and subclasses | Tree nodes: an area, an object, a sub-object. `Controls.ObjectTreeView` and `ObjectTreePanel` in the application show them and create only the rows in sight ([ADR 0031](../decisions/0031-the-tree-creates-only-the-rows-in-sight.md)). |
 | `ViewModels.EditHistory`, `EditCommand`, `EditPoint` | The undo and redo stacks of one document and its "modified" flag: a command changes the model and knows how to take that back and how to describe itself (a recipe, so it follows the language). Unlimited within a session. Modified means "the history is not at the position of the last save" ([ADR 0016](../decisions/0016-edit-history.md)). |
@@ -283,11 +288,11 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | Element | Responsibility |
 | --- | --- |
 | `Program`, `App` | Start-up; `App.ConfigureServices` is the composition root. `App` also receives file activation: macOS delivers Finder's "open with" as an `IActivatableLifetime.Activated` event (`FileActivatedEventArgs`) instead of command-line arguments; the files open after the session was restored. |
-| `Views.MainWindow` | The one window: command bar, activity rail at the left edge (one button for each `ShellView`), then the view in front — tabs, welcome page, tree, details, validation, or the folder validation, or the comparison — and the status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu, the guard when the window closes, handing Ctrl+Z to a focused text box). |
+| `Views.MainWindow` | The one window: command bar, activity rail at the left edge (one button for each `ShellView`), then the view in front — tabs, welcome page, tree, details, validation, or the folder validation, or the comparison, or the migration — and the status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu, the guard when the window closes, handing Ctrl+Z to a focused text box). |
 | `Views.FieldView` | The in-place editor of one attribute in the details panel: value text with a pencil, a text box in its place while editing; opens, closes and focuses, and passes Enter, F2 and Esc on to `ObjectFieldViewModel`. |
 | `Views.MainMenu` | The native menu bar of the main window (File, Edit, View, Go, Help), built from `MainWindowViewModel`'s commands and the `ILocalizer`; attached on macOS only, where its key equivalents replace the window's key bindings (`MainWindow.MenuOwnsShortcuts`). Buildable and testable on every platform. |
 | `Views.NewDeviceView`, `DcfFormView`, `InsertObjectsView`, `StructureFormView` | The New, "Create DCF" and "Insert objects" pages; the form at the top of the object dictionary. |
-| `Views.PdoMapView`, `FolderSummaryView`, `CompareView`, `AboutView` | The PDOs, the folder summary page, the comparison and the About panel. |
+| `Views.PdoMapView`, `FolderSummaryView`, `CompareView`, `MigrationView`, `AboutView` | The PDOs, the folder summary page, the comparison, the migration and the About panel. |
 | `Controls.StrokeIcon`, `Controls.LanguageFlag` | Line icons drawn in the text colour; the flags of the language menu, drawn in code. |
 | `Converters` | Presentation-only mappings (theme choice → icon). |
 | `Localization.TrExtension` | `{l:Tr Key}` — binds a control property to a text that follows the language. |
@@ -580,6 +585,7 @@ whose change XML would not keep.
 | [0030](../decisions/0030-names-keyboard-and-contrast-are-tested.md) | Rows say themselves to a screen reader; names, reach of the keyboard and contrast are tested on every screen |
 | [0031](../decisions/0031-the-tree-creates-only-the-rows-in-sight.md) | The object tree creates only the rows in sight, with an own panel; an opened file is shown first and checked after that |
 | [0032](../decisions/0032-macos-signature.md) | The macOS bundle is signed and notarized in a job of its own; its native libraries lie beside the executable. |
+| [0039](../decisions/0039-dcf-migration.md) | A DCF is migrated by value from three files into a new document; what the files cannot say is decided or stated in a rule file beside the new EDS |
 
 ---
 

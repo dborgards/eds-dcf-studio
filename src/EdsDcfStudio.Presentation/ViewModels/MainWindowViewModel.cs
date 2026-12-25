@@ -95,6 +95,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _rulesLoader = rulesLoader;
         NewDevice = new NewDeviceViewModel(localizer, CreateFromTemplate, () => IsCreating = false, ChooseNewDeviceSourceAsync);
         Compare = CreateCompare();
+        Migration = CreateMigration();
         Palette = new CommandPaletteViewModel(localizer, () => ShowDocument ? ActiveDocument : null, PaletteCommands);
 
         StatusText = _status(_localizer);
@@ -187,7 +188,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public partial DocumentViewModel? ActiveDocument { get; set; }
 
     /// <summary>
-    /// The view in front: the documents, the folder validation or the comparison. It is the one fact the window's
+    /// The view in front: the documents, the folder validation, the comparison or the migration. It is the one fact the window's
     /// layout follows — <see cref="IsShowingDocuments"/>, <see cref="IsShowingFolder"/>,
     /// <see cref="ShowWelcome"/>, <see cref="ShowDocument"/> and the rest are derived from it, so
     /// they cannot contradict each other. Change it with <see cref="SwitchViewCommand"/>.
@@ -1214,6 +1215,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SaveCommand.NotifyCanExecuteChanged();
         SaveAsCommand.NotifyCanExecuteChanged();
         CreateDcfCommand.NotifyCanExecuteChanged();
+        MigrateDcfCommand.NotifyCanExecuteChanged();
         NewFromDeviceCommand.NotifyCanExecuteChanged();
         ConvertFormatCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(ConvertText));
@@ -1448,7 +1450,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Brings <paramref name="view"/> in front: what the rail's buttons, Ctrl/⌘ 1 to 3 and the
+    /// Brings <paramref name="view"/> in front: what the rail's buttons, Ctrl/⌘ 1 to 4 and the
     /// palette do. Nothing is lost by it — the tabs, the tab in front, the New page in progress,
     /// the folder summary and the sides of the comparison stay as they are.
     /// </summary>
@@ -1489,7 +1491,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>
     /// Closes <paramref name="document"/>, or what is in front when none is given: in the folder
     /// view the folder summary (which stays in front and shows its empty state), in the comparison
-    /// its two sides, in the documents view the New page or the document in front. A document that was never saved, or was changed
+    /// its two sides, in the migration its files, in the documents view the New page or the document in front. A document that was never saved, or was changed
     /// since it was opened or saved, is closed only after the user agreed to lose that.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanCloseDocument))]
@@ -1504,6 +1506,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (document is null && IsShowingCompare)
         {
             Compare.Clear();
+            return;
+        }
+
+        if (document is null && IsShowingMigration)
+        {
+            Migration.Clear();
             return;
         }
 
@@ -1579,6 +1587,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             ShellView.Folder => FolderSummary is not null,
             ShellView.Compare => Compare.HasAnySide,
+            ShellView.Migration => Migration.HasAnySide,
             _ => IsPageOpen || HasDocument,
         };
 
@@ -1596,6 +1605,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         RaiseEditStateChanged();
         OnCompareViewChanged();
+        OnMigrationViewChanged();
     }
 
     partial void OnIsCreatingChanged(bool value) => RaiseEditStateChanged();
@@ -1737,6 +1747,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
             new(l => l["Action_NewFromDevice"], () => NewFromDeviceCommand.Execute(null), () => NewFromDeviceCommand.CanExecute(null)),
             new(l => l["Action_CreateDcf"], () => CreateDcfCommand.Execute(null), () => CreateDcfCommand.CanExecute(null)),
+            new(l => l["Action_MigrateDcf"], () => MigrateDcfCommand.Execute(null), () => MigrateDcfCommand.CanExecute(null)),
             new(_ => ConvertText, () => ConvertFormatCommand.Execute(null), () => ConvertFormatCommand.CanExecute(null)),
 
             // Straight to the document: the palette's own text box has the focus while it runs, and its undo is not meant.
@@ -1756,10 +1767,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Palette_GoDocuments"], () => SwitchViewCommand.Execute(ShellView.Documents), () => !IsShowingDocuments),
             new(l => l["Palette_GoFolder"], () => SwitchViewCommand.Execute(ShellView.Folder), () => !IsShowingFolder),
             new(l => l["Palette_GoCompare"], () => SwitchViewCommand.Execute(ShellView.Compare), () => !IsShowingCompare),
+            new(l => l["Palette_GoMigrate"], () => SwitchViewCommand.Execute(ShellView.Migration), () => !IsShowingMigration),
             new(l => l["Action_ValidateFolder"], () => ValidateFolderCommand.Execute(null)),
             new(l => l["Palette_ValidateFolderAgain"], () => FolderSummary?.ValidateAgainCommand.Execute(null), () => FolderSummary?.ValidateAgainCommand.CanExecute(null) == true),
             new(l => l["Palette_ExportFolderReport"], () => ExportFolderReportCommand.Execute(null), () => ExportFolderReportCommand.CanExecute(null)),
             new(l => l["Palette_ExportCompareReport"], () => ExportCompareReportCommand.Execute(null), () => ExportCompareReportCommand.CanExecute(null)),
+            new(l => l["Palette_ExportMigrationReport"], () => ExportMigrationReportCommand.Execute(null), () => ExportMigrationReportCommand.CanExecute(null)),
             new(l => l["View_Tree"], () => document!.IsTableView = false, () => document is not null && tableView),
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
             new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),
@@ -1802,6 +1815,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         FolderSummary?.Relocalize();
         Compare.Relocalize();
+        Migration.Relocalize();
         DcfForm?.Relocalize();
         InsertForm?.Relocalize();
         StatusText = _status(_localizer);
@@ -1812,6 +1826,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(DocumentsRailTooltip));
         OnPropertyChanged(nameof(FolderRailTooltip));
         OnPropertyChanged(nameof(CompareRailTooltip));
+        OnPropertyChanged(nameof(MigrationRailTooltip));
     }
 
     partial void OnFolderSummaryChanged(FolderSummaryViewModel? value)

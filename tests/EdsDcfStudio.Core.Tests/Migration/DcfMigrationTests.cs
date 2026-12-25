@@ -1,0 +1,491 @@
+using EdsDcfNet;
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Migration;
+using static EdsDcfStudio.Core.Tests.Migration.MigrationDevice;
+
+namespace EdsDcfStudio.Core.Tests.Migration;
+
+public sealed class DcfMigrationTests
+{
+    private static readonly Dictionary<ParameterAddress, MigrationDecision> NothingDecided = [];
+
+    private static DcfMigration Analyze(MigrationDevice old, MigrationDevice next, (string, string)[] values, params MigrationRule[] rules)
+        => DcfMigration.Analyze(old.Dcf(values), old.Eds(), next.Eds("next.eds"), rules);
+
+    // One object 0x2000 in both versions, with a value or without.
+    private static MigrationItem? Single(MigrationDevice old, MigrationDevice next, string? value, MigrationRule? rule = null)
+        => Analyze(old, next, value is null ? [] : [("0x2000", value)], rule is null ? [] : [rule]).Items.SingleOrDefault(i => i.Source == At("0x2000"));
+
+    [Theory]
+    [InlineData("7", "5", "5", MigrationOutcome.Unchanged)] // configured
+    [InlineData(null, "5", "5", MigrationOutcome.Unchanged)]
+    [InlineData(null, "5", "0x05", MigrationOutcome.Unchanged)] // the same number
+    [InlineData("7", "5", "6", MigrationOutcome.Unchanged)] // chosen on purpose, whatever the default is
+    [InlineData("6", "5", "6", MigrationOutcome.Unchanged)]
+    [InlineData("5", "5", "6", MigrationOutcome.DefaultChanged)] // on purpose or not: nobody can tell
+    [InlineData("0x5", "5", "6", MigrationOutcome.DefaultChanged)]
+    [InlineData(null, "5", "6", MigrationOutcome.DefaultChanged)]
+    [InlineData(null, "5", null, MigrationOutcome.DefaultChanged)]
+    [InlineData(null, null, "6", MigrationOutcome.Unchanged)]
+    [InlineData("$NODEID+0x180", "$NODEID+0x180", "$NODEID+0x200", MigrationOutcome.DefaultChanged)]
+    [InlineData("0x185", "$NODEID+0x180", "$NODEID+0x180", MigrationOutcome.Unchanged)]
+    [InlineData("0x186", "$NODEID+0x180", "$NODEID+0x200", MigrationOutcome.Unchanged)]
+    public void A_value_is_taken_over_unless_it_is_a_default_that_changed(string? value, string? oldDefault, string? newDefault, MigrationOutcome expected)
+    {
+        MigrationItem item = Single(new MigrationDevice().Var(0x2000, U16, oldDefault), new MigrationDevice().Var(0x2000, U16, newDefault), value)!;
+
+        item.Outcome.Should().Be(expected);
+        item.NeedsDecision.Should().Be(expected == MigrationOutcome.DefaultChanged);
+    }
+
+    [Fact]
+    public void An_object_without_any_value_is_not_listed()
+        => Single(new MigrationDevice().Var(0x2000, U16, null), new MigrationDevice().Var(0x2000, U16, null), null).Should().BeNull();
+
+    [Theory]
+    [InlineData(U16, "100", U32, "100", "100", true)]
+    [InlineData(U16, "0x64", U8, "100", "0x64", true)]
+    [InlineData(U16, "1000", U8, "0", "1000", false)]
+    [InlineData(I8, "0xFF", I16, "0", "0xFFFF", true)] // -1 in both
+    [InlineData(I8, "-1", U8, "0", "-1", false)]
+    [InlineData(I8, "0xFF", U8, "0", "-1", false)]
+    [InlineData(U16, "0x10", Real, "0", "16", true)] // hexadecimal would be a bit pattern
+    [InlineData(Real, "2.5", U16, "0", "2.5", false)]
+    [InlineData(U16, "$NODEID+0x180", U8, "0", "$NODEID+0x180", false)]
+    [InlineData(U16, "$NODEID+0x180", U32, "0", "$NODEID+0x180", true)]
+    [InlineData(U16, "$NODEID+0x180", Text, "0", "$NODEID+0x180", true)]
+    public void Another_data_type_is_a_decision(ushort oldType, string value, ushort newType, string newDefault, string kept, bool canKeep)
+    {
+        MigrationItem item = Single(new MigrationDevice().Var(0x2000, oldType, "1"), new MigrationDevice().Var(0x2000, newType, newDefault), value)!;
+
+        (item.Kept, item.CanKeep).Should().Be((kept, canKeep));
+
+        // Where the value is what the new version starts with anyway, there is nothing to choose.
+        item.Outcome.Should().Be(kept is "100" or "0x64" ? MigrationOutcome.Unchanged : MigrationOutcome.DataTypeChanged);
+    }
+
+    [Theory]
+    [InlineData("500", MigrationOutcome.Unchanged)]
+    [InlineData("501", MigrationOutcome.OutOfRange)]
+    public void A_value_outside_the_new_limits_is_a_decision(string value, MigrationOutcome expected)
+    {
+        MigrationItem item = Single(new MigrationDevice().Var(0x2000, U16, "1", high: "1000"), new MigrationDevice().Var(0x2000, U16, "1", high: "500"), value)!;
+
+        item.Outcome.Should().Be(expected);
+        item.CanKeep.Should().BeTrue("limits warn, they do not forbid");
+        item.Range.Should().Be(expected == MigrationOutcome.OutOfRange ? "0\u00A0…\u00A0500" : null);
+    }
+
+    [Theory]
+    [InlineData("7", AccessType.ReadWrite, "1", MigrationOutcome.ReadOnly)]
+    [InlineData("7", AccessType.ReadWrite, "7", null)] // the device has that value anyway
+    [InlineData(null, AccessType.ReadWrite, "2", null)] // nobody set it
+    [InlineData("1", AccessType.ReadOnly, "2", null)] // such as a revision number
+    [InlineData("7", AccessType.ReadOnly, "2", MigrationOutcome.ReadOnly)]
+    public void A_configured_value_the_new_version_does_not_take_is_named(string? value, AccessType access, string newDefault, MigrationOutcome? expected)
+        => Single(new MigrationDevice().Var(0x2000, U16, "1", access), new MigrationDevice().Var(0x2000, U16, newDefault, AccessType.Constant), value)?.Outcome.Should().Be(expected);
+
+    [Fact]
+    public void Objects_that_come_and_go_are_named_when_they_are_parameters()
+    {
+        MigrationDevice old = new MigrationDevice().Var(0x0040, U8, "1").Var(0x2000, U16, "1").Var(0x2001, U16, "1", AccessType.ReadOnly).Var(0x2002, U16, "1", AccessType.ReadOnly);
+        MigrationDevice next = new MigrationDevice().Var(0x3000, U16, "9").Var(0x3001, U16, "1", AccessType.ReadOnly).Var(0x2002, U16, "2");
+
+        Analyze(old, next, []).Items.Select(i => (i.Outcome, i.Source, i.Target, i.OldValue, i.NewDefault)).Should().Equal(
+            (MigrationOutcome.Removed, At("0x2000"), null, "1", null),
+            (MigrationOutcome.New, At("0x2002"), At("0x2002"), null, "2"),
+            (MigrationOutcome.New, null, At("0x3000"), null, "9"));
+    }
+
+    [Fact]
+    public void An_object_that_got_sub_objects_is_another_one()
+    {
+        MigrationDevice next = new MigrationDevice().Record(0x2000, (0, U8, "1", AccessType.ReadOnly), (1, U16, "1", AccessType.ReadWrite));
+
+        Analyze(new MigrationDevice().Var(0x2000, U16, "1"), next, [("0x2000", "7")]).Items.Select(i => (i.Outcome, i.Name)).Should().Equal(
+            (MigrationOutcome.Removed, "P2000"), (MigrationOutcome.New, "P2000 / S1"));
+
+        // A rule can say that it is the same after all.
+        Analyze(new MigrationDevice().Var(0x2000, U16, "1"), next, [("0x2000", "7")], Rule("0x2000", "0x2000:01")).Items
+            .Select(i => (i.Outcome, i.Target, i.Kept)).Should().Equal((MigrationOutcome.ByRule, At("0x2000:01"), "7"));
+    }
+
+    [Theory]
+    [InlineData(U16, "25", 10.0, null, U16, "250")]
+    [InlineData(U16, "0x19", 10.0, null, U16, "0xFA")]
+    [InlineData(U16, "25", null, -5.0, U16, "20")]
+    [InlineData(U16, "25", 0.1, null, Real, "2.5")]
+    [InlineData(Real, "2.5", 10.0, 1.0, U16, "26")]
+    [InlineData(Real, "0.3", 0.1, null, Real, "0.03")]
+    [InlineData(U16, "25", 0.1, null, U16, null)] // no whole number
+    [InlineData(Text, "abc", 2.0, null, U16, null)]
+    [InlineData(CanOpenDataType.Unsigned64, "0x4000000000000000", 79228162514264337593543950335.0, null, U16, null)]
+    public void A_rule_converts_a_value(ushort oldType, string value, double? factor, double? offset, ushort newType, string? expected)
+    {
+        decimal? by = factor is { } f ? (f > 1e20 ? decimal.MaxValue : (decimal)f) : null;
+
+        MigrationItem item = Single(new MigrationDevice().Var(0x2000, oldType, null), new MigrationDevice().Var(0x2000, newType, "1"), value, Rule("0x2000", factor: by, offset: (decimal?)offset))!;
+
+        (item.Outcome, item.Kept).Should().Be((expected is null ? MigrationOutcome.RuleFailed : MigrationOutcome.ByRule, expected));
+        item.CanKeep.Should().Be(expected is not null);
+    }
+
+    [Fact]
+    public void A_result_the_data_type_cannot_hold_is_a_decision()
+    {
+        MigrationItem item = Single(new MigrationDevice().Var(0x2000, U16, "1"), new MigrationDevice().Var(0x2000, U8, "1"), "0x64", Rule("0x2000", factor: 10))!;
+
+        (item.Outcome, item.Kept, item.CanKeep).Should().Be((MigrationOutcome.DataTypeChanged, "1000", false));
+    }
+
+    [Fact]
+    public void A_rule_converts_the_old_default_too_before_it_is_compared()
+    {
+        MigrationDevice old = new MigrationDevice().Var(0x2000, U16, "100"), same = new MigrationDevice().Var(0x2000, U16, "1000"), other = new MigrationDevice().Var(0x2000, U16, "2000");
+
+        Single(old, same, null, Rule("0x2000", factor: 10))!.Outcome.Should().Be(MigrationOutcome.ByRule);
+        Single(old, other, "100", Rule("0x2000", factor: 10))!.Outcome.Should().Be(MigrationOutcome.DefaultChanged);
+    }
+
+    [Theory]
+    [InlineData("3", "5")]
+    [InlineData("0x3", "5")]
+    [InlineData("4", "4")]
+    public void A_rule_replaces_the_values_it_names(string value, string expected)
+        => Single(new MigrationDevice().Var(0x2000, U8, "0"), new MigrationDevice().Var(0x2000, U8, "0"), value, Rule("0x2000", values: ("3", " 5 ")))!
+            .Should().Match<MigrationItem>(i => i.Outcome == MigrationOutcome.ByRule && i.Kept == expected);
+
+    [Fact]
+    public void A_moved_object_takes_its_place_and_the_one_that_was_there_is_gone()
+    {
+        MigrationDevice old = new MigrationDevice().Var(0x2000, U16, "1").Var(0x2001, U16, "1");
+        MigrationDevice next = new MigrationDevice().Var(0x2000, U16, "3").Var(0x2001, U16, "1");
+
+        Analyze(old, next, [("0x2000", "7"), ("0x2001", "8")], Rule("0x2000", "0x2001")).Items.Select(i => (i.Outcome, i.Source, i.Target, i.Kept)).Should().Equal(
+            (MigrationOutcome.ByRule, At("0x2000"), At("0x2001"), "7"),
+            (MigrationOutcome.New, null, At("0x2000"), null),
+            (MigrationOutcome.Removed, At("0x2001"), null, null));
+    }
+
+    private static MigrationDevice Mapped(ushort mapped, ushort type, params string[] mapping)
+        => new MigrationDevice().Var(mapped, type, "0", mappable: true).Var(0x2050, U16, "0", mappable: true).Var(0x2051, U16, "0").Mapping(0x1A00, mapping);
+
+    [Fact]
+    public void A_mapping_entry_follows_an_object_a_rule_moved()
+    {
+        MigrationDevice old = Mapped(0x2000, U16, "0x20000010", "0x00050008"), next = Mapped(0x2010, U16, "0x20100010", "0x00050008");
+        MigrationRule rule = Rule("0x2000", "0x2010");
+
+        Analyze(old, next, [], rule).Items.Single(i => i.Source == At("0x1A00:01")).Should()
+            .Match<MigrationItem>(i => i.Outcome == MigrationOutcome.ByRule && i.Kept == "0x20100010");
+        Analyze(old, next, [("0x1A00:01", "0x20500010"), ("0x1A00:02", "0x20000010")], rule).Items.Where(i => i.Source?.Index == 0x1A00).Select(i => (i.Outcome, i.Kept)).Should().Equal(
+            (MigrationOutcome.Unchanged, "2"), (MigrationOutcome.Unchanged, "0x20500010"), (MigrationOutcome.ByRule, "0x20100010"));
+    }
+
+    [Theory]
+    [InlineData("0x20000010")] // gone
+    [InlineData("0x20510010")] // not mappable
+    [InlineData("0x20500008")] // another length
+    public void A_mapping_entry_that_names_nothing_to_map_is_a_decision(string entry)
+        => Analyze(Mapped(0x2000, U16, "0x20500010"), Mapped(0x2010, U16, "0x20500010"), [("0x1A00:01", entry)]).Items.Single(i => i.Source == At("0x1A00:01"))
+            .Outcome.Should().Be(MigrationOutcome.MappingBroken);
+
+    [Fact]
+    public void A_default_mapping_that_changed_is_one_decision()
+    {
+        MigrationDevice old = Mapped(0x2000, U16, "0x20000010", "0x20500010"), next = Mapped(0x2000, U16, "0x20500010", "0x20000010");
+
+        DcfMigration migration = Analyze(old, next, []);
+        MigrationItem[] entries = [.. migration.Items.Where(i => i.Outcome == MigrationOutcome.DefaultChanged)];
+        entries.Select(i => i.Source).Should().Equal(At("0x1A00:01"), At("0x1A00:02"));
+        migration.DecidedWith(entries[0]).Should().Equal(entries);
+        migration.DecidedWith(migration.Items[^1]).Should().Equal(migration.Items[^1]);
+
+        // One entry of somebody's own makes the whole mapping theirs.
+        Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Should().NotContain(i => i.NeedsDecision);
+    }
+
+    [Fact]
+    public void Without_the_old_EDS_the_defaults_in_the_DCF_count()
+    {
+        DeviceDocument dcf = new MigrationDevice().Var(0x2000, U16, "5").Var(0x2001, U16, "5").Dcf(("0x2000", "5"), ("0x2001", "7"));
+        DeviceDocument next = new MigrationDevice().Var(0x2000, U16, "6").Var(0x2001, U16, "6").Eds();
+
+        DcfMigration migration = DcfMigration.Analyze(dcf, null, next, []);
+
+        migration.Items.Select(i => i.Outcome).Should().Equal(MigrationOutcome.DefaultChanged, MigrationOutcome.Unchanged);
+        migration.Notes.Should().Equal(new MigrationNote(MigrationNoteKind.NoOldDataSheet));
+    }
+
+    [Fact]
+    public void An_object_only_the_DCF_has_is_compared_with_its_own_default()
+    {
+        DeviceDocument dcf = new MigrationDevice().Var(0x2000, U16, "5").Dcf(("0x2000", "5"));
+
+        DcfMigration.Analyze(dcf, new MigrationDevice().Eds(), new MigrationDevice().Var(0x2000, U16, "6").Eds(), [])
+            .Items.Single().Should().Match<MigrationItem>(i => i.Outcome == MigrationOutcome.DefaultChanged && i.OldDefault == "5");
+    }
+
+    [Fact]
+    public void Notes_name_what_does_not_fit_together()
+    {
+        MigrationDevice device = new MigrationDevice().Var(0x2000, U16, "5"), next = new MigrationDevice().Var(0x2000, U16, "5");
+        (device.Sheet.DeviceInfo.VendorNumber, device.Sheet.DeviceInfo.ProductNumber) = (1, 2);
+        DeviceDocument dcf = device.Dcf();
+        dcf.Configuration!.ConnectedModules.Add(1);
+        device.Sheet.DeviceInfo.VendorNumber = 9;
+        (next.Sheet.DeviceInfo.VendorNumber, next.Sheet.DeviceInfo.ProductNumber) = (0, 3);
+        next.Sheet.DeviceInfo.SupportedBaudRates.BaudRate500 = true;
+
+        DcfMigration.Analyze(dcf, device.Eds(), next.Eds(), [Rule("0x2001", factor: 2), Rule("0x2000", "0x2002")]).Notes.Should().Equal(
+            new MigrationNote(MigrationNoteKind.OldOfOtherDevice),
+            new MigrationNote(MigrationNoteKind.NewOfOtherDevice),
+            new MigrationNote(MigrationNoteKind.BitRateNotSupported, "250"),
+            new MigrationNote(MigrationNoteKind.ModulesDropped),
+            new MigrationNote(MigrationNoteKind.RuleWithoutTarget, "0x2002:00"),
+            new MigrationNote(MigrationNoteKind.RuleWithoutSource, "0x2001:00"));
+    }
+
+    [Fact]
+    public void Only_a_DCF_with_a_node_ID_and_EDS_files_can_be_migrated()
+    {
+        MigrationDevice device = new();
+        DeviceDocument dcf = device.Dcf(), nameless = device.Dcf();
+        nameless.Commissioning!.NodeId = 0;
+        DeviceDocument xdd = DeviceDocument.ForNewDataSheet("d.xdd", device.Sheet, DeviceDescriptionFormat.Xdd);
+
+        ((Action)(() => DcfMigration.Analyze(device.Eds(), null, device.Eds(), []))).Should().Throw<ArgumentException>();
+        ((Action)(() => DcfMigration.Analyze(nameless, null, device.Eds(), []))).Should().Throw<ArgumentException>();
+        ((Action)(() => DcfMigration.Analyze(dcf, null, xdd, []))).Should().Throw<ArgumentException>();
+        ((Action)(() => DcfMigration.Analyze(dcf, xdd, device.Eds(), []))).Should().Throw<ArgumentException>();
+        DcfMigration.HasNodeId(device.Eds()).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_new_DCF_has_the_values_taken_over_and_decided()
+    {
+        MigrationDevice old = new MigrationDevice(), next = new MigrationDevice();
+        foreach (ushort index in new ushort[] { 0x2000, 0x2001, 0x2002, 0x2003, 0x2004 })
+        {
+            old.Var(index, U16, "5");
+            next.Var(index, U16, index < 0x2002 ? "5" : "6");
+        }
+
+        old.Var(0x2005, U16, "5").Record(0x2100, (0, U8, "1", AccessType.ReadOnly), (1, U16, "5", AccessType.ReadWrite));
+        next.Var(0x2006, U16, "9").Var(0x1014, U32, "$NODEID+0x80").Record(0x2200, (0, U8, "3", AccessType.ReadOnly), (3, U16, "50", AccessType.ReadWrite));
+        DcfMigration migration = Analyze(old, next, [("0x2000", "7"), ("0x2005", "8"), ("0x2100:01", "0x0A")], Rule("0x2100:01", "0x2200:03", 10));
+        var decisions = new Dictionary<ParameterAddress, MigrationDecision>
+        {
+            [At("0x2002")] = new(MigrationChoice.Keep),
+            [At("0x2003")] = new(MigrationChoice.NewDefault),
+            [At("0x2004")] = new(MigrationChoice.Other, "11"),
+        };
+        var service = new DeviceDocumentService();
+
+        DeviceDocument made = migration.Create(service, decisions);
+
+        made.IsNew.Should().BeTrue();
+        (made.FileName, made.FileInfo.FileName, made.FileInfo.LastEds).Should().Be(("machine-migrated.dcf", "machine-migrated.dcf", string.Empty));
+
+        // As it is read from the file that a save writes.
+        string path = Path.Join(Path.GetTempPath(), $"{Guid.NewGuid():N}.dcf");
+        try
+        {
+            await service.SaveAsync(made, path, TestContext.Current.CancellationToken);
+            DeviceDocument read = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            read.Commissioning!.Should().BeEquivalentTo(new { NodeId = 5, Baudrate = 250, NodeName = "Valve" });
+            new[] { "0x2000", "0x2001", "0x2002", "0x2003", "0x2004", "0x2006", "0x1014", "0x2200:03" }.Select(a => Get(read, a))
+                .Should().Equal("7", "", "5", "", "11", "", "0x85", "0x64");
+            read.ObjectDictionary.Objects.Should().NotContainKey(0x2005);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Nothing_is_made_while_a_decision_is_missing_or_impossible()
+    {
+        DcfMigration migration = Analyze(new MigrationDevice().Var(0x2000, U16, "5"), new MigrationDevice().Var(0x2000, U8, "6"), [("0x2000", "1000")]);
+        var service = new DeviceDocumentService();
+
+        ((Action)(() => migration.Create(service, NothingDecided))).Should().Throw<InvalidOperationException>();
+        ((Action)(() => migration.Create(service, new Dictionary<ParameterAddress, MigrationDecision> { [At("0x2000")] = new(MigrationChoice.Keep) }))).Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void What_only_a_configuration_has_goes_along()
+    {
+        MigrationDevice old = new MigrationDevice().Var(0x2000, U16, "5").Var(0x2001, U16, "5").Record(0x2100, (1, U16, "5", AccessType.ReadWrite), (2, U16, "5", AccessType.ReadWrite));
+        MigrationDevice next = new MigrationDevice().Var(0x2010, U16, "5").Record(0x2100, (1, U16, "5", AccessType.ReadWrite));
+        old.Sheet.AdditionalSections["Old"] = new() { ["A"] = "1" };
+        old.Sheet.AdditionalSections["Both"] = new() { ["A"] = "1" };
+        next.Sheet.AdditionalSections["Both"] = new() { ["A"] = "2" };
+        next.Sheet.SupportedModules.Add(new ModuleInfo { ModuleNumber = 1, ProductName = "Module" });
+        DeviceDocument dcf = old.Dcf();
+        DeviceConfigurationFile configuration = dcf.Configuration!;
+        configuration.AdditionalSections["Own"] = new() { ["B"] = "3" };
+        configuration.ConnectedModules.Add(1);
+        configuration.Comments = new Comments { Lines = 1 };
+        configuration.Comments.CommentLines[1] = "Set by hand";
+        configuration.DeviceCommissioning.Baudrate = 33;
+        configuration.DeviceCommissioning.LssSerialNumber = 4711;
+        configuration.DeviceCommissioning.RemainingEntries["Extra"] = "x";
+        (configuration.ObjectDictionary.Objects[0x2000].Denotation, configuration.ObjectDictionary.Objects[0x2000].UploadFile) = ("Pressure", "up.bin");
+        (configuration.ObjectDictionary.Objects[0x2001].Denotation, configuration.ObjectDictionary.Objects[0x2100].Denotation) = ("Gone", "Whole");
+        configuration.ObjectDictionary.Objects[0x2100].SubObjects[1].Denotation = "Part";
+
+        DeviceConfigurationFile made = DcfMigration.Analyze(dcf, old.Eds(), next.Eds(), [Rule("0x2000", "0x2010")]).Create(new DeviceDocumentService(), NothingDecided).Configuration!;
+
+        made.AdditionalSections.Select(s => (s.Key, s.Value.Values.Single())).Should().BeEquivalentTo([("Both", "2"), ("Own", "3")]);
+        made.ConnectedModules.Should().Equal(1);
+        made.Comments!.CommentLines.Values.Should().Equal("Set by hand");
+        made.Comments.Should().NotBeSameAs(configuration.Comments);
+        (made.DeviceCommissioning.Baudrate, made.DeviceCommissioning.LssSerialNumber, made.DeviceCommissioning.RemainingEntries["Extra"]).Should().Be(((ushort)33, 4711u, "x"));
+        CanOpenObject moved = made.ObjectDictionary.Objects[0x2010], record = made.ObjectDictionary.Objects[0x2100];
+        (moved.Denotation, moved.UploadFile, record.Denotation, record.SubObjects[1].Denotation).Should().Be(("Pressure", "up.bin", "Whole", "Part"));
+    }
+
+    [Fact]
+    public void Comments_the_old_version_had_are_not_taken_along()
+    {
+        MigrationDevice old = new();
+        old.Sheet.Comments = new Comments { Lines = 1 };
+        old.Sheet.Comments.CommentLines[1] = "Version 1";
+
+        DcfMigration.Analyze(old.Dcf(), old.Eds(), new MigrationDevice().Eds(), []).Create(new DeviceDocumentService(), NothingDecided)
+            .Comments?.CommentLines.Should().BeNullOrEmpty();
+    }
+
+    // The example files the other tests use as well.
+    [Fact]
+    public async Task A_configuration_goes_to_the_very_version_it_was_made_from_without_a_question()
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument eds = await service.OpenAsync(TestFiles.SampleEds, TestContext.Current.CancellationToken), dcf = await service.OpenAsync(TestFiles.SampleDcf, TestContext.Current.CancellationToken);
+
+        DcfMigration migration = DcfMigration.Analyze(dcf, eds, eds, []);
+        DeviceDocument made = migration.Create(service, NothingDecided);
+
+        migration.Items.Should().NotBeEmpty().And.OnlyContain(i => i.Outcome == MigrationOutcome.Unchanged);
+        migration.Notes.Should().BeEmpty();
+        made.FileInfo.LastEds.Should().Be("sample-device.eds");
+        Get(made, "0x1017").Should().Be("500");
+    }
+
+    [Theory]
+    [InlineData("valve-1.0.eds", true)]
+    [InlineData("C:\\Projects\\valve-1.0.eds", true)]
+    [InlineData("/home/me/valve-1.0.eds ", true)]
+    [InlineData("gone.eds", false)]
+    [InlineData("machine-4711.dcf", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public async Task The_old_EDS_is_found_beside_the_DCF_by_its_name(string? lastEds, bool isFound)
+    {
+        DeviceDocument dcf = await new DeviceDocumentService().OpenAsync(TestFiles.PathOf("machine-4711.dcf"), TestContext.Current.CancellationToken);
+        dcf.FileInfo.LastEds = lastEds!;
+
+        DcfMigration.FindOldSheet(dcf).Should().Be(isFound ? TestFiles.PathOf("valve-1.0.eds") : null);
+    }
+
+    [Fact]
+    public void A_DCF_that_was_never_saved_has_no_folder_to_look_in()
+    {
+        DeviceDocument dcf = new MigrationDevice().Var(0x2000, MigrationDevice.U8, "1").Dcf();
+        dcf.FileInfo.LastEds = "valve-1.0.eds";
+
+        DcfMigration.FindOldSheet(dcf).Should().BeNull();
+    }
+
+    [Fact]
+    public void What_is_read_only_now_keeps_the_new_default()
+    {
+        DcfMigration migration = Analyze(new MigrationDevice().Var(0x2000, U16, "1"), new MigrationDevice().Var(0x2000, U16, "2", AccessType.ReadOnly), [("0x2000", "7")]);
+
+        migration.Items.Single().Outcome.Should().Be(MigrationOutcome.ReadOnly);
+        Get(migration.Create(new DeviceDocumentService(), NothingDecided), "0x2000").Should().NotBe("7");
+    }
+
+    [Fact]
+    public void An_own_mapping_is_written_as_a_whole()
+    {
+        MigrationDevice Version(string second) => new MigrationDevice().Var(0x2000, U16, "1", mappable: true).Var(0x2001, U16, "1", mappable: true).Mapping(0x1A00, "0x20000010", second);
+        DcfMigration migration = Analyze(Version("0x20010010"), Version("0x20000010"), [("0x1A00:01", "0x20010010")]);
+
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), NothingDecided);
+
+        // The second entry is not configured: it was the default of the old version.
+        (Get(made, "0x1A00:01"), Get(made, "0x1A00:02")).Should().Be(("0x20010010", "0x20010010"));
+    }
+
+    [Fact]
+    public void A_mapping_entry_that_names_no_object_stays()
+    {
+        MigrationDevice Version() => new MigrationDevice().Var(0x2000, Text, "a", mappable: true).Mapping(0x1600, "0", "0", "0");
+
+        Analyze(Version(), Version(), [("0x1600:01", "0x00050008"), ("0x1600:02", "none"), ("0x1600:03", "0x20000040")]).Items.Where(i => i.IsConfigured && i.Source!.Value.Index == 0x1600)
+            .Should().OnlyContain(i => i.Outcome == MigrationOutcome.Unchanged || i.Kept == "none");
+    }
+
+    [Theory]
+    [InlineData(U16, "7", null, "7", true)]
+    [InlineData(null, "7", U16, "7", true)]
+    [InlineData(U16, "300", U8, "300", false)]
+    [InlineData(U16, "0x10", U32, "0x10", true)]
+    [InlineData(U16, "$NODEID+1", U32, "$NODEID+1", true)]
+    [InlineData(Real, "1.5", U16, "1.5", false)]
+    [InlineData(U16, "7", Real, "7", true)]
+    [InlineData(U16, "abc", U32, "abc", false)]
+    public void A_value_is_written_for_another_data_type(ushort? from, string value, ushort? to, string kept, bool canKeep)
+    {
+        MigrationItem item = Single(new MigrationDevice().Var(0x2000, from, "1"), new MigrationDevice().Var(0x2000, to, "1"), value)!;
+
+        (item.Outcome, item.Kept, item.CanKeep).Should().Be((MigrationOutcome.DataTypeChanged, kept, canKeep));
+    }
+
+    [Theory]
+    [InlineData("9999999999999999999999999999999999999999")]
+    [InlineData("abc")]
+    public void What_is_no_number_of_the_type_cannot_be_converted(string value)
+        => Single(new MigrationDevice().Var(0x2000, CanOpenDataType.Unsigned64, "1"), new MigrationDevice().Var(0x2000, CanOpenDataType.Unsigned64, "1"),
+            value, Rule("0x2000", factor: 2))!.Outcome.Should().Be(MigrationOutcome.RuleFailed);
+
+    [Fact]
+    public void An_old_EDS_that_has_another_kind_of_object_does_not_say_the_default()
+    {
+        MigrationDevice dcf = new MigrationDevice().Var(0x2000, U16, "5"), old = new MigrationDevice().Record(0x2000, (0, U16, "6", AccessType.ReadWrite));
+
+        DcfMigration.Analyze(dcf.Dcf(), old.Eds(), dcf.Eds(), []).Items.Single(i => i.Source == At("0x2000")).OldDefault.Should().Be("5");
+    }
+
+    [Fact]
+    public void Without_the_old_EDS_all_sections_and_comments_go_along()
+    {
+        MigrationDevice device = new();
+        DeviceDocument dcf = device.Dcf();
+        dcf.Configuration!.AdditionalSections["Own"] = new() { ["B"] = "3" };
+        dcf.Configuration.Comments = new Comments { Lines = 1 };
+        dcf.Configuration.Comments.CommentLines[1] = "Set by hand";
+        dcf.Configuration.ConnectedModules.Add(1);
+
+        DeviceConfigurationFile made = DcfMigration.Analyze(dcf, null, new MigrationDevice().Eds(), []).Create(new DeviceDocumentService(), NothingDecided).Configuration!;
+
+        made.AdditionalSections.Should().ContainKey("Own");
+        made.Comments!.CommentLines[1].Should().Be("Set by hand");
+        made.ConnectedModules.Should().BeEmpty("the new version does not have the module");
+    }
+
+    [Theory]
+    [InlineData(MigrationOutcome.Removed, MigrationChoice.Keep, null)]
+    [InlineData(MigrationOutcome.New, MigrationChoice.Keep, "2")]
+    [InlineData(MigrationOutcome.ByRule, MigrationChoice.NewDefault, "1")]
+    [InlineData(MigrationOutcome.OutOfRange, null, null)]
+    [InlineData(MigrationOutcome.OutOfRange, MigrationChoice.Keep, "1")]
+    [InlineData(MigrationOutcome.OutOfRange, MigrationChoice.NewDefault, "2")]
+    [InlineData(MigrationOutcome.OutOfRange, MigrationChoice.Other, "3")]
+    public void The_new_value_follows_from_the_outcome_and_the_decision(MigrationOutcome outcome, MigrationChoice? choice, string? expected)
+        => new MigrationItem(outcome, At("0x2000"), At("0x2000"), "P", NewDefault: "2", Kept: "1").NewValue(choice is { } made ? new MigrationDecision(made, "3") : null).Should().Be(expected);
+}
