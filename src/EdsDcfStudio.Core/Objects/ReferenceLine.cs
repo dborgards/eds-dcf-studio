@@ -24,7 +24,7 @@ public static class ReferenceLine
         ArgumentNullException.ThrowIfNull(lines);
 
         (string name, string key) = SectionAndKey(reference);
-        if (map.Sections.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) is not { } section)
+        if (map.Sections.FirstOrDefault(s => IsNamed(s.Name, name)) is not { } section)
         {
             return null;
         }
@@ -40,6 +40,15 @@ public static class ReferenceLine
 
         return section.FirstLine;
     }
+
+    // A file may pad the sub-index: [M1Fixed1A00sub01].
+    private static bool IsNamed(string section, string name)
+        => WithoutPadding(section).Equals(name, StringComparison.OrdinalIgnoreCase);
+
+    private static string WithoutPadding(string section)
+        => section.LastIndexOf("sub0", StringComparison.OrdinalIgnoreCase) is > 0 and var sub && section.Length == sub + "sub00".Length
+            ? section.Remove(sub + "sub".Length, 1)
+            : section;
 
     // [M1FixedObjects] and [M1SubExtends] name one object in each numbered key.
     private static bool Lists(string[] entry, ushort index)

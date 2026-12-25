@@ -82,6 +82,20 @@ public sealed class ReferenceLineTests
         ReferenceLine.Find(reference, SourceMap.Parse(lines), lines).Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData("M1Fixed1A00sub1", 1, 2)]
+    [InlineData("M1Fixed1A00sub01", 1, 2)]
+    [InlineData("m1fixed1a00SUB0a", 10, 2)]
+    [InlineData("M1Fixed1A00sub0", 1, null)]
+    [InlineData("M1Fixed1A00sub10", 1, null)]
+    public void The_sub_index_of_a_section_may_be_padded(string section, byte subIndex, int? expected)
+    {
+        var reference = new ObjectReference(ObjectReferenceKind.PdoMapping, 0x1A00, subIndex, 1, "DefaultValue", 0x3000, 1, 0x3000, 1);
+        string[] lines = SourceMap.SplitLines($"[{section}]\nDefaultValue=0x30000110");
+
+        ReferenceLine.Find(reference, SourceMap.Parse(lines), lines).Should().Be(expected);
+    }
+
     [Fact]
     public void A_link_of_a_module_object_is_in_a_section_of_its_own()
     {
