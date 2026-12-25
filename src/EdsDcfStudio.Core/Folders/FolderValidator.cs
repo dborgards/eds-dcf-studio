@@ -12,9 +12,6 @@ namespace EdsDcfStudio.Core.Folders;
 /// <param name="rulesLoader">Finds and reads the project configurations (<c>edsdcf-check.json</c>); <see langword="null"/> means EdsDcfNet's own lookup.</param>
 public sealed class FolderValidator(IDeviceDocumentService documents, IProjectRulesLoader? rulesLoader = null)
 {
-    // The nodes of one device often lie side by side: their EDS is read once.
-    private readonly DataSheetResolver _dataSheets = new();
-
     /// <summary>
     /// Finds the device descriptions in <paramref name="folderPath"/> and its subfolders: files
     /// with the extension <c>.eds</c>, <c>.dcf</c>, <c>.xdd</c> or <c>.xdc</c>, in any case, in
@@ -101,7 +98,7 @@ public sealed class FolderValidator(IDeviceDocumentService documents, IProjectRu
     /// <c>edsdcf-check</c> does; its result says so. A configuration that cannot be used does not
     /// stop the check: the file is checked without it and the report says that it was found invalid.
     /// </remarks>
-    public async Task<FolderFileResult> CheckFileAsync(
+    public Task<FolderFileResult> CheckFileAsync(
         FolderFile file,
         SourceValidationOptions? options,
         string toolVersion,
@@ -109,12 +106,25 @@ public sealed class FolderValidator(IDeviceDocumentService documents, IProjectRu
         ProjectRulesResolver? rules = null,
         CancellationToken cancellationToken = default)
     {
+        rules ??= new ProjectRulesResolver(rulesLoader);
+        return CheckFileAsync(file, options, toolVersion, generatedAt, rules, new DataSheetResolver { FolderRules = rules }, cancellationToken);
+    }
+
+    private async Task<FolderFileResult> CheckFileAsync(
+        FolderFile file,
+        SourceValidationOptions? options,
+        string toolVersion,
+        DateTimeOffset generatedAt,
+        ProjectRulesResolver rules,
+        DataSheetResolver dataSheets,
+        CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(file);
         ArgumentNullException.ThrowIfNull(toolVersion);
 
         // The listing only returns files with a known extension.
         DeviceDescriptionFormats.TryFromPath(file.FullPath, out DeviceDescriptionFormat format);
-        ProjectRules projectRules = (rules ?? new ProjectRulesResolver(rulesLoader)).Resolve(file.FullPath);
+        ProjectRules projectRules = rules.Resolve(file.FullPath);
         if (projectRules.IsExcluded)
         {
             return FolderFileResult.Excluded(file, format, projectRules);
@@ -123,7 +133,7 @@ public sealed class FolderValidator(IDeviceDocumentService documents, IProjectRu
         try
         {
             DeviceDocument document = await documents.OpenAsync(file.FullPath, cancellationToken).ConfigureAwait(false);
-            return FolderFileResult.Read(file, format, DocumentChecker.CreateReport(document, documents, options, toolVersion, generatedAt, projectRules, _dataSheets));
+            return FolderFileResult.Read(file, format, DocumentChecker.CreateReport(document, documents, options, toolVersion, generatedAt, projectRules, dataSheets));
         }
         catch (DeviceDocumentException ex)
         {
@@ -161,12 +171,13 @@ public sealed class FolderValidator(IDeviceDocumentService documents, IProjectRu
         // One resolver for the run: a configuration file is read once, however many files it covers,
         // and the next run reads it again, so that an edited file takes effect.
         var rules = new ProjectRulesResolver(rulesLoader, cache: true);
+        var dataSheets = new DataSheetResolver { FolderRules = rules };
         foreach (FolderFile file in listing.Files)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             // The parsing and the validation are work for the pool, not for the UI thread that consumes the results.
-            yield return await Task.Run(() => CheckFileAsync(file, options, toolVersion, generatedAt, rules, cancellationToken), cancellationToken).ConfigureAwait(false);
+            yield return await Task.Run(() => CheckFileAsync(file, options, toolVersion, generatedAt, rules, dataSheets, cancellationToken), cancellationToken).ConfigureAwait(false);
         }
     }
 
