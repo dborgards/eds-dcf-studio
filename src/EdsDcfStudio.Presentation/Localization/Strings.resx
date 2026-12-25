@@ -2396,6 +2396,9 @@ Save them under another name to have both versions side by side.</value>
   <data name="Sim_UnitMultiplier" xml:space="preserve">
     <value>The file gives the unit itself the multiplier {0}. It is not calculated with.</value>
   </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>Unit and prefix come from {0}</value>
+  </data>
   <data name="Sim_Rounded" xml:space="preserve">
     <value>Rounded to the nearest value the object can have: {0}</value>
   </data>

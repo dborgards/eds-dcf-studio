@@ -46,7 +46,7 @@ public enum PdoValueError
 /// <param name="DataType">The data type; <see langword="null"/> when the file does not say.</param>
 public sealed record PdoSignal(byte EntrySubIndex, ushort Index, byte SubIndex, int Occurrence, int StartBit, int BitLength, ushort? DataType)
 {
-    /// <summary>Scaling and unit; <see langword="null"/> when the file states none, as in every EDS and DCF.</summary>
+    /// <summary>Scaling and unit; <see langword="null"/> when the file states none.</summary>
     public PdoScaling? Scaling { get; init; }
 
     /// <summary>Whether the bits belong to no object.</summary>
@@ -254,7 +254,7 @@ public sealed record PdoLayout(Pdo Pdo, IReadOnlyList<PdoSignal> Signals)
             PdoSignal signal = new(entry.SubIndex, target.Index, target.SubIndex, occurrence, entry.StartBit!.Value, entry.BitLength, dataType);
 
             // Bits that are read as no number have nothing to scale.
-            signals.Add(signal.Kind == PdoValueKind.Bits ? signal : signal with { Scaling = PdoScaling.Of(document, parameter) });
+            signals.Add(signal.Kind == PdoValueKind.Bits ? signal : signal with { Scaling = target.IsDummy ? null : ScalingOf(document, target, parameter) });
         }
 
         return new PdoLayout(pdo, signals);
@@ -307,6 +307,13 @@ public sealed record PdoLayout(Pdo Pdo, IReadOnlyList<PdoSignal> Signals)
         }
 
         return null;
+    }
+
+    // What the parameter of an XDD states goes before the objects of the device profile.
+    private static PdoScaling? ScalingOf(DeviceDocument document, PdoMappingEntry target, string? parameter)
+    {
+        PdoScaling? stated = PdoScaling.Of(document, parameter);
+        return stated is { IsStated: true } ? stated : ProfileScaling.Of(document, target) ?? stated;
     }
 
     // The data type of the object, and the parameter of an XDD it refers to.

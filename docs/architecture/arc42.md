@@ -248,6 +248,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Mapping.PdoMapping`, `PdoRepeats` | Changes a mapping: adds, moves and takes out entries as one reversible change of values, or says why an object does not go into a PDO, by the same rules as the validation. `PdoRepeats` finds objects mapped more than once. |
 | `Mapping.CanFrame`, `PdoLayout`, `PdoSignal`, `PdoValue` | A CAN frame out of bytes or a line of a trace; the objects of a PDO at their places in it, and their values read and written ([ADR 0037](../decisions/0037-pdo-simulator.md)). |
 | `Mapping.PdoScaling` | Offset, multiplier and unit of the parameter of an XDD that an object refers to; raw to engineering value and back ([ADR 0044](../decisions/0044-scaling-and-units-in-the-simulator.md)). |
+| `Mapping.ProfileScaling` | The same out of the unit and prefix objects of CiA 401, 402, 404 and 408, for an EDS or DCF as well. |
 | `Mapping.PdoLayoutComparison`, `PdoTestCase`, `PdoTestFile` | Two versions of a PDO beside each other, with a frame they read differently; frames with the values expected of them, run against a document and kept in a JSON file. |
 | `Mapping.SrdoReader`, `Srdo`, `SrdoSignature` | The SRDOs of a document as EN 50325-5 defines them: plain and inverted data by pairs, COB-IDs and times, and the signature of 0x13FF calculated again ([ADR 0040](../decisions/0040-srdo-view.md)); which signatures have to follow a change. |
 | `Mapping.SrdoMapping` | Maps and removes the pairs of an SRDO, and says why an object cannot be mapped ([ADR 0041](../decisions/0041-editing-srdos.md)). |
@@ -608,7 +609,7 @@ whose change XML would not keep.
 | [0040](../decisions/0040-srdo-view.md) | SRDOs have a view of their own: both frames, a check of the file and the calculated signature; it is stated everywhere that this is no safety assessment |
 | [0041](../decisions/0041-editing-srdos.md) | SRDOs are edited by pairs; a signature that was right is calculated anew within each change, one that was wrong is written on purpose only |
 | [0043](../decisions/0043-migration-of-several-configurations.md) | Several configurations are migrated in one list, each with its own decisions; written beside the old files, replacing none; an XDC goes with XDD files |
-| [0044](../decisions/0044-scaling-and-units-in-the-simulator.md) | The PDO simulator applies the scaling and units an XDD states, beside the raw values and in the comparison; test cases stay raw |
+| [0044](../decisions/0044-scaling-and-units-in-the-simulator.md) | The PDO simulator applies the scaling and units that a parameter of an XDD or the objects of a device profile state, beside the raw values and in the comparison; test cases stay raw |
 
 ---
 

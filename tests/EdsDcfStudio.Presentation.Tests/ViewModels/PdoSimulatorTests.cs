@@ -732,6 +732,21 @@ public sealed class PdoSimulatorTests : IDisposable
     }
 
     [Fact]
+    public async Task An_EDS_gives_scaled_values_where_its_profile_has_unit_and_prefix()
+    {
+        (_, PdoSimulatorViewModel simulator) = await OpenAsync(Harness.TestFile("flow-valve.eds"), "TPDO 1");
+
+        simulator.FrameText = "10 27 C4 09 00 40";
+
+        simulator.Values.Select(v => (v.Text, v.HasScaled, v.Scaled, v.Unit)).Should().Equal(
+            ("10000", true, "10", "bar"), ("2500", true, "2.5", "l/min"), ("16384", false, "", ""));
+        simulator.Values[0].ScalingHint.Should().EndWith("Unit and prefix come from 0x6381:02, 0x6381:03");
+
+        simulator.Values[1].Scaled = "3,2";
+        simulator.FrameText.Should().Be("10 27 80 0C 00 40");
+    }
+
+    [Fact]
     public async Task A_scaling_without_a_unit_and_a_unit_with_a_multiplier_that_is_no_number()
     {
         (_, PdoSimulatorViewModel simulator) = await OpenAsync(

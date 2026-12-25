@@ -5,8 +5,10 @@ using EdsDcfStudio.Core.Documents;
 namespace EdsDcfStudio.Core.Mapping;
 
 /// <summary>
-/// What an XDD or XDC says about the value of an object beyond its bits: how it is scaled, and its
-/// engineering unit. CiA 311 calculates <c>(value + offset) * multiplier</c>.
+/// What a file says about the value of an object beyond its bits: how it is scaled, and its
+/// engineering unit. An XDD or XDC has a parameter for that, and CiA 311 calculates
+/// <c>(value + offset) * multiplier</c>. In every format a device profile can have objects for unit
+/// and prefix (<see cref="ProfileScaling"/>).
 /// </summary>
 /// <remarks>
 /// The multiplier of the <c>unit</c> element is not part of that formula, and the standard does not
@@ -21,13 +23,28 @@ public sealed record PdoScaling
         (Offset, Multiplier) = IsReadable ? (added, factor) : (0, 1);
     }
 
+    /// <summary>A scaling out of the objects of a device profile.</summary>
+    /// <param name="multiplier">The prefix and the decimal digits as a factor.</param>
+    /// <param name="symbol">The unit without its prefix; empty when there is none.</param>
+    /// <param name="source">The objects it was read from.</param>
+    internal PdoScaling(decimal multiplier, string symbol, string source)
+        => (IsReadable, Multiplier, Symbol, Source) = (true, multiplier, symbol, source);
+
+    /// <summary>The objects that state unit and prefix; <see langword="null"/> when a parameter of an XDD does.</summary>
+    public string? Source { get; }
+
     /// <summary>The offset as the file has it; <see langword="null"/> when it has none.</summary>
     public string? OffsetText { get; }
 
     /// <summary>The multiplier as the file has it; <see langword="null"/> when it has none.</summary>
     public string? MultiplierText { get; }
 
-    /// <summary>The unit; <see langword="null"/> when the file names none.</summary>
+    // The unit by its symbol, which is the same in every language.
+    private string? Symbol { get; }
+
+    internal bool IsStated => !string.IsNullOrWhiteSpace(OffsetText) || !string.IsNullOrWhiteSpace(MultiplierText) || Unit is not null;
+
+    /// <summary>The unit of a parameter; <see langword="null"/> when that names none.</summary>
     public ApUnit? Unit { get; }
 
     /// <summary><see langword="false"/> when offset or multiplier is no number, or the multiplier is zero.</summary>
@@ -48,7 +65,7 @@ public sealed record PdoScaling
     /// </summary>
     /// <param name="document">The document with the parameters.</param>
     /// <param name="uniqueIdRef">The reference of the object.</param>
-    /// <returns><see langword="null"/> when there is no such parameter, as in every EDS and DCF.</returns>
+    /// <returns><see langword="null"/> when there is no such parameter. An EDS or DCF never has one.</returns>
     public static PdoScaling? Of(DeviceDocument document, string? uniqueIdRef)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -150,7 +167,7 @@ public sealed record PdoScaling
     {
         if (Unit is null)
         {
-            return string.Empty;
+            return Symbol ?? string.Empty;
         }
 
         ApLabel? label = Unit.LabelGroup.Labels.Find(l => LanguageOf(l) == language);
@@ -165,6 +182,13 @@ public sealed record PdoScaling
     public bool HasOtherUnitThan(PdoScaling other)
     {
         ArgumentNullException.ThrowIfNull(other);
+        if (Symbol is { Length: > 0 } || other.Symbol is { Length: > 0 })
+        {
+            string[] names = Names(this);
+            string[] otherNames = Names(other);
+            return names.Length > 0 && otherNames.Length > 0 && !names.Intersect(otherNames).Any();
+        }
+
         if (Unit is null || other.Unit is null)
         {
             return false;
@@ -178,6 +202,9 @@ public sealed record PdoScaling
             ? !shared.Any(s => s.Left.Text.Trim() == s.Right.Text.Trim())
             : Unit.UnitUri is { } uri && other.Unit.UnitUri is { } otherUri && uri != otherUri;
     }
+
+    private static string[] Names(PdoScaling scaling)
+        => scaling.Symbol is { Length: > 0 } symbol ? [symbol] : [.. scaling.Unit?.LabelGroup.Labels.Select(l => l.Text.Trim()) ?? []];
 
     private static string LanguageOf(ApLabel label) => label.Lang.Split('-')[0].ToLowerInvariant();
 

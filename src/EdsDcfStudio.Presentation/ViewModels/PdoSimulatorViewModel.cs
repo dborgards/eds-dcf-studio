@@ -844,6 +844,7 @@ public sealed partial class PdoValueViewModel : ObservableObject
         {
             HasScaled ? localizer.Format("Sim_Scaling", PdoScaling.Write(scaling!.Offset), PdoScaling.Write(scaling.Multiplier)) : null,
             isPlain ? null : localizer.Format("Sim_UnitMultiplier", multiplier),
+            scaling?.Source is { } source ? localizer.Format("Sim_ScalingFrom", source) : null,
         }.OfType<string>());
         ScalingNote = scaling is { IsReadable: false }
             ? localizer.Format("Sim_ScalingUnreadable", scaling.OffsetText ?? "–", scaling.MultiplierText ?? "–")

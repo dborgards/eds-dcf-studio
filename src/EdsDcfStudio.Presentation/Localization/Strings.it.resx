@@ -1977,6 +1977,9 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Sim_UnitMultiplier" xml:space="preserve">
     <value>Il file assegna all’unità stessa il moltiplicatore {0}. Non viene incluso nel calcolo.</value>
   </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>Unità e prefisso provengono da {0}</value>
+  </data>
   <data name="Sim_Rounded" xml:space="preserve">
     <value>Arrotondato al valore più vicino che l’oggetto può assumere: {0}</value>
   </data>

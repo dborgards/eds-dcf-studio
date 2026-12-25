@@ -95,7 +95,7 @@ The [changelog](CHANGELOG.md) lists every change.
   safety configurations. It checks what the file says; it is no assessment of functional safety.
 - **A PDO simulator** that decodes a CAN frame pasted from a trace and encodes changed values, finds a
   frame that two versions of a device read differently, and keeps test cases beside the device file. The
-  scaling and units of an XDD are applied.
+  scaling and units are applied where an XDD or the device profile states them.
 - **More ways to a new device**: templates for CiA 404 measuring devices and CiA 406 encoders and
   variants for CiA 401, 402 and 408; identity numbers, bit rates and number of PDOs on the New page;
   an existing EDS as the starting point; groups of objects saved and inserted elsewhere;

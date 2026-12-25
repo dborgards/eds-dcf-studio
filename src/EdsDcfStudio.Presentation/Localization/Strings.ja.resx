@@ -1977,6 +1977,9 @@
   <data name="Sim_UnitMultiplier" xml:space="preserve">
     <value>ファイルは単位自体に乗数 {0} を指定しています。計算には含まれません。</value>
   </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>単位と接頭辞の出所: {0}</value>
+  </data>
   <data name="Sim_Rounded" xml:space="preserve">
     <value>オブジェクトが取り得る最も近い値に丸めました: {0}</value>
   </data>

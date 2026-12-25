@@ -1,4 +1,4 @@
-# ADR 0044 — The PDO simulator applies the scaling and units of an XDD
+# ADR 0044 — The PDO simulator applies the scaling and units a file states
 
 | | |
 | --- | --- |
@@ -12,6 +12,9 @@
 The simulator shows raw numbers. An XDD or XDC can say what they mean: an object refers with
 `uniqueIDRef` to a parameter, and that has an offset, a multiplier and a unit. A pressure of 250 is
 25 bar then. And a new version can change the multiplier or the unit while every bit stays as it was.
+
+An EDS or DCF has no field for that. But device profiles keep the SI unit and the prefix of a value in
+objects of their own, coded as in CiA 303-2, and the file has the values of these objects.
 
 ## Decision
 
@@ -32,10 +35,28 @@ The simulator shows raw numbers. An XDD or XDC can say what they mean: an object
 6. **Test cases stay raw.** Their file is shared with `edsdcf-check pdo-test` of EdsDcfNet, and an EDS
    could not run a scaled one.
 7. **A scaling that cannot be read is said so**, and only the raw value is shown.
+8. **Without a parameter that states something, the objects of the device profile count**, in all four
+   formats. The value is multiplied with the power of ten and has the unit without its prefix, so 250
+   with "bar" and "milli" is 0.25 bar, and versions with different prefixes can be compared. The tooltip
+   names the objects.
+
+   | Profile | Values | Unit and power of ten |
+   | --- | --- | --- |
+   | CiA 408 | Sub-index 1 of a record | Sub-indexes 2 (unit) and 3 (prefix) of the same object |
+   | CiA 404 | Field and process values, controller, for every channel | Unit objects `6101h`, `6131h`, `6301h`, `6331h`, `6406h`; an integer also has the decimal digits of the object behind |
+   | CiA 402 | Position, velocity, acceleration, jerk, for every axis | `60A8h` to `60ABh`; without `60A9h` a velocity is in position units per second, and an acceleration follows in the same way |
+   | CiA 401 | Analogue values as REAL32 | `6430h` and `6450h` |
+
+   A record in the manufacturer's area counts like one of CiA 408 when its names say "unit" and "prefix".
+9. **Nothing is guessed.** An integer of CiA 404 without decimal digits stays raw, as do the integers of
+   CiA 401 and the velocity mode of CiA 402 (`vl`), whose scaling is in other objects. A unit code that
+   the documents at hand do not confirm shows as its number, for example `0xC1`.
 
 ## Consequences
 
-- An EDS or DCF has neither scaling nor unit, so nothing changes there. They could be taken from an XDD
-  of the same device; that is not built.
+- An EDS shows the default unit and prefix, a DCF the configured ones. Where a device lets them be
+  written, it can have others at run time; the simulator only knows the file.
+- An EDS or DCF without such objects shows raw values. Taking the scaling from an XDD of the same device
+  is not built.
 - A changed multiplier or unit is found by the comparison and its counterexample, but fails no test case.
 - A parameter that names its variable with `variableRef`, and not its own scaling or unit, shows none.
