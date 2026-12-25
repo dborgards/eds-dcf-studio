@@ -26,8 +26,8 @@ public readonly record struct SourceObject(ushort Index, byte? SubIndex);
 public sealed record SourceSection(string Name, int FirstLine, int LastLine, SourceObject? Object, bool IsPrimary);
 
 /// <summary>
-/// Where the sections of an EDS or DCF text are, and which object each of them describes. The
-/// text is scanned once; the map answers both ways: which lines belong to an object, and which
+/// Where the sections of an EDS or DCF text are, and which object each of them describes; for an
+/// XDD or XDC, where the elements of its objects are (<see cref="ParseXml"/>). The text is scanned once; the map answers both ways: which lines belong to an object, and which
 /// object owns a line. Line numbers are 1-based, as in the findings of the INI validator.
 /// </summary>
 /// <remarks>
@@ -51,6 +51,9 @@ public sealed class SourceMap
     private readonly Dictionary<SourceObject, int> _entryLines;
     private readonly Dictionary<int, SourceObject> _lineEntries;
 
+    // Set for the text of an XDD or XDC, and then it answers instead of the sections.
+    private readonly XmlSourceLines? _xml;
+
     private SourceMap(SourceSection[] sections, Dictionary<SourceObject, int> entryLines, Dictionary<int, SourceObject> lineEntries, int lineCount)
     {
         _sections = sections;
@@ -59,10 +62,14 @@ public sealed class SourceMap
         LineCount = lineCount;
     }
 
+    private SourceMap(XmlSourceLines xml, int lineCount)
+        : this([], [], [], lineCount)
+        => _xml = xml;
+
     /// <summary>A map of a text without sections.</summary>
     public static SourceMap Empty { get; } = new([], [], [], 0);
 
-    /// <summary>The sections in the order they appear.</summary>
+    /// <summary>The sections in the order they appear; none for an XDD or XDC.</summary>
     public IReadOnlyList<SourceSection> Sections => _sections;
 
     /// <summary>The number of lines of the scanned text.</summary>
@@ -154,13 +161,44 @@ public sealed class SourceMap
         }
     }
 
+    /// <summary>Reads XDD or XDC text; text that is not well-formed XML has an empty map.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="lineCount">The number of its lines (see <see cref="SplitLines"/>).</param>
+    public static SourceMap ParseXml(string text, int lineCount)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        return XmlSourceLines.Parse(text) is { } xml ? new SourceMap(xml, lineCount) : Empty;
+    }
+
+    /// <summary>
+    /// The line of what a path of the model names, such as <c>ObjectDictionary.Objects[0x1018].DefaultValue</c>.
+    /// In an EDS or DCF that is the header of the object's section. In an XDD or XDC it is the
+    /// attribute or element that holds the value or, when the file has none, the element it belongs in.
+    /// </summary>
+    /// <returns><see langword="null"/> when the text has no line for it.</returns>
+    public int? LineOf(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+
+        return _xml is not null ? _xml.LineOf(path)
+            : ObjectPath.TryParse(path, out ushort index, out byte? subIndex) && TryGetLines(index, subIndex, out int first, out _) ? first
+            : null;
+    }
+
     /// <summary>
     /// The lines of the section that describes the object or sub-object: its own section
     /// (<c>[1018]</c>, <c>[1018sub1]</c>) or, when the file has none, its first companion section.
+    /// In an XDD or XDC, the lines of its element; those of an object include its sub-objects.
     /// </summary>
     /// <returns><see langword="false"/> when no section describes it.</returns>
     public bool TryGetLines(ushort index, byte? subIndex, out int firstLine, out int lastLine)
     {
+        if (_xml is not null)
+        {
+            return _xml.TryGetLines(index, subIndex, out firstLine, out lastLine);
+        }
+
         var wanted = new SourceObject(index, subIndex);
         SourceSection? found = null;
         foreach (SourceSection section in _sections)
@@ -201,10 +239,16 @@ public sealed class SourceMap
     /// <param name="address">The object, or the sub-object when the line is in a sub-object's section.</param>
     /// <returns>
     /// <see langword="false"/> for a line in a section that describes no object (<c>[FileInfo]</c>),
-    /// before the first section, in a comment or blank line between sections, or outside the text.
+    /// before the first section, in a comment or blank line between sections, or outside the text,
+    /// and for a line of an XDD or XDC on which several objects are written.
     /// </returns>
     public bool TryGetObject(int line, out SourceObject address)
     {
+        if (_xml is not null)
+        {
+            return _xml.TryGetObject(line, out address);
+        }
+
         if (_lineEntries.TryGetValue(line, out address))
         {
             return true;

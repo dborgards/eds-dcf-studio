@@ -320,8 +320,8 @@ def read(b, chapter):
             (t("Ein- und ausblenden.", "Show and hide."), t("Neben dem Baum ersetzt der Quelltext die Geräteübersicht, neben der Tabelle bekommt er einen eigenen Bereich.", "Beside the tree the source replaces the device overview; beside the table it gets an area of its own.")),
             (t("Vorschau.", "Preview."), t("Bei nicht gespeicherten Änderungen siehst du genau den Text, den das Speichern schreiben würde.", "With unsaved changes you see exactly the text that saving would write.")),
             (t("Abschnitt.", "Section."), t("Die Zeilen des ausgewählten Objekts. Zeilen mit einem Befund tragen links ein Warnzeichen.", "The lines of the selected object. Lines with a finding carry a mark on the left."))),
-        b.note(t("<strong>Nur zum Lesen:</strong> Im Quelltext selbst tippst du nicht. Änderungen machst du in den Details, damit die Datei gültig bleibt. Bei XDD und XDC siehst du den Text ebenfalls, er ist dort aber nicht mit der Auswahl verbunden.",
-                 "<strong>Read only:</strong> You do not type in the source text itself. You make changes in the details, which keeps the file valid. For XDD and XDC you see the text too, but it is not linked to the selection.")))
+        b.note(t("<strong>Nur zum Lesen:</strong> Im Quelltext selbst tippst du nicht. Änderungen machst du in den Details, damit die Datei gültig bleibt.",
+                 "<strong>Read only:</strong> You do not type in the source text itself. You make changes in the details, which keeps the file valid.")))
 
     chapter("8",
         t("EdsDcf Studio prüft jede Datei beim Öffnen und nach jeder Änderung. Zu einem Befund bekommst du nicht nur die Meldung, sondern auch die Stelle in der Datei und den Weg zur Lösung.",

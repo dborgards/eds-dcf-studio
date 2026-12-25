@@ -703,9 +703,6 @@
   <data name="Source_Preview" xml:space="preserve">
     <value>Anteprima: questo è ciò che verrebbe scritto nel file al salvataggio.</value>
   </data>
-  <data name="Source_NotLinked" xml:space="preserve">
-    <value>Per i file XML la selezione non è collegata al testo.</value>
-  </data>
   <data name="Source_NoFile" xml:space="preserve">
     <value>Non c’è ancora alcun testo del file da mostrare.</value>
   </data>

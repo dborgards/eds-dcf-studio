@@ -703,9 +703,6 @@
   <data name="Source_Preview" xml:space="preserve">
     <value>미리보기: 저장하면 파일에 기록될 내용입니다.</value>
   </data>
-  <data name="Source_NotLinked" xml:space="preserve">
-    <value>XML 파일에서는 선택이 텍스트와 연결되지 않습니다.</value>
-  </data>
   <data name="Source_NoFile" xml:space="preserve">
     <value>아직 표시할 파일 텍스트가 없습니다.</value>
   </data>

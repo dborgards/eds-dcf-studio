@@ -1283,8 +1283,6 @@
                              Text="{l:Tr Source_Preview}" IsVisible="{Binding IsPreview}" />
                   <TextBlock DockPanel.Dock="Top" Name="SourceStaleNote" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap"
                              Text="{l:Tr Source_Stale}" IsVisible="{Binding IsBehindEdits}" />
-                  <TextBlock DockPanel.Dock="Top" Name="SourceNotLinkedNote" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap"
-                             Text="{l:Tr Source_NotLinked}" IsVisible="{Binding IsNotLinked}" />
                   <TextBlock DockPanel.Dock="Top" Name="SourceEmptyNote" Classes="muted" Margin="18,8,16,8" TextWrapping="Wrap"
                              Text="{l:Tr Source_NoFile}" IsVisible="{Binding IsEmpty}" />
                   <!-- One light row for each line; only the rows in sight exist. Long lines scroll sideways. -->

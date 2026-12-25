@@ -11,18 +11,17 @@ namespace EdsDcfStudio.Core.Validation;
 /// </summary>
 public sealed class DocumentAnalysis
 {
-    private DocumentAnalysis(string? text, string[] lines, bool isLinked, SourceMap map, IReadOnlyList<IniValidationIssue> findings, ushort? profile)
+    private DocumentAnalysis(string? text, string[] lines, SourceMap map, IReadOnlyList<IniValidationIssue> findings, ushort? profile)
     {
         Text = text;
         Lines = lines;
-        IsLinked = isLinked;
         Map = map;
         Findings = findings;
         Profile = profile;
     }
 
     /// <summary>A document without text.</summary>
-    public static DocumentAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null);
+    public static DocumentAnalysis Empty { get; } = new(null, [], SourceMap.Empty, [], null);
 
     /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
     public string? Text { get; }
@@ -30,10 +29,7 @@ public sealed class DocumentAnalysis
     /// <summary>The text split into lines, without line endings.</summary>
     public IReadOnlyList<string> Lines { get; }
 
-    /// <summary><see langword="true"/> for EDS and DCF text, which is mapped to objects; XML text is not.</summary>
-    public bool IsLinked { get; }
-
-    /// <summary>Lines and objects; <see cref="SourceMap.Empty"/> when the text is not linked.</summary>
+    /// <summary>Lines and objects.</summary>
     public SourceMap Map { get; }
 
     /// <summary>
@@ -77,17 +73,16 @@ public sealed class DocumentAnalysis
         }
 
         string[] lines = SourceMap.SplitLines(text);
-        bool linked = document.Format.IsIni();
+        bool ini = document.Format.IsIni();
 
         // The profile rules run on EDS and DCF text only. An XDD or XDC, or a document without
         // text, was not checked against its profile, so it names none.
-        ushort? profile = linked ? DeviceProfiles.GetDeviceProfile(document) : null;
+        ushort? profile = ini ? DeviceProfiles.GetDeviceProfile(document) : null;
         return new DocumentAnalysis(
             text,
             lines,
-            linked,
-            linked ? SourceMap.Parse(lines) : SourceMap.Empty,
-            linked ? documents.ValidateSource(document, text, options) : [],
+            ini ? SourceMap.Parse(lines) : SourceMap.ParseXml(text, lines.Length),
+            ini ? documents.ValidateSource(document, text, options) : [],
             profile);
     }
 }
@@ -187,7 +182,7 @@ public static class DocumentChecker
         IReadOnlyList<DocumentFinding> against = dataSheet?.DataSheet is { } eds ? DataSheetCheck.Find(document, eds, analysis) : [];
         return new DocumentCheck(
             analysis,
-            DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null, textIsCurrent, against),
+            DocumentFindings.Merge(issues, analysis.Findings, analysis.Map, textIsCurrent, against),
             rules,
             effective,
             dataSheet ?? DataSheetReference.NotApplicable);

@@ -560,9 +560,9 @@ public sealed class DataSheetCheckTests : IDisposable
     }
 
     [Theory]
-    [InlineData(DataSheetCheck.OtherDevice, "DeviceInfo.VendorNumber")]
-    [InlineData(DataSheetCheck.UnsupportedBitRate, "DeviceCommissioning.Baudrate")]
-    public async Task A_finding_of_an_xdc_beside_its_objects_names_no_ini_section(string code, string location)
+    [InlineData(DataSheetCheck.OtherDevice, "DeviceInfo.VendorNumber", "<co:vendorID>")]
+    [InlineData(DataSheetCheck.UnsupportedBitRate, "DeviceCommissioning.Baudrate", "actualBaudRate=")]
+    public async Task A_finding_of_an_xdc_beside_its_objects_names_its_line_but_no_ini_section(string code, string location, string onLine)
     {
         (string xdc, _) = await WriteXmlPairAsync(xdd: d =>
         {
@@ -579,7 +579,8 @@ public sealed class DataSheetCheckTests : IDisposable
         DocumentFinding finding = (await CheckAsync(xdc)).Findings.Should().ContainSingle(f => f.Origin == FindingOrigin.DataSheet).Subject;
 
         (finding.Code, finding.Location, finding.Path).Should().Be((code, location, location));
-        (finding.Section, finding.Key, finding.Line).Should().Be((null, null, null));
+        (finding.Section, finding.Key).Should().Be((null, null));
+        (await File.ReadAllLinesAsync(xdc, Token))[finding.Line!.Value - 1].Should().Contain(onLine);
     }
 
     [Fact]

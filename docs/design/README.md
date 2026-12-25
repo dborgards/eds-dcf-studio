@@ -288,14 +288,15 @@ command palette) shows the file's text. Beside the tree it takes the place of th
 which says the same thing in cards; beside the table it has a pane of its own to the right, with a
 splitter to size it. It is read-only: one row for each line, line numbers in a gutter, the monospaced face;
 long lines scroll sideways, and the gutter scrolls with them. It is off for each document that
-opens and is not kept between sessions. In an EDS or DCF the selected object's section (its header
-line to its last entry) is marked and brought into sight, and a click on a line selects the object
+opens and is not kept between sessions. The selected object's section (in an EDS or DCF its header
+line to its last entry, in an XDD or XDC its element with the sub-objects) is marked and brought into sight, and a click on a line selects the object
 or sub-object that owns it, in the tree or the table; a line that belongs to no object (`[FileInfo]`,
 comments) only becomes the chosen line and leaves the selection alone. Findings of the raw-text
 validator that name a line carry an error or warning mark in the gutter, with the rule code and
 message as tooltip; the same findings are listed in the problems panel, and choosing one there
-marks its line here. For an XDD or XDC the text is shown
-and a note says that the selection is not linked. A new document, and an EDS or DCF with unsaved changes, show what saving would
+marks its line here. An XDD or XDC has no raw-text validator; there the gutter marks the line of every
+finding that has one: the attribute or element with the value or, when the file has none, the element it
+belongs in. A new document, and an EDS or DCF with unsaved changes, show what saving would
 write, labelled as a preview, and the file's text once it is saved.
 
 **PDOs.** A toggle beside "Source" (also in the macOS View menu and the command palette) shows what
@@ -593,7 +594,7 @@ the rule comes from, when the catalogue names one), where the finding comes from
 file's text, the reader, or the device profile with its number — the location with the line, and the
 value the raw text quotes. The buttons stay visible outside the details: one shows the finding in
 the source (it turns the source on and brings the line into sight; it is absent for a finding
-without a line, as in XDD and XDC), another copies the finding as text (plain title, explanation
+without a line), another copies the finding as text (plain title, explanation
 and advice first, then code, location, line, message and reference), and a link opens the rule's
 help page when the rule has one. A finding the studio has no text for — a code it does not know, or
 a finding of the model without a code — looks as it did before: the catalogue's title, if any, and

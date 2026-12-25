@@ -49,22 +49,17 @@ public sealed record DocumentFinding(
 
     /// <summary>Describes a finding of the model validation.</summary>
     /// <param name="issue">The finding.</param>
-    /// <param name="map">The text's map, to find the line of the finding's object; <see langword="null"/> when the text is not linked.</param>
+    /// <param name="map">The text's map, to find the line the finding is about; <see langword="null"/> without a text.</param>
     public static DocumentFinding FromModel(ValidationIssue issue, SourceMap? map = null)
     {
         ArgumentNullException.ThrowIfNull(issue);
 
         ushort? objectIndex = null;
         byte? subIndex = null;
-        int? line = null;
         if (ObjectPath.TryParse(issue.Path, out ushort index, out byte? sub))
         {
             objectIndex = index;
             subIndex = sub;
-            if (map is not null && map.TryGetLines(index, sub, out int first, out _))
-            {
-                line = first;
-            }
         }
 
         return new DocumentFinding(
@@ -74,7 +69,7 @@ public sealed record DocumentFinding(
             issue.Code,
             objectIndex,
             subIndex,
-            line,
+            map?.LineOf(issue.Path),
             null,
             null,
             null,
@@ -86,7 +81,7 @@ public sealed record DocumentFinding(
 
     /// <summary>Describes a finding of the raw-text validator.</summary>
     /// <param name="issue">The finding.</param>
-    /// <param name="map">The text's map, to find the object the line belongs to; <see langword="null"/> when the text is not linked.</param>
+    /// <param name="map">The text's map, to find the object the line belongs to; <see langword="null"/> without a text.</param>
     public static DocumentFinding FromText(IniValidationIssue issue, SourceMap? map)
     {
         ArgumentNullException.ThrowIfNull(issue);
@@ -152,12 +147,12 @@ public static class DocumentFindings
     /// </summary>
     /// <param name="model">The findings of the model validation.</param>
     /// <param name="text">The findings of the raw-text validator.</param>
-    /// <param name="map">The text's map; <see langword="null"/> when the text is not linked (XDD, XDC).</param>
+    /// <param name="map">The text's map; <see langword="null"/> without a text.</param>
     /// <param name="textIsCurrent">
     /// <see langword="false"/> when <paramref name="text"/> comes from an older text than the model:
     /// then no finding of the model is dropped, because the raw one may say what is no longer true.
     /// </param>
-    /// <param name="further">Findings of another check to put in order with them, such as those of <see cref="DataSheetCheck"/>.</param>
+    /// <param name="further">Findings of another check to put in order with them, such as those of <see cref="DataSheetCheck"/>. One without a line gets that of its path.</param>
     public static IReadOnlyList<DocumentFinding> Merge(
         IEnumerable<ValidationIssue> model, IEnumerable<IniValidationIssue> text, SourceMap? map, bool textIsCurrent = true, IEnumerable<DocumentFinding>? further = null)
     {
@@ -173,7 +168,7 @@ public static class DocumentFindings
             .Select(i => DocumentFinding.FromModel(i, map))
             .Where(m => !(textIsCurrent && m.HasCode && m.ObjectIndex is { } index && located.Contains((m.Code!, index, m.SubIndex))));
 
-        return [.. raw.Concat(fromModel).Concat(further ?? [])
+        return [.. raw.Concat(fromModel).Concat((further ?? []).Select(f => f.Line is null ? f with { Line = map?.LineOf(f.Path) } : f))
             .OrderByDescending(i => i.IsError)
             .ThenBy(i => i.Path, StringComparer.Ordinal)
             .ThenBy(i => i.Line ?? int.MaxValue)

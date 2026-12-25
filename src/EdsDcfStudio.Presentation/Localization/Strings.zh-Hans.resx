@@ -703,9 +703,6 @@
   <data name="Source_Preview" xml:space="preserve">
     <value>预览：保存时将写入文件的内容。</value>
   </data>
-  <data name="Source_NotLinked" xml:space="preserve">
-    <value>XML 文件的选择与文本不联动。</value>
-  </data>
   <data name="Source_NoFile" xml:space="preserve">
     <value>尚无可显示的文件文本。</value>
   </data>

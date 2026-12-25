@@ -335,7 +335,7 @@ public static class DataSheetCheck
 
         // The reader puts a default in the place of a node-ID or bit rate that is missing or no number it can hold, which nobody configured.
         private bool IsStated(string key, uint max)
-            => !analysis.IsLinked
+            => _isXml || analysis.Text is null
                 || LineOf(_commissioning, key) is { } line && IsNumber(analysis.Lines[line - 1].Split('=', 2)[1], max);
 
         private static bool IsNumber(string text, uint max)

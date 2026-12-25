@@ -703,9 +703,6 @@
   <data name="Source_Preview" xml:space="preserve">
     <value>プレビュー: 保存するとファイルに書き込まれる内容です。</value>
   </data>
-  <data name="Source_NotLinked" xml:space="preserve">
-    <value>XML ファイルでは、選択はテキストと連動しません。</value>
-  </data>
   <data name="Source_NoFile" xml:space="preserve">
     <value>表示できるファイルのテキストはまだありません。</value>
   </data>
