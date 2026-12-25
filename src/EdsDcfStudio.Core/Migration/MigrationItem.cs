@@ -1,0 +1,145 @@
+namespace EdsDcfStudio.Core.Migration;
+
+/// <summary>What becomes of one parameter in the new version.</summary>
+public enum MigrationOutcome
+{
+    /// <summary>The value is taken over as it is.</summary>
+    Unchanged,
+
+    /// <summary>The value or its place follows from a rule, or a mapping entry follows an object a rule moved.</summary>
+    ByRule,
+
+    /// <summary>The value is the default of the old version, and the new one has another.</summary>
+    DefaultChanged,
+
+    /// <summary>The value lies outside the limits of the new version.</summary>
+    OutOfRange,
+
+    /// <summary>The data type changed, or the value does not fit it.</summary>
+    DataTypeChanged,
+
+    /// <summary>The PDO mapping entry names an object that is gone, cannot be mapped or has another length.</summary>
+    MappingBroken,
+
+    /// <summary>The rule cannot convert the value: it is no number, or the result is no whole one where that is needed.</summary>
+    RuleFailed,
+
+    /// <summary>The new version does not have the parameter.</summary>
+    Removed,
+
+    /// <summary>The new version does not let the parameter be written; the configured value is lost.</summary>
+    ReadOnly,
+
+    /// <summary>The old version does not have the parameter; it starts with its default.</summary>
+    New,
+}
+
+/// <summary>One parameter in the step from the old version to the new one.</summary>
+/// <param name="Outcome">What becomes of it.</param>
+/// <param name="Source">Where it is in the old version; <see langword="null"/> for a new one.</param>
+/// <param name="Target">Where it is in the new version; <see langword="null"/> for one that is gone.</param>
+/// <param name="Name">Its name; that of the new version where there is one.</param>
+/// <param name="OldValue">The value the node has now: the configured one, or else the default.</param>
+/// <param name="IsConfigured">Whether <paramref name="OldValue"/> stands in the DCF as configured value.</param>
+/// <param name="OldDefault">The default of the old version for this node.</param>
+/// <param name="NewDefault">The default of the new version for this node.</param>
+/// <param name="Kept">The old value as the new version writes it: converted by a rule, or into another data type.</param>
+/// <param name="CanKeep">Whether <paramref name="Kept"/> can be written, so that keeping it is a choice.</param>
+/// <param name="OldType">The data type in the old version.</param>
+/// <param name="NewType">The data type in the new version.</param>
+/// <param name="Range">What the limits of the new version leave, for a value outside of them.</param>
+/// <param name="Rule">The rule that applies to it.</param>
+/// <param name="Mapping">The PDO mapping parameter whose entries can only be decided together.</param>
+public sealed record MigrationItem(
+    MigrationOutcome Outcome,
+    ParameterAddress? Source,
+    ParameterAddress? Target,
+    string Name,
+    string? OldValue = null,
+    bool IsConfigured = false,
+    string? OldDefault = null,
+    string? NewDefault = null,
+    string? Kept = null,
+    bool CanKeep = false,
+    ushort? OldType = null,
+    ushort? NewType = null,
+    string? Range = null,
+    MigrationRule? Rule = null,
+    ushort? Mapping = null)
+{
+    /// <summary>Whether somebody has to say which value the new configuration gets.</summary>
+    public bool NeedsDecision => Outcome is MigrationOutcome.DefaultChanged or MigrationOutcome.OutOfRange or MigrationOutcome.DataTypeChanged
+        or MigrationOutcome.MappingBroken or MigrationOutcome.RuleFailed;
+
+    /// <summary>Whether the value the node has is lost.</summary>
+    public bool IsLost => Outcome == MigrationOutcome.Removed || Outcome == MigrationOutcome.ReadOnly;
+
+    /// <summary>The value the new configuration gets.</summary>
+    /// <param name="decision">What was decided; only asked for where <see cref="NeedsDecision"/>.</param>
+    /// <returns><see langword="null"/> for none, and while the decision is open.</returns>
+    public string? NewValue(MigrationDecision? decision) => Outcome switch
+    {
+        MigrationOutcome.Unchanged or MigrationOutcome.ByRule => Kept,
+        MigrationOutcome.New or MigrationOutcome.ReadOnly => NewDefault,
+        MigrationOutcome.Removed => null,
+        _ => decision is null ? null : Decided(decision),
+    };
+
+    /// <summary><c>0x2100:01</c>; for one that moved also where it is now.</summary>
+    public string Address => Source is { } from && Target is { } to && from != to ? $"{from} → {to}" : $"{Source ?? Target}";
+
+    private string? Decided(MigrationDecision decision) => decision.Choice switch
+    {
+        MigrationChoice.Keep => Kept,
+        MigrationChoice.NewDefault => NewDefault,
+        _ => decision.Value,
+    };
+}
+
+/// <summary>Where the value of a parameter comes from that somebody had to decide about.</summary>
+public enum MigrationChoice
+{
+    /// <summary>The value the node has now.</summary>
+    Keep,
+
+    /// <summary>The default of the new version.</summary>
+    NewDefault,
+
+    /// <summary>One that was typed.</summary>
+    Other,
+}
+
+/// <summary>What was decided about one parameter.</summary>
+/// <param name="Choice">Where the value comes from.</param>
+/// <param name="Value">The value for <see cref="MigrationChoice.Other"/>.</param>
+public sealed record MigrationDecision(MigrationChoice Choice, string? Value = null);
+
+/// <summary>Something to know about the migration as a whole.</summary>
+public enum MigrationNoteKind
+{
+    /// <summary>There is no old EDS; the defaults are those the DCF has.</summary>
+    NoOldDataSheet,
+
+    /// <summary>The old EDS describes another device (vendor or product number) than the DCF.</summary>
+    OldOfOtherDevice,
+
+    /// <summary>The new EDS describes another device (vendor or product number) than the DCF.</summary>
+    NewOfOtherDevice,
+
+    /// <summary>The new version does not support the bit rate of the node.</summary>
+    BitRateNotSupported,
+
+    /// <summary>The new version does not have the modules that are plugged into the node.</summary>
+    ModulesDropped,
+
+    /// <summary>A rule is about an object the DCF does not have.</summary>
+    RuleWithoutSource,
+
+    /// <summary>A rule moves an object to a place the new version does not have.</summary>
+    RuleWithoutTarget,
+}
+
+/// <summary>A note with what it is about.</summary>
+/// <param name="Kind">The note.</param>
+/// <param name="Detail">The bit rate or the object; empty where there is nothing to name.</param>
+public sealed record MigrationNote(MigrationNoteKind Kind, string Detail = "");

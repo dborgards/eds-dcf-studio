@@ -1,0 +1,594 @@
+using System.Globalization;
+using System.Numerics;
+using EdsDcfNet;
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Comparison;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Objects;
+
+namespace EdsDcfStudio.Core.Migration;
+
+/// <summary>
+/// Brings the configuration of a node (DCF) to another version of its device: which values can be
+/// taken over, which are to be decided about, and the new DCF (docs/decisions/0039-dcf-migration.md).
+/// No document that goes in is changed.
+/// </summary>
+public sealed class DcfMigration
+{
+    private readonly DeviceDocument _configuration;
+    private readonly DeviceDocument? _oldSheet;
+    private readonly DeviceDocument _newSheet;
+    private readonly Dictionary<ParameterAddress, MigrationRule> _rules;
+    private readonly SortedDictionary<ParameterAddress, Entry> _defaults;
+    private readonly SortedDictionary<ParameterAddress, Entry> _target;
+    private readonly byte _nodeId;
+
+    // Which entry of the new version each entry of the DCF becomes.
+    private readonly Dictionary<ParameterAddress, ParameterAddress> _pairs = [];
+
+    // The mapping parameters the DCF maps differently than the old version did.
+    private readonly HashSet<ushort> _ownMappings = [];
+
+    private DcfMigration(DeviceDocument configuration, DeviceDocument? oldSheet, DeviceDocument newSheet, IReadOnlyList<MigrationRule> rules)
+    {
+        (_configuration, _oldSheet, _newSheet) = (configuration, oldSheet, newSheet);
+        _nodeId = configuration.Commissioning!.NodeId;
+        _rules = rules.ToDictionary(r => r.Object);
+        SortedDictionary<ParameterAddress, Entry> source = Read(configuration);
+        _defaults = oldSheet is null ? source : Read(oldSheet);
+        _target = Read(newSheet);
+        Pair(source);
+        FindOwnMappings(source);
+        MigrationItem[] items =
+        [
+            .. source.Select(e => Migrate(e.Key, e.Value)).OfType<MigrationItem>()
+                .Concat(_target.Where(e => e.Value.IsWritable && !_pairs.ContainsValue(e.Key)).Select(e => Added(e.Key, e.Value, null)))
+                .OrderBy(i => i.Source ?? i.Target),
+        ];
+
+        // A mapping is kept as a whole or not at all.
+        HashSet<ushort?> cannotStay = [.. items.Where(i => i is { Mapping: not null, CanKeep: false }).Select(i => i.Mapping)];
+        Items = [.. items.Select(i => cannotStay.Contains(i.Mapping) ? i with { CanKeep = false } : i)];
+        Notes = [.. FindNotes(source)];
+    }
+
+    /// <summary>The parameters, in the order of their addresses.</summary>
+    public IReadOnlyList<MigrationItem> Items { get; }
+
+    /// <summary>What is to be known beside the parameters.</summary>
+    public IReadOnlyList<MigrationNote> Notes { get; }
+
+    /// <summary>Looks at a configuration and the two versions of its device.</summary>
+    /// <param name="configuration">The DCF.</param>
+    /// <param name="oldSheet">The EDS the DCF was made from; without it the defaults in the DCF count.</param>
+    /// <param name="newSheet">The EDS of the version to go to.</param>
+    /// <param name="rules">What the maker of the device states about the step; may be empty.</param>
+    /// <exception cref="ArgumentException">A document has another format, or the DCF no node-ID from 1 to 127.</exception>
+    public static DcfMigration Analyze(DeviceDocument configuration, DeviceDocument? oldSheet, DeviceDocument newSheet, IReadOnlyList<MigrationRule> rules)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        ArgumentNullException.ThrowIfNull(newSheet);
+        ArgumentNullException.ThrowIfNull(rules);
+        if (configuration.Format != DeviceDescriptionFormat.Dcf || !HasNodeId(configuration))
+        {
+            throw new ArgumentException("Not a DCF with a node-ID.", nameof(configuration));
+        }
+
+        if (newSheet.Format != DeviceDescriptionFormat.Eds || oldSheet is { Format: not DeviceDescriptionFormat.Eds })
+        {
+            throw new ArgumentException("A version of the device is described by an EDS.", nameof(newSheet));
+        }
+
+        return new DcfMigration(configuration, oldSheet, newSheet, rules);
+    }
+
+    /// <summary>Whether a configuration says which node it is for, without which it cannot be migrated.</summary>
+    /// <param name="configuration">The configuration.</param>
+    public static bool HasNodeId(DeviceDocument configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        return configuration.Commissioning is { NodeId: >= 1 and <= CommissioningInput.MaxNodeId };
+    }
+
+    /// <summary>
+    /// The EDS a configuration names as the one it was made from (<c>LastEDS</c>), looked for in the
+    /// folder of the configuration.
+    /// </summary>
+    /// <param name="configuration">The configuration.</param>
+    /// <returns>The path; <see langword="null"/> when there is no such file.</returns>
+    public static string? FindOldSheet(DeviceDocument configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        // Some tools write a path, of the computer they ran on; only the name says something here.
+        string name = Path.GetFileName((configuration.FileInfo.LastEds ?? string.Empty).Trim().Replace('\\', '/'));
+        return Path.GetExtension(name).Equals(".eds", StringComparison.OrdinalIgnoreCase)
+            && Path.GetDirectoryName(configuration.FilePath) is { } folder
+            && Path.Join(folder, name) is var path && File.Exists(path)
+                ? path
+                : null;
+    }
+
+    /// <summary>
+    /// Makes the new configuration: that of the new version for the same node, with the values taken
+    /// over and decided. It is a new, unsaved document.
+    /// </summary>
+    /// <param name="documents">Creates the configuration.</param>
+    /// <param name="decisions">What was decided, by the address in the old version.</param>
+    /// <exception cref="InvalidOperationException">A decision is missing, keeps a value that cannot be kept, or differs within one PDO mapping.</exception>
+    public DeviceDocument Create(IDeviceDocumentService documents, IReadOnlyDictionary<ParameterAddress, MigrationDecision> decisions)
+    {
+        ArgumentNullException.ThrowIfNull(documents);
+        ArgumentNullException.ThrowIfNull(decisions);
+        DeviceConfigurationFile old = _configuration.Configuration!;
+        DeviceCommissioning node = old.DeviceCommissioning;
+        DeviceConfigurationFile made = documents.CreateConfiguration(
+            _newSheet, new DcfOptions(_nodeId, DcfFromEds.BitRates.Contains(node.Baudrate) ? node.Baudrate : DcfFromEds.DefaultBitRate([]))).Configuration!;
+        TakeOverNode(node, made.DeviceCommissioning);
+        TakeOverSections(old, made);
+        TakeOverKeys(old, made);
+
+        foreach (MigrationItem item in Items.Where(i => i.Source is not null && i.Target is not null))
+        {
+            MigrationDecision? decision = decisions.GetValueOrDefault(item.Source!.Value);
+            if (item.NeedsDecision && (decision is null || (decision.Choice == MigrationChoice.Keep && !item.CanKeep)))
+            {
+                throw new InvalidOperationException($"Nothing that can be done was decided about {item.Source}.");
+            }
+
+            if (DecidedWith(item).Any(i => decisions.GetValueOrDefault(i.Source!.Value)?.Choice != decision?.Choice))
+            {
+                throw new InvalidOperationException($"The entries of the mapping {item.Source} were decided differently.");
+            }
+
+            // What the new version starts with is in the new configuration already. An own mapping is
+            // written as a whole: what it leaves at the old default may have another one now.
+            bool isTaken = item.Outcome switch
+            {
+                MigrationOutcome.Unchanged or MigrationOutcome.ByRule => item.IsConfigured || _ownMappings.Contains(item.Source.Value.Index),
+                MigrationOutcome.New or MigrationOutcome.ReadOnly => false,
+                _ => decision!.Choice != MigrationChoice.NewDefault,
+            };
+            if (isTaken)
+            {
+                SetValue(made, item.Target!.Value, item.NewValue(decision));
+            }
+        }
+
+        string fileName = Path.GetFileNameWithoutExtension(_configuration.FileName) + "-migrated.dcf";
+        made.FileInfo.FileName = fileName;
+        return DeviceDocument.ForNewConfiguration(fileName, made);
+    }
+
+    /// <summary>
+    /// The parameters that a decision about <paramref name="item"/> covers: itself, or all entries of its
+    /// PDO mapping that differ, because half of one mapping and half of another is neither.
+    /// </summary>
+    /// <param name="item">One of <see cref="Items"/>.</param>
+    public IEnumerable<MigrationItem> DecidedWith(MigrationItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return item.Mapping is { } mapping ? Items.Where(i => i.Mapping == mapping) : [item];
+    }
+
+    // The default an entry has for the node, or null when it states none.
+    private string? DefaultOf(Entry entry)
+        => DcfFromEds.ConfiguredValue(entry.ParameterValue, entry.DefaultValue, entry.DataType, _nodeId) is { } text && !string.IsNullOrWhiteSpace(text) ? text.Trim() : null;
+
+    // The DCF's own ParameterValue is the value, not the default.
+    private string? OldDefaultOf(ParameterAddress address, Entry inDcf)
+        => _defaults.TryGetValue(address, out Entry? entry) && entry.IsSub == inDcf.IsSub
+            ? DefaultOf(_oldSheet is null ? entry with { ParameterValue = null } : entry)
+            : DefaultOf(inDcf with { ParameterValue = null });
+
+    // A rule comes first; without one an entry stays where it is, unless a rule moves another there.
+    // An object that got or lost its sub-objects is not the same any more.
+    private void Pair(SortedDictionary<ParameterAddress, Entry> source)
+    {
+        HashSet<ParameterAddress> taken = [];
+        foreach (MigrationRule rule in _rules.Values.Where(r => r.MovedTo is not null && source.ContainsKey(r.Object)))
+        {
+            ParameterAddress target = rule.MovedTo!.Value;
+            if (_target.ContainsKey(target))
+            {
+                _pairs[rule.Object] = target;
+                taken.Add(target);
+            }
+        }
+
+        foreach ((ParameterAddress address, Entry entry) in source)
+        {
+            if (_rules.GetValueOrDefault(address)?.MovedTo is null && !taken.Contains(address)
+                && _target.TryGetValue(address, out Entry? same) && same.IsSub == entry.IsSub)
+            {
+                _pairs[address] = address;
+            }
+        }
+    }
+
+    // Either all of a mapping is what the old version had, or it is somebody's own.
+    private void FindOwnMappings(SortedDictionary<ParameterAddress, Entry> source)
+    {
+        foreach ((ParameterAddress address, Entry entry) in source.Where(e => PdoMappingEntry.IsMappingParameter(e.Key.Index)))
+        {
+            if (entry.Value is { } value && !Same(value, entry.DataType, OldDefaultOf(address, entry), entry.DataType))
+            {
+                _ownMappings.Add(address.Index);
+            }
+        }
+    }
+
+    private MigrationItem? Migrate(ParameterAddress address, Entry entry)
+    {
+        string? oldDefault = OldDefaultOf(address, entry);
+        string? value = entry.Value ?? oldDefault;
+        bool isOwn = entry.Value is not null && !Same(entry.Value, entry.DataType, oldDefault, entry.DataType);
+        MigrationRule? rule = _rules.GetValueOrDefault(address);
+        if (!_pairs.TryGetValue(address, out ParameterAddress target))
+        {
+            // What could not be set was no parameter; the new version simply does not have it.
+            return entry.IsWritable || isOwn
+                ? new MigrationItem(MigrationOutcome.Removed, address, null, entry.Name, value, entry.Value is not null, oldDefault, OldType: entry.DataType, Rule: rule)
+                : null;
+        }
+
+        Entry next = _target[target];
+        string? newDefault = DefaultOf(next);
+        var item = new MigrationItem(
+            MigrationOutcome.Unchanged, address, target, next.Name, value, entry.Value is not null, oldDefault, newDefault, OldType: entry.DataType, NewType: next.DataType, Rule: rule);
+        if (!next.IsWritable)
+        {
+            return entry.Value is not null && (entry.IsWritable || isOwn) && !Same(value, entry.DataType, newDefault, next.DataType)
+                ? item with { Outcome = MigrationOutcome.ReadOnly }
+                : null;
+        }
+
+        if (!entry.IsWritable && !isOwn)
+        {
+            return Added(target, next, address);
+        }
+
+        return value is null
+            ? (newDefault is null ? null : item with { Kept = newDefault })
+            : Migrate(item, entry, next, value);
+    }
+
+    // The first thing that speaks against taking the value over is the one to say.
+    private MigrationItem Migrate(MigrationItem item, Entry entry, Entry next, string value)
+    {
+        (ParameterAddress address, ParameterAddress target) = (item.Source!.Value, item.Target!.Value);
+        bool isMapping = PdoMappingEntry.IsMappingParameter(address.Index) && address.SubIndex > 0;
+        string? kept = Convert(value, item.Rule, entry.DataType, next.DataType);
+        string? standard = item.OldDefault is { } text ? Convert(text, item.Rule, entry.DataType, next.DataType) : null;
+        bool follows = false, isBroken = false;
+
+        // Of a mapping that follows the old default all open entries are one question. In an own mapping
+        // the rest is taken over, and only what cannot be is asked for.
+        bool isOwnMapping = _ownMappings.Contains(address.Index);
+        item = item with { Mapping = PdoMappingEntry.IsMappingParameter(address.Index) && !isOwnMapping ? address.Index : null };
+        if (isMapping)
+        {
+            (kept, follows, isBroken) = Follow(kept);
+            (standard, _, _) = Follow(standard);
+        }
+
+        if (kept is not { } proposal)
+        {
+            return item with { Outcome = MigrationOutcome.RuleFailed };
+        }
+
+        bool fits = Fits(proposal, next.DataType), isConverted = item.Rule is { ConvertsValue: true };
+        item = item with { Kept = proposal, CanKeep = fits };
+        MigrationItem done = item with { Outcome = follows || address != target || isConverted ? MigrationOutcome.ByRule : MigrationOutcome.Unchanged, Mapping = null };
+        bool isNewDefault = Same(proposal, next.DataType, item.NewDefault, next.DataType);
+        if (!fits || (entry.DataType != next.DataType && !isNewDefault && !isConverted))
+        {
+            return item with { Outcome = MigrationOutcome.DataTypeChanged };
+        }
+
+        // Nothing to decide where both ways lead to the same value.
+        if (isNewDefault)
+        {
+            return done;
+        }
+
+        if (isBroken)
+        {
+            return item with { Outcome = MigrationOutcome.MappingBroken };
+        }
+
+        if (ValueLimits.Of(next.DataType, next.LowLimit, next.HighLimit, _nodeId) is { } limits && !limits.Allows(proposal))
+        {
+            return item with { Outcome = MigrationOutcome.OutOfRange, Range = limits.Range };
+        }
+
+        if (!Same(proposal, next.DataType, standard, next.DataType) || isOwnMapping)
+        {
+            return done;
+        }
+
+        return item with { Outcome = MigrationOutcome.DefaultChanged };
+    }
+
+    private MigrationItem Added(ParameterAddress address, Entry entry, ParameterAddress? source)
+        => new(MigrationOutcome.New, source, address, entry.Name, NewDefault: DefaultOf(entry), NewType: entry.DataType);
+
+    // A mapping entry names an object. It follows one that a rule moved, and it is broken when the new
+    // version cannot map what it names.
+    private (string? Value, bool Follows, bool IsBroken) Follow(string? mapping)
+    {
+        if (PdoMappingEntry.Parse(mapping, _nodeId) is not { IsDummy: false } mapped)
+        {
+            return (mapping, false, false);
+        }
+
+        var from = new ParameterAddress(mapped.Index, mapped.SubIndex);
+        if (!_pairs.TryGetValue(from, out ParameterAddress to))
+        {
+            to = from;
+        }
+
+        bool isBroken = !_target.TryGetValue(to, out Entry? entry) || !entry.IsMappable
+            || DataTypeLimits.Of(entry.DataType) is { } limits && limits.BitLength != mapped.BitLength;
+        return to == from
+            ? (mapping, false, isBroken)
+            : (string.Create(CultureInfo.InvariantCulture, $"0x{to.Index:X4}{to.SubIndex:X2}{mapped.BitLength:X2}"), true, isBroken);
+    }
+
+    // The value in the new version: as the rule says, and written for the data type it has there.
+    private string? Convert(string value, MigrationRule? rule, ushort? from, ushort? to)
+    {
+        if (rule?.Values.FirstOrDefault(v => Same(value, from, v.From, from)) is { } replaced)
+        {
+            return replaced.To.Trim();
+        }
+
+        if (rule is { Factor: null, Offset: null } or null)
+        {
+            return Transcribe(value, from, to);
+        }
+
+        try
+        {
+            if (Exact(value, from) is not { } number)
+            {
+                return null;
+            }
+
+            decimal result = (number * (rule.Factor ?? 1)) + (rule.Offset ?? 0);
+            return !IsInteger(to)
+                ? result.ToString("0.############################", CultureInfo.InvariantCulture)
+                : decimal.IsInteger(result) ? Write((BigInteger)result, value, to) : null;
+        }
+        catch (OverflowException)
+        {
+            return null;
+        }
+    }
+
+    private string Transcribe(string value, ushort? from, ushort? to)
+        => from == to || !IsInteger(from) || IsFormula(value) || Number(value, from) is not { } number
+            ? value.Trim()
+            : IsInteger(to) ? Write(number, value, to) : number.ToString(CultureInfo.InvariantCulture);
+
+    // In the notation of the old value. A number the type cannot hold is written as it is, so that it
+    // is refused and not taken for the pattern of another.
+    private static string Write(BigInteger number, string like, ushort? type)
+    {
+        string plain = number.ToString(CultureInfo.InvariantCulture);
+        return ValueInput.Check(plain, type).IsValid ? ValueNotation.WriteLike(number, like, type) : plain;
+    }
+
+    private decimal? Exact(string value, ushort? type)
+    {
+        if (IsInteger(type))
+        {
+            return (decimal?)Number(value, type);
+        }
+
+        return decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal real) ? real : null;
+    }
+
+    private bool Fits(string value, ushort? type)
+        => ValueInput.Check(value, type).IsValid && (!IsFormula(value) || !IsInteger(type) || Number(value, type) is not null);
+
+    private bool Same(string? left, ushort? leftType, string? right, ushort? rightType)
+        => left is null || right is null
+            ? left == right
+            : ComparedValue.IsValueFor(left, leftType, right, rightType, _nodeId) || ComparedValue.IsValueFor(right, rightType, left, leftType, _nodeId);
+
+    private BigInteger? Number(string value, ushort? type)
+        => IsFormula(value) ? ValueNotation.ResolveNodeIdNumber(value.Trim(), type, _nodeId) : ValueNotation.ReadInteger(value, type);
+
+    private static bool IsFormula(string value) => value.Contains("$NODEID", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsInteger(ushort? type) => type is not { } known || ValueNotation.IsInteger(known);
+
+    private IEnumerable<MigrationNote> FindNotes(SortedDictionary<ParameterAddress, Entry> source)
+    {
+        if (_oldSheet is null)
+        {
+            yield return new MigrationNote(MigrationNoteKind.NoOldDataSheet);
+        }
+        else if (IsOtherDevice(_oldSheet))
+        {
+            yield return new MigrationNote(MigrationNoteKind.OldOfOtherDevice);
+        }
+
+        if (IsOtherDevice(_newSheet))
+        {
+            yield return new MigrationNote(MigrationNoteKind.NewOfOtherDevice);
+        }
+
+        ushort rate = _configuration.Commissioning!.Baudrate;
+        if (DcfFromEds.SupportedBitRates(_newSheet.DeviceInfo.SupportedBaudRates) is { Count: > 0 } supported && !supported.Contains(rate))
+        {
+            yield return new MigrationNote(MigrationNoteKind.BitRateNotSupported, rate.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (_configuration.Configuration!.ConnectedModules.Count > 0 && !HasConnectedModules)
+        {
+            yield return new MigrationNote(MigrationNoteKind.ModulesDropped);
+        }
+
+        foreach (MigrationRule rule in _rules.Values.OrderBy(r => r.Object))
+        {
+            if (!source.ContainsKey(rule.Object))
+            {
+                yield return new MigrationNote(MigrationNoteKind.RuleWithoutSource, rule.Object.ToString());
+            }
+            else if (rule.MovedTo is { } target && !_target.ContainsKey(target))
+            {
+                yield return new MigrationNote(MigrationNoteKind.RuleWithoutTarget, target.ToString());
+            }
+        }
+    }
+
+    // A file that states no number (0) contradicts none.
+    private bool IsOtherDevice(DeviceDocument sheet)
+    {
+        DeviceInfo mine = _configuration.DeviceInfo, its = sheet.DeviceInfo;
+        return Differ(mine.VendorNumber, its.VendorNumber) || Differ(mine.ProductNumber, its.ProductNumber);
+
+        static bool Differ(uint left, uint right) => left != 0 && right != 0 && left != right;
+    }
+
+    // Modules are named by their number in the EDS.
+    private bool HasConnectedModules
+        => _configuration.Configuration!.ConnectedModules.All(number => _newSheet.SupportedModules.Any(m => m.ModuleNumber == number));
+
+    private static void TakeOverNode(DeviceCommissioning from, DeviceCommissioning to)
+    {
+        to.Baudrate = from.Baudrate;
+        to.NodeName = from.NodeName;
+        to.NetNumber = from.NetNumber;
+        to.NetworkName = from.NetworkName;
+        to.CANopenManager = from.CANopenManager;
+        to.LssSerialNumber = from.LssSerialNumber;
+        to.NodeRefd = from.NodeRefd;
+        to.NetRefd = from.NetRefd;
+        foreach ((string key, string value) in from.RemainingEntries)
+        {
+            to.RemainingEntries[key] = value;
+        }
+    }
+
+    // What stands in the DCF only was added to the configuration, not taken from the EDS.
+    private void TakeOverSections(DeviceConfigurationFile old, DeviceConfigurationFile made)
+    {
+        if (HasConnectedModules)
+        {
+            made.ConnectedModules.AddRange(old.ConnectedModules);
+        }
+
+        foreach ((string name, Dictionary<string, string> entries) in old.AdditionalSections)
+        {
+            if (!made.AdditionalSections.ContainsKey(name) && _oldSheet?.AdditionalSections.ContainsKey(name) != true)
+            {
+                made.AdditionalSections.Add(name, new Dictionary<string, string>(entries, entries.Comparer));
+            }
+        }
+
+        if (old.Comments is { CommentLines.Count: > 0 } comments && !Lines(comments).SequenceEqual(Lines(_oldSheet?.Comments)))
+        {
+            made.Comments = new Comments { Lines = comments.Lines };
+            foreach ((int number, string line) in comments.CommentLines)
+            {
+                made.Comments.CommentLines[number] = line;
+            }
+        }
+
+        static IEnumerable<KeyValuePair<int, string>> Lines(Comments? of) => of?.CommentLines.OrderBy(l => l.Key) ?? Enumerable.Empty<KeyValuePair<int, string>>();
+    }
+
+    // The keys only a configuration has go with their object.
+    private void TakeOverKeys(DeviceConfigurationFile old, DeviceConfigurationFile made)
+    {
+        // What stays comes last, so that its keys win over those of an object that moved in.
+        foreach (CanOpenObject from in old.ObjectDictionary.Objects.Values.OrderBy(o => NewIndexOf(o) == o.Index))
+        {
+            ParameterAddress address = new(from.Index, 0);
+            bool isParameter = from.SubObjects.Count == 0;
+            if (NewIndexOf(from) is { } at && made.ObjectDictionary.Objects.TryGetValue(at, out CanOpenObject? to) && to.SubObjects.Count == 0 == isParameter)
+            {
+                to.Denotation = from.Denotation ?? to.Denotation;
+                to.ParamRefd = from.ParamRefd ?? to.ParamRefd;
+                to.UploadFile = from.UploadFile ?? to.UploadFile;
+                to.DownloadFile = from.DownloadFile ?? to.DownloadFile;
+            }
+
+            foreach (CanOpenSubObject sub in from.SubObjects.Values.Where(s => _pairs.ContainsKey(address with { SubIndex = s.SubIndex })))
+            {
+                ParameterAddress target = _pairs[address with { SubIndex = sub.SubIndex }];
+                if (made.ObjectDictionary.Objects[target.Index].SubObjects.GetValueOrDefault(target.SubIndex) is { } next)
+                {
+                    next.Denotation = sub.Denotation ?? next.Denotation;
+                    next.ParamRefd = sub.ParamRefd ?? next.ParamRefd;
+                }
+            }
+        }
+    }
+
+    // A record is where its sub-objects are: at its old index as long as one of them is, or at the one
+    // index they all moved to. The number of entries (sub-index 0) says nothing, because every
+    // record has one; it only counts where there is nothing else. Without any sub-object left the
+    // record is gone, whatever has its index now. Sub-index FFh describes the record and is no entry.
+    private ushort? NewIndexOf(CanOpenObject from)
+    {
+        if (from.SubObjects.Count == 0)
+        {
+            return _pairs.TryGetValue(new ParameterAddress(from.Index, 0), out ParameterAddress moved) ? moved.Index : null;
+        }
+
+        bool isCountOnly = from.SubObjects.Keys.All(s => s is 0 or 0xFF);
+        ushort[] indices = [.. _pairs.Where(p => p.Key.Index == from.Index && (p.Key.SubIndex > 0 || isCountOnly)).Select(p => p.Value.Index).Distinct()];
+        return indices.Contains(from.Index) ? from.Index : indices.Length == 1 ? indices[0] : null;
+    }
+
+    private static void SetValue(DeviceConfigurationFile made, ParameterAddress address, string? value)
+    {
+        CanOpenObject entry = made.ObjectDictionary.Objects[address.Index];
+        if (entry.SubObjects.Count == 0)
+        {
+            entry.ParameterValue = value;
+        }
+        else
+        {
+            entry.SubObjects[address.SubIndex].ParameterValue = value;
+        }
+    }
+
+    // What the analysis asks of an object without sub-objects and of a sub-object alike.
+    private sealed record Entry(
+        string Name, bool IsSub, ushort? DataType, AccessType Access, bool IsMappable, string? DefaultValue, string? ParameterValue, string? LowLimit, string? HighLimit)
+    {
+        public bool IsWritable => Access is not (AccessType.ReadOnly or AccessType.Constant);
+
+        public string? Value => string.IsNullOrWhiteSpace(ParameterValue) ? null : ParameterValue.Trim();
+    }
+
+    private static SortedDictionary<ParameterAddress, Entry> Read(DeviceDocument document)
+    {
+        SortedDictionary<ParameterAddress, Entry> entries = [];
+
+        // Below 0x1000 are data types; sub-index FFh describes the object itself.
+        foreach (CanOpenObject o in document.ObjectDictionary.Objects.Values.Where(o => o.Index >= 0x1000))
+        {
+            if (o.SubObjects.Count == 0)
+            {
+                entries.Add(new ParameterAddress(o.Index, 0), new Entry(
+                    o.ParameterName, false, o.DataType, o.AccessType, o.PdoMapping, o.DefaultValue, o.ParameterValue, o.LowLimit, o.HighLimit));
+                continue;
+            }
+
+            foreach (CanOpenSubObject s in o.SubObjects.Values.Where(s => s.SubIndex != 0xFF))
+            {
+                (string? low, string? high) = ObjectComparison.Limits(o, s.SubIndex, s);
+                entries.Add(new ParameterAddress(o.Index, s.SubIndex), new Entry(
+                    $"{o.ParameterName} / {s.ParameterName}", true, s.DataType, s.AccessType, s.PdoMapping, s.DefaultValue, s.ParameterValue, low, high));
+            }
+        }
+
+        return entries;
+    }
+}

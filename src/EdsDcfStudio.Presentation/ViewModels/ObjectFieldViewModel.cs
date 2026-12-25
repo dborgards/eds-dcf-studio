@@ -100,18 +100,22 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
         value = result.Value;
         if (!result.IsValid)
         {
-            return result.Problem switch
-            {
-                ValueInputProblem.NotAnInteger => l => l["Edit_Error_NotInteger"],
-                ValueInputProblem.NotAReal => l => l["Edit_Error_NotReal"],
-                ValueInputProblem.NotSingleLine => l => l["Edit_Error_SingleLine"],
-                ValueInputProblem.ControlCharacter => l => l["Edit_Error_ControlCharacter"],
-                _ => l => l.Format("Edit_Error_OutOfRange", result.Range ?? string.Empty),
-            };
+            return Refusal(result);
         }
 
         return Field == ObjectField.Name && value is null ? l => l["Edit_Error_NameRequired"] : null;
     }
+
+    /// <summary>Why typed text was refused.</summary>
+    /// <param name="result">The result of the check, which is not valid.</param>
+    internal static Func<ILocalizer, string> Refusal(ValueInputResult result) => result.Problem switch
+    {
+        ValueInputProblem.NotAnInteger => l => l["Edit_Error_NotInteger"],
+        ValueInputProblem.NotAReal => l => l["Edit_Error_NotReal"],
+        ValueInputProblem.NotSingleLine => l => l["Edit_Error_SingleLine"],
+        ValueInputProblem.ControlCharacter => l => l["Edit_Error_ControlCharacter"],
+        _ => l => l.Format("Edit_Error_OutOfRange", result.Range ?? string.Empty),
+    };
 
     private protected override void Apply(string? value) => _entry.ApplyText(Field, value);
 

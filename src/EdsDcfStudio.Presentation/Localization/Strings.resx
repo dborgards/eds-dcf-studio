@@ -2770,4 +2770,300 @@ Save them under another name to have both versions side by side.</value>
   <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
     <value>Node-ID changed to {0}. Configured values that followed: {1}. Formulas that no longer have a valid result: {2} ({3}).</value>
   </data>
+  <data name="Rail_Migrate" xml:space="preserve">
+    <value>Migration</value>
+    <comment>Name of the view and of its button in the activity rail.</comment>
+  </data>
+  <data name="Palette_GoMigrate" xml:space="preserve">
+    <value>Go to the migration view</value>
+    <comment>Command palette: shows the migration view.</comment>
+  </data>
+  <data name="Action_MigrateDcf" xml:space="preserve">
+    <value>Migrate DCF to another version…</value>
+    <comment>Command: takes the DCF in front to the migration view.</comment>
+  </data>
+  <data name="Palette_ExportMigrationReport" xml:space="preserve">
+    <value>Export migration report…</value>
+    <comment>Command.</comment>
+  </data>
+  <data name="Status_Migrated" xml:space="preserve">
+    <value>{0} created from {1}. Save it to keep it.</value>
+    <comment>{0} the new file, {1} the DCF it was made from.</comment>
+  </data>
+  <data name="Migrate_Title" xml:space="preserve">
+    <value>Migrate a configuration to another device version</value>
+    <comment>Heading of the migration view.</comment>
+  </data>
+  <data name="Migrate_Configuration" xml:space="preserve">
+    <value>Existing DCF</value>
+    <comment>One of the three files; DCF is a format name.</comment>
+  </data>
+  <data name="Migrate_OldSheet" xml:space="preserve">
+    <value>Old EDS (optional)</value>
+    <comment>One of the three files: the EDS the DCF was made from.</comment>
+  </data>
+  <data name="Migrate_NewSheet" xml:space="preserve">
+    <value>New EDS</value>
+    <comment>One of the three files: the EDS of the version to go to.</comment>
+  </data>
+  <data name="Migrate_WrongFormat" xml:space="preserve">
+    <value>{0} was not taken: the format needed here is {1}.</value>
+    <comment>{0} a file name, {1} a format name such as EDS.</comment>
+  </data>
+  <data name="Migrate_Prompt" xml:space="preserve">
+    <value>Choose the DCF of a node and the EDS of the new device version. You see which values can be taken over, what is lost and what you have to decide. The old EDS makes the result more precise.</value>
+    <comment>Shown until the files are chosen.</comment>
+  </data>
+  <data name="Migrate_NoNodeId" xml:space="preserve">
+    <value>{0} cannot be migrated: it has no node-ID from 1 to 127.</value>
+    <comment>{0} a file name.</comment>
+  </data>
+  <data name="Migrate_FilterDecisions" xml:space="preserve">
+    <value>To decide: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterLost" xml:space="preserve">
+    <value>Lost: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterNew" xml:space="preserve">
+    <value>New: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterByRule" xml:space="preserve">
+    <value>By rule: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterUnchanged" xml:space="preserve">
+    <value>Taken over: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_NoRows" xml:space="preserve">
+    <value>No parameters of the kinds shown.</value>
+    <comment>Shown when the filter leaves nothing.</comment>
+  </data>
+  <data name="Migrate_OpenDecisions" xml:space="preserve">
+    <value>Open decisions: {0}</value>
+    <comment>{0} a number.</comment>
+  </data>
+  <data name="Migrate_Ready" xml:space="preserve">
+    <value>Everything is decided. The new DCF can be created.</value>
+    <comment>Shown when nothing is left to decide.</comment>
+  </data>
+  <data name="Migrate_Create" xml:space="preserve">
+    <value>Create new DCF</value>
+    <comment>Button: makes the new configuration.</comment>
+  </data>
+  <data name="Migrate_Rules" xml:space="preserve">
+    <value>Rules: {0} ({1})</value>
+    <comment>{0} a file name, {1} the number of rules in it.</comment>
+  </data>
+  <data name="Migrate_NoRules" xml:space="preserve">
+    <value>No migration rules</value>
+    <comment>Shown when there is no file with migration rules.</comment>
+  </data>
+  <data name="Migrate_ChooseRules" xml:space="preserve">
+    <value>Open migration rules…</value>
+    <comment>Button and title of the file dialog.</comment>
+  </data>
+  <data name="Migrate_RulesLocation" xml:space="preserve">
+    <value>Keep migration rules in</value>
+    <comment>Title of the dialog for the file the rules are written to.</comment>
+  </data>
+  <data name="Migrate_RulesFilter" xml:space="preserve">
+    <value>Migration rules</value>
+    <comment>Name of the file type in the dialogs.</comment>
+  </data>
+  <data name="Migrate_RulesFailed" xml:space="preserve">
+    <value>The rules in {0} cannot be used: {1}</value>
+    <comment>{0} a file name, {1} the reason, in English.</comment>
+  </data>
+  <data name="Migrate_RulesNotWritten" xml:space="preserve">
+    <value>The rule was not written to {0}: {1}</value>
+    <comment>{0} a file name, {1} the reason, in English.</comment>
+  </data>
+  <data name="Migrate_Unchanged" xml:space="preserve">
+    <value>Taken over</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_ByRule" xml:space="preserve">
+    <value>By rule</value>
+    <comment>What becomes of a parameter: a migration rule applies.</comment>
+  </data>
+  <data name="Migrate_DefaultChanged" xml:space="preserve">
+    <value>Default changed</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_OutOfRange" xml:space="preserve">
+    <value>Outside the limits</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_DataTypeChanged" xml:space="preserve">
+    <value>Data type changed</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_MappingBroken" xml:space="preserve">
+    <value>Mapping does not fit</value>
+    <comment>What becomes of a parameter: the mapped object is gone, has another length or cannot be mapped.</comment>
+  </data>
+  <data name="Migrate_RuleFailed" xml:space="preserve">
+    <value>Rule not applicable</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_Removed" xml:space="preserve">
+    <value>Removed</value>
+    <comment>What becomes of a parameter: the new version does not have it.</comment>
+  </data>
+  <data name="Migrate_ReadOnly" xml:space="preserve">
+    <value>Now read-only</value>
+    <comment>What becomes of a parameter: the new version does not let it be written.</comment>
+  </data>
+  <data name="Migrate_New" xml:space="preserve">
+    <value>New</value>
+    <comment>What becomes of a parameter: only the new version has it.</comment>
+  </data>
+  <data name="Migrate_ReasonRange" xml:space="preserve">
+    <value>Allowed: {0}</value>
+    <comment>{0} a range such as 0 to 500.</comment>
+  </data>
+  <data name="Migrate_ReasonDefault" xml:space="preserve">
+    <value>Default: {0} → {1}</value>
+    <comment>{0} the default of the old version, {1} that of the new one.</comment>
+  </data>
+  <data name="Migrate_Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_Kept" xml:space="preserve">
+    <value>Old value kept</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_DefaultTaken" xml:space="preserve">
+    <value>New default taken</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_OtherTaken" xml:space="preserve">
+    <value>Other value</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_ColParameter" xml:space="preserve">
+    <value>Parameter</value>
+    <comment>Column heading.</comment>
+  </data>
+  <data name="Migrate_ColOldValue" xml:space="preserve">
+    <value>Old value</value>
+    <comment>Column heading: the value the node has now.</comment>
+  </data>
+  <data name="Migrate_ColNewValue" xml:space="preserve">
+    <value>New value</value>
+    <comment>Column heading: the value in the new DCF.</comment>
+  </data>
+  <data name="Migrate_Decision" xml:space="preserve">
+    <value>Decision</value>
+    <comment>Heading of the part of the panel with the decision.</comment>
+  </data>
+  <data name="Migrate_Keep" xml:space="preserve">
+    <value>Keep old value</value>
+    <comment>Button: the decision.</comment>
+  </data>
+  <data name="Migrate_TakeDefault" xml:space="preserve">
+    <value>Take new default</value>
+    <comment>Button: the decision.</comment>
+  </data>
+  <data name="Migrate_Other" xml:space="preserve">
+    <value>Another value</value>
+    <comment>Label of the box for another value.</comment>
+  </data>
+  <data name="Migrate_TakeOther" xml:space="preserve">
+    <value>Take</value>
+    <comment>Button: takes the typed value.</comment>
+  </data>
+  <data name="Migrate_OtherEmpty" xml:space="preserve">
+    <value>Enter a value.</value>
+    <comment>Refusal under the box.</comment>
+  </data>
+  <data name="Migrate_MappingHint" xml:space="preserve">
+    <value>The entries of a PDO mapping are kept or replaced together.</value>
+    <comment>Shown for PDO mapping entries.</comment>
+  </data>
+  <data name="Migrate_RuleTitle" xml:space="preserve">
+    <value>Rule for {0}</value>
+    <comment>{0} an address such as 0x2100:01.</comment>
+  </data>
+  <data name="Migrate_RuleHint" xml:space="preserve">
+    <value>For what the manufacturer changed between the versions. The rule is written to the rules file at once and works for every DCF of this device.</value>
+    <comment>Under the heading of the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleMovedTo" xml:space="preserve">
+    <value>Moved to (0x2200:03)</value>
+    <comment>Label of a box for an address.</comment>
+  </data>
+  <data name="Migrate_RuleFactor" xml:space="preserve">
+    <value>Times</value>
+    <comment>Label of a box for a number.</comment>
+  </data>
+  <data name="Migrate_RuleOffset" xml:space="preserve">
+    <value>Plus</value>
+    <comment>Label of a box for a number, added after the multiplication.</comment>
+  </data>
+  <data name="Migrate_RuleValues" xml:space="preserve">
+    <value>Replaced values (3=5; 4=6)</value>
+    <comment>Label of a box for pairs of values.</comment>
+  </data>
+  <data name="Migrate_RuleNote" xml:space="preserve">
+    <value>Note</value>
+    <comment>Label of a text box: why the rule exists.</comment>
+  </data>
+  <data name="Migrate_RuleApply" xml:space="preserve">
+    <value>Apply rule</value>
+    <comment>Button: writes the rule.</comment>
+  </data>
+  <data name="Migrate_RuleRemove" xml:space="preserve">
+    <value>Remove rule</value>
+    <comment>Button: takes the rule out of the file.</comment>
+  </data>
+  <data name="Migrate_RuleBadAddress" xml:space="preserve">
+    <value>Write the new place as 0x2200:03.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleBadNumber" xml:space="preserve">
+    <value>The factor and the addend must be numbers, and the factor not 0.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleBadValues" xml:space="preserve">
+    <value>Write replaced values as 3=5, several separated by semicolons.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleEmpty" xml:space="preserve">
+    <value>Say what changed: the place or the value.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_NoteNoOldDataSheet" xml:space="preserve">
+    <value>Without the old EDS, the defaults in the DCF count as the old ones.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteOldOfOtherDevice" xml:space="preserve">
+    <value>The old EDS has another vendor or product number than the DCF.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteNewOfOtherDevice" xml:space="preserve">
+    <value>The new EDS has another vendor or product number than the DCF.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteBitRateNotSupported" xml:space="preserve">
+    <value>The new version does not support the bit rate of the node: {0} kbit/s.</value>
+    <comment>A note above the list; {0} a bit rate.</comment>
+  </data>
+  <data name="Migrate_NoteModulesDropped" xml:space="preserve">
+    <value>The new version does not have the plugged-in modules; they are left out.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteRuleWithoutSource" xml:space="preserve">
+    <value>There is a rule for {0}, but the DCF does not have that object.</value>
+    <comment>A note above the list; {0} an address.</comment>
+  </data>
+  <data name="Migrate_NoteRuleWithoutTarget" xml:space="preserve">
+    <value>A rule moves an object to {0}, which the new version does not have.</value>
+    <comment>A note above the list; {0} an address.</comment>
+  </data>
 </root>

@@ -112,6 +112,7 @@ public sealed partial class MainWindow : Window
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.D1, command), Command = viewModel.SwitchViewCommand, CommandParameter = ShellView.Documents });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.D2, command), Command = viewModel.SwitchViewCommand, CommandParameter = ShellView.Folder });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.D3, command), Command = viewModel.SwitchViewCommand, CommandParameter = ShellView.Compare });
+            KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.D4, command), Command = viewModel.SwitchViewCommand, CommandParameter = ShellView.Migration });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F8), Command = viewModel.NextFindingCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F8, KeyModifiers.Shift), Command = viewModel.PreviousFindingCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F1), Command = viewModel.About.OpenManualCommand });

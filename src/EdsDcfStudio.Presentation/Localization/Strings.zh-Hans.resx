@@ -2286,4 +2286,300 @@
   <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
     <value>节点 ID 已改为 {0}。随之更新的配置值：{1}。不再有有效结果的公式：{2}（{3}）。</value>
   </data>
+  <data name="Rail_Migrate" xml:space="preserve">
+    <value>迁移</value>
+    <comment>Name of the view and of its button in the activity rail.</comment>
+  </data>
+  <data name="Palette_GoMigrate" xml:space="preserve">
+    <value>转到迁移视图</value>
+    <comment>Command palette: shows the migration view.</comment>
+  </data>
+  <data name="Action_MigrateDcf" xml:space="preserve">
+    <value>将 DCF 迁移到其他版本…</value>
+    <comment>Command: takes the DCF in front to the migration view.</comment>
+  </data>
+  <data name="Palette_ExportMigrationReport" xml:space="preserve">
+    <value>导出迁移报告…</value>
+    <comment>Command.</comment>
+  </data>
+  <data name="Status_Migrated" xml:space="preserve">
+    <value>已从 {1} 创建 {0}。请保存以保留。</value>
+    <comment>{0} the new file, {1} the DCF it was made from.</comment>
+  </data>
+  <data name="Migrate_Title" xml:space="preserve">
+    <value>将配置迁移到其他设备版本</value>
+    <comment>Heading of the migration view.</comment>
+  </data>
+  <data name="Migrate_Configuration" xml:space="preserve">
+    <value>现有 DCF</value>
+    <comment>One of the three files; DCF is a format name.</comment>
+  </data>
+  <data name="Migrate_OldSheet" xml:space="preserve">
+    <value>旧 EDS（可选）</value>
+    <comment>One of the three files: the EDS the DCF was made from.</comment>
+  </data>
+  <data name="Migrate_NewSheet" xml:space="preserve">
+    <value>新 EDS</value>
+    <comment>One of the three files: the EDS of the version to go to.</comment>
+  </data>
+  <data name="Migrate_WrongFormat" xml:space="preserve">
+    <value>未采用 {0}：此处需要 {1} 文件。</value>
+    <comment>{0} a file name, {1} a format name such as EDS.</comment>
+  </data>
+  <data name="Migrate_Prompt" xml:space="preserve">
+    <value>请选择节点的 DCF 和新设备版本的 EDS。您将看到哪些值可以沿用、哪些会丢失以及哪些需要您决定。提供旧 EDS 可使结果更准确。</value>
+    <comment>Shown until the files are chosen.</comment>
+  </data>
+  <data name="Migrate_NoNodeId" xml:space="preserve">
+    <value>无法迁移 {0}：没有 1 到 127 的节点 ID。</value>
+    <comment>{0} a file name.</comment>
+  </data>
+  <data name="Migrate_FilterDecisions" xml:space="preserve">
+    <value>需决定：{0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterLost" xml:space="preserve">
+    <value>丢失：{0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterNew" xml:space="preserve">
+    <value>新增：{0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterByRule" xml:space="preserve">
+    <value>按规则：{0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterUnchanged" xml:space="preserve">
+    <value>沿用：{0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_NoRows" xml:space="preserve">
+    <value>没有所显示类型的参数。</value>
+    <comment>Shown when the filter leaves nothing.</comment>
+  </data>
+  <data name="Migrate_OpenDecisions" xml:space="preserve">
+    <value>待决定：{0}</value>
+    <comment>{0} a number.</comment>
+  </data>
+  <data name="Migrate_Ready" xml:space="preserve">
+    <value>全部已决定。可以创建新的 DCF。</value>
+    <comment>Shown when nothing is left to decide.</comment>
+  </data>
+  <data name="Migrate_Create" xml:space="preserve">
+    <value>创建新 DCF</value>
+    <comment>Button: makes the new configuration.</comment>
+  </data>
+  <data name="Migrate_Rules" xml:space="preserve">
+    <value>规则：{0}（{1}）</value>
+    <comment>{0} a file name, {1} the number of rules in it.</comment>
+  </data>
+  <data name="Migrate_NoRules" xml:space="preserve">
+    <value>无迁移规则</value>
+    <comment>Shown when there is no file with migration rules.</comment>
+  </data>
+  <data name="Migrate_ChooseRules" xml:space="preserve">
+    <value>打开迁移规则…</value>
+    <comment>Button and title of the file dialog.</comment>
+  </data>
+  <data name="Migrate_RulesLocation" xml:space="preserve">
+    <value>迁移规则保存位置</value>
+    <comment>Title of the dialog for the file the rules are written to.</comment>
+  </data>
+  <data name="Migrate_RulesFilter" xml:space="preserve">
+    <value>迁移规则</value>
+    <comment>Name of the file type in the dialogs.</comment>
+  </data>
+  <data name="Migrate_RulesFailed" xml:space="preserve">
+    <value>无法使用 {0} 中的规则：{1}</value>
+    <comment>{0} a file name, {1} the reason, in English.</comment>
+  </data>
+  <data name="Migrate_RulesNotWritten" xml:space="preserve">
+    <value>规则未写入 {0}：{1}</value>
+    <comment>{0} a file name, {1} the reason, in English.</comment>
+  </data>
+  <data name="Migrate_Unchanged" xml:space="preserve">
+    <value>沿用</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_ByRule" xml:space="preserve">
+    <value>按规则</value>
+    <comment>What becomes of a parameter: a migration rule applies.</comment>
+  </data>
+  <data name="Migrate_DefaultChanged" xml:space="preserve">
+    <value>默认值已更改</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_OutOfRange" xml:space="preserve">
+    <value>超出限值</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_DataTypeChanged" xml:space="preserve">
+    <value>数据类型已更改</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_MappingBroken" xml:space="preserve">
+    <value>映射不匹配</value>
+    <comment>What becomes of a parameter: the mapped object is gone, has another length or cannot be mapped.</comment>
+  </data>
+  <data name="Migrate_RuleFailed" xml:space="preserve">
+    <value>规则不适用</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_Removed" xml:space="preserve">
+    <value>已移除</value>
+    <comment>What becomes of a parameter: the new version does not have it.</comment>
+  </data>
+  <data name="Migrate_ReadOnly" xml:space="preserve">
+    <value>现为只读</value>
+    <comment>What becomes of a parameter: the new version does not let it be written.</comment>
+  </data>
+  <data name="Migrate_New" xml:space="preserve">
+    <value>新增</value>
+    <comment>What becomes of a parameter: only the new version has it.</comment>
+  </data>
+  <data name="Migrate_ReasonRange" xml:space="preserve">
+    <value>允许：{0}</value>
+    <comment>{0} a range such as 0 to 500.</comment>
+  </data>
+  <data name="Migrate_ReasonDefault" xml:space="preserve">
+    <value>默认值：{0} → {1}</value>
+    <comment>{0} the default of the old version, {1} that of the new one.</comment>
+  </data>
+  <data name="Migrate_Open" xml:space="preserve">
+    <value>待决定</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_Kept" xml:space="preserve">
+    <value>保留旧值</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_DefaultTaken" xml:space="preserve">
+    <value>采用新默认值</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_OtherTaken" xml:space="preserve">
+    <value>其他值</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_ColParameter" xml:space="preserve">
+    <value>参数</value>
+    <comment>Column heading.</comment>
+  </data>
+  <data name="Migrate_ColOldValue" xml:space="preserve">
+    <value>旧值</value>
+    <comment>Column heading: the value the node has now.</comment>
+  </data>
+  <data name="Migrate_ColNewValue" xml:space="preserve">
+    <value>新值</value>
+    <comment>Column heading: the value in the new DCF.</comment>
+  </data>
+  <data name="Migrate_Decision" xml:space="preserve">
+    <value>决定</value>
+    <comment>Heading of the part of the panel with the decision.</comment>
+  </data>
+  <data name="Migrate_Keep" xml:space="preserve">
+    <value>保留旧值</value>
+    <comment>Button: the decision.</comment>
+  </data>
+  <data name="Migrate_TakeDefault" xml:space="preserve">
+    <value>采用新默认值</value>
+    <comment>Button: the decision.</comment>
+  </data>
+  <data name="Migrate_Other" xml:space="preserve">
+    <value>其他值</value>
+    <comment>Label of the box for another value.</comment>
+  </data>
+  <data name="Migrate_TakeOther" xml:space="preserve">
+    <value>采用</value>
+    <comment>Button: takes the typed value.</comment>
+  </data>
+  <data name="Migrate_OtherEmpty" xml:space="preserve">
+    <value>请输入一个值。</value>
+    <comment>Refusal under the box.</comment>
+  </data>
+  <data name="Migrate_MappingHint" xml:space="preserve">
+    <value>PDO 映射的条目将一起保留或替换。</value>
+    <comment>Shown for PDO mapping entries.</comment>
+  </data>
+  <data name="Migrate_RuleTitle" xml:space="preserve">
+    <value>{0} 的规则</value>
+    <comment>{0} an address such as 0x2100:01.</comment>
+  </data>
+  <data name="Migrate_RuleHint" xml:space="preserve">
+    <value>用于制造商在版本之间所做的更改。规则会立即写入规则文件，并适用于该设备的每个 DCF。</value>
+    <comment>Under the heading of the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleMovedTo" xml:space="preserve">
+    <value>移至 (0x2200:03)</value>
+    <comment>Label of a box for an address.</comment>
+  </data>
+  <data name="Migrate_RuleFactor" xml:space="preserve">
+    <value>乘以</value>
+    <comment>Label of a box for a number.</comment>
+  </data>
+  <data name="Migrate_RuleOffset" xml:space="preserve">
+    <value>加上</value>
+    <comment>Label of a box for a number, added after the multiplication.</comment>
+  </data>
+  <data name="Migrate_RuleValues" xml:space="preserve">
+    <value>替换的值 (3=5; 4=6)</value>
+    <comment>Label of a box for pairs of values.</comment>
+  </data>
+  <data name="Migrate_RuleNote" xml:space="preserve">
+    <value>备注</value>
+    <comment>Label of a text box: why the rule exists.</comment>
+  </data>
+  <data name="Migrate_RuleApply" xml:space="preserve">
+    <value>应用规则</value>
+    <comment>Button: writes the rule.</comment>
+  </data>
+  <data name="Migrate_RuleRemove" xml:space="preserve">
+    <value>移除规则</value>
+    <comment>Button: takes the rule out of the file.</comment>
+  </data>
+  <data name="Migrate_RuleBadAddress" xml:space="preserve">
+    <value>请按 0x2200:03 的格式填写新位置。</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleBadNumber" xml:space="preserve">
+    <value>乘数和加数必须是数字，且乘数不能为 0。</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleBadValues" xml:space="preserve">
+    <value>请按 3=5 的格式填写替换的值，多个值用分号分隔。</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleEmpty" xml:space="preserve">
+    <value>请说明更改了什么：位置还是值。</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_NoteNoOldDataSheet" xml:space="preserve">
+    <value>没有旧 EDS 时，以 DCF 中的默认值作为旧默认值。</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteOldOfOtherDevice" xml:space="preserve">
+    <value>旧 EDS 的厂商号或产品号与 DCF 不同。</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteNewOfOtherDevice" xml:space="preserve">
+    <value>新 EDS 的厂商号或产品号与 DCF 不同。</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteBitRateNotSupported" xml:space="preserve">
+    <value>新版本不支持该节点的比特率：{0} kbit/s。</value>
+    <comment>A note above the list; {0} a bit rate.</comment>
+  </data>
+  <data name="Migrate_NoteModulesDropped" xml:space="preserve">
+    <value>新版本没有已插入的模块，它们将被略去。</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteRuleWithoutSource" xml:space="preserve">
+    <value>存在 {0} 的规则，但 DCF 中没有该对象。</value>
+    <comment>A note above the list; {0} an address.</comment>
+  </data>
+  <data name="Migrate_NoteRuleWithoutTarget" xml:space="preserve">
+    <value>某规则将对象移至 {0}，但新版本中没有它。</value>
+    <comment>A note above the list; {0} an address.</comment>
+  </data>
 </root>

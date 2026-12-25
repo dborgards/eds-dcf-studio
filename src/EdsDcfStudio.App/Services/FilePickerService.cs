@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Migration;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
@@ -153,4 +154,47 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
     }
 
     private FilePickerFileType PdoTests() => new(localizer["Sim_TestsFileType"]) { Patterns = ["*.json"] };
+
+    /// <inheritdoc />
+    public async Task<string?> PickMigrationRulesAsync()
+    {
+        if (owner() is not { } topLevel)
+        {
+            return null;
+        }
+
+        IReadOnlyList<IStorageFile> files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = localizer["Migrate_ChooseRules"],
+            AllowMultiple = false,
+            FileTypeFilter = [RulesFileType, FilePickerFileTypes.All],
+        });
+
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+    }
+
+    /// <inheritdoc />
+    public async Task<string?> PickMigrationRulesLocationAsync(string suggestedPath)
+    {
+        if (owner() is not { } topLevel)
+        {
+            return null;
+        }
+
+        IStorageFile? file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = localizer["Migrate_RulesLocation"],
+            SuggestedFileName = Path.GetFileName(suggestedPath),
+            SuggestedStartLocation = Path.GetDirectoryName(suggestedPath) is { Length: > 0 } folder ? await topLevel.StorageProvider.TryGetFolderFromPathAsync(folder) : null,
+            DefaultExtension = "json",
+
+            // Rules are added to a file that is there.
+            ShowOverwritePrompt = false,
+            FileTypeChoices = [RulesFileType],
+        });
+
+        return file?.TryGetLocalPath();
+    }
+
+    private FilePickerFileType RulesFileType => new(localizer["Migrate_RulesFilter"]) { Patterns = ["*" + MigrationRuleFile.Extension] };
 }

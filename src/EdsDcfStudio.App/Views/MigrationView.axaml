@@ -1,0 +1,233 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:c="using:EdsDcfStudio.App.Controls"
+             x:Class="EdsDcfStudio.App.Views.MigrationView"
+             x:DataType="vm:MigrationViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.outcome.open">
+      <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
+    </Style>
+    <Style Selector="TextBlock.outcome.decided">
+      <Setter Property="Foreground" Value="{DynamicResource StudioSuccessBrush}" />
+    </Style>
+    <Style Selector="TextBlock.outcome.lost">
+      <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="SourceTemplate" x:DataType="vm:CompareSourceViewModel">
+      <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding Path}">
+        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+        <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}"
+                 IsVisible="{Binding IsModified}" ToolTip.Tip="{l:Tr Document_Modified}" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+    <!-- ═══ Header: the three files and the rules ════════════════════════════════════════ -->
+    <Border Classes="panel" BorderThickness="0,0,0,1" Padding="24,18,24,14">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="heading" Text="{l:Tr Migrate_Title}" />
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="label" TextTrimming="CharacterEllipsis" Text="{l:Tr Migrate_Configuration}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <ComboBox Name="ConfigurationBox" HorizontalAlignment="Stretch" ItemsSource="{Binding Configuration.Sources}" SelectedItem="{Binding Configuration.Selected}"
+                        PlaceholderText="{l:Tr Compare_ChooseDocument}" ItemTemplate="{StaticResource SourceTemplate}"
+                        ToolTip.Tip="{Binding Configuration.Selected.Path}" AutomationProperties.Name="{l:Tr Migrate_Configuration}" />
+              <Button Grid.Column="1" Name="ConfigurationFileButton" Classes="tool" Command="{Binding Configuration.ChooseFileCommand}"
+                      ToolTip.Tip="{l:Tr Compare_ChooseFile}" AutomationProperties.Name="{l:Tr Compare_ChooseFile}"
+                      AutomationProperties.HelpText="{l:Tr Migrate_Configuration}">
+                <c:StrokeIcon Data="{StaticResource Icon.Open}" />
+              </Button>
+            </Grid>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="5">
+            <TextBlock Classes="label" TextTrimming="CharacterEllipsis" Text="{l:Tr Migrate_OldSheet}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <ComboBox Name="OldSheetBox" HorizontalAlignment="Stretch" ItemsSource="{Binding OldSheet.Sources}" SelectedItem="{Binding OldSheet.Selected}"
+                        PlaceholderText="{l:Tr Compare_ChooseDocument}" ItemTemplate="{StaticResource SourceTemplate}"
+                        ToolTip.Tip="{Binding OldSheet.Selected.Path}" AutomationProperties.Name="{l:Tr Migrate_OldSheet}" />
+              <Button Grid.Column="1" Name="OldSheetFileButton" Classes="tool" Command="{Binding OldSheet.ChooseFileCommand}"
+                      ToolTip.Tip="{l:Tr Compare_ChooseFile}" AutomationProperties.Name="{l:Tr Compare_ChooseFile}"
+                      AutomationProperties.HelpText="{l:Tr Migrate_OldSheet}">
+                <c:StrokeIcon Data="{StaticResource Icon.Open}" />
+              </Button>
+            </Grid>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="5">
+            <TextBlock Classes="label" TextTrimming="CharacterEllipsis" Text="{l:Tr Migrate_NewSheet}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <ComboBox Name="NewSheetBox" HorizontalAlignment="Stretch" ItemsSource="{Binding NewSheet.Sources}" SelectedItem="{Binding NewSheet.Selected}"
+                        PlaceholderText="{l:Tr Compare_ChooseDocument}" ItemTemplate="{StaticResource SourceTemplate}"
+                        ToolTip.Tip="{Binding NewSheet.Selected.Path}" AutomationProperties.Name="{l:Tr Migrate_NewSheet}" />
+              <Button Grid.Column="1" Name="NewSheetFileButton" Classes="tool" Command="{Binding NewSheet.ChooseFileCommand}"
+                      ToolTip.Tip="{l:Tr Compare_ChooseFile}" AutomationProperties.Name="{l:Tr Compare_ChooseFile}"
+                      AutomationProperties.HelpText="{l:Tr Migrate_NewSheet}">
+                <c:StrokeIcon Data="{StaticResource Icon.Open}" />
+              </Button>
+            </Grid>
+          </StackPanel>
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Name="RulesLabel" Classes="label" VerticalAlignment="Center" Text="{Binding RulesText}" ToolTip.Tip="{Binding RulesPath}" />
+          <Button Name="ChooseRulesButton" Classes="command quiet" Padding="8,3" FontSize="12" Command="{Binding ChooseRulesCommand}"
+                  Content="{l:Tr Migrate_ChooseRules}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- ═══ Filter, sums and what comes out ══════════════════════════════════════════════ -->
+    <WrapPanel Grid.Row="1" Name="FilterPanel" Margin="24,12,24,2" IsVisible="{Binding HasResult}">
+      <ToggleButton Name="DecisionsToggle" Classes="option" Content="{Binding DecisionsText}" IsChecked="{Binding ShowDecisions}" />
+      <ToggleButton Name="LostToggle" Classes="option" Content="{Binding LostText}" IsChecked="{Binding ShowLost}" />
+      <ToggleButton Name="NewToggle" Classes="option" Content="{Binding NewText}" IsChecked="{Binding ShowNew}" />
+      <ToggleButton Name="ByRuleToggle" Classes="option" Content="{Binding ByRuleText}" IsChecked="{Binding ShowByRule}" />
+      <ToggleButton Name="UnchangedToggle" Classes="option" Content="{Binding UnchangedText}" IsChecked="{Binding ShowUnchanged}" />
+      <TextBlock Name="SummaryLabel" AutomationProperties.LiveSetting="Polite" Classes="label" Margin="10,4,16,8" VerticalAlignment="Center" Text="{Binding SummaryText}" />
+      <Button Name="CreateMigratedButton" Classes="accent command" Padding="10,3" Margin="0,0,8,6" FontSize="12" Command="{Binding CreateCommand}"
+              Content="{l:Tr Migrate_Create}" />
+      <Button Name="ExportMigrationButton" Classes="command quiet" Padding="8,3" Margin="0,0,0,6" FontSize="12"
+              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportMigrationReportCommand}"
+              Content="{l:Tr Action_ExportReport}" />
+    </WrapPanel>
+    <TextBlock Grid.Row="2" Name="NoteLabel" Classes="label" Margin="24,0,24,8" TextWrapping="Wrap"
+               Text="{Binding NoteText}" IsVisible="{Binding HasNote}" />
+
+    <!-- ═══ Parameters, and the panel for the chosen ones ════════════════════════════════ -->
+    <Grid Grid.Row="3" ColumnDefinitions="*,300" IsVisible="{Binding HasResult}">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StudioLineBrush}" BorderThickness="0,1,0,1"
+                Background="{DynamicResource StudioSunkenBrush}" Padding="24,0,24,0">
+          <Grid ColumnDefinitions="120,2*,*,*" ColumnSpacing="10">
+            <TextBlock Classes="heading" Margin="0,8" TextTrimming="CharacterEllipsis" Text="{l:Tr Folder_ColState}" />
+            <TextBlock Grid.Column="1" Classes="heading" Margin="0,8" TextTrimming="CharacterEllipsis" Text="{l:Tr Migrate_ColParameter}" />
+            <TextBlock Grid.Column="2" Classes="heading" Margin="0,8" TextTrimming="CharacterEllipsis" Text="{l:Tr Migrate_ColOldValue}" />
+            <TextBlock Grid.Column="3" Classes="heading" Margin="0,8" TextTrimming="CharacterEllipsis" Text="{l:Tr Migrate_ColNewValue}" />
+          </Grid>
+        </Border>
+        <Panel>
+          <ListBox Name="MigrationRows" AutomationProperties.Name="{l:Tr Migrate_Title}" Classes="rows" ItemsSource="{Binding Rows}"
+                   SelectedItem="{Binding SelectedRow}" SelectionMode="Multiple" SelectionChanged="OnSelectionChanged">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:MigrationRowViewModel">
+                <!-- The list's items have 18 and 16 pixels of padding; the margin brings the columns in line with the header's 24. -->
+                <Grid ColumnDefinitions="120,2*,*,*" ColumnSpacing="10" Margin="6,2,8,2">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="outcome" FontSize="12.5" TextWrapping="Wrap" Text="{Binding OutcomeText}"
+                               Classes.open="{Binding IsOpen}" Classes.decided="{Binding IsDecided}" Classes.lost="{Binding IsLost}" />
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding DecisionText}" IsVisible="{Binding IsDecided}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding Address}" />
+                    <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Name}" />
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding ReasonText}" IsVisible="{Binding HasReason}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Classes="mono" TextWrapping="Wrap" Text="{Binding OldValue}" />
+                  <TextBlock Grid.Column="3" Classes="mono" TextWrapping="Wrap" Text="{Binding NewValue}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Name="NoRowsLabel" Classes="muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="24,32,24,0"
+                     VerticalAlignment="Top" Text="{l:Tr Migrate_NoRows}" IsVisible="{Binding ShowNoRows}" />
+        </Panel>
+      </DockPanel>
+
+      <Border Grid.Column="1" Name="DecisionPanel" Classes="panel" BorderThickness="1,1,0,0">
+        <ScrollViewer>
+          <StackPanel Margin="18,16" Spacing="22">
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:Tr Detail_Empty}" IsVisible="{Binding !HasSelection}" />
+            <StackPanel Spacing="10" IsVisible="{Binding CanDecide}">
+              <TextBlock Classes="heading" Text="{l:Tr Migrate_Decision}" />
+              <TextBlock Name="SelectionLabel" Classes="label" Text="{Binding SelectionText}" IsVisible="{Binding HasSeveral}" />
+              <TextBlock Name="MappingHint" Classes="label" TextWrapping="Wrap" Text="{l:Tr Migrate_MappingHint}" IsVisible="{Binding IsMapping}" />
+              <Button Name="KeepButton" Classes="command" HorizontalAlignment="Stretch" Command="{Binding KeepCommand}">
+                <StackPanel>
+                  <TextBlock TextWrapping="Wrap" Text="{l:Tr Migrate_Keep}" />
+                  <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding KeptValue}" IsVisible="{Binding CanDecideOne}" />
+                </StackPanel>
+              </Button>
+              <Button Name="TakeDefaultButton" Classes="command" HorizontalAlignment="Stretch" Command="{Binding TakeDefaultCommand}">
+                <StackPanel>
+                  <TextBlock TextWrapping="Wrap" Text="{l:Tr Migrate_TakeDefault}" />
+                  <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding SelectedRow.NewDefault}" IsVisible="{Binding CanDecideOne}" />
+                </StackPanel>
+              </Button>
+              <StackPanel Spacing="4" IsVisible="{Binding CanTypeOther}">
+                <TextBlock Classes="label" Text="{l:Tr Migrate_Other}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBox Name="OtherBox" Classes="mono" Text="{Binding OtherText}" AutomationProperties.Name="{l:Tr Migrate_Other}"
+                           AutomationProperties.HelpText="{Binding OtherError}">
+                    <TextBox.KeyBindings>
+                      <KeyBinding Gesture="Enter" Command="{Binding TakeOtherCommand}" />
+                    </TextBox.KeyBindings>
+                  </TextBox>
+                  <Button Grid.Column="1" Name="TakeOtherButton" Classes="command" Command="{Binding TakeOtherCommand}" Content="{l:Tr Migrate_TakeOther}" />
+                </Grid>
+                <TextBlock Name="OtherError" Classes="label error" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive"
+                           Text="{Binding OtherError}" IsVisible="{Binding HasOtherError}" />
+              </StackPanel>
+            </StackPanel>
+
+            <StackPanel Name="RulePanel" Spacing="10" DataContext="{Binding RuleForm}" x:DataType="vm:MigrationRuleFormViewModel"
+                        IsVisible="{Binding $parent[UserControl].((vm:MigrationViewModel)DataContext).HasRuleForm}">
+              <TextBlock Classes="heading" TextWrapping="Wrap" Text="{Binding Title}" />
+              <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Migrate_RuleHint}" />
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Migrate_RuleMovedTo}" />
+                <TextBox Name="MovedToBox" Classes="mono" Text="{Binding MovedTo}" AutomationProperties.Name="{l:Tr Migrate_RuleMovedTo}"
+                         AutomationProperties.HelpText="{Binding Error}" />
+              </StackPanel>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Migrate_RuleFactor}" />
+                  <TextBox Name="FactorBox" Classes="mono" Text="{Binding Factor}" AutomationProperties.Name="{l:Tr Migrate_RuleFactor}"
+                           AutomationProperties.HelpText="{Binding Error}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Migrate_RuleOffset}" />
+                  <TextBox Name="OffsetBox" Classes="mono" Text="{Binding Offset}" AutomationProperties.Name="{l:Tr Migrate_RuleOffset}"
+                           AutomationProperties.HelpText="{Binding Error}" />
+                </StackPanel>
+              </Grid>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Migrate_RuleValues}" />
+                <TextBox Name="ValuesBox" Classes="mono" Text="{Binding Values}" AutomationProperties.Name="{l:Tr Migrate_RuleValues}"
+                         AutomationProperties.HelpText="{Binding Error}" />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Migrate_RuleNote}" />
+                <TextBox Name="NoteBox" Text="{Binding Note}" AutomationProperties.Name="{l:Tr Migrate_RuleNote}"
+                         AutomationProperties.HelpText="{Binding Error}" />
+              </StackPanel>
+              <TextBlock Name="RuleError" Classes="label error" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive"
+                         Text="{Binding Error}" IsVisible="{Binding HasError}" />
+              <WrapPanel>
+                <Button Name="ApplyRuleButton" Classes="command" Margin="0,0,8,6" Command="{Binding ApplyCommand}" Content="{l:Tr Migrate_RuleApply}" />
+                <Button Name="RemoveRuleButton" Classes="command quiet" Margin="0,0,0,6" Command="{Binding RemoveCommand}" Content="{l:Tr Migrate_RuleRemove}"
+                        IsVisible="{Binding HasRule}" />
+              </WrapPanel>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <!-- ═══ Nothing to migrate yet, or not possible ══════════════════════════════════════ -->
+    <StackPanel Grid.Row="3" Name="PromptPanel" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="480" Margin="32"
+                Spacing="14" IsVisible="{Binding ShowPrompt}">
+      <c:StrokeIcon Width="28" Height="28" HorizontalAlignment="Center" Data="{StaticResource Icon.Migrate}"
+                    TextElement.Foreground="{DynamicResource StudioAccentBrush}" />
+      <TextBlock Classes="muted" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Migrate_Prompt}" />
+    </StackPanel>
+    <TextBlock Grid.Row="3" Name="ErrorLabel" HorizontalAlignment="Center" VerticalAlignment="Top" TextAlignment="Center" TextWrapping="Wrap"
+               Margin="24,32,24,0" AutomationProperties.LiveSetting="Assertive" Foreground="{DynamicResource StudioErrorBrush}" Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
+  </Grid>
+</UserControl>

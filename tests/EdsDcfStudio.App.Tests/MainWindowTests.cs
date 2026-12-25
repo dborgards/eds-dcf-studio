@@ -836,6 +836,10 @@ public sealed class MainWindowTests : IDisposable
 
         public Task<string?> PickFolderAsync() => throw new NotSupportedException();
 
+        public Task<string?> PickMigrationRulesAsync() => throw new NotSupportedException();
+
+        public Task<string?> PickMigrationRulesLocationAsync(string suggestedPath) => throw new NotSupportedException();
+
         public Task<string?> PickPdoTestsAsync() => throw new NotSupportedException();
 
         public Task<string?> PickPdoTestsLocationAsync(string suggestedPath) => throw new NotSupportedException();

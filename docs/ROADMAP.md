@@ -324,6 +324,10 @@ rewriting writers (`WriteToString`) are used for new files only.
       breaking, to review, extension, editorial — with the reason and who is affected
       ([ADR 0038](decisions/0038-compatibility-rates-the-comparison.md))
 - [x] Take the rules from EdsDcfNet, so that the studio and `edsdcf-check compatibility` share one set
+- [x] Migrate a DCF to another version of its device: what is taken over, what is lost and what has to
+      be decided, with rules for moved objects and changed units, the new DCF and a report
+      ([ADR 0039](decisions/0039-dcf-migration.md)). *Open:* XDC and XDD; one rule for a whole
+      object; several DCFs at once
 
 ## M5 — PDO mapping
 

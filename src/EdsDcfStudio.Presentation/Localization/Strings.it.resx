@@ -2286,4 +2286,300 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Status_NodeIdChangedUnresolved" xml:space="preserve">
     <value>Node-ID cambiato in {0}. Valori configurati aggiornati di conseguenza: {1}. Formule che non hanno più un risultato valido: {2} ({3}).</value>
   </data>
+  <data name="Rail_Migrate" xml:space="preserve">
+    <value>Migrazione</value>
+    <comment>Name of the view and of its button in the activity rail.</comment>
+  </data>
+  <data name="Palette_GoMigrate" xml:space="preserve">
+    <value>Vai alla vista di migrazione</value>
+    <comment>Command palette: shows the migration view.</comment>
+  </data>
+  <data name="Action_MigrateDcf" xml:space="preserve">
+    <value>Migra DCF a un'altra versione…</value>
+    <comment>Command: takes the DCF in front to the migration view.</comment>
+  </data>
+  <data name="Palette_ExportMigrationReport" xml:space="preserve">
+    <value>Esporta rapporto di migrazione…</value>
+    <comment>Command.</comment>
+  </data>
+  <data name="Status_Migrated" xml:space="preserve">
+    <value>{0} creato da {1}. Salvalo per conservarlo.</value>
+    <comment>{0} the new file, {1} the DCF it was made from.</comment>
+  </data>
+  <data name="Migrate_Title" xml:space="preserve">
+    <value>Migrare una configurazione a un'altra versione del dispositivo</value>
+    <comment>Heading of the migration view.</comment>
+  </data>
+  <data name="Migrate_Configuration" xml:space="preserve">
+    <value>DCF esistente</value>
+    <comment>One of the three files; DCF is a format name.</comment>
+  </data>
+  <data name="Migrate_OldSheet" xml:space="preserve">
+    <value>EDS precedente (facoltativo)</value>
+    <comment>One of the three files: the EDS the DCF was made from.</comment>
+  </data>
+  <data name="Migrate_NewSheet" xml:space="preserve">
+    <value>Nuovo EDS</value>
+    <comment>One of the three files: the EDS of the version to go to.</comment>
+  </data>
+  <data name="Migrate_WrongFormat" xml:space="preserve">
+    <value>{0} non è stato accettato: qui serve un file {1}.</value>
+    <comment>{0} a file name, {1} a format name such as EDS.</comment>
+  </data>
+  <data name="Migrate_Prompt" xml:space="preserve">
+    <value>Scegli il DCF di un nodo e l'EDS della nuova versione del dispositivo. Vedi quali valori si possono riprendere, che cosa va perso e che cosa devi decidere. L'EDS precedente rende il risultato più preciso.</value>
+    <comment>Shown until the files are chosen.</comment>
+  </data>
+  <data name="Migrate_NoNodeId" xml:space="preserve">
+    <value>{0} non può essere migrato: non ha un Node-ID da 1 a 127.</value>
+    <comment>{0} a file name.</comment>
+  </data>
+  <data name="Migrate_FilterDecisions" xml:space="preserve">
+    <value>Da decidere: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterLost" xml:space="preserve">
+    <value>Persi: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterNew" xml:space="preserve">
+    <value>Nuovi: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterByRule" xml:space="preserve">
+    <value>Per regola: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_FilterUnchanged" xml:space="preserve">
+    <value>Ripresi: {0}</value>
+    <comment>Filter switch; {0} a number.</comment>
+  </data>
+  <data name="Migrate_NoRows" xml:space="preserve">
+    <value>Nessun parametro dei tipi mostrati.</value>
+    <comment>Shown when the filter leaves nothing.</comment>
+  </data>
+  <data name="Migrate_OpenDecisions" xml:space="preserve">
+    <value>Decisioni aperte: {0}</value>
+    <comment>{0} a number.</comment>
+  </data>
+  <data name="Migrate_Ready" xml:space="preserve">
+    <value>Tutto è deciso. Il nuovo DCF può essere creato.</value>
+    <comment>Shown when nothing is left to decide.</comment>
+  </data>
+  <data name="Migrate_Create" xml:space="preserve">
+    <value>Crea nuovo DCF</value>
+    <comment>Button: makes the new configuration.</comment>
+  </data>
+  <data name="Migrate_Rules" xml:space="preserve">
+    <value>Regole: {0} ({1})</value>
+    <comment>{0} a file name, {1} the number of rules in it.</comment>
+  </data>
+  <data name="Migrate_NoRules" xml:space="preserve">
+    <value>Nessuna regola di migrazione</value>
+    <comment>Shown when there is no file with migration rules.</comment>
+  </data>
+  <data name="Migrate_ChooseRules" xml:space="preserve">
+    <value>Apri regole di migrazione…</value>
+    <comment>Button and title of the file dialog.</comment>
+  </data>
+  <data name="Migrate_RulesLocation" xml:space="preserve">
+    <value>Conserva le regole di migrazione in</value>
+    <comment>Title of the dialog for the file the rules are written to.</comment>
+  </data>
+  <data name="Migrate_RulesFilter" xml:space="preserve">
+    <value>Regole di migrazione</value>
+    <comment>Name of the file type in the dialogs.</comment>
+  </data>
+  <data name="Migrate_RulesFailed" xml:space="preserve">
+    <value>Le regole in {0} non si possono usare: {1}</value>
+    <comment>{0} a file name, {1} the reason, in English.</comment>
+  </data>
+  <data name="Migrate_RulesNotWritten" xml:space="preserve">
+    <value>La regola non è stata scritta in {0}: {1}</value>
+    <comment>{0} a file name, {1} the reason, in English.</comment>
+  </data>
+  <data name="Migrate_Unchanged" xml:space="preserve">
+    <value>Ripreso</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_ByRule" xml:space="preserve">
+    <value>Per regola</value>
+    <comment>What becomes of a parameter: a migration rule applies.</comment>
+  </data>
+  <data name="Migrate_DefaultChanged" xml:space="preserve">
+    <value>Valore predefinito cambiato</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_OutOfRange" xml:space="preserve">
+    <value>Fuori dai limiti</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_DataTypeChanged" xml:space="preserve">
+    <value>Tipo di dati cambiato</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_MappingBroken" xml:space="preserve">
+    <value>La mappatura non è adatta</value>
+    <comment>What becomes of a parameter: the mapped object is gone, has another length or cannot be mapped.</comment>
+  </data>
+  <data name="Migrate_RuleFailed" xml:space="preserve">
+    <value>Regola non applicabile</value>
+    <comment>What becomes of a parameter.</comment>
+  </data>
+  <data name="Migrate_Removed" xml:space="preserve">
+    <value>Rimosso</value>
+    <comment>What becomes of a parameter: the new version does not have it.</comment>
+  </data>
+  <data name="Migrate_ReadOnly" xml:space="preserve">
+    <value>Ora in sola lettura</value>
+    <comment>What becomes of a parameter: the new version does not let it be written.</comment>
+  </data>
+  <data name="Migrate_New" xml:space="preserve">
+    <value>Nuovo</value>
+    <comment>What becomes of a parameter: only the new version has it.</comment>
+  </data>
+  <data name="Migrate_ReasonRange" xml:space="preserve">
+    <value>Consentito: {0}</value>
+    <comment>{0} a range such as 0 to 500.</comment>
+  </data>
+  <data name="Migrate_ReasonDefault" xml:space="preserve">
+    <value>Valore predefinito: {0} → {1}</value>
+    <comment>{0} the default of the old version, {1} that of the new one.</comment>
+  </data>
+  <data name="Migrate_Open" xml:space="preserve">
+    <value>Aperto</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_Kept" xml:space="preserve">
+    <value>Valore precedente mantenuto</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_DefaultTaken" xml:space="preserve">
+    <value>Nuovo valore predefinito</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_OtherTaken" xml:space="preserve">
+    <value>Altro valore</value>
+    <comment>State of a decision.</comment>
+  </data>
+  <data name="Migrate_ColParameter" xml:space="preserve">
+    <value>Parametro</value>
+    <comment>Column heading.</comment>
+  </data>
+  <data name="Migrate_ColOldValue" xml:space="preserve">
+    <value>Valore precedente</value>
+    <comment>Column heading: the value the node has now.</comment>
+  </data>
+  <data name="Migrate_ColNewValue" xml:space="preserve">
+    <value>Nuovo valore</value>
+    <comment>Column heading: the value in the new DCF.</comment>
+  </data>
+  <data name="Migrate_Decision" xml:space="preserve">
+    <value>Decisione</value>
+    <comment>Heading of the part of the panel with the decision.</comment>
+  </data>
+  <data name="Migrate_Keep" xml:space="preserve">
+    <value>Mantieni valore precedente</value>
+    <comment>Button: the decision.</comment>
+  </data>
+  <data name="Migrate_TakeDefault" xml:space="preserve">
+    <value>Usa nuovo valore predefinito</value>
+    <comment>Button: the decision.</comment>
+  </data>
+  <data name="Migrate_Other" xml:space="preserve">
+    <value>Altro valore</value>
+    <comment>Label of the box for another value.</comment>
+  </data>
+  <data name="Migrate_TakeOther" xml:space="preserve">
+    <value>Usa</value>
+    <comment>Button: takes the typed value.</comment>
+  </data>
+  <data name="Migrate_OtherEmpty" xml:space="preserve">
+    <value>Inserisci un valore.</value>
+    <comment>Refusal under the box.</comment>
+  </data>
+  <data name="Migrate_MappingHint" xml:space="preserve">
+    <value>Le voci di una mappatura PDO si mantengono o si sostituiscono insieme.</value>
+    <comment>Shown for PDO mapping entries.</comment>
+  </data>
+  <data name="Migrate_RuleTitle" xml:space="preserve">
+    <value>Regola per {0}</value>
+    <comment>{0} an address such as 0x2100:01.</comment>
+  </data>
+  <data name="Migrate_RuleHint" xml:space="preserve">
+    <value>Per ciò che il produttore ha cambiato tra le versioni. La regola viene scritta subito nel file delle regole e vale per ogni DCF di questo dispositivo.</value>
+    <comment>Under the heading of the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleMovedTo" xml:space="preserve">
+    <value>Spostato in (0x2200:03)</value>
+    <comment>Label of a box for an address.</comment>
+  </data>
+  <data name="Migrate_RuleFactor" xml:space="preserve">
+    <value>Moltiplicato per</value>
+    <comment>Label of a box for a number.</comment>
+  </data>
+  <data name="Migrate_RuleOffset" xml:space="preserve">
+    <value>Più</value>
+    <comment>Label of a box for a number, added after the multiplication.</comment>
+  </data>
+  <data name="Migrate_RuleValues" xml:space="preserve">
+    <value>Valori sostituiti (3=5; 4=6)</value>
+    <comment>Label of a box for pairs of values.</comment>
+  </data>
+  <data name="Migrate_RuleNote" xml:space="preserve">
+    <value>Nota</value>
+    <comment>Label of a text box: why the rule exists.</comment>
+  </data>
+  <data name="Migrate_RuleApply" xml:space="preserve">
+    <value>Applica regola</value>
+    <comment>Button: writes the rule.</comment>
+  </data>
+  <data name="Migrate_RuleRemove" xml:space="preserve">
+    <value>Rimuovi regola</value>
+    <comment>Button: takes the rule out of the file.</comment>
+  </data>
+  <data name="Migrate_RuleBadAddress" xml:space="preserve">
+    <value>Scrivi la nuova posizione come 0x2200:03.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleBadNumber" xml:space="preserve">
+    <value>Il fattore e l'addendo devono essere numeri e il fattore diverso da 0.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleBadValues" xml:space="preserve">
+    <value>Scrivi i valori sostituiti come 3=5, separati da punto e virgola se sono più di uno.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_RuleEmpty" xml:space="preserve">
+    <value>Indica che cosa è cambiato: la posizione o il valore.</value>
+    <comment>Refusal in the rule form.</comment>
+  </data>
+  <data name="Migrate_NoteNoOldDataSheet" xml:space="preserve">
+    <value>Senza l'EDS precedente valgono come precedenti i valori predefiniti del DCF.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteOldOfOtherDevice" xml:space="preserve">
+    <value>L'EDS precedente ha un numero di produttore o di prodotto diverso dal DCF.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteNewOfOtherDevice" xml:space="preserve">
+    <value>Il nuovo EDS ha un numero di produttore o di prodotto diverso dal DCF.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteBitRateNotSupported" xml:space="preserve">
+    <value>La nuova versione non supporta la velocità del nodo: {0} kbit/s.</value>
+    <comment>A note above the list; {0} a bit rate.</comment>
+  </data>
+  <data name="Migrate_NoteModulesDropped" xml:space="preserve">
+    <value>La nuova versione non ha i moduli inseriti; vengono omessi.</value>
+    <comment>A note above the list.</comment>
+  </data>
+  <data name="Migrate_NoteRuleWithoutSource" xml:space="preserve">
+    <value>C'è una regola per {0}, ma il DCF non ha quell'oggetto.</value>
+    <comment>A note above the list; {0} an address.</comment>
+  </data>
+  <data name="Migrate_NoteRuleWithoutTarget" xml:space="preserve">
+    <value>Una regola sposta un oggetto in {0}, che la nuova versione non ha.</value>
+    <comment>A note above the list; {0} an address.</comment>
+  </data>
 </root>

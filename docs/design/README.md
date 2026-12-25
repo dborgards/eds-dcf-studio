@@ -159,11 +159,11 @@ and vendor name, tab titles — are one line with an ellipsis and the full text 
 
 **Activity rail.** A narrow vertical strip (48 px) at the left edge of the window, between the
 command bar and the status bar, with one icon button per view, top-aligned: Documents (stacked
-sheets), Folder validation (the folder with a check mark) and Compare (two joined points). The view in front is marked by an
+sheets), Folder validation (the folder with a check mark), Compare (two joined points) and Migration (an arrow into a file). The view in front is marked by an
 accent bar at the rail's edge and the accent colour of its icon; the others are muted. Each button has
 a tooltip that names the shortcut ("Documents (Ctrl+1)") and an accessible name, is reached with Tab
 and operated with Space or Enter. Switching never loses anything: the tabs, the tab in front, the New
-page in progress, the folder summary and the sides of the comparison stay as they are. The **documents** view is what the window
+page in progress, the folder summary, the sides of the comparison and the migration stay as they are. The **documents** view is what the window
 showed before the rail: tab strip, welcome page, New page, document. The **folder validation** view
 is the folder summary page, or — while nothing has been validated, or after the summary was closed —
 an empty state: the folder icon, the heading, one sentence on what the view does and the "Validate
@@ -669,6 +669,20 @@ Editorial muted, always with the word. The most severe rows come first, each att
 reason and who is affected below its values, and a line above the list gives the verdict and the
 sums, which the filter does not change ([ADR 0038](../decisions/0038-compatibility-rates-the-comparison.md)).
 
+**Migration.** The fourth view of the rail (Ctrl/⌘ 4, palette, "Migrate DCF to another version…")
+answers what becomes of a configuration in another version of its device. Its header holds the three
+files, each a list of the open documents of the right format and a button that chooses a file, and
+below them the file with the rules. The old EDS is found by itself when it lies beside the DCF. Five
+switches carry the numbers: to decide, lost, new, by rule, taken over; the last is off at first,
+because those are the many that need no attention. A row has the outcome in words and colour, address
+and name with the reason below, the old and the new value; a question mark stands for an open
+decision. The panel at the right acts on the chosen rows: keep the old value, take the new default, or,
+for one row, type another value, which is checked against the data type. Below it is the form for a rule
+about the chosen parameter; applying it writes the rules file and analyses again, and decisions stay
+where the question is the same. "Create new DCF" is available when nothing is open; the DCF comes to the
+front as an unsaved document. Ctrl/⌘ W clears the files and closes no document
+([ADR 0039](../decisions/0039-dcf-migration.md)).
+
 **Status bar.** What just happened, in a sentence; at the right the version and the zoom ("100 %"),
 which is a button: a click shows the actual size again.
 
@@ -704,6 +718,7 @@ size and the macOS menu are not scaled
 | Documents (activity rail) | Ctrl+1 | ⌘1 |
 | Folder validation (activity rail) | Ctrl+2 | ⌘2 |
 | Compare (activity rail) | Ctrl+3 | ⌘3 |
+| Migration (activity rail) | Ctrl+4 | ⌘4 |
 | Take the chosen differences over to the left or right (comparison) | Alt+←, Alt+→ | ⌥←, ⌥→ |
 | Next finding | F8 | F8 |
 | Previous finding | Shift+F8 | Shift+F8 |
@@ -716,9 +731,9 @@ while the tree or the table has the focus and no typed text is waiting to be app
 menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes.
 
 On macOS the same actions are also in the menu bar, as **File** (New, New from this device, Open, Open Recent, Save,
-Save As, Create DCF, Convert, the exports, Close), **Edit** (Undo, Redo — their titles name the change —
+Save As, Create DCF, Migrate DCF, Convert, the exports, Close), **Edit** (Undo, Redo — their titles name the change —
 Edit Value, Add object, Add sub-object, Insert objects, Save object group, Duplicate, Move, Expand,
-Remove), **View** (Documents, Folder validation, Compare, Tree, Table, Source, PDOs, Profile, Node-IDs, Command palette,
+Remove), **View** (Documents, Folder validation, Compare, Migration, Tree, Table, Source, PDOs, Profile, Node-IDs, Command palette,
 Search, Zoom in, Zoom out, Actual size, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (Manual, About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no

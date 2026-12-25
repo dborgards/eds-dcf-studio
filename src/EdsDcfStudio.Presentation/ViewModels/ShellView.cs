@@ -14,6 +14,9 @@ public enum ShellView
 
     /// <summary>The comparison of two device descriptions.</summary>
     Compare,
+
+    /// <summary>The migration of a DCF to another version of its device.</summary>
+    Migration,
 }
 
 /// <summary>The small mark on the rail's button for the folder validation.</summary>
