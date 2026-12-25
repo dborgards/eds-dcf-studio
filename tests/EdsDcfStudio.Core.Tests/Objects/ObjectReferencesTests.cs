@@ -84,6 +84,37 @@ public sealed class ObjectReferencesTests
     }
 
     [Fact]
+    public async Task A_carry_in_a_scanner_list_can_name_two_objects_until_the_node_ID_is_known()
+    {
+        DeviceDocument document = await Open();
+        document.Commissioning!.NodeId = 0;
+        document.ObjectDictionary.Objects[0x1FA0].SubObjects[1].DefaultValue = "$NODEID+0x012000C0";
+
+        IEnumerable<string> ScannerTargets() => ObjectReferences.All(document)
+            .Where(r => r.HolderIndex == 0x1FA0 && r.HolderSubIndex == 1 && r.Place == "DefaultValue").Select(Describe);
+
+        ScannerTargets().Should().Equal(
+            "ScannerList /1FA0:01 DefaultValue -> 2000:-2000:",
+            "ScannerList /1FA0:01 DefaultValue -> 2001:-2001:");
+
+        document.Commissioning!.NodeId = 65;
+        ScannerTargets().Should().Equal("ScannerList /1FA0:01 DefaultValue -> 2001:01-2001:01");
+    }
+
+    [Fact]
+    public async Task A_carry_in_a_mapping_can_name_two_sub_indices_at_the_same_place()
+    {
+        DeviceDocument document = await Open();
+        document.Commissioning!.NodeId = 0;
+        document.ObjectDictionary.Objects[0x1A00].SubObjects[1].DefaultValue = "$NODEID+0x200001C0";
+
+        ObjectReferences.All(document).Where(r => r.HolderIndex == 0x1A00 && r.HolderSubIndex == 1 && r.Place == "DefaultValue")
+            .Select(Describe).Should().Equal(
+                "PdoMapping /1A00:01 DefaultValue -> 2000:01-2000:01",
+                "PdoMapping /1A00:01 DefaultValue -> 2000:02-2000:02");
+    }
+
+    [Fact]
     public async Task An_entry_that_names_its_own_mapping_parameter_follows_it()
     {
         DeviceDocument document = await Open();
