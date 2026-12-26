@@ -3039,4 +3039,88 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Target_TC203" xml:space="preserve">
     <value>DCF-Unterstützung für diesen Importweg ist ungeklärt. Eine Kopie importieren und konfigurierte Werte sowie PDOs vergleichen.</value>
   </data>
+  <data name="Action_CopyObjects" xml:space="preserve">
+    <value>Objekte kopieren</value>
+  </data>
+  <data name="Action_PasteObjects" xml:space="preserve">
+    <value>Kopierte Objekte einfügen</value>
+  </data>
+  <data name="Action_Replace" xml:space="preserve">
+    <value>Suchen und Ersetzen…</value>
+  </data>
+  <data name="Form_Paste" xml:space="preserve">
+    <value>Kopierte Objekte einfügen ({0})</value>
+  </data>
+  <data name="Form_PasteButton" xml:space="preserve">
+    <value>Einfügen</value>
+  </data>
+  <data name="Form_PasteHint" xml:space="preserve">
+    <value>{0} ist in dieser Datei schon belegt. Gib einen freien Index für die Kopie ein.</value>
+  </data>
+  <data name="Form_PasteHintSeveral" xml:space="preserve">
+    <value>{0} ist in dieser Datei schon belegt. Gib einen neuen Index für das erste Objekt ({1}) ein; die anderen behalten ihren Abstand dazu.</value>
+  </data>
+  <data name="Form_Error_PasteOther" xml:space="preserve">
+    <value>Mit diesem Index käme eines der anderen Objekte auf {0}. Dieser Index ist nicht frei.</value>
+  </data>
+  <data name="Status_ObjectsCopied" xml:space="preserve">
+    <value>Kopierte Objekte: {0}.</value>
+  </data>
+  <data name="Status_NothingToPaste" xml:space="preserve">
+    <value>Die Zwischenablage enthält keine Objekte. Wähle zuerst welche aus und kopiere sie.</value>
+  </data>
+  <data name="Replace_Title" xml:space="preserve">
+    <value>Suchen und Ersetzen in {0}</value>
+  </data>
+  <data name="Replace_Text" xml:space="preserve">
+    <value>Ändert Namen und Werte von Objekten. Die Liste zeigt jede Änderung, bevor sie gemacht wird; ein Rückgängig nimmt alle zurück.</value>
+  </data>
+  <data name="Replace_Find" xml:space="preserve">
+    <value>Suchen nach</value>
+  </data>
+  <data name="Replace_With" xml:space="preserve">
+    <value>Ersetzen durch</value>
+  </data>
+  <data name="Replace_In" xml:space="preserve">
+    <value>Suchen in</value>
+  </data>
+  <data name="Replace_InAll" xml:space="preserve">
+    <value>Namen und Werte</value>
+  </data>
+  <data name="Replace_InLimits" xml:space="preserve">
+    <value>Grenzwerte</value>
+  </data>
+  <data name="Replace_MatchCase" xml:space="preserve">
+    <value>Groß-/Kleinschreibung beachten</value>
+  </data>
+  <data name="Replace_WholeText" xml:space="preserve">
+    <value>Nur ganzer Name oder Wert</value>
+  </data>
+  <data name="Replace_OnlySelected" xml:space="preserve">
+    <value>Nur die ausgewählten Zeilen ({0})</value>
+  </data>
+  <data name="Replace_Hint" xml:space="preserve">
+    <value>Gib ein, wonach gesucht werden soll.</value>
+  </data>
+  <data name="Replace_NothingFound" xml:space="preserve">
+    <value>Nichts gefunden, das sich ändern lässt.</value>
+  </data>
+  <data name="Replace_Found" xml:space="preserve">
+    <value>Gefundene Stellen: {0}</value>
+  </data>
+  <data name="Replace_FoundRefused" xml:space="preserve">
+    <value>Gefundene Stellen: {0}. Nicht möglich, weil das Ergebnis ungültig wäre: {1}</value>
+  </data>
+  <data name="Replace_Submit" xml:space="preserve">
+    <value>Ersetzen ({0})</value>
+  </data>
+  <data name="Edit_Replace" xml:space="preserve">
+    <value>„{0}“ durch „{1}“ ersetzen</value>
+  </data>
+  <data name="Status_Replaced" xml:space="preserve">
+    <value>Ersetzte Stellen: {0}. Noch nicht gespeichert.</value>
+  </data>
+  <data name="Status_ReplaceUndone" xml:space="preserve">
+    <value>Zurückgenommene Ersetzungen: {0}.</value>
+  </data>
 </root>

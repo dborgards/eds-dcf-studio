@@ -3039,4 +3039,88 @@
   <data name="Target_TC203" xml:space="preserve">
     <value>この経路での DCF 対応は未確認です。コピーをインポートし、設定値と PDO を比較してください。</value>
   </data>
+  <data name="Action_CopyObjects" xml:space="preserve">
+    <value>オブジェクトをコピー</value>
+  </data>
+  <data name="Action_PasteObjects" xml:space="preserve">
+    <value>オブジェクトを貼り付け</value>
+  </data>
+  <data name="Action_Replace" xml:space="preserve">
+    <value>検索と置換…</value>
+  </data>
+  <data name="Form_Paste" xml:space="preserve">
+    <value>オブジェクトを貼り付け ({0})</value>
+  </data>
+  <data name="Form_PasteButton" xml:space="preserve">
+    <value>貼り付け</value>
+  </data>
+  <data name="Form_PasteHint" xml:space="preserve">
+    <value>{0} はこのファイルですでに使われています。コピー先の空いているインデックスを入力してください。</value>
+  </data>
+  <data name="Form_PasteHintSeveral" xml:space="preserve">
+    <value>{0} はこのファイルですでに使われています。最初のオブジェクト ({1}) の新しいインデックスを入力してください。ほかのオブジェクトは間隔を保ったまま移動します。</value>
+  </data>
+  <data name="Form_Error_PasteOther" xml:space="preserve">
+    <value>このインデックスでは、ほかのオブジェクトの 1 つが使用できない {0} に配置されます。</value>
+  </data>
+  <data name="Status_ObjectsCopied" xml:space="preserve">
+    <value>コピーしたオブジェクト: {0} 件。</value>
+  </data>
+  <data name="Status_NothingToPaste" xml:space="preserve">
+    <value>クリップボードにオブジェクトがありません。先にオブジェクトを選択してコピーしてください。</value>
+  </data>
+  <data name="Replace_Title" xml:space="preserve">
+    <value>{0} 内の検索と置換</value>
+  </data>
+  <data name="Replace_Text" xml:space="preserve">
+    <value>オブジェクトの名前と値を変更します。一覧で変更内容を事前に確認でき、一度の「元に戻す」ですべて取り消せます。</value>
+  </data>
+  <data name="Replace_Find" xml:space="preserve">
+    <value>検索する文字列</value>
+  </data>
+  <data name="Replace_With" xml:space="preserve">
+    <value>置換後の文字列</value>
+  </data>
+  <data name="Replace_In" xml:space="preserve">
+    <value>検索対象</value>
+  </data>
+  <data name="Replace_InAll" xml:space="preserve">
+    <value>名前と値</value>
+  </data>
+  <data name="Replace_InLimits" xml:space="preserve">
+    <value>上下限</value>
+  </data>
+  <data name="Replace_MatchCase" xml:space="preserve">
+    <value>大文字と小文字を区別する</value>
+  </data>
+  <data name="Replace_WholeText" xml:space="preserve">
+    <value>名前または値全体が一致する場合のみ</value>
+  </data>
+  <data name="Replace_OnlySelected" xml:space="preserve">
+    <value>選択した行のみ ({0})</value>
+  </data>
+  <data name="Replace_Hint" xml:space="preserve">
+    <value>検索する文字列を入力してください。</value>
+  </data>
+  <data name="Replace_NothingFound" xml:space="preserve">
+    <value>変更できる箇所は見つかりませんでした。</value>
+  </data>
+  <data name="Replace_Found" xml:space="preserve">
+    <value>見つかった箇所: {0} 件</value>
+  </data>
+  <data name="Replace_FoundRefused" xml:space="preserve">
+    <value>見つかった箇所: {0} 件。結果が無効になるため置換できない箇所: {1} 件</value>
+  </data>
+  <data name="Replace_Submit" xml:space="preserve">
+    <value>置換 ({0})</value>
+  </data>
+  <data name="Edit_Replace" xml:space="preserve">
+    <value>「{0}」を「{1}」に置換</value>
+  </data>
+  <data name="Status_Replaced" xml:space="preserve">
+    <value>置換した箇所: {0} 件（未保存）。</value>
+  </data>
+  <data name="Status_ReplaceUndone" xml:space="preserve">
+    <value>取り消した置換: {0} 件。</value>
+  </data>
 </root>

@@ -275,7 +275,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>The welcome page shows while the documents are in front and there is nothing else to show.</summary>
     public bool ShowWelcome => IsShowingDocuments && !HasDocuments && !IsCreating;
 
-    /// <summary>The document in front shows: the documents are in front and no page (New, Create DCF, Insert objects) covers it.</summary>
+    /// <summary>The document in front shows: the documents are in front and no page (New, Create DCF, Insert objects, Find and replace) covers it.</summary>
     public bool ShowDocument => IsShowingDocuments && HasDocument && !IsPageOpen;
 
     /// <summary>The New page shows.</summary>
@@ -285,7 +285,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool ShowDcfPage => IsShowingDocuments && DcfForm is not null;
 
     // A page that covers the document in front is in progress.
-    private bool IsPageOpen => IsCreating || DcfForm is not null || InsertForm is not null;
+    private bool IsPageOpen => IsCreating || DcfForm is not null || InsertForm is not null || ReplaceForm is not null;
 
     /// <summary>The tab strip shows: it belongs to the documents view and needs a document.</summary>
     public bool ShowTabs => IsShowingDocuments && HasDocuments;
@@ -465,6 +465,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         NewDevice.Reset();
         DcfForm = null;
         InsertForm = null;
+        ReplaceForm = null;
         ActiveView = ShellView.Documents;
         IsCreating = true;
     }
@@ -1217,6 +1218,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         AddObjectCommand.NotifyCanExecuteChanged();
         InsertObjectsCommand.NotifyCanExecuteChanged();
         SaveObjectGroupCommand.NotifyCanExecuteChanged();
+        CopyObjectsCommand.NotifyCanExecuteChanged();
+        PasteObjectsCommand.NotifyCanExecuteChanged();
+        ReplaceCommand.NotifyCanExecuteChanged();
         AddSubObjectCommand.NotifyCanExecuteChanged();
         DuplicateObjectCommand.NotifyCanExecuteChanged();
         MoveEntryCommand.NotifyCanExecuteChanged();
@@ -1269,7 +1273,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <returns><see langword="true"/> when the window may close; <see langword="false"/> as soon as the user keeps a document.</returns>
     public async Task<bool> ConfirmCloseWindowAsync()
     {
-        (DocumentViewModel? inFront, DcfFormViewModel? dcfForm, InsertObjectsViewModel? insertForm) = (ActiveDocument, DcfForm, InsertForm);
+        (DocumentViewModel? inFront, DcfFormViewModel? dcfForm, InsertObjectsViewModel? insertForm, ReplaceViewModel? replaceForm) = (ActiveDocument, DcfForm, InsertForm, ReplaceForm);
         foreach (DocumentViewModel document in Documents.ToArray())
         {
             // Typed text that is valid becomes a change; one that is invalid would be lost as well.
@@ -1290,7 +1294,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 // The page that covered the document made way for the question only.
                 if (ReferenceEquals(ActiveDocument, inFront))
                 {
-                    (DcfForm, InsertForm) = (dcfForm, insertForm);
+                    (DcfForm, InsertForm, ReplaceForm) = (dcfForm, insertForm, replaceForm);
                 }
 
                 return false;
@@ -1602,6 +1606,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             IsCreating = false;
             DcfForm = null;
             InsertForm = null;
+            ReplaceForm = null;
             return;
         }
 
@@ -1703,6 +1708,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         // The page was about the document that was in front.
         DcfForm = null;
         InsertForm = null;
+        ReplaceForm = null;
         if (value is null)
         {
             return;
@@ -1842,6 +1848,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             // Straight to the document: the palette's own text box has the focus while it runs, and its undo is not meant.
             new(_ => UndoText, UndoInFront, CanUndoInFront, ShortcutText.Command("Z")),
             new(_ => RedoText, RedoInFront, CanRedoInFront, ShortcutText.Redo()),
+            new(l => l["Action_CopyObjects"], () => CopyObjectsCommand.Execute(null), () => CopyObjectsCommand.CanExecute(null), ShortcutText.Command("C")),
+            new(l => l["Action_PasteObjects"], () => PasteObjectsCommand.Execute(null), () => PasteObjectsCommand.CanExecute(null), ShortcutText.Command("V")),
+            new(l => l["Action_Replace"], () => ReplaceCommand.Execute(null), () => ReplaceCommand.CanExecute(null), ShortcutText.Replace()),
             new(l => l["Action_AddObject"], () => document?.BeginAddObject(), () => document is { CanAddObject: true }),
             new(l => l["Action_InsertObjects"], () => InsertObjectsCommand.Execute(null), () => InsertObjectsCommand.CanExecute(null)),
             new(l => l["Action_SaveObjectGroup"], () => SaveObjectGroupCommand.Execute(null), () => SaveObjectGroupCommand.CanExecute(null)),
@@ -1918,6 +1927,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Migration.Relocalize();
         DcfForm?.Relocalize();
         InsertForm?.Relocalize();
+        ReplaceForm?.Relocalize();
         StatusText = _status(_localizer);
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(UndoText));

@@ -30,17 +30,22 @@ public enum StructureFormKind
 
     /// <summary>A sub-object moved: the sub-index it goes to.</summary>
     MoveSubObject,
+
+    /// <summary>Copied objects whose indexes are taken: the index the first of them goes to.</summary>
+    Paste,
 }
 
 /// <summary>
 /// The form in the object dictionary that asks for what a new object, sub-object, duplicate or move
-/// needs. The document that opens it makes the change.
+/// needs, or where copied objects go. The document that opens it makes the change.
 /// </summary>
 public sealed partial class StructureFormViewModel : ObservableObject
 {
     private readonly ILocalizer _localizer;
     private readonly Func<ILocalizer, string> _title;
     private readonly Func<ILocalizer, string>? _warning;
+    private readonly Func<ILocalizer, string>? _hint;
+    private readonly string _suggestion;
     private readonly Action<StructureFormViewModel> _submit;
     private readonly Action _cancel;
 
@@ -77,7 +82,9 @@ public sealed partial class StructureFormViewModel : ObservableObject
         Action cancel,
         ushort? fixedDataType = null,
         DeviceDocument? addingTo = null,
-        Func<ILocalizer, string>? warning = null)
+        Func<ILocalizer, string>? warning = null,
+        Func<ILocalizer, string>? hint = null,
+        string suggestion = "")
     {
         Kind = kind;
         _localizer = localizer;
@@ -88,7 +95,11 @@ public sealed partial class StructureFormViewModel : ObservableObject
         _fixedDataType = fixedDataType;
         _addingTo = addingTo;
         _warning = warning;
+        _hint = hint;
+        _suggestion = suggestion;
         Title = title(localizer);
+        TargetText = hint?.Invoke(localizer) ?? string.Empty;
+        IndexText = suggestion;
     }
 
     /// <summary>What the form asks for.</summary>
@@ -121,6 +132,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
     public string SubmitText => _localizer[Kind switch
     {
         StructureFormKind.Duplicate => "Form_DuplicateButton",
+        StructureFormKind.Paste => "Form_PasteButton",
         StructureFormKind.Move or StructureFormKind.MoveSubObject => "Form_MoveButton",
         _ => "Form_Add",
     }];
@@ -159,7 +171,8 @@ public sealed partial class StructureFormViewModel : ObservableObject
 
     /// <summary>
     /// What <c>index:sub-index</c> will add, in words: the address as it is written, the sub-index
-    /// in decimal where that differs, and the object's name. Empty while nothing can be added.
+    /// in decimal where that differs, and the object's name; for copied objects, why the form asks.
+    /// Empty while there is nothing to say.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasTargetText))]
@@ -211,7 +224,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
     public bool HasWarning => _warning is not null;
 
     // Whether something was typed that closing the form would drop.
-    internal bool HasTypedText => IndexText.Length > 0 || Name.Length > 0;
+    internal bool HasTypedText => IndexText != _suggestion || Name.Length > 0;
 
     /// <summary>The code of <see cref="SelectedObjectType"/>.</summary>
     internal byte ObjectType => ObjectStructure.NewObjectTypes.FirstOrDefault(t => ObjectDescriptions.ObjectType(t) == SelectedObjectType);
@@ -228,17 +241,38 @@ public sealed partial class StructureFormViewModel : ObservableObject
     internal bool TryGetIndex(DeviceDocument document, byte objectType, out ushort index)
     {
         (IndexProblem problem, index) = StructureInput.CheckIndex(IndexText, document, objectType);
-        SetError(problem switch
-        {
-            IndexProblem.None => null,
-            IndexProblem.NotAnIndex => l => l["Form_Error_NotAnIndex"],
-            IndexProblem.OutOfRange => l => l["Form_Error_IndexRange"],
-            IndexProblem.Exists => l => l["Form_Error_IndexExists"],
-            IndexProblem.KeepsValues => l => l["Form_Error_IndexKeepsValues"],
-            _ => l => l["Form_Error_IndexInFile"],
-        });
+        SetError(Refusal(problem));
         return problem == IndexProblem.None;
     }
+
+    /// <summary>Checks the typed index for the first of several copied objects, and those the others get with it.</summary>
+    internal bool TryGetPasteIndex(DeviceDocument document, DeviceDocument objects, out ushort first)
+    {
+        (IndexProblem problem, first) = StructureInput.ParseIndex(IndexText);
+        if (problem == IndexProblem.None)
+        {
+            (problem, ushort about) = ObjectClipboard.Check(document, objects, first);
+            if (problem != IndexProblem.None && about != first)
+            {
+                string address = ObjectDescriptions.Index(about);
+                SetError(l => l.Format("Form_Error_PasteOther", address));
+                return false;
+            }
+        }
+
+        SetError(Refusal(problem));
+        return problem == IndexProblem.None;
+    }
+
+    private static Func<ILocalizer, string>? Refusal(IndexProblem problem) => problem switch
+    {
+        IndexProblem.None => null,
+        IndexProblem.NotAnIndex => l => l["Form_Error_NotAnIndex"],
+        IndexProblem.OutOfRange => l => l["Form_Error_IndexRange"],
+        IndexProblem.Exists => l => l["Form_Error_IndexExists"],
+        IndexProblem.KeepsValues => l => l["Form_Error_IndexKeepsValues"],
+        _ => l => l["Form_Error_IndexInFile"],
+    };
 
     /// <summary>Checks a typed <c>index:sub-index</c> for a new sub-object; the parts are those of <see cref="StructureInput.SplitAddress"/>.</summary>
     internal bool TryGetNewSubObject(
@@ -354,7 +388,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
 
         if (_target is not { } target)
         {
-            TargetText = string.Empty;
+            TargetText = _hint?.Invoke(_localizer) ?? string.Empty;
             return;
         }
 

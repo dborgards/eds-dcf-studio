@@ -493,6 +493,10 @@
                                    DataContext="{Binding InsertForm}"
                                    IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowInsertPage}" />
 
+          <views:ReplaceView Grid.Row="2" Grid.Column="1" Name="ReplacePanel"
+                             DataContext="{Binding ReplaceForm}"
+                             IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowReplacePage}" />
+
           <!-- ═══ Folder summary ════════════════════════════════════════════════════════════════ -->
           <views:FolderSummaryView Grid.Row="2" Grid.Column="1" Name="FolderPanel"
                                    DataContext="{Binding FolderSummary}"
@@ -742,6 +746,9 @@
                               </Grid.ColumnDefinitions>
                               <Grid.ContextMenu>
                                 <ContextMenu x:DataType="vm:ObjectEntryViewModel">
+                                  <MenuItem Header="{l:Tr Action_CopyObjects}" Command="{Binding CopyObjectsCommand}" />
+                                  <MenuItem Header="{l:Tr Action_PasteObjects}" Command="{Binding PasteObjectsCommand}" />
+                                  <Separator />
                                   <MenuItem Header="{l:Tr Copy_Index}" Command="{Binding CopyIndexCommand}" />
                                   <MenuItem Header="{l:Tr Copy_IndexSub}" Command="{Binding CopyAddressCommand}" />
                                   <MenuItem Header="{l:Tr Copy_Csv}" Command="{Binding CopyCsvRowCommand}" />
@@ -790,6 +797,9 @@
                           <StackPanel Orientation="Horizontal" Spacing="10">
                             <StackPanel.ContextMenu>
                               <ContextMenu x:DataType="vm:ObjectEntryViewModel">
+                                <MenuItem Header="{l:Tr Action_CopyObjects}" Command="{Binding CopyObjectsCommand}" />
+                                <MenuItem Header="{l:Tr Action_PasteObjects}" Command="{Binding PasteObjectsCommand}" />
+                                <Separator />
                                 <MenuItem Header="{l:Tr Copy_Index}" Command="{Binding CopyIndexCommand}" />
                                 <MenuItem Header="{l:Tr Copy_IndexSub}" Command="{Binding CopyAddressCommand}" />
                                 <MenuItem Header="{l:Tr Copy_Csv}" Command="{Binding CopyCsvRowCommand}" />
@@ -1551,6 +1561,14 @@
                           </StackPanel>
                           <TextBlock Name="SelectionObjFlagsApplies" Classes="label" TextWrapping="Wrap" Text="{Binding ObjFlagsAppliesText}"
                                      IsVisible="{Binding HasObjFlagsAppliesText}" />
+                          <Button Name="CopyObjectsButton" Classes="command" HorizontalAlignment="Left"
+                                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopyObjectsCommand}">
+                            <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_CopyObjects}" />
+                          </Button>
+                          <Button Name="ReplaceInSelectionButton" Classes="command" HorizontalAlignment="Left"
+                                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ReplaceCommand}">
+                            <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_Replace}" />
+                          </Button>
                           <Button Name="SaveGroupButton" Classes="command" HorizontalAlignment="Left"
                                   Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SaveObjectGroupCommand}">
                             <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_SaveObjectGroup}" />
@@ -1578,6 +1596,7 @@
                               <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Copy}" />
                               <Button.Flyout>
                                 <MenuFlyout>
+                                  <MenuItem Header="{l:Tr Action_CopyObjects}" Command="{Binding CopyObjectsCommand}" />
                                   <MenuItem Header="{l:Tr Copy_Index}" Command="{Binding CopyIndexCommand}" />
                                   <MenuItem Header="{l:Tr Copy_IndexSub}" Command="{Binding CopyAddressCommand}" />
                                   <MenuItem Header="{l:Tr Copy_Csv}" Command="{Binding CopyCsvRowCommand}" />

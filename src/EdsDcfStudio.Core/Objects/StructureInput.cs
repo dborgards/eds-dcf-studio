@@ -83,30 +83,57 @@ public static class StructureInput
     public static (IndexProblem Problem, ushort Index) CheckIndex(string? input, DeviceDocument document, byte objectType)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (HexDigits(input) is not { } text)
+        (IndexProblem problem, ushort index) = ParseIndex(input);
+        if (problem != IndexProblem.None)
         {
-            return (IndexProblem.NotAnIndex, 0);
+            return (problem, 0);
         }
 
-        if (!ushort.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort index)
-            || index < ObjectStructure.LowestIndex)
+        problem = CheckIndexes(document, [(index, objectType)]).Problem;
+        return (problem, problem == IndexProblem.None ? index : (ushort)0);
+    }
+
+    /// <summary>Reads an index for a new object, without asking whether it is free: hexadecimal, with or without <c>0x</c>, from 1000h on.</summary>
+    /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
+    public static (IndexProblem Problem, ushort Index) ParseIndex(string? input)
+        => HexDigits(input) is not { } text ? (IndexProblem.NotAnIndex, (ushort)0)
+            : ushort.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort index) && index >= ObjectStructure.LowestIndex
+                ? (IndexProblem.None, index)
+                : (IndexProblem.OutOfRange, (ushort)0);
+
+    /// <summary>Checks the indexes of new objects, which must be from 1000h on, for whether they are free.</summary>
+    /// <param name="document">The document the objects are to be added to.</param>
+    /// <param name="objects">The index and the object type of each.</param>
+    /// <returns>The first problem and the index it is about.</returns>
+    internal static (IndexProblem Problem, ushort Index) CheckIndexes(DeviceDocument document, IEnumerable<(ushort Index, byte ObjectType)> objects)
+    {
+        // The file is read once, and only when it comes to that.
+        ObjectDictionary? written = null;
+        bool isRead = false;
+        foreach ((ushort index, byte objectType) in objects)
         {
-            return (IndexProblem.OutOfRange, 0);
+            if (document.ObjectDictionary.Objects.ContainsKey(index))
+            {
+                return (IndexProblem.Exists, index);
+            }
+
+            if (ObjectStructure.SectionsOf(document).Keys.Any(s => ObjectStructure.BelongsTo(s, index)))
+            {
+                return (IndexProblem.UsedByFile, index);
+            }
+
+            if (!isRead)
+            {
+                (written, isRead) = (ObjectsInFile(document), true);
+            }
+
+            if (written?.Objects.GetValueOrDefault(index) is { } before && WouldInherit(before, objectType))
+            {
+                return (IndexProblem.KeepsValues, index);
+            }
         }
 
-        if (document.ObjectDictionary.Objects.ContainsKey(index))
-        {
-            return (IndexProblem.Exists, 0);
-        }
-
-        if (ObjectStructure.SectionsOf(document).Keys.Any(s => ObjectStructure.BelongsTo(s, index)))
-        {
-            return (IndexProblem.UsedByFile, 0);
-        }
-
-        return ObjectInFile(document, index) is { } written && WouldInherit(written, objectType)
-            ? (IndexProblem.KeepsValues, (ushort)0)
-            : (IndexProblem.None, index);
+        return (IndexProblem.None, 0);
     }
 
     /// <summary>
@@ -206,22 +233,14 @@ public static class StructureInput
             && !ObjectAttributes.Writes(objectType, v.Attribute));
     }
 
-    // The object the text of an opened EDS or DCF has at the index, whatever the model has there now.
-    private static CanOpenObject? ObjectInFile(DeviceDocument document, ushort index)
-    {
-        if (document.SourceText is not { } text)
-        {
-            return null;
-        }
-
-        EdsDcfNet.Models.ObjectDictionary? written = document.Format switch
+    // The objects the text of an opened EDS or DCF has, whatever the model has now.
+    private static ObjectDictionary? ObjectsInFile(DeviceDocument document)
+        => document.SourceText is not { } text ? null : document.Format switch
         {
             DeviceDescriptionFormat.Eds => CanOpenFile.Eds.ReadString(text).ObjectDictionary,
             DeviceDescriptionFormat.Dcf => CanOpenFile.Dcf.ReadString(text).ObjectDictionary,
             _ => null,
         };
-        return written?.Objects.GetValueOrDefault(index);
-    }
 
     // The digits of a hexadecimal number as typed, without 0x; null when it is none.
     internal static string? HexDigits(string? input)

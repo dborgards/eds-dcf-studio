@@ -282,8 +282,8 @@ compact object does not. The rows that can take the change are
 those whose details offer the two controls, so an ARRAY or RECORD with sub-objects is skipped, and a
 line says for how many of the selected rows the change applies; its sub-objects change only when
 they are selected themselves. A change is one step of the history. Commands that need one entry (edit with F2, remove, duplicate, move, add sub-object) are off while
-several rows are selected; copying index and sub-index, and Ctrl+C (⌘C) in the table, copy the
-addresses of all selected rows, one on each line. The other copy commands stay with one entry.
+several rows are selected; copying index and sub-index copies the
+addresses of all selected rows, one on each line; Ctrl+C (⌘C) copies them and the objects. The other copy commands stay with one entry.
 
 **Raw view.** A toggle above the object dictionary ("Source"; also in the macOS View menu and the
 command palette) shows the file's text. Beside the tree it takes the place of the file overview,
@@ -527,6 +527,18 @@ sub-index, the index), one CSV row and one Markdown table row. Both rows carry t
 object table in its order, without a header line; CSV is quoted as RFC 4180 requires and `|` is
 escaped in Markdown.
 
+**Copy and paste objects.** Ctrl+C (⌘C) in the tree or the table copies the selected objects, and their
+addresses as text for other programs; a sub-object stands for its object. Ctrl+V (⌘V) puts them into the
+document in front at their own indexes. If one is in use, a form at the top of the object dictionary asks
+for the index of the first object and suggests a free one; the others keep their distance. Both are in the
+context menu, the command palette and the macOS Edit menu too
+([ADR 0047](../decisions/0047-copied-objects-and-replaced-texts.md)).
+
+**Search and replace.** Ctrl+H (⌥⌘F) opens a page in the place of the document: search text, replacement,
+where to search (names and values, or one of them), case, whole text only and, with several rows selected,
+only those rows. The list shows each change with a tick, old and new text; one that would not be valid
+is greyed with the reason. "Replace" makes the ticked changes as one step of the history.
+
 **File overview.** With the tree in front and nothing selected, the centre shows the device card,
 then one card per section the file contains: file data, device details (numbers, supported bit
 rates as chips, boot-up and PDO capabilities), dummy usage, comments, supported modules, dynamic
@@ -747,7 +759,8 @@ size and the macOS menu are not scaled
 | Take the focused entry out of its PDO (PDO view) | Del or ⌫ | ⌫ or Del |
 | Remove the selected object or sub-object (tree or table focused) | Del | ⌘⌫ (or Del) |
 | Select several rows (table focused): extend, add, all | Shift+arrows or click, Ctrl+click, Ctrl+A | ⇧arrows or click, ⌘click, ⌘A |
-| Copy the addresses of the selected rows (table focused) | Ctrl+C | ⌘C |
+| Copy the selected objects and their addresses (tree or table focused) | Ctrl+C | ⌘C |
+| Paste copied objects (tree or table focused) | Ctrl+V | ⌘V |
 | Add the missing object, or open the optional ones (profile view) | Enter | Enter |
 | Close the document in front | Ctrl+W | ⌘W |
 | Command palette, go to index | Ctrl+K | ⌘K |
@@ -755,6 +768,7 @@ size and the macOS menu are not scaled
 | Zoom out | Ctrl+Minus (also the number pad) | ⌘− |
 | Actual size (100 %) | Ctrl+0 (also the number pad) | ⌘0 |
 | Search: focus the search box and select its text | Ctrl+F | ⌘F |
+| Search and replace | Ctrl+H | ⌥⌘F |
 | Documents (activity rail) | Ctrl+1 | ⌘1 |
 | Folder validation (activity rail) | Ctrl+2 | ⌘2 |
 | Compare (activity rail) | Ctrl+3 | ⌘3 |

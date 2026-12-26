@@ -30,7 +30,8 @@ public sealed partial class MainWindow : Window
 
         ObjectTree.AddHandler(KeyDownEvent, OnObjectKeyDown);
         ObjectRows.AddHandler(KeyDownEvent, OnObjectKeyDown);
-        ObjectRows.AddHandler(KeyDownEvent, OnRowsCopyKeyDown);
+        ObjectTree.AddHandler(KeyDownEvent, OnObjectCopyKeyDown);
+        ObjectRows.AddHandler(KeyDownEvent, OnObjectCopyKeyDown);
         _rowSelection = new RowSelectionSync(ObjectRows);
 
         DocumentGrid.SizeChanged += (_, e) =>
@@ -109,6 +110,7 @@ public sealed partial class MainWindow : Window
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F2), Command = viewModel.EditSelectedCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.K, command), Command = viewModel.OpenPaletteCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F, command), Command = viewModel.FocusSearchCommand });
+            KeyBindings.Add(new KeyBinding { Gesture = MainMenu.ReplaceGesture(command), Command = viewModel.ReplaceCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.D1, command), Command = viewModel.SwitchViewCommand, CommandParameter = ShellView.Documents });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.D2, command), Command = viewModel.SwitchViewCommand, CommandParameter = ShellView.Folder });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.D3, command), Command = viewModel.SwitchViewCommand, CommandParameter = ShellView.Compare });
@@ -256,8 +258,12 @@ public sealed partial class MainWindow : Window
         viewModel.RemoveEntryCommand.Execute(null);
         e.Handled = true;
 
-        // The rows are new: the focus goes to the neighbour, so that the keys keep working.
-        Dispatcher.UIThread.Post(() =>
+        FocusSelectedEntry(document);
+    }
+
+    // The rows are new after a change of the structure: the focus goes to the selected one, so that the keys keep working.
+    private void FocusSelectedEntry(DocumentViewModel document)
+        => Dispatcher.UIThread.Post(() =>
         {
             if (document.SelectedEntry is { } entry)
             {
@@ -265,16 +271,31 @@ public sealed partial class MainWindow : Window
                 row?.Focus();
             }
         }, DispatcherPriority.Background);
-    }
 
-    // Ctrl+C (⌘C) in the table copies the address of the selected row, or those of all selected rows.
-    private void OnRowsCopyKeyDown(object? sender, KeyEventArgs e)
+    // Ctrl+C (⌘C) in the tree or table copies the selected objects, as text their addresses; Ctrl+V (⌘V) adds
+    // what was copied. In a text box both are about its text.
+    private async void OnObjectCopyKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.C && e.KeyModifiers == MainMenu.PlatformCommandModifier() && e.Source is not TextBox
-            && ViewModel?.ActiveDocument?.SelectedEntry is { } entry)
+        if (e.KeyModifiers != MainMenu.PlatformCommandModifier() || e.Source is TextBox || ViewModel is not { ActiveDocument: { } document } viewModel)
         {
-            entry.CopyAddressCommand.Execute(null);
+            return;
+        }
+
+        if (e.Key == Key.C && viewModel.CopyObjectsCommand.CanExecute(null))
+        {
             e.Handled = true;
+            await viewModel.CopyObjectsCommand.ExecuteAsync(null);
+        }
+        else if (e.Key == Key.V && viewModel.PasteObjectsCommand.CanExecute(null))
+        {
+            e.Handled = true;
+            await viewModel.PasteObjectsCommand.ExecuteAsync(null);
+
+            // A form that asks for the place has the focus itself.
+            if (!document.HasStructureForm)
+            {
+                FocusSelectedEntry(document);
+            }
         }
     }
 

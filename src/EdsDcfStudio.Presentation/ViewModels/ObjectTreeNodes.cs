@@ -169,6 +169,12 @@ public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService 
     /// <summary>The data types an entry can be given; empty when its data type cannot be changed.</summary>
     public Func<ObjectEntryViewModel, IReadOnlyList<ushort>>? DataTypeChoices { get; init; }
 
+    /// <summary>Copies the object of an entry, or all selected ones when it is one of several, for pasting.</summary>
+    public required Func<ObjectEntryViewModel, Task> CopyObjects { get; init; }
+
+    /// <summary>Adds the copied objects to the document.</summary>
+    public required Func<Task> PasteObjects { get; init; }
+
     /// <summary>Gives an entry's object another object type.</summary>
     public Action<ObjectEntryViewModel, byte>? ChangeObjectType { get; init; }
 
@@ -870,10 +876,12 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         return (() => SetAccess(type), () => SetAccess(previous));
     }
 
-    internal (Action Apply, Action Revert) ValueChange(string? value)
+    internal (Action Apply, Action Revert) ValueChange(string? value) => TextChange(ObjectField.Value, value);
+
+    internal (Action Apply, Action Revert) TextChange(ObjectField field, string? value)
     {
-        string? previous = Value;
-        return (() => SetText(ObjectField.Value, value), () => SetText(ObjectField.Value, previous));
+        string? previous = GetText(field);
+        return (() => SetText(field, value), () => SetText(field, previous));
     }
 
     // The configured value that is the default value; null when there is nothing to change.
@@ -1125,6 +1133,14 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// </summary>
     [RelayCommand]
     private Task CopyAddressAsync() => _context.Clipboard.SetTextAsync(_context.SelectedAddresses?.Invoke(this) ?? FullAddress);
+
+    /// <summary>Copies the object with its sub-objects, or all selected ones when it is one of several, for pasting.</summary>
+    [RelayCommand]
+    private Task CopyObjectsAsync() => _context.CopyObjects(this);
+
+    /// <summary>Adds the copied objects to the document of the entry.</summary>
+    [RelayCommand]
+    private Task PasteObjectsAsync() => _context.PasteObjects();
 
     /// <summary>Copies the table row as one CSV record.</summary>
     [RelayCommand]

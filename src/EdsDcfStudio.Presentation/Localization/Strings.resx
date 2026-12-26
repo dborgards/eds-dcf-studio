@@ -3587,4 +3587,116 @@ Save them under another name to have both versions side by side.</value>
   <data name="Target_TC203" xml:space="preserve">
     <value>DCF support for this path is unclear. Import a copy and compare configured values and PDOs.</value>
   </data>
+  <data name="Action_CopyObjects" xml:space="preserve">
+    <value>Copy objects</value>
+    <comment>Copies the selected objects to the clipboard, for pasting; not the same as Duplicate.</comment>
+  </data>
+  <data name="Action_PasteObjects" xml:space="preserve">
+    <value>Paste objects</value>
+    <comment>Adds the objects on the clipboard to the document.</comment>
+  </data>
+  <data name="Action_Replace" xml:space="preserve">
+    <value>Find and replace…</value>
+    <comment>Command; opens a page.</comment>
+  </data>
+  <data name="Form_Paste" xml:space="preserve">
+    <value>Paste objects ({0})</value>
+    <comment>Title of the form; {0} is the number of objects.</comment>
+  </data>
+  <data name="Form_PasteButton" xml:space="preserve">
+    <value>Paste</value>
+    <comment>Button that confirms.</comment>
+  </data>
+  <data name="Form_PasteHint" xml:space="preserve">
+    <value>{0} is already in use in this file. Enter a free index for the copy.</value>
+    <comment>{0} is an index.</comment>
+  </data>
+  <data name="Form_PasteHintSeveral" xml:space="preserve">
+    <value>{0} is already in use in this file. Enter a new index for the first object ({1}); the others keep their distance to it.</value>
+    <comment>{0} is the index that is taken, {1} that of the first copied object.</comment>
+  </data>
+  <data name="Form_Error_PasteOther" xml:space="preserve">
+    <value>With this index, one of the other objects would go to {0}, which cannot be used.</value>
+    <comment>{0} is an index one of the copied objects would get.</comment>
+  </data>
+  <data name="Status_ObjectsCopied" xml:space="preserve">
+    <value>Objects copied: {0}.</value>
+    <comment>{0} is a number.</comment>
+  </data>
+  <data name="Status_NothingToPaste" xml:space="preserve">
+    <value>The clipboard holds no objects. Select some and copy them first.</value>
+    <comment>Status line.</comment>
+  </data>
+  <data name="Replace_Title" xml:space="preserve">
+    <value>Find and replace in {0}</value>
+    <comment>{0} is a file name.</comment>
+  </data>
+  <data name="Replace_Text" xml:space="preserve">
+    <value>Changes names and values of objects. The list shows every change before it is made; one Undo takes all of them back.</value>
+    <comment>Introduces the page.</comment>
+  </data>
+  <data name="Replace_Find" xml:space="preserve">
+    <value>Find</value>
+    <comment>Label of a text box.</comment>
+  </data>
+  <data name="Replace_With" xml:space="preserve">
+    <value>Replace with</value>
+    <comment>Label of a text box.</comment>
+  </data>
+  <data name="Replace_In" xml:space="preserve">
+    <value>Search in</value>
+    <comment>Label of a choice.</comment>
+  </data>
+  <data name="Replace_InAll" xml:space="preserve">
+    <value>Names and values</value>
+    <comment>Choice of Replace_In.</comment>
+  </data>
+  <data name="Replace_InLimits" xml:space="preserve">
+    <value>Limits</value>
+    <comment>Choice of Replace_In: LowLimit and HighLimit.</comment>
+  </data>
+  <data name="Replace_MatchCase" xml:space="preserve">
+    <value>Match case</value>
+    <comment>Check box.</comment>
+  </data>
+  <data name="Replace_WholeText" xml:space="preserve">
+    <value>Whole name or value only</value>
+    <comment>Check box: a name or value counts only when it is the text and nothing else.</comment>
+  </data>
+  <data name="Replace_OnlySelected" xml:space="preserve">
+    <value>Only the selected rows ({0})</value>
+    <comment>Check box; {0} is a number of table rows.</comment>
+  </data>
+  <data name="Replace_Hint" xml:space="preserve">
+    <value>Enter the text to look for.</value>
+    <comment>Above the empty list.</comment>
+  </data>
+  <data name="Replace_NothingFound" xml:space="preserve">
+    <value>Nothing found that can be changed.</value>
+    <comment>Above the empty list.</comment>
+  </data>
+  <data name="Replace_Found" xml:space="preserve">
+    <value>Places found: {0}</value>
+    <comment>{0} is a number.</comment>
+  </data>
+  <data name="Replace_FoundRefused" xml:space="preserve">
+    <value>Places found: {0}. Not possible, because the result would not be valid: {1}</value>
+    <comment>{0} and {1} are numbers.</comment>
+  </data>
+  <data name="Replace_Submit" xml:space="preserve">
+    <value>Replace ({0})</value>
+    <comment>Button; {0} is the number of ticked places.</comment>
+  </data>
+  <data name="Edit_Replace" xml:space="preserve">
+    <value>Replace “{0}” with “{1}”</value>
+    <comment>Step of the history; {0} and {1} are texts the user typed.</comment>
+  </data>
+  <data name="Status_Replaced" xml:space="preserve">
+    <value>Places replaced: {0}. Not saved yet.</value>
+    <comment>{0} is a number.</comment>
+  </data>
+  <data name="Status_ReplaceUndone" xml:space="preserve">
+    <value>Replacements taken back: {0}.</value>
+    <comment>{0} is a number.</comment>
+  </data>
 </root>
