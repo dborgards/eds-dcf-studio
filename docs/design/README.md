@@ -342,7 +342,11 @@ selected, so a frame can be pasted at once: bytes, or a line of a trace of candu
 CAN-ID in that line chooses the PDO; the line below says which one, and for which node-ID in an EDS.
 Below stand the objects with a text box for the value, the bits in hexadecimal, the data type and the
 place. Typing a value changes the frame, and the other way round; what cannot be read is refused below
-the box, and the last frame stays. A second card sets another version of the file beside it, an open
+the box, and the last frame stays. Where the file scales the object, a second box behind "=" has
+the engineering value with its unit, and can be typed in as well; the tooltip has the formula, or
+the objects of the device profile it comes from, and a line below says when the number was rounded
+([ADR 0044](../decisions/0044-scaling-and-units-in-the-simulator.md)).
+A unit without a scaling stands behind the raw value. A second card sets another version of the file beside it, an open
 one or one from disk: its value stands behind the two arrows, in the warning colour where it is
 another one. "Find counterexample" puts in a frame that both read differently. When there is none, the card says that every
 frame reads the same and the button is off. The third card keeps frames as test cases. They run by themselves

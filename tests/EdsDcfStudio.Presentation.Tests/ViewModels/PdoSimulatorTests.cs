@@ -652,4 +652,146 @@ public sealed class PdoSimulatorTests : IDisposable
         simulator.SelectedPdo.Title.Should().Be("RPDO 1");
         simulator.FrameNote.Should().Be("CAN-ID 0x205 belongs to RPDO 1 of node 5.");
     }
+
+    // The valve with scaled values, in a folder of its own.
+    private string Valve(string name, params (string Old, string New)[] changes)
+    {
+        string text = File.ReadAllText(Harness.TestFile("pressure-valve.xdd"));
+        foreach ((string old, string @new) in changes)
+        {
+            text.Should().Contain(old);
+            text = text.Replace(old, @new, StringComparison.Ordinal);
+        }
+
+        string path = Path.Join(_folder, name);
+        File.WriteAllText(path, text);
+        return path;
+    }
+
+    [Fact]
+    public async Task An_XDD_gives_scaled_values_with_their_unit()
+    {
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Valve("valve.xdd"), "TPDO 1");
+
+        simulator.FrameText = "FA 00 62 02 C4 09 01 00";
+
+        simulator.Values.Select(v => (v.Text, v.HasScaled, v.Scaled, v.Unit, v.HasPlainUnit)).Should().Equal(
+            ("250", true, "25", "bar", false), ("610", true, "21", "°C", false), ("2500", false, "", "milliseconds", true), ("1", false, "", "", false));
+        simulator.Values[1].ScalingHint.Should().Be("Scaling in the file: (raw value + -400) × 0.1");
+        simulator.Values[2].ScalingHint.Should().Contain("0.001", "it is not calculated with");
+        simulator.Values[0].ScaledLabel.Should().Contain("Pressure").And.Contain("bar");
+        simulator.Values[0].ToString().Should().Contain("25 bar");
+        simulator.Values[2].ToString().Should().Contain("2500 milliseconds");
+
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
+        simulator.Values[2].Unit.Should().Be("Millisekunden");
+    }
+
+    [Fact]
+    public async Task A_scaled_value_that_is_typed_gives_the_frame()
+    {
+        (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Valve("valve.xdd"), "TPDO 1");
+        PdoValueViewModel pressure = simulator.Values[0];
+
+        pressure.Scaled = "25,04";
+
+        simulator.FrameText.Should().StartWith("FA 00");
+        (pressure.Text, pressure.Scaled).Should().Be(("250", "25,04"), "what is being typed stays as it is");
+        pressure.ScalingNote.Should().EndWith(": 25 bar");
+        pressure.HasScalingNote.Should().BeTrue();
+
+        pressure.Scaled = "9000";
+        pressure.Error.Should().Be("The number does not fit into 16 bits of type UNSIGNED16.");
+        pressure.ScaledHelp.Should().Be(pressure.Error);
+        pressure.HasScalingNote.Should().BeFalse();
+        pressure.Text.Should().Be("250");
+        pressure.Scaled = "x";
+        pressure.Error.Should().Be(harness.Localizer["Sim_NotANumber"]);
+
+        pressure.Text = "300";
+        (pressure.Scaled, pressure.Error, pressure.ScaledHelp).Should().Be(("30", "", pressure.ScalingHint));
+
+        // A frame that ends before the object has no value of either kind.
+        simulator.FrameText = "01";
+        (pressure.Text, pressure.Scaled).Should().Be(("", ""));
+        pressure.Scaled = "1";
+        simulator.FrameText.Should().Be("0A 00");
+    }
+
+    [Fact]
+    public async Task A_scaling_that_cannot_be_read_is_said_so()
+    {
+        (_, PdoSimulatorViewModel simulator) = await OpenAsync(
+            Valve("valve.xdd", ("offset=\"-400\" multiplier=\"0.1\"", "offset=\"few\""), ("access=\"read\" multiplier=\"0.1\"", "access=\"read\" multiplier=\"tenth\"")), "TPDO 1");
+
+        simulator.Values[0].HasScaled.Should().BeFalse();
+        simulator.Values[0].ScalingNote.Should().Contain("“–”").And.Contain("“tenth”");
+        simulator.Values[1].ScalingNote.Should().Contain("“few”").And.Contain("“–”");
+        simulator.Values[0].Scaled = "1";
+        simulator.FrameText.Should().Be("00 00 00 00 00 00 00 00");
+    }
+
+    [Fact]
+    public async Task An_EDS_gives_scaled_values_where_its_profile_has_unit_and_prefix()
+    {
+        (_, PdoSimulatorViewModel simulator) = await OpenAsync(Harness.TestFile("flow-valve.eds"), "TPDO 1");
+
+        simulator.FrameText = "10 27 C4 09 00 40";
+
+        simulator.Values.Select(v => (v.Text, v.HasScaled, v.Scaled, v.Unit)).Should().Equal(
+            ("10000", true, "10", "bar"), ("2500", true, "2.5", "l/min"), ("16384", false, "", ""));
+        simulator.Values[0].ScalingHint.Should().EndWith("Unit and prefix come from 0x6381:02, 0x6381:03");
+
+        simulator.Values[1].Scaled = "3,2";
+        simulator.FrameText.Should().Be("10 27 80 0C 00 40");
+    }
+
+    [Fact]
+    public async Task A_scaling_without_a_unit_and_a_unit_with_a_multiplier_that_is_no_number()
+    {
+        (_, PdoSimulatorViewModel simulator) = await OpenAsync(
+            Valve("valve.xdd", ("\n      <unit multiplier=\"1\"><label lang=\"en\">bar</label></unit>", ""), ("<unit multiplier=\"0.001\">", "<unit multiplier=\"milli\">"), ("<unit multiplier=\"1\"><label lang=\"en\">°C", "<unit multiplier=\"\"><label lang=\"en\">°C")), "TPDO 1");
+
+        simulator.Values[0].Scaled = "2.55";
+
+        simulator.Values[0].ScalingNote.Should().EndWith(": 2.6");
+        simulator.Values[0].ScalingHint.Should().NotContain("\n");
+        simulator.Values[2].ScalingHint.Should().Contain("milli");
+    }
+
+    [Fact]
+    public async Task Another_multiplier_in_the_other_version_is_found()
+    {
+        (_, PdoSimulatorViewModel simulator) = await OpenAsync(Valve("valve.xdd"), "TPDO 1");
+        simulator.Sources.Add(new CompareSourceViewModel(Valve("next.xdd", ("access=\"read\" multiplier=\"0.1\"", "access=\"read\" multiplier=\"0.01\"")), new DeviceDocumentService()));
+        simulator.SelectedSource = simulator.Sources[^1];
+        await simulator.Comparing;
+        simulator.FindCounterexampleCommand.CanExecute(null).Should().BeTrue();
+
+        simulator.FrameText = "FA 00 62 02 C4 09 01 00";
+
+        simulator.FrameDiffers.Should().BeTrue();
+        simulator.Values.Select(v => (v.Other, v.Differs)).Should().Equal(
+            ("250 (2.5 bar)", true), ("610 (21 °C)", false), ("2500 milliseconds", false), ("1", false));
+    }
+
+    [Fact]
+    public async Task A_REAL_too_large_to_be_scaled_shows_its_raw_value_only()
+    {
+        // The pressure becomes a REAL32, and the last two objects leave the PDO to make room.
+        string path = Valve(
+            "valve.xdd", ("<UINT/>\n      <unit multiplier=\"1\">", "<REAL/>\n      <unit multiplier=\"1\">"), ("0x20000010", "0x20000020"),
+            ("defaultValue=\"4\"", "defaultValue=\"2\""));
+        (_, PdoSimulatorViewModel simulator) = await OpenAsync(path, "TPDO 1");
+        simulator.Sources.Add(new CompareSourceViewModel(path, new DeviceDocumentService()));
+        simulator.SelectedSource = simulator.Sources[^1];
+        await simulator.Comparing;
+
+        simulator.Values[0].Text = "1E+30";
+
+        (simulator.Values[0].Scaled, simulator.Values[0].Other).Should().Be(("", "1E+30"));
+        simulator.Values[0].ScaledPlaceholder.Should().Be("not scalable");
+        simulator.FrameText = "01";
+        simulator.Values[0].ScaledPlaceholder.Should().Be("not in the frame");
+    }
 }

@@ -2387,6 +2387,27 @@ Save them under another name to have both versions side by side.</value>
     <value>Value of {0}</value>
     <comment>Screen reader: the text box for a value. {0} = address and name of the object.</comment>
   </data>
+  <data name="Sim_ScaledValueOf" xml:space="preserve">
+    <value>Scaled value of {0}</value>
+  </data>
+  <data name="Sim_Scaling" xml:space="preserve">
+    <value>Scaling in the file: (raw value + {0}) × {1}</value>
+  </data>
+  <data name="Sim_UnitMultiplier" xml:space="preserve">
+    <value>The file gives the unit itself the multiplier {0}. It is not calculated with.</value>
+  </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>Unit and prefix come from {0}</value>
+  </data>
+  <data name="Sim_Rounded" xml:space="preserve">
+    <value>Rounded to the nearest value the object can have: {0}</value>
+  </data>
+  <data name="Sim_NotScalable" xml:space="preserve">
+    <value>not scalable</value>
+  </data>
+  <data name="Sim_ScalingUnreadable" xml:space="preserve">
+    <value>The file's scaling cannot be read, so only the raw value shows: offset “{0}”, multiplier “{1}”.</value>
+  </data>
   <data name="Sim_NotInFrame" xml:space="preserve">
     <value>not in the frame</value>
     <comment>In place of a value: the frame ends before the object.</comment>

@@ -46,6 +46,9 @@ public enum PdoValueError
 /// <param name="DataType">The data type; <see langword="null"/> when the file does not say.</param>
 public sealed record PdoSignal(byte EntrySubIndex, ushort Index, byte SubIndex, int Occurrence, int StartBit, int BitLength, ushort? DataType)
 {
+    /// <summary>Scaling and unit; <see langword="null"/> when the file states none.</summary>
+    public PdoScaling? Scaling { get; init; }
+
     /// <summary>Whether the bits belong to no object.</summary>
     public bool IsGap => Index < 0x1000;
 
@@ -178,6 +181,9 @@ public readonly record struct PdoValue(PdoValueKind Kind, int BitLength, ulong P
         _ => Hex,
     };
 
+    // A REAL has a zero of either sign, so its sign bit does not count.
+    internal bool IsZero => (Kind == PdoValueKind.Real ? Pattern << (65 - BitLength) : Pattern) == 0;
+
     private long Signed => (long)(Pattern << (64 - BitLength)) >> (64 - BitLength);
 
     private double Real => BitLength == 32 ? BitConverter.UInt32BitsToSingle((uint)Pattern) : BitConverter.UInt64BitsToDouble(Pattern);
@@ -244,9 +250,11 @@ public sealed record PdoLayout(Pdo Pdo, IReadOnlyList<PdoSignal> Signals)
             PdoMappingEntry target = entry.Target!.Value;
             int occurrence = seen.GetValueOrDefault((target.Index, target.SubIndex));
             seen[(target.Index, target.SubIndex)] = occurrence + 1;
-            signals.Add(new PdoSignal(
-                entry.SubIndex, target.Index, target.SubIndex, occurrence, entry.StartBit!.Value, entry.BitLength,
-                target.IsDummy ? target.Index : DataTypeOf(document, target)));
+            (ushort? dataType, string? parameter) = target.IsDummy ? (target.Index, null) : TargetOf(document, target);
+            PdoSignal signal = new(entry.SubIndex, target.Index, target.SubIndex, occurrence, entry.StartBit!.Value, entry.BitLength, dataType);
+
+            // Bits that are read as no number have nothing to scale.
+            signals.Add(signal.Kind == PdoValueKind.Bits ? signal : signal with { Scaling = target.IsDummy ? null : ScalingOf(document, target, parameter) });
         }
 
         return new PdoLayout(pdo, signals);
@@ -301,15 +309,27 @@ public sealed record PdoLayout(Pdo Pdo, IReadOnlyList<PdoSignal> Signals)
         return null;
     }
 
-    private static ushort? DataTypeOf(DeviceDocument document, PdoMappingEntry target)
+    // What the parameter of an XDD states goes before the objects of the device profile.
+    private static PdoScaling? ScalingOf(DeviceDocument document, PdoMappingEntry target, string? parameter)
+    {
+        PdoScaling? stated = PdoScaling.Of(document, parameter);
+        return stated is { IsStated: true } ? stated : ProfileScaling.Of(document, target) ?? stated;
+    }
+
+    // The data type of the object, and the parameter of an XDD it refers to.
+    private static (ushort? DataType, string? Parameter) TargetOf(DeviceDocument document, PdoMappingEntry target)
     {
         if (document.ObjectDictionary.Objects.GetValueOrDefault(target.Index) is not { } found)
         {
-            return null;
+            return (null, null);
         }
 
-        return found.SubObjects.Count == 0
-            ? target.SubIndex == 0 ? found.DataType : null
-            : found.SubObjects.GetValueOrDefault(target.SubIndex)?.DataType;
+        if (found.SubObjects.Count == 0)
+        {
+            return target.SubIndex == 0 ? (found.DataType, found.UniqueIdRef) : (null, null);
+        }
+
+        CanOpenSubObject? sub = found.SubObjects.GetValueOrDefault(target.SubIndex);
+        return (sub?.DataType, sub?.UniqueIdRef);
     }
 }

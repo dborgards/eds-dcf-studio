@@ -1968,6 +1968,27 @@
   <data name="Sim_ValueOf" xml:space="preserve">
     <value>{0} 的值</value>
   </data>
+  <data name="Sim_ScaledValueOf" xml:space="preserve">
+    <value>{0} 的缩放值</value>
+  </data>
+  <data name="Sim_Scaling" xml:space="preserve">
+    <value>文件中的缩放：(原始值 + {0}) × {1}</value>
+  </data>
+  <data name="Sim_UnitMultiplier" xml:space="preserve">
+    <value>文件为单位本身指定了乘数 {0}。计算中未包含该乘数。</value>
+  </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>单位和词头来自 {0}</value>
+  </data>
+  <data name="Sim_Rounded" xml:space="preserve">
+    <value>已舍入为该对象可取的最接近的值：{0}</value>
+  </data>
+  <data name="Sim_NotScalable" xml:space="preserve">
+    <value>无法换算</value>
+  </data>
+  <data name="Sim_ScalingUnreadable" xml:space="preserve">
+    <value>无法读取文件中的缩放，因此只显示原始值：偏移“{0}”，乘数“{1}”。</value>
+  </data>
   <data name="Sim_NotInFrame" xml:space="preserve">
     <value>不在帧中</value>
   </data>

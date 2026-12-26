@@ -9,16 +9,35 @@ public sealed record PdoSignalPair(PdoSignal? Left, PdoSignal? Right)
 {
     /// <summary>
     /// Whether the two versions read something else out of <paramref name="data"/>. An object only one
-    /// of them knows is always something else.
+    /// of them knows is always something else. Where both state how the value is scaled and its unit,
+    /// that counts as well.
     /// </summary>
     /// <param name="data">The bytes of a frame.</param>
     public bool Differs(IReadOnlyList<byte> data)
         => Left is null || Right is null || (Left.Read(data), Right.Read(data)) switch
         {
             (null, null) => false,
-            ({ } left, { } right) => !left.MeansTheSameAs(right),
+            ({ } left, { } right) => !MeanTheSame(left, right),
             _ => true,
         };
+
+    private bool MeanTheSame(PdoValue left, PdoValue right)
+    {
+        if (Left!.Scaling is not { IsReadable: true } scaling || Right!.Scaling is not { IsReadable: true } other
+            || scaling.IsSilentBeside(other) || other.IsSilentBeside(scaling))
+        {
+            return left.MeansTheSameAs(right);
+        }
+
+        if (scaling.HasOtherUnitThan(other))
+        {
+            return false;
+        }
+
+        return (scaling.Offset, scaling.Multiplier) != (other.Offset, other.Multiplier) && scaling.Apply(left) is { } scaled && other.Apply(right) is { } otherScaled
+            ? scaled == otherScaled
+            : left.MeansTheSameAs(right);
+    }
 
     // Zeros in an object that only one version knows show nobody that it is there.
     internal bool ShowsDifference(IReadOnlyList<byte> data)
@@ -58,12 +77,13 @@ public sealed record PdoLayoutComparison(PdoLayout Left, PdoLayout Right)
     /// <remarks>
     /// It misses none. A whole number is a sum of its bits, each with a weight of its own, so two ways
     /// to read one that differ at all differ for a frame with a single bit set. A REAL with a single
-    /// bit set is no whole number of the same bits either. Every such frame is tried.
+    /// bit set is no whole number of the same bits either. Every such frame is tried. An offset can
+    /// show for zeros alone, and another scaling of a REAL needs a number of ordinary size.
     /// </remarks>
     public IReadOnlyList<byte>? FindCounterexample()
     {
         int length = Math.Max(Left.Length, Right.Length);
-        return Candidates(length)
+        return Candidates(length).Append(Ones(length))
             .Select(frame => (Frame: frame, Shown: Pairs.Count(p => p.ShowsDifference(frame))))
             .Where(c => c.Shown > 0)
             .OrderByDescending(c => c.Shown)
@@ -72,8 +92,22 @@ public sealed record PdoLayoutComparison(PdoLayout Left, PdoLayout Right)
             .FirstOrDefault();
     }
 
+    // Every REAL with the value 1.
+    private byte[] Ones(int length)
+    {
+        IReadOnlyList<byte> frame = new byte[length];
+        foreach (PdoSignal signal in Left.Signals.Where(s => s.Kind == PdoValueKind.Real))
+        {
+            signal.TryParse("1", out PdoValue one);
+            frame = signal.Write(frame, one);
+        }
+
+        return [.. frame];
+    }
+
     private static IEnumerable<byte[]> Candidates(int length)
     {
+        yield return new byte[length];
         for (int bit = 0; bit < length * 8; bit++)
         {
             var frame = new byte[length];

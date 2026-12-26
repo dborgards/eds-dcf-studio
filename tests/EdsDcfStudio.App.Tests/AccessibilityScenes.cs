@@ -17,7 +17,7 @@ internal sealed class AccessibilityScenes : IDisposable
 {
     public static readonly string[] All =
     [
-        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
+        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "scaling", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
         "references", "folder", "compare", "compatibility", "migration", "migrations", "palette", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
@@ -161,6 +161,13 @@ internal sealed class AccessibilityScenes : IDisposable
                 simulator.FindCounterexampleCommand.Execute(null);
                 Pump();
                 simulator.Values[0].Text = "70000";
+                break;
+            case "scaling":
+                document = await OpenAsync(TestFile("pressure-valve.xdd"));
+                document.SimulatePdo();
+                document.Pdos!.Simulator!.FrameText = "FA 00 62 02 C4 09 01 00";
+                Pump();
+                document.Pdos.Simulator.Values[0].Scaled = "25.04";
                 break;
             case "profile":
                 ViewModel.NewCommand.Execute(null);

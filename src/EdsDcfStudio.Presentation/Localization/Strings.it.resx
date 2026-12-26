@@ -1968,6 +1968,27 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Sim_ValueOf" xml:space="preserve">
     <value>Valore di {0}</value>
   </data>
+  <data name="Sim_ScaledValueOf" xml:space="preserve">
+    <value>Valore scalato di {0}</value>
+  </data>
+  <data name="Sim_Scaling" xml:space="preserve">
+    <value>Scalatura nel file: (valore grezzo + {0}) × {1}</value>
+  </data>
+  <data name="Sim_UnitMultiplier" xml:space="preserve">
+    <value>Il file assegna all’unità stessa il moltiplicatore {0}. Non viene incluso nel calcolo.</value>
+  </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>Unità e prefisso provengono da {0}</value>
+  </data>
+  <data name="Sim_Rounded" xml:space="preserve">
+    <value>Arrotondato al valore più vicino che l’oggetto può assumere: {0}</value>
+  </data>
+  <data name="Sim_NotScalable" xml:space="preserve">
+    <value>non calcolabile</value>
+  </data>
+  <data name="Sim_ScalingUnreadable" xml:space="preserve">
+    <value>La scalatura nel file non è leggibile, quindi è mostrato solo il valore grezzo: offset «{0}», moltiplicatore «{1}».</value>
+  </data>
   <data name="Sim_NotInFrame" xml:space="preserve">
     <value>non presente nel frame</value>
   </data>
