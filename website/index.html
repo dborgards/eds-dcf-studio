@@ -148,6 +148,76 @@
             </div>
         </section>
 
+        <section id="version-1-3" tabindex="-1">
+            <h2>New in version 1.3</h2>
+            <p>These features come with version 1.3.0. The <a href="manual/EdsDcf-Studio-Manual-en.pdf">user manual</a> explains each of them.</p>
+            <div class="features">
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+                    <h3>Simulate PDO frames</h3>
+                    <p>Paste a line from a CAN trace and read its values with units, or compose a frame. Keep test cases and run them against the next device version.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3q0 6 6 6h3m-3-14h3q3 0 3 3v8"/></svg>
+                    <h3>Judge a new device version</h3>
+                    <p>See which differences break existing programs, which need a look and which are harmless. Add the DCF files of your machines to rate each one.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="10" rx="1"/><rect x="13" y="10" width="8" height="10" rx="1"/><path d="M14 6h4v2M10 18H6v-2"/></svg>
+                    <h3>Migrate configurations</h3>
+                    <p>Take a DCF or XDC to a new device version. You decide the open values once and can apply the decisions to many machines.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5q0 7 7 10 7-3 7-10V6zM9 10h6m-6 4h6"/></svg>
+                    <h3>View and edit SRDOs</h3>
+                    <p>See plain and inverted data one above the other and map them in pairs. This checks what the file says. It is not an assessment of functional safety.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16"/></svg>
+                    <h3>Check node-IDs</h3>
+                    <p>Evaluate $NODEID formulas for all 127 nodes, and find duplicate node-IDs and CAN-IDs among the devices of a network.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>
+                    <h3>Find every reference</h3>
+                    <p>List the mappings and links that name an object. A DCF is also checked against the EDS it was made from.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="1.5"/><path d="M20 8v11q0 1-1 1H8M6.5 9.5l2.5 2.5 4-5"/></svg>
+                    <h3>Change many objects</h3>
+                    <p>Copy objects between files, find and replace text, calculate values and rename in one step that you can undo.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+                    <h3>Look up target systems</h3>
+                    <p>Get hints on how CODESYS, TwinCAT, TIA Portal and others deal with a file, side by side. They are no approval by the vendors.</p>
+                </article>
+                <article>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8m-8 4h5"/></svg>
+                    <h3>Share reports as PDF</h3>
+                    <p>Write validation, comparison, migration and PDO reports as PDF, HTML or Markdown.</p>
+                </article>
+            </div>
+            <div class="shots pairs">
+                <a href="media/simulator-light.png">
+                    <img loading="lazy" src="media/simulator-light.png" width="2480" height="1600" alt="A line of a CAN trace read with the mapping of a receive PDO">
+                    <span>PDO simulator <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+                <a href="media/compatibility-light.png">
+                    <img loading="lazy" src="media/compatibility-light.png" width="2480" height="1600" alt="Two versions of a valve with the effect of every difference on existing machines">
+                    <span>Compatibility <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+                <a href="media/migration-light.png">
+                    <img loading="lazy" src="media/migration-light.png" width="2480" height="1600" alt="Values of a DCF that need a decision for the new device version">
+                    <span>Migration <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+                <a href="media/srdo-light.png">
+                    <img loading="lazy" src="media/srdo-light.png" width="2480" height="1600" alt="Plain and inverted data of an SRDO drawn one above the other">
+                    <span>SRDOs <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                </a>
+            </div>
+        </section>
+
         <section id="screenshots" tabindex="-1">
             <h2>Inside EdsDcf Studio</h2>
             <p>Open several files in tabs and switch between light and dark themes. The interface is available in eight languages.</p>
