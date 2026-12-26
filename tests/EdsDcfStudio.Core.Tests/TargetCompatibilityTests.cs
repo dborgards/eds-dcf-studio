@@ -1,12 +1,78 @@
+using System.Text.Json;
 using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 
 namespace EdsDcfStudio.Core.Tests.Compatibility;
 
 public sealed class TargetCompatibilityTests
 {
+    private static TargetMatrix Matrix(DeviceDocument doc, bool modified = false)
+        => TargetMatrix.Create(doc, modified, "1.2.3", DateTimeOffset.UnixEpoch, f => "Review <tag> & " + f.Code);
+
+    [Fact]
+    public void Only_the_measured_feature_of_identical_saved_bytes_can_match()
+    {
+        string text = Sample.ReplaceLineEndings("\r\n") + "\r\n";
+        var doc = DeviceDocument.ForDataSheet("renamed.eds", DeviceDescriptionFormat.Eds,
+            CanOpenFile.Eds.ReadString(text), text, SourceEncoding.Utf8);
+        var matrix = Matrix(doc);
+        matrix.Sha256.Should().Be("f2c97d0730430bc376ccae32baee5c042ea72edebb8eb4f7387d4be0b7a23943");
+        matrix.Rows.Should().HaveCount(14);
+        matrix.Rows.SelectMany(r => r.Cells).Should().HaveCount(126);
+        matrix.Rows.SelectMany(r => r.Cells).Where(c => c.Status == "match").Should().HaveCount(5)
+            .And.OnlyContain(c => c.Feature == "Import");
+        var stw = matrix.Rows.Single(r => r.Target.Key == "opensyde");
+        stw.Target.Version.Should().HaveLength(40);
+        stw.Cells[0].Status.Should().Be("risk");
+        matrix.Rows.Single(r => r.Target.Key == "stw-opensyde").Cells[0].Status.Should().Be("unknown");
+        var edited = Matrix(doc, true);
+        edited.Sha256.Should().BeNull();
+        edited.Rows.SelectMany(r => r.Cells).Should().NotContain(c => c.Status == "match");
+    }
+
+    [Fact]
+    public void A_structural_problem_and_a_missing_vendor_verdict_remain_distinct()
+    {
+        var doc = DeviceDocument.ForNewConfiguration("plant.dcf", new DeviceConfigurationFile());
+        var mapping = doc.ObjectDictionary.Objects[0x1382] = new CanOpenObject { Index = 0x1382 };
+        mapping.SubObjects[0] = new CanOpenSubObject { SubIndex = 0, ParameterValue = "1" };
+        mapping.SubObjects[1] = new CanOpenSubObject { SubIndex = 1, DefaultValue = "0x61200010" };
+        var snapshot = Matrix(doc);
+        var row = snapshot.Rows.Single(r => r.Target.Key == "siemens-et200sp");
+        row.Cells.Single(c => c.Feature == "SRDO").Status.Should().Be("problem");
+        var dcf = row.Cells.Single(c => c.Feature == "DCF");
+        dcf.Status.Should().Be("unknown");
+        dcf.Issues.Should().ContainSingle().Which.Finding.Code.Should().Be("TC203");
+        snapshot.Rows.Single(r => r.Target.Key == "objdictgen").Cells.Last().Status.Should().Be("risk");
+        mapping.SubObjects[0].ParameterValue = "0";
+        row.Cells.Single(c => c.Feature == "SRDO").Issues.Should().ContainSingle();
+        Matrix(doc).Rows.SelectMany(r => r.Cells).Should().NotContain(c => c.Status == "problem");
+    }
+
+    [Fact]
+    public void Exports_keep_the_original_snapshot_and_escape_external_text()
+    {
+        var doc = DeviceDocument.ForNewDataSheet("pump.eds", new ElectronicDataSheet());
+        doc.ObjectDictionary.Objects[0x3322] = new CanOpenObject { Index = 0x3322, ObjectType = CanOpenObjectType.Array, CompactSubObj = 2 };
+        var snapshot = Matrix(doc);
+        doc.ObjectDictionary.Objects.Clear();
+        var html = TargetReportWriter.Html(snapshot);
+        html.Should().Contain("Review &lt;tag&gt; &amp; TC104").And.NotContain("<tag>").And.Contain("0x3322")
+            .And.Contain(TargetCompatibility.Source).And.Contain("TC-1");
+        using var json = JsonDocument.Parse(TargetReportWriter.Json(snapshot));
+        var root = json.RootElement;
+        root.GetProperty("schemaVersion").GetInt32().Should().Be(1);
+        root.GetProperty("rows").GetArrayLength().Should().Be(14);
+        root.GetProperty("unsaved").GetBoolean().Should().BeTrue();
+        root.GetProperty("sha256").ValueKind.Should().Be(JsonValueKind.Null);
+        root.GetProperty("studioVersion").GetString().Should().Be("1.2.3");
+        root.GetProperty("source").GetString().Should().Be(TargetCompatibility.Source);
+        root.TryGetProperty("filePath", out _).Should().BeFalse();
+    }
+
     private static TargetReport Inspect(DeviceDocument document, string key, bool modified = false)
         => TargetCompatibility.Inspect(document, TargetCompatibility.Targets.Single(t => t.Key == key), modified);
 
