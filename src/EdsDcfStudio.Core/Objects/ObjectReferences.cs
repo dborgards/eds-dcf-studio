@@ -77,9 +77,13 @@ public sealed record ObjectReference(
             return this;
         }
 
-        return moves.TryGetValue(new EntryAddress(holder, null), out EntryAddress to) ? this with { HolderIndex = to.Index }
+        return moves.TryGetValue(new EntryAddress(holder, null), out EntryAddress to) ? this with { HolderIndex = to.Index, Kind = KindAt(to.Index) }
             : moves.TryGetValue(new EntryAddress(holder, HolderSubIndex), out to) ? this with { HolderSubIndex = to.SubIndex }
             : this;
+
+        // What an entry of a list or mapping is depends on the index of the object it is in.
+        ObjectReferenceKind KindAt(ushort index)
+            => Kind is ObjectReferenceKind.ObjectLink or ObjectReferenceKind.InvertedSrad ? Kind : ObjectReferences.ListKind(index) ?? Kind;
     }
 }
 
@@ -168,7 +172,7 @@ public static class ObjectReferences
     /// <summary>How <see cref="ObjectReference.Place"/> names a link, by its position in the model.</summary>
     internal static string LinkPlace(int position) => string.Create(CultureInfo.InvariantCulture, $"ObjectLinks {position + 1}");
 
-    private static ObjectReferenceKind? ListKind(ushort index) => index switch
+    internal static ObjectReferenceKind? ListKind(ushort index) => index switch
     {
         _ when PdoMappingEntry.IsMappingParameter(index) => ObjectReferenceKind.PdoMapping,
         _ when PdoMappingEntry.IsSrdoMappingParameter(index) => ObjectReferenceKind.SrdoMapping,

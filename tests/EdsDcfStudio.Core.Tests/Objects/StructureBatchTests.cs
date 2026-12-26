@@ -200,6 +200,20 @@ public sealed class StructureBatchTests
     }
 
     [Fact]
+    public async Task A_reference_is_what_the_new_index_of_its_holder_makes_it()
+    {
+        DeviceDocument document = await Open("references.dcf");
+        var moves = new Dictionary<EntryAddress, EntryAddress> { [At(0x1A00)] = At(0x1382), [At(0x2100)] = At(0x1A00), [At(0x1FA0)] = At(0x3000) };
+
+        ObjectReference[] held = [.. ObjectReferences.All(document).Where(r => r.HolderIndex is 0x1A00 or 0x2100 or 0x1FA0).Select(r => r.HeldAfter(moves))];
+
+        held.Where(r => r.HolderIndex == 0x1382).Should().NotBeEmpty().And.OnlyContain(r => r.Kind == ObjectReferenceKind.SrdoMapping);
+        held.Where(r => r.HolderIndex == 0x1A00).Select(r => r.Kind).Distinct()
+            .Should().BeEquivalentTo([ObjectReferenceKind.ObjectLink, ObjectReferenceKind.InvertedSrad]);
+        held.Where(r => r.HolderIndex == 0x3000).Should().NotBeEmpty().And.OnlyContain(r => r.Kind == ObjectReferenceKind.ScannerList);
+    }
+
+    [Fact]
     public async Task A_module_and_a_dynamic_channel_hold_references_that_do_not_move()
     {
         DeviceDocument document = await Open("references.dcf");
