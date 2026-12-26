@@ -20,11 +20,23 @@ public sealed partial class DocumentViewModel
                 && (r.SubIndex is not { } sub || r.Model.SubObjects.ContainsKey(sub)))
             .Select(r => new EntryAddress(r.Index, r.SubIndex))];
 
+    // What can be removed, copied and moved of the selected rows.
+    internal SelectedStructure SelectedStructure { get; private set; }
+
+    private SelectedStructure StructureOfSelection() => new(() => Document, () => SelectedAddresses);
+
+    // The selection, the rows' values, what can be edited or the language changed.
+    private void ReloadSelection()
+    {
+        SelectedStructure = StructureOfSelection();
+        MultiSelection.Reload();
+    }
+
     private bool AllowsForSeveral(StructureAction action) => action switch
     {
-        StructureAction.Remove => MultiSelection.Removable.Count > 0,
-        StructureAction.Duplicate => MultiSelection.Duplicable.Count > 0,
-        StructureAction.Move => MultiSelection.Movable.Count > 0,
+        StructureAction.Remove => SelectedStructure.Removable.Count > 0,
+        StructureAction.Duplicate => SelectedStructure.Duplicable.Count > 0,
+        StructureAction.Move => SelectedStructure.Movable.Count > 0,
         StructureAction.Rename => true,
         _ => false,
     };
@@ -42,19 +54,19 @@ public sealed partial class DocumentViewModel
         switch (action)
         {
             case StructureAction.Remove:
-                RemoveSeveral(MultiSelection.Removable);
+                RemoveSeveral(SelectedStructure.Removable);
                 break;
             case StructureAction.Rename:
                 OpenRename();
                 break;
             case StructureAction.Move:
-                OpenMoveSeveral(MultiSelection.Movable);
+                OpenMoveSeveral(SelectedStructure.Movable);
                 break;
-            case StructureAction.Duplicate when MultiSelection.Duplicable is [{ SubIndex: not null }, ..] subObjects:
+            case StructureAction.Duplicate when SelectedStructure.Duplicable is [{ SubIndex: not null }, ..] subObjects:
                 ExecuteCopies(StructureBatch.DuplicateSubObjects(Document, subObjects));
                 break;
             default:
-                OpenDuplicateSeveral(MultiSelection.Duplicable);
+                OpenDuplicateSeveral(SelectedStructure.Duplicable);
                 break;
         }
     }

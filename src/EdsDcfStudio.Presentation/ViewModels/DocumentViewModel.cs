@@ -181,6 +181,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         Sections = FileSectionBuilder.Build(document, _cardFields, localizer);
+        SelectedStructure = StructureOfSelection();
         MultiSelection = new MultiSelectionViewModel(this, localizer);
         SelectedGrouping = GroupingChoices[0];
         UpdateSortMarks();
@@ -351,7 +352,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             entry.Reload();
         }
 
-        MultiSelection.Reload();
+        ReloadSelection();
         _cardFields.Reload();
     }
 
@@ -432,7 +433,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         _pending = null;
         Validate();
-        MultiSelection.Reload();
+        ReloadSelection();
 
         Watch(e.Command, e.Kind, gone);
         UpdateLeftBehind();
@@ -1496,7 +1497,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         Filter.Relocalize(_localizer);
-        MultiSelection.Reload();
+        ReloadSelection();
         MultiSelection.Value.Relocalize();
         StructureForm?.Relocalize();
         Source?.Relocalize();

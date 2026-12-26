@@ -15,9 +15,6 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     private readonly DocumentViewModel _document;
     private readonly ILocalizer _localizer;
     private string? _access;
-    private Lazy<IReadOnlyList<EntryAddress>> _removable = null!;
-    private Lazy<IReadOnlyList<EntryAddress>> _duplicable = null!;
-    private Lazy<IReadOnlyList<EntryAddress>> _movable = null!;
 
     internal MultiSelectionViewModel(DocumentViewModel document, ILocalizer localizer)
     {
@@ -146,14 +143,6 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     /// <summary>Whether <see cref="DuplicateAppliesText"/> has something to say.</summary>
     public bool HasDuplicateAppliesText => DuplicateAppliesText.Length > 0;
 
-    // What can be removed, copied and moved of the selected rows. Worked out when it is asked for
-    // the first time: with a large selection that takes a moment.
-    internal IReadOnlyList<EntryAddress> Removable => _removable.Value;
-
-    internal IReadOnlyList<EntryAddress> Duplicable => _duplicable.Value;
-
-    internal IReadOnlyList<EntryAddress> Movable => _movable.Value;
-
     // Any row that has a default value and is configured with something else, or with nothing.
     private bool CanUseDefaults { get; set; }
 
@@ -220,9 +209,6 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
 
     private void ReloadStructure(IReadOnlyList<ObjectEntryViewModel> rows)
     {
-        _removable = new(() => StructureBatch.Removable(_document.Document, _document.SelectedAddresses));
-        _duplicable = new(() => StructureBatch.Duplicable(_document.Document, _document.SelectedAddresses));
-        _movable = new(() => StructureBatch.Movable(_document.Document, _document.SelectedAddresses));
         if (!IsEditable || rows.Count < 2)
         {
             RemoveAppliesText = string.Empty;
@@ -230,9 +216,10 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
             return;
         }
 
-        int gone = Covered(rows, Removable);
+        SelectedStructure structure = _document.SelectedStructure;
+        int gone = Covered(rows, structure.Removable);
         RemoveAppliesText = gone < rows.Count ? _localizer.Format("Selection_RemoveAppliesTo", gone, rows.Count) : string.Empty;
-        int copied = Covered(rows, Duplicable);
+        int copied = Covered(rows, structure.Duplicable);
         DuplicateAppliesText = copied > 0 && copied < rows.Count ? _localizer.Format("Selection_DuplicateAppliesTo", copied, rows.Count) : string.Empty;
     }
 
