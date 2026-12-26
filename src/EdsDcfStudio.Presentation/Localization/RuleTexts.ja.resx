@@ -264,6 +264,15 @@
   <data name="FRM005_Action" xml:space="preserve">
     <value>ファイルを他のツールでも使う場合は、式を加算だけのものか固定値に置き換えてください。</value>
   </data>
+  <data name="FRM006_Title" xml:space="preserve">
+    <value>式で $NODEID が乗算されています</value>
+  </data>
+  <data name="FRM006_Explanation" xml:space="preserve">
+    <value>CiA 306 が定義するのは $NODEID と数値の加算だけです。0xFF+2*$NODEID のような係数のある式は読み取れますが、他のツールが拒否することがあります。CANopen Safety 機器のファイルでは、SRDO の COB-ID に使われます。</value>
+  </data>
+  <data name="FRM006_Action" xml:space="preserve">
+    <value>メーカーが書いた式であれば、そのままにしてください。他のツールがファイルを拒否する場合は、そこでノード ID に応じた固定値を使ってください。</value>
+  </data>
   <data name="STD001_Title" xml:space="preserve">
     <value>標準オブジェクトのデータ型が想定と異なります</value>
   </data>

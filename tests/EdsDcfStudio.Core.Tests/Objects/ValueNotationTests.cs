@@ -83,11 +83,15 @@ public sealed class ValueNotationTests
     }
 
     [Fact]
+    public void An_expression_with_a_factor_is_evaluated()
+        => ValueNotation.Describe("0xFF+2*$NODEID", Unsigned32, nodeId: 28)!.Other.Should().Be(ValueNotation.Describe("$NODEID+0x11B", Unsigned32, nodeId: 28)!.Other).And.NotBeNull();
+
+    [Fact]
     public void An_expression_the_library_cannot_evaluate_is_shown_as_written()
         => ValueNotation.Describe("$NODEID+foo", Unsigned32, nodeId: 1).Should().Be(new ValueNotation("$NODEID+foo", null));
 
     [Theory]
-    [InlineData("$NODEID*2")]
+    [InlineData("$NODEID/2")]
     [InlineData("$NODEID+")]
     [InlineData("$NODEID+0x")]
     public void An_expression_the_library_rejects_is_shown_as_written(string expression)

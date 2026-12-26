@@ -91,7 +91,7 @@ public sealed class ValueLimits
         }
 
         string text = value.Trim();
-        return text.StartsWith(NodeIdMarker, StringComparison.OrdinalIgnoreCase)
+        return text.Contains(NodeIdMarker, StringComparison.OrdinalIgnoreCase)
             ? ValueNotation.ResolveNodeIdNumber(text, null, id)
             : null;
     }
@@ -110,7 +110,7 @@ public sealed class ValueLimits
         }
 
         bool hexadecimal = text.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
-        if (text.StartsWith(NodeIdMarker, StringComparison.OrdinalIgnoreCase))
+        if (text.Contains(NodeIdMarker, StringComparison.OrdinalIgnoreCase))
         {
             if (nodeId is null || IsReal(type))
             {

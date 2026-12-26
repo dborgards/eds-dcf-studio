@@ -171,7 +171,9 @@ public static class ValueInput
         }
 
         // An expression is evaluated with the node-ID of the device in the DCF; it has no value to check here.
-        if (text.StartsWith(NodeIdMarker, StringComparison.OrdinalIgnoreCase))
+        // The marker comes first (CiA 306), except in what EdsDcfNet reads with a factor: 0xFF+2*$NODEID.
+        if (text.StartsWith(NodeIdMarker, StringComparison.OrdinalIgnoreCase)
+            || ValueNotation.ResolveNodeIdNumber(text, null, 1) is not null && text.Contains(NodeIdMarker, StringComparison.OrdinalIgnoreCase))
         {
             return Accept(text);
         }

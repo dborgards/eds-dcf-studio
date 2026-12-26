@@ -114,10 +114,22 @@ public sealed class ObjectReferencesTests
                 "PdoMapping /1A00:01 DefaultValue -> 2000:02-2000:02");
     }
 
+    [Fact]
+    public async Task An_expression_with_a_factor_names_its_object()
+    {
+        DeviceDocument document = await Open();
+        document.Commissioning!.NodeId = 8;
+        document.ObjectDictionary.Objects[0x1A00].SubObjects[1].DefaultValue = "0x20000100+2*$NODEID";
+
+        ObjectReferences.All(document).Where(r => r.HolderIndex == 0x1A00 && r.HolderSubIndex == 1 && r.Place == "DefaultValue")
+            .Select(Describe).Should().Equal("PdoMapping /1A00:01 DefaultValue -> 2000:01-2000:01");
+    }
+
     // A data type fills a gap in the PDO, and the marker comes first in an expression.
     [Theory]
     [InlineData("$NODEID+0x00050010")]
     [InlineData("0x20000110+$NODEID")]
+    [InlineData("text")]
     public async Task Without_a_node_ID_a_gap_and_an_unreadable_expression_are_no_references(string value)
     {
         DeviceDocument document = await Open();

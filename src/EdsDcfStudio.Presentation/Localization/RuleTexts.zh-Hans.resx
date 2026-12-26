@@ -264,6 +264,15 @@
   <data name="FRM005_Action" xml:space="preserve">
     <value>如果该文件也用于其他工具，请将公式换成只做加法的公式，或换成固定值。</value>
   </data>
+  <data name="FRM006_Title" xml:space="preserve">
+    <value>公式对 $NODEID 使用了乘法</value>
+  </data>
+  <data name="FRM006_Explanation" xml:space="preserve">
+    <value>CiA 306 只定义了 $NODEID 加数字。带系数的公式（例如 0xFF+2*$NODEID）可以读取，但其他工具可能拒绝。CANopen Safety 设备的文件用它表示 SRDO 的 COB-ID。</value>
+  </data>
+  <data name="FRM006_Action" xml:space="preserve">
+    <value>如果公式由制造商编写，请保留。如果其他工具拒绝该文件，请在那里使用与节点 ID 对应的固定值。</value>
+  </data>
   <data name="STD001_Title" xml:space="preserve">
     <value>标准对象的数据类型异常</value>
   </data>

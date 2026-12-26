@@ -49,6 +49,8 @@ public sealed class ValueLimitsTests
     [InlineData("0x204", false)]
     [InlineData("$NODEID+0x200", true)]
     [InlineData("$NODEID+0x300", false)]
+    [InlineData("0x200+2*$NODEID", true)]
+    [InlineData("0x300+2*$NODEID", false)]
     public void Formulas_are_evaluated_with_the_node_id(string value, bool allowed)
     {
         ValueLimits limits = ValueLimits.Of(CanOpenDataType.Unsigned32, "$NODEID+0x200", "$NODEID+0x27F", nodeId: 5)!;
@@ -117,6 +119,7 @@ public sealed class ValueLimitsTests
 
         limits.Range.Should().Be("1\u00A0…\u00A0255");
         limits.Allows("$NODEID+0x10").Should().BeTrue();
+        limits.Allows("0x200+2*$NODEID").Should().BeFalse();
         limits.Allows("$NODEID+0x200").Should().BeFalse();
     }
 

@@ -138,6 +138,27 @@ public sealed class SrdoReaderTests
         document.Srdo(1).CalculatedSignature.Should().Be((ushort)expected);
     }
 
+    // Devices write the COB-IDs of an SRDO with a factor, since each node takes two CAN-IDs in a row.
+    [Fact]
+    public void COB_IDs_with_a_factor_count_with_the_node_id()
+    {
+        DeviceDocument numbers = SafetyDevice.Dcf(), formulas = SafetyDevice.Dcf();
+        numbers.Commissioning!.NodeId = formulas.Commissioning!.NodeId = 28;
+        Set(numbers, "0x137", "0x138");
+        Set(formulas, "0xFF+2*$NODEID", "$NODEID*2+0x100");
+
+        formulas.Srdo(1).CalculatedSignature.Should().NotBeNull().And.Be(numbers.Srdo(1).CalculatedSignature);
+
+        static void Set(DeviceDocument document, string plain, string inverted)
+        {
+            foreach ((byte subIndex, string value) in new[] { ((byte)5, plain), ((byte)6, inverted) })
+            {
+                CanOpenSubObject cobId = document.Sub(0x1301, subIndex);
+                (cobId.DefaultValue, cobId.ParameterValue) = (value, null);
+            }
+        }
+    }
+
     [Fact]
     public void Signatures_of_SRDOs_that_are_not_there_are_found()
     {
