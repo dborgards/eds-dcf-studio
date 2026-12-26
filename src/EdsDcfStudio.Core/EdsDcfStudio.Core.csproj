@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <!-- The device templates of "New": resource name EdsDcfStudio.Core.Templates.<id>.eds -->
+    <EmbeddedResource Include="profiles.json;vendor-profiles.json;canopen-interop.LICENSE" />
     <EmbeddedResource Include="Templates\*.eds" />
     <!-- CiA's list of CANopen vendor-IDs and the day the copy was taken; see docs/release-process.md. -->
     <EmbeddedResource Include="Vendors\canopen-vendor-id.json" />
