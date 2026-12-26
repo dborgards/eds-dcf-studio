@@ -1815,6 +1815,48 @@
   <data name="Compat_CMP029" xml:space="preserve">
     <value>描述的组织方式不同，设备行为相同。</value>
   </data>
+  <data name="Compat_CMP030" xml:space="preserve">
+    <value>该配置设置了此值，现在下载时会以 SDO 中止结束。</value>
+  </data>
+  <data name="Compat_CMP031" xml:space="preserve">
+    <value>配置的值超出新的限值，设备可能会拒绝它。</value>
+  </data>
+  <data name="Compat_CMP032" xml:space="preserve">
+    <value>此配置使用的 PDO 或 SRDO 无法再建立，或其字节含义已改变。</value>
+  </data>
+  <data name="Compat_CMP033" xml:space="preserve">
+    <value>该配置不依赖于它；只有通过 SDO 访问该对象的程序会受影响。</value>
+  </data>
+  <data name="Compat_CMP034" xml:space="preserve">
+    <value>该配置写入自己的值，其作用与以前相同。</value>
+  </data>
+  <data name="Compat_CMP035" xml:space="preserve">
+    <value>该配置的 PDO 和 SRDO 及其比特率都不依赖于它。</value>
+  </data>
+  <data name="Compat_CMP036" xml:space="preserve">
+    <value>该配置仍写入旧的默认值；请决定该节点是否应使用新值。</value>
+  </data>
+  <data name="Compat_RatedFor" xml:space="preserve">
+    <value>评估对象</value>
+  </data>
+  <data name="Compat_AnyUse" xml:space="preserve">
+    <value>设备的任何用途</value>
+  </data>
+  <data name="Compat_AddConfigurations" xml:space="preserve">
+    <value>添加机器…</value>
+  </data>
+  <data name="Compat_AddConfigurationsTip" xml:space="preserve">
+    <value>选择机器的 DCF 或 XDC 文件，查看新版本对每台机器意味着什么</value>
+  </data>
+  <data name="Compat_RemoveConfiguration" xml:space="preserve">
+    <value>从列表中移除</value>
+  </data>
+  <data name="Compat_OtherDevice" xml:space="preserve">
+    <value>该配置属于与左侧文件不同的厂商或产品。</value>
+  </data>
+  <data name="Compat_NoConfiguration" xml:space="preserve">
+    <value>此文件不是节点的配置（DCF 或 XDC）。</value>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>从 {1} 应用 {0} 处差异</value>
     <comment>{0} = number of differences, {1} = file name.</comment>

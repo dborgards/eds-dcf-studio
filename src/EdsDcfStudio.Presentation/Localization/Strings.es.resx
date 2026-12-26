@@ -1815,6 +1815,48 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Compat_CMP029" xml:space="preserve">
     <value>La descripción está organizada de otra forma, el dispositivo se comporta igual.</value>
   </data>
+  <data name="Compat_CMP030" xml:space="preserve">
+    <value>La configuración fija este valor y su carga termina ahora con un aborto SDO.</value>
+  </data>
+  <data name="Compat_CMP031" xml:space="preserve">
+    <value>El valor de la configuración está fuera de los nuevos límites, el dispositivo puede rechazarlo.</value>
+  </data>
+  <data name="Compat_CMP032" xml:space="preserve">
+    <value>Un PDO o SRDO que usa esta configuración ya no se puede establecer, o sus bytes significan otra cosa.</value>
+  </data>
+  <data name="Compat_CMP033" xml:space="preserve">
+    <value>La configuración no depende de ello; solo afecta a un programa que accede al objeto por SDO.</value>
+  </data>
+  <data name="Compat_CMP034" xml:space="preserve">
+    <value>La configuración escribe su propio valor, que funciona como antes.</value>
+  </data>
+  <data name="Compat_CMP035" xml:space="preserve">
+    <value>Ni los PDO y SRDO de la configuración ni su velocidad de transmisión dependen de ello.</value>
+  </data>
+  <data name="Compat_CMP036" xml:space="preserve">
+    <value>La configuración sigue escribiendo el valor predeterminado antiguo; hay que decidir si el nodo debe usar el nuevo.</value>
+  </data>
+  <data name="Compat_RatedFor" xml:space="preserve">
+    <value>Valorado para</value>
+  </data>
+  <data name="Compat_AnyUse" xml:space="preserve">
+    <value>Cualquier uso del dispositivo</value>
+  </data>
+  <data name="Compat_AddConfigurations" xml:space="preserve">
+    <value>Añadir máquinas…</value>
+  </data>
+  <data name="Compat_AddConfigurationsTip" xml:space="preserve">
+    <value>Elegir los archivos DCF o XDC de máquinas y ver qué significa la nueva revisión para cada una</value>
+  </data>
+  <data name="Compat_RemoveConfiguration" xml:space="preserve">
+    <value>Quitar de la lista</value>
+  </data>
+  <data name="Compat_OtherDevice" xml:space="preserve">
+    <value>La configuración es de otro fabricante o producto que el archivo izquierdo.</value>
+  </data>
+  <data name="Compat_NoConfiguration" xml:space="preserve">
+    <value>Este archivo no es la configuración de un nodo (DCF o XDC).</value>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>Aplicar {0} diferencias de {1}</value>
     <comment>{0} = number of differences, {1} = file name.</comment>

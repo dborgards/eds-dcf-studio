@@ -166,6 +166,20 @@ public sealed class ComparisonReportTests
     }
 
     [Fact]
+    public void A_report_for_machines_has_the_verdict_for_each()
+    {
+        ComparisonReport rated = Rated(ChangeOneOfEach);
+        rated = rated with { RatedFor = "/line_1/machine.dcf", Configurations = [new("/line_1/machine.dcf", rated.Compatibility!), new("/a<b.dcf", rated.Compatibility!)] };
+        const string Verdict = "Not compatible: 1 breaking, 1 to review, 1 extension, 1 editorial.";
+
+        string text = ComparisonReportFormats.Render(rated, ReportFormat.Markdown);
+        text.Should().Contain("**Compatibility:** For machine.dcf: " + Verdict).And.Contain("| Configuration | Verdict |\n| --- | --- |\n").And.Contain("machine.dcf | " + Verdict + " |\n");
+
+        string html = ComparisonReportFormats.Render(rated, ReportFormat.Html);
+        html.Should().Contain("For machine.dcf: " + Verdict).And.Contain("<th>Configuration</th><th>Verdict</th>").And.Contain("<td>/a&lt;b.dcf</td><td>" + Verdict + "</td>");
+    }
+
+    [Fact]
     public void A_rated_HTML_report_has_the_two_columns()
     {
         string html = ComparisonReportFormats.Render(Rated(ChangeOneOfEach), ReportFormat.Html);

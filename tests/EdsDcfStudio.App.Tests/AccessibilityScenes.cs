@@ -18,7 +18,7 @@ internal sealed class AccessibilityScenes : IDisposable
     public static readonly string[] All =
     [
         "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "scaling", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
-        "references", "folder", "compare", "compatibility", "migration", "migrations", "palette", "theme", "language", "about", "filter", "options", "datasheet",
+        "references", "folder", "compare", "compatibility", "machines", "migration", "migrations", "palette", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
     private readonly string _root = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
@@ -255,6 +255,16 @@ internal sealed class AccessibilityScenes : IDisposable
                 await ViewModel.Compare.Running;
                 ViewModel.Compare.RateCompatibility = true;
                 await ViewModel.Compare.Running;
+                break;
+            case "machines":
+                await OpenAsync(TestFile("valve-1.0.eds"));
+                await OpenAsync(TestFile("valve-2.0.eds"));
+                ViewModel.SwitchViewCommand.Execute(ShellView.Compare);
+                Pump();
+                await ViewModel.Compare.Running;
+                ViewModel.Compare.RateCompatibility = true;
+                await ViewModel.Compare.AddConfigurationsAsync([TestFile("machine-4711.dcf"), TestFile("sample-node.dcf")]);
+                ViewModel.Compare.SelectedConfiguration = ViewModel.Compare.Configurations[1];
                 break;
             case "migration":
                 await OpenAsync(TestFile("machine-4711.dcf"));

@@ -73,6 +73,49 @@ public sealed class CompatibilityAssessmentTests
     }
 
     [Fact]
+    public async Task A_change_is_rated_for_the_node_that_uses_the_device()
+    {
+        DeviceDocument left = await _service.OpenAsync(TestFiles.PathOf("valve-1.0.eds"), TestContext.Current.CancellationToken);
+        DeviceDocument right = await _service.OpenAsync(TestFiles.PathOf("valve-2.0.eds"), TestContext.Current.CancellationToken);
+        DeviceDocument machine = await _service.OpenAsync(TestFiles.PathOf("machine-4711.dcf"), TestContext.Current.CancellationToken);
+
+        CompatibilityAssessment assessment = CompatibilityAssessment.CreateFor(left, right, machine);
+
+        IReadOnlyList<ComparisonEntry> entries = DocumentComparison.Compare(left, right);
+        Codes(0x2000).Should().Contain("CMP034", "the machine has its own maximum pressure");
+        Codes(0x2001).Should().Contain("CMP036", "the machine has the old default");
+        Codes(0x2002).Should().Contain("CMP031", "the machine has a value above the new limit");
+        Codes(0x2005).Should().Equal("CMP030");
+
+        string[] Codes(ushort index)
+        {
+            ComparisonEntry entry = entries.Single(e => e.Index == index);
+            return entry.Attributes.Count == 0
+                ? [.. assessment.RulesFor(entry, null).Select(r => r.Id)]
+                : [.. entry.Attributes.SelectMany(a => assessment.RulesFor(entry, a)).Select(r => r.Id)];
+        }
+    }
+
+    [Fact]
+    public void A_dummy_of_an_XDD_is_rated_for_the_node_too()
+    {
+        DeviceDocument left = Xdd(d => d.ObjectDictionary.DummyUsage[5] = true), right = Xdd(d => d.ObjectDictionary.DummyUsage[5] = false);
+
+        CompatibilityAssessment assessment = CompatibilityAssessment.CreateFor(left, right, Dcf());
+
+        DocumentComparison.Compare(left, right).SelectMany(e => e.Attributes.SelectMany(a => assessment.RulesFor(e, a))).Select(r => r.Id).Should().Contain("CMP035");
+    }
+
+    [Fact]
+    public void Rating_for_a_node_needs_two_devices_and_a_configuration()
+    {
+        foreach ((DeviceDocument left, DeviceDocument right, DeviceDocument node) in new[] { (Dcf(), Eds(), Dcf()), (Eds(), Dcf(), Dcf()), (Eds(), Eds(), Eds()) })
+        {
+            ((Action)(() => CompatibilityAssessment.CreateFor(left, right, node))).Should().Throw<ArgumentException>();
+        }
+    }
+
+    [Fact]
     public void Objects_are_rated_with_the_most_severe_first()
     {
         Rate(Eds(), Eds(d =>

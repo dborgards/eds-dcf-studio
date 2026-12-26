@@ -333,6 +333,8 @@ rewriting writers (`WriteToString`) are used for new files only.
       breaking, to review, extension, editorial — with the reason and who is affected
       ([ADR 0038](decisions/0038-compatibility-rates-the-comparison.md))
 - [x] Take the rules from EdsDcfNet, so that the studio and `edsdcf-check compatibility` share one set
+- [x] Rate the compatibility for concrete machines: each DCF or XDC that is added has its own verdict
+      ([ADR 0042](decisions/0042-compatibility-for-machines.md))
 - [x] Migrate a DCF to another version of its device: what is taken over, what is lost and what has to
       be decided, with rules for moved objects and changed units, the new DCF and a report
       ([ADR 0039](decisions/0039-dcf-migration.md)). *Open:* one rule for a whole object

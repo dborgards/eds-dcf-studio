@@ -477,6 +477,162 @@ public sealed class CompareTests : IDisposable
         File.ReadAllText(target).Should().Contain("**Compatibility:** Review needed").And.Contain("| Rating | Why |");
     }
 
+    private static async Task<(Harness Harness, CompareViewModel Compare)> RateValveAsync(string? reportTo = null, params string[] machines)
+    {
+        var harness = new Harness(reportTo: reportTo);
+        await harness.Main.OpenFileAsync(Harness.TestFile("valve-1.0.eds"));
+        await harness.Main.OpenFileAsync(Harness.TestFile("valve-2.0.eds"));
+        CompareViewModel compare = await EnterRatedAsync(harness);
+        harness.FilePicker.ConfigurationPaths = machines;
+        await compare.ChooseConfigurationsCommand.ExecuteAsync(null);
+        return (harness, compare);
+    }
+
+    // The machine with other lines.
+    private string MakeMachine(string name, Func<string, string> change)
+    {
+        string path = Path.Join(_files.Directory, name);
+        File.WriteAllText(path, change(File.ReadAllText(Harness.TestFile("machine-4711.dcf"))));
+        return path;
+    }
+
+    [Fact]
+    public async Task Each_machine_has_its_own_rating()
+    {
+        (Harness harness, CompareViewModel compare) = await RateValveAsync(null, Harness.TestFile("machine-4711.dcf"));
+
+        compare.CanRateConfigurations.Should().BeTrue();
+        compare.Configurations.Select(c => c.Title).Should().Equal(harness.Localizer["Compat_AnyUse"], "machine-4711.dcf");
+        RatedConfigurationViewModel machine = compare.Configurations[1];
+        (machine.IsFile, machine.IsBreaking, machine.IsToReview).Should().Be((true, true, false));
+        machine.VerdictText.Should().StartWith("Breaking: ").And.Contain(" · To review: ");
+        machine.ToString().Should().Contain(machine.Title).And.Contain(machine.VerdictText);
+        compare.Rows.Single(r => r.Address == "0x2005").ReasonText.Should().Contain(harness.Localizer["Compat_CMP001"], "any use is what is shown first");
+        string general = compare.CompatibilityText;
+
+        compare.SelectedConfiguration = machine;
+
+        compare.Rows.Single(r => r.Address == "0x2005").ReasonText.Should().Contain(harness.Localizer["Compat_CMP030"]);
+        compare.Rows.Single(r => r.Address == "0x2000").Attributes.Select(a => a.Reason).Should().Contain(harness.Localizer["Compat_CMP034"], "nobody is affected, so nobody is named");
+        compare.CompatibilityText.Should().NotBe(general).And.StartWith(harness.Localizer["Compat_NotCompatible"]);
+
+        compare.SelectedConfiguration = null;
+        compare.CompatibilityText.Should().Be(general);
+    }
+
+    [Fact]
+    public async Task A_machine_is_added_once_and_can_be_removed()
+    {
+        string machine = Harness.TestFile("machine-4711.dcf");
+        (Harness harness, CompareViewModel compare) = await RateValveAsync(null, machine);
+        await compare.ChooseConfigurationsCommand.ExecuteAsync(null);
+        compare.Configurations.Should().HaveCount(2);
+        harness.FilePicker.ConfigurationPaths = [];
+        await compare.ChooseConfigurationsCommand.ExecuteAsync(null);
+        compare.Configurations.Should().HaveCount(2);
+
+        compare.RemoveConfigurationCommand.Execute(null);
+        compare.RemoveConfigurationCommand.Execute(compare.Configurations[0]);
+        compare.Configurations.Should().HaveCount(2, "any use of the device stays");
+
+        compare.SelectedConfiguration = compare.Configurations[1];
+        compare.RemoveConfigurationCommand.Execute(compare.Configurations[1]);
+        compare.SelectedConfiguration.Should().BeSameAs(compare.Configurations.Should().ContainSingle().Subject);
+
+        await compare.AddConfigurationsAsync([machine]);
+        compare.RemoveConfigurationCommand.Execute(compare.Configurations[1]);
+        compare.Configurations.Should().ContainSingle();
+
+        // An open document that has no file yet is not mistaken for the machine.
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.ProductName = "Valve";
+        harness.Main.NewDevice.VendorName = "Test Vendor";
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        await compare.AddConfigurationsAsync([machine]);
+        compare.Configurations[1].Path.Should().Be(machine);
+        compare.Clear();
+        await compare.Running;
+        compare.Configurations.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task A_file_that_cannot_be_used_says_why()
+    {
+        (Harness harness, CompareViewModel compare) = await RateValveAsync(null, Path.Join(_files.Directory, "gone.dcf"), Harness.TestFile("valve-1.0.eds"));
+
+        compare.Configurations[1].VerdictText.Should().Contain("gone.dcf");
+        compare.Configurations[2].VerdictText.Should().Be(harness.Localizer["Compat_NoConfiguration"]);
+        compare.Configurations.Skip(1).Should().OnlyContain(c => c.IsBreaking);
+
+        compare.SelectedConfiguration = compare.Configurations[2];
+        compare.CompatibilityText.Should().Be(harness.Localizer["Compat_NoConfiguration"]);
+        compare.IsIncompatible.Should().BeTrue();
+        compare.Rows.Should().OnlyContain(r => !r.HasImpact);
+
+        harness.Localizer.SetLanguage("de");
+        compare.CompatibilityText.Should().Be(harness.Localizer["Compat_NoConfiguration"]);
+        compare.Configurations[0].Title.Should().Be(harness.Localizer["Compat_AnyUse"]);
+    }
+
+    [Theory]
+    [InlineData("VendorNumber")]
+    [InlineData("ProductNumber")]
+    public async Task A_machine_with_another_device_is_marked(string key)
+    {
+        string path = MakeMachine("other.dcf", t => System.Text.RegularExpressions.Regex.Replace(t, $"(?m)^{key}=[^\r\n]*", $"{key}=0x7777"));
+        (Harness harness, CompareViewModel compare) = await RateValveAsync(null, path);
+
+        compare.SelectedConfiguration = compare.Configurations[1];
+
+        compare.CompatibilityText.Should().EndWith(harness.Localizer["Compat_OtherDevice"]);
+    }
+
+    [Fact]
+    public async Task An_open_machine_counts_as_it_is_in_the_editor()
+    {
+        string path = MakeMachine("open.dcf", t => t);
+        (Harness harness, CompareViewModel compare) = await RateValveAsync(null, path);
+        await harness.Main.OpenFileAsync(path);
+        harness.Main.ActiveDocument!.Document.ObjectDictionary.Objects[0x2005].ParameterValue = null;
+
+        await compare.CompareAgainCommand.ExecuteAsync(null);
+        compare.SelectedConfiguration = compare.Configurations[1];
+
+        compare.Rows.Single(r => r.Address == "0x2005").ReasonText.Should().Contain(harness.Localizer["Compat_CMP033"]);
+    }
+
+    [Fact]
+    public async Task Between_configurations_there_are_no_machines_to_ask_about()
+    {
+        (Harness harness, CompareViewModel compare) = await RateValveAsync(null, Harness.TestFile("machine-4711.dcf"));
+        compare.SelectedConfiguration = compare.Configurations[1];
+        harness.FilePicker.OpenPath = Harness.TestFile("sample-node.dcf");
+
+        await compare.ChooseRightFileCommand.ExecuteAsync(null);
+        compare.CanRateConfigurations.Should().BeFalse();
+        compare.HasCompatibility.Should().BeTrue("the sides are still rated for any use");
+
+        await compare.ChooseLeftFileCommand.ExecuteAsync(null);
+        compare.CanRateConfigurations.Should().BeFalse();
+
+        compare.RateCompatibility = false;
+        await compare.Running;
+        compare.SelectedConfiguration = compare.Configurations[0];
+        compare.HasCompatibility.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_report_names_the_machines()
+    {
+        string target = Path.Join(_files.Directory, "machines.md");
+        (Harness harness, CompareViewModel compare) = await RateValveAsync(target, Harness.TestFile("machine-4711.dcf"), Path.Join(_files.Directory, "gone.dcf"));
+        compare.SelectedConfiguration = compare.Configurations[1];
+
+        await harness.Main.ExportCompareReportCommand.ExecuteAsync(null);
+
+        File.ReadAllText(target).Should().Contain("**Compatibility:** For machine-4711.dcf: Not compatible").And.Contain("| Configuration | Verdict |").And.NotContain("gone.dcf");
+    }
+
     [Fact]
     public void Every_rule_impact_and_audience_has_a_text()
     {

@@ -90,7 +90,8 @@ The [changelog](CHANGELOG.md) lists every change.
 - **Comparing** two files of any of the four formats, object by object, taking differences over, also
   from git ([as a difftool](#compare-as-a-git-difftool)).
 - **Is the new revision compatible?** The comparison can rate what each difference means for
-  control programs, existing configurations, commissioning and service.
+  control programs, existing configurations, commissioning and service, for any use of the device or
+  for the DCF of each machine.
 - **PDOs in one view**, with the mapped objects drawn to scale in the 64 bits of the frame; objects
   are mapped by dragging them from the tree or table onto a PDO.
 - **SRDOs of CANopen Safety**, plain and inverted data one below the other, with a check of the mapping,

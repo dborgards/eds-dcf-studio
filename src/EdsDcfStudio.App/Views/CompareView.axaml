@@ -120,6 +120,39 @@
         <TextBlock Name="CompatibilityLabel" AutomationProperties.LiveSetting="Polite" FontWeight="SemiBold" TextWrapping="Wrap"
                    Classes.breaking="{Binding IsIncompatible}" Text="{Binding CompatibilityText}" />
         <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Compat_Direction}" />
+        <StackPanel Name="ConfigurationsPanel" Margin="0,8,0,0" Spacing="5" IsVisible="{Binding CanRateConfigurations}">
+          <WrapPanel>
+            <TextBlock Classes="label" Margin="0,0,10,0" VerticalAlignment="Center" Text="{l:Tr Compat_RatedFor}" />
+            <Button Name="AddConfigurationsButton" Classes="command quiet" Padding="8,3" FontSize="12" Command="{Binding ChooseConfigurationsCommand}"
+                    Content="{l:Tr Compat_AddConfigurations}" ToolTip.Tip="{l:Tr Compat_AddConfigurationsTip}" />
+          </WrapPanel>
+          <!-- Many machines scroll here, so that the differences keep their place. -->
+          <ListBox Name="ConfigurationList" Classes="cards" MaxHeight="132" Background="Transparent" AutomationProperties.Name="{l:Tr Compat_RatedFor}"
+                   ItemsSource="{Binding Configurations}" SelectedItem="{Binding SelectedConfiguration}" SelectionMode="AlwaysSelected">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:RatedConfigurationViewModel">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8" Margin="12,8" ToolTip.Tip="{Binding Path}">
+                  <StackPanel MaxWidth="320">
+                    <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                    <TextBlock Classes="impact" FontSize="12.5" TextWrapping="Wrap" Text="{Binding VerdictText}"
+                               Classes.breaking="{Binding IsBreaking}" Classes.review="{Binding IsToReview}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Name="RemoveConfigurationButton" Classes="tool" Padding="4" VerticalAlignment="Top" IsVisible="{Binding IsFile}"
+                          ToolTip.Tip="{l:Tr Compat_RemoveConfiguration}" AutomationProperties.Name="{l:Tr Compat_RemoveConfiguration}"
+                          AutomationProperties.HelpText="{Binding Title}"
+                          Command="{Binding $parent[UserControl].((vm:CompareViewModel)DataContext).RemoveConfigurationCommand}" CommandParameter="{Binding}">
+                    <c:StrokeIcon Width="13" Height="13" Data="{StaticResource Icon.Close}" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
       </StackPanel>
     </StackPanel>
 

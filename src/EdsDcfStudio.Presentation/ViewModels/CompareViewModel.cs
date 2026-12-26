@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EdsDcfNet.Compatibility;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Documents;
@@ -76,6 +75,8 @@ public sealed partial class CompareViewModel : ObservableObject
         ErrorText = string.Empty;
         NoteText = string.Empty;
         CompatibilityText = string.Empty;
+        Configurations.Add(new RatedConfigurationViewModel(null, localizer));
+        SelectedConfiguration = Configurations[0];
         foreach (DocumentViewModel document in open)
         {
             Sources.Add(new CompareSourceViewModel(document, documents));
@@ -249,6 +250,12 @@ public sealed partial class CompareViewModel : ObservableObject
     internal ComparisonReport? CreateReport(string toolVersion, DateTimeOffset generatedAt)
         => HasResult && _compared is var (left, right)
             ? new ComparisonReport(left, right, _entries, Filter, ValidationReport.DefaultToolName, toolVersion, generatedAt, _assessment)
+            {
+                RatedFor = _assessment is null ? null : Rated.Path,
+                Configurations = CanRateConfigurations
+                    ? [.. Configurations.Where(c => c is { IsFile: true, Assessment: not null }).Select(c => new RatedConfiguration(c.Path!, c.Assessment!))]
+                    : [],
+            }
             : null;
 
     private ComparisonFilter Filter => new(ShowValues, ShowStructure, ShowDescriptions, ShowSafetyOnly && HasSafetyObjects ? _safetyObjects : null);
@@ -265,6 +272,12 @@ public sealed partial class CompareViewModel : ObservableObject
                 Sources.Remove(file);
             }
         });
+        SelectedConfiguration = Configurations[0];
+        foreach (RatedConfigurationViewModel configuration in Configurations.Where(c => c.IsFile).ToArray())
+        {
+            Configurations.Remove(configuration);
+        }
+
         _ = CompareAsync();
     }
 
@@ -439,6 +452,8 @@ public sealed partial class CompareViewModel : ObservableObject
             DeviceDocument first = await left.ReadAsync();
             reading = right.Title;
             DeviceDocument second = await right.ReadAsync();
+            IReadOnlyList<(RatedConfigurationViewModel Item, DeviceDocument? Document, DeviceDocumentException? Error)> configurations =
+                RateCompatibility && first.DataSheet is not null && second.DataSheet is not null ? await ReadConfigurationsAsync() : [];
             if (run != _runs)
             {
                 return;
@@ -446,11 +461,23 @@ public sealed partial class CompareViewModel : ObservableObject
 
             // On this thread: the model of an open document belongs to the editor.
             IReadOnlyList<ComparisonEntry> entries = DocumentComparison.Compare(first, second);
-            CompatibilityAssessment? assessment = RateCompatibility ? CompatibilityAssessment.Create(first, second) : null;
+            (RatedConfigurationViewModel Item, ConfigurationRating Rating)[] ratings = RateCompatibility
+                ?
+                [
+                    (Configurations[0], Rate(CompatibilityAssessment.Create(first, second), entries)),
+                    .. configurations.Select(c => (c.Item, RateFor(c.Item, c.Document, c.Error, first, second, entries))),
+                ]
+                : [];
             _compared = (Describe(left, first), Describe(right, second));
             _safetyObjects = SafetyObjects.Of(first).Union(SafetyObjects.Of(second)).ToHashSet();
             OnPropertyChanged(nameof(HasSafetyObjects));
-            SetResult(entries, NotesFor(first, second), null, assessment);
+            CanRateConfigurations = RateCompatibility && first.DataSheet is not null && second.DataSheet is not null;
+            foreach ((RatedConfigurationViewModel item, ConfigurationRating rating) in ratings)
+            {
+                item.Set(rating, _localizer);
+            }
+
+            SetResult(entries, NotesFor(first, second), null);
         }
         catch (DeviceDocumentException ex) when (run == _runs)
         {
@@ -486,21 +513,21 @@ public sealed partial class CompareViewModel : ObservableObject
         return [.. notes];
     }
 
-    private void SetResult(IReadOnlyList<ComparisonEntry>? entries, string[] notes, Func<ILocalizer, string>? error, CompatibilityAssessment? assessment = null)
+    private void SetResult(IReadOnlyList<ComparisonEntry>? entries, string[] notes, Func<ILocalizer, string>? error)
     {
         _error = error;
         _noteKeys = notes;
         ErrorText = error?.Invoke(_localizer) ?? string.Empty;
         NoteText = RenderNotes();
 
+        CompatibilityAssessment? assessment = RateCompatibility && entries is not null ? Rated.Assessment : null;
+
         // The same result leaves the rows alone: the user finds their place again.
         bool same = HasResult && entries is not null && SameEntries(_entries, entries)
             && CompatibilityAssessment.SayTheSame(_assessment, assessment, entries);
         _entries = entries ?? [];
-        _assessment = assessment;
-        IsIncompatible = CountImpact(CompatibilityImpact.Breaking) > 0;
-        CompatibilityText = RenderCompatibility();
         HasResult = entries is not null;
+        ShowRating();
         if (!same)
         {
             ApplyFilter();
@@ -537,20 +564,7 @@ public sealed partial class CompareViewModel : ObservableObject
             ? _localizer.Format("Compare_Summary", Rows.Count(r => r.IsRemoved), Rows.Count(r => r.IsAdded), Rows.Count(r => r.IsChanged))
             : string.Empty;
 
-    private int CountImpact(CompatibilityImpact impact) => _assessment is { } assessment ? _entries.Count(e => assessment.ImpactOf(e) == impact) : 0;
-
-    private string RenderCompatibility()
-    {
-        if (_assessment is null)
-        {
-            return string.Empty;
-        }
-
-        int breaking = CountImpact(CompatibilityImpact.Breaking);
-        int review = CountImpact(CompatibilityImpact.Review);
-        string verdict = _localizer[breaking > 0 ? "Compat_NotCompatible" : review > 0 ? "Compat_ReviewNeeded" : "Compat_Compatible"];
-        return _localizer.Format("Compat_Summary", verdict, breaking, review, CountImpact(CompatibilityImpact.Extension), CountImpact(CompatibilityImpact.Editorial));
-    }
+    private string RenderCompatibility() => RateCompatibility && HasResult ? Rated.Summary(_localizer) : string.Empty;
 
     private string RenderNotes() => string.Join(' ', _noteKeys.Select(key => _localizer[key]));
 
@@ -563,6 +577,11 @@ public sealed partial class CompareViewModel : ObservableObject
 
         ErrorText = _error?.Invoke(_localizer) ?? string.Empty;
         NoteText = RenderNotes();
+        foreach (RatedConfigurationViewModel configuration in Configurations)
+        {
+            configuration.Relocalize(_localizer);
+        }
+
         CompatibilityText = RenderCompatibility();
         SummaryText = RenderSummary();
         TakeSeveralText = RenderTakeSeveral();

@@ -1815,6 +1815,48 @@
   <data name="Compat_CMP029" xml:space="preserve">
     <value>記述の構成が異なるだけで、機器の動作は同じです。</value>
   </data>
+  <data name="Compat_CMP030" xml:space="preserve">
+    <value>この値は構成で設定されており、そのダウンロードは SDO アボートで終わるようになります。</value>
+  </data>
+  <data name="Compat_CMP031" xml:space="preserve">
+    <value>構成の値が新しい限界値の範囲外にあるため、機器に拒否されることがあります。</value>
+  </data>
+  <data name="Compat_CMP032" xml:space="preserve">
+    <value>この構成が使用する PDO または SRDO を設定できなくなるか、そのバイトの意味が変わります。</value>
+  </data>
+  <data name="Compat_CMP033" xml:space="preserve">
+    <value>構成はこれに依存しません。影響を受けるのは SDO でオブジェクトにアクセスするプログラムだけです。</value>
+  </data>
+  <data name="Compat_CMP034" xml:space="preserve">
+    <value>構成が独自の値を書き込み、これまでどおり機能します。</value>
+  </data>
+  <data name="Compat_CMP035" xml:space="preserve">
+    <value>構成の PDO と SRDO も、そのビットレートも、これに依存しません。</value>
+  </data>
+  <data name="Compat_CMP036" xml:space="preserve">
+    <value>構成は引き続き以前の既定値を書き込みます。ノードで新しい値を使うかどうかを決めてください。</value>
+  </data>
+  <data name="Compat_RatedFor" xml:space="preserve">
+    <value>評価の対象</value>
+  </data>
+  <data name="Compat_AnyUse" xml:space="preserve">
+    <value>機器のあらゆる使用</value>
+  </data>
+  <data name="Compat_AddConfigurations" xml:space="preserve">
+    <value>機械を追加…</value>
+  </data>
+  <data name="Compat_AddConfigurationsTip" xml:space="preserve">
+    <value>機械の DCF または XDC ファイルを選択し、新しいリビジョンがそれぞれに何を意味するかを確認します</value>
+  </data>
+  <data name="Compat_RemoveConfiguration" xml:space="preserve">
+    <value>一覧から削除</value>
+  </data>
+  <data name="Compat_OtherDevice" xml:space="preserve">
+    <value>この構成は、左のファイルとは異なるベンダーまたは製品のものです。</value>
+  </data>
+  <data name="Compat_NoConfiguration" xml:space="preserve">
+    <value>このファイルはノードの構成 (DCF または XDC) ではありません。</value>
+  </data>
   <data name="Edit_TakeOverSeveral" xml:space="preserve">
     <value>{1} の {0} 件の違いを反映</value>
     <comment>{0} = number of differences, {1} = file name.</comment>

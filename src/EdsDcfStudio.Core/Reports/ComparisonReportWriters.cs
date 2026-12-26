@@ -28,7 +28,16 @@ internal static class ComparisonMarkdownReportWriter
         text.Append("**Summary:** ").Append(report.Summary).Append('\n');
         if (report.CompatibilitySummary is { } compatibility)
         {
-            text.Append("\n**Compatibility:** ").Append(compatibility).Append('\n');
+            text.Append("\n**Compatibility:** ").Append(Escape(compatibility)).Append('\n');
+        }
+
+        if (report.Configurations.Count > 0)
+        {
+            text.Append("\n| Configuration | Verdict |\n| --- | --- |\n");
+            foreach (RatedConfiguration configuration in report.Configurations)
+            {
+                text.Append("| ").Append(Escape(configuration.FilePath)).Append(" | ").Append(report.SummaryOf(configuration.Compatibility)).Append(" |\n");
+            }
         }
 
         if (report.Entries.Count == 0)
@@ -99,6 +108,18 @@ internal static class ComparisonHtmlReportWriter
         if (report.CompatibilitySummary is { } compatibility)
         {
             html.Append("<p class=\"summary\">").Append(HtmlReportWriter.Encode(compatibility)).Append("</p>\n");
+        }
+
+        if (report.Configurations.Count > 0)
+        {
+            html.Append("<table>\n<thead>\n<tr><th>Configuration</th><th>Verdict</th></tr>\n</thead>\n<tbody>\n");
+            foreach (RatedConfiguration configuration in report.Configurations)
+            {
+                html.Append("<tr><td>").Append(HtmlReportWriter.Encode(configuration.FilePath)).Append("</td><td>")
+                    .Append(report.SummaryOf(configuration.Compatibility)).Append("</td></tr>\n");
+            }
+
+            html.Append("</tbody>\n</table>\n");
         }
 
         if (report.Entries.Count > 0)

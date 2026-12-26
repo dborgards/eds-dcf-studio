@@ -68,9 +68,7 @@ public sealed partial class CompatibilityAssessment
             ? [.. CanOpenCompatibility.Compare(ConfigurationOf(left, leftNode), ConfigurationOf(right, rightNode))]
             : [.. CanOpenCompatibility.Compare(DeviceTypeOf(left), DeviceTypeOf(right))];
 
-        // Of a <dummy> element that came or went, the comparison does not say which data type it was.
-        findings.AddRange([.. findings.Where(f => f.Name == "DummyUsage").Select(f => f with { Attribute = f.Baseline == "1" ? LostDummy : NewDummy })]);
-        return new CompatibilityAssessment(findings);
+        return WithDummies(findings);
 
         static DeviceConfigurationFile ConfigurationOf(DeviceDocument document, byte nodeId) => new()
         {
@@ -86,6 +84,29 @@ public sealed partial class CompatibilityAssessment
         };
 
         static DeviceInfo InfoOf(DeviceDocument document) => document.Configuration?.DeviceInfo ?? document.DataSheet!.DeviceInfo;
+    }
+
+    /// <summary>
+    /// Rates the changes from <paramref name="left"/> to <paramref name="right"/> for one node: with the
+    /// values, PDOs, node-ID and bit rate of its configuration.
+    /// </summary>
+    /// <param name="left">The description of the device in use (EDS or XDD).</param>
+    /// <param name="right">The description that is to replace it (EDS or XDD).</param>
+    /// <param name="configuration">The configuration of the node (DCF or XDC).</param>
+    /// <exception cref="ArgumentException">A document is of the other kind.</exception>
+    /// <exception cref="DeviceDocumentException">A model cannot be brought into the form it is compared in.</exception>
+    public static CompatibilityAssessment CreateFor(DeviceDocument left, DeviceDocument right, DeviceDocument configuration)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        ArgumentNullException.ThrowIfNull(configuration);
+        if (left.DataSheet is null || right.DataSheet is null || configuration.Configuration is not { } node)
+        {
+            throw new ArgumentException("Two device descriptions and a configuration are needed.", nameof(configuration));
+        }
+
+        (left, right) = DocumentComparison.InOneSyntax(left, right);
+        return WithDummies([.. CanOpenCompatibility.CompareFor(left.DataSheet!, right.DataSheet!, node)]);
     }
 
     /// <summary>The rules that rate an entry as a whole or one of its attributes; at least one, the most severe first.</summary>
@@ -131,6 +152,10 @@ public sealed partial class CompatibilityAssessment
             : entries.All(e => e.Attributes.Count == 0
                 ? first.RulesFor(e, null).SequenceEqual(second.RulesFor(e, null))
                 : e.Attributes.All(a => first.RulesFor(e, a).SequenceEqual(second.RulesFor(e, a))));
+
+    // Of a <dummy> element that came or went, the comparison does not say which data type it was.
+    private static CompatibilityAssessment WithDummies(List<CompatibilityFinding> findings)
+        => new([.. findings, .. findings.Where(f => f.Name == "DummyUsage").Select(f => f with { Attribute = f.Baseline == "1" ? LostDummy : NewDummy })]);
 
     private static CompatibilityRule RuleOf(string id) => CompatibilityRules.All.Single(r => r.Id == id);
 
