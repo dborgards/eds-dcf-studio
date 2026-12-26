@@ -125,7 +125,7 @@ likely to bring people to the application.
 - [ ] Profile checks for further profiles, as EdsDcfNet gains rule sets for them
 - [x] Validation as you go: findings shown on the object in the tree and in the details
 - [x] Parse diagnostics next to model findings — tolerated deviations in the file's text
-- [x] Report export: HTML and Markdown for humans, SARIF and JSON for pipelines ([formats](reports.md))
+- [x] Report export: HTML, Markdown and PDF for humans, SARIF and JSON for pipelines ([formats](reports.md))
 - [x] Per-project rule configuration, shared with `edsdcf-check` so the application and CI agree
       ([ADR 0012](decisions/0012-rule-configuration-from-the-library.md))
 - [x] Validate a folder: one summary across many files ([ADR 0010](decisions/0010-shared-validation-path-and-folder-summary.md)).
@@ -284,7 +284,7 @@ other profile it says "not checked". The application reads the profile from the 
       target format cannot express. *Done:* "Convert to …" turns the document as it is in the
       editor, opened XDD and XDC included, into a new, unsaved document of the counterpart format,
       whose overview lists what is not carried over, changed or added, with a jump to the object and
-      an export as HTML or Markdown ([format](reports.md#conversion-reports))
+      an export as HTML, Markdown or PDF ([format](reports.md#conversion-reports))
       ([ADR 0022](decisions/0022-conversion-reports-its-losses.md)). *Open:* the report is as
       complete as the library's writers and is gone when the tab closes; XML places are element names,
       not line numbers; EDS modules (`[SupportedModules]`, `[MxModuleInfo]`), tools, `ObjectLinks`,
@@ -329,7 +329,7 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] Take a difference over from one side to the other: objects, sub-objects and their attributes,
       with undo ([ADR 0024](decisions/0024-differences-taken-over-and-checked.md))
 - [x] Take over sections that are not objects (`[FileInfo]`, `[DeviceInfo]`), and several differences at once
-- [x] Difference report: HTML and Markdown, with what the filter shows ([reports](reports.md#comparison-reports))
+- [x] Difference report: HTML, Markdown and PDF, with what the filter shows ([reports](reports.md#comparison-reports))
 - [x] Command-line entry point `--diff LEFT RIGHT`, so the comparison can be a git difftool
       ([how to set it up](../README.md#compare-as-a-git-difftool))
 - [x] Compatibility: rate what each difference means when the right file replaces the left one —
@@ -395,7 +395,7 @@ guided path — it needs the editor of M3 to be worth more than a skeleton.
 - [x] Reusable object groups: save a selection as an EDS of its own, insert it into another device;
       objects can be taken from the templates and from any other device description as well
       ([ADR 0027](decisions/0027-object-groups-are-eds-files.md))
-- [x] Documentation export: the object dictionary as HTML, Markdown and CSV
+- [x] Documentation export: the object dictionary as HTML, Markdown, PDF and CSV
       ([format](reports.md#object-dictionary))
 
 ## Use in .NET with CanKit.Pro — candidate, any time after M3

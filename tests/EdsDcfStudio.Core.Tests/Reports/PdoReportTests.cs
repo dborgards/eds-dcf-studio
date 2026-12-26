@@ -96,4 +96,12 @@ public sealed class PdoReportTests
     [Fact]
     public void There_are_no_formats_for_machines()
         => FluentActions.Invoking(() => Render(Drive(), ReportFormat.Json)).Should().Throw<ArgumentOutOfRangeException>();
+
+    [Fact]
+    public void The_PDF_says_the_same()
+    {
+        var report = new PdoReport(DeviceDocument.ForNewDataSheet("drive.eds", Drive()), true, "EdsDcf Studio", "1.5.0", At);
+
+        PdoReportFormats.Document(report).ShouldSayWhat(PdoReportFormats.Render(report, ReportFormat.Markdown));
+    }
 }

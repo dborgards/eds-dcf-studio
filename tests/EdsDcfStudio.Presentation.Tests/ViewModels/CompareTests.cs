@@ -330,7 +330,7 @@ public sealed class CompareTests : IDisposable
         string text = File.ReadAllText(target);
         text.Should().Contain(expected).And.Contain("777").And.Contain("descriptive text").And.NotContain("ProductName");
         harness.FilePicker.SuggestedReportName.Should().Be("sample-device-revision-comparison");
-        harness.FilePicker.OfferedReportFormats.Should().Equal(ReportFormat.Html, ReportFormat.Markdown);
+        harness.FilePicker.OfferedReportFormats.Should().Equal(ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Pdf);
         harness.Main.StatusText.Should().Be($"Report written to {fileName}");
     }
 
@@ -348,7 +348,7 @@ public sealed class CompareTests : IDisposable
         await harness.Main.ExportCompareReportCommand.ExecuteAsync(null);
 
         File.Exists(target).Should().BeFalse();
-        harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html or .md");
+        harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html, .md or .pdf");
     }
 
     [Fact]

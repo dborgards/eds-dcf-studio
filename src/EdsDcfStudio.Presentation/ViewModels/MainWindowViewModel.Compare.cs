@@ -100,7 +100,7 @@ public sealed partial class MainWindowViewModel
     }
 
     /// <summary>
-    /// Writes the differences that show as a report, in HTML or Markdown as the chosen file's
+    /// Writes the differences that show as a report, in HTML, Markdown or PDF as the chosen file's
     /// extension says. The report names what the filter leaves out.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanExportCompareReport))]
@@ -119,7 +119,10 @@ public sealed partial class MainWindowViewModel
                 path,
                 ComparisonReportFormats.All,
                 "Status_CompareReportFormatUnknown",
-                format => (ComparisonReportFormats.Render(report, format), report.Entries.Count));
+                () => report,
+                ComparisonReportFormats.Render,
+                ComparisonReportFormats.Document,
+                r => r.Entries.Count);
         }
     }
 

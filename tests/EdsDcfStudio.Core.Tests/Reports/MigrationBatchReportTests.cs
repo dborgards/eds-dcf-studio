@@ -99,4 +99,8 @@ public sealed class MigrationBatchReportTests
         MigrationReport.NoteText(new MigrationNote(MigrationNoteKind.NoOldDataSheet), DeviceDescriptionFormat.Xdc).Should().Be("There is no old XDD; the default values in the XDC were used.");
         MigrationReport.NoteText(new MigrationNote(MigrationNoteKind.ParameterValuesDropped), DeviceDescriptionFormat.Xdc).Should().Contain("ApplicationProcess");
     }
+
+    [Fact]
+    public void The_PDF_says_the_same()
+        => MigrationReportFormats.Document(Report(Files())).ShouldSayWhat(MigrationReportFormats.Render(Report(Files()), ReportFormat.Markdown));
 }

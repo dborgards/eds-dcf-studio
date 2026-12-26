@@ -104,7 +104,7 @@ The [changelog](CHANGELOG.md) lists every change.
   variants for CiA 401, 402 and 408; identity numbers, bit rates and number of PDOs on the New page;
   an existing EDS as the starting point; groups of objects saved and inserted elsewhere;
   a view of the objects the device profile requires and which are missing.
-- **Object dictionary export** as HTML, Markdown and CSV ([format](docs/reports.md#object-dictionary)).
+- **Object dictionary export** as HTML, Markdown, PDF and CSV ([format](docs/reports.md#object-dictionary)).
 - **Zoom** of the whole interface from 50 to 200 %.
 
 ## Project rules (`edsdcf-check.json`)
@@ -217,7 +217,7 @@ docs/
   architecture/arc42.md        architecture documentation (arc42)
   decisions/                   architecture decision records
   design/                      UI design principles, screenshots and the target design
-  reports.md                   the report formats: HTML, Markdown, SARIF, JSON and CSV
+  reports.md                   the report formats: HTML, Markdown, PDF, SARIF, JSON and CSV
   release-process.md           how a release is cut and how to verify one
 eng/                           build and release scripts
 website/                       static homepage for GitHub Pages
@@ -231,7 +231,7 @@ website/                       static homepage for GitHub Pages
 | [Scope and comparison](docs/COMPARISON.md) | What this is, what it is not, and the alternatives (as of December 2026) |
 | [Architecture](docs/architecture/arc42.md) | arc42 documentation with the decisions behind it |
 | [Design](docs/design/README.md) | UI principles and the target design |
-| [Reports](docs/reports.md) | The exported findings: HTML, Markdown, SARIF 2.1.0 and the JSON shape; the comparison, conversion, PDO tables, safety parameters and object dictionary |
+| [Reports](docs/reports.md) | The exported findings: HTML, Markdown, PDF, SARIF 2.1.0 and the JSON shape; the comparison, conversion, PDO tables, safety parameters and object dictionary |
 | [Release process](docs/release-process.md) | Versioning, cutting a release, verifying a download |
 | [Website](website/README.md) | Previewing and publishing the Studio homepage |
 | [Contributing](CONTRIBUTING.md) | Setup, commit conventions, tests, translations |

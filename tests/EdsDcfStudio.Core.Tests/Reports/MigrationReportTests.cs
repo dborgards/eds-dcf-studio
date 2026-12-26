@@ -123,4 +123,8 @@ public sealed class MigrationReportTests
 
         MigrationReportFormats.Render(Report() with { Migration = migration }, ReportFormat.Markdown).Should().Contain("| 0x1A00:01 | P1A00 / S1 | 0x20000010 | 0x20100010 |  |");
     }
+
+    [Fact]
+    public void The_PDF_says_the_same()
+        => MigrationReportFormats.Document(Report()).ShouldSayWhat(MigrationReportFormats.Render(Report(), ReportFormat.Markdown));
 }

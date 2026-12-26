@@ -111,18 +111,18 @@ public static class DictionaryReportFormats
     // A spreadsheet takes a file without it for the character set of the system.
     private const char ByteOrderMark = '\uFEFF';
 
-    /// <summary>The formats: two for people and one for spreadsheets.</summary>
-    public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Csv];
+    /// <summary>The formats: three for people and one for spreadsheets.</summary>
+    public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Pdf, ReportFormat.Csv];
 
     /// <summary>
     /// Renders <paramref name="report"/> in <paramref name="format"/>: text with <c>\n</c> line
     /// endings, CSV with CR LF (RFC 4180) and a byte-order mark.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is not in <see cref="All"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is no text format of <see cref="All"/>.</exception>
     public static string Render(DictionaryReport report, ReportFormat format)
     {
         ArgumentNullException.ThrowIfNull(report);
-        string title = $"Object dictionary: {report.FileName}";
+        string title = Title(report);
         return format switch
         {
             ReportFormat.Html => TableReportWriter.Html(title, report.Facts, Tables(report), Empty),
@@ -190,4 +190,13 @@ public static class DictionaryReportFormats
         ObjectArea.DeviceProfile => "Device profile (0x6000–0x9FFF)",
         _ => "Other (0xA000–0xFFFF)",
     };
+
+    /// <summary>The same report for the PDF, which is no text and has its writer in the application.</summary>
+    public static ReportDocument Document(DictionaryReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return ReportDocument.OfTables(Title(report), report.Facts, Tables(report), Empty);
+    }
+
+    private static string Title(DictionaryReport report) => $"Object dictionary: {report.FileName}";
 }

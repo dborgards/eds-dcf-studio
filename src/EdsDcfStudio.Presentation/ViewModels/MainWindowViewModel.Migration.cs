@@ -73,7 +73,7 @@ public sealed partial class MainWindowViewModel
     private bool CanMigrateDcf() => ShowDocument && ActiveDocument!.Document.Format.IsConfiguration();
 
     /// <summary>
-    /// Writes what becomes of the parameters, and what was decided, as a report in HTML or Markdown,
+    /// Writes what becomes of the parameters, and what was decided, as a report in HTML, Markdown or PDF,
     /// as the chosen file's extension says. All parameters are in it, whatever the filter shows.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanExportMigrationReport))]
@@ -92,7 +92,10 @@ public sealed partial class MainWindowViewModel
                 path,
                 MigrationReportFormats.All,
                 "Status_CompareReportFormatUnknown",
-                format => (MigrationReportFormats.Render(report, format), report.Migration.Items.Count));
+                () => report,
+                MigrationReportFormats.Render,
+                MigrationReportFormats.Document,
+                r => r.Migration.Items.Count);
         }
     }
 
@@ -114,7 +117,10 @@ public sealed partial class MainWindowViewModel
                 path,
                 MigrationReportFormats.All,
                 "Status_CompareReportFormatUnknown",
-                format => (MigrationReportFormats.Render(report, format), report.Files.Count));
+                () => report,
+                MigrationReportFormats.Render,
+                MigrationReportFormats.Document,
+                r => r.Files.Count);
         }
     }
 

@@ -122,4 +122,12 @@ public sealed class ConversionReportTests
         sheet.ObjectDictionary.Objects[0x2000] = o;
         return DeviceDocument.ForNewDataSheet("device.eds", sheet, DeviceDescriptionFormat.Eds);
     }
+
+    [Fact]
+    public void The_PDF_says_the_same()
+    {
+        ConversionReportFormats.All.Should().Contain(ReportFormat.Pdf);
+        ConversionReportFormats.Document(Report(Losses)).ShouldSayWhat(ConversionReportFormats.Render(Report(Losses), ReportFormat.Markdown));
+        ConversionReportFormats.Document(Report()).ShouldSayWhat(ConversionReportFormats.Render(Report(), ReportFormat.Markdown));
+    }
 }

@@ -137,10 +137,10 @@ public sealed record MigrationReport(
 public static class MigrationReportFormats
 {
     /// <summary>The formats of a migration report, both for people.</summary>
-    public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown];
+    public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Pdf];
 
     /// <summary>Renders <paramref name="report"/> in <paramref name="format"/>: text with <c>\n</c> line endings.</summary>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is not in <see cref="All"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is no text format of <see cref="All"/>.</exception>
     public static string Render(MigrationReport report, ReportFormat format)
     {
         ArgumentNullException.ThrowIfNull(report);
@@ -148,7 +148,7 @@ public static class MigrationReportFormats
     }
 
     /// <summary>Renders the overview of several configurations in <paramref name="format"/>, like the report about one.</summary>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is not in <see cref="All"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is no text format of <see cref="All"/>.</exception>
     public static string Render(MigrationBatchReport report, ReportFormat format)
     {
         ArgumentNullException.ThrowIfNull(report);
@@ -161,4 +161,18 @@ public static class MigrationReportFormats
         ReportFormat.Markdown => TableReportWriter.Markdown(title, facts, tables, string.Empty),
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, null),
     };
+
+    /// <summary>The same report for the PDF, which is no text and has its writer in the application.</summary>
+    public static ReportDocument Document(MigrationReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return ReportDocument.OfTables(report.Title, report.Facts, report.Tables, string.Empty);
+    }
+
+    /// <summary>The same report for the PDF, which is no text and has its writer in the application.</summary>
+    public static ReportDocument Document(MigrationBatchReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return ReportDocument.OfTables(report.Title, report.Facts, report.Tables, string.Empty);
+    }
 }

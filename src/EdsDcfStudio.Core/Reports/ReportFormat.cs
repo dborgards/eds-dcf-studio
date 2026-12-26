@@ -18,7 +18,7 @@ public enum ReportFormat
     /// <summary>Comma-separated values, for spreadsheets (<c>.csv</c>); only for tables.</summary>
     Csv,
 
-    /// <summary>Paginated target matrix report.</summary>
+    /// <summary>Pages for people, to print and to pass on (<c>.pdf</c>). No text: the application writes it from a <see cref="ReportDocument"/>.</summary>
     Pdf,
 }
 
@@ -29,7 +29,7 @@ public static class ReportFormats
     public static IReadOnlyList<string> Extensions { get; } = [".html", ".md", ".sarif", ".json", ".csv", ".pdf"];
 
     /// <summary>The formats of the validation reports.</summary>
-    public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Sarif, ReportFormat.Json];
+    public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Pdf, ReportFormat.Sarif, ReportFormat.Json];
 
     /// <summary>The name of a format as a file dialog shows it; a proper name, never translated.</summary>
     public static string NameOf(ReportFormat format) => format switch
@@ -78,5 +78,12 @@ public static class ReportFormats
             ReportFormat.Json => JsonReportWriter.Write(report),
             _ => throw new ArgumentOutOfRangeException(nameof(format), format, null),
         };
+    }
+
+    /// <summary>The same report for the PDF, which is no text and has its writer in the application.</summary>
+    public static ReportDocument Document(ValidationReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return ReportDocuments.Of(report);
     }
 }

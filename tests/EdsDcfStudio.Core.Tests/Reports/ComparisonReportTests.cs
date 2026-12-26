@@ -226,4 +226,17 @@ public sealed class ComparisonReportTests
 
         ComparisonReportFormats.Render(report, ReportFormat.Markdown).Should().Contain(expected);
     }
+
+    [Fact]
+    public void The_PDF_says_the_same()
+    {
+        ComparisonReport rated = Rated(ChangeOneOfEach);
+        ComparisonReport[] reports =
+        [
+            Sample(entries: Entries), Sample(), Sample(new ComparisonFilter(Values: false), DeviceDescriptionFormat.Xdc, Entries),
+            rated, rated with { RatedFor = "/line_1/machine.dcf", Configurations = [new("/line_1/machine.dcf", rated.Compatibility!), new("/gone.dcf", null, "No such file.")] },
+        ];
+
+        reports.Should().AllSatisfy(r => ComparisonReportFormats.Document(r).ShouldSayWhat(ComparisonReportFormats.Render(r, ReportFormat.Markdown)));
+    }
 }

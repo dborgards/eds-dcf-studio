@@ -201,4 +201,14 @@ public sealed class ProjectRulesReportTests
             Parse(text).GetProperty("projectConfigurations")[0].GetProperty("error").GetString().Should().Be(report.ConfigurationFiles[0].Error);
         }
     }
+
+    [Fact]
+    public async Task The_PDF_says_the_same()
+    {
+        ValidationReport single = await SingleAsync(RulesFor("a.dcf", Resolver()));
+        FolderReport folder = FolderReportOf(Resolver());
+
+        ReportFormats.Document(single).ShouldSayWhat(ReportFormats.Render(single, ReportFormat.Markdown));
+        FolderReportFormats.Document(folder).ShouldSayWhat(FolderReportFormats.Render(folder, ReportFormat.Markdown));
+    }
 }

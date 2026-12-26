@@ -718,7 +718,7 @@ public sealed class FolderSummaryTests : IDisposable
 
         await harness.Main.ExportFolderReportCommand.ExecuteAsync(null);
 
-        harness.Main.StatusText.Should().Be("Report not written: folder.txt must end in .html, .md, .sarif or .json");
+        harness.Main.StatusText.Should().Be("Report not written: folder.txt must end in .html, .md, .pdf, .sarif or .json");
         File.Exists(Path.Join(_root, "folder.txt")).Should().BeFalse();
 
         var missingTarget = await ValidatedAsync(folder, reportTo: Path.Join(_root, "no such folder", "x.json"));

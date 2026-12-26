@@ -239,7 +239,7 @@ overview the card "Conversion" says in one line where it came from and how many 
 are; "Show differences" opens the list, each entry with what happened (not carried over, changed,
 added), the place as the source format spells it, and the values. Selecting an entry of an object
 goes to that object. The list lasts as long as the tab. "Export conversion report…" beside it, in the
-File menu and in the command palette writes the differences as HTML or Markdown
+File menu and in the command palette writes the differences as HTML, Markdown or PDF
 ([reports](../reports.md#conversion-reports)).
 
 **Object tree.** Areas as groups with colour bar and count; objects as index and name; sub-objects
@@ -589,7 +589,7 @@ last one and says so. Save stays available: there is no question and no block
 
 **Report export.** A button at the right of the panel's header, next to the options button, the
 command "Export report…" in the command palette and in the macOS File menu write the findings of
-the document in front to a file. A save dialog offers HTML (`.html`), Markdown (`.md`), SARIF
+the document in front to a file. A save dialog offers HTML (`.html`), Markdown (`.md`), PDF (`.pdf`), SARIF
 (`.sarif`) and JSON (`.json`); the extension of the chosen file decides the format, and a file
 without one of these extensions is refused with a message in the status line. The report holds
 **all** findings of the document, not only those the panel's filter shows, and says which checks ran

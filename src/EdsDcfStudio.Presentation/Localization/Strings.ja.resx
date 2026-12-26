@@ -773,7 +773,7 @@
     <value>レポートをエクスポート…</value>
   </data>
   <data name="Problems_ExportReport" xml:space="preserve">
-    <value>すべての検出結果をレポートとしてエクスポート (HTML、Markdown、SARIF、JSON)。フィルターで非表示のものも含みます</value>
+    <value>すべての検出結果をレポートとしてエクスポート (HTML、Markdown、PDF、SARIF、JSON)。フィルターで非表示のものも含みます</value>
   </data>
   <data name="ReportDialog_Title" xml:space="preserve">
     <value>レポートをエクスポート</value>
@@ -785,7 +785,7 @@
     <value>レポート {0} を書き込めませんでした: {1}</value>
   </data>
   <data name="Status_ReportFormatUnknown" xml:space="preserve">
-    <value>レポートを書き込みませんでした: {0} の拡張子は .html、.md、.sarif、.json のいずれかにしてください</value>
+    <value>レポートを書き込みませんでした: {0} の拡張子は .html、.md、.pdf、.sarif、.json のいずれかにしてください</value>
   </data>
   <data name="Status_ReportIsDocument" xml:space="preserve">
     <value>レポートを書き込みませんでした: {0} は開いているデバイス記述です。別のファイルを選んでください。</value>
@@ -1360,7 +1360,7 @@
   </data>
   <data name="Palette_ExportConversionReport" xml:space="preserve">
     <value>変換レポートをエクスポート…</value>
-    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML or Markdown.</comment>
+    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML, Markdown or PDF.</comment>
   </data>
   <data name="Conversion_JumpHint" xml:space="preserve">
     <value>オブジェクトの項目を選択すると、そのオブジェクトに移動します。</value>
@@ -1705,7 +1705,7 @@
     <comment>Menu and command palette: writes the comparison of two files to a report file.</comment>
   </data>
   <data name="Status_CompareReportFormatUnknown" xml:space="preserve">
-    <value>レポートを書き込みませんでした: {0} の拡張子は .html または .md にしてください</value>
+    <value>レポートを書き込みませんでした: {0} の拡張子は .html、.md または .pdf にしてください</value>
     <comment>{0} = file name.</comment>
   </data>
   <data name="Compare_TakeToLeft" xml:space="preserve">
@@ -2088,7 +2088,7 @@
     <value>オブジェクトディクショナリをエクスポート…</value>
   </data>
   <data name="Status_DictionaryFormatUnknown" xml:space="preserve">
-    <value>レポートを書き込みませんでした: {0} の拡張子は .html、.md または .csv にしてください</value>
+    <value>レポートを書き込みませんでした: {0} の拡張子は .html、.md、.pdf または .csv にしてください</value>
   </data>
   <data name="Palette_ExportPdoTable" xml:space="preserve">
     <value>PDO 表をエクスポート…</value>
@@ -3248,7 +3248,7 @@
     <value>セルを選択すると詳細が表示されます。点は参照情報を示します。測定結果は同一のテストファイルにのみ適用されます。</value>
   </data>
   <data name="TargetMatrix_Format" xml:space="preserve">
-    <value>{0} には HTML、PDF、JSON のいずれかを選んでください。</value>
+    <value>{0} には HTML、Markdown、PDF、JSON のいずれかを選んでください。</value>
   </data>
   <data name="TargetMatrix_NoHash" xml:space="preserve">
     <value>ハッシュなし</value>

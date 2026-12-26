@@ -360,4 +360,12 @@ public sealed class ReportWritersTests
     [InlineData((ushort)401, true, false, "CiA 401 (not checked)")]
     public void The_profile_status_says_what_was_done(ushort? profile, bool hasRules, bool ran, string expected)
         => (Report(null) with { DeviceProfile = profile, ProfileHasRules = hasRules, ProfileCheckRan = ran }).ProfileStatus.Should().Be(expected);
+
+    [Fact]
+    public void The_PDF_says_the_same()
+    {
+        ValidationReport[] reports = [Report(null), Report(Rooted("node.dcf"), SomeFindings())];
+
+        reports.Should().AllSatisfy(r => ReportFormats.Document(r).ShouldSayWhat(ReportFormats.Render(r, ReportFormat.Markdown)));
+    }
 }

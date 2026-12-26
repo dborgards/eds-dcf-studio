@@ -175,10 +175,10 @@ public sealed record ComparisonReport(
 public static class ComparisonReportFormats
 {
     /// <summary>The formats of a comparison report, both for people.</summary>
-    public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown];
+    public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Pdf];
 
     /// <summary>Renders <paramref name="report"/> in <paramref name="format"/>: text with <c>\n</c> line endings.</summary>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is not in <see cref="All"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is no text format of <see cref="All"/>.</exception>
     public static string Render(ComparisonReport report, ReportFormat format)
     {
         ArgumentNullException.ThrowIfNull(report);
@@ -189,5 +189,12 @@ public static class ComparisonReportFormats
             ReportFormat.Markdown => ComparisonMarkdownReportWriter.Write(report),
             _ => throw new ArgumentOutOfRangeException(nameof(format), format, null),
         };
+    }
+
+    /// <summary>The same report for the PDF, which is no text and has its writer in the application.</summary>
+    public static ReportDocument Document(ComparisonReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return ReportDocuments.Of(report);
     }
 }

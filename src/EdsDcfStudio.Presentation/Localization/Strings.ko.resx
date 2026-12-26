@@ -773,7 +773,7 @@
     <value>보고서 내보내기…</value>
   </data>
   <data name="Problems_ExportReport" xml:space="preserve">
-    <value>모든 검사 결과를 보고서(HTML, Markdown, SARIF, JSON)로 내보냅니다. 필터로 숨긴 항목도 포함됩니다</value>
+    <value>모든 검사 결과를 보고서(HTML, Markdown, PDF, SARIF, JSON)로 내보냅니다. 필터로 숨긴 항목도 포함됩니다</value>
   </data>
   <data name="ReportDialog_Title" xml:space="preserve">
     <value>보고서 내보내기</value>
@@ -785,7 +785,7 @@
     <value>보고서 {0}을(를) 작성할 수 없습니다: {1}</value>
   </data>
   <data name="Status_ReportFormatUnknown" xml:space="preserve">
-    <value>보고서를 작성하지 않았습니다: {0}의 확장자는 .html, .md, .sarif 또는 .json이어야 합니다</value>
+    <value>보고서를 작성하지 않았습니다: {0}의 확장자는 .html, .md, .pdf, .sarif 또는 .json이어야 합니다</value>
   </data>
   <data name="Status_ReportIsDocument" xml:space="preserve">
     <value>보고서를 작성하지 않았습니다: {0}은(는) 열려 있는 장치 설명입니다. 다른 파일을 선택하세요.</value>
@@ -1360,7 +1360,7 @@
   </data>
   <data name="Palette_ExportConversionReport" xml:space="preserve">
     <value>변환 보고서 내보내기…</value>
-    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML or Markdown.</comment>
+    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML, Markdown or PDF.</comment>
   </data>
   <data name="Conversion_JumpHint" xml:space="preserve">
     <value>객체 항목을 선택하면 해당 객체로 이동합니다.</value>
@@ -1705,7 +1705,7 @@
     <comment>Menu and command palette: writes the comparison of two files to a report file.</comment>
   </data>
   <data name="Status_CompareReportFormatUnknown" xml:space="preserve">
-    <value>보고서를 작성하지 않았습니다: {0}의 확장자는 .html 또는 .md여야 합니다</value>
+    <value>보고서를 작성하지 않았습니다: {0}의 확장자는 .html, .md 또는 .pdf여야 합니다</value>
     <comment>{0} = file name.</comment>
   </data>
   <data name="Compare_TakeToLeft" xml:space="preserve">
@@ -2088,7 +2088,7 @@
     <value>오브젝트 딕셔너리 내보내기…</value>
   </data>
   <data name="Status_DictionaryFormatUnknown" xml:space="preserve">
-    <value>보고서를 작성하지 않았습니다: {0}의 확장자는 .html, .md 또는 .csv여야 합니다</value>
+    <value>보고서를 작성하지 않았습니다: {0}의 확장자는 .html, .md, .pdf 또는 .csv여야 합니다</value>
   </data>
   <data name="Palette_ExportPdoTable" xml:space="preserve">
     <value>PDO 표 내보내기…</value>
@@ -3248,7 +3248,7 @@
     <value>셀을 선택하면 세부 정보가 표시됩니다. 점은 참조를 나타냅니다. 측정값은 동일한 테스트 파일에만 적용됩니다.</value>
   </data>
   <data name="TargetMatrix_Format" xml:space="preserve">
-    <value>{0}에 HTML, PDF 또는 JSON을 선택하세요.</value>
+    <value>{0}에 HTML, Markdown, PDF 또는 JSON을 선택하세요.</value>
   </data>
   <data name="TargetMatrix_NoHash" xml:space="preserve">
     <value>해시 없음</value>

@@ -773,7 +773,7 @@
     <value>Exportar informe…</value>
   </data>
   <data name="Problems_ExportReport" xml:space="preserve">
-    <value>Exportar todos los hallazgos como informe (HTML, Markdown, SARIF o JSON), también los que oculta el filtro</value>
+    <value>Exportar todos los hallazgos como informe (HTML, Markdown, PDF, SARIF o JSON), también los que oculta el filtro</value>
   </data>
   <data name="ReportDialog_Title" xml:space="preserve">
     <value>Exportar informe</value>
@@ -785,7 +785,7 @@
     <value>No se pudo escribir el informe {0}: {1}</value>
   </data>
   <data name="Status_ReportFormatUnknown" xml:space="preserve">
-    <value>Informe no escrito: {0} debe terminar en .html, .md, .sarif o .json</value>
+    <value>Informe no escrito: {0} debe terminar en .html, .md, .pdf, .sarif o .json</value>
   </data>
   <data name="Status_ReportIsDocument" xml:space="preserve">
     <value>Informe no escrito: {0} es una descripción de dispositivo abierta. Elija otro archivo.</value>
@@ -1360,7 +1360,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   </data>
   <data name="Palette_ExportConversionReport" xml:space="preserve">
     <value>Exportar informe de la conversión…</value>
-    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML or Markdown.</comment>
+    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML, Markdown or PDF.</comment>
   </data>
   <data name="Conversion_JumpHint" xml:space="preserve">
     <value>Seleccione una entrada de un objeto para ir a él.</value>
@@ -1705,7 +1705,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <comment>Menu and command palette: writes the comparison of two files to a report file.</comment>
   </data>
   <data name="Status_CompareReportFormatUnknown" xml:space="preserve">
-    <value>Informe no escrito: {0} debe terminar en .html o .md</value>
+    <value>Informe no escrito: {0} debe terminar en .html, .md o .pdf</value>
     <comment>{0} = file name.</comment>
   </data>
   <data name="Compare_TakeToLeft" xml:space="preserve">
@@ -2088,7 +2088,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <value>Exportar el diccionario de objetos…</value>
   </data>
   <data name="Status_DictionaryFormatUnknown" xml:space="preserve">
-    <value>Informe no escrito: {0} debe terminar en .html, .md o .csv</value>
+    <value>Informe no escrito: {0} debe terminar en .html, .md, .pdf o .csv</value>
   </data>
   <data name="Palette_ExportPdoTable" xml:space="preserve">
     <value>Exportar la tabla de PDO…</value>
@@ -3248,7 +3248,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <value>Seleccione una celda. Un punto indica referencias. Las mediciones solo se aplican a archivos de prueba idénticos.</value>
   </data>
   <data name="TargetMatrix_Format" xml:space="preserve">
-    <value>Elija HTML, PDF o JSON para {0}.</value>
+    <value>Elija HTML, Markdown, PDF o JSON para {0}.</value>
   </data>
   <data name="TargetMatrix_NoHash" xml:space="preserve">
     <value>Hash no disponible</value>

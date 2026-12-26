@@ -288,4 +288,16 @@ public sealed class FolderReportWriterTests
         MarkdownReportWriter.Write(file.Report!).Should().Contain("| Severity | Rule | Location | Line | Message | Reference |");
         SarifReportWriter.Write(file.Report!).Should().Contain(SarifReportWriter.ArtifactUri(file.Report!));
     }
+
+    [Fact]
+    public void The_PDF_says_the_same()
+    {
+        FolderReport[] reports =
+        [
+            Sample(), Sample(complete: false, skipped: 2),
+            new FolderReport(Folder, "EdsDcf Studio", "0.4.0", Stamp, true, true, true, 0, []),
+        ];
+
+        reports.Should().AllSatisfy(r => FolderReportFormats.Document(r).ShouldSayWhat(FolderReportFormats.Render(r, ReportFormat.Markdown)));
+    }
 }

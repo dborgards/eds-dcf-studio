@@ -230,6 +230,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Vendors.VendorDirectory` | The bundled copy of CiA's list of CANopen vendor-IDs: who holds a number. Never fetched at run time. |
 | `Objects.ObjectDescriptions` | Renders protocol terms (`0x1018`, `RECORD`, `UNSIGNED32`, `rww`). These are deliberately not localized. |
 | `Reports.ValidationReport`, `ReportFinding`, `ReportFormats`, `HtmlReportWriter`, `MarkdownReportWriter`, `SarifReportWriter`, `JsonReportWriter` | A plain, culture-free model of the findings of one document and four pure writers that turn it into a string: HTML and Markdown for people, SARIF 2.1.0 and an own JSON shape for pipelines ([ADR 0009](../decisions/0009-reports-as-plain-model-and-four-writers.md), [reports](../reports.md)). |
+| `Reports.ReportDocument`, `ReportSection` | Any report for people as facts, headings, texts and tables, from which `ReportPdf` of the App layer writes the PDF ([ADR 0048](../decisions/0048-pdf-for-every-report.md)). |
 | `Validation.DocumentFinding`, `DocumentFindings`, `DocumentAnalysis`, `DocumentChecker` | The one path from an opened document to its findings: the model validation, the analysis of the text and the raw-text validation, merged by one rule. The document tab and the folder summary both use it ([ADR 0010](../decisions/0010-shared-validation-path-and-folder-summary.md)). |
 | `Objects.NodeIdAnalysis`, `NodeIdFormula` | Finds the `$NODEID` formulas and evaluates them for the node-IDs 1 to 127: data type, limits, and for COB-IDs the CAN-ID ([ADR 0034](../decisions/0034-node-id-formulas-for-every-node.md)). |
 | `Validation.RuleCatalog`, `DeviceProfiles` | The rule behind a finding's code, from the library's catalogue; the profile a document declares and whether it can be checked. |
@@ -244,9 +245,9 @@ predecessor project, where it kept the view models buildable on machines without
 | `Compatibility.CompatibilityAssessment` | Rates the differences of a comparison for the case that the right document replaces the left one: breaking, to review, extension or editorial, with the reason and who is affected. The rules are those of EdsDcfNet ([ADR 0038](../decisions/0038-compatibility-rates-the-comparison.md)). With a configuration it rates them for that machine ([ADR 0042](../decisions/0042-compatibility-for-machines.md)). |
 | `Migration.DcfMigration`, `MigrationItem`, `MigrationDecision` | What becomes of each parameter of a DCF or XDC in another version of its device, and the new file once everything is decided ([ADR 0039](../decisions/0039-dcf-migration.md)). |
 | `Migration.MigrationRule`, `MigrationRuleFile` | What the maker of a device states about the step between two versions, as a JSON file beside the new EDS. |
-| `Reports.MigrationReport`, `MigrationBatchReport`, `MigrationReportFormats` | The outcome for every parameter and the decisions, or the overview of several configurations, as an HTML or Markdown report ([Reports](../reports.md#migration-reports)). |
-| `Reports.ComparisonReport`, `ComparisonReportFormats` | The differences the filter lets through, with the facts about both files, as an HTML or Markdown report ([Reports](../reports.md#comparison-reports)). |
-| `Reports.ConversionReport`, `ConversionReportFormats` | The differences between a converted document and its source, as an HTML or Markdown report ([Reports](../reports.md#conversion-reports)). |
+| `Reports.MigrationReport`, `MigrationBatchReport`, `MigrationReportFormats` | The outcome for every parameter and the decisions, or the overview of several configurations, as an HTML, Markdown or PDF report ([Reports](../reports.md#migration-reports)). |
+| `Reports.ComparisonReport`, `ComparisonReportFormats` | The differences the filter lets through, with the facts about both files, as an HTML, Markdown or PDF report ([Reports](../reports.md#comparison-reports)). |
+| `Reports.ConversionReport`, `ConversionReportFormats` | The differences between a converted document and its source, as an HTML, Markdown or PDF report ([Reports](../reports.md#conversion-reports)). |
 | `Validation.ProfileObjects`, `ProfileObjectList` | The objects the device profile requires or allows and which are missing, from the rules of the profile validation; names and insertable objects from the templates ([ADR 0028](../decisions/0028-profile-objects-from-the-validation-rules.md)). |
 | `Mapping.PdoReader`, `Pdo`, `PdoEntry` | The PDOs of a document as CiA 301 defines them: COB-ID, transmission type and times from the communication parameter, and which bits of the frame each mapping entry takes. Reads only; what is wrong with a mapping, the validation says. |
 | `Mapping.PdoMapping`, `PdoRepeats` | Changes a mapping: adds, moves and takes out entries as one reversible change of values, or says why an object does not go into a PDO, by the same rules as the validation. `PdoRepeats` finds objects mapped more than once. |
@@ -258,9 +259,9 @@ predecessor project, where it kept the view models buildable on machines without
 | `Mapping.SrdoMapping` | Maps and removes the pairs of an SRDO, and says why an object cannot be mapped ([ADR 0041](../decisions/0041-editing-srdos.md)). |
 | `Objects.InvertedSrad`, `ObjectLinkList` | The values of `InvertedSRAD` and `ObjectLinks`: read, checked as typed, and written. |
 | `Mapping.SrdoChecks`, `SafetyObjects` | What does not fit in the mapping and the parameters of an SRDO; which objects of a file are safety-relevant, for the comparison. |
-| `Reports.SrdoReport`, `SrdoReportFormats` | The safety-relevant parameters for a documentation, in HTML and Markdown ([Reports](../reports.md#safety-parameters)). |
-| `Reports.PdoReport`, `PdoReportFormats` | The mapping as tables for a documentation, in HTML and Markdown. |
-| `Reports.DictionaryReport`, `DictionaryReportFormats` | The object dictionary for a documentation, in HTML, Markdown and CSV ([Reports](../reports.md#object-dictionary)). |
+| `Reports.SrdoReport`, `SrdoReportFormats` | The safety-relevant parameters for a documentation, in HTML, Markdown and PDF ([Reports](../reports.md#safety-parameters)). |
+| `Reports.PdoReport`, `PdoReportFormats` | The mapping as tables for a documentation, in HTML, Markdown and PDF. |
+| `Reports.DictionaryReport`, `DictionaryReportFormats` | The object dictionary for a documentation, in HTML, Markdown, PDF and CSV ([Reports](../reports.md#object-dictionary)). |
 | `Settings.AppSettings`, `SessionState`, `ISettingsStore`, `JsonSettingsStore` | Language, theme, zoom, validation options, the recent files and the last session, persisted as JSON; never fails the application. |
 
 The edit history is not in Core: it holds view models and localized descriptions, so it lives in

@@ -7,22 +7,23 @@ extension the user chooses:
 | --- | --- | --- |
 | `.html` | One self-contained page: inline style, no script, nothing loaded from elsewhere; light and dark; prints black on white | people |
 | `.md` | Markdown: heading, facts, summary, one table | people, bug trackers, pull requests |
+| `.pdf` | A4 pages with the content of the Markdown, searchable; see [PDF](#pdf) | people, to print and to pass on |
 | `.sarif` | [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) | code-scanning pipelines |
 | `.json` | The application's own shape, below | scripts |
 
-What all four have in common:
+What all of them have in common:
 
 - **All findings** of the document are in the report, whatever the problems panel's filter shows.
 - **English, not localized.** A report is an artefact for pipelines and bug trackers; the messages
   of EdsDcfNet are English, and a report must read the same on every machine. Only the dialog and
   the status line follow the interface language.
-- **UTF-8 without a byte order mark, `\n` line endings**, and a final line feed.
+- **UTF-8 without a byte order mark, `\n` line endings**, and a final line feed, in the text formats.
 - The **time** is UTC, ISO 8601 (`2026-12-21T09:30:15Z`). The writers take it from the report
   model, they do not read the clock, so a report is reproducible.
 - A report is never written over an open device description.
 
 The code is in `EdsDcfStudio.Core/Reports`: `ValidationReport` and `ReportFinding` are the model,
-`ReportFormats.Render(report, format)` picks the writer.
+`ReportFormats.Render(report, format)` picks the writer of a text format.
 
 ## What the model holds
 
@@ -146,10 +147,20 @@ breaks become `<br>` so that a cell stays on one line; in HTML every text is enc
 `WebUtility.HtmlEncode`. The HTML declares a Content-Security-Policy that allows inline style and
 nothing else.
 
+## PDF
+
+Every report for people can be written as PDF: the validation and folder reports, comparison,
+conversion, migration, PDO tables, safety parameters, object dictionary and the target matrix
+([ADR 0048](decisions/0048-pdf-for-every-report.md)). It says what the Markdown says: `Document(report)`
+of each format class gives a `ReportDocument` of facts, headings, texts and tables, and the application
+sets it on A4 landscape pages. A table repeats its heads on every page, a row stays together unless it
+is longer than a page, and long texts break inside their column. Characters the font lacks come from
+another installed font.
+
 ## Folder reports
 
 *Validate folder* (see [the design](design/README.md)) can write its summary as **one file for the
-whole folder**, in the same four formats and with the same rules: the file extension chooses the
+whole folder**, in the same formats and with the same rules: the file extension chooses the
 format, everything is English, UTF-8 without a byte order mark, `\n` line endings, a final line feed,
 UTC time from the report model. The model is `FolderReport` (folder, checks, time, whether the scan
 was complete, skipped folders, one `FolderFileResult` per file) in `EdsDcfStudio.Core/Folders`;
@@ -281,7 +292,7 @@ single-file mapping.
 ## Comparison reports
 
 The comparison ([ADR 0023](decisions/0023-comparison-by-meaning.md)) can write what it shows as
-**HTML or Markdown**, with the same rules as above: the file extension chooses the format,
+**HTML, Markdown or PDF**, with the same rules as above: the file extension chooses the format,
 everything is English, UTF-8 without a byte order mark, `\n` line endings, UTC time from the report
 model. There is no SARIF or JSON: a difference is not a finding. The model is `ComparisonReport`;
 `ComparisonReportFormats.Render(report, format)` picks the writer.
@@ -308,7 +319,7 @@ model. There is no SARIF or JSON: a difference is not a finding. The model is `C
 
 A document that was converted between EDS and XDD or DCF and XDC
 ([ADR 0022](decisions/0022-conversion-reports-its-losses.md)) can have its differences from the source
-written as **HTML or Markdown**, with the rules of the comparison reports. The model is
+written as **HTML, Markdown or PDF**, with the rules of the comparison reports. The model is
 `ConversionReport`; `ConversionReportFormats.Render(report, format)` picks the writer.
 
 - The facts name both files with path and format. A source that was converted with changes that are not
@@ -322,8 +333,8 @@ written as **HTML or Markdown**, with the rules of the comparison reports. The m
 
 ## Migration reports
 
-The migration of a DCF or XDC ([ADR 0039](decisions/0039-dcf-migration.md)) can be written as **HTML or
-Markdown**, with the rules of the comparison reports. The model is `MigrationReport`;
+The migration of a DCF or XDC ([ADR 0039](decisions/0039-dcf-migration.md)) can be written as **HTML,
+Markdown or PDF**, with the rules of the comparison reports. The model is `MigrationReport`;
 `MigrationReportFormats.Render(report, format)` picks the writer.
 
 - The facts name the three files and the file with the rules, and repeat the notes of the view, such as
@@ -340,7 +351,7 @@ Markdown**, with the rules of the comparison reports. The model is `MigrationRep
 
 ## PDO tables
 
-The PDO view can write the mapping of a document for its documentation, as **HTML or Markdown** and
+The PDO view can write the mapping of a document for its documentation, as **HTML, Markdown or PDF** and
 with the rules of the comparison reports. The model is `PdoReport`; `PdoReportFormats.Render(report,
 format)` picks the writer. It holds what the view shows, as two tables:
 
@@ -355,8 +366,8 @@ Findings are not part of it; they are in the validation report.
 
 ## Safety parameters
 
-The SRDO view can write the safety-relevant parameters of a document for its documentation, as **HTML
-or Markdown** and with the rules of the comparison reports. The model is `SrdoReport`;
+The SRDO view can write the safety-relevant parameters of a document for its documentation, as **HTML,
+Markdown or PDF** and with the rules of the comparison reports. The model is `SrdoReport`;
 `SrdoReportFormats.Render(report, format)` picks the writer. The head says that the report is a static
 check of the file and no assessment of functional safety. Below stand:
 
@@ -371,11 +382,11 @@ A configured value counts before the default. Texts are English, like those of t
 ## Object dictionary
 
 "Export object dictionary…" writes every object and sub-object of a document for its documentation,
-as **HTML, Markdown or CSV**. The model is `DictionaryReport`; `DictionaryReportFormats.Render(report,
+as **HTML, Markdown, PDF or CSV**. The model is `DictionaryReport`; `DictionaryReportFormats.Render(report,
 format)` picks the writer. All objects are in it, whatever search and filter show, and unsaved changes
 are, with a note in the facts.
 
-- **HTML and Markdown** follow the rules of the comparison reports: facts (file, product, vendor,
+- **HTML, Markdown and PDF** follow the rules of the comparison reports: facts (file, product, vendor,
   order code, identity, node-ID of a DCF), then one table per area of CiA 301. The configured value
   has a column for a DCF or XDC only.
 - **CSV** is one table without the facts: index, sub-index (empty for the object itself), name, object

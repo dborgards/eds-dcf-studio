@@ -178,6 +178,18 @@ internal sealed class FakeClipboard : IClipboardService
     public Task<string?> GetObjectsAsync() => Task.FromResult(Objects);
 }
 
+/// <summary>Remembers the report it got and writes its title as the file.</summary>
+internal sealed class FakePdf : IReportPdf
+{
+    public ReportDocument? Last { get; private set; }
+
+    public byte[] Write(ReportDocument document)
+    {
+        Last = document;
+        return System.Text.Encoding.UTF8.GetBytes("%PDF-" + document.Title);
+    }
+}
+
 /// <summary>A clock that stands at a time no test file states, so that a save's stamp is recognisable.</summary>
 internal sealed class FrozenTime : TimeProvider
 {
@@ -217,7 +229,7 @@ internal sealed class Harness
         About = new AboutViewModel(info ?? Info, Localizer, crashReportFile, manual);
         Confirmation = new StubConfirmation();
         Clipboard = new FakeClipboard();
-        Main = new MainWindowViewModel(documents ?? new DeviceDocumentService(), FilePicker, Confirmation, Clipboard, Store, Localizer, Settings, About, time, rulesLoader);
+        Main = new MainWindowViewModel(documents ?? new DeviceDocumentService(), FilePicker, Confirmation, Clipboard, Pdf, Store, Localizer, Settings, About, time, rulesLoader);
     }
 
     public StubFilePicker FilePicker { get; }
@@ -225,6 +237,8 @@ internal sealed class Harness
     public StubConfirmation Confirmation { get; }
 
     public FakeClipboard Clipboard { get; }
+
+    public FakePdf Pdf { get; } = new();
 
     public AboutViewModel About { get; }
 
