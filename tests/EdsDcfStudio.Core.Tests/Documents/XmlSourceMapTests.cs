@@ -320,6 +320,10 @@ public sealed class XmlSourceMapTests
         DocumentFinding unknown = known with { Path = "DeviceInfo.VendorNumber", Line = null };
 
         DocumentFindings.Merge([], [], Map(Sample), further: [known, unknown]).Select(f => f.Line).Should().Equal(1, LineWith("<co:vendorID>"));
+        DocumentFinding keyed = unknown with { Path = "ObjectDictionary.Objects[0x1018]", ObjectIndex = 0x1018, Key = "ObjectType" };
+        DocumentFindings.Merge([], [], Map(Sample), further: [keyed]).Single().Line.Should().Be(LineWith("objectType=\"9\""), "the key says which value of the object is meant");
+        DocumentFindings.Merge([], [], Map(Sample), further: [keyed with { Key = null }]).Single().Line.Should().Be(LineWith("index=\"0x1018\""));
+        DocumentFindings.Merge([], [], Map(Sample), further: [keyed with { Key = "" }]).Single().Line.Should().Be(LineWith("index=\"0x1018\""));
         DocumentFindings.Merge([], [], null, further: [unknown]).Single().Line.Should().BeNull();
     }
 

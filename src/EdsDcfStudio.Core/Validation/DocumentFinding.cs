@@ -168,10 +168,14 @@ public static class DocumentFindings
             .Select(i => DocumentFinding.FromModel(i, map))
             .Where(m => !(textIsCurrent && m.HasCode && m.ObjectIndex is { } index && located.Contains((m.Code!, index, m.SubIndex))));
 
-        return [.. raw.Concat(fromModel).Concat((further ?? []).Select(f => f.Line is null ? f with { Line = map?.LineOf(f.Path) } : f))
+        return [.. raw.Concat(fromModel).Concat((further ?? []).Select(f => f.Line is null ? f with { Line = map?.LineOf(PathOfValue(f)) } : f))
             .OrderByDescending(i => i.IsError)
             .ThenBy(i => i.Path, StringComparer.Ordinal)
             .ThenBy(i => i.Line ?? int.MaxValue)
             .ThenBy(i => i.Code, StringComparer.Ordinal)];
     }
+
+    // The path of a finding from a text ends at the object; its key says which value is meant.
+    private static string PathOfValue(DocumentFinding finding)
+        => finding.ObjectIndex is null || string.IsNullOrEmpty(finding.Key) ? finding.Path : $"{finding.Path}.{finding.Key}";
 }
