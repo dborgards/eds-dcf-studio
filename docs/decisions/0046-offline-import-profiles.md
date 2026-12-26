@@ -32,6 +32,30 @@ version constraints, original English catalog notes and evidence grades.
 A version note applies only to its own rule. The STW Core probe and desktop
 import path stay separate. XDD and XDC have no such profiles.
 
+## Findings for the open document
+
+Evaluate the selected target against the current model, including unsaved edits.
+Keep the findings separate from the historical observations. Each finding has
+a stable code, evidence identifier and localized next step. Where possible,
+selecting the address opens the relevant object or sub-index. For a mapping
+this is the source slot, so the user can inspect even a dangling reference.
+File-level findings have no artificial address.
+
+| Codes | Basis | Scope |
+| --- | --- | --- |
+| TC001–TC003 | Structure | Incomplete SRDO pairs, unequal bit lengths and active PDO mappings with a missing target index. Skip the missing-index check for modular or dynamic dictionaries. |
+| TC101–TC104 | Parser observations | EDS byte order mark, invalid UTF-8 bytes, module sections and compact sub-objects. Encoding checks refer to the saved source. |
+| TC105–TC107 | Parser observations | EDS safety attributes, decimal REAL32 defaults and unquoted VISIBLE_STRING defaults containing spaces. |
+| TC108 | Parser observation | DCF commissioning section passed to the objdictgen EDS reader. |
+| TC201–TC203 | Vendor review | Epec array mappings, Beckhoff node-dependent PDO COB-IDs and unresolved DCF import paths. |
+
+Mapping checks use the declared active count and DCF overrides, including zero.
+The parser rules flag risks only for relevant observations in the pinned
+catalog. A rejected example does not predict every importer result. A vendor
+review can also indicate missing evidence. An empty list means no implemented
+rule fired. It does not confirm a successful import. No rule repairs the file,
+modifies safety configuration or changes validation severity.
+
 ## Updating
 
 Review a passing upstream run. Copy profiles.json, vendor-profiles.json,

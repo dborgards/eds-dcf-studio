@@ -2979,4 +2979,64 @@
   <data name="Target_Unknown" xml:space="preserve">
     <value>未知</value>
   </data>
+  <data name="Target_NoFinding" xml:space="preserve">
+    <value>现有规则未发现问题。请在目标工具中验证导入结果。</value>
+  </data>
+  <data name="Target_Structure" xml:space="preserve">
+    <value>结构</value>
+  </data>
+  <data name="Target_Risk" xml:space="preserve">
+    <value>导入风险</value>
+  </data>
+  <data name="Target_Review" xml:space="preserve">
+    <value>需要复核</value>
+  </data>
+  <data name="Target_Locate" xml:space="preserve">
+    <value>跳转到此条目</value>
+  </data>
+  <data name="Target_References" xml:space="preserve">
+    <value>参考资料</value>
+  </data>
+  <data name="Target_TC001" xml:space="preserve">
+    <value>SRDO 配对不完整。请按已批准的配置核对数量和两个条目。</value>
+  </data>
+  <data name="Target_TC002" xml:space="preserve">
+    <value>SRDO 位宽不同（{0}）。请按已批准的配置核对两个映射。</value>
+  </data>
+  <data name="Target_TC003" xml:space="preserve">
+    <value>活动 PDO 引用了 {0}，但缺少对应索引。请检查目标和映射数量。</value>
+  </data>
+  <data name="Target_TC101" xml:space="preserve">
+    <value>使用 UTF-8 BOM 时，解析器未识别第一节。请测试不带 BOM 的 UTF-8 副本。</value>
+  </data>
+  <data name="Target_TC102" xml:space="preserve">
+    <value>已保存的字节不是有效的 UTF-8。请确认编码，导入 UTF-8 副本后检查名称。</value>
+  </data>
+  <data name="Target_TC103" xml:space="preserve">
+    <value>模块示例导入失败。请确认是否支持模块节。</value>
+  </data>
+  <data name="Target_TC104" xml:space="preserve">
+    <value>CompactSubObj 可能丢失条目或值。请在副本中展开子对象，比较子索引 0、名称、默认值和 PDO 标志。</value>
+  </data>
+  <data name="Target_TC105" xml:space="preserve">
+    <value>测试中解析器拒绝了 {0}。请保持安全数据不变并检查目标版本是否支持。</value>
+  </data>
+  <data name="Target_TC106" xml:space="preserve">
+    <value>解析器拒绝了十进制 REAL32 默认值。请试导入后核对该值。</value>
+  </data>
+  <data name="Target_TC107" xml:space="preserve">
+    <value>无法读取带空格且不加引号的 VISIBLE_STRING。请在目标工具中核对默认值。</value>
+  </data>
+  <data name="Target_TC108" xml:space="preserve">
+    <value>此 EDS 读取器拒绝了 [DeviceComissioning]。请使用 DCF 读取器并核对配置值，包括零值。</value>
+  </data>
+  <data name="Target_TC201" xml:space="preserve">
+    <value>PDO 引用了数组 {0}。请在项目副本中尝试两种数组转换设置并比较顺序。</value>
+  </data>
+  <data name="Target_TC202" xml:space="preserve">
+    <value>COB-ID 包含 $NODEID。更改节点 ID 后请在 TwinCAT 中核对 CAN ID。</value>
+  </data>
+  <data name="Target_TC203" xml:space="preserve">
+    <value>此路径是否支持 DCF 尚不明确。请导入副本并比较配置值和 PDO。</value>
+  </data>
 </root>

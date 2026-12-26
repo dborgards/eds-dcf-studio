@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Documents;
 
@@ -24,19 +25,109 @@ public sealed partial class DocumentViewModel
     [ObservableProperty]
     public partial string TargetAdvice { get; private set; } = string.Empty;
 
+    private IReadOnlyList<ImportFinding> _targetFindings = [];
+    private int _targetPosition;
+
+    /// <summary>The kind, position and evidence of the current document finding.</summary>
+    [ObservableProperty]
+    public partial string TargetFindingHeader { get; private set; } = string.Empty;
+
+    /// <summary>The effect to look for and the next step for this address.</summary>
+    [ObservableProperty]
+    public partial string TargetFindingText { get; private set; } = string.Empty;
+
+    /// <summary>The actual dictionary location, empty for a file-level check.</summary>
+    [ObservableProperty]
+    public partial string TargetFindingAddress { get; private set; } = string.Empty;
+
+    /// <summary>Show the navigation controls only for multiple findings.</summary>
+    public bool CanStepTargetFindings => _targetFindings.Count > 1;
+
+    private ImportFinding? CurrentTargetFinding => _targetFindings.Count == 0 ? null : _targetFindings[_targetPosition];
+
+    [RelayCommand]
+    private void LocateTargetFinding()
+    {
+        if (CurrentTargetFinding is { Index: { } index } finding)
+        {
+            GoTo(index, finding.SubIndex);
+        }
+    }
+
+    [RelayCommand]
+    private void NextTargetFinding() => StepTargetFinding(1);
+
+    [RelayCommand]
+    private void PreviousTargetFinding() => StepTargetFinding(-1);
+
+    private void StepTargetFinding(int step)
+    {
+        if (_targetFindings.Count > 1)
+        {
+            _targetPosition = (_targetPosition + step + _targetFindings.Count) % _targetFindings.Count;
+            ShowTargetFinding();
+        }
+    }
+
+    private void ShowTargetFinding()
+    {
+        if (CurrentTargetFinding is not { } finding)
+        {
+            TargetFindingHeader = string.Empty;
+            TargetFindingAddress = string.Empty;
+            TargetFindingText = _localizer["Target_NoFinding"];
+            return;
+        }
+
+        string kind = finding.Kind switch
+        {
+            ImportFindingKind.Structure => _localizer["Target_Structure"],
+            ImportFindingKind.Risk => _localizer["Target_Risk"],
+            _ => _localizer["Target_Review"],
+        };
+        TargetFindingHeader = $"{_targetPosition + 1}/{_targetFindings.Count} · {kind} · {finding.Code} · {finding.Evidence}";
+        TargetFindingAddress = finding.Index is { } index ? NodeIdText.Address(index, finding.SubIndex) : string.Empty;
+        TargetFindingText = _localizer.Format("Target_" + finding.Code, finding.Detail);
+    }
+
     partial void OnShowTargetCheckChanged(bool value) => RefreshTargetCheck();
 
-    partial void OnSelectedImportTargetChanged(ImportTarget? value) => RefreshTargetCheck();
+    partial void OnSelectedImportTargetChanged(ImportTarget? value)
+    {
+        _targetFindings = [];
+        RefreshTargetCheck();
+    }
 
     private void RefreshTargetCheck()
     {
         if (!ShowTargetCheck || !CanCheckTargets || SelectedImportTarget is not { } target)
         {
+            _targetFindings = [];
+            _targetPosition = 0;
+            OnPropertyChanged(nameof(CanStepTargetFindings));
+            TargetFindingHeader = TargetFindingAddress = TargetFindingText = string.Empty;
             TargetAdvice = string.Empty;
             return;
         }
 
         TargetReport report = TargetCompatibility.Inspect(Document, target, HasUnsavedChanges);
+        var previous = CurrentTargetFinding;
+        _targetFindings = report.Findings;
+        _targetPosition = 0;
+        if (previous is not null)
+        {
+            for (int i = 0; i < _targetFindings.Count; i++)
+            {
+                if (_targetFindings[i] == previous)
+                {
+                    _targetPosition = i;
+                    break;
+                }
+            }
+        }
+
+        OnPropertyChanged(nameof(CanStepTargetFindings));
+        ShowTargetFinding();
         string scope = target.IsVendor ? "Target_Vendor" : report.Exact ? "Target_Exact" : "Target_Examples";
         List<string> blocks = [_localizer[scope]];
         foreach (var row in report.Evidence)

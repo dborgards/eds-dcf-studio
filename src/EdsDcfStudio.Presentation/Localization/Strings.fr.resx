@@ -2979,4 +2979,64 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Target_Unknown" xml:space="preserve">
     <value>Inconnu</value>
   </data>
+  <data name="Target_NoFinding" xml:space="preserve">
+    <value>Aucune anomalie selon ces règles. Vérifier l’import dans l’outil cible.</value>
+  </data>
+  <data name="Target_Structure" xml:space="preserve">
+    <value>Structure</value>
+  </data>
+  <data name="Target_Risk" xml:space="preserve">
+    <value>Risque à l’import</value>
+  </data>
+  <data name="Target_Review" xml:space="preserve">
+    <value>À vérifier</value>
+  </data>
+  <data name="Target_Locate" xml:space="preserve">
+    <value>Aller à cette entrée</value>
+  </data>
+  <data name="Target_References" xml:space="preserve">
+    <value>Références</value>
+  </data>
+  <data name="Target_TC001" xml:space="preserve">
+    <value>Paire SRDO incomplète. Vérifier le nombre et les deux entrées avec la configuration approuvée.</value>
+  </data>
+  <data name="Target_TC002" xml:space="preserve">
+    <value>Largeurs SRDO différentes ({0}). Comparer les deux mappages à la configuration approuvée.</value>
+  </data>
+  <data name="Target_TC003" xml:space="preserve">
+    <value>Le PDO actif référence {0}. L’indice manque. Vérifier la cible et le nombre d’entrées.</value>
+  </data>
+  <data name="Target_TC101" xml:space="preserve">
+    <value>Avec un BOM UTF-8, le lecteur a ignoré la première section. Tester une copie UTF-8 sans BOM.</value>
+  </data>
+  <data name="Target_TC102" xml:space="preserve">
+    <value>Les octets enregistrés ne sont pas en UTF-8 valide. Vérifier l’encodage puis les noms après import d’une copie UTF-8.</value>
+  </data>
+  <data name="Target_TC103" xml:space="preserve">
+    <value>L’import de l’exemple modulaire a échoué. Vérifier la prise en charge des sections de modules.</value>
+  </data>
+  <data name="Target_TC104" xml:space="preserve">
+    <value>CompactSubObj peut perdre des entrées ou des valeurs. Développer les sous-objets dans une copie et comparer le sous-indice 0, les noms, les valeurs par défaut et les indicateurs PDO.</value>
+  </data>
+  <data name="Target_TC105" xml:space="preserve">
+    <value>Le lecteur a rejeté {0} lors du test. Préserver les données de sécurité et vérifier la version cible.</value>
+  </data>
+  <data name="Target_TC106" xml:space="preserve">
+    <value>Le lecteur a rejeté une valeur par défaut REAL32 décimale. Vérifier la valeur après un essai d’import.</value>
+  </data>
+  <data name="Target_TC107" xml:space="preserve">
+    <value>Le lecteur a échoué sur un VISIBLE_STRING avec espaces sans guillemets. Vérifier la valeur par défaut dans la cible.</value>
+  </data>
+  <data name="Target_TC108" xml:space="preserve">
+    <value>Le lecteur EDS a rejeté [DeviceComissioning]. Utiliser un lecteur DCF et vérifier les valeurs configurées, zéro compris.</value>
+  </data>
+  <data name="Target_TC201" xml:space="preserve">
+    <value>Le PDO référence le tableau {0}. Tester les deux options de conversion dans une copie du projet et comparer l’ordre.</value>
+  </data>
+  <data name="Target_TC202" xml:space="preserve">
+    <value>Le COB-ID contient $NODEID. Vérifier l’identifiant CAN dans TwinCAT après un changement de Node-ID.</value>
+  </data>
+  <data name="Target_TC203" xml:space="preserve">
+    <value>La prise en charge DCF reste incertaine. Importer une copie et comparer les valeurs configurées et les PDO.</value>
+  </data>
 </root>

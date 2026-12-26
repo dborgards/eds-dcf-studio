@@ -71,6 +71,132 @@ public sealed class TargetCompatibilityTests
     }
 
     // The pinned base.eds fixture, with explicit line endings in the test above.
+    [Fact]
+    public void The_rule_uses_the_open_address_and_only_the_selected_parser()
+    {
+        var doc = DeviceDocument.ForNewDataSheet("unrelated.eds", new ElectronicDataSheet());
+        var array = doc.ObjectDictionary.Objects[0x3322] = new CanOpenObject
+        {
+            Index = 0x3322,
+            ObjectType = CanOpenObjectType.Array,
+            CompactSubObj = 3,
+        };
+        foreach (var target in new[] { "opensyde", "editor", "objdictgen", "python" })
+        {
+            Inspect(doc, target).Findings.Should().ContainSingle().Which.Should().Be(
+                new ImportFinding("TC104", ImportFindingKind.Risk, "compact.eds", 0x3322));
+        }
+
+        foreach (var target in new[] { "stw-opensyde", "cankit", "lely" })
+        {
+            Inspect(doc, target).Findings.Should().BeEmpty();
+        }
+
+        array.CompactSubObj = null;
+        Inspect(doc, "opensyde", true).Findings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Default_and_safety_rules_work_at_sub_indices_and_require_specific_features()
+    {
+        var doc = DeviceDocument.ForNewDataSheet("other.eds", new ElectronicDataSheet());
+        var record = doc.ObjectDictionary.Objects[0x4123] = new CanOpenObject { Index = 0x4123, ObjectType = CanOpenObjectType.Record };
+        var sub = record.SubObjects[3] = new CanOpenSubObject { SubIndex = 3, DataType = CanOpenDataType.Real32 };
+        Inspect(doc, "lely").Findings.Should().BeEmpty();
+        sub.DefaultValue = "-0.25";
+        Inspect(doc, "lely").Findings.Should().ContainSingle().Which.Should().Be(
+            new ImportFinding("TC106", ImportFindingKind.Risk, "real32.eds", 0x4123, 3));
+        sub.DataType = CanOpenDataType.VisibleString;
+        sub.DefaultValue = "Pump A";
+        Inspect(doc, "lely").Findings.Should().ContainSingle().Which.Code.Should().Be("TC107");
+        sub.DefaultValue = "\"Pump A\"";
+        Inspect(doc, "lely").Findings.Should().BeEmpty();
+        sub.InvertedSrad = "0x412304";
+        Inspect(doc, "lely").Findings.Should().ContainSingle().Which.Detail.Should().Be("InvertedSRAD");
+        Inspect(doc, "objdictgen").Findings.Should().BeEmpty();
+        sub.SrdoMapping = true;
+        Inspect(doc, "objdictgen").Findings.Should().ContainSingle().Which.Code.Should().Be("TC105");
+        Inspect(doc, "python").Findings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void The_configured_mapping_count_and_width_override_the_defaults()
+    {
+        var doc = DeviceDocument.ForNewConfiguration("plant.dcf", new DeviceConfigurationFile());
+        var mapping = doc.ObjectDictionary.Objects[0x1382] = new CanOpenObject { Index = 0x1382 };
+        mapping.SubObjects[0] = new CanOpenSubObject { SubIndex = 0, DefaultValue = "2", ParameterValue = "0" };
+        mapping.SubObjects[1] = new CanOpenSubObject { SubIndex = 1, DefaultValue = "0x61200010" };
+        mapping.SubObjects[2] = new CanOpenSubObject { SubIndex = 2, DefaultValue = "0x61210010", ParameterValue = "0x61210008" };
+        Inspect(doc, "cankit").Findings.Should().BeEmpty();
+        mapping.SubObjects[0].ParameterValue = "1";
+        Inspect(doc, "cankit").Findings.Should().ContainSingle().Which.Code.Should().Be("TC001");
+        mapping.SubObjects[0].ParameterValue = "2";
+        Inspect(doc, "cankit").Findings.Should().ContainSingle().Which.Should().Be(
+            new ImportFinding("TC002", ImportFindingKind.Structure, "SRDO", 0x1382, 2, "16 / 8 bit"));
+        mapping.SubObjects[2].ParameterValue = null;
+        Inspect(doc, "cankit").Findings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Commissioning_requires_a_section_and_vendor_gaps_are_review_only()
+    {
+        var doc = DeviceDocument.ForConfiguration("device.dcf", DeviceDescriptionFormat.Dcf,
+            new DeviceConfigurationFile(), "; [DeviceComissioning]\n[DeviceInfo]\n");
+        doc.ObjectDictionary.Objects[0x3000] = new CanOpenObject { Index = 0x3000, CompactSubObj = 1 };
+        Inspect(doc, "objdictgen").Findings.Should().BeEmpty();
+        Inspect(doc, "siemens-et200sp").Findings.Should().ContainSingle().Which.Should().Be(
+            new ImportFinding("TC203", ImportFindingKind.Review, "SIE-003"));
+        var actual = DeviceDocument.ForConfiguration("device.dcf", DeviceDescriptionFormat.Dcf,
+            new DeviceConfigurationFile(), " [DeviceComissioning]\r\nNodeID=5");
+        Inspect(actual, "objdictgen").Findings.Should().ContainSingle().Which.Code.Should().Be("TC108");
+        var xml = DeviceDocument.ForNewConfiguration("sample.xdc", new DeviceConfigurationFile(), DeviceDescriptionFormat.Xdc);
+        Inspect(xml, "objdictgen").Findings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Encoding_checks_distinguish_a_bom_and_invalid_bytes_from_plain_ascii()
+    {
+        DeviceDocument Open(string text, SourceEncoding encoding) => DeviceDocument.ForDataSheet("file.eds",
+            DeviceDescriptionFormat.Eds, new ElectronicDataSheet(), text, encoding);
+        var latin = new SourceEncoding(System.Text.Encoding.Latin1, false);
+        Inspect(Open("Pressure", latin), "editor").Findings.Should().BeEmpty();
+        Inspect(Open("Öl", latin), "editor").Findings.Should().ContainSingle().Which.Code.Should().Be("TC102");
+        Inspect(Open("Öl", SourceEncoding.Utf8), "lely").Findings.Should().BeEmpty();
+        var bom = Open("Pressure", new SourceEncoding(System.Text.Encoding.UTF8, true));
+        Inspect(bom, "python").Findings.Should().ContainSingle().Which.Code.Should().Be("TC101");
+        Inspect(bom, "cankit").Findings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Pdo_rules_ignore_unused_slots_and_follow_the_actual_mapping()
+    {
+        var doc = DeviceDocument.ForNewDataSheet("pump.eds", new ElectronicDataSheet());
+        var objects = doc.ObjectDictionary.Objects;
+        var mapping = objects[0x1603] = new CanOpenObject { Index = 0x1603 };
+        mapping.SubObjects[0] = new CanOpenSubObject { SubIndex = 0, DefaultValue = "0" };
+        mapping.SubObjects[1] = new CanOpenSubObject { SubIndex = 1, DefaultValue = "0x34560310" };
+        Inspect(doc, "epec-multitool").Findings.Should().BeEmpty();
+        mapping.SubObjects[0].DefaultValue = "1";
+        Inspect(doc, "epec-multitool").Findings.Should().ContainSingle().Which.Code.Should().Be("TC003");
+        objects[0x3456] = new CanOpenObject { Index = 0x3456, ObjectType = CanOpenObjectType.Array };
+        Inspect(doc, "epec-multitool").Findings.Should().ContainSingle().Which.Should().Be(
+            new ImportFinding("TC201", ImportFindingKind.Review, "EPEC-002", 0x1603, 1, "0x3456:03"));
+        var comm = objects[0x1403] = new CanOpenObject { Index = 0x1403 };
+        comm.SubObjects[1] = new CanOpenSubObject { SubIndex = 1, DefaultValue = "$NODEID+0x200" };
+        Inspect(doc, "beckhoff-el6751").Findings.Should().ContainSingle().Which.Code.Should().Be("TC202");
+        comm.SubObjects[1].DefaultValue = "0x211";
+        Inspect(doc, "beckhoff-el6751").Findings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Module_sections_flag_only_failed_imports()
+    {
+        var sheet = CanOpenFile.Eds.ReadString(Sample + "\n[SupportedModules]\nNrOfEntries=1\n[M1ModuleInfo]\nProductName=Pump\n");
+        var doc = DeviceDocument.ForNewDataSheet("pump.eds", sheet);
+        Inspect(doc, "lely").Findings.Should().ContainSingle().Which.Code.Should().Be("TC103");
+        Inspect(doc, "editor").Findings.Should().BeEmpty();
+    }
+
     private const string Sample = """
         [FileInfo]
         FileName=base.eds

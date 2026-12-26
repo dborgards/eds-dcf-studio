@@ -940,6 +940,23 @@
                     <StackPanel Spacing="10">
                       <ComboBox Name="ImportTargetPicker" ItemsSource="{Binding ImportTargets}" HorizontalAlignment="Stretch"
                                 SelectedItem="{Binding SelectedImportTarget, Mode=TwoWay}" AutomationProperties.Name="{l:Tr Target_Title}" />
+                      <Border Classes="card">
+                        <StackPanel Spacing="6">
+                          <TextBlock Name="TargetFindingHeader" Text="{Binding TargetFindingHeader}" TextWrapping="Wrap" FontWeight="SemiBold"
+                                     IsVisible="{Binding TargetFindingHeader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          <SelectableTextBlock Name="TargetFindingText" Classes="value" TextWrapping="Wrap" Text="{Binding TargetFindingText}" />
+                          <WrapPanel ItemSpacing="6" LineSpacing="6">
+                            <Button Classes="command" Name="TargetLocation" Content="{Binding TargetFindingAddress}"
+                                    ToolTip.Tip="{l:Tr Target_Locate}" Command="{Binding LocateTargetFindingCommand}"
+                                    IsVisible="{Binding TargetFindingAddress, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <Button Classes="command" Content="{l:Tr Menu_PreviousFinding}"
+                                    Command="{Binding PreviousTargetFindingCommand}" IsVisible="{Binding CanStepTargetFindings}" />
+                            <Button Classes="command" Content="{l:Tr Menu_NextFinding}" Command="{Binding NextTargetFindingCommand}"
+                                    IsVisible="{Binding CanStepTargetFindings}" />
+                          </WrapPanel>
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Classes="caption" Text="{l:Tr Target_References}" />
                       <SelectableTextBlock Name="TargetAdvice" Classes="value" TextWrapping="Wrap" Text="{Binding TargetAdvice}" />
                     </StackPanel>
                   </Expander>

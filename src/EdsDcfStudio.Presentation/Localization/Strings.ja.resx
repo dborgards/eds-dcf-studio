@@ -2979,4 +2979,64 @@
   <data name="Target_Unknown" xml:space="preserve">
     <value>不明</value>
   </data>
+  <data name="Target_NoFinding" xml:space="preserve">
+    <value>該当する規則はありません。対象ツールでインポートを確認してください。</value>
+  </data>
+  <data name="Target_Structure" xml:space="preserve">
+    <value>構造</value>
+  </data>
+  <data name="Target_Risk" xml:space="preserve">
+    <value>インポートのリスク</value>
+  </data>
+  <data name="Target_Review" xml:space="preserve">
+    <value>要確認</value>
+  </data>
+  <data name="Target_Locate" xml:space="preserve">
+    <value>このエントリに移動</value>
+  </data>
+  <data name="Target_References" xml:space="preserve">
+    <value>参照情報</value>
+  </data>
+  <data name="Target_TC001" xml:space="preserve">
+    <value>SRDO ペアが不完全です。件数と両方のエントリを承認済みの構成と照合してください。</value>
+  </data>
+  <data name="Target_TC002" xml:space="preserve">
+    <value>SRDO のビット幅が異なります（{0}）。両方のマッピングを承認済みの構成と照合してください。</value>
+  </data>
+  <data name="Target_TC003" xml:space="preserve">
+    <value>有効な PDO の参照先 {0} に対応するインデックスがありません。参照先と件数を確認してください。</value>
+  </data>
+  <data name="Target_TC101" xml:space="preserve">
+    <value>UTF-8 BOM があると最初のセクションを認識できませんでした。BOM なしの UTF-8 コピーで試してください。</value>
+  </data>
+  <data name="Target_TC102" xml:space="preserve">
+    <value>保存されたバイト列は有効な UTF-8 ではありません。文字コードを確認し、UTF-8 コピーのインポート後に名前を確認してください。</value>
+  </data>
+  <data name="Target_TC103" xml:space="preserve">
+    <value>モジュールのサンプルを読み込めませんでした。モジュールセクションへの対応を確認してください。</value>
+  </data>
+  <data name="Target_TC104" xml:space="preserve">
+    <value>CompactSubObj で項目や値が失われる可能性があります。コピーでサブオブジェクトを展開し、サブインデックス 0、名前、既定値、PDO フラグを比較してください。</value>
+  </data>
+  <data name="Target_TC105" xml:space="preserve">
+    <value>テストでパーサーが {0} を拒否しました。安全データは変更せず、対象バージョンの対応を確認してください。</value>
+  </data>
+  <data name="Target_TC106" xml:space="preserve">
+    <value>REAL32 の小数の既定値が拒否されました。試験インポート後に値を確認してください。</value>
+  </data>
+  <data name="Target_TC107" xml:space="preserve">
+    <value>空白を含む引用符なしの VISIBLE_STRING を読み取れませんでした。対象ツールで既定値を確認してください。</value>
+  </data>
+  <data name="Target_TC108" xml:space="preserve">
+    <value>EDS リーダーは [DeviceComissioning] を拒否しました。DCF リーダーを使い、ゼロを含む設定値を確認してください。</value>
+  </data>
+  <data name="Target_TC201" xml:space="preserve">
+    <value>PDO が配列 {0} を参照しています。プロジェクトのコピーで配列変換の両設定を試し、順序を比較してください。</value>
+  </data>
+  <data name="Target_TC202" xml:space="preserve">
+    <value>COB-ID に $NODEID が含まれます。ノード ID の変更後に TwinCAT で CAN ID を確認してください。</value>
+  </data>
+  <data name="Target_TC203" xml:space="preserve">
+    <value>この経路での DCF 対応は未確認です。コピーをインポートし、設定値と PDO を比較してください。</value>
+  </data>
 </root>

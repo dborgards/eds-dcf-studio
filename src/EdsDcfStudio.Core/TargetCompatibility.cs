@@ -19,7 +19,11 @@ public sealed record ImportTarget(string Key, string Name, bool IsVendor)
 public sealed record ImportEvidence(string Id, string Status, string Details, string Sources);
 
 /// <summary>Exact only for a saved snapshot with identical bytes and format.</summary>
-public sealed record TargetReport(bool Exact, IReadOnlyList<ImportEvidence> Evidence);
+public sealed record TargetReport(bool Exact, IReadOnlyList<ImportEvidence> Evidence)
+{
+    /// <summary>Checks of the current document, independent of the reference addresses in Evidence.</summary>
+    public IReadOnlyList<ImportFinding> Findings { get; init; } = [];
+}
 
 /// <summary>Offline, read-only advice from the reviewed canopen-interop snapshot.</summary>
 public static class TargetCompatibility
@@ -88,11 +92,14 @@ public static class TargetCompatibility
             return new(false, []);
         }
 
+        TargetReport Report(bool exactMatch, IReadOnlyList<ImportEvidence> references)
+            => new(exactMatch, references) { Findings = TargetDiagnostics.Check(document, target, references) };
+
         bool dcf = document.Format == DeviceDescriptionFormat.Dcf;
         string format = dcf ? "dcf" : "eds";
         if (target.IsVendor)
         {
-            return new(false, Rules(document, target.Key, format));
+            return Report(false, Rules(document, target.Key, format));
         }
 
         string? exact = modified ? null : ExactFixture(document, format);
@@ -111,7 +118,7 @@ public static class TargetCompatibility
             rows.Add(new(name, observation.GetProperty("status").GetString()!, details, string.Empty));
         }
 
-        return new(exact is not null, rows);
+        return Report(exact is not null, rows);
     }
 
     private static string? ExactFixture(DeviceDocument document, string format)
@@ -308,6 +315,12 @@ public static class TargetCompatibility
             {
                 cases.Add("full-pdo.eds");
             }
+        }
+
+        // The section alone is enough to compare the DCF reader path even without a ParameterValue.
+        if (dcf && cases.Count == 0 && (document.IsNew || TargetDiagnostics.HasCommissioning(document.SourceText)))
+        {
+            cases.Add("zero.dcf");
         }
 
         foreach (string name in cases.Order(StringComparer.Ordinal))
