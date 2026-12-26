@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Objects;
@@ -186,7 +187,8 @@ public sealed partial class DocumentViewModel
             l => l.Format("Form_Duplicate", address),
             form => Duplicate(form, source),
             form => form.TryGetIndex(Document, source.Model.ObjectType, out _),
-            CloseStructureForm);
+            CloseStructureForm,
+            sourceType: source.Model.ObjectType);
     }
 
     private void OpenMove(ObjectEntryViewModel source)
@@ -209,7 +211,8 @@ public sealed partial class DocumentViewModel
                 form => Move(form, source),
                 form => form.TryGetIndex(Document, source.Model.ObjectType, out _),
                 CloseStructureForm,
-                warning: warning);
+                warning: warning,
+                sourceType: source.Model.ObjectType);
     }
 
     private IReadOnlyList<byte> ObjectTypeChoices(ObjectEntryViewModel entry)
@@ -223,7 +226,32 @@ public sealed partial class DocumentViewModel
         }
 
         string address = entry.FullAddress;
-        Retype(ObjectRetyping.ChangeObjectType(Document, entry.Index, objectType), l => l.Format("Edit_ChangeObjectType", address), entry);
+        Retype(
+            ObjectRetyping.ChangeObjectType(Document, entry.Index, objectType),
+            l => l.Format("Edit_ChangeObjectType", address),
+            entry,
+            objectType == CanOpenObjectType.Var ? ReportOfDropped(entry) : null);
+    }
+
+    // The elements a VAR does not keep. Not asked beforehand, like removing: undo brings them back.
+    private static Func<EditKind, Func<ILocalizer, string>>? ReportOfDropped(ObjectEntryViewModel entry)
+    {
+        if (ObjectRetyping.ElementKeptByVar(entry.Model) is not { } kept)
+        {
+            return null;
+        }
+
+        int dropped = entry.Model.SubObjects.Keys.Except([(byte)0, kept]).Count();
+        if (dropped == 0)
+        {
+            return null;
+        }
+
+        string address = entry.FullAddress;
+        string from = SubAddress(entry, kept);
+        Func<ILocalizer, string> restored = l => l.Format("Status_Restored", address);
+        Func<ILocalizer, string> reduced = l => l.Format("Status_ReducedToVar", address, from, dropped);
+        return kind => kind == EditKind.Undo ? restored : reduced;
     }
 
     private void ChangeDataType(ObjectEntryViewModel entry, ushort dataType)
@@ -238,8 +266,10 @@ public sealed partial class DocumentViewModel
     }
 
     // The entry stays selected, before and after: its address does not change.
-    private void Retype(StructureChange change, Func<ILocalizer, string> description, ObjectEntryViewModel entry)
-        => Execute(change, description, Address(entry), Address(entry));
+    private void Retype(
+        StructureChange change, Func<ILocalizer, string> description, ObjectEntryViewModel entry,
+        Func<EditKind, Func<ILocalizer, string>>? report = null)
+        => Execute(change, description, Address(entry), Address(entry), report);
 
     // The submits: check the input in Core, apply what is typed elsewhere, make the change.
     private void AddObject(StructureFormViewModel form)
@@ -503,10 +533,12 @@ public sealed partial class DocumentViewModel
     }
 
     private void Execute(
-        StructureChange change, Func<ILocalizer, string> description, EntryAddress? afterApply, EntryAddress? afterRevert)
+        StructureChange change, Func<ILocalizer, string> description, EntryAddress? afterApply, EntryAddress? afterRevert,
+        Func<EditKind, Func<ILocalizer, string>>? report = null)
         => History.Execute(new EditCommand(description, change.Apply, change.Revert)
         {
             Structure = new StructureSelection(change.Index, afterApply, afterRevert),
+            Report = report,
         });
 
     private static EntryAddress? Address(ObjectEntryViewModel? entry)

@@ -74,7 +74,8 @@ public sealed partial class DocumentViewModel
                 }
             },
             form => form.TryGetFirstIndex(Document, objects, moves: false, out _),
-            CloseStructureForm)
+            CloseStructureForm,
+            sourceType: Document.ObjectDictionary.Objects[objects[0].Index].ObjectType)
         {
             IndexOf = first,
             Preview = form => StructureBatch.CheckIndexes(form.IndexText, Document, objects, moves: false) is { Problem: IndexProblem.None, Index: var target }
@@ -101,7 +102,8 @@ public sealed partial class DocumentViewModel
                 },
                 form => form.TryGetFirstIndex(Document, entries, moves: true, out _),
                 CloseStructureForm,
-                warning: warning)
+                warning: warning,
+                sourceType: Document.ObjectDictionary.Objects[entries[0].Index].ObjectType)
             {
                 IndexOf = first,
                 Preview = form => StructureBatch.CheckIndexes(form.IndexText, Document, entries, moves: true) is { Problem: IndexProblem.None, Index: var target }

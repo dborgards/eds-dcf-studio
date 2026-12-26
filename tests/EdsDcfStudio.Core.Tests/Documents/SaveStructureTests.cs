@@ -49,6 +49,43 @@ public sealed partial class SaveStructureTests : IDisposable
 
     [Theory]
     [MemberData(nameof(IniNames))]
+    public async Task An_added_DOMAIN_and_DEFTYPE_are_written_with_their_keys(string name)
+    {
+        (DeviceDocument opened, string before) = await Open(name);
+        string[] findings = [.. Findings(opened)];
+        ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(0x2001, "Firmware", CanOpenObjectType.Domain, 0)).Apply();
+        ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(0x60, "Own type", CanOpenObjectType.DefType, CanOpenDataType.Unsigned32)).Apply();
+
+        string after = await SaveAndReadBack(opened, name);
+
+        Findings(opened).Should().BeEquivalentTo(findings, "the file validates as before");
+        (_, List<string> added) = Differences(before, after);
+        added.Should().Contain(["2=0x2001", "[2001]", "ObjectType=0x2", "DataType=0xF", "AccessType=rw"])
+            .And.Contain(["[60]", "ObjectType=0x5", "DataType=0x7", "AccessType=ro"])
+            .And.Contain(l => l.EndsWith("=0x60", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("crlf.xdd")]
+    [InlineData("crlf.xdc")]
+    public async Task An_XML_file_takes_a_DOMAIN_and_a_DEFTYPE(string name)
+    {
+        string path = Path.Join(_directory, name);
+        File.Copy(RoundTripCorpus.Get(name).Path, path);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(0x2001, "Firmware", CanOpenObjectType.Domain, 0)).Apply();
+        ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(0x60, "Own type", CanOpenObjectType.DefType, CanOpenDataType.Unsigned32)).Apply();
+
+        await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+
+        ObjectDictionary read = (await _service.OpenAsync(path, TestContext.Current.CancellationToken)).ObjectDictionary;
+        read.Objects[0x2001].ObjectType.Should().Be(CanOpenObjectType.Domain);
+        read.Objects[0x60].ObjectType.Should().Be(CanOpenObjectType.DefType);
+        read.Objects[0x60].DataType.Should().Be(CanOpenDataType.Unsigned32);
+    }
+
+    [Theory]
+    [MemberData(nameof(IniNames))]
     public async Task An_added_array_with_an_element_adds_three_sections(string name)
     {
         (DeviceDocument opened, string before) = await Open(name);

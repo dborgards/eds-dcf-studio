@@ -159,7 +159,8 @@ public sealed class ObjectRetypingTests
         Object(document, 0x2100).Denotation.Should().Be("Object");
 
         Object(document, 0x2000).ParameterName = " ";
-        ObjectRetyping.ObjectTypeChoices(document, Object(document, 0x2000)).Should().BeEmpty("a new ARRAY or RECORD needs a name");
+        ObjectRetyping.ObjectTypeChoices(document, Object(document, 0x2000)).Should().Equal(
+            [CanOpenObjectType.Var, CanOpenObjectType.Domain], "a new ARRAY or RECORD needs a name");
     }
 
     [Theory]
@@ -201,21 +202,99 @@ public sealed class ObjectRetypingTests
     {
         DeviceDocument document = await Open();
 
-        Choices(0x2000).Should().Equal(CanOpenObjectType.Var, CanOpenObjectType.Array, CanOpenObjectType.Record);
+        Choices(0x2000).Should().Equal(CanOpenObjectType.Var, CanOpenObjectType.Array, CanOpenObjectType.Record, CanOpenObjectType.Domain);
 
-        // Two elements: no VAR; of one data type: ARRAY.
-        Choices(0x1018).Should().Equal(CanOpenObjectType.Array, CanOpenObjectType.Record);
+        // Elements of one data type: ARRAY.
+        Choices(0x1018).Should().Equal(CanOpenObjectType.Var, CanOpenObjectType.Array, CanOpenObjectType.Record);
 
         Object(document, 0x1018).SubObjects[2].DataType = CanOpenDataType.Unsigned16;
-        Choices(0x1018).Should().BeEmpty("a RECORD of different data types with two elements stays one");
+        Choices(0x1018).Should().Equal([CanOpenObjectType.Var, CanOpenObjectType.Record], "a RECORD of different data types becomes no ARRAY");
 
-        Object(document, 0x1018).ObjectType = CanOpenObjectType.Array;
-        Choices(0x1018).Should().Equal(CanOpenObjectType.Array, CanOpenObjectType.Record);
-
-        Add(document, CanOpenObjectType.Record, Sub(0xFF, CanOpenDataType.Unsigned32));
-        Choices(0x2100).Should().Equal([CanOpenObjectType.Array, CanOpenObjectType.Record], "FFh is no element a VAR could take over");
+        Object(document, 0x2000).ObjectType = CanOpenObjectType.Domain;
+        Choices(0x2000).Should().Equal(CanOpenObjectType.Var, CanOpenObjectType.Domain);
 
         IReadOnlyList<byte> Choices(ushort index) => ObjectRetyping.ObjectTypeChoices(document, Object(document, index));
+    }
+
+    [Theory]
+    [InlineData(CanOpenObjectType.Array)]
+    [InlineData(CanOpenObjectType.Record)]
+    public async Task Of_several_elements_the_VAR_keeps_the_lowest(byte type)
+    {
+        DeviceDocument document = await Open();
+        Add(document, type, Sub(3, CanOpenDataType.Integer8, "3"), Sub(2, CanOpenDataType.Integer16, "2"), Sub(0xFF, CanOpenDataType.Unsigned32));
+        ObjectRetyping.ElementKeptByVar(Object(document, 0x2100)).Should().Be(2);
+
+        RevertRestores(document, ObjectRetyping.ChangeObjectType(document, 0x2100, CanOpenObjectType.Var));
+
+        CanOpenObject variable = Object(document, 0x2100);
+        variable.SubObjects.Should().BeEmpty();
+        variable.SubNumber.Should().BeNull();
+        variable.DataType.Should().Be(CanOpenDataType.Integer16);
+        variable.DefaultValue.Should().Be("2");
+    }
+
+    [Fact]
+    public async Task FFh_is_no_element_a_VAR_could_keep()
+    {
+        DeviceDocument document = await Open();
+        Add(document, CanOpenObjectType.Record, Sub(0xFF, CanOpenDataType.Integer8, "7"));
+
+        ObjectRetyping.ElementKeptByVar(Object(document, 0x2100)).Should().BeNull();
+        ObjectRetyping.ChangeObjectType(document, 0x2100, CanOpenObjectType.Var).Apply();
+
+        Object(document, 0x2100).DataType.Should().Be(CanOpenDataType.Unsigned32);
+        Object(document, 0x2100).DefaultValue.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task A_VAR_becomes_a_DOMAIN_without_limits_and_mapping_and_back()
+    {
+        DeviceDocument document = await Open("lf.dcf");
+        CanOpenObject original = Add(document, CanOpenObjectType.Var);
+        original.AccessType = AccessType.WriteOnly;
+        original.LowLimit = "1";
+        original.HighLimit = "9";
+        original.PdoMapping = true;
+        original.SrdoMapping = true;
+        original.InvertedSrad = "0x210100";
+        original.Denotation = "Firmware";
+
+        RevertRestores(document, ObjectRetyping.ChangeObjectType(document, 0x2100, CanOpenObjectType.Domain));
+
+        CanOpenObject domain = Object(document, 0x2100);
+        domain.ObjectType.Should().Be(CanOpenObjectType.Domain);
+        domain.DataType.Should().Be(CanOpenDataType.Domain);
+        domain.AccessType.Should().Be(AccessType.WriteOnly);
+        domain.LowLimit.Should().BeNull();
+        domain.HighLimit.Should().BeNull();
+        domain.PdoMapping.Should().BeFalse();
+        domain.SrdoMapping.Should().BeFalse();
+        domain.InvertedSrad.Should().BeNull();
+        domain.Denotation.Should().Be("Firmware");
+        ObjectRetyping.DataTypeChoices(domain, null).Should().BeEmpty();
+
+        domain.UploadFile = "up.bin";
+        domain.DownloadFile = "down.bin";
+        RevertRestores(document, ObjectRetyping.ChangeObjectType(document, 0x2100, CanOpenObjectType.Var));
+
+        CanOpenObject variable = Object(document, 0x2100);
+        variable.DataType.Should().Be(CanOpenDataType.Unsigned32);
+        variable.AccessType.Should().Be(AccessType.WriteOnly);
+        variable.UploadFile.Should().BeNull();
+        variable.DownloadFile.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task The_data_type_of_a_DEFTYPE_can_be_changed_but_not_its_object_type()
+    {
+        DeviceDocument document = await Open();
+        ObjectStructure.AddObject(document, ObjectStructure.CreateObject(0x60, "Type", CanOpenObjectType.DefType, CanOpenDataType.Unsigned32)).Apply();
+
+        ObjectRetyping.ObjectTypeChoices(document, Object(document, 0x60)).Should().BeEmpty();
+        ObjectRetyping.ChangeDataType(document, 0x60, null, CanOpenDataType.Unsigned8).Apply();
+
+        Object(document, 0x60).DataType.Should().Be(CanOpenDataType.Unsigned8);
     }
 
     [Fact]
@@ -224,8 +303,6 @@ public sealed class ObjectRetypingTests
         DeviceDocument document = await Open();
         CanOpenObject target = Object(document, 0x2000);
 
-        target.ObjectType = CanOpenObjectType.Domain;
-        Refused();
         target.ObjectType = CanOpenObjectType.DefType;
         Refused();
 
@@ -236,15 +313,16 @@ public sealed class ObjectRetypingTests
 
         target.CompactSubObj = null;
         target.DataType = null;
-        Refused();
+        Refused(CanOpenObjectType.Domain);
 
         target.DataType = CanOpenDataType.Integer16;
         document.DataSheet!.AdditionalSections["2000sub1"] = [];
-        Refused();
+        Refused(CanOpenObjectType.Domain);
 
-        void Refused()
+        void Refused(byte? left = null)
         {
-            ObjectRetyping.ObjectTypeChoices(document, target).Should().BeEmpty();
+            ObjectRetyping.ObjectTypeChoices(document, target).Where(t => t != CanOpenObjectType.Var)
+                .Should().Equal(left is { } only ? [only] : []);
             Action change = () => ObjectRetyping.ChangeObjectType(document, 0x2000, CanOpenObjectType.Array);
             change.Should().Throw<InvalidOperationException>();
         }
@@ -255,12 +333,12 @@ public sealed class ObjectRetypingTests
     {
         DeviceDocument document = await Open();
 
-        Action toVar = () => ObjectRetyping.ChangeObjectType(document, 0x1018, CanOpenObjectType.Var);
+        Action toDomain = () => ObjectRetyping.ChangeObjectType(document, 0x1018, CanOpenObjectType.Domain);
         Action same = () => ObjectRetyping.ChangeObjectType(document, 0x2000, CanOpenObjectType.Var);
         Action subZero = () => ObjectRetyping.ChangeDataType(document, 0x1018, 0, CanOpenDataType.Unsigned32);
         Action missing = () => ObjectRetyping.ChangeDataType(document, 0x3000, null, CanOpenDataType.Unsigned32);
 
-        toVar.Should().Throw<InvalidOperationException>();
+        toDomain.Should().Throw<InvalidOperationException>();
         same.Should().Throw<InvalidOperationException>();
         subZero.Should().Throw<InvalidOperationException>();
         missing.Should().Throw<ArgumentException>();

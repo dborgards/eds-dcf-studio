@@ -32,7 +32,7 @@ public sealed class SaveRetypingOwnValuesTests : IDisposable
     [MemberData(nameof(Names))]
     public async Task Every_offered_change_of_the_object_type_can_be_saved_and_the_next_one_too(string name)
     {
-        foreach (string text in Shapes())
+        foreach (string text in Shapes().Concat(OtherShapes()))
         {
             DeviceDocument document = await Open(name, text);
             foreach (byte first in Offered(document))
@@ -59,7 +59,7 @@ public sealed class SaveRetypingOwnValuesTests : IDisposable
     [MemberData(nameof(Names))]
     public async Task Undo_after_a_save_of_a_changed_object_type_can_be_saved(string name)
     {
-        foreach (string text in Shapes())
+        foreach (string text in Shapes().Concat(OtherShapes()))
         {
             foreach (byte choice in Offered(await Open(name, text)))
             {
@@ -277,6 +277,41 @@ public sealed class SaveRetypingOwnValuesTests : IDisposable
            from line in Lines
            from element in new[] { false, true }
            select Sections(type, line, element);
+
+    // What the shapes above lack: several elements, a VAR and a DOMAIN, with and without the keys that have a default.
+    private static string[] OtherShapes() =>
+    [
+        Sections(CanOpenObjectType.Record, string.Empty, element: true)
+            + "\n[2100sub4]\nParameterName=Four\nObjectType=0x7\nDataType=0x0005\nAccessType=ro\nDefaultValue=4\nPDOMapping=1\n",
+        "[2100]\nParameterName=Own\nObjectType=0x7\nDataType=0x0007\nAccessType=rww\nDefaultValue=5\nLowLimit=1\nHighLimit=9\nPDOMapping=1\n",
+        "[2100]\nParameterName=Own\nDataType=0x0007\n",
+        "[2100]\nParameterName=Own\nObjectType=0x2\nDataType=0x000F\nAccessType=const\nDefaultValue=5\n",
+        "[2100]\nParameterName=Own\nObjectType=0x2\n",
+    ];
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public async Task What_a_change_of_the_object_type_makes_is_read_back_from_the_file(string name)
+    {
+        foreach (string text in OtherShapes())
+        {
+            foreach (byte choice in Offered(await Open(name, text)))
+            {
+                DeviceDocument opened = await Open(name, text);
+                ObjectRetyping.ChangeObjectType(opened, Index, choice).Apply();
+
+                DeviceDocument saved = await Save(opened);
+
+                CanOpenObject read = (await _service.OpenAsync(saved.FilePath!, TestContext.Current.CancellationToken)).ObjectDictionary.Objects[Index];
+                CanOpenObject made = saved.ObjectDictionary.Objects[Index];
+                Said(read).Should().Be(Said(made), "of {0} as {1}", text, choice);
+                read.SubObjects.Should().HaveCount(made.SubObjects.Count);
+            }
+        }
+
+        static string Said(CanOpenObject o)
+            => $"{o.ObjectType} {o.DataType} {o.AccessType} [{o.DefaultValue}] [{o.LowLimit}] [{o.HighLimit}] {o.PdoMapping} {o.SubNumber}";
+    }
 
     private static string Sections(byte type, string line, bool element)
     {

@@ -83,7 +83,7 @@ public sealed class StructureBatchTests
         IReadOnlyList<EntryAddress> objects = StructureBatch.Duplicable(document, [At(0x2005), At(0x2005, 1), At(0x2000)]);
         objects.Should().Equal(At(0x2000), At(0x2005));
 
-        StructureBatch.CheckIndexes("0x2100", document, objects, moves: false).Should().Be((IndexProblem.None, 0x2100));
+        StructureBatch.CheckIndexes("0x2100", document, objects, moves: false).Should().Be((IndexProblem.None, 0x2100, CanOpenObjectType.Var));
         string before = State(document);
         StructureBatchChange change = StructureBatch.DuplicateObjects(document, objects, 0x2100);
 
@@ -151,7 +151,7 @@ public sealed class StructureBatchTests
         mapping.SubObjects[2].DefaultValue = "0x20010020";
         mapping.SubObjects[3].DefaultValue = "0x20020020";
         EntryAddress[] objects = [At(0x2000), At(0x2001), At(0x2002)];
-        StructureBatch.CheckIndexes($"{first:X}", document, objects, moves: true).Should().Be((IndexProblem.None, first));
+        StructureBatch.CheckIndexes($"{first:X}", document, objects, moves: true).Should().Be((IndexProblem.None, first, CanOpenObjectType.Var));
 
         string before = State(document);
         StructureBatchChange change = StructureBatch.MoveObjects(document, objects, first);
@@ -281,8 +281,23 @@ public sealed class StructureBatchTests
         Add(document, 0x2001);
         EntryAddress[] objects = [At(0x2000), At(0x2001)];
 
-        StructureBatch.CheckIndexes(input, document, objects, moves: true).Should().Be((problem, index));
-        StructureBatch.CheckIndexes(input, document, objects, moves: false).Should().Be((problem, index));
+        StructureBatch.CheckIndexes(input, document, objects, moves: true).Should().Be((problem, index, CanOpenObjectType.Var));
+        StructureBatch.CheckIndexes(input, document, objects, moves: false).Should().Be((problem, index, CanOpenObjectType.Var));
+    }
+
+    [Fact]
+    public async Task Data_types_stay_in_their_range_and_objects_in_theirs()
+    {
+        DeviceDocument document = await Open();
+        Add(document, 0x0040, CanOpenObjectType.DefType);
+        EntryAddress[] both = [At(0x0040), At(0x2000)];
+
+        StructureBatch.CheckIndexes("0041", document, both, moves: true).Problem.Should().Be(IndexProblem.None);
+        StructureBatch.CheckIndexes("0260", document, both, moves: true).Should().Be((IndexProblem.OutOfRange, 0x0260, CanOpenObjectType.DefType));
+        StructureBatch.CheckIndexes("0FFF", document, [At(0x2000)], moves: true).Should().Be((IndexProblem.OutOfRange, 0x0FFF, CanOpenObjectType.Var));
+
+        StructureBatch.MoveObjects(document, both, 0x0041).Apply();
+        document.ObjectDictionary.Objects.Keys.Should().Contain([(ushort)0x0041, (ushort)0x2001]);
     }
 
     [Fact]
@@ -291,7 +306,7 @@ public sealed class StructureBatchTests
         DeviceDocument document = await Open();
         Add(document, 0x2001);
 
-        StructureBatch.CheckIndexes("2001", document, [At(0x2000), At(0x2001)], moves: false).Should().Be((IndexProblem.Exists, 0x2001));
+        StructureBatch.CheckIndexes("2001", document, [At(0x2000), At(0x2001)], moves: false).Should().Be((IndexProblem.Exists, 0x2001, CanOpenObjectType.Var));
     }
 
     [Theory]

@@ -35,6 +35,48 @@ public sealed class StructureEditingTests : IDisposable
         return form;
     }
 
+    [Fact]
+    public async Task A_DOMAIN_and_a_DEFTYPE_can_be_added()
+    {
+        Harness harness = await OpenAsync();
+        StructureFormViewModel form = AddObjectForm(harness, "2001", "Firmware", "DOMAIN");
+        form.ShowDataType.Should().BeFalse("a DOMAIN has one data type only");
+        form.IndexPlaceholder.Should().Be("0x2000 or 0x2000:01");
+        form.SubmitCommand.Execute(null);
+        harness.Document.SelectedEntry!.ObjectType.Should().Be("DOMAIN");
+        harness.Document.SelectedEntry!.DataType.Should().Be("DOMAIN");
+
+        form = AddObjectForm(harness, "2002", "Own type", "DEFTYPE");
+        form.ShowDataType.Should().BeTrue();
+        form.IndexPlaceholder.Should().Be("Hexadecimal, 0001 to 025F");
+        form.SubmitCommand.Execute(null);
+        form.ErrorText.Should().Be("The index of a DEFTYPE must be from 0x0001 to 0x025F.");
+        form.IndexText = "60";
+        form.HasError.Should().BeFalse();
+        form.SubmitCommand.Execute(null);
+        Selected(harness).Should().Be("0x0060");
+        harness.Document.SelectedEntry!.Access.Should().Be("ro");
+
+        harness.Document.SelectedEntry!.DuplicateCommand.Execute(null);
+        harness.Document.StructureForm!.IndexPlaceholder.Should().Be("Hexadecimal, 0001 to 025F");
+        harness.Document.StructureForm!.IndexText = "61";
+        harness.Document.StructureForm!.SubmitCommand.Execute(null);
+        Selected(harness).Should().Be("0x0061");
+
+        harness.Document.SelectRows(harness.Document.Entries.Where(e => e.Index is 0x0060 or 0x0061));
+        harness.Document.Run(StructureAction.Duplicate);
+        harness.Document.StructureForm!.IndexPlaceholder.Should().Be("Hexadecimal, 0001 to 025F");
+        harness.Document.Run(StructureAction.Move);
+        form = harness.Document.StructureForm!;
+        form.IndexPlaceholder.Should().Be("Hexadecimal, 0001 to 025F");
+        form.IndexText = "25F";
+        form.SubmitCommand.Execute(null);
+        form.ErrorText.Should().Be("0x0260: The index of a DEFTYPE must be from 0x0001 to 0x025F.");
+        form.IndexText = "61";
+        form.SubmitCommand.Execute(null);
+        harness.Document.SelectedRows.Select(r => r.FullAddress).Should().Equal("0x0061", "0x0062");
+    }
+
     private static string[] TreeObjects(Harness harness)
         => [.. harness.Document.Areas.OfType<ObjectAreaViewModel>().SelectMany(a => a.Children.OfType<ObjectEntryViewModel>()).Select(e => e.IndexText)];
 

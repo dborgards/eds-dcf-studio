@@ -3117,4 +3117,20 @@
   <data name="Target_TC203" xml:space="preserve">
     <value>此路径是否支持 DCF 尚不明确。请导入副本并比较配置值和 PDO。</value>
   </data>
+  <data name="Form_DataTypeIndexPlaceholder" xml:space="preserve">
+    <value>十六进制，0001 到 025F</value>
+    <comment>Placeholder of the index box for a DEFTYPE or DEFSTRUCT, whose index is in the data type area.</comment>
+  </data>
+  <data name="Form_Error_DataTypeIndexRange" xml:space="preserve">
+    <value>{0} 的索引必须在 0x0001 到 0x025F 之间。</value>
+    <comment>Message in the form when the index is not in the data type area. {0} = object type, DEFTYPE or DEFSTRUCT.</comment>
+  </data>
+  <data name="Status_ReducedToVar" xml:space="preserve">
+    <value>{0} 现在是 VAR，其值取自 {1}。已删除的其他子对象：{2}。撤销即可恢复。</value>
+    <comment>Status line after an ARRAY or RECORD with several elements became a VAR. {0} = index, {1} = index:sub-index of the element it keeps, {2} = number of sub-objects removed.</comment>
+  </data>
+  <data name="Detail_CompactVar" xml:space="preserve">
+    <value>以 CompactSubObj 方式存储，而 VAR 不允许这样做。使用“展开为单独的子对象”（右键菜单或“编辑”菜单）后，它将变为子对象可编辑的 ARRAY；文件中每个子对象将单独占一个节。</value>
+    <comment>Note in the details of a VAR stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj, VAR and ARRAY are protocol terms.</comment>
+  </data>
 </root>

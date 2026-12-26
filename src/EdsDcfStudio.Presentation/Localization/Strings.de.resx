@@ -3117,4 +3117,20 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Target_TC203" xml:space="preserve">
     <value>DCF-Unterstützung für diesen Importweg ist ungeklärt. Eine Kopie importieren und konfigurierte Werte sowie PDOs vergleichen.</value>
   </data>
+  <data name="Form_DataTypeIndexPlaceholder" xml:space="preserve">
+    <value>Hexadezimal, 0001 bis 025F</value>
+    <comment>Placeholder of the index box for a DEFTYPE or DEFSTRUCT, whose index is in the data type area.</comment>
+  </data>
+  <data name="Form_Error_DataTypeIndexRange" xml:space="preserve">
+    <value>Der Index eines {0} muss zwischen 0x0001 und 0x025F liegen.</value>
+    <comment>Message in the form when the index is not in the data type area. {0} = object type, DEFTYPE or DEFSTRUCT.</comment>
+  </data>
+  <data name="Status_ReducedToVar" xml:space="preserve">
+    <value>{0} ist jetzt ein VAR mit dem Wert von {1}. Entfernte weitere Subobjekte: {2}. Rückgängig holt sie zurück.</value>
+    <comment>Status line after an ARRAY or RECORD with several elements became a VAR. {0} = index, {1} = index:sub-index of the element it keeps, {2} = number of sub-objects removed.</comment>
+  </data>
+  <data name="Detail_CompactVar" xml:space="preserve">
+    <value>Mit CompactSubObj gespeichert, was bei einem VAR nicht erlaubt ist. „In einzelne Subobjekte umwandeln“ (Kontextmenü oder Menü „Bearbeiten“) macht daraus ein ARRAY, dessen Subobjekte du bearbeiten kannst; die Datei enthält dann einen Abschnitt je Subobjekt.</value>
+    <comment>Note in the details of a VAR stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj, VAR and ARRAY are protocol terms.</comment>
+  </data>
 </root>

@@ -3117,4 +3117,20 @@
   <data name="Target_TC203" xml:space="preserve">
     <value>この経路での DCF 対応は未確認です。コピーをインポートし、設定値と PDO を比較してください。</value>
   </data>
+  <data name="Form_DataTypeIndexPlaceholder" xml:space="preserve">
+    <value>16進数、0001～025F</value>
+    <comment>Placeholder of the index box for a DEFTYPE or DEFSTRUCT, whose index is in the data type area.</comment>
+  </data>
+  <data name="Form_Error_DataTypeIndexRange" xml:space="preserve">
+    <value>{0} のインデックスは 0x0001 から 0x025F の範囲で指定してください。</value>
+    <comment>Message in the form when the index is not in the data type area. {0} = object type, DEFTYPE or DEFSTRUCT.</comment>
+  </data>
+  <data name="Status_ReducedToVar" xml:space="preserve">
+    <value>{0} は {1} の値を持つ VAR になりました。削除されたその他のサブオブジェクト: {2}。元に戻すと復元されます。</value>
+    <comment>Status line after an ARRAY or RECORD with several elements became a VAR. {0} = index, {1} = index:sub-index of the element it keeps, {2} = number of sub-objects removed.</comment>
+  </data>
+  <data name="Detail_CompactVar" xml:space="preserve">
+    <value>CompactSubObj で格納されていますが、VAR では許可されていません。「個別のサブオブジェクトに展開」（コンテキストメニューまたは編集メニュー）を使うと、サブオブジェクトを編集できる ARRAY になります。ファイルにはサブオブジェクトごとに 1 つのセクションが書き込まれます。</value>
+    <comment>Note in the details of a VAR stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj, VAR and ARRAY are protocol terms.</comment>
+  </data>
 </root>

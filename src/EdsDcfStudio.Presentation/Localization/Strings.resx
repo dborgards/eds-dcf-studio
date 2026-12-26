@@ -3665,4 +3665,20 @@ Save them under another name to have both versions side by side.</value>
   <data name="Target_TC203" xml:space="preserve">
     <value>DCF support for this path is unclear. Import a copy and compare configured values and PDOs.</value>
   </data>
+  <data name="Form_DataTypeIndexPlaceholder" xml:space="preserve">
+    <value>Hexadecimal, 0001 to 025F</value>
+    <comment>Placeholder of the index box for a DEFTYPE or DEFSTRUCT, whose index is in the data type area.</comment>
+  </data>
+  <data name="Form_Error_DataTypeIndexRange" xml:space="preserve">
+    <value>The index of a {0} must be from 0x0001 to 0x025F.</value>
+    <comment>Message in the form when the index is not in the data type area. {0} = object type, DEFTYPE or DEFSTRUCT.</comment>
+  </data>
+  <data name="Status_ReducedToVar" xml:space="preserve">
+    <value>{0} is now a VAR with the value of {1}. Other sub-objects removed: {2}. Undo brings them back.</value>
+    <comment>Status line after an ARRAY or RECORD with several elements became a VAR. {0} = index, {1} = index:sub-index of the element it keeps, {2} = number of sub-objects removed.</comment>
+  </data>
+  <data name="Detail_CompactVar" xml:space="preserve">
+    <value>Stored with CompactSubObj, which a VAR must not have. “Expand into single sub-objects” (context menu or Edit menu) makes it an ARRAY with editable sub-objects; the file then has one section per sub-object.</value>
+    <comment>Note in the details of a VAR stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj, VAR and ARRAY are protocol terms.</comment>
+  </data>
 </root>

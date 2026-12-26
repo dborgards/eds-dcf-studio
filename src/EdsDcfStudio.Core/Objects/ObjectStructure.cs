@@ -15,8 +15,11 @@ namespace EdsDcfStudio.Core.Objects;
 /// </summary>
 public static class ObjectStructure
 {
-    /// <summary>The smallest index an object can be added at: the communication profile area starts here.</summary>
+    /// <summary>The smallest index an object with data can be added at: the communication profile area starts here.</summary>
     public const ushort LowestIndex = 0x1000;
+
+    /// <summary>The largest index of a data type definition; CiA 301 reserves 0260h to 0FFFh.</summary>
+    public const ushort HighestDataTypeIndex = 0x025F;
 
     /// <summary>The largest sub-index a sub-object can be added at; 0xFF has a meaning of its own.</summary>
     public const byte HighestSubIndex = 0xFE;
@@ -29,7 +32,7 @@ public static class ObjectStructure
 
     /// <summary>The object types a new object can have.</summary>
     public static IReadOnlyList<byte> NewObjectTypes { get; } =
-        [CanOpenObjectType.Var, CanOpenObjectType.Array, CanOpenObjectType.Record];
+        [CanOpenObjectType.Var, CanOpenObjectType.Array, CanOpenObjectType.Record, CanOpenObjectType.Domain, CanOpenObjectType.DefType];
 
     /// <summary>The CiA 301 basic data types a new object or sub-object can have.</summary>
     public static IReadOnlyList<ushort> NewDataTypes { get; } =
@@ -42,27 +45,38 @@ public static class ObjectStructure
         CanOpenDataType.Domain,
     ];
 
+    /// <summary>Whether an object of this type defines a data type, and so belongs in 0001h to 025Fh.</summary>
+    public static bool DefinesDataType(byte objectType) => objectType is CanOpenObjectType.DefType or CanOpenObjectType.DefStruct;
+
+    /// <summary>
+    /// Whether an object of this type can be put at <paramref name="index"/>: a data type definition
+    /// in 0001h to 025Fh, every other object from 1000h up (CiA 301).
+    /// </summary>
+    public static bool IsIndexFor(byte objectType, ushort index)
+        => DefinesDataType(objectType) ? index is > 0 and <= HighestDataTypeIndex : index >= LowestIndex;
+
     /// <summary>
     /// A new object: a VAR of <paramref name="dataType"/> with access <c>rw</c> and no PDO mapping,
-    /// or an ARRAY or RECORD that has sub-index 0 only.
+    /// an ARRAY or RECORD that has sub-index 0 only, a DOMAIN with access <c>rw</c>, or a DEFTYPE
+    /// with access <c>ro</c> (what is read there is the length of the type).
     /// </summary>
     /// <param name="index">The index.</param>
     /// <param name="name">The parameter name.</param>
     /// <param name="objectType">One of <see cref="NewObjectTypes"/>.</param>
-    /// <param name="dataType">The data type of a VAR; not used for ARRAY and RECORD.</param>
+    /// <param name="dataType">The data type of a VAR or DEFTYPE; not used for the other types.</param>
     public static CanOpenObject CreateObject(ushort index, string name, byte objectType, ushort dataType)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (!NewObjectTypes.Contains(objectType))
         {
-            throw new ArgumentOutOfRangeException(nameof(objectType), objectType, "Only VAR, ARRAY and RECORD can be created.");
+            throw new ArgumentOutOfRangeException(nameof(objectType), objectType, "Objects of this type cannot be created.");
         }
 
         var created = new CanOpenObject { Index = index, ParameterName = name, ObjectType = objectType };
-        if (objectType == CanOpenObjectType.Var)
+        if (objectType is CanOpenObjectType.Var or CanOpenObjectType.Domain or CanOpenObjectType.DefType)
         {
-            created.DataType = dataType;
-            created.AccessType = AccessType.ReadWrite;
+            created.DataType = objectType == CanOpenObjectType.Domain ? CanOpenDataType.Domain : dataType;
+            created.AccessType = objectType == CanOpenObjectType.DefType ? AccessType.ReadOnly : AccessType.ReadWrite;
             return created;
         }
 
@@ -199,7 +213,7 @@ public static class ObjectStructure
     /// change; <see cref="StructureChange.ReferencesFollowed"/> counts them.
     /// </summary>
     /// <exception cref="InvalidOperationException">The object cannot be moved; see <see cref="CanMoveObject"/>.</exception>
-    /// <exception cref="ArgumentException">The new index is taken, by an object or by sections of the file, or below 1000h.</exception>
+    /// <exception cref="ArgumentException">The new index is taken, by an object or by sections of the file, or not one for this object type.</exception>
     public static StructureChange MoveObject(DeviceDocument document, ushort index, ushort newIndex)
         => MoveObject(document, index, newIndex, null);
 
@@ -211,7 +225,7 @@ public static class ObjectStructure
             throw new InvalidOperationException($"Object {ObjectDescriptions.Index(index)} cannot be moved.");
         }
 
-        if (newIndex < LowestIndex || SectionsOf(document).Keys.Any(s => BelongsTo(s, newIndex)))
+        if (!IsIndexFor(document.ObjectDictionary.Objects[index].ObjectType, newIndex) || SectionsOf(document).Keys.Any(s => BelongsTo(s, newIndex)))
         {
             throw new ArgumentException($"Index {ObjectDescriptions.Index(newIndex)} cannot be used.", nameof(newIndex));
         }
@@ -367,7 +381,7 @@ public static class ObjectStructure
 
     /// <summary>
     /// Whether an object stored with <c>CompactSubObj</c> can be written as single sub-objects: an
-    /// ARRAY or RECORD whose members all name a data type (a section without one would have to make
+    /// ARRAY, RECORD or VAR whose members all name a data type (a section without one would have to make
     /// one up), and no sub-object section of the file that the library did not load.
     /// </summary>
     public static bool CanExpandCompactObject(DeviceDocument document, CanOpenObject target)
@@ -375,7 +389,7 @@ public static class ObjectStructure
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(target);
         return IsCompact(target)
-            && target.ObjectType is CanOpenObjectType.Array or CanOpenObjectType.Record
+            && target.ObjectType is CanOpenObjectType.Array or CanOpenObjectType.Record or CanOpenObjectType.Var
             && target.SubObjects.All(s => s.Key == 0 || s.Value.DataType > 0)
             && UnloadedSubIndexes(document, target.Index).Count == 0;
     }
@@ -386,7 +400,8 @@ public static class ObjectStructure
     /// The sub-objects stay as they are. What the object said for all of them (type, access,
     /// default value, PDO mapping) is in each of them already, and is taken from the object, which
     /// has it from then on no more than any other ARRAY or RECORD. Its limits, which the library
-    /// does not hand to the sub-objects, are given to those without their own.
+    /// does not hand to the sub-objects, are given to those without their own. A VAR, which must not
+    /// have sub-objects, becomes the ARRAY that its elements of one data type are.
     /// </summary>
     /// <exception cref="InvalidOperationException">It cannot be expanded; see <see cref="CanExpandCompactObject"/>.</exception>
     /// <exception cref="ArgumentException">There is no such object.</exception>
@@ -423,6 +438,11 @@ public static class ObjectStructure
         }
 
         expanded.CompactSubObj = null;
+        if (expanded.ObjectType == CanOpenObjectType.Var)
+        {
+            expanded.ObjectType = CanOpenObjectType.Array;
+        }
+
         expanded.SubNumber = (byte)expanded.SubObjects.Keys.Count(k => k != 0xFF);
 
         // As the file that the save writes is read again.

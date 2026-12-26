@@ -71,12 +71,12 @@ not read again. `SubNumber`, too, is written as stored.
   type and are removed where it does not; no notation is converted. Access type and PDO mapping stay.
 - **VAR to ARRAY or RECORD:** the object is made as a new one is, and the VAR becomes the element at
   sub-index 1, under the same name, with data type, access, values, limits and flags.
-- **ARRAY or RECORD to VAR:** only with at most one sub-object besides sub-index 0 (FFh counts
-  against it); its attributes move to the object and its name is dropped. Without one the VAR is
-  `UNSIGNED32`, `rw`.
+- **ARRAY or RECORD to VAR:** the attributes of the lowest element move to the object and its name is
+  dropped; the other elements go, see the addendum on more object types. Without an element (FFh is
+  none) the VAR is `UNSIGNED32`, `rw`.
 - **ARRAY and RECORD** change into each other with their sub-objects; a RECORD of different data
   types does not become an ARRAY.
-- **Not offered:** compact objects, other object types, a VAR without a data type, a VAR whose
+- **Not offered:** compact objects, object types other than these and DOMAIN, a VAR without a data type, a VAR whose
   index has sub-object sections the library did not load (the new element would overwrite them), and,
   where the object or its file states what a save could not write, VAR or the element type
   ([ADR 0016](0016-edit-history.md), addendum).
@@ -166,7 +166,9 @@ changing", which had been rejected.
   `LowLimit` and `HighLimit`, which would be lost the same way and which EdsDcfNet does not hand to
   the sub-objects, are given to the sub-objects 1h … FEh that have none. Other keys stay.
 - **Another instance** takes the object's place, as with a change of the type.
-- **Not offered:** an object that is not an ARRAY or RECORD, one with a member without data type (its
+- **A compact VAR** breaks CiA 306 (OBJ006): only an ARRAY or RECORD may be compact. EdsDcfNet reads
+  its members all the same. Expanding makes it the ARRAY that they are.
+- **Not offered:** an object that is not an ARRAY, RECORD or VAR, one with a member without data type (its
   section would have to state `DataType=0x0`), and one with a sub-object section the library did not
   load.
 - **Left in the file:** lines of `[xxxxValue]` for sub-indices the object does not have stay in that
@@ -175,3 +177,29 @@ changing", which had been rejected.
   is not touched.
 
 XDD and XDC have no compact form in the file.
+
+## Addendum: more object types
+
+- **DOMAIN** can be created (`DataType` DOMAIN, `rw`), at the same indices as a VAR. A VAR can become
+  a DOMAIN, which drops the limits, the PDO and SRDO mapping and what the data type DOMAIN does not
+  take; a DOMAIN becomes an `UNSIGNED32`, without `UploadFile` and `DownloadFile`. ARRAY and RECORD
+  go by way of VAR.
+- **DEFTYPE** can be created with a data type, `ro` (CiA 301: what is read there is the length of the
+  type). It defines a data type, so its index is 0001h to 025Fh, where every other object is refused;
+  the same holds for duplicating and moving a DEFTYPE or DEFSTRUCT. Because a change of the object
+  type keeps the index, no other type becomes a DEFTYPE or the other way round. Its entries in a PDO
+  mapping are gaps and do not follow a move.
+- **DEFSTRUCT** cannot be created: its sub-objects are references to data types, for which there is no
+  editor.
+- **An ARRAY or RECORD with several elements** becomes a VAR of the lowest element. The studio does
+  not ask before, as with removing: the status line says which element was kept and how many went,
+  undo brings them back, and references to what went are named
+  ([ADR 0035](0035-where-used-and-references-left-behind.md)).
+- **`IniTextUpdate`:** `UpdateString` cannot write two of these changes in one go, because its
+  canonical text does not show the line in question: the `CompactSubObj` of a VAR, and an
+  `AccessType` the file leaves out, whose default differs between DOMAIN and VAR. Only when an update
+  fails, the text is first brought into a form that states the key, by `UpdateString` too, and then
+  updated. This also lets a compact VAR be removed, which could not be saved before. A test notices
+  when the library no longer needs it.
+- **Not restored:** an expansion of a compact VAR undone after it was saved writes a VAR with
+  sub-object sections, as the library does not write `CompactSubObj` for a VAR.

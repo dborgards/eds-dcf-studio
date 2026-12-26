@@ -109,20 +109,21 @@ public static class StructureBatch
     /// <param name="document">The document.</param>
     /// <param name="objects">The objects, as <see cref="Duplicable"/> or <see cref="Movable"/> returns them.</param>
     /// <param name="moves">Whether the objects leave their indexes, which another of them may then take.</param>
-    /// <returns>The first problem and the index it is about, 0 for a text that is no index; without a problem the index of the first object.</returns>
-    public static (IndexProblem Problem, int Index) CheckIndexes(string? input, DeviceDocument document, IReadOnlyList<EntryAddress> objects, bool moves)
+    /// <returns>The first problem and the index it is about, 0 for a text that is no index; without a problem the index of the first object. The object type is that of the object it is about.</returns>
+    public static (IndexProblem Problem, int Index, byte ObjectType) CheckIndexes(string? input, DeviceDocument document, IReadOnlyList<EntryAddress> objects, bool moves)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(objects);
+        byte firstType = Owner(document, objects[0]).ObjectType;
         if (StructureInput.ReadHexadecimal(input) is not { } first)
         {
-            return (IndexProblem.NotAnIndex, 0);
+            return (IndexProblem.NotAnIndex, 0, firstType);
         }
 
         int distance = first - objects[0].Index;
         if (distance == 0)
         {
-            return (IndexProblem.Exists, first);
+            return (IndexProblem.Exists, first, firstType);
         }
 
         // The text of the file is read once for all of them.
@@ -131,14 +132,15 @@ public static class StructureBatch
         foreach (EntryAddress entry in objects)
         {
             int target = entry.Index + distance;
-            IndexProblem problem = StructureInput.CheckIndex(target, document, Owner(document, entry).ObjectType, () => inFile.Value, vacated);
+            byte objectType = Owner(document, entry).ObjectType;
+            IndexProblem problem = StructureInput.CheckIndex(target, document, objectType, () => inFile.Value, vacated);
             if (problem != IndexProblem.None)
             {
-                return (problem, target);
+                return (problem, target, objectType);
             }
         }
 
-        return (IndexProblem.None, first);
+        return (IndexProblem.None, first, firstType);
     }
 
     /// <summary>

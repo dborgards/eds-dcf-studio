@@ -1711,7 +1711,7 @@
                             </CheckBox>
                           </StackPanel>
                           <!-- Why the sub-objects of a compact object are fixed, and what expanding it does to the file. -->
-                          <TextBlock Name="CompactNote" Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_CompactStorage}"
+                          <TextBlock Name="CompactNote" Classes="label" TextWrapping="Wrap" Text="{Binding CompactNote}"
                                      IsVisible="{Binding CanExpand}" />
                         </StackPanel>
 

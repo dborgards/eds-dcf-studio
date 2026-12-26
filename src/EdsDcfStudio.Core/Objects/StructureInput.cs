@@ -14,7 +14,7 @@ public enum IndexProblem
     /// <summary>The text is empty or not a hexadecimal number.</summary>
     NotAnIndex,
 
-    /// <summary>The number is not in 0x1000 … 0xFFFF.</summary>
+    /// <summary>The number is not in 0x1000 … 0xFFFF or, for a data type definition, not in 0x0001 … 0x025F.</summary>
     OutOfRange,
 
     /// <summary>The object dictionary has an object at the index.</summary>
@@ -107,7 +107,7 @@ public static class StructureInput
         int index, DeviceDocument document, byte objectType,
         Func<IReadOnlyDictionary<ushort, CanOpenObject>> inFile, IReadOnlySet<ushort>? vacated = null)
     {
-        if (index is < ObjectStructure.LowestIndex or > ushort.MaxValue)
+        if (index > ushort.MaxValue || !ObjectStructure.IsIndexFor(objectType, (ushort)index))
         {
             return IndexProblem.OutOfRange;
         }
@@ -168,12 +168,12 @@ public static class StructureInput
             return (TargetProblem.Missing, index, null);
         }
 
-        if (target.ObjectType is not (CanOpenObjectType.Array or CanOpenObjectType.Record))
+        if (ObjectStructure.IsCompact(target))
         {
-            return (TargetProblem.NoSubObjects, index, target);
+            return (TargetProblem.Compact, index, target);
         }
 
-        return (ObjectStructure.IsCompact(target) ? TargetProblem.Compact : TargetProblem.None, index, target);
+        return (target.ObjectType is CanOpenObjectType.Array or CanOpenObjectType.Record ? TargetProblem.None : TargetProblem.NoSubObjects, index, target);
     }
 
     /// <summary>Checks a sub-index for a new or moved sub-object: hexadecimal, with or without <c>0x</c>, and free.</summary>

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
@@ -431,6 +432,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// sub-objects. The details say then what the command does.
     /// </summary>
     public bool CanExpand => _context.Allows?.Invoke(this, StructureAction.Expand) == true;
+
+    /// <summary>What the details say about the compact form; for a VAR also that expanding makes it an ARRAY.</summary>
+    public string CompactNote => _context.Localizer[Model.ObjectType == CanOpenObjectType.Var ? "Detail_CompactVar" : "Detail_CompactStorage"];
 
     /// <summary>
     /// Whether the entry is one of several selected ones that can be given new names together.
@@ -1089,6 +1093,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
             field.Relocalize();
         }
 
+        OnPropertyChanged(nameof(CompactNote));
         OnPropertyChanged(nameof(BitLengthText));
         OnPropertyChanged(nameof(ConfiguredRangeText));
         OnPropertyChanged(nameof(ConfiguredAccessHint));
