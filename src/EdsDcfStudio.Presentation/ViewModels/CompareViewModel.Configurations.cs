@@ -84,19 +84,19 @@ public sealed partial class CompareViewModel
     }
 
     // The files are read again each time, like the sides; an open document counts as it is in the editor.
-    private async Task<IReadOnlyList<(RatedConfigurationViewModel Item, DeviceDocument? Document, DeviceDocumentException? Error)>> ReadConfigurationsAsync()
+    private async Task<IReadOnlyList<ReadConfiguration>> ReadConfigurationsAsync()
     {
-        List<(RatedConfigurationViewModel, DeviceDocument?, DeviceDocumentException?)> read = [];
+        List<ReadConfiguration> read = [];
         foreach (RatedConfigurationViewModel item in Configurations.Where(c => c.IsFile).ToArray())
         {
             try
             {
                 DocumentViewModel? open = _open.FirstOrDefault(d => d.Document.FilePath is { } path && FilePaths.AreSameFile(path, item.Path!));
-                read.Add((item, open?.Document ?? await _documents.OpenAsync(item.Path!), null));
+                read.Add(new ReadConfiguration(item, open?.Document ?? await _documents.OpenAsync(item.Path!), null, open is { IsModified: true }));
             }
             catch (DeviceDocumentException ex)
             {
-                read.Add((item, null, ex));
+                read.Add(new ReadConfiguration(item, null, ex));
             }
         }
 
@@ -107,22 +107,27 @@ public sealed partial class CompareViewModel
         => new(assessment, entries.CountBy(assessment.ImpactOf).ToDictionary(), isOfOtherDevice);
 
     private static ConfigurationRating RateFor(
-        RatedConfigurationViewModel item, DeviceDocument? configuration, DeviceDocumentException? error,
-        DeviceDocument left, DeviceDocument right, IReadOnlyList<ComparisonEntry> entries)
+        ReadConfiguration read, DeviceDocument left, DeviceDocument right, IReadOnlyList<ComparisonEntry> entries)
     {
-        if (error is not null)
+        if (read.Error is { } error)
         {
-            return new ConfigurationRating(null, new Dictionary<CompatibilityImpact, int>(), Error: l => l.Format($"Status_Error_{error.Error}", item.Title, error.Message));
+            return new ConfigurationRating(null, new Dictionary<CompatibilityImpact, int>(), Error: l => l.Format($"Status_Error_{error.Error}", read.Item.Title, error.Message), ReadError: error.Message);
         }
 
-        if (configuration!.Configuration is not { } node)
+        if (read.Document!.Configuration is not { } node)
         {
             return new ConfigurationRating(null, new Dictionary<CompatibilityImpact, int>(), Error: l => l["Compat_NoConfiguration"]);
         }
 
         (DeviceInfo device, DeviceInfo configured) = (left.DataSheet!.DeviceInfo, node.DeviceInfo);
         return Rate(
-            CompatibilityAssessment.CreateFor(left, right, configuration), entries,
-            device.VendorNumber != configured.VendorNumber || device.ProductNumber != configured.ProductNumber);
+            CompatibilityAssessment.CreateFor(left, right, read.Document), entries,
+            device.VendorNumber != configured.VendorNumber || device.ProductNumber != configured.ProductNumber) with
+        {
+            HasUnsavedChanges = read.IsModified,
+        };
     }
+
+    // A configuration as it was read, or why it could not be.
+    private sealed record ReadConfiguration(RatedConfigurationViewModel Item, DeviceDocument? Document, DeviceDocumentException? Error, bool IsModified = false);
 }

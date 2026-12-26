@@ -179,6 +179,33 @@ public sealed class ComparisonReportTests
         html.Should().Contain("For machine.dcf: " + Verdict).And.Contain("<th>Configuration</th><th>Verdict</th>").And.Contain("<td>/a&lt;b.dcf</td><td>" + Verdict + "</td>");
     }
 
+    [Theory]
+    [InlineData(ReportFormat.Html)]
+    [InlineData(ReportFormat.Markdown)]
+    public void A_report_for_machines_says_what_limits_a_verdict(ReportFormat format)
+    {
+        ComparisonReport rated = Rated(ChangeOneOfEach);
+        rated = rated with
+        {
+            Compatibility = null,
+            RatedFor = "/gone.dcf",
+            Configurations =
+            [
+                new("/gone.dcf", null, "No such file."),
+                new("/device.eds", null),
+                new("/other.dcf", rated.Compatibility, IsOfOtherDevice: true),
+                new("/open.dcf", rated.Compatibility, HasUnsavedChanges: true),
+            ],
+        };
+
+        string text = ComparisonReportFormats.Render(rated, format);
+
+        text.Should().Contain("For gone.dcf: Not rated: No such file. The left file is the one in use");
+        text.Should().Contain("Not rated: the file does not hold the configuration of a node.");
+        text.Should().Contain("1 editorial. The configuration is of another vendor or product than the left file.");
+        text.Should().Contain("/open.dcf (with unsaved changes)");
+    }
+
     [Fact]
     public void A_rated_HTML_report_has_the_two_columns()
     {

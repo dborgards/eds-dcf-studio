@@ -20,8 +20,20 @@ public sealed record ComparedDocument(string FileName, string? FilePath, DeviceD
 
 /// <summary>What the differences mean for one configuration of the device.</summary>
 /// <param name="FilePath">The full path of the configuration.</param>
-/// <param name="Compatibility">The ratings for it.</param>
-public sealed record RatedConfiguration(string FilePath, CompatibilityAssessment Compatibility);
+/// <param name="Compatibility">The ratings for it; <see langword="null"/> when the file cannot be used.</param>
+/// <param name="ReadError">Why the file could not be read; <see langword="null"/> when it was read.</param>
+/// <param name="IsOfOtherDevice">Whether the configuration is of another vendor or product than the left document.</param>
+/// <param name="HasUnsavedChanges">Whether the rating saw changes that are not in the file.</param>
+public sealed record RatedConfiguration(
+    string FilePath,
+    CompatibilityAssessment? Compatibility,
+    string? ReadError = null,
+    bool IsOfOtherDevice = false,
+    bool HasUnsavedChanges = false)
+{
+    /// <summary>The path and, when there are any, a word about the unsaved changes.</summary>
+    internal string Description => HasUnsavedChanges ? $"{FilePath} (with unsaved changes)" : FilePath;
+}
 
 /// <summary>
 /// What a report says about the comparison of two documents. A plain model without a culture, like
@@ -48,20 +60,34 @@ public sealed record ComparisonReport(
     /// <summary>The differences the filter lets through, which are the ones the report lists; with a rating, the most severe first.</summary>
     public IReadOnlyList<ComparisonEntry> Entries { get; } = Compatibility?.Sort(Filter.Apply(AllEntries)) ?? Filter.Apply(AllEntries);
 
-    /// <summary>The path of the configuration <see cref="Compatibility"/> is for; <see langword="null"/> for any use of the device.</summary>
+    /// <summary>The path of the configuration the rows are rated for, one of <see cref="Configurations"/>; <see langword="null"/> for any use of the device.</summary>
     public string? RatedFor { get; init; }
 
-    /// <summary>The configurations the differences were rated for; the report has the verdict for each.</summary>
+    /// <summary>The configurations the differences were rated for; the report has the verdict for each, or why there is none.</summary>
     public IReadOnlyList<RatedConfiguration> Configurations { get; init; } = [];
 
     /// <summary>The verdict and the number of differences of each rating, whatever the filter leaves out; <see langword="null"/> without a rating.</summary>
     internal string? CompatibilitySummary
-        => Compatibility is { } compatibility
-            ? $"{(RatedFor is null ? string.Empty : $"For {Path.GetFileName(RatedFor)}: ")}{SummaryOf(compatibility)} The left file is the one in use, the right one is to replace it."
-            : null;
+    {
+        get
+        {
+            const string Sides = "The left file is the one in use, the right one is to replace it.";
+            return Configurations.FirstOrDefault(c => c.FilePath == RatedFor) is { } chosen
+                ? $"For {Path.GetFileName(chosen.FilePath)}: {VerdictOf(chosen)} {Sides}"
+                : Compatibility is { } compatibility ? $"{SummaryOf(compatibility)} {Sides}" : null;
+        }
+    }
+
+    /// <summary>What the differences come to for a configuration, or why that cannot be said.</summary>
+    internal string VerdictOf(RatedConfiguration configuration)
+        => configuration.Compatibility is not { } compatibility
+            ? $"Not rated: {configuration.ReadError ?? "the file does not hold the configuration of a node."}"
+            : configuration.IsOfOtherDevice
+                ? $"{SummaryOf(compatibility)} The configuration is of another vendor or product than the left file."
+                : SummaryOf(compatibility);
 
     /// <summary>The verdict and the number of differences of each rating.</summary>
-    internal string SummaryOf(CompatibilityAssessment compatibility)
+    private string SummaryOf(CompatibilityAssessment compatibility)
     {
         ILookup<CompatibilityImpact, ComparisonEntry> byImpact = AllEntries.ToLookup(compatibility.ImpactOf);
         int breaking = byImpact[CompatibilityImpact.Breaking].Count();

@@ -630,7 +630,42 @@ public sealed class CompareTests : IDisposable
 
         await harness.Main.ExportCompareReportCommand.ExecuteAsync(null);
 
-        File.ReadAllText(target).Should().Contain("**Compatibility:** For machine-4711.dcf: Not compatible").And.Contain("| Configuration | Verdict |").And.NotContain("gone.dcf");
+        File.ReadAllText(target).Should().Contain("**Compatibility:** For machine-4711.dcf: Not compatible").And.Contain("| Configuration | Verdict |").And.Contain("gone.dcf | Not rated: ");
+    }
+
+    [Fact]
+    public void A_machine_that_was_not_looked_at_yet_is_not_in_the_report()
+    {
+        var harness = new Harness();
+        var machine = new RatedConfigurationViewModel("/machine.dcf", harness.Localizer);
+
+        machine.ForReport().Should().BeNull();
+        machine.Assessment.Should().BeNull();
+        machine.Summary(harness.Localizer).Should().StartWith(harness.Localizer["Compat_Compatible"]);
+    }
+
+    [Fact]
+    public async Task The_report_says_what_limits_the_verdict_of_a_machine()
+    {
+        string target = Path.Join(_files.Directory, "limits.md");
+        string other = MakeMachine("other.dcf", t => System.Text.RegularExpressions.Regex.Replace(t, "(?m)^VendorNumber=[^\r\n]*", "VendorNumber=0x7777"));
+        string open = MakeMachine("open.dcf", t => t);
+        (Harness harness, CompareViewModel compare) = await RateValveAsync(target, Harness.TestFile("valve-1.0.eds"), other, open);
+        await harness.Main.OpenFileAsync(open);
+        DeviceFieldViewModel name = harness.Main.ActiveDocument!.ProductNameField;
+        name.BeginEdit();
+        name.EditText = "Another valve";
+        name.Commit().Should().BeTrue();
+        harness.Main.SwitchViewCommand.Execute(ShellView.Compare);
+        await compare.Running;
+        await compare.CompareAgainCommand.ExecuteAsync(null);
+        compare.SelectedConfiguration = compare.Configurations[1];
+
+        await harness.Main.ExportCompareReportCommand.ExecuteAsync(null);
+
+        File.ReadAllText(target).Should().Contain("**Compatibility:** For valve-1.0.eds: Not rated: the file does not hold")
+            .And.Contain("The configuration is of another vendor or product than the left file. |")
+            .And.Contain("open.dcf (with unsaved changes) | ");
     }
 
     [Fact]
