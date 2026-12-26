@@ -5,7 +5,7 @@ Structured after [arc42](https://arc42.org/), version 8. It describes the archit
 state after milestone M2, a viewer and validator; version 1.1.0 is the state after milestone M6;
 version 1.2.0 adds parts of M7 (accessibility, speed with large files, macOS signature, AppImage);
 version 1.3.0 adds the compatibility check, migration, the PDO simulator, SRDOs and checks across
-several files (ADR 0034 to 0048).
+several files (ADR 0034 to 0049).
 
 | | |
 | --- | --- |
