@@ -46,9 +46,54 @@ public sealed class ObjectStructureTests
     [Fact]
     public void Other_object_types_cannot_be_created()
     {
-        Action create = () => ObjectStructure.CreateObject(0x2001, "New", CanOpenObjectType.Domain, CanOpenDataType.Domain);
+        Action create = () => ObjectStructure.CreateObject(0x2001, "New", CanOpenObjectType.DefStruct, CanOpenDataType.Domain);
 
         create.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData(CanOpenObjectType.Domain, CanOpenDataType.Domain, AccessType.ReadWrite)]
+    [InlineData(CanOpenObjectType.DefType, CanOpenDataType.Unsigned32, AccessType.ReadOnly)]
+    public void A_new_DOMAIN_or_DEFTYPE_has_a_data_type_and_no_sub_objects(byte type, ushort dataType, AccessType access)
+    {
+        CanOpenObject created = ObjectStructure.CreateObject(0x0060, "New", type, CanOpenDataType.Unsigned32);
+
+        created.ObjectType.Should().Be(type);
+        created.DataType.Should().Be(dataType);
+        created.AccessType.Should().Be(access);
+        created.SubNumber.Should().BeNull();
+        created.SubObjects.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("0", CanOpenObjectType.DefType, IndexProblem.OutOfRange)]
+    [InlineData("1", CanOpenObjectType.DefType, IndexProblem.None)]
+    [InlineData("025F", CanOpenObjectType.DefType, IndexProblem.None)]
+    [InlineData("0260", CanOpenObjectType.DefType, IndexProblem.OutOfRange)]
+    [InlineData("2100", CanOpenObjectType.DefStruct, IndexProblem.OutOfRange)]
+    [InlineData("0060", CanOpenObjectType.Domain, IndexProblem.OutOfRange)]
+    [InlineData("2100", CanOpenObjectType.Domain, IndexProblem.None)]
+    public async Task A_data_type_definition_has_an_index_range_of_its_own(string input, byte type, IndexProblem expected)
+        => StructureInput.CheckIndex(input, await Open(), type).Problem.Should().Be(expected);
+
+    // 0005h in a mapping is a gap of eight bits, whatever object the file has there.
+    [Fact]
+    public async Task A_moved_DEFTYPE_leaves_the_gaps_of_a_mapping_alone()
+    {
+        DeviceDocument document = await Open();
+        ObjectStructure.AddObject(document, ObjectStructure.CreateObject(5, "Byte", CanOpenObjectType.DefType, CanOpenDataType.Unsigned8)).Apply();
+        CanOpenObject mapping = ObjectStructure.CreateObject(0x1A00, "Mapping", CanOpenObjectType.Record, 0);
+        ObjectStructure.AddObject(document, mapping).Apply();
+        ObjectStructure.AddSubObject(document, mapping, "Gap", CanOpenDataType.Unsigned32).Apply();
+        mapping.SubObjects[1].DefaultValue = "0x00050008";
+
+        StructureChange move = ObjectStructure.MoveObject(document, 5, 0x60);
+        move.Apply();
+
+        move.ReferencesFollowed.Should().Be(0);
+        mapping.SubObjects[1].DefaultValue.Should().Be("0x00050008");
+        document.ObjectDictionary.OptionalObjects.Should().Contain(0x60).And.NotContain(5);
+        FluentActions.Invoking(() => ObjectStructure.MoveObject(document, 0x60, 0x2100)).Should().Throw<ArgumentException>();
     }
 
     [Fact]

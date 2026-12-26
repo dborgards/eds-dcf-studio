@@ -14,7 +14,7 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 public enum StructureFormKind
 {
     /// <summary>
-    /// A new object: index, name, object type and, for a VAR, data type. Or, where the index is typed
+    /// A new object: index, name, object type and, for a VAR or DEFTYPE, data type. Or, where the index is typed
     /// as <c>index:sub-index</c>, a new sub-object of that object: name and data type.
     /// </summary>
     AddObject,
@@ -50,6 +50,9 @@ public sealed partial class StructureFormViewModel : ObservableObject
     // For the form of a new object: the document, to look up what index:sub-index names.
     private readonly DeviceDocument? _addingTo;
 
+    // The object type of what is duplicated or moved; null in the other forms.
+    private readonly byte? _sourceType;
+
     // Whether input was refused; from then on the message follows what is typed.
     private bool _refused;
 
@@ -77,7 +80,8 @@ public sealed partial class StructureFormViewModel : ObservableObject
         Action cancel,
         ushort? fixedDataType = null,
         DeviceDocument? addingTo = null,
-        Func<ILocalizer, string>? warning = null)
+        Func<ILocalizer, string>? warning = null,
+        byte? sourceType = null)
     {
         Kind = kind;
         _localizer = localizer;
@@ -88,6 +92,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
         _fixedDataType = fixedDataType;
         _addingTo = addingTo;
         _warning = warning;
+        _sourceType = sourceType;
         Title = title(localizer);
     }
 
@@ -112,8 +117,9 @@ public sealed partial class StructureFormViewModel : ObservableObject
     /// <summary>What the empty index box says can be typed.</summary>
     public string IndexPlaceholder => _localizer[Kind switch
     {
-        StructureFormKind.AddObject => "Form_AddIndexPlaceholder",
         StructureFormKind.MoveSubObject => "Form_SubIndexPlaceholder",
+        _ when ObjectStructure.DefinesDataType(_sourceType ?? ObjectType) => "Form_DataTypeIndexPlaceholder",
+        StructureFormKind.AddObject => "Form_AddIndexPlaceholder",
         _ => "Form_IndexPlaceholder",
     }];
 
@@ -140,9 +146,9 @@ public sealed partial class StructureFormViewModel : ObservableObject
     /// </summary>
     public bool ShowObjectType => Kind == StructureFormKind.AddObject && !NamesSubObject;
 
-    /// <summary>Whether the form asks for a data type: for a VAR and for a sub-object.</summary>
+    /// <summary>Whether the form asks for a data type: for a VAR, a DEFTYPE and a sub-object.</summary>
     public bool ShowDataType => Kind == StructureFormKind.AddSubObject
-        || (Kind == StructureFormKind.AddObject && (NamesSubObject || ObjectType == CanOpenObjectType.Var));
+        || (Kind == StructureFormKind.AddObject && (NamesSubObject || ObjectType is CanOpenObjectType.Var or CanOpenObjectType.DefType));
 
     /// <summary><see langword="false"/> for an element of an ARRAY, which has the data type of the others.</summary>
     public bool CanChooseDataType => _fixedDataType is null;
@@ -168,12 +174,13 @@ public sealed partial class StructureFormViewModel : ObservableObject
     /// <summary><see langword="true"/> while <see cref="TargetText"/> has something to show.</summary>
     public bool HasTargetText => TargetText.Length > 0;
 
-    /// <summary><c>VAR</c>, <c>ARRAY</c>, <c>RECORD</c>: protocol terms.</summary>
+    /// <summary><c>VAR</c>, <c>ARRAY</c>, <c>RECORD</c>, <c>DOMAIN</c>, <c>DEFTYPE</c>: protocol terms.</summary>
     public IReadOnlyList<string> ObjectTypes { get; } = [.. ObjectStructure.NewObjectTypes.Select(ObjectDescriptions.ObjectType)];
 
     /// <summary>The object type chosen.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowDataType))]
+    [NotifyPropertyChangedFor(nameof(IndexPlaceholder))]
     public partial string SelectedObjectType { get; set; } = ObjectDescriptions.ObjectType(CanOpenObjectType.Var);
 
     /// <summary>The CiA 301 names of the data types to choose from.</summary>
@@ -232,6 +239,8 @@ public sealed partial class StructureFormViewModel : ObservableObject
         {
             IndexProblem.None => null,
             IndexProblem.NotAnIndex => l => l["Form_Error_NotAnIndex"],
+            IndexProblem.OutOfRange when ObjectStructure.DefinesDataType(objectType)
+                => l => l.Format("Form_Error_DataTypeIndexRange", ObjectDescriptions.ObjectType(objectType)),
             IndexProblem.OutOfRange => l => l["Form_Error_IndexRange"],
             IndexProblem.Exists => l => l["Form_Error_IndexExists"],
             IndexProblem.KeepsValues => l => l["Form_Error_IndexKeepsValues"],
@@ -303,7 +312,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
 
     partial void OnNameChanged(string value) => CheckAgain();
 
-    // Whether an index is free can depend on the object type.
+    // Whether an index can be used depends on the object type.
     partial void OnSelectedObjectTypeChanged(string value) => CheckAgain();
 
     private void CheckAgain()

@@ -84,6 +84,29 @@ public sealed class CompactExpansionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_compact_VAR_says_that_it_becomes_an_ARRAY()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Write("var.eds", Eds().Replace(
+            "ParameterName=Compact\nObjectType=0x8", "ParameterName=Compact\nObjectType=0x7", StringComparison.Ordinal)));
+        Select(harness, 0x2200).CompactNote.Should().StartWith("Stored with CompactSubObj. ");
+        harness.Main.AddObjectCommand.Execute(null);
+        StructureFormViewModel form = harness.Document.StructureForm!;
+        form.IndexText = "2100:8";
+        form.SubmitCommand.Execute(null);
+        form.ErrorText.Should().StartWith("0x2100 is stored with CompactSubObj. Choose");
+        form.CancelCommand.Execute(null);
+        ObjectEntryViewModel entry = Select(harness, 0x2100);
+        entry.CompactNote.Should().Contain("which a VAR must not have");
+
+        harness.Main.ExpandObjectCommand.Execute(null);
+
+        harness.Document.SelectedEntry!.ObjectType.Should().Be("ARRAY");
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+        File.ReadAllText(harness.Document.Document.FilePath!).Should().Contain("[2100sub3]").And.NotContain("[2100Name]");
+    }
+
+    [Fact]
     public async Task Earlier_and_later_changes_of_the_history_stay_valid()
     {
         Harness harness = await OpenAsync();

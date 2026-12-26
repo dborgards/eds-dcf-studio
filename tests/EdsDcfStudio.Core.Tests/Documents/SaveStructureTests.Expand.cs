@@ -1,4 +1,5 @@
 using EdsDcfNet;
+using EdsDcfNet.Exceptions;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Documents;
@@ -218,10 +219,89 @@ public sealed partial class SaveStructureTests
         ObjectStructure.CanExpandCompactObject(opened, other).Should().BeTrue();
     }
 
-    // What cannot be written as single sections: a VAR, and members without a data type.
+    // The file breaks a rule here: only an ARRAY or RECORD may be compact. Its elements are kept.
+    [Theory]
+    [InlineData("compact.eds", false)]
+    [InlineData("compact.dcf", true)]
+    public async Task A_compact_VAR_becomes_an_ARRAY_of_single_sections(string name, bool isConfiguration)
+    {
+        string text = (await TextWithTwoCompact(isConfiguration, more: "HighLimit=0xFF\n"))
+            .Replace("ParameterName=Compact\nObjectType=0x8", "ParameterName=Compact\nObjectType=0x7", StringComparison.Ordinal);
+        (DeviceDocument opened, _) = await OpenText(name, text);
+        CanOpenObject compact = opened.ObjectDictionary.Objects[0x2100];
+        compact.ObjectType.Should().Be(CanOpenObjectType.Var);
+
+        StructureChange change = ObjectStructure.ExpandCompactObject(opened, 0x2100);
+        change.Apply();
+        change.Revert();
+        opened.ObjectDictionary.Objects[0x2100].Should().BeSameAs(compact);
+        change.Apply();
+        string after = await SaveAndReadBack(opened, name);
+
+        SectionLines(after, "2100]").Should().Contain("ObjectType=0x8").And.Contain("SubNumber=5").And.Contain("VendorKey=kept")
+            .And.NotContain(l => l.StartsWith("CompactSubObj", StringComparison.Ordinal));
+        after.Should().NotContain("[2100Name]");
+        DeviceDocument reopened = await _service.OpenAsync(opened.FilePath!, TestContext.Current.CancellationToken);
+        AssertSame(reopened.ObjectDictionary.Objects[0x2100], opened.ObjectDictionary.Objects[0x2100]);
+        reopened.ObjectDictionary.Objects[0x2100].SubObjects[1].ParameterName.Should().Be("first");
+        reopened.ObjectDictionary.Objects[0x2100].SubObjects[4].HighLimit.Should().Be("0xFF");
+    }
+
+    [Theory]
+    [InlineData("compact.eds", false)]
+    [InlineData("compact.dcf", true)]
+    public async Task A_compact_VAR_can_be_removed(string name, bool isConfiguration)
+    {
+        string text = (await TextWithTwoCompact(isConfiguration))
+            .Replace("ParameterName=Compact\nObjectType=0x8", "ParameterName=Compact\nObjectType=0x7", StringComparison.Ordinal);
+        (DeviceDocument opened, _) = await OpenText(name, text);
+
+        ObjectStructure.RemoveObject(opened, 0x2100).Apply();
+
+        (await SaveAndReadBack(opened, name)).Should().NotContain("[2100");
+    }
+
+    // Both changes that need the way around, in one save, and another object in the place of the compact one.
+    [Theory]
+    [InlineData(CanOpenObjectType.Var)]
+    [InlineData(CanOpenObjectType.Domain)]
+    public async Task A_compact_VAR_can_be_replaced_while_a_DOMAIN_without_an_access_type_changes(byte type)
+    {
+        string text = (await TextWithTwoCompact(false))
+            .Replace("ParameterName=Compact\nObjectType=0x8", "ParameterName=Compact\nObjectType=0x7", StringComparison.Ordinal)
+            .Replace("ParameterName=Other\nObjectType=0x8\nDataType=0x0005\nAccessType=ro\nPDOMapping=0\nCompactSubObj=2\n", "ParameterName=Other\nObjectType=0x2\n", StringComparison.Ordinal);
+        (DeviceDocument opened, _) = await OpenText("compact.eds", text);
+        ObjectStructure.RemoveObject(opened, 0x2100).Apply();
+        ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(0x2100, "Plain", type, CanOpenDataType.Unsigned8)).Apply();
+        ObjectRetyping.ChangeObjectType(opened, 0x2200, CanOpenObjectType.Var).Apply();
+        opened.ObjectDictionary.Objects[0x2200].AccessType = AccessType.Constant;
+
+        string after = await SaveAndReadBack(opened, "compact.eds");
+
+        after.Should().NotContain("CompactSubObj").And.NotContain("[2100Name]");
+        DeviceDocument reopened = await _service.OpenAsync(opened.FilePath!, TestContext.Current.CancellationToken);
+        reopened.ObjectDictionary.Objects[0x2100].ObjectType.Should().Be(type);
+        reopened.ObjectDictionary.Objects[0x2100].SubObjects.Should().BeEmpty();
+        reopened.ObjectDictionary.Objects[0x2200].AccessType.Should().Be(AccessType.Constant);
+    }
+
+    // EdsDcfNet cannot write one of these alone, which is why IniTextUpdate goes two steps. When this
+    // fails, the library has changed and the way around can go.
+    [Fact]
+    public async Task The_library_cannot_expand_a_compact_VAR_in_one_step()
+    {
+        string text = (await TextWithTwoCompact(false))
+            .Replace("ParameterName=Compact\nObjectType=0x8", "ParameterName=Compact\nObjectType=0x7", StringComparison.Ordinal);
+        (DeviceDocument opened, _) = await OpenText("compact.eds", text);
+        ObjectStructure.ExpandCompactObject(opened, 0x2100).Apply();
+
+        FluentActions.Invoking(() => CanOpenFile.Eds.UpdateString(text, opened.DataSheet!)).Should().Throw<WriteException>();
+    }
+
+    // What cannot be written as single sections: members without a data type.
     [Theory]
     [InlineData("ObjectType=0x8\n")]
-    [InlineData("ObjectType=0x7\nDataType=0x0007\nAccessType=rw\n")]
+    [InlineData("ObjectType=0x7\n")]
     public async Task A_compact_object_that_a_save_could_not_write_in_single_sections_is_not_expanded(string keys)
     {
         string text = (await TextWithTwoCompact(false))
