@@ -11,6 +11,9 @@ namespace EdsDcfStudio.Core.Compatibility;
 /// <summary>A versioned parser or a specific IDE import path from the research catalog.</summary>
 public sealed record ImportTarget(string Key, string Name, bool IsVendor)
 {
+    /// <summary>Full parser revision. Vendor constraints are attached to individual rules.</summary>
+    public string? Version { get; init; }
+
     /// <inheritdoc/>
     public override string ToString() => Name;
 }
@@ -65,7 +68,7 @@ public static class TargetCompatibility
         foreach (var parser in Profiles.GetProperty("targets").EnumerateObject())
         {
             string version = parser.Value.GetProperty("version").GetString()!;
-            targets.Add(new(parser.Name, parsers[parser.Name] + " " + (version.Length == 40 ? version[..8] : version), false));
+            targets.Add(new(parser.Name, parsers[parser.Name] + " " + (version.Length == 40 ? version[..8] : version), false) { Version = version });
         }
 
         foreach (var vendor in Vendors.GetProperty("targets").EnumerateObject())
@@ -124,14 +127,8 @@ public static class TargetCompatibility
     private static string? ExactFixture(DeviceDocument document, string format)
     {
         // All pinned fixtures are below 4 KiB. Bound the allocation for large dictionaries.
-        if (document.IsNew || document.SourceText is not { Length: <= 8192 } text || document.SourceEncoding is not { } encoding)
+        if (document.SourceText is { Length: <= 8192 } && SourceHash(document) is { } hash)
         {
-            return null;
-        }
-
-        try
-        {
-            string hash = Convert.ToHexStringLower(SHA256.HashData(encoding.GetBytes(text)));
             foreach (var f in Profiles.GetProperty("fixtures").EnumerateObject())
             {
                 if (f.Name.EndsWith("." + format, StringComparison.Ordinal) && f.Value.ValueEquals(hash))
@@ -139,8 +136,21 @@ public static class TargetCompatibility
                     return f.Name;
                 }
             }
+        }
 
+        return null;
+    }
+
+    internal static string? SourceHash(DeviceDocument document)
+    {
+        if (document.IsNew || document.SourceText is not { } text || document.SourceEncoding is not { } encoding)
+        {
             return null;
+        }
+
+        try
+        {
+            return Convert.ToHexStringLower(SHA256.HashData(encoding.GetBytes(text)));
         }
         catch (EncoderFallbackException)
         {

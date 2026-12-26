@@ -1,0 +1,119 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+        xmlns:l="using:EdsDcfStudio.App.Localization"
+        x:Class="EdsDcfStudio.App.Views.TargetMatrixDialog"
+        x:DataType="vm:TargetMatrixViewModel"
+        Title="{l:Tr TargetMatrix_Title}" Width="1140" Height="810" MinWidth="650" MinHeight="540"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource StudioWindowBrush}" Foreground="{DynamicResource StudioTextBrush}">
+  <Window.Styles>
+    <Style Selector="Button.cell">
+      <Setter Property="Width" Value="80" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Margin" Value="2,1" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource StudioPanelBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.cell.match">
+      <Setter Property="Foreground" Value="{DynamicResource StudioSuccessBrush}" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.cell.risk">
+      <Setter Property="Foreground" Value="{DynamicResource StudioWarningBrush}" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.cell.problem">
+      <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.cell.selected">
+      <Setter Property="Background" Value="{DynamicResource StudioAccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource StudioAccentBrush}" />
+    </Style>
+  </Window.Styles>
+  <Grid Margin="20" RowDefinitions="Auto,Auto,4*,1.8*,Auto,Auto" RowSpacing="10">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{l:Tr TargetMatrix_Title}" FontSize="21" FontWeight="SemiBold" />
+        <SelectableTextBlock Text="{Binding FileInfo}" FontSize="12" TextWrapping="Wrap" />
+      </StackPanel>
+      <Button Grid.Column="1" Name="Export" Classes="command accent" Content="{l:Tr Action_ExportReport}" Click="OnExport" />
+    </Grid>
+    <WrapPanel Grid.Row="1" ItemSpacing="9">
+      <TextBlock Text="✓" Foreground="{DynamicResource StudioSuccessBrush}" />
+      <TextBlock Text="{l:Tr Target_Match}" />
+      <TextBlock Text="!" Foreground="{DynamicResource StudioWarningBrush}" />
+      <TextBlock Text="{l:Tr TargetMatrix_Risk}" />
+      <TextBlock Text="×" Foreground="{DynamicResource StudioErrorBrush}" />
+      <TextBlock Text="{l:Tr TargetMatrix_Problem}" />
+      <TextBlock Text="? / –" />
+      <TextBlock Text="{l:Tr Target_Unknown}" />
+    </WrapPanel>
+    <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+          <TextBlock Text="{l:Tr TargetMatrix_Target}" Width="298" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding Headers}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding .}" TextAlignment="Center" Width="84" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MatrixLine">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Width="298" Text="{Binding Name}" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Cells}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MatrixCell">
+                      <Button Classes="cell" Classes.match="{Binding IsMatch}" Classes.problem="{Binding IsProblem}"
+                              Classes.risk="{Binding IsRisk}" Classes.selected="{Binding Selected}"
+                              AutomationProperties.Name="{Binding Title}" ToolTip.Tip="{Binding Title}"
+                              Content="{Binding Label}" Click="OnSelect" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="3" Padding="12" CornerRadius="8" Background="{DynamicResource StudioPanelBrush}">
+      <Grid RowDefinitions="Auto,*" RowSpacing="5">
+        <TextBlock Text="{Binding Current.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <ScrollViewer Grid.Row="1" Name="Details">
+          <StackPanel Spacing="6">
+            <ItemsControl ItemsSource="{Binding Issues}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MatrixIssue">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,2">
+                    <Button Classes="command" Content="{Binding Address}" IsVisible="{Binding CanLocate}"
+                            ToolTip.Tip="{l:Tr Target_Locate}" Click="OnLocate" />
+                    <SelectableTextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <SelectableTextBlock Text="{Binding Evidence}" TextWrapping="Wrap" FontSize="12" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+    <SelectableTextBlock Grid.Row="4" Text="{Binding Status}" TextWrapping="Wrap" MaxHeight="58" />
+    <Grid Grid.Row="5" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <TextBlock Text="{l:Tr TargetMatrix_Hint}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" />
+      <Button Grid.Column="1" Classes="command" IsCancel="True" Content="{l:Tr Tab_Close}" Click="OnClose" />
+    </Grid>
+  </Grid>
+</Window>

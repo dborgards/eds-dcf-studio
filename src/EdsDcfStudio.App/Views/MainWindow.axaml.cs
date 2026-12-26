@@ -51,6 +51,20 @@ public sealed partial class MainWindow : Window
         PaletteOverlay.AddHandler(KeyDownEvent, OnPaletteKeyDown, RoutingStrategies.Tunnel);
     }
 
+    private async void OpenTargetMatrix(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.CreateTargetMatrix() is not { } matrix)
+        {
+            return;
+        }
+
+        var dialog = new TargetMatrixDialog { DataContext = matrix };
+        if (await dialog.ShowDialog<MatrixIssue?>(this) is { } issue)
+        {
+            matrix.Locate(issue);
+        }
+    }
+
     private bool _menuOwnsShortcuts;
 
     /// <summary>

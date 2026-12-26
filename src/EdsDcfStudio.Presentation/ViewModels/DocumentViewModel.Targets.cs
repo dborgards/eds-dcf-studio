@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
@@ -131,8 +132,29 @@ public sealed partial class DocumentViewModel
 
         OnPropertyChanged(nameof(CanStepTargetFindings));
         ShowTargetFinding();
+        TargetAdvice = DescribeEvidence(_localizer, target, report);
+    }
+
+    internal void OpenTargetIssue(ImportTarget target, ImportFinding finding)
+    {
+        SelectedImportTarget = target;
+        ShowTargetCheck = true;
+        for (int i = 0; i < _targetFindings.Count; i++)
+        {
+            if (_targetFindings[i] == finding)
+            {
+                _targetPosition = i;
+                ShowTargetFinding();
+                LocateTargetFinding();
+                return;
+            }
+        }
+    }
+
+    internal static string DescribeEvidence(ILocalizer localizer, ImportTarget target, TargetReport report)
+    {
         string scope = target.IsVendor ? "Target_Vendor" : report.Exact ? "Target_Exact" : "Target_Examples";
-        List<string> blocks = [_localizer[scope]];
+        List<string> blocks = [localizer[scope]];
         foreach (var row in report.Evidence)
         {
             string key = row.Status switch
@@ -145,16 +167,16 @@ public sealed partial class DocumentViewModel
                 "reported" => "Target_Reported",
                 _ => "Target_Unknown",
             };
-            string heading = row.Id + " · " + _localizer[key];
+            string heading = row.Id + " · " + localizer[key];
             blocks.Add(string.Join("\n", new[] { heading, row.Details, row.Sources }.Where(s => s.Length > 0)));
         }
 
         if (report.Evidence.Count == 0)
         {
-            blocks.Add(_localizer["Target_Unknown"]);
+            blocks.Add(localizer["Target_Unknown"]);
         }
 
         blocks.Add(TargetCompatibility.Source);
-        TargetAdvice = string.Join("\n\n", blocks);
+        return string.Join("\n\n", blocks);
     }
 }

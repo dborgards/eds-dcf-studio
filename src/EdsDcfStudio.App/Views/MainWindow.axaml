@@ -950,6 +950,7 @@
                   <Expander Name="TargetCheck" Header="{l:Tr Target_Title}" IsVisible="{Binding CanCheckTargets}"
                             IsExpanded="{Binding ShowTargetCheck, Mode=TwoWay}" HorizontalAlignment="Stretch">
                     <StackPanel Spacing="10">
+                      <Button Classes="command" Content="{l:Tr TargetMatrix_Title}" Click="OpenTargetMatrix" />
                       <ComboBox Name="ImportTargetPicker" ItemsSource="{Binding ImportTargets}" HorizontalAlignment="Stretch"
                                 SelectedItem="{Binding SelectedImportTarget, Mode=TwoWay}" AutomationProperties.Name="{l:Tr Target_Title}" />
                       <Border Classes="card">
