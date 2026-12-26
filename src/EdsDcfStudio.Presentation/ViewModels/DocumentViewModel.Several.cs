@@ -169,7 +169,7 @@ public sealed partial class DocumentViewModel
     {
         StructureBatchChange change = StructureBatch.Remove(Document, entries);
         (EntryAddress From, EntryAddress? To)[] gone = [.. entries.Select(Removed)];
-        ExecuteSeveral(change, "Edit_RemoveSeveral", entries, Address(NeighbourOfSelected()), [], gone, Report);
+        ExecuteSeveral(change, "Edit_RemoveSeveral", entries, Address(NeighbourOf(entries)), [], gone, Report);
 
         Func<ILocalizer, string> Report(EditKind kind)
         {
@@ -284,11 +284,11 @@ public sealed partial class DocumentViewModel
     internal static string PreviewOf(IReadOnlyList<string> lines, int count)
         => string.Join(Environment.NewLine, count > lines.Count ? lines.Append("…") : lines);
 
-    // The row to select when the selected ones are gone: the next one that stays, or the one before
+    // The row to select when entries are gone: the next one that stays, or the one before
     // them. Below an object that is folded in the tree there is none.
-    private ObjectEntryViewModel? NeighbourOfSelected()
+    private ObjectEntryViewModel? NeighbourOf(IReadOnlyList<EntryAddress> entries)
     {
-        HashSet<ObjectEntryViewModel> gone = [.. SelectedRows];
+        HashSet<ObjectEntryViewModel> gone = [.. entries.Select(e => _byAddress[(e.Index, e.SubIndex)])];
         IReadOnlyList<ObjectEntryViewModel> shown = IsTableView ? Rows : OpenRows();
         int last = shown.ToList().FindLastIndex(gone.Contains);
         return shown.Skip(last + 1).FirstOrDefault(Stays) ?? shown.Take(last).LastOrDefault(Stays);

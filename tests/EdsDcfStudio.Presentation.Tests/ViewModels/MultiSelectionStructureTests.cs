@@ -119,6 +119,10 @@ public sealed class MultiSelectionStructureTests
         card.DuplicateCommand.CanExecute(null).Should().BeFalse();
         harness.Document.Run(StructureAction.Remove);
         harness.Document.History.Position.Should().Be(1);
+
+        Select(harness, "0x1018:01", "0x2000:00");
+        card.RemoveCommand.Execute(null);
+        Selected(harness).Should().Equal(["0x1018:02"], "a selected row that stays does not count as gone");
     }
 
     [Fact]
