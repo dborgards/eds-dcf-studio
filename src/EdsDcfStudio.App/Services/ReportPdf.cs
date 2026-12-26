@@ -100,9 +100,8 @@ internal sealed class ReportPdf : IReportPdf
 
         Row(heads, bold, Head);
         bool striped = false;
-        foreach (IReadOnlyList<string> row in section.Rows)
+        foreach (IReadOnlyList<string>[] cells in section.Rows.Select(row => Cells(row, font)))
         {
-            IReadOnlyList<string>[] cells = Cells(row, font);
             int lines = cells.Max(c => c.Count);
 
             // A row stays together, unless no page is long enough for it.
@@ -119,7 +118,7 @@ internal sealed class ReportPdf : IReportPdf
                 }
 
                 int take = Math.Min(fits, lines - done);
-                Row([.. cells.Select(c => (IReadOnlyList<string>)[.. c.Skip(done).Take(take)])], font, striped ? Stripe : SKColors.White, take);
+                Row([.. cells.Select(c => c.Skip(done).Take(take).ToArray())], font, striped ? Stripe : SKColors.White, take);
                 done += take;
             }
 

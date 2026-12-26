@@ -132,7 +132,7 @@ internal static class ReportDocuments
         string[] start = [ComparisonReport.KindText(entry.Kind), entry.Address, ComparisonReport.NameText(entry)];
         return entry.Attributes.Count == 0
             ? [[.. start, string.Empty, string.Empty, string.Empty, .. Rating(null)]]
-            : entry.Attributes.Select(a => (string[])
+            : entry.Attributes.Select(string[] (a) =>
             [
                 .. start, ComparisonReport.AttributeText(a), ComparisonReport.ValueText(a.Left), ComparisonReport.ValueText(a.Right), .. Rating(a),
             ]);
