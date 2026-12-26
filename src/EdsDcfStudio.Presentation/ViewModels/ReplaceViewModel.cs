@@ -111,7 +111,9 @@ public sealed partial class ReplaceViewModel : ObservableObject
         ObjectQuery searched = ObjectQuery.Parse(document.SearchText);
         Find = searched.CanBeIndex ? string.Empty : searched.Text;
 
-        bool configured = document.Document.Configuration is not null;
+        ReplaceScopeViewModel[] ofConfiguration = document.Document.Configuration is null
+            ? []
+            : [new(l => l["Detail_Value"], ObjectField.Value), new(_ => ObjectDescriptions.DenotationKeyword, ObjectField.Denotation)];
         // References and file names are neither: a change there would break what they lead to.
         ObjectField[] everywhere =
         [
@@ -124,9 +126,7 @@ public sealed partial class ReplaceViewModel : ObservableObject
             new(l => l["Detail_Name"], ObjectField.Name),
             new(l => l["Detail_DefaultValue"], ObjectField.DefaultValue),
             new(l => l["Replace_InLimits"], ObjectField.LowLimit, ObjectField.HighLimit),
-            .. configured
-                ? (ReplaceScopeViewModel[])[new(l => l["Detail_Value"], ObjectField.Value), new(_ => ObjectDescriptions.DenotationKeyword, ObjectField.Denotation)]
-                : [],
+            .. ofConfiguration,
         ];
         foreach (ReplaceScopeViewModel scope in Scopes)
         {

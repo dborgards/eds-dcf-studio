@@ -32,6 +32,7 @@ internal sealed class ClipboardService(Func<TopLevel?> owner) : IClipboardServic
         {
             var item = DataTransferItem.CreateText(text);
             item.Set(ObjectsFormat, objects);
+            // Not disposed here: the clipboard does that once it is unused.
             var data = new DataTransfer();
             data.Add(item);
             await clipboard.SetDataAsync(data);
