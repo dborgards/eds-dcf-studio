@@ -30,6 +30,14 @@ public sealed class MultiSelectionViewTests : IDisposable
             Text = text;
             return Task.CompletedTask;
         }
+
+        public Task SetObjectsAsync(string text, string objects)
+        {
+            Text = text;
+            return Task.CompletedTask;
+        }
+
+        public Task<string?> GetObjectsAsync() => Task.FromResult<string?>(null);
     }
 
     public void Dispose()

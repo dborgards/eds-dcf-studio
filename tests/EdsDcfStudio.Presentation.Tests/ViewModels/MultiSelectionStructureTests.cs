@@ -455,7 +455,11 @@ public sealed class MultiSelectionStructureTests
     public async Task An_entry_without_a_document_offers_no_new_name()
     {
         Harness harness = await OpenAsync();
-        var entry = new ObjectEntryViewModel(Entry(harness, "0x6000").Model, new ObjectEntryContext(harness.Localizer, null!, () => null));
+        var entry = new ObjectEntryViewModel(Entry(harness, "0x6000").Model, new ObjectEntryContext(harness.Localizer, null!, () => null)
+        {
+            CopyObjects = _ => Task.CompletedTask,
+            PasteObjects = () => Task.CompletedTask,
+        });
 
         entry.CanRename.Should().BeFalse();
         entry.RenameCommand.Execute(null);

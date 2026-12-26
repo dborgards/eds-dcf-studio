@@ -57,7 +57,7 @@ public sealed class MainMenuTests : IDisposable
         MainMenu menu = Build(viewModel, localizer);
 
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
-        Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Add object…", "Add sub-object…", "Insert objects…", "Save selection as object group…", "Duplicate…", "Move…", "Expand into single sub-objects", "Remove");
+        Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Copy objects", "Paste objects", "Find and replace…", "-", "Add object…", "Add sub-object…", "Insert objects…", "Save selection as object group…", "Duplicate…", "Move…", "Expand into single sub-objects", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("New…", "New from this device…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Migrate configuration to another version…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export safety parameters…", "Export conversion report…", "Export folder report…", "Export comparison report…", "Export migration report…", "Export migration overview…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
@@ -423,16 +423,16 @@ public sealed class MainMenuTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         KeyGesture[] gestures = [.. window.KeyBindings.Select(b => b.Gesture)];
-        gestures.Should().HaveCount(25);
+        gestures.Should().HaveCount(26);
         gestures.Should().Contain(new KeyGesture(Key.F8)).And.Contain(new KeyGesture(Key.F8, KeyModifiers.Shift));
-        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.S, Key.W, Key.Z, Key.Y, Key.Z, Key.F2, Key.K, Key.F, Key.D1, Key.D2, Key.D3, Key.D4, Key.F8, Key.F8, Key.F1,
+        gestures.Select(g => g.Key).Should().BeEquivalentTo([Key.N, Key.O, Key.S, Key.S, Key.W, Key.Z, Key.Y, Key.Z, Key.F2, Key.K, Key.F, Key.H, Key.D1, Key.D2, Key.D3, Key.D4, Key.F8, Key.F8, Key.F1,
             Key.OemPlus, Key.OemPlus, Key.Add, Key.OemMinus, Key.Subtract, Key.D0, Key.NumPad0]);
 
         window.MenuOwnsShortcuts = true;
         window.KeyBindings.Should().BeEmpty("the menu's key equivalents carry every one of them, F8 included");
 
         window.MenuOwnsShortcuts = false;
-        window.KeyBindings.Should().HaveCount(25);
+        window.KeyBindings.Should().HaveCount(26);
     }
 
     // The menu of macOS says "=" for "Zoom in". A German keyboard has a key that says "+" by itself, and an

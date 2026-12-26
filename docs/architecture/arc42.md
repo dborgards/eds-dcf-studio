@@ -222,6 +222,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Objects.ValueInput` | Checks a value the user typed (default value, limit, configured value) against the data type of its object: integers in decimal, `0x` or octal, `$NODEID` expressions, the range of the type, REAL literals, any text for strings; empty means "no value". Pure; the text is stored as typed, trimmed ([ADR 0016](../decisions/0016-edit-history.md)). |
 | `Objects.ObjectStructure`, `StructureChange`, `ObjectCopy`, `StructureInput` | Adds, duplicates, moves and removes objects and sub-objects, expands compact objects, and keeps the object lists, `SubNumber` and sub-index 0 in step, each as a change that can be reverted; checks the index and name the user types ([ADR 0017](../decisions/0017-object-lists-and-structure-changes.md)). |
 | `Objects.ObjectRetyping`, `MoveReferences` | Change the object type or data type with what follows from it; let PDO mapping entries and object links follow a moved object ([ADR 0017](../decisions/0017-object-lists-and-structure-changes.md)). |
+| `Objects.ObjectClipboard`, `TextReplacement` | Write objects as the text the clipboard carries, read it and find free indexes for them; find a text in names and values and say what each would become ([ADR 0047](../decisions/0047-copied-objects-and-replaced-texts.md)). |
 | `Objects.ObjectReferences` | Finds every place of a file that names an object, and which of them would keep the old address after a move ([ADR 0035](../decisions/0035-where-used-and-references-left-behind.md)). |
 | `Objects.EditRules`, `ObjectAttributes` | Which attributes a save writes, by format and object type; an editor is offered only there ([ADR 0015](../decisions/0015-lossless-save-through-updatestring.md), [ADR 0016](../decisions/0016-edit-history.md)). |
 | `Objects.ObjectGroup` | Saves chosen objects as an EDS of their own and lists what another document can give ([ADR 0027](../decisions/0027-object-groups-are-eds-files.md)). |
@@ -280,6 +281,7 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | `ViewModels.NodeIdsViewModel` and its rows | The `$NODEID` formulas of a document in the place of the overview, those with a problem first; read again after every change while it shows. `INodeIdHost` is what they need of the document ([ADR 0034](../decisions/0034-node-id-formulas-for-every-node.md)). |
 | `ViewModels.NewDeviceViewModel` | The New page: template choice, vendor and product name, order code, identity numbers, bit rates, number of PDOs ([ADR 0026](../decisions/0026-guided-setup-on-one-page.md)). |
 | `ViewModels.InsertObjectsViewModel` | The "Insert objects" page: objects of a template, an object group or another file for the document in front; Core `Objects/ObjectGroup` ([ADR 0027](../decisions/0027-object-groups-are-eds-files.md)). |
+| `ViewModels.ReplaceViewModel` | The "Search and replace" page: what to search and where, and every change with its tick ([ADR 0047](../decisions/0047-copied-objects-and-replaced-texts.md)). |
 | `ViewModels.DcfFormViewModel` | The "Create DCF" page: node-ID, bit rate, node name, network name and number. |
 | `ViewModels.ConversionReportViewModel` | The card of a converted document: how many differences there are and the list, with the jump to the object. |
 | `ViewModels.FolderSummaryViewModel`, `FolderRowViewModel` | The folder summary page: runs a folder validation, keeps one row for each file, the totals, progress and filter; opens a row's file through the main view model. One exists at a time. |
@@ -311,7 +313,7 @@ Presentation ([ADR 0016](../decisions/0016-edit-history.md)).
 | `Views.MainWindow` | The one window: command bar, activity rail at the left edge (one button for each `ShellView`), then the view in front — tabs, welcome page, tree, details, validation, or the folder validation, or the comparison, or the migration — and the status bar. Code-behind only for what is inherently view-level (drag and drop, platform shortcut modifier, closing a menu, the guard when the window closes, handing Ctrl+Z to a focused text box). |
 | `Views.FieldView` | The in-place editor of one attribute in the details panel: value text with a pencil, a text box in its place while editing; opens, closes and focuses, and passes Enter, F2 and Esc on to `ObjectFieldViewModel`. |
 | `Views.MainMenu` | The native menu bar of the main window (File, Edit, View, Go, Help), built from `MainWindowViewModel`'s commands and the `ILocalizer`; attached on macOS only, where its key equivalents replace the window's key bindings (`MainWindow.MenuOwnsShortcuts`). Buildable and testable on every platform. |
-| `Views.NewDeviceView`, `DcfFormView`, `InsertObjectsView`, `StructureFormView` | The New, "Create DCF" and "Insert objects" pages; the form at the top of the object dictionary. |
+| `Views.NewDeviceView`, `DcfFormView`, `InsertObjectsView`, `ReplaceView`, `StructureFormView` | The New, "Create DCF", "Insert objects" and "Search and replace" pages; the form at the top of the object dictionary. |
 | `Views.PdoMapView`, `SrdoMapView`, `PdoSimulatorView`, `FolderSummaryView`, `CompareView`, `MigrationView`, `AboutView` | The PDOs, the SRDOs, the PDO simulator, the folder summary page, the comparison, the migration and the About panel. |
 | `Controls.StrokeIcon`, `Controls.LanguageFlag` | Line icons drawn in the text colour; the flags of the language menu, drawn in code. |
 | `Converters` | Presentation-only mappings (theme choice → icon). |
@@ -615,6 +617,7 @@ whose change XML would not keep.
 | [0043](../decisions/0043-migration-of-several-configurations.md) | Several configurations are migrated in one list, each with its own decisions; written beside the old files, replacing none; an XDC goes with XDD files |
 | [0044](../decisions/0044-scaling-and-units-in-the-simulator.md) | The PDO simulator applies the scaling and units that a parameter of an XDD or the objects of a device profile state, beside the raw values and in the comparison; test cases stay raw |
 | [0045](../decisions/0045-devices-of-a-folder-as-a-network.md) | The folder validation compares the configurations of a folder as devices of one network; a conflict is no finding of a file |
+| [0047](../decisions/0047-copied-objects-and-replaced-texts.md) | Copied objects are EDS or DCF text beside the addresses and are pasted without replacing any; search and replace lists every change before it is made |
 
 ---
 

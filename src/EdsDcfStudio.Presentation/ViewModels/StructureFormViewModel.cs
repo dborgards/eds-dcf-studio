@@ -42,17 +42,22 @@ public enum StructureFormKind
 
     /// <summary>New names for several objects and sub-objects: the pattern they are made from.</summary>
     Rename,
+
+    /// <summary>Copied objects whose indexes are taken: the index the first of them goes to.</summary>
+    Paste,
 }
 
 /// <summary>
 /// The form in the object dictionary that asks for what a new object, sub-object, duplicate or move
-/// needs. The document that opens it makes the change.
+/// needs, where copied objects go, or the new names of several rows. The document that opens it makes the change.
 /// </summary>
 public sealed partial class StructureFormViewModel : ObservableObject
 {
     private readonly ILocalizer _localizer;
     private readonly Func<ILocalizer, string> _title;
     private readonly Func<ILocalizer, string>? _warning;
+    private readonly Func<ILocalizer, string>? _hint;
+    private readonly string _suggestion;
     private readonly Action<StructureFormViewModel> _submit;
     private readonly Action _cancel;
 
@@ -97,6 +102,8 @@ public sealed partial class StructureFormViewModel : ObservableObject
         DeviceDocument? addingTo = null,
         Func<ILocalizer, string>? warning = null,
         string name = "",
+        Func<ILocalizer, string>? hint = null,
+        string suggestion = "",
         byte? sourceType = null)
     {
         Kind = kind;
@@ -108,17 +115,22 @@ public sealed partial class StructureFormViewModel : ObservableObject
         _fixedDataType = fixedDataType;
         _addingTo = addingTo;
         _warning = warning;
+        _hint = hint;
+        _suggestion = suggestion;
         _givenName = name;
         Name = name;
         _sourceType = sourceType;
         Title = title(localizer);
+        TargetText = hint?.Invoke(localizer) ?? string.Empty;
+        IndexText = suggestion;
     }
 
     /// <summary>What the form asks for.</summary>
     public StructureFormKind Kind { get; }
 
     /// <summary>Whether the form is about several selected rows; it closes when others are selected.</summary>
-    internal bool IsForSeveral => Kind >= StructureFormKind.DuplicateSeveral;
+    internal bool IsForSeveral => Kind is StructureFormKind.DuplicateSeveral or StructureFormKind.MoveSeveral
+        or StructureFormKind.MoveSubObjects or StructureFormKind.Rename;
 
     // The address of the first of several entries, whose new place the index box asks for.
     internal string IndexOf { get; init; } = string.Empty;
@@ -164,6 +176,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
         StructureFormKind.Duplicate or StructureFormKind.DuplicateSeveral => "Form_DuplicateButton",
         StructureFormKind.Move or StructureFormKind.MoveSubObject or StructureFormKind.MoveSeveral or StructureFormKind.MoveSubObjects => "Form_MoveButton",
         StructureFormKind.Rename => "Form_RenameButton",
+        StructureFormKind.Paste => "Form_PasteButton",
         _ => "Form_Add",
     }];
 
@@ -212,7 +225,8 @@ public sealed partial class StructureFormViewModel : ObservableObject
 
     /// <summary>
     /// What <c>index:sub-index</c> will add, in words: the address as it is written, the sub-index
-    /// in decimal where that differs, and the object's name. Empty while nothing can be added.
+    /// in decimal where that differs, and the object's name; for copied objects, why the form asks.
+    /// Empty while there is nothing to say.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasTargetText))]
@@ -265,7 +279,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
     public bool HasWarning => _warning is not null;
 
     // Whether something was typed that closing the form would drop.
-    internal bool HasTypedText => IndexText.Length > 0 || !string.Equals(Name, _givenName, StringComparison.Ordinal);
+    internal bool HasTypedText => !string.Equals(IndexText, _suggestion, StringComparison.Ordinal) || !string.Equals(Name, _givenName, StringComparison.Ordinal);
 
     /// <summary>The code of <see cref="SelectedObjectType"/>.</summary>
     internal byte ObjectType => ObjectStructure.NewObjectTypes.FirstOrDefault(t => ObjectDescriptions.ObjectType(t) == SelectedObjectType);
@@ -283,6 +297,25 @@ public sealed partial class StructureFormViewModel : ObservableObject
     {
         (IndexProblem problem, index) = StructureInput.CheckIndex(IndexText, document, objectType);
         SetError(Refusal(problem, objectType));
+        return problem == IndexProblem.None;
+    }
+
+    /// <summary>Checks the typed index for the first of several copied objects, and those the others get with it.</summary>
+    internal bool TryGetPasteIndex(DeviceDocument document, DeviceDocument objects, out ushort first)
+    {
+        (IndexProblem problem, first) = StructureInput.ParseIndex(IndexText);
+        if (problem == IndexProblem.None)
+        {
+            (problem, int about) = ObjectClipboard.Check(document, objects, first);
+            if (problem != IndexProblem.None && about != first)
+            {
+                string address = $"0x{about:X4}";
+                SetError(l => l.Format("Form_Error_PasteOther", address));
+                return false;
+            }
+        }
+
+        SetError(Refusal(problem, objects.ObjectDictionary.Objects[ObjectClipboard.FirstIndex(objects)].ObjectType));
         return problem == IndexProblem.None;
     }
 
@@ -446,7 +479,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
 
         if (_target is not { } target)
         {
-            TargetText = string.Empty;
+            TargetText = _hint?.Invoke(_localizer) ?? string.Empty;
             return;
         }
 

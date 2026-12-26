@@ -262,6 +262,8 @@ other profile it says "not checked". The application reads the profile from the 
       by a factor and an offset, or removed. Several objects can be removed, duplicated, moved (the
       others keep their distance from the first) and renamed by a pattern. *Open:* limits and default
       values of several rows; moving sub-objects of several objects together
+- [x] Search and replace in names and values, in the whole file or the selected rows, with a preview
+      of every change ([ADR 0047](decisions/0047-copied-objects-and-replaced-texts.md)). *Open:* regular expressions
 
 **1.3 — Convert and configure**
 
@@ -388,6 +390,8 @@ guided path — it needs the editor of M3 to be worth more than a skeleton.
 - [x] Profile awareness while editing: which objects the profile requires, which are optional,
       which are missing, and adding the missing ones
       ([ADR 0028](decisions/0028-profile-objects-from-the-validation-rules.md)), in all four formats
+- [x] Copy and paste of objects, within a file and between files, with a new index where theirs is in
+      use ([ADR 0047](decisions/0047-copied-objects-and-replaced-texts.md))
 - [x] Reusable object groups: save a selection as an EDS of its own, insert it into another device;
       objects can be taken from the templates and from any other device description as well
       ([ADR 0027](decisions/0027-object-groups-are-eds-files.md))

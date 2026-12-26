@@ -150,6 +150,8 @@ public sealed partial class DocumentViewModel : ObservableObject
             ChangeLinks = (holder, links) => ObjectLinkList.Change(Document, holder, links),
             Allows = Allows,
             Structure = Run,
+            CopyObjects = CopyObjectsAsync,
+            PasteObjects = PasteObjectsAsync,
             ObjectTypeChoices = ObjectTypeChoices,
             DataTypeChoices = entry => ObjectRetyping.DataTypeChoices(entry.Model, entry.SubIndex),
             ChangeObjectType = ChangeObjectType,

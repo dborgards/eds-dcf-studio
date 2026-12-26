@@ -62,6 +62,10 @@ public static class ShortcutText
     /// <param name="macOS">Whether the shortcut is for macOS; the running platform when omitted.</param>
     public static string Remove(bool? macOS = null) => macOS ?? OperatingSystem.IsMacOS() ? "⌘⌫" : "Del";
 
+    /// <summary><c>Ctrl+H</c> on Windows and Linux, <c>⌥⌘F</c> on macOS, where ⌘H hides the application.</summary>
+    /// <param name="macOS">Whether the shortcut is for macOS; the running platform when omitted.</param>
+    public static string Replace(bool? macOS = null) => macOS ?? OperatingSystem.IsMacOS() ? "⌥⌘F" : "Ctrl+H";
+
     /// <summary><c>Ctrl+Y</c> on Windows and Linux (Ctrl+Shift+Z works too), <c>⇧⌘Z</c> on macOS.</summary>
     /// <param name="macOS">Whether the shortcut is for macOS; the running platform when omitted.</param>
     public static string Redo(bool? macOS = null) => macOS ?? OperatingSystem.IsMacOS() ? "⇧⌘Z" : "Ctrl+Y";

@@ -17,7 +17,7 @@ internal sealed class AccessibilityScenes : IDisposable
 {
     public static readonly string[] All =
     [
-        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "scaling", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
+        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "scaling", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert", "paste", "replace",
         "references", "folder", "compare", "compatibility", "machines", "migration", "migrations", "palette", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
@@ -81,7 +81,7 @@ internal sealed class AccessibilityScenes : IDisposable
     public async Task ShowAsync(string scene, bool dark = false)
     {
         Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
-        ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_root, "settings.json")).AddSingleton<IFilePickerService>(Picker).BuildServiceProvider();
+        ServiceProvider services = App.ConfigureServices(Application.Current!, () => Window, Path.Join(_root, "settings.json")).AddSingleton<IFilePickerService>(Picker).BuildServiceProvider();
         ViewModel = services.GetRequiredService<MainWindowViewModel>();
         ViewModel.Settings.SelectedLanguage = ViewModel.Settings.Languages.Single(l => l.Tag == "en");
         ViewModel.Settings.SelectedTheme = ViewModel.Settings.Themes.Single(t => t.Preference.ToString() == (dark ? "Dark" : "Light"));
@@ -221,6 +221,22 @@ internal sealed class AccessibilityScenes : IDisposable
                 Pump();
                 InsertObjectsViewModel form = ViewModel.InsertForm!;
                 form.SelectedSource = form.Sources.First(source => source.ToString().StartsWith("CiA 402", StringComparison.Ordinal));
+                break;
+            case "paste":
+                document = await OpenAsync(TestFile("sample-device.eds"));
+                document.GoTo(0x1018, null);
+                await ViewModel.CopyObjectsCommand.ExecuteAsync(null);
+                await ViewModel.PasteObjectsCommand.ExecuteAsync(null);
+                document.StructureForm!.IndexText = "1017";
+                document.StructureForm.SubmitCommand.Execute(null);
+                break;
+            case "replace":
+                document = await OpenAsync(TestFile("sample-node.dcf"));
+                document.IsTableView = true;
+                document.SelectRows(document.Rows.Take(8));
+                ViewModel.ReplaceCommand.Execute(null);
+                ViewModel.ReplaceForm!.Find = "0";
+                ViewModel.ReplaceForm.With = "word";
                 break;
             case "references":
                 document = await OpenAsync(TestFile("references.dcf"));

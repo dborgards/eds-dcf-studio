@@ -83,18 +83,42 @@ public static class StructureInput
     public static (IndexProblem Problem, ushort Index) CheckIndex(string? input, DeviceDocument document, byte objectType)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (HexDigits(input) is not { } text)
+        (IndexProblem problem, ushort index) = ParseIndex(input);
+        if (problem != IndexProblem.None)
         {
-            return (IndexProblem.NotAnIndex, 0);
+            return (problem, 0);
         }
 
-        if (!ushort.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort index))
-        {
-            return (IndexProblem.OutOfRange, 0);
-        }
-
-        IndexProblem problem = CheckIndex(index, document, objectType, () => ObjectsInFile(document));
+        problem = CheckIndex(index, document, objectType, () => ObjectsInFile(document));
         return (problem, problem == IndexProblem.None ? index : (ushort)0);
+    }
+
+    /// <summary>Reads an index, without asking whether an object can have it: hexadecimal, with or without <c>0x</c>.</summary>
+    /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
+    public static (IndexProblem Problem, ushort Index) ParseIndex(string? input)
+        => HexDigits(input) is not { } text ? (IndexProblem.NotAnIndex, (ushort)0)
+            : ushort.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort index)
+                ? (IndexProblem.None, index)
+                : (IndexProblem.OutOfRange, (ushort)0);
+
+    /// <summary>Checks whether the indexes of new objects are in the range of their object type and free.</summary>
+    /// <param name="document">The document the objects are to be added to.</param>
+    /// <param name="objects">The index and the object type of each.</param>
+    /// <returns>The first problem and the index it is about.</returns>
+    internal static (IndexProblem Problem, ushort Index) CheckIndexes(DeviceDocument document, IEnumerable<(ushort Index, byte ObjectType)> objects)
+    {
+        // Both paste and batch editing share the same index checks. Read the file only once.
+        var inFile = new Lazy<IReadOnlyDictionary<ushort, CanOpenObject>>(() => ObjectsInFile(document));
+        foreach ((ushort index, byte objectType) in objects)
+        {
+            IndexProblem problem = CheckIndex(index, document, objectType, () => inFile.Value);
+            if (problem != IndexProblem.None)
+            {
+                return (problem, index);
+            }
+        }
+
+        return (IndexProblem.None, 0);
     }
 
     /// <summary>Whether an object of this type can take the index.</summary>

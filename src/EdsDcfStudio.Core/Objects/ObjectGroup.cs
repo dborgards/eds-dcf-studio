@@ -28,26 +28,58 @@ public static class ObjectGroup
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(indexes);
 
-        ObjectDictionary from = (source.Format.IsIni() ? source : DocumentComparison.Convert(source)).ObjectDictionary;
-        var sheet = new ElectronicDataSheet();
-        sheet.FileInfo.FileName = fileName;
+        DeviceDocument group = Copy(source, indexes, fileName, keepsConfiguration: false);
 
         // Text of the file, not of the UI.
-        sheet.FileInfo.Description = $"Objects of {source.FileName}";
-        DeviceDocument group = DeviceDocument.ForNewDataSheet(fileName, sheet);
-        IEnumerable<CanOpenObject> copies = indexes.Distinct().Order()
-            .Where(from.Objects.ContainsKey)
-            .Select(index => ObjectCopy.To(from.Objects[index], index));
+        group.FileInfo.Description = $"Objects of {source.FileName}";
+        return group;
+    }
+
+    /// <summary>
+    /// A new EDS, or a DCF where what a node was configured with is to be kept, with copies of the
+    /// objects at <paramref name="indexes"/>. Object links are left out: they can name objects that
+    /// are not copied.
+    /// </summary>
+    internal static DeviceDocument Copy(DeviceDocument source, IEnumerable<ushort> indexes, string fileName, bool keepsConfiguration)
+    {
+        DeviceDocument ini = source.Format.IsIni() ? source : DocumentComparison.Convert(source);
+        Dictionary<ushort, CanOpenObject> from = ini.ObjectDictionary.Objects;
+        CanOpenObject[] copies = [.. indexes.Distinct().Order().Where(from.ContainsKey).Select(index => ObjectCopy.To(from[index], index))];
         foreach (CanOpenObject copy in copies)
         {
-            ForgetConfiguration(copy);
-
-            // They can name objects that are not in the group.
             copy.ObjectLinks.Clear();
-            ObjectStructure.AddObject(group, copy).Apply();
+            if (!keepsConfiguration)
+            {
+                ForgetConfiguration(copy);
+            }
         }
 
-        return group;
+        return Of(copies, fileName, keepsConfiguration ? ini.Configuration : null);
+    }
+
+    /// <summary>A new document with these objects: a DCF for the node of <paramref name="configuration"/>, or an EDS without one.</summary>
+    internal static DeviceDocument Of(IEnumerable<CanOpenObject> objects, string fileName, DeviceConfigurationFile? configuration)
+    {
+        DeviceDocument made;
+        if (configuration is null)
+        {
+            made = DeviceDocument.ForNewDataSheet(fileName, new ElectronicDataSheet());
+        }
+        else
+        {
+            var node = new DeviceConfigurationFile();
+            node.DeviceCommissioning.NodeId = configuration.DeviceCommissioning.NodeId;
+            node.DeviceCommissioning.Baudrate = configuration.DeviceCommissioning.Baudrate;
+            made = DeviceDocument.ForNewConfiguration(fileName, node);
+        }
+
+        made.FileInfo.FileName = fileName;
+        foreach (CanOpenObject item in objects)
+        {
+            ObjectStructure.AddObject(made, item).Apply();
+        }
+
+        return made;
     }
 
     /// <summary>What <paramref name="source"/> has to offer to <paramref name="target"/>, by index.</summary>

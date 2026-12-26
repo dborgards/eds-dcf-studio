@@ -161,8 +161,21 @@ internal sealed class FakeClipboard : IClipboardService
     public Task SetTextAsync(string text)
     {
         Copied.Add(text);
+        Objects = null;
         return Task.CompletedTask;
     }
+
+    /// <summary>What <see cref="SetObjectsAsync"/> was given last, or a test put there.</summary>
+    public string? Objects { get; set; }
+
+    public Task SetObjectsAsync(string text, string objects)
+    {
+        Copied.Add(text);
+        Objects = objects;
+        return Task.CompletedTask;
+    }
+
+    public Task<string?> GetObjectsAsync() => Task.FromResult(Objects);
 }
 
 /// <summary>A clock that stands at a time no test file states, so that a save's stamp is recognisable.</summary>

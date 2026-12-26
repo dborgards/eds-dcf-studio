@@ -93,6 +93,11 @@ internal sealed class MainMenu
                 new NativeMenuItemSeparator(),
                 Entry("Action_EditValue", viewModel.EditSelectedCommand, new KeyGesture(Key.F2)),
                 new NativeMenuItemSeparator(),
+                // No key equivalents for these two: they would take ⌘C and ⌘V away from the text boxes. The tree and table handle them.
+                Entry("Action_CopyObjects", viewModel.CopyObjectsCommand),
+                Entry("Action_PasteObjects", viewModel.PasteObjectsCommand),
+                Entry("Action_Replace", viewModel.ReplaceCommand, ReplaceGesture(_command)),
+                new NativeMenuItemSeparator(),
                 Entry("Action_AddObject", viewModel.AddObjectCommand),
                 Entry("Action_AddSubObject", viewModel.AddSubObjectCommand),
                 Entry("Action_InsertObjects", viewModel.InsertObjectsCommand),
@@ -163,6 +168,10 @@ internal sealed class MainMenu
     /// <summary>The modifier of the platform's shortcuts: Ctrl on Windows and Linux, Cmd on macOS.</summary>
     public static KeyModifiers PlatformCommandModifier()
         => Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control;
+
+    /// <summary>The shortcut of "Find and replace": Ctrl+H, and ⌥⌘F on macOS, where ⌘H hides the application.</summary>
+    public static KeyGesture ReplaceGesture(KeyModifiers command)
+        => command == KeyModifiers.Meta ? new KeyGesture(Key.F, command | KeyModifiers.Alt) : new KeyGesture(Key.H, command);
 
     /// <summary>
     /// Gives <paramref name="window"/> the menu where a window menu belongs: on macOS. Elsewhere
