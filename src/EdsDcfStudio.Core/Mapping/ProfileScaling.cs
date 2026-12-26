@@ -13,8 +13,9 @@ namespace EdsDcfStudio.Core.Mapping;
 /// or DCF has no field for them, but it has the values of these objects.
 /// </summary>
 /// <remarks>
-/// The coding is that of CiA 303-2: the prefix is a power of ten, the unit a code. In one 32-bit
-/// object they are prefix, numerator, denominator and a reserved byte, from the highest to the lowest.
+/// The coding is that of CiA 890, which replaces CiA 303-2: the prefix is a power of ten, the unit a
+/// code. In one 32-bit object they are prefix, numerator, denominator and a reserved byte, from the
+/// highest to the lowest.
 /// </remarks>
 internal static class ProfileScaling
 {
@@ -24,26 +25,71 @@ internal static class ProfileScaling
 
     private const byte Second = 0x03;
     private const byte SquareSecond = 0x57;
+    private const byte LastBaseUnit = 0x07;
 
-    // Only codes that a document at hand confirms. Another one shows as its number.
+    // CiA 890, tables 3 to 6. A code that is reserved there shows as its number.
     private static readonly Dictionary<byte, string> Units = new()
     {
         [0x01] = "m",
-        [Second] = "s",
         [0x02] = "kg",
+        [Second] = "s",
         [0x04] = "A",
         [0x05] = "K",
         [0x06] = "mol",
         [0x07] = "cd",
+        [0x10] = "rad",
+        [0x11] = "sr",
         [0x20] = "Hz",
+        [0x21] = "N",
         [0x22] = "Pa",
+        [0x23] = "J",
         [0x24] = "W",
+        [0x25] = "C",
         [0x26] = "V",
+        [0x27] = "F",
+        [0x28] = "Ω",
+        [0x29] = "S",
+        [0x2A] = "Wb",
+        [0x2B] = "T",
+        [0x2C] = "H",
         [0x2D] = "°C",
+        [0x2E] = "lm",
+        [0x2F] = "lx",
+        [0x30] = "Bq",
+        [0x31] = "Gy",
+        [0x32] = "Sv",
+        [0x33] = "kat",
+        [0x40] = "gon",
+        [0x41] = "°",
+        [0x42] = "′",
+        [0x43] = "″",
+        [0x44] = "l",
+        [0x45] = "a",
+        [0x46] = "ha",
         [0x47] = "min",
+        [0x48] = "h",
+        [0x49] = "d",
+        [0x4A] = "a",
+        [0x4B] = "g",
+        [0x4C] = "t",
         [0x4E] = "bar",
+        [0x4F] = "P",
+        [0x50] = "St",
+        [0x51] = "eV",
+        [0x52] = "u",
+        [0x53] = "AU",
+        [0x54] = "pc",
         [0x55] = "m/s²",
+        [0x56] = "Nm",
         [SquareSecond] = "s²",
+        [0x58] = "m²",
+        [0x59] = "m³",
+        [0x5A] = "Pa·s",
+        [0x5B] = "J/(kg·K)",
+        [0x5C] = "W/(m·K)",
+        [0x5D] = "J/(mol·K)",
+        [0x5E] = "W/(m²·sr)",
+        [0x5F] = "kat/m³",
     };
 
     private static readonly Dictionary<(ushort Profile, byte Code), string> ProfileUnits = new()
@@ -55,7 +101,6 @@ internal static class ProfileScaling
         [(402, 0xB5)] = "inc",
 
         // CiA 404-1, table 22.
-        [(404, 0x56)] = "Nm",
         [(404, 0xA1)] = "at",
         [(404, 0xA2)] = "mmH₂O",
         [(404, 0xA3)] = "mHg",
@@ -226,6 +271,13 @@ internal static class ProfileScaling
 
         var code = (uint)number;
         (var numerator, var denominator) = ((byte)(code >> 16), (byte)(code >> 8));
+
+        // CiA 890, clause 5: beside a base unit a denominator of 1 means that there is none.
+        if (denominator == 1 && numerator is > 0 and <= LastBaseUnit)
+        {
+            denominator = 0;
+        }
+
         if (per != 0)
         {
             // "Per second" can only be added to a plain unit.
