@@ -62,8 +62,8 @@ An object that is mapped twice is listed twice, in the order of the mapping.
 
 ## Consequences
 
-- The test cases run in the application only. For a pipeline, `edsdcf-check` has to read the file,
-  which belongs into EdsDcfNet; the format is written down here for that.
+- In a pipeline the test cases run with `edsdcf-check pdo-test` of EdsDcfNet, from 1.23.0 on. Both
+  programs have a reader of their own, so a change of the format goes into both.
 - A multiplexed PDO, a mapping that is off, and one that is longer than a frame have no simulator.
 - CAN FD frames are refused, as the PDO view knows classic frames only.
 - A change of meaning that the file does not state, such as another unit, cannot be found.
