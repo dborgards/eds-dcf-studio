@@ -3133,4 +3133,40 @@
     <value>CompactSubObj로 저장되어 있지만 VAR에는 허용되지 않습니다. “개별 서브오브젝트로 펼치기”(컨텍스트 메뉴 또는 편집 메뉴)를 사용하면 서브오브젝트를 편집할 수 있는 ARRAY가 되며, 파일에는 서브오브젝트마다 섹션이 하나씩 저장됩니다.</value>
     <comment>Note in the details of a VAR stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj, VAR and ARRAY are protocol terms.</comment>
   </data>
+  <data name="TargetMatrix_Title" xml:space="preserve">
+    <value>호환성 매트릭스</value>
+  </data>
+  <data name="TargetMatrix_Target" xml:space="preserve">
+    <value>대상</value>
+  </data>
+  <data name="TargetMatrix_Import" xml:space="preserve">
+    <value>가져오기</value>
+  </data>
+  <data name="TargetMatrix_Compact" xml:space="preserve">
+    <value>압축</value>
+  </data>
+  <data name="TargetMatrix_Modules" xml:space="preserve">
+    <value>모듈</value>
+  </data>
+  <data name="TargetMatrix_Encoding" xml:space="preserve">
+    <value>인코딩</value>
+  </data>
+  <data name="TargetMatrix_Types" xml:space="preserve">
+    <value>유형</value>
+  </data>
+  <data name="TargetMatrix_Risk" xml:space="preserve">
+    <value>위험 또는 부분 검사</value>
+  </data>
+  <data name="TargetMatrix_Problem" xml:space="preserve">
+    <value>문제</value>
+  </data>
+  <data name="TargetMatrix_Hint" xml:space="preserve">
+    <value>셀을 선택하면 세부 정보가 표시됩니다. 점은 참조를 나타냅니다. 측정값은 동일한 테스트 파일에만 적용됩니다.</value>
+  </data>
+  <data name="TargetMatrix_Format" xml:space="preserve">
+    <value>{0}에 HTML, PDF 또는 JSON을 선택하세요.</value>
+  </data>
+  <data name="TargetMatrix_NoHash" xml:space="preserve">
+    <value>해시 없음</value>
+  </data>
 </root>

@@ -3133,4 +3133,40 @@
     <value>CompactSubObj で格納されていますが、VAR では許可されていません。「個別のサブオブジェクトに展開」（コンテキストメニューまたは編集メニュー）を使うと、サブオブジェクトを編集できる ARRAY になります。ファイルにはサブオブジェクトごとに 1 つのセクションが書き込まれます。</value>
     <comment>Note in the details of a VAR stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj, VAR and ARRAY are protocol terms.</comment>
   </data>
+  <data name="TargetMatrix_Title" xml:space="preserve">
+    <value>互換性マトリックス</value>
+  </data>
+  <data name="TargetMatrix_Target" xml:space="preserve">
+    <value>対象</value>
+  </data>
+  <data name="TargetMatrix_Import" xml:space="preserve">
+    <value>取込</value>
+  </data>
+  <data name="TargetMatrix_Compact" xml:space="preserve">
+    <value>コンパクト</value>
+  </data>
+  <data name="TargetMatrix_Modules" xml:space="preserve">
+    <value>モジュール</value>
+  </data>
+  <data name="TargetMatrix_Encoding" xml:space="preserve">
+    <value>文字コード</value>
+  </data>
+  <data name="TargetMatrix_Types" xml:space="preserve">
+    <value>型</value>
+  </data>
+  <data name="TargetMatrix_Risk" xml:space="preserve">
+    <value>リスクまたは部分テスト</value>
+  </data>
+  <data name="TargetMatrix_Problem" xml:space="preserve">
+    <value>問題</value>
+  </data>
+  <data name="TargetMatrix_Hint" xml:space="preserve">
+    <value>セルを選択すると詳細が表示されます。点は参照情報を示します。測定結果は同一のテストファイルにのみ適用されます。</value>
+  </data>
+  <data name="TargetMatrix_Format" xml:space="preserve">
+    <value>{0} には HTML、PDF、JSON のいずれかを選んでください。</value>
+  </data>
+  <data name="TargetMatrix_NoHash" xml:space="preserve">
+    <value>ハッシュなし</value>
+  </data>
 </root>

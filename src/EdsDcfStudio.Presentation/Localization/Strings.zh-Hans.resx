@@ -3133,4 +3133,40 @@
     <value>以 CompactSubObj 方式存储，而 VAR 不允许这样做。使用“展开为单独的子对象”（右键菜单或“编辑”菜单）后，它将变为子对象可编辑的 ARRAY；文件中每个子对象将单独占一个节。</value>
     <comment>Note in the details of a VAR stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj, VAR and ARRAY are protocol terms.</comment>
   </data>
+  <data name="TargetMatrix_Title" xml:space="preserve">
+    <value>兼容性矩阵</value>
+  </data>
+  <data name="TargetMatrix_Target" xml:space="preserve">
+    <value>目标</value>
+  </data>
+  <data name="TargetMatrix_Import" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="TargetMatrix_Compact" xml:space="preserve">
+    <value>紧凑</value>
+  </data>
+  <data name="TargetMatrix_Modules" xml:space="preserve">
+    <value>模块</value>
+  </data>
+  <data name="TargetMatrix_Encoding" xml:space="preserve">
+    <value>编码</value>
+  </data>
+  <data name="TargetMatrix_Types" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="TargetMatrix_Risk" xml:space="preserve">
+    <value>风险或部分测试</value>
+  </data>
+  <data name="TargetMatrix_Problem" xml:space="preserve">
+    <value>问题</value>
+  </data>
+  <data name="TargetMatrix_Hint" xml:space="preserve">
+    <value>选择单元格以查看详情。圆点表示有参考资料。测量结果仅适用于完全相同的测试文件。</value>
+  </data>
+  <data name="TargetMatrix_Format" xml:space="preserve">
+    <value>请为 {0} 选择 HTML、PDF 或 JSON。</value>
+  </data>
+  <data name="TargetMatrix_NoHash" xml:space="preserve">
+    <value>无哈希值</value>
+  </data>
 </root>

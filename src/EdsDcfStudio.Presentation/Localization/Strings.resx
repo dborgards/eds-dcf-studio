@@ -3681,4 +3681,40 @@ Save them under another name to have both versions side by side.</value>
     <value>Stored with CompactSubObj, which a VAR must not have. “Expand into single sub-objects” (context menu or Edit menu) makes it an ARRAY with editable sub-objects; the file then has one section per sub-object.</value>
     <comment>Note in the details of a VAR stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj, VAR and ARRAY are protocol terms.</comment>
   </data>
+  <data name="TargetMatrix_Title" xml:space="preserve">
+    <value>Compatibility matrix</value>
+  </data>
+  <data name="TargetMatrix_Target" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="TargetMatrix_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="TargetMatrix_Compact" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="TargetMatrix_Modules" xml:space="preserve">
+    <value>Modules</value>
+  </data>
+  <data name="TargetMatrix_Encoding" xml:space="preserve">
+    <value>Encoding</value>
+  </data>
+  <data name="TargetMatrix_Types" xml:space="preserve">
+    <value>Types</value>
+  </data>
+  <data name="TargetMatrix_Risk" xml:space="preserve">
+    <value>Risk or partial coverage</value>
+  </data>
+  <data name="TargetMatrix_Problem" xml:space="preserve">
+    <value>Problem</value>
+  </data>
+  <data name="TargetMatrix_Hint" xml:space="preserve">
+    <value>Select a cell for details. A dot marks references. Measurements apply only to identical test files.</value>
+  </data>
+  <data name="TargetMatrix_Format" xml:space="preserve">
+    <value>Choose HTML, PDF or JSON for {0}.</value>
+  </data>
+  <data name="TargetMatrix_NoHash" xml:space="preserve">
+    <value>Hash unavailable</value>
+  </data>
 </root>

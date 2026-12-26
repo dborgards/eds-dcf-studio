@@ -3133,4 +3133,40 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <value>Mit CompactSubObj gespeichert, was bei einem VAR nicht erlaubt ist. „In einzelne Subobjekte umwandeln“ (Kontextmenü oder Menü „Bearbeiten“) macht daraus ein ARRAY, dessen Subobjekte du bearbeiten kannst; die Datei enthält dann einen Abschnitt je Subobjekt.</value>
     <comment>Note in the details of a VAR stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj, VAR and ARRAY are protocol terms.</comment>
   </data>
+  <data name="TargetMatrix_Title" xml:space="preserve">
+    <value>Kompatibilitätsmatrix</value>
+  </data>
+  <data name="TargetMatrix_Target" xml:space="preserve">
+    <value>Zielsystem</value>
+  </data>
+  <data name="TargetMatrix_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="TargetMatrix_Compact" xml:space="preserve">
+    <value>Kompakt</value>
+  </data>
+  <data name="TargetMatrix_Modules" xml:space="preserve">
+    <value>Module</value>
+  </data>
+  <data name="TargetMatrix_Encoding" xml:space="preserve">
+    <value>Kodierung</value>
+  </data>
+  <data name="TargetMatrix_Types" xml:space="preserve">
+    <value>Typen</value>
+  </data>
+  <data name="TargetMatrix_Risk" xml:space="preserve">
+    <value>Risiko oder Teilprüfung</value>
+  </data>
+  <data name="TargetMatrix_Problem" xml:space="preserve">
+    <value>Problem</value>
+  </data>
+  <data name="TargetMatrix_Hint" xml:space="preserve">
+    <value>Zelle für Details auswählen. Ein Punkt kennzeichnet Quellen. Messwerte gelten nur für identische Testdateien.</value>
+  </data>
+  <data name="TargetMatrix_Format" xml:space="preserve">
+    <value>Für {0} HTML, PDF oder JSON wählen.</value>
+  </data>
+  <data name="TargetMatrix_NoHash" xml:space="preserve">
+    <value>Prüfsumme nicht verfügbar</value>
+  </data>
 </root>
