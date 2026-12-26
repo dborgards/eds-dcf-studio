@@ -69,6 +69,36 @@ public static class TargetReportWriter
         }
     }
 
+    /// <summary>Markdown with escaped device and catalog text, for bug trackers and pull requests.</summary>
+    public static string Markdown(TargetMatrix matrix)
+    {
+        ArgumentNullException.ThrowIfNull(matrix);
+        StringBuilder text = new("# Target compatibility\n\n");
+        foreach (var (label, value) in Facts(matrix))
+        {
+            text.Append("- **").Append(label).Append(":** ").Append(MarkdownReportWriter.Escape(value)).Append('\n');
+        }
+
+        text.Append('\n').Append(Legend).Append("\n\n| Target | ").AppendJoin(" | ", TargetMatrix.Features).Append(" |\n| --- |");
+        text.Insert(text.Length, " --- |", TargetMatrix.Features.Count).Append('\n');
+        foreach (var row in matrix.Rows)
+        {
+            text.Append("| ").Append(MarkdownReportWriter.Escape(row.Target.Name)).Append(" | ")
+                .AppendJoin(" | ", row.Cells.Select(c => c.Status)).Append(" |\n");
+        }
+
+        foreach (var row in matrix.Rows)
+        {
+            text.Append("\n## ").Append(MarkdownReportWriter.Escape(row.Target.Name)).Append("\n\n");
+            foreach (string line in Details(row))
+            {
+                text.Append("- ").Append(MarkdownReportWriter.Escape(line)).Append('\n');
+            }
+        }
+
+        return text.ToString();
+    }
+
     /// <summary>Self-contained HTML with escaped device and catalog text.</summary>
     public static string Html(TargetMatrix matrix)
     {

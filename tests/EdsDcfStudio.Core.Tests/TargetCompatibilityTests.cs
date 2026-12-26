@@ -62,6 +62,16 @@ public sealed class TargetCompatibilityTests
         var html = TargetReportWriter.Html(snapshot);
         html.Should().Contain("Review &lt;tag&gt; &amp; TC104").And.NotContain("<tag>").And.Contain("0x3322")
             .And.Contain(TargetCompatibility.Source).And.Contain("TC-1");
+        var markdown = TargetReportWriter.Markdown(snapshot);
+        markdown.Should().StartWith("# Target compatibility\n\n- **File:** pump.eds (EDS) · unsaved\n").And.NotContain("\r").And.NotContain("<tag>")
+            .And.Contain("\n\n| Target | Import | PDO | SRDO | Compact | Modules | Encoding | REAL32 | Types | DCF |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
+            .And.Contain("Review &lt;tag&gt; &amp; TC104").And.Contain("0x3322").And.Contain(TargetReportWriter.Legend);
+        foreach (var row in snapshot.Rows)
+        {
+            string name = MarkdownReportWriter.Escape(row.Target.Name);
+            markdown.Should().Contain($"| {name} | {string.Join(" | ", row.Cells.Select(c => c.Status))} |\n").And.Contain($"\n## {name}\n\n- ");
+        }
+
         using var json = JsonDocument.Parse(TargetReportWriter.Json(snapshot));
         var root = json.RootElement;
         root.GetProperty("schemaVersion").GetInt32().Should().Be(1);
