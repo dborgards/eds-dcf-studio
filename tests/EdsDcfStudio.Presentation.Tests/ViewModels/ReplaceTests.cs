@@ -200,4 +200,21 @@ public sealed class ReplaceTests
         ShortcutText.Replace(macOS: false).Should().Be("Ctrl+H");
         ShortcutText.Replace(macOS: true).Should().Be("⌥⌘F");
     }
+
+    [Fact]
+    public async Task References_and_file_names_are_not_searched()
+    {
+        (Harness harness, ReplaceViewModel page) = await OpenAsync(prepare: document =>
+        {
+            var node = document.Document.ObjectDictionary.Objects[0x1017];
+            node.ObjectType = 0x2; // Only a DOMAIN names files.
+            (node.ParamRefd, node.UploadFile, node.DownloadFile, node.Denotation) = ("zebra", "zebra.up", "zebra.down", "zebra pump");
+        });
+
+        page.Find = "zebra";
+        page.With = "lion";
+
+        Changes(page).Should().Equal("0x1017 Denotation: zebra pump > lion pump");
+        harness.Document.IsModified.Should().BeFalse();
+    }
 }

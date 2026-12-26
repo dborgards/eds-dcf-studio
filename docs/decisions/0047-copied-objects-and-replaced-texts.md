@@ -51,5 +51,5 @@ in many names, or a value in many objects, had to be changed one object at a tim
 
 - A single sub-object cannot be copied to another object, and there is no Cut.
 - PDO mappings inside pasted objects keep the addresses they name, also when the objects get new indexes.
-- Object links, `ParamRefd` and the entries of the file overview are not searched.
+- Object links, `ParamRefd`, `UploadFile`, `DownloadFile` and the entries of the file overview are not searched.
 - A system that drops unknown clipboard formats, such as some remote desktops, passes on the addresses only.

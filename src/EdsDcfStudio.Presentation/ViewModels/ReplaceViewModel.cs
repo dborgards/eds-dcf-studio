@@ -112,10 +112,11 @@ public sealed partial class ReplaceViewModel : ObservableObject
         Find = searched.CanBeIndex ? string.Empty : searched.Text;
 
         bool configured = document.Document.Configuration is not null;
+        // References and file names are neither: a change there would break what they lead to.
         ObjectField[] everywhere =
         [
             ObjectField.Name, ObjectField.DefaultValue, ObjectField.LowLimit, ObjectField.HighLimit, ObjectField.Value,
-            ObjectField.Denotation, ObjectField.ParamRefd, ObjectField.UploadFile, ObjectField.DownloadFile,
+            ObjectField.Denotation,
         ];
         Scopes =
         [
