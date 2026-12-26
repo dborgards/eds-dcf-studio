@@ -72,17 +72,19 @@ public static class ObjectClipboard
     /// <param name="target">The document they are to be added to.</param>
     /// <param name="objects">The objects, as <see cref="Read"/> returns them.</param>
     /// <param name="first">The index of the first object.</param>
-    /// <returns>The first problem and the index it is about; <see cref="IndexProblem.None"/> when all of them fit.</returns>
-    public static (IndexProblem Problem, ushort Index) Check(DeviceDocument target, DeviceDocument objects, ushort first)
+    /// <returns>The first problem and the index it is about, which can be above FFFFh; <see cref="IndexProblem.None"/> when all of them fit.</returns>
+    public static (IndexProblem Problem, int Index) Check(DeviceDocument target, DeviceDocument objects, ushort first)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(objects);
 
         CanOpenObject[] sorted = Sorted(objects);
         int offset = first - sorted[0].Index;
-        return sorted[^1].Index + offset > ushort.MaxValue
-            ? (IndexProblem.OutOfRange, first)
-            : StructureInput.CheckIndexes(target, sorted.Select(o => ((ushort)(o.Index + offset), o.ObjectType)));
+        CanOpenObject[] within = [.. sorted.TakeWhile(o => o.Index + offset <= ushort.MaxValue)];
+        (IndexProblem Problem, ushort Index) found = StructureInput.CheckIndexes(target, within.Select(o => ((ushort)(o.Index + offset), o.ObjectType)));
+        return found.Problem == IndexProblem.None && within.Length < sorted.Length
+            ? (IndexProblem.OutOfRange, sorted[within.Length].Index + offset)
+            : found;
     }
 
     /// <summary>

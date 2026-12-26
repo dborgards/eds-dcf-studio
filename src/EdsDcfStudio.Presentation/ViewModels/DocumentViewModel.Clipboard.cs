@@ -61,14 +61,14 @@ public sealed partial class DocumentViewModel
 
         CloseStructureForm();
         ushort first = ObjectClipboard.FirstIndex(objects);
-        (IndexProblem problem, ushort index) = ObjectClipboard.Check(Document, objects, first);
+        (IndexProblem problem, int index) = ObjectClipboard.Check(Document, objects, first);
         if (problem == IndexProblem.None)
         {
             Paste(objects);
         }
         else
         {
-            OpenPaste(objects, first, index);
+            OpenPaste(objects, first, (ushort)index);
         }
     }
 

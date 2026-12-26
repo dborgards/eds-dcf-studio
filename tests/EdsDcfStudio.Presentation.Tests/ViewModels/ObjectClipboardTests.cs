@@ -86,6 +86,9 @@ public sealed class ObjectClipboardTests
         form.SubmitCommand.Execute(null);
         form.ErrorText.Should().Be("With this index, one of the other objects would go to 0x2000, which cannot be used.");
 
+        form.IndexText = "0xFFF0";
+        form.ErrorText.Should().Be("With this index, one of the other objects would go to 0x10030, which cannot be used.");
+
         form.IndexText = "0x2100";
         form.HasError.Should().BeFalse();
         form.SubmitCommand.Execute(null);

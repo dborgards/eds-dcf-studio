@@ -258,10 +258,10 @@ public sealed partial class StructureFormViewModel : ObservableObject
         (IndexProblem problem, first) = StructureInput.ParseIndex(IndexText);
         if (problem == IndexProblem.None)
         {
-            (problem, ushort about) = ObjectClipboard.Check(document, objects, first);
+            (problem, int about) = ObjectClipboard.Check(document, objects, first);
             if (problem != IndexProblem.None && about != first)
             {
-                string address = ObjectDescriptions.Index(about);
+                string address = $"0x{about:X4}";
                 SetError(l => l.Format("Form_Error_PasteOther", address));
                 return false;
             }

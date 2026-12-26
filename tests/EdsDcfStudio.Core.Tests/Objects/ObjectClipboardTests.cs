@@ -88,10 +88,10 @@ public sealed class ObjectClipboardTests
         DeviceDocument copied = Copy(source, 0x6000, 0x6040);
         ObjectClipboard.FirstIndex(copied).Should().Be(0x6000);
 
-        ObjectClipboard.Check(source, copied, 0x6000).Should().Be((IndexProblem.Exists, (ushort)0x6000));
-        ObjectClipboard.Check(source, copied, 0x1FC0).Should().Be((IndexProblem.Exists, (ushort)0x2000), "the second one would go there");
+        ObjectClipboard.Check(source, copied, 0x6000).Should().Be((IndexProblem.Exists, 0x6000));
+        ObjectClipboard.Check(source, copied, 0x1FC0).Should().Be((IndexProblem.Exists, 0x2000), "the second one would go there");
         ObjectClipboard.Check(source, copied, 0x0FFF).Problem.Should().Be(IndexProblem.OutOfRange);
-        ObjectClipboard.Check(source, copied, 0xFFC0).Problem.Should().Be(IndexProblem.OutOfRange);
+        ObjectClipboard.Check(source, copied, 0xFFC0).Should().Be((IndexProblem.OutOfRange, 0x10000), "the second one is what does not fit");
         ObjectClipboard.Check(source, copied, 0xFFBF).Problem.Should().Be(IndexProblem.None);
         ObjectClipboard.NextFree(source, copied).Should().Be(0x6001);
 
@@ -154,11 +154,11 @@ public sealed class ObjectClipboardTests
 
         ObjectClipboard.NextFree(document, copied).Should().Be(0x0041);
         ObjectClipboard.Check(document, copied, 0x025F).Problem.Should().Be(IndexProblem.None);
-        ObjectClipboard.Check(document, copied, 0x2100).Should().Be((IndexProblem.OutOfRange, (ushort)0x2100));
+        ObjectClipboard.Check(document, copied, 0x2100).Should().Be((IndexProblem.OutOfRange, 0x2100));
 
         // With another object beside it, both have to stay in their range.
         DeviceDocument both = Copy(document, 0x0040, 0x2000);
-        ObjectClipboard.Check(document, both, 0x0260).Should().Be((IndexProblem.OutOfRange, (ushort)0x0260));
+        ObjectClipboard.Check(document, both, 0x0260).Should().Be((IndexProblem.OutOfRange, 0x0260));
         ObjectClipboard.NextFree(document, both).Should().Be(0x0041);
         ObjectClipboard.MovedTo(both, 0x0041).ObjectDictionary.Objects.Keys.Should().BeEquivalentTo(new ushort[] { 0x0041, 0x2001 });
     }
