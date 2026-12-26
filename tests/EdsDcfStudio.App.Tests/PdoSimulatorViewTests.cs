@@ -38,7 +38,7 @@ public sealed class PdoSimulatorViewTests : IDisposable
         // What is typed takes the place of the zeros.
         _scenes.Window.KeyTextInput("0F 00 FE FF FF FF");
         AccessibilityScenes.Pump();
-        TextBox[] values = [.. Named<ItemsControl>("ValueRows").GetVisualDescendants().OfType<TextBox>()];
+        TextBox[] values = [.. Named<ItemsControl>("ValueRows").GetVisualDescendants().OfType<TextBox>().Where(t => t.IsEffectivelyVisible)];
         values.Select(v => v.Text).Should().Equal("15", "-2");
 
         values[0].Focus();
@@ -124,5 +124,21 @@ public sealed class PdoSimulatorViewTests : IDisposable
                 right.Should().BeLessThanOrEqualTo(scroll.Bounds.Width, $"{control.GetType().Name} {control.Name} is inside the pane ({language}, {width}, table: {table})");
             }
         }
+    }
+
+    [AvaloniaFact]
+    public async Task A_scaled_value_has_a_box_of_its_own()
+    {
+        await _scenes.ShowAsync("scaling");
+        TextBox[] shown = [.. Named<ItemsControl>("ValueRows").GetVisualDescendants().OfType<TextBox>().Where(t => t.IsEffectivelyVisible)];
+        shown.Select(t => t.Text).Should().Equal("250", "25.04", "610", "21", "2500", "1");
+
+        shown[3].Focus();
+        shown[3].SelectAll();
+        _scenes.Window.KeyTextInput("0");
+        AccessibilityScenes.Pump();
+
+        shown[2].Text.Should().Be("400");
+        Named<TextBox>("FrameBox").Text.Should().Be("FA 00 90 01 C4 09 01 00");
     }
 }

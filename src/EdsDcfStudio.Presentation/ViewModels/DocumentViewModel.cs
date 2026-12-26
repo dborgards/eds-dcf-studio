@@ -384,9 +384,12 @@ public sealed partial class DocumentViewModel : ObservableObject
             changed.Reload();
         }
 
+        IReadOnlyList<EntryAddress> gone = [];
         if (e.Command.Structure is { } structure)
         {
+            (ushort, byte?)[] before = [.. _byAddress.Keys];
             SyncEntries(structure);
+            gone = e.Kind == EditKind.Undo ? [] : GoneSince(before);
             ReloadMappingEntries();
             OnPropertyChanged(nameof(ObjectCount));
         }
@@ -422,15 +425,11 @@ public sealed partial class DocumentViewModel : ObservableObject
         Validate();
         MultiSelection.Reload();
 
-        if (e.Command.Vacates is { } vacated)
-        {
-            Watch(vacated, e.Kind);
-        }
-
+        Watch(e.Command, e.Kind, gone);
         UpdateLeftBehind();
-        if (ReportOf(e.Command) is { } report)
+        if (ReportOf(e.Command, e.Kind, gone) is { } report)
         {
-            Reported?.Invoke(this, report(e.Kind));
+            Reported?.Invoke(this, report);
         }
 
         if (e.Command.Structure is { } selection)
@@ -1299,12 +1298,18 @@ public sealed partial class DocumentViewModel : ObservableObject
             ShowSource = true;
         }
 
+        RevealInSource(source => source.RevealLine(line));
+    }
+
+    // The line becomes the chosen one without the selection of its object.
+    private void RevealInSource(Action<SourceViewModel> reveal)
+    {
         if (Source is { } source)
         {
             _applyingToSource = true;
             try
             {
-                source.RevealLine(line);
+                reveal(source);
             }
             finally
             {
@@ -1405,17 +1410,9 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         // The finding's own line, when the text is in sight; a finding of no object still shows where it is.
-        if (issue.Line is { } line && ShowSource && Source is { } source)
+        if (issue.Line is { } line && ShowSource)
         {
-            _applyingToSource = true;
-            try
-            {
-                source.RevealLine(line);
-            }
-            finally
-            {
-                _applyingToSource = false;
-            }
+            RevealInSource(source => source.RevealLine(line));
         }
     }
 
@@ -1813,7 +1810,8 @@ public sealed partial class DocumentViewModel : ObservableObject
             toolVersion,
             generatedAt,
             _projectRules,
-            _dataSheet);
+            _dataSheet,
+            _analysis.IsProfileReadable);
     }
 
     private void UpdateProfileChip()
@@ -1833,13 +1831,16 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         bool known = DeviceProfiles.IsChecked(number);
         bool on = _validationOptions.CheckProfile;
+        bool readable = _analysis.IsProfileReadable;
         ProfileText = $"CiA {number}";
-        IsProfileUnchecked = !known || !on;
+        IsProfileUnchecked = !known || !on || !readable;
         _profileTip = !on
             ? l => l.Format("Problems_ProfileSwitchedOff", number)
-            : known
-                ? l => l.Format("Problems_ProfileChecked", number)
-                : l => l.Format("Problems_ProfileNotChecked", number);
+            : !known
+                ? l => l.Format("Problems_ProfileNotChecked", number)
+                : readable
+                    ? l => l.Format("Problems_ProfileChecked", number)
+                    : l => l.Format("Problems_ProfileNotReadable", number);
         ProfileTooltip = _profileTip(_localizer);
     }
 
@@ -1856,7 +1857,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         int errors = Issues.Count(i => i.IsError);
         int warnings = Issues.Count - errors;
         IssueSummary = Issues.Count == 0
-            ? _analysis.Profile is { } profile && (!_validationOptions.CheckProfile || !DeviceProfiles.IsChecked(profile))
+            ? _analysis.Profile is { } profile && IsProfileUnchecked
                 ? _localizer.Format("Issues_NoneProfileUnchecked", profile)
                 : _localizer["Issues_None"]
             : IsProblemFilterActive

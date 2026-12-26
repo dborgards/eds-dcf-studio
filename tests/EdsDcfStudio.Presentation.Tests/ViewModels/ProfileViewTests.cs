@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -168,14 +169,27 @@ public sealed class ProfileViewTests
     }
 
     [Fact]
-    public async Task An_XDD_says_that_it_has_to_be_converted()
+    public async Task An_XDD_shows_what_is_missing_and_takes_it_from_a_template()
     {
+        using var files = new TempFiles();
+        EdsDcfNet.Models.ElectronicDataSheet sheet = DeviceTemplates.All.Single(t => t.Id == "cia402").ReadDocument().DataSheet!;
+        sheet.ObjectDictionary.OptionalObjects.Remove(0x6040);
+        sheet.ObjectDictionary.Objects.Remove(0x6040);
+        string path = Path.Join(files.Directory, "drive.xdd");
+        await EdsDcfNet.CanOpenFile.Xdd.WriteFileAsync(sheet, path, TestContext.Current.CancellationToken);
         var harness = new Harness();
-        await harness.Main.OpenFileAsync(Harness.TestFile("convert-device.xdd"));
+        await harness.Main.OpenFileAsync(path);
         harness.Document.ShowProfile = true;
 
-        Profile(harness).HasRows.Should().BeFalse();
-        Profile(harness).Summary.Should().Contain("Convert the file");
+        Profile(harness).Summary.Should().StartWith("CiA 402: 1 of ");
+        harness.Document.Issues.Should().ContainSingle(i => i.Code == "PRF001");
+
+        Row(harness, "0x6040").AddCommand!.Execute(null);
+
+        Profile(harness).HasMissing.Should().BeFalse();
+        harness.Document.Issues.Should().NotContain(i => i.Code == "PRF001");
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+        EdsDcfNet.CanOpenFile.Xdd.ReadFile(path).ObjectDictionary.Objects.Should().ContainKey(0x6040);
     }
 
     [Fact]

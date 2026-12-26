@@ -660,13 +660,13 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(sourceText);
 
-        if (!document.Format.IsIni())
-        {
-            return [];
-        }
+        return document.Format.IsIni() ? ValidateIni(document, sourceText, options ?? SourceValidationOptions.BaseRules) : [];
+    }
 
-        CanOpenIniFormat format = document.Format == DeviceDescriptionFormat.Dcf ? CanOpenIniFormat.Dcf : CanOpenIniFormat.Eds;
-        options ??= SourceValidationOptions.BaseRules;
+    // The text is that of an EDS or DCF, or an XDD or XDC written as one (ProfileCheck).
+    internal static IReadOnlyList<IniValidationIssue> ValidateIni(DeviceDocument document, string sourceText, SourceValidationOptions options)
+    {
+        CanOpenIniFormat format = document.Format.IsConfiguration() ? CanOpenIniFormat.Dcf : CanOpenIniFormat.Eds;
         var validatorOptions = new CanOpenIniValidationOptions
         {
             IncludeProfileValidation = options.CheckProfile,

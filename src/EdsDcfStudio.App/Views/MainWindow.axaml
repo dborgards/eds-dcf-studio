@@ -832,8 +832,14 @@
                     <Border Classes="card">
                       <StackPanel Spacing="10" DataContext="{Binding Conversion}" x:DataType="vm:ConversionReportViewModel">
                         <TextBlock Name="ConversionSummary" TextWrapping="Wrap" Text="{Binding Summary}" />
-                        <Button Name="ConversionToggle" Classes="command" HorizontalAlignment="Left"
-                                IsVisible="{Binding HasEntries}" Command="{Binding ToggleCommand}" Content="{Binding ToggleText}" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                          <Button Name="ConversionToggle" Classes="command"
+                                  IsVisible="{Binding HasEntries}" Command="{Binding ToggleCommand}" Content="{Binding ToggleText}" />
+                          <Button Name="ConversionExport" Classes="command" AutomationProperties.Name="{l:Tr Palette_ExportConversionReport}"
+                                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportConversionReportCommand}">
+                            <TextBlock TextWrapping="Wrap" Text="{l:Tr Palette_ExportConversionReport}" />
+                          </Button>
+                        </WrapPanel>
                         <StackPanel Spacing="6" IsVisible="{Binding IsExpanded}">
                           <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Conversion_JumpHint}" />
                           <ListBox Name="ConversionEntries" Classes="rows flush" MaxHeight="360"

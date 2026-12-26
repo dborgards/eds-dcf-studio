@@ -40,17 +40,19 @@ public static class ProfileObjects
     /// <summary>Determines the profile objects of a document.</summary>
     /// <param name="document">The document; it says which objects exist and what they are called.</param>
     /// <param name="text">The text of the document as it is now, which the profile rules read.</param>
-    /// <returns><see langword="null"/> for an XDD or XDC, whose text the rules cannot read, and for a document without text.</returns>
+    /// <returns>
+    /// <see langword="null"/> for a document without text, and for an XDD or XDC with something the
+    /// rules cannot read (<see cref="ProfileCheck"/>).
+    /// </returns>
     public static ProfileObjectList? Read(DeviceDocument document, string? text)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (text is null || !document.Format.IsIni())
+        if (ProfileCheck.TextFor(document, text) is not { } readable)
         {
             return null;
         }
 
-        CanOpenProfileDescription description = CanOpenDeviceProfiles.DescribeString(
-            text, document.Format == DeviceDescriptionFormat.Dcf ? CanOpenIniFormat.Dcf : CanOpenIniFormat.Eds);
+        CanOpenProfileDescription description = CanOpenDeviceProfiles.DescribeString(readable.Text, readable.Format);
         return new ProfileObjectList([.. description.Objects.Select(o => Describe(document, o))], description.IsComplete);
     }
 

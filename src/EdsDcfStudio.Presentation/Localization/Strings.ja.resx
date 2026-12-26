@@ -739,6 +739,9 @@
   <data name="Problems_ProfileNotChecked" xml:space="preserve">
     <value>デバイスプロファイル CiA {0} は確認されません。EdsDcfNet にはまだこのプロファイルの規則がありません</value>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>デバイスプロファイル CiA {0} は確認されません。ファイル内のテキストに、プロファイルの規則では読み取れない改行またはその他の制御文字が含まれています</value>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>由来</value>
   </data>
@@ -864,6 +867,27 @@
   </data>
   <data name="Folder_NoFindings" xml:space="preserve">
     <value>検出項目のあるファイルはありません。</value>
+  </data>
+  <data name="Network_Title" xml:space="preserve">
+    <value>同じネットワークのデバイス</value>
+  </data>
+  <data name="Network_Hint" xml:space="preserve">
+    <value>このフォルダーとすべてのサブフォルダーにあり、ネットワーク番号が同じ構成 (DCF、XDC) を 1 つのネットワークとみなします。1 つのネットワークだけを確認するには、そのフォルダーを検証してください。</value>
+  </data>
+  <data name="Network_Conflicts" xml:space="preserve">
+    <value>比較したデバイス: {0}。競合: {1}</value>
+  </data>
+  <data name="Network_NoConflicts" xml:space="preserve">
+    <value>比較したデバイス: {0}。ノード ID と送信する CAN-ID に重複はありません。</value>
+  </data>
+  <data name="Network_More" xml:space="preserve">
+    <value>ほか {0} 件</value>
+  </data>
+  <data name="Network_SameNodeId" xml:space="preserve">
+    <value>ノード ID {0} が複数のデバイスで使われています</value>
+  </data>
+  <data name="Network_SameIdentifier" xml:space="preserve">
+    <value>CAN-ID {0} を複数のデバイスが送信します</value>
   </data>
   <data name="Status_FolderValidating" xml:space="preserve">
     <value>フォルダー {0} を検証中…</value>
@@ -1337,6 +1361,10 @@
     <value>変換元ファイルのコメント: {0}</value>
     <comment>A difference. {0} = number of comments in the source file that are not carried over.</comment>
   </data>
+  <data name="Palette_ExportConversionReport" xml:space="preserve">
+    <value>変換レポートをエクスポート…</value>
+    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML or Markdown.</comment>
+  </data>
   <data name="Conversion_JumpHint" xml:space="preserve">
     <value>オブジェクトの項目を選択すると、そのオブジェクトに移動します。</value>
     <comment>Hint above the list of differences.</comment>
@@ -1385,6 +1413,12 @@
   </data>
   <data name="Status_Restored" xml:space="preserve">
     <value>{0} を復元しました。</value>
+  </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>なくなったものを参照している箇所: {0}。</value>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>元に戻しました: {0}</value>
   </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>参照先のない参照</value>
@@ -2010,6 +2044,27 @@
   <data name="Sim_ValueOf" xml:space="preserve">
     <value>{0} の値</value>
   </data>
+  <data name="Sim_ScaledValueOf" xml:space="preserve">
+    <value>{0} のスケーリング後の値</value>
+  </data>
+  <data name="Sim_Scaling" xml:space="preserve">
+    <value>ファイルのスケーリング: (生の値 + {0}) × {1}</value>
+  </data>
+  <data name="Sim_UnitMultiplier" xml:space="preserve">
+    <value>ファイルは単位自体に乗数 {0} を指定しています。計算には含まれません。</value>
+  </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>単位と接頭辞の出所: {0}</value>
+  </data>
+  <data name="Sim_Rounded" xml:space="preserve">
+    <value>オブジェクトが取り得る最も近い値に丸めました: {0}</value>
+  </data>
+  <data name="Sim_NotScalable" xml:space="preserve">
+    <value>換算できません</value>
+  </data>
+  <data name="Sim_ScalingUnreadable" xml:space="preserve">
+    <value>ファイルのスケーリングを読み取れないため、生の値だけを表示しています: オフセット「{0}」、乗数「{1}」。</value>
+  </data>
   <data name="Sim_NotInFrame" xml:space="preserve">
     <value>フレームにありません</value>
   </data>
@@ -2178,8 +2233,8 @@
   <data name="Profile_Unknown" xml:space="preserve">
     <value>CiA {0} のオブジェクトに対応しています。このファイルのデバイスタイプ (0x1000) は、いずれのプロファイルも示していません。</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>プロファイルのオブジェクトは EDS と DCF ファイルでのみ特定できます。表示するにはファイルを変換してください。</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>プロファイルのオブジェクトを特定できません。ファイル内のテキストに、プロファイルの規則では読み取れない改行またはその他の制御文字が含まれています。</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>読み取るファイルのテキストがないため、プロファイルのオブジェクトを特定できません。</value>

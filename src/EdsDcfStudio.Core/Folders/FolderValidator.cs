@@ -133,7 +133,10 @@ public sealed class FolderValidator(IDeviceDocumentService documents, IProjectRu
         try
         {
             DeviceDocument document = await documents.OpenAsync(file.FullPath, cancellationToken).ConfigureAwait(false);
-            return FolderFileResult.Read(file, format, DocumentChecker.CreateReport(document, documents, options, toolVersion, generatedAt, projectRules, dataSheets));
+            return FolderFileResult.Read(file, format, DocumentChecker.CreateReport(document, documents, options, toolVersion, generatedAt, projectRules, dataSheets)) with
+            {
+                Node = NetworkDevice.Of(file, document),
+            };
         }
         catch (DeviceDocumentException ex)
         {

@@ -23,7 +23,15 @@ internal readonly record struct ParameterValues(bool IsConfiguration, byte? Node
             return null;
         }
 
-        string? raw = IsConfiguration && !string.IsNullOrWhiteSpace(sub.ParameterValue) ? sub.ParameterValue : sub.DefaultValue;
+        return Raw(sub.ParameterValue, sub.DefaultValue);
+    }
+
+    /// <summary>The same for an object without sub-objects.</summary>
+    public string? Raw(CanOpenObject holder) => Raw(holder.ParameterValue, holder.DefaultValue);
+
+    private string? Raw(string? configured, string? initial)
+    {
+        string? raw = IsConfiguration && !string.IsNullOrWhiteSpace(configured) ? configured : initial;
         return string.IsNullOrWhiteSpace(raw) ? null : raw.Trim();
     }
 

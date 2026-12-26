@@ -81,6 +81,7 @@ internal sealed class MainMenu
                 Entry("Palette_ExportDictionary", viewModel.ExportDictionaryCommand),
                 Entry("Palette_ExportPdoTable", viewModel.ExportPdoTableCommand),
                 Entry("Palette_ExportSafetyReport", viewModel.ExportSafetyReportCommand),
+                Entry("Palette_ExportConversionReport", viewModel.ExportConversionReportCommand),
                 Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
                 Entry("Palette_ExportCompareReport", viewModel.ExportCompareReportCommand),
                 Entry("Palette_ExportMigrationReport", viewModel.ExportMigrationReportCommand),

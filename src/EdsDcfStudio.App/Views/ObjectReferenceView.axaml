@@ -3,7 +3,7 @@
              xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
              x:Class="EdsDcfStudio.App.Views.ObjectReferenceView"
              x:DataType="vm:ObjectReferenceViewModel">
-  <!-- One place that names an object. It leads there where an entry of the object dictionary holds it. -->
+  <!-- One place that names an object. It leads to the entry that holds it, or else to its line in an EDS or DCF. -->
   <UserControl.Resources>
     <DataTemplate x:Key="Place" x:DataType="vm:ObjectReferenceViewModel">
       <StackPanel Spacing="3">

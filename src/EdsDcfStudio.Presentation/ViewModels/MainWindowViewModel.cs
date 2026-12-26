@@ -182,6 +182,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportSafetyReportCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportConversionReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
@@ -215,6 +216,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportSafetyReportCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportConversionReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveAsCommand))]
@@ -373,7 +375,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 return RailMark.Activity;
             }
 
-            return summary.Totals.FilesWithErrors + summary.Totals.UnreadableFiles > 0 ? RailMark.Errors : RailMark.None;
+            return summary.Totals.FilesWithErrors + summary.Totals.UnreadableFiles + summary.Conflicts.Count > 0 ? RailMark.Errors : RailMark.None;
         }
     }
 
@@ -599,7 +601,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         Show(result.Document);
         DocumentViewModel converted = ActiveDocument!;
-        converted.Conversion = new ConversionReportViewModel(_localizer, sourceName, result.Losses, loss =>
+        ComparedDocument from = new(source.Document.FileName, source.Document.FilePath, source.Document.Format, source.HasUnsavedChanges);
+        converted.Conversion = new ConversionReportViewModel(_localizer, from, ConversionReport.NameLosses(result.Losses, source.Document, result.Document), loss =>
         {
             // A sub-object that is gone leaves its object to go to.
             if (loss.Index is { } index && !converted.GoTo(index, loss.SubIndex))
@@ -607,6 +610,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 converted.GoTo(index, null);
             }
         });
+        ExportConversionReportCommand.NotifyCanExecuteChanged();
         SetStatus(l => l.Format("Status_Converted", result.Document.FileName, sourceName));
     }
 
@@ -1253,6 +1257,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ExportReportCommand.NotifyCanExecuteChanged();
         ExportPdoTableCommand.NotifyCanExecuteChanged();
         ExportSafetyReportCommand.NotifyCanExecuteChanged();
+        ExportConversionReportCommand.NotifyCanExecuteChanged();
         ExportDictionaryCommand.NotifyCanExecuteChanged();
         RaiseStructureStateChanged();
     }
@@ -1366,6 +1371,28 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 format => (SrdoReportFormats.Render(report, format), report.Srdos.Count));
         }
     }
+
+    /// <summary>
+    /// Writes what the conversion that made the document in front did not carry as the source had it,
+    /// in HTML or Markdown as the chosen file's extension says.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanExportConversionReport))]
+    private async Task ExportConversionReportAsync()
+    {
+        DocumentViewModel active = ActiveDocument!;
+        ComparedDocument target = new(active.Document.FileName, active.Document.FilePath, active.Document.Format, active.HasUnsavedChanges);
+        ConversionReport report = active.Conversion!.CreateReport(target, _about.Version, _time.GetUtcNow());
+        if (await _filePicker.PickReportLocationAsync(Path.GetFileNameWithoutExtension(active.Title) + "-conversion", ConversionReportFormats.All) is { } path)
+        {
+            await WriteReportAsync(
+                path,
+                ConversionReportFormats.All,
+                "Status_CompareReportFormatUnknown",
+                format => (ConversionReportFormats.Render(report, format), report.Losses.Count));
+        }
+    }
+
+    private bool CanExportConversionReport() => CanWorkOnDocument && ActiveDocument!.Conversion is not null;
 
     private bool CanExportSafetyReport() => CanWorkOnDocument && ActiveDocument!.HasSrdos;
 
@@ -1848,6 +1875,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Palette_ExportDictionary"], () => ExportDictionaryCommand.Execute(null), () => document is not null && ExportDictionaryCommand.CanExecute(null)),
             new(l => l["Palette_ExportPdoTable"], () => ExportPdoTableCommand.Execute(null), () => document is not null && ExportPdoTableCommand.CanExecute(null)),
             new(l => l["Palette_ExportSafetyReport"], () => ExportSafetyReportCommand.Execute(null), () => ExportSafetyReportCommand.CanExecute(null)),
+            new(l => l["Palette_ExportConversionReport"], () => ExportConversionReportCommand.Execute(null), () => ExportConversionReportCommand.CanExecute(null)),
             new(l => l["Filter_Clear"], () => document!.Filter.ClearCommand.Execute(null), () => document?.Filter.ClearCommand.CanExecute(null) == true),
             new(l => l["Copy_Index"], () => entry!.CopyIndexCommand.Execute(null), () => entry is not null),
             new(l => l["Copy_IndexSub"], () => entry!.CopyAddressCommand.Execute(null), () => entry is not null),

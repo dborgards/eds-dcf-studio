@@ -947,6 +947,10 @@
     <value>Device profile CiA {0} is not checked: EdsDcfNet has no rules for it yet</value>
     <comment>Tooltip of the muted profile chip in the problems panel. {0} is the profile number, e.g. 410.</comment>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>Device profile CiA {0} is not checked: a text in the file contains a line break or another control character, which the profile rules cannot read</value>
+    <comment>Tooltip of the muted profile chip in the problems panel for an XDD or XDC. {0} is the profile number, e.g. 401.</comment>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>Source</value>
     <comment>Finding card: label of the row that says which check found the finding.</comment>
@@ -1114,6 +1118,34 @@
   <data name="Folder_NoFindings" xml:space="preserve">
     <value>No file has findings.</value>
     <comment>Shown instead of the table when the filter "only files with findings" leaves nothing.</comment>
+  </data>
+  <data name="Network_Title" xml:space="preserve">
+    <value>Devices in the same network</value>
+    <comment>Heading in the folder validation above what devices of one network must not share.</comment>
+  </data>
+  <data name="Network_Hint" xml:space="preserve">
+    <value>Configurations (DCF, XDC) in this folder and all its subfolders with the same network number are taken for one network. To check a single network, validate its folder.</value>
+    <comment>Tooltip: which files count as one network.</comment>
+  </data>
+  <data name="Network_Conflicts" xml:space="preserve">
+    <value>Devices compared: {0}. Conflicts: {1}</value>
+    <comment>{0} = number of devices, {1} = number of conflicts; there is at least one.</comment>
+  </data>
+  <data name="Network_NoConflicts" xml:space="preserve">
+    <value>Devices compared: {0}. No node-ID and no sent CAN-ID is used twice.</value>
+    <comment>{0} = number of devices. Shown when there is no conflict.</comment>
+  </data>
+  <data name="Network_More" xml:space="preserve">
+    <value>and {0} more</value>
+    <comment>Below the files of a conflict. {0} = number of files that are not listed.</comment>
+  </data>
+  <data name="Network_SameNodeId" xml:space="preserve">
+    <value>Node-ID {0} is used by several devices</value>
+    <comment>{0} = the node-ID, decimal. The files follow below.</comment>
+  </data>
+  <data name="Network_SameIdentifier" xml:space="preserve">
+    <value>CAN-ID {0} is sent by several devices</value>
+    <comment>{0} = the CAN-ID, e.g. 0x185. The files follow below.</comment>
   </data>
   <data name="Status_FolderValidating" xml:space="preserve">
     <value>Validating folder {0}…</value>
@@ -1668,6 +1700,10 @@ Save them under another name to have both versions side by side.</value>
     <value>Comments of the source file: {0}</value>
     <comment>A difference. {0} = number of comments in the source file that are not carried over.</comment>
   </data>
+  <data name="Palette_ExportConversionReport" xml:space="preserve">
+    <value>Export conversion report…</value>
+    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML or Markdown.</comment>
+  </data>
   <data name="Conversion_JumpHint" xml:space="preserve">
     <value>Select an entry of an object to go to it.</value>
     <comment>Hint above the list of differences.</comment>
@@ -1723,6 +1759,14 @@ Save them under another name to have both versions side by side.</value>
   <data name="Status_Restored" xml:space="preserve">
     <value>{0} restored.</value>
     <comment>Status line after the removal of an object or sub-object was undone. {0} = its address.</comment>
+  </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>Places that name what is gone: {0}.</value>
+    <comment>Status line, alone or as a second sentence after what a change did: a change of the object type or a take-over from another file dropped objects or sub-objects that other places in the file still name. {0} = number of those places.</comment>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>Taken back: {0}</value>
+    <comment>Status line after a change of the structure was undone. {0} = the change, as the undo command names it, e.g. Change object type of 0x2000.</comment>
   </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>References left behind</value>
@@ -2443,6 +2487,27 @@ Save them under another name to have both versions side by side.</value>
     <value>Value of {0}</value>
     <comment>Screen reader: the text box for a value. {0} = address and name of the object.</comment>
   </data>
+  <data name="Sim_ScaledValueOf" xml:space="preserve">
+    <value>Scaled value of {0}</value>
+  </data>
+  <data name="Sim_Scaling" xml:space="preserve">
+    <value>Scaling in the file: (raw value + {0}) × {1}</value>
+  </data>
+  <data name="Sim_UnitMultiplier" xml:space="preserve">
+    <value>The file gives the unit itself the multiplier {0}. It is not calculated with.</value>
+  </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>Unit and prefix come from {0}</value>
+  </data>
+  <data name="Sim_Rounded" xml:space="preserve">
+    <value>Rounded to the nearest value the object can have: {0}</value>
+  </data>
+  <data name="Sim_NotScalable" xml:space="preserve">
+    <value>not scalable</value>
+  </data>
+  <data name="Sim_ScalingUnreadable" xml:space="preserve">
+    <value>The file's scaling cannot be read, so only the raw value shows: offset “{0}”, multiplier “{1}”.</value>
+  </data>
   <data name="Sim_NotInFrame" xml:space="preserve">
     <value>not in the frame</value>
     <comment>In place of a value: the frame ends before the object.</comment>
@@ -2655,8 +2720,8 @@ Save them under another name to have both versions side by side.</value>
   <data name="Profile_Unknown" xml:space="preserve">
     <value>The objects of CiA {0} are known. The device type (0x1000) of this file names none of these profiles.</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>The profile objects can be determined for EDS and DCF files only. Convert the file to see them.</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>The profile objects cannot be determined: a text in the file contains a line break or another control character, which the profile rules cannot read.</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>The profile objects cannot be determined because the file has no text to read them from.</value>
