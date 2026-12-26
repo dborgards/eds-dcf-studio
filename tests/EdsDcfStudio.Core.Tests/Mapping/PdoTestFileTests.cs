@@ -1,4 +1,5 @@
 using EdsDcfNet;
+using EdsDcfNet.PdoTesting;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
 
@@ -14,15 +15,17 @@ public sealed class PdoTestFileTests : IDisposable
     private static readonly DeviceDocument First = PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned16, 16), (0x2001, CanOpenDataType.Integer8, 8));
 
     private static PdoTestCase Case(string name = "Größe \"1\"")
-        => PdoTestCase.Record(name, PdoLayout.ReadAll(First)[0], [0x00, 0x80, 0xFF]);
+        => PdoLayout.ReadAll(First)[0].Record(name, [0x00, 0x80, 0xFF]);
+
+    private static PdoTestResult Run(PdoTestCase test, DeviceDocument device) => PdoTestFile.Run(device, [test]).Single();
 
     [Fact]
     public void A_recorded_case_passes_with_the_description_it_was_made_from()
     {
         PdoTestCase test = Case();
 
-        test.Expected.Should().Equal(new PdoExpectation("0x2000:00", "32768"), new PdoExpectation("0x2001:00", "-1"));
-        test.Run(First).Passed.Should().BeTrue();
+        test.Expected.Should().Equal(new PdoExpectation(0x2000, 0, "32768"), new PdoExpectation(0x2001, 0, "-1"));
+        Run(test, First).Passed.Should().BeTrue();
     }
 
     [Fact]
@@ -30,14 +33,14 @@ public sealed class PdoTestFileTests : IDisposable
     {
         PdoTestCase test = Case();
 
-        test.Run(PdoLayoutTests.Device((0x2000, CanOpenDataType.Integer16, 16), (0x2001, CanOpenDataType.Integer8, 8)))
-            .Deviations.Should().Equal(new PdoDeviation(test.Expected[0], "-32768"));
-        test.Run(PdoLayoutTests.Device((0x2001, CanOpenDataType.Integer8, 8), (0x2000, CanOpenDataType.Unsigned16, 16)))
+        Run(test, PdoLayoutTests.Device((0x2000, CanOpenDataType.Integer16, 16), (0x2001, CanOpenDataType.Integer8, 8)))
+            .Deviations.Should().Equal(new PdoDeviation(test.Expected[0], 1, "-32768"));
+        Run(test, PdoLayoutTests.Device((0x2001, CanOpenDataType.Integer8, 8), (0x2000, CanOpenDataType.Unsigned16, 16)))
             .Deviations.Select(d => d.Actual).Should().Equal("65408", "0");
-        test.Run(PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned16, 16)))
-            .Deviations.Should().Equal(new PdoDeviation(test.Expected[1], null));
+        Run(test, PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned16, 16)))
+            .Deviations.Should().Equal(new PdoDeviation(test.Expected[1], null, null));
 
-        PdoTestResult missing = test.Run(PdoLayoutTests.Device());
+        PdoTestResult missing = Run(test, PdoLayoutTests.Device());
         (missing.IsPdoMissing, missing.Passed).Should().Be((true, false));
     }
 
@@ -48,10 +51,10 @@ public sealed class PdoTestFileTests : IDisposable
     {
         DeviceDocument before = PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned32, 32));
         DeviceDocument after = PdoLayoutTests.Device((0x0007, 0, 32), (0x2000, CanOpenDataType.Real32, 32));
-        PdoTestCase test = PdoTestCase.Record("Moved", PdoLayout.ReadAll(before)[0], [low, 0, 0, 1, 0, 0, 0x80, 0x4B]);
+        PdoTestCase test = PdoLayout.ReadAll(before)[0].Record("Moved", [low, 0, 0, 1, 0, 0, 0x80, 0x4B]);
 
-        test.Run(before).Passed.Should().BeTrue();
-        test.Run(after).Passed.Should().Be(passes);
+        Run(test, before).Passed.Should().BeTrue();
+        Run(test, after).Passed.Should().Be(passes);
     }
 
     [Theory]
@@ -61,34 +64,47 @@ public sealed class PdoTestFileTests : IDisposable
     public void A_REAL64_matches_only_the_exact_expected_integer_or_bit_pattern(string expected, bool passes)
     {
         DeviceDocument device = PdoLayoutTests.Device((0x2000, CanOpenDataType.Real64, 64));
-        PdoTestCase test = Case() with { Frame = [0, 0, 0, 0, 0, 0, 0x40, 0x43], Expected = [new PdoExpectation("0x2000:00", expected)] };
+        PdoTestCase test = Case() with { Frame = [0, 0, 0, 0, 0, 0, 0x40, 0x43], Expected = [new PdoExpectation(0x2000, 0, expected)] };
 
-        test.Run(device).Passed.Should().Be(passes);
+        Run(test, device).Passed.Should().Be(passes);
     }
 
     [Fact]
     public void A_recorded_whole_REAL32_survives_the_file_without_decimal_rounding()
     {
         DeviceDocument device = PdoLayoutTests.Device((0x2000, CanOpenDataType.Real32, 32));
-        PdoTestCase test = PdoTestCase.Record("Whole", PdoLayout.ReadAll(device)[0], [0xA3, 0x79, 0xEB, 0x4C]);
+        PdoTestCase test = PdoLayout.ReadAll(device)[0].Record("Whole", [0xA3, 0x79, 0xEB, 0x4C]);
 
         test.Expected.Single().Value.Should().Be("123456792");
-        PdoTestFile.Parse(PdoTestFile.Render([test])).Single().Run(device).Passed.Should().BeTrue();
+        Run(CanOpenPdoTests.Parse(PdoTestFile.Render([test])).Single(), device).Passed.Should().BeTrue();
+    }
+
+    [Fact]
+    public void A_configuration_is_tested_with_the_mapping_it_configures()
+    {
+        DeviceDocument node = new DeviceDocumentService().CreateConfiguration(First, new DcfOptions(5, 250));
+        PdoTestCase test = Case();
+        Run(test, node).Passed.Should().BeTrue();
+
+        // INTEGER8 at the place of the first object, in the configuration only.
+        node.ObjectDictionary.Objects[0x1A00].SubObjects[1].ParameterValue = "0x20010008";
+
+        Run(test, node).Deviations.Select(d => d.Expected.Address).Should().Contain("0x2000:00");
     }
 
     [Fact]
     public void An_object_that_was_added_behind_does_not_fail_a_case()
-        => Case().Run(PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned16, 16), (0x2001, CanOpenDataType.Integer8, 8), (0x2002, CanOpenDataType.Unsigned8, 8)))
+        => Run(Case(), PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned16, 16), (0x2001, CanOpenDataType.Integer8, 8), (0x2002, CanOpenDataType.Unsigned8, 8)))
             .Passed.Should().BeTrue();
 
     [Fact]
     public void An_object_that_is_mapped_twice_is_told_apart_by_its_order()
     {
         DeviceDocument twice = PdoLayoutTests.Device((0x2000, CanOpenDataType.Unsigned8, 8), (0x2000, CanOpenDataType.Unsigned8, 8));
-        PdoTestCase test = PdoTestCase.Record("Twice", PdoLayout.ReadAll(twice)[0], [1, 2]);
+        PdoTestCase test = PdoLayout.ReadAll(twice)[0].Record("Twice", [1, 2]);
 
         test.Expected.Select(e => e.Value).Should().Equal("1", "2");
-        test.Run(twice).Passed.Should().BeTrue();
+        Run(test, twice).Passed.Should().BeTrue();
     }
 
     [Fact]
@@ -96,12 +112,12 @@ public sealed class PdoTestFileTests : IDisposable
     {
         PdoLayout layout = PdoLayout.ReadAll(First)[0];
 
-        FluentActions.Invoking(() => PdoTestCase.Record("One byte of two", layout, [0xAA])).Should().Throw<ArgumentException>();
-        (Case() with { Expected = [] }).Run(First).Passed.Should().BeFalse();
+        FluentActions.Invoking(() => layout.Record("One byte of two", [0xAA])).Should().Throw<ArgumentException>();
+        Run(Case() with { Expected = [] }, First).Passed.Should().BeFalse();
 
-        PdoTestCase first = PdoTestCase.Record("The first object only", layout, [1, 0]);
+        PdoTestCase first = layout.Record("The first object only", [1, 0]);
         first.Expected.Should().ContainSingle();
-        first.Run(First).Passed.Should().BeTrue();
+        Run(first, First).Passed.Should().BeTrue();
     }
 
     [Theory]
@@ -109,18 +125,18 @@ public sealed class PdoTestFileTests : IDisposable
     [InlineData("08", 8, true)]
     [InlineData("010", 8, false)]
     public void An_expected_value_with_a_leading_zero_is_decimal(string expected, byte value, bool passes)
-        => (Case() with { Frame = [value, 0, 0], Expected = [new PdoExpectation("0x2000:00", expected)] }).Run(First).Passed.Should().Be(passes);
+        => Run(Case() with { Frame = [value, 0, 0], Expected = [new PdoExpectation(0x2000, 0, expected)] }, First).Passed.Should().Be(passes);
 
     [Fact]
     public void A_REAL_with_a_fraction_is_recorded_as_it_reads_and_what_is_no_number_does_not_pass()
     {
         DeviceDocument real = PdoLayoutTests.Device((0x2000, CanOpenDataType.Real32, 32));
-        PdoTestCase test = PdoTestCase.Record("Fraction", PdoLayout.ReadAll(real)[0], [0x00, 0x00, 0x20, 0x40]);
+        PdoTestCase test = PdoLayout.ReadAll(real)[0].Record("Fraction", [0x00, 0x00, 0x20, 0x40]);
 
-        test.Expected.Should().Equal(new PdoExpectation("0x2000:00", "2.5"));
-        test.Run(real).Passed.Should().BeTrue();
-        (test with { Expected = [new PdoExpectation("0x2000:00", "2.6")] }).Run(real).Passed.Should().BeFalse();
-        (test with { Expected = [new PdoExpectation("0x2000:00", "x")] }).Run(real).Passed.Should().BeFalse();
+        test.Expected.Should().Equal(new PdoExpectation(0x2000, 0, "2.5"));
+        Run(test, real).Passed.Should().BeTrue();
+        Run(test with { Expected = [new PdoExpectation(0x2000, 0, "2.6")] }, real).Passed.Should().BeFalse();
+        Run(test with { Expected = [new PdoExpectation(0x2000, 0, "x")] }, real).Passed.Should().BeFalse();
     }
 
     [Fact]
@@ -150,35 +166,32 @@ public sealed class PdoTestFileTests : IDisposable
             }
 
             """.ReplaceLineEndings("\n"));
-        PdoTestFile.Parse(PdoTestFile.Render([Case()])).Should().BeEquivalentTo([Case()]);
+        CanOpenPdoTests.Parse(PdoTestFile.Render([Case()])).Should().BeEquivalentTo([Case()]);
     }
 
     [Fact]
     public void A_file_written_by_hand_may_spell_things_its_own_way()
     {
-        PdoTestCase test = PdoTestFile.Parse("""{"pdoTests":1,"tests":[{"name":"a","pdo":"tpdo 1","frame":"0080FF","expected":[{"object":"0x2001:0","value":"0xff"}]}]}""")[0];
+        PdoTestCase test = CanOpenPdoTests.Parse("""{"pdoTests":1,"tests":[{"name":"a","pdo":"tpdo 1","frame":"0080FF","expected":[{"object":"0x2001:0","value":"0xff"}]}]}""")[0];
 
-        test.Expected[0].Object.Should().Be("0x2001:00");
-        test.Run(First).Passed.Should().BeTrue();
+        test.Expected[0].Address.Should().Be("0x2001:00");
+        Run(test, First).Passed.Should().BeTrue();
     }
 
+    // What a file may hold is EdsDcfNet's to say; the studio tells one kind of error.
     [Theory]
     [InlineData("")]
-    [InlineData("[]")]
     [InlineData("null")]
-    [InlineData("{}")]
     [InlineData("""{"pdoTests":2,"tests":[]}""")]
     [InlineData("""{"pdoTests":1,"tests":[],"more":1}""")]
-    [InlineData("""{"pdoTests":1,"tests":null}""")]
-    [InlineData("""{"pdoTests":1,"tests":[null]}""")]
-    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"PDO1","frame":"00","expected":[{"object":"0x2000:00","value":"1"}]}]}""")]
     [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"00","expected":[]}]}""")]
-    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1２","frame":"00","expected":[{"object":"0x2000:00","value":"1"}]}]}""")]
-    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"x","expected":[{"object":"0x2000:00","value":"1"}]}]}""")]
-    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"00","expected":[{"object":"2000","value":"1"}]}]}""")]
-    [InlineData("""{"pdoTests":1,"tests":[{"name":"a","pdo":"TPDO1","frame":"00","expected":[null]}]}""")]
-    public void Anything_else_is_refused(string text)
-        => FluentActions.Invoking(() => PdoTestFile.Parse(text)).Should().Throw<PdoTestFileException>();
+    public async Task Anything_else_is_refused(string text)
+    {
+        string path = Path.Join(_folder, "other.json");
+        await File.WriteAllTextAsync(path, text, TestContext.Current.CancellationToken);
+
+        FluentActions.Invoking(() => PdoTestFile.Read(path)).Should().Throw<PdoTestFileException>().WithInnerException<FormatException>();
+    }
 
     [Fact]
     public async Task A_change_keeps_what_was_added_to_the_file_meanwhile()
@@ -234,7 +247,7 @@ public sealed class PdoTestFileTests : IDisposable
         string text = PdoTestFile.Render([test]);
 
         text.Should().Contain("\"RPDO12\"");
-        PdoTestFile.Parse(text).Should().BeEquivalentTo([test]);
+        CanOpenPdoTests.Parse(text).Should().BeEquivalentTo([test]);
     }
 
     [Fact]

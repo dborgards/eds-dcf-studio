@@ -2423,6 +2423,9 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="DataSheet_ChosenGone" xml:space="preserve">
     <value>Nicht gegen die {1} geprüft: Die gewählte Datei {0} ist nicht mehr da</value>
   </data>
+  <data name="DataSheet_NotCheckable" xml:space="preserve">
+    <value>Nicht gegen {0} geprüft: Die Regeln können diese {1} nicht lesen</value>
+  </data>
   <data name="DataSheet_Unreadable" xml:space="preserve">
     <value>Nicht gegen die {2} geprüft: {0} lässt sich nicht lesen. Grund: {1}</value>
   </data>

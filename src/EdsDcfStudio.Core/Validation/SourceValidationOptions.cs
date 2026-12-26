@@ -1,3 +1,5 @@
+using EdsDcfStudio.Core.Documents;
+
 namespace EdsDcfStudio.Core.Validation;
 
 /// <summary>
@@ -13,8 +15,8 @@ namespace EdsDcfStudio.Core.Validation;
 /// by a default, keys it ignored, and the like.
 /// </param>
 /// <param name="CheckDataSheet">
-/// Also check a DCF against the EDS it is based on (<see cref="DataSheetCheck"/>). No part of the
-/// raw-text validation, which sees one file: <see cref="DocumentChecker"/> adds it.
+/// Also check a DCF against the EDS, or an XDC against the XDD, it is based on. <see cref="DocumentChecker"/>
+/// finds that file and passes it on as <see cref="DataSheet"/>.
 /// </param>
 public sealed record SourceValidationOptions(bool CheckProfile = false, bool IncludeReaderDiagnostics = false, bool CheckDataSheet = false)
 {
@@ -24,6 +26,12 @@ public sealed record SourceValidationOptions(bool CheckProfile = false, bool Inc
     /// severity of the rules of the raw-text pass (EDS and DCF) and nothing else.
     /// </summary>
     public ProjectRules? Rules { get; init; }
+
+    /// <summary>
+    /// The EDS or XDD the document is checked against (rules <c>REF001</c> to <c>REF009</c>), as
+    /// <see cref="DocumentChecker"/> resolved it for this one validation; <see langword="null"/> for none.
+    /// </summary>
+    public DeviceDocument? DataSheet { get; init; }
 
     /// <summary>Base rules only; what the validation reported before the options existed.</summary>
     public static SourceValidationOptions BaseRules { get; } = new();

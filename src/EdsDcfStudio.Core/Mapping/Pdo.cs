@@ -1,16 +1,7 @@
+using EdsDcfNet.PdoTesting;
 using EdsDcfStudio.Core.Objects;
 
 namespace EdsDcfStudio.Core.Mapping;
-
-/// <summary>Which way a PDO goes, seen from the device.</summary>
-public enum PdoDirection
-{
-    /// <summary>An RPDO: the device receives it.</summary>
-    Receive,
-
-    /// <summary>A TPDO: the device sends it.</summary>
-    Transmit,
-}
 
 /// <summary>What sub-index 0 of the mapping parameter says about the mapping (CiA 301).</summary>
 public enum PdoMappingState

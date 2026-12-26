@@ -18,7 +18,7 @@ public enum FindingOrigin
     /// <summary>A diagnostic of the EdsDcfNet reader: something it tolerated, or the reason it gave up.</summary>
     Reader,
 
-    /// <summary>The check of a DCF against the EDS it is based on (<c>REFnnn</c>, <see cref="DataSheetCheck"/>).</summary>
+    /// <summary>The check of a DCF against the EDS it is based on or of an XDC against its XDD (<c>REFnnn</c>).</summary>
     DataSheet,
 }
 
@@ -47,6 +47,11 @@ public static class FindingOrigins
         if (code.StartsWith("PRF", StringComparison.OrdinalIgnoreCase))
         {
             return FindingOrigin.Profile;
+        }
+
+        if (code.StartsWith("REF", StringComparison.OrdinalIgnoreCase))
+        {
+            return FindingOrigin.DataSheet;
         }
 
         return ReaderCodes.Contains(code) ? FindingOrigin.Reader : FindingOrigin.Text;

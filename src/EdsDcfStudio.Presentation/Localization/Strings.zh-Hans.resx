@@ -2423,6 +2423,9 @@
   <data name="DataSheet_ChosenGone" xml:space="preserve">
     <value>未对照 {1} 检查：所选文件 {0} 已不存在</value>
   </data>
+  <data name="DataSheet_NotCheckable" xml:space="preserve">
+    <value>未对照 {0} 检查：规则无法读取此 {1}</value>
+  </data>
   <data name="DataSheet_Unreadable" xml:space="preserve">
     <value>未对照 {2} 检查：无法读取 {0}。原因：{1}</value>
   </data>

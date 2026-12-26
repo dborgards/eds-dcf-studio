@@ -4,8 +4,7 @@ using EdsDcfNet.Validation;
 namespace EdsDcfStudio.Core.Validation;
 
 /// <summary>
-/// Looks up the rule behind a finding's code: in EdsDcfNet's rule catalogue, and among the few rules
-/// of the studio's own (<see cref="DataSheetCheck.Rules"/>). A rule is the library's
+/// Looks up the rule behind a finding's code in EdsDcfNet's rule catalogue. A rule is the library's
 /// <see cref="ValidationRule"/> (ADR 0003): its title and the clause of the standard it comes from
 /// are English and are shown as they are (ADR 0004).
 /// </summary>
@@ -23,9 +22,7 @@ public static class RuleCatalog
             return false;
         }
 
-        // The studio's rule comes first: it also covers an XDC against its XDD, which the library's rule of the same code does not.
-        rule = DataSheetCheck.Rules.FirstOrDefault(r => r.Id.Equals(code.Trim(), StringComparison.OrdinalIgnoreCase));
-        return rule is not null || CanOpenValidationRuleCatalog.TryGet(code, out rule);
+        return CanOpenValidationRuleCatalog.TryGet(code, out rule);
     }
 
     /// <summary>The rule with the given code, or <see langword="null"/> when the catalogue does not know it.</summary>

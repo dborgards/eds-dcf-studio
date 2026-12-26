@@ -2423,6 +2423,9 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="DataSheet_ChosenGone" xml:space="preserve">
     <value>Non verificato rispetto all’{1}: il file scelto {0} non c’è più</value>
   </data>
+  <data name="DataSheet_NotCheckable" xml:space="preserve">
+    <value>Non verificato rispetto a {0}: le regole non possono leggere questo {1}</value>
+  </data>
   <data name="DataSheet_Unreadable" xml:space="preserve">
     <value>Non verificato rispetto all’{2}: impossibile leggere {0}. Motivo: {1}</value>
   </data>

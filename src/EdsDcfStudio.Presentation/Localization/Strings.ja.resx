@@ -2423,6 +2423,9 @@
   <data name="DataSheet_ChosenGone" xml:space="preserve">
     <value>{1} と照合されません。選択したファイル {0} が見つかりません</value>
   </data>
+  <data name="DataSheet_NotCheckable" xml:space="preserve">
+    <value>{0} と照合されません。ルールがこの {1} を読み取れません</value>
+  </data>
   <data name="DataSheet_Unreadable" xml:space="preserve">
     <value>{2} と照合されません。{0} を読み込めません。理由: {1}</value>
   </data>

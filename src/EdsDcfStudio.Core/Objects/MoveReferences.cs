@@ -261,8 +261,8 @@ internal sealed class MoveReferences
         try
         {
             return document.DataSheet is { } sheet
-                ? IniTextUpdate.Eds(original, sheet)
-                : IniTextUpdate.Dcf(original, document.Configuration!);
+                ? CanOpenFile.Eds.UpdateString(original, sheet)
+                : CanOpenFile.Dcf.UpdateString(original, document.Configuration!);
         }
         catch (Exception ex) when (ex is WriteException or ModelValidationException or ArgumentException)
         {

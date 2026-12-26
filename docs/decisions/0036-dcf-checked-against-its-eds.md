@@ -37,9 +37,8 @@ somebody who suspects them, and it does not say which of them matter.
    itself is not reported twice when `VAL004` names it. It is `REF006` when `VAL004` does not: in an XDC,
    whose values no other rule looks at, and where the project configuration switches `VAL004` off.
 5. **Another device ends the check.** When vendor or product number differ, that is the only finding.
-6. **The rules are the studio's own, `REF001` to `REF009`.** The library's validators see one file.
-   They have plain texts in all languages like the library's rules, and a test fails should the
-   library have a `REF` rule that is not one of these with the same severity.
+6. **The rules are the studio's own, `REF001` to `REF009`.** *Replaced by the addendum: they are those
+   of EdsDcfNet.*
 
 | Code | Finding | Severity |
 | --- | --- | --- |
@@ -60,15 +59,31 @@ somebody who suspects them, and it does not say which of them matter.
 | Take any XDD of the same vendor and product in the folder for an XDC | Two revisions of one device often lie side by side, and every XDD would have to be read. |
 | Search parent folders, or all open documents, for the EDS | Two files of the same name are likely there; checking against the wrong one is worse than saying that none was found. |
 | Report every difference of the comparison | A renamed parameter would stand beside a wrong data type. |
-| Put the rules into EdsDcfNet | Its validators take one file. Worth raising there when `edsdcf-check` is to do the same in CI. |
+| Put the rules into EdsDcfNet | Its validators took one file then. *Done since, see the addendum.* |
 
 ## Consequences
 
-- `edsdcf-check.json` cannot change these rules: the library refuses a configuration that names a
-  rule it does not know. The check can be switched off as a whole, in the validation options.
-- `edsdcf-check` does not report these findings.
+- `edsdcf-check.json` sets the severity of these rules like that of any other. The check can be
+  switched off as a whole, in the validation options.
+- `edsdcf-check --eds` or `--last-eds` reports the same findings for a DCF. It does not check an XDC.
 - The EDS is read again when the file changed, at the next validation. Unsaved changes of an EDS that is
   open in another tab do not count.
 - With an EDS that describes modules (`[SupportedModules]`), objects it lacks are not reported, since a
   module may bring them; the same goes for A000h to AFFFh with dynamic channels.
 - The findings and texts name the formats at hand: DCF and EDS, or XDC and XDD.
+
+## Addendum, 2026-12-26: the rules come from EdsDcfNet
+
+EdsDcfNet has the same rules since 1.22 (dborgards/eds-dcf-net#810), with the same codes and
+severities, so the studio's copy is gone. This replaces point 6.
+
+- The raw-text validation gets the EDS as `CanOpenIniValidationOptions.DataSheet`. Finding the file
+  stays with `DataSheetResolver`.
+- **An XDC** is written as a DCF in memory for these rules, as for the profile rules (`ProfileCheck`,
+  [ADR 0028](0028-profile-objects-from-the-validation-rules.md)). Its findings get the path in the model
+  and the line in the XDC. `VAL004` is off for that run, because nobody would see it. An XDC with
+  something no DCF can hold, such as a name with a line break, is not checked, and the chip says so.
+- Each attribute that differs is a finding of its own, at its line; before, those of one rule at one
+  object were one finding.
+- The rules follow the text a save would write. While that text cannot be made, they judge the last
+  one that could, like all rules of the raw text.

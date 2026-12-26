@@ -2423,6 +2423,9 @@
   <data name="DataSheet_ChosenGone" xml:space="preserve">
     <value>{1}와 대조하지 않습니다. 선택한 파일 {0}이(가) 더 이상 없습니다</value>
   </data>
+  <data name="DataSheet_NotCheckable" xml:space="preserve">
+    <value>{0}과(와) 대조하지 않습니다. 규칙이 이 {1}를 읽을 수 없습니다</value>
+  </data>
   <data name="DataSheet_Unreadable" xml:space="preserve">
     <value>{2}와 대조하지 않습니다. {0}을(를) 읽을 수 없습니다. 이유: {1}</value>
   </data>

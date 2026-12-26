@@ -92,7 +92,7 @@ public sealed class ProfileCheckTests
         DocumentCheck without = Check(xdd, SourceValidationOptions.BaseRules);
         without.Findings.Should().NotContain(f => f.Origin == FindingOrigin.Profile);
         without.Analysis.Profile.Should().Be(402);
-        DocumentAnalysis.Of(xdd, _service).XmlProfileFindings.Should().BeEmpty();
+        DocumentAnalysis.Of(xdd, _service).XmlFindings.Should().BeEmpty();
 
         DocumentCheck all = Check(xdd, SourceValidationOptions.All);
         all.Findings.Where(f => f.Origin != FindingOrigin.Profile).Should().Equal(without.Findings);

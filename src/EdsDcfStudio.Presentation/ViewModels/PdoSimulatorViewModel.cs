@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EdsDcfNet.PdoTesting;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Objects;
@@ -528,7 +529,7 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
     private async Task AddTestAsync()
     {
         string name = TestName.Trim() is { Length: > 0 } typed ? typed : $"{PdoViewModel.TitleOf(_layout.Pdo)}: {CanFrame.Write(_data)}";
-        PdoTestCase added = PdoTestCase.Record(name, _layout, _data);
+        PdoTestCase added = _layout.Record(name, _data);
         string suggested = PdoTestFile.PathFor(_host.Document.FilePath ?? _host.Document.FileName);
         if ((_testFile ?? await _tools!.FilePicker.PickPdoTestsLocationAsync(suggested)) is { } path
             && await ChangeTestsAsync(path, cases => [.. cases, added]))
@@ -625,10 +626,10 @@ public sealed partial class PdoSimulatorViewModel : ObservableObject
 
     private void RunTests()
     {
-        PdoTestResult[] results = [.. _cases.Select(c => c.Run(_layouts))];
+        IReadOnlyList<PdoTestResult> results = PdoTestFile.Run(_host.Document, _cases);
         Tests = [.. results.Select(r => new PdoTestViewModel(this, r))];
         HasFailedTest = results.Any(r => !r.Passed);
-        TestSummary = _testFile is null ? string.Empty : _localizer.Format("Sim_TestsPassed", results.Count(r => r.Passed), results.Length, Path.GetFileName(_testFile));
+        TestSummary = _testFile is null ? string.Empty : _localizer.Format("Sim_TestsPassed", results.Count(r => r.Passed), results.Count, Path.GetFileName(_testFile));
         TestError = _testError?.Invoke(_localizer) ?? string.Empty;
     }
 }
@@ -898,8 +899,8 @@ public sealed partial class PdoTestViewModel : ObservableObject
         Details = result.IsPdoMissing
             ? localizer.Format("Sim_PdoMissing", simulator.FileName, Pdo)
             : string.Join('\n', result.Deviations.Select(d => d.Actual is { } actual
-                ? localizer.Format("Sim_Deviation", d.Expected.Object, d.Expected.Value, actual)
-                : localizer.Format("Sim_DeviationMissing", d.Expected.Object, d.Expected.Value)));
+                ? localizer.Format("Sim_Deviation", d.Expected.Address, d.Expected.Value, actual)
+                : localizer.Format("Sim_DeviationMissing", d.Expected.Address, d.Expected.Value)));
     }
 
     /// <summary>What it is called.</summary>
