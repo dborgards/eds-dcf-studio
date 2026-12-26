@@ -1,8 +1,8 @@
-# 0047. Compare target profiles and export one snapshot
+# ADR 0049 — Compare target profiles and export one snapshot
 
 ## Context
 
-ADR 0046 inspects a single import path. Device authors need to compare
+[ADR 0046](0046-offline-import-profiles.md) inspects a single import path. Device authors need to compare
 paths without accidentally treating an example, a vendor statement or an
 empty list of warnings as a measured result for their device.
 
