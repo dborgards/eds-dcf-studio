@@ -2871,6 +2871,9 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Srdo_ProblemCounterpart" xml:space="preserve">
     <value>InvertedSRAD dell’oggetto normale indica un oggetto diverso dalla mappatura.</value>
   </data>
+  <data name="Srdo_LeftSignatures" xml:space="preserve">
+    <value>0x13FF contiene anche firme di SRDO che il file non descrive: {0}</value>
+  </data>
   <data name="Srdo_SignatureMatches" xml:space="preserve">
     <value>La firma {0} corrisponde ai parametri.</value>
   </data>

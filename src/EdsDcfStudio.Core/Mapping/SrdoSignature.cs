@@ -107,6 +107,21 @@ public static class SrdoSignature
                 && right.TryGetValue(s.Number, out string? raw) && raw == s.StoredSignature!.Raw)];
     }
 
+    /// <summary>
+    /// The numbers of SRDOs that have a signature although the file has neither of their parameters.
+    /// A 0 is no signature: a device can have an entry for each SRDO it could have.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    public static IReadOnlyList<int> WithoutSrdo(DeviceDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        CanOpenObject? holder = document.ObjectDictionary.Objects.GetValueOrDefault(Index);
+        var values = ParameterValues.Of(document);
+        return [.. Enumerable.Range(1, SrdoReader.MaxSrdos)
+            .Where(number => values.Parameter(holder, (byte)number)?.Number > 0)
+            .Except(SrdoReader.Read(document).Select(s => s.Number))];
+    }
+
     // The entry a save writes: not one the device does not let be written, nor a default that a
     // compact object has in common for all entries.
     private static CanOpenSubObject? Entry(DeviceDocument document, int number)

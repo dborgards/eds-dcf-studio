@@ -2871,6 +2871,9 @@
   <data name="Srdo_ProblemCounterpart" xml:space="preserve">
     <value>일반 오브젝트의 InvertedSRAD가 매핑과 다른 오브젝트를 가리킵니다.</value>
   </data>
+  <data name="Srdo_LeftSignatures" xml:space="preserve">
+    <value>0x13FF에는 파일에 기술되지 않은 SRDO의 서명도 있습니다: {0}</value>
+  </data>
   <data name="Srdo_SignatureMatches" xml:space="preserve">
     <value>서명 {0}이(가) 파라미터와 일치합니다.</value>
   </data>

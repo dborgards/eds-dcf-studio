@@ -31,8 +31,10 @@ also keeps a signature of each SRDO in 0x13FF, and nobody can tell from the file
 6. **The signature is calculated again:** CRC-16 with the polynomial 0x1021 and the start value 0, the
    lowest byte of each value first, over information direction, refresh time or SCT, SRVT, COB-ID 1,
    COB-ID 2, the number of entries, and each entry with its sub-index before it. The transmission type
-   is not part of it. The example in the manual of the encoder SIKO SGH25 (SRDO 2, 0xB5BA) is a test.
-   Without one of the values there is no signature, and the view names what is missing.
+   is not part of it. The example in the manual of the encoder SIKO SGH25 (SRDO 2, 0xB5BA) is a test, and so
+   are the two default signatures in the manual of an encoder by TWK (0x250D and 0x597B).
+   Without one of the values there is no signature, and the view names what is missing. A signature
+   other than 0 for an SRDO that the file does not describe is named as well.
 7. **Two safety configurations are compared by the comparison that exists**, with a filter for the
    safety-relevant objects of either file: 0x1300 to 0x13FF, what is mapped into an SRDO, and what
    `SRDOMapping` marks.
@@ -42,7 +44,9 @@ also keeps a signature of each SRDO in 0x13FF, and nobody can tell from the file
 ## Consequences
 
 - Only devices with SRDOs show the button.
-- A signature that a device forms in another way is shown as different. One published example confirms
-  the calculation; no device was tested.
+- A signature that a device forms in another way is shown as different. Three published values of
+  two manufacturers confirm the calculation; no device was tested. The EDS of an inclinometer by DIS
+  Sensors has a signature that its parameters do not give for any node-ID from 1 to 64. Whether the value is out
+  of date or the device calculates in another way is not known.
 - Editing followed with [ADR 0041](0041-editing-srdos.md), which also lets the SRDO entries follow a
   moved object.

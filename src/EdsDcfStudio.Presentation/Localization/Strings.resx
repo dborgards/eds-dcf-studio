@@ -3397,6 +3397,10 @@ Save them under another name to have both versions side by side.</value>
     <value>InvertedSRAD of the plain object names another object than the mapping.</value>
     <comment>InvertedSRAD is a key of the file and never translated.</comment>
   </data>
+  <data name="Srdo_LeftSignatures" xml:space="preserve">
+    <value>0x13FF also has signatures for SRDOs that the file does not describe: {0}</value>
+    <comment>{0} = the numbers of the SRDOs, 2, 3, 4.</comment>
+  </data>
   <data name="Srdo_SignatureMatches" xml:space="preserve">
     <value>The signature {0} matches the parameters.</value>
     <comment>{0} = the signature, 0xB5BA.</comment>
