@@ -120,7 +120,7 @@ public sealed partial class TargetMatrixViewModel : ObservableObject
         Issues = [.. cell.Result.Issues.Select(i => new MatrixIssue(cell.Row.Target, i,
             i.Finding.Code + " · " + Localizer.Format("Target_" + i.Finding.Code, i.Finding.Detail)))];
         Evidence = DocumentViewModel.DescribeEvidence(Localizer, cell.Row.Target,
-            new(cell.Row.Scope == "exact" && cell.Result.References.Count > 0, cell.Result.References));
+            new(cell.Row.Scope == "exact", cell.Result.References));
     }
 
     public void Locate(MatrixIssue issue)
