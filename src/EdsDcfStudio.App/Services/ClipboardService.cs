@@ -30,16 +30,21 @@ internal sealed class ClipboardService(Func<TopLevel?> owner) : IClipboardServic
         ArgumentNullException.ThrowIfNull(objects);
         if (owner()?.Clipboard is { } clipboard)
         {
-            var item = DataTransferItem.CreateText(text);
-            item.Set(ObjectsFormat, objects);
-            // Not disposed here: the clipboard does that once it is unused.
-            var data = new DataTransfer();
-            data.Add(item);
-            await clipboard.SetDataAsync(data);
+            // Not disposed here: the clipboard owns the data and does that once it is unused.
+            await clipboard.SetDataAsync(ObjectsData(text, objects));
         }
     }
 
     /// <inheritdoc />
     public Task<string?> GetObjectsAsync()
         => owner()?.Clipboard is { } clipboard ? clipboard.TryGetValueAsync(ObjectsFormat) : Task.FromResult<string?>(null);
+
+    private static DataTransfer ObjectsData(string text, string objects)
+    {
+        var item = DataTransferItem.CreateText(text);
+        item.Set(ObjectsFormat, objects);
+        var data = new DataTransfer();
+        data.Add(item);
+        return data;
+    }
 }
