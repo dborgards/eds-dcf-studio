@@ -308,7 +308,7 @@ public sealed partial class DocumentViewModel
 
         // Typed for the rows that were selected; it must not reach others.
         MultiSelection.Value.Cancel();
-        MultiSelection.Reload();
+        ReloadSelection();
         if (StructureForm is { IsForSeveral: true })
         {
             CloseStructureForm();
