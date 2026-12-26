@@ -2976,4 +2976,64 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Target_Unknown" xml:space="preserve">
     <value>Unbekannt</value>
   </data>
+  <data name="Target_NoFinding" xml:space="preserve">
+    <value>Keine Auffälligkeit bei den geprüften Regeln. Den Import im Zielsystem prüfen.</value>
+  </data>
+  <data name="Target_Structure" xml:space="preserve">
+    <value>Struktur</value>
+  </data>
+  <data name="Target_Risk" xml:space="preserve">
+    <value>Importrisiko</value>
+  </data>
+  <data name="Target_Review" xml:space="preserve">
+    <value>Prüfhinweis</value>
+  </data>
+  <data name="Target_Locate" xml:space="preserve">
+    <value>Zum Eintrag springen</value>
+  </data>
+  <data name="Target_References" xml:space="preserve">
+    <value>Referenzen</value>
+  </data>
+  <data name="Target_TC001" xml:space="preserve">
+    <value>Das SRDO-Paar ist unvollständig. Anzahl und beide Einträge mit der freigegebenen Konfiguration abgleichen.</value>
+  </data>
+  <data name="Target_TC002" xml:space="preserve">
+    <value>Die SRDO-Einträge sind unterschiedlich breit ({0}). Beide Mappings mit der freigegebenen Konfiguration abgleichen.</value>
+  </data>
+  <data name="Target_TC003" xml:space="preserve">
+    <value>Der aktive PDO-Eintrag verweist auf {0}. Der Index fehlt. Ziel und Anzahl der Mapping-Einträge prüfen.</value>
+  </data>
+  <data name="Target_TC101" xml:space="preserve">
+    <value>Der Parser erkannte mit UTF-8-BOM die erste Sektion nicht. Eine Kopie in UTF-8 ohne BOM testen.</value>
+  </data>
+  <data name="Target_TC102" xml:space="preserve">
+    <value>Die gespeicherten Bytes sind kein gültiges UTF-8. Kodierung klären und Namen nach dem Import einer UTF-8-Kopie prüfen.</value>
+  </data>
+  <data name="Target_TC103" xml:space="preserve">
+    <value>Der Import des Modulbeispiels scheiterte. Vor dem Einsatz die Unterstützung der Modulsektionen prüfen.</value>
+  </data>
+  <data name="Target_TC104" xml:space="preserve">
+    <value>Bei CompactSubObj können Einträge oder Werte verloren gehen. In einer Kopie die Unterobjekte ausschreiben und Subindex 0, Namen, Vorgaben und PDO-Flags vergleichen.</value>
+  </data>
+  <data name="Target_TC105" xml:space="preserve">
+    <value>Der Parser wies {0} im Test zurück. Safety-Daten unverändert lassen und die Unterstützung in der Zielversion prüfen.</value>
+  </data>
+  <data name="Target_TC106" xml:space="preserve">
+    <value>Der Parser wies einen dezimalen REAL32-Standardwert zurück. Den Wert nach einem Probeimport prüfen.</value>
+  </data>
+  <data name="Target_TC107" xml:space="preserve">
+    <value>Der Parser konnte einen unquotierten VISIBLE_STRING mit Leerzeichen nicht lesen. Den Standardwert im Ziel prüfen.</value>
+  </data>
+  <data name="Target_TC108" xml:space="preserve">
+    <value>Dieser EDS-Parser wies [DeviceComissioning] zurück. DCF-Parser verwenden und konfigurierte Werte einschließlich Null prüfen.</value>
+  </data>
+  <data name="Target_TC201" xml:space="preserve">
+    <value>Der PDO-Eintrag verweist auf Array {0}. Beide Einstellungen der Array-Konvertierung in einer Projektkopie testen und die Reihenfolge vergleichen.</value>
+  </data>
+  <data name="Target_TC202" xml:space="preserve">
+    <value>Die COB-ID enthält $NODEID. Nach einem Wechsel der Node-ID die resultierende CAN-ID in TwinCAT prüfen.</value>
+  </data>
+  <data name="Target_TC203" xml:space="preserve">
+    <value>DCF-Unterstützung für diesen Importweg ist ungeklärt. Eine Kopie importieren und konfigurierte Werte sowie PDOs vergleichen.</value>
+  </data>
 </root>

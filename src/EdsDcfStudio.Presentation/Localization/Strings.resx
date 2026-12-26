@@ -3523,4 +3523,64 @@ Save them under another name to have both versions side by side.</value>
   <data name="Target_Unknown" xml:space="preserve">
     <value>Unknown</value>
   </data>
+  <data name="Target_NoFinding" xml:space="preserve">
+    <value>No rule flagged this file. Verify the import in the target tool.</value>
+  </data>
+  <data name="Target_Structure" xml:space="preserve">
+    <value>Structure</value>
+  </data>
+  <data name="Target_Risk" xml:space="preserve">
+    <value>Import risk</value>
+  </data>
+  <data name="Target_Review" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="Target_Locate" xml:space="preserve">
+    <value>Go to this entry</value>
+  </data>
+  <data name="Target_References" xml:space="preserve">
+    <value>References</value>
+  </data>
+  <data name="Target_TC001" xml:space="preserve">
+    <value>The SRDO pair is incomplete. Check the count and both entries against the approved configuration.</value>
+  </data>
+  <data name="Target_TC002" xml:space="preserve">
+    <value>The SRDO entries have different widths ({0}). Check both mappings against the approved configuration.</value>
+  </data>
+  <data name="Target_TC003" xml:space="preserve">
+    <value>The active PDO entry points to {0}. The index is missing. Check the destination and mapping count.</value>
+  </data>
+  <data name="Target_TC101" xml:space="preserve">
+    <value>The parser missed the first section with a UTF-8 BOM. Test a UTF-8 copy without the BOM.</value>
+  </data>
+  <data name="Target_TC102" xml:space="preserve">
+    <value>The saved bytes are invalid UTF-8. Confirm the encoding and check names after importing a UTF-8 copy.</value>
+  </data>
+  <data name="Target_TC103" xml:space="preserve">
+    <value>The module example failed to import. Check support for module sections before use.</value>
+  </data>
+  <data name="Target_TC104" xml:space="preserve">
+    <value>CompactSubObj can lose entries or values. Expand sub-objects in a copy and compare sub-index 0, names, defaults and PDO flags.</value>
+  </data>
+  <data name="Target_TC105" xml:space="preserve">
+    <value>The parser rejected {0} in the test. Keep safety data unchanged and check support in the target version.</value>
+  </data>
+  <data name="Target_TC106" xml:space="preserve">
+    <value>The parser rejected a decimal REAL32 default. Verify the value after a trial import.</value>
+  </data>
+  <data name="Target_TC107" xml:space="preserve">
+    <value>The parser could not read an unquoted VISIBLE_STRING with spaces. Check the default in the target.</value>
+  </data>
+  <data name="Target_TC108" xml:space="preserve">
+    <value>This EDS reader rejected [DeviceComissioning]. Use a DCF reader and check configured values including zero.</value>
+  </data>
+  <data name="Target_TC201" xml:space="preserve">
+    <value>The PDO entry maps to array {0}. Try both array conversion settings in a project copy and compare the order.</value>
+  </data>
+  <data name="Target_TC202" xml:space="preserve">
+    <value>The COB-ID contains $NODEID. Check the resulting CAN ID in TwinCAT after changing the node ID.</value>
+  </data>
+  <data name="Target_TC203" xml:space="preserve">
+    <value>DCF support for this path is unclear. Import a copy and compare configured values and PDOs.</value>
+  </data>
 </root>
