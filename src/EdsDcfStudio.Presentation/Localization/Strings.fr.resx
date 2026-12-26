@@ -1498,6 +1498,78 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>Utiliser la valeur par défaut pour {0} objets</value>
     <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
   </data>
+  <data name="Action_RenameSeveral" xml:space="preserve">
+    <value>Renommer…</value>
+  </data>
+  <data name="Form_DuplicateSeveral" xml:space="preserve">
+    <value>Dupliquer {0} objets</value>
+  </data>
+  <data name="Form_MoveSeveral" xml:space="preserve">
+    <value>Déplacer {0} objets</value>
+  </data>
+  <data name="Form_RenameSeveral" xml:space="preserve">
+    <value>Renommer {0} objets</value>
+  </data>
+  <data name="Form_RenameButton" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="Form_RenameHint" xml:space="preserve">
+    <value>{0} représente le nom actuel, {1} un numéro d’ordre à partir de 1.</value>
+  </data>
+  <data name="Form_FirstIndex" xml:space="preserve">
+    <value>Nouvel index de {0} ; les autres gardent leur écart</value>
+  </data>
+  <data name="Form_FirstSubIndex" xml:space="preserve">
+    <value>Nouveau sous-index de {0} ; les autres gardent leur écart</value>
+  </data>
+  <data name="Form_NotMoved" xml:space="preserve">
+    <value>Lignes sélectionnées qui ne peuvent pas être déplacées et restent en place : {0} ({1})</value>
+  </data>
+  <data name="Edit_RemoveSeveral" xml:space="preserve">
+    <value>Supprimer {0} objets</value>
+  </data>
+  <data name="Edit_DuplicateSeveral" xml:space="preserve">
+    <value>Dupliquer {0} objets</value>
+  </data>
+  <data name="Edit_MoveSeveral" xml:space="preserve">
+    <value>Déplacer {0} objets</value>
+  </data>
+  <data name="Edit_RenameSeveral" xml:space="preserve">
+    <value>Renommer {0} objets</value>
+  </data>
+  <data name="Edit_ScaleValue" xml:space="preserve">
+    <value>Modifier la valeur configurée de {0} objets</value>
+  </data>
+  <data name="Status_RemovedSeveral" xml:space="preserve">
+    <value>Objets supprimés : {0}.</value>
+  </data>
+  <data name="Status_RemovedSeveralLeavingReferences" xml:space="preserve">
+    <value>Objets supprimés : {0}. Endroits qui les nomment encore : {1}.</value>
+  </data>
+  <data name="Status_RestoredSeveral" xml:space="preserve">
+    <value>Objets rétablis : {0}.</value>
+  </data>
+  <data name="Status_MovedSeveral" xml:space="preserve">
+    <value>Objets déplacés : {0}. Références mises à jour : {1}. Non mises à jour : {2}.</value>
+  </data>
+  <data name="Status_MovedSeveralBack" xml:space="preserve">
+    <value>Objets remis en place : {0}.</value>
+  </data>
+  <data name="Selection_Scale" xml:space="preserve">
+    <value>Modifier les valeurs</value>
+  </data>
+  <data name="Selection_ScaleAppliesTo" xml:space="preserve">
+    <value>S’applique à {0} des {1} lignes sélectionnées. Les autres n’ont pas de nombre comme valeur configurée.</value>
+  </data>
+  <data name="Selection_ScaleRounded" xml:space="preserve">
+    <value>Résultats arrondis à un nombre entier : {0} ({1})</value>
+  </data>
+  <data name="Selection_RemoveAppliesTo" xml:space="preserve">
+    <value>La suppression s’applique à {0} des {1} lignes sélectionnées. Le sous-index 0 et les sous-objets d’un objet enregistré avec CompactSubObj ne partent qu’avec leur objet.</value>
+  </data>
+  <data name="Selection_TogetherTip" xml:space="preserve">
+    <value>On peut dupliquer et déplacer ensemble des objets, ou des sous-objets sans leurs objets ; les sous-objets ne se déplacent qu’au sein d’un même objet.</value>
+  </data>
   <data name="Zoom_In" xml:space="preserve">
     <value>Zoom avant</value>
     <comment>Menu and command palette: makes the whole interface larger by one step.</comment>

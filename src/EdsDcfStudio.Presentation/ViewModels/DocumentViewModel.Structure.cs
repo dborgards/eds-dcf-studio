@@ -37,14 +37,21 @@ public sealed partial class DocumentViewModel
     /// <summary>Whether objects can be added: the document can be edited.</summary>
     public bool CanAddObject => History.IsEditable;
 
-    /// <summary>Whether <paramref name="entry"/> can be given a sub-object, duplicated, moved or removed.</summary>
+    /// <summary>
+    /// Whether <paramref name="entry"/> can be given a sub-object, duplicated, moved or removed. For
+    /// one of several selected rows: whether that can be done to them, or some of them, together.
+    /// </summary>
     public bool Allows(ObjectEntryViewModel? entry, StructureAction action)
     {
-        // With several rows selected, a change of the structure would single one of them out. An
-        // entry that is not shown is not changed: the user would not see what happens to it.
-        if (entry is null || !History.IsEditable || IsOneOfSeveral(entry) || !IsInSight(entry))
+        // An entry that is not shown is not changed: the user would not see what happens to it.
+        if (entry is null || !History.IsEditable || !IsInSight(entry))
         {
             return false;
+        }
+
+        if (IsOneOfSeveral(entry))
+        {
+            return AllowsForSeveral(action);
         }
 
         return action switch
@@ -55,13 +62,15 @@ public sealed partial class DocumentViewModel
                 ? ObjectStructure.CanMoveSubObject(Document, entry.Model, moved)
                 : ObjectStructure.CanMoveObject(Document, entry.Index),
             StructureAction.Expand => ObjectStructure.CanExpandCompactObject(Document, entry.Model),
+            StructureAction.Rename => false,
             _ => entry.SubIndex is not { } sub || ObjectStructure.CanRemoveSubObject(entry.Model, sub),
         };
     }
 
     /// <summary>
     /// Gives the selected entry's object a sub-object, duplicates, moves or removes the selected
-    /// entry, or expands its compact object.
+    /// entry, or expands its compact object. With several rows selected it duplicates, moves, removes
+    /// or renames all of them.
     /// </summary>
     public void Run(StructureAction action)
     {
@@ -73,6 +82,12 @@ public sealed partial class DocumentViewModel
 
     private void Run(ObjectEntryViewModel entry, StructureAction action)
     {
+        if (IsOneOfSeveral(entry))
+        {
+            RunForSeveral(entry, action);
+            return;
+        }
+
         // Typed text is applied first; an invalid one stops the action, with its message. What was
         // applied may have taken the entry out of the search, so it is asked about again.
         if (!Allows(entry, action) || !CommitEditing() || !Allows(entry, action))
@@ -343,7 +358,7 @@ public sealed partial class DocumentViewModel
         EditCommand command = new(description, change.Apply, change.Revert)
         {
             Structure = new StructureSelection(change.Index, moved, origin),
-            Vacates = (origin, moved),
+            Vacates = [(origin, moved)],
             Report = Report,
         };
         History.Execute(command);
@@ -417,7 +432,7 @@ public sealed partial class DocumentViewModel
         History.Execute(new EditCommand(l => l.Format(description, address), change.Apply, change.Revert)
         {
             Structure = new StructureSelection(change.Index, neighbour, origin),
-            Vacates = (origin, null),
+            Vacates = [(origin, null)],
             Report = Report,
         });
 
@@ -528,9 +543,13 @@ public sealed partial class DocumentViewModel
         }
     }
 
-    private void SelectAfterStructureChange(EntryAddress? address)
+    private void SelectAfterStructureChange(EntryAddress? address, IReadOnlyList<EntryAddress> rows)
     {
-        if (address is { } a && _byAddress.TryGetValue((a.Index, a.SubIndex), out ObjectEntryViewModel? entry))
+        if (rows.Count > 1)
+        {
+            ShowChanged([.. rows.Select(r => _byAddress[(r.Index, r.SubIndex)])]);
+        }
+        else if (address is { } a && _byAddress.TryGetValue((a.Index, a.SubIndex), out ObjectEntryViewModel? entry))
         {
             GoTo(entry);
         }

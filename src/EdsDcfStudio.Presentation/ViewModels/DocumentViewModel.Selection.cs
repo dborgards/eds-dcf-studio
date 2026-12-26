@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfStudio.Core.Objects;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -14,11 +15,18 @@ public sealed partial class DocumentViewModel
     private const string ParameterValueKeyword = "ParameterValue";
 
     /// <summary>
-    /// The rows selected in the table, in its order. <see cref="SelectedEntry"/> is the primary one
-    /// of them: the one selected last, which the source pane follows. In the tree, and after going
-    /// to an entry, it is the primary one alone. A row the table no longer lists is not selected.
+    /// The rows selected in the table or the tree, in its order. <see cref="SelectedEntry"/> is the
+    /// primary one of them: the one selected last, which the source pane follows. After going to an
+    /// entry it is the primary one alone. A row the view no longer shows is not selected.
     /// </summary>
     public IReadOnlyList<ObjectEntryViewModel> SelectedRows { get; private set; } = [];
+
+    /// <summary>
+    /// <see langword="true"/> while the rows and the nodes of the tree are put together again. A
+    /// view that loses its selection meanwhile takes it from here once this is over.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsUpdatingEntries { get; private set; }
 
     /// <summary><see langword="true"/> while more than one row is selected.</summary>
     public bool HasMultiSelection => SelectedRows.Count > 1;
@@ -38,9 +46,8 @@ public sealed partial class DocumentViewModel
     public MultiSelectionViewModel MultiSelection { get; }
 
     /// <summary>
-    /// Selects rows of the table. Rows the table does not list are left out, and nothing changes
-    /// when none is left: the table cannot take the selection away. In the tree only the primary
-    /// entry is selected.
+    /// Selects rows of the table or the tree. Rows it does not show are left out, and nothing
+    /// changes when none is left: the selection cannot be taken away here.
     /// </summary>
     /// <param name="rows">The rows to select.</param>
     /// <param name="primary">The one that becomes <see cref="SelectedEntry"/>; the last of the rows when omitted.</param>
@@ -54,14 +61,14 @@ public sealed partial class DocumentViewModel
         // Several rows hide the details and with them an open text box: what was typed is applied as
         // when the entry is left, and an invalid text is dropped rather than left to block out of sight.
         // This comes before the rows are looked up: the applied text may change what the table lists.
-        if (IsTableView && wanted.Count > 1 && SelectedEntry is { IsEditing: true } editing && !editing.CommitEditing())
+        if (wanted.Count > 1 && SelectedEntry is { IsEditing: true } editing && !editing.CommitEditing())
         {
             editing.CancelEditing();
         }
 
         MultiSelection.LeaveValue();
 
-        ObjectEntryViewModel[] listed = [.. Rows.Where(wanted.Contains)];
+        ObjectEntryViewModel[] listed = [.. ShownRows().Where(wanted.Contains)];
         if (listed.Length == 0)
         {
             return;
@@ -70,8 +77,52 @@ public sealed partial class DocumentViewModel
         ObjectEntryViewModel chosen = primary is not null && listed.Contains(primary)
             ? primary
             : given.Last(listed.Contains);
-        Select(IsTableView ? listed : [chosen], chosen);
+        Select(listed, chosen);
     }
+
+    /// <summary>Adds a row to the selection or takes it out; the last one stays selected.</summary>
+    public void ToggleRow(ObjectEntryViewModel row)
+        => SelectRows(SelectedRows.Contains(row) ? SelectedRows.Where(r => r != row) : SelectedRows.Append(row), row);
+
+    /// <summary>
+    /// Selects what the tree shows from one row to another, both included; only the latter when the
+    /// tree does not show the former.
+    /// </summary>
+    /// <param name="from">The row the selection starts at.</param>
+    /// <param name="to">The row it goes to, which becomes <see cref="SelectedEntry"/>.</param>
+    public void SelectTreeRange(ObjectEntryViewModel? from, ObjectEntryViewModel to)
+    {
+        List<ObjectEntryViewModel> open = OpenRows();
+        int start = from is null ? -1 : open.IndexOf(from);
+        int end = open.IndexOf(to);
+        SelectRows(start < 0 || end < 0 ? [to] : open.GetRange(Math.Min(start, end), Math.Abs(end - start) + 1), to);
+    }
+
+    /// <summary>Selects everything the tree shows: nothing below an area or object that is folded.</summary>
+    public void SelectWholeTree() => SelectRows(OpenRows(), SelectedEntry);
+
+    /// <summary>The row the tree shows below or above another; <see langword="null"/> at the end.</summary>
+    /// <param name="row">The row.</param>
+    /// <param name="step">1 for the one below, -1 for the one above.</param>
+    public ObjectEntryViewModel? TreeRowBeside(ObjectEntryViewModel row, int step)
+    {
+        List<ObjectEntryViewModel> open = OpenRows();
+        return open.ElementAtOrDefault(open.IndexOf(row) + step);
+    }
+
+    // The entries in the order of the view in front; in the tree also those below a folded node.
+    private IReadOnlyList<ObjectEntryViewModel> ShownRows()
+        => IsTableView
+            ? Rows
+            : [.. TreeObjects(_ => true).SelectMany(o => o.Children.OfType<ObjectEntryViewModel>().Prepend(o))];
+
+    // Those the tree shows without unfolding anything.
+    private List<ObjectEntryViewModel> OpenRows()
+        => [.. TreeObjects(area => area.IsExpanded)
+            .SelectMany(o => o.IsExpanded ? o.Children.OfType<ObjectEntryViewModel>().Prepend(o) : [o])];
+
+    private IEnumerable<ObjectEntryViewModel> TreeObjects(Func<ObjectAreaViewModel, bool> areas)
+        => Areas.OfType<ObjectAreaViewModel>().Where(areas).SelectMany(a => a.Children.OfType<ObjectEntryViewModel>());
 
     /// <summary>Gives every selected row that has an access type of its own this one, as one change.</summary>
     /// <param name="keyword">One of <see cref="ObjectEntryViewModel.AccessChoices"/>.</param>
@@ -125,6 +176,17 @@ public sealed partial class DocumentViewModel
             row => row.CanEditValue && row.ValueFromDefault is not null,
             row => row.ValueChange(row.ValueFromDefault));
 
+    /// <summary>
+    /// Multiplies the configured value of every selected row that has a number as one and adds an
+    /// offset, as one change. Whether the results fit their data types is for the caller to check.
+    /// </summary>
+    public void ScaleValueOfSelectedRows(decimal factor, decimal offset)
+        => ChangeSelectedRows(
+            ParameterValueKeyword,
+            "Edit_ScaleValue",
+            row => row.CanEditValue && row.ScaledValue(factor, offset) is { Result.Value: { } value } && value != row.Value,
+            row => row.ValueChange(row.ScaledValue(factor, offset)!.Result.Value));
+
     // One change of the history for all rows that can take it and are not as wanted already; none when there are none.
     private void ChangeSelectedRows(
         string keyword,
@@ -170,7 +232,7 @@ public sealed partial class DocumentViewModel
     // Undo and redo show where they happened: the changed rows are selected again.
     private void ShowChanged(IReadOnlyList<ObjectEntryViewModel> changed)
     {
-        ObjectEntryViewModel first = changed.FirstOrDefault(Rows.Contains) ?? changed[0];
+        ObjectEntryViewModel first = changed.FirstOrDefault(IsInSight) ?? changed[0];
         if (GoTo(first))
         {
             SelectRows(changed, first);
@@ -186,6 +248,10 @@ public sealed partial class DocumentViewModel
         try
         {
             SelectedNode = primary;
+            foreach (ObjectEntryViewModel row in IsTableView ? [] : rows)
+            {
+                Unfold(row);
+            }
         }
         finally
         {
@@ -210,10 +276,15 @@ public sealed partial class DocumentViewModel
         RaiseSelectedRows(before);
     }
 
-    // The table was filtered, searched or sorted, or has other entries: the rows it still lists stay selected.
+    // The table or tree was filtered, searched or sorted, has other entries, or one took the place
+    // of the other: the rows that are still shown stay selected.
     private void KeepSelectedRows()
     {
-        ObjectEntryViewModel[] kept = IsTableView ? [.. Rows.Where(SelectedRows.ToHashSet().Contains)] : [];
+        KeepSelectedRows([.. ShownRows().Where(SelectedRows.ToHashSet().Contains)]);
+    }
+
+    private void KeepSelectedRows(ObjectEntryViewModel[] kept)
+    {
         if (kept.Length == 0)
         {
             SetSelectedRows(PrimaryRow());
@@ -238,6 +309,11 @@ public sealed partial class DocumentViewModel
         // Typed for the rows that were selected; it must not reach others.
         MultiSelection.Value.Cancel();
         MultiSelection.Reload();
+        if (StructureForm is { IsForSeveral: true })
+        {
+            CloseStructureForm();
+        }
+
         if (before.Count > 1 || HasMultiSelection)
         {
             foreach (ObjectEntryViewModel entry in before.Concat(SelectedRows).Distinct())
@@ -268,20 +344,18 @@ public sealed partial class DocumentViewModel
 
     partial void OnIsTableViewChanged(bool value)
     {
-        if (SelectedEntry is { } entry)
+        KeepSelectedRows();
+        if (SelectedEntry is { } entry && !IsInSight(entry))
         {
-            if (!IsInSight(entry))
-            {
-                SelectedNode = null;
-            }
-            else if (!value)
-            {
-                // The tree may have been folded while the table was in front.
-                Unfold(entry);
-            }
+            SelectedNode = null;
         }
 
-        SetSelectedRows(PrimaryRow());
+        // The tree may have been folded while the table was in front.
+        foreach (ObjectEntryViewModel row in value ? [] : SelectedRows)
+        {
+            Unfold(row);
+        }
+
         CloseStructureFormOutOfSight();
     }
 
@@ -308,9 +382,14 @@ public sealed partial class DocumentViewModel
             return;
         }
 
-        if (SelectedEntry is { } entry && Hides(folded, entry))
+        ObjectEntryViewModel[] kept = [.. SelectedRows.Where(r => !Hides(folded, r))];
+        if (kept.Length == 0 && SelectedRows.Count > 0)
         {
             SelectedNode = null;
+        }
+        else if (kept.Length < SelectedRows.Count)
+        {
+            KeepSelectedRows(kept);
         }
 
         // A form that moves, copies or extends the folded-away entry would change what is not shown.

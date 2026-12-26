@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 

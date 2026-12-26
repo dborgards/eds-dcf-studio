@@ -7,7 +7,7 @@ using EdsDcfStudio.Presentation.ViewModels;
 namespace EdsDcfStudio.App.Views;
 
 /// <summary>
-/// The form for a new object, sub-object, duplicate or move. What it accepts is decided by
+/// The form for a new object, sub-object, duplicate, move or new names. What it accepts is decided by
 /// <see cref="StructureFormViewModel"/>; this view moves the focus and passes the keys on.
 /// </summary>
 public sealed partial class StructureFormView : UserControl

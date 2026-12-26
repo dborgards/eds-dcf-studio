@@ -1848,6 +1848,78 @@ Save them under another name to have both versions side by side.</value>
     <value>Use default value for {0} objects</value>
     <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
   </data>
+  <data name="Action_RenameSeveral" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="Form_DuplicateSeveral" xml:space="preserve">
+    <value>Duplicate {0} objects</value>
+  </data>
+  <data name="Form_MoveSeveral" xml:space="preserve">
+    <value>Move {0} objects</value>
+  </data>
+  <data name="Form_RenameSeveral" xml:space="preserve">
+    <value>Rename {0} objects</value>
+  </data>
+  <data name="Form_RenameButton" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Form_RenameHint" xml:space="preserve">
+    <value>{0} stands for the current name, {1} for a running number from 1.</value>
+  </data>
+  <data name="Form_FirstIndex" xml:space="preserve">
+    <value>New index of {0}; the others keep their distance</value>
+  </data>
+  <data name="Form_FirstSubIndex" xml:space="preserve">
+    <value>New sub-index of {0}; the others keep their distance</value>
+  </data>
+  <data name="Form_NotMoved" xml:space="preserve">
+    <value>Selected rows that cannot be moved and stay where they are: {0} ({1})</value>
+  </data>
+  <data name="Edit_RemoveSeveral" xml:space="preserve">
+    <value>Remove {0} objects</value>
+  </data>
+  <data name="Edit_DuplicateSeveral" xml:space="preserve">
+    <value>Duplicate {0} objects</value>
+  </data>
+  <data name="Edit_MoveSeveral" xml:space="preserve">
+    <value>Move {0} objects</value>
+  </data>
+  <data name="Edit_RenameSeveral" xml:space="preserve">
+    <value>Rename {0} objects</value>
+  </data>
+  <data name="Edit_ScaleValue" xml:space="preserve">
+    <value>Change configured value of {0} objects</value>
+  </data>
+  <data name="Status_RemovedSeveral" xml:space="preserve">
+    <value>Objects removed: {0}.</value>
+  </data>
+  <data name="Status_RemovedSeveralLeavingReferences" xml:space="preserve">
+    <value>Objects removed: {0}. Places that still name them: {1}.</value>
+  </data>
+  <data name="Status_RestoredSeveral" xml:space="preserve">
+    <value>Objects restored: {0}.</value>
+  </data>
+  <data name="Status_MovedSeveral" xml:space="preserve">
+    <value>Objects moved: {0}. References that followed: {1}. Left behind: {2}.</value>
+  </data>
+  <data name="Status_MovedSeveralBack" xml:space="preserve">
+    <value>Objects moved back: {0}.</value>
+  </data>
+  <data name="Selection_Scale" xml:space="preserve">
+    <value>Change values</value>
+  </data>
+  <data name="Selection_ScaleAppliesTo" xml:space="preserve">
+    <value>Applies to {0} of {1} selected rows. The others have no configured value that is a number.</value>
+  </data>
+  <data name="Selection_ScaleRounded" xml:space="preserve">
+    <value>Results rounded to a whole number: {0} ({1})</value>
+  </data>
+  <data name="Selection_RemoveAppliesTo" xml:space="preserve">
+    <value>Remove applies to {0} of {1} selected rows. Sub-index 0 and the sub-objects of an object stored with CompactSubObj go only with their object.</value>
+  </data>
+  <data name="Selection_TogetherTip" xml:space="preserve">
+    <value>Objects can be duplicated and moved together, or sub-objects without their objects; sub-objects are moved within one object only.</value>
+  </data>
   <data name="Zoom_In" xml:space="preserve">
     <value>Zoom in</value>
     <comment>Menu and command palette: makes the whole interface larger by one step.</comment>

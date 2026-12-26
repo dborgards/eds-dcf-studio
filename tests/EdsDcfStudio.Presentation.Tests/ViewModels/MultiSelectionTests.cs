@@ -221,7 +221,7 @@ public sealed class MultiSelectionTests : IDisposable
     }
 
     [Fact]
-    public async Task Going_to_an_entry_and_switching_to_the_tree_leave_the_primary_entry_alone()
+    public async Task Going_to_an_entry_selects_it_alone_and_the_tree_keeps_the_rows()
     {
         Harness harness = await OpenAsync();
         Select(harness, "0x6000", "0x6040");
@@ -232,11 +232,11 @@ public sealed class MultiSelectionTests : IDisposable
         Select(harness, "0x6000", "0x6040");
         harness.Document.IsTableView = false;
 
-        Selected(harness).Should().Equal("0x6040");
+        Selected(harness).Should().Equal("0x6000", "0x6040");
         harness.Document.SelectedEntry!.FullAddress.Should().Be("0x6040");
 
         Select(harness, "0x1000", "0x6000");
-        Selected(harness).Should().Equal("0x6000");
+        Selected(harness).Should().Equal("0x1000", "0x6000");
     }
 
     [Fact]
@@ -275,20 +275,22 @@ public sealed class MultiSelectionTests : IDisposable
     }
 
     [Fact]
-    public async Task Commands_for_one_entry_are_off_while_several_rows_are_selected()
+    public async Task Commands_that_need_one_entry_are_off_while_several_rows_are_selected()
     {
         Harness harness = await OpenAsync();
         Select(harness, "0x1017", "0x6040");
         ObjectEntryViewModel entry = harness.Document.SelectedEntry!;
 
-        harness.Main.RemoveEntryCommand.CanExecute(null).Should().BeFalse();
-        harness.Main.DuplicateObjectCommand.CanExecute(null).Should().BeFalse();
-        harness.Main.MoveEntryCommand.CanExecute(null).Should().BeFalse();
+        harness.Main.RemoveEntryCommand.CanExecute(null).Should().BeTrue();
+        harness.Main.DuplicateObjectCommand.CanExecute(null).Should().BeTrue();
+        harness.Main.MoveEntryCommand.CanExecute(null).Should().BeTrue();
+        harness.Main.ExpandObjectCommand.CanExecute(null).Should().BeFalse();
         harness.Main.AddSubObjectCommand.CanExecute(null).Should().BeFalse();
         harness.Main.AddObjectCommand.CanExecute(null).Should().BeTrue("it acts on no selected row");
-        harness.Main.EditSelectedCommand.CanExecute(null).Should().BeFalse();
-        entry.CanRemove.Should().BeFalse();
-        entry.ShowStructureActions.Should().BeFalse();
+        harness.Main.EditSelectedCommand.CanExecute(null).Should().BeTrue("it asks for the names of all of them");
+        entry.CanRemove.Should().BeTrue();
+        entry.CanRename.Should().BeTrue();
+        entry.CanAddSubObject.Should().BeFalse();
         Row(harness, "0x6000").CanRemove.Should().BeTrue("a row outside the selection");
         harness.Document.BeginEditSelected().Should().BeNull();
 
@@ -296,6 +298,7 @@ public sealed class MultiSelectionTests : IDisposable
 
         harness.Main.RemoveEntryCommand.CanExecute(null).Should().BeTrue();
         harness.Main.EditSelectedCommand.CanExecute(null).Should().BeTrue();
+        entry.CanRename.Should().BeFalse("the name of a single entry is edited in place");
         entry.ShowStructureActions.Should().BeTrue();
     }
 

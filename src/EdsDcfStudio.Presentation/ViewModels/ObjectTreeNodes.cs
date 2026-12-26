@@ -193,6 +193,9 @@ public enum StructureAction
 
     /// <summary>Give up the compact form of the entry's object, so that its sub-objects can be changed.</summary>
     Expand,
+
+    /// <summary>Give several selected entries new names; the name of a single one is edited in place.</summary>
+    Rename,
 }
 
 /// <summary>One object or sub-object, with its attributes rendered for display and, where allowed, for editing.</summary>
@@ -430,10 +433,12 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     public bool CanExpand => _context.Allows?.Invoke(this, StructureAction.Expand) == true;
 
     /// <summary>
-    /// Whether the context menu offers changes of the structure at all: not while the document
-    /// cannot be changed, and not for one of several selected rows, which such a change would single out.
+    /// Whether the entry is one of several selected ones that can be given new names together.
     /// </summary>
-    public bool ShowStructureActions => IsEditable && _context.IsOneOfSeveral?.Invoke(this) != true;
+    public bool CanRename => _context.Allows?.Invoke(this, StructureAction.Rename) == true;
+
+    /// <summary>Whether the context menu offers changes of the structure at all: not while the document cannot be changed.</summary>
+    public bool ShowStructureActions => IsEditable;
 
     // The selection changed: the context menu offers other commands.
     internal void RaiseStructureActions()
@@ -443,6 +448,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         OnPropertyChanged(nameof(CanMove));
         OnPropertyChanged(nameof(CanRemove));
         OnPropertyChanged(nameof(CanExpand));
+        OnPropertyChanged(nameof(CanRename));
         OnPropertyChanged(nameof(ShowStructureActions));
     }
 
@@ -457,6 +463,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     [RelayCommand]
     private void Remove() => _context.Structure?.Invoke(this, StructureAction.Remove);
+
+    [RelayCommand]
+    private void Rename() => _context.Structure?.Invoke(this, StructureAction.Rename);
 
     [RelayCommand]
     private void Expand() => _context.Structure?.Invoke(this, StructureAction.Expand);
@@ -870,11 +879,20 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         return (() => SetAccess(type), () => SetAccess(previous));
     }
 
+    internal (Action Apply, Action Revert) NameChange(string name)
+    {
+        string previous = Name;
+        return (() => SetText(ObjectField.Name, name), () => SetText(ObjectField.Name, previous));
+    }
+
     internal (Action Apply, Action Revert) ValueChange(string? value)
     {
         string? previous = Value;
         return (() => SetText(ObjectField.Value, value), () => SetText(ObjectField.Value, previous));
     }
+
+    // The configured value times a factor plus an offset; null when it is no number.
+    internal ScaledValue? ScaledValue(decimal factor, decimal offset) => ValueScaling.Scale(Value, DataTypeIndex, factor, offset);
 
     // The configured value that is the default value; null when there is nothing to change.
     internal string? ValueFromDefault => ConfiguredValues.FromDefault(Value, DefaultValue, DataTypeIndex, _context.NodeId());

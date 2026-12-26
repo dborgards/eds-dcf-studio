@@ -30,6 +30,18 @@ public enum StructureFormKind
 
     /// <summary>A sub-object moved: the sub-index it goes to.</summary>
     MoveSubObject,
+
+    /// <summary>Copies of several objects: the index the first goes to; the others keep their distance.</summary>
+    DuplicateSeveral,
+
+    /// <summary>Several objects moved: the index the first goes to; the others keep their distance.</summary>
+    MoveSeveral,
+
+    /// <summary>Several sub-objects of one object moved: the sub-index the first goes to; the others keep their distance.</summary>
+    MoveSubObjects,
+
+    /// <summary>New names for several objects and sub-objects: the pattern they are made from.</summary>
+    Rename,
 }
 
 /// <summary>
@@ -59,6 +71,9 @@ public sealed partial class StructureFormViewModel : ObservableObject
     // The data type that is not the user's to choose; null while it is.
     private ushort? _fixedDataType;
 
+    // The name the form opened with.
+    private readonly string _givenName;
+
     // The object index:sub-index names, when it can take sub-objects.
     private ushort? _parentIndex;
 
@@ -77,7 +92,8 @@ public sealed partial class StructureFormViewModel : ObservableObject
         Action cancel,
         ushort? fixedDataType = null,
         DeviceDocument? addingTo = null,
-        Func<ILocalizer, string>? warning = null)
+        Func<ILocalizer, string>? warning = null,
+        string name = "")
     {
         Kind = kind;
         _localizer = localizer;
@@ -88,11 +104,28 @@ public sealed partial class StructureFormViewModel : ObservableObject
         _fixedDataType = fixedDataType;
         _addingTo = addingTo;
         _warning = warning;
+        _givenName = name;
+        Name = name;
         Title = title(localizer);
     }
 
     /// <summary>What the form asks for.</summary>
     public StructureFormKind Kind { get; }
+
+    /// <summary>Whether the form is about several selected rows; it closes when others are selected.</summary>
+    internal bool IsForSeveral => Kind >= StructureFormKind.DuplicateSeveral;
+
+    // The address of the first of several entries, whose new place the index box asks for.
+    internal string IndexOf { get; init; } = string.Empty;
+
+    // What the change will do, as far as the input is accepted.
+    internal Func<StructureFormViewModel, string>? Preview { get; init; }
+
+    /// <summary>The first new addresses or names, one on each line; empty where the form shows none or the input is not accepted.</summary>
+    public string PreviewText => Preview?.Invoke(this) ?? string.Empty;
+
+    /// <summary><see langword="true"/> while <see cref="PreviewText"/> has something to show.</summary>
+    public bool HasPreview => PreviewText.Length > 0;
 
     /// <summary>
     /// "Add object", "Add sub-object to 0x1018", … The form of a new object takes the latter while
@@ -102,37 +135,47 @@ public sealed partial class StructureFormViewModel : ObservableObject
     public partial string Title { get; private set; }
 
     /// <summary>The label of the index box: an index, a new index or a new sub-index.</summary>
-    public string IndexLabel => _localizer[Kind switch
+    public string IndexLabel => Kind switch
     {
-        StructureFormKind.AddObject => "Detail_Index",
-        StructureFormKind.MoveSubObject => "Form_SubIndex",
-        _ => "Form_NewIndex",
-    }];
+        StructureFormKind.AddObject => _localizer["Detail_Index"],
+        StructureFormKind.MoveSubObject => _localizer["Form_SubIndex"],
+        StructureFormKind.MoveSubObjects => _localizer.Format("Form_FirstSubIndex", IndexOf),
+        StructureFormKind.DuplicateSeveral or StructureFormKind.MoveSeveral => _localizer.Format("Form_FirstIndex", IndexOf),
+        _ => _localizer["Form_NewIndex"],
+    };
 
     /// <summary>What the empty index box says can be typed.</summary>
     public string IndexPlaceholder => _localizer[Kind switch
     {
         StructureFormKind.AddObject => "Form_AddIndexPlaceholder",
-        StructureFormKind.MoveSubObject => "Form_SubIndexPlaceholder",
+        StructureFormKind.MoveSubObject or StructureFormKind.MoveSubObjects => "Form_SubIndexPlaceholder",
         _ => "Form_IndexPlaceholder",
     }];
 
     /// <summary>The text of the button that confirms.</summary>
     public string SubmitText => _localizer[Kind switch
     {
-        StructureFormKind.Duplicate => "Form_DuplicateButton",
-        StructureFormKind.Move or StructureFormKind.MoveSubObject => "Form_MoveButton",
+        StructureFormKind.Duplicate or StructureFormKind.DuplicateSeveral => "Form_DuplicateButton",
+        StructureFormKind.Move or StructureFormKind.MoveSubObject or StructureFormKind.MoveSeveral or StructureFormKind.MoveSubObjects => "Form_MoveButton",
+        StructureFormKind.Rename => "Form_RenameButton",
         _ => "Form_Add",
     }];
 
     /// <summary>Whether the form asks for an index or a sub-index.</summary>
-    public bool ShowIndex => Kind != StructureFormKind.AddSubObject;
+    public bool ShowIndex => Kind is not (StructureFormKind.AddSubObject or StructureFormKind.Rename);
 
     /// <summary>Whether the form adds a new object, which could be taken from elsewhere instead.</summary>
     public bool IsForObject => Kind == StructureFormKind.AddObject;
 
     /// <summary>Whether the form asks for a name.</summary>
-    public bool ShowName => Kind is StructureFormKind.AddObject or StructureFormKind.AddSubObject;
+    public bool ShowName => Kind is StructureFormKind.AddObject or StructureFormKind.AddSubObject or StructureFormKind.Rename;
+
+    /// <summary>What can stand in the name box for several names; empty in the other forms.</summary>
+    public string NameHint
+        => Kind == StructureFormKind.Rename ? _localizer.Format("Form_RenameHint", NamePattern.OldName, NamePattern.Number) : string.Empty;
+
+    /// <summary><see langword="true"/> when <see cref="NameHint"/> has something to say.</summary>
+    public bool HasNameHint => Kind == StructureFormKind.Rename;
 
     /// <summary>
     /// Whether the form asks for the object type: not for a sub-object. A type chosen before the
@@ -151,10 +194,14 @@ public sealed partial class StructureFormViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowObjectType))]
     [NotifyPropertyChangedFor(nameof(ShowDataType))]
+    [NotifyPropertyChangedFor(nameof(PreviewText))]
+    [NotifyPropertyChangedFor(nameof(HasPreview))]
     public partial string IndexText { get; set; } = string.Empty;
 
-    /// <summary>The name as typed.</summary>
+    /// <summary>The name as typed, or the pattern for several names.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PreviewText))]
+    [NotifyPropertyChangedFor(nameof(HasPreview))]
     public partial string Name { get; set; } = string.Empty;
 
     /// <summary>
@@ -211,7 +258,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
     public bool HasWarning => _warning is not null;
 
     // Whether something was typed that closing the form would drop.
-    internal bool HasTypedText => IndexText.Length > 0 || Name.Length > 0;
+    internal bool HasTypedText => IndexText.Length > 0 || !string.Equals(Name, _givenName, StringComparison.Ordinal);
 
     /// <summary>The code of <see cref="SelectedObjectType"/>.</summary>
     internal byte ObjectType => ObjectStructure.NewObjectTypes.FirstOrDefault(t => ObjectDescriptions.ObjectType(t) == SelectedObjectType);
@@ -228,16 +275,34 @@ public sealed partial class StructureFormViewModel : ObservableObject
     internal bool TryGetIndex(DeviceDocument document, byte objectType, out ushort index)
     {
         (IndexProblem problem, index) = StructureInput.CheckIndex(IndexText, document, objectType);
-        SetError(problem switch
-        {
-            IndexProblem.None => null,
-            IndexProblem.NotAnIndex => l => l["Form_Error_NotAnIndex"],
-            IndexProblem.OutOfRange => l => l["Form_Error_IndexRange"],
-            IndexProblem.Exists => l => l["Form_Error_IndexExists"],
-            IndexProblem.KeepsValues => l => l["Form_Error_IndexKeepsValues"],
-            _ => l => l["Form_Error_IndexInFile"],
-        });
+        SetError(Refusal(problem));
         return problem == IndexProblem.None;
+    }
+
+    // The index for the first of several objects; the message names the index that cannot be used.
+    internal bool TryGetFirstIndex(DeviceDocument document, IReadOnlyList<EntryAddress> objects, bool moves, out int first)
+    {
+        (IndexProblem problem, first) = StructureBatch.CheckIndexes(IndexText, document, objects, moves);
+        SetError(At(Refusal(problem), problem == IndexProblem.NotAnIndex ? null : $"0x{first:X4}"));
+        return problem == IndexProblem.None;
+    }
+
+    // The sub-index for the first of several sub-objects.
+    internal bool TryGetFirstSubIndex(DeviceDocument document, IReadOnlyList<EntryAddress> subObjects, out int first)
+    {
+        (SubIndexProblem problem, first) = StructureBatch.CheckSubIndexes(IndexText, document, subObjects);
+        SetError(At(Refusal(problem), problem == SubIndexProblem.NotASubIndex ? null : $"0x{first:X2}"));
+        return problem == SubIndexProblem.None;
+    }
+
+    // The names the pattern gives the rows, in their order.
+    internal bool TryGetNames(IReadOnlyList<ObjectEntryViewModel> rows, out IReadOnlyList<string> names)
+    {
+        ValueInputResult[] results = [.. rows.Select((r, i) => StructureInput.CheckName(NamePattern.Name(Name, r.Name, i + 1)))];
+        names = [.. results.Select(r => r.Value ?? string.Empty)];
+        int refused = Array.FindIndex(results, r => !r.IsValid);
+        SetError(refused < 0 ? null : At(Refusal(results[refused].Problem), rows[refused].FullAddress));
+        return refused < 0;
     }
 
     /// <summary>Checks a typed <c>index:sub-index</c> for a new sub-object; the parts are those of <see cref="StructureInput.SplitAddress"/>.</summary>
@@ -268,26 +333,44 @@ public sealed partial class StructureFormViewModel : ObservableObject
     {
         ValueInputResult result = StructureInput.CheckName(Name);
         name = result.Value ?? string.Empty;
-        SetError(result.Problem switch
-        {
-            ValueInputProblem.None => null,
-            ValueInputProblem.NotSingleLine => l => l["Edit_Error_SingleLine"],
-            _ => l => l["Edit_Error_NameRequired"],
-        });
+        SetError(Refusal(result.Problem));
         return result.IsValid;
     }
+
+    private static Func<ILocalizer, string>? Refusal(IndexProblem problem) => problem switch
+    {
+        IndexProblem.None => null,
+        IndexProblem.NotAnIndex => l => l["Form_Error_NotAnIndex"],
+        IndexProblem.OutOfRange => l => l["Form_Error_IndexRange"],
+        IndexProblem.Exists => l => l["Form_Error_IndexExists"],
+        IndexProblem.KeepsValues => l => l["Form_Error_IndexKeepsValues"],
+        _ => l => l["Form_Error_IndexInFile"],
+    };
+
+    private static Func<ILocalizer, string>? Refusal(SubIndexProblem problem) => problem switch
+    {
+        SubIndexProblem.None => null,
+        SubIndexProblem.NotASubIndex => l => l["Form_Error_NotASubIndex"],
+        SubIndexProblem.OutOfRange => l => l["Form_Error_SubIndexRange"],
+        SubIndexProblem.Exists => l => l["Form_Error_SubIndexExists"],
+        _ => l => l["Form_Error_SubIndexInFile"],
+    };
+
+    private static Func<ILocalizer, string>? Refusal(ValueInputProblem problem) => problem switch
+    {
+        ValueInputProblem.None => null,
+        ValueInputProblem.NotSingleLine => l => l["Edit_Error_SingleLine"],
+        _ => l => l["Edit_Error_NameRequired"],
+    };
+
+    // Among several, the message says which one it is about.
+    private static Func<ILocalizer, string>? At(Func<ILocalizer, string>? refusal, string? address)
+        => refusal is null || address is null ? refusal : l => $"{address}: {refusal(l)}";
 
     private bool TryGetSubIndex(string text, DeviceDocument document, CanOpenObject target, out byte subIndex)
     {
         (SubIndexProblem problem, subIndex) = StructureInput.CheckSubIndex(text, document, target);
-        SetError(problem switch
-        {
-            SubIndexProblem.None => null,
-            SubIndexProblem.NotASubIndex => l => l["Form_Error_NotASubIndex"],
-            SubIndexProblem.OutOfRange => l => l["Form_Error_SubIndexRange"],
-            SubIndexProblem.Exists => l => l["Form_Error_SubIndexExists"],
-            _ => l => l["Form_Error_SubIndexInFile"],
-        });
+        SetError(Refusal(problem));
         return problem == SubIndexProblem.None;
     }
 
@@ -373,6 +456,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
         OnPropertyChanged(nameof(IndexPlaceholder));
         OnPropertyChanged(nameof(SubmitText));
         OnPropertyChanged(nameof(WarningText));
+        OnPropertyChanged(nameof(NameHint));
         SetError(_error);
     }
 

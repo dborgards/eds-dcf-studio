@@ -79,3 +79,46 @@ can be set to one value for all rows, to the default value of each row, or remov
   another notation, is not part of the change.
 - **The text box is one of the document's text boxes.** Saving, or selecting other rows, applies what was
   typed to the rows it was typed for. Where the rows change under it (a search, a filter), it is dropped.
+
+## Addendum (2026-12-26): the tree, the structure, and calculating values
+
+This replaces the parts of decisions 2 and 5 that kept the tree to one entry and the structure
+commands to one row.
+
+**The tree selects several entries**, with the same clicks and keys as the table, and the selection
+survives the change between the two.
+
+- `TreeSelectionSync` does for the tree what `RowSelectionSync` does for the table. `TreeView` finds
+  the rows between two others through their controls; the tree creates only those in sight
+  ([ADR 0031](0031-the-tree-creates-only-the-rows-in-sight.md)), so the view model says what lies between.
+- A range has what the tree shows: nothing below a folded node. Folding a node takes what it hides out
+  of the selection.
+- `IsUpdatingEntries` says when the nodes are being put together again. What the tree reports then is
+  not the user's selection.
+
+**Remove, duplicate, move and rename work on all selected rows**, as one step of the history. Adding a
+sub-object and expanding a compact object still need one entry. The rules are in `StructureBatch`:
+
+- A sub-object whose object is selected too goes along with it.
+- Copied and moved objects are given one new index, for the first of them; the others keep their
+  distance. A block of objects stays a block, and moving 0x2000–0x200F by one works, because an index
+  another one leaves counts as free. If one of the new indexes cannot be used, nothing is moved and the
+  message names it.
+- Objects and sub-objects are not copied or moved together, and sub-objects move within one object
+  only: there is no one number to ask for.
+- Rows that cannot be removed or moved (sub-index 0, the mandatory objects) are left out. The card and
+  the form say so before the change.
+- Names come from a pattern: `{name}` is the current name and `{n}` a number. The form shows the first
+  results.
+- Each step is prepared on the state the ones before it leave, by making them and taking them back.
+  Free sub-indices and the references that follow depend on it.
+
+**Configured values can be multiplied and added to.** The order is that of a migration rule
+([ADR 0039](0039-dcf-migration.md)): times the factor, then plus the offset.
+
+- The notation stays: 0x0A times 3 is 0x1E. Results for integer types are rounded, halves away from
+  zero; the card shows the first results and names the rounded ones before anything changes. A migration
+  leaves such a value open instead: there it is the file that decides, here a user who sees the result.
+- `$NODEID` expressions, bit patterns of REAL values, BOOLEAN and texts are left alone, and the card
+  says for how many rows the change is.
+- As with a typed value, a result that one row cannot hold changes none.

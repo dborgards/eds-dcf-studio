@@ -1160,18 +1160,28 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    /// <summary>Opens the text box of the selected object's default value (its name where there is none); F2.</summary>
+    /// <summary>
+    /// Opens the text box of the selected object's default value (its name where there is none), or
+    /// for several selected objects the form for their names; F2.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanEditSelected))]
     private void EditSelected()
     {
         if (CanEditSelected() && !Palette.IsOpen)
         {
-            ActiveDocument?.BeginEditSelected();
+            DocumentViewModel document = ActiveDocument!;
+            if (document.HasMultiSelection)
+            {
+                document.Run(StructureAction.Rename);
+            }
+            else
+            {
+                document.BeginEditSelected();
+            }
         }
     }
 
-    // Several selected rows have no one value to edit.
-    private bool CanEditSelected() => ShowDocument && ActiveDocument is { HasMultiSelection: false };
+    private bool CanEditSelected() => ShowDocument && (!ActiveDocument!.HasMultiSelection || Allowed(StructureAction.Rename));
 
     /// <summary>Opens the form for a new object of the document in front.</summary>
     [RelayCommand(CanExecute = nameof(CanAddObject))]
@@ -1848,6 +1858,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_AddSubObject"], () => document?.Run(StructureAction.AddSubObject), () => document?.Allows(entry, StructureAction.AddSubObject) == true),
             new(l => l["Action_Duplicate"], () => document?.Run(StructureAction.Duplicate), () => document?.Allows(entry, StructureAction.Duplicate) == true),
             new(l => l["Action_Move"], () => document?.Run(StructureAction.Move), () => document?.Allows(entry, StructureAction.Move) == true),
+            new(l => l["Action_RenameSeveral"], () => document?.Run(StructureAction.Rename), () => document?.Allows(entry, StructureAction.Rename) == true),
             new(l => l["Action_ExpandObject"], () => document?.Run(StructureAction.Expand), () => document?.Allows(entry, StructureAction.Expand) == true),
             new(l => l["Action_Remove"], () => document?.Run(StructureAction.Remove), () => document?.Allows(entry, StructureAction.Remove) == true, ShortcutText.Remove()),
             new(l => l["Palette_CloseDocument"], () => CloseDocumentCommand.Execute(null), () => CloseDocumentCommand.CanExecute(null), ShortcutText.Command("W")),

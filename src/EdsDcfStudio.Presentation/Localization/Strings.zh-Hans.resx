@@ -1498,6 +1498,78 @@
     <value>对 {0} 个对象使用默认值</value>
     <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
   </data>
+  <data name="Action_RenameSeveral" xml:space="preserve">
+    <value>重命名…</value>
+  </data>
+  <data name="Form_DuplicateSeveral" xml:space="preserve">
+    <value>复制 {0} 个对象</value>
+  </data>
+  <data name="Form_MoveSeveral" xml:space="preserve">
+    <value>移动 {0} 个对象</value>
+  </data>
+  <data name="Form_RenameSeveral" xml:space="preserve">
+    <value>重命名 {0} 个对象</value>
+  </data>
+  <data name="Form_RenameButton" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="Form_RenameHint" xml:space="preserve">
+    <value>{0} 代表当前名称，{1} 代表从 1 开始的序号。</value>
+  </data>
+  <data name="Form_FirstIndex" xml:space="preserve">
+    <value>{0} 的新索引；其余对象保持间距</value>
+  </data>
+  <data name="Form_FirstSubIndex" xml:space="preserve">
+    <value>{0} 的新子索引；其余子对象保持间距</value>
+  </data>
+  <data name="Form_NotMoved" xml:space="preserve">
+    <value>无法移动而保留在原处的选中行：{0}（{1}）</value>
+  </data>
+  <data name="Edit_RemoveSeveral" xml:space="preserve">
+    <value>移除 {0} 个对象</value>
+  </data>
+  <data name="Edit_DuplicateSeveral" xml:space="preserve">
+    <value>复制 {0} 个对象</value>
+  </data>
+  <data name="Edit_MoveSeveral" xml:space="preserve">
+    <value>移动 {0} 个对象</value>
+  </data>
+  <data name="Edit_RenameSeveral" xml:space="preserve">
+    <value>重命名 {0} 个对象</value>
+  </data>
+  <data name="Edit_ScaleValue" xml:space="preserve">
+    <value>更改 {0} 个对象的配置值</value>
+  </data>
+  <data name="Status_RemovedSeveral" xml:space="preserve">
+    <value>已移除的对象：{0}。</value>
+  </data>
+  <data name="Status_RemovedSeveralLeavingReferences" xml:space="preserve">
+    <value>已移除的对象：{0}。仍引用它们的位置：{1}。</value>
+  </data>
+  <data name="Status_RestoredSeveral" xml:space="preserve">
+    <value>已恢复的对象：{0}。</value>
+  </data>
+  <data name="Status_MovedSeveral" xml:space="preserve">
+    <value>已移动的对象：{0}。随之更新的引用：{1}。未更新的引用：{2}。</value>
+  </data>
+  <data name="Status_MovedSeveralBack" xml:space="preserve">
+    <value>已移回的对象：{0}。</value>
+  </data>
+  <data name="Selection_Scale" xml:space="preserve">
+    <value>更改值</value>
+  </data>
+  <data name="Selection_ScaleAppliesTo" xml:space="preserve">
+    <value>适用于所选 {1} 行中的 {0} 行。其余行的配置值不是数字。</value>
+  </data>
+  <data name="Selection_ScaleRounded" xml:space="preserve">
+    <value>四舍五入为整数的结果：{0}（{1}）</value>
+  </data>
+  <data name="Selection_RemoveAppliesTo" xml:space="preserve">
+    <value>移除适用于所选 {1} 行中的 {0} 行。子索引 0 以及以 CompactSubObj 存储的对象的子对象只能随其对象一起移除。</value>
+  </data>
+  <data name="Selection_TogetherTip" xml:space="preserve">
+    <value>可以一起复制和移动多个对象，或不含其对象的多个子对象；子对象只能在同一对象内移动。</value>
+  </data>
   <data name="Zoom_In" xml:space="preserve">
     <value>放大</value>
     <comment>Menu and command palette: makes the whole interface larger by one step.</comment>

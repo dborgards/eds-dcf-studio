@@ -87,7 +87,7 @@ public sealed partial class DocumentViewModel
         }
         else if (command.Vacates is { } vacated)
         {
-            _vacated.Add((command, vacated.From, vacated.To));
+            _vacated.AddRange(vacated.Select(v => (command, v.From, v.To)));
         }
         else
         {
