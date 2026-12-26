@@ -63,7 +63,10 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
     /// The attribute's name in the file (<c>DefaultValue</c>), a protocol term that is never
     /// translated; the descriptions of changes use it.
     /// </summary>
-    public string Keyword => Field switch
+    public string Keyword => KeywordOf(Field);
+
+    /// <summary>The name of an attribute in the file.</summary>
+    internal static string KeywordOf(ObjectField field) => field switch
     {
         ObjectField.Name => "ParameterName",
         ObjectField.DefaultValue => "DefaultValue",
@@ -79,7 +82,9 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
     };
 
     // The attributes that hold a number of the entry's data type, not a text.
-    private bool IsNumber => Field is ObjectField.DefaultValue or ObjectField.LowLimit or ObjectField.HighLimit or ObjectField.Value;
+    private bool IsNumber => HoldsNumber(Field);
+
+    private static bool HoldsNumber(ObjectField field) => field is ObjectField.DefaultValue or ObjectField.LowLimit or ObjectField.HighLimit or ObjectField.Value;
 
     /// <summary>
     /// Whether the details panel shows the attribute: the name always; the others when there is a
@@ -104,14 +109,23 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
     private protected override bool CommitOtherEditors() => _entry.CommitEditing() && _entry.CommitOtherEditing();
 
     private protected override Func<ILocalizer, string>? Check(string input, out string? value)
+        => Check(Field, input, _entry.DataTypeIndex, out value);
+
+    /// <summary>Checks a text for an attribute.</summary>
+    /// <param name="field">The attribute.</param>
+    /// <param name="input">The text.</param>
+    /// <param name="dataType">The data type of the entry.</param>
+    /// <param name="value">What to store when the text is accepted.</param>
+    /// <returns>Why the text is refused; <see langword="null"/> when it is accepted.</returns>
+    internal static Func<ILocalizer, string>? Check(ObjectField field, string input, ushort? dataType, out string? value)
     {
-        ValueInputResult result = Field switch
+        ValueInputResult result = field switch
         {
             ObjectField.Name => ValueInput.Check(input, null),
             ObjectField.ParamRefd => ValueInput.CheckReferenceDesignator(input),
             ObjectField.InvertedSrad => InvertedSrad.Check(input),
             ObjectField.ObjectLinks => ObjectLinkList.Check(input),
-            _ when IsNumber => ValueInput.Check(input, _entry.DataTypeIndex),
+            _ when HoldsNumber(field) => ValueInput.Check(input, dataType),
             _ => ValueInput.CheckText(input),
         };
         value = result.Value;
@@ -120,7 +134,7 @@ public sealed class ObjectFieldViewModel : EditableFieldViewModel
             return Refusal(result);
         }
 
-        return Field == ObjectField.Name && value is null ? l => l["Edit_Error_NameRequired"] : null;
+        return field == ObjectField.Name && value is null ? l => l["Edit_Error_NameRequired"] : null;
     }
 
     /// <summary>Why typed text was refused.</summary>

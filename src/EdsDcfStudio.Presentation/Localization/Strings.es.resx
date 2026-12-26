@@ -3117,6 +3117,90 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Target_TC203" xml:space="preserve">
     <value>El soporte DCF para esta vía es incierto. Importe una copia y compare los valores configurados y los PDO.</value>
   </data>
+  <data name="Action_CopyObjects" xml:space="preserve">
+    <value>Copiar objetos</value>
+  </data>
+  <data name="Action_PasteObjects" xml:space="preserve">
+    <value>Pegar objetos</value>
+  </data>
+  <data name="Action_Replace" xml:space="preserve">
+    <value>Buscar y reemplazar…</value>
+  </data>
+  <data name="Form_Paste" xml:space="preserve">
+    <value>Pegar objetos ({0})</value>
+  </data>
+  <data name="Form_PasteButton" xml:space="preserve">
+    <value>Pegar</value>
+  </data>
+  <data name="Form_PasteHint" xml:space="preserve">
+    <value>{0} ya está en uso en este archivo. Introduzca un índice libre para la copia.</value>
+  </data>
+  <data name="Form_PasteHintSeveral" xml:space="preserve">
+    <value>{0} ya está en uso en este archivo. Introduzca un nuevo índice para el primer objeto ({1}); los demás mantienen su distancia respecto a él.</value>
+  </data>
+  <data name="Form_Error_PasteOther" xml:space="preserve">
+    <value>Con este índice, otro de los objetos quedaría en {0}, que no se puede usar.</value>
+  </data>
+  <data name="Status_ObjectsCopied" xml:space="preserve">
+    <value>Objetos copiados: {0}.</value>
+  </data>
+  <data name="Status_NothingToPaste" xml:space="preserve">
+    <value>El portapapeles no contiene objetos. Seleccione y copie primero alguno.</value>
+  </data>
+  <data name="Replace_Title" xml:space="preserve">
+    <value>Buscar y reemplazar en {0}</value>
+  </data>
+  <data name="Replace_Text" xml:space="preserve">
+    <value>Cambia nombres y valores de objetos. La lista muestra cada cambio antes de hacerlo; un solo Deshacer los revierte todos.</value>
+  </data>
+  <data name="Replace_Find" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="Replace_With" xml:space="preserve">
+    <value>Reemplazar por</value>
+  </data>
+  <data name="Replace_In" xml:space="preserve">
+    <value>Buscar en</value>
+  </data>
+  <data name="Replace_InAll" xml:space="preserve">
+    <value>Nombres y valores</value>
+  </data>
+  <data name="Replace_InLimits" xml:space="preserve">
+    <value>Límites</value>
+  </data>
+  <data name="Replace_MatchCase" xml:space="preserve">
+    <value>Distinguir mayúsculas y minúsculas</value>
+  </data>
+  <data name="Replace_WholeText" xml:space="preserve">
+    <value>Solo el nombre o valor completo</value>
+  </data>
+  <data name="Replace_OnlySelected" xml:space="preserve">
+    <value>Solo las filas seleccionadas ({0})</value>
+  </data>
+  <data name="Replace_Hint" xml:space="preserve">
+    <value>Introduzca el texto que desea buscar.</value>
+  </data>
+  <data name="Replace_NothingFound" xml:space="preserve">
+    <value>No se ha encontrado nada que se pueda cambiar.</value>
+  </data>
+  <data name="Replace_Found" xml:space="preserve">
+    <value>Lugares encontrados: {0}</value>
+  </data>
+  <data name="Replace_FoundRefused" xml:space="preserve">
+    <value>Lugares encontrados: {0}. No es posible porque el resultado no sería válido: {1}</value>
+  </data>
+  <data name="Replace_Submit" xml:space="preserve">
+    <value>Reemplazar ({0})</value>
+  </data>
+  <data name="Edit_Replace" xml:space="preserve">
+    <value>Reemplazar «{0}» por «{1}»</value>
+  </data>
+  <data name="Status_Replaced" xml:space="preserve">
+    <value>Lugares reemplazados: {0}. Aún sin guardar.</value>
+  </data>
+  <data name="Status_ReplaceUndone" xml:space="preserve">
+    <value>Reemplazos deshechos: {0}.</value>
+  </data>
   <data name="Form_DataTypeIndexPlaceholder" xml:space="preserve">
     <value>Hexadecimal, de 0001 a 025F</value>
     <comment>Placeholder of the index box for a DEFTYPE or DEFSTRUCT, whose index is in the data type area.</comment>
