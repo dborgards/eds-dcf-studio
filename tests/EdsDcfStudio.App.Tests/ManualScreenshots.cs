@@ -33,6 +33,8 @@ public sealed class ManualScreenshots
     [
         "welcome", "overview", "tabs", "table", "filter", "search", "palette", "details", "menu", "finding", "problems", "folder", "rules", "new",
         "edit", "card", "add", "multi", "insert", "pdo", "profile", "dcf", "convert", "compare", "dark", "language", "about", "reports",
+        "nodeids", "network", "datasheet", "references", "leftbehind", "scale", "rename", "paste", "replace", "simulator", "scaling", "srdo",
+        "compatibility", "migration", "migrations", "targets",
     ];
 
     private string _tag = "en";
@@ -45,12 +47,13 @@ public sealed class ManualScreenshots
     private MainWindow Show(out MainWindowViewModel vm, bool dark = false, double w = 1240, double h = 800)
     {
         Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
-        ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_tmp, Guid.NewGuid() + ".json"))
+        MainWindow? window = null;
+        ServiceProvider services = App.ConfigureServices(Application.Current!, () => window, Path.Join(_tmp, Guid.NewGuid() + ".json"))
             .AddSingleton<IFilePickerService>(Picker).BuildServiceProvider();
         vm = services.GetRequiredService<MainWindowViewModel>();
         string tag = _tag;
         vm.Settings.SelectedLanguage = vm.Settings.Languages.Single(l => l.Tag == tag);
-        var window = new MainWindow { DataContext = vm, Width = w, Height = h };
+        window = new MainWindow { DataContext = vm, Width = w, Height = h };
         window.SetRenderScaling(2);
         window.Show();
         Pump();
@@ -83,6 +86,7 @@ public sealed class ManualScreenshots
     private string Copy(string source, string name, Func<string, string>? change = null)
     {
         string path = Path.Join(_tmp, name);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         string text = File.ReadAllText(TestFile(source));
         File.WriteAllText(path, change is null ? text : change(text));
         return path;
@@ -486,12 +490,263 @@ public sealed class ManualScreenshots
 
                 break;
 
+            case "nodeids":
+                w = Show(out vm);
+                d = await Open(vm, TestFile("pdo-drive.eds"));
+                SetDefault(d, 0x1800, 1, "$NODEID+0x7A0");
+                SetDefault(d, 0x1801, 1, "$NODEID+0x200");
+                d.ShowNodeIds = true;
+                d.GoTo(0x1800, 1);
+                Save(w, scene);
+                break;
+
+            case "network":
+                w = Show(out vm);
+                await vm.ValidateFolderAsync(MakeNetwork());
+                Save(w, scene);
+                break;
+
+            case "datasheet":
+                w = Show(out vm);
+                // The EDS allows less than the copy of it in the DCF.
+                Copy("valve-1.0.eds", "valve-1.0.eds", t => t.Replace("HighLimit=350", "HighLimit=250", StringComparison.Ordinal));
+                d = await Open(vm, Copy("machine-4711.dcf", "machine-4711.dcf"));
+                d.SelectedIssue = d.Issues.First(i => i.Code == "REF006");
+                Save(w, scene);
+                break;
+
+            case "references":
+                w = Show(out vm);
+                d = await Open(vm, TestFile("pdo-drive.eds"));
+                d.GoTo(0x6041, null);
+                Pump();
+                w.FindControl<ScrollViewer>("InspectorScroll")!.ScrollToEnd();
+                Save(w, scene);
+                break;
+
+            case "leftbehind":
+                w = Show(out vm);
+                d = await Open(vm, TestFile("references.dcf"));
+                d.GoTo(0x2000, 3);
+                d.Run(StructureAction.Move);
+                d.StructureForm!.IndexText = "9";
+                Save(w, "leftbehind-form");
+                d.StructureForm.SubmitCommand.Execute(null);
+                Save(w, scene);
+                break;
+
+            case "scale":
+                w = Show(out vm);
+                d = await Open(vm, TestFile("machine-4711.dcf"));
+                vm.Settings.ProblemsCollapsed = true;
+                d.IsTableView = true;
+                d.SelectRows(d.Rows.Where(r => r.FullAddress is "0x2000" or "0x2001" or "0x2002"));
+                Pump();
+                d.MultiSelection!.Scaling.Factor = "1.1";
+                Save(w, scene);
+                break;
+
+            case "rename":
+                w = Show(out vm);
+                d = await Open(vm, TestFile("machine-4711.dcf"));
+                vm.Settings.ProblemsCollapsed = true;
+                d.SelectRows(d.Rows.Where(r => r.FullAddress is "0x2000" or "0x2001" or "0x2002"));
+                d.Run(StructureAction.Rename);
+                d.StructureForm!.Name = "Valve A: {name}";
+                Save(w, scene);
+                break;
+
+            case "paste":
+                w = Show(out vm);
+                d = await Open(vm, TestFile("machine-4711.dcf"));
+                d.SelectRows(d.Rows.Where(r => r.FullAddress is "0x2000" or "0x2001" or "0x2002"));
+                await vm.CopyObjectsCommand.ExecuteAsync(null);
+                await vm.PasteObjectsCommand.ExecuteAsync(null);
+                Save(w, scene);
+                break;
+
+            case "replace":
+                w = Show(out vm);
+                await Open(vm, TestFile("pdo-drive.eds"));
+                vm.ReplaceCommand.Execute(null);
+                vm.ReplaceForm!.Find = "actual value";
+                vm.ReplaceForm.With = "feedback";
+                Save(w, scene);
+                break;
+
+            case "simulator":
+                w = Show(out vm);
+                await Open(vm, Copy("pdo-drive.eds", "drive-2.eds", t => WithType(t, "607A", "0x0007")));
+                d = await Open(vm, Copy("pdo-drive.eds", "drive-1.eds"));
+                vm.Settings.ProblemsCollapsed = true;
+                d.SimulatePdo();
+                {
+                    PdoSimulatorViewModel simulator = d.Pdos!.Simulator!;
+                    simulator.FrameText = "can0  205   [6]  0F 00 E8 03 00 00";
+                    simulator.TestName = _tag == "de" ? "Sollwert 1000" : "Setpoint 1000";
+                    Picker.Path = Path.Join(_tmp, "drive-1.pdotests.json");
+                    await simulator.AddTestCommand.ExecuteAsync(null);
+                    Save(w, scene);
+                    ScrollViewer scroll = w.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "SimulatorScroll");
+                    scroll.ScrollToEnd();
+                    Save(w, "simulator-tests");
+                    scroll.ScrollToHome();
+                    simulator.SelectedSource = simulator.Sources[0];
+                    await simulator.Comparing;
+                    simulator.FindCounterexampleCommand.Execute(null);
+                    Save(w, "simulator-compare");
+                }
+
+                break;
+
+            case "scaling":
+                w = Show(out vm);
+                d = await Open(vm, TestFile("pressure-valve.xdd"));
+                vm.Settings.ProblemsCollapsed = true;
+                d.SimulatePdo();
+                d.Pdos!.Simulator!.FrameText = "FA 00 62 02 C4 09 01 00";
+                Save(w, scene);
+                break;
+
+            case "srdo":
+                w = Show(out vm);
+                d = await Open(vm, TestFile("safety-encoder.dcf"));
+                vm.Settings.ProblemsCollapsed = true;
+                d.ShowSrdos = true;
+                d.GoTo(0x1381, 1);
+                Save(w, scene);
+                break;
+
+            case "compatibility":
+                w = Show(out vm);
+                await Open(vm, TestFile("valve-1.0.eds"));
+                await Open(vm, TestFile("valve-2.0.eds"));
+                vm.SwitchViewCommand.Execute(ShellView.Compare);
+                Pump();
+                await vm.Compare.Running;
+                vm.Compare.RateCompatibility = true;
+                await vm.Compare.Running;
+                Save(w, scene);
+                await vm.Compare.AddConfigurationsAsync([Copy("machine-4711.dcf", "machine-4711.dcf"), Copy("machine-4711.dcf", "machine-4712.dcf", OnlyDefaults)]);
+                await vm.Compare.Running;
+                vm.Compare.SelectedConfiguration = vm.Compare.Configurations[1];
+                Save(w, "machines");
+                break;
+
+            case "migration":
+                w = Show(out vm);
+                Copy("valve-1.0.eds", "valve-1.0.eds");
+                await Open(vm, Copy("machine-4711.dcf", "machine-4711.dcf"));
+                await Open(vm, Copy("valve-2.0.eds", "valve-2.0.eds"));
+                vm.SwitchViewCommand.Execute(ShellView.Migration);
+                Pump();
+                await vm.Migration.Running;
+                Pump();
+                vm.Migration.ShowUnchanged = true;
+                vm.Migration.SelectedRow = vm.Migration.Rows.First(r => r.Address.StartsWith("0x2000", StringComparison.Ordinal));
+                Pump();
+                vm.Migration.RuleForm!.Factor = "10";
+                vm.Migration.RuleForm.Note = _tag == "de" ? "Jetzt in 0,1 bar" : "Now in 0.1 bar";
+                Save(w, scene);
+                break;
+
+            case "migrations":
+                w = Show(out vm);
+                Copy("valve-1.0.eds", "valve-1.0.eds");
+                Picker.Configurations = [.. Enumerable.Range(4711, 3).Select(i => Copy("machine-4711.dcf", $"machine-{i}.dcf", t =>
+                {
+                    t = t.Replace("NodeID=5", $"NodeID={i - 4706}", StringComparison.Ordinal);
+                    return i == 4712 ? OnlyDefaults(t) : t;
+                }))];
+                await Open(vm, Picker.Configurations[0]);
+                await Open(vm, Copy("valve-2.0.eds", "valve-2.0.eds"));
+                vm.SwitchViewCommand.Execute(ShellView.Migration);
+                Pump();
+                await vm.Migration.Running;
+                await vm.Migration.AddConfigurationsCommand.ExecuteAsync(null);
+                await vm.Migration.Running;
+                Pump();
+                {
+                    // The first is decided, and its answers fit the third.
+                    ListBox rows = w.FindControl<MigrationView>("MigrationPanel")!.FindControl<ListBox>("MigrationRows")!;
+                    rows.SelectAll();
+                    Pump();
+                    vm.Migration.TakeDefaultCommand.Execute(null);
+                    vm.Migration.ShareDecisionsCommand.Execute(null);
+                    Pump();
+                    rows.SelectedItem = vm.Migration.Rows.First(r => r.Address.StartsWith("0x2001", StringComparison.Ordinal));
+                }
+
+                Save(w, scene);
+                break;
+
+            case "targets":
+                w = Show(out vm);
+                d = await Open(vm, TestFile("safety-encoder.eds"));
+                vm.Settings.ProblemsCollapsed = true;
+                d.SelectedImportTarget = d.ImportTargets.Single(t => t.Key == "lely");
+                d.ShowTargetCheck = true;
+                Pump();
+                w.FindControl<Expander>("TargetCheck")!.BringIntoView();
+                Save(w, scene);
+                {
+                    TargetMatrixViewModel matrix = vm.CreateTargetMatrix()!;
+                    var dialog = new TargetMatrixDialog { DataContext = matrix };
+                    dialog.SetRenderScaling(2);
+                    _ = dialog.ShowDialog<MatrixIssue?>(w);
+                    Pump();
+                    matrix.Select(dialog.GetVisualDescendants().OfType<Button>().Select(b => b.DataContext).OfType<MatrixCell>().First(c => c is { Row.Target.Key: "lely", Result.Feature: "SRDO" }));
+                    Save(dialog, "matrix");
+                    dialog.Close();
+                }
+
+                break;
+
             default:
                 throw new InvalidOperationException(scene);
         }
 
         w.Close();
         Application.Current!.RequestedThemeVariant = ThemeVariant.Default;
+    }
+
+    private static void SetDefault(DocumentViewModel document, ushort index, byte subIndex, string value)
+    {
+        document.GoTo(index, subIndex);
+        document.SelectedEntry!.DefaultValueField.BeginEdit();
+        document.SelectedEntry.DefaultValueField.EditText = value;
+        document.SelectedEntry.DefaultValueField.Commit().Should().BeTrue();
+    }
+
+    private static string WithType(string text, string section, string dataType)
+    {
+        text = text.ReplaceLineEndings("\n");
+        int at = text.IndexOf("DataType=", text.IndexOf($"[{section}]", StringComparison.Ordinal), StringComparison.Ordinal);
+        return text[..at] + "DataType=" + dataType + text[text.IndexOf('\n', at)..];
+    }
+
+    // A second machine that sets nothing of its own.
+    private static string OnlyDefaults(string text)
+        => string.Join('\n', text.ReplaceLineEndings("\n").Split('\n').Where(l => !l.StartsWith("ParameterValue=", StringComparison.Ordinal)));
+
+    // Four valves on one bus: one was copied without a new node-ID, one sends with the CAN-ID of another.
+    private string MakeNetwork()
+    {
+        Copy("valve-1.0.eds", "press-line/valve-1.0.eds");
+        Node("valve-5.dcf", "5");
+        Node("valve-6.dcf", "5");
+        Node("valve-7.dcf", "7", "0x188");
+        Node("valve-8.dcf", "8");
+        return Path.Join(_tmp, "press-line");
+
+        void Node(string name, string id, string? cobId = null)
+            => Copy("machine-4711.dcf", "press-line/" + name, t =>
+            {
+                t = t.ReplaceLineEndings("\n").Replace("NodeID=5", "NodeID=" + id, StringComparison.Ordinal)
+                    .Replace("NodeName=Boom valve", "NodeName=" + Path.GetFileNameWithoutExtension(name), StringComparison.Ordinal);
+                int at = t.IndexOf("[1800sub2]", StringComparison.Ordinal);
+                return cobId is null ? t : t[..at].TrimEnd() + "\nParameterValue=" + cobId + "\n\n" + t[at..];
+            });
     }
 
     private static void FillNewDrive(MainWindowViewModel vm)
@@ -537,7 +792,8 @@ public sealed class ManualScreenshots
         File.Copy(TestFile("convert-device.eds"), Path.Join(Devices, "vendor", "convert-device.eds"));
         File.WriteAllLines(
             Path.Join(Devices, "nodes", "unnamed-node.dcf"),
-            File.ReadLines(TestFile("sample-node.dcf")).Where(l => !l.StartsWith("NodeName=", StringComparison.Ordinal)));
+            File.ReadLines(TestFile("sample-node.dcf")).Where(l => !l.StartsWith("NodeName=", StringComparison.Ordinal))
+                .Select(l => l.StartsWith("NodeID=", StringComparison.Ordinal) ? "NodeID=6" : l));
         File.WriteAllText(
             Path.Join(Devices, "edsdcf-check.json"),
             "{ \"severity\": { \"PDO004\": \"warning\" }, \"exclude\": [ \"vendor/**\" ] }");
