@@ -14,7 +14,7 @@ public enum IndexProblem
     /// <summary>The text is empty or not a hexadecimal number.</summary>
     NotAnIndex,
 
-    /// <summary>The number is not in 0x1000 … 0xFFFF.</summary>
+    /// <summary>The number is not in 0x1000 … 0xFFFF or, for a data type definition, not in 0x0001 … 0x025F.</summary>
     OutOfRange,
 
     /// <summary>The object dictionary has an object at the index.</summary>
@@ -93,15 +93,15 @@ public static class StructureInput
         return (problem, problem == IndexProblem.None ? index : (ushort)0);
     }
 
-    /// <summary>Reads an index for a new object, without asking whether it is free: hexadecimal, with or without <c>0x</c>, from 1000h on.</summary>
+    /// <summary>Reads an index, without asking whether an object can have it: hexadecimal, with or without <c>0x</c>.</summary>
     /// <param name="input">The text the user typed; <see langword="null"/> is empty.</param>
     public static (IndexProblem Problem, ushort Index) ParseIndex(string? input)
         => HexDigits(input) is not { } text ? (IndexProblem.NotAnIndex, (ushort)0)
-            : ushort.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort index) && index >= ObjectStructure.LowestIndex
+            : ushort.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort index)
                 ? (IndexProblem.None, index)
                 : (IndexProblem.OutOfRange, (ushort)0);
 
-    /// <summary>Checks the indexes of new objects, which must be from 1000h on, for whether they are free.</summary>
+    /// <summary>Checks whether the indexes of new objects are in the range of their object type and free.</summary>
     /// <param name="document">The document the objects are to be added to.</param>
     /// <param name="objects">The index and the object type of each.</param>
     /// <returns>The first problem and the index it is about.</returns>
@@ -112,6 +112,11 @@ public static class StructureInput
         bool isRead = false;
         foreach ((ushort index, byte objectType) in objects)
         {
+            if (!ObjectStructure.IsIndexFor(objectType, index))
+            {
+                return (IndexProblem.OutOfRange, index);
+            }
+
             if (document.ObjectDictionary.Objects.ContainsKey(index))
             {
                 return (IndexProblem.Exists, index);
@@ -173,12 +178,12 @@ public static class StructureInput
             return (TargetProblem.Missing, index, null);
         }
 
-        if (target.ObjectType is not (CanOpenObjectType.Array or CanOpenObjectType.Record))
+        if (ObjectStructure.IsCompact(target))
         {
-            return (TargetProblem.NoSubObjects, index, target);
+            return (TargetProblem.Compact, index, target);
         }
 
-        return (ObjectStructure.IsCompact(target) ? TargetProblem.Compact : TargetProblem.None, index, target);
+        return (target.ObjectType is CanOpenObjectType.Array or CanOpenObjectType.Record ? TargetProblem.None : TargetProblem.NoSubObjects, index, target);
     }
 
     /// <summary>Checks a sub-index for a new or moved sub-object: hexadecimal, with or without <c>0x</c>, and free.</summary>

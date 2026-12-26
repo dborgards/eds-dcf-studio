@@ -372,8 +372,8 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             using IDisposable? projected = document.Format.IsIni() ? null : XmlProjection.Apply(document, originalText);
             string text = document.Format switch
             {
-                DeviceDescriptionFormat.Eds => CanOpenFile.Eds.UpdateString(originalText, document.DataSheet!),
-                DeviceDescriptionFormat.Dcf => CanOpenFile.Dcf.UpdateString(originalText, document.Configuration!),
+                DeviceDescriptionFormat.Eds => IniTextUpdate.Eds(originalText, document.DataSheet!),
+                DeviceDescriptionFormat.Dcf => IniTextUpdate.Dcf(originalText, document.Configuration!),
                 DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.UpdateString(originalText, document.DataSheet!),
                 _ => CanOpenFile.Xdc.UpdateString(originalText, document.Configuration!),
             };

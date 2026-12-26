@@ -90,7 +90,8 @@ public sealed partial class DocumentViewModel
             form => form.TryGetPasteIndex(Document, objects, out _),
             CloseStructureForm,
             hint: l => count == 1 ? l.Format("Form_PasteHint", firstText) : l.Format("Form_PasteHintSeveral", takenText, firstText),
-            suggestion: ObjectClipboard.NextFree(Document, objects) is { } free ? ObjectDescriptions.Index(free) : string.Empty);
+            suggestion: ObjectClipboard.NextFree(Document, objects) is { } free ? ObjectDescriptions.Index(free) : string.Empty,
+            sourceType: objects.ObjectDictionary.Objects[first].ObjectType);
     }
 
     private void Paste(DeviceDocument objects)

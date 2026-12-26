@@ -18,32 +18,46 @@ public static class ObjectRetyping
     // CiA 301: FFh is not an element but describes the structure.
     private const byte StructureSubIndex = 0xFF;
 
+    // A DEFTYPE is not among them: it belongs in an index range of its own, and the index stays.
+    private static readonly byte[] InterchangeableTypes =
+        [CanOpenObjectType.Var, CanOpenObjectType.Array, CanOpenObjectType.Record, CanOpenObjectType.Domain];
+
     /// <summary>
-    /// The object types the object can be given, its own included, in the order of
-    /// <see cref="ObjectStructure.NewObjectTypes"/>; empty when it cannot be changed.
+    /// The object types the object can be given, its own included, in the order VAR, ARRAY, RECORD,
+    /// DOMAIN; empty when it cannot be changed.
     /// </summary>
     /// <remarks>
-    /// Nothing is offered for an object in the compact form or of another object type than VAR,
-    /// ARRAY and RECORD. A VAR needs a data type, which its element takes over, and a file without
-    /// sub-object sections of its index that the library did not load. A RECORD becomes an ARRAY
-    /// only when its elements have one data type, and an ARRAY or RECORD becomes a VAR only with
-    /// at most one sub-object besides sub-index 0.
+    /// Nothing is offered for an object in the compact form or of another object type. A VAR needs a
+    /// data type, which its element takes over, and a file without sub-object sections of its index
+    /// that the library did not load. A RECORD becomes an ARRAY only when its elements have one data
+    /// type. An ARRAY or RECORD always becomes a VAR, which keeps one element
+    /// (<see cref="ElementKeptByVar"/>). A DOMAIN becomes a VAR and a VAR a DOMAIN.
     /// </remarks>
     public static IReadOnlyList<byte> ObjectTypeChoices(DeviceDocument document, CanOpenObject target)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(target);
-        if (ObjectStructure.IsCompact(target) || !ObjectStructure.NewObjectTypes.Contains(target.ObjectType))
+        if (ObjectStructure.IsCompact(target) || !InterchangeableTypes.Contains(target.ObjectType))
         {
             return [];
         }
 
-        byte[] choices = [.. ObjectStructure.NewObjectTypes.Where(t => t == target.ObjectType || CanBecome(document, target, t))];
+        byte[] choices = [.. InterchangeableTypes.Where(t => t == target.ObjectType || CanBecome(document, target, t))];
         return choices.Length > 1 ? choices : [];
     }
 
     /// <summary>
-    /// The data types that can be chosen for a VAR object (<paramref name="subIndex"/>
+    /// The sub-index whose value an ARRAY or RECORD keeps when it becomes a VAR: the lowest element;
+    /// <see langword="null"/> when it has none.
+    /// </summary>
+    public static byte? ElementKeptByVar(CanOpenObject target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return Elements(target).Select(e => (byte?)e.Key).Min();
+    }
+
+    /// <summary>
+    /// The data types that can be chosen for a VAR or DEFTYPE object (<paramref name="subIndex"/>
     /// <see langword="null"/>), for all elements of an ARRAY together (<see langword="null"/> as
     /// well) or for a sub-object of a RECORD: <see cref="ObjectStructure.NewDataTypes"/> and the
     /// current one; empty when the data type cannot be changed there.
@@ -85,7 +99,9 @@ public static class ObjectRetyping
     /// <summary>
     /// Gives the object at <paramref name="index"/> another object type. VAR to ARRAY or RECORD
     /// makes the value of the VAR its element at sub-index 1; ARRAY or RECORD to VAR takes the
-    /// value of the element, or makes an <c>UNSIGNED32</c> with access <c>rw</c> when there is none.
+    /// value of the lowest element and drops the others, or makes an <c>UNSIGNED32</c> with access
+    /// <c>rw</c> when there is none. VAR to DOMAIN drops the limits and the mapping; DOMAIN to VAR
+    /// makes an <c>UNSIGNED32</c>.
     /// </summary>
     /// <exception cref="InvalidOperationException">The object cannot be given this type; see <see cref="ObjectTypeChoices"/>.</exception>
     public static StructureChange ChangeObjectType(DeviceDocument document, ushort index, byte objectType)
@@ -98,7 +114,15 @@ public static class ObjectRetyping
         }
 
         CanOpenObject changed;
-        if (original.ObjectType == CanOpenObjectType.Var)
+        if (objectType == CanOpenObjectType.Domain)
+        {
+            changed = VarToDomain(original);
+        }
+        else if (original.ObjectType == CanOpenObjectType.Domain)
+        {
+            changed = DomainToVar(original);
+        }
+        else if (original.ObjectType == CanOpenObjectType.Var)
         {
             changed = FromVar(original, objectType);
         }
@@ -157,6 +181,11 @@ public static class ObjectRetyping
 
     private static bool CanBecome(DeviceDocument document, CanOpenObject target, byte objectType)
     {
+        if (target.ObjectType == CanOpenObjectType.Domain || objectType == CanOpenObjectType.Domain)
+        {
+            return (target.ObjectType == CanOpenObjectType.Var || objectType == CanOpenObjectType.Var) && target.SubObjects.Count == 0;
+        }
+
         if (target.ObjectType == CanOpenObjectType.Var)
         {
             // The new object is made as a new one is, and that needs a name.
@@ -164,16 +193,8 @@ public static class ObjectRetyping
                 && !string.IsNullOrWhiteSpace(target.ParameterName);
         }
 
-        if (objectType == CanOpenObjectType.Var)
-        {
-            return FitsInAVar(target);
-        }
-
         return objectType != CanOpenObjectType.Array || Elements(target).Select(e => e.Value.DataType).Distinct().Count() <= 1;
     }
-
-    private static bool FitsInAVar(CanOpenObject target)
-        => !target.SubObjects.ContainsKey(StructureSubIndex) && target.SubObjects.Keys.Count(k => k != 0) <= 1;
 
     // Whether a value of this place has a data type of its own to change.
     private static bool HasDataType(CanOpenObject target, byte? subIndex)
@@ -191,7 +212,7 @@ public static class ObjectRetyping
                 && found.ObjectType == CanOpenObjectType.Var;
         }
 
-        if (target.ObjectType == CanOpenObjectType.Var)
+        if (target.ObjectType is CanOpenObjectType.Var or CanOpenObjectType.DefType)
         {
             return target.SubObjects.Count == 0;
         }
@@ -296,11 +317,45 @@ public static class ObjectRetyping
         return created;
     }
 
-    // The element, where there is one, becomes the value of the VAR; its name goes with it.
+    // A DOMAIN has neither limits nor a mapping: a save would not write them.
+    private static CanOpenObject VarToDomain(CanOpenObject original)
+    {
+        CanOpenObject domain = ObjectCopy.To(original, original.Index);
+        domain.ObjectType = CanOpenObjectType.Domain;
+        domain.DataType = CanOpenDataType.Domain;
+        domain.DefaultValue = Keep(domain.DefaultValue, CanOpenDataType.Domain);
+        domain.ParameterValue = Keep(domain.ParameterValue, CanOpenDataType.Domain);
+        domain.LowLimit = null;
+        domain.HighLimit = null;
+        domain.PdoMappingMode = default;
+        domain.InvertedSrad = null;
+        if (domain.SrdoMappingSpecified)
+        {
+            domain.SrdoMapping = default;
+        }
+
+        return domain;
+    }
+
+    // The files a DOMAIN is transferred with mean nothing for a value.
+    private static CanOpenObject DomainToVar(CanOpenObject original)
+    {
+        CanOpenObject variable = ObjectCopy.To(original, original.Index);
+        variable.ObjectType = CanOpenObjectType.Var;
+        variable.DataType = CanOpenDataType.Unsigned32;
+        variable.DefaultValue = Keep(variable.DefaultValue, CanOpenDataType.Unsigned32);
+        variable.ParameterValue = Keep(variable.ParameterValue, CanOpenDataType.Unsigned32);
+        variable.UploadFile = null;
+        variable.DownloadFile = null;
+        return variable;
+    }
+
+    // The lowest element, where there is one, becomes the value of the VAR; its name goes with it,
+    // and so do the other elements.
     private static CanOpenObject ToVar(CanOpenObject original)
     {
         CanOpenObject variable = ObjectCopy.To(original, original.Index);
-        CanOpenSubObject? element = variable.SubObjects.Where(s => s.Key != 0).Select(s => s.Value).SingleOrDefault();
+        CanOpenSubObject? element = ElementKeptByVar(original) is { } kept ? variable.SubObjects[kept] : null;
         variable.SubObjects.Clear();
         variable.SubNumber = null;
         variable.CompactSubObj = null;

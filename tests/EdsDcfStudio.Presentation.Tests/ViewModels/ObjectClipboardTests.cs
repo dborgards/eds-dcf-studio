@@ -265,4 +265,31 @@ public sealed class ObjectClipboardTests
         await document.PasteObjectsAsync();
         document.HasStructureForm.Should().BeFalse();
     }
+
+    [Fact]
+    public async Task A_copied_DEFTYPE_is_asked_for_an_index_among_the_data_types()
+    {
+        Harness harness = await OpenAsync();
+        harness.Main.AddObjectCommand.Execute(null);
+        StructureFormViewModel form = harness.Document.StructureForm!;
+        (form.SelectedObjectType, form.IndexText, form.Name) = ("DEFTYPE", "40", "Own type");
+        form.SubmitCommand.Execute(null);
+        await harness.Main.CopyObjectsCommand.ExecuteAsync(null);
+
+        await harness.Main.PasteObjectsCommand.ExecuteAsync(null);
+        form = harness.Document.StructureForm!;
+        form.IndexText.Should().Be("0x0041");
+        form.IndexPlaceholder.Should().Be("Hexadecimal, 0001 to 025F");
+        form.IndexText = "2100";
+        form.SubmitCommand.Execute(null);
+        form.ErrorText.Should().Be("The index of a DEFTYPE must be from 0x0001 to 0x025F.");
+
+        form.IndexText = "0x0041";
+        form.SubmitCommand.Execute(null);
+
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x0041");
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-node.dcf"));
+        await harness.Main.PasteObjectsCommand.ExecuteAsync(null);
+        harness.Document.Document.ObjectDictionary.Objects.Should().ContainKey(0x0040, "it is free in the other file");
+    }
 }

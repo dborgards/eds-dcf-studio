@@ -25,7 +25,7 @@ in many names, or a value in many objects, had to be changed one object at a tim
 3. A selected sub-object stands for its **whole object**. Object links stay behind, because they name objects
    the other file may not have.
 4. Paste puts the objects at **their own indexes**. If one of them is in use, a form asks for the new index of the
-   first object and suggests the next one at which all fit; the others keep their distance. Paste never replaces
+   first object and suggests the next one at which all fit; the others keep their distance. Each has to stay in the range of its object type (ADR 0017). Paste never replaces
    an object. It is one step of the history.
 
 **Search and replace**

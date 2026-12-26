@@ -3123,4 +3123,20 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Status_ReplaceUndone" xml:space="preserve">
     <value>Reemplazos deshechos: {0}.</value>
   </data>
+  <data name="Form_DataTypeIndexPlaceholder" xml:space="preserve">
+    <value>Hexadecimal, de 0001 a 025F</value>
+    <comment>Placeholder of the index box for a DEFTYPE or DEFSTRUCT, whose index is in the data type area.</comment>
+  </data>
+  <data name="Form_Error_DataTypeIndexRange" xml:space="preserve">
+    <value>El índice de un {0} debe estar entre 0x0001 y 0x025F.</value>
+    <comment>Message in the form when the index is not in the data type area. {0} = object type, DEFTYPE or DEFSTRUCT.</comment>
+  </data>
+  <data name="Status_ReducedToVar" xml:space="preserve">
+    <value>{0} es ahora un VAR con el valor de {1}. Otros subobjetos quitados: {2}. Deshacer los recupera.</value>
+    <comment>Status line after an ARRAY or RECORD with several elements became a VAR. {0} = index, {1} = index:sub-index of the element it keeps, {2} = number of sub-objects removed.</comment>
+  </data>
+  <data name="Detail_CompactVar" xml:space="preserve">
+    <value>Almacenado con CompactSubObj, algo que un VAR no debe tener. «Expandir en subobjetos individuales» (menú contextual o menú Editar) lo convierte en un ARRAY con subobjetos editables; el archivo tendrá entonces una sección por subobjeto.</value>
+    <comment>Note in the details of a VAR stored with CompactSubObj, or of one of its sub-objects. The quoted text is Action_ExpandObject. CompactSubObj, VAR and ARRAY are protocol terms.</comment>
+  </data>
 </root>

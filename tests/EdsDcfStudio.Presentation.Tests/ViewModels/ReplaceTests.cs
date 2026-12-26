@@ -217,4 +217,8 @@ public sealed class ReplaceTests
         Changes(page).Should().Equal("0x1017 Denotation: zebra pump > lion pump");
         harness.Document.IsModified.Should().BeFalse();
     }
+
+    [Fact]
+    public void Every_attribute_has_a_keyword_of_its_own()
+        => Enum.GetValues<ObjectField>().Select(ObjectFieldViewModel.KeywordOf).Should().OnlyHaveUniqueItems();
 }

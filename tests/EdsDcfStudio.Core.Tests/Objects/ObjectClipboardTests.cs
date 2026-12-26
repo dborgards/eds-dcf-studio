@@ -143,4 +143,23 @@ public sealed class ObjectClipboardTests
             : document;
         StructureInput.CheckIndex("2FFF", unsaved, CanOpenObjectType.Array).Problem.Should().Be(IndexProblem.None);
     }
+
+    [Fact]
+    public async Task A_data_type_definition_stays_among_the_data_types()
+    {
+        DeviceDocument document = await OpenAsync("sample-device.eds");
+        ObjectStructure.AddObject(document, ObjectStructure.CreateObject(0x0040, "Own type", CanOpenObjectType.DefType, CanOpenDataType.Unsigned8)).Apply();
+        DeviceDocument copied = Copy(document, 0x0040);
+        copied.ObjectDictionary.Objects[0x0040].ObjectType.Should().Be(CanOpenObjectType.DefType);
+
+        ObjectClipboard.NextFree(document, copied).Should().Be(0x0041);
+        ObjectClipboard.Check(document, copied, 0x025F).Problem.Should().Be(IndexProblem.None);
+        ObjectClipboard.Check(document, copied, 0x2100).Should().Be((IndexProblem.OutOfRange, (ushort)0x2100));
+
+        // With another object beside it, both have to stay in their range.
+        DeviceDocument both = Copy(document, 0x0040, 0x2000);
+        ObjectClipboard.Check(document, both, 0x0260).Should().Be((IndexProblem.OutOfRange, (ushort)0x0260));
+        ObjectClipboard.NextFree(document, both).Should().Be(0x0041);
+        ObjectClipboard.MovedTo(both, 0x0041).ObjectDictionary.Objects.Keys.Should().BeEquivalentTo(new ushort[] { 0x0041, 0x2001 });
+    }
 }

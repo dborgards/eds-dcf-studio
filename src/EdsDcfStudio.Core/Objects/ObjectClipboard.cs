@@ -80,7 +80,7 @@ public static class ObjectClipboard
 
         CanOpenObject[] sorted = Sorted(objects);
         int offset = first - sorted[0].Index;
-        return first < ObjectStructure.LowestIndex || sorted[^1].Index + offset > ushort.MaxValue
+        return sorted[^1].Index + offset > ushort.MaxValue
             ? (IndexProblem.OutOfRange, first)
             : StructureInput.CheckIndexes(target, sorted.Select(o => ((ushort)(o.Index + offset), o.ObjectType)));
     }
