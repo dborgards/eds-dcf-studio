@@ -935,6 +935,15 @@
                     </StackPanel>
                   </Border>
 
+                  <Expander Name="TargetCheck" Header="{l:Tr Target_Title}" IsVisible="{Binding CanCheckTargets}"
+                            IsExpanded="{Binding ShowTargetCheck, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                    <StackPanel Spacing="10">
+                      <ComboBox Name="ImportTargetPicker" ItemsSource="{Binding ImportTargets}" HorizontalAlignment="Stretch"
+                                SelectedItem="{Binding SelectedImportTarget, Mode=TwoWay}" AutomationProperties.Name="{l:Tr Target_Title}" />
+                      <SelectableTextBlock Name="TargetAdvice" Classes="value" TextWrapping="Wrap" Text="{Binding TargetAdvice}" />
+                    </StackPanel>
+                  </Expander>
+
                   <!-- One card for each section the file has. -->
                   <ItemsControl Name="SectionCards" ItemsSource="{Binding Sections}">
                     <ItemsControl.ItemsPanel>

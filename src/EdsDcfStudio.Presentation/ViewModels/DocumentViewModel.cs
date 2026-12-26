@@ -366,6 +366,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     private void RaiseHistoryChanged()
     {
+        RefreshTargetCheck();
         OnPropertyChanged(nameof(IsModified));
         OnPropertyChanged(nameof(HasUnsavedChanges));
         OnPropertyChanged(nameof(ShowModifiedMark));
@@ -1433,6 +1434,8 @@ public sealed partial class DocumentViewModel : ObservableObject
     {
         Document = saved;
         History.MarkClean(point);
+        OnPropertyChanged(nameof(CanCheckTargets));
+        RefreshTargetCheck();
 
         // The format can be another one now (a new EDS saved as XDD), and with it what can be edited.
         ReloadEditors();
@@ -1510,6 +1513,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         ProfileTooltip = _profileTip(_localizer);
         ProjectRulesState.Relocalize();
         DataSheetState.Relocalize();
+        RefreshTargetCheck();
         SaveNotice = _saveNotice(_localizer);
 
         // The headers of the groups are made again, in the new language.

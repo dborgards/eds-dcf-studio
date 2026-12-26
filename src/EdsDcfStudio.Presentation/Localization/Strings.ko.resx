@@ -2901,4 +2901,37 @@
   <data name="Migrate_Recalculated" xml:space="preserve">
     <value>서명 다시 계산</value>
   </data>
+  <data name="Target_Title" xml:space="preserve">
+    <value>대상 호환성</value>
+  </data>
+  <data name="Target_Vendor" xml:space="preserve">
+    <value>테스트하지 않은 가져오기 경로입니다. 아래는 영어 카탈로그 원문입니다.</value>
+  </data>
+  <data name="Target_Exact" xml:space="preserve">
+    <value>동일한 테스트 파일입니다. 일부 필드만 확인했습니다. ?는 확인하지 않은 필드입니다.</value>
+  </data>
+  <data name="Target_Examples" xml:space="preserve">
+    <value>유사한 예시입니다. 이 파일은 테스트하지 않았습니다. ?는 확인하지 않은 필드입니다.</value>
+  </data>
+  <data name="Target_Match" xml:space="preserve">
+    <value>확인한 필드 일치</value>
+  </data>
+  <data name="Target_Partial" xml:space="preserve">
+    <value>일부 확인</value>
+  </data>
+  <data name="Target_Different" xml:space="preserve">
+    <value>차이 있음</value>
+  </data>
+  <data name="Target_Failed" xml:space="preserve">
+    <value>가져오기 또는 읽기 실패</value>
+  </data>
+  <data name="Target_Documented" xml:space="preserve">
+    <value>문서에 명시됨</value>
+  </data>
+  <data name="Target_Reported" xml:space="preserve">
+    <value>타사 보고</value>
+  </data>
+  <data name="Target_Unknown" xml:space="preserve">
+    <value>알 수 없음</value>
+  </data>
 </root>

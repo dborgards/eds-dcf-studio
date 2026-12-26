@@ -2901,4 +2901,37 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Migrate_Recalculated" xml:space="preserve">
     <value>Signature recalculée</value>
   </data>
+  <data name="Target_Title" xml:space="preserve">
+    <value>Compatibilité de la cible</value>
+  </data>
+  <data name="Target_Vendor" xml:space="preserve">
+    <value>Import non testé. Les notes originales du catalogue sont en anglais.</value>
+  </data>
+  <data name="Target_Exact" xml:space="preserve">
+    <value>Fichier de test identique. Seuls certains champs sont vérifiés. ? signale les champs non vérifiés.</value>
+  </data>
+  <data name="Target_Examples" xml:space="preserve">
+    <value>Exemples similaires. Ce fichier n’a pas été testé. ? signale les champs non vérifiés.</value>
+  </data>
+  <data name="Target_Match" xml:space="preserve">
+    <value>Champs vérifiés identiques</value>
+  </data>
+  <data name="Target_Partial" xml:space="preserve">
+    <value>Vérification partielle</value>
+  </data>
+  <data name="Target_Different" xml:space="preserve">
+    <value>Écarts</value>
+  </data>
+  <data name="Target_Failed" xml:space="preserve">
+    <value>Échec de l’import ou de la lecture</value>
+  </data>
+  <data name="Target_Documented" xml:space="preserve">
+    <value>Documenté</value>
+  </data>
+  <data name="Target_Reported" xml:space="preserve">
+    <value>Rapport tiers</value>
+  </data>
+  <data name="Target_Unknown" xml:space="preserve">
+    <value>Inconnu</value>
+  </data>
 </root>
