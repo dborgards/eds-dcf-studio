@@ -306,23 +306,10 @@ public static class StructureBatch
         {
             Dictionary<EntryAddress, EntryAddress> moves = placed.ToDictionary(p => p.From, p => p.To);
             EntryAddress[] taken = [.. moves.Values.Where(moves.ContainsKey)];
-            HashSet<ObjectReference> kept = [.. before.Where(r => taken.Any(t => r.Names(t.Index, t.SubIndex))).Select(r => Moved(r, moves))];
+            HashSet<ObjectReference> kept = [.. before.Where(r => taken.Any(t => r.Names(t.Index, t.SubIndex))).Select(r => r.HeldAfter(moves))];
             kept.IntersectWith(ObjectReferences.All(document));
             return kept;
         }
-    }
-
-    // The reference as it is when its holder has moved. What a module holds is not in the object dictionary.
-    private static ObjectReference Moved(ObjectReference reference, Dictionary<EntryAddress, EntryAddress> moves)
-    {
-        if (reference.Module is not null || reference.HolderIndex is not { } holder)
-        {
-            return reference;
-        }
-
-        return moves.TryGetValue(new EntryAddress(holder, null), out EntryAddress to) ? reference with { HolderIndex = to.Index }
-            : moves.TryGetValue(new EntryAddress(holder, reference.HolderSubIndex), out to) ? reference with { HolderSubIndex = to.SubIndex }
-            : reference;
     }
 
     // An entry goes where another one was only after that one has left: upwards the last goes first.

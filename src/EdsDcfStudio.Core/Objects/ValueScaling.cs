@@ -88,5 +88,5 @@ public static class ValueScaling
             : result.ToString("R", CultureInfo.InvariantCulture);
     }
 
-    private static bool IsExact(double number) => number == 0 || Math.Abs(number) is >= SmallestExact and < LargestExact;
+    private static bool IsExact(double number) => Math.Abs(number) is 0 or (>= SmallestExact and < LargestExact);
 }

@@ -92,7 +92,7 @@ internal sealed class TreeSelectionSync
             ? [.. document.SelectedRows.OrderBy(r => r != document.SelectedEntry)]
             : document.SelectedNode is { } node ? [node] : [];
         IList selected = _tree.SelectedItems;
-        if (selected.Count == wanted.Length && selected.Cast<object>().ToHashSet().SetEquals(wanted) && _tree.SelectedItem == wanted.FirstOrDefault())
+        if (selected.Count == wanted.Length && selected.Cast<object>().ToHashSet().SetEquals(wanted) && ReferenceEquals(_tree.SelectedItem, wanted.FirstOrDefault()))
         {
             return;
         }
@@ -171,18 +171,20 @@ internal sealed class TreeSelectionSync
             document.SelectWholeTree();
             e.Handled = true;
         }
-        else if (e.Key == Key.Space && e.KeyModifiers != KeyModifiers.None)
+        else if (e.Key == Key.Space && e.KeyModifiers != KeyModifiers.None
+            && (e.KeyModifiers & ~KeyModifiers.Shift) is var others && (others == KeyModifiers.None || others == MainMenu.PlatformCommandModifier()))
         {
             // For the row with the focus, which Ctrl and an arrow move without selecting; an area is no entry.
-            if (((Visual)e.Source!).FindAncestorOfType<TreeViewItem>(includeSelf: true)!.DataContext is ObjectEntryViewModel focused)
+            if (((Visual)e.Source!).FindAncestorOfType<TreeViewItem>(includeSelf: true)?.DataContext is ObjectEntryViewModel focused)
             {
-                if (e.KeyModifiers == KeyModifiers.Shift)
+                if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
                 {
                     Extend(document, focused);
                 }
                 else
                 {
                     document.ToggleRow(focused);
+                    _anchor = focused;
                 }
             }
 

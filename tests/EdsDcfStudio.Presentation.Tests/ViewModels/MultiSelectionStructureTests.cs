@@ -222,6 +222,18 @@ public sealed class MultiSelectionStructureTests
             .And.NotContain("0x1381:02", "that one followed");
         harness.Main.StatusText.Should().EndWith($"{document.LeftBehind.Count}.");
 
+        Select(harness, "0x1FA0");
+        document.Run(StructureAction.Move);
+        document.StructureForm!.IndexText = "1FA1";
+        document.StructureForm.SubmitCommand.Execute(null);
+        document.LeftBehind.Select(r => r.Address).Should().Contain("0x1FA1:02", "its holder may move on");
+        Select(harness, "0x6000");
+        document.Run(StructureAction.Remove);
+        document.LeftBehind.Select(r => r.Address).Should().Contain("0x1FA1:02");
+
+        document.Undo();
+        document.Undo();
+        document.LeftBehind.Select(r => r.Address).Should().Contain("0x1FA0:02");
         document.Undo();
         document.HasLeftBehind.Should().BeFalse();
     }

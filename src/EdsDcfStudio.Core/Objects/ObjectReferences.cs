@@ -64,6 +64,23 @@ public sealed record ObjectReference(
     /// </summary>
     public bool Names(ushort index, byte? subIndex)
         => index >= Index && index <= LastIndex && (subIndex is not { } sub || (sub >= SubIndex && sub <= LastSubIndex.GetValueOrDefault()));
+
+    /// <summary>The same reference when entries, its holder perhaps among them, have moved.</summary>
+    /// <param name="moves">Where each object or sub-object went.</param>
+    public ObjectReference HeldAfter(IReadOnlyDictionary<EntryAddress, EntryAddress> moves)
+    {
+        ArgumentNullException.ThrowIfNull(moves);
+
+        // What a module holds is not in the object dictionary.
+        if (Module is not null || HolderIndex is not { } holder)
+        {
+            return this;
+        }
+
+        return moves.TryGetValue(new EntryAddress(holder, null), out EntryAddress to) ? this with { HolderIndex = to.Index }
+            : moves.TryGetValue(new EntryAddress(holder, HolderSubIndex), out to) ? this with { HolderSubIndex = to.SubIndex }
+            : this;
+    }
 }
 
 /// <summary>

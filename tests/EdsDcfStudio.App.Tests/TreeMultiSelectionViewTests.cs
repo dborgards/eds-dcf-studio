@@ -136,6 +136,9 @@ public sealed class TreeMultiSelectionViewTests : IDisposable
         Marked(tree).Should().Equal("0x1001", "0x1018");
         Press(window, Key.Space, PhysicalKey.Space, RawInputModifiers.Control);
         Selected(document).Should().Equal("0x1001");
+        tree.Reveal(Entry(document, "0x2000"))!.Focus();
+        Press(window, Key.Space, PhysicalKey.Space, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Selected(document).Should().Equal(["0x1018", "0x2000"], "the range starts at the row that was gone to last");
 
         Click(window, tree, "0x1001");
         tree.Reveal(Entry(document, "0x1018"))!.Focus();
@@ -145,7 +148,13 @@ public sealed class TreeMultiSelectionViewTests : IDisposable
         tree.GetVisualDescendants().OfType<TreeViewItem>().First(i => i.DataContext is ObjectAreaViewModel).Focus();
         Press(window, Key.Space, PhysicalKey.Space, RawInputModifiers.Shift);
         Selected(document).Should().Equal(["0x1001", "0x1017", "0x1018"], "an area is no entry");
+        tree.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Source = tree, Key = Key.Space, KeyModifiers = KeyModifiers.Shift });
+        Selected(document).Should().HaveCount(3, "the tree itself is no row");
         Marked(tree).Should().Equal("0x1001", "0x1017", "0x1018");
+
+        tree.Reveal(Entry(document, "0x2000"))!.Focus();
+        Press(window, Key.Space, PhysicalKey.Space, RawInputModifiers.Alt);
+        Selected(document).Should().Equal(["0x2000"], "other keys are left to the tree, which selects one row");
     }
 
     [AvaloniaFact]

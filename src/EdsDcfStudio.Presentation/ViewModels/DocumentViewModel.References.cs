@@ -113,7 +113,21 @@ public sealed partial class DocumentViewModel
     private void UpdateLeftBehind()
     {
         ObjectReference[] all = _vacated.Count > 0 ? [.. ObjectReferences.All(Document)] : [];
-        LeftBehind = ReferenceRows(_vacated.GroupBy(v => v.From).Select(g => g.Last()).SelectMany(v => LeftBy(all, v.From, v.To, v.Command.Kept)).Distinct());
+        LeftBehind = ReferenceRows(_vacated.GroupBy(v => v.From).Select(g => g.Last()).SelectMany(v => LeftBy(all, v.From, v.To, KeptBy(v.Command))).Distinct());
+    }
+
+    // The references a move kept, as they are held now: their holders may have moved since.
+    private IReadOnlySet<ObjectReference> KeptBy(EditCommand command)
+    {
+        IEnumerable<ObjectReference> kept = command.Kept;
+        var laterOnes = _vacated.GroupBy(v => v.Command).SkipWhile(g => g.Key != command).Skip(1);
+        foreach (var later in laterOnes)
+        {
+            Dictionary<EntryAddress, EntryAddress> moves = later.Where(v => v.To is not null).ToDictionary(v => v.From, v => v.To!.Value);
+            kept = kept.Select(r => r.HeldAfter(moves));
+        }
+
+        return kept.ToHashSet();
     }
 
     // What a change says in the status line, and how many places name what went along with it.

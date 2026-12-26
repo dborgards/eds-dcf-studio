@@ -166,7 +166,8 @@ public sealed partial class DocumentViewModel
     private void RemoveSeveral(IReadOnlyList<EntryAddress> entries)
     {
         StructureBatchChange change = StructureBatch.Remove(Document, entries);
-        ExecuteSeveral(change, "Edit_RemoveSeveral", entries, Address(NeighbourOfSelected()), [], [.. entries.Select(e => (e, (EntryAddress?)null))], Report);
+        (EntryAddress From, EntryAddress? To)[] gone = [.. entries.Select(Removed)];
+        ExecuteSeveral(change, "Edit_RemoveSeveral", entries, Address(NeighbourOfSelected()), [], gone, Report);
 
         Func<ILocalizer, string> Report(EditKind kind)
         {
@@ -175,11 +176,13 @@ public sealed partial class DocumentViewModel
                 return l => l.Format("Status_RestoredSeveral", entries.Count);
             }
 
-            int left = LeftBehindBy([.. entries.Select(e => (e, (EntryAddress?)null))], change.Kept);
+            int left = LeftBehindBy(gone, change.Kept);
             return left > 0
                 ? l => l.Format("Status_RemovedSeveralLeavingReferences", entries.Count, left)
                 : l => l.Format("Status_RemovedSeveral", entries.Count);
         }
+
+        static (EntryAddress From, EntryAddress? To) Removed(EntryAddress entry) => (entry, null);
     }
 
     private void ExecuteCopies(StructureBatchChange change)
@@ -190,7 +193,7 @@ public sealed partial class DocumentViewModel
 
     private void ExecuteMoves(StructureBatchChange change)
     {
-        (EntryAddress From, EntryAddress? To)[] moves = [.. change.Placed.Select(p => (p.From, (EntryAddress?)p.To))];
+        (EntryAddress From, EntryAddress? To)[] moves = [.. change.Placed.Select(Moved)];
         EntryAddress[] moved = [.. change.Placed.Select(p => p.To)];
         int followed = change.ReferencesFollowed;
         ExecuteSeveral(change, "Edit_MoveSeveral", moved, moved[0], moved, moves, Report);
@@ -205,6 +208,8 @@ public sealed partial class DocumentViewModel
             int left = LeftBehindBy(moves, change.Kept);
             return l => l.Format("Status_MovedSeveral", moves.Length, followed, left);
         }
+
+        static (EntryAddress From, EntryAddress? To) Moved((EntryAddress From, EntryAddress To) placed) => placed;
     }
 
     // One step of the history. Taken back, it leaves the rows selected that were before it.
