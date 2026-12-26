@@ -275,6 +275,7 @@ article svg {
 article:nth-child(3n + 2) svg { background: #fff1da; color: #a46106; }
 article:nth-child(3n) svg { background: #ecebff; color: #564ac3; }
 article p { font-size: .976rem; }
+.pairs { grid-template-columns: repeat(2, 1fr); }
 .shots a { color: var(--ink); }
 .shots img { height: auto; border: 1px solid var(--border); border-radius: 9px; }
 .shots span { display: flex; padding: .75rem 0; justify-content: space-between; align-items: center; }
