@@ -591,15 +591,22 @@ public sealed class DataSheetCheckTests : IDisposable
         findings.Should().OnlyContain(f => f.Message.Contains("node.xdd"));
     }
 
-    [Fact]
-    public async Task An_xdc_value_outside_the_limits_of_both_files_is_an_error()
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{ "severity": { "VAL004": "warning" } }""")]
+    [InlineData("""{ "severity": { "VAL004": "none" } }""")]
+    public async Task An_xdc_value_outside_the_limits_of_both_files_is_an_error_whatever_the_project_says_of_VAL004(string projectJson)
     {
         static void Limit(DeviceDocument d) => (d.ObjectDictionary.Objects[0x1017].LowLimit, d.ObjectDictionary.Objects[0x1017].HighLimit) = ("0", "100");
         (string xdc, _) = await WriteXmlPairAsync(Limit, Limit);
 
-        DocumentFinding[] findings = [.. (await CheckAsync(xdc)).Findings.Where(f => f.ObjectIndex == 0x1017)];
+        DeviceDocument document = await _service.OpenAsync(xdc, Token);
+        ProjectRules rules = new ProjectRulesResolver(new FixedLoader(Path.Join(_root, "edsdcf-check.json"), projectJson)).Resolve(document.FilePath);
 
-        findings.Should().ContainSingle().Which.Code.Should().Be("REF006");
+        DocumentCheck check = DocumentChecker.Check(document, _service, new SourceValidationOptions(CheckDataSheet: true), rules);
+
+        DocumentFinding finding = check.Findings.Where(f => f.ObjectIndex == 0x1017).Should().ContainSingle().Subject;
+        (finding.Code, finding.IsError).Should().Be(("REF006", true));
     }
 
     [Fact]
@@ -699,8 +706,20 @@ public sealed class DataSheetCheckTests : IDisposable
 
         DocumentCheck check = DocumentChecker.Check(document, _service, new SourceValidationOptions(CheckDataSheet: true));
 
-        (check.DataSheet.Status, check.DataSheet.CheckedPath).Should().Be((DataSheetStatus.Unreadable, null));
-        check.DataSheet.Error.Should().NotBeNullOrEmpty();
+        (check.DataSheet.Status, check.DataSheet.CheckedPath).Should().Be((DataSheetStatus.NotCheckable, null));
         check.Analysis.IsProfileReadable.Should().BeTrue("the profile check was not asked for");
+    }
+
+    [Fact]
+    public async Task A_configuration_without_text_is_said_to_be_unchecked()
+    {
+        DeviceDocument eds = await _service.OpenAsync(Copy("sample-device.eds"), Token);
+        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
+
+        DocumentCheck check = DocumentChecker.CheckText(
+            dcf, _service, null, new SourceValidationOptions(CheckDataSheet: true), ProjectRules.None,
+            dataSheet: new DataSheetReference(DataSheetStatus.Applied, eds.FileName, eds.FilePath, DataSheet: eds));
+
+        (check.DataSheet.Status, check.DataSheet.CheckedPath).Should().Be((DataSheetStatus.NotCheckable, null));
     }
 }

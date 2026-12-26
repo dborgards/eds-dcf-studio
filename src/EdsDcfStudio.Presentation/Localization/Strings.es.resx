@@ -2423,6 +2423,9 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="DataSheet_ChosenGone" xml:space="preserve">
     <value>No se comprueba con el {1}: el archivo elegido {0} ya no está</value>
   </data>
+  <data name="DataSheet_NotCheckable" xml:space="preserve">
+    <value>No se comprueba con {0}: las reglas no pueden leer este {1}</value>
+  </data>
   <data name="DataSheet_Unreadable" xml:space="preserve">
     <value>No se comprueba con el {2}: {0} no se puede leer. Motivo: {1}</value>
   </data>

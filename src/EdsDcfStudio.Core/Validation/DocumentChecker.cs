@@ -21,7 +21,7 @@ public sealed class DocumentAnalysis
     }
 
     /// <summary>A document without text.</summary>
-    public static DocumentAnalysis Empty { get; } = new(null, [], SourceMap.Empty, [], null) { IsProfileReadable = false };
+    public static DocumentAnalysis Empty { get; } = new(null, [], SourceMap.Empty, [], null) { IsProfileReadable = false, IsDataSheetCheckable = false };
 
     /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
     public string? Text { get; }
@@ -53,8 +53,8 @@ public sealed class DocumentAnalysis
     public bool IsProfileReadable { get; private init; } = true;
 
     /// <summary>
-    /// <see langword="false"/> when an XDC has something the rules cannot read, so that it was not
-    /// checked against its XDD.
+    /// <see langword="false"/> when an XDC has something the rules cannot read, or the document has no
+    /// text, so that it was not checked against its data sheet.
     /// </summary>
     internal bool IsDataSheetCheckable { get; private init; } = true;
 
@@ -203,7 +203,7 @@ public static class DocumentChecker
         DocumentAnalysis analysis = DocumentAnalysis.OfText(document, documents, text, effective);
         if (dataSheet?.DataSheet is not null && !analysis.IsDataSheetCheckable)
         {
-            dataSheet = dataSheet with { Status = DataSheetStatus.Unreadable, DataSheet = null, Error = "The XDC has a text that the rules, which read a DCF, cannot take." };
+            dataSheet = dataSheet with { Status = DataSheetStatus.NotCheckable, DataSheet = null };
         }
 
         return new DocumentCheck(

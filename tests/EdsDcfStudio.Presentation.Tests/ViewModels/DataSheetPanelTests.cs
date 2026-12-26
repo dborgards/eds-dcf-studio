@@ -103,6 +103,17 @@ public sealed class DataSheetPanelTests : IDisposable
     }
 
     [Fact]
+    public async Task An_xdc_the_rules_cannot_read_is_not_blamed_on_its_xdd()
+    {
+        DataSheetViewModel state = (await OpenAsync("sample-node.dcf")).Document.DataSheetState;
+
+        state.Update(new DataSheetReference(DataSheetStatus.NotCheckable, "node.xdd", IsXml: true));
+
+        (state.IsWarning, state.IsChecked, state.IsMuted).Should().Be((true, false, false));
+        state.Summary.Should().Be("Not checked against node.xdd: the rules cannot read this XDC");
+    }
+
+    [Fact]
     public async Task An_eds_is_refused_for_an_xdc()
     {
         var service = new DeviceDocumentService();

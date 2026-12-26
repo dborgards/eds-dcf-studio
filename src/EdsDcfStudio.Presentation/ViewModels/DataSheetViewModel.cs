@@ -82,7 +82,7 @@ public sealed partial class DataSheetViewModel : ObservableObject
         (string configuration, string sheet) = (reference.ConfigurationName, reference.DataSheetName);
         IsVisible = reference.Status != DataSheetStatus.NotApplicable;
         IsChecked = reference.Status == DataSheetStatus.Applied;
-        IsWarning = reference.Status == DataSheetStatus.Unreadable;
+        IsWarning = reference.Status is DataSheetStatus.Unreadable or DataSheetStatus.NotCheckable;
         IsMuted = !IsChecked && !IsWarning;
         IsChosen = reference.IsChosen;
         ChipText = reference.FileName.Length > 0 ? reference.FileName : sheet;
@@ -98,6 +98,7 @@ public sealed partial class DataSheetViewModel : ObservableObject
             DataSheetStatus.NotFound when reference.IsChosen => l => l.Format("DataSheet_ChosenGone", name, sheet),
             DataSheetStatus.NotFound => l => l.Format("DataSheet_NotFound", name, configuration, sheet),
             DataSheetStatus.Unreadable => l => l.Format("DataSheet_Unreadable", name, error, sheet),
+            DataSheetStatus.NotCheckable => l => l.Format("DataSheet_NotCheckable", name, configuration),
             _ => _ => string.Empty,
         };
         Relocalize();

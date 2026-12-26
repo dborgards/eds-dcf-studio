@@ -2923,6 +2923,10 @@ Save them under another name to have both versions side by side.</value>
     <value>Not checked against the {1}: the chosen file {0} is no longer there</value>
     <comment>Tooltip of the muted chip: the file the user chose was moved or deleted. {0} is its file name, {1} is EDS or XDD.</comment>
   </data>
+  <data name="DataSheet_NotCheckable" xml:space="preserve">
+    <value>Not checked against {0}: the rules cannot read this {1}</value>
+    <comment>Tooltip of the warning chip: the EDS or XDD was read, but the configuration has something the rules cannot read. {0} is the file name of the EDS or XDD, {1} is DCF or XDC.</comment>
+  </data>
   <data name="DataSheet_Unreadable" xml:space="preserve">
     <value>Not checked against the {2}: {0} cannot be read. Reason: {1}</value>
     <comment>Tooltip of the warning chip: the EDS or XDD was found and cannot be read. {0} is its file name, {1} the reason in the library's English, {2} is EDS or XDD.</comment>

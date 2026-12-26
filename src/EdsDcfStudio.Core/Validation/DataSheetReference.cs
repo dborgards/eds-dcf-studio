@@ -25,6 +25,9 @@ public enum DataSheetStatus
 
     /// <summary>The project excludes this data sheet from the folder run.</summary>
     Excluded,
+
+    /// <summary>The EDS was read, but the rules cannot read the configuration.</summary>
+    NotCheckable,
 }
 
 /// <summary>
