@@ -362,7 +362,7 @@ check of the file and no assessment of functional safety. Below stand:
   many bits are mapped, the signature stored in 0x13FF, the calculated one, and whether they match.
 - **Mapped objects:** SRDO, pair, plain or inverted data, bits counted from 0, object, name, data type
   and access.
-- **Findings:** what does not fit, as the view says it.
+- **Findings:** what does not fit, as the view says it, and signatures without their SRDO.
 
 A configured value counts before the default. Texts are English, like those of the other reports.
 

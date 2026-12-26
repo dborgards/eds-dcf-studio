@@ -32,6 +32,14 @@ public sealed partial class SrdoMapViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     public partial IReadOnlyList<SrdoViewModel> Srdos { get; private set; } = [];
 
+    /// <summary>The signatures of SRDOs the file does not describe, in a sentence; empty without one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLeftSignatures))]
+    public partial string LeftSignatures { get; private set; } = string.Empty;
+
+    /// <summary>Whether there is such a signature.</summary>
+    public bool HasLeftSignatures => LeftSignatures.Length > 0;
+
     /// <summary><see langword="true"/> when the file describes no SRDO.</summary>
     public bool IsEmpty => Srdos.Count == 0;
 
@@ -39,6 +47,8 @@ public sealed partial class SrdoMapViewModel : ObservableObject
     internal void Reload()
     {
         Srdos = [.. SrdoReader.Read(_host.Document).Select(s => new SrdoViewModel(s, _host, _localizer))];
+        IReadOnlyList<int> left = SrdoSignature.WithoutSrdo(_host.Document);
+        LeftSignatures = left.Count == 0 ? string.Empty : _localizer.Format("Srdo_LeftSignatures", string.Join(", ", left));
         LinkObjects();
         MarkSelected();
     }

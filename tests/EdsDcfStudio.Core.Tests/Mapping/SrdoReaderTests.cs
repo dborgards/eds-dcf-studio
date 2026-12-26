@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
@@ -118,6 +119,42 @@ public sealed class SrdoReaderTests
     [Fact]
     public void The_signature_of_a_published_example_comes_out()
         => SafetyDevice.Eds().Srdo(2).CalculatedSignature.Should().Be(0xB5BA);
+
+    // Manual TXN/TXSN 15469 of the encoders by TWK: the default signatures, with the default parameters for node 1.
+    [Theory]
+    [InlineData("0x101", "0x102", 0x250D, new[] { "0x61200108", "0x61210108", "0x61200208", "0x61210208", "0x61200308", "0x61210308", "0x61200408", "0x61210408" })]
+    [InlineData("0x141", "0x142", 0x597B, new[] { "0x61240108", "0x61250108", "0x61240208", "0x61250208" })]
+    public void The_default_signatures_of_an_encoder_come_out(string plain, string inverted, int expected, string[] mapping)
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        (document.Sub(0x1301, 1).DefaultValue, document.Sub(0x1301, 2).DefaultValue, document.Sub(0x1301, 3).DefaultValue) = ("1", "25", "20");
+        (document.Sub(0x1301, 5).DefaultValue, document.Sub(0x1301, 6).DefaultValue) = (plain, inverted);
+        document.Sub(0x1381, 0).DefaultValue = mapping.Length.ToString(CultureInfo.InvariantCulture);
+        for (byte entry = 1; entry <= mapping.Length; entry++)
+        {
+            document.Object(0x1381).SubObjects[entry] = new CanOpenSubObject { SubIndex = entry, DefaultValue = mapping[entry - 1] };
+        }
+
+        document.Srdo(1).CalculatedSignature.Should().Be((ushort)expected);
+    }
+
+    [Fact]
+    public void Signatures_of_SRDOs_that_are_not_there_are_found()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x13FF, 3).DefaultValue = "0x5BBF";
+        SrdoSignature.WithoutSrdo(document).Should().BeEmpty();
+
+        document.ObjectDictionary.Objects.Remove(0x1303);
+        SrdoSignature.WithoutSrdo(document).Should().BeEmpty("the mapping of SRDO 3 is still there");
+        document.ObjectDictionary.Objects.Remove(0x1383);
+        SrdoSignature.WithoutSrdo(document).Should().Equal(3);
+
+        document.Sub(0x13FF, 3).DefaultValue = "0";
+        SrdoSignature.WithoutSrdo(document).Should().BeEmpty();
+        document.ObjectDictionary.Objects.Remove(0x13FF);
+        SrdoSignature.WithoutSrdo(document).Should().BeEmpty();
+    }
 
     [Fact]
     public void The_transmission_type_is_not_part_of_the_signature()

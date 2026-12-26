@@ -29,6 +29,16 @@ public sealed class SrdoReportTests
     }
 
     [Fact]
+    public void A_signature_without_its_SRDO_is_a_finding()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.ObjectDictionary.Objects.Remove(0x1302);
+        document.ObjectDictionary.Objects.Remove(0x1382);
+
+        Render(document).Should().Contain("| 2 | – | 0x13FF has a signature for this SRDO, which the file does not describe. |").And.NotContain("No findings.");
+    }
+
+    [Fact]
     public void Gaps_in_the_file_are_named()
     {
         DeviceDocument document = SafetyDevice.Dcf();

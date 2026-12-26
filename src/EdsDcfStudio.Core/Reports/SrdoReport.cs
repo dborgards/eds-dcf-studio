@@ -60,7 +60,8 @@ public sealed class SrdoReport(DeviceDocument document, bool hasUnsavedChanges, 
             yield return new ReportTable("Mapped objects", ["SRDO", "Pair", "Data", "Bits", "Object", "Name", "Data type", "Access"], entries);
         }
 
-        string[][] problems = [.. srdos.SelectMany(s => SrdoChecks.Of(document, s).Select(p => new[] { Number(s.Number), p.Pair is { } pair ? Number(pair) : None, ProblemText(p.Kind) }))];
+        string[][] problems = [.. srdos.SelectMany(s => SrdoChecks.Of(document, s).Select(p => new[] { Number(s.Number), p.Pair is { } pair ? Number(pair) : None, ProblemText(p.Kind) })),
+            .. SrdoSignature.WithoutSrdo(document).Select(number => new[] { Number(number), None, "0x13FF has a signature for this SRDO, which the file does not describe." })];
         yield return new ReportTable(
             "Findings of the file check", ["SRDO", "Pair", "Finding"], problems.Length > 0 ? problems : [[None, None, "No findings."]]);
     }

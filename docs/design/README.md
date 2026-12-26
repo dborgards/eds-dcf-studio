@@ -361,12 +361,13 @@ others are not offered it. The first line says that the view checks the file and
 functional safety. Each SRDO is a card. Two frames share one scale of bytes, the plain data above the
 inverted data, so that the two halves of a pair stand in the same place and a wrong length is seen at
 once. Selecting an entry frames its counterpart too. What does not fit stands above in sentences that
-name the pair. The last line compares the signature stored in 0x13FF with the calculated one. Two
-buttons at the top lead to the comparison, with "Safety-relevant only" switched on, and to the export.
-The selected object is offered to every SRDO that can take it, with its inverted counterpart; it can be
-dropped there too. A pair is removed as a whole, with its button, the context menu, Del or ⌫. A signature
-that was right follows each change; beside one that was not, a button writes the calculated one
-([ADR 0040](../decisions/0040-srdo-view.md), [ADR 0041](../decisions/0041-editing-srdos.md)).
+name the pair, and signatures of SRDOs that the file does not describe are named above the cards. The
+last line compares the signature stored in 0x13FF with the calculated one. Two buttons at the top lead to
+the comparison, with "Safety-relevant only" switched on, and to the export. The selected object is
+offered to every SRDO that can take it, with its inverted counterpart; it can be dropped there too. A
+pair is removed as a whole, with its button, the context menu, Del or ⌫. A signature that was right
+follows each change; beside one that was not, a button writes the calculated one ([ADR
+0040](../decisions/0040-srdo-view.md), [ADR 0041](../decisions/0041-editing-srdos.md)).
 
 **Profile objects.** A toggle beside "Source" and "PDOs" (also in the macOS View menu and the command
 palette) shows which objects the device profile requires and allows. It takes the same place, and only

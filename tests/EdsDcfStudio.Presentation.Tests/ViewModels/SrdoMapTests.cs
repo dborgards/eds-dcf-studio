@@ -126,6 +126,18 @@ public sealed class SrdoMapTests : IDisposable
     }
 
     [Fact]
+    public async Task Signatures_of_SRDOs_the_file_does_not_describe_are_named()
+    {
+        SrdoMapViewModel all = Show(await OpenAsync());
+        (all.HasLeftSignatures, all.LeftSignatures).Should().Be((false, string.Empty));
+
+        SrdoMapViewModel map = Show(await OpenAsync(("=0x1302", "=0x2302"), ("[1302", "[2302"), ("=0x1382", "=0x2382"), ("[1382", "[2382")));
+
+        map.Srdos.Should().HaveCount(2);
+        (map.HasLeftSignatures, map.LeftSignatures).Should().Be((true, "0x13FF also has signatures for SRDOs that the file does not describe: 2"));
+    }
+
+    [Fact]
     public async Task A_device_without_signatures_is_told_the_calculated_one()
     {
         Harness harness = await OpenAsync(("[13FF", "[2FFF"), ("=0x13FF", "=0x2FFF"));

@@ -30,6 +30,11 @@
         <Button Name="ExportSafetyButton" Classes="command quiet" Padding="8,3" FontSize="12" Content="{l:Tr Palette_ExportSafetyReport}"
                 Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportSafetyReportCommand}" />
       </WrapPanel>
+      <Grid Name="LeftSignatures" ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding HasLeftSignatures}">
+        <c:StrokeIcon Width="14" Height="14" Margin="0,1,0,0" VerticalAlignment="Top" Data="{StaticResource Icon.Issue}"
+                      TextElement.Foreground="{DynamicResource StudioWarningBrush}" />
+        <TextBlock Grid.Column="1" Classes="srdoproblem" TextWrapping="Wrap" Text="{Binding LeftSignatures}" />
+      </Grid>
       <ItemsControl Name="SrdoList" ItemsSource="{Binding Srdos}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>

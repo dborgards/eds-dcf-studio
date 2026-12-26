@@ -13,7 +13,9 @@ public static class SrdoReader
     /// <summary>The most entries a mapping can have: 64 bits, each plain and inverted.</summary>
     internal const int MaxEntries = 2 * Pdo.FrameBits;
 
-    private const int MaxSrdos = 64;
+    /// <summary>The most SRDOs a device can have.</summary>
+    internal const int MaxSrdos = 64;
+
     private const ushort FirstCommunication = 0x1301;
     private const ushort FirstMapping = 0x1381;
 

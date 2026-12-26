@@ -2871,6 +2871,9 @@
   <data name="Srdo_ProblemCounterpart" xml:space="preserve">
     <value>通常オブジェクトの InvertedSRAD がマッピングとは別のオブジェクトを指しています。</value>
   </data>
+  <data name="Srdo_LeftSignatures" xml:space="preserve">
+    <value>0x13FF には、ファイルに記述されていない SRDO の署名もあります: {0}</value>
+  </data>
   <data name="Srdo_SignatureMatches" xml:space="preserve">
     <value>署名 {0} はパラメータと一致しています。</value>
   </data>

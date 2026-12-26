@@ -2871,6 +2871,9 @@
   <data name="Srdo_ProblemCounterpart" xml:space="preserve">
     <value>正常对象的 InvertedSRAD 指向的对象与映射不同。</value>
   </data>
+  <data name="Srdo_LeftSignatures" xml:space="preserve">
+    <value>0x13FF 还包含文件中未描述的 SRDO 的签名：{0}</value>
+  </data>
   <data name="Srdo_SignatureMatches" xml:space="preserve">
     <value>签名 {0} 与参数一致。</value>
   </data>

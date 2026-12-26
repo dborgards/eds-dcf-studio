@@ -2871,6 +2871,9 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Srdo_ProblemCounterpart" xml:space="preserve">
     <value>InvertedSRAD des normalen Objekts nennt ein anderes Objekt als das Mapping.</value>
   </data>
+  <data name="Srdo_LeftSignatures" xml:space="preserve">
+    <value>0x13FF enthält auch Signaturen für SRDOs, die die Datei nicht beschreibt: {0}</value>
+  </data>
   <data name="Srdo_SignatureMatches" xml:space="preserve">
     <value>Die Prüfsumme {0} passt zu den Parametern.</value>
   </data>
