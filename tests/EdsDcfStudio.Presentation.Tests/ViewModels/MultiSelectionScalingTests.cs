@@ -59,6 +59,20 @@ public sealed class MultiSelectionScalingTests
     }
 
     [Fact]
+    public async Task A_result_outside_the_limits_is_told_beforehand_and_can_be_applied()
+    {
+        // The limits of 0x2000 are -1000 and 1000.
+        (Harness harness, SelectionScalingViewModel scaling) = await OpenAsync(("0x2000", "600"), ("0x6040", "7"));
+        Select(harness, "0x2000", "0x6040");
+
+        scaling.Factor = "2";
+
+        scaling.NoteText.Should().Be("Results outside the limits: 1 (0x2000)");
+        scaling.ApplyCommand.Execute(null);
+        Values(harness, "0x2000", "0x6040").Should().Equal("1200", "14");
+    }
+
+    [Fact]
     public async Task A_result_one_row_cannot_hold_changes_none()
     {
         (Harness harness, SelectionScalingViewModel scaling) = await OpenAsync(("0x1001", "200"), ("0x2000", "10"));

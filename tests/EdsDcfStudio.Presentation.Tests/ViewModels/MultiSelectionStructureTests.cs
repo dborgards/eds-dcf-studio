@@ -207,6 +207,41 @@ public sealed class MultiSelectionStructureTests
     }
 
     [Fact]
+    public async Task A_reference_that_stays_is_told_although_another_object_took_the_place()
+    {
+        Harness harness = await OpenAsync();
+        DocumentViewModel document = harness.Document;
+        Select(harness, "0x2000", "0x2100");
+        document.Run(StructureAction.Move);
+        document.StructureForm!.IndexText = "2100";
+
+        document.StructureForm.SubmitCommand.Execute(null);
+
+        Selected(harness).Should().Equal("0x2100", "0x2200");
+        document.LeftBehind.Select(r => r.Address).Should().Contain("0x1FA0:02", "it names what was 0x2000 now")
+            .And.NotContain("0x1381:02", "that one followed");
+        harness.Main.StatusText.Should().EndWith($"{document.LeftBehind.Count}.");
+
+        document.Undo();
+        document.HasLeftBehind.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_card_says_which_rows_are_not_copied()
+    {
+        Harness harness = await OpenAsync();
+        MultiSelectionViewModel card = harness.Document.MultiSelection;
+        Select(harness, "0x2000:00", "0x2000:01", "0x2000:02");
+        card.HasDuplicateAppliesText.Should().BeTrue();
+        card.DuplicateAppliesText.Should().StartWith("Duplicate applies to 2 of 3 selected rows.");
+
+        Select(harness, "0x2000", "0x2000:00", "0x6000");
+        card.HasDuplicateAppliesText.Should().BeFalse("sub-index 0 goes with its object");
+        Select(harness, "0x2000:00", "0x1018:00");
+        card.HasDuplicateAppliesText.Should().BeFalse("the button is off");
+    }
+
+    [Fact]
     public async Task Objects_that_all_move_and_leave_nothing_behind_need_no_warning()
     {
         Harness harness = await OpenAsync("sample-device.eds");

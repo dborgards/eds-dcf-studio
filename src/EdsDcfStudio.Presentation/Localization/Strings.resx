@@ -1769,7 +1769,7 @@ Save them under another name to have both versions side by side.</value>
     <comment>Heading of the warning card in the details pane: places that still name an address an object was moved away or removed from.</comment>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>These places still name an address where there is no longer an object. Correct them, or undo the change.</value>
+    <value>These places still name the old address of an object that was moved or removed. Correct them, or undo the change.</value>
     <comment>Explains that card. Below it is the list of the places.</comment>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
@@ -1913,6 +1913,12 @@ Save them under another name to have both versions side by side.</value>
   </data>
   <data name="Selection_ScaleRounded" xml:space="preserve">
     <value>Results rounded to a whole number: {0} ({1})</value>
+  </data>
+  <data name="Selection_ScaleOutsideLimits" xml:space="preserve">
+    <value>Results outside the limits: {0} ({1})</value>
+  </data>
+  <data name="Selection_DuplicateAppliesTo" xml:space="preserve">
+    <value>Duplicate applies to {0} of {1} selected rows. Sub-index 0, the sub-objects of an object stored with CompactSubObj, and those of an object without enough free sub-indices are not copied.</value>
   </data>
   <data name="Selection_RemoveAppliesTo" xml:space="preserve">
     <value>Remove applies to {0} of {1} selected rows. Sub-index 0 and the sub-objects of an object stored with CompactSubObj go only with their object.</value>

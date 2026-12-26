@@ -25,6 +25,12 @@ public sealed class StructureBatchChange
     /// <summary>For a move, how many PDO mapping entries and object links follow to the new addresses.</summary>
     public int ReferencesFollowed { get; }
 
+    /// <summary>
+    /// For a move in which one entry takes the address of another: the references that named that
+    /// address before and do not follow. They name what is there now, as they are after the move.
+    /// </summary>
+    public IReadOnlySet<ObjectReference> Kept { get; internal init; } = new HashSet<ObjectReference>();
+
     /// <summary>Makes the changes.</summary>
     public void Apply()
     {
@@ -220,9 +226,16 @@ public static class StructureBatch
     {
         ArgumentNullException.ThrowIfNull(objects);
         int distance = first - objects[0].Index;
-        return Prepare(
+        HashSet<ushort> moving = [.. objects.Select(o => o.Index)];
+        return PrepareMove(
+            document,
             LeavingRoom(objects, distance),
-            entry => ObjectStructure.MoveObject(document, entry.Index, (ushort)(entry.Index + distance)));
+            entry => ObjectStructure.MoveObject(document, entry.Index, (ushort)(entry.Index + distance), i => FinalIndex(i, entry.Index)));
+
+        // While one object moves: at an index beyond it, in the direction of the move, is what has
+        // moved already.
+        ushort FinalIndex(ushort index, ushort current)
+            => moving.Contains(index) && (index - current) * distance < 0 ? (ushort)(index + distance) : index;
     }
 
     /// <summary>
@@ -236,7 +249,8 @@ public static class StructureBatch
     {
         ArgumentNullException.ThrowIfNull(subObjects);
         int distance = first - subObjects[0].SubIndex!.Value;
-        return Prepare(
+        return PrepareMove(
+            document,
             LeavingRoom(subObjects, distance),
             entry => ObjectStructure.MoveSubObject(
                 document, Owner(document, entry), entry.SubIndex!.Value, (byte)(entry.SubIndex.Value + distance)));
@@ -244,8 +258,13 @@ public static class StructureBatch
 
     // Each step is prepared for the state the ones before it leave, so they are made while
     // preparing and taken back at the end.
-    private static StructureBatchChange Prepare(IReadOnlyList<EntryAddress> entries, Func<EntryAddress, StructureChange> prepare, bool places = true)
+    private static StructureBatchChange Prepare(
+        IReadOnlyList<EntryAddress> entries,
+        Func<EntryAddress, StructureChange> prepare,
+        bool places = true,
+        Func<IReadOnlyList<(EntryAddress From, EntryAddress To)>, IReadOnlySet<ObjectReference>>? kept = null)
     {
+        IReadOnlySet<ObjectReference> keptReferences = new HashSet<ObjectReference>();
         List<StructureChange> steps = [];
         List<(EntryAddress From, EntryAddress To)> placed = [];
         try
@@ -260,6 +279,11 @@ public static class StructureBatch
                     placed.Add((entry, new EntryAddress(step.Index, step.SubIndex)));
                 }
             }
+
+            if (kept is not null)
+            {
+                keptReferences = kept(placed);
+            }
         }
         finally
         {
@@ -269,7 +293,36 @@ public static class StructureBatch
             }
         }
 
-        return new StructureBatchChange(steps, [.. placed.OrderBy(p => p.From.Index).ThenBy(p => p.From.SubIndex)]);
+        return new StructureBatchChange(steps, [.. placed.OrderBy(p => p.From.Index).ThenBy(p => p.From.SubIndex)]) { Kept = keptReferences };
+    }
+
+    private static StructureBatchChange PrepareMove(DeviceDocument document, IReadOnlyList<EntryAddress> entries, Func<EntryAddress, StructureChange> prepare)
+    {
+        ObjectReference[] before = [.. ObjectReferences.All(document)];
+        return Prepare(entries, prepare, kept: Kept);
+
+        // Called while the entries are moved.
+        IReadOnlySet<ObjectReference> Kept(IReadOnlyList<(EntryAddress From, EntryAddress To)> placed)
+        {
+            Dictionary<EntryAddress, EntryAddress> moves = placed.ToDictionary(p => p.From, p => p.To);
+            EntryAddress[] taken = [.. moves.Values.Where(moves.ContainsKey)];
+            HashSet<ObjectReference> kept = [.. before.Where(r => taken.Any(t => r.Names(t.Index, t.SubIndex))).Select(r => Moved(r, moves))];
+            kept.IntersectWith(ObjectReferences.All(document));
+            return kept;
+        }
+    }
+
+    // The reference as it is when its holder has moved. What a module holds is not in the object dictionary.
+    private static ObjectReference Moved(ObjectReference reference, Dictionary<EntryAddress, EntryAddress> moves)
+    {
+        if (reference.Module is not null || reference.HolderIndex is not { } holder)
+        {
+            return reference;
+        }
+
+        return moves.TryGetValue(new EntryAddress(holder, null), out EntryAddress to) ? reference with { HolderIndex = to.Index }
+            : moves.TryGetValue(new EntryAddress(holder, reference.HolderSubIndex), out to) ? reference with { HolderSubIndex = to.SubIndex }
+            : reference;
     }
 
     // An entry goes where another one was only after that one has left: upwards the last goes first.

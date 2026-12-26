@@ -171,6 +171,23 @@ internal sealed class TreeSelectionSync
             document.SelectWholeTree();
             e.Handled = true;
         }
+        else if (e.Key == Key.Space && e.KeyModifiers != KeyModifiers.None)
+        {
+            // For the row with the focus, which Ctrl and an arrow move without selecting; an area is no entry.
+            if (((Visual)e.Source!).FindAncestorOfType<TreeViewItem>(includeSelf: true)!.DataContext is ObjectEntryViewModel focused)
+            {
+                if (e.KeyModifiers == KeyModifiers.Shift)
+                {
+                    Extend(document, focused);
+                }
+                else
+                {
+                    document.ToggleRow(focused);
+                }
+            }
+
+            e.Handled = true;
+        }
         else if (e.Key is Key.Up or Key.Down && e.KeyModifiers == KeyModifiers.Shift)
         {
             if (document.TreeRowBeside(current, e.Key == Key.Down ? 1 : -1) is { } next)

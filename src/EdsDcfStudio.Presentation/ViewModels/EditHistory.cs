@@ -58,6 +58,9 @@ public sealed class EditCommand
     /// </summary>
     public IReadOnlyList<(EntryAddress From, EntryAddress? To)>? Vacates { get; init; }
 
+    /// <summary>The references that go on naming an address of <see cref="Vacates"/> which another entry took in the same change.</summary>
+    public IReadOnlySet<ObjectReference> Kept { get; init; } = new HashSet<ObjectReference>();
+
     /// <summary>
     /// <see langword="true"/> for a change that alters how every entry is shown (the node-ID, with
     /// which <c>$NODEID</c> expressions are evaluated): the document then reads all of them again.

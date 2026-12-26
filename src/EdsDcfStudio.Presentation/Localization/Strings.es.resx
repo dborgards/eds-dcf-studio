@@ -1421,7 +1421,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <value>Referencias sin destino</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>Estos lugares aún indican una dirección en la que ya no hay ningún objeto. Corríjalos o deshaga el cambio.</value>
+    <value>Estos lugares aún indican la dirección anterior de un objeto que se movió o eliminó. Corríjalos o deshaga el cambio.</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>Cerrar la advertencia</value>
@@ -1563,6 +1563,12 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   </data>
   <data name="Selection_ScaleRounded" xml:space="preserve">
     <value>Resultados redondeados a un número entero: {0} ({1})</value>
+  </data>
+  <data name="Selection_ScaleOutsideLimits" xml:space="preserve">
+    <value>Resultados fuera de los límites: {0} ({1})</value>
+  </data>
+  <data name="Selection_DuplicateAppliesTo" xml:space="preserve">
+    <value>Duplicar se aplica a {0} de {1} filas seleccionadas. No se copian el subíndice 0, los subobjetos de un objeto guardado con CompactSubObj ni los de un objeto sin suficientes subíndices libres.</value>
   </data>
   <data name="Selection_RemoveAppliesTo" xml:space="preserve">
     <value>Eliminar se aplica a {0} de {1} filas seleccionadas. El subíndice 0 y los subobjetos de un objeto guardado con CompactSubObj solo se eliminan con su objeto.</value>

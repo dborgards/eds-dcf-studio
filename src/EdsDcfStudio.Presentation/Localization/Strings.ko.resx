@@ -1421,7 +1421,7 @@
     <value>대상이 없는 참조</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>이 위치들은 더 이상 오브젝트가 없는 주소를 아직 가리킵니다. 수정하거나 변경을 실행 취소하세요.</value>
+    <value>이 위치들은 이동되거나 제거된 오브젝트의 이전 주소를 아직 가리킵니다. 수정하거나 변경을 실행 취소하세요.</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>경고 닫기</value>
@@ -1563,6 +1563,12 @@
   </data>
   <data name="Selection_ScaleRounded" xml:space="preserve">
     <value>정수로 반올림한 결과: {0}({1})</value>
+  </data>
+  <data name="Selection_ScaleOutsideLimits" xml:space="preserve">
+    <value>한계값 범위를 벗어나는 결과: {0}({1})</value>
+  </data>
+  <data name="Selection_DuplicateAppliesTo" xml:space="preserve">
+    <value>복제는 선택한 {1}개 행 중 {0}개에 적용됩니다. 서브인덱스 0, CompactSubObj로 저장된 객체의 서브오브젝트, 빈 서브인덱스가 부족한 객체의 서브오브젝트는 복제되지 않습니다.</value>
   </data>
   <data name="Selection_RemoveAppliesTo" xml:space="preserve">
     <value>제거는 선택한 {1}개 행 중 {0}개에 적용됩니다. 서브인덱스 0과 CompactSubObj로 저장된 객체의 서브오브젝트는 객체와 함께만 제거됩니다.</value>

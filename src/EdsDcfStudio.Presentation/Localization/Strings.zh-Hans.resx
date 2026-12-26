@@ -1421,7 +1421,7 @@
     <value>失去目标的引用</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>这些位置仍指向已没有对象的地址。请更正它们，或撤销更改。</value>
+    <value>这些位置仍指向已移动或移除的对象的旧地址。请更正它们，或撤销更改。</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>关闭警告</value>
@@ -1563,6 +1563,12 @@
   </data>
   <data name="Selection_ScaleRounded" xml:space="preserve">
     <value>四舍五入为整数的结果：{0}（{1}）</value>
+  </data>
+  <data name="Selection_ScaleOutsideLimits" xml:space="preserve">
+    <value>超出上下限范围的结果：{0}（{1}）</value>
+  </data>
+  <data name="Selection_DuplicateAppliesTo" xml:space="preserve">
+    <value>复制适用于所选 {1} 行中的 {0} 行。子索引 0、以 CompactSubObj 存储的对象的子对象，以及空闲子索引不足的对象的子对象不会被复制。</value>
   </data>
   <data name="Selection_RemoveAppliesTo" xml:space="preserve">
     <value>移除适用于所选 {1} 行中的 {0} 行。子索引 0 以及以 CompactSubObj 存储的对象的子对象只能随其对象一起移除。</value>

@@ -201,6 +201,10 @@ public static class ObjectStructure
     /// <exception cref="InvalidOperationException">The object cannot be moved; see <see cref="CanMoveObject"/>.</exception>
     /// <exception cref="ArgumentException">The new index is taken, by an object or by sections of the file, or below 1000h.</exception>
     public static StructureChange MoveObject(DeviceDocument document, ushort index, ushort newIndex)
+        => MoveObject(document, index, newIndex, null);
+
+    // finalIndex: see MoveReferences.OfObject.
+    internal static StructureChange MoveObject(DeviceDocument document, ushort index, ushort newIndex, Func<ushort, ushort>? finalIndex)
     {
         if (!CanMoveObject(document, index))
         {
@@ -217,7 +221,7 @@ public static class ObjectStructure
         CanOpenObject moved = ObjectCopy.To(document.ObjectDictionary.Objects[index], newIndex);
         StructureChange add = AddObject(document, moved);
         StructureChange remove = RemoveObject(document, index);
-        MoveReferences references = MoveReferences.OfObject(document, index, moved);
+        MoveReferences references = MoveReferences.OfObject(document, index, moved, finalIndex);
         return new StructureChange(
             newIndex,
             null,

@@ -125,6 +125,30 @@ public sealed class TreeMultiSelectionViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Space_with_Ctrl_or_Shift_selects_the_row_with_the_focus()
+    {
+        (MainWindow window, DocumentViewModel document, ObjectTreeView tree) = await OpenAsync();
+        Click(window, tree, "0x1001");
+        tree.Reveal(Entry(document, "0x1018"))!.Focus();
+
+        Press(window, Key.Space, PhysicalKey.Space, RawInputModifiers.Control);
+        Selected(document).Should().Equal("0x1001", "0x1018");
+        Marked(tree).Should().Equal("0x1001", "0x1018");
+        Press(window, Key.Space, PhysicalKey.Space, RawInputModifiers.Control);
+        Selected(document).Should().Equal("0x1001");
+
+        Click(window, tree, "0x1001");
+        tree.Reveal(Entry(document, "0x1018"))!.Focus();
+        Press(window, Key.Space, PhysicalKey.Space, RawInputModifiers.Shift);
+        Selected(document).Should().Equal("0x1001", "0x1017", "0x1018");
+
+        tree.GetVisualDescendants().OfType<TreeViewItem>().First(i => i.DataContext is ObjectAreaViewModel).Focus();
+        Press(window, Key.Space, PhysicalKey.Space, RawInputModifiers.Shift);
+        Selected(document).Should().Equal(["0x1001", "0x1017", "0x1018"], "an area is no entry");
+        Marked(tree).Should().Equal("0x1001", "0x1017", "0x1018");
+    }
+
+    [AvaloniaFact]
     public async Task An_area_and_the_arrow_that_folds_an_object_are_not_part_of_a_selection()
     {
         (MainWindow window, DocumentViewModel document, ObjectTreeView tree) = await OpenAsync();

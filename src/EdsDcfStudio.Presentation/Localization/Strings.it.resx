@@ -1421,7 +1421,7 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
     <value>Riferimenti senza destinazione</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>Questi punti indicano ancora un indirizzo in cui non c'è più alcun oggetto. Correggili o annulla la modifica.</value>
+    <value>Questi punti indicano ancora il vecchio indirizzo di un oggetto spostato o rimosso. Correggili o annulla la modifica.</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>Chiudi l'avviso</value>
@@ -1563,6 +1563,12 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   </data>
   <data name="Selection_ScaleRounded" xml:space="preserve">
     <value>Risultati arrotondati a un numero intero: {0} ({1})</value>
+  </data>
+  <data name="Selection_ScaleOutsideLimits" xml:space="preserve">
+    <value>Risultati fuori dai limiti: {0} ({1})</value>
+  </data>
+  <data name="Selection_DuplicateAppliesTo" xml:space="preserve">
+    <value>La duplicazione si applica a {0} delle {1} righe selezionate. Non vengono copiati il sottoindice 0, i sotto-oggetti di un oggetto salvato con CompactSubObj e quelli di un oggetto senza abbastanza sottoindici liberi.</value>
   </data>
   <data name="Selection_RemoveAppliesTo" xml:space="preserve">
     <value>La rimozione si applica a {0} delle {1} righe selezionate. Il sottoindice 0 e i sotto-oggetti di un oggetto salvato con CompactSubObj si rimuovono solo con il loro oggetto.</value>

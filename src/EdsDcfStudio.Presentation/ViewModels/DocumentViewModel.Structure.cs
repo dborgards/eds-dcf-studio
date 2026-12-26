@@ -366,7 +366,7 @@ public sealed partial class DocumentViewModel
         Func<ILocalizer, string> Report(EditKind kind)
         {
             (string source, string target) = kind == EditKind.Undo ? (to, from) : (from, to);
-            int left = kind == EditKind.Undo ? 0 : ReferenceRows(LeftBy(ObjectReferences.All(Document), origin, moved)).Count;
+            int left = kind == EditKind.Undo ? 0 : ReferenceRows(LeftBy(ObjectReferences.All(Document), origin, moved, NothingKept)).Count;
             if (left > 0)
             {
                 return l => l.Format("Status_MovedLeavingReferences", source, target, followed, left);
@@ -444,7 +444,7 @@ public sealed partial class DocumentViewModel
                 return l => l.Format("Status_Restored", address);
             }
 
-            int left = ReferenceRows(LeftBy(ObjectReferences.All(Document), origin, null)).Count;
+            int left = ReferenceRows(LeftBy(ObjectReferences.All(Document), origin, null, NothingKept)).Count;
             return left > 0
                 ? l => l.Format("Status_RemovedLeavingReferences", address, left)
                 : l => l.Format("Status_Removed", address);

@@ -104,9 +104,13 @@ sub-object and expanding a compact object still need one entry. The rules are in
   distance. A block of objects stays a block, and moving 0x2000–0x200F by one works, because an index
   another one leaves counts as free. If one of the new indexes cannot be used, nothing is moved and the
   message names it.
+- Where one object takes the address of another in the same move, a reference that does not follow names
+  a different object afterwards. The card "References left behind" lists it like one to an empty address.
+- Whether the entries of a moved object are a mapping, and follow, depends on the index it has in the
+  end, not on which object moves first.
 - Objects and sub-objects are not copied or moved together, and sub-objects move within one object
   only: there is no one number to ask for.
-- Rows that cannot be removed or moved (sub-index 0, the mandatory objects) are left out. The card and
+- Rows that cannot be removed, copied or moved (sub-index 0, the mandatory objects) are left out. The card and
   the form say so before the change.
 - Names come from a pattern: `{name}` is the current name and `{n}` a number. The form shows the first
   results.
@@ -121,4 +125,5 @@ sub-object and expanding a compact object still need one entry. The rules are in
   leaves such a value open instead: there it is the file that decides, here a user who sees the result.
 - `$NODEID` expressions, bit patterns of REAL values, BOOLEAN and texts are left alone, and the card
   says for how many rows the change is.
-- As with a typed value, a result that one row cannot hold changes none.
+- As with a typed value, a result that one row cannot hold changes none, and one outside the limits is
+  only a warning; the card names it before the change.

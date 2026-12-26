@@ -175,7 +175,7 @@ public sealed partial class DocumentViewModel
                 return l => l.Format("Status_RestoredSeveral", entries.Count);
             }
 
-            int left = LeftBehindBy([.. entries.Select(e => (e, (EntryAddress?)null))]);
+            int left = LeftBehindBy([.. entries.Select(e => (e, (EntryAddress?)null))], change.Kept);
             return left > 0
                 ? l => l.Format("Status_RemovedSeveralLeavingReferences", entries.Count, left)
                 : l => l.Format("Status_RemovedSeveral", entries.Count);
@@ -202,7 +202,7 @@ public sealed partial class DocumentViewModel
                 return l => l.Format("Status_MovedSeveralBack", moves.Length);
             }
 
-            int left = LeftBehindBy(moves);
+            int left = LeftBehindBy(moves, change.Kept);
             return l => l.Format("Status_MovedSeveral", moves.Length, followed, left);
         }
     }
@@ -227,14 +227,15 @@ public sealed partial class DocumentViewModel
                 RowsAfterRevert = SelectedAddresses,
             },
             Vacates = vacates,
+            Kept = change.Kept,
             Report = report,
         });
     }
 
-    private int LeftBehindBy(IReadOnlyList<(EntryAddress From, EntryAddress? To)> vacated)
+    private int LeftBehindBy(IReadOnlyList<(EntryAddress From, EntryAddress? To)> vacated, IReadOnlySet<ObjectReference> kept)
     {
         ObjectReference[] all = [.. ObjectReferences.All(Document)];
-        return ReferenceRows(vacated.SelectMany(v => LeftBy(all, v.From, v.To)).Distinct()).Count;
+        return ReferenceRows(vacated.SelectMany(v => LeftBy(all, v.From, v.To, kept)).Distinct()).Count;
     }
 
     // What the form of a move says before it is made: the rows it leaves where they are, and the

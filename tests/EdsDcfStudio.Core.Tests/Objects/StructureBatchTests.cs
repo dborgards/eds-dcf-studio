@@ -167,6 +167,66 @@ public sealed class StructureBatchTests
     }
 
     [Theory]
+    [InlineData(0x1600, 0x1500, "0x20000010")]
+    [InlineData(0x1B80, 0x1C80, "0x20000010")]
+    [InlineData(0x1500, 0x1600, "0x21000010")]
+    [InlineData(0x1C80, 0x1B80, "0x1F000010")]
+    [InlineData(0x1A00, 0x1A10, "0x20100010")]
+    [InlineData(0x1A10, 0x1A00, "0x1FF00010")]
+    public async Task The_entries_of_a_holder_that_moves_too_follow_when_it_is_a_mapping_in_the_end(int from, int to, string expected)
+    {
+        DeviceDocument document = await Open();
+        Add(document, (ushort)from, CanOpenObjectType.Record, 1).SubObjects[1].DefaultValue = "0x20000010";
+
+        StructureBatch.MoveObjects(document, [At(from), At(0x2000)], to).Apply();
+
+        document.ObjectDictionary.Objects[(ushort)to].SubObjects[1].DefaultValue.Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task What_goes_on_naming_a_place_another_object_took_is_told()
+    {
+        DeviceDocument document = await Open();
+        Add(document, 0x2001);
+        CanOpenObject scanner = Add(document, 0x1FA0, CanOpenObjectType.Record, 2);
+        scanner.SubObjects[1].DefaultValue = "0x01200100";
+        scanner.SubObjects[2].DefaultValue = "0x01200000";
+
+        StructureBatch.MoveObjects(document, [At(0x2000), At(0x2001)], 0x3000).Kept.Should().BeEmpty("nothing is where they were");
+        StructureBatch.MoveObjects(document, [At(0x2000), At(0x2001)], 0x2001).Kept
+            .Should().ContainSingle().Which.Should().Match<ObjectReference>(r => r.HolderIndex == 0x1FA0 && r.HolderSubIndex == 1 && r.Index == 0x2001);
+        StructureBatch.MoveObjects(document, [At(0x1FA0), At(0x2000), At(0x2001)], 0x1FA1).Kept
+            .Should().ContainSingle().Which.HolderIndex.Should().Be(0x1FA1, "the holder has moved");
+    }
+
+    [Fact]
+    public async Task A_module_and_a_dynamic_channel_hold_references_that_do_not_move()
+    {
+        DeviceDocument document = await Open("references.dcf");
+        Add(document, 0x2001);
+        document.SupportedModules[0].FixedObjectDefinitions.Add(0x2000, new CanOpenObject { Index = 0x2000, InvertedSrad = "0x200100" });
+
+        IReadOnlySet<ObjectReference> kept = StructureBatch.MoveObjects(document, [At(0x2000), At(0x2001)], 0x2001).Kept;
+
+        kept.Should().Contain(r => r.Kind == ObjectReferenceKind.DynamicChannel);
+        kept.Should().ContainSingle(r => r.Module == 1).Which.HolderIndex.Should().Be(0x2000, "it is the module's own object");
+    }
+
+    [Fact]
+    public async Task What_goes_on_naming_a_place_another_sub_object_took_is_told()
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject scanner = Add(document, 0x1FA0, CanOpenObjectType.Record, 3);
+        scanner.SubObjects[1].DefaultValue = "0x011FA002";
+        scanner.SubObjects[3].DefaultValue = "0x011FA002";
+
+        StructureBatch.MoveSubObjects(document, [At(0x1FA0, 1), At(0x1FA0, 2)], 4).Kept.Should().BeEmpty();
+        ObjectStructure.MoveSubObject(document, scanner, 3, 5).Apply();
+        StructureBatch.MoveSubObjects(document, [At(0x1FA0, 1), At(0x1FA0, 2)], 2).Kept
+            .Select(r => r.HolderSubIndex).Should().BeEquivalentTo(new byte?[] { 2, 5 });
+    }
+
+    [Theory]
     [InlineData(2)]
     [InlineData(5)]
     [InlineData(1)]

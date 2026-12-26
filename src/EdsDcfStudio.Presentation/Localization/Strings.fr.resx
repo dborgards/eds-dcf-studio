@@ -1421,7 +1421,7 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>Références sans cible</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>Ces emplacements désignent encore une adresse où il n’y a plus d’objet. Corrigez-les ou annulez la modification.</value>
+    <value>Ces emplacements désignent encore l’ancienne adresse d’un objet déplacé ou supprimé. Corrigez-les ou annulez la modification.</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>Fermer l'avertissement</value>
@@ -1563,6 +1563,12 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   </data>
   <data name="Selection_ScaleRounded" xml:space="preserve">
     <value>Résultats arrondis à un nombre entier : {0} ({1})</value>
+  </data>
+  <data name="Selection_ScaleOutsideLimits" xml:space="preserve">
+    <value>Résultats hors des limites : {0} ({1})</value>
+  </data>
+  <data name="Selection_DuplicateAppliesTo" xml:space="preserve">
+    <value>La duplication s’applique à {0} des {1} lignes sélectionnées. Ne sont pas copiés le sous-index 0, les sous-objets d’un objet enregistré avec CompactSubObj et ceux d’un objet sans assez de sous-index libres.</value>
   </data>
   <data name="Selection_RemoveAppliesTo" xml:space="preserve">
     <value>La suppression s’applique à {0} des {1} lignes sélectionnées. Le sous-index 0 et les sous-objets d’un objet enregistré avec CompactSubObj ne partent qu’avec leur objet.</value>

@@ -681,7 +681,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     public bool HasConfiguredRange => ConfiguredRangeText.Length > 0;
 
     // Both asked for every selected row, without making the editors of the entry.
-    internal bool HasValueOutsideLimits => ConfiguredLimits?.Allows(Value) == false;
+    internal bool HasValueOutsideLimits => IsOutsideLimits(Value);
+
+    internal bool IsOutsideLimits(string? value) => ConfiguredLimits?.Allows(value) == false;
 
     internal bool HasUnexpectedValue => HasConfiguredValue && Access is "ro" or "const";
 

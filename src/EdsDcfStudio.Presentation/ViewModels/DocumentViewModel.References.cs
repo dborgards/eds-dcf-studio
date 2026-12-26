@@ -14,8 +14,12 @@ public sealed partial class DocumentViewModel
 
     // The addresses given up by the changes in effect, whose references are watched, in the order
     // the changes were made; for an address given up more than once the last one counts. An address
-    // that is taken again has nothing left behind, so adding an object there needs no bookkeeping.
+    // that is taken again has nothing left behind, so adding an object there needs no bookkeeping;
+    // only a move of several entries, one to the place of another, says which references it kept.
     private readonly List<(EditCommand Command, EntryAddress From, EntryAddress? To)> _vacated = [];
+
+    // For a change in which no entry takes the place of another.
+    private static readonly IReadOnlySet<ObjectReference> NothingKept = new HashSet<ObjectReference>();
 
     // The entry References was made for.
     private ObjectEntryViewModel? _referencesOf;
@@ -31,7 +35,7 @@ public sealed partial class DocumentViewModel
     /// <summary>Whether the details say where the entry is used: one entry is selected.</summary>
     public bool ShowReferences => SelectedEntry is not null && !HasMultiSelection;
 
-    /// <summary>The places that still name an address an object or sub-object was moved away or removed from, while nothing else is there.</summary>
+    /// <summary>The places that still name an address an object or sub-object was moved away or removed from, while nothing else is there or something else took its place in the same move.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLeftBehind))]
     public partial IReadOnlyList<ObjectReferenceViewModel> LeftBehind { get; private set; } = [];
@@ -109,7 +113,7 @@ public sealed partial class DocumentViewModel
     private void UpdateLeftBehind()
     {
         ObjectReference[] all = _vacated.Count > 0 ? [.. ObjectReferences.All(Document)] : [];
-        LeftBehind = ReferenceRows(_vacated.GroupBy(v => v.From).Select(g => g.Last()).SelectMany(v => LeftBy(all, v.From, v.To)).Distinct());
+        LeftBehind = ReferenceRows(_vacated.GroupBy(v => v.From).Select(g => g.Last()).SelectMany(v => LeftBy(all, v.From, v.To, v.Command.Kept)).Distinct());
     }
 
     // What a change says in the status line, and how many places name what went along with it.
@@ -128,7 +132,7 @@ public sealed partial class DocumentViewModel
         }
 
         ObjectReference[] all = [.. ObjectReferences.All(Document)];
-        int left = ReferenceRows(gone.SelectMany(a => LeftBy(all, a, null)).Distinct()).Count;
+        int left = ReferenceRows(gone.SelectMany(a => LeftBy(all, a, null, NothingKept)).Distinct()).Count;
         if (left == 0)
         {
             return report;
@@ -143,10 +147,9 @@ public sealed partial class DocumentViewModel
     // object moved out of it. The block of a scanner or dispatching list names each of its
     // sub-indices, so one that is empty is missed even where the block has the new one too. A module
     // brings objects of its own and does not miss a removed one.
-    private IEnumerable<ObjectReference> LeftBy(IEnumerable<ObjectReference> all, EntryAddress from, EntryAddress? to)
-        => _byAddress.ContainsKey((from.Index, from.SubIndex))
-            ? []
-            : all.Where(r => r.Names(from.Index, from.SubIndex) && r.Kind switch
+    private IEnumerable<ObjectReference> LeftBy(IEnumerable<ObjectReference> all, EntryAddress from, EntryAddress? to, IReadOnlySet<ObjectReference> kept)
+        => (_byAddress.ContainsKey((from.Index, from.SubIndex)) ? all.Where(kept.Contains) : all)
+            .Where(r => r.Names(from.Index, from.SubIndex) && r.Kind switch
             {
                 ObjectReferenceKind.DynamicChannel => to is { } target && !r.Names(target.Index, target.SubIndex),
                 ObjectReferenceKind.Module => to is not null,

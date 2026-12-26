@@ -138,6 +138,14 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     /// <summary>Whether <see cref="RemoveAppliesText"/> has something to say.</summary>
     public bool HasRemoveAppliesText => RemoveAppliesText.Length > 0;
 
+    /// <summary>
+    /// "Duplicate applies to 2 of 3 selected rows …"; empty while all of them are copied, or none can be.
+    /// </summary>
+    public string DuplicateAppliesText { get; private set; } = string.Empty;
+
+    /// <summary>Whether <see cref="DuplicateAppliesText"/> has something to say.</summary>
+    public bool HasDuplicateAppliesText => DuplicateAppliesText.Length > 0;
+
     // What can be removed, copied and moved of the selected rows. Worked out when it is asked for
     // the first time: with a large selection that takes a moment.
     internal IReadOnlyList<EntryAddress> Removable => _removable.Value;
@@ -218,12 +226,21 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
         if (!IsEditable || rows.Count < 2)
         {
             RemoveAppliesText = string.Empty;
+            DuplicateAppliesText = string.Empty;
             return;
         }
 
-        HashSet<EntryAddress> removable = [.. Removable];
-        int gone = rows.Count(r => removable.Contains(new EntryAddress(r.Index, r.SubIndex)) || removable.Contains(new EntryAddress(r.Index, null)));
+        int gone = Covered(rows, Removable);
         RemoveAppliesText = gone < rows.Count ? _localizer.Format("Selection_RemoveAppliesTo", gone, rows.Count) : string.Empty;
+        int copied = Covered(rows, Duplicable);
+        DuplicateAppliesText = copied > 0 && copied < rows.Count ? _localizer.Format("Selection_DuplicateAppliesTo", copied, rows.Count) : string.Empty;
+    }
+
+    // How many of the rows are among the entries, or go along with their object.
+    private static int Covered(IReadOnlyList<ObjectEntryViewModel> rows, IReadOnlyList<EntryAddress> entries)
+    {
+        HashSet<EntryAddress> able = [.. entries];
+        return rows.Count(r => able.Contains(new EntryAddress(r.Index, r.SubIndex)) || able.Contains(new EntryAddress(r.Index, null)));
     }
 
     [RelayCommand(CanExecute = nameof(CanRemove))]

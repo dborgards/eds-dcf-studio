@@ -1421,7 +1421,7 @@
     <value>参照先のない参照</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>これらの箇所は、オブジェクトがなくなったアドレスをまだ指しています。修正するか、変更を元に戻してください。</value>
+    <value>これらの箇所は、移動または削除されたオブジェクトの元のアドレスをまだ指しています。修正するか、変更を元に戻してください。</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>警告を閉じる</value>
@@ -1563,6 +1563,12 @@
   </data>
   <data name="Selection_ScaleRounded" xml:space="preserve">
     <value>整数に丸めた結果: {0}（{1}）</value>
+  </data>
+  <data name="Selection_ScaleOutsideLimits" xml:space="preserve">
+    <value>上下限の範囲外になる結果: {0}（{1}）</value>
+  </data>
+  <data name="Selection_DuplicateAppliesTo" xml:space="preserve">
+    <value>複製は選択した {1} 行のうち {0} 行に適用されます。サブインデックス 0、CompactSubObj で保存されたオブジェクトのサブオブジェクト、空きサブインデックスが足りないオブジェクトのサブオブジェクトは複製されません。</value>
   </data>
   <data name="Selection_RemoveAppliesTo" xml:space="preserve">
     <value>削除は選択した {1} 行のうち {0} 行に適用されます。サブインデックス 0 と、CompactSubObj で保存されたオブジェクトのサブオブジェクトは、オブジェクトと一緒にのみ削除できます。</value>

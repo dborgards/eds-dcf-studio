@@ -1421,7 +1421,7 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <value>Verweise ins Leere</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>Diese Stellen nennen noch eine Adresse, an der kein Objekt mehr steht. Korrigiere sie oder mach die Änderung rückgängig.</value>
+    <value>Diese Stellen nennen noch die alte Adresse eines Objekts, das verschoben oder entfernt wurde. Korrigiere sie oder mach die Änderung rückgängig.</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>Warnung schließen</value>
@@ -1563,6 +1563,12 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   </data>
   <data name="Selection_ScaleRounded" xml:space="preserve">
     <value>Auf eine ganze Zahl gerundete Ergebnisse: {0} ({1})</value>
+  </data>
+  <data name="Selection_ScaleOutsideLimits" xml:space="preserve">
+    <value>Ergebnisse außerhalb der Grenzwerte: {0} ({1})</value>
+  </data>
+  <data name="Selection_DuplicateAppliesTo" xml:space="preserve">
+    <value>Duplizieren gilt für {0} von {1} ausgewählten Zeilen. Nicht kopiert werden Subindex 0, die Subobjekte eines mit CompactSubObj gespeicherten Objekts und die eines Objekts ohne genügend freie Subindizes.</value>
   </data>
   <data name="Selection_RemoveAppliesTo" xml:space="preserve">
     <value>Entfernen gilt für {0} von {1} ausgewählten Zeilen. Subindex 0 und die Subobjekte eines mit CompactSubObj gespeicherten Objekts gehen nur mit ihrem Objekt.</value>

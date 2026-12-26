@@ -1596,6 +1596,8 @@
                           </WrapPanel>
                           <TextBlock Name="SelectionRemoveApplies" Classes="label" TextWrapping="Wrap" Text="{Binding RemoveAppliesText}"
                                      IsVisible="{Binding HasRemoveAppliesText}" />
+                          <TextBlock Name="SelectionDuplicateApplies" Classes="label" TextWrapping="Wrap" Text="{Binding DuplicateAppliesText}"
+                                     IsVisible="{Binding HasDuplicateAppliesText}" />
                           <Button Name="SaveGroupButton" Classes="command" HorizontalAlignment="Left"
                                   Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SaveObjectGroupCommand}">
                             <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_SaveObjectGroup}" />

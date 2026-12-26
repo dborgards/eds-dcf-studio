@@ -39,7 +39,7 @@ public sealed partial class SelectionScalingViewModel : ObservableObject
     /// <summary>Whether <see cref="PreviewText"/> has something to show.</summary>
     public bool HasPreview => PreviewText.Length > 0;
 
-    /// <summary>How many rows the change is for and which results are rounded; empty when it is for all and none is.</summary>
+    /// <summary>How many rows the change is for and which results are rounded or outside the limits; empty when there is nothing to say.</summary>
     public string NoteText { get; private set; } = string.Empty;
 
     /// <summary>Whether <see cref="NoteText"/> has something to say.</summary>
@@ -116,6 +116,13 @@ public sealed partial class SelectionScalingViewModel : ObservableObject
         if (rounded.Length > 0)
         {
             notes.Add(_localizer.Format("Selection_ScaleRounded", rounded.Length, NodeIdText.Addresses(rounded)));
+        }
+
+        // A warning only, as for a typed value: the limits do not keep a value from being configured.
+        string[] outside = [.. pairs.Where(p => p.Row.IsOutsideLimits(p.New.Result.Value)).Select(p => p.Row.FullAddress)];
+        if (outside.Length > 0)
+        {
+            notes.Add(_localizer.Format("Selection_ScaleOutsideLimits", outside.Length, NodeIdText.Addresses(outside)));
         }
 
         NoteText = string.Join(Environment.NewLine, notes);
