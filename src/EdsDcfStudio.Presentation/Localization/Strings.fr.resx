@@ -865,6 +865,27 @@
   <data name="Folder_NoFindings" xml:space="preserve">
     <value>Aucun fichier n'a de constats.</value>
   </data>
+  <data name="Network_Title" xml:space="preserve">
+    <value>Appareils du même réseau</value>
+  </data>
+  <data name="Network_Hint" xml:space="preserve">
+    <value>Les configurations (DCF, XDC) de ce dossier et de tous ses sous-dossiers ayant le même numéro de réseau sont considérées comme un réseau. Pour vérifier un seul réseau, validez son dossier.</value>
+  </data>
+  <data name="Network_Conflicts" xml:space="preserve">
+    <value>Appareils comparés : {0}. Conflits : {1}</value>
+  </data>
+  <data name="Network_NoConflicts" xml:space="preserve">
+    <value>Appareils comparés : {0}. Aucun Node-ID ni CAN-ID émis n'est utilisé deux fois.</value>
+  </data>
+  <data name="Network_More" xml:space="preserve">
+    <value>et {0} de plus</value>
+  </data>
+  <data name="Network_SameNodeId" xml:space="preserve">
+    <value>Le Node-ID {0} est utilisé par plusieurs appareils</value>
+  </data>
+  <data name="Network_SameIdentifier" xml:space="preserve">
+    <value>Le CAN-ID {0} est émis par plusieurs appareils</value>
+  </data>
   <data name="Status_FolderValidating" xml:space="preserve">
     <value>Validation du dossier {0}…</value>
   </data>

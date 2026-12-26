@@ -58,6 +58,9 @@ public sealed record FolderFileResult(
     string? FailureMessage,
     ProjectRules? Rules = null)
 {
+    /// <summary>What the file says about its device in a network; <see langword="null"/> without a node-ID, as in every EDS and XDD.</summary>
+    public NetworkDevice? Node { get; init; }
+
     /// <summary>Creates the result of a file that was read.</summary>
     public static FolderFileResult Read(FolderFile file, DeviceDescriptionFormat format, ValidationReport report)
     {
@@ -180,6 +183,9 @@ public sealed record FolderReport(
 {
     /// <summary>The sums over <see cref="Files"/>.</summary>
     public FolderTotals Totals => FolderTotals.Of(Files);
+
+    /// <summary>The networks the configurations among <see cref="Files"/> make up, with their conflicts.</summary>
+    public IReadOnlyList<FolderNetwork> Networks => FolderNetwork.Of(Files);
 
     /// <summary>The time of <see cref="GeneratedAt"/> in UTC as ISO 8601, e.g. <c>2026-12-21T09:30:00Z</c>.</summary>
     public string GeneratedAtText => GeneratedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);

@@ -373,7 +373,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 return RailMark.Activity;
             }
 
-            return summary.Totals.FilesWithErrors + summary.Totals.UnreadableFiles > 0 ? RailMark.Errors : RailMark.None;
+            return summary.Totals.FilesWithErrors + summary.Totals.UnreadableFiles + summary.Conflicts.Count > 0 ? RailMark.Errors : RailMark.None;
         }
     }
 

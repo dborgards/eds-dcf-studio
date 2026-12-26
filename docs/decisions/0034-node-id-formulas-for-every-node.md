@@ -42,5 +42,6 @@ the old number stayed without a word.
 - Reports and the folder validation contain the CAN-ID problems of EDS and DCF as findings. EdsDcfNet
   has no such rules for XDD and XDC, so there only this view shows them.
 - Two nodes of the same type can still collide, for instance `$NODEID+0x1C0` of node 65 with
-  `$NODEID+0x200` of node 1. That is a question about a network, which one file does not describe.
+  `$NODEID+0x200` of node 1. That is a question about a network, which one file does not describe; the folder validation
+  answers it for the configurations of a folder ([ADR 0045](0045-devices-of-a-folder-as-a-network.md)).
 - SRDOs (0x1301 and up) and the EMCY consumer object (0x1028) are not checked as COB-IDs.

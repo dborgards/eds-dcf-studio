@@ -865,6 +865,27 @@
   <data name="Folder_NoFindings" xml:space="preserve">
     <value>没有文件存在发现项。</value>
   </data>
+  <data name="Network_Title" xml:space="preserve">
+    <value>同一网络中的设备</value>
+  </data>
+  <data name="Network_Hint" xml:space="preserve">
+    <value>此文件夹及其所有子文件夹中网络号相同的配置（DCF、XDC）视为一个网络。要检查单个网络，请验证其文件夹。</value>
+  </data>
+  <data name="Network_Conflicts" xml:space="preserve">
+    <value>已比较的设备：{0}。冲突：{1}</value>
+  </data>
+  <data name="Network_NoConflicts" xml:space="preserve">
+    <value>已比较的设备：{0}。没有重复的节点 ID 或发送的 CAN-ID。</value>
+  </data>
+  <data name="Network_More" xml:space="preserve">
+    <value>以及另外 {0} 个</value>
+  </data>
+  <data name="Network_SameNodeId" xml:space="preserve">
+    <value>多个设备使用节点 ID {0}</value>
+  </data>
+  <data name="Network_SameIdentifier" xml:space="preserve">
+    <value>多个设备发送 CAN-ID {0}</value>
+  </data>
   <data name="Status_FolderValidating" xml:space="preserve">
     <value>正在验证文件夹 {0}…</value>
   </data>

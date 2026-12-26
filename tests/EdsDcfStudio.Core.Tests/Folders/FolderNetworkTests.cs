@@ -1,0 +1,282 @@
+using System.Text.Json;
+using EdsDcfNet;
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Folders;
+using EdsDcfStudio.Core.Reports;
+
+namespace EdsDcfStudio.Core.Tests.Folders;
+
+public sealed class FolderNetworkTests
+{
+    private const ushort Unsigned32 = CanOpenDataType.Unsigned32;
+    private static readonly string Root = Path.Join(Path.GetTempPath(), "my line");
+
+    private static DeviceDocument Device(byte nodeId, uint netNumber, params (ushort Index, byte? SubIndex, string? Default, string? Configured)[] values)
+    {
+        var configuration = new DeviceConfigurationFile();
+        configuration.DeviceCommissioning.NodeId = nodeId;
+        configuration.DeviceCommissioning.NetNumber = netNumber;
+        Dictionary<ushort, CanOpenObject> objects = configuration.ObjectDictionary.Objects;
+        foreach (var (index, subIndex, defaultValue, configured) in values)
+        {
+            if (!objects.TryGetValue(index, out CanOpenObject? entry))
+            {
+                objects[index] = entry = new CanOpenObject { Index = index, DataType = Unsigned32 };
+            }
+
+            if (subIndex is { } sub)
+            {
+                entry.SubObjects[sub] = new CanOpenSubObject { SubIndex = sub, DataType = Unsigned32, DefaultValue = defaultValue, ParameterValue = configured };
+            }
+            else
+            {
+                (entry.DefaultValue, entry.ParameterValue) = (defaultValue, configured);
+            }
+        }
+
+        return DeviceDocument.ForConfiguration("node.dcf", DeviceDescriptionFormat.Dcf, configuration);
+    }
+
+    private static FolderFileResult Result(string relativePath, DeviceDocument document)
+    {
+        var file = new FolderFile(Path.Join(Root, relativePath), relativePath);
+        DeviceDescriptionFormats.TryFromPath(relativePath, out DeviceDescriptionFormat format);
+        if (document.Configuration is { } configuration)
+        {
+            document = DeviceDocument.ForConfiguration(file.FullPath, format, configuration);
+        }
+
+        return new FolderFileResult(file, format, null, DeviceDocumentError.Malformed, "not of interest here") { Node = NetworkDevice.Of(file, document) };
+    }
+
+    private static string[] Conflicts(params DeviceDocument[] devices)
+        => [.. FolderNetwork.Of(devices.Select((d, i) => Result($"{(char)('a' + i)}.dcf", d)))
+            .SelectMany(n => n.Conflicts)
+            .Select(c => $"{c.Kind} {c.Number}: {string.Join(", ", c.Places.Select(p => p.Node.File.RelativePath + (p.Sent is { } sent ? " " + sent.Location : string.Empty)))}")];
+
+    [Fact]
+    public void Two_devices_with_the_same_node_id_are_one_conflict_whatever_can_ids_follow_from_it()
+        => Conflicts(
+            Device(5, 0, (0x1014, null, "$NODEID+0x80", null)),
+            Device(6, 0, (0x1014, null, "$NODEID+0x80", null)),
+            Device(5, 0, (0x1014, null, "$NODEID+0x80", null)))
+            .Should().Equal("NodeId 5: a.dcf, c.dcf");
+
+    [Fact]
+    public void A_can_id_that_two_devices_send_with_is_a_conflict_that_names_the_parameters()
+        => Conflicts(
+            Device(65, 0, (0x1800, 1, "$NODEID+0x1C0", null)),
+            Device(1, 0, (0x1801, 1, "$NODEID+0x280", null), (0x1802, 1, "$NODEID+0x200", null)))
+            .Should().Equal("Identifier 0x201: a.dcf 0x1800:01, b.dcf 0x1802:01");
+
+    [Fact]
+    public void The_configured_value_counts_before_the_default()
+    {
+        DeviceDocument first = Device(1, 0, (0x1800, 1, "$NODEID+0x180", "0x205"));
+
+        Conflicts(first, Device(2, 0, (0x1800, 1, "$NODEID+0x180", " 0x205 "))).Should().Equal("Identifier 0x205: a.dcf 0x1800:01, b.dcf 0x1800:01");
+        Conflicts(first, Device(2, 0, (0x1800, 1, "0x205", "0x182"))).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("0x80000181", "0x181", "an identifier that is switched off is not sent")]
+    [InlineData("0x20000181", "0x181", "29 bits and 11 bits are two identifiers")]
+    [InlineData("0x1181", "0x1181", "an identifier that does not fit its frame is reported in the file itself")]
+    [InlineData("text", "text", "a value without a number says nothing")]
+    [InlineData("", "", "nor does none")]
+    public void What_is_not_sent_or_not_the_same_is_no_conflict(string first, string second, string why)
+        => Conflicts(Device(1, 0, (0x1800, 1, first, null)), Device(2, 0, (0x1800, 1, second, null))).Should().BeEmpty(why);
+
+    [Fact]
+    public void A_frame_one_device_sends_may_be_received_by_others()
+        => Conflicts(
+            Device(1, 0, (0x1800, 1, "0x181", null)),
+            Device(2, 0, (0x1400, 1, "0x181", null)),
+            Device(3, 0, (0x1400, 1, "0x181", null)))
+            .Should().BeEmpty();
+
+    [Fact]
+    public void Two_producers_of_sync_and_two_clients_of_one_sdo_server_are_conflicts()
+        => Conflicts(
+            Device(1, 0, (0x1005, null, "0x40000080", null), (0x1280, 1, "0x60A", null), (0x1280, 2, "0x58A", null)),
+            Device(2, 0, (0x1005, null, "0x40000080", null), (0x1280, 1, "0x60A", null), (0x1280, 2, "0x58A", null)),
+            Device(3, 0, (0x1005, null, "0x80", null)))
+            .Should().Equal("Identifier 0x080: a.dcf 0x1005, b.dcf 0x1005", "Identifier 0x60A: a.dcf 0x1280:01, b.dcf 0x1280:01");
+
+    [Fact]
+    public void An_identifier_of_29_bits_is_written_with_all_its_digits()
+        => Conflicts(Device(1, 0, (0x1800, 1, "0x20012345", null)), Device(2, 0, (0x1800, 1, "0x20012345", null)))
+            .Should().Equal("Identifier 0x00012345: a.dcf 0x1800:01, b.dcf 0x1800:01");
+
+    [Fact]
+    public void The_two_frames_of_an_srdo_are_compared_when_it_is_sent()
+    {
+        static DeviceDocument Safety(byte nodeId, string direction, string inverted = "0x102")
+            => Device(nodeId, 0, (0x1301, 1, direction, null), (0x1301, 5, "0x101", null), (0x1301, 6, inverted, null));
+
+        Conflicts(Safety(1, "1"), Safety(2, "1")).Should().Equal("Identifier 0x101: a.dcf 0x1301:05, b.dcf 0x1301:05", "Identifier 0x102: a.dcf 0x1301:06, b.dcf 0x1301:06");
+        Conflicts(Safety(1, "1"), Safety(2, "2")).Should().BeEmpty("the other one receives it");
+        Conflicts(Safety(1, "1", "text"), Safety(2, "1", "0x1102")).Should().Equal("Identifier 0x101: a.dcf 0x1301:05, b.dcf 0x1301:05");
+        Conflicts(Safety(1, "1", ""), Safety(2, "1")).Should().ContainSingle("one file has no second COB-ID");
+    }
+
+    [Fact]
+    public void A_network_is_a_network_number_with_two_devices_or_more_in_subfolders_of_any_depth()
+    {
+        IReadOnlyList<FolderNetwork> networks = FolderNetwork.Of([
+            Result("a.dcf", Device(1, 2)),
+            Result("x/b/c/d.dcf", Device(2, 2)),
+            Result("x/e/c/d.dcf", Device(1, 2)),
+            Result("x/f.dcf", Device(1, 0)),
+            Result("y/f.dcf", Device(3, 0)),
+            Result("y/g.dcf", Device(1, 7)),
+        ]);
+
+        networks.Select(n => (n.NetNumber, n.Nodes.Count)).Should().Equal((0u, 2), (2u, 3));
+        networks[0].Conflicts.Should().BeEmpty();
+        networks[1].Conflicts.Should().ContainSingle().Which.Places.Select(p => p.Node.File.RelativePath).Should().Equal("a.dcf", "x/e/c/d.dcf");
+    }
+
+    [Fact]
+    public void A_file_without_a_node_id_is_no_device_of_a_network()
+    {
+        Result("a.dcf", Device(0, 0)).Node.Should().BeNull();
+        Result("a.dcf", Device(128, 0)).Node.Should().BeNull();
+        Result("a.eds", DeviceDocument.ForNewDataSheet("a.eds", new ElectronicDataSheet())).Node.Should().BeNull();
+    }
+
+    [Fact]
+    public void A_configuration_and_the_file_it_was_converted_to_are_one_device_in_any_folder()
+        => FolderNetwork.Of([Result("a/valve.dcf", Device(5, 0)), Result("b/valve.xdc", Device(5, 0)), Result("pump.dcf", Device(6, 0))])
+            .Should().ContainSingle().Which.Nodes.Select(n => n.File.RelativePath).Should().Equal("a/valve.dcf", "pump.dcf");
+
+    [Fact]
+    public void Two_files_of_one_format_are_two_devices_even_with_the_same_name_and_a_conversion_beside_them()
+        => FolderNetwork.Of([Result("a/node.xdc", Device(5, 0)), Result("b/node.dcf", Device(5, 0)), Result("c/node.dcf", Device(5, 0))])
+            .Should().ContainSingle().Which.Conflicts.Should().ContainSingle()
+            .Which.Places.Select(p => p.Node.File.RelativePath).Should().Equal("b/node.dcf", "c/node.dcf");
+
+    [Fact]
+    public void Files_with_another_node_name_are_no_conversions_of_each_other()
+    {
+        DeviceDocument named = Device(5, 0);
+        named.Commissioning!.NodeName = "Gate";
+
+        FolderNetwork.Of([Result("a/node.dcf", named), Result("b/node.xdc", Device(5, 0))]).Should().ContainSingle().Which.Conflicts.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task A_folder_run_compares_the_devices_of_dcf_and_xdc_files()
+    {
+        CancellationToken token = TestContext.Current.CancellationToken;
+        string folder = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            string dcf = await File.ReadAllTextAsync(TestFiles.PathOf("safety-encoder.dcf"), token);
+            await File.WriteAllTextAsync(Path.Join(folder, "gate.dcf"), dcf, token);
+            DeviceConfigurationFile other = CanOpenFile.Dcf.ReadString(dcf);
+            other.DeviceCommissioning.NodeId = 6;
+            await File.WriteAllTextAsync(Path.Join(folder, "door.xdc"), CanOpenFile.Xdc.WriteToString(other), token);
+
+            other.DeviceCommissioning.NodeId = 5;
+            Directory.CreateDirectory(Path.Join(folder, "converted", "deep"));
+            await File.WriteAllTextAsync(Path.Join(folder, "converted", "deep", "gate.xdc"), CanOpenFile.Xdc.WriteToString(other), token);
+
+            var validator = new FolderValidator(new DeviceDocumentService());
+            List<FolderFileResult> results = [];
+            await foreach (FolderFileResult result in validator.ValidateAsync(FolderValidator.List(folder, token), null, "1.0", DateTimeOffset.UnixEpoch, token))
+            {
+                results.Add(result);
+            }
+
+            FolderNetwork network = FolderNetwork.Of(results).Should().ContainSingle().Subject;
+            network.NetNumber.Should().Be(1);
+            results.Should().HaveCount(3);
+            network.Nodes.Select(n => n.NodeId).Should().BeEquivalentTo([(byte)5, (byte)6], "the converted file is the same device");
+            network.Conflicts.Should().Contain(c => c.Number == "0x101").And.Contain(c => c.Number == "0x102");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    // ── Reports ───────────────────────────────────────────────────────────────────
+
+    private static FolderReport Report(params FolderFileResult[] files)
+        => new(Root, "EdsDcf Studio", "1.0", DateTimeOffset.UnixEpoch, false, false, true, 0, files);
+
+    private static FolderReport ReportWithConflicts() => Report(
+        Result("line|1/a.dcf", Device(1, 3, (0x1800, 1, "0x205", null))),
+        Result("line|1/b.dcf", Device(2, 3, (0x1801, 1, "0x205", null))),
+        Result("line|1/c<.dcf", Device(2, 3)),
+        Result("x.dcf", Device(1, 0)),
+        Result("y.dcf", Device(2, 0)));
+
+    [Fact]
+    public void The_text_reports_list_the_networks_and_their_conflicts()
+    {
+        string markdown = FolderReportFormats.Render(ReportWithConflicts(), ReportFormat.Markdown);
+        markdown.Should().Contain("## Devices in the same network\n\n- No network number: 2 devices, 0 conflicts\n- Network number 3: 3 devices, 2 conflicts\n");
+        markdown.Should().Contain("| Node-ID 2 is used by several devices | line\\|1/b.dcf |  |\n");
+        markdown.Should().Contain("| CAN-ID 0x205 is sent by several devices | line\\|1/a.dcf | 0x1800:01 |\n| CAN-ID 0x205 is sent by several devices | line\\|1/b.dcf | 0x1801:01 |\n");
+
+        string html = FolderReportFormats.Render(ReportWithConflicts(), ReportFormat.Html);
+        html.Should().Contain("<li>Network number 3: 3 devices, 2 conflicts</li>");
+        html.Should().Contain("<tr><td class=\"error\">Node-ID 2 is used by several devices</td><td><code>line|1/c&lt;.dcf</code></td><td></td></tr>");
+        html.Should().Contain("<td><code>line|1/b.dcf</code></td><td>0x1801:01</td>");
+    }
+
+    [Theory]
+    [InlineData(ReportFormat.Markdown)]
+    [InlineData(ReportFormat.Html)]
+    public void The_text_reports_say_when_there_is_no_conflict_and_nothing_without_a_network(ReportFormat format)
+    {
+        FolderReportFormats.Render(Report(Result("a.dcf", Device(1, 0)), Result("b.dcf", Device(2, 0))), format)
+            .Should().Contain("No network number: 2 devices, 0 conflicts").And.NotContain("Conflict |").And.NotContain("<th>Conflict");
+        FolderReportFormats.Render(Report(Result("a.dcf", Device(1, 0))), format).Should().NotContain("same network");
+    }
+
+    [Fact]
+    public void The_json_report_has_the_networks()
+    {
+        using var json = JsonDocument.Parse(FolderReportFormats.Render(ReportWithConflicts(), ReportFormat.Json));
+        JsonElement network = json.RootElement.GetProperty("networks")[1];
+
+        network.GetProperty("netNumber").GetUInt32().Should().Be(3);
+        network.GetProperty("devices")[2].GetProperty("nodeId").GetInt32().Should().Be(2);
+        network.GetProperty("devices")[2].GetProperty("path").GetString().Should().Be("line|1/c<.dcf");
+        JsonElement[] conflicts = [.. network.GetProperty("conflicts").EnumerateArray()];
+        conflicts.Select(c => (c.GetProperty("kind").GetString(), c.GetProperty("value").GetString())).Should().Equal(("nodeId", "2"), ("canId", "0x205"));
+        conflicts[0].GetProperty("places")[0].GetProperty("location").ValueKind.Should().Be(JsonValueKind.Null);
+        conflicts[1].GetProperty("places")[1].GetProperty("location").GetString().Should().Be("0x1801:01");
+    }
+
+    [Fact]
+    public void The_sarif_report_marks_every_file_of_a_conflict()
+    {
+        using var json = JsonDocument.Parse(FolderReportFormats.Render(ReportWithConflicts(), ReportFormat.Sarif));
+        JsonElement run = json.RootElement.GetProperty("runs")[0];
+        string?[] rules = [.. run.GetProperty("tool").GetProperty("driver").GetProperty("rules").EnumerateArray().Select(r => r.GetProperty("id").GetString())];
+        JsonElement[] results = [.. run.GetProperty("results").EnumerateArray().Where(r => r.GetProperty("ruleId").GetString()!.StartsWith("NETWORK", StringComparison.Ordinal))];
+
+        rules.Should().Equal("FOLDER-MALFORMED", "NETWORK-CAN-ID", "NETWORK-NODE-ID");
+        results.Should().OnlyContain(r => rules[r.GetProperty("ruleIndex").GetInt32()] == r.GetProperty("ruleId").GetString());
+        results.Select(r => (r.GetProperty("ruleId").GetString(), r.GetProperty("locations")[0].GetProperty("physicalLocation").GetProperty("artifactLocation").GetProperty("index").GetInt32()))
+            .Should().Equal(("NETWORK-NODE-ID", 1), ("NETWORK-NODE-ID", 2), ("NETWORK-CAN-ID", 0), ("NETWORK-CAN-ID", 1));
+        results[0].GetProperty("locations")[0].TryGetProperty("logicalLocations", out _).Should().BeFalse();
+        results[2].GetProperty("locations")[0].GetProperty("logicalLocations")[0].GetProperty("fullyQualifiedName").GetString().Should().Be("0x1800:01");
+        results[2].GetProperty("message").GetProperty("text").GetString().Should().Be("CAN-ID 0x205 is sent by several devices; also in line|1/b.dcf");
+    }
+
+    [Fact]
+    public void The_sarif_message_of_a_conflict_with_many_files_names_some()
+    {
+        FolderFileResult[] files = [.. Enumerable.Range(1, 8).Select(i => Result($"{i}.dcf", Device(5, 0)))];
+
+        FolderReportFormats.Render(Report(files), ReportFormat.Sarif).Should()
+            .Contain("Node-ID 5 is used by several devices; also in 1.dcf, 2.dcf, 3.dcf, 4.dcf, 5.dcf and 2 more files");
+    }
+}
