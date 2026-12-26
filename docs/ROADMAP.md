@@ -4,22 +4,34 @@ Where EdsDcf Studio is going, in the order it is meant to get there. A milestone
 product a user can tell apart from the previous one — not a time box. There are no dates here on
 purpose: this is a single-maintainer project, and a date nobody can vouch for is worse than none.
 
-Version numbers follow from the commits ([ADR 0002](decisions/0002-versioning-and-releases.md));
-the ones below are targets, not promises. The first release is 1.0.0, because the Microsoft Store
-accepts no version that starts with 0 ([ADR 0013](decisions/0013-store-package-version.md)): 1.0
-means "first release", not "everything on this page". From it on, a change that makes a user act
+Version numbers follow from the commits ([ADR 0002](decisions/0002-versioning-and-releases.md)), so
+the table names a version only for what is released. The first release is 1.0.0, because the
+Microsoft Store accepts no version that starts with 0
+([ADR 0013](decisions/0013-store-package-version.md)): 1.0 means "first release", not "everything on this page". From it on, a change that makes a user act
 after updating raises the major version.
 
-| Milestone | Target | The user can… | Status |
+| Milestone | First released | The user can… | Status |
 | --- | --- | --- | --- |
-| [M0 Foundation](#m0--foundation) | 1.0 | open a file or start a new device, and look at it in their language | **done** |
-| [M1 Viewer](#m1--viewer) | 1.0 | answer any question about a file without a text editor | **done** |
-| [M2 Validator](#m2--validator) | 1.0 | find out what is wrong with a file, and why | **done** but for what waits on EdsDcfNet |
-| [M3 Editor](#m3--editor) | 1.1 – 1.3 | change a file and trust the result | **built** but for the open points listed there; released in 1.1.0 |
-| [M4 Compare](#m4--compare) | 1.4 | see what differs between two files | **done**; released in 1.1.0 |
-| [M5 PDO mapping](#m5--pdo-mapping) | 1.5 | build and check PDO mappings visually | **done**; released in 1.1.0 |
-| [M6 Create](#m6--create) | 1.6 | build a complete new device, guided, from a profile or an existing device | **built** but for the open points listed there; released in 1.1.0 |
-| [M7 Distribution](#m7--distribution) | 1.7 | install it like any other application and rely on it | **in progress**: 1.2.0 published in the Microsoft Store; accessibility, speed with large files, macOS signature and AppImage released in 1.2.0 |
+| [M0 Foundation](#m0--foundation) | 1.0.0 | open a file or start a new device, and look at it in their language | **done** |
+| [M1 Viewer](#m1--viewer) | 1.0.0 | answer any question about a file without a text editor | **done** |
+| [M2 Validator](#m2--validator) | 1.0.0 | find out what is wrong with a file, and why | **done** but for what waits on EdsDcfNet |
+| [M3 Editor](#m3--editor) | 1.1.0 | change a file and trust the result | **built** but for the open points listed there |
+| [M4 Compare](#m4--compare) | 1.1.0 | see what differs between two files, and what it means for the machines that use the device | **done** |
+| [M5 PDO mapping](#m5--pdo-mapping) | 1.1.0 | build and check PDO and SRDO mappings visually | **done** but for the open points listed there |
+| [M6 Create](#m6--create) | 1.1.0 | build a complete new device, guided, from a profile or an existing device | **built** but for the open points listed there |
+| [M7 Distribution](#m7--distribution) | in parts since 1.0.0 | install it like any other application and rely on it | **in progress**: 1.2.0 published in the Microsoft Store; accessibility, speed with large files, macOS signature and AppImage released in 1.2.0 |
+
+The milestones kept growing after their first release. These came after 1.2.0; each is described in
+its milestone below:
+
+- M2: a configuration checked against its EDS or XDD, a folder checked as one network, profile checks
+  and findings with their line in XDD and XDC, target compatibility, reports as PDF
+- M3: Where used and the warning about references left behind, `$NODEID` formulas for every node-ID,
+  changes of several objects at once, search and replace, DOMAIN and DEFTYPE, the conversion report
+  as a file
+- M4: compatibility rating, also for concrete machines, and the migration of configurations
+- M5: the PDO simulator with scaling and units, and the SRDOs of CANopen Safety
+- M6: copy and paste of objects
 
 What is deliberately *not* on this list is in
 [COMPARISON.md](COMPARISON.md#what-edsdcf-studio-is-not).
@@ -130,30 +142,38 @@ likely to bring people to the application.
       ([ADR 0012](decisions/0012-rule-configuration-from-the-library.md))
 - [x] Validate a folder: one summary across many files ([ADR 0010](decisions/0010-shared-validation-path-and-folder-summary.md)).
       The summary is the folder validation view, one of the three views of the activity rail
+- [x] A DCF is checked against the EDS it is based on, and an XDC against its XDD: other data types,
+      missing or additional objects, values outside the limits, another device or revision
+      ([ADR 0036](decisions/0036-dcf-checked-against-its-eds.md))
 - [x] Compare the configurations of a folder as devices of one network: node-IDs and sent CAN-IDs that
       are used twice ([ADR 0045](decisions/0045-devices-of-a-folder-as-a-network.md)). *Open:*
       `edsdcf-check` does not know the check
+- [x] Target compatibility: what six parser versions and eight vendor import paths are known to make
+      of an EDS or DCF, with findings that lead to the object
+      ([ADR 0046](decisions/0046-offline-import-profiles.md)), and all of them side by side in a matrix
+      with a report ([ADR 0049](decisions/0049-target-matrix-and-reports.md)). It works offline from
+      recorded observations and starts no importer. *Open:* XDD and XDC have no such profiles
 
 Depends on EdsDcfNet: rule catalogue with stable codes, causes and references. The plain texts are
 the studio's own, in all eight languages; the library's titles and messages stay English
 ([ADR 0014](decisions/0014-plain-language-rule-texts.md)). One gap limits "each finding explains
 itself": most findings of the model validation carry no rule code, so the plain texts cannot be
 looked up for them. `HelpUri` is empty for all rules today; the application shows a help link as
-soon as a rule has one, and 28 of the 95 rules have no `SpecReference` yet. The profile checks
+soon as a rule has one, and more than a third of the rules have no `SpecReference` yet. The profile checks
 cover the profiles the library lists as supported, today CiA 401, 402, 404, 406 and 408; for any
 other profile it says "not checked". The application reads the profile from the device type, object
 1000h (`DeviceProfiles`).
 
 ## M3 — Editor
 
-*Goal: change a file and trust the result.* The largest milestone; it ships in three steps.
+*Goal: change a file and trust the result.* The largest milestone, built in three steps.
 
-**1.1 — Edit values**
+**Step 1 — Edit values**
 
 - [x] Edit object and sub-object attributes in place, with input that knows the data type —
       name, default value, limits, access type, PDO mapping and, in a DCF, the configured value,
       in the details panel. Object type and data type came with
-      step 1.2, `ObjFlags` and, in a DCF, `Denotation`, `UploadFile` and `DownloadFile` too
+      step 2, `ObjFlags` and, in a DCF, `Denotation`, `UploadFile` and `DownloadFile` too
 - [x] Undo and redo for every change, unlimited within a session ([ADR 0016](decisions/0016-edit-history.md))
 - [x] Save and Save As; unsaved-changes indicator; never overwrite without a backup — Core
       writes through a temporary file and keeps the previous content as `<name>.bak`
@@ -177,7 +197,8 @@ other profile it says "not checked". The application reads the profile from the 
       capabilities and `LSS_Supported` in the device details. A save that writes a change records
       `ModificationDate` and `ModificationTime`, and Save As records `FileName`. `ModifiedBy`,
       `FileVersion` and `FileRevision` are never changed automatically: whoever maintains the file
-      sets them. Not editable: `CompactPDO`, the CiA 302 flags and `[DeviceComissioning]`
+      sets them. `[DeviceComissioning]` of a DCF came with step 3.
+      Not editable: `CompactPDO` and the CiA 302 flags
 - [x] The holder of the vendor number, from CiA's list of CANopen vendor-IDs, stands beside it,
       with a note when the file names another vendor. The list ships with the application and is
       refreshed by `eng/update-vendor-list.mjs`; the application does not fetch it.
@@ -187,7 +208,7 @@ other profile it says "not checked". The application reads the profile from the 
       endings keeps them where nothing was edited
 - [x] New files are written the same way on Windows, macOS and Linux: CRLF and UTF-8 without a
       byte-order mark, for EDS and for XDD (plain ASCII as long as the text allows it), tested on
-      bytes. A new DCF comes from "Create DCF…" (1.3), a new XDC from converting a DCF; both are
+      bytes. A new DCF comes from "Create DCF…" (step 3), a new XDC from converting a DCF; both are
       written the same way
 - [x] Read Windows-1252 where an EDS or DCF is neither marked nor UTF-8, so that `€` and
       typographic quotes show as they were meant; the file card names the encoding a file was
@@ -197,7 +218,7 @@ other profile it says "not checked". The application reads the profile from the 
       `tests/EdsDcfStudio.Core.Tests/TestData/roundtrip/`, with a table of what the library's writer
       changes today (`RoundTripCorpusTests`)
 
-**1.2 — Edit structure**
+**Step 2 — Edit structure**
 
 - [x] Add, duplicate, move and remove objects and sub-objects; the `MandatoryObjects`,
       `OptionalObjects` and `ManufacturerObjects` lists follow automatically. *Done:* add,
@@ -231,7 +252,7 @@ other profile it says "not checked". The application reads the profile from the 
       used shows the places that name it, like a move, and so does a take-over from the comparison or a
       change of the object type. Places in sections without an object lead to their line in the source
       text
-- [ ] Change the object type and the data type of an object, and its remaining attributes
+- [x] Change the object type and the data type of an object, and its remaining attributes
       (`ObjFlags`, denotation, …): sub-objects appear or go with the object type, and default
       value and limits must fit the new data type. *Done:* the data type of a VAR, of the elements
       of an ARRAY (all together) and of a sub-object of a RECORD; the object type between VAR,
@@ -265,7 +286,7 @@ other profile it says "not checked". The application reads the profile from the 
 - [x] Search and replace in names and values, in the whole file or the selected rows, with a preview
       of every change ([ADR 0047](decisions/0047-copied-objects-and-replaced-texts.md)). *Open:* regular expressions
 
-**1.3 — Convert and configure**
+**Step 3 — Convert and configure**
 
 - [x] EDS → DCF: node-ID, bit rate, node name; `$NODEID` expressions evaluated. *Done:* "Create
       DCF…" derives a new, unsaved DCF from the EDS as it is in the editor, with network name and
@@ -306,8 +327,8 @@ other profile it says "not checked". The application reads the profile from the 
       ([ADR 0036](decisions/0036-dcf-checked-against-its-eds.md)). The same
       goes for an XDC and the XDD of the same name. *Open:* `$NODEID` limits in a DCF without
       node-ID are not applied; a configured value
-      is removed by emptying its text box, with no command of its own; configured values are set one
-      entry at a time
+      of a single entry is removed by emptying its text box, with no command of its own (several
+      selected entries have one)
 
 Depends on EdsDcfNet: since 1.20.0 `CanOpenFile.Eds.UpdateString` and `Dcf.UpdateString` apply
 only the semantic difference of the model to the original text, so comments, order, spelling and
@@ -355,8 +376,8 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] Mapping table export for documentation
 - [x] PDO simulator: read the values out of a CAN frame or a line of a trace, put values into it, find
       a frame that two versions of a file read differently, and keep frames with their values as test
-      cases ([ADR 0037](decisions/0037-pdo-simulator.md)). *Open:* running the test cases in a pipeline,
-      which `edsdcf-check` of EdsDcfNet would have to do
+      cases ([ADR 0037](decisions/0037-pdo-simulator.md)). In a pipeline they run with
+      `edsdcf-check pdo-test` of EdsDcfNet, from 1.23.0 on
 - [x] Scaling and units in the simulator, from the parameters of an XDD or XDC or from the unit and
       prefix objects of CiA 401, 402, 404 and 408: engineering values are shown, typed and compared
       ([ADR 0044](decisions/0044-scaling-and-units-in-the-simulator.md)). *Open:* taking them from an
@@ -447,6 +468,8 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       ([ADR 0030](decisions/0030-names-keyboard-and-contrast-are-tested.md)), and tried with
       VoiceOver on a Mac. *Open:* listening to it with Narrator and NVDA on Windows
 - [ ] Translations reviewed by native speakers; Traditional Chinese if there is a reviewer
+- [x] User manual as PDF in English and German, part of every package
+      ([ADR 0029](decisions/0029-manual-as-pdf-in-every-package.md))
 - [ ] User documentation site
 - [x] Performance budget met: a 5 000-object file opens in under a second and scrolls smoothly
       (measured on a four-core cloud machine; [ADR 0031](decisions/0031-the-tree-creates-only-the-rows-in-sight.md))

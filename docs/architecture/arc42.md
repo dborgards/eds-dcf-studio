@@ -231,6 +231,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Objects.ObjectDescriptions` | Renders protocol terms (`0x1018`, `RECORD`, `UNSIGNED32`, `rww`). These are deliberately not localized. |
 | `Reports.ValidationReport`, `ReportFinding`, `ReportFormats`, `HtmlReportWriter`, `MarkdownReportWriter`, `SarifReportWriter`, `JsonReportWriter` | A plain, culture-free model of the findings of one document and four pure writers that turn it into a string: HTML and Markdown for people, SARIF 2.1.0 and an own JSON shape for pipelines ([ADR 0009](../decisions/0009-reports-as-plain-model-and-four-writers.md), [reports](../reports.md)). |
 | `Reports.ReportDocument`, `ReportSection` | Any report for people as facts, headings, texts and tables, from which `ReportPdf` of the App layer writes the PDF ([ADR 0048](../decisions/0048-pdf-for-every-report.md)). |
+| `TargetCompatibility`, `TargetDiagnostics`, `Reports.TargetMatrix`, `TargetReportWriter` | What the embedded import profiles say about an EDS or DCF ([ADR 0046](../decisions/0046-offline-import-profiles.md)), and the matrix of all targets with its report ([ADR 0049](../decisions/0049-target-matrix-and-reports.md)) |
 | `Validation.DocumentFinding`, `DocumentFindings`, `DocumentAnalysis`, `DocumentChecker` | The one path from an opened document to its findings: the model validation, the analysis of the text and the raw-text validation, merged by one rule. The document tab and the folder summary both use it ([ADR 0010](../decisions/0010-shared-validation-path-and-folder-summary.md)). |
 | `Objects.NodeIdAnalysis`, `NodeIdFormula` | Finds the `$NODEID` formulas and evaluates them for the node-IDs 1 to 127: data type, limits, and for COB-IDs the CAN-ID ([ADR 0034](../decisions/0034-node-id-formulas-for-every-node.md)). |
 | `Validation.RuleCatalog`, `DeviceProfiles` | The rule behind a finding's code, from the library's catalogue; the profile a document declares and whether it can be checked. |
@@ -608,7 +609,10 @@ whose change XML would not keep.
 | [0030](../decisions/0030-names-keyboard-and-contrast-are-tested.md) | Rows say themselves to a screen reader; names, reach of the keyboard and contrast are tested on every screen |
 | [0031](../decisions/0031-the-tree-creates-only-the-rows-in-sight.md) | The object tree creates only the rows in sight, with an own panel; an opened file is shown first and checked after that |
 | [0032](../decisions/0032-macos-signature.md) | The macOS bundle is signed and notarized in a job of its own; its native libraries lie beside the executable. |
+| [0033](../decisions/0033-linux-appimage.md) | Linux gets an AppImage before a Flatpak; it wraps the executable of the archive |
 | [0034](../decisions/0034-node-id-formulas-for-every-node.md) | `$NODEID` formulas are judged for every node-ID in a view of their own; a formula without a result for the node of a DCF is a warning beside the node-ID |
+| [0035](../decisions/0035-where-used-and-references-left-behind.md) | One place in Core knows what names an object; it feeds "Where used" and the warning about references that a move or removal leaves behind |
+| [0036](../decisions/0036-dcf-checked-against-its-eds.md) | A DCF is checked against the EDS that `LastEDS` names or the user chooses, an XDC against its XDD; the check is part of the validation |
 | [0037](../decisions/0037-pdo-simulator.md) | The PDO simulator reads frames without a CAN adapter; a counterexample is searched for among frames with a single bit set, which misses none; test cases are a JSON file beside the device description |
 | [0038](../decisions/0038-compatibility-rates-the-comparison.md) | The compatibility check rates the rows of the comparison; the rules belong to EdsDcfNet |
 | [0039](../decisions/0039-dcf-migration.md) | A DCF is migrated by value from three files into a new document; what the files cannot say is decided or stated in a rule file beside the new EDS |
@@ -618,7 +622,10 @@ whose change XML would not keep.
 | [0043](../decisions/0043-migration-of-several-configurations.md) | Several configurations are migrated in one list, each with its own decisions; written beside the old files, replacing none; an XDC goes with XDD files |
 | [0044](../decisions/0044-scaling-and-units-in-the-simulator.md) | The PDO simulator applies the scaling and units that a parameter of an XDD or the objects of a device profile state, beside the raw values and in the comparison; test cases stay raw |
 | [0045](../decisions/0045-devices-of-a-folder-as-a-network.md) | The folder validation compares the configurations of a folder as devices of one network; a conflict is no finding of a file |
+| [0046](../decisions/0046-offline-import-profiles.md) | What parsers and vendor tools are known to make of a file comes from an embedded snapshot pinned to one commit; no importer runs, and no hint is a finding of the validation |
 | [0047](../decisions/0047-copied-objects-and-replaced-texts.md) | Copied objects are EDS or DCF text beside the addresses and are pasted without replacing any; search and replace lists every change before it is made |
+| [0048](../decisions/0048-pdf-for-every-report.md) | Every report for people is also a PDF, written by the App layer from one plain document |
+| [0049](../decisions/0049-target-matrix-and-reports.md) | All target profiles are compared in one matrix from one snapshot of the document; without evidence a cell stays unknown |
 
 ---
 

@@ -8,7 +8,7 @@
 
 ## Context
 
-The target matrix ([ADR 0047](0047-target-matrix-and-reports.md)) can be exported as PDF, the other
+The target matrix ([ADR 0049](0049-target-matrix-and-reports.md)) can be exported as PDF, the other
 reports only as HTML and Markdown. A PDF is what people pass on and archive, and one report that has it
 while the others do not is a difference nobody can explain. The matrix in turn had no Markdown, which
 tickets, pull requests and tools that read text handle best.
