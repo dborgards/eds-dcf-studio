@@ -33,6 +33,7 @@ public sealed partial class MainWindow : Window
         ObjectTree.AddHandler(KeyDownEvent, OnObjectCopyKeyDown);
         ObjectRows.AddHandler(KeyDownEvent, OnObjectCopyKeyDown);
         _rowSelection = new RowSelectionSync(ObjectRows);
+        _treeSelection = new TreeSelectionSync(ObjectTree);
 
         DocumentGrid.SizeChanged += (_, e) =>
         {
@@ -76,6 +77,7 @@ public sealed partial class MainWindow : Window
     private MainWindowViewModel? _observed;
     private DocumentViewModel? _observedDocument;
     private readonly RowSelectionSync _rowSelection;
+    private readonly TreeSelectionSync _treeSelection;
 
     // The share of the width the source pane gets beside the table, as a star value next to the table's 1*; it
     // keeps what the user dragged it to while the pane is hidden.
@@ -380,6 +382,7 @@ public sealed partial class MainWindow : Window
 
         _observedDocument = ViewModel?.ActiveDocument;
         _rowSelection.Show(_observedDocument);
+        _treeSelection.Show(_observedDocument);
         if (_observedDocument is not null)
         {
             _observedDocument.PropertyChanged += OnDocumentChanged;

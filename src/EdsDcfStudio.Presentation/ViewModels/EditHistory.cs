@@ -1,4 +1,5 @@
 using EdsDcfStudio.Core.Mapping;
+using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -52,10 +53,13 @@ public sealed class EditCommand
     public StructureSelection? Structure { get; init; }
 
     /// <summary>
-    /// Set for a change that takes an object or sub-object away from its address: that address and
-    /// the one it moves to, which is <see langword="null"/> when it is removed.
+    /// Set for a change that takes objects or sub-objects away from their addresses: those addresses
+    /// and the ones they move to, which are <see langword="null"/> when they are removed.
     /// </summary>
-    public (EntryAddress From, EntryAddress? To)? Vacates { get; init; }
+    public IReadOnlyList<(EntryAddress From, EntryAddress? To)>? Vacates { get; init; }
+
+    /// <summary>The references that go on naming an address of <see cref="Vacates"/> which another entry took in the same change.</summary>
+    public IReadOnlySet<ObjectReference> Kept { get; init; } = new HashSet<ObjectReference>();
 
     /// <summary>
     /// <see langword="true"/> for a change that alters how every entry is shown (the node-ID, with
@@ -107,11 +111,6 @@ public sealed class EditCommand
     }
 }
 
-/// <summary>The address of an object or sub-object.</summary>
-/// <param name="Index">The index.</param>
-/// <param name="SubIndex">The sub-index; <see langword="null"/> for the object itself.</param>
-public readonly record struct EntryAddress(ushort Index, byte? SubIndex);
-
 /// <summary>What a change of the object dictionary's structure affects and what is selected after it.</summary>
 /// <param name="Index">The object that was added, removed or changed.</param>
 /// <param name="AfterApply">The entry to select after the change was made or made again; <see langword="null"/> for none.</param>
@@ -120,6 +119,12 @@ public sealed record StructureSelection(ushort Index, EntryAddress? AfterApply, 
 {
     /// <summary>The other objects of a change that affects several.</summary>
     public IReadOnlySet<ushort> Others { get; init; } = new HashSet<ushort>();
+
+    /// <summary>The entries to select after the change, where it leaves several selected; <see cref="AfterApply"/> is one of them.</summary>
+    public IReadOnlyList<EntryAddress> RowsAfterApply { get; init; } = [];
+
+    /// <summary>The entries to select after the change was taken back, where several were; <see cref="AfterRevert"/> is one of them.</summary>
+    public IReadOnlyList<EntryAddress> RowsAfterRevert { get; init; } = [];
 }
 
 /// <summary>How a change reached the document.</summary>

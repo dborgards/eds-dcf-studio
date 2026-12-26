@@ -269,10 +269,10 @@ has no menu. It applies at once, as one step of the history, selects the object 
 There is no disabled button for findings without a repair. Which findings have one, and why the
 others do not, is in [ADR 0020](../decisions/0020-quick-fixes.md).
 
-**Several rows.** The table, unlike the tree, selects several rows: Shift and Ctrl (⌘) clicks,
-Shift+arrows, and Ctrl+A (⌘A) in the table. The row selected last is the primary entry, which the
-source pane follows. Rows that the search, the filter or a change takes out of the table leave the
-selection; sorting keeps it; switching to the tree, or going to an entry (go to index, a finding, a
+**Several rows.** The table and the tree select several rows: Shift and Ctrl (⌘) clicks,
+Shift+arrows, and Ctrl+A (⌘A). In the tree a range has only what is unfolded. The row selected last is the primary entry, which the
+source pane follows. Rows that the search, the filter or a change takes out of sight leave the
+selection; sorting and switching between table and tree keep it; going to an entry (go to index, a finding, a
 line of the source), leaves one entry selected. While several rows are selected the inspector shows
 one card instead of details and findings of an entry: the number of objects selected, the access
 type as a choice box (the common value, or "Mixed"), the PDO mapping as a check box (checked,
@@ -281,8 +281,10 @@ unchecked or mixed; a click on a mixed box switches all on) and, below them, the
 compact object does not. The rows that can take the change are
 those whose details offer the two controls, so an ARRAY or RECORD with sub-objects is skipped, and a
 line says for how many of the selected rows the change applies; its sub-objects change only when
-they are selected themselves. A change is one step of the history. Commands that need one entry (edit with F2, remove, duplicate, move, add sub-object) are off while
-several rows are selected; copying index and sub-index copies the
+they are selected themselves. A change is one step of the history. In a DCF or XDC the configured values can be multiplied and added to; the first
+results show below the two boxes before the button changes them. Rename (F2), duplicate, move and
+remove work on all selected rows; the form says what the first new names or addresses will be.
+Commands that need one entry (add sub-object, expand) are off while several rows are selected; copying index and sub-index copies the
 addresses of all selected rows, one on each line; Ctrl+C (⌘C) copies them and the objects. The other copy commands stay with one entry.
 
 **Raw view.** A toggle above the object dictionary ("Source"; also in the macOS View menu and the
@@ -755,10 +757,10 @@ size and the macOS menu are not scaled
 | Save As | Ctrl+Shift+S | ⇧⌘S |
 | Undo the last change | Ctrl+Z | ⌘Z |
 | Redo | Ctrl+Y or Ctrl+Shift+Z | ⇧⌘Z |
-| Edit the selected object (default value, else name) | F2 | F2 |
+| Edit the selected object (default value, else name); rename several | F2 | F2 |
 | Take the focused entry out of its PDO (PDO view) | Del or ⌫ | ⌫ or Del |
 | Remove the selected object or sub-object (tree or table focused) | Del | ⌘⌫ (or Del) |
-| Select several rows (table focused): extend, add, all | Shift+arrows or click, Ctrl+click, Ctrl+A | ⇧arrows or click, ⌘click, ⌘A |
+| Select several rows (tree or table focused): extend, add, all | Shift+arrows or click, Ctrl+click, Ctrl+A | ⇧arrows or click, ⌘click, ⌘A |
 | Copy the selected objects and their addresses (tree or table focused) | Ctrl+C | ⌘C |
 | Paste copied objects (tree or table focused) | Ctrl+V | ⌘V |
 | Add the missing object, or open the optional ones (profile view) | Enter | Enter |

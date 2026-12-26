@@ -757,6 +757,7 @@
                                   <MenuItem Header="{l:Tr Action_AddSubObject}" Command="{Binding AddSubObjectCommand}" IsVisible="{Binding CanAddSubObject}" />
                                   <MenuItem Header="{l:Tr Action_Duplicate}" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDuplicate}" />
                                   <MenuItem Header="{l:Tr Action_Move}" Command="{Binding MoveCommand}" IsVisible="{Binding CanMove}" />
+                                  <MenuItem Header="{l:Tr Action_RenameSeveral}" Command="{Binding RenameCommand}" IsVisible="{Binding CanRename}" />
                                   <MenuItem Header="{l:Tr Action_ExpandObject}" Command="{Binding ExpandCommand}" IsVisible="{Binding CanExpand}" />
                                   <MenuItem Header="{l:Tr Action_Remove}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" />
                                 </ContextMenu>
@@ -781,9 +782,9 @@
                         </ListBox.ItemTemplate>
                       </ListBox>
                     </DockPanel>
+                    <!-- The nodes and the selection are set by TreeSelectionSync: several can be selected. -->
                     <c:ObjectTreeView Name="ObjectTree" AutomationProperties.Name="{l:Tr Tree_Header}" IsVisible="{Binding IsTreeView}"
-                                      ItemsSource="{Binding Areas}"
-                                      SelectedItem="{Binding SelectedNode}">
+                                      SelectionMode="Multiple">
                       <TreeView.DataTemplates>
                         <TreeDataTemplate DataType="vm:ObjectAreaViewModel" ItemsSource="{Binding Children}">
                           <StackPanel Orientation="Horizontal" Spacing="10">
@@ -808,6 +809,7 @@
                                 <MenuItem Header="{l:Tr Action_AddSubObject}" Command="{Binding AddSubObjectCommand}" IsVisible="{Binding CanAddSubObject}" />
                                 <MenuItem Header="{l:Tr Action_Duplicate}" Command="{Binding DuplicateCommand}" IsVisible="{Binding CanDuplicate}" />
                                 <MenuItem Header="{l:Tr Action_Move}" Command="{Binding MoveCommand}" IsVisible="{Binding CanMove}" />
+                                <MenuItem Header="{l:Tr Action_RenameSeveral}" Command="{Binding RenameCommand}" IsVisible="{Binding CanRename}" />
                                 <MenuItem Header="{l:Tr Action_ExpandObject}" Command="{Binding ExpandCommand}" IsVisible="{Binding CanExpand}" />
                                 <MenuItem Header="{l:Tr Action_Remove}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" />
                               </ContextMenu>
@@ -1502,7 +1504,7 @@
                     <Panel>
                       <TextBlock Name="DetailEmpty" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Top" Text="{l:Tr Detail_Empty}"
                                  IsVisible="{Binding SelectedEntry, Converter={x:Static ObjectConverters.IsNull}}" />
-                      <!-- Several rows of the table: what can be set for all of them. -->
+                      <!-- Several rows of the table or tree: what can be set for all of them. -->
                       <Border Name="SelectionCard" Classes="card" Padding="14,12" VerticalAlignment="Top" IsVisible="{Binding HasMultiSelection}">
                         <StackPanel Spacing="10" DataContext="{Binding MultiSelection}" x:DataType="vm:MultiSelectionViewModel">
                           <TextBlock Name="SelectionHeading" Classes="heading" TextWrapping="Wrap" Text="{Binding Heading}" />
@@ -1541,6 +1543,30 @@
                                 <TextBlock TextWrapping="Wrap" Text="{l:Tr Selection_RemoveValues}" />
                               </Button>
                             </WrapPanel>
+                            <!-- By a factor and an offset; what comes out shows before it is made. -->
+                            <StackPanel Name="SelectionScaling" Spacing="6" Margin="0,4,0,0" DataContext="{Binding Scaling}" IsVisible="{Binding IsVisible}">
+                              <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <StackPanel Spacing="4">
+                                  <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Migrate_RuleFactor}" />
+                                  <TextBox Name="SelectionFactorBox" Classes="mono" Text="{Binding Factor}" PlaceholderText="1"
+                                           AutomationProperties.Name="{l:Tr Migrate_RuleFactor}" AutomationProperties.HelpText="{Binding ErrorText}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                  <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Migrate_RuleOffset}" />
+                                  <TextBox Name="SelectionOffsetBox" Classes="mono" Text="{Binding Offset}" PlaceholderText="0"
+                                           AutomationProperties.Name="{l:Tr Migrate_RuleOffset}" AutomationProperties.HelpText="{Binding ErrorText}" />
+                                </StackPanel>
+                              </Grid>
+                              <TextBlock Name="SelectionScalePreview" Classes="label mono" TextWrapping="Wrap" TextTrimming="None"
+                                         Text="{Binding PreviewText}" IsVisible="{Binding HasPreview}" />
+                              <TextBlock Name="SelectionScaleNote" Classes="label" TextWrapping="Wrap" TextTrimming="None"
+                                         Text="{Binding NoteText}" IsVisible="{Binding HasNote}" />
+                              <TextBlock Name="SelectionScaleError" Classes="label error" TextWrapping="Wrap" TextTrimming="None"
+                                         Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
+                              <Button Name="SelectionScaleButton" Classes="command" HorizontalAlignment="Left" Command="{Binding ApplyCommand}">
+                                <TextBlock TextWrapping="Wrap" Text="{l:Tr Selection_Scale}" />
+                              </Button>
+                            </StackPanel>
                           </StackPanel>
                           <TextBlock Name="SelectionApplies" Classes="label" TextWrapping="Wrap" Text="{Binding AppliesText}"
                                      IsVisible="{Binding HasAppliesText}" />
@@ -1561,6 +1587,27 @@
                           </StackPanel>
                           <TextBlock Name="SelectionObjFlagsApplies" Classes="label" TextWrapping="Wrap" Text="{Binding ObjFlagsAppliesText}"
                                      IsVisible="{Binding HasObjFlagsAppliesText}" />
+                          <!-- The structure: each command is one step of the history for all rows. -->
+                          <WrapPanel Name="SelectionStructure" Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" IsVisible="{Binding IsEditable}">
+                            <Button Name="SelectionRenameButton" Classes="command" Command="{Binding RenameCommand}">
+                              <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_RenameSeveral}" />
+                            </Button>
+                            <Button Name="SelectionDuplicateButton" Classes="command" Command="{Binding DuplicateCommand}"
+                                    ToolTip.Tip="{l:Tr Selection_TogetherTip}" ToolTip.ShowOnDisabled="True">
+                              <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_Duplicate}" />
+                            </Button>
+                            <Button Name="SelectionMoveButton" Classes="command" Command="{Binding MoveCommand}"
+                                    ToolTip.Tip="{l:Tr Selection_TogetherTip}" ToolTip.ShowOnDisabled="True">
+                              <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_Move}" />
+                            </Button>
+                            <Button Name="SelectionRemoveButton" Classes="command" Command="{Binding RemoveCommand}">
+                              <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_Remove}" />
+                            </Button>
+                          </WrapPanel>
+                          <TextBlock Name="SelectionRemoveApplies" Classes="label" TextWrapping="Wrap" Text="{Binding RemoveAppliesText}"
+                                     IsVisible="{Binding HasRemoveAppliesText}" />
+                          <TextBlock Name="SelectionDuplicateApplies" Classes="label" TextWrapping="Wrap" Text="{Binding DuplicateAppliesText}"
+                                     IsVisible="{Binding HasDuplicateAppliesText}" />
                           <Button Name="CopyObjectsButton" Classes="command" HorizontalAlignment="Left"
                                   Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopyObjectsCommand}">
                             <TextBlock TextWrapping="Wrap" Text="{l:Tr Action_CopyObjects}" />

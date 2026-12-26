@@ -62,6 +62,19 @@ public sealed class StructureEditingTests : IDisposable
         harness.Document.StructureForm!.IndexText = "61";
         harness.Document.StructureForm!.SubmitCommand.Execute(null);
         Selected(harness).Should().Be("0x0061");
+
+        harness.Document.SelectRows(harness.Document.Entries.Where(e => e.Index is 0x0060 or 0x0061));
+        harness.Document.Run(StructureAction.Duplicate);
+        harness.Document.StructureForm!.IndexPlaceholder.Should().Be("Hexadecimal, 0001 to 025F");
+        harness.Document.Run(StructureAction.Move);
+        form = harness.Document.StructureForm!;
+        form.IndexPlaceholder.Should().Be("Hexadecimal, 0001 to 025F");
+        form.IndexText = "25F";
+        form.SubmitCommand.Execute(null);
+        form.ErrorText.Should().Be("0x0260: The index of a DEFTYPE must be from 0x0001 to 0x025F.");
+        form.IndexText = "61";
+        form.SubmitCommand.Execute(null);
+        harness.Document.SelectedRows.Select(r => r.FullAddress).Should().Equal("0x0061", "0x0062");
     }
 
     private static string[] TreeObjects(Harness harness)

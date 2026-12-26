@@ -394,6 +394,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         IReadOnlyList<EntryAddress> gone = [];
         if (e.Command.Structure is { } structure)
         {
+            IsUpdatingEntries = true;
             (ushort, byte?)[] before = [.. _byAddress.Keys];
             SyncEntries(structure);
             gone = e.Kind == EditKind.Undo ? [] : GoneSince(before);
@@ -423,6 +424,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         else
         {
             Refresh(keepCollapsedAreas: true);
+            IsUpdatingEntries = false;
         }
 
         // A mapping entry names another object, which may be the one that changed.
@@ -441,7 +443,10 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         if (e.Command.Structure is { } selection)
         {
-            SelectAfterStructureChange(e.Kind == EditKind.Undo ? selection.AfterRevert : selection.AfterApply);
+            bool undone = e.Kind == EditKind.Undo;
+            SelectAfterStructureChange(
+                undone ? selection.AfterRevert : selection.AfterApply,
+                undone ? selection.RowsAfterRevert : selection.RowsAfterApply);
         }
 
         // Taking a change back or making it again shows where it happened.
@@ -1720,6 +1725,8 @@ public sealed partial class DocumentViewModel : ObservableObject
             : [];
         // Clearing the tree takes the selection with it; it is put back when its object is still shown.
         ObjectEntryViewModel? selected = SelectedEntry;
+        bool isPartOfAnUpdate = IsUpdatingEntries;
+        IsUpdatingEntries = true;
         _refreshing = true;
         try
         {
@@ -1735,6 +1742,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         KeepSelectedRows();
+        IsUpdatingEntries = isPartOfAnUpdate;
         CloseStructureFormOutOfSight();
 
         // The selection may have been dropped with the rows it was in; the pane follows, without scrolling.

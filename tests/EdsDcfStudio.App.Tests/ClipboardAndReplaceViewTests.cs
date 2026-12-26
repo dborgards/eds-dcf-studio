@@ -65,6 +65,36 @@ public sealed class ClipboardAndReplaceViewTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact]
+    public async Task Multi_selection_in_the_tree_supports_structure_commands_and_copy_paste()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = await OpenAsync("sample-device.eds");
+        Focus(window, viewModel, 0x6000, table: false);
+        DocumentViewModel document = viewModel.ActiveDocument!;
+        document.ToggleRow(document.Entries.Single(e => e.FullAddress == "0x6040"));
+        AccessibilityScenes.Pump();
+        document.SelectedRows.Select(r => r.FullAddress).Should().Equal("0x6000", "0x6040");
+        window.FindControl<Button>("SelectionRenameButton")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<Button>("CopyObjectsButton")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<Button>("ReplaceInSelectionButton")!.IsEffectivelyVisible.Should().BeTrue();
+        window.GetVisualDescendants().OfType<TreeViewItem>().Single(i => ReferenceEquals(i.DataContext, document.SelectedEntry)).Focus();
+        Press(window, Key.C, PhysicalKey.C);
+        (await window.Clipboard!.TryGetTextAsync())!.ReplaceLineEndings("\n").Should().Be("0x6000\n0x6040");
+        Press(window, Key.V, PhysicalKey.V);
+
+        StructureFormViewModel form = document.StructureForm!;
+        form.Kind.Should().Be(StructureFormKind.Paste);
+        document.GoTo(0x1017, null);
+        document.StructureForm.Should().BeSameAs(form, "paste is about the clipboard, not the current selection");
+        form.IndexText = "0x6100";
+        form.SubmitCommand.Execute(null);
+        AccessibilityScenes.Pump();
+        document.Document.ObjectDictionary.Objects.Should().ContainKeys(0x6100, 0x6140);
+        viewModel.UndoCommand.Execute(null);
+        document.Document.ObjectDictionary.Objects.Should().NotContainKeys(0x6100, 0x6140);
+        window.Close();
+    }
+
     private static void Focus(MainWindow window, MainWindowViewModel viewModel, ushort index, bool table)
     {
         DocumentViewModel document = viewModel.ActiveDocument!;

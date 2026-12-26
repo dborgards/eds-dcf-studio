@@ -181,7 +181,7 @@ public sealed class MultiSelectionViewTests : IDisposable
         document.IsTableView = true;
         Dispatcher.UIThread.RunJobs();
 
-        Highlighted(rows).Should().Equal(Selected(document)).And.HaveCount(1);
+        Highlighted(rows).Should().BeEquivalentTo(Selected(document)).And.HaveCount(3);
     }
 
     [AvaloniaFact]
@@ -273,18 +273,22 @@ public sealed class MultiSelectionViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Ctrl_C_copies_the_addresses_of_the_selected_rows_and_Delete_removes_none()
+    public async Task Ctrl_C_copies_the_addresses_of_the_selected_rows_F2_asks_for_their_names_and_Delete_removes_them()
     {
         (MainWindow window, DocumentViewModel document, ListBox rows) = await OpenTableAsync();
         Click(window, rows, "0x1017");
         Click(window, rows, "0x6040", RawInputModifiers.Control);
         int count = document.Rows.Count;
 
-        Press(window, Key.Delete, PhysicalKey.Delete);
-        Press(window, Key.F2, PhysicalKey.F2);
         Press(window, Key.C, PhysicalKey.C, RawInputModifiers.Control);
+        Press(window, Key.F2, PhysicalKey.F2);
+        document.StructureForm!.Kind.Should().Be(StructureFormKind.Rename);
+        window.GetVisualDescendants().OfType<StructureFormView>().Single().FindControl<TextBox>("NameBox")!.IsFocused.Should().BeTrue();
+        Press(window, Key.Escape, PhysicalKey.Escape);
+        rows.ContainerFromItem(document.SelectedEntry!)!.Focus();
+        Press(window, Key.Delete, PhysicalKey.Delete);
 
-        document.Rows.Should().HaveCount(count);
+        document.Rows.Should().HaveCount(count - 2);
         document.IsEditingValue.Should().BeFalse();
         _clipboard.Text.Should().Be(string.Join(Environment.NewLine, "0x1017", "0x6040"));
     }
@@ -299,7 +303,7 @@ public sealed class MultiSelectionViewTests : IDisposable
         Click(window, rows, "0x1017", button: MouseButton.Right);
 
         Selected(document).Should().Equal("0x1017", "0x6040");
-        document.SelectedRows[0].ShowStructureActions.Should().BeFalse();
+        document.SelectedRows[0].CanRemove.Should().BeTrue();
         Press(window, Key.Escape, PhysicalKey.Escape);
 
         Click(window, rows, "0x2000", button: MouseButton.Right);

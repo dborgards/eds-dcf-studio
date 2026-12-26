@@ -49,6 +49,29 @@ public sealed class LargeFileViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_range_has_the_rows_between_that_were_never_created()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        document.GoTo(0x2000, null);
+        Settle(window);
+        ObjectEntryViewModel first = document.SelectedEntry!;
+        ObjectEntryViewModel last = document.Entries.Single(e => e.Index == 0x3000 && e.SubIndex is null);
+        var tree = window.FindControl<ObjectTreeView>("ObjectTree")!;
+        Control row = tree.Reveal(last)!;
+        Settle(window);
+        Point at = row.TranslatePoint(new Point(120, 10), window)!.Value;
+
+        window.MouseDown(at, MouseButton.Left, RawInputModifiers.Shift);
+        window.MouseUp(at, MouseButton.Left, RawInputModifiers.Shift);
+        Settle(window);
+
+        document.SelectedRows.Should().HaveCount(document.Entries.Count(e => e.SubIndex is null && e.Index >= first.Index && e.Index <= last.Index));
+        document.SelectedRows.Count.Should().BeGreaterThan(1000);
+        document.SelectedEntry.Should().BeSameAs(last);
+        Row(window, last).IsSelected.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
     public async Task Scrolling_away_and_back_keeps_the_selection_and_what_is_expanded()
     {
         (MainWindow window, DocumentViewModel document) = await OpenAsync();

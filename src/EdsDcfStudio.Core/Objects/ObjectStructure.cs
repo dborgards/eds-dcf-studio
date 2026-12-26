@@ -215,6 +215,10 @@ public static class ObjectStructure
     /// <exception cref="InvalidOperationException">The object cannot be moved; see <see cref="CanMoveObject"/>.</exception>
     /// <exception cref="ArgumentException">The new index is taken, by an object or by sections of the file, or not one for this object type.</exception>
     public static StructureChange MoveObject(DeviceDocument document, ushort index, ushort newIndex)
+        => MoveObject(document, index, newIndex, null);
+
+    // finalIndex: see MoveReferences.OfObject.
+    internal static StructureChange MoveObject(DeviceDocument document, ushort index, ushort newIndex, Func<ushort, ushort>? finalIndex)
     {
         if (!CanMoveObject(document, index))
         {
@@ -231,7 +235,7 @@ public static class ObjectStructure
         CanOpenObject moved = ObjectCopy.To(document.ObjectDictionary.Objects[index], newIndex);
         StructureChange add = AddObject(document, moved);
         StructureChange remove = RemoveObject(document, index);
-        MoveReferences references = MoveReferences.OfObject(document, index, moved);
+        MoveReferences references = MoveReferences.OfObject(document, index, moved, finalIndex);
         return new StructureChange(
             newIndex,
             null,
@@ -461,16 +465,16 @@ public static class ObjectStructure
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(target);
-        HashSet<int> unloaded = UnloadedSubIndexes(document, target.Index);
-        for (int i = 1; i <= HighestSubIndex; i++)
-        {
-            if (!target.SubObjects.ContainsKey((byte)i) && !unloaded.Contains(i))
-            {
-                return (byte)i;
-            }
-        }
+        return FreeSubIndexes(document, target).Cast<byte?>().FirstOrDefault();
+    }
 
-        return null;
+    // The free sub-indices from 01h to FEh, the lowest first.
+    internal static IEnumerable<byte> FreeSubIndexes(DeviceDocument document, CanOpenObject target)
+    {
+        HashSet<int> unloaded = UnloadedSubIndexes(document, target.Index);
+        return Enumerable.Range(1, HighestSubIndex)
+            .Where(i => !target.SubObjects.ContainsKey((byte)i) && !unloaded.Contains(i))
+            .Select(i => (byte)i);
     }
 
     // The sub-indices that only the text of the file uses. A section the reader did not load is in

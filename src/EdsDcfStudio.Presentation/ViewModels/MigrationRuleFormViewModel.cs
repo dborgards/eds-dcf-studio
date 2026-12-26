@@ -139,7 +139,7 @@ public sealed partial class MigrationRuleFormViewModel : ObservableObject
     }
 
     // A comma is a decimal point: there are no thousands separators in a factor.
-    private static bool TryNumber(string text, out decimal? number)
+    internal static bool TryNumber(string text, out decimal? number)
     {
         number = null;
         if (string.IsNullOrWhiteSpace(text))
