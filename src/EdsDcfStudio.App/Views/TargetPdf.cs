@@ -10,6 +10,7 @@ internal static class TargetPdf
     private const float Height = 595;
     private const float Left = 30;
     private const float First = 280;
+    private const float Column = 59;
 
     public static byte[] Write(TargetMatrix matrix)
     {
@@ -82,31 +83,35 @@ internal static class TargetPdf
         {
             foreach (string part in value.ReplaceLineEndings("\n").Split('\n'))
             {
-                string rest = part;
-                while (rest.Length > 0)
+                Wrap(part, x);
+            }
+        }
+
+        void Wrap(string rest, float x)
+        {
+            while (rest.Length > 0)
+            {
+                int count = Math.Min(156, rest.Length);
+                while (count > 1 && body.MeasureText(rest.AsSpan(0, count)) > Width - Left - x)
                 {
-                    int count = Math.Min(156, rest.Length);
-                    while (count > 1 && body.MeasureText(rest.AsSpan(0, count)) > Width - Left - x)
-                    {
-                        count--;
-                    }
-
-                    if (count < rest.Length)
-                    {
-                        if (rest.LastIndexOf(' ', count - 1, count) is > 0 and var split)
-                        {
-                            count = split;
-                        }
-
-                        if (char.IsHighSurrogate(rest[count - 1]))
-                        {
-                            count = count > 1 ? count - 1 : 2;
-                        }
-                    }
-
-                    Line(rest[..count], x, body, black);
-                    rest = rest[count..].TrimStart();
+                    count--;
                 }
+
+                if (count < rest.Length)
+                {
+                    if (rest.LastIndexOf(' ', count - 1, count) is > 0 and var split)
+                    {
+                        count = split;
+                    }
+
+                    if (char.IsHighSurrogate(rest[count - 1]))
+                    {
+                        count = count > 1 ? count - 1 : 2;
+                    }
+                }
+
+                Line(rest[..count], x, body, black);
+                rest = rest[count..].TrimStart();
             }
         }
 
@@ -123,7 +128,7 @@ internal static class TargetPdf
         Draw("Target", Left, heading, teal);
         for (int i = 0; i < TargetMatrix.Features.Count; i++)
         {
-            Draw(TargetMatrix.Features[i], First + i * 59, heading, teal);
+            Draw(TargetMatrix.Features[i], First + i * Column, heading, teal);
         }
 
         y += 21;
@@ -148,7 +153,7 @@ internal static class TargetPdf
                     "match" => teal,
                     _ => new(87, 105, 118),
                 };
-                Draw(status, First + i * 59, status == "unknown" ? small : heading, color);
+                Draw(status, First + i * Column, status == "unknown" ? small : heading, color);
             }
 
             y += 21;
