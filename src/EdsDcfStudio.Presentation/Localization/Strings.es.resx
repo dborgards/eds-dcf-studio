@@ -739,6 +739,9 @@
   <data name="Problems_ProfileNotChecked" xml:space="preserve">
     <value>El perfil de dispositivo CiA {0} no se comprueba: EdsDcfNet aún no tiene reglas para él</value>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>El perfil de dispositivo CiA {0} no se comprueba: un texto del archivo contiene un salto de línea u otro carácter de control que las reglas de perfil no pueden leer</value>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>Origen</value>
   </data>
@@ -2184,8 +2187,8 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Profile_Unknown" xml:space="preserve">
     <value>Se conocen los objetos de CiA {0}. El tipo de dispositivo (0x1000) de este archivo no indica ninguno de estos perfiles.</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>Los objetos del perfil solo se pueden determinar en archivos EDS y DCF. Convierta el archivo para verlos.</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>Los objetos del perfil no se pueden determinar: un texto del archivo contiene un salto de línea u otro carácter de control que las reglas de perfil no pueden leer.</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>Los objetos del perfil no se pueden determinar porque no hay texto del archivo del que leerlos.</value>

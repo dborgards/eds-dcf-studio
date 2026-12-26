@@ -739,6 +739,9 @@
   <data name="Problems_ProfileNotChecked" xml:space="preserve">
     <value>장치 프로파일 CiA {0}은(는) 확인하지 않습니다. EdsDcfNet에 아직 이 프로파일의 규칙이 없습니다</value>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>장치 프로파일 CiA {0}은(는) 확인하지 않습니다. 파일의 텍스트에 프로파일 규칙이 읽을 수 없는 줄 바꿈 또는 다른 제어 문자가 있습니다</value>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>출처</value>
   </data>
@@ -2184,8 +2187,8 @@
   <data name="Profile_Unknown" xml:space="preserve">
     <value>CiA {0}의 오브젝트를 지원합니다. 이 파일의 장치 유형(0x1000)은 이 프로파일 중 어느 것도 나타내지 않습니다.</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>프로파일 오브젝트는 EDS 및 DCF 파일에서만 확인할 수 있습니다. 보려면 파일을 변환하세요.</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>프로파일 오브젝트를 확인할 수 없습니다. 파일의 텍스트에 프로파일 규칙이 읽을 수 없는 줄 바꿈 또는 다른 제어 문자가 있습니다.</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>읽을 파일 텍스트가 없어 프로파일 오브젝트를 확인할 수 없습니다.</value>

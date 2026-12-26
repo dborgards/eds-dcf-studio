@@ -74,11 +74,8 @@ public sealed class ProfileObjectsTests
         => Read(DeviceTemplates.Generic.ReadDocument()).Objects.Should().BeEmpty();
 
     [Fact]
-    public async Task An_XDD_is_not_evaluated()
+    public void A_document_without_text_is_not_evaluated()
     {
-        DeviceDocument document = await _service.OpenAsync(TestFiles.PathOf("convert-device.xdd"), TestContext.Current.CancellationToken);
-
-        ProfileObjects.Read(document, _service.GetSourceText(document)).Should().BeNull();
         ProfileObjects.Read(Template("cia401").ReadDocument(), null).Should().BeNull();
     }
 }

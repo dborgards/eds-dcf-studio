@@ -28,7 +28,19 @@ there. A list of our own would sooner or later contradict the validation.
 
 ## Consequences
 
-- XDD and XDC files are not evaluated: the profile rules work on EDS and DCF text. The view says so
-  and points to the conversion.
+- XDD and XDC files were not evaluated at first; see the addendum.
 - The library knows CiA 401, 402, 404, 406 and 408. For other profiles the view names these.
 - The view buttons above the tree are icons at the default width; three captions have no room there.
+
+## Addendum (2026-12-25): XDD and XDC
+
+The profile rules of EdsDcfNet read EDS and DCF text only. For the profile findings and for this view an
+XDD is written as an EDS and an XDC as a DCF, in memory, and the rules read that (`ProfileCheck`). There
+is no second set of rules, so the formats cannot contradict each other; a test compares the findings
+and objects of a broken device of every profile template in both forms.
+
+- A profile finding of an XDD or XDC names its object, but no line, because the line it was found in is
+  not in the file. The base rules and the reader diagnostics still run on EDS and DCF only.
+- The severities of the project configuration apply, by the path of the XDD or XDC.
+- What an EDS cannot hold, a name with a line break for instance, keeps the rules from reading the
+  file. The chip, the view and the report then say that the profile was not checked.

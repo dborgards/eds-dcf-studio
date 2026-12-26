@@ -22,7 +22,7 @@ public sealed class DocumentAnalysis
     }
 
     /// <summary>A document without text.</summary>
-    public static DocumentAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null);
+    public static DocumentAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null) { IsProfileReadable = false };
 
     /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
     public string? Text { get; }
@@ -43,9 +43,18 @@ public sealed class DocumentAnalysis
     /// </summary>
     public IReadOnlyList<IniValidationIssue> Findings { get; }
 
+    /// <summary>The profile findings of an XDD or XDC, which name no line of its text (<see cref="ProfileCheck"/>). None for EDS and DCF.</summary>
+    public IReadOnlyList<DocumentFinding> XmlProfileFindings { get; private init; } = [];
+
+    /// <summary>
+    /// <see langword="false"/> when the options asked for the profile check and an XDD or XDC has
+    /// something the profile rules cannot read, or the document has no text, so that they did not run.
+    /// </summary>
+    public bool IsProfileReadable { get; private init; } = true;
+
     /// <summary>
     /// The device profile the document declares (CiA 401 → 401); <see langword="null"/> when it
-    /// declares none or the document was not checked against profiles (XDD, XDC).
+    /// declares none or the document has no text.
     /// </summary>
     public ushort? Profile { get; }
 
@@ -79,16 +88,18 @@ public sealed class DocumentAnalysis
         string[] lines = SourceMap.SplitLines(text);
         bool linked = document.Format.IsIni();
 
-        // The profile rules run on EDS and DCF text only. An XDD or XDC, or a document without
-        // text, was not checked against its profile, so it names none.
-        ushort? profile = linked ? DeviceProfiles.GetDeviceProfile(document) : null;
+        IReadOnlyList<DocumentFinding>? xmlProfile = !linked && options is { CheckProfile: true } ? ProfileCheck.FindInXml(document, options) : [];
         return new DocumentAnalysis(
             text,
             lines,
             linked,
             linked ? SourceMap.Parse(lines) : SourceMap.Empty,
             linked ? documents.ValidateSource(document, text, options) : [],
-            profile);
+            DeviceProfiles.GetDeviceProfile(document))
+        {
+            XmlProfileFindings = xmlProfile ?? [],
+            IsProfileReadable = xmlProfile is not null,
+        };
     }
 }
 
@@ -187,7 +198,7 @@ public static class DocumentChecker
         IReadOnlyList<DocumentFinding> against = dataSheet?.DataSheet is { } eds ? DataSheetCheck.Find(document, eds, analysis) : [];
         return new DocumentCheck(
             analysis,
-            DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null, textIsCurrent, against),
+            DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null, textIsCurrent, against.Concat(analysis.XmlProfileFindings)),
             rules,
             effective,
             dataSheet ?? DataSheetReference.NotApplicable);
@@ -211,6 +222,6 @@ public static class DocumentChecker
         DataSheetResolver? dataSheets = null)
     {
         DocumentCheck check = Check(document, documents, options, rules ?? ProjectRules.None, dataSheets);
-        return ValidationReport.Create(document, options, check.ToReportFindings(), toolVersion, generatedAt, check.Rules, check.DataSheet);
+        return ValidationReport.Create(document, options, check.ToReportFindings(), toolVersion, generatedAt, check.Rules, check.DataSheet, check.Analysis.IsProfileReadable);
     }
 }

@@ -115,6 +115,7 @@ public sealed record ValidationReport(
     /// <param name="generatedAt">The time to stamp the report with.</param>
     /// <param name="rules">The project configuration for the document's file; <see langword="null"/> means none.</param>
     /// <param name="dataSheet">The EDS a DCF was checked against, or why it was not.</param>
+    /// <param name="isProfileReadable">Whether the profile rules could read the document (<see cref="DocumentAnalysis.IsProfileReadable"/>).</param>
     public static ValidationReport Create(
         DeviceDocument document,
         SourceValidationOptions? options,
@@ -122,7 +123,8 @@ public sealed record ValidationReport(
         string toolVersion,
         DateTimeOffset generatedAt,
         ProjectRules? rules = null,
-        DataSheetReference? dataSheet = null)
+        DataSheetReference? dataSheet = null,
+        bool isProfileReadable = true)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(findings);
@@ -138,7 +140,7 @@ public sealed record ValidationReport(
             profile,
             profile is { } number && DeviceProfiles.IsChecked(number),
             text,
-            text && options.CheckProfile,
+            options.CheckProfile && isProfileReadable,
             text && options.IncludeReaderDiagnostics,
             DefaultToolName,
             toolVersion,

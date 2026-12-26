@@ -739,6 +739,9 @@
   <data name="Problems_ProfileNotChecked" xml:space="preserve">
     <value>Das Geräteprofil CiA {0} wird nicht geprüft: EdsDcfNet hat dafür noch keine Regeln</value>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>Das Geräteprofil CiA {0} wird nicht geprüft: Ein Text in der Datei enthält einen Zeilenumbruch oder ein anderes Steuerzeichen, das die Profilregeln nicht lesen können</value>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>Quelle</value>
   </data>
@@ -2184,8 +2187,8 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Profile_Unknown" xml:space="preserve">
     <value>Bekannt sind die Objekte von CiA {0}. Der Gerätetyp (0x1000) dieser Datei nennt keines dieser Profile.</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>Die Profilobjekte lassen sich nur für EDS- und DCF-Dateien bestimmen. Wandle die Datei um, damit du sie siehst.</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>Die Profilobjekte lassen sich nicht bestimmen: Ein Text in der Datei enthält einen Zeilenumbruch oder ein anderes Steuerzeichen, das die Profilregeln nicht lesen können.</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>Die Profilobjekte lassen sich nicht bestimmen, weil es keinen Dateitext gibt, aus dem sie hervorgehen.</value>

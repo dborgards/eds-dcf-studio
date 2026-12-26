@@ -739,6 +739,9 @@
   <data name="Problems_ProfileNotChecked" xml:space="preserve">
     <value>Le profil d'appareil CiA {0} n'est pas vérifié : EdsDcfNet n'a pas encore de règles pour lui</value>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>Le profil d'appareil CiA {0} n'est pas vérifié : un texte du fichier contient un saut de ligne ou un autre caractère de contrôle que les règles de profil ne peuvent pas lire</value>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>Origine</value>
   </data>
@@ -2184,8 +2187,8 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Profile_Unknown" xml:space="preserve">
     <value>Les objets de CiA {0} sont connus. Le type d'appareil (0x1000) de ce fichier n'indique aucun de ces profils.</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>Les objets du profil ne peuvent être déterminés que pour les fichiers EDS et DCF. Convertissez le fichier pour les voir.</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>Les objets du profil ne peuvent pas être déterminés : un texte du fichier contient un saut de ligne ou un autre caractère de contrôle que les règles de profil ne peuvent pas lire.</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>Les objets du profil ne peuvent pas être déterminés, car il n'y a pas de texte de fichier à lire.</value>

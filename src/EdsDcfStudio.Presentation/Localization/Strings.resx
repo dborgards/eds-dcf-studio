@@ -947,6 +947,10 @@
     <value>Device profile CiA {0} is not checked: EdsDcfNet has no rules for it yet</value>
     <comment>Tooltip of the muted profile chip in the problems panel. {0} is the profile number, e.g. 410.</comment>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>Device profile CiA {0} is not checked: a text in the file contains a line break or another control character, which the profile rules cannot read</value>
+    <comment>Tooltip of the muted profile chip in the problems panel for an XDD or XDC. {0} is the profile number, e.g. 401.</comment>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>Source</value>
     <comment>Finding card: label of the row that says which check found the finding.</comment>
@@ -2656,8 +2660,8 @@ Save them under another name to have both versions side by side.</value>
   <data name="Profile_Unknown" xml:space="preserve">
     <value>The objects of CiA {0} are known. The device type (0x1000) of this file names none of these profiles.</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>The profile objects can be determined for EDS and DCF files only. Convert the file to see them.</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>The profile objects cannot be determined: a text in the file contains a line break or another control character, which the profile rules cannot read.</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>The profile objects cannot be determined because the file has no text to read them from.</value>
