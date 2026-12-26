@@ -2864,4 +2864,37 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Migrate_Recalculated" xml:space="preserve">
     <value>Prüfsumme neu berechnet</value>
   </data>
+  <data name="Target_Title" xml:space="preserve">
+    <value>Zielkompatibilität</value>
+  </data>
+  <data name="Target_Vendor" xml:space="preserve">
+    <value>Ungetesteter Importweg. Die Originalhinweise aus dem Katalog folgen auf Englisch.</value>
+  </data>
+  <data name="Target_Exact" xml:space="preserve">
+    <value>Identische Testdatei. Die Ergebnisse gelten nur für ausgewählte Felder. ? markiert ungeprüfte Felder.</value>
+  </data>
+  <data name="Target_Examples" xml:space="preserve">
+    <value>Beispiele mit ähnlichen Merkmalen. Diese Datei wurde nicht getestet. ? markiert ungeprüfte Felder.</value>
+  </data>
+  <data name="Target_Match" xml:space="preserve">
+    <value>Geprüfte Felder stimmen überein</value>
+  </data>
+  <data name="Target_Partial" xml:space="preserve">
+    <value>Teilweise geprüft</value>
+  </data>
+  <data name="Target_Different" xml:space="preserve">
+    <value>Abweichungen</value>
+  </data>
+  <data name="Target_Failed" xml:space="preserve">
+    <value>Import oder Auslesen fehlgeschlagen</value>
+  </data>
+  <data name="Target_Documented" xml:space="preserve">
+    <value>Dokumentiert</value>
+  </data>
+  <data name="Target_Reported" xml:space="preserve">
+    <value>Bericht Dritter</value>
+  </data>
+  <data name="Target_Unknown" xml:space="preserve">
+    <value>Unbekannt</value>
+  </data>
 </root>

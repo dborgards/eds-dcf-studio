@@ -2864,4 +2864,37 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Migrate_Recalculated" xml:space="preserve">
     <value>Firma calculada de nuevo</value>
   </data>
+  <data name="Target_Title" xml:space="preserve">
+    <value>Compatibilidad de destino</value>
+  </data>
+  <data name="Target_Vendor" xml:space="preserve">
+    <value>Importación sin probar. Las notas originales del catálogo están en inglés.</value>
+  </data>
+  <data name="Target_Exact" xml:space="preserve">
+    <value>Archivo de prueba idéntico. Solo se verificaron algunos campos. ? indica campos sin verificar.</value>
+  </data>
+  <data name="Target_Examples" xml:space="preserve">
+    <value>Ejemplos similares. Este archivo no se ha probado. ? indica campos sin verificar.</value>
+  </data>
+  <data name="Target_Match" xml:space="preserve">
+    <value>Coinciden los campos verificados</value>
+  </data>
+  <data name="Target_Partial" xml:space="preserve">
+    <value>Verificación parcial</value>
+  </data>
+  <data name="Target_Different" xml:space="preserve">
+    <value>Diferencias</value>
+  </data>
+  <data name="Target_Failed" xml:space="preserve">
+    <value>Error de importación o lectura</value>
+  </data>
+  <data name="Target_Documented" xml:space="preserve">
+    <value>Documentado</value>
+  </data>
+  <data name="Target_Reported" xml:space="preserve">
+    <value>Informe de terceros</value>
+  </data>
+  <data name="Target_Unknown" xml:space="preserve">
+    <value>Desconocido</value>
+  </data>
 </root>

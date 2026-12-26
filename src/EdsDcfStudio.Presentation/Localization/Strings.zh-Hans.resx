@@ -2864,4 +2864,37 @@
   <data name="Migrate_Recalculated" xml:space="preserve">
     <value>重新计算签名</value>
   </data>
+  <data name="Target_Title" xml:space="preserve">
+    <value>目标兼容性</value>
+  </data>
+  <data name="Target_Vendor" xml:space="preserve">
+    <value>此导入方式未经测试。以下为目录中的英文原文。</value>
+  </data>
+  <data name="Target_Exact" xml:space="preserve">
+    <value>与测试文件完全相同。结果仅涵盖部分字段。? 表示未检查的字段。</value>
+  </data>
+  <data name="Target_Examples" xml:space="preserve">
+    <value>仅显示相似示例。尚未测试此文件。? 表示未检查的字段。</value>
+  </data>
+  <data name="Target_Match" xml:space="preserve">
+    <value>已检查的字段一致</value>
+  </data>
+  <data name="Target_Partial" xml:space="preserve">
+    <value>部分检查</value>
+  </data>
+  <data name="Target_Different" xml:space="preserve">
+    <value>有差异</value>
+  </data>
+  <data name="Target_Failed" xml:space="preserve">
+    <value>导入或读取失败</value>
+  </data>
+  <data name="Target_Documented" xml:space="preserve">
+    <value>有文档说明</value>
+  </data>
+  <data name="Target_Reported" xml:space="preserve">
+    <value>第三方报告</value>
+  </data>
+  <data name="Target_Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
 </root>
