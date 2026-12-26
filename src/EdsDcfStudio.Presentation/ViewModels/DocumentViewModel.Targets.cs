@@ -118,7 +118,10 @@ public sealed partial class DocumentViewModel
         {
             for (int i = 0; i < _targetFindings.Count; i++)
             {
-                if (_targetFindings[i] == previous)
+                // An edit may change the displayed widths or mapped target at the same slot.
+                var candidate = _targetFindings[i];
+                if (candidate.Code == previous.Code && candidate.Evidence == previous.Evidence
+                    && candidate.Index == previous.Index && candidate.SubIndex == previous.SubIndex)
                 {
                     _targetPosition = i;
                     break;
