@@ -12,6 +12,7 @@ internal sealed class PdfPages : IDisposable
     public const float Width = 842;
     public const float Height = 595;
     public const float Left = 30;
+    public const float Top = 61;
     public const float Bottom = Height - 28;
     private const float PageNumber = 710;
     private const float TitleWidth = PageNumber - Left - 12;
@@ -75,7 +76,7 @@ internal sealed class PdfPages : IDisposable
         Y = 37;
         Draw(IsTitleCut ? Wrap(_title, _titleFont, TitleWidth - 12)[0] + "…" : _title, Left, _titleFont, Teal);
         Draw($"EdsDcf Studio   /   {_page}", PageNumber, _pageFont, Black);
-        Y += 24;
+        Y = Top;
     }
 
     /// <summary>Fills a rectangle.</summary>
