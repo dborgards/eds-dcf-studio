@@ -70,7 +70,7 @@ public sealed class RetypingTests : IDisposable
     {
         Harness harness = await OpenAsync();
         ObjectEntryViewModel variable = Select(harness, 0x2000);
-        variable.ObjectTypeField.Choices.Should().Equal("VAR", "ARRAY", "RECORD");
+        variable.ObjectTypeField.Choices.Should().Equal("VAR", "ARRAY", "RECORD", "DOMAIN");
 
         Choose(variable.ObjectTypeField, "ARRAY");
 
@@ -95,6 +95,42 @@ public sealed class RetypingTests : IDisposable
 
         harness.Document.SelectedEntry.Should().BeSameAs(variable);
         variable.Children.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Several_elements_made_a_VAR_are_named_in_the_status_line_and_come_back()
+    {
+        Harness harness = await OpenAsync();
+        ObjectEntryViewModel record = Select(harness, 0x1018);
+        int elements = record.Children.Count - 1;
+        elements.Should().BeGreaterThan(1);
+
+        Choose(record.ObjectTypeField, "VAR");
+
+        harness.Document.SelectedEntry!.ObjectType.Should().Be("VAR");
+        harness.Main.StatusText.Should().Contain(
+            $"0x1018 is now a VAR with the value of 0x1018:01. Other sub-objects removed: {elements - 1}. Undo brings them back.");
+
+        harness.Main.UndoCommand.Execute(null);
+
+        harness.Document.SelectedEntry.Should().BeSameAs(record);
+        harness.Main.StatusText.Should().Be("0x1018 restored.");
+        record.Children.Should().HaveCount(elements + 1);
+    }
+
+    [Fact]
+    public async Task An_ARRAY_without_elements_becomes_a_VAR_and_says_nothing_of_any()
+    {
+        Harness harness = await OpenAsync();
+        harness.Main.AddObjectCommand.Execute(null);
+        StructureFormViewModel form = harness.Document.StructureForm!;
+        (form.IndexText, form.Name, form.SelectedObjectType) = ("2001", "Empty", "ARRAY");
+        form.SubmitCommand.Execute(null);
+
+        Choose(harness.Document.SelectedEntry!.ObjectTypeField, "VAR");
+
+        harness.Document.SelectedEntry!.DataType.Should().Be("UNSIGNED32");
+        harness.Main.StatusText.Should().NotContain("is now a VAR");
     }
 
     [Fact]

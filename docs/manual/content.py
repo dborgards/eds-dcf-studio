@@ -491,7 +491,7 @@ def create(b, chapter):
             b.steps(
                 t("<strong>Klicke auf das Plus</strong> über dem Objektverzeichnis.", "<strong>Click the plus</strong> above the object dictionary."),
                 t("<strong>Gib den Index ein,</strong> hexadezimal, mit oder ohne <code>0x</code>. Ist er schon vergeben, sagt das Programm es dir.", "<strong>Enter the index</strong> in hexadecimal, with or without <code>0x</code>. If it is taken, the application tells you."),
-                t("<strong>Vergib Name, Objekttyp und Datentyp.</strong> Der Datentyp entfällt bei <code>ARRAY</code> und <code>RECORD</code>.", "<strong>Set name, object type and data type.</strong> An <code>ARRAY</code> or <code>RECORD</code> has no data type here."),
+                t("<strong>Vergib Name, Objekttyp und Datentyp.</strong> Der Datentyp entfällt bei <code>ARRAY</code>, <code>RECORD</code> und <code>DOMAIN</code>.", "<strong>Set name, object type and data type.</strong> An <code>ARRAY</code>, <code>RECORD</code> or <code>DOMAIN</code> has no data type here."),
                 t(f"<strong>Klicke auf {ui('Form_Add')}.</strong> Das neue Objekt ist ausgewählt, und du kannst rechts Werte und Grenzen ergänzen.", f"<strong>Click {ui('Form_Add')}.</strong> The new object is selected, and you can add values and limits on the right."))
             + b.note(t("<strong>Subobjekte:</strong> Mit <code>2001:03</code> im Feld „Index“ legst du ein Subobjekt an. Ein Rechtsklick auf das <code>ARRAY</code> oder <code>RECORD</code> führt ebenfalls dorthin.",
                        "<strong>Sub-objects:</strong> Type <code>2001:03</code> into the “Index” box to add a sub-object. A right click on the <code>ARRAY</code> or <code>RECORD</code> gets you there too.")), "78mm 1fr"),
@@ -499,6 +499,7 @@ def create(b, chapter):
         b.bullets(
             t("Ein <code>VAR</code> ist lesbar und schreibbar (<code>rw</code>) und nicht PDO-mappbar.", "A <code>VAR</code> is readable and writable (<code>rw</code>) and not PDO-mappable."),
             t("Ein <code>ARRAY</code> oder <code>RECORD</code> hat zuerst nur Subindex 0. Dessen Zähler führt das Programm mit.", "An <code>ARRAY</code> or <code>RECORD</code> has only sub-index 0 at first. The application keeps its counter up to date."),
+            t("Ein <code>DEFTYPE</code> beschreibt einen Datentyp. Sein Index liegt zwischen 0001 und 025F.", "A <code>DEFTYPE</code> describes a data type. Its index is from 0001 to 025F."),
             t("In welche Objektliste der EDS es gehört, entscheidet das Programm anhand des Index.", "The application decides from the index which object list of the EDS it belongs to.")),
         f'<h2>{t("Duplizieren, verschieben, entfernen", "Duplicate, move, remove")}</h2>',
         b.table((t("Befehl im Kontextmenü", "Command in the context menu"), t("Was passiert", "What happens")),

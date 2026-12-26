@@ -80,7 +80,8 @@ internal sealed class MoveReferences
         var references = new MoveReferences(index, null, moved.Index, null);
         foreach (CanOpenObject holder in document.ObjectDictionary.Objects.Values.Where(o => o.Index != index).Append(moved))
         {
-            if (PdoMappingEntry.IsAnyMappingParameter(holder.Index))
+            // Below 1000h a mapping entry names a data type that fills a gap, not the object there.
+            if (index >= ObjectStructure.LowestIndex && PdoMappingEntry.IsAnyMappingParameter(holder.Index))
             {
                 references.FollowMappings(document, holder, holder.SubObjects);
             }
@@ -252,8 +253,8 @@ internal sealed class MoveReferences
         try
         {
             return document.DataSheet is { } sheet
-                ? CanOpenFile.Eds.UpdateString(original, sheet)
-                : CanOpenFile.Dcf.UpdateString(original, document.Configuration!);
+                ? IniTextUpdate.Eds(original, sheet)
+                : IniTextUpdate.Dcf(original, document.Configuration!);
         }
         catch (Exception ex) when (ex is WriteException or ModelValidationException or ArgumentException)
         {
