@@ -62,24 +62,24 @@ public sealed partial class SourceLineViewModel : ObservableObject
     /// <summary>What a screen reader says for the row.</summary>
     public override string ToString() => SpokenText.Join(Number.ToString(CultureInfo.InvariantCulture), Text, MarkerToolTip);
 
-    internal void SetFindings(IReadOnlyList<IniValidationIssue> findings)
+    internal void SetFindings(IReadOnlyList<(bool IsError, string? Code, string Message)> findings)
     {
-        IsError = findings.Any(f => f.Severity == IniValidationSeverity.Error);
+        IsError = findings.Any(f => f.IsError);
         IsWarning = findings.Count > 0 && !IsError;
         MarkerToolTip = findings.Count == 0
             ? null
-            : string.Join(Environment.NewLine, findings.Select(f => $"{f.Code}: {f.Message}"));
+            : string.Join(Environment.NewLine, findings.Select(f => string.IsNullOrEmpty(f.Code) ? f.Message : $"{f.Code}: {f.Message}"));
     }
 }
 
 /// <summary>
 /// The text of a document's file beside its structured view: one <see cref="SourceLineViewModel"/>
-/// for each line, the section of the selected object marked, and the findings of the raw-text
-/// validator in the gutter. Read-only.
+/// for each line, the section of the selected object marked, and in the gutter the findings of the
+/// raw-text validator or, for an XDD or XDC, those of the document. Read-only.
 /// </summary>
 /// <remarks>
-/// EDS and DCF text is mapped to objects with a <see cref="SourceMap"/>; the text of an XDD or XDC
-/// is shown as it is, without a map, and a line there selects nothing.
+/// The text is mapped to objects with a <see cref="SourceMap"/>: sections of an EDS or DCF, elements
+/// of an XDD or XDC.
 /// </remarks>
 public sealed partial class SourceViewModel : ObservableObject
 {
@@ -147,17 +147,6 @@ public sealed partial class SourceViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsBehindEdits { get; internal set; }
 
-    /// <summary>
-    /// <see langword="true"/> when lines and objects are linked (EDS, DCF); <see langword="false"/>
-    /// for the XML formats, whose text is only shown.
-    /// </summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNotLinked))]
-    public partial bool IsLinked { get; private set; }
-
-    /// <summary>The opposite of <see cref="IsLinked"/>, for the note that says the selection is not linked.</summary>
-    public bool IsNotLinked => HasText && !IsLinked;
-
     /// <summary>The number of lines that have a finding.</summary>
     [ObservableProperty]
     public partial int MarkedLineCount { get; private set; }
@@ -177,21 +166,18 @@ public sealed partial class SourceViewModel : ObservableObject
 
     /// <summary>Which object or sub-object owns <paramref name="line"/>; <see langword="false"/> when none does.</summary>
     public bool TryGetObjectAt(int line, out SourceObject address)
-    {
-        address = default;
-        return IsLinked && _map.TryGetObject(line, out address);
-    }
+        => _map.TryGetObject(line, out address);
 
     /// <summary>
     /// Marks the section of an object or sub-object. Nothing is marked when the text has no
-    /// section for it, and for the XML formats.
+    /// section for it.
     /// </summary>
     /// <param name="index">The object's index.</param>
     /// <param name="subIndex">The sub-index; <see langword="null"/> for the object itself.</param>
     /// <param name="reveal">Whether the view should scroll the section's header line into sight.</param>
     public void Highlight(ushort index, byte? subIndex, bool reveal)
     {
-        if (!IsLinked || !_map.TryGetLines(index, subIndex, out int first, out int last))
+        if (!_map.TryGetLines(index, subIndex, out int first, out int last))
         {
             ClearHighlight();
             return;
@@ -258,7 +244,6 @@ public sealed partial class SourceViewModel : ObservableObject
         _text = analysis.Text;
         HasText = analysis.Text is not null;
         IsPreview = IsPreviewOf(document, analysis);
-        IsLinked = analysis.IsLinked;
         _highlighted = (0, 0);
         SelectedLine = null;
 
@@ -286,7 +271,7 @@ public sealed partial class SourceViewModel : ObservableObject
     /// <returns><see langword="true"/> when the lines were built again.</returns>
     internal bool Show(DeviceDocument document, SourceAnalysis analysis)
     {
-        if (string.Equals(_text, analysis.Text, StringComparison.Ordinal) && IsLinked == analysis.IsLinked)
+        if (string.Equals(_text, analysis.Text, StringComparison.Ordinal))
         {
             _document = document;
             IsPreview = IsPreviewOf(document, analysis);
@@ -323,14 +308,12 @@ public sealed partial class SourceViewModel : ObservableObject
         }
 
         MarkedLineCount = 0;
-        if (!IsLinked)
+        IEnumerable<(int? Line, bool IsError, string? Code, string Message)> findings = analysis.Findings
+            .Select<IniValidationIssue, (int? Line, bool IsError, string? Code, string Message)>(i => (i.Line, i.Severity == IniValidationSeverity.Error, i.Code, i.Message))
+            .Concat(analysis.XmlFindings.Select(f => (f.Line, f.IsError, f.Code, f.Message)));
+        foreach (var atLine in findings.Where(f => f.Line >= 1 && f.Line <= _lines.Length).GroupBy(f => f.Line!.Value))
         {
-            return;
-        }
-
-        foreach (IGrouping<int, IniValidationIssue> atLine in analysis.Findings.Where(i => i.Line is { } n && n >= 1 && n <= _lines.Length).GroupBy(i => i.Line!.Value))
-        {
-            _lines[atLine.Key - 1].SetFindings([.. atLine]);
+            _lines[atLine.Key - 1].SetFindings([.. atLine.Select(f => (f.IsError, f.Code, f.Message))]);
             MarkedLineCount++;
         }
     }

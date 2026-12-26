@@ -703,9 +703,6 @@
   <data name="Source_Preview" xml:space="preserve">
     <value>Aperçu : voici ce que l’enregistrement écrirait dans le fichier.</value>
   </data>
-  <data name="Source_NotLinked" xml:space="preserve">
-    <value>Pour les fichiers XML, la sélection n’est pas liée au texte.</value>
-  </data>
   <data name="Source_NoFile" xml:space="preserve">
     <value>Il n’y a pas encore de texte de fichier à afficher.</value>
   </data>

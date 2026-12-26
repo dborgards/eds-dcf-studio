@@ -23,7 +23,7 @@ internal static class ProfileCheck
         return readable is null ? null : (readable, document.Format.IsConfiguration() ? CanOpenIniFormat.Dcf : CanOpenIniFormat.Eds);
     }
 
-    /// <summary>What the profile rules find in an XDD or XDC. The findings name objects, but no line: the file has none of the lines the rules read.</summary>
+    /// <summary>What the profile rules find in an XDD or XDC. The findings name objects, but no line: the file has none of the lines the rules read. The merge with the text's map gives each finding the line of its path.</summary>
     /// <param name="document">The XDD or XDC as it is now.</param>
     /// <param name="options">The options of the validation; the severities of its project configuration apply.</param>
     /// <returns><see langword="null"/> when the rules cannot read the document.</returns>

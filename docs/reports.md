@@ -37,7 +37,7 @@ The code is in `EdsDcfStudio.Core/Reports`: `ValidationReport` and `ReportFindin
 | findings | Severity, rule code (may be empty), message, location, line (may be absent), origin, rule title and reference |
 
 A finding's **location** is the object's address (`0x1018`, `0x1018:01`) when it belongs to an
-object, otherwise the path in the model or `[Section] key`. A profile finding of an XDD or XDC has no line. Its **origin** is `model` (the model
+object, otherwise the path in the model or `[Section] key`. Its **origin** is `model` (the model
 validation), `text` (the base rules of the raw-text validator), `profile` (the `PRFnnn` rules),
 `reader` (a diagnostic of the EdsDcfNet reader) or `datasheet` (the check of a DCF against its EDS or an XDC against its XDD, the
 `REFnnn` rules of [ADR 0036](decisions/0036-dcf-checked-against-its-eds.md)). Rule title and reference

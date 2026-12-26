@@ -29,7 +29,7 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
 {
     /// <summary>Creates the view model of a finding of the model validation.</summary>
     /// <param name="issue">The finding.</param>
-    /// <param name="map">The text's map, to find the line of the finding's object; <see langword="null"/> when the text is not linked.</param>
+    /// <param name="map">The text's map, to find the line the finding is about; <see langword="null"/> without a text.</param>
     public ValidationIssueViewModel(ValidationIssue issue, SourceMap? map = null)
         : this(DocumentFinding.FromModel(issue, map), null)
     {
@@ -37,7 +37,7 @@ public sealed partial class ValidationIssueViewModel : ProblemRowViewModel
 
     /// <summary>Creates the view model of a finding of the raw-text validator.</summary>
     /// <param name="issue">The finding.</param>
-    /// <param name="map">The text's map, to find the object the line belongs to; <see langword="null"/> when the text is not linked.</param>
+    /// <param name="map">The text's map, to find the object the line belongs to; <see langword="null"/> without a text.</param>
     /// <param name="profile">The device profile the document declares; named on the card for a finding of the profile rules.</param>
     public ValidationIssueViewModel(IniValidationIssue issue, SourceMap? map, ushort? profile = null)
         : this(DocumentFinding.FromText(issue, map), profile)

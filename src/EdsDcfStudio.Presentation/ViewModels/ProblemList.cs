@@ -24,8 +24,7 @@ public static class ProblemList
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(analysis);
 
-        EdsDcfStudio.Core.Documents.SourceMap? map = analysis.IsLinked ? analysis.Map : null;
-        return [.. DocumentFindings.Merge(model, analysis.Findings, map).Select(f => new ValidationIssueViewModel(f, analysis.Profile))];
+        return [.. DocumentFindings.Merge(model, analysis.Findings, analysis.Map).Select(f => new ValidationIssueViewModel(f, analysis.Profile))];
     }
 
     /// <summary>

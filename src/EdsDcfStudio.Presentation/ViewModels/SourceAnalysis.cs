@@ -11,11 +11,10 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 /// </summary>
 public sealed class SourceAnalysis
 {
-    private SourceAnalysis(string? text, IReadOnlyList<string> lines, bool isLinked, SourceMap map, IReadOnlyList<IniValidationIssue> findings, ushort? profile)
+    private SourceAnalysis(string? text, IReadOnlyList<string> lines, SourceMap map, IReadOnlyList<IniValidationIssue> findings, ushort? profile)
     {
         Text = text;
         Lines = lines;
-        IsLinked = isLinked;
         Map = map;
         Findings = findings;
         Profile = profile;
@@ -31,7 +30,7 @@ public sealed class SourceAnalysis
     public bool IsProfileReadable { get; private init; } = true;
 
     /// <summary>A document without text.</summary>
-    public static SourceAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null) { IsProfileReadable = false };
+    public static SourceAnalysis Empty { get; } = new(null, [], SourceMap.Empty, [], null) { IsProfileReadable = false };
 
     /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
     public string? Text { get; }
@@ -39,10 +38,7 @@ public sealed class SourceAnalysis
     /// <summary>The text split into lines, without line endings.</summary>
     public IReadOnlyList<string> Lines { get; }
 
-    /// <summary><see langword="true"/> for EDS and DCF text, which is mapped to objects; XML text is not.</summary>
-    public bool IsLinked { get; }
-
-    /// <summary>Lines and objects; <see cref="SourceMap.Empty"/> when the text is not linked.</summary>
+    /// <summary>Lines and objects.</summary>
     public SourceMap Map { get; }
 
     /// <summary>
@@ -51,6 +47,12 @@ public sealed class SourceAnalysis
     /// (see <see cref="IDeviceDocumentService.ValidateSource"/>). None for XDD and XDC.
     /// </summary>
     public IReadOnlyList<IniValidationIssue> Findings { get; }
+
+    /// <summary>
+    /// The findings of an XDD or XDC, whose text no validator reads: they name the lines to mark.
+    /// None for an EDS or DCF, where <see cref="Findings"/> do.
+    /// </summary>
+    public IReadOnlyList<DocumentFinding> XmlFindings { get; private init; } = [];
 
     /// <summary>
     /// The device profile the document declares (CiA 401 → 401); <see langword="null"/> when it
@@ -65,6 +67,18 @@ public sealed class SourceAnalysis
     public static SourceAnalysis Of(DeviceDocument document, IDeviceDocumentService documents, SourceValidationOptions? options = null)
         => From(DocumentAnalysis.Of(document, documents, options));
 
+    /// <summary>Wraps the text of a check the Core made, with the lines its findings mark.</summary>
+    /// <param name="check">The outcome of the check of <paramref name="document"/>.</param>
+    /// <param name="document">The document.</param>
+    /// <param name="isPreview">Whether the text is what a save would write; see <see cref="IsPreview"/>.</param>
+    public static SourceAnalysis From(DocumentCheck check, DeviceDocument document, bool isPreview)
+    {
+        ArgumentNullException.ThrowIfNull(check);
+        ArgumentNullException.ThrowIfNull(document);
+
+        return Wrap(check.Analysis, isPreview, document.Format.IsIni() ? [] : check.Findings);
+    }
+
     /// <summary>Wraps an analysis the Core made, so that the panel and the source pane share it.</summary>
     /// <param name="analysis">The analysis of the document's text.</param>
     /// <param name="isPreview">Whether the text is what a save would write; see <see cref="IsPreview"/>.</param>
@@ -72,8 +86,16 @@ public sealed class SourceAnalysis
     {
         ArgumentNullException.ThrowIfNull(analysis);
 
-        return ReferenceEquals(analysis, DocumentAnalysis.Empty)
-            ? Empty
-            : new SourceAnalysis(analysis.Text, analysis.Lines, analysis.IsLinked, analysis.Map, analysis.Findings, analysis.Profile) { IsPreview = isPreview, IsProfileReadable = analysis.IsProfileReadable };
+        return Wrap(analysis, isPreview, []);
     }
+
+    private static SourceAnalysis Wrap(DocumentAnalysis analysis, bool isPreview, IReadOnlyList<DocumentFinding> xmlFindings)
+        => ReferenceEquals(analysis, DocumentAnalysis.Empty)
+            ? Empty
+            : new SourceAnalysis(analysis.Text, analysis.Lines, analysis.Map, analysis.Findings, analysis.Profile)
+            {
+                IsPreview = isPreview,
+                XmlFindings = xmlFindings,
+                IsProfileReadable = analysis.IsProfileReadable,
+            };
 }

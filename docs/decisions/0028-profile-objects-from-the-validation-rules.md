@@ -39,8 +39,9 @@ XDD is written as an EDS and an XDC as a DCF, in memory, and the rules read that
 is no second set of rules, so the formats cannot contradict each other; a test compares the findings
 and objects of a broken device of every profile template in both forms.
 
-- A profile finding of an XDD or XDC names its object, but no line, because the line it was found in is
-  not in the file. The base rules and the reader diagnostics still run on EDS and DCF only.
+- A profile finding of an XDD or XDC names its object and the line of that object in the file
+  (`SourceMap.LineOf`). The rules read an EDS or DCF written in memory; the merge then looks the
+  path up in the XML text. The base rules and the reader diagnostics still run on EDS and DCF only.
 - The severities of the project configuration apply, by the path of the XDD or XDC.
 - What an EDS cannot hold, a name with a line break for instance, keeps the rules from reading the
   file. The chip, the view and the report then say that the profile was not checked.

@@ -11,18 +11,17 @@ namespace EdsDcfStudio.Core.Validation;
 /// </summary>
 public sealed class DocumentAnalysis
 {
-    private DocumentAnalysis(string? text, string[] lines, bool isLinked, SourceMap map, IReadOnlyList<IniValidationIssue> findings, ushort? profile)
+    private DocumentAnalysis(string? text, string[] lines, SourceMap map, IReadOnlyList<IniValidationIssue> findings, ushort? profile)
     {
         Text = text;
         Lines = lines;
-        IsLinked = isLinked;
         Map = map;
         Findings = findings;
         Profile = profile;
     }
 
     /// <summary>A document without text.</summary>
-    public static DocumentAnalysis Empty { get; } = new(null, [], false, SourceMap.Empty, [], null) { IsProfileReadable = false };
+    public static DocumentAnalysis Empty { get; } = new(null, [], SourceMap.Empty, [], null) { IsProfileReadable = false };
 
     /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
     public string? Text { get; }
@@ -30,10 +29,7 @@ public sealed class DocumentAnalysis
     /// <summary>The text split into lines, without line endings.</summary>
     public IReadOnlyList<string> Lines { get; }
 
-    /// <summary><see langword="true"/> for EDS and DCF text, which is mapped to objects; XML text is not.</summary>
-    public bool IsLinked { get; }
-
-    /// <summary>Lines and objects; <see cref="SourceMap.Empty"/> when the text is not linked.</summary>
+    /// <summary>Lines and objects.</summary>
     public SourceMap Map { get; }
 
     /// <summary>
@@ -43,7 +39,11 @@ public sealed class DocumentAnalysis
     /// </summary>
     public IReadOnlyList<IniValidationIssue> Findings { get; }
 
-    /// <summary>The profile findings of an XDD or XDC, which name no line of its text (<see cref="ProfileCheck"/>). None for EDS and DCF.</summary>
+    /// <summary>
+    /// The profile findings of an XDD or XDC (<see cref="ProfileCheck"/>). They name no line of the
+    /// text the rules read; <see cref="DocumentFindings.Merge"/> gives each the line of its path.
+    /// None for EDS and DCF.
+    /// </summary>
     public IReadOnlyList<DocumentFinding> XmlProfileFindings { get; private init; } = [];
 
     /// <summary>
@@ -86,15 +86,14 @@ public sealed class DocumentAnalysis
         }
 
         string[] lines = SourceMap.SplitLines(text);
-        bool linked = document.Format.IsIni();
+        bool ini = document.Format.IsIni();
 
-        IReadOnlyList<DocumentFinding>? xmlProfile = !linked && options is { CheckProfile: true } ? ProfileCheck.FindInXml(document, options) : [];
+        IReadOnlyList<DocumentFinding>? xmlProfile = !ini && options is { CheckProfile: true } ? ProfileCheck.FindInXml(document, options) : [];
         return new DocumentAnalysis(
             text,
             lines,
-            linked,
-            linked ? SourceMap.Parse(lines) : SourceMap.Empty,
-            linked ? documents.ValidateSource(document, text, options) : [],
+            ini ? SourceMap.Parse(lines) : SourceMap.ParseXml(text, lines.Length),
+            ini ? documents.ValidateSource(document, text, options) : [],
             DeviceProfiles.GetDeviceProfile(document))
         {
             XmlProfileFindings = xmlProfile ?? [],
@@ -198,7 +197,7 @@ public static class DocumentChecker
         IReadOnlyList<DocumentFinding> against = dataSheet?.DataSheet is { } eds ? DataSheetCheck.Find(document, eds, analysis) : [];
         return new DocumentCheck(
             analysis,
-            DocumentFindings.Merge(issues, analysis.Findings, analysis.IsLinked ? analysis.Map : null, textIsCurrent, against.Concat(analysis.XmlProfileFindings)),
+            DocumentFindings.Merge(issues, analysis.Findings, analysis.Map, textIsCurrent, against.Concat(analysis.XmlProfileFindings)),
             rules,
             effective,
             dataSheet ?? DataSheetReference.NotApplicable);

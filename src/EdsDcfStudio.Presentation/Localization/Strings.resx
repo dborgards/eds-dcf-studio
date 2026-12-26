@@ -899,10 +899,6 @@
     <value>Preview: this is what saving would write to the file.</value>
     <comment>Note above the text of a document that has not been saved yet or has unsaved changes.</comment>
   </data>
-  <data name="Source_NotLinked" xml:space="preserve">
-    <value>The selection is not linked to the text of XML files.</value>
-    <comment>Note above the text of an XDD or XDC file: clicking a line does not select an object, and selecting an object marks no line.</comment>
-  </data>
   <data name="Source_NoFile" xml:space="preserve">
     <value>There is no file text to show yet.</value>
     <comment>Shown in the source pane of a new document whose text cannot be produced.</comment>

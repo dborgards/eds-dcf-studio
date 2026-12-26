@@ -74,7 +74,6 @@ public sealed class SourceViewTests
 
         document.Source.Should().NotBeNull();
         document.Source!.HasText.Should().BeTrue();
-        document.Source.IsLinked.Should().BeTrue();
         document.Source.IsPreview.Should().BeFalse();
     }
 
@@ -270,34 +269,93 @@ public sealed class SourceViewTests
         document.Source.Lines.Should().OnlyContain(l => !l.IsHighlighted);
     }
 
-    [Fact]
-    public async Task The_text_of_an_xml_file_is_shown_without_any_link_to_the_selection()
+    // An XDD in which the vendor has no name and sub-index 1 of 1018h neither.
+    private static async Task<string> BrokenXddAsync()
     {
+        string text = (await File.ReadAllTextAsync(Harness.TestFile(Path.Join("roundtrip", "lf.xdd")), TestContext.Current.CancellationToken))
+            .Replace("<co:vendorName>Example Vendor<", "<co:vendorName><", StringComparison.Ordinal)
+            .Replace("name=\"Vendor ID\"", "name=\"\"", StringComparison.Ordinal);
         string path = Path.Join(Path.GetTempPath(), $"studio-{Guid.NewGuid():N}.xdd");
+        await File.WriteAllTextAsync(path, text, TestContext.Current.CancellationToken);
+        return path;
+    }
+
+    private static int LineWith(DocumentViewModel document, string text)
+        => document.Source!.Lines.Single(l => l.Text.Contains(text, StringComparison.Ordinal)).Number;
+
+    [Fact]
+    public async Task The_text_of_an_xml_file_is_linked_to_the_selection_in_both_directions()
+    {
+        string path = await BrokenXddAsync();
         try
         {
-            var service = new DeviceDocumentService();
-            DeviceDocument created = service.CreateFromTemplate(DeviceTemplates.Generic, new NewDeviceOptions("Vendor", "Product"));
-            await CanOpenFile.Xdd.WriteFileAsync(created.DataSheet!, path, TestContext.Current.CancellationToken);
             var harness = new Harness();
             await harness.Main.OpenFileAsync(path);
             DocumentViewModel document = harness.Document;
             document.ShowSource = true;
             SourceViewModel source = document.Source!;
-
-            source.HasText.Should().BeTrue();
-            source.IsLinked.Should().BeFalse();
-            source.IsNotLinked.Should().BeTrue();
-            source.Lines.Count.Should().BeGreaterThan(10);
             source.Lines[0].Text.Should().StartWith("<?xml");
-            source.Lines.Should().OnlyContain(l => !l.HasMarker);
 
             document.GoTo(0x1018, 1);
-            source.HighlightedLines.Should().Be((0, 0));
+            int line = LineWith(document, "name=\"\"");
+            source.HighlightedLines.Should().Be((line, line));
 
-            document.GoTo(0x1000, null);
-            source.SelectedLine = source.Lines[5];
+            source.SelectedLine = source.Lines[LineWith(document, "index=\"1000\"") - 1];
             document.SelectedEntry!.FullAddress.Should().Be("0x1000");
+
+            source.SelectedLine = source.Lines[0];
+            document.SelectedEntry!.FullAddress.Should().Be("0x1000", "the line belongs to no object");
+
+            source.Highlight(0x5FFF, null, reveal: true);
+            source.HighlightedLines.Should().Be((0, 0), "the file has no such object");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public async Task The_analysis_of_an_xml_text_gives_the_findings_of_the_model_their_lines()
+    {
+        string path = await BrokenXddAsync();
+        try
+        {
+            var service = new DeviceDocumentService();
+            DeviceDocument document = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            var analysis = SourceAnalysis.Of(document, service);
+
+            ProblemList.Merge(service.Validate(document), analysis).Should().NotBeEmpty().And.OnlyContain(i => i.Line != null);
+            SourceAnalysis.From(EdsDcfStudio.Core.Validation.DocumentAnalysis.Empty).Should().BeSameAs(SourceAnalysis.Empty);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public async Task A_finding_of_an_xml_file_is_marked_at_its_line_and_leads_there()
+    {
+        string path = await BrokenXddAsync();
+        try
+        {
+            var harness = new Harness();
+            await harness.Main.OpenFileAsync(path);
+            DocumentViewModel document = harness.Document;
+            document.SelectedIssue = document.Issues.Single(i => i.Path == "DeviceInfo.VendorName");
+            document.ShowIssueInSourceCommand.CanExecute(null).Should().BeTrue();
+            document.ShowIssueInSourceCommand.Execute(null);
+
+            SourceViewModel source = document.Source!;
+            source.SelectedLine!.Text.Should().Contain("<co:vendorName>");
+            source.SelectedLine.IsError.Should().BeTrue();
+            source.SelectedLine.MarkerToolTip.Should().Contain(document.SelectedIssue!.Message);
+            source.MarkedLineCount.Should().Be(document.Issues.Select(i => i.Line).Distinct().Count());
+
+            document.SelectedIssue = document.Issues.Single(i => i.ObjectIndex == 0x1018 && i.SubIndex == 1);
+            source.SelectedLine!.Number.Should().Be(LineWith(document, "name=\"\""));
+            document.SelectedEntry!.FullAddress.Should().Be("0x1018:01");
         }
         finally
         {

@@ -94,7 +94,8 @@ A separate metadata panel was planned here and dropped: the file overview shows 
 already.
 
 The raw view takes its line findings from EdsDcfNet's `CanOpenIniValidator`, the line-aware pass
-behind `edsdcf-check`. XDD and XDC have no line information yet.
+behind `edsdcf-check`. In an XDD or XDC the studio finds the line of a finding itself, from the
+place in the model that the finding names.
 
 The activity rail, planned for M1, waited for a second view to switch to; it arrived with the
 validator, in M2 ([ADR 0011](decisions/0011-one-active-view.md)).

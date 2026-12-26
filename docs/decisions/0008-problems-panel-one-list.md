@@ -23,7 +23,8 @@ asks for one problems panel — grouped, filtered, and linked to objects and to 
 2. **The text is analysed once.** `SourceAnalysis` holds the text, its lines, the `SourceMap` and the
    raw findings. The panel and the source pane share it; the pane no longer validates on its own.
 3. **Both kinds know object and line.** A raw finding gets its object from `SourceMap.TryGetObject`;
-   a model finding gets the first line of its object from `SourceMap.TryGetLines`. Either can be
+   a model finding gets its line from `SourceMap.LineOf`: the first line of its object, in an XDD or XDC
+   that of the value ([ADR 0007](0007-source-pane-as-a-line-list.md), point 6). Either can be
    followed to the tree, the table and the source.
 4. **Grouping is a flat list of rows.** `ProblemList.Arrange` returns finding rows with a group
    header row before each group; one virtualizing `ListBox` shows both with two data templates,

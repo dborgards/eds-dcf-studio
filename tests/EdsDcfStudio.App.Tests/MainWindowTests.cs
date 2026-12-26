@@ -1279,7 +1279,6 @@ public sealed class MainWindowTests : IDisposable
         lines.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).Should().Contain("[FileInfo]");
         window.FindControl<TextBlock>("SourceSummary")!.Text.Should().Be($"Lines: {lines.ItemCount}");
         window.FindControl<TextBlock>("SourcePreviewNote")!.IsEffectivelyVisible.Should().BeFalse();
-        window.FindControl<TextBlock>("SourceNotLinkedNote")!.IsEffectivelyVisible.Should().BeFalse();
 
         button.IsChecked = false;
         Dispatcher.UIThread.RunJobs();

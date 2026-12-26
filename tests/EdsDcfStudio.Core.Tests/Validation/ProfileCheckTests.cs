@@ -67,7 +67,8 @@ public sealed class ProfileCheckTests
         DocumentFinding[] findings = ProfileFindings(xdd);
 
         WithoutLine(findings).Should().BeEquivalentTo(WithoutLine(ProfileFindings(eds)));
-        findings.Should().OnlyContain(f => f.Line == null, "the lines are not those of the file");
+        string[] lines = SourceMap.SplitLines(_service.GetPendingText(xdd).Text!);
+        findings.Should().OnlyContain(f => lines[f.Line!.Value - 1].Contains($"index=\"{f.ObjectIndex:X4}\"", StringComparison.Ordinal), "the line is that of the object in the XDD");
         ProfileObjects.Read(xdd, _service.GetPendingText(xdd).Text)!.Objects
             .Should().BeEquivalentTo(ProfileObjects.Read(eds, _service.GetPendingText(eds).Text)!.Objects);
     }
