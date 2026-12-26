@@ -120,7 +120,8 @@ likely to bring people to the application.
       PRF001 and PRF004 have texts of their own; every other cause shows the text of its rule
 - [ ] Rule codes for the findings of the model validation that have none, so that they are explained
       too (needs EdsDcfNet)
-- [x] Profile checks for CiA 401, 402, 404, 406 and 408, as offered by EdsDcfNet's checker profiles
+- [x] Profile checks for CiA 401, 402, 404, 406 and 408, as offered by EdsDcfNet's checker profiles,
+      in all four formats
 - [ ] Profile checks for further profiles, as EdsDcfNet gains rule sets for them
 - [x] Validation as you go: findings shown on the object in the tree and in the details
 - [x] Parse diagnostics next to model findings — tolerated deviations in the file's text
@@ -129,6 +130,9 @@ likely to bring people to the application.
       ([ADR 0012](decisions/0012-rule-configuration-from-the-library.md))
 - [x] Validate a folder: one summary across many files ([ADR 0010](decisions/0010-shared-validation-path-and-folder-summary.md)).
       The summary is the folder validation view, one of the three views of the activity rail
+- [x] Compare the configurations of a folder as devices of one network: node-IDs and sent CAN-IDs that
+      are used twice ([ADR 0045](decisions/0045-devices-of-a-folder-as-a-network.md)). *Open:*
+      `edsdcf-check` does not know the check
 
 Depends on EdsDcfNet: rule catalogue with stable codes, causes and references. The plain texts are
 the studio's own, in all eight languages; the library's titles and messages stay English
@@ -223,8 +227,9 @@ other profile it says "not checked". The application reads the profile from the 
 - [x] Where used: the details of an object list every place of the file that names it — PDO and SRDO
       mappings, MPDO lists, object links, `InvertedSRAD`, dynamic channels, modules — and lead there
       ([ADR 0035](decisions/0035-where-used-and-references-left-behind.md)). Removing an object that is still
-      used shows the places that name it, like a move. *Open:* places in sections without an object
-      cannot be selected
+      used shows the places that name it, like a move, and so does a take-over from the comparison or a
+      change of the object type. Places in sections without an object lead to their line in the source
+      text
 - [ ] Change the object type and the data type of an object, and its remaining attributes
       (`ObjFlags`, denotation, …): sub-objects appear or go with the object type, and default
       value and limits must fit the new data type. *Done:* the data type of a VAR, of the elements
@@ -273,9 +278,10 @@ other profile it says "not checked". The application reads the profile from the 
 - [x] Convert between INI and XML formats (EDS ↔ XDD, DCF ↔ XDC), with a report of what the
       target format cannot express. *Done:* "Convert to …" turns the document as it is in the
       editor, opened XDD and XDC included, into a new, unsaved document of the counterpart format,
-      whose overview lists what is not carried over, changed or added, with a jump to the object
+      whose overview lists what is not carried over, changed or added, with a jump to the object and
+      an export as HTML or Markdown ([format](reports.md#conversion-reports))
       ([ADR 0022](decisions/0022-conversion-reports-its-losses.md)). *Open:* the report is as
-      complete as the library's writers: it is not saved or exported; XML places are element names,
+      complete as the library's writers and is gone when the tab closes; XML places are element names,
       not line numbers; EDS modules (`[SupportedModules]`, `[MxModuleInfo]`), tools, `ObjectLinks`,
       `CompactPDO`, vendor sections and keys, `rwr`/`rww`, the description and the file revision do
       not reach an XDD or XDC, and the application process, device manager and further XDD-only
@@ -285,8 +291,7 @@ other profile it says "not checked". The application reads the profile from the 
       than 11 bits, use a CAN-ID that CiA 301 restricts or one the device sends already
       ([ADR 0034](decisions/0034-node-id-formulas-for-every-node.md)). In EDS
       and DCF the CAN-ID problems are also findings of the validation (COB001 to COB003). *Open:* in
-      XDD and XDC only the view shows them; two nodes of the same type with the same CAN-ID are not looked
-      for; SRDOs and the EMCY consumer object are left out
+      XDD and XDC only the view shows them; SRDOs and the EMCY consumer object are left out
 - [x] Edit configured values of a DCF/XDC against the limits of the underlying description.
       *Done:* a configured value outside the entry's `LowLimit`/`HighLimit` (as the DCF or XDC has
       them, copied from its EDS or XDD) is taken with a warning under the field, which names the
@@ -344,7 +349,11 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] PDO simulator: read the values out of a CAN frame or a line of a trace, put values into it, find
       a frame that two versions of a file read differently, and keep frames with their values as test
       cases ([ADR 0037](decisions/0037-pdo-simulator.md)). *Open:* running the test cases in a pipeline,
-      which `edsdcf-check` of EdsDcfNet would have to do; the scaling and units of an XDD are not applied
+      which `edsdcf-check` of EdsDcfNet would have to do
+- [x] Scaling and units in the simulator, from the parameters of an XDD or XDC or from the unit and
+      prefix objects of CiA 401, 402, 404 and 408: engineering values are shown, typed and compared
+      ([ADR 0044](decisions/0044-scaling-and-units-in-the-simulator.md)). *Open:* taking them from an
+      XDD for an EDS of the same device that has no such objects
 - [x] SRDOs of CANopen Safety, reading only: the plain and the inverted data drawn to scale, a check of
       the mapping and the parameters, the signature of 0x13FF calculated again, a comparison of two
       files with only the safety-relevant objects, and an export for the documentation
@@ -373,8 +382,7 @@ guided path — it needs the editor of M3 to be worth more than a skeleton.
       not carried over
 - [x] Profile awareness while editing: which objects the profile requires, which are optional,
       which are missing, and adding the missing ones
-      ([ADR 0028](decisions/0028-profile-objects-from-the-validation-rules.md)). *Open:* XDD and XDC
-      files are not evaluated
+      ([ADR 0028](decisions/0028-profile-objects-from-the-validation-rules.md)), in all four formats
 - [x] Reusable object groups: save a selection as an EDS of its own, insert it into another device;
       objects can be taken from the templates and from any other device description as well
       ([ADR 0027](decisions/0027-object-groups-are-eds-files.md))
@@ -441,7 +449,7 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 
 ## Later — candidates, not commitments
 
-- Nodelist projects (CPJ, CiA 306-3): several devices as one network, node-ID and COB-ID conflicts
+- Nodelist projects (CPJ, CiA 306-3): several devices as one network
 - CANopen FD device descriptions (CiA 1311), once EdsDcfNet supports them
 - Plugin interface for vendor-specific checks and exports
 - A web build (Avalonia WebAssembly) for viewing a file without installing anything

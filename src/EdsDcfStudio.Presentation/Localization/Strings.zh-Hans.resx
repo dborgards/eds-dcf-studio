@@ -736,6 +736,9 @@
   <data name="Problems_ProfileNotChecked" xml:space="preserve">
     <value>设备配置文件 CiA {0} 未检查：EdsDcfNet 尚无相应规则</value>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>设备配置文件 CiA {0} 未检查：文件中的某个文本包含换行符或其他控制字符，配置文件规则无法读取</value>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>来源</value>
   </data>
@@ -861,6 +864,27 @@
   </data>
   <data name="Folder_NoFindings" xml:space="preserve">
     <value>没有文件存在发现项。</value>
+  </data>
+  <data name="Network_Title" xml:space="preserve">
+    <value>同一网络中的设备</value>
+  </data>
+  <data name="Network_Hint" xml:space="preserve">
+    <value>此文件夹及其所有子文件夹中网络号相同的配置（DCF、XDC）视为一个网络。要检查单个网络，请验证其文件夹。</value>
+  </data>
+  <data name="Network_Conflicts" xml:space="preserve">
+    <value>已比较的设备：{0}。冲突：{1}</value>
+  </data>
+  <data name="Network_NoConflicts" xml:space="preserve">
+    <value>已比较的设备：{0}。没有重复的节点 ID 或发送的 CAN-ID。</value>
+  </data>
+  <data name="Network_More" xml:space="preserve">
+    <value>以及另外 {0} 个</value>
+  </data>
+  <data name="Network_SameNodeId" xml:space="preserve">
+    <value>多个设备使用节点 ID {0}</value>
+  </data>
+  <data name="Network_SameIdentifier" xml:space="preserve">
+    <value>多个设备发送 CAN-ID {0}</value>
   </data>
   <data name="Status_FolderValidating" xml:space="preserve">
     <value>正在验证文件夹 {0}…</value>
@@ -1334,6 +1358,10 @@
     <value>源文件中的注释：{0}</value>
     <comment>A difference. {0} = number of comments in the source file that are not carried over.</comment>
   </data>
+  <data name="Palette_ExportConversionReport" xml:space="preserve">
+    <value>导出转换报告…</value>
+    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML or Markdown.</comment>
+  </data>
   <data name="Conversion_JumpHint" xml:space="preserve">
     <value>选择某个对象的条目即可跳转到该对象。</value>
     <comment>Hint above the list of differences.</comment>
@@ -1382,6 +1410,12 @@
   </data>
   <data name="Status_Restored" xml:space="preserve">
     <value>已恢复 {0}。</value>
+  </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>仍指向已不存在内容的位置：{0}。</value>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>已撤销：{0}</value>
   </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>失去目标的引用</value>
@@ -1965,6 +1999,27 @@
   <data name="Sim_ValueOf" xml:space="preserve">
     <value>{0} 的值</value>
   </data>
+  <data name="Sim_ScaledValueOf" xml:space="preserve">
+    <value>{0} 的缩放值</value>
+  </data>
+  <data name="Sim_Scaling" xml:space="preserve">
+    <value>文件中的缩放：(原始值 + {0}) × {1}</value>
+  </data>
+  <data name="Sim_UnitMultiplier" xml:space="preserve">
+    <value>文件为单位本身指定了乘数 {0}。计算中未包含该乘数。</value>
+  </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>单位和词头来自 {0}</value>
+  </data>
+  <data name="Sim_Rounded" xml:space="preserve">
+    <value>已舍入为该对象可取的最接近的值：{0}</value>
+  </data>
+  <data name="Sim_NotScalable" xml:space="preserve">
+    <value>无法换算</value>
+  </data>
+  <data name="Sim_ScalingUnreadable" xml:space="preserve">
+    <value>无法读取文件中的缩放，因此只显示原始值：偏移“{0}”，乘数“{1}”。</value>
+  </data>
   <data name="Sim_NotInFrame" xml:space="preserve">
     <value>不在帧中</value>
   </data>
@@ -2133,8 +2188,8 @@
   <data name="Profile_Unknown" xml:space="preserve">
     <value>已知 CiA {0} 的对象。此文件的设备类型 (0x1000) 未指明其中任何配置文件。</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>只能为 EDS 和 DCF 文件确定配置文件对象。请转换文件以查看。</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>无法确定配置文件对象：文件中的某个文本包含换行符或其他控制字符，配置文件规则无法读取。</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>没有可读取的文件文本，因此无法确定配置文件对象。</value>

@@ -17,7 +17,7 @@ internal sealed class AccessibilityScenes : IDisposable
 {
     public static readonly string[] All =
     [
-        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
+        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "scaling", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert",
         "references", "folder", "compare", "compatibility", "migration", "migrations", "palette", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
@@ -162,6 +162,13 @@ internal sealed class AccessibilityScenes : IDisposable
                 Pump();
                 simulator.Values[0].Text = "70000";
                 break;
+            case "scaling":
+                document = await OpenAsync(TestFile("pressure-valve.xdd"));
+                document.SimulatePdo();
+                document.Pdos!.Simulator!.FrameText = "FA 00 62 02 C4 09 01 00";
+                Pump();
+                document.Pdos.Simulator.Values[0].Scaled = "25.04";
+                break;
             case "profile":
                 ViewModel.NewCommand.Execute(null);
                 ViewModel.NewDevice.SelectedTemplate = ViewModel.NewDevice.Templates.Single(t => t.Template.Id == "cia402");
@@ -227,6 +234,8 @@ internal sealed class AccessibilityScenes : IDisposable
             case "folder":
                 Broken();
                 File.Copy(TestFile("sample-device.eds"), Path.Join(_root, "devices", "sample-device.eds"));
+                File.Copy(TestFile("sample-nodeid.dcf"), Path.Join(_root, "devices", "valve-1.dcf"));
+                File.Copy(TestFile("sample-nodeid.dcf"), Path.Join(_root, "devices", "valve-2.dcf"));
                 await ViewModel.ValidateFolderAsync(Path.Join(_root, "devices"));
                 break;
             case "compare":

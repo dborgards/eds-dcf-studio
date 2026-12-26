@@ -736,6 +736,9 @@
   <data name="Problems_ProfileNotChecked" xml:space="preserve">
     <value>Il profilo del dispositivo CiA {0} non viene verificato: EdsDcfNet non ha ancora regole per esso</value>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>Il profilo del dispositivo CiA {0} non viene verificato: un testo del file contiene un'interruzione di riga o un altro carattere di controllo che le regole di profilo non possono leggere</value>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>Origine</value>
   </data>
@@ -861,6 +864,27 @@
   </data>
   <data name="Folder_NoFindings" xml:space="preserve">
     <value>Nessun file ha rilevamenti.</value>
+  </data>
+  <data name="Network_Title" xml:space="preserve">
+    <value>Dispositivi nella stessa rete</value>
+  </data>
+  <data name="Network_Hint" xml:space="preserve">
+    <value>Le configurazioni (DCF, XDC) di questa cartella e di tutte le sottocartelle con lo stesso numero di rete sono considerate una rete. Per controllare una sola rete, convalida la sua cartella.</value>
+  </data>
+  <data name="Network_Conflicts" xml:space="preserve">
+    <value>Dispositivi confrontati: {0}. Conflitti: {1}</value>
+  </data>
+  <data name="Network_NoConflicts" xml:space="preserve">
+    <value>Dispositivi confrontati: {0}. Nessun Node-ID e nessun CAN-ID inviato è usato due volte.</value>
+  </data>
+  <data name="Network_More" xml:space="preserve">
+    <value>e altri {0}</value>
+  </data>
+  <data name="Network_SameNodeId" xml:space="preserve">
+    <value>Il Node-ID {0} è usato da più dispositivi</value>
+  </data>
+  <data name="Network_SameIdentifier" xml:space="preserve">
+    <value>Il CAN-ID {0} è inviato da più dispositivi</value>
   </data>
   <data name="Status_FolderValidating" xml:space="preserve">
     <value>Convalida della cartella {0}…</value>
@@ -1334,6 +1358,10 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
     <value>Commenti del file di origine: {0}</value>
     <comment>A difference. {0} = number of comments in the source file that are not carried over.</comment>
   </data>
+  <data name="Palette_ExportConversionReport" xml:space="preserve">
+    <value>Esporta rapporto di conversione…</value>
+    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML or Markdown.</comment>
+  </data>
   <data name="Conversion_JumpHint" xml:space="preserve">
     <value>Seleziona una voce di un oggetto per raggiungerlo.</value>
     <comment>Hint above the list of differences.</comment>
@@ -1382,6 +1410,12 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   </data>
   <data name="Status_Restored" xml:space="preserve">
     <value>{0} ripristinato.</value>
+  </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>Punti che indicano ciò che non c'è più: {0}.</value>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>Annullato: {0}</value>
   </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>Riferimenti senza destinazione</value>
@@ -1965,6 +1999,27 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Sim_ValueOf" xml:space="preserve">
     <value>Valore di {0}</value>
   </data>
+  <data name="Sim_ScaledValueOf" xml:space="preserve">
+    <value>Valore scalato di {0}</value>
+  </data>
+  <data name="Sim_Scaling" xml:space="preserve">
+    <value>Scalatura nel file: (valore grezzo + {0}) × {1}</value>
+  </data>
+  <data name="Sim_UnitMultiplier" xml:space="preserve">
+    <value>Il file assegna all’unità stessa il moltiplicatore {0}. Non viene incluso nel calcolo.</value>
+  </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>Unità e prefisso provengono da {0}</value>
+  </data>
+  <data name="Sim_Rounded" xml:space="preserve">
+    <value>Arrotondato al valore più vicino che l’oggetto può assumere: {0}</value>
+  </data>
+  <data name="Sim_NotScalable" xml:space="preserve">
+    <value>non calcolabile</value>
+  </data>
+  <data name="Sim_ScalingUnreadable" xml:space="preserve">
+    <value>La scalatura nel file non è leggibile, quindi è mostrato solo il valore grezzo: offset «{0}», moltiplicatore «{1}».</value>
+  </data>
   <data name="Sim_NotInFrame" xml:space="preserve">
     <value>non presente nel frame</value>
   </data>
@@ -2133,8 +2188,8 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Profile_Unknown" xml:space="preserve">
     <value>Sono noti gli oggetti di CiA {0}. Il tipo di dispositivo (0x1000) di questo file non indica nessuno di questi profili.</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>Gli oggetti del profilo si possono determinare solo per i file EDS e DCF. Converti il file per vederli.</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>Gli oggetti del profilo non si possono determinare: un testo del file contiene un'interruzione di riga o un altro carattere di controllo che le regole di profilo non possono leggere.</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>Gli oggetti del profilo non si possono determinare perché manca il testo del file da cui leggerli.</value>

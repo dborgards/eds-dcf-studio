@@ -33,7 +33,9 @@ way to ask which places name an object before changing it.
    counts once per place, since a carry can change the address. In a scanner list only the possible
    indices are known in that case.
 2. **The details of the selected object list these places** under "Where used"; a click selects the
-   one that holds the reference. For a sub-object only places that name its sub-index are listed.
+   one that holds the reference. A place no entry of the object dictionary holds (a dynamic channel,
+   what a module names) leads to its line in the source text instead (`Core.Objects.ReferenceLine`);
+   in an XDD or XDC, whose text has no sections, such a row leads nowhere. For a sub-object only places that name its sub-index are listed.
 3. **A move warns twice.** Its form says which references will keep the old address. Afterwards the
    status line counts them and a card in the details lists them. The card is worked out again after
    every change, so a corrected place leaves it, and it goes away when the move is undone or the old
@@ -43,6 +45,11 @@ way to ask which places name an object before changing it.
 4. **Removing warns afterwards only.** The status line and the same card say what still names the
    removed object or sub-object. The range of a dynamic channel and the lists of a module are left
    out: they are right without an object there.
+   The same holds for what goes along with another change: an object the comparison takes over as
+   missing, a sub-object that is dropped with the object type. `DocumentViewModel` compares the
+   addresses before and after every change of the structure, so a new kind of change needs nothing of
+   its own. Sub-index 0 is never missed while its object is there, because a mapping names an object
+   without sub-objects that way.
 5. **What follows a move stays as ADR 0017 has it.** `MoveReferences` says which references it would
    change, so the announcement and the move cannot differ; a test compares the two.
 
@@ -50,7 +57,7 @@ way to ask which places name an object before changing it.
 
 | Option | Why not |
 | --- | --- |
-| Let SRDO mappings follow too | They are covered by a checksum (13FFh) that the studio did not calculate. Since [ADR 0041](0041-editing-srdos.md) it does, and they follow. MPDO lists still do not. |
+| Let SRDO mappings follow too | They are covered by a checksum (13FFh) that the studio did not calculate. Since [ADR 0041](0041-editing-srdos.md) it does, and they follow. MPDO lists still do not: a block of several sub-indices cannot follow the move of one, and the layout was checked against an implementation, not the standard. |
 | A finding in the Problems panel | Findings come from EdsDcfNet's rules and are the same in `edsdcf-check` (ADR 0008, ADR 0010). What a move left behind is about an edit of this session. |
 | Ask before removing a used object | Removing is one step that undo takes back, and nothing is written before a save. A question would stand in the way each time. |
 | Refuse the move | Correcting the places by hand afterwards is a normal way to work. |
@@ -60,5 +67,4 @@ way to ask which places name an object before changing it.
 - A new kind of reference is added in `ObjectReferences`, and both the list and the warnings have it.
 - Not found: entries EdsDcfNet cannot read (a link written `6000h`), and addresses in comments or in
   manufacturer-specific values.
-- Objects that go in another way, when the comparison takes one over or the object type changes, do not warn.
 - The warning lasts until the tab is closed; it is not stored in the file.

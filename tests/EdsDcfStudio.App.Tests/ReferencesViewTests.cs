@@ -20,9 +20,9 @@ public sealed class ReferencesViewTests
         scenes.Window.FindControl<StackPanel>("WhereUsed")!.IsVisible.Should().BeTrue();
         ItemsControl list = scenes.Window.FindControl<ItemsControl>("ReferenceList")!;
 
-        // The dynamic channel and the module are places no object holds: rows without a button.
+        // The dynamic channel and the module are places no object holds: they lead to the source text.
         list.GetVisualDescendants().OfType<ObjectReferenceView>().Should().HaveCount(10);
-        Buttons(list).Should().HaveCount(8);
+        Buttons(list).Should().HaveCount(10);
         AutomationProperties.GetName(Buttons(list)[0]).Should().Be("0x1381:01, Plain data, SRDO 1 · DefaultValue, → 0x2000:01");
 
         Buttons(list)[0].Command!.Execute(Buttons(list)[0].CommandParameter);
@@ -30,6 +30,20 @@ public sealed class ReferencesViewTests
 
         scenes.ViewModel.ActiveDocument!.SelectedEntry!.FullAddress.Should().Be("0x1381:01");
         scenes.Window.FindControl<TextBlock>("NoReferences")!.IsVisible.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
+    public async Task A_place_no_object_holds_shows_its_line_in_the_source_text()
+    {
+        using var scenes = new AccessibilityScenes();
+        await scenes.ShowAsync("references");
+        Button module = Buttons(scenes.Window.FindControl<ItemsControl>("ReferenceList")!)[^1];
+
+        module.Command!.Execute(module.CommandParameter);
+        AccessibilityScenes.Pump();
+
+        scenes.ViewModel.ActiveDocument!.ShowSource.Should().BeTrue();
+        scenes.ViewModel.ActiveDocument.Source!.SelectedLine!.Text.Should().Be("1=0x2000");
     }
 
     [AvaloniaFact]

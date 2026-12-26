@@ -123,8 +123,8 @@ public sealed partial class FolderRowViewModel : ObservableObject
     public partial string StateText { get; private set; }
 
     /// <summary>
-    /// Whether the declared profile was checked ("checked", "not checked"); empty for XDD and XDC,
-    /// which have no profile check, and for a file that declares no profile.
+    /// Whether the declared profile was checked ("checked", "not checked"); empty for a file
+    /// that declares no profile.
     /// </summary>
     [ObservableProperty]
     public partial string ProfileCheckText { get; private set; }
@@ -151,9 +151,62 @@ public sealed partial class FolderRowViewModel : ObservableObject
             ? localizer.Format("Folder_ExcludedBy", Result.ProjectRules.ConfigurationPath ?? string.Empty)
             : Result.FailureMessage ?? string.Empty;
 
-        ProfileCheckText = Result.Report is { DeviceProfile: not null, TextValidationRan: true } report
+        ProfileCheckText = Result.Report is { DeviceProfile: not null } report
             ? localizer[report.ProfileCheckRan && report.ProfileHasRules ? "Folder_ProfileChecked" : "Folder_ProfileNotChecked"]
             : string.Empty;
+    }
+}
+
+/// <summary>A device that takes part in a conflict; its command opens the file.</summary>
+/// <param name="Text">The file and, for a CAN-ID, the parameter that has it. Not translated.</param>
+/// <param name="FullPath">The full path of the file.</param>
+public sealed record NetworkPlaceViewModel(string Text, string FullPath);
+
+/// <summary>A node-ID or CAN-ID that several devices of a network use.</summary>
+public sealed partial class NetworkConflictViewModel : ObservableObject
+{
+    /// <summary>How many devices a row names; the reports name all.</summary>
+    public const int MaxPlaces = 20;
+
+    private readonly NetworkConflict _conflict;
+
+    /// <summary>Creates the row of <paramref name="conflict"/>.</summary>
+    /// <param name="conflict">The conflict.</param>
+    /// <param name="localizer">Renders the text.</param>
+    public NetworkConflictViewModel(NetworkConflict conflict, ILocalizer localizer)
+    {
+        ArgumentNullException.ThrowIfNull(conflict);
+        ArgumentNullException.ThrowIfNull(localizer);
+
+        _conflict = conflict;
+        Places = [.. conflict.Places.Take(MaxPlaces).Select(p => new NetworkPlaceViewModel(
+            p.Sent is { } sent ? $"{p.Node.File.RelativePath} · {sent.Location}" : p.Node.File.RelativePath,
+            p.Node.File.FullPath))];
+        Text = string.Empty;
+        MoreText = string.Empty;
+        Relocalize(localizer);
+    }
+
+    /// <summary>What is shared, in the current UI language.</summary>
+    [ObservableProperty]
+    public partial string Text { get; private set; }
+
+    /// <summary>How many devices are not named; empty when all are.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMore))]
+    public partial string MoreText { get; private set; }
+
+    /// <summary><see langword="true"/> when not all devices are named.</summary>
+    public bool HasMore => MoreText.Length > 0;
+
+    /// <summary>The devices that share it, up to <see cref="MaxPlaces"/>.</summary>
+    public IReadOnlyList<NetworkPlaceViewModel> Places { get; }
+
+    internal void Relocalize(ILocalizer localizer)
+    {
+        Text = localizer.Format(_conflict.Kind == NetworkConflictKind.NodeId ? "Network_SameNodeId" : "Network_SameIdentifier", _conflict.Number);
+        int more = _conflict.Places.Count - Places.Count;
+        MoreText = more > 0 ? localizer.Format("Network_More", more) : string.Empty;
     }
 }
 
@@ -177,6 +230,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     private Func<ILocalizer, string> _progress = l => l["Folder_Listing"];
     private int _skippedFolders;
     private IReadOnlyList<ProjectConfigurationUse> _configurations = [];
+    private int _devices;
 
     /// <summary>Creates the page for <paramref name="folderPath"/>; call <see cref="RunAsync"/> to fill it.</summary>
     /// <param name="folderPath">The folder to validate.</param>
@@ -219,6 +273,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         ProgressText = _progress(localizer);
         SkippedText = string.Empty;
         ConfigurationText = string.Empty;
+        NetworkText = string.Empty;
         Rows.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ShowNoMatches));
     }
 
@@ -284,6 +339,21 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     /// <summary><see langword="true"/> when a project configuration judged any file of the run.</summary>
     public bool HasConfiguration => ConfigurationText.Length > 0;
 
+    /// <summary>
+    /// How many devices were compared with the others of their network, and that none is in conflict
+    /// when that is so; empty until the run has ended, and when no network has two devices.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNetworks))]
+    public partial string NetworkText { get; private set; }
+
+    /// <summary><see langword="true"/> when devices of one network were compared.</summary>
+    public bool HasNetworks => NetworkText.Length > 0;
+
+    /// <summary>The node-IDs and CAN-IDs that several devices of a network use.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<NetworkConflictViewModel> Conflicts { get; private set; } = [];
+
     /// <summary><see langword="true"/> when subfolders were not entered.</summary>
     public bool HasSkipped => _skippedFolders > 0;
 
@@ -322,6 +392,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         OnPropertyChanged(nameof(ProgressMaximum));
         Totals = FolderTotals.None;
         SetConfigurations([]);
+        SetNetworks([]);
         SetSkipped(0);
         SetProgress(l => l["Folder_Listing"]);
         State = FolderRunState.Listing;
@@ -346,6 +417,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
                 Add(result);
             }
 
+            SetNetworks(FolderNetwork.Of(_all.Select(r => r.Result)));
             State = FolderRunState.Completed;
             SetProgress(l => l.Format("Folder_Done", _all.Count));
             FolderTotals totals = Totals;
@@ -354,6 +426,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         catch (OperationCanceledException)
         {
             // The user asked for it (or the page was replaced): what was found so far stays.
+            SetNetworks(FolderNetwork.Of(_all.Select(r => r.Result)));
             State = FolderRunState.Cancelled;
             int done = Done;
             int total = Total;
@@ -397,6 +470,10 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
             await _openFile(chosen.FullPath);
         }
     }
+
+    /// <summary>Opens the file of <paramref name="place"/> as a normal document tab.</summary>
+    [RelayCommand]
+    private Task OpenPlaceAsync(NetworkPlaceViewModel place) => _openFile(place.FullPath);
 
     /// <summary>Whether <paramref name="fullPath"/> is one of the device descriptions the run has read; a report must never be written over one.</summary>
     /// <param name="fullPath">A full path.</param>
@@ -478,6 +555,16 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
             ? _localizer.Format("Folder_RulesInvalid", use.Path, use.Files, use.Error ?? string.Empty)
             : _localizer.Format("Folder_RulesApplied", use.Path, use.Files)));
 
+    private void SetNetworks(IReadOnlyList<FolderNetwork> networks)
+    {
+        _devices = networks.Sum(n => n.Nodes.Count);
+        Conflicts = [.. networks.SelectMany(n => n.Conflicts).Select(c => new NetworkConflictViewModel(c, _localizer))];
+        NetworkText = RenderNetworks();
+    }
+
+    private string RenderNetworks()
+        => _devices == 0 ? string.Empty : _localizer.Format(Conflicts.Count == 0 ? "Network_NoConflicts" : "Network_Conflicts", _devices, Conflicts.Count);
+
     private void SetSkipped(int count)
     {
         _skippedFolders = count;
@@ -494,5 +581,11 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         ProgressText = _progress(_localizer);
         SkippedText = _skippedFolders > 0 ? _localizer.Format("Folder_Skipped", _skippedFolders) : string.Empty;
         ConfigurationText = RenderConfigurations();
+        foreach (NetworkConflictViewModel conflict in Conflicts)
+        {
+            conflict.Relocalize(_localizer);
+        }
+
+        NetworkText = RenderNetworks();
     }
 }

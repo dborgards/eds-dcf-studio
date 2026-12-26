@@ -268,7 +268,7 @@ public sealed partial class ProfileViewModel : ObservableObject
     {
         if (_list is null)
         {
-            return _localizer[_host.Document.Format.IsIni() ? "Profile_NoText" : "Profile_NotForXml"];
+            return _localizer[_host.Text is null ? "Profile_NoText" : "Profile_NotReadable"];
         }
 
         if (_list.Objects.Count == 0)

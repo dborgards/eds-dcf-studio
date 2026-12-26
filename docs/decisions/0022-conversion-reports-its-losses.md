@@ -30,7 +30,7 @@ wrong with the next release of the library.
    source file (`;` lines, XML comments) are not in the model and are counted; and what the INI
    writer leaves unsaid about an array or record once `CompactSubObj` is expanded is not a loss.
 4. The library's result is taken as it is; nothing is repaired.
-5. The report lives with the open document. It is not saved and not part of an export.
+5. The report lives with the open document. It is not saved with it. It can be exported (addendum below).
 
 ## Consequences
 
@@ -40,3 +40,16 @@ wrong with the next release of the library.
 - The new file is stamped as a new one (creation and modification date, `CreatedBy`, `ModifiedBy`),
   keeping version and revision where the format has them; CiA 311 has no place for the revision
   and the description, which the report names.
+
+## Addendum, 2026-12-25: the report can be exported
+
+"Export conversion report…" writes the differences as HTML or Markdown, by the rules of
+[ADR 0009](0009-reports-as-plain-model-and-four-writers.md) and only for people: a difference is not a
+finding, so there is no SARIF or JSON.
+
+- The report tells the state **at the conversion**. The source with its path, whether it had unsaved
+  changes, and the names of the objects are kept then, because both documents can be edited afterwards
+  and the source can be closed. Only name, path and format of the new file are those of the export, as it can be saved as the other format.
+- It can be exported as long as the converted document is open, also after it was saved. A document
+  that is opened again has no report; converting the source again makes one.
+- A conversion without differences can be exported too: that nothing was lost is worth keeping.

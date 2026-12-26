@@ -736,6 +736,9 @@
   <data name="Problems_ProfileNotChecked" xml:space="preserve">
     <value>Das Geräteprofil CiA {0} wird nicht geprüft: EdsDcfNet hat dafür noch keine Regeln</value>
   </data>
+  <data name="Problems_ProfileNotReadable" xml:space="preserve">
+    <value>Das Geräteprofil CiA {0} wird nicht geprüft: Ein Text in der Datei enthält einen Zeilenumbruch oder ein anderes Steuerzeichen, das die Profilregeln nicht lesen können</value>
+  </data>
   <data name="Finding_Source" xml:space="preserve">
     <value>Quelle</value>
   </data>
@@ -861,6 +864,27 @@
   </data>
   <data name="Folder_NoFindings" xml:space="preserve">
     <value>Keine Datei hat Befunde.</value>
+  </data>
+  <data name="Network_Title" xml:space="preserve">
+    <value>Geräte im selben Netzwerk</value>
+  </data>
+  <data name="Network_Hint" xml:space="preserve">
+    <value>Konfigurationen (DCF, XDC) in diesem Ordner und allen Unterordnern mit derselben Netzwerknummer gelten als ein Netzwerk. Um ein einzelnes Netzwerk zu prüfen, prüfe dessen Ordner.</value>
+  </data>
+  <data name="Network_Conflicts" xml:space="preserve">
+    <value>Verglichene Geräte: {0}. Konflikte: {1}</value>
+  </data>
+  <data name="Network_NoConflicts" xml:space="preserve">
+    <value>Verglichene Geräte: {0}. Keine Node-ID und keine gesendete CAN-ID ist doppelt vergeben.</value>
+  </data>
+  <data name="Network_More" xml:space="preserve">
+    <value>und {0} weitere</value>
+  </data>
+  <data name="Network_SameNodeId" xml:space="preserve">
+    <value>Node-ID {0} wird von mehreren Geräten verwendet</value>
+  </data>
+  <data name="Network_SameIdentifier" xml:space="preserve">
+    <value>CAN-ID {0} wird von mehreren Geräten gesendet</value>
   </data>
   <data name="Status_FolderValidating" xml:space="preserve">
     <value>Ordner {0} wird geprüft…</value>
@@ -1334,6 +1358,10 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <value>Kommentare der Quelldatei: {0}</value>
     <comment>A difference. {0} = number of comments in the source file that are not carried over.</comment>
   </data>
+  <data name="Palette_ExportConversionReport" xml:space="preserve">
+    <value>Umwandlungsbericht exportieren…</value>
+    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML or Markdown.</comment>
+  </data>
   <data name="Conversion_JumpHint" xml:space="preserve">
     <value>Einen Eintrag zu einem Objekt auswählen, um dorthin zu springen.</value>
     <comment>Hint above the list of differences.</comment>
@@ -1382,6 +1410,12 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   </data>
   <data name="Status_Restored" xml:space="preserve">
     <value>{0} wiederhergestellt.</value>
+  </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>Stellen, die ins Leere verweisen: {0}.</value>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>Rückgängig gemacht: {0}</value>
   </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>Verweise ins Leere</value>
@@ -1965,6 +1999,27 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Sim_ValueOf" xml:space="preserve">
     <value>Wert von {0}</value>
   </data>
+  <data name="Sim_ScaledValueOf" xml:space="preserve">
+    <value>Skalierter Wert von {0}</value>
+  </data>
+  <data name="Sim_Scaling" xml:space="preserve">
+    <value>Skalierung in der Datei: (Rohwert + {0}) × {1}</value>
+  </data>
+  <data name="Sim_UnitMultiplier" xml:space="preserve">
+    <value>Die Datei gibt der Einheit selbst den Multiplikator {0}. Er wird nicht eingerechnet.</value>
+  </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>Einheit und Präfix stammen aus {0}</value>
+  </data>
+  <data name="Sim_Rounded" xml:space="preserve">
+    <value>Auf den nächsten Wert gerundet, den das Objekt annehmen kann: {0}</value>
+  </data>
+  <data name="Sim_NotScalable" xml:space="preserve">
+    <value>nicht skalierbar</value>
+  </data>
+  <data name="Sim_ScalingUnreadable" xml:space="preserve">
+    <value>Die Skalierung in der Datei ist nicht lesbar, deshalb steht hier nur der Rohwert: Offset „{0}“, Multiplikator „{1}“.</value>
+  </data>
   <data name="Sim_NotInFrame" xml:space="preserve">
     <value>nicht im Telegramm</value>
   </data>
@@ -2133,8 +2188,8 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Profile_Unknown" xml:space="preserve">
     <value>Bekannt sind die Objekte von CiA {0}. Der Gerätetyp (0x1000) dieser Datei nennt keines dieser Profile.</value>
   </data>
-  <data name="Profile_NotForXml" xml:space="preserve">
-    <value>Die Profilobjekte lassen sich nur für EDS- und DCF-Dateien bestimmen. Wandle die Datei um, damit du sie siehst.</value>
+  <data name="Profile_NotReadable" xml:space="preserve">
+    <value>Die Profilobjekte lassen sich nicht bestimmen: Ein Text in der Datei enthält einen Zeilenumbruch oder ein anderes Steuerzeichen, das die Profilregeln nicht lesen können.</value>
   </data>
   <data name="Profile_NoText" xml:space="preserve">
     <value>Die Profilobjekte lassen sich nicht bestimmen, weil es keinen Dateitext gibt, aus dem sie hervorgehen.</value>

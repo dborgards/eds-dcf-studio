@@ -26,8 +26,11 @@ public sealed class SourceAnalysis
     /// </summary>
     public bool IsPreview { get; private init; }
 
+    /// <inheritdoc cref="DocumentAnalysis.IsProfileReadable"/>
+    public bool IsProfileReadable { get; private init; } = true;
+
     /// <summary>A document without text.</summary>
-    public static SourceAnalysis Empty { get; } = new(null, [], SourceMap.Empty, [], null);
+    public static SourceAnalysis Empty { get; } = new(null, [], SourceMap.Empty, [], null) { IsProfileReadable = false };
 
     /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
     public string? Text { get; }
@@ -89,5 +92,10 @@ public sealed class SourceAnalysis
     private static SourceAnalysis Wrap(DocumentAnalysis analysis, bool isPreview, IReadOnlyList<DocumentFinding> xmlFindings)
         => ReferenceEquals(analysis, DocumentAnalysis.Empty)
             ? Empty
-            : new SourceAnalysis(analysis.Text, analysis.Lines, analysis.Map, analysis.Findings, analysis.Profile) { IsPreview = isPreview, XmlFindings = xmlFindings };
+            : new SourceAnalysis(analysis.Text, analysis.Lines, analysis.Map, analysis.Findings, analysis.Profile)
+            {
+                IsPreview = isPreview,
+                XmlFindings = xmlFindings,
+                IsProfileReadable = analysis.IsProfileReadable,
+            };
 }

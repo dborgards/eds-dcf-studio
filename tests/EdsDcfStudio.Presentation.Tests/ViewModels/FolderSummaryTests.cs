@@ -161,7 +161,7 @@ public sealed class FolderSummaryTests : IDisposable
             row.Result.Report!.Findings.Should().Equal([.. tab.Issues.Select(i => i.ToReportFinding())], row.RelativePath);
             row.ErrorCount.Should().Be(tab.Issues.Count(i => i.IsError));
             row.WarningCount.Should().Be(tab.Issues.Count(i => i.IsWarning));
-            row.Result.Report.ProfileCheckRan.Should().Be(document.Format.IsIni() && checkProfile);
+            row.Result.Report.ProfileCheckRan.Should().Be(checkProfile);
             row.Result.Report.ReaderDiagnosticsRan.Should().Be(document.Format.IsIni() && readerDiagnostics);
         }
     }
@@ -214,19 +214,28 @@ public sealed class FolderSummaryTests : IDisposable
     }
 
     [Fact]
-    public async Task A_row_names_the_declared_profile_and_whether_it_was_checked_for_EDS_and_DCF_only()
+    public async Task A_row_names_the_declared_profile_and_whether_it_was_checked()
     {
         string folder = MakeFolder("profiles", "sample-device.eds");
         Directory.CreateDirectory(Path.Join(folder, "cia"));
         File.WriteAllText(Path.Join(folder, "cia", "device.eds"), ReadTemplate("cia401"));
-        File.WriteAllText(Path.Join(folder, "cia", "device.xdd"), new DeviceDocumentService().GetSourceText(
-            new DeviceDocumentService().CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia401"), new NewDeviceOptions("V", "P")))!);
+        File.WriteAllText(Path.Join(folder, "cia", "generic.eds"), ReadTemplate("cia301"));
+        DeviceDocument unknown = DeviceTemplates.All.Single(t => t.Id == "cia301").ReadDocument();
+        unknown.ObjectDictionary.Objects[0x1000].DefaultValue = "0x0000019A";
+        File.WriteAllText(Path.Join(folder, "cia", "inclinometer.eds"), EdsDcfNet.CanOpenFile.Eds.WriteToString(unknown.DataSheet!));
+        File.WriteAllText(Path.Join(folder, "cia", "device.xdd"), EdsDcfNet.CanOpenFile.Xdd.WriteToString(
+            new DeviceDocumentService().CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia401"), new NewDeviceOptions("V", "P")).DataSheet!));
         Harness harness = await ValidatedAsync(folder);
 
         FolderRowViewModel eds = harness.Main.FolderSummary!.Rows.Single(r => r.RelativePath == "cia/device.eds");
 
         eds.ProfileText.Should().Be("CiA 401");
         eds.ProfileCheckText.Should().Be("checked");
+        FolderRowViewModel xdd = harness.Main.FolderSummary.Rows.Single(r => r.RelativePath == "cia/device.xdd");
+        (xdd.ProfileText, xdd.ProfileCheckText).Should().Be(("CiA 401", "checked"));
+        harness.Main.FolderSummary.Rows.Single(r => r.RelativePath == "cia/generic.eds").ProfileCheckText.Should().BeEmpty("it declares no profile");
+        FolderRowViewModel withoutRules = harness.Main.FolderSummary.Rows.Single(r => r.RelativePath == "cia/inclinometer.eds");
+        (withoutRules.ProfileText, withoutRules.ProfileCheckText).Should().Be(("CiA 410", "not checked"));
 
         harness.Settings.CheckDeviceProfile = false;
         await harness.Main.FolderSummary.ValidateAgainCommand.ExecuteAsync(null);
@@ -730,5 +739,77 @@ public sealed class FolderSummaryTests : IDisposable
         await harness.Main.ExportFolderReportCommand.ExecuteAsync(null);
 
         harness.Main.StatusText.Should().Be(status);
+    }
+
+    // ── Devices of one network ────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Devices_with_the_same_node_id_are_named_and_a_place_opens_its_file()
+    {
+        string folder = MakeFolder("line", "sample-nodeid.dcf");
+        Copy(folder, "sample-nodeid.dcf", "second.dcf");
+
+        Harness harness = await ValidatedAsync(folder);
+
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+        summary.HasNetworks.Should().BeTrue();
+        summary.NetworkText.Should().Be("Devices compared: 2. Conflicts: 1");
+        NetworkConflictViewModel conflict = summary.Conflicts.Should().ContainSingle().Subject;
+        conflict.Text.Should().Be("Node-ID 5 is used by several devices");
+        conflict.Places.Select(p => p.Text).Should().Equal("sample-nodeid.dcf", "second.dcf");
+        conflict.HasMore.Should().BeFalse();
+
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
+        conflict.Text.Should().Be("Node-ID 5 wird von mehreren Geräten verwendet");
+        summary.NetworkText.Should().Be("Verglichene Geräte: 2. Konflikte: 1");
+
+        await summary.OpenPlaceCommand.ExecuteAsync(conflict.Places[1]);
+        harness.Main.SelectedTab!.Document.FileName.Should().Be("second.dcf");
+        harness.Main.FolderMark.Should().Be(RailMark.Errors, "a conflict is something to look at");
+    }
+
+    [Fact]
+    public async Task A_can_id_two_devices_send_with_names_the_parameters()
+    {
+        string folder = MakeFolder("safety", "safety-encoder.dcf");
+        string second = await File.ReadAllTextAsync(Harness.TestFile("safety-encoder.dcf"), TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(Path.Join(folder, "second.dcf"), second.Replace("NodeID=0x05", "NodeID=0x06", StringComparison.Ordinal), TestContext.Current.CancellationToken);
+
+        Harness harness = await ValidatedAsync(folder);
+
+        NetworkConflictViewModel conflict = harness.Main.FolderSummary!.Conflicts[0];
+        conflict.Text.Should().Be("CAN-ID 0x101 is sent by several devices");
+        conflict.Places.Select(p => p.Text).Should().Equal("safety-encoder.dcf · 0x1301:05", "second.dcf · 0x1301:05");
+    }
+
+    [Fact]
+    public async Task Devices_without_a_conflict_are_counted_and_one_device_is_no_network()
+    {
+        string folder = MakeFolder("line", "sample-nodeid.dcf");
+        (await ValidatedAsync(folder)).Main.FolderSummary!.HasNetworks.Should().BeFalse();
+
+        string second = await File.ReadAllTextAsync(Harness.TestFile("sample-nodeid.dcf"), TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(Path.Join(folder, "second.dcf"), second.Replace("NodeID=5", "NodeID=6", StringComparison.Ordinal), TestContext.Current.CancellationToken);
+
+        Harness harness = await ValidatedAsync(folder);
+
+        harness.Main.FolderSummary!.Conflicts.Should().BeEmpty();
+        harness.Main.FolderSummary.NetworkText.Should().Be("Devices compared: 2. No node-ID and no sent CAN-ID is used twice.");
+    }
+
+    [Fact]
+    public async Task A_conflict_of_many_devices_names_the_first_and_counts_the_rest()
+    {
+        string folder = MakeFolder("line");
+        for (int i = 0; i < NetworkConflictViewModel.MaxPlaces + 3; i++)
+        {
+            Copy(folder, "sample-nodeid.dcf", $"{i:00}/deep/node.dcf");
+        }
+
+        NetworkConflictViewModel conflict = (await ValidatedAsync(folder)).Main.FolderSummary!.Conflicts.Should().ContainSingle().Subject;
+
+        conflict.Places.Should().HaveCount(NetworkConflictViewModel.MaxPlaces);
+        conflict.HasMore.Should().BeTrue();
+        conflict.MoreText.Should().Be("and 3 more");
     }
 }

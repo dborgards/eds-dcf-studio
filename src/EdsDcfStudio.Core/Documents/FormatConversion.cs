@@ -122,11 +122,15 @@ public static class FormatConversion
     /// and one order for whatever the file had. Not for saving.
     /// </summary>
     /// <exception cref="DeviceDocumentException">The model cannot be written.</exception>
-    internal static string WriteCanonical(DeviceDocument document)
+    internal static string WriteCanonical(DeviceDocument document) => WriteAs(document, document.Format);
+
+    /// <summary>The text the library writes for <paramref name="document"/> in its own format or its counterpart. Not for saving.</summary>
+    /// <exception cref="DeviceDocumentException">The model cannot be written in that format.</exception>
+    internal static string WriteAs(DeviceDocument document, DeviceDescriptionFormat format)
     {
         try
         {
-            return Write(document.DataSheet, document.Configuration, document.Format);
+            return Write(document.DataSheet, document.Configuration, format);
         }
         catch (Exception ex) when (ex is WriteException or ModelValidationException)
         {

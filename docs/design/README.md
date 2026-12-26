@@ -238,7 +238,9 @@ Nothing is asked, as nothing is changed: the result opens in a new, unsaved tab.
 overview the card "Conversion" says in one line where it came from and how many differences there
 are; "Show differences" opens the list, each entry with what happened (not carried over, changed,
 added), the place as the source format spells it, and the values. Selecting an entry of an object
-goes to that object. The list lasts as long as the tab.
+goes to that object. The list lasts as long as the tab. "Export conversion report…" beside it, in the
+File menu and in the command palette writes the differences as HTML or Markdown
+([reports](../reports.md#conversion-reports)).
 
 **Object tree.** Areas as groups with colour bar and count; objects as index and name; sub-objects
 below their object. The index is accent-coloured and monospaced. After each validation an object
@@ -343,7 +345,11 @@ selected, so a frame can be pasted at once: bytes, or a line of a trace of candu
 CAN-ID in that line chooses the PDO; the line below says which one, and for which node-ID in an EDS.
 Below stand the objects with a text box for the value, the bits in hexadecimal, the data type and the
 place. Typing a value changes the frame, and the other way round; what cannot be read is refused below
-the box, and the last frame stays. A second card sets another version of the file beside it, an open
+the box, and the last frame stays. Where the file scales the object, a second box behind "=" has
+the engineering value with its unit, and can be typed in as well; the tooltip has the formula, or
+the objects of the device profile it comes from, and a line below says when the number was rounded
+([ADR 0044](../decisions/0044-scaling-and-units-in-the-simulator.md)).
+A unit without a scaling stands behind the raw value. A second card sets another version of the file beside it, an open
 one or one from disk: its value stands behind the two arrows, in the warning colour where it is
 another one. "Find counterexample" puts in a frame that both read differently. When there is none, the card says that every
 frame reads the same and the button is off. The third card keeps frames as test cases. They run by themselves
@@ -368,8 +374,8 @@ one of these panes shows. The objects stand in three groups, missing, required a
 one folded, because a profile can allow several hundred. A click on an object that is there selects
 it. A missing or optional object can be added: from a template of the application where one has it,
 else through the form for a new object with the index filled in; one button adds all missing objects
-that a template has, as one step of the history. An XDD or XDC, and a file of a profile without rules,
-gets a sentence that says why there is no list
+that a template has, as one step of the history. A file of a profile without rules, and an XDD
+or XDC with a text the rules cannot read, gets a sentence that says why there is no list
 ([ADR 0028](../decisions/0028-profile-objects-from-the-validation-rules.md)).
 
 **Node-IDs.** The last toggle shows the `$NODEID` formulas of the file, evaluated for every node-ID
@@ -541,8 +547,9 @@ the one with the line is kept. The raw-text validator also checks the device pro
 duplicate key it ignored); both are options, on by default, offered in a flyout behind the options
 button at the right of the panel's header and in the command palette, and stored with the settings.
 The header names the profile the file declares in a small chip ("CiA 401") while profile checking is
-on; for a profile EdsDcfNet has no rules for (CiA 410, say) the chip is muted and its tooltip says so. An XDD or
-XDC has no chip: the profile rules run on EDS and DCF text only. A
+on; for a profile EdsDcfNet has no rules for (CiA 410, say) the chip is muted and its tooltip says so. So it
+is for an XDD or XDC with a text the rules cannot read (a name with a line break). The profile findings of
+these formats lead to the object and to its line, as the other findings of an XDD or XDC do. A
 change of an option validates the open documents again. Each row shows a severity mark, the rule code in the monospaced face
 (when the rule has one), the location — the object's address such as `0x1018:01`, else the path or
 `[Section] key` — the line number when there is one, and the message. Without grouping the list is
@@ -647,11 +654,15 @@ read and checked exactly the way an opened document is — the same findings, wi
   while the run goes, the sentence alone afterwards ("Done. Files checked: 480", or "Cancelled: 12
   of 480 files checked"); the scan runs off the UI thread, the page fills as files are done;
   cancelling keeps the rows found so far;
+- the **devices in the same network**, when at least two configurations belong together: how many were
+  compared, and each node-ID or CAN-ID that several use, with a button for each of the first 20 files
+  ([ADR 0045](../decisions/0045-devices-of-a-folder-as-a-network.md)). A conflict also leaves the error dot
+  at the rail;
 - a **filter**, "Only files with findings", and a note "Skipped folders: n" when folders were not
   entered (links to folders are never followed, so a link cannot make a scan endless; folders the
   user may not read are skipped and counted);
 - the **table**, one row per file: path relative to the folder, format, the device profile the file
-  declares with "checked" / "not checked" (EDS and DCF only; XDD and XDC have no profile check),
+  declares with "checked" / "not checked",
   errors, warnings, state (Clean, Warnings, Errors, Unreadable) and a button that opens the file. A
   file that cannot be read (malformed, I/O error) is a row of its own, state Unreadable, with the
   reason under its path. Double click, Enter or the button opens the file as a normal tab.
