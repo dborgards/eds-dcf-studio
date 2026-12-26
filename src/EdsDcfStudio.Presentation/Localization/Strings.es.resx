@@ -1407,6 +1407,12 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Status_Restored" xml:space="preserve">
     <value>{0} restaurado.</value>
   </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>Lugares que indican algo que ya no existe: {0}.</value>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>Deshecho: {0}</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>Referencias sin destino</value>
   </data>

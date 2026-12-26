@@ -1407,6 +1407,12 @@
   <data name="Status_Restored" xml:space="preserve">
     <value>已恢复 {0}。</value>
   </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>仍指向已不存在内容的位置：{0}。</value>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>已撤销：{0}</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>失去目标的引用</value>
   </data>

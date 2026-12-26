@@ -1407,6 +1407,12 @@
   <data name="Status_Restored" xml:space="preserve">
     <value>{0}을(를) 복원했습니다.</value>
   </data>
+  <data name="Status_LeavingReferences" xml:space="preserve">
+    <value>더 이상 없는 항목을 참조하는 위치: {0}.</value>
+  </data>
+  <data name="Status_TakenBackEdit" xml:space="preserve">
+    <value>실행 취소함: {0}</value>
+  </data>
   <data name="LeftBehind_Header" xml:space="preserve">
     <value>대상이 없는 참조</value>
   </data>

@@ -384,9 +384,12 @@ public sealed partial class DocumentViewModel : ObservableObject
             changed.Reload();
         }
 
+        IReadOnlyList<EntryAddress> gone = [];
         if (e.Command.Structure is { } structure)
         {
+            (ushort, byte?)[] before = [.. _byAddress.Keys];
             SyncEntries(structure);
+            gone = e.Kind == EditKind.Undo ? [] : GoneSince(before);
             ReloadMappingEntries();
             OnPropertyChanged(nameof(ObjectCount));
         }
@@ -422,15 +425,11 @@ public sealed partial class DocumentViewModel : ObservableObject
         Validate();
         MultiSelection.Reload();
 
-        if (e.Command.Vacates is { } vacated)
-        {
-            Watch(vacated, e.Kind);
-        }
-
+        Watch(e.Command, e.Kind, gone);
         UpdateLeftBehind();
-        if (ReportOf(e.Command) is { } report)
+        if (ReportOf(e.Command, e.Kind, gone) is { } report)
         {
-            Reported?.Invoke(this, report(e.Kind));
+            Reported?.Invoke(this, report);
         }
 
         if (e.Command.Structure is { } selection)
@@ -1299,12 +1298,18 @@ public sealed partial class DocumentViewModel : ObservableObject
             ShowSource = true;
         }
 
+        RevealInSource(source => source.RevealLine(line));
+    }
+
+    // The line becomes the chosen one without the selection of its object.
+    private void RevealInSource(Action<SourceViewModel> reveal)
+    {
         if (Source is { } source)
         {
             _applyingToSource = true;
             try
             {
-                source.RevealLine(line);
+                reveal(source);
             }
             finally
             {
@@ -1405,17 +1410,9 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         // The finding's own line, when the text is in sight; a finding of no object still shows where it is.
-        if (issue.Line is { } line && ShowSource && Source is { } source)
+        if (issue.Line is { } line && ShowSource)
         {
-            _applyingToSource = true;
-            try
-            {
-                source.RevealLine(line);
-            }
-            finally
-            {
-                _applyingToSource = false;
-            }
+            RevealInSource(source => source.RevealLine(line));
         }
     }
 

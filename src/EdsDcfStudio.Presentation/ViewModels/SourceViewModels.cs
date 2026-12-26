@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 
@@ -217,6 +218,16 @@ public sealed partial class SourceViewModel : ObservableObject
 
         SelectedLine = _lines[line - 1];
         RevealRequested?.Invoke(this, line);
+    }
+
+    /// <summary>Brings the line that holds a reference into sight, as <see cref="RevealLine"/> does; nothing happens when the text has none.</summary>
+    /// <param name="reference">A place that no entry of the object dictionary holds.</param>
+    internal void RevealReference(ObjectReference reference)
+    {
+        if (ReferenceLine.Find(reference, _map, [.. _lines.Select(l => l.Text)]) is { } line)
+        {
+            RevealLine(line);
+        }
     }
 
     /// <summary>
