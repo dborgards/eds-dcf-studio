@@ -32,8 +32,12 @@ internal static class NodeIdText
 
     /// <summary>The addresses of formulas, each once and at most five, with an ellipsis for the rest.</summary>
     public static string Addresses(IEnumerable<NodeIdFormula> formulas)
+        => Addresses(formulas.Select(f => Address(f.Index, f.SubIndex)));
+
+    /// <summary>Addresses, each once and at most five, with an ellipsis for the rest.</summary>
+    public static string Addresses(IEnumerable<string> all)
     {
-        string[] addresses = [.. formulas.Select(f => Address(f.Index, f.SubIndex)).Distinct()];
+        string[] addresses = [.. all.Distinct()];
         return string.Join(", ", addresses.Take(MaxAddresses)) + (addresses.Length > MaxAddresses ? ", …" : string.Empty);
     }
 

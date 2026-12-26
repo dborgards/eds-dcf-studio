@@ -11,6 +11,8 @@ public sealed partial class DocumentViewModel
     // Set while the rows are selected, so that the primary entry that goes with them does not replace them.
     private bool _selectingRows;
 
+    private const string ParameterValueKeyword = "ParameterValue";
+
     /// <summary>
     /// The rows selected in the table, in its order. <see cref="SelectedEntry"/> is the primary one
     /// of them: the one selected last, which the source pane follows. In the tree, and after going
@@ -57,6 +59,8 @@ public sealed partial class DocumentViewModel
             editing.CancelEditing();
         }
 
+        MultiSelection.LeaveValue();
+
         ObjectEntryViewModel[] listed = [.. Rows.Where(wanted.Contains)];
         if (listed.Length == 0)
         {
@@ -98,6 +102,28 @@ public sealed partial class DocumentViewModel
             "Edit_SetObjFlags",
             row => row.CanEditObjFlags && ObjectAttributes.IsSet(row.ObjFlags, bit) != set,
             row => row.ObjFlagChange(bit, set));
+
+    /// <summary>
+    /// Gives every selected row that can have a configured value this one, as one change;
+    /// <see langword="null"/> removes it. Whether it fits their data types is for the caller to check.
+    /// </summary>
+    public void SetValueOfSelectedRows(string? value)
+        => ChangeSelectedRows(
+            ParameterValueKeyword,
+            value is null ? "Edit_RemoveValue" : "Edit_SetValue",
+            row => row.CanEditValue && !string.Equals(row.Value ?? string.Empty, value ?? string.Empty, StringComparison.Ordinal),
+            row => row.ValueChange(value));
+
+    /// <summary>
+    /// Gives every selected row that has a default value this as its configured value, as one change;
+    /// <c>$NODEID</c> is evaluated. Rows without a default value stay as they are.
+    /// </summary>
+    public void SetValueOfSelectedRowsToDefault()
+        => ChangeSelectedRows(
+            ParameterValueKeyword,
+            "Edit_ValueFromDefault",
+            row => row.CanEditValue && row.ValueFromDefault is not null,
+            row => row.ValueChange(row.ValueFromDefault));
 
     // One change of the history for all rows that can take it and are not as wanted already; none when there are none.
     private void ChangeSelectedRows(
@@ -209,6 +235,8 @@ public sealed partial class DocumentViewModel
             return;
         }
 
+        // Typed for the rows that were selected; it must not reach others.
+        MultiSelection.Value.Cancel();
         MultiSelection.Reload();
         if (before.Count > 1 || HasMultiSelection)
         {

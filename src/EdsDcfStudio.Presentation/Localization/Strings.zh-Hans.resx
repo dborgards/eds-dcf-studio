@@ -1227,7 +1227,7 @@
     <comment>Shown in a choice box when the selected rows have different values.</comment>
   </data>
   <data name="Selection_AppliesTo" xml:space="preserve">
-    <value>适用于所选 {1} 行中的 {0} 行。带子对象的 ARRAY 或 RECORD 没有自己的访问类型和 PDO 映射。</value>
+    <value>适用于所选 {1} 行中的 {0} 行。带子对象的 ARRAY 或 RECORD 没有自己的访问类型、PDO 映射和值。</value>
     <comment>{0} = number of selected rows that can take the change, {1} = number of selected rows. ARRAY, RECORD are protocol terms.</comment>
   </data>
   <data name="Edit_SetAccess" xml:space="preserve">
@@ -1457,6 +1457,46 @@
   <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
     <value>ObjFlags 应用于所选 {1} 行中的 {0} 行。以 CompactSubObj 方式存储的对象的子对象保持原值。</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>
+  </data>
+  <data name="Selection_UseDefaults" xml:space="preserve">
+    <value>使用默认值</value>
+    <comment>Button in the card for several selected rows: sets the configured value (ParameterValue) of each row to its default value.</comment>
+  </data>
+  <data name="Selection_UseDefaultsTip" xml:space="preserve">
+    <value>将每行的配置值设为该行自己的默认值;$NODEID 会被计算。没有默认值的行保持不变。</value>
+    <comment>Tooltip of Selection_UseDefaults. $NODEID is a protocol term.</comment>
+  </data>
+  <data name="Selection_RemoveValues" xml:space="preserve">
+    <value>移除值</value>
+    <comment>Button in the card for several selected rows: removes their configured values (ParameterValue).</comment>
+  </data>
+  <data name="Selection_ValuesOutsideLimits" xml:space="preserve">
+    <value>所选行中有 {0} 行的配置值超出上下限范围:{1}</value>
+    <comment>{0} = number of rows, {1} = their addresses (0x2000, 0x2001:01, …).</comment>
+  </data>
+  <data name="Selection_ValuesNotExpected" xml:space="preserve">
+    <value>所选行中有 {0} 行的访问类型为 ro 或 const,不应设置配置值:{1}</value>
+    <comment>{0} = number of rows, {1} = their addresses. ro and const are protocol terms.</comment>
+  </data>
+  <data name="Selection_ValueRefusedByOne" xml:space="preserve">
+    <value>未更改任何行。{0}:{1}</value>
+    <comment>{0} = address of the row that does not take the typed value, {1} = the reason, a whole sentence.</comment>
+  </data>
+  <data name="Selection_ValueRefused" xml:space="preserve">
+    <value>未更改任何行:{1} 行中有 {0} 行不接受该值({2})。{3}:{4}</value>
+    <comment>{0} = number of rows that do not take the typed value, {1} = number of rows it was typed for, {2} = addresses of the rows that do not take it, {3} = address of the first of them, {4} = its reason, a whole sentence.</comment>
+  </data>
+  <data name="Edit_SetValue" xml:space="preserve">
+    <value>设置 {0} 个对象的配置值</value>
+    <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Edit_RemoveValue" xml:space="preserve">
+    <value>移除 {0} 个对象的配置值</value>
+    <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Edit_ValueFromDefault" xml:space="preserve">
+    <value>对 {0} 个对象使用默认值</value>
+    <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
   </data>
   <data name="Zoom_In" xml:space="preserve">
     <value>放大</value>

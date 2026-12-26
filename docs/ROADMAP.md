@@ -256,7 +256,9 @@ other profile it says "not checked". The application reads the profile from the 
 - [x] Multi-select editing: set access type or PDO mapping for many objects at once — in the
       object table, as one step of the history
       ([ADR 0019](decisions/0019-selected-rows-and-primary-entry.md)). The two bits of `ObjFlags`
-      can be set the same way, and several rows can be saved as an object group (M6). *Open:* the tree
+      can be set the same way, and several rows can be saved as an object group (M6). In a DCF or XDC
+      the configured value of all rows can be set to one value, to the default value of each, or
+      removed. *Open:* changing values by an amount or a factor; the tree
       selects one entry only; no other attribute (names, limits) and no structure command (remove,
       duplicate, move) works on several rows
 

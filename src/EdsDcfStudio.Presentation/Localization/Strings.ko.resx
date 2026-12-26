@@ -1227,7 +1227,7 @@
     <comment>Shown in a choice box when the selected rows have different values.</comment>
   </data>
   <data name="Selection_AppliesTo" xml:space="preserve">
-    <value>선택한 {1}개 행 중 {0}개에 적용됩니다. 하위 객체가 있는 ARRAY 또는 RECORD에는 자체 액세스 유형과 PDO 매핑이 없습니다.</value>
+    <value>선택한 {1}개 행 중 {0}개에 적용됩니다. 하위 객체가 있는 ARRAY 또는 RECORD에는 자체 액세스 유형, PDO 매핑, 값이 없습니다.</value>
     <comment>{0} = number of selected rows that can take the change, {1} = number of selected rows. ARRAY, RECORD are protocol terms.</comment>
   </data>
   <data name="Edit_SetAccess" xml:space="preserve">
@@ -1457,6 +1457,46 @@
   <data name="Selection_ObjFlagsAppliesTo" xml:space="preserve">
     <value>ObjFlags는 선택한 {1}개 행 중 {0}개에 적용됩니다. CompactSubObj로 저장된 객체의 하위 객체는 기존 값을 유지합니다.</value>
     <comment>{0} = number of selected rows that can take the change of ObjFlags, {1} = number of selected rows. ObjFlags and CompactSubObj are protocol terms.</comment>
+  </data>
+  <data name="Selection_UseDefaults" xml:space="preserve">
+    <value>기본값 사용</value>
+    <comment>Button in the card for several selected rows: sets the configured value (ParameterValue) of each row to its default value.</comment>
+  </data>
+  <data name="Selection_UseDefaultsTip" xml:space="preserve">
+    <value>각 행의 설정값을 해당 행의 기본값으로 설정합니다. $NODEID는 계산됩니다. 기본값이 없는 행은 그대로 유지됩니다.</value>
+    <comment>Tooltip of Selection_UseDefaults. $NODEID is a protocol term.</comment>
+  </data>
+  <data name="Selection_RemoveValues" xml:space="preserve">
+    <value>값 제거</value>
+    <comment>Button in the card for several selected rows: removes their configured values (ParameterValue).</comment>
+  </data>
+  <data name="Selection_ValuesOutsideLimits" xml:space="preserve">
+    <value>선택한 행 중 {0}개의 설정값이 한계값 범위를 벗어났습니다: {1}</value>
+    <comment>{0} = number of rows, {1} = their addresses (0x2000, 0x2001:01, …).</comment>
+  </data>
+  <data name="Selection_ValuesNotExpected" xml:space="preserve">
+    <value>접근 유형이 ro 또는 const여서 설정값을 지정하지 않는 행이 선택한 행 중 {0}개 있습니다: {1}</value>
+    <comment>{0} = number of rows, {1} = their addresses. ro and const are protocol terms.</comment>
+  </data>
+  <data name="Selection_ValueRefusedByOne" xml:space="preserve">
+    <value>변경된 행이 없습니다. {0}: {1}</value>
+    <comment>{0} = address of the row that does not take the typed value, {1} = the reason, a whole sentence.</comment>
+  </data>
+  <data name="Selection_ValueRefused" xml:space="preserve">
+    <value>변경된 행이 없습니다. {1}개 행 중 {0}개가 이 값을 받을 수 없습니다({2}). {3}: {4}</value>
+    <comment>{0} = number of rows that do not take the typed value, {1} = number of rows it was typed for, {2} = addresses of the rows that do not take it, {3} = address of the first of them, {4} = its reason, a whole sentence.</comment>
+  </data>
+  <data name="Edit_SetValue" xml:space="preserve">
+    <value>객체 {0}개의 설정값 설정</value>
+    <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Edit_RemoveValue" xml:space="preserve">
+    <value>객체 {0}개의 설정값 제거</value>
+    <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Edit_ValueFromDefault" xml:space="preserve">
+    <value>객체 {0}개에 기본값 사용</value>
+    <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
   </data>
   <data name="Zoom_In" xml:space="preserve">
     <value>확대</value>

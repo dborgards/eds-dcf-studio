@@ -1482,6 +1482,30 @@
                                       IsChecked="{Binding PdoMapping, Mode=OneWay}" Command="{Binding TogglePdoMappingCommand}"
                                       IsEnabled="{Binding CanChangePdoMapping}" />
                           </StackPanel>
+                          <!-- The configured value, in a DCF or XDC: one for all rows, the default of each, or none. -->
+                          <StackPanel Name="SelectionValueEditors" Spacing="6" IsVisible="{Binding Value.CanEdit}">
+                            <StackPanel Spacing="2">
+                              <TextBlock Classes="label" Text="{l:Tr Detail_Value}" />
+                              <views:FieldView Name="SelectionValueField" Label="{l:Tr Detail_Value}" DataContext="{Binding Value}" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasOutsideLimitsText}">
+                              <c:StrokeIcon Width="14" Height="14" Margin="0,1,6,0" VerticalAlignment="Top" Data="{StaticResource Icon.Issue}"
+                                            TextElement.Foreground="{DynamicResource StudioWarningBrush}" />
+                              <TextBlock Name="SelectionOutsideLimits" Grid.Column="1" Classes="label warning" TextWrapping="Wrap" TextTrimming="None"
+                                         Text="{Binding OutsideLimitsText}" />
+                            </Grid>
+                            <TextBlock Name="SelectionUnexpectedValues" Classes="label" TextWrapping="Wrap" TextTrimming="None"
+                                       Text="{Binding UnexpectedValuesText}" IsVisible="{Binding HasUnexpectedValuesText}" />
+                            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                              <Button Name="SelectionUseDefaultsButton" Classes="command" Command="{Binding UseDefaultsCommand}"
+                                      ToolTip.Tip="{l:Tr Selection_UseDefaultsTip}" ToolTip.ShowOnDisabled="True">
+                                <TextBlock TextWrapping="Wrap" Text="{l:Tr Selection_UseDefaults}" />
+                              </Button>
+                              <Button Name="SelectionRemoveValuesButton" Classes="command" Command="{Binding RemoveValuesCommand}">
+                                <TextBlock TextWrapping="Wrap" Text="{l:Tr Selection_RemoveValues}" />
+                              </Button>
+                            </WrapPanel>
+                          </StackPanel>
                           <TextBlock Name="SelectionApplies" Classes="label" TextWrapping="Wrap" Text="{Binding AppliesText}"
                                      IsVisible="{Binding HasAppliesText}" />
                           <TextBlock Name="SelectionAccessApplies" Classes="label" TextWrapping="Wrap" Text="{Binding AccessAppliesText}"
