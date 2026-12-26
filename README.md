@@ -16,7 +16,7 @@ it, compare it with another, map its PDOs — or start a new device from a devic
 Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 [Avalonia](https://avaloniaui.net/) for the UI. Runs on Windows, Linux and macOS. MIT licensed.
 
-> **Status: version 1.2.0 is released.** If you edit files with 1.1.0, please update: 1.1.0 overwrites
+> **Status: version 1.3.0 is released.** If you still edit files with 1.1.0, please update: 1.1.0 overwrites
 > changes that another program made to an open file. See [Get it](#get-it) for downloads.
 
 ![The welcome page](docs/design/screenshots/welcome-light.png)
@@ -39,7 +39,7 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 - **Validation** — the CiA 306 / CiA 311 model checks of EdsDcfNet, run on every file, plus the
   rules of the raw-text validator for EDS and DCF, explained in plain language; the findings of a
   file or a whole folder can be written as a report.
-- **Devices of one network** (from the next release on) — a folder run also compares the DCF and XDC
+- **Devices of one network** — a folder run also compares the DCF and XDC
   files of a folder and its subfolders with each other: node-IDs that are used twice and CAN-IDs that several devices send with
   ([ADR 0045](docs/decisions/0045-devices-of-a-folder-as-a-network.md)).
 - **DCF against its EDS, XDC against its XDD** — a configuration is also checked against the device
@@ -47,7 +47,7 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 - **Project rules** — an `edsdcf-check.json` beside your files (or in a parent folder) changes the
   severity of rules or turns them off, and excludes files from a folder run; the application and
   `edsdcf-check` in CI read the same file ([details](#project-rules-edsdcf-checkjson)).
-- **Migration of a configuration** (from the next release on) — takes the DCF or XDC of a machine to a new
+- **Migration of a configuration** — takes the DCF or XDC of a machine to a new
   version of its device: what can be kept, what is lost and what has to be decided, with rules for
   moved objects and changed units, the new file and a report; several machines in one go
   ([ADR 0039](docs/decisions/0039-dcf-migration.md),
@@ -61,6 +61,32 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 - **Opens from the file manager** — native menu bar on macOS; file associations for the macOS
   bundle and Linux, “Open with” everywhere ([how to register them](docs/release-process.md#file-associations)).
 - **Stays on your machine** — no network access, no telemetry, no account.
+
+## New in version 1.3.0
+
+- **Migration of a configuration** to a new version of its device, for one machine or several.
+- **Is the new revision compatible?** The comparison can rate what each difference means for
+  control programs, existing configurations, commissioning and service, for any use of the device or
+  for the DCF of each machine.
+- **SRDOs of CANopen Safety**, plain and inverted data one below the other, with a check of the mapping,
+  the signature calculated again and kept right when pairs or parameters change, and a comparison of two
+  safety configurations. It checks what the file says; it is no assessment of functional safety.
+- **A PDO simulator** that decodes a CAN frame pasted from a trace and encodes changed values, finds a
+  frame that two versions of a device read differently, and keeps test cases beside the device file. The
+  scaling and units are applied where an XDD or the device profile states them.
+- **References between objects.** "Where used" lists the places that name an object. Moving or removing one
+  warns about the references it leaves behind.
+- **`$NODEID` formulas for every node.** A view shows for which node-IDs a formula has no valid result or
+  gives a CAN-ID that is already taken.
+- **More checks**: a DCF against its EDS and an XDC against its XDD, conflicts between the devices of a
+  folder, and the device profile of XDD and XDC files, whose findings now lead to their line in the text.
+- **Import into other tools.** For an EDS or DCF, the overview and a matrix show what is known about its import into
+  selected CANopen tools, with the source of each statement. The data ships with the application; it is no
+  certificate.
+- **Faster editing**: copy and paste objects between files, search and replace in names and values, and change,
+  duplicate, move, rename or remove several objects at once. New objects can also be `DOMAIN` and `DEFTYPE`.
+- **PDF for every report**, beside HTML and Markdown, and a new report of what a conversion between formats
+  does not carry.
 
 ## New in version 1.2.0
 
@@ -89,22 +115,13 @@ The [changelog](CHANGELOG.md) lists every change.
   carry.
 - **Comparing** two files of any of the four formats, object by object, taking differences over, also
   from git ([as a difftool](#compare-as-a-git-difftool)).
-- **Is the new revision compatible?** The comparison can rate what each difference means for
-  control programs, existing configurations, commissioning and service, for any use of the device or
-  for the DCF of each machine.
 - **PDOs in one view**, with the mapped objects drawn to scale in the 64 bits of the frame; objects
   are mapped by dragging them from the tree or table onto a PDO.
-- **SRDOs of CANopen Safety**, plain and inverted data one below the other, with a check of the mapping,
-  the signature calculated again and kept right when pairs or parameters change, and a comparison of two
-  safety configurations. It checks what the file says; it is no assessment of functional safety.
-- **A PDO simulator** that decodes a CAN frame pasted from a trace and encodes changed values, finds a
-  frame that two versions of a device read differently, and keeps test cases beside the device file. The
-  scaling and units are applied where an XDD or the device profile states them.
 - **More ways to a new device**: templates for CiA 404 measuring devices and CiA 406 encoders and
   variants for CiA 401, 402 and 408; identity numbers, bit rates and number of PDOs on the New page;
   an existing EDS as the starting point; groups of objects saved and inserted elsewhere;
   a view of the objects the device profile requires and which are missing.
-- **Object dictionary export** as HTML, Markdown, PDF and CSV ([format](docs/reports.md#object-dictionary)).
+- **Object dictionary export** as HTML, Markdown and CSV ([format](docs/reports.md#object-dictionary)).
 - **Zoom** of the whole interface from 50 to 200 %.
 
 ## Project rules (`edsdcf-check.json`)
