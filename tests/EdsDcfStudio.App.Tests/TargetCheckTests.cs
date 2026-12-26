@@ -83,4 +83,37 @@ public sealed class TargetCheckTests
         doc.TargetFindingHeader.Should().BeEmpty();
         doc.TargetFindingAddress.Should().BeEmpty();
     }
+
+    [AvaloniaFact]
+    public async Task Changing_the_width_keeps_the_second_warning_selected()
+    {
+        using var scenes = new AccessibilityScenes();
+        await scenes.ShowAsync("overview");
+        await scenes.ViewModel.OpenFileAsync(Path.Join(AppContext.BaseDirectory, "TestData", "safety-encoder.eds"));
+        var doc = scenes.ViewModel.ActiveDocument!;
+        doc.SelectedImportTarget = doc.ImportTargets.Single(t => t.Key == "cankit");
+        doc.ShowTargetCheck = true;
+
+        void ChangeMapping(byte subIndex, string value)
+        {
+            doc.GoTo(0x1381, subIndex);
+            var field = doc.SelectedEntry!.DefaultValueField;
+            field.BeginEdit();
+            field.EditText = value;
+            field.Commit().Should().BeTrue();
+        }
+
+        ChangeMapping(2, "0x61210008");
+        ChangeMapping(4, "0x61310010");
+        doc.NextTargetFindingCommand.Execute(null);
+        doc.TargetFindingAddress.Should().Be("0x1381:04");
+        doc.TargetFindingText.Should().Contain("8 / 16 bit");
+
+        ChangeMapping(4, "0x61310020");
+        doc.TargetFindingAddress.Should().Be("0x1381:04");
+        doc.TargetFindingText.Should().Contain("8 / 32 bit");
+        doc.Undo();
+        doc.TargetFindingAddress.Should().Be("0x1381:04");
+        doc.TargetFindingText.Should().Contain("8 / 16 bit");
+    }
 }
