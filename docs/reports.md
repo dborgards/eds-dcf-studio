@@ -300,7 +300,9 @@ model. There is no SARIF or JSON: a difference is not a finding. The model is `C
   leaves out, the most severe rows first, and two more columns, *Rating* and *Why*. For a build,
   `edsdcf-check compatibility` of EdsDcfNet writes JSON and SARIF.
 - With machines added ([ADR 0042](decisions/0042-compatibility-for-machines.md)), a second table has the
-  verdict of each configuration, and the rows are rated for the one that is chosen in the view.
+  verdict of each configuration, and the rows are rated for the one that is chosen in the view. The table
+  also says when a file could not be rated and why, when it is of another vendor or product, and when
+  the rating saw unsaved changes.
 
 ## Conversion reports
 

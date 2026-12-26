@@ -251,9 +251,9 @@ public sealed partial class CompareViewModel : ObservableObject
         => HasResult && _compared is var (left, right)
             ? new ComparisonReport(left, right, _entries, Filter, ValidationReport.DefaultToolName, toolVersion, generatedAt, _assessment)
             {
-                RatedFor = _assessment is null ? null : Rated.Path,
+                RatedFor = Rated.Path,
                 Configurations = CanRateConfigurations
-                    ? [.. Configurations.Where(c => c is { IsFile: true, Assessment: not null }).Select(c => new RatedConfiguration(c.Path!, c.Assessment!))]
+                    ? [.. Configurations.Select(c => c.ForReport()).OfType<RatedConfiguration>()]
                     : [],
             }
             : null;
@@ -452,7 +452,7 @@ public sealed partial class CompareViewModel : ObservableObject
             DeviceDocument first = await left.ReadAsync();
             reading = right.Title;
             DeviceDocument second = await right.ReadAsync();
-            IReadOnlyList<(RatedConfigurationViewModel Item, DeviceDocument? Document, DeviceDocumentException? Error)> configurations =
+            IReadOnlyList<ReadConfiguration> configurations =
                 RateCompatibility && first.DataSheet is not null && second.DataSheet is not null ? await ReadConfigurationsAsync() : [];
             if (run != _runs)
             {
@@ -465,7 +465,7 @@ public sealed partial class CompareViewModel : ObservableObject
                 ?
                 [
                     (Configurations[0], Rate(CompatibilityAssessment.Create(first, second), entries)),
-                    .. configurations.Select(c => (c.Item, RateFor(c.Item, c.Document, c.Error, first, second, entries))),
+                    .. configurations.Select(c => (c.Item, RateFor(c, first, second, entries))),
                 ]
                 : [];
             _compared = (Describe(left, first), Describe(right, second));

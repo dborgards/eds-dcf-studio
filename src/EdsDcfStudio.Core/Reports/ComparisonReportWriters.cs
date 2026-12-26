@@ -36,7 +36,7 @@ internal static class ComparisonMarkdownReportWriter
             text.Append("\n| Configuration | Verdict |\n| --- | --- |\n");
             foreach (RatedConfiguration configuration in report.Configurations)
             {
-                text.Append("| ").Append(Escape(configuration.FilePath)).Append(" | ").Append(report.SummaryOf(configuration.Compatibility)).Append(" |\n");
+                text.Append("| ").Append(Escape(configuration.Description)).Append(" | ").Append(Escape(report.VerdictOf(configuration))).Append(" |\n");
             }
         }
 
@@ -115,8 +115,8 @@ internal static class ComparisonHtmlReportWriter
             html.Append("<table>\n<thead>\n<tr><th>Configuration</th><th>Verdict</th></tr>\n</thead>\n<tbody>\n");
             foreach (RatedConfiguration configuration in report.Configurations)
             {
-                html.Append("<tr><td>").Append(HtmlReportWriter.Encode(configuration.FilePath)).Append("</td><td>")
-                    .Append(report.SummaryOf(configuration.Compatibility)).Append("</td></tr>\n");
+                html.Append("<tr><td>").Append(HtmlReportWriter.Encode(configuration.Description)).Append("</td><td>")
+                    .Append(HtmlReportWriter.Encode(report.VerdictOf(configuration))).Append("</td></tr>\n");
             }
 
             html.Append("</tbody>\n</table>\n");
