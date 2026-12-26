@@ -1700,6 +1700,10 @@ Save them under another name to have both versions side by side.</value>
     <value>Comments of the source file: {0}</value>
     <comment>A difference. {0} = number of comments in the source file that are not carried over.</comment>
   </data>
+  <data name="Palette_ExportConversionReport" xml:space="preserve">
+    <value>Export conversion report…</value>
+    <comment>Menu, command palette and button on the card of a converted document: writes the differences from the source as HTML or Markdown.</comment>
+  </data>
   <data name="Conversion_JumpHint" xml:space="preserve">
     <value>Select an entry of an object to go to it.</value>
     <comment>Hint above the list of differences.</comment>

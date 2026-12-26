@@ -238,7 +238,9 @@ Nothing is asked, as nothing is changed: the result opens in a new, unsaved tab.
 overview the card "Conversion" says in one line where it came from and how many differences there
 are; "Show differences" opens the list, each entry with what happened (not carried over, changed,
 added), the place as the source format spells it, and the values. Selecting an entry of an object
-goes to that object. The list lasts as long as the tab.
+goes to that object. The list lasts as long as the tab. "Export conversion report…" beside it, in the
+File menu and in the command palette writes the differences as HTML or Markdown
+([reports](../reports.md#conversion-reports)).
 
 **Object tree.** Areas as groups with colour bar and count; objects as index and name; sub-objects
 below their object. The index is accent-coloured and monospaced. After each validation an object
