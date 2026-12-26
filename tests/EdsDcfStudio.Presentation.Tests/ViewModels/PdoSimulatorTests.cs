@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using EdsDcfNet.PdoTesting;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Templates;
@@ -539,17 +540,17 @@ public sealed class PdoSimulatorTests : IDisposable
     {
         (Harness harness, PdoSimulatorViewModel simulator) = await OpenAsync(Drive("drive.eds"));
         string tests = Path.Join(_folder, "mine.json");
-        await PdoTestFile.ChangeAsync(tests, _ => [new PdoTestCase("Gone", PdoDirection.Transmit, 99, [1], [new PdoExpectation("0x2000:00", "1")])]);
+        await PdoTestFile.ChangeAsync(tests, _ => [new PdoTestCase("Gone", PdoDirection.Transmit, 99, [1], [new PdoExpectation(0x2000, 0, "1")])]);
         harness.FilePicker.PdoTestsPath = tests;
         await simulator.OpenTestsCommand.ExecuteAsync(null);
 
         PdoTestViewModel test = simulator.Tests.Should().ContainSingle().Subject;
         test.Details.Should().Be("drive.eds has no TPDO 99 with a mapping that can be read.");
         (test.CanShow, test.HasDetails, test.ShowCommand.CanExecute(null)).Should().Be((false, true, false));
-        simulator.ShowTest(new PdoTestCase("Gone", PdoDirection.Transmit, 99, [1], [new PdoExpectation("0x2000:00", "1")]));
+        simulator.ShowTest(new PdoTestCase("Gone", PdoDirection.Transmit, 99, [1], [new PdoExpectation(0x2000, 0, "1")]));
         simulator.FrameText.Should().Be("00 00 00 00 00 00");
 
-        PdoTestCase other = new("Added elsewhere", PdoDirection.Receive, 1, [1, 0], [new PdoExpectation("0x6040:00", "1")]);
+        PdoTestCase other = new("Added elsewhere", PdoDirection.Receive, 1, [1, 0], [new PdoExpectation(0x6040, 0, "1")]);
         await PdoTestFile.ChangeAsync(tests, _ => [other]);
         await test.RemoveCommand.ExecuteAsync(null);
         simulator.Tests.Should().ContainSingle().Which.Name.Should().Be("Added elsewhere");

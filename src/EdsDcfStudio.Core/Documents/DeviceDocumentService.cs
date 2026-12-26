@@ -372,8 +372,8 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             using IDisposable? projected = document.Format.IsIni() ? null : XmlProjection.Apply(document, originalText);
             string text = document.Format switch
             {
-                DeviceDescriptionFormat.Eds => IniTextUpdate.Eds(originalText, document.DataSheet!),
-                DeviceDescriptionFormat.Dcf => IniTextUpdate.Dcf(originalText, document.Configuration!),
+                DeviceDescriptionFormat.Eds => CanOpenFile.Eds.UpdateString(originalText, document.DataSheet!),
+                DeviceDescriptionFormat.Dcf => CanOpenFile.Dcf.UpdateString(originalText, document.Configuration!),
                 DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.UpdateString(originalText, document.DataSheet!),
                 _ => CanOpenFile.Xdc.UpdateString(originalText, document.Configuration!),
             };
@@ -663,14 +663,18 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         return document.Format.IsIni() ? ValidateIni(document, sourceText, options ?? SourceValidationOptions.BaseRules) : [];
     }
 
-    // The text is that of an EDS or DCF, or an XDD or XDC written as one (ProfileCheck).
-    internal static IReadOnlyList<IniValidationIssue> ValidateIni(DeviceDocument document, string sourceText, SourceValidationOptions options)
+    // The text is that of an EDS or DCF, or an XDD or XDC written as one (ProfileCheck). An override
+    // given here goes before those of the project configuration.
+    internal static IReadOnlyList<IniValidationIssue> ValidateIni(DeviceDocument document, string sourceText, SourceValidationOptions options, string? silencedRule = null)
     {
         CanOpenIniFormat format = document.Format.IsConfiguration() ? CanOpenIniFormat.Dcf : CanOpenIniFormat.Eds;
         var validatorOptions = new CanOpenIniValidationOptions
         {
             IncludeProfileValidation = options.CheckProfile,
             IncludeReaderDiagnostics = options.IncludeReaderDiagnostics,
+            DataSheet = options.DataSheet?.DataSheet,
+            DataSheetName = options.DataSheet?.FileName,
+            SeverityOverrides = silencedRule is null ? new Dictionary<string, IniValidationSeverity?>() : new Dictionary<string, IniValidationSeverity?> { [silencedRule] = null },
         };
         if (options.Rules is { } rules && document.FilePath is { } path)
         {
@@ -696,15 +700,15 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
 
     // The base rules report facts the model validation reports as well (a missing mandatory
     // object), and the panel would show them twice; only those with a line are kept, because the
-    // line is what the model's finding lacks. Profile findings and reader diagnostics have no
-    // counterpart in the model validation, so they stay with or without a line. The exception is
+    // line is what the model's finding lacks. Profile findings, reader diagnostics and
+    // what contradicts the data sheet have no counterpart in the model validation, so they stay with or without a line. The exception is
     // PRF004 for a profile the library has no rules for (profile 0 is the common case): "no
     // implemented rule set" says nothing about the file, and the panel's profile chip tells the
     // same without counting as a warning. For a profile it does check, PRF004 names what could
     // not be checked in this file (an unknown control mode of a CiA 408 device), and stays.
     internal static bool IsWorthShowing(IniValidationIssue issue, bool profileHasRules)
         => (profileHasRules || !string.Equals(issue.Code, "PRF004", StringComparison.OrdinalIgnoreCase))
-            && (issue.Line is > 0 || FindingOrigins.OfRaw(issue.Code) is FindingOrigin.Profile or FindingOrigin.Reader);
+            && (issue.Line is > 0 || FindingOrigins.OfRaw(issue.Code) is FindingOrigin.Profile or FindingOrigin.Reader or FindingOrigin.DataSheet);
 
     // Beyond the library's defaults: what CiA 306 makes mandatory must be there. That is the
     // objects 1000h, 1001h and 1018h, a name for every object, a data type for every VAR, the

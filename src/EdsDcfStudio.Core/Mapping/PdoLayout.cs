@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using EdsDcfNet;
 using EdsDcfNet.Models;
+using EdsDcfNet.PdoTesting;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
 
@@ -206,8 +207,6 @@ public readonly record struct PdoValue(PdoValueKind Kind, int BitLength, ulong P
         ? new BigInteger(Real).ToString(CultureInfo.InvariantCulture)
         : Text;
 
-    internal bool EqualsInteger(BigInteger expected) => Kind == PdoValueKind.Real ? IsWhole(Real, expected) : Whole == expected;
-
     private BigInteger Whole => Kind == PdoValueKind.Signed ? Signed : Pattern;
 
     private static bool IsWhole(double real, BigInteger whole) => double.IsInteger(real) && new BigInteger(real) == whole;
@@ -224,6 +223,22 @@ public sealed record PdoLayout(Pdo Pdo, IReadOnlyList<PdoSignal> Signals)
     /// <summary>Whether <paramref name="frame"/> is long enough for the value of at least one object.</summary>
     /// <param name="frame">The bytes.</param>
     public bool HasValueIn(IReadOnlyList<byte> frame) => Signals.Any(s => !s.IsGap && s.Read(frame) is not null);
+
+    /// <summary>A test case that holds what this PDO reads out of a frame now.</summary>
+    /// <param name="name">What to call it.</param>
+    /// <param name="frame">The bytes. An object behind their end is not part of the test case.</param>
+    /// <exception cref="ArgumentException">The frame has the value of no object, so there is nothing to test.</exception>
+    public PdoTestCase Record(string name, IReadOnlyList<byte> frame)
+    {
+        if (!HasValueIn(frame))
+        {
+            throw new ArgumentException("The frame has the value of no object.", nameof(frame));
+        }
+
+        return new PdoTestCase(
+            name, Pdo.Direction, Pdo.Number, frame,
+            [.. Signals.Where(s => !s.IsGap).Select(s => (Signal: s, Value: s.Read(frame))).Where(v => v.Value is not null).Select(v => new PdoExpectation(v.Signal.Index, v.Signal.SubIndex, v.Value!.Value.ExpectedText))]);
+    }
 
     /// <summary>
     /// The layout of <paramref name="pdo"/>; <see langword="null"/> when there is no frame to read: no

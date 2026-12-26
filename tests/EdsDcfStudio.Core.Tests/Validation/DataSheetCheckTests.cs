@@ -2,6 +2,7 @@ using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Folders;
+using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Core.Validation;
@@ -47,6 +48,13 @@ public sealed class DataSheetCheckTests : IDisposable
         return [.. check.Findings.Where(f => f.Origin == FindingOrigin.DataSheet)];
     }
 
+    // The configuration as it is now, against a data sheet that was changed in memory.
+    private DocumentFinding[] Find(DeviceDocument dcf, DeviceDocument eds, string? text = null)
+        => [.. DocumentChecker.CheckText(
+                dcf, _service, text ?? _service.GetPendingText(dcf).Text, new SourceValidationOptions(CheckDataSheet: true), ProjectRules.None,
+                dataSheet: new DataSheetReference(DataSheetStatus.Applied, eds.FileName, DataSheet: eds))
+            .Findings.Where(f => f.Origin == FindingOrigin.DataSheet)];
+
     [Theory]
     [InlineData("sample-device.eds", "sample-node.dcf")]
     [InlineData("sample-nodeid.eds", "sample-nodeid.dcf")]
@@ -84,32 +92,33 @@ public sealed class DataSheetCheckTests : IDisposable
     [Fact]
     public async Task An_object_the_data_sheet_lacks_is_an_error_at_that_object()
     {
-        DocumentFinding finding = (await FindAsync([("[6000]\n", "[6001]\n"), ("2=0x6000", "2=0x6001")], [])).Single(f => f.Code == DataSheetCheck.UnknownObject);
+        DocumentFinding finding = (await FindAsync([("[6000]\n", "[6001]\n"), ("2=0x6000", "2=0x6001")], [])).Single(f => f.Code == "REF001");
 
         finding.IsError.Should().BeTrue();
         finding.ObjectIndex.Should().Be(0x6000);
         finding.Location.Should().Be("0x6000");
         finding.Line.Should().Be(File.ReadAllLines(Path.Join(_root, "sample-node.dcf")).IndexOf("[6000]") + 1);
-        finding.Message.Should().Be("0x6000 is not in sample-device.eds.");
+        finding.Message.Should().Be("The object is not in sample-device.eds.");
     }
 
     [Fact]
     public async Task Objects_the_configuration_lacks_are_one_warning()
     {
-        DocumentFinding finding = (await FindAsync([], [("[6000]\n", "[6001]\n"), ("2=0x6000", "2=0x6001")])).Single(f => f.Code == DataSheetCheck.MissingObject);
+        DocumentFinding finding = (await FindAsync([], [("[6000]\n", "[6001]\n"), ("2=0x6000", "2=0x6001")])).Single(f => f.Code == "REF002");
 
         finding.IsError.Should().BeFalse();
         finding.ObjectIndex.Should().BeNull();
-        finding.Message.Should().Be("In sample-device.eds, but not in the DCF: 0x6000.");
+        (finding.Path, finding.Location, finding.Line).Should().Be(("ObjectDictionary", "ObjectDictionary", null));
+        finding.Message.Should().Be("Objects of sample-device.eds are missing in the DCF: 6000.");
     }
 
     [Fact]
     public async Task Missing_sub_objects_are_reported_at_their_object()
     {
-        DocumentFinding finding = (await FindAsync([], [("[1018sub2]\n", "[1018sub3]\n")])).Single(f => f.Code == DataSheetCheck.MissingObject);
+        DocumentFinding finding = (await FindAsync([], [("[1018sub2]\n", "[1018sub3]\n")])).Single(f => f.Code == "REF002");
 
         finding.ObjectIndex.Should().Be(0x1018);
-        finding.Message.Should().Contain("0x1018:02");
+        finding.Message.Should().Be("Sub-indices of sample-device.eds are missing in the DCF: 02.");
     }
 
     [Fact]
@@ -118,8 +127,8 @@ public sealed class DataSheetCheckTests : IDisposable
         DocumentFinding finding = (await FindAsync([("ParameterName=Status Word\nObjectType=0x7\nDataType=0x0006", "ParameterName=Status Word\nObjectType=0x7\nDataType=0x0007")], []))
             .Should().ContainSingle().Subject;
 
-        (finding.Code, finding.IsError, finding.Location).Should().Be((DataSheetCheck.OtherType, true, "0x6000"));
-        finding.Message.Should().Be("DataType is UNSIGNED16, but UNSIGNED32 in sample-device.eds.");
+        (finding.Code, finding.IsError, finding.Location).Should().Be(("REF003", true, "0x6000"));
+        finding.Message.Should().Be("DataType is UNSIGNED32 in sample-device.eds.");
     }
 
     [Fact]
@@ -127,17 +136,17 @@ public sealed class DataSheetCheckTests : IDisposable
     {
         DocumentFinding finding = (await FindAsync([("AccessType=rw\n", "AccessType=ro\n")], [])).Should().ContainSingle().Subject;
 
-        (finding.Code, finding.IsError, finding.Location).Should().Be((DataSheetCheck.OtherAccess, false, "0x1017"));
+        (finding.Code, finding.IsError, finding.Location).Should().Be(("REF004", false, "0x1017"));
     }
 
     [Fact]
-    public async Task Another_default_and_other_limits_are_one_warning()
+    public async Task Another_default_and_another_limit_are_warnings_at_their_lines()
     {
-        DocumentFinding finding = (await FindAsync([("DefaultValue=0\nLowLimit=-1000\nHighLimit=1000", "DefaultValue=5\nLowLimit=-1000\nHighLimit=500")], []))
-            .Should().ContainSingle().Subject;
+        DocumentFinding[] findings = await FindAsync([("DefaultValue=0\nLowLimit=-1000\nHighLimit=1000", "DefaultValue=5\nLowLimit=-1000\nHighLimit=500")], []);
 
-        (finding.Code, finding.IsError, finding.Location).Should().Be((DataSheetCheck.OtherValues, false, "0x2000"));
-        finding.Message.Should().Be("DefaultValue is 0, but 5; HighLimit is 1000, but 500 in sample-device.eds.");
+        findings.Select(f => (f.Code, f.IsError, f.Location, f.Key, f.Value)).Should().BeEquivalentTo(
+            [("REF005", false, "0x2000", "DefaultValue", "0"), ("REF005", false, "0x2000", "HighLimit", "1000")]);
+        findings.Select(f => f.Line).Should().OnlyHaveUniqueItems().And.NotContainNulls();
     }
 
     [Fact]
@@ -154,7 +163,7 @@ public sealed class DataSheetCheckTests : IDisposable
 
         (await FindAsync([], [.. name, (Written, $"AccessType=rw\nDefaultValue={0x200 + node}")], "sample-nodeid.eds", "sample-nodeid.dcf")).Should().BeEmpty();
         (await FindAsync([], [.. name, (Written, $"AccessType=rw\nDefaultValue={0x201 + node}")], "sample-nodeid.eds", "sample-nodeid.dcf"))
-            .Should().ContainSingle().Which.Code.Should().Be(DataSheetCheck.OtherValues);
+            .Should().ContainSingle().Which.Code.Should().Be("REF005");
     }
 
     [Fact]
@@ -164,14 +173,14 @@ public sealed class DataSheetCheckTests : IDisposable
         DocumentFinding finding = (await FindAsync(
             [("AccessType=rw\nDefaultValue=0\n", "AccessType=rw\nDefaultValue=0\nLowLimit=0\nHighLimit=100\n")], [])).Should().ContainSingle().Subject;
 
-        (finding.Code, finding.IsError, finding.Location).Should().Be((DataSheetCheck.OutsideLimits, true, "0x1017"));
-        finding.Message.Should().Be("ParameterValue 500 is outside 0 … 100, the range in sample-device.eds.");
+        (finding.Code, finding.IsError, finding.Location).Should().Be(("REF006", true, "0x1017"));
+        finding.Message.Should().Be("ParameterValue 500 is above HighLimit 100 in sample-device.eds.");
     }
 
     [Theory]
     [InlineData("{}", "VAL004")]
     [InlineData("""{ "severity": { "VAL004": "warning" } }""", "VAL004")]
-    [InlineData("""{ "severity": { "VAL004": "none" } }""", DataSheetCheck.OutsideLimits)]
+    [InlineData("""{ "severity": { "VAL004": "none" } }""", "REF006")]
     public async Task A_value_outside_the_limits_of_both_files_is_reported_once(string projectJson, string expected)
     {
         const string Before = "AccessType=rw\nDefaultValue=0\n";
@@ -212,7 +221,7 @@ public sealed class DataSheetCheckTests : IDisposable
 
         DocumentCheck check = await CheckAsync(dcf);
 
-        check.Findings.Where(f => f.Code is "VAL004" or DataSheetCheck.OutsideLimits).Select(f => f.Code).Should().Equal("VAL004");
+        check.Findings.Where(f => f.Code is "VAL004" or "REF006").Select(f => f.Code).Should().Equal("VAL004");
     }
 
     [Fact]
@@ -232,7 +241,7 @@ public sealed class DataSheetCheckTests : IDisposable
         DocumentFinding finding = (await FindAsync([("ProductNumber=0x00000002", "ProductNumber=0x00000003"), ("AccessType=rw\n", "AccessType=ro\n")], []))
             .Should().ContainSingle().Subject;
 
-        (finding.Code, finding.IsError, finding.Location).Should().Be((DataSheetCheck.OtherDevice, true, "[DeviceInfo] ProductNumber"));
+        (finding.Code, finding.IsError, finding.Location).Should().Be(("REF007", true, "[DeviceInfo] ProductNumber"));
         finding.Line.Should().Be(File.ReadAllLines(Path.Join(_root, "sample-node.dcf")).IndexOf("ProductNumber=0x00000002") + 1);
     }
 
@@ -243,8 +252,8 @@ public sealed class DataSheetCheckTests : IDisposable
 
         findings.Select(f => (f.Code, f.IsError, f.Location)).Should().BeEquivalentTo(
         [
-            (DataSheetCheck.OtherRevision, false, "[DeviceInfo] RevisionNumber"),
-            (DataSheetCheck.UnsupportedBitRate, true, "[DeviceComissioning] Baudrate"),
+            ("REF008", false, "[DeviceInfo] RevisionNumber"),
+            ("REF009", true, "[DeviceComissioning] Baudrate"),
         ]);
         findings.Should().OnlyContain(f => f.Line != null);
     }
@@ -256,7 +265,7 @@ public sealed class DataSheetCheckTests : IDisposable
         DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
         eds.DataSheet!.SupportedModules.Add(new EdsDcfNet.Models.ModuleInfo { ModuleNumber = 1 });
 
-        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty).Select(f => f.Code).Should().NotContain(DataSheetCheck.UnknownObject);
+        Find(dcf, eds).Select(f => f.Code).Should().NotContain("REF001");
     }
 
     [Fact]
@@ -266,7 +275,7 @@ public sealed class DataSheetCheckTests : IDisposable
         DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
         foreach (ushort index in new ushort[] { 0x5FF0, 0xA000, 0xB000 })
         {
-            dcf.ObjectDictionary.Objects[index] = new CanOpenObject { Index = index, ParameterName = "Added", DataType = 5 };
+            ObjectStructure.AddObject(dcf, ObjectStructure.CreateObject(index, "Added", 7, 5)).Apply();
         }
 
         Unknown().Should().Equal(0x5FF0, 0xA000, 0xB000);
@@ -277,7 +286,7 @@ public sealed class DataSheetCheckTests : IDisposable
         eds.DataSheet.DynamicChannels.Segments.Add(new DynamicChannelSegment());
         Unknown().Should().Equal(0x5FF0, 0xB000);
 
-        IEnumerable<ushort?> Unknown() => DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty).Where(f => f.Code == DataSheetCheck.UnknownObject).Select(f => f.ObjectIndex).Order();
+        IEnumerable<ushort?> Unknown() => Find(dcf, eds).Where(f => f.Code == "REF001").Select(f => f.ObjectIndex).Order();
     }
 
     [Fact]
@@ -293,7 +302,7 @@ public sealed class DataSheetCheckTests : IDisposable
 
         DocumentFinding finding = (await CheckAsync(xdc)).Findings.Should().ContainSingle(f => f.Origin == FindingOrigin.DataSheet).Subject;
 
-        finding.Message.Should().StartWith("In node.xdd, but not in the XDC: 0x3000, ").And.MatchRegex(@" and \d+ more\.$");
+        finding.Message.Should().StartWith("Objects of node.xdd are missing in the XDC: 3000, ").And.MatchRegex(@" and \d+ more\.$");
     }
 
     [Fact]
@@ -306,30 +315,11 @@ public sealed class DataSheetCheckTests : IDisposable
         string node = text.Split('\n').Single(l => l.StartsWith("NodeID=", StringComparison.OrdinalIgnoreCase));
 
         (await FindAsync(eds, [("ParameterValue=500", "ParameterValue=$NODEID+500")])).Select(f => f.Code)
-            .Should().BeEquivalentTo(DataSheetCheck.UnsupportedBitRate, DataSheetCheck.OutsideLimits);
+            .Should().BeEquivalentTo("REF009", "REF006");
 
         // The reader puts 250 kbit/s and node 1 in the place of what is missing here.
         (await FindAsync(eds, [("ParameterValue=500", "ParameterValue=$NODEID+500"), (rate + "\n", ""), (node + "\n", "")])).Should().BeEmpty();
         (await FindAsync(eds, [("ParameterValue=500", "ParameterValue=$NODEID+500"), (rate, "Baudrate="), (node, "NodeID=")])).Should().BeEmpty();
-    }
-
-    [Theory]
-    [InlineData(0x0009, "5", true)]
-    [InlineData(0x0006, "1", false)]
-    [InlineData(0x0006, "127", false)]
-    [InlineData(0x0006, "128", true)]
-    [InlineData(0x0006, "device", true)]
-    public async Task Without_a_node_id_only_the_number_of_a_node_may_stand_for_an_expression(int type, string value, bool isReported)
-    {
-        DeviceDocument eds = await _service.OpenAsync(Copy("sample-device.eds"), Token);
-        DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
-        CanOpenObject described = eds.ObjectDictionary.Objects[0x1017];
-        CanOpenObject configured = dcf.ObjectDictionary.Objects[0x1017];
-        (described.DataType, described.DefaultValue) = ((ushort)type, "$NODEID");
-        (configured.DataType, configured.DefaultValue, configured.ParameterValue) = ((ushort)type, value, null);
-        dcf.Commissioning!.NodeId = 0;
-
-        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty).Any(f => f.Code == DataSheetCheck.OtherValues).Should().Be(isReported);
     }
 
     [Theory]
@@ -352,8 +342,8 @@ public sealed class DataSheetCheckTests : IDisposable
             _ => line,
         }));
 
-        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.OfText(dcf, _service, text)).Should().BeEmpty();
-        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Of(dcf, _service)).Should().HaveCount(2, "the file itself states both");
+        Find(dcf, eds, text).Should().BeEmpty();
+        Find(dcf, eds).Should().HaveCount(2, "the file itself states both");
     }
 
     [Fact]
@@ -363,14 +353,14 @@ public sealed class DataSheetCheckTests : IDisposable
         DeviceDocument dcf = await _service.OpenAsync(Copy("sample-node.dcf"), Token);
         eds.DeviceInfo.SupportedBaudRates = new BaudRates();
         (eds.DeviceInfo.VendorNumber, eds.DeviceInfo.RevisionNumber) = (0, 0);
-        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty).Should().BeEmpty();
+        Find(dcf, eds).Should().BeEmpty();
 
         eds.DeviceInfo.SupportedBaudRates.BaudRate10 = true;
         (eds.DeviceInfo.VendorNumber, eds.DeviceInfo.RevisionNumber) = (9, 9);
         (dcf.DeviceInfo.VendorNumber, dcf.DeviceInfo.RevisionNumber) = (0, 0);
         dcf.Commissioning!.Baudrate = 0;
         dcf.Commissioning.NodeId = 0;
-        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty).Should().BeEmpty();
+        Find(dcf, eds).Should().BeEmpty();
     }
 
     [Fact]
@@ -392,9 +382,9 @@ public sealed class DataSheetCheckTests : IDisposable
         described.LowLimit = "-5";
         described.ParameterName = "Another name";
 
-        IReadOnlyList<DocumentFinding> findings = DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty);
+        IReadOnlyList<DocumentFinding> findings = Find(dcf, eds);
 
-        findings.Select(f => f.Code).Should().BeEquivalentTo(DataSheetCheck.OtherType, DataSheetCheck.OtherAccess, DataSheetCheck.OtherValues);
+        findings.Select(f => f.Code).Should().BeEquivalentTo("REF003", "REF004", "REF005");
         findings.Should().OnlyContain(f => f.ObjectIndex == 0x2000 && !f.Message.Contains("name", StringComparison.OrdinalIgnoreCase));
     }
 
@@ -412,7 +402,7 @@ public sealed class DataSheetCheckTests : IDisposable
         CanOpenObject described = eds.ObjectDictionary.Objects[0x1017];
         (described.DataType, described.LowLimit, described.HighLimit) = ((ushort?)typeInEds, "0", "100");
 
-        DataSheetCheck.Find(dcf, eds, DocumentAnalysis.Empty).Any(f => f.Code == DataSheetCheck.OutsideLimits).Should().Be(isReported);
+        Find(dcf, eds).Any(f => f.Code == "REF006").Should().Be(isReported);
     }
 
     [Fact]
@@ -560,13 +550,13 @@ public sealed class DataSheetCheckTests : IDisposable
     }
 
     [Theory]
-    [InlineData(DataSheetCheck.OtherDevice, "DeviceInfo.VendorNumber", "<co:vendorID>")]
-    [InlineData(DataSheetCheck.UnsupportedBitRate, "DeviceCommissioning.Baudrate", "actualBaudRate=")]
+    [InlineData("REF007", "DeviceInfo.VendorNumber", "<co:vendorID>")]
+    [InlineData("REF009", "DeviceCommissioning.Baudrate", "actualBaudRate=")]
     public async Task A_finding_of_an_xdc_beside_its_objects_names_its_line_but_no_ini_section(string code, string location, string onLine)
     {
         (string xdc, _) = await WriteXmlPairAsync(xdd: d =>
         {
-            if (code == DataSheetCheck.OtherDevice)
+            if (code == "REF007")
             {
                 d.DeviceInfo.VendorNumber++;
             }
@@ -597,7 +587,7 @@ public sealed class DataSheetCheckTests : IDisposable
 
         DocumentFinding[] findings = [.. check.Findings.Where(f => f.Origin == FindingOrigin.DataSheet)];
         findings.Select(f => (f.Code, f.Location, f.IsXml)).Should().BeEquivalentTo(
-            [(DataSheetCheck.OutsideLimits, "0x1017", true), (DataSheetCheck.OtherType, "0x6000", true)]);
+            [("REF006", "0x1017", true), ("REF003", "0x6000", true)]);
         findings.Should().OnlyContain(f => f.Message.Contains("node.xdd"));
     }
 
@@ -609,7 +599,7 @@ public sealed class DataSheetCheckTests : IDisposable
 
         DocumentFinding[] findings = [.. (await CheckAsync(xdc)).Findings.Where(f => f.ObjectIndex == 0x1017)];
 
-        findings.Should().ContainSingle().Which.Code.Should().Be(DataSheetCheck.OutsideLimits);
+        findings.Should().ContainSingle().Which.Code.Should().Be("REF006");
     }
 
     [Fact]
@@ -667,19 +657,50 @@ public sealed class DataSheetCheckTests : IDisposable
 
         report.DataSheetPath.Should().Be(eds);
         report.ChecksRun.Should().Contain("EDS (sample-device.eds)");
-        ReportFinding finding = report.Findings.Single(f => f.Code == DataSheetCheck.OtherAccess);
+        ReportFinding finding = report.Findings.Single(f => f.Code == "REF004");
         finding.RuleTitle.Should().NotBeNullOrEmpty();
         ReportFormats.Render(report, ReportFormat.Json).Should().Contain("\"origin\": \"datasheet\"").And.Contain("\"dataSheet\": true").And.Contain("\"dataSheetPath\"");
-        ReportFormats.Render(report, ReportFormat.Sarif).Should().Contain(DataSheetCheck.OtherAccess).And.Contain("\"dataSheetPath\"");
+        ReportFormats.Render(report, ReportFormat.Sarif).Should().Contain("REF004").And.Contain("\"dataSheetPath\"");
         results.Single(r => r.Format == DeviceDescriptionFormat.Eds).Report!.DataSheetPath.Should().BeNull();
     }
 
     [Fact]
-    public void The_codes_mean_the_same_in_the_library_and_are_found_in_the_catalogue()
+    public void The_severities_are_those_the_check_has_always_had()
+        => CanOpenValidationRuleCatalog.All.Where(r => r.Id.StartsWith("REF", StringComparison.Ordinal))
+            .Where(r => r.DefaultSeverity == IniValidationSeverity.Error).Select(r => r.Id)
+            .Should().BeEquivalentTo("REF001", "REF003", "REF006", "REF007", "REF009");
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_project_configuration_sets_the_severity_of_these_rules(bool xml)
     {
-        CanOpenValidationRuleCatalog.All.Where(r => r.Id.StartsWith("REF", StringComparison.OrdinalIgnoreCase)).Select(r => (r.Id, r.DefaultSeverity))
-            .Should().BeSubsetOf(DataSheetCheck.Rules.Select(r => (r.Id, r.DefaultSeverity)), "a code must not stand for two rules");
-        DataSheetCheck.Rules.Select(r => r.Id).Should().OnlyHaveUniqueItems();
-        DataSheetCheck.Rules.Should().OnlyContain(r => RuleCatalog.Find(r.Id) == r);
+        string node = xml
+            ? (await WriteXmlPairAsync(xdd: d => d.ObjectDictionary.Objects[0x6000].DataType = 0x0007)).Xdc
+            : Copy("sample-node.dcf");
+        Copy("sample-device.eds", ("ParameterName=Status Word\nObjectType=0x7\nDataType=0x0006", "ParameterName=Status Word\nObjectType=0x7\nDataType=0x0007"));
+        DeviceDocument document = await _service.OpenAsync(node, Token);
+
+        Check("""{ "severity": { "REF003": "warning" } }""").Should().ContainSingle().Which.IsError.Should().BeFalse();
+        Check("""{ "severity": { "REF003": "none" } }""").Should().BeEmpty();
+
+        DocumentFinding[] Check(string json) => [.. DocumentChecker.Check(
+                document, _service, new SourceValidationOptions(CheckDataSheet: true),
+                new ProjectRulesResolver(new FixedLoader(Path.Join(_root, "edsdcf-check.json"), json)).Resolve(document.FilePath))
+            .Findings.Where(f => f.Origin == FindingOrigin.DataSheet)];
+    }
+
+    [Fact]
+    public async Task An_xdc_the_rules_cannot_read_is_said_to_be_unchecked()
+    {
+        (string xdc, _) = await WriteXmlPairAsync();
+        DeviceDocument document = await _service.OpenAsync(xdc, Token);
+        document.ObjectDictionary.Objects[0x1017].ParameterName = "Two\nlines";
+
+        DocumentCheck check = DocumentChecker.Check(document, _service, new SourceValidationOptions(CheckDataSheet: true));
+
+        (check.DataSheet.Status, check.DataSheet.CheckedPath).Should().Be((DataSheetStatus.Unreadable, null));
+        check.DataSheet.Error.Should().NotBeNullOrEmpty();
+        check.Analysis.IsProfileReadable.Should().BeTrue("the profile check was not asked for");
     }
 }

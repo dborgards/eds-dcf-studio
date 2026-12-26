@@ -40,7 +40,7 @@ public sealed class DataSheetPanelTests : IDisposable
         (state.ChipText, state.Path, state.Summary).Should().Be(("sample-device.eds", eds, "This DCF is checked against sample-device.eds"));
         ValidationIssueViewModel issue = harness.Document.Issues.Single(i => i.Origin == FindingOrigin.DataSheet);
         (issue.Code, issue.Address, issue.OriginText, issue.PlainTitle).Should().Be(
-            (DataSheetCheck.OutsideLimits, "0x1017", "Comparison with the EDS/XDD", "Configured value outside the limits of the EDS"));
+            ("REF006", "0x1017", "Comparison with the EDS/XDD", "Configured value outside the limits of the EDS"));
 
         harness.Localizer.SetLanguage("de");
         state.Summary.Should().Be("Diese DCF wird gegen sample-device.eds geprüft");
@@ -61,7 +61,7 @@ public sealed class DataSheetPanelTests : IDisposable
         await harness.Main.ChooseDataSheetCommand.ExecuteAsync(null);
 
         (state.IsChecked, state.IsChosen, state.ChipText).Should().Be((true, true, "firmware-2.eds"));
-        harness.Document.Issues.Should().Contain(i => i.Code == DataSheetCheck.OutsideLimits);
+        harness.Document.Issues.Should().Contain(i => i.Code == "REF006");
         harness.Document.IsModified.Should().BeFalse("the choice is not written into the DCF");
         harness.Document.CreateReport("1.0", DateTimeOffset.UnixEpoch).DataSheetPath.Should().Be(elsewhere);
 
@@ -193,7 +193,7 @@ public sealed class DataSheetPanelTests : IDisposable
         harness.Document.SelectedEntry.HighLimitField.Commit();
 
         harness.Document.Issues.Where(i => i.Origin == FindingOrigin.DataSheet).Select(i => (i.Code, i.IsNewSinceSave))
-            .Should().BeEquivalentTo([(DataSheetCheck.OutsideLimits, false), (DataSheetCheck.OtherValues, true)]);
+            .Should().BeEquivalentTo([("REF006", false), ("REF005", true)]);
     }
 
     [Fact]
@@ -209,6 +209,6 @@ public sealed class DataSheetPanelTests : IDisposable
         harness.Document.SelectedEntry.HighLimitField.Commit();
 
         ValidationIssueViewModel issue = harness.Document.Issues.Single(i => i.Origin == FindingOrigin.DataSheet);
-        (issue.Code, issue.IsNewSinceSave).Should().Be((DataSheetCheck.OtherValues, true));
+        (issue.Code, issue.IsNewSinceSave).Should().Be(("REF005", true));
     }
 }

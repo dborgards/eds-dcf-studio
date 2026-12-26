@@ -94,11 +94,13 @@ public sealed record DocumentFinding(
             subIndex = address.SubIndex;
         }
 
-        string where = string.IsNullOrEmpty(issue.Section) ? string.Empty : $"[{issue.Section}]";
+        // Objects that are missing in the text have no section in it.
+        bool isObjectList = string.IsNullOrEmpty(issue.Section) && FindingOrigins.OfRaw(issue.Code) == FindingOrigin.DataSheet;
+        string where = isObjectList ? "ObjectDictionary" : string.IsNullOrEmpty(issue.Section) ? string.Empty : $"[{issue.Section}]";
         string key = string.IsNullOrEmpty(issue.Key) ? string.Empty : issue.Key;
         string path = objectIndex is { } index
             ? FormatPath(index, subIndex)
-            : key.Length == 0 ? issue.Section ?? string.Empty : $"{issue.Section}.{key}";
+            : key.Length == 0 ? where.Trim('[', ']') : $"{issue.Section}.{key}";
         string location = objectIndex is { } shown
             ? FormatAddress(shown, subIndex)
             : key.Length == 0 ? where : $"{where} {key}".TrimStart();
@@ -152,7 +154,7 @@ public static class DocumentFindings
     /// <see langword="false"/> when <paramref name="text"/> comes from an older text than the model:
     /// then no finding of the model is dropped, because the raw one may say what is no longer true.
     /// </param>
-    /// <param name="further">Findings of another check to put in order with them, such as those of <see cref="DataSheetCheck"/>. One without a line gets that of its path.</param>
+    /// <param name="further">Findings of another check to put in order with them, such as those of <see cref="ProfileCheck"/> in an XDD or XDC. One without a line gets that of its path.</param>
     public static IReadOnlyList<DocumentFinding> Merge(
         IEnumerable<ValidationIssue> model, IEnumerable<IniValidationIssue> text, SourceMap? map, bool textIsCurrent = true, IEnumerable<DocumentFinding>? further = null)
     {

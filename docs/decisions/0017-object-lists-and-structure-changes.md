@@ -195,11 +195,8 @@ XDD and XDC have no compact form in the file.
   not ask before, as with removing: the status line says which element was kept and how many went,
   undo brings them back, and references to what went are named
   ([ADR 0035](0035-where-used-and-references-left-behind.md)).
-- **`IniTextUpdate`:** `UpdateString` cannot write two of these changes in one go, because its
-  canonical text does not show the line in question: the `CompactSubObj` of a VAR, and an
-  `AccessType` the file leaves out, whose default differs between DOMAIN and VAR. Only when an update
-  fails, the text is first brought into a form that states the key, by `UpdateString` too, and then
-  updated. This also lets a compact VAR be removed, which could not be saved before. A test notices
-  when the library no longer needs it.
-- **Not restored:** an expansion of a compact VAR undone after it was saved writes a VAR with
-  sub-object sections, as the library does not write `CompactSubObj` for a VAR.
+- **Written by the library alone:** since EdsDcfNet 1.23 `UpdateString` writes these changes in one
+  go, also where the file has a `CompactSubObj` at a VAR or leaves out an `AccessType` whose default
+  differs between DOMAIN and VAR (dborgards/eds-dcf-net#819). A compact VAR can be removed, and an
+  expansion of one that is undone after it was saved is compact again. Until then the studio brought
+  the text into another form first.

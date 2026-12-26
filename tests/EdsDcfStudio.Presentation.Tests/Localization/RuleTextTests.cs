@@ -7,14 +7,13 @@ namespace EdsDcfStudio.Presentation.Tests.Localization;
 
 /// <summary>
 /// Guards the plain-language rule texts (ADR 0014): they follow the rule catalogue of EdsDcfNet,
-/// so a rule the library adds, renames or drops cannot go unnoticed. The studio's own rules
-/// (ADR 0036) are held to the same.
+/// so a rule the library adds, renames or drops cannot go unnoticed.
 /// </summary>
 public sealed class RuleTextTests
 {
     private static readonly string[] Parts = ["Title", "Explanation", "Action"];
 
-    private static string[] CatalogueCodes => [.. CanOpenValidationRuleCatalog.All.Concat(DataSheetCheck.Rules).Select(r => r.Id).Distinct(StringComparer.Ordinal)];
+    private static string[] CatalogueCodes => [.. CanOpenValidationRuleCatalog.All.Select(r => r.Id)];
 
     private static string[] NeutralKeys => [.. Localizer.ReadRuleKeys(CultureInfo.InvariantCulture)];
 

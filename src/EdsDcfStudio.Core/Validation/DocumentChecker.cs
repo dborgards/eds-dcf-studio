@@ -40,17 +40,23 @@ public sealed class DocumentAnalysis
     public IReadOnlyList<IniValidationIssue> Findings { get; }
 
     /// <summary>
-    /// The profile findings of an XDD or XDC (<see cref="ProfileCheck"/>). They name no line of the
+    /// What the profile rules, and for an XDC those of its XDD, find in an XDD or XDC (<see cref="ProfileCheck"/>). They name no line of the
     /// text the rules read; <see cref="DocumentFindings.Merge"/> gives each the line of its path.
     /// None for EDS and DCF.
     /// </summary>
-    public IReadOnlyList<DocumentFinding> XmlProfileFindings { get; private init; } = [];
+    public IReadOnlyList<DocumentFinding> XmlFindings { get; private init; } = [];
 
     /// <summary>
     /// <see langword="false"/> when the options asked for the profile check and an XDD or XDC has
     /// something the profile rules cannot read, or the document has no text, so that they did not run.
     /// </summary>
     public bool IsProfileReadable { get; private init; } = true;
+
+    /// <summary>
+    /// <see langword="false"/> when an XDC has something the rules cannot read, so that it was not
+    /// checked against its XDD.
+    /// </summary>
+    internal bool IsDataSheetCheckable { get; private init; } = true;
 
     /// <summary>
     /// The device profile the document declares (CiA 401 → 401); <see langword="null"/> when it
@@ -88,7 +94,7 @@ public sealed class DocumentAnalysis
         string[] lines = SourceMap.SplitLines(text);
         bool ini = document.Format.IsIni();
 
-        IReadOnlyList<DocumentFinding>? xmlProfile = !ini && options is { CheckProfile: true } ? ProfileCheck.FindInXml(document, options) : [];
+        IReadOnlyList<DocumentFinding>? xml = !ini && (options is { CheckProfile: true } or { DataSheet: not null }) ? ProfileCheck.FindInXml(document, options) : [];
         return new DocumentAnalysis(
             text,
             lines,
@@ -96,8 +102,9 @@ public sealed class DocumentAnalysis
             ini ? documents.ValidateSource(document, text, options) : [],
             DeviceProfiles.GetDeviceProfile(document))
         {
-            XmlProfileFindings = xmlProfile ?? [],
-            IsProfileReadable = xmlProfile is not null,
+            XmlFindings = xml ?? [],
+            IsProfileReadable = xml is not null || options is not { CheckProfile: true },
+            IsDataSheetCheckable = xml is not null,
         };
     }
 }
@@ -191,13 +198,17 @@ public static class DocumentChecker
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(rules);
 
-        SourceValidationOptions effective = (options ?? SourceValidationOptions.BaseRules) with { Rules = rules };
+        SourceValidationOptions effective = (options ?? SourceValidationOptions.BaseRules) with { Rules = rules, DataSheet = dataSheet?.DataSheet };
         IReadOnlyList<ValidationIssue> issues = documents.Validate(document);
         DocumentAnalysis analysis = DocumentAnalysis.OfText(document, documents, text, effective);
-        IReadOnlyList<DocumentFinding> against = dataSheet?.DataSheet is { } eds ? DataSheetCheck.Find(document, eds, analysis) : [];
+        if (dataSheet?.DataSheet is not null && !analysis.IsDataSheetCheckable)
+        {
+            dataSheet = dataSheet with { Status = DataSheetStatus.Unreadable, DataSheet = null, Error = "The XDC has a text that the rules, which read a DCF, cannot take." };
+        }
+
         return new DocumentCheck(
             analysis,
-            DocumentFindings.Merge(issues, analysis.Findings, analysis.Map, textIsCurrent, against.Concat(analysis.XmlProfileFindings)),
+            DocumentFindings.Merge(issues, analysis.Findings, analysis.Map, textIsCurrent, analysis.XmlFindings),
             rules,
             effective,
             dataSheet ?? DataSheetReference.NotApplicable);
