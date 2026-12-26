@@ -75,13 +75,21 @@ internal sealed class MoveReferences
     }
 
     /// <summary>For an object moved from <paramref name="index"/>; <paramref name="moved"/> is the copy that takes its place.</summary>
-    public static MoveReferences OfObject(DeviceDocument document, ushort index, CanOpenObject moved)
+    /// <param name="document">The document.</param>
+    /// <param name="index">The index the object leaves.</param>
+    /// <param name="moved">The copy.</param>
+    /// <param name="finalIndex">
+    /// The index an object has in the end, where others move in the same step: whether its entries
+    /// are a mapping depends on that, not on which of them moves first.
+    /// </param>
+    public static MoveReferences OfObject(DeviceDocument document, ushort index, CanOpenObject moved, Func<ushort, ushort>? finalIndex = null)
     {
+        finalIndex ??= i => i;
         var references = new MoveReferences(index, null, moved.Index, null);
         foreach (CanOpenObject holder in document.ObjectDictionary.Objects.Values.Where(o => o.Index != index).Append(moved))
         {
             // Below 1000h a mapping entry names a data type that fills a gap, not the object there.
-            if (index >= ObjectStructure.LowestIndex && PdoMappingEntry.IsAnyMappingParameter(holder.Index))
+            if (index >= ObjectStructure.LowestIndex && PdoMappingEntry.IsAnyMappingParameter(finalIndex(holder.Index)))
             {
                 references.FollowMappings(document, holder, holder.SubObjects);
             }

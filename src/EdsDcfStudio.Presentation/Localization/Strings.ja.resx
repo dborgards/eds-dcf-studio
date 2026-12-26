@@ -1421,7 +1421,7 @@
     <value>参照先のない参照</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>これらの箇所は、オブジェクトがなくなったアドレスをまだ指しています。修正するか、変更を元に戻してください。</value>
+    <value>これらの箇所は、移動または削除されたオブジェクトの元のアドレスをまだ指しています。修正するか、変更を元に戻してください。</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>警告を閉じる</value>
@@ -1497,6 +1497,84 @@
   <data name="Edit_ValueFromDefault" xml:space="preserve">
     <value>{0} 個のオブジェクトに既定値を使用</value>
     <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Action_RenameSeveral" xml:space="preserve">
+    <value>名前を変更…</value>
+  </data>
+  <data name="Form_DuplicateSeveral" xml:space="preserve">
+    <value>{0} 個のオブジェクトを複製</value>
+  </data>
+  <data name="Form_MoveSeveral" xml:space="preserve">
+    <value>{0} 個のオブジェクトを移動</value>
+  </data>
+  <data name="Form_RenameSeveral" xml:space="preserve">
+    <value>{0} 個のオブジェクトの名前を変更</value>
+  </data>
+  <data name="Form_RenameButton" xml:space="preserve">
+    <value>名前を変更</value>
+  </data>
+  <data name="Form_RenameHint" xml:space="preserve">
+    <value>{0} は現在の名前、{1} は 1 から始まる連番を表します。</value>
+  </data>
+  <data name="Form_FirstIndex" xml:space="preserve">
+    <value>{0} の新しいインデックス（ほかは間隔を保ちます）</value>
+  </data>
+  <data name="Form_FirstSubIndex" xml:space="preserve">
+    <value>{0} の新しいサブインデックス（ほかは間隔を保ちます）</value>
+  </data>
+  <data name="Form_NotMoved" xml:space="preserve">
+    <value>移動できず、そのまま残る選択行: {0}（{1}）</value>
+  </data>
+  <data name="Edit_RemoveSeveral" xml:space="preserve">
+    <value>{0} 個のオブジェクトを削除</value>
+  </data>
+  <data name="Edit_DuplicateSeveral" xml:space="preserve">
+    <value>{0} 個のオブジェクトを複製</value>
+  </data>
+  <data name="Edit_MoveSeveral" xml:space="preserve">
+    <value>{0} 個のオブジェクトを移動</value>
+  </data>
+  <data name="Edit_RenameSeveral" xml:space="preserve">
+    <value>{0} 個のオブジェクトの名前を変更</value>
+  </data>
+  <data name="Edit_ScaleValue" xml:space="preserve">
+    <value>{0} 個のオブジェクトの設定値を変更</value>
+  </data>
+  <data name="Status_RemovedSeveral" xml:space="preserve">
+    <value>削除したオブジェクト: {0}。</value>
+  </data>
+  <data name="Status_RemovedSeveralLeavingReferences" xml:space="preserve">
+    <value>削除したオブジェクト: {0}。まだ参照している箇所: {1}。</value>
+  </data>
+  <data name="Status_RestoredSeveral" xml:space="preserve">
+    <value>元に戻したオブジェクト: {0}。</value>
+  </data>
+  <data name="Status_MovedSeveral" xml:space="preserve">
+    <value>移動したオブジェクト: {0}。追従した参照: {1}。追従しなかった参照: {2}。</value>
+  </data>
+  <data name="Status_MovedSeveralBack" xml:space="preserve">
+    <value>元の位置に戻したオブジェクト: {0}。</value>
+  </data>
+  <data name="Selection_Scale" xml:space="preserve">
+    <value>値を変更</value>
+  </data>
+  <data name="Selection_ScaleAppliesTo" xml:space="preserve">
+    <value>選択した {1} 行のうち {0} 行に適用されます。ほかの行の設定値は数値ではありません。</value>
+  </data>
+  <data name="Selection_ScaleRounded" xml:space="preserve">
+    <value>整数に丸めた結果: {0}（{1}）</value>
+  </data>
+  <data name="Selection_ScaleOutsideLimits" xml:space="preserve">
+    <value>上下限の範囲外になる結果: {0}（{1}）</value>
+  </data>
+  <data name="Selection_DuplicateAppliesTo" xml:space="preserve">
+    <value>複製は選択した {1} 行のうち {0} 行に適用されます。サブインデックス 0、CompactSubObj で保存されたオブジェクトのサブオブジェクト、空きサブインデックスが足りないオブジェクトのサブオブジェクトは複製されません。</value>
+  </data>
+  <data name="Selection_RemoveAppliesTo" xml:space="preserve">
+    <value>削除は選択した {1} 行のうち {0} 行に適用されます。サブインデックス 0 と、CompactSubObj で保存されたオブジェクトのサブオブジェクトは、オブジェクトと一緒にのみ削除できます。</value>
+  </data>
+  <data name="Selection_TogetherTip" xml:space="preserve">
+    <value>まとめて複製・移動できるのは、オブジェクト同士、またはオブジェクトを含まないサブオブジェクト同士です。サブオブジェクトは 1 つのオブジェクト内でのみ移動できます。</value>
   </data>
   <data name="Zoom_In" xml:space="preserve">
     <value>拡大</value>

@@ -1421,7 +1421,7 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <value>Verweise ins Leere</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>Diese Stellen nennen noch eine Adresse, an der kein Objekt mehr steht. Korrigiere sie oder mach die Änderung rückgängig.</value>
+    <value>Diese Stellen nennen noch die alte Adresse eines Objekts, das verschoben oder entfernt wurde. Korrigiere sie oder mach die Änderung rückgängig.</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>Warnung schließen</value>
@@ -1497,6 +1497,84 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Edit_ValueFromDefault" xml:space="preserve">
     <value>Standardwert für {0} Objekte übernehmen</value>
     <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Action_RenameSeveral" xml:space="preserve">
+    <value>Umbenennen…</value>
+  </data>
+  <data name="Form_DuplicateSeveral" xml:space="preserve">
+    <value>{0} Objekte duplizieren</value>
+  </data>
+  <data name="Form_MoveSeveral" xml:space="preserve">
+    <value>{0} Objekte verschieben</value>
+  </data>
+  <data name="Form_RenameSeveral" xml:space="preserve">
+    <value>{0} Objekte umbenennen</value>
+  </data>
+  <data name="Form_RenameButton" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="Form_RenameHint" xml:space="preserve">
+    <value>{0} steht für den bisherigen Namen, {1} für eine laufende Nummer ab 1.</value>
+  </data>
+  <data name="Form_FirstIndex" xml:space="preserve">
+    <value>Neuer Index von {0}; die anderen behalten ihren Abstand</value>
+  </data>
+  <data name="Form_FirstSubIndex" xml:space="preserve">
+    <value>Neuer Subindex von {0}; die anderen behalten ihren Abstand</value>
+  </data>
+  <data name="Form_NotMoved" xml:space="preserve">
+    <value>Ausgewählte Zeilen, die sich nicht verschieben lassen und bleiben, wo sie sind: {0} ({1})</value>
+  </data>
+  <data name="Edit_RemoveSeveral" xml:space="preserve">
+    <value>{0} Objekte entfernen</value>
+  </data>
+  <data name="Edit_DuplicateSeveral" xml:space="preserve">
+    <value>{0} Objekte duplizieren</value>
+  </data>
+  <data name="Edit_MoveSeveral" xml:space="preserve">
+    <value>{0} Objekte verschieben</value>
+  </data>
+  <data name="Edit_RenameSeveral" xml:space="preserve">
+    <value>{0} Objekte umbenennen</value>
+  </data>
+  <data name="Edit_ScaleValue" xml:space="preserve">
+    <value>Konfigurierten Wert von {0} Objekten ändern</value>
+  </data>
+  <data name="Status_RemovedSeveral" xml:space="preserve">
+    <value>Entfernte Objekte: {0}.</value>
+  </data>
+  <data name="Status_RemovedSeveralLeavingReferences" xml:space="preserve">
+    <value>Entfernte Objekte: {0}. Stellen, die sie noch nennen: {1}.</value>
+  </data>
+  <data name="Status_RestoredSeveral" xml:space="preserve">
+    <value>Wiederhergestellte Objekte: {0}.</value>
+  </data>
+  <data name="Status_MovedSeveral" xml:space="preserve">
+    <value>Verschobene Objekte: {0}. Mitgeführte Verweise: {1}. Nicht mitgeführt: {2}.</value>
+  </data>
+  <data name="Status_MovedSeveralBack" xml:space="preserve">
+    <value>Zurückverschobene Objekte: {0}.</value>
+  </data>
+  <data name="Selection_Scale" xml:space="preserve">
+    <value>Werte ändern</value>
+  </data>
+  <data name="Selection_ScaleAppliesTo" xml:space="preserve">
+    <value>Gilt für {0} von {1} ausgewählten Zeilen. Die anderen haben keine Zahl als konfigurierten Wert.</value>
+  </data>
+  <data name="Selection_ScaleRounded" xml:space="preserve">
+    <value>Auf eine ganze Zahl gerundete Ergebnisse: {0} ({1})</value>
+  </data>
+  <data name="Selection_ScaleOutsideLimits" xml:space="preserve">
+    <value>Ergebnisse außerhalb der Grenzwerte: {0} ({1})</value>
+  </data>
+  <data name="Selection_DuplicateAppliesTo" xml:space="preserve">
+    <value>Duplizieren gilt für {0} von {1} ausgewählten Zeilen. Nicht kopiert werden Subindex 0, die Subobjekte eines mit CompactSubObj gespeicherten Objekts und die eines Objekts ohne genügend freie Subindizes.</value>
+  </data>
+  <data name="Selection_RemoveAppliesTo" xml:space="preserve">
+    <value>Entfernen gilt für {0} von {1} ausgewählten Zeilen. Subindex 0 und die Subobjekte eines mit CompactSubObj gespeicherten Objekts gehen nur mit ihrem Objekt.</value>
+  </data>
+  <data name="Selection_TogetherTip" xml:space="preserve">
+    <value>Gemeinsam duplizieren und verschieben lassen sich Objekte oder Subobjekte ohne ihre Objekte; Subobjekte nur innerhalb eines Objekts verschieben.</value>
   </data>
   <data name="Zoom_In" xml:space="preserve">
     <value>Vergrößern</value>

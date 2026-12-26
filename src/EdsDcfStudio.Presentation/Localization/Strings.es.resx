@@ -1421,7 +1421,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <value>Referencias sin destino</value>
   </data>
   <data name="LeftBehind_Text" xml:space="preserve">
-    <value>Estos lugares aún indican una dirección en la que ya no hay ningún objeto. Corríjalos o deshaga el cambio.</value>
+    <value>Estos lugares aún indican la dirección anterior de un objeto que se movió o eliminó. Corríjalos o deshaga el cambio.</value>
   </data>
   <data name="LeftBehind_Close" xml:space="preserve">
     <value>Cerrar la advertencia</value>
@@ -1497,6 +1497,84 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Edit_ValueFromDefault" xml:space="preserve">
     <value>Usar el valor predeterminado en {0} objetos</value>
     <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Action_RenameSeveral" xml:space="preserve">
+    <value>Cambiar nombre…</value>
+  </data>
+  <data name="Form_DuplicateSeveral" xml:space="preserve">
+    <value>Duplicar {0} objetos</value>
+  </data>
+  <data name="Form_MoveSeveral" xml:space="preserve">
+    <value>Mover {0} objetos</value>
+  </data>
+  <data name="Form_RenameSeveral" xml:space="preserve">
+    <value>Cambiar el nombre de {0} objetos</value>
+  </data>
+  <data name="Form_RenameButton" xml:space="preserve">
+    <value>Cambiar nombre</value>
+  </data>
+  <data name="Form_RenameHint" xml:space="preserve">
+    <value>{0} representa el nombre actual y {1}, un número correlativo a partir de 1.</value>
+  </data>
+  <data name="Form_FirstIndex" xml:space="preserve">
+    <value>Nuevo índice de {0}; los demás conservan su distancia</value>
+  </data>
+  <data name="Form_FirstSubIndex" xml:space="preserve">
+    <value>Nuevo subíndice de {0}; los demás conservan su distancia</value>
+  </data>
+  <data name="Form_NotMoved" xml:space="preserve">
+    <value>Filas seleccionadas que no se pueden mover y se quedan donde están: {0} ({1})</value>
+  </data>
+  <data name="Edit_RemoveSeveral" xml:space="preserve">
+    <value>Eliminar {0} objetos</value>
+  </data>
+  <data name="Edit_DuplicateSeveral" xml:space="preserve">
+    <value>Duplicar {0} objetos</value>
+  </data>
+  <data name="Edit_MoveSeveral" xml:space="preserve">
+    <value>Mover {0} objetos</value>
+  </data>
+  <data name="Edit_RenameSeveral" xml:space="preserve">
+    <value>Cambiar el nombre de {0} objetos</value>
+  </data>
+  <data name="Edit_ScaleValue" xml:space="preserve">
+    <value>Cambiar el valor configurado de {0} objetos</value>
+  </data>
+  <data name="Status_RemovedSeveral" xml:space="preserve">
+    <value>Objetos eliminados: {0}.</value>
+  </data>
+  <data name="Status_RemovedSeveralLeavingReferences" xml:space="preserve">
+    <value>Objetos eliminados: {0}. Lugares que aún los nombran: {1}.</value>
+  </data>
+  <data name="Status_RestoredSeveral" xml:space="preserve">
+    <value>Objetos restaurados: {0}.</value>
+  </data>
+  <data name="Status_MovedSeveral" xml:space="preserve">
+    <value>Objetos movidos: {0}. Referencias actualizadas: {1}. Sin actualizar: {2}.</value>
+  </data>
+  <data name="Status_MovedSeveralBack" xml:space="preserve">
+    <value>Objetos devueltos a su sitio: {0}.</value>
+  </data>
+  <data name="Selection_Scale" xml:space="preserve">
+    <value>Cambiar valores</value>
+  </data>
+  <data name="Selection_ScaleAppliesTo" xml:space="preserve">
+    <value>Se aplica a {0} de {1} filas seleccionadas. Las demás no tienen un número como valor configurado.</value>
+  </data>
+  <data name="Selection_ScaleRounded" xml:space="preserve">
+    <value>Resultados redondeados a un número entero: {0} ({1})</value>
+  </data>
+  <data name="Selection_ScaleOutsideLimits" xml:space="preserve">
+    <value>Resultados fuera de los límites: {0} ({1})</value>
+  </data>
+  <data name="Selection_DuplicateAppliesTo" xml:space="preserve">
+    <value>Duplicar se aplica a {0} de {1} filas seleccionadas. No se copian el subíndice 0, los subobjetos de un objeto guardado con CompactSubObj ni los de un objeto sin suficientes subíndices libres.</value>
+  </data>
+  <data name="Selection_RemoveAppliesTo" xml:space="preserve">
+    <value>Eliminar se aplica a {0} de {1} filas seleccionadas. El subíndice 0 y los subobjetos de un objeto guardado con CompactSubObj solo se eliminan con su objeto.</value>
+  </data>
+  <data name="Selection_TogetherTip" xml:space="preserve">
+    <value>Se pueden duplicar y mover juntos objetos, o bien subobjetos sin sus objetos; los subobjetos solo se mueven dentro de un mismo objeto.</value>
   </data>
   <data name="Zoom_In" xml:space="preserve">
     <value>Acercar</value>

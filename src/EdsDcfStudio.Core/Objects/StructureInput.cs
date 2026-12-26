@@ -88,25 +88,47 @@ public static class StructureInput
             return (IndexProblem.NotAnIndex, 0);
         }
 
-        if (!ushort.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort index)
-            || !ObjectStructure.IsIndexFor(objectType, index))
+        if (!ushort.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out ushort index))
         {
             return (IndexProblem.OutOfRange, 0);
         }
 
-        if (document.ObjectDictionary.Objects.ContainsKey(index))
+        IndexProblem problem = CheckIndex(index, document, objectType, () => ObjectsInFile(document));
+        return (problem, problem == IndexProblem.None ? index : (ushort)0);
+    }
+
+    /// <summary>Whether an object of this type can take the index.</summary>
+    /// <param name="index">The index.</param>
+    /// <param name="document">The document of the object.</param>
+    /// <param name="objectType">The object type of the object that is to take the index.</param>
+    /// <param name="inFile">The objects as the text of the file has them; asked for only when the index is free.</param>
+    /// <param name="vacated">The indexes whose objects move away in the same change.</param>
+    internal static IndexProblem CheckIndex(
+        int index, DeviceDocument document, byte objectType,
+        Func<IReadOnlyDictionary<ushort, CanOpenObject>> inFile, IReadOnlySet<ushort>? vacated = null)
+    {
+        if (index > ushort.MaxValue || !ObjectStructure.IsIndexFor(objectType, (ushort)index))
         {
-            return (IndexProblem.Exists, 0);
+            return IndexProblem.OutOfRange;
         }
 
-        if (ObjectStructure.SectionsOf(document).Keys.Any(s => ObjectStructure.BelongsTo(s, index)))
+        ushort wanted = (ushort)index;
+        if (vacated?.Contains(wanted) != true)
         {
-            return (IndexProblem.UsedByFile, 0);
+            if (document.ObjectDictionary.Objects.ContainsKey(wanted))
+            {
+                return IndexProblem.Exists;
+            }
+
+            if (ObjectStructure.SectionsOf(document).Keys.Any(s => ObjectStructure.BelongsTo(s, wanted)))
+            {
+                return IndexProblem.UsedByFile;
+            }
         }
 
-        return ObjectInFile(document, index) is { } written && WouldInherit(written, objectType)
-            ? (IndexProblem.KeepsValues, (ushort)0)
-            : (IndexProblem.None, index);
+        return inFile().TryGetValue(wanted, out CanOpenObject? written) && WouldInherit(written, objectType)
+            ? IndexProblem.KeepsValues
+            : IndexProblem.None;
     }
 
     /// <summary>
@@ -168,20 +190,37 @@ public static class StructureInput
             return (SubIndexProblem.NotASubIndex, 0);
         }
 
-        if (!byte.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out byte subIndex)
-            || subIndex is 0 or > ObjectStructure.HighestSubIndex)
+        if (!byte.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out byte subIndex))
         {
             return (SubIndexProblem.OutOfRange, 0);
         }
 
-        if (target.SubObjects.ContainsKey(subIndex))
+        SubIndexProblem problem = CheckSubIndex(subIndex, document, target);
+        return (problem, problem == SubIndexProblem.None ? subIndex : (byte)0);
+    }
+
+    /// <summary>Whether a sub-object can take the sub-index.</summary>
+    /// <param name="subIndex">The sub-index.</param>
+    /// <param name="document">The document of the object.</param>
+    /// <param name="target">The object the sub-object belongs to.</param>
+    /// <param name="vacated">The sub-indices whose sub-objects move away in the same change.</param>
+    internal static SubIndexProblem CheckSubIndex(
+        int subIndex, DeviceDocument document, CanOpenObject target, IReadOnlySet<byte>? vacated = null)
+    {
+        if (subIndex is < 1 or > ObjectStructure.HighestSubIndex)
         {
-            return (SubIndexProblem.Exists, 0);
+            return SubIndexProblem.OutOfRange;
         }
 
-        return ObjectStructure.UnloadedSubIndexes(document, target.Index).Contains(subIndex)
-            ? (SubIndexProblem.UsedByFile, (byte)0)
-            : (SubIndexProblem.None, subIndex);
+        byte wanted = (byte)subIndex;
+        if (vacated?.Contains(wanted) != true && target.SubObjects.ContainsKey(wanted))
+        {
+            return SubIndexProblem.Exists;
+        }
+
+        return ObjectStructure.UnloadedSubIndexes(document, target.Index).Contains(wanted)
+            ? SubIndexProblem.UsedByFile
+            : SubIndexProblem.None;
     }
 
     /// <summary>Checks a parameter name for a new object or sub-object: required, one line.</summary>
@@ -206,22 +245,21 @@ public static class StructureInput
             && !ObjectAttributes.Writes(objectType, v.Attribute));
     }
 
-    // The object the text of an opened EDS or DCF has at the index, whatever the model has there now.
-    private static CanOpenObject? ObjectInFile(DeviceDocument document, ushort index)
-    {
-        if (document.SourceText is not { } text)
+    // The objects the text of an opened EDS or DCF has, whatever the model has now; none for an XDD
+    // or XDC, whose save leaves nothing of a removed object.
+    internal static IReadOnlyDictionary<ushort, CanOpenObject> ObjectsInFile(DeviceDocument document)
+        => (document.SourceText, document.Format) switch
         {
-            return null;
-        }
-
-        EdsDcfNet.Models.ObjectDictionary? written = document.Format switch
-        {
-            DeviceDescriptionFormat.Eds => CanOpenFile.Eds.ReadString(text).ObjectDictionary,
-            DeviceDescriptionFormat.Dcf => CanOpenFile.Dcf.ReadString(text).ObjectDictionary,
-            _ => null,
+            ({ } text, DeviceDescriptionFormat.Eds) => CanOpenFile.Eds.ReadString(text).ObjectDictionary.Objects,
+            ({ } text, DeviceDescriptionFormat.Dcf) => CanOpenFile.Dcf.ReadString(text).ObjectDictionary.Objects,
+            _ => new Dictionary<ushort, CanOpenObject>(),
         };
-        return written?.Objects.GetValueOrDefault(index);
-    }
+
+    // A number typed in hexadecimal; one too large for any index is still a number, above all of them.
+    internal static int? ReadHexadecimal(string? input)
+        => HexDigits(input) is not { } text ? null
+            : int.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int number) && number is >= 0 and <= 0xFFFFFF ? number
+            : 0xFFFFFF;
 
     // The digits of a hexadecimal number as typed, without 0x; null when it is none.
     internal static string? HexDigits(string? input)

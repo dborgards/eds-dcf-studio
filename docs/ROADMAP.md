@@ -255,13 +255,13 @@ other profile it says "not checked". The application reads the profile from the 
       or one the library cannot write (list counts, unlisted sections, keys it does not write back).
       There is no "fix all"
 - [x] Multi-select editing: set access type or PDO mapping for many objects at once — in the
-      object table, as one step of the history
+      object table and the tree, as one step of the history
       ([ADR 0019](decisions/0019-selected-rows-and-primary-entry.md)). The two bits of `ObjFlags`
       can be set the same way, and several rows can be saved as an object group (M6). In a DCF or XDC
-      the configured value of all rows can be set to one value, to the default value of each, or
-      removed. *Open:* changing values by an amount or a factor; the tree
-      selects one entry only; no other attribute (names, limits) and no structure command (remove,
-      duplicate, move) works on several rows
+      the configured value of all rows can be set to one value, to the default value of each, changed
+      by a factor and an offset, or removed. Several objects can be removed, duplicated, moved (the
+      others keep their distance from the first) and renamed by a pattern. *Open:* limits and default
+      values of several rows; moving sub-objects of several objects together
 
 **1.3 — Convert and configure**
 

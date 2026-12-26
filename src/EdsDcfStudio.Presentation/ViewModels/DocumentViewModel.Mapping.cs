@@ -1,5 +1,6 @@
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
+using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;

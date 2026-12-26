@@ -44,18 +44,18 @@ public sealed class SelectionValueFieldViewModel : EditableFieldViewModel
         (ObjectEntryViewModel Row, ValueInputResult Result)[] refused =
             [.. rows.Select(r => (Row: r, Result: ValueInput.Check(input, r.DataTypeIndex))).Where(r => !r.Result.IsValid)];
         value = ValueInput.Check(input, null).Value;
-        if (refused.Length == 0)
-        {
-            return null;
-        }
+        return refused.Length == 0 ? null : Refusal(refused, rows.Length);
+    }
 
-        // Each row may have a reason of its own; that of the first is enough to go on.
+    // Why no row is changed. Each row may have a reason of its own; that of the first is enough to go on.
+    internal static Func<ILocalizer, string> Refusal(IReadOnlyList<(ObjectEntryViewModel Row, ValueInputResult Result)> refused, int rows)
+    {
         string addresses = NodeIdText.Addresses(refused.Select(r => r.Row.FullAddress));
         string first = refused[0].Row.FullAddress;
         Func<ILocalizer, string> reason = ObjectFieldViewModel.Refusal(refused[0].Result);
-        return refused.Length == 1
+        return refused.Count == 1
             ? l => l.Format("Selection_ValueRefusedByOne", first, reason(l))
-            : l => l.Format("Selection_ValueRefused", refused.Length, rows.Length, addresses, first, reason(l));
+            : l => l.Format("Selection_ValueRefused", refused.Count, rows, addresses, first, reason(l));
     }
 
     private protected override void Apply(string? value) => _document.SetValueOfSelectedRows(value);
