@@ -61,6 +61,16 @@ public sealed class ProfileScalingTests
     [InlineData("0xA9", "0xFD", "0.001 l/min")]
     [InlineData("0x01", "0xFA", "0.000001 m")]
     [InlineData("0x01", "3", "1000 m")]
+    [InlineData("0x10", "0", "1 rad")]
+    [InlineData("0x21", "0", "1 N")]
+    [InlineData("0x28", "0", "1 Ω")]
+    [InlineData("0x33", "0", "1 kat")]
+    [InlineData("0x41", "0", "1 °")]
+    [InlineData("0x4C", "0", "1 t")]
+    [InlineData("0x4D", "0", "1 0x4D")]
+    [InlineData("0x54", "0", "1 pc")]
+    [InlineData("0x56", "0", "1 Nm")]
+    [InlineData("0x5F", "0", "1 kat/m³")]
     [InlineData("0xC1", "0", "1 0xC1")]
     [InlineData("0", "-1", "0.1 ")]
     [InlineData("0", "0", null)]
@@ -125,6 +135,10 @@ public sealed class ProfileScalingTests
     [InlineData("7130:01", I16, "0", "2", "0.01 ")]
     [InlineData("7130:01", I16, "0x00010300", "0", "1 m/s")]
     [InlineData("7130:01", I16, "0x00000300", "0", "1 1/s")]
+    [InlineData("7130:01", I16, "0x00010100", "0", "1 m")]
+    [InlineData("7130:01", I16, "0x00070100", "0", "1 cd")]
+    [InlineData("7130:01", I16, "0x00000100", "0", "1 1/m")]
+    [InlineData("7130:01", I16, "0x00210100", "0", "1 N/m")]
     [InlineData("7130:01", I16, "0x004E0000", null, null)]
     [InlineData("7130:01", I16, "0x004E0000", "10", null)]
     [InlineData("7130:01", I16, "0x004E0000", "-1", null)]
@@ -177,6 +191,7 @@ public sealed class ProfileScalingTests
     {
         Text(Scaling(402, "6083", U32, ("60AA", U32, "0x00550000"))).Should().Be("1 m/s²");
         Scaling(402, "606C", U32, ("60A8", U32, "0x00010300")).Should().BeNull();
+        Text(Scaling(402, "606C", U32, ("60A8", U32, "0xFD010100"))).Should().Be("0.001 m/s");
         Scaling(402, "606C", U32, ("60A8", U32, "0")).Should().BeNull();
         Scaling(402, "606C", U32, ("60A8:01", U32, "0x00010000")).Should().BeNull("the unit is no record");
     }

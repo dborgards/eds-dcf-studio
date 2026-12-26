@@ -14,7 +14,7 @@ The simulator shows raw numbers. An XDD or XDC can say what they mean: an object
 25 bar then. And a new version can change the multiplier or the unit while every bit stays as it was.
 
 An EDS or DCF has no field for that. But device profiles keep the SI unit and the prefix of a value in
-objects of their own, coded as in CiA 303-2, and the file has the values of these objects.
+objects of their own, coded as in CiA 890 (before: CiA 303-2), and the file has the values of these objects.
 
 ## Decision
 
@@ -50,8 +50,9 @@ objects of their own, coded as in CiA 303-2, and the file has the values of thes
 
    A record in the manufacturer's area counts like one of CiA 408 when its names say "unit" and "prefix".
 9. **Nothing is guessed.** An integer of CiA 404 without decimal digits stays raw, as do the integers of
-   CiA 401 and the velocity mode of CiA 402 (`vl`), whose scaling is in other objects. A unit code that
-   the documents at hand do not confirm shows as its number, for example `0xC1`.
+   CiA 401 and the velocity mode of CiA 402 (`vl`), whose scaling is in other objects. A unit code
+   that neither CiA 890 nor the profile defines shows as its number, for example `0xC1`. Beside a base
+   unit a denominator of 1 means "none", as CiA 890 has it: `00010100h` is m and not m/m.
 
 ## Consequences
 
