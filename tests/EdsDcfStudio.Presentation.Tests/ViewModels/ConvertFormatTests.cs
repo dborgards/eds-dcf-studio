@@ -289,7 +289,7 @@ public sealed class ConvertFormatTests : IDisposable
         await harness.Main.OpenFileAsync(Harness.TestFile("convert-device.eds"));
         harness.Main.ConvertFormatCommand.Execute(null);
         await harness.Main.ExportConversionReportCommand.ExecuteAsync(null);
-        harness.Main.StatusText.Should().Be("Report not written: report.json must end in .html or .md");
+        harness.Main.StatusText.Should().Be("Report not written: report.json must end in .html, .md or .pdf");
         File.Exists(target).Should().BeFalse();
     }
 }

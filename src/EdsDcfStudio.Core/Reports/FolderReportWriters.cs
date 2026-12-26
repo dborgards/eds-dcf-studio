@@ -30,6 +30,13 @@ public static class FolderReportFormats
         };
     }
 
+    /// <summary>The same report for the PDF, which is no text and has its writer in the application.</summary>
+    public static ReportDocument Document(FolderReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return ReportDocuments.Of(report);
+    }
+
     /// <summary>The state of a file as the reports word it.</summary>
     internal static string StatusText(FolderFileStatus status) => status switch
     {

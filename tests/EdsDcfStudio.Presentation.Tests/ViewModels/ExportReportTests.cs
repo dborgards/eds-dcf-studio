@@ -68,6 +68,20 @@ public sealed class ExportReportTests : IDisposable
     }
 
     [Fact]
+    public async Task A_PDF_is_written_from_the_same_report()
+    {
+        string target = Target("report.PDF");
+        Harness harness = await OpenedAsync(target, BrokenCopy());
+
+        await harness.Main.ExportReportCommand.ExecuteAsync(null);
+
+        File.ReadAllText(target).Should().Be("%PDF-Validation report: broken-node.dcf");
+        harness.Pdf.Last!.Facts.Should().Contain(("Generated", "2026-12-21T08:00:00Z"));
+        harness.Pdf.Last.Sections.Should().ContainSingle().Which.Rows.Should().HaveCount(harness.Document.Issues.Count);
+        harness.Main.StatusText.Should().Be("Report written to report.PDF");
+    }
+
+    [Fact]
     public async Task The_file_is_UTF8_without_a_byte_order_mark_and_has_unix_line_endings()
     {
         string target = Target("report.md");
@@ -141,7 +155,7 @@ public sealed class ExportReportTests : IDisposable
         await harness.Main.ExportReportCommand.ExecuteAsync(null);
 
         File.Exists(target).Should().BeFalse();
-        harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html, .md, .sarif or .json");
+        harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html, .md, .pdf, .sarif or .json");
     }
 
     [Fact]
@@ -343,7 +357,7 @@ public sealed class ExportReportTests : IDisposable
             if (expected is null)
             {
                 File.Exists(target).Should().BeFalse();
-                harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html, .md or .csv");
+                harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html, .md, .pdf or .csv");
             }
             else
             {

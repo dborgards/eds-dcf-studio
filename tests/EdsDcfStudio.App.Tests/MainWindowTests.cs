@@ -670,7 +670,7 @@ public sealed class MainWindowTests : IDisposable
 
         button.IsEffectivelyVisible.Should().BeTrue();
         button.Command.Should().BeSameAs(viewModel.ExportReportCommand);
-        ToolTip.GetTip(button).Should().Be("Export all findings as a report (HTML, Markdown, SARIF or JSON), including those hidden by the filter");
+        ToolTip.GetTip(button).Should().Be("Export all findings as a report (HTML, Markdown, PDF, SARIF or JSON), including those hidden by the filter");
         button.GetVisualDescendants().OfType<StrokeIcon>().Should().ContainSingle();
     }
 

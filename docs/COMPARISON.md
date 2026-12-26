@@ -66,7 +66,7 @@ belongs to.
 | **Compare / merge** | compare by object, take differences over | n/s | merge (`eds-merge`) | n/s | copy between files (Professional) | n/s |
 | **PDO view** | yes, to scale, mapped by drag | yes | n/s | yes (network-level wiring) | yes | n/s |
 | **Code generation** | none at present; C# through CanKit.Pro is a candidate | CANopenNode | CANopenNode (`eds2c`) | Lely, CANopenNode | MicroCANopen Plus | no |
-| **Documentation export** | HTML, Markdown, CSV | yes | Markdown, reStructuredText | n/s | Word | n/s |
+| **Documentation export** | HTML, Markdown, PDF, CSV | yes | Markdown, reStructuredText | n/s | Word | n/s |
 | **UI languages** | 8, switchable at run time | n/s | n/s | n/s | n/s | n/s |
 | **Maturity** | new; first released in December 2026 | established | small project | alpha (0.2.0), new | established product | established product |
 

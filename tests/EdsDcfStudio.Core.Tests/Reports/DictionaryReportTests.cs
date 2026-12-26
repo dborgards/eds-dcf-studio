@@ -114,7 +114,15 @@ public sealed class DictionaryReportTests
     [Fact]
     public void Csv_is_no_format_of_a_validation_report()
     {
-        ReportFormats.All.Should().Equal(ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Sarif, ReportFormat.Json);
+        ReportFormats.All.Should().Equal(ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Pdf, ReportFormat.Sarif, ReportFormat.Json);
         FluentActions.Invoking(() => Render(ReportFormat.Json)).Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void The_PDF_says_the_same()
+    {
+        var report = new DictionaryReport(DeviceDocument.ForNewDataSheet("valve.eds", Sheet()), true, "EdsDcf Studio", "1.6.0", At);
+
+        DictionaryReportFormats.Document(report).ShouldSayWhat(DictionaryReportFormats.Render(report, ReportFormat.Markdown));
     }
 }

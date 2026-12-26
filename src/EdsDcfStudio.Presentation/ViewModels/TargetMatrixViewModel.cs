@@ -61,7 +61,7 @@ public sealed record MatrixIssue(ImportTarget Target, TargetIssue Issue, string 
 /// <summary>Dialog lifetime matches the snapshot. All exports use the original English recommendations.</summary>
 public sealed partial class TargetMatrixViewModel : ObservableObject
 {
-    private static readonly ReportFormat[] Formats = [ReportFormat.Html, ReportFormat.Pdf, ReportFormat.Json];
+    private static readonly ReportFormat[] Formats = [ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Pdf, ReportFormat.Json];
     private readonly Func<string, bool> _isOpen;
     private readonly Action<ImportTarget, ImportFinding> _navigate;
 
@@ -164,8 +164,12 @@ public sealed partial class TargetMatrixViewModel : ObservableObject
             }
             else
             {
-                await ReportFile.WriteAsync(full, format == ReportFormat.Html
-                    ? TargetReportWriter.Html(Snapshot) : TargetReportWriter.Json(Snapshot));
+                await ReportFile.WriteAsync(full, format switch
+                {
+                    ReportFormat.Html => TargetReportWriter.Html(Snapshot),
+                    ReportFormat.Markdown => TargetReportWriter.Markdown(Snapshot),
+                    _ => TargetReportWriter.Json(Snapshot),
+                });
             }
 
             Status = Localizer.Format("Status_ReportExported", name, Snapshot.Rows.Sum(r => r.Cells.Sum(c => c.Issues.Count)));

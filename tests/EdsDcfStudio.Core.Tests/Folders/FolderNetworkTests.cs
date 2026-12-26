@@ -4,6 +4,7 @@ using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Folders;
 using EdsDcfStudio.Core.Reports;
+using EdsDcfStudio.Core.Tests.Reports;
 
 namespace EdsDcfStudio.Core.Tests.Folders;
 
@@ -278,5 +279,13 @@ public sealed class FolderNetworkTests
 
         FolderReportFormats.Render(Report(files), ReportFormat.Sarif).Should()
             .Contain("Node-ID 5 is used by several devices; also in 1.dcf, 2.dcf, 3.dcf, 4.dcf, 5.dcf and 2 more files");
+    }
+
+    [Fact]
+    public void The_PDF_says_the_same()
+    {
+        FolderReport[] reports = [ReportWithConflicts(), Report(Result("a.dcf", Device(1, 0)), Result("b.dcf", Device(2, 0)))];
+
+        reports.Should().AllSatisfy(r => FolderReportFormats.Document(r).ShouldSayWhat(FolderReportFormats.Render(r, ReportFormat.Markdown)));
     }
 }

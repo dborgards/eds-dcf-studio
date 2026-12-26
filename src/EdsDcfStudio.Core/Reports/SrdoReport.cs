@@ -170,14 +170,14 @@ public static class SrdoReportFormats
     private const string Empty = "The file describes no SRDO.";
 
     /// <summary>The formats of an SRDO report, both for people.</summary>
-    public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown];
+    public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Pdf];
 
     /// <summary>Renders <paramref name="report"/> in <paramref name="format"/>: text with <c>\n</c> line endings.</summary>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is not in <see cref="All"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is no text format of <see cref="All"/>.</exception>
     public static string Render(SrdoReport report, ReportFormat format)
     {
         ArgumentNullException.ThrowIfNull(report);
-        string title = $"Safety-relevant parameters: {report.FileName}";
+        string title = Title(report);
         return format switch
         {
             ReportFormat.Html => TableReportWriter.Html(title, report.Facts, report.Tables, Empty),
@@ -185,4 +185,13 @@ public static class SrdoReportFormats
             _ => throw new ArgumentOutOfRangeException(nameof(format), format, null),
         };
     }
+
+    /// <summary>The same report for the PDF, which is no text and has its writer in the application.</summary>
+    public static ReportDocument Document(SrdoReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return ReportDocument.OfTables(Title(report), report.Facts, report.Tables, Empty);
+    }
+
+    private static string Title(SrdoReport report) => $"Safety-relevant parameters: {report.FileName}";
 }

@@ -31,9 +31,9 @@ only to its tested feature. No cell certifies a device, live traffic or safety.
 
 ## Reports
 
-Choose **Export report** in the dialog and save as .html, .pdf or .json.
-HTML and JSON come from Core. The desktop layer uses its existing Skia
-backend to write a searchable, paginated PDF. All three read the same
+Choose **Export report** in the dialog and save as .html, .md, .pdf or
+.json. HTML, Markdown and JSON come from Core. The desktop layer uses its existing Skia
+backend to write a searchable, paginated PDF. All of them read the same
 snapshot. Reports are English, following the other report formats. Vendor
 notes and URLs retain the catalog text. The export path must differ from
 all open documents. Text and binary writers use the same temporary-file

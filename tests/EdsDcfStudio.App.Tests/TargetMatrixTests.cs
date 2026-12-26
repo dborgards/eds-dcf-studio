@@ -72,6 +72,9 @@ public sealed class TargetMatrixTests : IDisposable
         picker.Path = output + ".html";
         await matrix.ExportAsync(picker, TargetPdf.Write);
         (await File.ReadAllTextAsync(picker.Path, token)).Should().Contain(matrix.Snapshot.Sha256!);
+        picker.Path = output + ".md";
+        await matrix.ExportAsync(picker, TargetPdf.Write);
+        (await File.ReadAllTextAsync(picker.Path, token)).Should().StartWith("# Target compatibility").And.Contain(matrix.Snapshot.Sha256!);
         picker.Path = output + ".json";
         await matrix.ExportAsync(picker, TargetPdf.Write);
         using var json = JsonDocument.Parse(await File.ReadAllTextAsync(picker.Path, token));

@@ -310,7 +310,7 @@ public sealed class SrdoMapTests : IDisposable
         if (expected is null)
         {
             File.Exists(target).Should().BeFalse();
-            harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html or .md");
+            harness.Main.StatusText.Should().Be($"Report not written: {fileName} must end in .html, .md or .pdf");
         }
         else
         {

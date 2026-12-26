@@ -125,4 +125,12 @@ public sealed class SrdoReportTests
         ComparisonReportFormats.Render(new ComparisonReport(Of(left), Of(right), all, filter, "Tool", "1", DateTimeOffset.UnixEpoch), ReportFormat.Markdown)
             .Should().Contain("everything that is not safety-relevant");
     }
+
+    [Fact]
+    public void The_PDF_says_the_same()
+    {
+        var report = new SrdoReport(SafetyDevice.Eds(), false, "Tool", "1", DateTimeOffset.UnixEpoch);
+
+        SrdoReportFormats.Document(report).ShouldSayWhat(SrdoReportFormats.Render(report, ReportFormat.Markdown));
+    }
 }

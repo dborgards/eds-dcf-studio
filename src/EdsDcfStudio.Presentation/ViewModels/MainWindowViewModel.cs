@@ -22,6 +22,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly IFilePickerService _filePicker;
     private readonly IConfirmationService _confirmation;
     private readonly IClipboardService _clipboard;
+    private readonly IReportPdf _pdf;
     private readonly ISettingsStore _settingsStore;
     private readonly ILocalizer _localizer;
     private readonly AboutViewModel _about;
@@ -66,6 +67,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         IFilePickerService filePicker,
         IConfirmationService confirmation,
         IClipboardService clipboard,
+        IReportPdf pdf,
         ISettingsStore settingsStore,
         ILocalizer localizer,
         SettingsViewModel settings,
@@ -77,6 +79,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(filePicker);
         ArgumentNullException.ThrowIfNull(confirmation);
         ArgumentNullException.ThrowIfNull(clipboard);
+        ArgumentNullException.ThrowIfNull(pdf);
         ArgumentNullException.ThrowIfNull(settingsStore);
         ArgumentNullException.ThrowIfNull(localizer);
         ArgumentNullException.ThrowIfNull(settings);
@@ -86,6 +89,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _filePicker = filePicker;
         _confirmation = confirmation;
         _clipboard = clipboard;
+        _pdf = pdf;
         _settingsStore = settingsStore;
         _localizer = localizer;
         Settings = settings;
@@ -1316,7 +1320,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>
     /// Writes the findings of the document in front as a report, in the format the chosen file's
-    /// extension names (<c>.html</c>, <c>.md</c>, <c>.sarif</c>, <c>.json</c>). All findings are
+    /// extension names (<c>.html</c>, <c>.md</c>, <c>.pdf</c>, <c>.sarif</c>, <c>.json</c>). All findings are
     /// exported, not only those the problems panel's filter shows. The device description itself
     /// is never the target, and a failure is reported in the status line, not thrown.
     /// </summary>
@@ -1331,16 +1335,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         await WriteReportAsync(
             path,
-            format =>
-            {
-                ValidationReport report = active.CreateReport(_about.Version, _time.GetUtcNow());
-                return (ReportFormats.Render(report, format), report.Findings.Count);
-            });
+            ReportFormats.All,
+            "Status_ReportFormatUnknown",
+            () => active.CreateReport(_about.Version, _time.GetUtcNow()),
+            ReportFormats.Render,
+            ReportFormats.Document,
+            r => r.Findings.Count);
     }
 
     /// <summary>
-    /// Writes the PDO mapping of the document in front as tables for a documentation, in HTML or
-    /// Markdown as the chosen file's extension says.
+    /// Writes the PDO mapping of the document in front as tables for a documentation, in HTML,
+    /// Markdown or PDF as the chosen file's extension says.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
     private async Task ExportPdoTableAsync()
@@ -1358,13 +1363,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 path,
                 PdoReportFormats.All,
                 "Status_CompareReportFormatUnknown",
-                format => (PdoReportFormats.Render(report, format), report.Pdos.Count));
+                () => report,
+                PdoReportFormats.Render,
+                PdoReportFormats.Document,
+                r => r.Pdos.Count);
         }
     }
 
     /// <summary>
-    /// Writes the safety-relevant parameters of the document in front for a documentation, in HTML or
-    /// Markdown as the chosen file's extension says.
+    /// Writes the safety-relevant parameters of the document in front for a documentation, in HTML,
+    /// Markdown or PDF as the chosen file's extension says.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanExportSafetyReport))]
     private async Task ExportSafetyReportAsync()
@@ -1382,13 +1390,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 path,
                 SrdoReportFormats.All,
                 "Status_CompareReportFormatUnknown",
-                format => (SrdoReportFormats.Render(report, format), report.Srdos.Count));
+                () => report,
+                SrdoReportFormats.Render,
+                SrdoReportFormats.Document,
+                r => r.Srdos.Count);
         }
     }
 
     /// <summary>
     /// Writes what the conversion that made the document in front did not carry as the source had it,
-    /// in HTML or Markdown as the chosen file's extension says.
+    /// in HTML, Markdown or PDF as the chosen file's extension says.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanExportConversionReport))]
     private async Task ExportConversionReportAsync()
@@ -1402,7 +1413,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 path,
                 ConversionReportFormats.All,
                 "Status_CompareReportFormatUnknown",
-                format => (ConversionReportFormats.Render(report, format), report.Losses.Count));
+                () => report,
+                ConversionReportFormats.Render,
+                ConversionReportFormats.Document,
+                r => r.Losses.Count);
         }
     }
 
@@ -1411,8 +1425,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool CanExportSafetyReport() => CanWorkOnDocument && ActiveDocument!.HasSrdos;
 
     /// <summary>
-    /// Writes the object dictionary of the document in front for a documentation, in HTML, Markdown
-    /// or CSV as the chosen file's extension says. All objects are in it, whatever the search and
+    /// Writes the object dictionary of the document in front for a documentation, in HTML, Markdown,
+    /// PDF or CSV as the chosen file's extension says. All objects are in it, whatever the search and
     /// the filter show.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
@@ -1431,21 +1445,24 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 path,
                 DictionaryReportFormats.All,
                 "Status_DictionaryFormatUnknown",
-                format => (DictionaryReportFormats.Render(report, format), report.ObjectCount));
+                () => report,
+                DictionaryReportFormats.Render,
+                DictionaryReportFormats.Document,
+                r => r.ObjectCount);
         }
     }
 
     // Writes a report to the file the user chose: never over an open document or one of the device
     // files the report is about, only in a format the extension names, and a failure is reported in
     // the status line, not thrown. The report is rendered after the checks, so that nothing is built for a refused target.
-    private Task WriteReportAsync(string path, Func<ReportFormat, (string Text, int Findings)> render, Func<string, bool>? isScannedFile = null)
-        => WriteReportAsync(path, ReportFormats.All, "Status_ReportFormatUnknown", render, isScannedFile);
-
-    private async Task WriteReportAsync(
+    private async Task WriteReportAsync<TReport>(
         string path,
         IReadOnlyList<ReportFormat> formats,
         string unknownFormatKey,
-        Func<ReportFormat, (string Text, int Findings)> render,
+        Func<TReport> create,
+        Func<TReport, ReportFormat, string> render,
+        Func<TReport, ReportDocument> document,
+        Func<TReport, int> count,
         Func<string, bool>? isScannedFile = null)
     {
         string fileName = Path.GetFileName(path);
@@ -1472,8 +1489,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 return;
             }
 
-            (string text, int findings) = render(format);
-            await ReportFile.WriteAsync(fullPath, text);
+            TReport report = create();
+            int findings = count(report);
+            if (format == ReportFormat.Pdf)
+            {
+                await ReportFile.WriteBytesAsync(fullPath, _pdf.Write(document(report)));
+            }
+            else
+            {
+                await ReportFile.WriteAsync(fullPath, render(report, format));
+            }
+
             SetStatus(l => l.Format("Status_ReportExported", fileName, findings));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
@@ -1570,11 +1596,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         await WriteReportAsync(
             path,
-            format =>
-            {
-                FolderReport report = summary.CreateReport(_about.Version, _time.GetUtcNow());
-                return (FolderReportFormats.Render(report, format), report.Totals.Errors + report.Totals.Warnings);
-            },
+            ReportFormats.All,
+            "Status_ReportFormatUnknown",
+            () => summary.CreateReport(_about.Version, _time.GetUtcNow()),
+            FolderReportFormats.Render,
+            FolderReportFormats.Document,
+            r => r.Totals.Errors + r.Totals.Warnings,
             summary.IsScannedFile);
     }
 
