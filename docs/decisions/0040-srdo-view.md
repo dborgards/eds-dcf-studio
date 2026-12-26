@@ -48,5 +48,7 @@ also keeps a signature of each SRDO in 0x13FF, and nobody can tell from the file
   two manufacturers confirm the calculation; no device was tested. The EDS of an inclinometer by DIS
   Sensors has a signature that its parameters do not give for any node-ID from 1 to 64. Whether the value is out
   of date or the device calculates in another way is not known.
+- That EDS writes its COB-IDs as `0xFF+2*$NODEID`. CiA 306 has no factor; EdsDcfNet evaluates one since
+  1.23.0 and warns about it (FRM006), so the signature is calculated once the node-ID is known.
 - Editing followed with [ADR 0041](0041-editing-srdos.md), which also lets the SRDO entries follow a
   moved object.

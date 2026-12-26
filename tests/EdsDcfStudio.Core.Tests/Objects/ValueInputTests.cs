@@ -75,6 +75,8 @@ public sealed class ValueInputTests
     [InlineData("0x1.8")]
     [InlineData("1e3")]
     [InlineData("NODEID+1")]
+    [InlineData("0x180+$NODEID")]
+    [InlineData("Node $NODEID")]
     public void Text_that_is_no_integer_is_refused_for_an_integer_type(string input)
         => ValueInput.Check(input, CanOpenDataType.Unsigned32).Problem.Should().Be(ValueInputProblem.NotAnInteger);
 
@@ -84,6 +86,9 @@ public sealed class ValueInputTests
     [InlineData("$NODEID + 0x180")]
     [InlineData("$nodeid+1")]
     [InlineData("$NODEID+0x80000000")]
+    [InlineData("$NODEID*2+0xFF")]
+    [InlineData("0xFF+2*$NODEID")]
+    [InlineData("2*$nodeid")]
     public void An_expression_with_the_node_id_is_accepted_for_an_integer_type(string input)
     {
         ValueInputResult result = ValueInput.Check(input, CanOpenDataType.Unsigned32);

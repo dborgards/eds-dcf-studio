@@ -264,6 +264,15 @@
   <data name="FRM005_Action" xml:space="preserve">
     <value>Si el archivo se usa también con otras herramientas, sustituya la fórmula por una que solo sume, o por un valor fijo.</value>
   </data>
+  <data name="FRM006_Title" xml:space="preserve">
+    <value>Una fórmula multiplica $NODEID</value>
+  </data>
+  <data name="FRM006_Explanation" xml:space="preserve">
+    <value>CiA 306 solo define $NODEID más números. Studio lee una fórmula con un factor, como 0xFF+2*$NODEID, pero otras herramientas pueden rechazarla. Los archivos de dispositivos con CANopen Safety la usan para los COB-ID de un SRDO.</value>
+  </data>
+  <data name="FRM006_Action" xml:space="preserve">
+    <value>Deje la fórmula si la escribió el fabricante. Si otra herramienta rechaza el archivo, use allí un valor fijo para el Node-ID.</value>
+  </data>
   <data name="STD001_Title" xml:space="preserve">
     <value>Un objeto estándar tiene un tipo de datos inesperado</value>
   </data>

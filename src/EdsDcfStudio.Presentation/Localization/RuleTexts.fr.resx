@@ -264,6 +264,15 @@
   <data name="FRM005_Action" xml:space="preserve">
     <value>Si le fichier est aussi utilisé avec d’autres outils, remplacez la formule par une formule qui ne fait qu’additionner, ou par une valeur fixe.</value>
   </data>
+  <data name="FRM006_Title" xml:space="preserve">
+    <value>Une formule multiplie $NODEID</value>
+  </data>
+  <data name="FRM006_Explanation" xml:space="preserve">
+    <value>CiA 306 ne définit que $NODEID plus des nombres. Studio lit une formule avec un facteur, comme 0xFF+2*$NODEID, mais d’autres outils peuvent la rejeter. Les fichiers d’appareils CANopen Safety l’utilisent pour les COB-ID d’un SRDO.</value>
+  </data>
+  <data name="FRM006_Action" xml:space="preserve">
+    <value>Laissez la formule si elle vient du fabricant. Si un autre outil rejette le fichier, utilisez-y une valeur fixe pour le Node-ID.</value>
+  </data>
   <data name="STD001_Title" xml:space="preserve">
     <value>Un objet standard a un type de données inattendu</value>
   </data>

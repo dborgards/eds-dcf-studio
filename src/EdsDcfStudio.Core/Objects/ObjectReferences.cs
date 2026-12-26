@@ -216,7 +216,7 @@ public static class ObjectReferences
 
         // A carry out of the low byte can change the address. Group equal targets of this place only.
         string expression = raw.Trim();
-        if (!expression.StartsWith("$NODEID", StringComparison.OrdinalIgnoreCase))
+        if (!expression.Contains("$NODEID", StringComparison.OrdinalIgnoreCase))
         {
             yield break;
         }
