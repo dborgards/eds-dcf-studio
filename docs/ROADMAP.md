@@ -345,7 +345,11 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] PDO simulator: read the values out of a CAN frame or a line of a trace, put values into it, find
       a frame that two versions of a file read differently, and keep frames with their values as test
       cases ([ADR 0037](decisions/0037-pdo-simulator.md)). *Open:* running the test cases in a pipeline,
-      which `edsdcf-check` of EdsDcfNet would have to do; the scaling and units of an XDD are not applied
+      which `edsdcf-check` of EdsDcfNet would have to do
+- [x] Scaling and units in the simulator, from the parameters of an XDD or XDC or from the unit and
+      prefix objects of CiA 401, 402, 404 and 408: engineering values are shown, typed and compared
+      ([ADR 0044](decisions/0044-scaling-and-units-in-the-simulator.md)). *Open:* taking them from an
+      XDD for an EDS of the same device that has no such objects
 - [x] SRDOs of CANopen Safety, reading only: the plain and the inverted data drawn to scale, a check of
       the mapping and the parameters, the signature of 0x13FF calculated again, a comparison of two
       files with only the safety-relevant objects, and an export for the documentation

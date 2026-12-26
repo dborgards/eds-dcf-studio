@@ -20,7 +20,8 @@ the files shows the changed data type, not what it does to a frame.
 2. **Read as CiA 301 packs it:** the first object starts at the lowest bit of byte 0, the lowest byte
    goes first. The data type says how the bits are read, the mapping how many there are. Without a
    known data type the bits are shown in hexadecimal.
-3. **Values are raw.** No scaling and no unit is applied; an EDS has none.
+3. **Values are raw.** No scaling and no unit is applied. (Those that a file states are applied since
+   [ADR 0044](0044-scaling-and-units-in-the-simulator.md).)
 4. **Two versions are compared by object**, not by place, in the PDO of the same number.
 5. **A counterexample is searched for, not guessed.** Every frame with a single bit set is tried. An
    integer is a sum of its bits, each with its own weight, so two ways to read one that differ at all

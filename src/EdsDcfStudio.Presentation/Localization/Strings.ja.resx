@@ -1989,6 +1989,27 @@
   <data name="Sim_ValueOf" xml:space="preserve">
     <value>{0} の値</value>
   </data>
+  <data name="Sim_ScaledValueOf" xml:space="preserve">
+    <value>{0} のスケーリング後の値</value>
+  </data>
+  <data name="Sim_Scaling" xml:space="preserve">
+    <value>ファイルのスケーリング: (生の値 + {0}) × {1}</value>
+  </data>
+  <data name="Sim_UnitMultiplier" xml:space="preserve">
+    <value>ファイルは単位自体に乗数 {0} を指定しています。計算には含まれません。</value>
+  </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>単位と接頭辞の出所: {0}</value>
+  </data>
+  <data name="Sim_Rounded" xml:space="preserve">
+    <value>オブジェクトが取り得る最も近い値に丸めました: {0}</value>
+  </data>
+  <data name="Sim_NotScalable" xml:space="preserve">
+    <value>換算できません</value>
+  </data>
+  <data name="Sim_ScalingUnreadable" xml:space="preserve">
+    <value>ファイルのスケーリングを読み取れないため、生の値だけを表示しています: オフセット「{0}」、乗数「{1}」。</value>
+  </data>
   <data name="Sim_NotInFrame" xml:space="preserve">
     <value>フレームにありません</value>
   </data>

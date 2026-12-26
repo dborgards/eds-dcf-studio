@@ -1989,6 +1989,27 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Sim_ValueOf" xml:space="preserve">
     <value>Wert von {0}</value>
   </data>
+  <data name="Sim_ScaledValueOf" xml:space="preserve">
+    <value>Skalierter Wert von {0}</value>
+  </data>
+  <data name="Sim_Scaling" xml:space="preserve">
+    <value>Skalierung in der Datei: (Rohwert + {0}) × {1}</value>
+  </data>
+  <data name="Sim_UnitMultiplier" xml:space="preserve">
+    <value>Die Datei gibt der Einheit selbst den Multiplikator {0}. Er wird nicht eingerechnet.</value>
+  </data>
+  <data name="Sim_ScalingFrom" xml:space="preserve">
+    <value>Einheit und Präfix stammen aus {0}</value>
+  </data>
+  <data name="Sim_Rounded" xml:space="preserve">
+    <value>Auf den nächsten Wert gerundet, den das Objekt annehmen kann: {0}</value>
+  </data>
+  <data name="Sim_NotScalable" xml:space="preserve">
+    <value>nicht skalierbar</value>
+  </data>
+  <data name="Sim_ScalingUnreadable" xml:space="preserve">
+    <value>Die Skalierung in der Datei ist nicht lesbar, deshalb steht hier nur der Rohwert: Offset „{0}“, Multiplikator „{1}“.</value>
+  </data>
   <data name="Sim_NotInFrame" xml:space="preserve">
     <value>nicht im Telegramm</value>
   </data>

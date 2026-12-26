@@ -639,6 +639,9 @@ public sealed partial class PdoValueViewModel : ObservableObject
     private readonly PdoSimulatorViewModel _simulator;
     private bool _showing;
 
+    // Whether the box for the scaled value is the one that is typed in.
+    private bool _typingScaled;
+
     /// <param name="simulator">The simulator.</param>
     /// <param name="signal">The place of the object; <see langword="null"/> when only the other version maps it.</param>
     /// <param name="other">Its place in the other version.</param>
@@ -660,7 +663,7 @@ public sealed partial class PdoValueViewModel : ObservableObject
 
     /// <summary>The name of the object, or what stands in its place.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ValueLabel))]
+    [NotifyPropertyChangedFor(nameof(ValueLabel), nameof(ScaledLabel))]
     public partial string Name { get; internal set; } = string.Empty;
 
     /// <summary>The area of the object, for its colour.</summary>
@@ -687,13 +690,51 @@ public sealed partial class PdoValueViewModel : ObservableObject
     [ObservableProperty]
     public partial string Text { get; set; } = string.Empty;
 
+    /// <summary>Whether the file scales the value, so that there is a second text box.</summary>
+    public bool HasScaled => CanEdit && Signal!.Scaling is { IsReadable: true, Changes: true };
+
+    /// <summary>The engineering value as it is typed or calculated.</summary>
+    [ObservableProperty]
+    public partial string Scaled { get; set; } = string.Empty;
+
+    /// <summary>The placeholder of its text box: the frame ends before the object, or the number is too large or too small to be scaled.</summary>
+    [ObservableProperty]
+    public partial string ScaledPlaceholder { get; private set; } = string.Empty;
+
+    /// <summary>What a screen reader calls the text box for it.</summary>
+    public string ScaledLabel => _simulator.Localizer.Format("Sim_ScaledValueOf", SpokenText.Join($"{Address} {Name}", Unit));
+
+    /// <summary>The unit; empty when the file names none.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPlainUnit), nameof(ScaledLabel))]
+    public partial string Unit { get; private set; } = string.Empty;
+
+    /// <summary>Whether the unit belongs to the raw value, because nothing scales it.</summary>
+    public bool HasPlainUnit => Unit.Length > 0 && !HasScaled;
+
+    /// <summary>What a screen reader says about the text box for the scaled value: why it is refused, else how it is scaled.</summary>
+    public string ScaledHelp => HasError ? Error : ScalingHint;
+
+    /// <summary>How the value is scaled, and what is not calculated with.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ScaledHelp))]
+    public partial string ScalingHint { get; private set; } = string.Empty;
+
+    /// <summary>That the typed value was rounded, or that the scaling cannot be read.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasScalingNote))]
+    public partial string ScalingNote { get; private set; } = string.Empty;
+
+    /// <summary><see langword="true"/> when <see cref="ScalingNote"/> has something to say.</summary>
+    public bool HasScalingNote => ScalingNote.Length > 0;
+
     /// <summary>The bits of the value, <c>0x8000</c>; empty when the frame ends before them.</summary>
     [ObservableProperty]
     public partial string Hex { get; private set; } = string.Empty;
 
     /// <summary>Why <see cref="Text"/> is no value; empty when it is one.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasError))]
+    [NotifyPropertyChangedFor(nameof(HasError), nameof(ScaledHelp))]
     public partial string Error { get; private set; } = string.Empty;
 
     /// <summary><see langword="true"/> when the text is no value. The frame then keeps the last one.</summary>
@@ -718,16 +759,38 @@ public sealed partial class PdoValueViewModel : ObservableObject
             return;
         }
 
-        PdoValueError error = Signal!.TryParse(value, out PdoValue parsed);
+        Take(Signal!.TryParse(value, out PdoValue parsed), parsed, isScaled: false);
+    }
+
+    partial void OnScaledChanged(string value)
+    {
+        if (_showing || !HasScaled)
+        {
+            return;
+        }
+
+        ScalingNote = string.Empty;
+        PdoScaling scaling = Signal!.Scaling!;
+        PdoValueError error = scaling.TryParse(Signal, value, out PdoValue parsed);
+        Take(error, parsed, isScaled: true);
+        if (error == PdoValueError.None && scaling.RoundedTo(value, parsed) is { } rounded)
+        {
+            ScalingNote = _simulator.Localizer.Format("Sim_Rounded", WithUnit(PdoScaling.Write(rounded), Unit));
+        }
+    }
+
+    private void Take(PdoValueError error, PdoValue value, bool isScaled)
+    {
         Error = error switch
         {
             PdoValueError.None => string.Empty,
-            PdoValueError.OutOfRange => _simulator.Localizer.Format("Sim_OutOfRange", Signal.BitLength, DataType),
+            PdoValueError.OutOfRange => _simulator.Localizer.Format("Sim_OutOfRange", Signal!.BitLength, DataType),
             _ => _simulator.Localizer["Sim_NotANumber"],
         };
         if (error == PdoValueError.None)
         {
-            _simulator.SetValue(this, parsed);
+            _typingScaled = isScaled;
+            _simulator.SetValue(this, value);
         }
     }
 
@@ -744,25 +807,76 @@ public sealed partial class PdoValueViewModel : ObservableObject
             ? localizer.Format("Pdo_Bit", place.StartBit)
             : localizer.Format("Pdo_Bits", place.StartBit, place.StartBit + place.BitLength - 1, place.BitLength);
         OnPropertyChanged(nameof(ValueLabel));
+        ShowScaling(localizer);
+        _showing = true;
+        if (!keepText || _typingScaled)
+        {
+            Text = value?.Text ?? string.Empty;
+        }
+
+        if (!keepText || !_typingScaled)
+        {
+            Scaled = HasScaled && value is { } raw && Signal!.Scaling!.Apply(raw) is { } scaled ? PdoScaling.Write(scaled) : string.Empty;
+        }
+
+        ScaledPlaceholder = localizer[value is null ? "Sim_NotInFrame" : "Sim_NotScalable"];
+
+        _showing = false;
         if (!keepText)
         {
-            _showing = true;
-            Text = value?.Text ?? string.Empty;
-            _showing = false;
             Error = string.Empty;
         }
 
         Differs = compares && !place.IsGap && new PdoSignalPair(Signal, OtherSignal).Differs(data);
         Other = !compares || place.IsGap ? string.Empty
             : OtherSignal is null ? localizer["Sim_NotMapped"]
-            : OtherSignal.Read(data)?.Text ?? localizer["Sim_NotInFrame"];
+            : OtherSignal.Read(data) is { } read ? Describe(OtherSignal, read)
+            : localizer["Sim_NotInFrame"];
     }
+
+    private void ShowScaling(ILocalizer localizer)
+    {
+        PdoScaling? scaling = Signal?.Scaling;
+        Unit = scaling?.UnitIn(Language) ?? string.Empty;
+        string multiplier = scaling?.Unit?.Multiplier.Trim() ?? string.Empty;
+        bool isPlain = multiplier.Length == 0 || (decimal.TryParse(multiplier, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal factor) && factor == 1);
+        ScalingHint = string.Join('\n', new[]
+        {
+            HasScaled ? localizer.Format("Sim_Scaling", PdoScaling.Write(scaling!.Offset), PdoScaling.Write(scaling.Multiplier)) : null,
+            isPlain ? null : localizer.Format("Sim_UnitMultiplier", multiplier),
+            scaling?.Source is { } source ? localizer.Format("Sim_ScalingFrom", source) : null,
+        }.OfType<string>());
+        ScalingNote = scaling is { IsReadable: false }
+            ? localizer.Format("Sim_ScalingUnreadable", scaling.OffsetText ?? "–", scaling.MultiplierText ?? "–")
+            : string.Empty;
+    }
+
+    private string Language => _simulator.Localizer.Culture.TwoLetterISOLanguageName;
+
+    // The raw value, and behind it what the file makes of it.
+    private string Describe(PdoSignal signal, PdoValue value)
+    {
+        if (signal.Scaling is not { } scaling)
+        {
+            return value.Text;
+        }
+
+        string unit = scaling.UnitIn(Language);
+        if (!scaling.Changes)
+        {
+            return WithUnit(value.Text, unit);
+        }
+
+        return scaling.Apply(value) is { } scaled ? $"{value.Text} ({WithUnit(PdoScaling.Write(scaled), unit)})" : value.Text;
+    }
+
+    private static string WithUnit(string number, string unit) => unit.Length > 0 ? $"{number} {unit}" : number;
 
     /// <summary>The placeholder of the text box: the frame ends before the object.</summary>
     public string Placeholder => _simulator.Localizer["Sim_NotInFrame"];
 
     /// <summary>What a screen reader says for the row.</summary>
-    public override string ToString() => SpokenText.Join(Address, Name, Text, Instead, Other);
+    public override string ToString() => SpokenText.Join(Address, Name, HasPlainUnit ? WithUnit(Text, Unit) : Text, HasScaled ? WithUnit(Scaled, Unit) : string.Empty, Instead, Other);
 }
 
 /// <summary>A test case with what came of it.</summary>
