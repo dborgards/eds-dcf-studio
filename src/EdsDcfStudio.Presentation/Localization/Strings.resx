@@ -2548,6 +2548,12 @@ Save them under another name to have both versions side by side.</value>
     <value>Decode and encode a CAN frame of this PDO</value>
     <comment>Tooltip of the button.</comment>
   </data>
+  <data name="Sim_NoEntry" xml:space="preserve">
+    <value>Cannot be simulated: entry {0} is missing, empty or has no length.</value>
+  </data>
+  <data name="Sim_TooLong" xml:space="preserve">
+    <value>Cannot be simulated: more is mapped than a frame carries.</value>
+  </data>
   <data name="Sim_Title" xml:space="preserve">
     <value>PDO simulator</value>
     <comment>Heading of the simulator.</comment>

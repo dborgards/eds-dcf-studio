@@ -48,10 +48,10 @@ public sealed partial class DocumentViewModel : IPdoHost
 
     PdoSimulatorTools? IPdoHost.SimulatorTools => SimulatorTools;
 
-    /// <summary>Whether a PDO of the document has a frame that can be simulated.</summary>
-    public bool CanSimulatePdo => PdoLayout.ReadAll(Document).Count > 0;
+    /// <summary>Whether the document describes a PDO, so that the simulator is offered.</summary>
+    public bool HasPdos => PdoReader.Read(Document).Count > 0;
 
-    /// <summary>Shows the PDO simulator, with the PDO whose parameter is selected or else the first one it can simulate.</summary>
+    /// <summary>Shows the PDO simulator, with the PDO whose parameter is selected or else the first one it can simulate. When there is none, the PDOs are shown, which say why.</summary>
     public void SimulatePdo()
     {
         ShowPdos = true;

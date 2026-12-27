@@ -66,6 +66,8 @@ An object that is mapped twice is listed twice, in the order of the mapping.
   as well as for a pipeline (`edsdcf-check pdo-test`), so both give the same result. The application
   records and writes them.
 - A multiplexed PDO, a mapping that is off, and one that is longer than a frame have no simulator.
+  Their card keeps the button, disabled, and says why; a button that is not there reads as a feature
+  that is not there.
 - CAN FD frames are refused, as the PDO view knows classic frames only.
 - A change of meaning that the file does not state, such as another unit, cannot be found.
 - A trace of Vector tools with decimal numbers is read as hexadecimal.

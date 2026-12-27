@@ -80,6 +80,20 @@ public sealed class PdoSimulatorViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_PDO_without_a_frame_keeps_the_button_but_it_cannot_be_used()
+    {
+        await _scenes.ShowAsync("pdo");
+
+        Button button = SimulateButton("RPDO 2");
+
+        button.IsVisible.Should().BeTrue();
+        button.IsEffectivelyEnabled.Should().BeFalse();
+        ToolTip.GetTip(button).Should().Be("The mapping is switched off: sub-index 0 is 0.");
+        ToolTip.GetShowOnDisabled(button).Should().BeTrue();
+        SimulateButton("RPDO 1").IsEffectivelyEnabled.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
     public async Task Another_tab_shows_its_own_simulator()
     {
         await _scenes.ShowAsync("simulator");
