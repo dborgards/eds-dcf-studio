@@ -23,7 +23,10 @@ public sealed partial class MainWindowViewModel
     {
         if (await OpenFileAsync(row.File.FullPath) && ActiveDocument is { } tab && IsAt(tab, row.File.FullPath))
         {
-            tab.GoTo(row.Entry.Index, row.Entry.SubIndex);
+            if (!tab.GoTo(row.Entry.Index, row.Entry.SubIndex) && row.Entry.SubIndex is not null)
+            {
+                tab.GoTo(row.Entry.Index, null);
+            }
         }
     }
 
@@ -86,10 +89,24 @@ public sealed partial class NetworkAllocationViewModel : ObservableObject
     private void Refresh()
     {
         var query = Filter?.Trim();
-        Rows = [.. _all.Where(r =>
-            (NetworkIndex <= 0 || r.Row.Network.ToString(CultureInfo.InvariantCulture) == Networks[NetworkIndex]) &&
-            (FormatIndex <= 0 || r.Row.Entry.Extended == (FormatIndex == 2)) &&
-            (string.IsNullOrEmpty(query) || r.ToString().Contains(query, StringComparison.OrdinalIgnoreCase)))];
+        IEnumerable<NetworkLine> matches = _all;
+        if (NetworkIndex > 0)
+        {
+            string network = Networks[NetworkIndex];
+            matches = matches.Where(r => r.Row.Network.ToString(CultureInfo.InvariantCulture) == network);
+        }
+
+        if (FormatIndex > 0)
+        {
+            matches = matches.Where(r => r.Row.Entry.Extended == (FormatIndex == 2));
+        }
+
+        if (!string.IsNullOrEmpty(query))
+        {
+            matches = matches.Where(r => r.ToString().Contains(query, StringComparison.OrdinalIgnoreCase));
+        }
+
+        Rows = [.. matches];
         var active = Rows.Where(r => r.Row.Entry.Status is Assessment.Active or Assessment.Conflict).ToArray();
         Bands = [.. active.GroupBy(r => (r.Row.Entry.Extended, Start: r.Row.Entry.Extended
                 ? r.Row.Entry.Identifier!.Value : r.Row.Entry.Identifier!.Value & ~127u))

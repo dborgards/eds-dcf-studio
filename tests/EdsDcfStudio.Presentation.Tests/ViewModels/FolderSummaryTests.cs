@@ -766,6 +766,7 @@ public sealed class FolderSummaryTests : IDisposable
         view.FormatIndex = 2;
         view.Empty.Should().BeTrue();
         view.FormatIndex = 1;
+        view.NetworkIndex = 1;
         view.Filter = "0x086";
         var line = view.Rows.Single();
         await main.ExportAllocationAsync(view.Allocation);
@@ -774,6 +775,11 @@ public sealed class FolderSummaryTests : IDisposable
         await main.LocateAssignmentAsync(line.Row);
         main.ActiveDocument!.Title.Should().Be("drive-6.dcf");
         main.ActiveDocument.SelectedEntry!.Index.Should().Be(0x1014);
+
+        main.ActiveDocument.GoTo(0x1000, null).Should().BeTrue();
+        await main.LocateAssignmentAsync(line.Row with { Entry = line.Row.Entry with { SubIndex = 1 } });
+        main.ActiveDocument.SelectedEntry!.Index.Should().Be(0x1014);
+        main.ActiveDocument.SelectedEntry.SubIndex.Should().BeNull();
     }
 
     [Fact]
