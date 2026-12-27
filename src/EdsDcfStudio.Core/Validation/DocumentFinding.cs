@@ -124,9 +124,8 @@ public sealed record DocumentFinding(
 
     /// <summary>The finding as the plain, language-neutral entry of a report.</summary>
     public ReportFinding ToReportFinding()
-        => ReportFinding.Create(IsError ? ReportSeverity.Error : ReportSeverity.Warning, Code, Message, Location, Line, Origin)
-            with
-        { ModelPath = Origin == FindingOrigin.Model ? Path : null };
+        => ReportFinding.Create(IsError ? ReportSeverity.Error : ReportSeverity.Warning, Code, Message, Location, Line, Origin,
+            Origin == FindingOrigin.Model ? Path : null);
 
     /// <summary>The address of an object or sub-object as the interface writes it: <c>0x1018</c>, <c>0x1018:01</c>.</summary>
     public static string FormatAddress(ushort index, byte? subIndex)

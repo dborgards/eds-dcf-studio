@@ -29,6 +29,18 @@ public sealed class ValueReviewTests
         review.Render(ReviewExport.Supplier, ReportFormat.Html).Should().Contain("Data types and value ranges").And.Contain("0x1000");
     }
 
+    [Theory]
+    [InlineData("ObjectDictionary.Objects[0x1000].LowLimit", "Error")]
+    [InlineData(null, "Not assessed")]
+    public async Task Public_addressed_findings_keep_the_original_field_or_leave_scope_unknown(string? path, string expected)
+    {
+        var file = await new DeviceDocumentService().OpenAsync(TestFiles.SampleEds, TestContext.Current.CancellationToken);
+        var issue = ReportFinding.Create(ReportSeverity.Error, null, "Check field", "0x1000", 27, FindingOrigin.Model, path);
+        var review = new DeviceReview(file, ValidationReport.Create(file, null, [issue], "1.4.0", DateTimeOffset.UnixEpoch), false, null);
+        review.Document(ReviewExport.Supplier).Sections.First().Rows.Single(r => r[0] == "Data types and value ranges")[1]
+            .Should().Be(expected);
+    }
+
     [Fact]
     public async Task Absent_text_checks_do_not_imply_a_pass()
     {
