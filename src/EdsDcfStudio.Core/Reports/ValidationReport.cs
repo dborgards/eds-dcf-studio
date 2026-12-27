@@ -39,6 +39,10 @@ public sealed record ReportFinding(
     /// <summary><see langword="true"/> when the finding has a rule code.</summary>
     public bool HasCode => Code.Length > 0;
 
+    /// <summary>Original field path when the display location is just an object address.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ModelPath { get; init; }
+
     /// <summary>
     /// Creates a finding and looks the rule's title and reference up in <see cref="RuleCatalog"/>.
     /// Missing text becomes an empty string.
@@ -49,7 +53,8 @@ public sealed record ReportFinding(
     /// <param name="location">Where the finding is.</param>
     /// <param name="line">The 1-based line, if known.</param>
     /// <param name="origin">Which pass of the validation found it.</param>
-    public static ReportFinding Create(ReportSeverity severity, string? code, string? message, string? location, int? line, FindingOrigin origin)
+    /// <param name="modelPath">The original field path for an addressed model finding.</param>
+    public static ReportFinding Create(ReportSeverity severity, string? code, string? message, string? location, int? line, FindingOrigin origin, string? modelPath = null)
     {
         string trimmed = code?.Trim() ?? string.Empty;
         var rule = RuleCatalog.Find(trimmed);
@@ -61,7 +66,8 @@ public sealed record ReportFinding(
             line,
             origin,
             string.IsNullOrWhiteSpace(rule?.Title) ? null : rule.Title,
-            string.IsNullOrWhiteSpace(rule?.SpecReference) ? null : rule.SpecReference);
+            string.IsNullOrWhiteSpace(rule?.SpecReference) ? null : rule.SpecReference)
+        { ModelPath = modelPath };
     }
 }
 

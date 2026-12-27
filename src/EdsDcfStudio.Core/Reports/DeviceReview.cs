@@ -83,6 +83,14 @@ public sealed class DeviceReview
         ["Object", "Type", "I/O", "COB-ID", "CAN-ID", "Bits", "State"],
         Analysis.Assignments.Select(a => new[] { a.Address, a.Service, a.Direction, a.Raw ?? "—", a.CanId, a.Extended ? "29" : "11", a.Status.ToString() }));
 
+    private static bool ValueRule(string code) => code is "OBJ002" or "OBJ003" or "OBJ004"
+        or "INVALID_DATA_TYPE" or "XDD_UNRESOLVED_DATA_TYPE_ID_REF" or "XDD_LEXICAL_VALUE_INVALID"
+        || code.StartsWith("VAL", StringComparison.Ordinal);
+
+    private static bool ValueFinding(ReportFinding finding) => ValueRule(finding.Code)
+        || finding.Origin == FindingOrigin.Model && (finding.ModelPath ?? finding.Location).Split('.')[^1]
+            is "DataType" or "LowLimit" or "HighLimit" or "DefaultValue" or "ParameterValue";
+
     private IEnumerable<ReportTable> Tables(ReviewExport kind)
     {
         if (kind == ReviewExport.Identifiers)
@@ -91,14 +99,19 @@ public sealed class DeviceReview
             yield break;
         }
 
+        static bool UnknownField(ReportFinding f) => f.Origin == FindingOrigin.Model && !f.HasCode &&
+            string.IsNullOrWhiteSpace(f.ModelPath) && f.Location.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
         var v = _validation;
+        bool classified = !v.Findings.Any(UnknownField);
         string Result(IEnumerable<ReportFinding> findings, bool checkedArea)
             => findings.Any(f => f.Severity == ReportSeverity.Error) ? "Error"
                 : findings.Any() ? "Warning" : checkedArea ? "No findings" : "Not assessed";
         var issues = _targets?.Rows.SelectMany(r => r.Cells.SelectMany(c => c.Issues.Select(i => (r.Target.Name, Issue: i)))).ToArray();
         yield return new("Review summary", ["Check", "Result"], new string[][]
         {
-            ["Structure and values", Result(v.Findings.Where(f => f.Origin != FindingOrigin.Profile), v.TextValidationRan)],
+            ["Structure and syntax", Result(v.Findings.Where(f => f.Origin != FindingOrigin.Profile && !ValueFinding(f) && !UnknownField(f)), v.TextValidationRan && classified)],
+            ["Data types and value ranges", Result(v.Findings.Where(ValueFinding), v.TextValidationRan && classified &&
+                !v.ProjectRules.Changes.Any(c => c.IsOff && ValueRule(c.Code)))],
             ["Identity", string.Join(", ", Analysis.Identity.Take(3).Select(i => i.Status))],
             ["Mandatory objects", _missing.Length == 0 ? "1000h, 1001h and 1018h present" : "Missing: " + string.Join(", ", _missing.Select(ObjectDescriptions.Index))],
             ["Device profile", v.ProfileStatus + " · " + Result(v.Findings.Where(f => f.Origin == FindingOrigin.Profile), v.ProfileCheckRan && v.ProfileHasRules)],
@@ -167,6 +180,7 @@ public sealed class DeviceReview
     private static string ActionFor(ReportFinding f) => f.Code switch
     {
         "MND005" or "MND005.identity-mismatch" => "Reconcile DeviceInfo with 1018h and confirm the intended device revision.",
+        _ when ValueFinding(f) => "Check the declared data type, limits, default and configured value at this address.",
         _ when f.Code.StartsWith("PDO", StringComparison.Ordinal) => "Check mapping target, access, bit width and the 64-bit total.",
         _ when f.Code.StartsWith("COB", StringComparison.Ordinal) => "Check frame format, enable flags and producer assignments.",
         _ => "Verify " + (f.RuleTitle ?? f.Location) + (f.SpecReference is null ? "." : " against " + f.SpecReference + "."),
