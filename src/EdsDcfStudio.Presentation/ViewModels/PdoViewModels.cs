@@ -263,7 +263,7 @@ public sealed partial class PdoViewModel : ObservableObject
             ? _localizer.Format("Pdo_TooLong", _pdo.UsedBits, _pdo.UsedBits - Pdo.FrameBits)
             : _localizer.Format("Pdo_Usage", _pdo.UsedBits, _pdo.FreeBits);
 
-    /// <summary>Why there is no frame to see; empty when there is one.</summary>
+    /// <summary>Why there is no frame to see, or none to simulate; empty when there is one.</summary>
     public string Note { get; }
 
     /// <summary><see langword="true"/> when <see cref="Note"/> has something to say.</summary>
@@ -279,6 +279,9 @@ public sealed partial class PdoViewModel : ObservableObject
 
     /// <summary>Whether a frame of the PDO can be read and written: its mapping is complete and fits.</summary>
     public bool CanSimulate { get; }
+
+    /// <summary>What the simulator does with this PDO, or why it cannot be opened.</summary>
+    public string SimulateHint => CanSimulate ? _localizer["Sim_OpenHint"] : Note;
 
     /// <summary>Opens the simulator with this PDO.</summary>
     [RelayCommand(CanExecute = nameof(CanSimulate))]
@@ -481,8 +484,17 @@ public sealed partial class PdoViewModel : ObservableObject
         { State: PdoMappingState.Off } => _localizer["Pdo_StateOff"],
         { State: PdoMappingState.Multiplexed } => _localizer["Pdo_StateMultiplexed"],
         { State: PdoMappingState.Invalid } => _localizer["Pdo_StateInvalid"],
-        _ => string.Empty,
+        _ when CanSimulate => string.Empty,
+        _ when EntryWithoutPlace() is { } subIndex => _localizer.Format("Sim_NoEntry", PdoEntryViewModel.AddressOf(_pdo.MappingIndex, subIndex)),
+        _ => _localizer["Sim_TooLong"],
     };
+
+    // The first entry that sub-index 0 counts and that takes no bits: behind it no place is certain.
+    private byte? EntryWithoutPlace()
+        => Enumerable.Range(1, _pdo.MappedCount)
+            .Where(s => !_pdo.Entries.Any(e => e.IsActive && e.SubIndex == s && e.BitLength > 0))
+            .Select(s => (byte?)s)
+            .FirstOrDefault();
 }
 
 /// <summary>One entry of a PDO mapping, as a row below the frame and as a block in it.</summary>

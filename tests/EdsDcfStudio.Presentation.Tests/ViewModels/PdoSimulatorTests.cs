@@ -64,7 +64,7 @@ public sealed class PdoSimulatorTests : IDisposable
     {
         var harness = new Harness();
         await harness.Main.OpenFileAsync(Drive("drive.eds"));
-        harness.Document.CanSimulatePdo.Should().BeTrue();
+        harness.Document.HasPdos.Should().BeTrue();
         harness.Document.GoTo(0x1A00, 1);
 
         harness.Document.SimulatePdo();
@@ -72,9 +72,42 @@ public sealed class PdoSimulatorTests : IDisposable
         harness.Document.Pdos!.Simulator!.SelectedPdo!.Title.Should().Be("TPDO 1");
 
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
-        harness.Document.CanSimulatePdo.Should().BeFalse();
+        harness.Document.HasPdos.Should().BeFalse();
         harness.Document.SimulatePdo();
         harness.Document.Pdos!.Simulator.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("RPDO 1", "", "Decode and encode a CAN frame of this PDO")]
+    [InlineData("RPDO 2", "The mapping is switched off: sub-index 0 is 0.", null)]
+    [InlineData("TPDO 6", "Multiplexed PDO (MPDO): each frame names the object it carries.", null)]
+    public async Task A_PDO_says_why_it_cannot_be_simulated(string pdo, string note, string? hint)
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Drive("drive.eds"));
+        harness.Document.ShowPdos = true;
+
+        PdoViewModel shown = harness.Document.Pdos!.Groups.SelectMany(g => g.Pdos).Single(p => p.Title == pdo);
+
+        shown.Note.Should().Be(note);
+        shown.SimulateHint.Should().Be(hint ?? note);
+        shown.SimulateCommand.CanExecute(null).Should().Be(note.Length == 0);
+    }
+
+    [Theory]
+    [InlineData("DefaultValue=0x607A0020", "DefaultValue=0", "Cannot be simulated: entry 0x1600:02 is missing, empty or has no length.")]
+    [InlineData("DefaultValue=0x607A0020", "DefaultValue=0x607A0040", "Cannot be simulated: more is mapped than a frame carries.")]
+    public async Task A_mapping_that_is_not_complete_or_too_long_says_so(string old, string @new, string note)
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Drive("drive.eds", (old, @new)));
+        harness.Document.ShowPdos = true;
+
+        PdoViewModel shown = harness.Document.Pdos!.Groups.SelectMany(g => g.Pdos).Single(p => p.Title == "RPDO 1");
+
+        shown.CanSimulate.Should().BeFalse();
+        shown.Note.Should().Be(note);
+        shown.HasNote.Should().BeTrue();
     }
 
     [Fact]
@@ -371,7 +404,14 @@ public sealed class PdoSimulatorTests : IDisposable
         }
 
         harness.Document.Pdos.IsSimulating.Should().BeFalse();
-        harness.Document.CanSimulatePdo.Should().BeFalse();
+
+        // Still offered: it shows the PDOs, and each says why it cannot be simulated.
+        harness.Document.HasPdos.Should().BeTrue();
+        harness.Document.ShowPdos = false;
+        harness.Document.SimulatePdo();
+        harness.Document.ShowPdos.Should().BeTrue();
+        harness.Document.Pdos!.IsSimulating.Should().BeFalse();
+        harness.Document.Pdos.Groups.SelectMany(g => g.Pdos).Should().OnlyContain(p => p.HasNote);
     }
 
     [Fact]

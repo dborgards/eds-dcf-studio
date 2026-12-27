@@ -2117,6 +2117,12 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Sim_OpenHint" xml:space="preserve">
     <value>Décoder et encoder une trame CAN de ce PDO</value>
   </data>
+  <data name="Sim_NoEntry" xml:space="preserve">
+    <value>Simulation impossible : l’entrée {0} manque, est vide ou n’a pas de longueur.</value>
+  </data>
+  <data name="Sim_TooLong" xml:space="preserve">
+    <value>Simulation impossible : le mappage dépasse la capacité d’une trame.</value>
+  </data>
   <data name="Sim_Title" xml:space="preserve">
     <value>Simulateur de PDO</value>
   </data>

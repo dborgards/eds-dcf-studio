@@ -2117,6 +2117,12 @@
   <data name="Sim_OpenHint" xml:space="preserve">
     <value>この PDO の CAN フレームをデコード・エンコードする</value>
   </data>
+  <data name="Sim_NoEntry" xml:space="preserve">
+    <value>シミュレートできません: エントリ {0} がないか、空か、長さがありません。</value>
+  </data>
+  <data name="Sim_TooLong" xml:space="preserve">
+    <value>シミュレートできません: マッピングが 1 フレームの容量を超えています。</value>
+  </data>
   <data name="Sim_Title" xml:space="preserve">
     <value>PDO シミュレーター</value>
   </data>
