@@ -4,11 +4,39 @@ const theme = document.querySelector(".theme");
 function setTheme(dark) {
     document.documentElement.classList.toggle("dark", dark);
     theme.setAttribute("aria-pressed", String(dark));
-    theme.title = dark ? "Switch to light mode" : "Switch to dark mode";
+    theme.title = dark ? theme.dataset.light : theme.dataset.dark;
 }
 setTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
 theme.hidden = false;
 theme.onclick = () => setTheme(!document.documentElement.classList.contains("dark"));
+
+const languageMenu = document.querySelector(".language");
+languageMenu.querySelector("[data-auto]").hidden = false;
+for (const link of languageMenu.querySelectorAll("a")) {
+    link.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        try {
+            if (link.hreflang) localStorage.setItem("studio.language", link.hreflang);
+            else localStorage.removeItem("studio.language");
+        } catch {
+            // Navigation does not depend on storage.
+        }
+        languageMenu.open = false;
+        location.assign(link.pathname + location.search + location.hash);
+    });
+}
+for (const type of ["click", "focusin"]) {
+    document.addEventListener(type, event => {
+        if (!languageMenu.contains(event.target)) languageMenu.open = false;
+    });
+}
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && languageMenu.open) {
+        languageMenu.open = false;
+        languageMenu.querySelector("summary").focus();
+    }
+});
 
 const menu = document.querySelector(".menu");
 const nav = document.querySelector("nav");
@@ -28,8 +56,14 @@ function toggleMenu(open) {
     // Return focus before hiding a link. Native fragment navigation then focuses the section.
     if (!open && nav.contains(document.activeElement)) menu.focus({ preventScroll: true });
     menu.setAttribute("aria-expanded", String(open));
-    if (open) nav.querySelector("a").focus({ preventScroll: true });
+    if (open) {
+        languageMenu.open = false;
+        nav.querySelector("a").focus({ preventScroll: true });
+    }
 }
+languageMenu.addEventListener("toggle", () => {
+    if (languageMenu.open) toggleMenu(false);
+});
 menu.onclick = () => toggleMenu(menu.getAttribute("aria-expanded") !== "true");
 // Dismiss the overlay when a link is followed or focus moves to the page underneath.
 document.addEventListener("click", event => {
@@ -48,8 +82,9 @@ document.addEventListener("keydown", event => {
 // A native picker replaces the tree when the two panes no longer fit side by side.
 const objects = document.querySelectorAll(".tree button");
 const inspector = document.querySelector(".inspector");
+const labels = document.querySelector(".viewer").dataset;
 const picker = document.createElement("select");
-picker.setAttribute("aria-label", "Select an object");
+picker.setAttribute("aria-label", labels.select);
 inspector.before(picker);
 function inspect(button) {
     const data = button.dataset;
@@ -61,9 +96,9 @@ function inspect(button) {
     const list = inspector.querySelector("dl");
     list.replaceChildren();
     const fields = [
-        [data.entries ? "Object type" : "Data type", data.type],
-        ["Sub-objects", data.entries], ["Access", data.access], ["Default", data.default],
-        ["Limits", data.limits], ["Configured", data.value], ["PDO mapping", data.pdo || "No"],
+        [data.entries ? labels.object : labels.type, data.type],
+        [labels.entries, data.entries], [labels.access, data.access], [labels.default, data.default],
+        [labels.limits, data.limits], [labels.value, data.value], [labels.mapping, data.pdo || labels.no],
     ];
     for (const [label, value] of fields) {
         if (!value) continue;
@@ -101,15 +136,16 @@ dialog.onclick = event => {
 
 const copy = document.querySelector(".commands button");
 if (navigator.clipboard) {
+    const copyLabel = copy.textContent;
     copy.hidden = false;
     copy.onclick = async () => {
         try {
             await navigator.clipboard.writeText(document.querySelector("pre code").textContent);
-            copy.textContent = "Copied";
+            copy.textContent = copy.dataset.copied;
         } catch {
-            copy.textContent = "Copy unavailable";
+            copy.textContent = copy.dataset.unavailable;
         }
-        setTimeout(() => { copy.textContent = "Copy"; }, 2000);
+        setTimeout(() => { copy.textContent = copyLabel; }, 2000);
     };
 }
 

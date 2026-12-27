@@ -37,7 +37,18 @@ jobs:
       - name: Check script syntax and prepare the static site
         run: |
           node --check website/studio.js
+          node --check website/language.js
           python3 eng/prepare-pages.py
+          node --test website/tests/language.test.js
+      - name: Exercise the mobile language menu in Chrome
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &
+          trap 'kill "$!"' EXIT
+          url=http://127.0.0.1:8080/website/tests/menu.html
+          curl --retry 5 --retry-connrefused -fsS "$url" > /dev/null
+          google-chrome --headless --disable-gpu --virtual-time-budget=15000 --dump-dom "$url" > "$RUNNER_TEMP/menu.html"
+          grep '<pre id="result">' "$RUNNER_TEMP/menu.html"
+          grep -q '<pre id="result">Passed</pre>' "$RUNNER_TEMP/menu.html"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
