@@ -3262,4 +3262,7 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="TargetMatrix_NoHash" xml:space="preserve">
     <value>Prüfsumme nicht verfügbar</value>
   </data>
+  <data name="Network_Rates" xml:space="preserve">
+    <value>Unterschiedliche Bitraten: {0} kbit/s</value>
+  </data>
 </root>

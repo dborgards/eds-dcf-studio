@@ -3262,4 +3262,7 @@
   <data name="TargetMatrix_NoHash" xml:space="preserve">
     <value>ハッシュなし</value>
   </data>
+  <data name="Network_Rates" xml:space="preserve">
+    <value>ビットレートの不一致：{0} kbit/s</value>
+  </data>
 </root>

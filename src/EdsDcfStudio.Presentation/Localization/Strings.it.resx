@@ -3262,4 +3262,7 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="TargetMatrix_NoHash" xml:space="preserve">
     <value>Hash non disponibile</value>
   </data>
+  <data name="Network_Rates" xml:space="preserve">
+    <value>Velocità diverse: {0} kbit/s</value>
+  </data>
 </root>

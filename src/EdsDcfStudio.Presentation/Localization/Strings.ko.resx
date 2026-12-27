@@ -3262,4 +3262,7 @@
   <data name="TargetMatrix_NoHash" xml:space="preserve">
     <value>해시 없음</value>
   </data>
+  <data name="Network_Rates" xml:space="preserve">
+    <value>비트 전송률 불일치: {0} kbit/s</value>
+  </data>
 </root>

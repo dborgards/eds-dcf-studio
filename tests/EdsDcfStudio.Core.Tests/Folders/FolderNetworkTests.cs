@@ -134,7 +134,7 @@ public sealed class FolderNetworkTests
             Result("y/g.dcf", Device(1, 7)),
         ]);
 
-        networks.Select(n => (n.NetNumber, n.Nodes.Count)).Should().Equal((0u, 2), (2u, 3));
+        networks.Select(n => (n.NetNumber, n.Nodes.Count)).Should().Equal((0UL, 2), (2UL, 3));
         networks[0].Conflicts.Should().BeEmpty();
         networks[1].Conflicts.Should().ContainSingle().Which.Places.Select(p => p.Node.File.RelativePath).Should().Equal("a.dcf", "x/e/c/d.dcf");
     }
@@ -287,5 +287,52 @@ public sealed class FolderNetworkTests
         FolderReport[] reports = [ReportWithConflicts(), Report(Result("a.dcf", Device(1, 0)), Result("b.dcf", Device(2, 0)))];
 
         reports.Should().AllSatisfy(r => FolderReportFormats.Document(r).ShouldSayWhat(FolderReportFormats.Render(r, ReportFormat.Markdown)));
+    }
+
+    [Fact]
+    public void Only_known_rates_in_the_same_network_compete()
+    {
+        DeviceDocument a = Device(1, 3);
+        DeviceDocument b = Device(2, 3);
+        DeviceDocument c = Device(3, 4);
+        a.Commissioning!.Baudrate = 250;
+        b.Commissioning!.Baudrate = 500;
+        c.Commissioning!.Baudrate = 1000;
+        Conflicts(a, b, c, Device(4, 3)).Should().Equal("BitRate 250, 500: a.dcf, b.dcf");
+        var report = Report(Result("a.dcf", a), Result("b.xdc", b));
+        FolderReportFormats.Render(report, ReportFormat.Json).Should().Contain("bitRate");
+        FolderReportFormats.Render(report, ReportFormat.Sarif).Should().Contain("NETWORK-BIT-RATE");
+        FolderReportFormats.Render(report, ReportFormat.Html).Should().Contain("250 kbit/s");
+        FolderReportFormats.Document(report).ShouldSayWhat(FolderReportFormats.Render(report, ReportFormat.Markdown));
+        b.Commissioning.Baudrate = 250;
+        Conflicts(a, b, c).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("", null)]
+    [InlineData("Baudrate=bad", null)]
+    [InlineData("Baudrate=250", 250)]
+    [InlineData("Baudrate=250 ; note", null)]
+    [InlineData("Baudrate=250\n[broken\nBaudrate=125", 250)]
+    [InlineData("Baudrate=125\nBaudrate=250", 250)]
+    [InlineData("Baudrate=500\n[DeviceComissioning]\nBaudrate=250", 250)]
+    [InlineData("Baudrate=250\nBaudrate=bad", null)]
+    [InlineData("[DeviceCommissioning]\nBaudrate=250", null)]
+    public void Reader_defaults_are_not_evidence_of_a_configured_rate(string field, int? expected)
+    {
+        var file = new FolderFile("a.dcf", "a.dcf");
+        var model = Device(1, 3).Configuration!;
+        model.DeviceCommissioning.Baudrate = 250;
+        var document = DeviceDocument.ForConfiguration("a.dcf", DeviceDescriptionFormat.Dcf, model, "[DeviceComissioning]\n" + field);
+        ((int?)NetworkDevice.Of(file, document)!.BitRate).Should().Be(expected);
+    }
+
+    [Fact]
+    public void Full_width_networks_do_not_fall_into_network_zero()
+    {
+        var file = new FolderFile("a.xdc", "a.xdc");
+        var document = DeviceDocument.ForConfiguration("a.xdc", DeviceDescriptionFormat.Xdc, Device(1, 0).Configuration!,
+            "<deviceCommissioning networkNumber='4294967296'/>");
+        NetworkDevice.Of(file, document)!.NetNumber.Should().Be(4294967296UL);
     }
 }

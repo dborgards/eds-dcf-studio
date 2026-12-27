@@ -44,5 +44,17 @@ many machines have just a folder with their DCF files.
   reports conflicts between them, unless their network numbers differ.
 - Two files where only one states a network number are not compared.
 - A conflict can have very many files. The view names the first 20 and counts the rest; the reports name all.
-- The bit rates of the devices are not compared.
-- `edsdcf-check` does not know the check, so a pipeline does not find these conflicts.
+
+## Studio 1.4.0
+
+A third conflict covers different explicit bit rates in kbit/s. A missing, invalid or zero
+rate contributes no evidence. The report lists each known rate against the relevant file.
+
+With a checker build containing dborgards/eds-dcf-net#830, run
+`edsdcf-check network --json docs/examples/network` from the repository root.
+Expect one bitRate conflict and one canId conflict at 0x185, exit 1. Open that folder
+in Validate folder and compare the network card. Change node 7 to 250 kbit/s and its
+EMCY to 0x87 to clear both conflicts. Set its node-ID to 5 to reproduce a duplicate.
+Export either DCF as XDC with the same stem to exercise conversion deduplication.
+Shared receive IDs do not count as competing producers (see FolderNetworkTests).
+The CLI takes explicit inputs. Omit files excluded by Studio project rules when comparing.
