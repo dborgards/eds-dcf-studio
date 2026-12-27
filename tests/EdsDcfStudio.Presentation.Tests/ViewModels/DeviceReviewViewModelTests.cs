@@ -36,7 +36,7 @@ public sealed class DeviceReviewViewModelTests
     [InlineData("safety-encoder.eds")]
     public async Task Archive_describes_the_open_file_and_preserves_a_file_digest(string name)
     {
-        string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".json");
+        string path = Path.Join(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".json");
         try
         {
             var harness = new Harness(reportTo: path);

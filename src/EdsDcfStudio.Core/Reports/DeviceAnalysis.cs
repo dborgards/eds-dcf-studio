@@ -63,19 +63,33 @@ public sealed class DeviceAnalysis
         string communication = ObjectDescriptions.Index(pdo.CommunicationIndex);
         int findings = validation.Findings.Count(f => f.Location.Contains(mapping, StringComparison.OrdinalIgnoreCase)
             || f.Location.Contains(communication, StringComparison.OrdinalIgnoreCase));
-        Assessment status = pdo.State == PdoMappingState.Invalid || pdo.UsedBits > Pdo.FrameBits
-            || (pdo.State == PdoMappingState.Mapped && pdo.Entries.Count(e => e.IsActive && e.Target is not null) != pdo.MappedCount)
-            ? Assessment.Invalid
-            : pdo.CobId?.IsSwitchedOff == true || pdo.State == PdoMappingState.Off ? Assessment.Disabled
-            : pdo.State != PdoMappingState.Mapped || pdo.CobId is null ? Assessment.Unchecked
-            : Assessment.Active;
-        return new(pdo, status, findings);
+        return new(pdo, MappingStatus(pdo), findings);
+    }
+
+    private static Assessment MappingStatus(Pdo pdo)
+    {
+        if (pdo.State == PdoMappingState.Invalid || pdo.UsedBits > Pdo.FrameBits)
+        {
+            return Assessment.Invalid;
+        }
+
+        if (pdo.State == PdoMappingState.Mapped && pdo.Entries.Count(e => e.IsActive && e.Target is not null) != pdo.MappedCount)
+        {
+            return Assessment.Invalid;
+        }
+
+        if (pdo.CobId?.IsSwitchedOff == true || pdo.State == PdoMappingState.Off)
+        {
+            return Assessment.Disabled;
+        }
+
+        return pdo.State == PdoMappingState.Mapped && pdo.CobId is not null ? Assessment.Active : Assessment.Unchecked;
     }
 
     private static IEnumerable<IdentityField> ReadIdentity(DeviceDocument document, ParameterValues values, bool modified)
     {
         DeviceInfo info = document.DeviceInfo;
-        var source = !modified && document.Format.IsIni() && document.SourceText is { Length: > 0 } text
+        var source = document.Format.IsIni() && document.SourceText is { Length: > 0 } text
             ? IniParser.ParseString(text, text.Length) : null;
         var identity = document.ObjectDictionary.Objects.GetValueOrDefault((ushort)0x1018);
         (string Key, uint? Value)[] fields =
@@ -89,7 +103,13 @@ public sealed class DeviceAnalysis
             if (source is not null && sub < 4)
             {
                 string? field = source.GetValueOrDefault("DeviceInfo")?.GetValueOrDefault(key);
-                header = field is null ? null : ParameterValues.Resolve(field, null);
+                // The reader represents an absent key as zero. An unrelated edit must not
+                // turn that placeholder into evidence of an explicitly declared zero.
+                uint? original = field is null ? null : ParameterValues.Resolve(field, null);
+                if (!modified || (original is null && header == 0))
+                {
+                    header = original;
+                }
             }
 
             string? raw = values.Raw(identity, sub);
@@ -124,9 +144,16 @@ public sealed class DeviceAnalysis
                 string? raw = (sub == 5 ? srdo.PlainCobId : srdo.InvertedCobId)?.Raw;
                 uint? id = raw is null ? null : ParameterValues.Resolve(raw, node);
                 string direction = srdo.Direction switch { SrdoDirection.Transmit => "TX", SrdoDirection.Receive => "RX", _ => "—" };
-                yield return new(srdo.CommunicationIndex, sub, "SRDO", direction, raw, id, false,
-                    srdo.Direction == SrdoDirection.Off ? Assessment.Disabled : id is null ? Assessment.Unresolved
-                    : id > 0x7FF ? Assessment.Invalid : direction == "—" ? Assessment.Unchecked : Assessment.Active);
+                Assessment state = srdo.Direction switch
+                {
+                    SrdoDirection.Off => Assessment.Disabled,
+                    _ when raw is null => Assessment.Missing,
+                    _ when id is null => Assessment.Unresolved,
+                    _ when id > 0x7FF => Assessment.Invalid,
+                    SrdoDirection.Unknown => Assessment.Unchecked,
+                    _ => Assessment.Active,
+                };
+                yield return new(srdo.CommunicationIndex, sub, "SRDO", direction, raw, id, false, state);
             }
         }
     }

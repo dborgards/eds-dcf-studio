@@ -53,6 +53,43 @@ public sealed class DeviceReviewTests
     }
 
     [Fact]
+    public void Editing_preserves_omitted_identity_keys_and_honours_explicit_values()
+    {
+        var doc = DeviceDocument.ForConfiguration("drive.dcf", DeviceDescriptionFormat.Dcf, new DeviceConfigurationFile(),
+            "[DeviceInfo]\nProductNumber=0\nRevisionNumber=5\n");
+        doc.DeviceInfo.RevisionNumber = 5;
+        Set(doc, 0x1018, 1, "7");
+        Set(doc, 0x1018, 2, "0");
+        Set(doc, 0x1018, 3, "5");
+        var before = Review(doc).Analysis.Identity;
+        var validation = ValidationReport.Create(doc, null, [], "1.4.0", DateTimeOffset.UnixEpoch);
+        doc.DeviceInfo.ProductName = "Drive";
+        var edited = new DeviceAnalysis(doc, validation, modified: true);
+        edited.Identity.Should().Equal(before);
+        edited.Identity[0].Header.Should().BeNull();
+        edited.Identity[1].Status.Should().Be(Assessment.Match);
+
+        doc.DeviceInfo.VendorNumber = 7;
+        doc.DeviceInfo.RevisionNumber = 0;
+        var changed = new DeviceAnalysis(doc, validation, modified: true);
+        changed.Identity[0].Status.Should().Be(Assessment.Match);
+        changed.Identity[2].Status.Should().Be(Assessment.Mismatch);
+    }
+
+    [Fact]
+    public void Srdo_distinguishes_absent_and_unreadable_identifiers_unless_disabled()
+    {
+        var doc = Sample();
+        Set(doc, 0x1301, 1, "1");
+        Set(doc, 0x1301, 6, "bad");
+        var rows = Review(doc).Analysis.Assignments.Where(a => a.Service == "SRDO");
+        rows.Single(a => a.SubIndex == 5).Status.Should().Be(Assessment.Missing);
+        rows.Single(a => a.SubIndex == 6).Status.Should().Be(Assessment.Unresolved);
+        Set(doc, 0x1301, 1, "0");
+        Review(doc).Analysis.Assignments.Where(a => a.Service == "SRDO").Should().OnlyContain(a => a.Status == Assessment.Disabled);
+    }
+
+    [Fact]
     public void Only_active_producers_compete_within_a_frame_format()
     {
         var doc = Sample();

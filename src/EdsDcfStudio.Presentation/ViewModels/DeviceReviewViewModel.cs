@@ -50,6 +50,7 @@ public sealed record ReviewLine(ushort Index, byte? SubIndex, string First, stri
 
 public sealed record IdBand(string Label, int Used, int Capacity, bool Conflict, uint Start, bool Extended)
 {
+    public bool Contains(uint? identifier) => identifier >= Start && identifier < Start + Capacity;
     public string Occupancy => FormattableString.Invariant($"{Used} / {Capacity}");
     public override string ToString() => Label + " · " + Occupancy + (Conflict ? " !" : "");
 }
@@ -126,8 +127,17 @@ public sealed partial class DeviceReviewViewModel : ObservableObject
 
     private void Refresh()
     {
-        var query = Review.Analysis.Assignments.Where(a => (FormatIndex == 0 || a.Extended == (FormatIndex == 2)) &&
-            (_band is null || (a.Identifier >= _band.Start && a.Identifier < _band.Start + _band.Capacity)));
+        var query = Review.Analysis.Assignments.AsEnumerable();
+        if (FormatIndex != 0)
+        {
+            query = query.Where(a => a.Extended == (FormatIndex == 2));
+        }
+
+        if (_band is { } band)
+        {
+            query = query.Where(a => band.Contains(a.Identifier));
+        }
+
         Assignments = [.. query.Select(a => new ReviewLine(a.Index, a.SubIndex, a.CanId, a.Service + " · " + a.Direction,
                 a.Address, a.Raw ?? "—", State(a.Status), a.Status is Assessment.Invalid or Assessment.Conflict))
             .Where(r => string.IsNullOrWhiteSpace(Filter) || r.ToString().Contains(Filter.Trim(), StringComparison.OrdinalIgnoreCase))];
