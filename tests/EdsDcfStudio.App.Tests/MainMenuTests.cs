@@ -59,7 +59,7 @@ public sealed class MainMenuTests : IDisposable
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
         Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Copy objects", "Paste objects", "Find and replace…", "-", "Add object…", "Add sub-object…", "Insert objects…", "Save selection as object group…", "Duplicate…", "Move…", "Expand into single sub-objects", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "New from this device…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Migrate configuration to another version…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export safety parameters…", "Export conversion report…", "Export folder report…", "Export comparison report…", "Export migration report…", "Export migration overview…", "Close document");
+            .Should().Equal("New…", "New from this device…", "Open for review…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Migrate configuration to another version…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export safety parameters…", "Export conversion report…", "Export folder report…", "Export comparison report…", "Export migration report…", "Export migration overview…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Documents", "Folder validation", "Compare", "Migration", "-", "Tree", "Table", "-", "Source", "PDOs", "SRDOs", "Profile", "Node-IDs", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
@@ -133,6 +133,7 @@ public sealed class MainMenuTests : IDisposable
         Item(file, "New…").Command.Should().BeSameAs(viewModel.NewCommand);
         Item(file, "New from this device…").Command.Should().BeSameAs(viewModel.NewFromDeviceCommand);
         Item(file, "Open…").Command.Should().BeSameAs(viewModel.OpenCommand);
+        Item(file, "Open for review…").Command.Should().BeSameAs(viewModel.OpenReviewCommand);
         Item(file, "Save").Command.Should().BeSameAs(viewModel.SaveCommand);
         Item(file, "Save As…").Command.Should().BeSameAs(viewModel.SaveAsCommand);
         Item(file, "Create DCF…").Command.Should().BeSameAs(viewModel.CreateDcfCommand);
