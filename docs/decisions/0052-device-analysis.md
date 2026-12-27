@@ -23,6 +23,13 @@ A click on a listed assignment, identity value or PDO takes you to its dictionar
 - Mapping usage is relative to 64 bits. Negative free space is the number of excess bits.
   Unassessed and disabled mappings do not imply a verified payload.
 
+## PDO mapping overview
+
+The mapping pane also lists all PDOs above the frames. Choose a row to
+focus the corresponding card. Negative capacity shows the excess over 64
+bits. A dash means no fixed payload could be established. The totals count
+overloaded frames separately from PDO003 findings in the active validation.
+
 ## Consequences
 
 The CAN-ID table (CSV, JSON, PDF) contains all rows, including those hidden by a filter.
@@ -40,10 +47,3 @@ Raw values remain strings. The source hash refers to the original bytes of an un
 New or modified models carry unsaved=true without a digest. Null properties are omitted.
 This snapshot is for analysis, not a byte-preserving replacement for the source.
 Review manufacturer details and embedded paths before sharing it.
-
-## PDO mapping overview
-
-The mapping pane also lists all PDOs above the frames. Choose a row to
-focus the corresponding card. Negative capacity shows the excess over 64
-bits. A dash means no fixed payload could be established. The totals count
-overloaded frames separately from PDO003 findings in the active validation.

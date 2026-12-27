@@ -38,7 +38,7 @@ public sealed partial class PdoMapViewModel : ObservableObject
     {
         var cards = Groups.SelectMany(g => g.Pdos).ToArray();
         var findings = _host.Issues.ToLookup(i => i.ObjectIndex);
-        Summary = [.. cards.Select(card => card.Summarize(findings[card.MappingIndex]))];
+        Summary = [.. cards.Select(card => card.Summarize(findings[card.MappingIndex].Concat(findings[card.CommunicationIndex])))];
         Totals = _localizer.Format("Pdo_Totals", cards.Length, cards.Sum(c => c.Slots),
             cards.Count(c => c.IsTooLong), cards.Sum(c => findings[c.MappingIndex].Count(i => i.Code == "PDO003")));
     }
@@ -235,17 +235,17 @@ public sealed partial class PdoViewModel : ObservableObject
 
     internal PdoSummaryRow Summarize(IEnumerable<ValidationIssueViewModel> findings)
     {
-        bool complete = ShowFrame && CanSimulate;
+        bool complete = ShowFrame && _pdo.Entries.Where(e => e.IsActive && e.Target is not null && e.BitLength > 0)
+            .Select(e => (int)e.SubIndex).SequenceEqual(Enumerable.Range(1, Slots));
         bool invalid = IsTooLong || _pdo.State == PdoMappingState.Invalid || (ShowFrame && !complete)
             || findings.Any(i => i.IsError || i.Code == "PDO003");
         string state = invalid ? "Inspect_Invalid"
             : IsSwitchedOff || _pdo.State == PdoMappingState.Off ? "Inspect_Disabled"
             : complete && _pdo.CobId is not null ? "Inspect_Active" : "Inspect_Unchecked";
-        bool known = complete || IsTooLong;
         return new(this, ShowFrame || _pdo.State == PdoMappingState.Off ? Slots.ToString(CultureInfo.CurrentCulture) : "—",
-            known ? _pdo.UsedBits.ToString(CultureInfo.CurrentCulture) : "—",
-            known ? (Pdo.FrameBits - _pdo.UsedBits).ToString(CultureInfo.CurrentCulture) : "—",
-            known ? $"{100d * _pdo.UsedBits / Pdo.FrameBits:0.##}%" : "—", _localizer[state]);
+            complete ? _pdo.UsedBits.ToString(CultureInfo.CurrentCulture) : "—",
+            complete ? (Pdo.FrameBits - _pdo.UsedBits).ToString(CultureInfo.CurrentCulture) : "—",
+            complete ? $"{100d * _pdo.UsedBits / Pdo.FrameBits:0.##}%" : "—", _localizer[state]);
     }
 
     internal ushort CommunicationIndex => _pdo.CommunicationIndex;
