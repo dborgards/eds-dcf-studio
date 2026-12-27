@@ -52,3 +52,20 @@ test("manual choice takes precedence and storage is optional", () => {
     assert.equal(destination(["it"], "unknown"), "it.html?ref=docs#privacy");
     assert.equal(destination(["es"], new Error("blocked")), "es.html?ref=docs#privacy");
 });
+
+test("every locale explains the offline checks on the generated page", () => {
+    for (const { hreflang: tag } of links.filter(link => link.hreflang !== "x-default")) {
+        const copy = JSON.parse(fs.readFileSync(`website/locales/${tag}.json`, "utf8"));
+        const html = fs.readFileSync(`artifacts/pages/${tag}.html`, "utf8");
+        const headline = copy.headline.replace("{canopen}", "<em>CANopen</em>");
+        assert.ok(html.includes(`<h1 id="headline">${headline}</h1>`), tag);
+        for (const key of ["browse", "map", "nodes", "assess", "reports"]) {
+            assert.match(copy[key], /[?？]$/u, `${tag} ${key}`);
+            assert.ok(html.includes(`<h3>${copy[key]}</h3>`), `${tag} ${key}`);
+        }
+        assert.match(copy.browseText, /1018h/);
+        assert.match(copy.mapText, /64/);
+        assert.match(copy.nodes, /CAN-ID/);
+        assert.match(copy.reportsText, /PDF.*HTML.*Markdown/);
+    }
+});
