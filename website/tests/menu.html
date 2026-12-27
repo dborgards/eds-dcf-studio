@@ -33,7 +33,13 @@ async function run() {
         check(page.URL.endsWith("?test=1#privacy") && page.querySelector("#privacy").open,
               tag + ": lost query or policy link");
         check(localStorage.getItem("studio.language") === tag, tag + ": preference missing");
-        check(page.documentElement.scrollWidth <= page.documentElement.clientWidth, tag + ": overflow");
+        const width = page.documentElement.clientWidth;
+        if (page.documentElement.scrollWidth > width) {
+            const outside = Array.from(page.body.querySelectorAll("*"))
+                .filter(el => el.getBoundingClientRect().right > width + 0.5)
+                .map(el => el.localName + "." + el.getAttribute("class"));
+            throw new Error(tag + ": overflow at " + width + "px in " + outside.slice(0, 8).join(", "));
+        }
         const picker = page.querySelector(".viewer select");
         picker.value = "0x1018";
         picker.dispatchEvent(new Event("change"));

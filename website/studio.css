@@ -403,7 +403,8 @@ footer p { color: #b7b3c9; font-size: .805rem; margin-top: 1.5rem; max-width: no
 }
 @media (max-width: 43rem) {
     .wrap { width: 90%; }
-    .hero { padding: 2.5rem 5vw 1.75rem; margin: 0 -5vw var(--space); border-radius: 0; }
+    /* Extend the 90% wrapper to the content edges, excluding any scrollbar. */
+    .hero { padding: 2.5rem 5vw 1.75rem; margin: 0 calc(-100% / 18) var(--space); border-radius: 0; }
     .window { font-size: .77rem; }
     .inspector { padding-inline: 1em; }
     h1 { max-width: 8em; font-size: clamp(2.3rem, 10.7vw, 3.5rem); margin-block: 1.15rem; }
@@ -412,7 +413,7 @@ footer p { color: #b7b3c9; font-size: .805rem; margin-top: 1.5rem; max-width: no
     .actions { margin: 1.45rem 0 1.25rem; gap: .6rem; }
     .button { font-size: .91rem; }
     .lead { font-size: 1rem; }
-    .shots { grid-template-columns: 1fr; }
+    .shots { grid-template-columns: minmax(0, 1fr); }
     .links { gap: .7rem 1.2rem; }
 }
 .viewer select { display: none; }
