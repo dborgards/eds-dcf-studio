@@ -3262,4 +3262,7 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="TargetMatrix_NoHash" xml:space="preserve">
     <value>Empreinte indisponible</value>
   </data>
+  <data name="Network_Rates" xml:space="preserve">
+    <value>Débits différents : {0} kbit/s</value>
+  </data>
 </root>

@@ -88,7 +88,8 @@ public static class FolderReportFormats
 
     /// <summary>What is wrong, in a sentence.</summary>
     internal static string ConflictText(NetworkConflict conflict)
-        => conflict.Kind == NetworkConflictKind.NodeId
+        => conflict.Kind == NetworkConflictKind.BitRate ? $"Different bit rates: {conflict.Number} kbit/s"
+            : conflict.Kind == NetworkConflictKind.NodeId
             ? $"Node-ID {conflict.Number} is used by several devices"
             : $"CAN-ID {conflict.Number} is sent by several devices";
 
@@ -199,7 +200,7 @@ public static class FolderMarkdownReportWriter
             {
                 text.Append("| ").Append(FolderReportFormats.ConflictText(conflict))
                     .Append(" | ").Append(MarkdownReportWriter.Escape(place.Node.File.RelativePath))
-                    .Append(" | ").Append(place.Sent?.Location).Append(" |\n");
+                    .Append(" | ").Append(place.Detail(conflict.Kind)).Append(" |\n");
             }
         }
     }
@@ -319,7 +320,7 @@ public static class FolderHtmlReportWriter
             {
                 html.Append("<tr><td class=\"error\">").Append(FolderReportFormats.ConflictText(conflict))
                     .Append("</td><td><code>").Append(HtmlReportWriter.Encode(place.Node.File.RelativePath))
-                    .Append("</code></td><td>").Append(place.Sent?.Location).Append("</td></tr>\n");
+                    .Append("</code></td><td>").Append(place.Detail(conflict.Kind)).Append("</td></tr>\n");
             }
         }
 
@@ -449,6 +450,11 @@ public static class FolderJsonReportWriter
             json.WriteStartObject();
             json.WriteString("path", node.File.RelativePath);
             json.WriteNumber("nodeId", node.NodeId);
+            if (node.BitRate is { } rate)
+            {
+                json.WriteNumber("bitRate", rate);
+            }
+
             json.WriteEndObject();
         }
 
@@ -457,14 +463,14 @@ public static class FolderJsonReportWriter
         foreach (NetworkConflict conflict in network.Conflicts)
         {
             json.WriteStartObject();
-            json.WriteString("kind", conflict.Kind == NetworkConflictKind.NodeId ? "nodeId" : "canId");
+            json.WriteString("kind", conflict.Kind switch { NetworkConflictKind.NodeId => "nodeId", NetworkConflictKind.BitRate => "bitRate", _ => "canId" });
             json.WriteString("value", conflict.Number);
             json.WriteStartArray("places");
             foreach (NetworkPlace place in conflict.Places)
             {
                 json.WriteStartObject();
                 json.WriteString("path", place.Node.File.RelativePath);
-                JsonReportWriter.WriteNullable(json, "location", place.Sent?.Location);
+                JsonReportWriter.WriteNullable(json, "location", place.Detail(conflict.Kind));
                 json.WriteEndObject();
             }
 
@@ -669,7 +675,12 @@ public static class FolderSarifReportWriter
     }
 
     private static string ConflictRuleId(NetworkConflict conflict)
-        => conflict.Kind == NetworkConflictKind.NodeId ? NodeIdRuleId : CanIdRuleId;
+        => conflict.Kind switch
+        {
+            NetworkConflictKind.NodeId => NodeIdRuleId,
+            NetworkConflictKind.BitRate => "NETWORK-BIT-RATE",
+            _ => CanIdRuleId,
+        };
 
     // One result for each file, so that every file of a conflict is marked.
     private static void WriteConflictResults(Utf8JsonWriter json, NetworkConflict conflict, FolderReport report, Dictionary<string, int> indexes, string? baseUri, string? baseId, int ruleIndex)
@@ -715,6 +726,7 @@ public static class FolderSarifReportWriter
             {
                 MalformedRuleId => "The file is not a valid device description",
                 UnreadableRuleId => "The file could not be read",
+                "NETWORK-BIT-RATE" => "Devices of a network specify different bit rates",
                 NodeIdRuleId => "Several devices of a network use the same node-ID",
                 _ => "Several devices of a network send with the same CAN-ID",
             });

@@ -180,7 +180,7 @@ public sealed partial class NetworkConflictViewModel : ObservableObject
 
         _conflict = conflict;
         Places = [.. conflict.Places.Take(MaxPlaces).Select(p => new NetworkPlaceViewModel(
-            p.Sent is { } sent ? $"{p.Node.File.RelativePath} · {sent.Location}" : p.Node.File.RelativePath,
+            p.Detail(conflict.Kind) is { } detail ? $"{p.Node.File.RelativePath} · {detail}" : p.Node.File.RelativePath,
             p.Node.File.FullPath))];
         Text = string.Empty;
         MoreText = string.Empty;
@@ -204,7 +204,12 @@ public sealed partial class NetworkConflictViewModel : ObservableObject
 
     internal void Relocalize(ILocalizer localizer)
     {
-        Text = localizer.Format(_conflict.Kind == NetworkConflictKind.NodeId ? "Network_SameNodeId" : "Network_SameIdentifier", _conflict.Number);
+        Text = localizer.Format(_conflict.Kind switch
+        {
+            NetworkConflictKind.NodeId => "Network_SameNodeId",
+            NetworkConflictKind.BitRate => "Network_Rates",
+            _ => "Network_SameIdentifier",
+        }, _conflict.Number);
         int more = _conflict.Places.Count - Places.Count;
         MoreText = more > 0 ? localizer.Format("Network_More", more) : string.Empty;
     }

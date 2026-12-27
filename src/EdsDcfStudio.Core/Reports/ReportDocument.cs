@@ -150,7 +150,7 @@ internal static class ReportDocuments
         [
             .. from conflict in networks.SelectMany(n => n.Conflicts)
                from place in conflict.Places
-               select new[] { FolderReportFormats.ConflictText(conflict), place.Node.File.RelativePath, place.Sent?.Location ?? string.Empty },
+               select new[] { FolderReportFormats.ConflictText(conflict), place.Node.File.RelativePath, place.Detail(conflict.Kind) ?? string.Empty },
         ];
         return new ReportSection("Devices in the same network", [.. networks.Select(FolderReportFormats.NetworkLine)])
         {
