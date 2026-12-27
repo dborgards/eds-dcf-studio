@@ -6,6 +6,13 @@ The website and the desktop app share the icon and the screenshots in
 objects in [sample-node.dcf](../tests/EdsDcfStudio.Core.Tests/TestData/sample-node.dcf).
 Update the example if that file changes.
 
+## Homepage content
+
+Lead with what can be checked offline before commissioning. The questions link
+device identity to object 1018h, mapping to the 64-bit PDO frame, and CAN-ID
+conflicts to the network. Explain firmware compatibility and what evidence can
+be shared with suppliers. Keep examples within the published version’s scope.
+
 ## Languages
 
 Edit the shared layout in `index.html` and the copy in `locales/*.json`. Keep keys and
