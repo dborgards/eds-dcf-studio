@@ -18,6 +18,18 @@ public sealed class PdoMapTests
         => harness.Document.Pdos!.Groups.SelectMany(g => g.Pdos).Single(p => p.Title == title);
 
     [Fact]
+    public async Task Summary_keeps_overflow_and_unknown_capacity_distinct()
+    {
+        var map = (await OpenAsync()).Document.Pdos!;
+        map.Summary.Select(r => r.Card).Should().Equal(map.Groups.SelectMany(g => g.Pdos));
+        map.Totals.Should().Contain("7 PDOs").And.Contain("1 overflows");
+        var over = map.Summary.Single(r => r.Card.Title == "TPDO 2");
+        (over.Slots, over.Used, over.Free, over.Percent, over.State).Should().Be(("3", "80", "-16", "125%", "Invalid"));
+        map.Summary.Single(r => r.Card.Title == "TPDO 5").Free.Should().Be("—");
+        map.Summary.First().Percent.Should().Be("75%");
+    }
+
+    [Fact]
     public async Task The_PDOs_take_the_place_of_the_overview_and_of_the_source()
     {
         Harness harness = await OpenAsync();

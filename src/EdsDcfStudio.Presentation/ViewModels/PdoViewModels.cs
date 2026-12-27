@@ -8,6 +8,8 @@ using EdsDcfStudio.Presentation.Localization;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
+public sealed record PdoSummaryRow(PdoViewModel Card, string Slots, string Used, string Free, string Percent, string State);
+
 /// <summary>
 /// All PDOs of one document: what each carries, drawn to scale, and when it is sent. Built when the
 /// view is first shown and read again after every change.
@@ -24,6 +26,21 @@ public sealed partial class PdoMapViewModel : ObservableObject
     {
         (_host, _localizer) = (host, localizer);
         Reload();
+    }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<PdoSummaryRow> Summary { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string Totals { get; private set; } = string.Empty;
+
+    private void RefreshSummary()
+    {
+        var cards = Groups.SelectMany(g => g.Pdos).ToArray();
+        var findings = _host.Issues.ToLookup(i => i.ObjectIndex);
+        Summary = [.. cards.Select(card => card.Summarize(findings[card.MappingIndex]))];
+        Totals = _localizer.Format("Pdo_Totals", cards.Length, cards.Sum(c => c.Slots),
+            cards.Count(c => c.IsTooLong), cards.Sum(c => findings[c.MappingIndex].Count(i => i.Code == "PDO003")));
     }
 
     /// <summary>The receive PDOs and the transmit PDOs; a direction without any is left out.</summary>
@@ -93,6 +110,7 @@ public sealed partial class PdoMapViewModel : ObservableObject
     /// <summary>Finds the objects of the tree again, whose findings the view shows: they may be others now.</summary>
     internal void LinkObjects()
     {
+        RefreshSummary();
         foreach (PdoViewModel pdo in Groups.SelectMany(g => g.Pdos))
         {
             pdo.Communication = _host.ObjectAt(pdo.CommunicationIndex, null);
@@ -212,6 +230,23 @@ public sealed partial class PdoViewModel : ObservableObject
 
     /// <summary>The index of the mapping parameter, <c>0x1A00</c>.</summary>
     public string MappingAddress => ObjectDescriptions.Index(_pdo.MappingIndex);
+
+    internal int Slots => _pdo.MappedCount;
+
+    internal PdoSummaryRow Summarize(IEnumerable<ValidationIssueViewModel> findings)
+    {
+        bool complete = ShowFrame && CanSimulate;
+        bool invalid = IsTooLong || _pdo.State == PdoMappingState.Invalid || (ShowFrame && !complete)
+            || findings.Any(i => i.IsError || i.Code == "PDO003");
+        string state = invalid ? "Inspect_Invalid"
+            : IsSwitchedOff || _pdo.State == PdoMappingState.Off ? "Inspect_Disabled"
+            : complete && _pdo.CobId is not null ? "Inspect_Active" : "Inspect_Unchecked";
+        bool known = complete || IsTooLong;
+        return new(this, ShowFrame || _pdo.State == PdoMappingState.Off ? Slots.ToString(CultureInfo.CurrentCulture) : "—",
+            known ? _pdo.UsedBits.ToString(CultureInfo.CurrentCulture) : "—",
+            known ? (Pdo.FrameBits - _pdo.UsedBits).ToString(CultureInfo.CurrentCulture) : "—",
+            known ? $"{100d * _pdo.UsedBits / Pdo.FrameBits:0.##}%" : "—", _localizer[state]);
+    }
 
     internal ushort CommunicationIndex => _pdo.CommunicationIndex;
 

@@ -11,6 +11,8 @@ internal interface IPdoHost
     /// <summary>The document as it is now.</summary>
     DeviceDocument Document { get; }
 
+    IReadOnlyList<ValidationIssueViewModel> Issues { get; }
+
     /// <summary>Whether the document can be changed and saved.</summary>
     bool CanEdit { get; }
 

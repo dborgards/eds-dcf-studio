@@ -38,6 +38,19 @@ public sealed class PdoMapViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Summary_navigates_to_the_matching_card()
+    {
+        (MainWindow window, DocumentViewModel document) = await ShowAsync();
+        document.ShowPdos = true;
+        Dispatcher.UIThread.RunJobs();
+        var row = document.Pdos!.Summary.Single(r => r.Card.Title == "TPDO 2");
+        Button button = window.GetVisualDescendants().OfType<Button>().Single(b => ReferenceEquals(b.DataContext, row));
+        button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        window.GetVisualDescendants().OfType<Button>().Single(b => b.IsFocused).Command.Should().BeSameAs(row.Card.GoToMappingCommand);
+    }
+
+    [AvaloniaFact]
     public async Task The_button_shows_the_PDOs_beside_the_tree_and_beside_the_table()
     {
         (MainWindow window, DocumentViewModel document) = await ShowAsync();
