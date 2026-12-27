@@ -416,3 +416,11 @@ compared with a CI run:
 Severity changes reach only the findings of the raw-text validator that have a rule code (EDS and
 DCF). The findings of the model validation have no rule code and XDD and XDC files have no
 raw-text pass, so the configuration does not change them.
+
+## Supplier review of data types and ranges
+
+The summary separates structure and syntax from data types and value ranges.
+The latter groups OBJ002–OBJ004, VAL rules and model findings on types, limits,
+defaults and configured values. A finding keeps its location and severity.
+Without text checks, or with a related rule disabled, an empty result is
+marked unassessed. A reported error or warning remains visible in either case.

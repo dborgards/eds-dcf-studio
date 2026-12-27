@@ -39,6 +39,8 @@ public sealed record ReportFinding(
     /// <summary><see langword="true"/> when the finding has a rule code.</summary>
     public bool HasCode => Code.Length > 0;
 
+    internal string? ModelPath { get; init; }
+
     /// <summary>
     /// Creates a finding and looks the rule's title and reference up in <see cref="RuleCatalog"/>.
     /// Missing text becomes an empty string.
