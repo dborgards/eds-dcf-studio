@@ -39,6 +39,8 @@ public sealed class ValueReviewTests
         var review = new DeviceReview(file, ValidationReport.Create(file, null, [issue], "1.4.0", DateTimeOffset.UnixEpoch), false, null);
         review.Document(ReviewExport.Supplier).Sections.First().Rows.Single(r => r[0] == "Data types and value ranges")[1]
             .Should().Be(expected);
+        review.Document(ReviewExport.Supplier).Sections.First().Rows.Single(r => r[0] == "Structure and syntax")[1]
+            .Should().Be(path is null ? "Not assessed" : "No findings");
     }
 
     [Fact]

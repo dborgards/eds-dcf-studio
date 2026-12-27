@@ -99,18 +99,19 @@ public sealed class DeviceReview
             yield break;
         }
 
+        static bool UnknownField(ReportFinding f) => f.Origin == FindingOrigin.Model && !f.HasCode &&
+            string.IsNullOrWhiteSpace(f.ModelPath) && f.Location.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
         var v = _validation;
+        bool classified = !v.Findings.Any(UnknownField);
         string Result(IEnumerable<ReportFinding> findings, bool checkedArea)
             => findings.Any(f => f.Severity == ReportSeverity.Error) ? "Error"
                 : findings.Any() ? "Warning" : checkedArea ? "No findings" : "Not assessed";
         var issues = _targets?.Rows.SelectMany(r => r.Cells.SelectMany(c => c.Issues.Select(i => (r.Target.Name, Issue: i)))).ToArray();
         yield return new("Review summary", ["Check", "Result"], new string[][]
         {
-            ["Structure and syntax", Result(v.Findings.Where(f => f.Origin != FindingOrigin.Profile && !ValueFinding(f)), v.TextValidationRan)],
-            ["Data types and value ranges", Result(v.Findings.Where(ValueFinding), v.TextValidationRan &&
-                !v.ProjectRules.Changes.Any(c => c.IsOff && ValueRule(c.Code)) &&
-                !v.Findings.Any(f => f.Origin == FindingOrigin.Model && !f.HasCode && f.ModelPath is null &&
-                    f.Location.StartsWith("0x", StringComparison.OrdinalIgnoreCase)))],
+            ["Structure and syntax", Result(v.Findings.Where(f => f.Origin != FindingOrigin.Profile && !ValueFinding(f) && !UnknownField(f)), v.TextValidationRan && classified)],
+            ["Data types and value ranges", Result(v.Findings.Where(ValueFinding), v.TextValidationRan && classified &&
+                !v.ProjectRules.Changes.Any(c => c.IsOff && ValueRule(c.Code)))],
             ["Identity", string.Join(", ", Analysis.Identity.Take(3).Select(i => i.Status))],
             ["Mandatory objects", _missing.Length == 0 ? "1000h, 1001h and 1018h present" : "Missing: " + string.Join(", ", _missing.Select(ObjectDescriptions.Index))],
             ["Device profile", v.ProfileStatus + " · " + Result(v.Findings.Where(f => f.Origin == FindingOrigin.Profile), v.ProfileCheckRan && v.ProfileHasRules)],
