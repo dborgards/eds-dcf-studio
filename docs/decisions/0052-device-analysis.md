@@ -1,4 +1,11 @@
-# Device analysis and supplier review
+# ADR 0052 — Share one device analysis across inspection and supplier reports
+
+## Context
+
+A reviewer needs to trace a report finding to the same object and value shown
+in Studio. Edits can change that evidence before a file is saved.
+
+## Decision
 
 Open a file, select its overview and choose **Device analysis**. The modal inspection
 reads the committed model once, including applied edits. Its exports are in English.
@@ -16,7 +23,7 @@ A click on a listed assignment, identity value or PDO takes you to its dictionar
 - Mapping usage is relative to 64 bits. Negative free space is the number of excess bits.
   Unassessed and disabled mappings do not imply a verified payload.
 
-## Exports
+## Consequences
 
 The CAN-ID table (CSV, JSON, PDF) contains all rows, including those hidden by a filter.
 Device and supplier reports share the PDF, Markdown and HTML renderers. The supplier decision
