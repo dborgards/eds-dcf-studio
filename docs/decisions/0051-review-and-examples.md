@@ -25,3 +25,11 @@ For migration choose the adjacent valve-2.0.eds as the new device description.
 The lock applies within Studio. Other processes can still change the file.
 The operating system can remove temporary copies, so keep work outside the
 temporary folder.
+
+## Drive exercise
+
+Open the CiA 402 example and select RPDO1 in the PDO simulator. The first
+two bytes carry controlword 6040h and the next four carry target velocity
+60FFh. Try `0F 00 E8 03 00 00` for a controlword of 15 and a target of 1000.
+TPDO1 returns statusword 6041h and actual velocity 606Ch. Both mappings use
+48 bits. This is a local payload exercise. No drive is connected.
