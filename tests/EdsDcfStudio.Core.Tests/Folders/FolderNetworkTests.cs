@@ -312,6 +312,10 @@ public sealed class FolderNetworkTests
     [InlineData("", null)]
     [InlineData("Baudrate=bad", null)]
     [InlineData("Baudrate=250", 250)]
+    [InlineData("Baudrate=125\nBaudrate=250", 250)]
+    [InlineData("Baudrate=500\n[DeviceComissioning]\nBaudrate=250", 250)]
+    [InlineData("Baudrate=250\nBaudrate=bad", null)]
+    [InlineData("[DeviceCommissioning]\nBaudrate=250", null)]
     public void Reader_defaults_are_not_evidence_of_a_configured_rate(string field, int? expected)
     {
         var file = new FolderFile("a.dcf", "a.dcf");

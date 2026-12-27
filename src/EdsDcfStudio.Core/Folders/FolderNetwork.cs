@@ -69,11 +69,13 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
         }
 
         string[] lines = SourceMap.SplitLines(text);
-        foreach (SourceSection section in SourceMap.Parse(lines).Sections.Where(s =>
-            s.Name.Equals("DeviceComissioning", StringComparison.OrdinalIgnoreCase) ||
-            s.Name.Equals("DeviceCommissioning", StringComparison.OrdinalIgnoreCase)))
+        var sections = SourceMap.Parse(lines).Sections;
+        string name = sections.Any(s => s.Name.Equals("DeviceComissioning", StringComparison.OrdinalIgnoreCase))
+            ? "DeviceComissioning" : "DeviceCommissioning";
+        // The reader merges repeated sections. The last occurrence of a key wins.
+        foreach (SourceSection section in sections.Reverse().Where(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
         {
-            for (int i = section.FirstLine; i < section.LastLine; i++)
+            for (int i = section.LastLine - 1; i >= section.FirstLine; i--)
             {
                 string[] fields = lines[i].Split('=', 2);
                 if (fields.Length == 2 && fields[0].Trim().Equals("Baudrate", StringComparison.OrdinalIgnoreCase))
