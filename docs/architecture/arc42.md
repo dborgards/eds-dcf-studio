@@ -629,6 +629,7 @@ whose change XML would not keep.
 | [0048](../decisions/0048-pdf-for-every-report.md) | Every report for people is also a PDF, written by the App layer from one plain document |
 | [0049](../decisions/0049-target-matrix-and-reports.md) | All target profiles are compared in one matrix from one snapshot of the document; without evidence a cell stays unknown |
 | [0050](../decisions/0050-website-languages.md) | The homepage uses static language pages and browser preference detection at the root |
+| [0051](../decisions/0051-review-and-examples.md) | Review tabs protect the supplied file and examples open as fresh working copies |
 
 ---
 

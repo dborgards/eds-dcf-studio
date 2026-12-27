@@ -1,5 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <data name="Review_Open" xml:space="preserve">
+    <value>読み取り専用で開く…</value>
+  </data>
+  <data name="Review_Badge" xml:space="preserve">
+    <value>読み取り専用</value>
+  </data>
+  <data name="Review_Close" xml:space="preserve">
+    <value>先にこのファイルの編集タブを閉じてください。</value>
+  </data>
+  <data name="Demo_Title" xml:space="preserve">
+    <value>サンプルを試す（一時コピー）</value>
+  </data>
+  <data name="Demo_Invalid" xml:space="preserve">
+    <value>識別情報の不一致を探す</value>
+  </data>
+  <data name="Demo_Drive" xml:space="preserve">
+    <value>ドライブの PDO を確認</value>
+  </data>
+  <data name="Demo_Valve" xml:space="preserve">
+    <value>バルブ · CiA 408</value>
+  </data>
+  <data name="Demo_Compare" xml:space="preserve">
+    <value>リビジョンを比較</value>
+  </data>
+  <data name="Demo_Network" xml:space="preserve">
+    <value>ネットワークの競合を探す</value>
+  </data>
+  <data name="Demo_Safety" xml:space="preserve">
+    <value>エンコーダの SRDO を確認</value>
+  </data>
+  <data name="Demo_Migrate" xml:space="preserve">
+    <value>バルブ設定を移行</value>
+  </data>
+  <data name="Demo_Guide" xml:space="preserve">
+    <value>移行を選択し、同じフォルダーの valve-2.0.eds を選びます。</value>
+  </data>
+  <data name="Demo_Error" xml:space="preserve">
+    <value>サンプルを準備できません：{0}</value>
+  </data>
+  <data name="Review_Protected" xml:space="preserve">
+    <value>置き換える前に {0} の読み取り専用タブを閉じてください。</value>
+  </data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>

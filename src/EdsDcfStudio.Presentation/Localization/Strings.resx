@@ -1,5 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <data name="Review_Open" xml:space="preserve">
+    <value>Open for review…</value>
+  </data>
+  <data name="Review_Badge" xml:space="preserve">
+    <value>Read only</value>
+  </data>
+  <data name="Review_Close" xml:space="preserve">
+    <value>Close the editable tab before opening this file for review.</value>
+  </data>
+  <data name="Demo_Title" xml:space="preserve">
+    <value>Explore examples · temporary copies</value>
+  </data>
+  <data name="Demo_Invalid" xml:space="preserve">
+    <value>Find the identity mismatch</value>
+  </data>
+  <data name="Demo_Drive" xml:space="preserve">
+    <value>Drive · inspect PDOs</value>
+  </data>
+  <data name="Demo_Valve" xml:space="preserve">
+    <value>Valve · CiA 408</value>
+  </data>
+  <data name="Demo_Compare" xml:space="preserve">
+    <value>Compare two revisions</value>
+  </data>
+  <data name="Demo_Network" xml:space="preserve">
+    <value>Find network conflicts</value>
+  </data>
+  <data name="Demo_Safety" xml:space="preserve">
+    <value>Encoder · verify SRDOs</value>
+  </data>
+  <data name="Demo_Migrate" xml:space="preserve">
+    <value>Migrate a valve configuration</value>
+  </data>
+  <data name="Demo_Guide" xml:space="preserve">
+    <value>Choose Migrate and select valve-2.0.eds in the same folder.</value>
+  </data>
+  <data name="Demo_Error" xml:space="preserve">
+    <value>Could not prepare the example: {0}</value>
+  </data>
+  <data name="Review_Protected" xml:space="preserve">
+    <value>Close the read-only tab for {0} before replacing this file.</value>
+  </data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>

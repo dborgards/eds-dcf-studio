@@ -1,5 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <data name="Review_Open" xml:space="preserve">
+    <value>Schreibgeschützt öffnen…</value>
+  </data>
+  <data name="Review_Badge" xml:space="preserve">
+    <value>Schreibgeschützt</value>
+  </data>
+  <data name="Review_Close" xml:space="preserve">
+    <value>Schließe zuerst den bearbeitbaren Tab dieser Datei.</value>
+  </data>
+  <data name="Demo_Title" xml:space="preserve">
+    <value>Beispiele entdecken · temporäre Kopien</value>
+  </data>
+  <data name="Demo_Invalid" xml:space="preserve">
+    <value>Identitätsfehler finden</value>
+  </data>
+  <data name="Demo_Drive" xml:space="preserve">
+    <value>Antrieb · PDOs prüfen</value>
+  </data>
+  <data name="Demo_Valve" xml:space="preserve">
+    <value>Ventil · CiA 408</value>
+  </data>
+  <data name="Demo_Compare" xml:space="preserve">
+    <value>Revisionen vergleichen</value>
+  </data>
+  <data name="Demo_Network" xml:space="preserve">
+    <value>Netzwerkkonflikte finden</value>
+  </data>
+  <data name="Demo_Safety" xml:space="preserve">
+    <value>Encoder · SRDOs prüfen</value>
+  </data>
+  <data name="Demo_Migrate" xml:space="preserve">
+    <value>Ventilkonfiguration migrieren</value>
+  </data>
+  <data name="Demo_Guide" xml:space="preserve">
+    <value>Wähle „Migrieren“ und valve-2.0.eds im selben Ordner.</value>
+  </data>
+  <data name="Demo_Error" xml:space="preserve">
+    <value>Beispiel konnte nicht vorbereitet werden: {0}</value>
+  </data>
+  <data name="Review_Protected" xml:space="preserve">
+    <value>Schließe vor dem Ersetzen den schreibgeschützten Tab für {0}.</value>
+  </data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>

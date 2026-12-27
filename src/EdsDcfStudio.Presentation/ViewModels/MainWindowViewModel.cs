@@ -312,13 +312,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <see cref="ShowDocument"/>) and is new, or an opened EDS or DCF that was changed since it was
     /// opened or last saved.
     /// </summary>
-    public bool CanSave => ShowDocument && ActiveDocument is { } active && (active.IsNew || active.IsModified || active.IsEditingValue);
+    public bool CanSave => ShowDocument && ActiveDocument is { IsReview: false } active && (active.IsNew || active.IsModified || active.IsEditingValue);
 
     /// <summary>
     /// <see langword="true"/> when the document in front can be saved under another name: it shows
     /// (see <see cref="ShowDocument"/>) and is new or an opened EDS or DCF, changed or not.
     /// </summary>
-    public bool CanSaveAs => ShowDocument && ActiveDocument is not null;
+    public bool CanSaveAs => ShowDocument && ActiveDocument is { IsReview: false };
 
     /// <summary>The Undo and Redo buttons show: over a document, and over the comparison once something was taken over there.</summary>
     public bool ShowUndoRedo => ShowDocument || (IsShowingCompare && (Compare.CanUndo || Compare.CanRedo));
@@ -407,7 +407,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>The window's title: the document in front, with a dot while it has changes that are not saved, and the application.</summary>
     public string WindowTitle => ActiveDocument is null
         ? _localizer["App_Title"]
-        : $"{(ActiveDocument.IsModified ? "● " : string.Empty)}{ActiveDocument.Title} – {_localizer["App_Title"]}";
+        : (ActiveDocument.IsReview ? _localizer["Review_Badge"] + " · " : string.Empty) + $"{(ActiveDocument.IsModified ? "● " : string.Empty)}{ActiveDocument.Title} – {_localizer["App_Title"]}";
 
     /// <summary>The files opened or saved last, most recent first.</summary>
     public ObservableCollection<RecentFileViewModel> RecentFiles { get; } = [];
@@ -840,10 +840,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SessionDocument[] open =
         [
             .. Documents
-                .Where(d => !d.IsNew && d.Document.FilePath is not null)
+                .Where(d => !d.IsNew && !d.IsReview && d.Document.FilePath is not null)
                 .Select(d => new SessionDocument { FilePath = Path.GetFullPath(d.Document.FilePath!), IsTableView = d.IsTableView }),
         ];
-        string? active = ActiveDocument is { IsNew: false } front && front.Document.FilePath is { } path
+        string? active = ActiveDocument is { IsNew: false, IsReview: false } front && front.Document.FilePath is { } path
             ? Path.GetFullPath(path)
             : null;
         SessionState? session = open.Length == 0 ? null : new SessionState { Documents = open, ActiveFile = active };
@@ -855,7 +855,28 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    private async Task<bool> OpenCoreAsync(string filePath, bool restoring)
+    private bool ActivateForOpen(DocumentViewModel tab, bool review)
+    {
+        if (review && !tab.IsReview)
+        {
+            SetStatus(l => l["Review_Close"]);
+            return false;
+        }
+
+        Activate(tab);
+        return true;
+    }
+
+    [RelayCommand]
+    private async Task OpenReviewAsync()
+    {
+        if (await _filePicker.PickDeviceDescriptionAsync() is { } path)
+        {
+            await OpenCoreAsync(path, restoring: false, review: true);
+        }
+    }
+
+    private async Task<bool> OpenCoreAsync(string filePath, bool restoring, bool review = false)
     {
 
         string fullPath = Path.GetFullPath(filePath);
@@ -866,8 +887,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         if (FindOpen(fullPath) is { } open)
         {
-            Activate(open);
-            return true;
+            return ActivateForOpen(open, review);
         }
 
         string fileName = Path.GetFileName(filePath);
@@ -882,18 +902,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
             // A save may have begun, or begun and ended, while the file was read: read it again.
             if (IsBeingWritten(fullPath) || _writesEnded != writesEnded)
             {
-                return await OpenCoreAsync(filePath, restoring);
+                return await OpenCoreAsync(filePath, restoring, review);
             }
 
             // Another open of the same file may have finished while this one was loading.
             if (FindOpen(fullPath) is { } openMeanwhile)
             {
-                Activate(openMeanwhile);
-                return true;
+                return ActivateForOpen(openMeanwhile, review);
             }
 
             // The file is shown before its findings are known; a large one takes a while to check.
-            DocumentViewModel opened = Show(document, checksLater: true);
+            DocumentViewModel opened = Show(document, checksLater: true, review: review);
             if (!restoring)
             {
                 Remember(fullPath);
@@ -906,7 +925,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         catch (DeviceDocumentException) when (IsBeingWritten(fullPath) || _writesEnded != writesEnded)
         {
             // The read met a file that was being replaced: what it failed on may be gone.
-            return await OpenCoreAsync(filePath, restoring);
+            return await OpenCoreAsync(filePath, restoring, review);
         }
         catch (DeviceDocumentException ex)
         {
@@ -934,7 +953,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private async Task SaveAsync()
     {
         // Text that is typed but not applied belongs into the file; an invalid one stops the save, with its message.
-        if (_isSaving || !ShowDocument || ActiveDocument is not { } active || !active.CommitEditing())
+        if (_isSaving || !ShowDocument || ActiveDocument is not { IsReview: false } active || !active.CommitEditing())
         {
             return;
         }
@@ -965,7 +984,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanSaveAs))]
     private async Task SaveAsAsync()
     {
-        if (_isSaving || ActiveDocument is not { } active || !active.CommitEditing())
+        if (_isSaving || ActiveDocument is not { IsReview: false } active || !active.CommitEditing())
         {
             return;
         }
@@ -1011,6 +1030,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         // only typed, it stops the save; without them it is kept as it is until the file is written.
         string fullPath = Path.GetFullPath(path);
         DocumentViewModel[] targets = [.. OtherTabsOf(fullPath, active)];
+        if (targets.FirstOrDefault(d => d.IsReview) is { } reviewed)
+        {
+            SetStatus(l => l.Format("Review_Protected", reviewed.Title));
+            return;
+        }
+
         if (targets.FirstOrDefault(d => d.HasUnsavedChanges || d.HasTypedText) is { } unsaved)
         {
             SetStatus(l => l.Format("Status_SaveAsTargetUnsaved", unsaved.Title));
@@ -1773,13 +1798,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SetStatus(l => l.Format("Status_Created", document.FileName, source ?? l[$"Template_{template.Template.Id}_Title"]));
     }
 
-    private DocumentViewModel Show(DeviceDocument document, bool checksLater = false)
+    private DocumentViewModel Show(DeviceDocument document, bool checksLater = false, bool review = false)
     {
         var opened = new DocumentViewModel(document, _documents, _localizer, _clipboard, Settings.ValidationOptions, _rulesLoader, checksLater)
         {
+            IsReview = review,
             ValidationSettings = Settings,
             SimulatorTools = new PdoSimulatorTools(Documents, _documents, _filePicker),
         };
+        if (review)
+        {
+            opened.SetLocked(true);
+        }
+
         opened.RevealRequested += (_, entry) => RevealRequested?.Invoke(this, entry);
         opened.Reported += (_, report) => SetStatus(report);
         opened.SourceRevealRequested += (sender, line) => SourceRevealRequested?.Invoke(sender, line);
@@ -1873,6 +1904,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         List<PaletteCommand> commands =
         [
             new(l => l["Action_New"], () => NewCommand.Execute(null), shortcut: ShortcutText.Command("N")),
+            new(l => l["Review_Open"], () => OpenReviewCommand.Execute(null)),
             new(l => l["Action_Open"], () => OpenCommand.Execute(null), shortcut: ShortcutText.Command("O")),
             new(l => l["Action_Save"], () => SaveCommand.Execute(null), () => SaveCommand.CanExecute(null), ShortcutText.Command("S")),
             new(l => l["Action_SaveAs"], () => SaveAsCommand.Execute(null), () => SaveAsCommand.CanExecute(null), ShortcutText.SaveAs()),

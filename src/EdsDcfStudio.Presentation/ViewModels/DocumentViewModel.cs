@@ -330,7 +330,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     internal void SetLocked(bool locked)
     {
-        History.IsEditable = !locked;
+        History.IsEditable = !locked && !IsReview;
         CancelEditing();
         CloseStructureForm();
         ReloadEditors();
@@ -530,6 +530,9 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     /// <summary><see langword="true"/> for a document that was created and not saved yet.</summary>
     public bool IsNew => Document.IsNew;
+
+    /// <summary>Review tabs stay read-only for their lifetime.</summary>
+    public bool IsReview { get; internal init; }
 
     /// <summary><c>EDS</c>, <c>DCF</c>, <c>XDD</c> or <c>XDC</c>.</summary>
     public string FormatName => NameOf(Document.Format);

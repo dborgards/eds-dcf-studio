@@ -382,6 +382,7 @@
                     <Border Classes="chip accent">
                       <TextBlock Classes="mono" FontSize="11" Text="{Binding FormatName}" />
                     </Border>
+                    <TextBlock VerticalAlignment="Center" IsVisible="{Binding IsReview}" Text="{l:Tr Review_Badge}" />
                     <TextBlock VerticalAlignment="Center" MaxWidth="240" TextTrimming="CharacterEllipsis" Text="{Binding Title}"
                                ToolTip.Tip="{Binding Title}" />
                     <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}"
@@ -432,6 +433,19 @@
                     </StackPanel>
                   </Button>
                 </Grid>
+
+                <Button Classes="command" HorizontalAlignment="Left" Command="{Binding OpenReviewCommand}" Content="{l:Tr Review_Open}" />
+                <Expander Header="{l:Tr Demo_Title}">
+                  <WrapPanel ItemSpacing="8" LineSpacing="8">
+                    <Button Classes="command" Content="{l:Tr Demo_Invalid}" Command="{Binding ExampleCommand}" CommandParameter="Invalid" />
+                    <Button Classes="command" Content="{l:Tr Demo_Drive}" Command="{Binding ExampleCommand}" CommandParameter="Drive" />
+                    <Button Classes="command" Content="{l:Tr Demo_Valve}" Command="{Binding ExampleCommand}" CommandParameter="Valve" />
+                    <Button Classes="command" Content="{l:Tr Demo_Compare}" Command="{Binding ExampleCommand}" CommandParameter="Compare" />
+                    <Button Classes="command" Content="{l:Tr Demo_Network}" Command="{Binding ExampleCommand}" CommandParameter="Network" />
+                    <Button Classes="command" Content="{l:Tr Demo_Safety}" Command="{Binding ExampleCommand}" CommandParameter="Safety" />
+                    <Button Classes="command" Content="{l:Tr Demo_Migrate}" Command="{Binding ExampleCommand}" CommandParameter="Migrate" />
+                  </WrapPanel>
+                </Expander>
 
                 <!-- The files used last -->
                 <StackPanel Name="RecentPanel" Spacing="8" IsVisible="{Binding HasRecentFiles}">

@@ -1,5 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <data name="Review_Open" xml:space="preserve">
+    <value>읽기 전용으로 열기…</value>
+  </data>
+  <data name="Review_Badge" xml:space="preserve">
+    <value>읽기 전용</value>
+  </data>
+  <data name="Review_Close" xml:space="preserve">
+    <value>이 파일의 편집 탭을 먼저 닫으세요.</value>
+  </data>
+  <data name="Demo_Title" xml:space="preserve">
+    <value>예제 살펴보기 · 임시 복사본</value>
+  </data>
+  <data name="Demo_Invalid" xml:space="preserve">
+    <value>식별 정보 불일치 찾기</value>
+  </data>
+  <data name="Demo_Drive" xml:space="preserve">
+    <value>드라이브 PDO 검사</value>
+  </data>
+  <data name="Demo_Valve" xml:space="preserve">
+    <value>밸브 · CiA 408</value>
+  </data>
+  <data name="Demo_Compare" xml:space="preserve">
+    <value>리비전 비교</value>
+  </data>
+  <data name="Demo_Network" xml:space="preserve">
+    <value>네트워크 충돌 찾기</value>
+  </data>
+  <data name="Demo_Safety" xml:space="preserve">
+    <value>엔코더 SRDO 검사</value>
+  </data>
+  <data name="Demo_Migrate" xml:space="preserve">
+    <value>밸브 구성 마이그레이션</value>
+  </data>
+  <data name="Demo_Guide" xml:space="preserve">
+    <value>마이그레이션을 선택하고 같은 폴더의 valve-2.0.eds를 선택하세요.</value>
+  </data>
+  <data name="Demo_Error" xml:space="preserve">
+    <value>예제 준비 실패: {0}</value>
+  </data>
+  <data name="Review_Protected" xml:space="preserve">
+    <value>교체하기 전에 {0}의 읽기 전용 탭을 닫으세요.</value>
+  </data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>
