@@ -473,7 +473,7 @@ def read(b, chapter):
         f'<h2>{t("Gut zu wissen", "Good to know")}</h2>',
         b.bullets(
             t("Für jede Datei gilt die nächstgelegene <code>edsdcf-check.json</code>. Sie wird bei jeder Prüfung neu gelesen.", "For every file the nearest <code>edsdcf-check.json</code> applies. It is read again at every validation."),
-            t("Die Regeln wirken auf Befunde mit einem Regelcode in EDS- und DCF-Dateien. Bei XDD und XDC gelten sie nur für die Prüfung des Geräteprofils.", "The rules affect findings with a rule code in EDS and DCF files. For XDD and XDC they only apply to the check of the device profile."),
+            t("Die Regeln wirken auf Befunde mit einem Regelcode in EDS- und DCF-Dateien. Bei XDD und XDC gelten sie nur für das Geräteprofil und die Prüfung einer XDC gegen ihre XDD.", "The rules affect findings with a rule code in EDS and DCF files. For XDD and XDC they only apply to the device profile and to the check of an XDC against its XDD."),
             t("Dieselbe Datei versteht das Befehlszeilenwerkzeug <code>edsdcf-check</code>. Damit prüfst du in einer CI-Pipeline nach denselben Regeln wie am Bildschirm.", "The command line tool <code>edsdcf-check</code> reads the same file. In a CI pipeline you validate by the same rules as on screen."),
             t("Ist die Datei fehlerhaft, prüft das Programm ohne sie und sagt das im Schild und in jedem Bericht.", "If the file is invalid, the application validates without it and says so in the chip and in every report.")))
 
