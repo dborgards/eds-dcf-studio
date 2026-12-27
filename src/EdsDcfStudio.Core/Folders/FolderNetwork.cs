@@ -1,5 +1,8 @@
 using System.Globalization;
+using EdsDcfNet.Exceptions;
 using EdsDcfNet.Models;
+using EdsDcfNet.Parsers;
+using EdsDcfNet.Utilities;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Objects;
@@ -68,24 +71,18 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
             return rate;
         }
 
-        string[] lines = SourceMap.SplitLines(text);
-        var sections = SourceMap.Parse(lines).Sections;
-        string name = sections.Any(s => s.Name.Equals("DeviceComissioning", StringComparison.OrdinalIgnoreCase))
-            ? "DeviceComissioning" : "DeviceCommissioning";
-        // The reader merges repeated sections. The last occurrence of a key wins.
-        foreach (SourceSection section in sections.Reverse().Where(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+        // Reuse the reader's INI grammar, duplicate handling and numeric conversion.
+        var sections = IniParser.ParseString(text, text.Length);
+        var section = sections.GetValueOrDefault("DeviceComissioning") ?? sections.GetValueOrDefault("DeviceCommissioning");
+        try
         {
-            for (int i = section.LastLine - 1; i >= section.FirstLine; i--)
-            {
-                string[] fields = lines[i].Split('=', 2);
-                if (fields.Length == 2 && fields[0].Trim().Equals("Baudrate", StringComparison.OrdinalIgnoreCase))
-                {
-                    return ParameterValues.Resolve(fields[1].Split(';')[0].Trim(), null) == rate ? rate : null;
-                }
-            }
+            return section?.GetValueOrDefault("Baudrate") is { } raw && ValueConverter.ParseUInt16(raw) == rate
+                ? rate : null;
         }
-
-        return null;
+        catch (EdsParseException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The node <paramref name="document"/> configures; <see langword="null"/> when it states no valid node-ID.</summary>

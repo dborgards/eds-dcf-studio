@@ -312,6 +312,8 @@ public sealed class FolderNetworkTests
     [InlineData("", null)]
     [InlineData("Baudrate=bad", null)]
     [InlineData("Baudrate=250", 250)]
+    [InlineData("Baudrate=250 ; note", null)]
+    [InlineData("Baudrate=250\n[broken\nBaudrate=125", 250)]
     [InlineData("Baudrate=125\nBaudrate=250", 250)]
     [InlineData("Baudrate=500\n[DeviceComissioning]\nBaudrate=250", 250)]
     [InlineData("Baudrate=250\nBaudrate=bad", null)]
