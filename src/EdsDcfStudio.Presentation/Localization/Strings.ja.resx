@@ -428,6 +428,15 @@
     <value>空欄の場合、ファイル内の製品名は「{0}」になります。</value>
     <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
   </data>
+  <data name="Identity_Keep" xml:space="preserve">
+    <value>両方の値を保持</value>
+  </data>
+  <data name="Identity_Preview" xml:space="preserve">
+    <value>変更のプレビュー。不一致ごとに転記先を選択します。変更はまとめて元に戻せます。</value>
+  </data>
+  <data name="Identity_Apply" xml:space="preserve">
+    <value>識別情報の変更を適用</value>
+  </data>
   <data name="New_Identity" xml:space="preserve">
     <value>識別情報</value>
   </data>

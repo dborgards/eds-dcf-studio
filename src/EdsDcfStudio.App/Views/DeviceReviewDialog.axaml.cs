@@ -9,6 +9,14 @@ public sealed partial class DeviceReviewDialog : Window
 {
     public DeviceReviewDialog() => InitializeComponent();
 
+    private void Synchronize(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is DeviceReviewViewModel view && view.ApplyIdentity())
+        {
+            Close();
+        }
+    }
+
     private void Locate(object? sender, RoutedEventArgs e)
     {
         if (sender is Button { DataContext: ReviewLine row })

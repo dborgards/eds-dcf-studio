@@ -504,6 +504,15 @@
     <value>Left empty, the file names the product “{0}”.</value>
     <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
   </data>
+  <data name="Identity_Keep" xml:space="preserve">
+    <value>Keep both values</value>
+  </data>
+  <data name="Identity_Preview" xml:space="preserve">
+    <value>Preview changes. Choose a destination for each mismatch. You can undo all changes together.</value>
+  </data>
+  <data name="Identity_Apply" xml:space="preserve">
+    <value>Apply identity changes</value>
+  </data>
   <data name="New_Identity" xml:space="preserve">
     <value>Identity</value>
     <comment>Heading of the New page above vendor-ID, product code and revision number.</comment>

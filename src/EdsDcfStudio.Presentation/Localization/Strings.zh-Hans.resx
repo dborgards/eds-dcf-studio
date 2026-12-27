@@ -428,6 +428,15 @@
     <value>留空时，文件中的产品名称为“{0}”。</value>
     <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
   </data>
+  <data name="Identity_Keep" xml:space="preserve">
+    <value>保留两个值</value>
+  </data>
+  <data name="Identity_Preview" xml:space="preserve">
+    <value>更改预览。为每处不匹配选择写入目标。可以一次撤销所有更改。</value>
+  </data>
+  <data name="Identity_Apply" xml:space="preserve">
+    <value>应用身份更改</value>
+  </data>
   <data name="New_Identity" xml:space="preserve">
     <value>标识</value>
   </data>
