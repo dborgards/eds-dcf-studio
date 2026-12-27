@@ -4,6 +4,63 @@ All notable changes to EdsDcf Studio are recorded here. This file is generated b
 [semantic-release](https://semantic-release.gitbook.io/) from the
 [Conventional Commits](https://www.conventionalcommits.org/) on `main` — do not edit it by hand.
 
+## [1.3.0](https://github.com/dborgards/eds-dcf-studio/compare/v1.2.0...v1.3.0) (2026-12-27)
+
+### Features
+
+* **app:** compare CANopen target profiles and export PDF, HTML and JSON reports ([#174](https://github.com/dborgards/eds-dcf-studio/issues/174)) ([4f186cd](https://github.com/dborgards/eds-dcf-studio/commit/4f186cd34da03c9a0294f784b10d7cb656f4c2b6))
+* **app:** diagnose target import risks at EDS and DCF object addresses ([#169](https://github.com/dborgards/eds-dcf-studio/issues/169)) ([a264611](https://github.com/dborgards/eds-dcf-studio/commit/a264611c99461418198927d1232203665242b183))
+* **app:** export every report as PDF and the target matrix as Markdown ([#175](https://github.com/dborgards/eds-dcf-studio/issues/175)) ([94ba11d](https://github.com/dborgards/eds-dcf-studio/commit/94ba11d2601f855f664b03cc13e32de99514fdda))
+* **diff:** migrate a DCF to another version of its device ([#150](https://github.com/dborgards/eds-dcf-studio/issues/150)) ([43fba80](https://github.com/dborgards/eds-dcf-studio/commit/43fba800bd9384be925c457b3c5c2549afa213f1))
+* **diff:** migrate XDC files and several configurations at once ([#155](https://github.com/dborgards/eds-dcf-studio/issues/155)) ([c50ed75](https://github.com/dborgards/eds-dcf-studio/commit/c50ed750276bb042c1867f2294df3e77d7167ea6))
+* **diff:** rate the compatibility for the machines that use the device ([#165](https://github.com/dborgards/eds-dcf-studio/issues/165)) ([cbb7c87](https://github.com/dborgards/eds-dcf-studio/commit/cbb7c87ca2f5b66fb0cf8404a8fe6b474845f81c)), references [dborgards/eds-dcf-net#814](https://github.com/dborgards/eds-dcf-net/issues/814)
+* **diff:** rate the compatibility of two device descriptions ([#148](https://github.com/dborgards/eds-dcf-studio/issues/148)) ([b3f7aaa](https://github.com/dborgards/eds-dcf-studio/commit/b3f7aaa8d1215a7af11077d5bfc97bc96d2ddbb2))
+* **editor:** change, remove, duplicate, move and rename several objects at once ([#172](https://github.com/dborgards/eds-dcf-studio/issues/172)) ([40fe5f0](https://github.com/dborgards/eds-dcf-studio/commit/40fe5f0f8a25a3b0e3e3a160ef646903440f6d56))
+* **editor:** copy and paste objects, search and replace in names and values ([#173](https://github.com/dborgards/eds-dcf-studio/issues/173)) ([8168967](https://github.com/dborgards/eds-dcf-studio/commit/8168967288c18d8bd78a8f500122622a19a04a1e))
+* **editor:** create DOMAIN and DEFTYPE and turn every ARRAY or RECORD into a VAR ([#171](https://github.com/dborgards/eds-dcf-studio/issues/171)) ([ca1fd52](https://github.com/dborgards/eds-dcf-studio/commit/ca1fd52a4438aba6562f074fd0deaea42dcc4118))
+* **editor:** edit SRDOs and keep their signatures right ([#154](https://github.com/dborgards/eds-dcf-studio/issues/154)) ([7c4bd4f](https://github.com/dborgards/eds-dcf-studio/commit/7c4bd4f5a36a6bc5d37da333f2ce9524fc8cf30f))
+* **editor:** name signatures of SRDOs the file does not describe ([#167](https://github.com/dborgards/eds-dcf-studio/issues/167)) ([0f093b3](https://github.com/dborgards/eds-dcf-studio/commit/0f093b310909ca1e67b178e79d7b8e8ddd05135e))
+* **editor:** set the configured value of several objects at once ([#162](https://github.com/dborgards/eds-dcf-studio/issues/162)) ([ad5238c](https://github.com/dborgards/eds-dcf-studio/commit/ad5238cf5a493f393a120cc8193ccbec3d0a2d73))
+* **editor:** show where an object is used and warn about references a move leaves behind ([#145](https://github.com/dborgards/eds-dcf-studio/issues/145)) ([0087338](https://github.com/dborgards/eds-dcf-studio/commit/0087338bc268fae56de11212e18993e90cefc033))
+* **editor:** show, check and compare the SRDOs of CANopen Safety ([#153](https://github.com/dborgards/eds-dcf-studio/issues/153)) ([70bbf3a](https://github.com/dborgards/eds-dcf-studio/commit/70bbf3aaf68e815b5a3dc202df180f28b132b2d1))
+* **pdo:** apply scaling and units in the simulator ([#156](https://github.com/dborgards/eds-dcf-studio/issues/156)) ([c79f469](https://github.com/dborgards/eds-dcf-studio/commit/c79f469746c49703b05f346acacf52919b98d5ea))
+* **pdo:** name all unit codes of CiA 890 in the simulator ([#163](https://github.com/dborgards/eds-dcf-studio/issues/163)) ([14478be](https://github.com/dborgards/eds-dcf-studio/commit/14478be2059907ce17ff289535c30f674a060446))
+* **pdo:** simulate PDOs, find counterexamples and keep test cases ([#147](https://github.com/dborgards/eds-dcf-studio/issues/147)) ([074fac6](https://github.com/dborgards/eds-dcf-studio/commit/074fac680b28fd01ad9096f04fc9056b97b16502))
+* **ui:** check $NODEID formulas for every node-ID ([#144](https://github.com/dborgards/eds-dcf-studio/issues/144)) ([28dfa90](https://github.com/dborgards/eds-dcf-studio/commit/28dfa90e4926b7f479d2224ba92f2e4c3fb22708))
+* **ui:** export what a conversion between formats does not carry ([#160](https://github.com/dborgards/eds-dcf-studio/issues/160)) ([21e2f41](https://github.com/dborgards/eds-dcf-studio/commit/21e2f41d0b5187d1e7427465c0db63e84ed15845))
+* **ui:** show offline CANopen target compatibility in the file overview ([#164](https://github.com/dborgards/eds-dcf-studio/issues/164)) ([a5da107](https://github.com/dborgards/eds-dcf-studio/commit/a5da1076a2cf310cfcd6a959340d170867932fd8))
+* **ui:** warn about references whenever an object disappears ([#158](https://github.com/dborgards/eds-dcf-studio/issues/158)) ([99462fa](https://github.com/dborgards/eds-dcf-studio/commit/99462fa2b11c148ba38786726d81214fb9a92c0a))
+* **validation:** check a configuration against the EDS or XDD it is based on ([#146](https://github.com/dborgards/eds-dcf-studio/issues/146)) ([1260960](https://github.com/dborgards/eds-dcf-studio/commit/12609600bd2a34e77710a16e6b82f7a83607fa2c))
+* **validation:** check the CAN-IDs of COB-IDs with EdsDcfNet 1.22.0-beta.1 ([#149](https://github.com/dborgards/eds-dcf-studio/issues/149)) ([ec36f61](https://github.com/dborgards/eds-dcf-studio/commit/ec36f61c71639692a3a588e8a034a2e7a319e5d7))
+* **validation:** check the device profile of XDD and XDC files ([#159](https://github.com/dborgards/eds-dcf-studio/issues/159)) ([328c768](https://github.com/dborgards/eds-dcf-studio/commit/328c768dc1d9515f3b028786a6497e416fe59f03))
+* **validation:** find node-ID and CAN-ID conflicts between the devices of a folder ([#157](https://github.com/dborgards/eds-dcf-studio/issues/157)) ([76e63fb](https://github.com/dborgards/eds-dcf-studio/commit/76e63fbe2eb772b83c3cd0d3f495adadc0510a1c))
+* **validation:** lead findings of XDD and XDC files to their line ([#161](https://github.com/dborgards/eds-dcf-studio/issues/161)) ([fe6f692](https://github.com/dborgards/eds-dcf-studio/commit/fe6f69262629b964191f77813cc038b29d94d54e))
+* **validation:** read $NODEID formulas with a factor, with EdsDcfNet 1.23.0-beta.2 ([#168](https://github.com/dborgards/eds-dcf-studio/issues/168)) ([6c41457](https://github.com/dborgards/eds-dcf-studio/commit/6c41457bee0e2a0063a1cf9c00956c15d06976ea))
+
+### Bug Fixes
+
+* **diff:** say in the report what limits the verdict of a machine ([#166](https://github.com/dborgards/eds-dcf-studio/issues/166)) ([b9139d9](https://github.com/dborgards/eds-dcf-studio/commit/b9139d9d4d2ce96251bd77e7557932a12139f71e))
+* **presentation:** keep the selected target warning across mapping edits ([#170](https://github.com/dborgards/eds-dcf-studio/issues/170)) ([32e1c61](https://github.com/dborgards/eds-dcf-studio/commit/32e1c610d11b45ef7948cef32a07b24cb93f6b78))
+* **ui:** show the simulate button on every PDO and say why it cannot be used ([#182](https://github.com/dborgards/eds-dcf-studio/issues/182)) ([1fb5b4a](https://github.com/dborgards/eds-dcf-studio/commit/1fb5b4a876ad2096629bd2230339e8b29c230522))
+
+### Build & Dependencies
+
+* **deps:** update EdsDcfNet to 1.22.0 ([#152](https://github.com/dborgards/eds-dcf-studio/issues/152)) ([b3e06b1](https://github.com/dborgards/eds-dcf-studio/commit/b3e06b12e56cab7cc21cf66c737f4fe6532dc7f2))
+
+### Documentation
+
+* add the features of version 1.3 to the manual and the website ([#178](https://github.com/dborgards/eds-dcf-studio/issues/178)) ([f26b9c3](https://github.com/dborgards/eds-dcf-studio/commit/f26b9c31d734172f38f7baee35ed92057af84474))
+* bring the roadmap up to date and fix the double ADR number ([#177](https://github.com/dborgards/eds-dcf-studio/issues/177)) ([b91af92](https://github.com/dborgards/eds-dcf-studio/commit/b91af929bce0528048422a288f3e889901ed03a5))
+* describe version 1.2.0 and show it on the website ([#142](https://github.com/dborgards/eds-dcf-studio/issues/142)) ([80419c6](https://github.com/dborgards/eds-dcf-studio/commit/80419c674f20230f423fcc2aeb2b81a91ff1b344))
+* **manual:** rebuild for the stable EdsDcfNet 1.23.0 ([#181](https://github.com/dborgards/eds-dcf-studio/issues/181)) ([fb827e2](https://github.com/dborgards/eds-dcf-studio/commit/fb827e24f7b8959b7940698caea64396d15c661d))
+* name 1.2.0 as the version in the Microsoft Store ([896397f](https://github.com/dborgards/eds-dcf-studio/commit/896397fdc953ad09a32dfc1be0546763de42ec5f))
+
+### Refactoring
+
+* clear the open CodeQL findings ([#179](https://github.com/dborgards/eds-dcf-studio/issues/179)) ([39012d2](https://github.com/dborgards/eds-dcf-studio/commit/39012d2812d8db04bfd7ee3b0fa85077c4710f78))
+* **diff:** take the compatibility rules from EdsDcfNet ([#151](https://github.com/dborgards/eds-dcf-studio/issues/151)) ([696fdb8](https://github.com/dborgards/eds-dcf-studio/commit/696fdb8125ea6d3d341e4a3ed5b3ea0b4c6e013a))
+* **validation:** leave to EdsDcfNet 1.23.0 what it does itself ([#180](https://github.com/dborgards/eds-dcf-studio/issues/180)) ([ce4892e](https://github.com/dborgards/eds-dcf-studio/commit/ce4892e1b0798f3dfa03cf401b0d747f8197c899))
+
 ## [1.2.0](https://github.com/dborgards/eds-dcf-studio/compare/v1.1.0...v1.2.0) (2026-12-23)
 
 ### Features
