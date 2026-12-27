@@ -183,8 +183,14 @@ public sealed class DeviceAnalysis
             <= 0x12FF => sub == 1 ? "TX" : "RX",
             _ => index >= 0x1800 ? "TX" : "RX",
         };
-        Assessment state = raw is null ? Assessment.Missing : resolved is null ? Assessment.Unresolved
-            : parsed is null ? Assessment.Disabled : parsed.Value.IsTooLong ? Assessment.Invalid : Assessment.Active;
+        Assessment state = parsed switch
+        {
+            _ when raw is null => Assessment.Missing,
+            null when flags is not null => Assessment.Disabled,
+            _ when resolved is null => Assessment.Unresolved,
+            { IsTooLong: true } => Assessment.Invalid,
+            _ => Assessment.Active,
+        };
         return new(index, sub, service, direction, raw, resolved & 0x1FFFFFFFu, extended, state);
     }
 }

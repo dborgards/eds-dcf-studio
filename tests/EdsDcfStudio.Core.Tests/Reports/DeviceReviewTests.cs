@@ -106,6 +106,26 @@ public sealed class DeviceReviewTests
         Review(doc).Analysis.Assignments.Count(a => a.Service == "SRDO" && a.Direction == "TX").Should().Be(2);
     }
 
+    [Theory]
+    [InlineData("$NODEID+0x80000300", Assessment.Disabled, "disabled")]
+    [InlineData("$NODEID+0x300", Assessment.Unresolved, "unresolved")]
+    [InlineData("bad", Assessment.Unresolved, "unresolved")]
+    public void Unassigned_node_keeps_known_disable_flags_without_allocating_an_identifier(string raw, Assessment status, string exported)
+    {
+        var doc = DeviceDocument.ForNewDataSheet("drive.eds", new ElectronicDataSheet());
+        Set(doc, 0x1401, 1, raw);
+        var review = Review(doc);
+        var row = review.Analysis.Assignments.Single();
+        row.Status.Should().Be(status);
+        row.Identifier.Should().BeNull();
+        review.Analysis.Pdos.Single().Pdo.CobId!.IsSwitchedOff.Should().Be(status == Assessment.Disabled);
+
+        using var table = JsonDocument.Parse(review.Render(ReviewExport.Identifiers, ReportFormat.Json));
+        var entry = table.RootElement.GetProperty("assignments")[0];
+        entry.GetProperty("status").GetString().Should().Be(exported);
+        entry.TryGetProperty("identifier", out _).Should().BeFalse();
+    }
+
     [Fact]
     public void A_full_mapping_and_an_overflow_have_different_outcomes()
     {
