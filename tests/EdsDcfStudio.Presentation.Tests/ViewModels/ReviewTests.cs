@@ -32,6 +32,17 @@ public sealed class ReviewTests
         harness.Main.CanSaveAs.Should().BeTrue();
     }
 
+    [Fact]
+    public async Task Replacing_a_reviewed_file_from_another_tab_explains_the_lock()
+    {
+        string path = Harness.TestFile("sample-node.dcf");
+        var harness = new Harness(pickedFile: path, saveTo: path);
+        await harness.Main.OpenReviewCommand.ExecuteAsync(null);
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-nodeid.dcf"));
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+        harness.Main.StatusText.Should().Contain("read-only tab").And.Contain("sample-node.dcf");
+    }
+
     [Theory]
     [InlineData("Invalid", 1)]
     [InlineData("Drive", 1)]

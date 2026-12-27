@@ -1030,7 +1030,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         // only typed, it stops the save; without them it is kept as it is until the file is written.
         string fullPath = Path.GetFullPath(path);
         DocumentViewModel[] targets = [.. OtherTabsOf(fullPath, active)];
-        if (targets.FirstOrDefault(d => d.IsReview || d.HasUnsavedChanges || d.HasTypedText) is { } unsaved)
+        if (targets.FirstOrDefault(d => d.IsReview) is { } reviewed)
+        {
+            SetStatus(l => l.Format("Review_Protected", reviewed.Title));
+            return;
+        }
+
+        if (targets.FirstOrDefault(d => d.HasUnsavedChanges || d.HasTypedText) is { } unsaved)
         {
             SetStatus(l => l.Format("Status_SaveAsTargetUnsaved", unsaved.Title));
             return;

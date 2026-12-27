@@ -19,7 +19,7 @@ public static class ExampleProject
         string directory = Directory.CreateTempSubdirectory("edsdcf-example-").FullName;
         return [.. names.Select(name =>
         {
-            string path = Path.Combine(directory, name);
+            string path = Path.Join(directory, name);
             using Stream source = typeof(ExampleProject).Assembly.GetManifestResourceStream("EdsDcfStudio.Core.Examples." + name)
                 ?? throw new FileNotFoundException(name);
             using FileStream destination = File.Create(path);

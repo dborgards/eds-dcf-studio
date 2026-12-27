@@ -39,6 +39,9 @@
   <data name="Demo_Error" xml:space="preserve">
     <value>No se pudo preparar el ejemplo: {0}</value>
   </data>
+  <data name="Review_Protected" xml:space="preserve">
+    <value>Cierra la pestaña de solo lectura de {0} antes de reemplazar el archivo.</value>
+  </data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>

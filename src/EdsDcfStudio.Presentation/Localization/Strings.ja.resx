@@ -39,6 +39,9 @@
   <data name="Demo_Error" xml:space="preserve">
     <value>サンプルを準備できません：{0}</value>
   </data>
+  <data name="Review_Protected" xml:space="preserve">
+    <value>置き換える前に {0} の読み取り専用タブを閉じてください。</value>
+  </data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>

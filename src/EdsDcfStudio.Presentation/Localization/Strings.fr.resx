@@ -39,6 +39,9 @@
   <data name="Demo_Error" xml:space="preserve">
     <value>Préparation impossible : {0}</value>
   </data>
+  <data name="Review_Protected" xml:space="preserve">
+    <value>Fermez l’onglet en lecture seule de {0} avant le remplacement.</value>
+  </data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>

@@ -39,6 +39,9 @@
   <data name="Demo_Error" xml:space="preserve">
     <value>예제 준비 실패: {0}</value>
   </data>
+  <data name="Review_Protected" xml:space="preserve">
+    <value>교체하기 전에 {0}의 읽기 전용 탭을 닫으세요.</value>
+  </data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>

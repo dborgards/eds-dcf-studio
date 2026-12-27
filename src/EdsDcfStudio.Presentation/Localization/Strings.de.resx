@@ -39,6 +39,9 @@
   <data name="Demo_Error" xml:space="preserve">
     <value>Beispiel konnte nicht vorbereitet werden: {0}</value>
   </data>
+  <data name="Review_Protected" xml:space="preserve">
+    <value>Schließe vor dem Ersetzen den schreibgeschützten Tab für {0}.</value>
+  </data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>
