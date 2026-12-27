@@ -84,6 +84,14 @@ public sealed partial class DeviceReviewViewModel : ObservableObject
     {
         Review = review;
         _tab = tab;
+        _source = tab.Document;
+        _point = tab.History.Snapshot();
+        Choices = tab.IsReview || !tab.History.IsEditable ? [] : [.. Preview(_source, review.Analysis, localizer)];
+        foreach (var choice in Choices)
+        {
+            choice.PropertyChanged += (_, _) => OnPropertyChanged(nameof(HasSelection));
+        }
+
         _localizer = localizer;
         Formats = [localizer["Inspect_All"], "11 bit", "29 bit"];
         Identity = [.. review.Analysis.Identity.Select(i => new ReviewLine(0x1018, i.SubIndex, i.Key,

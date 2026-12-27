@@ -428,6 +428,15 @@
     <value>Bleibt das Feld leer, heißt das Produkt in der Datei „{0}“.</value>
     <comment>Hint below the product name field of the New page. {0} = the product name written into the file when the field is left empty (English, as in the file).</comment>
   </data>
+  <data name="Identity_Keep" xml:space="preserve">
+    <value>Beide Werte behalten</value>
+  </data>
+  <data name="Identity_Preview" xml:space="preserve">
+    <value>Vorschau der Änderungen. Wähle je Abweichung ein Ziel. Alle Änderungen lassen sich gemeinsam rückgängig machen.</value>
+  </data>
+  <data name="Identity_Apply" xml:space="preserve">
+    <value>Identitätsänderungen übernehmen</value>
+  </data>
   <data name="New_Identity" xml:space="preserve">
     <value>Identität</value>
   </data>

@@ -84,6 +84,21 @@
               <TextBlock Grid.Column="4" Text="{l:Tr Inspect_State}" />
             </Grid>
             <ItemsControl ItemsSource="{Binding Identity}" ItemTemplate="{StaticResource Detail}" />
+            <StackPanel IsVisible="{Binding CanSynchronize}" Margin="10,18" Spacing="8">
+              <TextBlock Text="{l:Tr Identity_Preview}" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding Choices}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:IdentityChoice">
+                    <Grid ColumnDefinitions="165,*" Margin="0,3">
+                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                      <ComboBox Grid.Column="1" AutomationProperties.Name="{Binding Name}" ItemsSource="{Binding Options}"
+                                SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Content="{l:Tr Identity_Apply}" Click="Synchronize" IsEnabled="{Binding HasSelection}" />
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
