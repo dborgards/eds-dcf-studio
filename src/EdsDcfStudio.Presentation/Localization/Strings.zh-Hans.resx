@@ -1,5 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+  <data name="Review_Open" xml:space="preserve">
+    <value>以只读方式打开…</value>
+  </data>
+  <data name="Review_Badge" xml:space="preserve">
+    <value>只读</value>
+  </data>
+  <data name="Review_Close" xml:space="preserve">
+    <value>请先关闭此文件的编辑选项卡。</value>
+  </data>
+  <data name="Demo_Title" xml:space="preserve">
+    <value>探索示例 · 临时副本</value>
+  </data>
+  <data name="Demo_Invalid" xml:space="preserve">
+    <value>查找身份不一致</value>
+  </data>
+  <data name="Demo_Drive" xml:space="preserve">
+    <value>驱动器 · 检查 PDO</value>
+  </data>
+  <data name="Demo_Valve" xml:space="preserve">
+    <value>阀 · CiA 408</value>
+  </data>
+  <data name="Demo_Compare" xml:space="preserve">
+    <value>比较两个版本</value>
+  </data>
+  <data name="Demo_Network" xml:space="preserve">
+    <value>查找网络冲突</value>
+  </data>
+  <data name="Demo_Safety" xml:space="preserve">
+    <value>编码器 · 检查 SRDO</value>
+  </data>
+  <data name="Demo_Migrate" xml:space="preserve">
+    <value>迁移阀配置</value>
+  </data>
+  <data name="Demo_Guide" xml:space="preserve">
+    <value>选择迁移，再选择同一文件夹中的 valve-2.0.eds。</value>
+  </data>
+  <data name="Demo_Error" xml:space="preserve">
+    <value>无法准备示例：{0}</value>
+  </data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>

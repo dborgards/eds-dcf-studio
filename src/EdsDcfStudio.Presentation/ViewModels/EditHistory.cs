@@ -202,6 +202,10 @@ public sealed class EditHistory
     public void Execute(EditCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
+        if (!IsEditable)
+        {
+            return;
+        }
 
         Func<IReadOnlyList<SrdoSignatureChange>>? signatures = Signatures?.Invoke();
         command.Apply();

@@ -10,6 +10,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Examples/*.eds;Examples/*.dcf" />
+    <EmbeddedResource Include="../../tests/EdsDcfStudio.Core.Tests/TestData/pdo-drive.eds" LogicalName="EdsDcfStudio.Core.Examples.pdo-drive.eds" />
+    <EmbeddedResource Include="../../tests/EdsDcfStudio.Core.Tests/TestData/flow-valve.eds" LogicalName="EdsDcfStudio.Core.Examples.flow-valve.eds" />
+    <EmbeddedResource Include="../../tests/EdsDcfStudio.Core.Tests/TestData/safety-encoder.eds" LogicalName="EdsDcfStudio.Core.Examples.safety-encoder.eds" />
+    <EmbeddedResource Include="../../tests/EdsDcfStudio.Core.Tests/TestData/valve-1.0.eds" LogicalName="EdsDcfStudio.Core.Examples.valve-1.0.eds" />
+    <EmbeddedResource Include="../../tests/EdsDcfStudio.Core.Tests/TestData/valve-2.0.eds" LogicalName="EdsDcfStudio.Core.Examples.valve-2.0.eds" />
+    <EmbeddedResource Include="../../tests/EdsDcfStudio.Core.Tests/TestData/machine-4711.dcf" LogicalName="EdsDcfStudio.Core.Examples.machine-4711.dcf" />
     <!-- The device templates of "New": resource name EdsDcfStudio.Core.Templates.<id>.eds -->
     <EmbeddedResource Include="profiles.json;vendor-profiles.json;canopen-interop.LICENSE" />
     <EmbeddedResource Include="Templates\*.eds" />
