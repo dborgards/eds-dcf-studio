@@ -38,6 +38,33 @@ internal readonly record struct ParameterValues(bool IsConfiguration, byte? Node
     public PdoParameter? Parameter(CanOpenObject? holder, byte subIndex)
         => Raw(holder, subIndex) is { } raw ? new PdoParameter(subIndex, raw, Resolve(raw, NodeId)) : null;
 
+    // A configured node must use its own result, even if the expression overflows.
+    // Without a node, only infer flags shared by all legal assignments. Never infer an identifier.
+    public static uint? CobIdFlags(string? raw, byte? nodeId, uint? resolved)
+    {
+        const uint mask = 0xE0000000;
+        if (resolved is not null || nodeId is not null || raw is null)
+        {
+            return resolved & mask;
+        }
+
+        if (Resolve(raw, 1) is not { } first)
+        {
+            return null;
+        }
+
+        uint flags = first & mask;
+        for (byte id = 2; id <= CommissioningInput.MaxNodeId; id++)
+        {
+            if ((Resolve(raw, id) & mask) != flags)
+            {
+                return null;
+            }
+        }
+
+        return flags;
+    }
+
     public static uint? Resolve(string raw, byte? nodeId)
     {
         BigInteger? number = ValueNotation.TryParseInteger(raw, out BigInteger literal)
