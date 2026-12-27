@@ -61,6 +61,7 @@
               <TextBlock Text="{l:Tr Folder_ValidateAgain}" />
             </StackPanel>
           </Button>
+          <Button Classes="command" Name="NetworkAllocationButton" IsVisible="{Binding HasAssignments}" Content="{l:Tr Inspect_Map}" Click="InspectNetwork" />
           <Button Name="ExportFolderButton" Classes="command"
                   Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportFolderReportCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">

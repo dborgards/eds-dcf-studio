@@ -744,6 +744,39 @@ public sealed class FolderSummaryTests : IDisposable
     // ── Devices of one network ────────────────────────────────────────────────────
 
     [Fact]
+    public async Task Network_allocation_includes_clean_devices_and_locates_the_exact_object()
+    {
+        var folder = MakeFolder("allocation");
+        var text = await File.ReadAllTextAsync(Harness.TestFile("sample-nodeid.dcf"), TestContext.Current.CancellationToken);
+        foreach (var id in new[] { "5", "6" })
+        {
+            await File.WriteAllTextAsync(Path.Join(folder, "drive-" + id + ".dcf"),
+                text.Replace("1=0x1017", "1=0x1014", StringComparison.Ordinal).Replace("NodeID=5", "NodeID=" + id, StringComparison.Ordinal) +
+                "\n[1014]\nParameterName=EMCY\nObjectType=7\nDataType=7\nAccessType=rw\nDefaultValue=$NODEID+0x80\n",
+                TestContext.Current.CancellationToken);
+        }
+
+        string output = Path.Join(_root, "network.json");
+        var main = (await ValidatedAsync(folder, reportTo: output)).Main;
+        var summary = main.FolderSummary!;
+        summary.HasAssignments.Should().BeTrue();
+        var view = summary.InspectNetwork();
+        view.Rows.Should().HaveCount(2).And.OnlyContain(r => !r.Conflict);
+        view.Bands.Single().Used.Should().Be(2);
+        view.FormatIndex = 2;
+        view.Empty.Should().BeTrue();
+        view.FormatIndex = 1;
+        view.Filter = "0x086";
+        var line = view.Rows.Single();
+        await main.ExportAllocationAsync(view.Allocation);
+        using var json = JsonDocument.Parse(await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken));
+        json.RootElement.GetProperty("assignments").GetArrayLength().Should().Be(2);
+        await main.LocateAssignmentAsync(line.Row);
+        main.ActiveDocument!.Title.Should().Be("drive-6.dcf");
+        main.ActiveDocument.SelectedEntry!.Index.Should().Be(0x1014);
+    }
+
+    [Fact]
     public async Task Devices_with_the_same_node_id_are_named_and_a_place_opens_its_file()
     {
         string folder = MakeFolder("line", "sample-nodeid.dcf");

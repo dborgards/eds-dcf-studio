@@ -976,6 +976,18 @@
   <data name="Folder_NoFindings" xml:space="preserve">
     <value>Keine Datei hat Befunde.</value>
   </data>
+  <data name="Network_Allocation" xml:space="preserve">
+    <value>CAN-ID-Belegung im Netzwerk</value>
+  </data>
+  <data name="Network_Partial" xml:space="preserve">
+    <value>Unvollständige Prüfung. Geräte können fehlen.</value>
+  </data>
+  <data name="Network_AllRows" xml:space="preserve">
+    <value>Alle Belegungen exportieren…</value>
+  </data>
+  <data name="Network_Search" xml:space="preserve">
+    <value>Nach Knoten, Datei, ID, Objekt oder Dienst filtern</value>
+  </data>
   <data name="Network_Title" xml:space="preserve">
     <value>Geräte im selben Netzwerk</value>
   </data>

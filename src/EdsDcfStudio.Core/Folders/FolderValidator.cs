@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Validation;
 
 namespace EdsDcfStudio.Core.Folders;
@@ -133,9 +134,11 @@ public sealed class FolderValidator(IDeviceDocumentService documents, IProjectRu
         try
         {
             DeviceDocument document = await documents.OpenAsync(file.FullPath, cancellationToken).ConfigureAwait(false);
+            var node = NetworkDevice.Of(file, document);
             return FolderFileResult.Read(file, format, DocumentChecker.CreateReport(document, documents, options, toolVersion, generatedAt, projectRules, dataSheets)) with
             {
-                Node = NetworkDevice.Of(file, document),
+                Node = node,
+                Assignments = node is null ? [] : DeviceAnalysis.NetworkRows(document, node.NodeId),
             };
         }
         catch (DeviceDocumentException ex)

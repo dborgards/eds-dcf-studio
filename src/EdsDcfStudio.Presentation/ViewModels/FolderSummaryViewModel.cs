@@ -562,6 +562,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
 
     private void SetNetworks(IReadOnlyList<FolderNetwork> networks)
     {
+        HasAssignments = _all.Any(r => r.Result.Assignments.Count != 0);
         _devices = networks.Sum(n => n.Nodes.Count);
         Conflicts = [.. networks.SelectMany(n => n.Conflicts).Select(c => new NetworkConflictViewModel(c, _localizer))];
         NetworkText = RenderNetworks();

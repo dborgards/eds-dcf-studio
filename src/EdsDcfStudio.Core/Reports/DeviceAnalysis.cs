@@ -120,6 +120,10 @@ public sealed class DeviceAnalysis
         }
     }
 
+    // Retain just the rows for folder scans, without the model or per-device formula analysis.
+    internal static Assignment[] NetworkRows(DeviceDocument document, byte node)
+        => [.. ReadAssignments(document, ParameterValues.Of(document), node, SrdoReader.Read(document))];
+
     private static IEnumerable<Assignment> ReadAssignments(DeviceDocument document, ParameterValues values,
         byte? node, IReadOnlyList<Srdo> srdos)
     {

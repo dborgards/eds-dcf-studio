@@ -57,6 +57,27 @@ public sealed class FolderSummaryViewTests : IDisposable
     private static string? Text(Window window, string name) => Part<TextBlock>(window, name).Text;
 
     [AvaloniaFact]
+    public async Task Allocation_dialog_keeps_the_selected_network_row()
+    {
+        string folder = MakeFolder();
+        var path = Path.Join(folder, "drive.dcf");
+        string source = File.ReadAllText(Path.Join(AppContext.BaseDirectory, "TestData", "sample-nodeid.dcf"));
+        File.WriteAllText(path, source.Replace("1017", "1014", StringComparison.Ordinal));
+        var (owner, main) = ShowWindow();
+        await main.ValidateFolderAsync(folder);
+        Dispatcher.UIThread.RunJobs();
+        Part<Button>(owner, "NetworkAllocationButton").IsVisible.Should().BeTrue();
+        var view = main.FolderSummary!.InspectNetwork();
+        var dialog = new NetworkAllocationDialog { DataContext = view };
+        var result = dialog.ShowDialog<object?>(owner);
+        Dispatcher.UIThread.RunJobs();
+        var row = dialog.GetVisualDescendants().OfType<Button>().First(b => b.DataContext is NetworkLine);
+        row.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        (await result).Should().BeSameAs(view.Rows.Single());
+    }
+
+    [AvaloniaFact]
     public async Task The_folder_view_replaces_the_welcome_page_and_shows_the_totals_and_one_row_for_each_file()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
