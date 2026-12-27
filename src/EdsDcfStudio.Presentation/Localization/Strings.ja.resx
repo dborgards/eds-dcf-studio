@@ -12,6 +12,75 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Inspect_Title" xml:space="preserve">
+    <value>デバイス解析</value>
+  </data>
+  <data name="Inspect_Map" xml:space="preserve">
+    <value>CAN-ID 割り当て</value>
+  </data>
+  <data name="Inspect_State" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="Inspect_Value" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="Inspect_Type" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="Inspect_Filter" xml:space="preserve">
+    <value>ID、オブジェクト、サービスで絞り込み</value>
+  </data>
+  <data name="Inspect_Usage" xml:space="preserve">
+    <value>エントリ数 · 使用ビット · 空きビット · 使用率 · 指摘数</value>
+  </data>
+  <data name="Inspect_Report" xml:space="preserve">
+    <value>機器レポート…</value>
+  </data>
+  <data name="Inspect_Supplier" xml:space="preserve">
+    <value>サプライヤー受入検査報告書…</value>
+  </data>
+  <data name="Inspect_Archive" xml:space="preserve">
+    <value>機器アーカイブ (JSON)…</value>
+  </data>
+  <data name="Inspect_Export" xml:space="preserve">
+    <value>CAN-ID 一覧…</value>
+  </data>
+  <data name="Inspect_Match" xml:space="preserve">
+    <value>一致</value>
+  </data>
+  <data name="Inspect_Mismatch" xml:space="preserve">
+    <value>不一致</value>
+  </data>
+  <data name="Inspect_Missing" xml:space="preserve">
+    <value>欠落</value>
+  </data>
+  <data name="Inspect_Unresolved" xml:space="preserve">
+    <value>未解決</value>
+  </data>
+  <data name="Inspect_Disabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="Inspect_Invalid" xml:space="preserve">
+    <value>不正</value>
+  </data>
+  <data name="Inspect_Conflict" xml:space="preserve">
+    <value>競合</value>
+  </data>
+  <data name="Inspect_Active" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="Inspect_Unchecked" xml:space="preserve">
+    <value>未評価</value>
+  </data>
+  <data name="Inspect_Hint" xml:space="preserve">
+    <value>項目を選ぶとオブジェクトが開きます。各バーは標準 ID 128 個を表し、拡張 ID は個別表示です。</value>
+  </data>
+  <data name="Inspect_All" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Inspect_Empty" xml:space="preserve">
+    <value>一致する割り当てなし</value>
+  </data>
   <data name="App_Title" xml:space="preserve">
     <value>EdsDcf Studio</value>
   </data>

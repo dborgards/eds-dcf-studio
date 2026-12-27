@@ -1,0 +1,107 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+        xmlns:l="using:EdsDcfStudio.App.Localization"
+        x:Class="EdsDcfStudio.App.Views.DeviceReviewDialog"
+        x:DataType="vm:DeviceReviewViewModel" Title="{l:Tr Inspect_Title}"
+        Width="1100" Height="750" MinWidth="680" MinHeight="480" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource StudioWindowBrush}" Foreground="{DynamicResource StudioTextBrush}">
+  <Window.Styles>
+    <Style Selector="Button.row">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="{DynamicResource StudioPanelBrush}" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Margin" Value="0,1" />
+    </Style>
+    <Style Selector="TextBlock.alert">
+      <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </Window.Styles>
+  <Window.Resources>
+    <DataTemplate x:Key="Detail" x:DataType="vm:ReviewLine">
+      <Button Classes="row" Click="Locate">
+        <Grid ColumnDefinitions="155,135,*,165,135" ColumnSpacing="8">
+          <TextBlock Text="{Binding First}" FontWeight="SemiBold" />
+          <TextBlock Grid.Column="1" Text="{Binding Second}" />
+          <TextBlock Grid.Column="2" Text="{Binding Third}" TextWrapping="Wrap" />
+          <TextBlock Grid.Column="3" Text="{Binding Fourth}" TextWrapping="Wrap" />
+          <TextBlock Grid.Column="4" Text="{Binding State}" Classes.alert="{Binding Alert}" TextWrapping="Wrap" />
+        </Grid>
+      </Button>
+    </DataTemplate>
+  </Window.Resources>
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="20" RowSpacing="12">
+    <TextBlock Text="{Binding Title}" FontSize="21" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+    <TextBlock Grid.Row="1" Text="{l:Tr Inspect_Hint}" TextWrapping="Wrap" />
+    <TabControl Grid.Row="2" Name="Pages">
+      <TabItem Header="{l:Tr Inspect_Map}">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Margin="0,12,0,0">
+          <Grid ColumnDefinitions="160,*,Auto,Auto" ColumnSpacing="10">
+            <ComboBox ItemsSource="{Binding Formats}" SelectedIndex="{Binding FormatIndex}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:Tr Inspect_Type}" />
+            <TextBox Grid.Column="1" Text="{Binding Filter}" PlaceholderText="{l:Tr Inspect_Filter}" AutomationProperties.Name="{l:Tr Inspect_Filter}" />
+            <TextBlock Grid.Column="2" Text="{Binding SelectedBand}" VerticalAlignment="Center" />
+            <Button Grid.Column="3" Content="{l:Tr Filter_Clear}" Click="ClearRange" />
+          </Grid>
+          <TextBlock Grid.Row="1" IsVisible="{Binding Empty}" Text="{l:Tr Inspect_Empty}" />
+          <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto">
+            <StackPanel MinWidth="935">
+              <Grid ColumnDefinitions="155,135,*,165,135" ColumnSpacing="8" Margin="10,6">
+                <TextBlock Text="CAN-ID" /><TextBlock Grid.Column="1" Text="{l:Tr Inspect_Type}" />
+                <TextBlock Grid.Column="2" Text="Index" /><TextBlock Grid.Column="3" Text="COB-ID" />
+                <TextBlock Grid.Column="4" Text="{l:Tr Inspect_State}" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Assignments}" ItemTemplate="{StaticResource Detail}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+      <TabItem Header="11 / 29 bit">
+        <ScrollViewer Margin="0,12,0,0">
+          <ItemsControl ItemsSource="{Binding Bands}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:IdBand">
+                <Button Classes="row" Click="SelectRange">
+                  <Grid ColumnDefinitions="170,*,95,95" ColumnSpacing="12">
+                    <TextBlock Text="{Binding Label}" />
+                    <ProgressBar Grid.Column="1" Value="{Binding Used, Mode=OneWay}" Maximum="{Binding Capacity}" Height="9" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding Occupancy}" />
+                    <TextBlock Grid.Column="3" Classes="alert" IsVisible="{Binding Conflict}" Text="{l:Tr Inspect_Conflict}" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{l:Tr New_Identity}">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+          <StackPanel MinWidth="935" Margin="0,12,0,0">
+            <Grid ColumnDefinitions="155,135,*,165,135" ColumnSpacing="8" Margin="10,6">
+              <TextBlock Text="{l:Tr Inspect_Type}" /><TextBlock Grid.Column="1" Text="DeviceInfo" />
+              <TextBlock Grid.Column="2" Text="0x1018" /><TextBlock Grid.Column="3" Text="{l:Tr Inspect_Value}" />
+              <TextBlock Grid.Column="4" Text="{l:Tr Inspect_State}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Identity}" ItemTemplate="{StaticResource Detail}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{l:Tr View_Pdos}">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+          <StackPanel MinWidth="935" Margin="0,12,0,0">
+            <TextBlock Text="{l:Tr Inspect_Usage}" Margin="10,6" />
+            <ItemsControl ItemsSource="{Binding Pdos}" ItemTemplate="{StaticResource Detail}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+    <WrapPanel Grid.Row="3" ItemSpacing="8" LineSpacing="8">
+      <Button Content="{l:Tr Inspect_Report}" Click="ExportDevice" />
+      <Button Content="{l:Tr Inspect_Supplier}" Click="ExportSupplier" />
+      <Button Content="{l:Tr Inspect_Export}" Click="ExportIds" />
+      <Button Content="{l:Tr Inspect_Archive}" Click="ExportArchive" />
+      <Button Content="{l:Tr Tab_Close}" Click="Dismiss" IsCancel="True" />
+    </WrapPanel>
+  </Grid>
+</Window>

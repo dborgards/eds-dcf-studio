@@ -12,6 +12,75 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Inspect_Title" xml:space="preserve">
+    <value>장치 분석</value>
+  </data>
+  <data name="Inspect_Map" xml:space="preserve">
+    <value>CAN-ID 할당</value>
+  </data>
+  <data name="Inspect_State" xml:space="preserve">
+    <value>상태</value>
+  </data>
+  <data name="Inspect_Value" xml:space="preserve">
+    <value>값</value>
+  </data>
+  <data name="Inspect_Type" xml:space="preserve">
+    <value>유형</value>
+  </data>
+  <data name="Inspect_Filter" xml:space="preserve">
+    <value>ID, 객체 또는 서비스로 필터링</value>
+  </data>
+  <data name="Inspect_Usage" xml:space="preserve">
+    <value>항목 · 사용 비트 · 여유 비트 · 사용률 · 발견 사항</value>
+  </data>
+  <data name="Inspect_Report" xml:space="preserve">
+    <value>장치 보고서…</value>
+  </data>
+  <data name="Inspect_Supplier" xml:space="preserve">
+    <value>공급업체 인수 보고서…</value>
+  </data>
+  <data name="Inspect_Archive" xml:space="preserve">
+    <value>장치 아카이브 (JSON)…</value>
+  </data>
+  <data name="Inspect_Export" xml:space="preserve">
+    <value>CAN-ID 표…</value>
+  </data>
+  <data name="Inspect_Match" xml:space="preserve">
+    <value>일치</value>
+  </data>
+  <data name="Inspect_Mismatch" xml:space="preserve">
+    <value>불일치</value>
+  </data>
+  <data name="Inspect_Missing" xml:space="preserve">
+    <value>누락</value>
+  </data>
+  <data name="Inspect_Unresolved" xml:space="preserve">
+    <value>미확인</value>
+  </data>
+  <data name="Inspect_Disabled" xml:space="preserve">
+    <value>비활성</value>
+  </data>
+  <data name="Inspect_Invalid" xml:space="preserve">
+    <value>잘못됨</value>
+  </data>
+  <data name="Inspect_Conflict" xml:space="preserve">
+    <value>충돌</value>
+  </data>
+  <data name="Inspect_Active" xml:space="preserve">
+    <value>활성</value>
+  </data>
+  <data name="Inspect_Unchecked" xml:space="preserve">
+    <value>평가 안 됨</value>
+  </data>
+  <data name="Inspect_Hint" xml:space="preserve">
+    <value>항목을 선택하면 객체가 열립니다. 막대마다 표준 ID 128개가 표시되며 확장 ID는 개별 표시됩니다.</value>
+  </data>
+  <data name="Inspect_All" xml:space="preserve">
+    <value>전체</value>
+  </data>
+  <data name="Inspect_Empty" xml:space="preserve">
+    <value>일치하는 할당 없음</value>
+  </data>
   <data name="App_Title" xml:space="preserve">
     <value>EdsDcf Studio</value>
   </data>

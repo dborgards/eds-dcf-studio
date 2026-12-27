@@ -12,6 +12,75 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Inspect_Title" xml:space="preserve">
+    <value>Análisis del dispositivo</value>
+  </data>
+  <data name="Inspect_Map" xml:space="preserve">
+    <value>Asignación de CAN-ID</value>
+  </data>
+  <data name="Inspect_State" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="Inspect_Value" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="Inspect_Type" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Inspect_Filter" xml:space="preserve">
+    <value>Filtrar por ID, objeto o servicio</value>
+  </data>
+  <data name="Inspect_Usage" xml:space="preserve">
+    <value>Entradas · bits usados · bits libres · uso · hallazgos</value>
+  </data>
+  <data name="Inspect_Report" xml:space="preserve">
+    <value>Informe del dispositivo…</value>
+  </data>
+  <data name="Inspect_Supplier" xml:space="preserve">
+    <value>Informe de aceptación del proveedor…</value>
+  </data>
+  <data name="Inspect_Archive" xml:space="preserve">
+    <value>Archivo de dispositivo (JSON)…</value>
+  </data>
+  <data name="Inspect_Export" xml:space="preserve">
+    <value>Tabla de CAN-ID…</value>
+  </data>
+  <data name="Inspect_Match" xml:space="preserve">
+    <value>Coincide</value>
+  </data>
+  <data name="Inspect_Mismatch" xml:space="preserve">
+    <value>Diferente</value>
+  </data>
+  <data name="Inspect_Missing" xml:space="preserve">
+    <value>Falta</value>
+  </data>
+  <data name="Inspect_Unresolved" xml:space="preserve">
+    <value>Sin resolver</value>
+  </data>
+  <data name="Inspect_Disabled" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="Inspect_Invalid" xml:space="preserve">
+    <value>No válido</value>
+  </data>
+  <data name="Inspect_Conflict" xml:space="preserve">
+    <value>Conflicto</value>
+  </data>
+  <data name="Inspect_Active" xml:space="preserve">
+    <value>Activo</value>
+  </data>
+  <data name="Inspect_Unchecked" xml:space="preserve">
+    <value>No evaluado</value>
+  </data>
+  <data name="Inspect_Hint" xml:space="preserve">
+    <value>Selecciona una entrada para abrir el objeto. Cada barra abarca 128 ID estándar. Los ID extendidos se muestran por separado.</value>
+  </data>
+  <data name="Inspect_All" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="Inspect_Empty" xml:space="preserve">
+    <value>No hay asignaciones coincidentes</value>
+  </data>
   <data name="App_Title" xml:space="preserve">
     <value>EdsDcf Studio</value>
   </data>
