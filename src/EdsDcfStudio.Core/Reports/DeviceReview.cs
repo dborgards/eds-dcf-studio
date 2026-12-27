@@ -130,7 +130,6 @@ public sealed class DeviceReview
         var issues = _targets?.Rows.SelectMany(r => r.Cells.SelectMany(c => c.Issues.Select(i => (r.Target.Name, Issue: i)))).ToArray();
         yield return new("Review summary", ["Check", "Result"], new string[][]
         {
-            ["Reader diagnostics (last saved source)", _reader is null ? "Not assessed" : _reader.Count == 0 ? "No findings" : Summary(_reader.Select(d => d.Severity))],
             ["Structure and values", Result(v.Findings.Where(f => f.Origin != FindingOrigin.Profile), v.TextValidationRan)],
             ["Identity", string.Join(", ", Analysis.Identity.Take(3).Select(i => i.Status))],
             ["Mandatory objects", _missing.Length == 0 ? "1000h, 1001h and 1018h present" : "Missing: " + string.Join(", ", _missing.Select(ObjectDescriptions.Index))],
@@ -139,6 +138,7 @@ public sealed class DeviceReview
             ["COB-IDs", Summary(Analysis.Assignments.Select(a => a.Status)) + " · " + Result(v.Findings.Where(f => f.Code.StartsWith("COB", StringComparison.Ordinal)), v.TextValidationRan && Analysis.Assignments.Count > 0)],
             ["$NODEID", Analysis.Formulas.Count == 0 ? "No formulas" : Analysis.Formulas.Any(f => f.Problems.Count > 0) ? "Review affected node-IDs below" : "Checked 1 to 127"],
             ["Import compatibility", _targets is null ? "Not assessed" : Summary(_targets.Rows.SelectMany(r => r.Cells).Select(c => c.Status))],
+            ["Reader diagnostics (last saved source)", _reader is null ? "Not assessed" : _reader.Count == 0 ? "No findings" : Summary(_reader.Select(d => d.Severity))],
         });
         yield return new("Identity", ["Field", "DeviceInfo", "Object", "Value", "Result"],
             Analysis.Identity.Select(i => new[] { i.Key, Hex(i.Header), i.Address, i.Raw ?? "—", i.Status.ToString() }));
