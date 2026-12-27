@@ -109,6 +109,7 @@ public sealed class DeviceReviewTests
     [Theory]
     [InlineData("$NODEID+0x80000300", Assessment.Disabled, "disabled")]
     [InlineData("$NODEID+0x300", Assessment.Unresolved, "unresolved")]
+    [InlineData("$NODEID+0xFFFFFFFE", Assessment.Unresolved, "unresolved")]
     [InlineData("bad", Assessment.Unresolved, "unresolved")]
     public void Unassigned_node_keeps_known_disable_flags_without_allocating_an_identifier(string raw, Assessment status, string exported)
     {
@@ -124,6 +125,31 @@ public sealed class DeviceReviewTests
         var entry = table.RootElement.GetProperty("assignments")[0];
         entry.GetProperty("status").GetString().Should().Be(exported);
         entry.TryGetProperty("identifier", out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public void A_formula_that_overflows_for_the_configured_node_does_not_inherit_the_flags_of_node_one()
+    {
+        var doc = Sample();
+        Set(doc, 0x1400, 1, "$NODEID+0xFFFFFFFE");
+        var review = Review(doc);
+        var row = review.Analysis.Assignments.Single(a => a.Index == 0x1400);
+        row.Status.Should().Be(Assessment.Unresolved);
+        row.Identifier.Should().BeNull();
+        review.Analysis.Pdos.Single(p => p.Pdo.CommunicationIndex == 0x1400).Pdo.CobId!.IsSwitchedOff.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("$NODEID+0x3FFFFFFE", Assessment.Unresolved)]
+    [InlineData("$NODEID+0x3FFFFF81", Assessment.Unresolved)]
+    [InlineData("$NODEID+0x100", Assessment.Disabled)]
+    public void Time_must_be_disabled_for_every_legal_node_before_the_report_can_mark_it_disabled(string raw, Assessment expected)
+    {
+        var doc = DeviceDocument.ForNewDataSheet("clock.eds", new ElectronicDataSheet());
+        doc.ObjectDictionary.Objects[0x1012] = new CanOpenObject { Index = 0x1012, DefaultValue = raw };
+        var row = Review(doc).Analysis.Assignments.Single();
+        row.Identifier.Should().BeNull();
+        row.Status.Should().Be(expected);
     }
 
     [Fact]

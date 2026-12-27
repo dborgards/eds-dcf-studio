@@ -170,10 +170,9 @@ public sealed class DeviceAnalysis
             _ => "TPDO",
         };
         uint? resolved = raw is null ? null : ParameterValues.Resolve(raw, node);
-        // Keep unresolved expressions visible, without allocating a speculative CAN-ID.
-        uint? flags = resolved ?? (raw is null ? null : ParameterValues.Resolve(raw, 1));
+        uint? flags = ParameterValues.CobIdFlags(raw, node, resolved);
         bool extended = (flags & (1u << 29)) > 0;
-        var parsed = CobId.Read(index, sub ?? 0, flags, node ?? 1);
+        var parsed = CobId.Read(index, sub ?? 0, resolved ?? flags, node ?? 1);
         string direction = index switch
         {
             0x1012 when (flags & 0xC0000000) == 0xC0000000 => "TX/RX",

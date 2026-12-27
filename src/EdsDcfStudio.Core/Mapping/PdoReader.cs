@@ -99,8 +99,7 @@ public static class PdoReader
             return null;
         }
 
-        // The flags are the same for every node: a node-ID has seven bits.
-        uint flags = parameter.Number ?? ParameterValues.Resolve(parameter.Raw, 1) ?? 0;
+        uint flags = ParameterValues.CobIdFlags(parameter.Raw, values.NodeId, parameter.Number) ?? 0;
         bool extended = (flags & ExtendedFlag) != 0;
         return new PdoCobId(
             parameter.Raw,
