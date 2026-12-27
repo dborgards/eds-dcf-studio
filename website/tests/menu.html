@@ -23,7 +23,12 @@ function check(condition, message) {
 async function run() {
     const home = "../../artifacts/pages/";
     let page = await navigate(() => { frame.src = home + "en.html?test=1#privacy"; });
+    function languageHref(page, tag) {
+        return page.querySelector(`.language a[lang="${tag}"]`).getAttribute("href");
+    }
     for (const tag of ["de", "fr", "it", "es", "zh-Hans", "ko", "ja", "en"]) {
+        check(languageHref(page, tag) === tag + ".html?test=1#privacy",
+              tag + ": language link dropped query or fragment");
         const menu = page.querySelector(".language");
         menu.querySelector("summary").click();
         const link = menu.querySelector(`a[lang="${tag}"]`);
@@ -46,6 +51,14 @@ async function run() {
         check(page.querySelector(".inspector dt").textContent === page.querySelector(".viewer").dataset.object,
               tag + ": incorrect object label");
     }
+    await new Promise(resolve => {
+        page.defaultView.addEventListener("hashchange", resolve, { once: true });
+        page.querySelector('nav a[href="#features"]').click();
+    });
+    check(languageHref(page, "de") === "de.html?test=1#features",
+          "language links ignored a later fragment");
+    check(page.querySelector(".language [data-auto]").getAttribute("href") === "index.html?test=1#features",
+          "automatic language link dropped query or fragment");
     page.querySelector(".language summary").click();
     await navigate(() => page.querySelector("[data-auto]").click());
     check(localStorage.getItem("studio.language") === null, "automatic mode did not reset");

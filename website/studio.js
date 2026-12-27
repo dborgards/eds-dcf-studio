@@ -12,7 +12,17 @@ theme.onclick = () => setTheme(!document.documentElement.classList.contains("dar
 
 const languageMenu = document.querySelector(".language");
 languageMenu.querySelector("[data-auto]").hidden = false;
-for (const link of languageMenu.querySelectorAll("a")) {
+const languageLinks = Array.from(languageMenu.querySelectorAll("a"), link => ({
+    link,
+    page: link.getAttribute("href"),
+}));
+function syncLanguageLinks() {
+    const suffix = location.search + location.hash;
+    for (const { link, page } of languageLinks) link.setAttribute("href", page + suffix);
+}
+syncLanguageLinks();
+window.addEventListener("hashchange", syncLanguageLinks);
+for (const { link } of languageLinks) {
     link.addEventListener("click", event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
@@ -23,7 +33,7 @@ for (const link of languageMenu.querySelectorAll("a")) {
             // Navigation does not depend on storage.
         }
         languageMenu.open = false;
-        location.assign(link.pathname + location.search + location.hash);
+        location.assign(link.getAttribute("href"));
     });
 }
 for (const type of ["click", "focusin"]) {
