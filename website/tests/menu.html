@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Studio language menu test</title>
+<pre id="result">Running</pre>
+<iframe title="Website under test" width="320" height="600"></iframe>
+<script>
+"use strict";
+const frame = document.querySelector("iframe");
+const result = document.querySelector("#result");
+
+function navigate(action) {
+    return new Promise(resolve => {
+        frame.onload = () => resolve(frame.contentDocument);
+        action();
+    });
+}
+
+function check(condition, message) {
+    if (!condition) throw new Error(message);
+}
+
+async function run() {
+    const home = "../../artifacts/pages/";
+    let page = await navigate(() => { frame.src = home + "en.html?test=1#privacy"; });
+    for (const tag of ["de", "fr", "it", "es", "zh-Hans", "ko", "ja", "en"]) {
+        const menu = page.querySelector(".language");
+        menu.querySelector("summary").click();
+        const link = menu.querySelector(`a[lang="${tag}"]`);
+        check(link.offsetHeight > 0, tag + ": hidden link");
+        page = await navigate(() => link.click());
+        check(page.documentElement.lang === tag, tag + ": wrong page");
+        check(page.URL.endsWith("?test=1#privacy") && page.querySelector("#privacy").open,
+              tag + ": lost query or policy link");
+        check(localStorage.getItem("studio.language") === tag, tag + ": preference missing");
+        const width = page.documentElement.clientWidth;
+        if (page.documentElement.scrollWidth > width) {
+            const outside = Array.from(page.body.querySelectorAll("*"))
+                .filter(el => el.getBoundingClientRect().right > width + 0.5)
+                .map(el => el.localName + "." + el.getAttribute("class"));
+            throw new Error(tag + ": overflow at " + width + "px in " + outside.slice(0, 8).join(", "));
+        }
+        const picker = page.querySelector(".viewer select");
+        picker.value = "0x1018";
+        picker.dispatchEvent(new Event("change"));
+        check(page.querySelector(".inspector dt").textContent === page.querySelector(".viewer").dataset.object,
+              tag + ": incorrect object label");
+    }
+    page.querySelector(".language summary").click();
+    await navigate(() => page.querySelector("[data-auto]").click());
+    check(localStorage.getItem("studio.language") === null, "automatic mode did not reset");
+    result.textContent = "Passed";
+}
+
+run().catch(error => { result.textContent = String(error); });
+</script>
+</html>

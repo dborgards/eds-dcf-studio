@@ -1,0 +1,54 @@
+"use strict";
+
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import vm from "node:vm";
+
+const root = fs.readFileSync("artifacts/pages/index.html", "utf8");
+const script = new vm.Script(fs.readFileSync("artifacts/pages/language.js", "utf8"));
+const links = Array.from(root.matchAll(/rel="alternate" hreflang="([^"]+)"/g),
+    match => ({ hreflang: match[1] }));
+
+function destination(languages, choice, language = "en") {
+    let result = "index.html";
+    script.runInNewContext({
+        document: { documentElement: { lang: "en" }, querySelectorAll: () => links },
+        navigator: { languages, language },
+        localStorage: { getItem() {
+            if (choice instanceof Error) throw choice;
+            return choice;
+        } },
+        location: { search: "?ref=docs", hash: "#privacy", replace(url) { result = url; } },
+    });
+    return result;
+}
+
+test("all eight explicit language pages bypass detection", () => {
+    assert.match(root, /src="language.js"/);
+    const tags = links.map(link => link.hreflang).filter(tag => tag !== "x-default");
+    assert.deepEqual(tags.sort(), ["de", "en", "es", "fr", "it", "ja", "ko", "zh-Hans"]);
+    for (const tag of tags) {
+        const html = fs.readFileSync(`artifacts/pages/${tag}.html`, "utf8");
+        assert.ok(html.includes(`<html lang="${tag}">`));
+        assert.ok(html.includes(`href="${tag}.html" aria-current="page"`));
+        assert.doesNotMatch(html, /language\.js|{{/);
+    }
+});
+
+test("first supported preference preserves the query and fragment", () => {
+    assert.equal(destination(["de-CH", "en"]), "de.html?ref=docs#privacy");
+    assert.equal(destination(["nl", "fr-CA", "de"]), "fr.html?ref=docs#privacy");
+    assert.equal(destination(["en-GB", "ja"]), "index.html");
+    assert.equal(destination(["ZH-CN"]), "zh-Hans.html?ref=docs#privacy");
+    assert.equal(destination(["zh-Hans-SG"]), "zh-Hans.html?ref=docs#privacy");
+    assert.equal(destination(["sv-SE"]), "index.html");
+    assert.equal(destination([], null, "ko-KR"), "ko.html?ref=docs#privacy");
+});
+
+test("manual choice takes precedence and storage is optional", () => {
+    assert.equal(destination(["fr"], "en"), "index.html");
+    assert.equal(destination(["fr"], "ja"), "ja.html?ref=docs#privacy");
+    assert.equal(destination(["it"], "unknown"), "it.html?ref=docs#privacy");
+    assert.equal(destination(["es"], new Error("blocked")), "es.html?ref=docs#privacy");
+});

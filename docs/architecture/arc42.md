@@ -628,6 +628,7 @@ whose change XML would not keep.
 | [0047](../decisions/0047-copied-objects-and-replaced-texts.md) | Copied objects are EDS or DCF text beside the addresses and are pasted without replacing any; search and replace lists every change before it is made |
 | [0048](../decisions/0048-pdf-for-every-report.md) | Every report for people is also a PDF, written by the App layer from one plain document |
 | [0049](../decisions/0049-target-matrix-and-reports.md) | All target profiles are compared in one matrix from one snapshot of the document; without evidence a cell stays unknown |
+| [0050](../decisions/0050-website-languages.md) | The homepage uses static language pages and browser preference detection at the root |
 
 ---
 

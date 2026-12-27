@@ -1,18 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>EdsDcf Studio – CANopen EDS, DCF, XDD and XDC editor and validator</title>
-    <meta name="description" content="Inspect, validate, edit and compare CANopen device files offline. Explore the object dictionary or create an EDS or XDD from a device profile on Windows, macOS and Linux.">
+    {{alternates}}
+    {{detect}}
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}">
     <meta name="author" content="Dietmar Borgards">
-    <link rel="canonical" href="https://studio.eds-dcf.net/">
-    <meta property="og:url" content="https://studio.eds-dcf.net/">
-    <meta property="og:title" content="EdsDcf Studio – Explore your CANopen device files">
-    <meta property="og:description" content="An open-source desktop application for inspecting, validating, editing and creating CANopen device descriptions.">
+    <link rel="canonical" href="https://studio.eds-dcf.net/{{file}}">
+    <meta property="og:url" content="https://studio.eds-dcf.net/{{file}}">
+    <meta property="og:title" content="{{socialTitle}}">
+    <meta property="og:description" content="{{socialDescription}}">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://studio.eds-dcf.net/media/overview-light.png">
-    <meta property="og:image:alt" content="A valve controller’s object dictionary in EdsDcf Studio">
+    <meta property="og:image:alt" content="{{socialImage}}">
     <meta name="theme-color" content="#221d3a">
     <link rel="icon" href="media/app-icon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,7 +22,7 @@
     <script defer src="studio.js"></script>
 </head>
 <body id="top">
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{{skip}}</a>
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
         <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
         <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
@@ -31,22 +33,32 @@
     <header>
         <div class="wrap bar">
             <a class="brand" href="#top"><img src="media/app-icon.svg" width="38" height="38" alt="">EdsDcf Studio</a>
-            <nav id="sections" aria-label="Main">
-                <a href="#features">Features</a>
-                <a href="#screenshots">Screenshots</a>
-                <a href="#get-started">Get started</a>
+            <nav id="sections" aria-label="{{navigation}}">
+                <a href="#features">{{features}}</a>
+                <a href="#screenshots">{{screenshots}}</a>
+                <a href="#get-started">{{start}}</a>
                 <a href="https://www.eds-dcf.net/">EdsDcfNet <svg aria-hidden="true"><use href="#external"/></svg></a>
             </nav>
             <div class="tools">
-                <button hidden class="theme" type="button" aria-label="Toggle dark mode">
+                <details class="language">
+                    <summary aria-label="{{language}}" title="{{language}}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+                        {{code}}
+                    </summary>
+                    <div>
+                        {{languages}}
+                        <a hidden href="index.html" data-auto>{{automatic}}</a>
+                    </div>
+                </details>
+                <button hidden class="theme" type="button" aria-label="{{theme}}" data-light="{{light}}" data-dark="{{dark}}">
                     <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
                     <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
                 </button>
-                <a class="repo" href="https://github.com/dborgards/eds-dcf-studio" aria-label="GitHub repository">
+                <a class="repo" href="https://github.com/dborgards/eds-dcf-studio" aria-label="{{repository}}">
                     <svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.66 7.66 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
                     <span>GitHub</span>
                 </a>
-                <button hidden class="menu" type="button" aria-label="Navigation menu" aria-controls="sections" aria-expanded="false">
+                <button hidden class="menu" type="button" aria-label="{{menu}}" aria-controls="sections" aria-expanded="false">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
                 </button>
             </div>
@@ -56,12 +68,12 @@
     <main id="main" class="wrap" tabindex="-1">
         <section class="hero" aria-labelledby="headline">
             <div class="intro">
-                <p class="stage">Open source <span>·</span> MIT licensed</p>
-                <h1 id="headline">Explore your <em>CANopen</em> files</h1>
-                <p class="lead">Inspect, validate, edit and compare EDS, DCF, XDD and XDC files offline. Browse the object dictionary or create a new device from a profile.</p>
+                <p class="stage">{{stage}}</p>
+                <h1 id="headline">{{headline}}</h1>
+                <p class="lead">{{lead}}</p>
                 <div class="actions">
-                    <a class="button primary" href="#get-started">Get started <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-                    <a class="button" href="#screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L6 20"/></svg>Screenshots</a>
+                    <a class="button primary" href="#get-started">{{start}} <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                    <a class="button" href="#screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L6 20"/></svg>{{screenshots}}</a>
                 </div>
                 <p class="systems">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>
@@ -70,228 +82,230 @@
             </div>
 
             <div class="example">
-                <div class="window" role="group" aria-label="Interactive example from sample-node.dcf">
+                <div class="window" role="group" aria-label="{{example}}">
                     <div class="titlebar">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M9 12h6m-6 4h4"/></svg>
                         sample-node.dcf
                     </div>
-                    <div class="viewer">
-                        <div class="tree" role="group" aria-label="Object dictionary">
-                            <div class="panel-name">Object dictionary</div>
+                    <div class="viewer" data-select="{{select}}" data-no="{{no}}"
+                         data-object="{{objectType}}" data-type="{{dataType}}" data-entries="{{entries}}"
+                         data-access="{{access}}" data-default="{{default}}" data-limits="{{limits}}"
+                         data-value="{{configured}}" data-mapping="{{mapping}}">
+                        <div class="tree" role="group" aria-label="{{dictionary}}">
+                            <div class="panel-name">{{dictionary}}</div>
                             <!-- Values from tests/EdsDcfStudio.Core.Tests/TestData/sample-node.dcf -->
-                            <div class="group">Communication profile</div>
-                            <button type="button" data-type="UNSIGNED32" data-access="ro" data-default="0x00000000"><code>0x1000</code> Device Type</button>
-                            <button type="button" data-type="UNSIGNED8" data-access="ro" data-pdo="Yes"><code>0x1001</code> Error Register</button>
-                            <button type="button" data-type="UNSIGNED16" data-access="rw" data-default="0" data-value="500"><code>0x1017</code> Producer Heartbeat Time</button>
-                            <button type="button" data-type="RECORD" data-entries="3"><code>0x1018</code> Identity Object</button>
-                            <div class="group manufacturer">Manufacturer-specific</div>
-                            <button type="button" data-type="INTEGER16" data-access="rww" data-default="0" data-limits="−1000 … 1000" data-pdo="Yes" aria-pressed="true"><code>0x2000</code> Valve Setpoint</button>
-                            <div class="group profile">Device profile</div>
-                            <button type="button" data-type="UNSIGNED16" data-access="ro" data-pdo="Yes"><code>0x6000</code> Status Word</button>
-                            <button type="button" data-type="UNSIGNED16" data-access="rww" data-pdo="Yes"><code>0x6040</code> Control Word</button>
+                            <div class="group">{{communication}}</div>
+                            <button type="button" title="Device Type" data-type="UNSIGNED32" data-access="ro" data-default="0x00000000"><code>0x1000</code> {{deviceType}}</button>
+                            <button type="button" title="Error Register" data-type="UNSIGNED8" data-access="ro" data-pdo="{{yes}}"><code>0x1001</code> {{errorRegister}}</button>
+                            <button type="button" title="Producer Heartbeat Time" data-type="UNSIGNED16" data-access="rw" data-default="0" data-value="500"><code>0x1017</code> {{heartbeat}}</button>
+                            <button type="button" title="Identity Object" data-type="RECORD" data-entries="3"><code>0x1018</code> {{identity}}</button>
+                            <div class="group manufacturer">{{manufacturer}}</div>
+                            <button type="button" title="Valve Setpoint" data-type="INTEGER16" data-access="rww" data-default="0" data-limits="−1000 … 1000" data-pdo="{{yes}}" aria-pressed="true"><code>0x2000</code> {{valve}}</button>
+                            <div class="group profile">{{profile}}</div>
+                            <button type="button" title="Status Word" data-type="UNSIGNED16" data-access="ro" data-pdo="{{yes}}"><code>0x6000</code> {{statusWord}}</button>
+                            <button type="button" title="Control Word" data-type="UNSIGNED16" data-access="rww" data-pdo="{{yes}}"><code>0x6040</code> {{controlWord}}</button>
                         </div>
                         <div class="inspector" aria-live="polite" aria-atomic="true">
-                            <div class="panel-name">Object details</div>
+                            <div class="panel-name">{{details}}</div>
                             <code>0x2000</code>
-                            <strong>Valve Setpoint</strong>
+                            <strong>{{valve}}</strong>
                             <dl>
-                                <dt>Data type</dt><dd>INTEGER16</dd>
-                                <dt>Access</dt><dd>rww</dd>
-                                <dt>Default</dt><dd>0</dd>
-                                <dt>Limits</dt><dd>−1000 … 1000</dd>
-                                <dt>PDO mapping</dt><dd>Yes</dd>
+                                <dt>{{dataType}}</dt><dd>INTEGER16</dd>
+                                <dt>{{access}}</dt><dd>rww</dd>
+                                <dt>{{default}}</dt><dd>0</dd>
+                                <dt>{{limits}}</dt><dd>−1000 … 1000</dd>
+                                <dt>{{mapping}}</dt><dd>{{yes}}</dd>
                             </dl>
                         </div>
                     </div>
                     <div class="status">
-                        <svg aria-hidden="true"><use href="#check"/></svg>No issues found
-                        <span>Node 5</span><span>250 kbit/s</span>
+                        <svg aria-hidden="true"><use href="#check"/></svg>{{valid}}
+                        <span>{{node}}</span><span>250 kbit/s</span>
                     </div>
                 </div>
-                <p class="hint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 3 6 17 2.5-7.5L20 10 4 3ZM13 13l7 7"/></svg>Select an object to inspect its values</p>
+                <p class="hint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 3 6 17 2.5-7.5L20 10 4 3ZM13 13l7 7"/></svg>{{hint}}</p>
             </div>
         </section>
 
         <section id="features" tabindex="-1">
-            <h2>Working with device files</h2>
+            <h2>{{work}}</h2>
             <div class="features">
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="5" rx="1"/><rect x="12" y="11" width="9" height="4" rx="1"/><rect x="12" y="18" width="9" height="4" rx="1"/><path d="M6 8v10q0 2 2 2h4M6 13h6"/></svg>
-                    <h3>Browse the dictionary</h3>
-                    <p>Search by index or name. Select an object to see its data type, access rights, limits and PDO mapping.</p>
+                    <h3>{{browse}}</h3>
+                    <p>{{browseText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v16h14V5h-4M8 13l3 3 5-6"/><rect x="9" y="2" width="6" height="5" rx="1.5"/></svg>
-                    <h3>Validate a configuration</h3>
-                    <p>See errors and warnings when you open a file. Inspect both default and configured values in DCF and XDC files.</p>
+                    <h3>{{validate}}</h3>
+                    <p>{{validateText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>
-                    <h3>Edit without side effects</h3>
-                    <p>Change values, or add, move and remove objects, with undo. Saving changes only what you edited and keeps the previous version as a backup.</p>
+                    <h3>{{edit}}</h3>
+                    <p>{{editText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/><path d="M5.5 9h2m-2 4h2m9-4h2m-2 4h2"/></svg>
-                    <h3>Compare two files</h3>
-                    <p>See what differs, object by object, across all four formats. Take single differences over from one side to the other.</p>
+                    <h3>{{compare}}</h3>
+                    <p>{{compareText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M8 7v10m8-10v10"/></svg>
-                    <h3>Map PDOs</h3>
-                    <p>See the mapped objects drawn to scale in the 64 bits of the frame. Drag an object onto a PDO to map it.</p>
+                    <h3>{{map}}</h3>
+                    <p>{{mapText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6m-8 3v7m-3.5-3.5h7"/></svg>
-                    <h3>Create a device</h3>
-                    <p>Start from a CiA 301, 401, 402, 404, 406 or 408 profile. You can also use an existing EDS. Save the new device as EDS or XDD.</p>
+                    <h3>{{create}}</h3>
+                    <p>{{createText}}</p>
                 </article>
             </div>
         </section>
 
         <section id="version-1-3" tabindex="-1">
-            <h2>New in version 1.3</h2>
-            <p>These features come with version 1.3.0. The <a href="manual/EdsDcf-Studio-Manual-en.pdf">user manual</a> explains each of them.</p>
+            <h2>{{new}}</h2>
+            <p>{{newText}}</p>
             <div class="features">
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
-                    <h3>Simulate PDO frames</h3>
-                    <p>Paste a line from a CAN trace and read its values with units, or compose a frame. Keep test cases and run them against the next device version.</p>
+                    <h3>{{simulate}}</h3>
+                    <p>{{simulateText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3q0 6 6 6h3m-3-14h3q3 0 3 3v8"/></svg>
-                    <h3>Judge a new device version</h3>
-                    <p>See which differences break existing programs, which need a look and which are harmless. Add the DCF files of your machines to rate each one.</p>
+                    <h3>{{assess}}</h3>
+                    <p>{{assessText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="10" rx="1"/><rect x="13" y="10" width="8" height="10" rx="1"/><path d="M14 6h4v2M10 18H6v-2"/></svg>
-                    <h3>Migrate configurations</h3>
-                    <p>Take a DCF or XDC to a new device version. You decide the open values once and can apply the decisions to many machines.</p>
+                    <h3>{{migrate}}</h3>
+                    <p>{{migrateText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5q0 7 7 10 7-3 7-10V6zM9 10h6m-6 4h6"/></svg>
-                    <h3>View and edit SRDOs</h3>
-                    <p>See plain and inverted data one above the other and map them in pairs. This checks what the file says. It is not an assessment of functional safety.</p>
+                    <h3>{{safety}}</h3>
+                    <p>{{safetyText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16"/></svg>
-                    <h3>Check node-IDs</h3>
-                    <p>Evaluate $NODEID formulas for all 127 nodes, and find duplicate node-IDs and CAN-IDs among the devices of a network.</p>
+                    <h3>{{nodes}}</h3>
+                    <p>{{nodesText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>
-                    <h3>Find every reference</h3>
-                    <p>List the mappings and links that name an object. A DCF is also checked against the EDS it was made from.</p>
+                    <h3>{{references}}</h3>
+                    <p>{{referencesText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="1.5"/><path d="M20 8v11q0 1-1 1H8M6.5 9.5l2.5 2.5 4-5"/></svg>
-                    <h3>Change many objects</h3>
-                    <p>Copy objects between files, find and replace text, calculate values and rename in one step that you can undo.</p>
+                    <h3>{{bulk}}</h3>
+                    <p>{{bulkText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
-                    <h3>Look up target systems</h3>
-                    <p>Get hints on how CODESYS, TwinCAT, TIA Portal and others deal with a file, side by side. They are no approval by the vendors.</p>
+                    <h3>{{systems}}</h3>
+                    <p>{{systemsText}}</p>
                 </article>
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8m-8 4h5"/></svg>
-                    <h3>Share reports as PDF</h3>
-                    <p>Write validation, comparison, migration and PDO reports as PDF, HTML or Markdown.</p>
+                    <h3>{{reports}}</h3>
+                    <p>{{reportsText}}</p>
                 </article>
             </div>
             <div class="shots pairs">
                 <a href="media/simulator-light.png">
-                    <img loading="lazy" src="media/simulator-light.png" width="2480" height="1600" alt="A line of a CAN trace read with the mapping of a receive PDO">
-                    <span>PDO simulator <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                    <img loading="lazy" src="media/simulator-light.png" width="2480" height="1600" alt="{{simulationAlt}}">
+                    <span>{{simulation}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/compatibility-light.png">
-                    <img loading="lazy" src="media/compatibility-light.png" width="2480" height="1600" alt="Two versions of a valve with the effect of every difference on existing machines">
-                    <span>Compatibility <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                    <img loading="lazy" src="media/compatibility-light.png" width="2480" height="1600" alt="{{compatibilityAlt}}">
+                    <span>{{compatibility}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/migration-light.png">
-                    <img loading="lazy" src="media/migration-light.png" width="2480" height="1600" alt="Values of a DCF that need a decision for the new device version">
-                    <span>Migration <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                    <img loading="lazy" src="media/migration-light.png" width="2480" height="1600" alt="{{migrationAlt}}">
+                    <span>{{migration}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/srdo-light.png">
-                    <img loading="lazy" src="media/srdo-light.png" width="2480" height="1600" alt="Plain and inverted data of an SRDO drawn one above the other">
-                    <span>SRDOs <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                    <img loading="lazy" src="media/srdo-light.png" width="2480" height="1600" alt="{{srdoAlt}}">
+                    <span>{{srdo}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
             </div>
         </section>
 
         <section id="screenshots" tabindex="-1">
-            <h2>Inside EdsDcf Studio</h2>
-            <p>Open several files in tabs and switch between light and dark themes. The interface is available in eight languages.</p>
+            <h2>{{inside}}</h2>
+            <p>{{insideText}}</p>
             <div class="shots">
                 <a href="media/edit-light.png">
-                    <img loading="lazy" src="media/edit-light.png" width="2560" height="1600" alt="Changing the heartbeat time of an EDS, with a preview of the text that saving would write">
-                    <span>Editing <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                    <img loading="lazy" src="media/edit-light.png" width="2560" height="1600" alt="{{editingAlt}}">
+                    <span>{{editing}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/compare-light.png">
-                    <img loading="lazy" src="media/compare-light.png" width="2560" height="1600" alt="Two versions of an EDS compared object by object">
-                    <span>Comparison <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                    <img loading="lazy" src="media/compare-light.png" width="2560" height="1600" alt="{{comparisonAlt}}">
+                    <span>{{comparison}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/pdo-light.png">
-                    <img loading="lazy" src="media/pdo-light.png" width="2560" height="1600" alt="The PDOs of a drive with the mapped objects drawn to scale">
-                    <span>PDO mapping <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                    <img loading="lazy" src="media/pdo-light.png" width="2560" height="1600" alt="{{pdoAlt}}">
+                    <span>{{pdo}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/finding-dark.png">
-                    <img loading="lazy" src="media/finding-dark.png" width="2560" height="1600" alt="An error explained in plain language with a quick fix, in the dark theme">
-                    <span>Validation <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                    <img loading="lazy" src="media/finding-dark.png" width="2560" height="1600" alt="{{validationAlt}}">
+                    <span>{{validation}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/overview-light.png">
-                    <img loading="lazy" src="media/overview-light.png" width="2560" height="1600" alt="Device data and object details of a configured node">
-                    <span>Device overview <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                    <img loading="lazy" src="media/overview-light.png" width="2560" height="1600" alt="{{overviewAlt}}">
+                    <span>{{overview}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/new-device-light.png">
-                    <img loading="lazy" src="media/new-device-light.png" width="2560" height="1600" alt="Choosing a device profile for a new file">
-                    <span>Device profiles <svg aria-hidden="true"><use href="#expand"/></svg></span>
+                    <img loading="lazy" src="media/new-device-light.png" width="2560" height="1600" alt="{{profilesAlt}}">
+                    <span>{{profiles}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
             </div>
         </section>
 
         <section id="get-started" tabindex="-1">
-            <h2>Get started</h2>
+            <h2>{{start}}</h2>
             <div class="start">
                 <div>
-                    <h3 id="downloads">Downloads</h3>
-                    <p>Version 1.3.0 opens EDS, DCF, XDD and XDC files, validates a file or a whole folder and exports the findings as a report. You can change values in an opened file, add, duplicate, move and remove objects and sub-objects, undo and redo, and save without rewriting the rest of the file.</p>
-                    <p>It also compares two files object by object, shows and edits PDO mappings, derives a DCF from an EDS, converts between EDS and XDD or DCF and XDC, and starts a new device from a profile or from an existing EDS.</p>
-                    <p>New in 1.3.0: move the configuration of a machine to a new device version, rate whether a new revision is compatible, simulate PDOs, and view and edit the SRDOs of CANopen Safety. You can also copy objects between files, change several at once and export every report as PDF. If you still edit files with 1.1.0, please update: it overwrites changes that another program made to an open file.</p>
-                    <p>Get it from <a href="https://github.com/dborgards/eds-dcf-studio/releases/latest">GitHub Releases</a>: self-contained archives for Windows, macOS and Linux, each for x64 and arm64. The macOS app is signed and notarized by Apple. The Windows archives are not code-signed, so Windows warns at the first start.</p>
-                    <p>For Linux there is also an AppImage for x64 and arm64: one file that starts without unpacking. Make it executable once with <code>chmod +x</code>.</p>
-                    <p>For Windows there is also the <a href="https://apps.microsoft.com/detail/9P1F1LP0388K">Microsoft Store</a> listing (Store ID <code>9P1F1LP0388K</code>). The Store installs updates, registers the four file types and adds the <code>edsdcf-studio</code> command. A new version arrives there after Microsoft's review, so later than on GitHub.</p>
-                    <p><a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/release-process.md#verifying-a-download">Verify a download</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/ROADMAP.md">Roadmap</a></p>
-                    <p>User manual (PDF): <a href="manual/EdsDcf-Studio-Manual-en.pdf">English</a> · <a href="manual/EdsDcf-Studio-Handbuch-de.pdf" hreflang="de">Deutsch</a></p>
-                    <a href="#code-signing-policy">Code signing policy</a>
+                    <h3 id="downloads">{{downloads}}</h3>
+                    <p>{{release}}</p>
+                    <p>{{formats}}</p>
+                    <p>{{updates}}</p>
+                    <p>{{github}}</p>
+                    <p>{{linux}}</p>
+                    <p>{{store}}</p>
+                    <p><a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/release-process.md#verifying-a-download">{{verify}}</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/CHANGELOG.md">{{changelog}}</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/ROADMAP.md">{{roadmap}}</a></p>
+                    <p>{{manuals}} <a href="manual/EdsDcf-Studio-Manual-en.pdf" hreflang="en" lang="en">English</a> · <a href="manual/EdsDcf-Studio-Handbuch-de.pdf" hreflang="de" lang="de">Deutsch</a></p>
+                    <a href="#code-signing-policy">{{signing}}</a>
                 </div>
                 <div>
-                    <h3>Build from source</h3>
-                    <p>The main branch holds what comes with the next release. Install <a href="https://git-scm.com/downloads">Git</a> and the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a>, then run these commands.</p>
+                    <h3>{{build}}</h3>
+                    <p>{{buildText}}</p>
                     <div class="commands">
-                        <button type="button" hidden>Copy</button>
+                        <button type="button" hidden data-copied="{{copied}}" data-unavailable="{{unavailable}}">{{copy}}</button>
                         <pre><code>git clone https://github.com/dborgards/eds-dcf-studio.git
 cd eds-dcf-studio
 dotnet run --project src/EdsDcfStudio.App</code></pre>
                     </div>
-                    <p>Try opening <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/tests/EdsDcfStudio.Core.Tests/TestData/sample-node.dcf"><code>sample-node.dcf</code></a> from the test files.</p>
+                    <p>{{sample}}</p>
                 </div>
             </div>
         </section>
 
         <section id="project">
-            <h2>About the project</h2>
-            <p>Dietmar Borgards maintains EdsDcf Studio under the <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/LICENSE">MIT license</a>.
-                The app uses <a href="https://www.eds-dcf.net/">EdsDcfNet</a> to read and validate CiA 306 and CiA 311 files. It works without a CAN bus connection.</p>
+            <h2>{{about}}</h2>
+            <p>{{aboutText}}</p>
             <details id="privacy">
-                <summary>Privacy policy</summary>
-                <p>The desktop app processes files locally. It requires no account and sends no telemetry. Settings such as your language, theme and recent file paths stay in your user profile. If the app ends unexpectedly, it leaves a local crash report there; it is never sent. When you follow an external link, your browser opens the destination site.</p>
-                <p>This site serves its fonts and images locally and uses no analytics or tracking cookies. GitHub Pages <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">logs visitors’ IP addresses for security</a>. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</p>
+                <summary>{{privacy}}</summary>
+                <p>{{appPrivacy}}</p>
+                <p>{{sitePrivacy}}</p>
             </details>
             <details id="code-signing-policy">
-                <summary>Code signing policy</summary>
-                <p>The macOS app on GitHub Releases is signed with the maintainer's Apple Developer ID and notarized by Apple. The Windows and Linux downloads are not code-signed. The Microsoft Store signs the packages it distributes. The project plans to apply to the <a href="https://signpath.org/">SignPath Foundation</a> for Windows code signing. The Foundation has not signed or endorsed this project.</p>
-                <p><a href="https://github.com/dborgards">Dietmar Borgards</a> maintains the source and build scripts, reviews external contributions and is responsible for release approval. The planned process requires manual approval of each signing request for Windows executables built from the main branch by GitHub Actions.</p>
-                <p><a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/release-process.md">Release process</a> · <a href="#privacy">Privacy policy</a></p>
+                <summary>{{signing}}</summary>
+                <p>{{binaries}}</p>
+                <p>{{approval}}</p>
+                <p><a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/release-process.md">{{process}}</a> · <a href="#privacy">{{privacy}}</a></p>
             </details>
         </section>
     </main>
@@ -299,17 +313,17 @@ dotnet run --project src/EdsDcfStudio.App</code></pre>
         <div class="wrap">
             <div class="links">
                 <a class="brand" href="#top"><img src="media/app-icon.svg" width="30" height="30" alt="">EdsDcf Studio</a>
-                <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/CONTRIBUTING.md">Contribute</a>
-                <a href="https://github.com/dborgards/eds-dcf-studio/issues">Issues</a>
-                <a href="https://github.com/dborgards/eds-dcf-studio/security">Security</a>
-                <a href="#privacy">Privacy policy</a>
-                <a href="#code-signing-policy">Code signing policy</a>
+                <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/CONTRIBUTING.md">{{contribute}}</a>
+                <a href="https://github.com/dborgards/eds-dcf-studio/issues">{{issues}}</a>
+                <a href="https://github.com/dborgards/eds-dcf-studio/security">{{security}}</a>
+                <a href="#privacy">{{privacy}}</a>
+                <a href="#code-signing-policy">{{signing}}</a>
             </div>
-            <p>© Dietmar Borgards · CANopen® and CiA® are registered trademarks of CAN in Automation e. V. This independent project has no affiliation with or endorsement from CiA.</p>
+            <p>© Dietmar Borgards · {{trademarks}}</p>
         </div>
     </footer>
     <dialog aria-labelledby="caption">
-        <div><strong id="caption"></strong><button type="button" aria-label="Close screenshot" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+        <div><strong id="caption"></strong><button type="button" aria-label="{{close}}" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
         <img src="media/overview-light.png" loading="lazy" alt="">
     </dialog>
 </body>
