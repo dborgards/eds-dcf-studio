@@ -51,6 +51,25 @@ public sealed partial class MainWindow : Window
         PaletteOverlay.AddHandler(KeyDownEvent, OnPaletteKeyDown, RoutingStrategies.Tunnel);
     }
 
+    private async void InspectDevice(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } main || main.InspectDevice() is not { } view)
+        {
+            return;
+        }
+
+        var dialog = new DeviceReviewDialog { DataContext = view };
+        switch (await dialog.ShowDialog<object?>(this))
+        {
+            case ReviewLine row:
+                view.Locate(row);
+                break;
+            case Core.Reports.ReviewExport kind:
+                await main.ExportReviewAsync(view, kind);
+                break;
+        }
+    }
+
     private async void OpenTargetMatrix(object? sender, RoutedEventArgs e)
     {
         if (ViewModel?.CreateTargetMatrix() is not { } matrix)

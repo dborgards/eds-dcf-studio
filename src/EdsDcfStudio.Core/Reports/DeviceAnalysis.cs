@@ -1,0 +1,196 @@
+using System.Globalization;
+using EdsDcfNet.Models;
+using EdsDcfNet.Parsers;
+using EdsDcfNet.PdoTesting;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
+using EdsDcfStudio.Core.Objects;
+
+namespace EdsDcfStudio.Core.Reports;
+
+public enum Assessment { Match, Mismatch, Missing, Unresolved, Disabled, Invalid, Conflict, Active, Unchecked }
+
+public sealed record IdentityField(byte SubIndex, string Key, uint? Header, string? Raw, uint? Actual, Assessment Status)
+{
+    public string Address => $"0x1018:{SubIndex:X2}";
+}
+
+public sealed record Assignment(ushort Index, byte? SubIndex, string Service, string Direction, string? Raw,
+    uint? Identifier, bool Extended, Assessment Status)
+{
+    public string Address => SubIndex is { } sub ? $"0x{Index:X4}:{sub:X2}" : $"0x{Index:X4}";
+    public string CanId => Identifier is { } id ? "0x" + id.ToString(Extended ? "X8" : "X3", CultureInfo.InvariantCulture) : "—";
+}
+
+public sealed record PdoUsage(Pdo Pdo, Assessment Status, int Findings)
+{
+    public string Name => (Pdo.Direction == PdoDirection.Transmit ? "TPDO" : "RPDO") + Pdo.Number.ToString(CultureInfo.InvariantCulture);
+    public int Remaining => Pdo.FrameBits - Pdo.UsedBits;
+    public double Percent => 100d * Pdo.UsedBits / Pdo.FrameBits;
+    public ushort Index => Pdo.HasMapping ? Pdo.MappingIndex : Pdo.CommunicationIndex;
+}
+
+/// <summary>Facts shared by the device inspection, exported tables and supplier report.</summary>
+public sealed class DeviceAnalysis
+{
+    public IReadOnlyList<IdentityField> Identity { get; }
+    public IReadOnlyList<Assignment> Assignments { get; }
+    public IReadOnlyList<PdoUsage> Pdos { get; }
+    public IReadOnlyList<Srdo> Srdos { get; }
+    public IReadOnlyList<NodeIdResult> Formulas { get; }
+    public byte? NodeId { get; }
+
+    public DeviceAnalysis(DeviceDocument document, ValidationReport validation, bool modified = false)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(validation);
+        var values = ParameterValues.Of(document);
+        NodeId = values.NodeId is <= 127 ? values.NodeId : null;
+        Srdos = SrdoReader.Read(document);
+        Identity = [.. ReadIdentity(document, values, modified)];
+        Assignment[] entries = [.. ReadAssignments(document, values, NodeId, Srdos)];
+        var collisions = entries.Where(a => a.Status == Assessment.Active && a.Direction.Contains("TX", StringComparison.Ordinal))
+            .GroupBy(a => (a.Identifier, a.Extended)).Where(g => g.Count() > 1).SelectMany(g => g).ToHashSet();
+        Assignments = [.. entries.Select(a => collisions.Contains(a) ? a with { Status = Assessment.Conflict } : a)
+            .OrderBy(a => a.Identifier ?? uint.MaxValue).ThenBy(a => a.Extended).ThenBy(a => a.Index)];
+        Pdos = [.. PdoReader.Read(document).Select(p => Usage(p, validation))];
+        Formulas = NodeIdAnalysis.Analyze(document.ObjectDictionary);
+    }
+
+    private static PdoUsage Usage(Pdo pdo, ValidationReport validation)
+    {
+        string mapping = ObjectDescriptions.Index(pdo.MappingIndex);
+        string communication = ObjectDescriptions.Index(pdo.CommunicationIndex);
+        int findings = validation.Findings.Count(f => f.Location.Contains(mapping, StringComparison.OrdinalIgnoreCase)
+            || f.Location.Contains(communication, StringComparison.OrdinalIgnoreCase));
+        return new(pdo, MappingStatus(pdo), findings);
+    }
+
+    private static Assessment MappingStatus(Pdo pdo)
+    {
+        if (pdo.State == PdoMappingState.Invalid || pdo.UsedBits > Pdo.FrameBits)
+        {
+            return Assessment.Invalid;
+        }
+
+        if (pdo.State == PdoMappingState.Mapped && pdo.Entries.Count(e => e.IsActive && e.Target is not null) != pdo.MappedCount)
+        {
+            return Assessment.Invalid;
+        }
+
+        if (pdo.CobId?.IsSwitchedOff == true || pdo.State == PdoMappingState.Off)
+        {
+            return Assessment.Disabled;
+        }
+
+        return pdo.State == PdoMappingState.Mapped && pdo.CobId is not null ? Assessment.Active : Assessment.Unchecked;
+    }
+
+    private static IEnumerable<IdentityField> ReadIdentity(DeviceDocument document, ParameterValues values, bool modified)
+    {
+        DeviceInfo info = document.DeviceInfo;
+        var source = document.Format.IsIni() && document.SourceText is { Length: > 0 } text
+            ? IniParser.ParseString(text, text.Length) : null;
+        var identity = document.ObjectDictionary.Objects.GetValueOrDefault((ushort)0x1018);
+        (string Key, uint? Value)[] fields =
+        [
+            ("VendorNumber", info.VendorNumber), ("ProductNumber", info.ProductNumber),
+            ("RevisionNumber", info.RevisionNumber), ("SerialNumber", null),
+        ];
+        for (byte sub = 1; sub <= fields.Length; sub++)
+        {
+            var (key, header) = fields[sub - 1];
+            if (source is not null && sub < 4)
+            {
+                string? field = source.GetValueOrDefault("DeviceInfo")?.GetValueOrDefault(key);
+                // The reader represents an absent key as zero. An unrelated edit must not
+                // turn that placeholder into evidence of an explicitly declared zero.
+                uint? original = field is null ? null : ParameterValues.Resolve(field, null);
+                if (!modified || (original is null && header == 0))
+                {
+                    header = original;
+                }
+            }
+
+            string? raw = values.Raw(identity, sub);
+            uint? actual = raw is null ? null : ParameterValues.Resolve(raw, values.NodeId);
+            Assessment state = raw is null ? Assessment.Missing : actual is null ? Assessment.Unresolved
+                : header is null ? sub == 4 ? Assessment.Unchecked : Assessment.Missing : header == actual ? Assessment.Match : Assessment.Mismatch;
+            yield return new(sub, key, header, raw, actual, state);
+        }
+    }
+
+    private static IEnumerable<Assignment> ReadAssignments(DeviceDocument document, ParameterValues values,
+        byte? node, IReadOnlyList<Srdo> srdos)
+    {
+        foreach (var obj in document.ObjectDictionary.Objects.Values)
+        {
+            ushort index = obj.Index;
+            if (CobId.IsAt(index, null))
+            {
+                yield return Decode(index, null, values.Raw(obj), node);
+            }
+
+            foreach (var sub in obj.SubObjects.Keys.Where(s => s != 0 && CobId.IsAt(index, s)).Order())
+            {
+                yield return Decode(index, sub, values.Raw(obj, sub), node);
+            }
+        }
+
+        foreach (var srdo in srdos.Where(s => s.HasCommunication))
+        {
+            foreach (byte sub in new byte[] { 5, 6 })
+            {
+                string? raw = (sub == 5 ? srdo.PlainCobId : srdo.InvertedCobId)?.Raw;
+                uint? id = raw is null ? null : ParameterValues.Resolve(raw, node);
+                string direction = srdo.Direction switch { SrdoDirection.Transmit => "TX", SrdoDirection.Receive => "RX", _ => "—" };
+                Assessment state = srdo.Direction switch
+                {
+                    SrdoDirection.Off => Assessment.Disabled,
+                    _ when raw is null => Assessment.Missing,
+                    _ when id is null => Assessment.Unresolved,
+                    _ when id > 0x7FF => Assessment.Invalid,
+                    SrdoDirection.Unknown => Assessment.Unchecked,
+                    _ => Assessment.Active,
+                };
+                yield return new(srdo.CommunicationIndex, sub, "SRDO", direction, raw, id, false, state);
+            }
+        }
+    }
+
+    private static Assignment Decode(ushort index, byte? sub, string? raw, byte? node)
+    {
+        string service = index switch
+        {
+            0x1005 => "SYNC",
+            0x1012 => "TIME",
+            0x1014 => "EMCY",
+            <= 0x12FF => "SDO",
+            <= 0x15FF => "RPDO",
+            _ => "TPDO",
+        };
+        uint? resolved = raw is null ? null : ParameterValues.Resolve(raw, node);
+        // Keep unresolved expressions visible, without allocating a speculative CAN-ID.
+        uint? flags = resolved ?? (raw is null ? null : ParameterValues.Resolve(raw, 1));
+        bool extended = (flags & (1u << 29)) > 0;
+        var parsed = CobId.Read(index, sub ?? 0, flags, node ?? 1);
+        string direction = index switch
+        {
+            0x1012 when (flags & 0xC0000000) == 0xC0000000 => "TX/RX",
+            0x1005 or 0x1012 => flags is null ? "—" : (flags & 0x40000000) > 0 ? "TX" : "RX",
+            0x1014 => "TX",
+            <= 0x127F => sub == 2 ? "TX" : "RX",
+            <= 0x12FF => sub == 1 ? "TX" : "RX",
+            _ => index >= 0x1800 ? "TX" : "RX",
+        };
+        Assessment state = parsed switch
+        {
+            _ when raw is null => Assessment.Missing,
+            null when flags is not null => Assessment.Disabled,
+            _ when resolved is null => Assessment.Unresolved,
+            { IsTooLong: true } => Assessment.Invalid,
+            _ => Assessment.Active,
+        };
+        return new(index, sub, service, direction, raw, resolved & 0x1FFFFFFFu, extended, state);
+    }
+}

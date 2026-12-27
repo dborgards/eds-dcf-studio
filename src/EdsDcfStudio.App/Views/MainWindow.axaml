@@ -961,6 +961,8 @@
                     </StackPanel>
                   </Border>
 
+                  <Button Name="InspectButton" Classes="command" Content="{l:Tr Inspect_Title}" Click="InspectDevice" />
+
                   <Expander Name="TargetCheck" Header="{l:Tr Target_Title}" IsVisible="{Binding CanCheckTargets}"
                             IsExpanded="{Binding ShowTargetCheck, Mode=TwoWay}" HorizontalAlignment="Stretch">
                     <StackPanel Spacing="10">

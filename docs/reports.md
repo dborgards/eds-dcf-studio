@@ -1,5 +1,8 @@
 # Reports
 
+For the device archive, CAN-ID table and Supplier Acceptance Report, see
+[Device analysis and supplier review](decisions/0052-device-analysis.md).
+
 *Export report* writes the findings of the document in front to a file. The file format follows the
 extension the user chooses:
 

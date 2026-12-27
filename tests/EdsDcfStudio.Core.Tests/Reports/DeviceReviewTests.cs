@@ -1,0 +1,183 @@
+using System.Text.Json;
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
+using EdsDcfStudio.Core.Validation;
+
+namespace EdsDcfStudio.Core.Tests.Reports;
+
+public sealed class DeviceReviewTests
+{
+    private static DeviceDocument Sample()
+    {
+        DeviceConfigurationFile model = new();
+        model.DeviceCommissioning.NodeId = 5;
+        model.DeviceInfo.ProductNumber = 42;
+        var document = DeviceDocument.ForNewConfiguration("sample.dcf", model);
+        Set(document, 0x1018, 2, "0x100", "42");
+        Set(document, 0x1018, 3, "0xFF");
+        Set(document, 0x1018, 4, "0x01");
+        Set(document, 0x1800, 1, "$NODEID+0x180");
+        Set(document, 0x1400, 1, "0x185");
+        Set(document, 0x1801, 1, "0x80000185");
+        Set(document, 0x1802, 1, "0x20000185");
+        Set(document, 0x1A00, 0, "2");
+        Set(document, 0x1A00, 1, "0x20000020");
+        Set(document, 0x1A00, 2, "0x20010020");
+        return document;
+    }
+
+    private static void Set(DeviceDocument document, ushort index, byte sub, string raw, string? configured = null)
+    {
+        var objects = document.ObjectDictionary.Objects;
+        if (!objects.TryGetValue(index, out var item))
+        {
+            item = new CanOpenObject { Index = index };
+            objects.Add(index, item);
+        }
+
+        item.SubObjects[sub] = new CanOpenSubObject { SubIndex = sub, DefaultValue = raw, ParameterValue = configured };
+    }
+
+    private static DeviceReview Review(DeviceDocument doc)
+        => new(doc, ValidationReport.Create(doc, null, [], "1.4.0", DateTimeOffset.UnixEpoch), false, null);
+
+    [Fact]
+    public void Identity_distinguishes_missing_configured_mismatch_and_serial()
+    {
+        var doc = Sample();
+        Review(doc).Analysis.Identity.Select(i => i.Status).Should().Equal(Assessment.Missing, Assessment.Match,
+            Assessment.Mismatch, Assessment.Unchecked);
+        Set(doc, 0x1018, 1, "bad");
+        Review(doc).Analysis.Identity[0].Status.Should().Be(Assessment.Unresolved);
+    }
+
+    [Fact]
+    public void Editing_preserves_omitted_identity_keys_and_honours_explicit_values()
+    {
+        var doc = DeviceDocument.ForConfiguration("drive.dcf", DeviceDescriptionFormat.Dcf, new DeviceConfigurationFile(),
+            "[DeviceInfo]\nProductNumber=0\nRevisionNumber=5\n");
+        doc.DeviceInfo.RevisionNumber = 5;
+        Set(doc, 0x1018, 1, "7");
+        Set(doc, 0x1018, 2, "0");
+        Set(doc, 0x1018, 3, "5");
+        var before = Review(doc).Analysis.Identity;
+        var validation = ValidationReport.Create(doc, null, [], "1.4.0", DateTimeOffset.UnixEpoch);
+        doc.DeviceInfo.ProductName = "Drive";
+        var edited = new DeviceAnalysis(doc, validation, modified: true);
+        edited.Identity.Should().Equal(before);
+        edited.Identity[0].Header.Should().BeNull();
+        edited.Identity[1].Status.Should().Be(Assessment.Match);
+
+        doc.DeviceInfo.VendorNumber = 7;
+        doc.DeviceInfo.RevisionNumber = 0;
+        var changed = new DeviceAnalysis(doc, validation, modified: true);
+        changed.Identity[0].Status.Should().Be(Assessment.Match);
+        changed.Identity[2].Status.Should().Be(Assessment.Mismatch);
+    }
+
+    [Fact]
+    public void Srdo_distinguishes_absent_and_unreadable_identifiers_unless_disabled()
+    {
+        var doc = Sample();
+        Set(doc, 0x1301, 1, "1");
+        Set(doc, 0x1301, 6, "bad");
+        var rows = Review(doc).Analysis.Assignments.Where(a => a.Service == "SRDO");
+        rows.Single(a => a.SubIndex == 5).Status.Should().Be(Assessment.Missing);
+        rows.Single(a => a.SubIndex == 6).Status.Should().Be(Assessment.Unresolved);
+        Set(doc, 0x1301, 1, "0");
+        Review(doc).Analysis.Assignments.Where(a => a.Service == "SRDO").Should().OnlyContain(a => a.Status == Assessment.Disabled);
+    }
+
+    [Fact]
+    public void Only_active_producers_compete_within_a_frame_format()
+    {
+        var doc = Sample();
+        var rows = Review(doc).Analysis.Assignments;
+        rows.Should().HaveCount(4);
+        rows.Should().NotContain(a => a.Status == Assessment.Conflict);
+        rows.Single(a => a.Index == 0x1801).Status.Should().Be(Assessment.Disabled);
+        rows.Single(a => a.Extended).CanId.Should().Be("0x00000185");
+        Set(doc, 0x1801, 1, "0x80000185", "0x185");
+        Review(doc).Analysis.Assignments.Count(a => a.Status == Assessment.Conflict).Should().Be(2);
+        Set(doc, 0x1301, 1, "1");
+        Set(doc, 0x1301, 5, "0x101");
+        Set(doc, 0x1301, 6, "0x102");
+        Review(doc).Analysis.Assignments.Count(a => a.Service == "SRDO" && a.Direction == "TX").Should().Be(2);
+    }
+
+    [Theory]
+    [InlineData("$NODEID+0x80000300", Assessment.Disabled, "disabled")]
+    [InlineData("$NODEID+0x300", Assessment.Unresolved, "unresolved")]
+    [InlineData("bad", Assessment.Unresolved, "unresolved")]
+    public void Unassigned_node_keeps_known_disable_flags_without_allocating_an_identifier(string raw, Assessment status, string exported)
+    {
+        var doc = DeviceDocument.ForNewDataSheet("drive.eds", new ElectronicDataSheet());
+        Set(doc, 0x1401, 1, raw);
+        var review = Review(doc);
+        var row = review.Analysis.Assignments.Single();
+        row.Status.Should().Be(status);
+        row.Identifier.Should().BeNull();
+        review.Analysis.Pdos.Single().Pdo.CobId!.IsSwitchedOff.Should().Be(status == Assessment.Disabled);
+
+        using var table = JsonDocument.Parse(review.Render(ReviewExport.Identifiers, ReportFormat.Json));
+        var entry = table.RootElement.GetProperty("assignments")[0];
+        entry.GetProperty("status").GetString().Should().Be(exported);
+        entry.TryGetProperty("identifier", out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public void A_full_mapping_and_an_overflow_have_different_outcomes()
+    {
+        var doc = Sample();
+        var full = Review(doc).Analysis.Pdos.Single(p => p.Index == 0x1A00);
+        full.Percent.Should().Be(100);
+        full.Remaining.Should().Be(0);
+        full.Status.Should().Be(Assessment.Active);
+        Set(doc, 0x1A00, 0, "3");
+        Set(doc, 0x1A00, 3, "0x20020010");
+        var overflow = Review(doc).Analysis.Pdos.Single(p => p.Index == 0x1A00);
+        overflow.Percent.Should().Be(125);
+        overflow.Remaining.Should().Be(-16);
+        overflow.Status.Should().Be(Assessment.Invalid);
+        Set(doc, 0x1A00, 0, "0");
+        Review(doc).Analysis.Pdos.Single(p => p.Index == 0x1A00).Status.Should().Be(Assessment.Disabled);
+    }
+
+    [Fact]
+    public void Archive_preserves_expressions_and_csv_escapes_spreadsheet_formulas()
+    {
+        var doc = Sample();
+        Set(doc, 0x1803, 1, "=1+2");
+        var review = Review(doc);
+        using var snapshot = JsonDocument.Parse(review.Render(ReviewExport.Archive, ReportFormat.Json));
+        snapshot.RootElement.GetProperty("unsaved").GetBoolean().Should().BeTrue();
+        snapshot.RootElement.GetProperty("objects").GetArrayLength().Should().BeGreaterThan(3);
+        using var table = JsonDocument.Parse(review.Render(ReviewExport.Identifiers, ReportFormat.Json));
+        table.RootElement.GetProperty("assignments").EnumerateArray().Should().Contain(a => a.GetProperty("raw").GetString() == "$NODEID+0x180");
+        review.Render(ReviewExport.Identifiers, ReportFormat.Csv).Should().Contain("'=1+2").And.Contain("0x185");
+    }
+
+    [Fact]
+    public void Supplier_review_never_passes_missing_evidence_and_includes_traceable_errors()
+    {
+        var doc = Sample();
+        var review = Review(doc);
+        review.Decision.Should().Be("Rework required");
+        review.Document(ReviewExport.Supplier).Title.Should().Be("Supplier Acceptance Report");
+        review.Render(ReviewExport.Supplier, ReportFormat.Markdown).Should().Contain("0x1000").And.Contain("Unsaved model");
+        foreach (ushort index in new ushort[] { 0x1000, 0x1001 })
+        {
+            doc.ObjectDictionary.Objects[index] = new CanOpenObject { Index = index };
+        }
+
+        Set(doc, 0x1018, 3, "0");
+        Review(doc).Decision.Should().StartWith("Incomplete");
+        var finding = ReportFinding.Create(ReportSeverity.Error, "PDO001", "Missing <target>", "0x1A00", 42, FindingOrigin.Text);
+        var validation = ValidationReport.Create(doc, null, [finding], "1.4.0", DateTimeOffset.UnixEpoch);
+        var result = new DeviceReview(doc, validation, false, null);
+        result.Decision.Should().Be("Rework required");
+        result.Render(ReviewExport.Device, ReportFormat.Html).Should().Contain("&lt;target&gt;").And.Contain("PDO001");
+        result.Document(ReviewExport.Supplier).ShouldSayWhat(result.Render(ReviewExport.Supplier, ReportFormat.Markdown));
+    }
+}

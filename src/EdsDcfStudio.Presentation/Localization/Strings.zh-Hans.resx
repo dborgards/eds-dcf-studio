@@ -54,6 +54,75 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Inspect_Title" xml:space="preserve">
+    <value>设备分析</value>
+  </data>
+  <data name="Inspect_Map" xml:space="preserve">
+    <value>CAN-ID 分配</value>
+  </data>
+  <data name="Inspect_State" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Inspect_Value" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="Inspect_Type" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Inspect_Filter" xml:space="preserve">
+    <value>按标识符、对象或服务筛选</value>
+  </data>
+  <data name="Inspect_Usage" xml:space="preserve">
+    <value>条目 · 已用位 · 空闲位 · 使用率 · 问题数</value>
+  </data>
+  <data name="Inspect_Report" xml:space="preserve">
+    <value>设备报告…</value>
+  </data>
+  <data name="Inspect_Supplier" xml:space="preserve">
+    <value>供应商验收报告…</value>
+  </data>
+  <data name="Inspect_Archive" xml:space="preserve">
+    <value>设备存档 (JSON)…</value>
+  </data>
+  <data name="Inspect_Export" xml:space="preserve">
+    <value>CAN-ID 表…</value>
+  </data>
+  <data name="Inspect_Match" xml:space="preserve">
+    <value>一致</value>
+  </data>
+  <data name="Inspect_Mismatch" xml:space="preserve">
+    <value>不一致</value>
+  </data>
+  <data name="Inspect_Missing" xml:space="preserve">
+    <value>缺失</value>
+  </data>
+  <data name="Inspect_Unresolved" xml:space="preserve">
+    <value>未解析</value>
+  </data>
+  <data name="Inspect_Disabled" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="Inspect_Invalid" xml:space="preserve">
+    <value>无效</value>
+  </data>
+  <data name="Inspect_Conflict" xml:space="preserve">
+    <value>冲突</value>
+  </data>
+  <data name="Inspect_Active" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="Inspect_Unchecked" xml:space="preserve">
+    <value>未评估</value>
+  </data>
+  <data name="Inspect_Hint" xml:space="preserve">
+    <value>选择条目可打开对象。每条覆盖 128 个标准 ID，扩展 ID 单独显示。</value>
+  </data>
+  <data name="Inspect_All" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="Inspect_Empty" xml:space="preserve">
+    <value>没有匹配的分配</value>
+  </data>
   <data name="App_Title" xml:space="preserve">
     <value>EdsDcf Studio</value>
   </data>

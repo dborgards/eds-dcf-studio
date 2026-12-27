@@ -54,6 +54,75 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Inspect_Title" xml:space="preserve">
+    <value>Geräteanalyse</value>
+  </data>
+  <data name="Inspect_Map" xml:space="preserve">
+    <value>CAN-ID-Belegung</value>
+  </data>
+  <data name="Inspect_State" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Inspect_Value" xml:space="preserve">
+    <value>Wert</value>
+  </data>
+  <data name="Inspect_Type" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Inspect_Filter" xml:space="preserve">
+    <value>Nach ID, Objekt oder Dienst filtern</value>
+  </data>
+  <data name="Inspect_Usage" xml:space="preserve">
+    <value>Einträge · belegte Bits · freie Bits · Auslastung · Befunde</value>
+  </data>
+  <data name="Inspect_Report" xml:space="preserve">
+    <value>Gerätebericht…</value>
+  </data>
+  <data name="Inspect_Supplier" xml:space="preserve">
+    <value>Lieferantenprüfbericht…</value>
+  </data>
+  <data name="Inspect_Archive" xml:space="preserve">
+    <value>Gerätearchiv (JSON)…</value>
+  </data>
+  <data name="Inspect_Export" xml:space="preserve">
+    <value>CAN-ID-Tabelle…</value>
+  </data>
+  <data name="Inspect_Match" xml:space="preserve">
+    <value>Identisch</value>
+  </data>
+  <data name="Inspect_Mismatch" xml:space="preserve">
+    <value>Abweichung</value>
+  </data>
+  <data name="Inspect_Missing" xml:space="preserve">
+    <value>Fehlt</value>
+  </data>
+  <data name="Inspect_Unresolved" xml:space="preserve">
+    <value>Nicht aufgelöst</value>
+  </data>
+  <data name="Inspect_Disabled" xml:space="preserve">
+    <value>Deaktiviert</value>
+  </data>
+  <data name="Inspect_Invalid" xml:space="preserve">
+    <value>Ungültig</value>
+  </data>
+  <data name="Inspect_Conflict" xml:space="preserve">
+    <value>Konflikt</value>
+  </data>
+  <data name="Inspect_Active" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="Inspect_Unchecked" xml:space="preserve">
+    <value>Nicht bewertet</value>
+  </data>
+  <data name="Inspect_Hint" xml:space="preserve">
+    <value>Ein Eintrag öffnet das Objekt. Jeder Balken umfasst 128 Standard-IDs. Erweiterte IDs erscheinen einzeln.</value>
+  </data>
+  <data name="Inspect_All" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="Inspect_Empty" xml:space="preserve">
+    <value>Keine passenden Zuordnungen</value>
+  </data>
   <data name="App_Title" xml:space="preserve">
     <value>EdsDcf Studio</value>
   </data>
