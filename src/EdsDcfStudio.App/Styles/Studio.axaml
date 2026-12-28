@@ -281,8 +281,8 @@
 
   <!-- The activity rail: icon buttons at the window's left edge; the view in front has the accent colour and a bar at the edge. -->
   <Style Selector="RadioButton.rail">
-    <Setter Property="Width" Value="48" />
-    <Setter Property="Height" Value="44" />
+    <Setter Property="Width" Value="72" />
+    <Setter Property="Height" Value="50" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Background" Value="Transparent" />
@@ -291,6 +291,11 @@
     <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.railcaption">
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
   <Style Selector="RadioButton.rail:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource StudioSunkenBrush}" />

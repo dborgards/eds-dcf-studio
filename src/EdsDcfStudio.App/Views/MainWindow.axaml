@@ -72,7 +72,7 @@
     </Style>
 
     <!-- A small window. The command bar gives up the name beside the mark first, then the captions of
-         New, Open and Validate (their tooltips stay); the search field takes what is left. -->
+         New and Open (their tooltips stay); the search field takes what is left. -->
     <ContainerQuery Name="commandbar" Query="max-width:1096">
       <Style Selector="TextBlock#BrandName">
         <Setter Property="IsVisible" Value="False" />
@@ -119,6 +119,12 @@
       </Style>
       <Style Selector="Grid.dictionaryhead.table > TextBox">
         <Setter Property="Margin" Value="0,0,8,0" />
+      </Style>
+    </ContainerQuery>
+
+    <ContainerQuery Name="dictionary" Query="max-width:300">
+      <Style Selector="TextBlock#AddCaption">
+        <Setter Property="IsVisible" Value="False" />
       </Style>
     </ContainerQuery>
 
@@ -238,8 +244,11 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
 
-              <!-- Brand -->
+              <!-- Brand; before it the menu, where the platform has no menu bar (MainMenu.Attach). -->
               <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="2,0,18,0" VerticalAlignment="Center">
+                <Button Name="MenuButton" Classes="tool" IsVisible="False" ToolTip.Tip="{l:Tr Menu_Button}" AutomationProperties.Name="{l:Tr Menu_Button}">
+                  <c:StrokeIcon Data="{StaticResource Icon.Menu}" />
+                </Button>
                 <Image Name="BrandMark" Classes="mark" Source="{StaticResource Brand.Mark}" />
                 <TextBlock Name="BrandName" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Text="{l:Tr App_Title}" />
               </StackPanel>
@@ -275,19 +284,6 @@
                 <Button Name="RedoButton" Classes="tool" Command="{Binding RedoCommand}" IsVisible="{Binding ShowUndoRedo}"
                         ToolTip.Tip="{Binding RedoText}" AutomationProperties.Name="{l:Tr Action_Redo}">
                   <c:StrokeIcon Data="{StaticResource Icon.Redo}" />
-                </Button>
-                <Button Name="ValidateButton" Classes="command quiet" Command="{Binding ValidateCommand}"
-                        IsVisible="{Binding ShowDocument}" ToolTip.Tip="{l:Tr Action_Validate}"
-                        AutomationProperties.Name="{l:Tr Action_Validate}">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <c:StrokeIcon Data="{StaticResource Icon.Validate}" />
-                    <TextBlock Classes="caption" Text="{l:Tr Action_Validate}" />
-                  </StackPanel>
-                </Button>
-                <!-- Validates a whole folder; icon only, because the bar has no room for a fifth caption. -->
-                <Button Name="ValidateFolderButton" Classes="tool" Command="{Binding ValidateFolderCommand}"
-                        ToolTip.Tip="{l:Tr Action_ValidateFolder}" AutomationProperties.Name="{l:Tr Action_ValidateFolder}">
-                  <c:StrokeIcon Data="{StaticResource Icon.Folder}" />
                 </Button>
               </StackPanel>
 
@@ -365,7 +361,7 @@
           </Border>
 
           <!-- ═══ Activity rail ═════════════════════════════════════════════════════════════════ -->
-          <!-- One button for each view; the view in front has the accent colour. The folder button
+          <!-- One named button for each view; the view in front has the accent colour. The folder button
                carries a mark while another view is in front: activity during a run, an error dot after one. -->
           <Border Grid.Row="1" Grid.RowSpan="2" Name="ActivityRail" Classes="bar" Padding="0,6,0,0" BorderThickness="0,0,1,0"
                   AutomationProperties.LandmarkType="Navigation">
@@ -374,19 +370,25 @@
                       IsChecked="{Binding IsShowingDocuments, Mode=OneWay}" Classes.active="{Binding IsShowingDocuments}"
                       Command="{Binding SwitchViewCommand}" CommandParameter="{x:Static vm:ShellView.Documents}"
                       ToolTip.Tip="{Binding DocumentsRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Documents}">
-                <c:StrokeIcon Data="{StaticResource Icon.Documents}" />
+                <StackPanel Spacing="3">
+                  <c:StrokeIcon HorizontalAlignment="Center" Data="{StaticResource Icon.Documents}" />
+                  <TextBlock Classes="railcaption" Text="{l:Tr Rail_Documents}" />
+                </StackPanel>
               </RadioButton>
               <Panel>
                 <RadioButton Name="RailFolderButton" Classes="rail" GroupName="Rail" Theme="{StaticResource {x:Type Button}}"
                       IsChecked="{Binding IsShowingFolder, Mode=OneWay}" Classes.active="{Binding IsShowingFolder}"
                         Command="{Binding SwitchViewCommand}" CommandParameter="{x:Static vm:ShellView.Folder}"
                         ToolTip.Tip="{Binding FolderRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Folder}">
-                  <c:StrokeIcon Data="{StaticResource Icon.Folder}" />
+                  <StackPanel Spacing="3">
+                    <c:StrokeIcon HorizontalAlignment="Center" Data="{StaticResource Icon.Folder}" />
+                    <TextBlock Classes="railcaption" Text="{l:Tr Rail_FolderShort}" />
+                  </StackPanel>
                 </RadioButton>
-                <ProgressBar Name="RailFolderActivity" Width="22" Height="3" Margin="0,0,0,7" VerticalAlignment="Bottom"
+                <ProgressBar Name="RailFolderActivity" Width="22" Height="3" Margin="0,0,0,2" VerticalAlignment="Bottom"
                              HorizontalAlignment="Center" IsIndeterminate="True" IsHitTestVisible="False"
                              IsVisible="{Binding ShowFolderActivityMark}" />
-                <Ellipse Name="RailFolderErrorDot" Width="8" Height="8" Margin="0,9,9,0" VerticalAlignment="Top" HorizontalAlignment="Right"
+                <Ellipse Name="RailFolderErrorDot" Width="8" Height="8" Margin="0,7,20,0" VerticalAlignment="Top" HorizontalAlignment="Right"
                          Fill="{DynamicResource StudioErrorBrush}" IsHitTestVisible="False"
                          IsVisible="{Binding ShowFolderErrorMark}" />
               </Panel>
@@ -394,13 +396,19 @@
                       IsChecked="{Binding IsShowingCompare, Mode=OneWay}" Classes.active="{Binding IsShowingCompare}"
                       Command="{Binding SwitchViewCommand}" CommandParameter="{x:Static vm:ShellView.Compare}"
                       ToolTip.Tip="{Binding CompareRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Compare}">
-                <c:StrokeIcon Data="{StaticResource Icon.Compare}" />
+                <StackPanel Spacing="3">
+                  <c:StrokeIcon HorizontalAlignment="Center" Data="{StaticResource Icon.Compare}" />
+                  <TextBlock Classes="railcaption" Text="{l:Tr Rail_Compare}" />
+                </StackPanel>
               </RadioButton>
               <RadioButton Name="RailMigrateButton" Classes="rail" GroupName="Rail" Theme="{StaticResource {x:Type Button}}"
                       IsChecked="{Binding IsShowingMigration, Mode=OneWay}" Classes.active="{Binding IsShowingMigration}"
                       Command="{Binding SwitchViewCommand}" CommandParameter="{x:Static vm:ShellView.Migration}"
                       ToolTip.Tip="{Binding MigrationRailTooltip}" AutomationProperties.Name="{l:Tr Rail_Migrate}">
-                <c:StrokeIcon Data="{StaticResource Icon.Migrate}" />
+                <StackPanel Spacing="3">
+                  <c:StrokeIcon HorizontalAlignment="Center" Data="{StaticResource Icon.Migrate}" />
+                  <TextBlock Classes="railcaption" Text="{l:Tr Rail_Migrate}" />
+                </StackPanel>
               </RadioButton>
             </StackPanel>
           </Border>
@@ -715,7 +723,7 @@
                 </WrapPanel>
               </DockPanel>
             </Border>
-            <Grid Grid.Row="1" Name="DocumentGrid" ColumnDefinitions="320,Auto,*,Auto,0,Auto,340" RowDefinitions="*,Auto"
+            <Grid Grid.Row="1" Name="DocumentGrid" ColumnDefinitions="320,Auto,*,Auto,0,Auto,316" RowDefinitions="*,Auto"
                   DataContext="{Binding ActiveDocument}" x:DataType="vm:DocumentViewModel">
 
             <!-- Object dictionary: as a tree beside the device summary, or as a table in their place -->
@@ -729,7 +737,10 @@
                     <Button Grid.Column="2" Name="AddObjectButton" Classes="tool" Padding="5" Command="{Binding BeginAddObjectCommand}"
                             IsVisible="{Binding CanAddObject}" ToolTip.Tip="{l:Tr Action_AddObject}"
                             AutomationProperties.Name="{l:Tr Action_AddObject}">
-                      <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Add}" />
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Add}" />
+                        <TextBlock Name="AddCaption" FontSize="12" Text="{l:Tr Action_Add}" />
+                      </StackPanel>
                     </Button>
                     <!-- Narrows this list only; the field in the command bar finds everything. -->
                     <TextBox Name="SearchBox" CornerRadius="8" FontSize="13" MinHeight="30" Padding="8,4" Text="{Binding SearchText}"
@@ -1224,6 +1235,12 @@
                   <DockPanel Name="ProblemHeader" DockPanel.Dock="Top" Margin="18,10,16,8">
                     <StackPanel Name="ProblemButtons" DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0"
                                 VerticalAlignment="Top">
+                    <!-- The findings follow every change; this reads again what changed outside the application. -->
+                    <Button Name="ValidateButton" Classes="tool" Padding="4" VerticalAlignment="Center"
+                            ToolTip.Tip="{l:Tr Problems_ValidateAgain}" AutomationProperties.Name="{l:Tr Problems_ValidateAgain}"
+                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ValidateCommand}">
+                      <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Refresh}" />
+                    </Button>
                     <!-- Writes all findings, also those the filter hides, to a report file. -->
                     <Button Name="ExportReportButton" Classes="tool" Padding="4" VerticalAlignment="Center"
                             ToolTip.Tip="{l:Tr Problems_ExportReport}" AutomationProperties.Name="{l:Tr Problems_ExportReport}"
@@ -1826,7 +1843,7 @@
                         <!-- Address and name, then the facts that classify the object -->
                         <StackPanel Spacing="8">
                           <!-- Index and sub-index on one line; the name below, where it may wrap. -->
-                          <Grid ColumnDefinitions="*,Auto">
+                          <Grid ColumnDefinitions="*,Auto,Auto">
                             <StackPanel Orientation="Horizontal">
                               <SelectableTextBlock Classes="mono" FontSize="20" FontWeight="SemiBold" ToolTip.Tip="{l:Tr Detail_Index}"
                                                    Foreground="{DynamicResource StudioAccentBrush}" Text="{Binding IndexText}" />
@@ -1836,6 +1853,35 @@
                                                    Text="{Binding SubIndexSuffix}"
                                                    IsVisible="{Binding IsSubObject}" />
                             </StackPanel>
+                            <!-- What can be done with the object, the same as its context menu; what cannot be done now is
+                                 greyed out. -->
+                            <Button Name="ObjectActionsButton" Grid.Column="2" Classes="command" Padding="10,4" FontSize="12" Margin="6,0,0,0">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{l:Tr Object_Actions}" />
+                                <c:StrokeIcon Width="11" Height="11" Data="{StaticResource Icon.ChevronDown}" />
+                              </StackPanel>
+                              <Button.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                  <MenuItem Header="{l:Tr Action_Rename}" Command="{Binding NameField.BeginEditCommand}" IsEnabled="{Binding NameField.CanEdit}" />
+                                  <MenuItem Header="{l:Tr Action_AddSubObject}" Command="{Binding AddSubObjectCommand}" IsEnabled="{Binding CanAddSubObject}" />
+                                  <MenuItem Header="{l:Tr Action_Duplicate}" Command="{Binding DuplicateCommand}" IsEnabled="{Binding CanDuplicate}" />
+                                  <MenuItem Header="{l:Tr Action_Move}" Command="{Binding MoveCommand}" IsEnabled="{Binding CanMove}" />
+                                  <MenuItem Header="{l:Tr Action_ExpandObject}" Command="{Binding ExpandCommand}" IsVisible="{Binding CanExpand}" />
+                                  <Separator />
+                                  <MenuItem Header="{l:Tr Copy_Tooltip}">
+                                    <MenuItem Header="{l:Tr Action_CopyObjects}" Command="{Binding CopyObjectsCommand}" />
+                                    <MenuItem Header="{l:Tr Copy_Index}" Command="{Binding CopyIndexCommand}" />
+                                    <MenuItem Header="{l:Tr Copy_IndexSub}" Command="{Binding CopyAddressCommand}" />
+                                    <MenuItem Header="{l:Tr Copy_Csv}" Command="{Binding CopyCsvRowCommand}" />
+                                    <MenuItem Header="{l:Tr Copy_Markdown}" Command="{Binding CopyMarkdownRowCommand}" />
+                                  </MenuItem>
+                                  <MenuItem Header="{l:Tr Action_PasteObjects}" Command="{Binding PasteObjectsCommand}" />
+                                  <MenuItem Name="ObjectReplaceItem" Header="{l:Tr Action_Replace}" Click="OnReplaceWanted" />
+                                  <Separator />
+                                  <MenuItem Header="{l:Tr Action_Remove}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanRemove}" />
+                                </MenuFlyout>
+                              </Button.Flyout>
+                            </Button>
                             <Button Name="CopyMenuButton" Grid.Column="1" Classes="tool" Padding="6" ToolTip.Tip="{l:Tr Copy_Tooltip}"
                                     AutomationProperties.Name="{l:Tr Copy_Tooltip}">
                               <c:StrokeIcon Width="16" Height="16" Data="{StaticResource Icon.Copy}" />

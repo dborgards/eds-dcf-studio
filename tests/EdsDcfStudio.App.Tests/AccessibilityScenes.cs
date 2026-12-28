@@ -6,6 +6,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,7 +18,7 @@ internal sealed class AccessibilityScenes : IDisposable
 {
     public static readonly string[] All =
     [
-        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "scaling", "profile", "nodeids", "canids", "targets", "identity", "overviewtable", "export", "reuse", "edit", "choice", "add", "new", "dcf", "insert", "paste", "replace",
+        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "scaling", "profile", "nodeids", "canids", "targets", "identity", "overviewtable", "export", "reuse", "menu", "actions", "edit", "choice", "add", "new", "dcf", "insert", "paste", "replace",
         "references", "folder", "compare", "compatibility", "machines", "migration", "migrations", "palette", "functions", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
@@ -86,6 +87,7 @@ internal sealed class AccessibilityScenes : IDisposable
         ViewModel.Settings.SelectedLanguage = ViewModel.Settings.Languages.Single(l => l.Tag == "en");
         ViewModel.Settings.SelectedTheme = ViewModel.Settings.Themes.Single(t => t.Preference.ToString() == (dark ? "Dark" : "Light"));
         Window = new MainWindow { DataContext = ViewModel, Width = 1240, Height = 900 };
+        MainMenu.Attach(Window, ViewModel, services.GetRequiredService<ILocalizer>(), isMacOS: false);
         Window.Show();
         Root = Window;
         Pump();
@@ -218,6 +220,15 @@ internal sealed class AccessibilityScenes : IDisposable
             case "reuse":
                 await OpenAsync(TestFile("sample-device.eds"));
                 OpenFlyout("ReuseButton");
+                break;
+            case "menu":
+                await OpenAsync(TestFile("sample-device.eds"));
+                OpenFlyout("MenuButton");
+                break;
+            case "actions":
+                (await OpenAsync(TestFile("sample-device.eds"))).GoTo(0x1017, null);
+                Pump();
+                OpenFlyout("ObjectActionsButton");
                 break;
             case "edit":
                 document = await OpenAsync(TestFile("sample-device.eds"));

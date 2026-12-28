@@ -78,6 +78,31 @@ public sealed class MainWindowTests : IDisposable
     private static string? Text(Window window, string name) => window.FindControl<TextBlock>(name)!.Text;
 
     [AvaloniaFact]
+    public async Task The_actions_of_the_object_are_behind_one_button_and_greyed_out_while_they_cannot_run()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        viewModel.ActiveDocument!.GoTo(0x1017, null);
+        Dispatcher.UIThread.RunJobs();
+        Button button = window.FindControl<Button>("ObjectActionsButton")!;
+        button.Flyout!.ShowAt(button);
+        Dispatcher.UIThread.RunJobs();
+        MenuItem[] items = [.. ((MenuFlyout)button.Flyout).Items.OfType<MenuItem>()];
+        MenuItem Entry(string header) => items.Single(i => (string?)i.Header == header);
+
+        items.Where(i => i.IsVisible).Select(i => i.Header).Should().Equal(
+            "Rename", "Add sub-object…", "Duplicate…", "Move…", "Copy", "Paste objects", "Find and replace…", "Remove");
+        Entry("Duplicate…").IsEffectivelyEnabled.Should().BeTrue();
+        Entry("Add sub-object…").IsEffectivelyEnabled.Should().BeFalse("a variable has no sub-objects");
+
+        Entry("Rename").Command!.Execute(null);
+        viewModel.ActiveDocument.SelectedEntry!.NameField.IsEditing.Should().BeTrue();
+        viewModel.ActiveDocument.SelectedEntry.NameField.Cancel();
+        Entry("Find and replace…").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        viewModel.ReplaceForm.Should().NotBeNull();
+    }
+
+    [AvaloniaFact]
     public async Task The_search_field_opens_the_search_for_objects_and_functions_and_the_list_has_its_own_filter()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();

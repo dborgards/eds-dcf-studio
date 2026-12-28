@@ -3547,6 +3547,24 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Find_Manual" xml:space="preserve">
     <value>aiuto documentazione guida istruzioni</value>
   </data>
+  <data name="Rail_FolderShort" xml:space="preserve">
+    <value>Cartella</value>
+  </data>
+  <data name="Menu_Button" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="Action_Add" xml:space="preserve">
+    <value>Aggiungi</value>
+  </data>
+  <data name="Action_Rename" xml:space="preserve">
+    <value>Rinomina</value>
+  </data>
+  <data name="Object_Actions" xml:space="preserve">
+    <value>Azioni</value>
+  </data>
+  <data name="Problems_ValidateAgain" xml:space="preserve">
+    <value>Convalida di nuovo</value>
+  </data>
   <data name="Reason_OtherView" xml:space="preserve">
     <value>Solo nella vista corrispondente</value>
   </data>

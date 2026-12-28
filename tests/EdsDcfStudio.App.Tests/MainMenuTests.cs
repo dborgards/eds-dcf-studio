@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using EdsDcfStudio.App.Views;
 using EdsDcfStudio.Presentation.Localization;
@@ -59,7 +60,9 @@ public sealed class MainMenuTests : IDisposable
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
         Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Copy objects", "Paste objects", "Find and replace…", "-", "Add object…", "Add sub-object…", "Insert objects…", "Save selection as object group…", "Duplicate…", "Move…", "Expand into single sub-objects", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "New from this device…", "Open for review…", "Open…", "Open Recent", "-", "Save", "Save As…", "Compare with another file…", "Create DCF…", "Migrate configuration to another version…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export safety parameters…", "Export conversion report…", "Device report…", "Supplier acceptance report…", "CAN-ID table…", "Device archive (JSON)…", "Export folder report…", "Export comparison report…", "Export migration report…", "Export migration overview…", "Close document");
+            .Should().Equal("New…", "New from this device…", "Open for review…", "Open…", "Open Recent", "-", "Save", "Save As…", "-", "Compare with another file…", "Create DCF…", "Migrate configuration to another version…", "Convert…", "-", "Export", "-", "Close document");
+        Item(Top(menu, "File"), "Export").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
+            .Should().Equal("Export report…", "Export object dictionary…", "Export PDO table…", "Export safety parameters…", "Export conversion report…", "Device report…", "Supplier acceptance report…", "CAN-ID table…", "Device archive (JSON)…", "-", "Export folder report…", "Export comparison report…", "Export migration report…", "Export migration overview…");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Documents", "Folder validation", "Compare", "Migration", "-", "Tree", "Table", "-", "Overview", "PDOs", "SRDOs", "CAN-IDs", "Profile", "Node-IDs", "Target systems", "Source", "-", "Search objects and functions", "Filter the object list", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
@@ -138,7 +141,7 @@ public sealed class MainMenuTests : IDisposable
         Item(file, "Save As…").Command.Should().BeSameAs(viewModel.SaveAsCommand);
         Item(file, "Create DCF…").Command.Should().BeSameAs(viewModel.CreateDcfCommand);
         Item(file, "Convert…").Command.Should().BeSameAs(viewModel.ConvertFormatCommand);
-        Item(file, "Export report…").Command.Should().BeSameAs(viewModel.ExportReportCommand);
+        Item(Item(file, "Export"), "Export report…").Command.Should().BeSameAs(viewModel.ExportReportCommand);
         Item(file, "Close document").Command.Should().BeSameAs(viewModel.CloseDocumentCommand);
         Item(view, "Search objects and functions").Command.Should().BeSameAs(viewModel.OpenPaletteCommand);
         Item(view, "Filter the object list").Command.Should().BeSameAs(viewModel.FocusSearchCommand);
@@ -163,12 +166,12 @@ public sealed class MainMenuTests : IDisposable
         (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
         MainMenu menu = Build(viewModel, localizer);
 
-        Item(Top(menu, "File"), "Export folder report…").Command.Should().BeSameAs(viewModel.ExportFolderReportCommand);
-        Item(Top(menu, "File"), "Export comparison report…").Command.Should().BeSameAs(viewModel.ExportCompareReportCommand);
-        Item(Top(menu, "File"), "Export migration report…").Command.Should().BeSameAs(viewModel.ExportMigrationReportCommand);
+        Item(Item(Top(menu, "File"), "Export"), "Export folder report…").Command.Should().BeSameAs(viewModel.ExportFolderReportCommand);
+        Item(Item(Top(menu, "File"), "Export"), "Export comparison report…").Command.Should().BeSameAs(viewModel.ExportCompareReportCommand);
+        Item(Item(Top(menu, "File"), "Export"), "Export migration report…").Command.Should().BeSameAs(viewModel.ExportMigrationReportCommand);
         Item(Top(menu, "File"), "Migrate configuration to another version…").Command.Should().BeSameAs(viewModel.MigrateDcfCommand);
         Item(Top(menu, "Go"), "Validate folder…").Command.Should().BeSameAs(viewModel.ValidateFolderCommand);
-        Item(Top(menu, "File"), "Export folder report…").Command!.CanExecute(null).Should().BeFalse("there is no summary yet");
+        Item(Item(Top(menu, "File"), "Export"), "Export folder report…").Command!.CanExecute(null).Should().BeFalse("there is no summary yet");
     }
 
     [AvaloniaFact]
@@ -401,19 +404,59 @@ public sealed class MainMenuTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void The_menu_is_attached_on_macOS_only_and_then_owns_the_shortcuts()
+    public void The_menu_is_the_menu_bar_on_macOS_and_owns_the_shortcuts_there_and_a_button_elsewhere()
     {
         (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
         var other = new MainWindow { DataContext = viewModel };
         var mac = new MainWindow { DataContext = viewModel };
 
-        MainMenu.Attach(other, viewModel, localizer, isMacOS: false).Should().BeNull();
-        MainMenu? attached = MainMenu.Attach(mac, viewModel, localizer, isMacOS: true);
+        MainMenu.Attach(other, viewModel, localizer, isMacOS: false);
+        MainMenu attached = MainMenu.Attach(mac, viewModel, localizer, isMacOS: true);
 
         NativeMenu.GetMenu(other).Should().BeNull();
         other.MenuOwnsShortcuts.Should().BeFalse();
-        NativeMenu.GetMenu(mac).Should().BeSameAs(attached!.Menu);
+        NativeMenu.GetMenu(mac).Should().BeSameAs(attached.Menu);
         mac.MenuOwnsShortcuts.Should().BeTrue();
+        other.FindControl<Button>("MenuButton")!.IsVisible.Should().BeTrue();
+        mac.FindControl<Button>("MenuButton")!.IsVisible.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
+    public async Task The_menu_button_opens_the_same_entries_in_the_state_they_have_then()
+    {
+        (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
+        var window = new MainWindow { DataContext = viewModel };
+        MainMenu.Attach(window, viewModel, localizer, isMacOS: false);
+        window.Show();
+        string file = Path.Join(_settingsDirectory, "my_node.dcf");
+        Directory.CreateDirectory(_settingsDirectory);
+        File.Copy(TestFile("sample-node.dcf"), file);
+        await viewModel.OpenFileAsync(file);
+        Button button = window.FindControl<Button>("MenuButton")!;
+
+        MenuItem[] Open()
+        {
+            button.Flyout!.Hide();
+            button.Flyout.ShowAt(button);
+            Dispatcher.UIThread.RunJobs();
+            return [.. ((MenuFlyout)button.Flyout).Items.OfType<MenuItem>()];
+        }
+
+        static MenuItem Child(MenuItem parent, string header) => parent.Items.OfType<MenuItem>().Single(i => (string?)i.Header == header);
+
+        MenuItem[] top = Open();
+        top.Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go", "Help");
+        MenuItem save = Child(top[0], "Save");
+        (save.Command, save.InputGesture!.Key, save.IsEnabled).Should().Be((viewModel.SaveCommand, Key.S, false));
+        Child(Child(top[0], "Open Recent"), "my__node.dcf").Command.Should().BeSameAs(viewModel.OpenRecentCommand);
+        top[0].Items.OfType<Separator>().Should().NotBeEmpty();
+        Child(top[2], "SRDOs").IsEnabled.Should().BeFalse("the file has none");
+        Child(top[2], "Overview").IsChecked.Should().BeTrue();
+
+        Child(top[2], "Table").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        viewModel.ActiveDocument!.IsTableView.Should().BeTrue();
+        Child(Open()[2], "Table").IsChecked.Should().BeTrue();
+        window.Close();
     }
 
     [AvaloniaFact]

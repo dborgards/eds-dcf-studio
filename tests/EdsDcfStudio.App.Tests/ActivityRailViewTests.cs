@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using EdsDcfStudio.App.Views;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -92,7 +93,8 @@ public sealed class ActivityRailViewTests : IDisposable
         rail.Bounds.X.Should().Be(0);
         rail.Bounds.Top.Should().BeGreaterThan(0, "the command bar is above");
         rail.Bounds.Bottom.Should().BeLessThan(window.Bounds.Height, "the status bar is below");
-        rail.Bounds.Width.Should().BeLessThan(60);
+        rail.Bounds.Width.Should().BeLessThan(80);
+        rail.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).Should().Equal("Documents", "Folder", "Compare", "Migration");
         Documents(window).Classes.Contains("active").Should().BeTrue();
         Folder(window).Classes.Contains("active").Should().BeFalse();
 
@@ -119,7 +121,7 @@ public sealed class ActivityRailViewTests : IDisposable
         window.FindControl<Grid>("FolderEmptyPanel")!.IsEffectivelyVisible.Should().BeTrue();
         window.FindControl<TextBox>("SearchBox")!.IsEffectivelyVisible.Should().BeFalse("a document command is not offered in the folder view");
         window.FindControl<Button>("ValidateButton")!.IsEffectivelyVisible.Should().BeFalse();
-        window.FindControl<Button>("ValidateFolderButton")!.IsEffectivelyVisible.Should().BeTrue();
+        window.FindControl<Button>("FolderEmptyButton")!.IsEffectivelyVisible.Should().BeTrue();
 
         Click(Documents(window));
 

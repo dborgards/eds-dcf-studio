@@ -10,8 +10,9 @@ using EdsDcfStudio.Presentation.ViewModels;
 namespace EdsDcfStudio.App.Views;
 
 /// <summary>
-/// The main window's native menu: the menu bar on macOS, where every application has one. It
-/// offers what the window's key bindings and the command palette offer already, bound to the same
+/// The main window's menu: the menu bar on macOS, where every application has one, and elsewhere a
+/// button in the command bar that opens the same entries. It offers what the window's key bindings
+/// and the search offer already, bound to the same
 /// commands of <see cref="MainWindowViewModel"/>, so that an entry is enabled exactly when its
 /// command can run. Texts come from the <see cref="ILocalizer"/> and follow the language.
 /// </summary>
@@ -32,6 +33,7 @@ internal sealed class MainMenu
     private readonly List<(NativeMenuItem Item, DocumentPane Pane)> _panes = [];
     private readonly List<(NativeMenuItem Item, ThemeOptionViewModel Option)> _themes = [];
     private readonly List<(NativeMenuItem Item, LanguageOptionViewModel Option)> _languages = [];
+    private readonly Dictionary<NativeMenuItem, Action> _clicks = [];
     private DocumentViewModel? _observedDocument;
 
     /// <summary>Builds the menu for <paramref name="viewModel"/>.</summary>
@@ -47,9 +49,9 @@ internal sealed class MainMenu
 
         _openRecent = new NativeMenuItem { Menu = [] };
         _tree = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
-        _tree.Click += (_, _) => SetTableView(false);
+        OnClick(_tree, () => SetTableView(false));
         _table = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
-        _table.Click += (_, _) => SetTableView(true);
+        OnClick(_table, () => SetTableView(true));
 
         Menu =
         [
@@ -62,23 +64,28 @@ internal sealed class MainMenu
                 new NativeMenuItemSeparator(),
                 Entry("Action_Save", viewModel.SaveCommand, new KeyGesture(Key.S, _command)),
                 Entry("Action_SaveAs", viewModel.SaveAsCommand, new KeyGesture(Key.S, _command | KeyModifiers.Shift)),
+                new NativeMenuItemSeparator(),
                 Entry("Action_CompareWith", viewModel.CompareWithCommand),
                 Entry("Action_CreateDcf", viewModel.CreateDcfCommand),
                 Entry("Action_MigrateDcf", viewModel.MigrateDcfCommand),
                 Dynamic(viewModel.ConvertFormatCommand, null, () => viewModel.ConvertText),
-                Entry("Action_ExportReport", viewModel.ExportReportCommand),
-                Entry("Palette_ExportDictionary", viewModel.ExportDictionaryCommand),
-                Entry("Palette_ExportPdoTable", viewModel.ExportPdoTableCommand),
-                Entry("Palette_ExportSafetyReport", viewModel.ExportSafetyReportCommand),
-                Entry("Palette_ExportConversionReport", viewModel.ExportConversionReportCommand),
-                Entry("Inspect_Report", viewModel.ExportReviewCommand, parameter: ReviewExport.Device),
-                Entry("Inspect_Supplier", viewModel.ExportReviewCommand, parameter: ReviewExport.Supplier),
-                Entry("Inspect_Export", viewModel.ExportReviewCommand, parameter: ReviewExport.Identifiers),
-                Entry("Inspect_Archive", viewModel.ExportReviewCommand, parameter: ReviewExport.Archive),
-                Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
-                Entry("Palette_ExportCompareReport", viewModel.ExportCompareReportCommand),
-                Entry("Palette_ExportMigrationReport", viewModel.ExportMigrationReportCommand),
-                Entry("Palette_ExportMigrationOverview", viewModel.ExportMigrationOverviewCommand),
+                new NativeMenuItemSeparator(),
+                Submenu("Menu_Export",
+                    Entry("Action_ExportReport", viewModel.ExportReportCommand),
+                    Entry("Palette_ExportDictionary", viewModel.ExportDictionaryCommand),
+                    Entry("Palette_ExportPdoTable", viewModel.ExportPdoTableCommand),
+                    Entry("Palette_ExportSafetyReport", viewModel.ExportSafetyReportCommand),
+                    Entry("Palette_ExportConversionReport", viewModel.ExportConversionReportCommand),
+                    Entry("Inspect_Report", viewModel.ExportReviewCommand, parameter: ReviewExport.Device),
+                    Entry("Inspect_Supplier", viewModel.ExportReviewCommand, parameter: ReviewExport.Supplier),
+                    Entry("Inspect_Export", viewModel.ExportReviewCommand, parameter: ReviewExport.Identifiers),
+                    Entry("Inspect_Archive", viewModel.ExportReviewCommand, parameter: ReviewExport.Archive),
+                    new NativeMenuItemSeparator(),
+                    Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
+                    Entry("Palette_ExportCompareReport", viewModel.ExportCompareReportCommand),
+                    Entry("Palette_ExportMigrationReport", viewModel.ExportMigrationReportCommand),
+                    Entry("Palette_ExportMigrationOverview", viewModel.ExportMigrationOverviewCommand)),
+                new NativeMenuItemSeparator(),
                 Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))),
             Submenu("Menu_Edit",
                 Dynamic(viewModel.UndoCommand, new KeyGesture(Key.Z, _command), () => viewModel.UndoText),
@@ -139,7 +146,7 @@ internal sealed class MainMenu
         if (showAbout is not null)
         {
             var about = new NativeMenuItem();
-            about.Click += (_, _) => showAbout();
+            OnClick(about, showAbout);
             Menu.Items.Add(Submenu(
                 "Menu_Help",
                 Entry("Action_OpenManual", viewModel.About.OpenManualCommand, new KeyGesture(Key.F1)),
@@ -170,28 +177,86 @@ internal sealed class MainMenu
         => command == KeyModifiers.Meta ? new KeyGesture(Key.F, command | KeyModifiers.Alt) : new KeyGesture(Key.H, command);
 
     /// <summary>
-    /// Gives <paramref name="window"/> the menu where a window menu belongs: on macOS. Elsewhere
-    /// nothing changes, and the window keeps its own key bindings.
+    /// Gives <paramref name="window"/> the menu: as the menu bar on macOS, elsewhere behind a button, and
+    /// there the window keeps its own key bindings.
     /// </summary>
     /// <param name="window">The main window, whose data context is <paramref name="viewModel"/>.</param>
     /// <param name="viewModel">The view model the menu runs commands of.</param>
     /// <param name="localizer">The localizer of the application.</param>
     /// <param name="isMacOS">Whether the application runs on macOS; <see cref="OperatingSystem.IsMacOS"/> in production.</param>
-    /// <returns>The menu that was attached, or <see langword="null"/> when none was.</returns>
-    public static MainMenu? Attach(MainWindow window, MainWindowViewModel viewModel, ILocalizer localizer, bool isMacOS)
+    /// <returns>The menu that was attached.</returns>
+    public static MainMenu Attach(MainWindow window, MainWindowViewModel viewModel, ILocalizer localizer, bool isMacOS)
     {
+        var menu = new MainMenu(viewModel, localizer, PlatformCommandModifier(), window.ShowAbout);
         if (!isMacOS)
         {
-            return null;
+            window.ShowMenuButton(menu);
+            return menu;
         }
 
-        var menu = new MainMenu(viewModel, localizer, PlatformCommandModifier(), window.ShowAbout);
         NativeMenu.SetMenu(window, menu.Menu);
 
         // The menu's key equivalents handle these gestures now; a window binding would run the
         // command a second time.
         window.MenuOwnsShortcuts = true;
         return menu;
+    }
+
+    /// <summary>The same entries as a menu that opens from a button. They are made anew each time it opens, and so show the state of that moment.</summary>
+    public MenuFlyout CreateFlyout()
+    {
+        var flyout = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        Fill();
+        flyout.Opening += (_, _) => Fill();
+        return flyout;
+
+        void Fill()
+        {
+            flyout.Items.Clear();
+            foreach (NativeMenuItemBase item in Menu.Items)
+            {
+                flyout.Items.Add(CreateControl(item));
+            }
+        }
+    }
+
+    private Control CreateControl(NativeMenuItemBase entry)
+    {
+        // A separator is a NativeMenuItem too.
+        if (entry is NativeMenuItemSeparator or not NativeMenuItem)
+        {
+            return new Separator();
+        }
+
+        var item = (NativeMenuItem)entry;
+        var control = new MenuItem
+        {
+            // An underscore would mark an access key; file names have them.
+            Header = item.Header?.Replace("_", "__", StringComparison.Ordinal),
+            IsEnabled = item.IsEnabled,
+            Command = item.Command,
+            CommandParameter = item.CommandParameter,
+            InputGesture = item.Gesture,
+            ToggleType = item.ToggleType,
+            IsChecked = item.IsChecked,
+        };
+        if (_clicks.TryGetValue(item, out Action? clicked))
+        {
+            control.Click += (_, _) => clicked();
+        }
+
+        foreach (NativeMenuItemBase child in item.Menu?.Items ?? [])
+        {
+            control.Items.Add(CreateControl(child));
+        }
+
+        return control;
+    }
+
+    private void OnClick(NativeMenuItem item, Action clicked)
+    {
+        item.Click += (_, _) => clicked();
+        _clicks.Add(item, clicked);
     }
 
     private NativeMenuItem Submenu(string titleKey, params NativeMenuItemBase[] items)
@@ -225,11 +290,11 @@ internal sealed class MainMenu
     private NativeMenuItem ThemeEntry(ThemeOptionViewModel option)
     {
         var item = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
-        item.Click += (_, _) =>
+        OnClick(item, () =>
         {
             _viewModel.Settings.SelectedTheme = option;
             RefreshSettingsChoice();
-        };
+        });
         _themes.Add((item, option));
         return Titled(item, option.DisplayNameKey);
     }
@@ -238,11 +303,11 @@ internal sealed class MainMenu
     private NativeMenuItem LanguageEntry(LanguageOptionViewModel option)
     {
         var item = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
-        item.Click += (_, _) =>
+        OnClick(item, () =>
         {
             _viewModel.Settings.SelectedLanguage = option;
             RefreshSettingsChoice();
-        };
+        });
         _languages.Add((item, option));
         _headers.Add((item, l => option.Tag is null ? l["Language_System"] : option.DisplayName));
         return item;
@@ -352,7 +417,7 @@ internal sealed class MainMenu
     private NativeMenuItem PaneEntry(string headerKey, DocumentPane pane)
     {
         var item = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
-        item.Click += (_, _) =>
+        OnClick(item, () =>
         {
             // Enabled only while a document shows that has the view.
             if (item.IsEnabled)
@@ -361,7 +426,7 @@ internal sealed class MainMenu
             }
 
             RefreshViewChoice();
-        };
+        });
         _panes.Add((item, pane));
         return Titled(item, headerKey);
     }

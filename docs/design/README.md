@@ -136,20 +136,28 @@ separate regions; there are no drop shadows except under menus and popovers. Spa
 
 ## Components and behaviour
 
-**Command bar.** Mark and name; file commands with icon and label (New, Open, Save, then Validate
-when it applies); search; the three global controls. Save is the primary button and is always
+**Command bar.** The menu button (Windows and Linux; macOS has its menu bar), mark and name; file commands
+with icon and label (New, Open, Save); search; the three global controls. Save is the primary button and is always
 there, so it keeps one place; it is enabled only when there is something to save — a new document,
 or an opened file with changes (or typed text that is not applied yet) — and greyed out
 otherwise: with nothing open, on a clean file, on the New and Create DCF pages, in
 the folder validation and while a save is running. Undo
-and Redo are two icon buttons beside Validate while a document is in front; their tooltips name the
-change ("Undo: Change DefaultValue of 0x1017"). It stays across all views of the activity rail; what needs a
-document — Validate — is not shown while the folder validation or the comparison is
-in front, as it is not shown without a document.
+and Redo are two icon buttons beside Save while a document is in front; their tooltips name the
+change ("Undo: Change DefaultValue of 0x1017"). It stays across all views of the activity rail.
+
+**Activity rail.** One button for each view, an icon with its name below: Documents, Folder, Compare,
+Migration ([ADR 0057](../decisions/0057-named-commands.md)). The name never disappears.
+
+**Menu button.** It opens File, Edit, View, Go and Help: the entries of the macOS menu bar, from the same
+code (`MainMenu`), with their shortcuts and in the state they have at that moment.
+
+**Actions of the object.** "Actions" beside the address in the details opens what the context menu of the
+row has: rename, add a sub-object, duplicate, move, copy as, paste, find and replace, remove. What cannot
+be done with the object is greyed out.
 
 **Small windows.** The window can be as small as 900 × 560, and nothing in it overlaps or breaks a
 word apart there. The command bar gives up the name beside the mark first (below about 1120 px),
-then the captions of New, Open and Validate (below about 990 px; Save keeps its caption); the
+then the captions of New and Open (below about 990 px; Save keeps its caption); the
 search field takes what is left. These two widths are container queries, chosen with the bundled
 typeface in all languages. The tree and the inspector keep the width the user gave them while there
 is room; otherwise the inspector gives way first (down to 280 px), then the tree (down to 220 px),
@@ -672,9 +680,9 @@ there without a file as well. It is what the code calls the search
   its own.
 
 **Folder summary.** "Validate folder…" validates every device description in a folder and shows
-one summary. It is offered as an icon button (a folder with a check mark) in the command bar next to
-Validate — the bar has no room for a fifth caption — in the search, in the macOS Go menu
-and on the empty state of its view; it needs no open document. A folder dialog asks for the folder;
+one summary. It is offered on the empty
+state of its view, beside the name of the folder once there is a summary, in the search and in the Go menu;
+it needs no open document. A folder dialog asks for the folder;
 the scan covers `.eds`, `.dcf`, `.xdd` and `.xdc` (any case) in the folder and all subfolders, in
 ordinal order of the relative paths. The result is the **folder validation view** of the activity
 rail: choosing "Validate folder…" brings it in front, and it replaces the summary of an earlier run
@@ -812,15 +820,15 @@ accident. Enter and Esc in the edit box are listed under Editing above. Removing
 while the tree or the table has the focus and no typed text is waiting to be applied; on macOS the
 menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes.
 
-On macOS the same actions are also in the menu bar, as **File** (New, New from this device, Open, Open Recent, Save,
-Save As, Compare with another file, Create DCF, Migrate configuration, Convert, the exports, Close), **Edit** (Undo, Redo — their titles name the change —
+The same actions are also in the menu bar on macOS and behind the menu button elsewhere, as **File** (New, New from this device, Open, Open Recent, Save,
+Save As, Compare with another file, Create DCF, Migrate configuration, Convert, an Export submenu, Close), **Edit** (Undo, Redo — their titles name the change —
 Edit Value, Add object, Add sub-object, Insert objects, Save object group, Duplicate, Move, Expand,
 Remove), **View** (Documents, Folder validation, Compare, Migration, Tree, Table, the views of the view bar, Search objects and functions,
 Filter the object list, Zoom in, Zoom out, Actual size, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (Manual, About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu
-bar: the toolbar and the search are the way in.
+bar: the menu button opens the same entries, and the window keeps its key bindings.
 
 Inside the search: Up and Down move the highlight, Enter runs the result, Esc closes it;
 the Tab key stays inside while it is open.

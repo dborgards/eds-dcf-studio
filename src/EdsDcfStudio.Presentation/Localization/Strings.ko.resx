@@ -3547,6 +3547,24 @@
   <data name="Find_Manual" xml:space="preserve">
     <value>도움말 문서 안내</value>
   </data>
+  <data name="Rail_FolderShort" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="Menu_Button" xml:space="preserve">
+    <value>메뉴</value>
+  </data>
+  <data name="Action_Add" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="Action_Rename" xml:space="preserve">
+    <value>이름 바꾸기</value>
+  </data>
+  <data name="Object_Actions" xml:space="preserve">
+    <value>작업</value>
+  </data>
+  <data name="Problems_ValidateAgain" xml:space="preserve">
+    <value>다시 검증</value>
+  </data>
   <data name="Reason_OtherView" xml:space="preserve">
     <value>해당 보기에서만 사용할 수 있습니다</value>
   </data>
