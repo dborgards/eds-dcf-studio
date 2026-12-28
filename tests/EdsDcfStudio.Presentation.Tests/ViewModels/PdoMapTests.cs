@@ -25,7 +25,7 @@ public sealed class PdoMapTests
         string changed = original.Replace("$NODEID+0x200", "$NODEID+0x790", StringComparison.Ordinal);
         int start = changed.IndexOf("[1A01sub0]", StringComparison.Ordinal);
         int count = changed.IndexOf("DefaultValue=3", start, StringComparison.Ordinal) + "DefaultValue=".Length;
-        string file = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.eds");
+        string file = Path.Join(Path.GetTempPath(), $"{Guid.NewGuid():N}.eds");
         try
         {
             await File.WriteAllTextAsync(file, changed[..count] + "4" + changed[(count + 1)..], token);
