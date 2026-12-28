@@ -131,8 +131,6 @@ public sealed class FolderSummaryViewTests : IDisposable
     public async Task The_folder_view_replaces_the_welcome_page_and_shows_the_totals_and_one_row_for_each_file()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
-        window.FindControl<Button>("ValidateFolderButton")!.IsEffectivelyVisible.Should().BeTrue("the toolbar offers the command before any file is open");
-        window.FindControl<Button>("ValidateFolderButton")!.Command.Should().BeSameAs(viewModel.ValidateFolderCommand);
         window.FindControl<FolderSummaryView>("FolderPanel")!.IsVisible.Should().BeFalse();
 
         await viewModel.ValidateFolderAsync(MakeFolder());

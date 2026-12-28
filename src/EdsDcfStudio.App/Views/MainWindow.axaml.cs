@@ -504,8 +504,8 @@ public sealed partial class MainWindow : Window
     private const double TableCentreMinWidth = 100;
     private double _treeWish = 320;
     private double _treeSet = 320;
-    private double _inspectorWish = 340;
-    private double _inspectorSet = 340;
+    private double _inspectorWish = 316;
+    private double _inspectorSet = 316;
 
     private void FitColumns()
     {
@@ -808,6 +808,15 @@ public sealed partial class MainWindow : Window
         Activate();
         AboutButton.Flyout?.ShowAt(AboutButton);
     }
+
+    /// <summary>Offers <paramref name="menu"/> behind a button in the command bar, where there is no menu bar.</summary>
+    internal void ShowMenuButton(MainMenu menu)
+    {
+        MenuButton.Flyout = menu.CreateFlyout();
+        MenuButton.IsVisible = true;
+    }
+
+    private void OnReplaceWanted(object? sender, RoutedEventArgs e) => ViewModel?.ReplaceCommand.Execute(null);
 
     // Theme and language are chosen from lists inside flyouts; a choice closes its flyout, as a
     // menu would. Selection changes that come from the view model (start-up, tests) find the

@@ -3547,6 +3547,24 @@
   <data name="Find_Manual" xml:space="preserve">
     <value>帮助 文档 指南</value>
   </data>
+  <data name="Rail_FolderShort" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="Menu_Button" xml:space="preserve">
+    <value>菜单</value>
+  </data>
+  <data name="Action_Add" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="Action_Rename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="Object_Actions" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="Problems_ValidateAgain" xml:space="preserve">
+    <value>重新验证</value>
+  </data>
   <data name="Reason_OtherView" xml:space="preserve">
     <value>仅在对应视图中可用</value>
   </data>

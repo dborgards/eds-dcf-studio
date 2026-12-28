@@ -3547,6 +3547,24 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Find_Manual" xml:space="preserve">
     <value>Hilfe Dokumentation Anleitung Bedienungsanleitung</value>
   </data>
+  <data name="Rail_FolderShort" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Menu_Button" xml:space="preserve">
+    <value>Menü</value>
+  </data>
+  <data name="Action_Add" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="Action_Rename" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="Object_Actions" xml:space="preserve">
+    <value>Aktionen</value>
+  </data>
+  <data name="Problems_ValidateAgain" xml:space="preserve">
+    <value>Erneut prüfen</value>
+  </data>
   <data name="Reason_OtherView" xml:space="preserve">
     <value>Nur in der zugehörigen Ansicht</value>
   </data>

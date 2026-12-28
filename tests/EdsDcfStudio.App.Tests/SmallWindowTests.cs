@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EdsDcfStudio.App.Controls;
 using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -45,6 +46,7 @@ public sealed class SmallWindowTests : IDisposable
         MainWindowViewModel viewModel = services.GetRequiredService<MainWindowViewModel>();
         viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == language);
         var window = new MainWindow { DataContext = viewModel, Width = width, Height = height };
+        MainMenu.Attach(window, viewModel, services.GetRequiredService<ILocalizer>(), isMacOS: false);
         window.Show();
         await viewModel.OpenFileAsync(file ?? BrokenFile());
         Settle();
@@ -157,6 +159,7 @@ public sealed class SmallWindowTests : IDisposable
 
         AssertApart(
             window,
+            Named<Button>(window, "MenuButton"),
             Named<Image>(window, "BrandMark"),
             Named<TextBlock>(window, "BrandName"),
             Named<Button>(window, "NewButton"),
@@ -164,8 +167,6 @@ public sealed class SmallWindowTests : IDisposable
             Named<Button>(window, "SaveButton"),
             Named<Button>(window, "UndoButton"),
             Named<Button>(window, "RedoButton"),
-            Named<Button>(window, "ValidateButton"),
-            Named<Button>(window, "ValidateFolderButton"),
             Named<Button>(window, "SearchButton"),
             Named<Button>(window, "ThemeButton"),
             Named<Button>(window, "LanguageButton"),
@@ -179,6 +180,7 @@ public sealed class SmallWindowTests : IDisposable
         AssertApart(
             window,
             Named<TextBlock>(window, "IssueSummary"),
+            Named<Button>(window, "ValidateButton"),
             Named<Button>(window, "ExportReportButton"),
             Named<Button>(window, "ValidationOptionsButton"),
             Named<Button>(window, "CollapseProblemsButton"));
@@ -391,6 +393,6 @@ public sealed class SmallWindowTests : IDisposable
         Settle();
 
         grid.ColumnDefinitions[0].ActualWidth.Should().Be(320);
-        grid.ColumnDefinitions[6].ActualWidth.Should().Be(340);
+        grid.ColumnDefinitions[6].ActualWidth.Should().Be(316);
     }
 }

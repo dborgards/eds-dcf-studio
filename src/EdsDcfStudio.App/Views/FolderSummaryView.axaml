@@ -55,6 +55,10 @@
           <TextBlock Name="FolderPathText" Classes="label mono" Text="{Binding FolderPath}" ToolTip.Tip="{Binding FolderPath}" />
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+          <Button Name="OtherFolderButton" Classes="tool" ToolTip.Tip="{l:Tr Action_ValidateFolder}" AutomationProperties.Name="{l:Tr Action_ValidateFolder}"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ValidateFolderCommand}">
+            <c:StrokeIcon Data="{StaticResource Icon.Open}" />
+          </Button>
           <Button Name="ValidateAgainButton" Classes="command" Command="{Binding ValidateAgainCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:StrokeIcon Data="{StaticResource Icon.Validate}" />
