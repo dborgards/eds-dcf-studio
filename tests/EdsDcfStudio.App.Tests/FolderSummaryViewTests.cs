@@ -105,7 +105,18 @@ public sealed class FolderSummaryViewTests : IDisposable
         Rows().Count().Should().BeLessThan(32);
         dialog.GetVisualDescendants().OfType<ProgressBar>().Count().Should().BeInRange(1, 16);
 
-        dialog.FindControl<ScrollViewer>("AssignmentScroller")!.ScrollToEnd();
+        var scroll = dialog.FindControl<ScrollViewer>("AssignmentScroller")!;
+        scroll.Bounds.Width.Should().BeLessThanOrEqualTo(dialog.ClientSize.Width);
+        scroll.Extent.Width.Should().BeGreaterThan(scroll.Viewport.Width);
+        scroll.Offset = new Vector(120, 0);
+        Dispatcher.UIThread.RunJobs();
+        var header = dialog.FindControl<ScrollViewer>("AssignmentHeader")!;
+        header.Offset.X.Should().Be(120);
+        var title = header.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "CAN-ID");
+        var cell = Rows().First().GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == first.Row.Entry.CanId);
+        cell.TranslatePoint(default, dialog)!.Value.X.Should().BeApproximately(title.TranslatePoint(default, dialog)!.Value.X, 0.5);
+
+        scroll.ScrollToEnd();
         Dispatcher.UIThread.RunJobs();
         Rows().Select(b => b.DataContext).Should().Contain(last).And.NotContain(first);
 
