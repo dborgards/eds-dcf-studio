@@ -1,11 +1,6 @@
 using System.Globalization;
-using EdsDcfNet.Exceptions;
-using EdsDcfNet.Models;
-using EdsDcfNet.Parsers;
-using EdsDcfNet.Utilities;
+using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
-using EdsDcfStudio.Core.Mapping;
-using EdsDcfStudio.Core.Objects;
 
 namespace EdsDcfStudio.Core.Folders;
 
@@ -34,57 +29,6 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
     /// <summary>Configured rate in kbit/s, if explicitly stated.</summary>
     public ushort? BitRate { get; init; }
 
-    private static ulong NetworkNumber(DeviceDocument document, uint number)
-    {
-        if (document.Format == DeviceDescriptionFormat.Xdc && number == 0 && document.SourceText is { } source)
-        {
-            // XDC allows unsignedLong. EdsDcfNet 1.23 retains a larger lexical value only for writing.
-            using var input = new StringReader(source);
-            using var reader = System.Xml.XmlReader.Create(input, new System.Xml.XmlReaderSettings
-            {
-                DtdProcessing = System.Xml.DtdProcessing.Prohibit,
-                XmlResolver = null,
-            });
-            while (reader.Read())
-            {
-                if (reader.LocalName == "deviceCommissioning" &&
-                    ulong.TryParse(reader.GetAttribute("networkNumber"), NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong value))
-                {
-                    return value;
-                }
-            }
-        }
-
-        return number;
-    }
-
-    private static ushort? Rate(DeviceDocument document, ushort rate)
-    {
-        if (rate == 0)
-        {
-            return null;
-        }
-
-        // The DCF reader can assume 250 for an absent or invalid key.
-        if (document.Format != DeviceDescriptionFormat.Dcf || document.SourceText is not { } text)
-        {
-            return rate;
-        }
-
-        // Reuse the reader's INI grammar, duplicate handling and numeric conversion.
-        var sections = IniParser.ParseString(text, text.Length);
-        var section = sections.GetValueOrDefault("DeviceComissioning") ?? sections.GetValueOrDefault("DeviceCommissioning");
-        try
-        {
-            return section?.GetValueOrDefault("Baudrate") is { } raw && ValueConverter.ParseUInt16(raw) == rate
-                ? rate : null;
-        }
-        catch (EdsParseException)
-        {
-            return null;
-        }
-    }
-
     /// <summary>The node <paramref name="document"/> configures; <see langword="null"/> when it states no valid node-ID.</summary>
     /// <param name="file">The file it was read from.</param>
     /// <param name="document">The document.</param>
@@ -92,37 +36,14 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
     {
         ArgumentNullException.ThrowIfNull(file);
         ArgumentNullException.ThrowIfNull(document);
-        return document.Commissioning is { NodeId: > 0 and <= CommissioningInput.MaxNodeId } commissioning
-            ? new NetworkDevice(file, document.Format, commissioning.NodeId, commissioning.NodeName, NetworkNumber(document, commissioning.NetNumber), [.. SentBy(document, commissioning.NodeId)]) { BitRate = Rate(document, commissioning.Baudrate) }
-            : null;
-    }
-
-    private static IEnumerable<SentIdentifier> SentBy(DeviceDocument document, byte nodeId)
-    {
-        foreach (CanOpenObject entry in document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index))
+        if (document.Configuration is not { } configuration || ConfiguredNetworkNode.From(configuration) is not { } node)
         {
-            IEnumerable<(byte? SubIndex, string? Configured, string? Default)> values = entry.SubObjects.Count == 0
-                ? [(null, entry.ParameterValue, entry.DefaultValue)]
-                : entry.SubObjects.Values.OrderBy(s => s.SubIndex).Select(s => ((byte?)s.SubIndex, s.ParameterValue, s.DefaultValue));
-            foreach (var (subIndex, configured, defaultValue) in values.Where(v => CobId.IsAt(entry.Index, v.SubIndex)))
-            {
-                string? raw = string.IsNullOrWhiteSpace(configured) ? defaultValue : configured;
-                uint? number = string.IsNullOrWhiteSpace(raw) ? null : ParameterValues.Resolve(raw.Trim(), nodeId);
-                if (CobId.Read(entry.Index, subIndex ?? 0, number, nodeId) is { IsSent: true, IsTooLong: false } cobId)
-                {
-                    yield return new SentIdentifier(cobId.Identifier, cobId.IsExtended, entry.Index, subIndex);
-                }
-            }
+            return null;
         }
 
-        // An SRDO has a CAN-ID for each of its two frames, always one of 11 bits. Its direction is a parameter of its own.
-        foreach (Srdo srdo in SrdoReader.Read(document).Where(s => s.Direction == SrdoDirection.Transmit))
-        {
-            foreach (PdoParameter parameter in new[] { srdo.PlainCobId, srdo.InvertedCobId }.OfType<PdoParameter>().Where(p => p.Number <= CobId.BaseIdentifier))
-            {
-                yield return new SentIdentifier(parameter.Number!.Value, false, srdo.CommunicationIndex, parameter.SubIndex);
-            }
-        }
+        // EdsDcfNet uses sub-index zero for a scalar. Studio navigates to the object itself.
+        var sent = node.Producers.Select(p => new SentIdentifier(p.Identifier, p.Extended, p.Index, p.SubIndex == 0 ? null : p.SubIndex));
+        return new NetworkDevice(file, document.Format, node.NodeId, node.NodeName, node.NetNumber, [.. sent]) { BitRate = node.BitRate };
     }
 }
 

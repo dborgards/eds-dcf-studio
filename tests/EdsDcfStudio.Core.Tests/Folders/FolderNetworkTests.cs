@@ -321,18 +321,30 @@ public sealed class FolderNetworkTests
     public void Reader_defaults_are_not_evidence_of_a_configured_rate(string field, int? expected)
     {
         var file = new FolderFile("a.dcf", "a.dcf");
-        var model = Device(1, 3).Configuration!;
-        model.DeviceCommissioning.Baudrate = 250;
-        var document = DeviceDocument.ForConfiguration("a.dcf", DeviceDescriptionFormat.Dcf, model, "[DeviceComissioning]\n" + field);
+        var text = File.ReadAllText(TestFiles.PathOf("sample-node.dcf")).Replace("Baudrate=250", field, StringComparison.Ordinal);
+        var document = DeviceDocument.ForConfiguration("a.dcf", DeviceDescriptionFormat.Dcf, CanOpenFile.Dcf.ReadString(text));
         ((int?)NetworkDevice.Of(file, document)!.BitRate).Should().Be(expected);
+    }
+
+    [Fact]
+    public void An_assumed_node_id_is_excluded_until_the_user_assigns_it()
+    {
+        var file = new FolderFile("a.dcf", "a.dcf");
+        var text = File.ReadAllText(TestFiles.PathOf("sample-node.dcf")).Replace("NodeID=5", "", StringComparison.Ordinal);
+        var model = CanOpenFile.Dcf.ReadString(text);
+        var document = DeviceDocument.ForConfiguration("a.dcf", DeviceDescriptionFormat.Dcf, model);
+        NetworkDevice.Of(file, document).Should().BeNull();
+        model.DeviceCommissioning.NodeId = 1;
+        NetworkDevice.Of(file, document)!.NodeId.Should().Be(1);
     }
 
     [Fact]
     public void Full_width_networks_do_not_fall_into_network_zero()
     {
         var file = new FolderFile("a.xdc", "a.xdc");
-        var document = DeviceDocument.ForConfiguration("a.xdc", DeviceDescriptionFormat.Xdc, Device(1, 0).Configuration!,
-            "<deviceCommissioning networkNumber='4294967296'/>");
+        var text = File.ReadAllText(TestFiles.PathOf("roundtrip/crlf.xdc"))
+            .Replace("networkNumber=\"1\"", "networkNumber=\"4294967296\"", StringComparison.Ordinal);
+        var document = DeviceDocument.ForConfiguration("a.xdc", DeviceDescriptionFormat.Xdc, CanOpenFile.Xdc.ReadString(text));
         NetworkDevice.Of(file, document)!.NetNumber.Should().Be(4294967296UL);
     }
 }

@@ -50,7 +50,11 @@ many machines have just a folder with their DCF files.
 A third conflict covers different explicit bit rates in kbit/s. A missing, invalid or zero
 rate contributes no evidence. The report lists each known rate against the relevant file.
 
-With a checker build containing dborgards/eds-dcf-net#830, run
+Both Studio and the checker use EdsDcfNet 1.24.0 `ConfiguredNetworkNode.From` for
+node IDs, network numbers, bit rates and active producers. An assumed node ID
+does not identify a device. Empty communication values do not reserve CAN-ID zero.
+
+With the matching checker, run
 `edsdcf-check network --json docs/examples/network` from the repository root.
 Expect one bitRate conflict and one canId conflict at 0x185, exit 1. Open that folder
 in Validate folder and compare the network card. Change node 7 to 250 kbit/s and its

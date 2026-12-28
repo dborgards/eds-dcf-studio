@@ -1,3 +1,4 @@
+using EdsDcfNet.Diagnostics;
 using EdsDcfNet.Models;
 
 namespace EdsDcfStudio.Core.Documents;
@@ -94,6 +95,9 @@ public sealed class DeviceDocument
     /// service neither read nor saved.
     /// </summary>
     internal byte[]? FileHash { get; set; }
+
+    /// <summary>Repairs made while opening the original bytes. A save creates a new document.</summary>
+    internal IReadOnlyList<ParseDiagnostic>? ReaderDiagnostics { get; set; }
 
     /// <summary>The model when the document is an EDS or XDD; otherwise <see langword="null"/>.</summary>
     public ElectronicDataSheet? DataSheet { get; private init; }

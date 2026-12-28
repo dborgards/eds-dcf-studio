@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 using EdsDcfNet;
+using EdsDcfNet.Diagnostics;
 using EdsDcfNet.Exceptions;
 using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
@@ -43,16 +44,24 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             SourceEncoding encoding = decoded.Encoding;
             using var stream = new MemoryStream(bytes, writable: false);
 
+            IReadOnlyList<ParseDiagnostic>? diagnostics = null;
+            T Capture<T>(CanOpenReadResult<T> result)
+            {
+                diagnostics = result.Diagnostics;
+                return result.Model;
+            }
+
             DeviceDocument opened = format switch
             {
-                DeviceDescriptionFormat.Eds => DeviceDocument.ForDataSheet(filePath, format, CanOpenFile.Eds.ReadString(text), text, encoding),
-                DeviceDescriptionFormat.Dcf => DeviceDocument.ForConfiguration(filePath, format, CanOpenFile.Dcf.ReadString(text), text, encoding),
+                DeviceDescriptionFormat.Eds => DeviceDocument.ForDataSheet(filePath, format, Capture(CanOpenFile.Eds.ReadStringWithDiagnostics(text)), text, encoding),
+                DeviceDescriptionFormat.Dcf => DeviceDocument.ForConfiguration(filePath, format, Capture(CanOpenFile.Dcf.ReadStringWithDiagnostics(text)), text, encoding),
                 DeviceDescriptionFormat.Xdd => DeviceDocument.ForDataSheet(
-                    filePath, format, await CanOpenFile.Xdd.ReadStreamAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false), text, encoding),
+                    filePath, format, Capture(await CanOpenFile.Xdd.ReadStreamWithDiagnosticsAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false)), text, encoding),
                 DeviceDescriptionFormat.Xdc => DeviceDocument.ForConfiguration(
-                    filePath, format, await CanOpenFile.Xdc.ReadStreamAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false), text, encoding),
+                    filePath, format, Capture(await CanOpenFile.Xdc.ReadStreamWithDiagnosticsAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false)), text, encoding),
                 _ => throw UnsupportedFormat(filePath),
             };
+            opened.ReaderDiagnostics = diagnostics;
             opened.FileHash = SHA256.HashData(bytes);
             return opened;
         }

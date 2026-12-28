@@ -47,3 +47,16 @@ Raw values remain strings. The source hash refers to the original bytes of an un
 New or modified models carry unsaved=true without a digest. Null properties are omitted.
 This snapshot is for analysis, not a byte-preserving replacement for the source.
 Review manufacturer details and embedded paths before sharing it.
+
+## Reader diagnostics
+
+Studio captures parser repairs from the same bytes used to open EDS, DCF, XDD
+and XDC files. After a save, the report uses the saved text. The archive records
+them in `validation.reader` with `validation.readerSource` set to `lastSavedSource`.
+An empty array means no repairs. Both fields are absent when no source could
+be checked. For edited documents this evidence describes the last saved file,
+while validation findings describe the current model.
+
+The device and supplier reports show the reader code, location, original value,
+substitution and reason where available. Reader warnings require review and
+reader errors require rework, independently of optional text validation rules.

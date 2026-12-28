@@ -1,6 +1,10 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Xml;
+using EdsDcfNet;
+using EdsDcfNet.Diagnostics;
+using EdsDcfNet.Exceptions;
 using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
@@ -25,6 +29,7 @@ public sealed class DeviceReview
     private readonly ValidationReport _validation;
     private readonly TargetMatrix? _targets;
     private readonly bool _unsaved;
+    private readonly IReadOnlyList<ParseDiagnostic>? _reader;
     private readonly string? _hash;
     private readonly ushort[] _missing;
     public DeviceAnalysis Analysis { get; }
@@ -36,24 +41,51 @@ public sealed class DeviceReview
         _device = device;
         _validation = validation;
         _targets = targets;
+        _reader = device.ReaderDiagnostics ?? ReadSavedSource(device);
         _unsaved = modified || device.IsNew;
         _hash = _unsaved ? null : TargetCompatibility.SourceHash(device);
         Analysis = new(device, validation, modified);
         _missing = [.. new ushort[] { 0x1000, 0x1001, 0x1018 }.Where(i => !device.ObjectDictionary.Objects.ContainsKey(i))];
-        Decision = validation.ErrorCount > 0 || _missing.Length > 0 ||
+        Decision = _reader?.Any(d => d.Severity == ParseSeverity.Error) == true || validation.ErrorCount > 0 || _missing.Length > 0 ||
             Analysis.Identity.Any(i => i.Status == Assessment.Mismatch) ||
             Analysis.Assignments.Any(a => a.Status is Assessment.Conflict or Assessment.Invalid) ||
             Analysis.Pdos.Any(p => p.Status == Assessment.Invalid)
             ? "Rework required"
-            : _hash is null || validation.ProjectRules.Error is not null || validation.ProjectRules.IsExcluded ||
+            : _reader is null || _hash is null || validation.ProjectRules.Error is not null || validation.ProjectRules.IsExcluded ||
                 validation.ProjectRules.Changes.Any(c => c.IsOff) || !validation.ProfileCheckRan || !validation.ProfileHasRules ||
                 !validation.TextValidationRan || Analysis.Identity.Take(3).Any(i => i.Status is Assessment.Missing or Assessment.Unresolved) ||
                 Analysis.Pdos.Any(p => p.Status == Assessment.Unchecked) || _targets is null
                 ? "Incomplete — manual review required"
-                : validation.WarningCount > 0 ||
+                : _reader.Any(d => d.Severity == ParseSeverity.Warning) || validation.WarningCount > 0 ||
                     Analysis.Formulas.Any(f => f.Problems.Count > 0) || Analysis.Assignments.Any(a => a.Status is Assessment.Missing or Assessment.Unresolved or Assessment.Unchecked) ||
                     _targets.Rows.SelectMany(row => row.Cells).Any(c => c.Status != "match")
                     ? "Review required" : "Passed within checked scope";
+    }
+
+    // After saving, the model can differ from the original read. Use the saved snapshot,
+    // never a fresh read of a path that may now contain unrelated bytes.
+    private static IReadOnlyList<ParseDiagnostic>? ReadSavedSource(DeviceDocument document)
+    {
+        if (document.SourceText is not { } text)
+        {
+            return null;
+        }
+
+        try
+        {
+            return document.Format switch
+            {
+                DeviceDescriptionFormat.Eds => CanOpenFile.Eds.ReadStringWithDiagnostics(text).Diagnostics,
+                DeviceDescriptionFormat.Dcf => CanOpenFile.Dcf.ReadStringWithDiagnostics(text).Diagnostics,
+                DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.ReadStringWithDiagnostics(text).Diagnostics,
+                DeviceDescriptionFormat.Xdc => CanOpenFile.Xdc.ReadStringWithDiagnostics(text).Diagnostics,
+                _ => null,
+            };
+        }
+        catch (Exception ex) when (ex is EdsParseException or XmlException or FormatException)
+        {
+            return null;
+        }
     }
 
     private static string Hex(uint? number) => number is { } n ? $"0x{n:X8}" : "—";
@@ -119,9 +151,17 @@ public sealed class DeviceReview
             ["COB-IDs", Summary(Analysis.Assignments.Select(a => a.Status)) + " · " + Result(v.Findings.Where(f => f.Code.StartsWith("COB", StringComparison.Ordinal)), v.TextValidationRan && Analysis.Assignments.Count > 0)],
             ["$NODEID", Analysis.Formulas.Count == 0 ? "No formulas" : Analysis.Formulas.Any(f => f.Problems.Count > 0) ? "Review affected node-IDs below" : "Checked 1 to 127"],
             ["Import compatibility", _targets is null ? "Not assessed" : Summary(_targets.Rows.SelectMany(r => r.Cells).Select(c => c.Status))],
+            ["Reader diagnostics (last saved source)", _reader is null ? "Not assessed" : _reader.Count == 0 ? "No findings" : Summary(_reader.Select(d => d.Severity))],
         });
         yield return new("Identity", ["Field", "DeviceInfo", "Object", "Value", "Result"],
             Analysis.Identity.Select(i => new[] { i.Key, Hex(i.Header), i.Address, i.Raw ?? "—", i.Status.ToString() }));
+        if (_reader is { Count: > 0 })
+        {
+            yield return new("Reader diagnostics (last saved source)", ["Severity", "Code", "Location", "Line", "Input", "Substitute", "Reason"],
+                _reader.Select(d => new[] { d.Severity.ToString(), d.Code, d.Path, d.Line?.ToString(CultureInfo.InvariantCulture) ?? "—",
+                    d.RawValue ?? "—", d.CoercedTo ?? "—", d.Message }));
+        }
+
         if (v.Findings.Count > 0)
         {
             yield return new("Findings and corrections", ["Severity", "Rule", "Location", "Line", "Finding", "Action"],
@@ -272,7 +312,14 @@ public sealed class DeviceReview
             s.CalculatedSignature
         }),
         profile = _validation.ProfileStatus,
-        validation = new { _validation.ChecksRun, _validation.Findings, _validation.ProjectRules.Changes },
+        validation = new
+        {
+            reader = _reader,
+            readerSource = _reader is null ? null : "lastSavedSource",
+            _validation.ChecksRun,
+            _validation.Findings,
+            _validation.ProjectRules.Changes,
+        },
         targets = _targets,
     }, Options);
 }
