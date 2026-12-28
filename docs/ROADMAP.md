@@ -284,7 +284,9 @@ other profile it says "not checked". The application reads the profile from the 
       others keep their distance from the first) and renamed by a pattern. *Open:* limits and default
       values of several rows; moving sub-objects of several objects together
 - [x] Search and replace in names and values, in the whole file or the selected rows, with a preview
-      of every change ([ADR 0047](decisions/0047-copied-objects-and-replaced-texts.md)). *Open:* regular expressions
+      of every change, also by a regular expression with groups
+      ([ADR 0047](decisions/0047-copied-objects-and-replaced-texts.md)). *Open:* patterns with references
+      back or lookarounds
 
 **Step 3 — Convert and configure**
 

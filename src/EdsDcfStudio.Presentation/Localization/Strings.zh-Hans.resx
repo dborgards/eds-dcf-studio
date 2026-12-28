@@ -3303,6 +3303,15 @@
   <data name="Replace_WholeText" xml:space="preserve">
     <value>仅匹配整个名称或值</value>
   </data>
+  <data name="Replace_Pattern" xml:space="preserve">
+    <value>正则表达式</value>
+  </data>
+  <data name="Replace_PatternTip" xml:space="preserve">
+    <value>替换文本中的 $1 表示第一对括号匹配到的内容。</value>
+  </data>
+  <data name="Replace_PatternInvalid" xml:space="preserve">
+    <value>无法使用此正则表达式。它不完整,或包含不支持的反向引用或环视。</value>
+  </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>仅所选行（{0}）</value>
   </data>
@@ -3536,7 +3545,7 @@
     <value>检查 错误 警告 问题</value>
   </data>
   <data name="Find_Replace" xml:space="preserve">
-    <value>搜索 查找 重命名</value>
+    <value>搜索 查找 重命名 正则表达式 模式</value>
   </data>
   <data name="Find_Remove" xml:space="preserve">
     <value>删除 清除</value>

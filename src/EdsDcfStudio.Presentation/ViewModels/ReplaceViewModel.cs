@@ -156,6 +156,14 @@ public sealed partial class ReplaceViewModel : ObservableObject
     [ObservableProperty]
     public partial bool WholeText { get; set; }
 
+    /// <summary>Whether the text to look for is a regular expression.</summary>
+    [ObservableProperty]
+    public partial bool IsPattern { get; set; }
+
+    /// <summary>Whether it is one that cannot be used; <see cref="SummaryText"/> says so.</summary>
+    [ObservableProperty]
+    public partial bool IsPatternInvalid { get; private set; }
+
     /// <summary>Which attributes can be searched.</summary>
     public IReadOnlyList<ReplaceScopeViewModel> Scopes { get; }
 
@@ -182,13 +190,14 @@ public sealed partial class ReplaceViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SelectNoneCommand))]
     public partial IReadOnlyList<ReplaceHitViewModel> Hits { get; private set; } = [];
 
-    /// <summary>What the list says: how many were found, or that there is nothing.</summary>
+    /// <summary>What the list says: how many were found, that there is nothing, or that the regular expression is not valid.</summary>
     public string SummaryText
     {
         get
         {
             int refused = Hits.Count(h => !h.CanReplace);
             return Find.Length == 0 ? _localizer["Replace_Hint"]
+                : IsPatternInvalid ? _localizer["Replace_PatternInvalid"]
                 : Hits.Count == 0 ? _localizer["Replace_NothingFound"]
                 : refused > 0 ? _localizer.Format("Replace_FoundRefused", Hits.Count, refused)
                 : _localizer.Format("Replace_Found", Hits.Count);
@@ -224,6 +233,8 @@ public sealed partial class ReplaceViewModel : ObservableObject
 
     partial void OnWholeTextChanged(bool value) => Search();
 
+    partial void OnIsPatternChanged(bool value) => Search();
+
     partial void OnOnlySelectedRowsChanged(bool value) => Search();
 
     partial void OnSelectedScopeChanged(ReplaceScopeViewModel value) => Search();
@@ -236,7 +247,8 @@ public sealed partial class ReplaceViewModel : ObservableObject
             return;
         }
 
-        var replacement = new TextReplacement(Find, With, MatchCase, WholeText);
+        var replacement = new TextReplacement(Find, With, MatchCase, WholeText, IsPattern);
+        IsPatternInvalid = replacement.IsInvalid;
         _filling = true;
         Hits = [.. _document.EntriesToReplaceIn(OnlySelectedRows).SelectMany(entry => scope.Fields.Select(field => HitIn(entry, field, replacement)).OfType<ReplaceHitViewModel>())];
         _filling = false;

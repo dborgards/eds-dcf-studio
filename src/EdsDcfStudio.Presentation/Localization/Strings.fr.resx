@@ -3303,6 +3303,15 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Replace_WholeText" xml:space="preserve">
     <value>Nom ou valeur entiers uniquement</value>
   </data>
+  <data name="Replace_Pattern" xml:space="preserve">
+    <value>Expression régulière</value>
+  </data>
+  <data name="Replace_PatternTip" xml:space="preserve">
+    <value>$1 dans le texte de remplacement représente ce que la première paire de parenthèses a trouvé.</value>
+  </data>
+  <data name="Replace_PatternInvalid" xml:space="preserve">
+    <value>Cette expression régulière ne peut pas être utilisée. Elle est incomplète ou contient une référence arrière ou un lookaround, qui ne sont pas pris en charge.</value>
+  </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>Seulement les lignes sélectionnées ({0})</value>
   </data>
@@ -3536,7 +3545,7 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>vérifier contrôler erreurs avertissements problèmes</value>
   </data>
   <data name="Find_Replace" xml:space="preserve">
-    <value>rechercher substituer renommer</value>
+    <value>rechercher substituer renommer expression régulière regex motif</value>
   </data>
   <data name="Find_Remove" xml:space="preserve">
     <value>effacer supprimer</value>

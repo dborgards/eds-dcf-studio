@@ -118,6 +118,32 @@ public sealed class ReplaceTests
     }
 
     [Fact]
+    public async Task A_regular_expression_is_used_when_asked_for()
+    {
+        (Harness harness, ReplaceViewModel page) = await OpenAsync();
+        page.Find = "(status|control) word";
+        page.With = "$1word";
+        page.Hits.Should().BeEmpty("it is a text until the box is ticked");
+
+        page.IsPattern = true;
+        Changes(page).Should().Equal(
+            "0x6000 ParameterName: Status Word > Statusword",
+            "0x6040 ParameterName: Control Word > Controlword");
+
+        page.Find = "(status";
+        (page.IsPatternInvalid, page.Hits.Count, page.ReplaceCommand.CanExecute(null)).Should().Be((true, 0, false));
+        page.SummaryText.Should().StartWith("This regular expression cannot be used.");
+        page.IsPattern = false;
+        page.IsPatternInvalid.Should().BeFalse();
+        page.SummaryText.Should().Be("Nothing found that can be changed.");
+
+        page.IsPattern = true;
+        page.Find = "(status|control) word";
+        page.ReplaceCommand.Execute(null);
+        harness.Document.Document.ObjectDictionary.Objects[0x6040].ParameterName.Should().Be("Controlword");
+    }
+
+    [Fact]
     public async Task Several_selected_rows_are_meant_until_the_tick_is_taken_away()
     {
         (_, ReplaceViewModel page) = await OpenAsync(prepare: document =>

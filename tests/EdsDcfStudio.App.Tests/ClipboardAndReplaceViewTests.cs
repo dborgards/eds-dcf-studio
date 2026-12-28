@@ -158,6 +158,26 @@ public sealed class ClipboardAndReplaceViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_regular_expression_that_cannot_be_used_is_named_in_the_error_colour()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = await OpenAsync("sample-node.dcf");
+        viewModel.ReplaceCommand.Execute(null);
+        ReplaceView page = window.FindControl<ReplaceView>("ReplacePanel")!;
+        page.FindControl<CheckBox>("PatternBox")!.IsChecked = true;
+        TextBlock summary = page.FindControl<TextBlock>("SummaryText")!;
+        page.FindControl<TextBox>("FindBox")!.Text = "word";
+        AccessibilityScenes.Pump();
+        window.TryFindResource("StudioErrorBrush", window.ActualThemeVariant, out object? error).Should().BeTrue();
+        summary.Foreground.Should().NotBe(error);
+
+        page.FindControl<TextBox>("FindBox")!.Text = "(word";
+        AccessibilityScenes.Pump();
+
+        summary.Foreground.Should().Be(error);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void The_shortcut_on_macOS_leaves_Cmd_H_to_the_system()
         => MainMenu.ReplaceGesture(KeyModifiers.Meta).Should().Be(new KeyGesture(Key.F, KeyModifiers.Meta | KeyModifiers.Alt));
 }
