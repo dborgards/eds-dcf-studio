@@ -187,6 +187,18 @@
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
+  <!-- The search in the command bar: a button that looks like the text box it opens. -->
+  <Style Selector="Button.searchfield">
+    <Setter Property="Background" Value="{DynamicResource StudioPanelBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioMutedBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
   <!-- Buttons with an icon and a caption. -->
   <Style Selector="Button.command">
     <Setter Property="Padding" Value="10,7,12,7" />
@@ -431,6 +443,10 @@
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+
+  <Style Selector="ListBox.results Grid.unavailable TextBlock.function">
+    <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
   </Style>
 
   <!-- The selectable template cards of the New page. -->

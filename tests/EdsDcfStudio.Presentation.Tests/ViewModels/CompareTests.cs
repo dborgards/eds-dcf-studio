@@ -40,6 +40,12 @@ public sealed class CompareTests : IDisposable
         CompareViewModel compare = await EnterAsync(harness);
 
         harness.Main.IsShowingCompare.Should().BeTrue();
+        harness.Main.SwitchViewCommand.Execute(ShellView.Documents);
+        harness.Main.Palette.Open();
+        harness.Main.Palette.Query = "Export comparison report";
+        harness.Main.Palette.Results.Single().Detail.Should().Be("Compare two files first");
+        harness.Main.Palette.Close();
+        harness.Main.SwitchViewCommand.Execute(ShellView.Compare);
         harness.Main.ShowWelcome.Should().BeFalse();
         harness.Main.ShowFolderEmpty.Should().BeFalse();
         compare.ShowPrompt.Should().BeTrue();
@@ -323,6 +329,12 @@ public sealed class CompareTests : IDisposable
         harness.Main.ExportCompareReportCommand.CanExecute(null).Should().BeFalse("the comparison is not in front");
         CompareViewModel compare = await EnterAsync(harness);
         compare.ShowDescriptions = false;
+        harness.Main.SwitchViewCommand.Execute(ShellView.Documents);
+        harness.Main.Palette.Open();
+        harness.Main.Palette.Query = "Export comparison report";
+        harness.Main.Palette.Results.Single().Detail.Should().Be("Only while its view is in front");
+        harness.Main.Palette.Close();
+        harness.Main.SwitchViewCommand.Execute(ShellView.Compare);
 
         harness.Main.ExportCompareReportCommand.CanExecute(null).Should().BeTrue();
         await harness.Main.ExportCompareReportCommand.ExecuteAsync(null);

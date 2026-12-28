@@ -124,7 +124,7 @@
     <value>Prüfen</value>
   </data>
   <data name="Search_Placeholder" xml:space="preserve">
-    <value>Nach Index oder Name suchen</value>
+    <value>Nach Index oder Name filtern</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
     <value>Sprache</value>
@@ -761,10 +761,10 @@
     <value>automatisch</value>
   </data>
   <data name="Palette_Title" xml:space="preserve">
-    <value>Befehlspalette</value>
+    <value>Objekte und Funktionen suchen</value>
   </data>
   <data name="Palette_Placeholder" xml:space="preserve">
-    <value>Befehl eingeben oder Index wie 1018</value>
+    <value>Objekt oder Funktion, z. B. 1018 oder Excel</value>
   </data>
   <data name="Palette_NoResults" xml:space="preserve">
     <value>Keine passenden Objekte oder Befehle</value>
@@ -794,7 +794,7 @@
     <value>Vorheriges Problem</value>
   </data>
   <data name="Menu_Search" xml:space="preserve">
-    <value>Suchen</value>
+    <value>Objektliste filtern</value>
   </data>
   <data name="Menu_Help" xml:space="preserve">
     <value>Hilfe</value>
@@ -3441,5 +3441,113 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   </data>
   <data name="Palette_ShowTargets" xml:space="preserve">
     <value>Zielkompatibilität prüfen</value>
+  </data>
+  <data name="Place_ViewBar" xml:space="preserve">
+    <value>Ansichtsleiste</value>
+  </data>
+  <data name="Place_Object" xml:space="preserve">
+    <value>Ausgewähltes Objekt</value>
+  </data>
+  <data name="Reason_NoDocument" xml:space="preserve">
+    <value>Hier ist keine Datei geöffnet</value>
+  </data>
+  <data name="Reason_NoSelection" xml:space="preserve">
+    <value>Wähle zuerst ein Objekt aus</value>
+  </data>
+  <data name="Reason_NotForObject" xml:space="preserve">
+    <value>Beim ausgewählten Objekt nicht möglich</value>
+  </data>
+  <data name="Reason_NotForFormat" xml:space="preserve">
+    <value>Bei diesem Dateiformat nicht verfügbar</value>
+  </data>
+  <data name="Reason_Unchanged" xml:space="preserve">
+    <value>Die Datei hat keine ungespeicherten Änderungen</value>
+  </data>
+  <data name="Reason_NoPdos" xml:space="preserve">
+    <value>Die Datei beschreibt keine PDOs</value>
+  </data>
+  <data name="Reason_NoSrdos" xml:space="preserve">
+    <value>Die Datei beschreibt keine SRDOs</value>
+  </data>
+  <data name="Reason_NotConverted" xml:space="preserve">
+    <value>Nur für eine gerade umgewandelte Datei</value>
+  </data>
+  <data name="Reason_NoFolder" xml:space="preserve">
+    <value>Prüfe zuerst einen Ordner</value>
+  </data>
+  <data name="Reason_NoComparison" xml:space="preserve">
+    <value>Vergleiche zuerst zwei Dateien</value>
+  </data>
+  <data name="Reason_NoMigration" xml:space="preserve">
+    <value>Migriere zuerst eine Konfiguration</value>
+  </data>
+  <data name="Reason_Shown" xml:space="preserve">
+    <value>Wird schon angezeigt</value>
+  </data>
+  <data name="Find_Table" xml:space="preserve">
+    <value>Excel CSV Tabelle Tabellenkalkulation Markdown PDF drucken Liste</value>
+  </data>
+  <data name="Find_Report" xml:space="preserve">
+    <value>PDF HTML Markdown drucken Dokument Dokumentation Protokoll</value>
+  </data>
+  <data name="Find_Archive" xml:space="preserve">
+    <value>JSON Daten maschinenlesbar Sicherung</value>
+  </data>
+  <data name="Find_Compare" xml:space="preserve">
+    <value>Diff Unterschied Unterschiede Änderungen Versionen</value>
+  </data>
+  <data name="Find_Convert" xml:space="preserve">
+    <value>EDS DCF XDD XDC XML konvertieren Format</value>
+  </data>
+  <data name="Find_CreateDcf" xml:space="preserve">
+    <value>Konfiguration konfigurieren Inbetriebnahme Node-ID Bitrate Parameter</value>
+  </data>
+  <data name="Find_Migrate" xml:space="preserve">
+    <value>Upgrade Update Firmware Gerätetausch aktualisieren übernehmen</value>
+  </data>
+  <data name="Find_Pdos" xml:space="preserve">
+    <value>Mapping Prozessdaten TPDO RPDO</value>
+  </data>
+  <data name="Find_Simulate" xml:space="preserve">
+    <value>testen Frame Bytes Nutzdaten Signal dekodieren Simulator</value>
+  </data>
+  <data name="Find_Srdos" xml:space="preserve">
+    <value>Sicherheit Safety CiA 304 CRC Signatur</value>
+  </data>
+  <data name="Find_CanIds" xml:space="preserve">
+    <value>COB-ID Identifier Heartbeat EMCY SDO SYNC Kollision Belegung</value>
+  </data>
+  <data name="Find_NodeIds" xml:space="preserve">
+    <value>$NODEID Formel Adresse Knotennummer</value>
+  </data>
+  <data name="Find_Profile" xml:space="preserve">
+    <value>CiA 401 402 Pflichtobjekte fehlende Objekte</value>
+  </data>
+  <data name="Find_Targets" xml:space="preserve">
+    <value>SPS Steuerung Master Import Engineering-Tool Kompatibilität kompatibel</value>
+  </data>
+  <data name="Find_Source" xml:space="preserve">
+    <value>Text Rohtext Zeilen INI XML Datei</value>
+  </data>
+  <data name="Find_Overview" xml:space="preserve">
+    <value>Gerät Hersteller Produkt Identität Seriennummer Revision Eigenschaften</value>
+  </data>
+  <data name="Find_Validate" xml:space="preserve">
+    <value>validieren kontrollieren Fehler Warnungen Befunde Probleme</value>
+  </data>
+  <data name="Find_Replace" xml:space="preserve">
+    <value>suchen austauschen umbenennen</value>
+  </data>
+  <data name="Find_Remove" xml:space="preserve">
+    <value>löschen</value>
+  </data>
+  <data name="Find_Move" xml:space="preserve">
+    <value>umnummerieren Index ändern</value>
+  </data>
+  <data name="Find_Manual" xml:space="preserve">
+    <value>Hilfe Dokumentation Anleitung Bedienungsanleitung</value>
+  </data>
+  <data name="Reason_OtherView" xml:space="preserve">
+    <value>Nur in der zugehörigen Ansicht</value>
   </data>
 </root>

@@ -124,7 +124,7 @@
     <value>验证</value>
   </data>
   <data name="Search_Placeholder" xml:space="preserve">
-    <value>按索引或名称搜索</value>
+    <value>按索引或名称筛选</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
     <value>语言</value>
@@ -761,10 +761,10 @@
     <value>自动</value>
   </data>
   <data name="Palette_Title" xml:space="preserve">
-    <value>命令面板</value>
+    <value>搜索对象和功能</value>
   </data>
   <data name="Palette_Placeholder" xml:space="preserve">
-    <value>输入命令，或输入 1018 这样的索引</value>
+    <value>对象或功能，例如 1018 或 Excel</value>
   </data>
   <data name="Palette_NoResults" xml:space="preserve">
     <value>没有匹配的对象或命令</value>
@@ -794,7 +794,7 @@
     <value>上一个问题</value>
   </data>
   <data name="Menu_Search" xml:space="preserve">
-    <value>搜索</value>
+    <value>筛选对象列表</value>
   </data>
   <data name="Menu_Help" xml:space="preserve">
     <value>帮助</value>
@@ -3441,5 +3441,113 @@
   </data>
   <data name="Palette_ShowTargets" xml:space="preserve">
     <value>检查目标兼容性</value>
+  </data>
+  <data name="Place_ViewBar" xml:space="preserve">
+    <value>视图栏</value>
+  </data>
+  <data name="Place_Object" xml:space="preserve">
+    <value>所选对象</value>
+  </data>
+  <data name="Reason_NoDocument" xml:space="preserve">
+    <value>此处没有打开的文件</value>
+  </data>
+  <data name="Reason_NoSelection" xml:space="preserve">
+    <value>请先选择一个对象</value>
+  </data>
+  <data name="Reason_NotForObject" xml:space="preserve">
+    <value>不适用于所选对象</value>
+  </data>
+  <data name="Reason_NotForFormat" xml:space="preserve">
+    <value>不适用于此文件格式</value>
+  </data>
+  <data name="Reason_Unchanged" xml:space="preserve">
+    <value>文件没有未保存的更改</value>
+  </data>
+  <data name="Reason_NoPdos" xml:space="preserve">
+    <value>文件未描述任何 PDO</value>
+  </data>
+  <data name="Reason_NoSrdos" xml:space="preserve">
+    <value>文件未描述任何 SRDO</value>
+  </data>
+  <data name="Reason_NotConverted" xml:space="preserve">
+    <value>仅适用于刚转换的文件</value>
+  </data>
+  <data name="Reason_NoFolder" xml:space="preserve">
+    <value>请先验证一个文件夹</value>
+  </data>
+  <data name="Reason_NoComparison" xml:space="preserve">
+    <value>请先比较两个文件</value>
+  </data>
+  <data name="Reason_NoMigration" xml:space="preserve">
+    <value>请先迁移一个配置</value>
+  </data>
+  <data name="Reason_Shown" xml:space="preserve">
+    <value>已显示</value>
+  </data>
+  <data name="Find_Table" xml:space="preserve">
+    <value>Excel CSV 电子表格 表格 Markdown PDF 打印 列表</value>
+  </data>
+  <data name="Find_Report" xml:space="preserve">
+    <value>PDF HTML Markdown 打印 文档</value>
+  </data>
+  <data name="Find_Archive" xml:space="preserve">
+    <value>JSON 数据 备份</value>
+  </data>
+  <data name="Find_Compare" xml:space="preserve">
+    <value>diff 差异 对比 更改 版本</value>
+  </data>
+  <data name="Find_Convert" xml:space="preserve">
+    <value>EDS DCF XDD XDC XML 格式</value>
+  </data>
+  <data name="Find_CreateDcf" xml:space="preserve">
+    <value>配置 调试 node-ID 比特率 参数</value>
+  </data>
+  <data name="Find_Migrate" xml:space="preserve">
+    <value>升级 更新 固件 更换</value>
+  </data>
+  <data name="Find_Pdos" xml:space="preserve">
+    <value>映射 过程数据 TPDO RPDO</value>
+  </data>
+  <data name="Find_Simulate" xml:space="preserve">
+    <value>测试 帧 字节 信号 解码</value>
+  </data>
+  <data name="Find_Srdos" xml:space="preserve">
+    <value>安全 CiA 304 CRC 签名</value>
+  </data>
+  <data name="Find_CanIds" xml:space="preserve">
+    <value>COB-ID 标识符 heartbeat EMCY SDO SYNC 冲突</value>
+  </data>
+  <data name="Find_NodeIds" xml:space="preserve">
+    <value>$NODEID 公式 地址 节点号</value>
+  </data>
+  <data name="Find_Profile" xml:space="preserve">
+    <value>CiA 401 402 必需对象 缺失</value>
+  </data>
+  <data name="Find_Targets" xml:space="preserve">
+    <value>PLC 控制器 主站 导入 兼容</value>
+  </data>
+  <data name="Find_Source" xml:space="preserve">
+    <value>文本 原始 行 INI XML 文件</value>
+  </data>
+  <data name="Find_Overview" xml:space="preserve">
+    <value>设备 制造商 产品 标识 序列号 修订 属性</value>
+  </data>
+  <data name="Find_Validate" xml:space="preserve">
+    <value>检查 错误 警告 问题</value>
+  </data>
+  <data name="Find_Replace" xml:space="preserve">
+    <value>搜索 查找 重命名</value>
+  </data>
+  <data name="Find_Remove" xml:space="preserve">
+    <value>删除 清除</value>
+  </data>
+  <data name="Find_Move" xml:space="preserve">
+    <value>重新编号 更改索引</value>
+  </data>
+  <data name="Find_Manual" xml:space="preserve">
+    <value>帮助 文档 指南</value>
+  </data>
+  <data name="Reason_OtherView" xml:space="preserve">
+    <value>仅在对应视图中可用</value>
   </data>
 </root>

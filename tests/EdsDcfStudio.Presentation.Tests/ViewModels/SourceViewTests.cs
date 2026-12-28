@@ -511,7 +511,7 @@ public sealed class SourceViewTests
 
         palette.Open();
         palette.Query = "source";
-        palette.Results.Select(r => r.Title).Should().NotContain("Show source");
+        palette.Results.Single(r => r.Title == "Show source").IsAvailable.Should().BeFalse("it shows already");
         palette.Query = "overview";
         palette.Run(palette.Results.Single(r => r.Title == "Show overview"));
         harness.Document.ShowSource.Should().BeFalse();

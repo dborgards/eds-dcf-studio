@@ -14,6 +14,16 @@ public sealed class CommandPaletteTests
 
     private static string[] Titles(CommandPaletteViewModel palette) => [.. palette.Results.Select(r => r.Title)];
 
+    private static string[] Available(CommandPaletteViewModel palette)
+        => [.. palette.Results.Where(r => r.IsAvailable).Select(r => r.Title)];
+
+    private static PaletteItemViewModel Find(CommandPaletteViewModel palette, string typed, string title)
+    {
+        palette.Open();
+        palette.Query = typed;
+        return palette.Results.Single(r => r.Title == title);
+    }
+
     private static string[] Addresses(CommandPaletteViewModel palette)
         => [.. palette.Results.Where(r => r.IsObject).Select(r => r.Address!)];
 
@@ -330,9 +340,9 @@ public sealed class CommandPaletteTests
 
         palette.Query = "VALID";
 
-        Titles(palette).Should().Equal("Validate", "Validate folder…", "Go to folder validation");
-        palette.Query = "copy";
-        Titles(palette).Should().BeEmpty("nothing is selected, so there is nothing to copy");
+        Available(palette).Should().Equal("Validate", "Validate folder…", "Go to folder validation");
+        palette.Query = "no such thing";
+        palette.Results.Should().BeEmpty();
         palette.IsEmptyResult.Should().BeTrue();
     }
 
@@ -344,7 +354,7 @@ public sealed class CommandPaletteTests
         palette.Open();
         palette.Query = "new";
 
-        PaletteItemViewModel item = palette.Results.Single();
+        PaletteItemViewModel item = palette.Results.Single(r => r.IsAvailable);
         item.Shortcut.Should().Be(ShortcutText.Command("N"));
         palette.RunSelected();
 
@@ -469,11 +479,11 @@ public sealed class CommandPaletteTests
         CommandPaletteViewModel palette = harness.Main.Palette;
         palette.Open();
         palette.Query = "valid";
-        Titles(palette).Should().Equal("Validate", "Validate folder…", "Go to folder validation");
+        Available(palette).Should().Equal("Validate", "Validate folder…", "Go to folder validation");
 
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == "de");
 
-        palette.Results.Should().BeEmpty("the German title no longer contains the text");
+        Titles(palette).Should().Equal(["Prüfen"], "the German titles do not contain the text, only the words that find one of them");
     }
 
     [Fact]
@@ -481,5 +491,95 @@ public sealed class CommandPaletteTests
     {
         ShortcutText.Command("K", macOS: false).Should().Be("Ctrl+K");
         ShortcutText.Command("K", macOS: true).Should().Be("⌘K");
+    }
+
+    [Theory]
+    [InlineData("en", "Excel", "Export object dictionary…", "Export")]
+    [InlineData("de", "löschen", "Entfernen", "Wähle zuerst ein Objekt aus")]
+    [InlineData("en", "COB-ID", "Show CAN-ID allocation", "View bar")]
+    [InlineData("en", "export pdo", "Export PDO table…", "Export")]
+    public async Task A_function_is_found_by_other_words_and_says_where_it_is(string language, string typed, string title, string detail)
+    {
+        Harness harness = await WithNodeAsync();
+        harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == language);
+
+        Find(harness.Main.Palette, typed, title).Detail.Should().Be(detail);
+    }
+
+    [Fact]
+    public async Task Functions_named_so_come_before_the_objects_and_those_found_by_another_word_after_them()
+    {
+        Harness harness = await WithNodeAsync();
+        CommandPaletteViewModel palette = harness.Main.Palette;
+        palette.Open();
+
+        palette.Query = "device";
+
+        int first = palette.Results.ToList().FindIndex(r => r.IsObject);
+        int last = palette.Results.ToList().FindLastIndex(r => r.IsObject);
+        palette.Results.Take(first).Should().NotBeEmpty().And.OnlyContain(r => r.Title.Contains("device", StringComparison.OrdinalIgnoreCase));
+        palette.Results.Skip(last + 1).Select(r => r.Title).Should().Contain("Migrate configuration to another version…");
+    }
+
+    [Theory]
+    [InlineData("save", "Save", "The file has no unsaved changes")]
+    [InlineData("copy index", "Copy index", "Select an object first")]
+    [InlineData("simulate", "Simulate PDO", "The file describes no PDOs")]
+    [InlineData("table", "Table", null)]
+    [InlineData("srdo", "Show SRDOs", "The file describes no SRDOs")]
+    [InlineData("tree", "Tree", "Shown already")]
+    [InlineData("conversion", "Export conversion report…", "Only for a file that was just converted")]
+    [InlineData("migration report", "Export migration report…", "Migrate a configuration first")]
+    public async Task A_function_that_cannot_run_now_is_listed_last_with_the_reason(string typed, string title, string? reason)
+    {
+        Harness harness = await WithNodeAsync();
+        CommandPaletteViewModel palette = harness.Main.Palette;
+
+        PaletteItemViewModel item = Find(palette, typed, title);
+
+        item.IsAvailable.Should().Be(reason is null);
+        if (reason is not null)
+        {
+            item.Detail.Should().Be(reason);
+            item.ToString().Should().Contain(reason);
+            palette.Results.SkipWhile(r => r.IsAvailable).Should().Contain(item).And.OnlyContain(r => !r.IsAvailable);
+        }
+    }
+
+    [Fact]
+    public async Task Running_a_function_that_cannot_run_now_keeps_the_search_open()
+    {
+        Harness harness = await WithNodeAsync();
+        CommandPaletteViewModel palette = harness.Main.Palette;
+
+        palette.Run(Find(palette, "srdo", "Show SRDOs"));
+
+        palette.IsOpen.Should().BeTrue();
+        harness.Document.ShowSrdos.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Without_a_file_the_functions_of_a_file_say_that_none_is_open()
+    {
+        CommandPaletteViewModel palette = new Harness().Main.Palette;
+
+        Find(palette, "excel", "Export object dictionary…").Detail.Should().Be("No file is open here");
+        Find(palette, "duplicate", "Duplicate…").Detail.Should().Be("No file is open here");
+    }
+
+    [Fact]
+    public async Task Views_a_file_cannot_have_say_so_and_the_view_that_shows_too()
+    {
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(Harness.TestFile("safety-encoder.dcf"));
+        harness.Document.ShowSrdos = true;
+        Find(harness.Main.Palette, "srdo", "Show SRDOs").Detail.Should().Be("Shown already");
+        harness.Document.ShowTargets = true;
+        Find(harness.Main.Palette, "plc", "Check target compatibility").Detail.Should().Be("Shown already");
+        harness.Document.SelectedRow = harness.Document.Rows.First(r => r.IsSubObject);
+        Find(harness.Main.Palette, "expand", "Expand into single sub-objects").Detail.Should().Be("Not possible for the selected object");
+
+        await harness.Main.OpenFileAsync(Harness.TestFile("convert-device.xdd"));
+        Find(harness.Main.Palette, "plc", "Check target compatibility").Detail.Should().Be("Not available for this file format");
     }
 }

@@ -166,7 +166,7 @@ public sealed class SmallWindowTests : IDisposable
             Named<Button>(window, "RedoButton"),
             Named<Button>(window, "ValidateButton"),
             Named<Button>(window, "ValidateFolderButton"),
-            Named<TextBox>(window, "SearchBox"),
+            Named<Button>(window, "SearchButton"),
             Named<Button>(window, "ThemeButton"),
             Named<Button>(window, "LanguageButton"),
             Named<Button>(window, "AboutButton"));
@@ -186,6 +186,7 @@ public sealed class SmallWindowTests : IDisposable
         // Inside their own panel, not only inside the window.
         Rect panel = Area(Named<DockPanel>(window, "ProblemPanel"), window);
         Area(Named<ComboBox>(window, "GroupingBox"), window).Right.Should().BeLessThanOrEqualTo(panel.Right);
+        Named<Button>(window, "SearchButton").Bounds.Width.Should().BeGreaterThanOrEqualTo(120);
         Named<TextBox>(window, "SearchBox").Bounds.Width.Should().BeGreaterThanOrEqualTo(120);
     }
 

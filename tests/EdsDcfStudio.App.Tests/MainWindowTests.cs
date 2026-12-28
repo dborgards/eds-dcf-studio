@@ -78,6 +78,23 @@ public sealed class MainWindowTests : IDisposable
     private static string? Text(Window window, string name) => window.FindControl<TextBlock>(name)!.Text;
 
     [AvaloniaFact]
+    public async Task The_search_field_opens_the_search_for_objects_and_functions_and_the_list_has_its_own_filter()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        Dispatcher.UIThread.RunJobs();
+        Button field = window.FindControl<Button>("SearchButton")!;
+        TextBox filter = window.FindControl<TextBox>("SearchBox")!;
+        filter.GetVisualAncestors().OfType<Border>().Should().Contain(b => b.Name == "ObjectDictionary");
+
+        field.Command!.Execute(field.CommandParameter);
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.Palette.IsOpen.Should().BeTrue();
+        window.FindControl<TextBox>("PaletteInput")!.IsFocused.Should().BeTrue();
+    }
+
+    [AvaloniaFact]
     public void Without_a_document_the_window_offers_to_create_or_open_one()
     {
         (MainWindow window, _) = ShowWindow();
@@ -88,7 +105,8 @@ public sealed class MainWindowTests : IDisposable
         window.FindControl<Grid>("WelcomePanel")!.IsVisible.Should().BeTrue();
         window.FindControl<Button>("WelcomeNewButton")!.IsEffectivelyVisible.Should().BeTrue();
         window.FindControl<Button>("WelcomeOpenButton")!.IsEffectivelyVisible.Should().BeTrue();
-        window.FindControl<TextBox>("SearchBox")!.IsVisible.Should().BeFalse();
+        window.FindControl<TextBox>("SearchBox")!.IsEffectivelyVisible.Should().BeFalse();
+        window.FindControl<Button>("SearchButton")!.IsEffectivelyVisible.Should().BeTrue("functions are found without a file too");
         window.FindControl<Button>("SaveButton")!.IsEffectivelyVisible.Should().BeTrue("Save has one place");
         window.FindControl<Button>("SaveButton")!.IsEffectivelyEnabled.Should().BeFalse("there is nothing to save");
         Text(window, "OpenButtonText").Should().Be("Open…");
@@ -259,7 +277,7 @@ public sealed class MainWindowTests : IDisposable
         Press(window, Key.K, RawInputModifiers.Control);
         Type(window, "new");
         ListBox list = window.FindControl<ListBox>("PaletteList")!;
-        list.ItemCount.Should().Be(1);
+        list.ItemCount.Should().Be(2, "a device cannot be made from a file that is not open");
 
         window.MouseDown(new Point(10, 10), MouseButton.Left);
         window.MouseUp(new Point(10, 10), MouseButton.Left);
@@ -945,7 +963,7 @@ public sealed class MainWindowTests : IDisposable
 
         flag.Language.Should().Be("de");
         Text(window, "OpenButtonText").Should().Be("Öffnen…");
-        window.FindControl<TextBox>("SearchBox")!.PlaceholderText.Should().Be("Nach Index oder Name suchen");
+        window.FindControl<TextBox>("SearchBox")!.PlaceholderText.Should().Be("Nach Index oder Name filtern");
         Text(window, "StatusText").Should().Be("Bereit");
 
         viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == "ja");

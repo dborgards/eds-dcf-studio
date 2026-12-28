@@ -124,7 +124,7 @@
     <value>검증</value>
   </data>
   <data name="Search_Placeholder" xml:space="preserve">
-    <value>인덱스 또는 이름으로 검색</value>
+    <value>인덱스 또는 이름으로 필터링</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
     <value>언어</value>
@@ -761,10 +761,10 @@
     <value>자동</value>
   </data>
   <data name="Palette_Title" xml:space="preserve">
-    <value>명령 팔레트</value>
+    <value>객체 및 기능 검색</value>
   </data>
   <data name="Palette_Placeholder" xml:space="preserve">
-    <value>명령 또는 1018 같은 인덱스를 입력하세요</value>
+    <value>객체 또는 기능, 예: 1018 또는 Excel</value>
   </data>
   <data name="Palette_NoResults" xml:space="preserve">
     <value>일치하는 오브젝트나 명령이 없습니다</value>
@@ -794,7 +794,7 @@
     <value>이전 문제</value>
   </data>
   <data name="Menu_Search" xml:space="preserve">
-    <value>검색</value>
+    <value>객체 목록 필터링</value>
   </data>
   <data name="Menu_Help" xml:space="preserve">
     <value>도움말</value>
@@ -3441,5 +3441,113 @@
   </data>
   <data name="Palette_ShowTargets" xml:space="preserve">
     <value>대상 호환성 확인</value>
+  </data>
+  <data name="Place_ViewBar" xml:space="preserve">
+    <value>보기 표시줄</value>
+  </data>
+  <data name="Place_Object" xml:space="preserve">
+    <value>선택한 객체</value>
+  </data>
+  <data name="Reason_NoDocument" xml:space="preserve">
+    <value>여기에 열린 파일이 없습니다</value>
+  </data>
+  <data name="Reason_NoSelection" xml:space="preserve">
+    <value>먼저 객체를 선택하세요</value>
+  </data>
+  <data name="Reason_NotForObject" xml:space="preserve">
+    <value>선택한 객체에는 사용할 수 없습니다</value>
+  </data>
+  <data name="Reason_NotForFormat" xml:space="preserve">
+    <value>이 파일 형식에서는 사용할 수 없습니다</value>
+  </data>
+  <data name="Reason_Unchanged" xml:space="preserve">
+    <value>파일에 저장하지 않은 변경 내용이 없습니다</value>
+  </data>
+  <data name="Reason_NoPdos" xml:space="preserve">
+    <value>파일에 PDO 설명이 없습니다</value>
+  </data>
+  <data name="Reason_NoSrdos" xml:space="preserve">
+    <value>파일에 SRDO 설명이 없습니다</value>
+  </data>
+  <data name="Reason_NotConverted" xml:space="preserve">
+    <value>방금 변환한 파일에만 사용할 수 있습니다</value>
+  </data>
+  <data name="Reason_NoFolder" xml:space="preserve">
+    <value>먼저 폴더를 검증하세요</value>
+  </data>
+  <data name="Reason_NoComparison" xml:space="preserve">
+    <value>먼저 두 파일을 비교하세요</value>
+  </data>
+  <data name="Reason_NoMigration" xml:space="preserve">
+    <value>먼저 구성을 마이그레이션하세요</value>
+  </data>
+  <data name="Reason_Shown" xml:space="preserve">
+    <value>이미 표시 중입니다</value>
+  </data>
+  <data name="Find_Table" xml:space="preserve">
+    <value>Excel CSV 스프레드시트 표 Markdown PDF 인쇄 목록</value>
+  </data>
+  <data name="Find_Report" xml:space="preserve">
+    <value>PDF HTML Markdown 인쇄 문서</value>
+  </data>
+  <data name="Find_Archive" xml:space="preserve">
+    <value>JSON 데이터 백업</value>
+  </data>
+  <data name="Find_Compare" xml:space="preserve">
+    <value>diff 차이 변경 버전</value>
+  </data>
+  <data name="Find_Convert" xml:space="preserve">
+    <value>EDS DCF XDD XDC XML 형식</value>
+  </data>
+  <data name="Find_CreateDcf" xml:space="preserve">
+    <value>구성 시운전 node-ID 비트레이트 매개변수</value>
+  </data>
+  <data name="Find_Migrate" xml:space="preserve">
+    <value>업그레이드 업데이트 펌웨어 교체</value>
+  </data>
+  <data name="Find_Pdos" xml:space="preserve">
+    <value>매핑 프로세스 데이터 TPDO RPDO</value>
+  </data>
+  <data name="Find_Simulate" xml:space="preserve">
+    <value>테스트 프레임 바이트 신호 디코딩</value>
+  </data>
+  <data name="Find_Srdos" xml:space="preserve">
+    <value>안전 CiA 304 CRC 서명</value>
+  </data>
+  <data name="Find_CanIds" xml:space="preserve">
+    <value>COB-ID 식별자 heartbeat EMCY SDO SYNC 충돌</value>
+  </data>
+  <data name="Find_NodeIds" xml:space="preserve">
+    <value>$NODEID 수식 주소 노드 번호</value>
+  </data>
+  <data name="Find_Profile" xml:space="preserve">
+    <value>CiA 401 402 필수 객체 누락</value>
+  </data>
+  <data name="Find_Targets" xml:space="preserve">
+    <value>PLC 컨트롤러 마스터 가져오기 호환</value>
+  </data>
+  <data name="Find_Source" xml:space="preserve">
+    <value>텍스트 원본 줄 INI XML 파일</value>
+  </data>
+  <data name="Find_Overview" xml:space="preserve">
+    <value>장치 제조사 제품 식별 일련번호 리비전 속성</value>
+  </data>
+  <data name="Find_Validate" xml:space="preserve">
+    <value>검사 오류 경고 문제</value>
+  </data>
+  <data name="Find_Replace" xml:space="preserve">
+    <value>검색 찾기 이름 바꾸기</value>
+  </data>
+  <data name="Find_Remove" xml:space="preserve">
+    <value>삭제 지우기</value>
+  </data>
+  <data name="Find_Move" xml:space="preserve">
+    <value>번호 다시 매기기 인덱스 변경</value>
+  </data>
+  <data name="Find_Manual" xml:space="preserve">
+    <value>도움말 문서 안내</value>
+  </data>
+  <data name="Reason_OtherView" xml:space="preserve">
+    <value>해당 보기에서만 사용할 수 있습니다</value>
   </data>
 </root>
