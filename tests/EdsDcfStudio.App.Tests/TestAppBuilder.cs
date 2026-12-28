@@ -10,6 +10,9 @@ using EdsDcfStudio.App.Tests;
 // The headless application and Localizer.Current are process-wide; tests must not interleave.
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
 
+// A window that stays open is never collected.
+[assembly: CloseWindows]
+
 namespace EdsDcfStudio.App.Tests;
 
 public static class TestAppBuilder

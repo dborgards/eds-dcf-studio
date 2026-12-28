@@ -621,6 +621,21 @@ public sealed class EditingViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_window_a_test_leaves_open_is_closed_even_with_unsaved_changes()
+    {
+        (MainWindow window, _, ObjectEntryViewModel entry) = await OpenAndSelectAsync();
+        entry.DefaultValueField.BeginEdit();
+        entry.DefaultValueField.EditText = "5";
+        entry.DefaultValueField.Commit();
+        _confirmation.Answer = false;
+
+        CloseWindowsAttribute.CloseAll();
+
+        _confirmation.Asked.Should().BeEmpty();
+        window.IsVisible.Should().BeFalse();
+    }
+
+    [AvaloniaFact]
     public async Task Closing_the_window_without_changes_asks_nothing()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
