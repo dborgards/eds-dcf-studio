@@ -594,23 +594,40 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         source.CloseStructureForm();
-        string sourceName = source.Title;
-        ConversionResult result;
-        try
+        if (Converted(source) is not { } result)
         {
-            result = _documents.Convert(source.Document);
-        }
-        catch (DeviceDocumentException ex)
-        {
-            string reason = ex.Message;
-            SetStatus(l => l.Format("Status_ConvertFailed", sourceName, reason));
             return;
         }
 
+        string sourceName = source.Title;
+        ShowConverted(source, result);
+        SetStatus(l => l.Format("Status_Converted", result.Document.FileName, sourceName));
+    }
+
+    // The document in the counterpart format; null when it cannot be converted, which the status line says then.
+    private ConversionResult? Converted(DocumentViewModel source)
+    {
+        try
+        {
+            return _documents.Convert(source.Document);
+        }
+        catch (DeviceDocumentException ex)
+        {
+            string name = source.Title, reason = ex.Message;
+            SetStatus(l => l.Format("Status_ConvertFailed", name, reason));
+            return null;
+        }
+    }
+
+    private static ComparedDocument ComparedAs(DocumentViewModel document)
+        => new(document.Document.FileName, document.Document.FilePath, document.Document.Format, document.HasUnsavedChanges);
+
+    // In a tab of its own, in front, with the card of what differs from the source.
+    private DocumentViewModel ShowConverted(DocumentViewModel source, ConversionResult result)
+    {
         Show(result.Document);
         DocumentViewModel converted = ActiveDocument!;
-        ComparedDocument from = new(source.Document.FileName, source.Document.FilePath, source.Document.Format, source.HasUnsavedChanges);
-        converted.Conversion = new ConversionReportViewModel(_localizer, from, ConversionReport.NameLosses(result.Losses, source.Document, result.Document), loss =>
+        converted.Conversion = new ConversionReportViewModel(_localizer, ComparedAs(source), ConversionReport.NameLosses(result.Losses, source.Document, result.Document), loss =>
         {
             // A sub-object that is gone leaves its object to go to.
             if (loss.Index is { } index && !converted.GoTo(index, loss.SubIndex))
@@ -621,7 +638,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ExportConversionReportCommand.NotifyCanExecuteChanged();
         ExportReviewCommand.NotifyCanExecuteChanged();
         CompareWithCommand.NotifyCanExecuteChanged();
-        SetStatus(l => l.Format("Status_Converted", result.Document.FileName, sourceName));
+        return converted;
     }
 
     /// <summary>Asks for a file and opens it.</summary>
@@ -983,8 +1000,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     /// <summary>
     /// Saves the document in front to a file the user chooses; the tab belongs to that file
-    /// afterwards. An opened file keeps its format and is written losslessly, and the file it
-    /// was read from stays as it is; choosing that very file is a plain save.
+    /// afterwards. In its own format an opened file is written losslessly, and the file it was read
+    /// from stays as it is; choosing that very file is a plain save. A name of the counterpart format
+    /// saves a conversion, in a tab of its own.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanSaveAs))]
     private async Task SaveAsAsync()
@@ -1008,9 +1026,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // A new document's first save and "Save as": the user chooses the file.
     private async Task SaveToChosenFileAsync(DocumentViewModel active, string? suggestedName = null)
     {
-        // An opened file keeps its format, as does a new DCF, XDD or XDC; a new EDS may become an EDS or an XDD.
+        // A new EDS has nothing an XDD could not take, and may become either. Everything else is converted
+        // for the format it does not have.
         DeviceDescriptionFormat? format = active.IsNew && active.Document.Format == DeviceDescriptionFormat.Eds ? null : active.Document.Format;
-        if (await _filePicker.PickSaveLocationAsync(suggestedName ?? active.Title, format) is not { } path)
+        if (await _filePicker.PickSaveLocationAsync(suggestedName ?? active.Title, format, orCounterpart: true) is not { } path)
         {
             return;
         }
@@ -1022,28 +1041,74 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        // "Save as" keeps the format; said before anything is asked about the file that would be overwritten.
-        if (format is { } required
-            && !(DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat chosen) && chosen == required))
+        // Said before anything is asked about the file that would be overwritten.
+        if (format is { } own && !(DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat chosen) && chosen == own))
         {
-            string extension = "." + required.ToString().ToLowerInvariant();
-            SetStatus(l => l.Format("Status_SaveAsKeepsFormat", extension));
+            DeviceDescriptionFormat counterpart = FormatConversion.CounterpartOf(own);
+            if (DeviceDescriptionFormats.TryFromPath(path, out chosen) && chosen == counterpart)
+            {
+                await SaveConvertedAsync(active, path);
+                return;
+            }
+
+            SetStatus(l => l.Format("Status_SaveAsFormats", ExtensionOf(own), ExtensionOf(counterpart)));
             return;
         }
 
-        // Another tab shows the file that is about to be overwritten. With changes of its own, applied or
-        // only typed, it stops the save; without them it is kept as it is until the file is written.
-        string fullPath = Path.GetFullPath(path);
-        DocumentViewModel[] targets = [.. OtherTabsOf(fullPath, active)];
-        if (targets.FirstOrDefault(d => d.IsReview) is { } reviewed)
+        await SaveToAsync(active, path);
+
+        static string ExtensionOf(DeviceDescriptionFormat format) => "." + format.ToString().ToLowerInvariant();
+    }
+
+    // The source stays as it is, in its tab and with changes that are not saved: the converted document
+    // is another one, without its history. What it does not carry is said before anything is written.
+    private async Task SaveConvertedAsync(DocumentViewModel source, string path)
+    {
+        if (IsTargetInUse(OtherTabsOf(Path.GetFullPath(path), source)) || Converted(source) is not { } result)
+        {
+            return;
+        }
+
+        if (result.Losses.Count > 0)
+        {
+            var report = new ConversionReportViewModel(
+                _localizer, ComparedAs(source), ConversionReport.NameLosses(result.Losses, source.Document, result.Document), _ => { });
+            if (!await _confirmation.ConfirmConversionAsync(
+                source.Title, result.Document.Format.ToString().ToUpperInvariant(), [.. report.Entries.Select(e => e.ToString())]))
+            {
+                return;
+            }
+        }
+
+        await SaveToAsync(ShowConverted(source, result), path);
+    }
+
+    // Another tab shows the file that is about to be overwritten. With changes of its own, applied or
+    // only typed, it stops the save; without them it is kept as it is until the file is written.
+    private bool IsTargetInUse(IEnumerable<DocumentViewModel> targets)
+    {
+        DocumentViewModel[] open = [.. targets];
+        if (open.FirstOrDefault(d => d.IsReview) is { } reviewed)
         {
             SetStatus(l => l.Format("Review_Protected", reviewed.Title));
-            return;
+            return true;
         }
 
-        if (targets.FirstOrDefault(d => d.HasUnsavedChanges || d.HasTypedText) is { } unsaved)
+        if (open.FirstOrDefault(d => d.HasUnsavedChanges || d.HasTypedText) is { } unsaved)
         {
             SetStatus(l => l.Format("Status_SaveAsTargetUnsaved", unsaved.Title));
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task SaveToAsync(DocumentViewModel active, string path)
+    {
+        string fullPath = Path.GetFullPath(path);
+        DocumentViewModel[] targets = [.. OtherTabsOf(fullPath, active)];
+        if (IsTargetInUse(targets))
+        {
             return;
         }
 

@@ -873,7 +873,7 @@ public sealed class MainWindowTests : IDisposable
     {
         public Task<string?> PickDeviceDescriptionAsync() => Task.FromResult<string?>(path);
 
-        public Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null) => throw new NotSupportedException();
+        public Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null, bool orCounterpart = false) => throw new NotSupportedException();
 
         public Task<string?> PickReportLocationAsync(string suggestedFileName, IReadOnlyList<ReportFormat> formats) => throw new NotSupportedException();
 

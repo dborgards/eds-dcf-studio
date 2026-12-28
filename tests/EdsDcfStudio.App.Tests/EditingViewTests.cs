@@ -45,6 +45,8 @@ public sealed class EditingViewTests : IDisposable
         }
 
         public Task<bool> OfferSaveAsAfterConflictAsync(string fileName) => Task.FromResult(false);
+
+        public Task<bool> ConfirmConversionAsync(string fileName, string formatName, IReadOnlyList<string> differences) => Task.FromResult(Answer);
     }
 
     private (MainWindow Window, MainWindowViewModel ViewModel) ShowWindow()

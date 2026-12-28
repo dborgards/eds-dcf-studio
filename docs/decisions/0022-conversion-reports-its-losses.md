@@ -53,3 +53,17 @@ finding, so there is no SARIF or JSON.
 - It can be exported as long as the converted document is open, also after it was saved. A document
   that is opened again has no report; converting the source again makes one.
 - A conversion without differences can be exported too: that nothing was lost is worth keeping.
+
+## Addendum, 2026-12-28: "Save as" converts too
+
+Asked for by the maintainer. "Save as" offers the counterpart format as the second file type. A name with its
+extension saves a conversion:
+
+- The conversion is the one of "Convert to …", with the same report. When there are differences, a question
+  lists all of them **before** anything is written, and Cancel leaves everything as it is. Without
+  differences nothing is asked.
+- The converted document opens in a tab of its own and belongs to the new file. The source keeps its tab, its
+  file, its history and its unsaved changes, because the two are different documents from then on. This
+  differs from "Save as" in the same format, where the tab goes over to the new file.
+- A new EDS can still be saved as XDD directly: it has nothing yet that an XDD could not take.
+- Any other extension is refused, as before.

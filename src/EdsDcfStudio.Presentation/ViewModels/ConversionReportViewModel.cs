@@ -130,6 +130,9 @@ public sealed partial class ConversionEntryViewModel : ObservableObject
     [ObservableProperty]
     public partial string Values { get; private set; }
 
+    /// <summary>The difference in one line: what happened, where, and the values.</summary>
+    public override string ToString() => $"{KindText}: {Place}" + (Values.Length == 0 ? string.Empty : $" ({Values})");
+
     internal void Relocalize(ILocalizer localizer)
     {
         KindText = localizer[$"Conversion_{Loss.Kind}"];

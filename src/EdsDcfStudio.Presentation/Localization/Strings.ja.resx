@@ -552,6 +552,9 @@
     <value>保存されませんでした: ファイルの形式は変わらないため、名前の末尾は {0} にしてください。</value>
     <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
+  <data name="Status_SaveAsFormats" xml:space="preserve">
+    <value>保存されませんでした: 名前の末尾は {0}、変換する場合は {1} にしてください。</value>
+  </data>
   <data name="Status_SaveAsTargetUnsaved" xml:space="preserve">
     <value>保存していません: {0} は未保存の変更がある状態で開かれています。先に保存するか閉じるか、別の名前を選んでください。</value>
     <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
@@ -648,6 +651,18 @@
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>保存せずに閉じる</value>
+  </data>
+  <data name="Confirm_Convert_Title" xml:space="preserve">
+    <value>別の形式で保存</value>
+  </data>
+  <data name="Confirm_Convert_Text" xml:space="preserve">
+    <value>{0} を {1} にすると、一部の内容が変わります。相違点: {2}。元の文書は変更されず、開いたままです。</value>
+  </data>
+  <data name="Confirm_Convert_List" xml:space="preserve">
+    <value>相違点</value>
+  </data>
+  <data name="Confirm_Convert_Action" xml:space="preserve">
+    <value>{0} として保存</value>
   </data>
   <data name="View_Tree" xml:space="preserve">
     <value>ツリー</value>

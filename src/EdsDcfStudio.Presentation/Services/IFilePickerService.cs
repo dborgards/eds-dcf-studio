@@ -13,11 +13,12 @@ public interface IFilePickerService
     /// <summary>Lets the user choose where to save a device description.</summary>
     /// <param name="suggestedFileName">The file name the dialog starts with.</param>
     /// <param name="format">
-    /// The only format to offer, for "Save as" of an opened file; <see langword="null"/> offers
-    /// what a new device description can be saved as (EDS or XDD).
+    /// The format to offer, that of the document; <see langword="null"/> offers what a new device
+    /// description can be saved as (EDS or XDD).
     /// </param>
+    /// <param name="orCounterpart">Whether to offer the format it can be converted to as well, as the second one.</param>
     /// <returns>The chosen path, or <see langword="null"/> if the user cancelled.</returns>
-    Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null);
+    Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null, bool orCounterpart = false);
 
     /// <summary>
     /// Lets the user choose where to write a validation report. The dialog offers HTML, Markdown,

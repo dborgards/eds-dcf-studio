@@ -38,7 +38,7 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
     }
 
     /// <inheritdoc />
-    public async Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null)
+    public async Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null, bool orCounterpart = false)
     {
         if (owner() is not { } topLevel)
         {
@@ -53,8 +53,8 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
             ShowOverwritePrompt = true,
 
             // A new device is a device type description: EDS, or its XML counterpart XDD.
-            FileTypeChoices = format is { } only
-                ? [FileType(only)]
+            FileTypeChoices = format is { } own
+                ? orCounterpart ? [FileType(own), FileType(FormatConversion.CounterpartOf(own))] : [FileType(own)]
                 : [FileType(DeviceDescriptionFormat.Eds), FileType(DeviceDescriptionFormat.Xdd)],
         });
 

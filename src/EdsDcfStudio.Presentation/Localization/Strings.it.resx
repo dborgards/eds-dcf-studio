@@ -552,6 +552,9 @@
     <value>Non salvato: il file mantiene il suo formato, il nome deve terminare con {0}.</value>
     <comment>Status line after "Save As" with a name of another file type. {0} = the required extension with its dot, such as .eds.</comment>
   </data>
+  <data name="Status_SaveAsFormats" xml:space="preserve">
+    <value>Non salvato: il nome deve terminare con {0} o, per una conversione, con {1}.</value>
+  </data>
   <data name="Status_SaveAsTargetUnsaved" xml:space="preserve">
     <value>Non salvato: {0} è aperto con modifiche non salvate. Salvarlo o chiuderlo prima, oppure scegliere un altro nome.</value>
     <comment>Status line when "Save As" or a first save would overwrite a file that is open in another tab with unsaved changes. {0} = that file name.</comment>
@@ -648,6 +651,18 @@
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>Chiudi senza salvare</value>
+  </data>
+  <data name="Confirm_Convert_Title" xml:space="preserve">
+    <value>Salva in un altro formato</value>
+  </data>
+  <data name="Confirm_Convert_Text" xml:space="preserve">
+    <value>Come {1}, {0} non coincide in tutti i punti. Differenze: {2}. L’originale resta aperto e invariato.</value>
+  </data>
+  <data name="Confirm_Convert_List" xml:space="preserve">
+    <value>Differenze</value>
+  </data>
+  <data name="Confirm_Convert_Action" xml:space="preserve">
+    <value>Salva come {0}</value>
   </data>
   <data name="View_Tree" xml:space="preserve">
     <value>Albero</value>

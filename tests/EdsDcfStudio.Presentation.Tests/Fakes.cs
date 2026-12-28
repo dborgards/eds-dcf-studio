@@ -105,8 +105,11 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
 
     public DeviceDescriptionFormat? SuggestedFormat { get; private set; }
 
-    public Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null)
+    public bool SuggestedCounterpart { get; private set; }
+
+    public Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null, bool orCounterpart = false)
     {
+        SuggestedCounterpart = orCounterpart;
         SuggestedFileName = suggestedFileName;
         SuggestedFormat = format;
         WhilePickingSaveLocation?.Invoke();
@@ -124,6 +127,15 @@ internal sealed class StubConfirmation : IConfirmationService
     public Task<bool> ConfirmCloseUnsavedAsync(string fileName)
     {
         Asked.Add(fileName);
+        return Task.FromResult(Answer);
+    }
+
+    /// <summary>What the question before a conversion named: file, format and differences.</summary>
+    public List<(string FileName, string Format, IReadOnlyList<string> Differences)> Conversions { get; } = [];
+
+    public Task<bool> ConfirmConversionAsync(string fileName, string formatName, IReadOnlyList<string> differences)
+    {
+        Conversions.Add((fileName, formatName, differences));
         return Task.FromResult(Answer);
     }
 

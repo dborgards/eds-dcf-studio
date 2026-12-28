@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
@@ -295,6 +296,24 @@ public sealed class ZoomTests : IDisposable
         Point top = row.TranslatePoint(default, lines)!.Value;
         top.Y.Should().BeInRange(0, lines.Bounds.Height - row.Bounds.Height);
         lines.GetVisualDescendants().OfType<ListBoxItem>().Count().Should().BeLessThan(80);
+    }
+
+    [AvaloniaFact]
+    public void The_question_before_a_conversion_lists_what_is_lost_and_scrolls()
+    {
+        var dialog = new ConfirmDialog();
+        TextBox details = dialog.FindControl<TextBox>("DetailsText")!;
+        details.IsVisible.Should().BeFalse("the other questions have no list");
+
+        dialog.SetDetails("Differences", Enumerable.Range(1, 200).Select(i => $"Changed: [2000sub{i:X}] AccessType (rww → rw)"));
+        dialog.Show();
+        Settle();
+
+        details.Text.Should().StartWith("Changed: [2000sub1] AccessType").And.EndWith("[2000subC8] AccessType (rww → rw)");
+        AutomationProperties.GetName(details).Should().Be("Differences");
+        details.IsReadOnly.Should().BeTrue();
+        details.Bounds.Height.Should().BeLessThanOrEqualTo(240);
+        dialog.Close();
     }
 
     [AvaloniaFact]

@@ -12,12 +12,17 @@ internal sealed class ConfirmationService(Func<TopLevel?> owner, ILocalizer loca
 {
     // Without a window there is nobody to ask and nothing on screen to protect.
     public Task<bool> ConfirmCloseUnsavedAsync(string fileName)
-        => AskAsync("Confirm_CloseUnsaved_Title", "Confirm_CloseUnsaved_Text", "Confirm_CloseUnsaved_Action", fileName, withoutWindow: true);
+        => AskAsync("Confirm_CloseUnsaved_Title", "Confirm_CloseUnsaved_Text", localizer["Confirm_CloseUnsaved_Action"], withoutWindow: true, null, fileName);
 
     public Task<bool> OfferSaveAsAfterConflictAsync(string fileName)
-        => AskAsync("Conflict_Title", "Conflict_Text", "Action_SaveAs", fileName, withoutWindow: false);
+        => AskAsync("Conflict_Title", "Conflict_Text", localizer["Action_SaveAs"], withoutWindow: false, null, fileName);
 
-    private async Task<bool> AskAsync(string titleKey, string textKey, string actionKey, string fileName, bool withoutWindow)
+    public Task<bool> ConfirmConversionAsync(string fileName, string formatName, IReadOnlyList<string> differences)
+        => AskAsync(
+            "Confirm_Convert_Title", "Confirm_Convert_Text", localizer.Format("Confirm_Convert_Action", formatName), withoutWindow: false,
+            differences, fileName, formatName, differences.Count);
+
+    private async Task<bool> AskAsync(string titleKey, string textKey, string action, bool withoutWindow, IReadOnlyList<string>? details, params object[] arguments)
     {
         if (owner() is not Window window)
         {
@@ -27,11 +32,15 @@ internal sealed class ConfirmationService(Func<TopLevel?> owner, ILocalizer loca
         var dialog = new ConfirmDialog
         {
             Title = localizer[titleKey],
-            Message = localizer.Format(textKey, fileName),
-            ConfirmText = localizer[actionKey],
+            Message = localizer.Format(textKey, arguments),
+            ConfirmText = action,
             CancelText = localizer["Common_Cancel"],
             ZoomPercent = (window.DataContext as MainWindowViewModel)?.Settings.ZoomPercent ?? ZoomLevels.Default,
         };
+        if (details is not null)
+        {
+            dialog.SetDetails(localizer["Confirm_Convert_List"], details);
+        }
 
         return await dialog.ShowDialog<bool>(window);
     }

@@ -17,4 +17,13 @@ public interface IConfirmationService
     /// <param name="fileName">The file's name, for the message.</param>
     /// <returns><see langword="true"/> to choose another name; <see langword="false"/> to leave everything as it is.</returns>
     Task<bool> OfferSaveAsAfterConflictAsync(string fileName);
+
+    /// <summary>
+    /// Says what a document loses when it is saved in its counterpart format, and asks whether to do it.
+    /// </summary>
+    /// <param name="fileName">The document's name, for the question.</param>
+    /// <param name="formatName">The format to save in, such as <c>XDD</c>.</param>
+    /// <param name="differences">What the new file does not say the way the document does; never empty.</param>
+    /// <returns><see langword="true"/> to save it; <see langword="false"/> to write nothing.</returns>
+    Task<bool> ConfirmConversionAsync(string fileName, string formatName, IReadOnlyList<string> differences);
 }

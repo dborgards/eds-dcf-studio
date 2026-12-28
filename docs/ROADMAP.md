@@ -224,8 +224,9 @@ other profile it says "not checked". The application reads the profile from the 
       (`SaveAsync`). *Done:* Save for an opened EDS or DCF (Ctrl/⌘ S, button, palette), the mark on
       the tab and in the window title, and the question before a changed or new document is closed,
       also when the window closes; Save As (Ctrl+Shift+S / ⇧⌘S, menu, palette) for a new document
-      and for an opened file, lossless and leaving the original untouched. *Open:* Save As
-      keeps the format
+      and for an opened file, lossless and leaving the original untouched. A name of the
+      counterpart format saves a conversion, after a question that lists what it loses
+      ([ADR 0022](decisions/0022-conversion-reports-its-losses.md))
 - [x] **Lossless round trip**: saving an unchanged file changes nothing; saving a changed file
       changes only what was edited — comments, order, unknown sections and formatting survive.
       *Done* (`UpdateString` of EdsDcfNet, checked against the whole corpus) and used by the
