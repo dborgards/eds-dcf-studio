@@ -3619,4 +3619,16 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Reason_OtherView" xml:space="preserve">
     <value>Nur in der zugehörigen Ansicht</value>
   </data>
+  <data name="Action_AllowFolder" xml:space="preserve">
+    <value>Zugriff auf Ordner erlauben…</value>
+  </data>
+  <data name="Folder_AllowTitle" xml:space="preserve">
+    <value>Ordner wählen, auf den EdsDcf Studio zugreifen darf</value>
+  </data>
+  <data name="Status_FolderAllowed" xml:space="preserve">
+    <value>EdsDcf Studio kann den Ordner {0} jetzt verwenden. Liegen Projektregeln (edsdcf-check.json) in einem Ordner darüber, erlaube stattdessen diesen.</value>
+  </data>
+  <data name="Status_FolderNotAllowed" xml:space="preserve">
+    <value>{0} ist geöffnet. Die Dateien daneben sind noch nicht lesbar, deshalb bleiben die zugehörige EDS und die Projektregeln (edsdcf-check.json) unberücksichtigt: Datei › {1}</value>
+  </data>
 </root>

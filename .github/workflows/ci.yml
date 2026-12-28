@@ -204,6 +204,31 @@ jobs:
             bash eng/macos/check.sh "$package"
           done
 
+  # The Mac App Store variant in the real App Sandbox, signed without a certificate: it opens a file and
+  # finds it again after a restart.
+  mac-app-store:
+    name: mac app store (dry run)
+    needs: package
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: artifacts/packages
+
+      - name: Sandbox and package
+        env:
+          MACOS_AD_HOC: "1"
+        run: bash eng/macos/package-store.sh artifacts/packages/*-osx-arm64.tar.gz artifacts/store
+
+      - name: Open a file, restart, find it again
+        run: bash eng/macos/check-store.sh "artifacts/store/EdsDcf Studio.app" tests/EdsDcfStudio.Core.Tests/TestData/sample-node.dcf
+
   package-msix:
     name: package msix (dry run)
     needs: version

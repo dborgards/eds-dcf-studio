@@ -7,6 +7,7 @@ using EdsDcfNet.Diagnostics;
 using EdsDcfNet.Exceptions;
 using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
+using EdsDcfStudio.Core.Files;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Core.Validation;
@@ -475,8 +476,8 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
 
     /// <summary>
     /// Puts the file that <paramref name="writeTemporary"/> writes at <paramref name="targetPath"/> without ever
-    /// leaving a half-written target: the content goes to a temporary file in the same folder
-    /// first, and then replaces the target, which survives as <c>&lt;name&gt;.bak</c>. When the
+    /// leaving a half-written target: the content goes to a temporary file first, and then replaces
+    /// the target, which survives as <c>&lt;name&gt;.bak</c> (<see cref="ReplacementFile"/>). When the
     /// target already holds exactly these bytes, nothing is touched and no backup is made.
     /// </summary>
     /// <param name="targetPath">The file to write.</param>
@@ -500,66 +501,45 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             fullPath = linked.FullName;
         }
 
-        string directory = Path.GetDirectoryName(fullPath)!;
-        string temporaryPath = Path.Join(directory, $".{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp");
+        using ReplacementFile replacement = await ReplacementFile.CreateAsync(
+            fullPath, temporaryPath => writeTemporary(temporaryPath, cancellationToken)).ConfigureAwait(false);
+        byte[] newHash = await HashFileAsync(replacement.TemporaryPath, cancellationToken).ConfigureAwait(false);
 
-        try
+        if (!File.Exists(fullPath))
         {
-            await writeTemporary(temporaryPath, cancellationToken).ConfigureAwait(false);
-            byte[] newHash = await HashFileAsync(temporaryPath, cancellationToken).ConfigureAwait(false);
-
-            if (File.Exists(fullPath))
-            {
-                // Compared last, right before the replacement: what somebody else writes while the new
-                // content is prepared counts as well. By content, because a time stamp can stay the
-                // same over a change and change without one.
-                byte[] currentHash = await HashFileAsync(fullPath, cancellationToken).ConfigureAwait(false);
-                if (currentHash.AsSpan().SequenceEqual(newHash))
-                {
-                    return newHash;
-                }
-
-                if (expectedHash is not null && !currentHash.AsSpan().SequenceEqual(expectedHash))
-                {
-                    throw new DeviceDocumentException(
-                        DeviceDocumentError.ChangedOnDisk, $"'{fullPath}' has changed since it was read or last saved.");
-                }
-
-                if (File.GetAttributes(fullPath).HasFlag(FileAttributes.ReadOnly))
-                {
-                    // Replacing needs write access to the folder only; a write-protected file stays as it is.
-                    throw new UnauthorizedAccessException($"'{fullPath}' is read-only.");
-                }
-
-                if (!OperatingSystem.IsWindows())
-                {
-                    // The replacement is a new file; it keeps the permissions of the one it replaces.
-                    File.SetUnixFileMode(temporaryPath, File.GetUnixFileMode(fullPath));
-                }
-
-                // The previous content survives as "<name>.bak", an older backup is overwritten.
-                File.Replace(temporaryPath, fullPath, fullPath + ".bak", ignoreMetadataErrors: true);
-            }
-            else
-            {
-                File.Move(temporaryPath, fullPath);
-            }
-
+            replacement.Move(overwrite: false);
             return newHash;
         }
-        finally
+
+        // Compared last, right before the replacement: what somebody else writes while the new
+        // content is prepared counts as well. By content, because a time stamp can stay the
+        // same over a change and change without one.
+        byte[] currentHash = await HashFileAsync(fullPath, cancellationToken).ConfigureAwait(false);
+        if (currentHash.AsSpan().SequenceEqual(newHash))
         {
-            // After a successful replace the temporary file is gone; after a failure, or when nothing
-            // had to be written, it is removed here.
-            try
-            {
-                File.Delete(temporaryPath);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // Not worth hiding the result of the save behind a leftover.
-            }
+            return newHash;
         }
+
+        if (expectedHash is not null && !currentHash.AsSpan().SequenceEqual(expectedHash))
+        {
+            throw new DeviceDocumentException(
+                DeviceDocumentError.ChangedOnDisk, $"'{fullPath}' has changed since it was read or last saved.");
+        }
+
+        if (File.GetAttributes(fullPath).HasFlag(FileAttributes.ReadOnly))
+        {
+            // Replacing needs write access to the folder only; a write-protected file stays as it is.
+            throw new UnauthorizedAccessException($"'{fullPath}' is read-only.");
+        }
+
+        if (!OperatingSystem.IsWindows())
+        {
+            // The replacement is a new file; it keeps the permissions of the one it replaces.
+            File.SetUnixFileMode(replacement.TemporaryPath, File.GetUnixFileMode(fullPath));
+        }
+
+        replacement.ReplaceWithBackup();
+        return newHash;
     }
 
     private static async Task<byte[]> HashFileAsync(string path, CancellationToken cancellationToken)

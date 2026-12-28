@@ -94,7 +94,12 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
     }
 
     /// <inheritdoc />
-    public async Task<string?> PickFolderAsync()
+    public Task<string?> PickFolderAsync() => PickFolderAsync("Folder_PickerTitle", null);
+
+    /// <inheritdoc />
+    public Task<string?> PickFolderToAllowAsync(string? startFolder) => PickFolderAsync("Folder_AllowTitle", startFolder);
+
+    private async Task<string?> PickFolderAsync(string titleKey, string? startFolder)
     {
         if (owner() is not { } topLevel)
         {
@@ -103,7 +108,8 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
 
         IReadOnlyList<IStorageFolder> folders = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = localizer["Folder_PickerTitle"],
+            Title = localizer[titleKey],
+            SuggestedStartLocation = startFolder is null ? null : await topLevel.StorageProvider.TryGetFolderFromPathAsync(startFolder),
             AllowMultiple = false,
         });
 

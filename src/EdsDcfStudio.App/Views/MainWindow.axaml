@@ -1335,6 +1335,8 @@
                                                    IsVisible="{Binding DataSheetState.HasPath}" />
                               <TextBlock Name="DataSheetSummary" TextWrapping="Wrap" Text="{Binding DataSheetState.Summary}" />
                               <Button Name="ChooseDataSheetButton" Content="{l:Tr DataSheet_Choose}" Click="OnDataSheetChosen" />
+                              <Button Name="AllowDataSheetFolderButton" Content="{l:Tr Action_AllowFolder}" Click="OnDataSheetFolderWanted"
+                                      IsVisible="{Binding DataSheetState.OffersFolder}" />
                               <Button Name="UseNamedDataSheetButton" Content="{l:Tr DataSheet_UseNamed}" Click="OnNamedDataSheetWanted"
                                       IsVisible="{Binding DataSheetState.IsChosen}" />
                               <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding DataSheetState.Scope}" />

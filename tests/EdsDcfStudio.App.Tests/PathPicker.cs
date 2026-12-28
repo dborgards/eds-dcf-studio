@@ -20,6 +20,8 @@ internal sealed class PathPicker : IFilePickerService
 
     public Task<string?> PickFolderAsync() => Task.FromResult(Path);
 
+    public Task<string?> PickFolderToAllowAsync(string? startFolder) => Task.FromResult(Path);
+
     public Task<string?> PickPdoTestsAsync() => Task.FromResult(Path);
 
     public Task<string?> PickPdoTestsLocationAsync(string suggestedPath) => Task.FromResult(Path);

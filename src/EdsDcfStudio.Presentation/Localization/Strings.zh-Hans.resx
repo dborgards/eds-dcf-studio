@@ -3619,4 +3619,16 @@
   <data name="Reason_OtherView" xml:space="preserve">
     <value>仅在对应视图中可用</value>
   </data>
+  <data name="Action_AllowFolder" xml:space="preserve">
+    <value>允许访问文件夹…</value>
+  </data>
+  <data name="Folder_AllowTitle" xml:space="preserve">
+    <value>选择允许 EdsDcf Studio 访问的文件夹</value>
+  </data>
+  <data name="Status_FolderAllowed" xml:space="preserve">
+    <value>EdsDcf Studio 现在可以使用文件夹 {0}。如果项目规则 (edsdcf-check.json) 位于上级文件夹中，请改为允许访问该文件夹。</value>
+  </data>
+  <data name="Status_FolderNotAllowed" xml:space="preserve">
+    <value>{0} 已打开。目前还无法读取同一文件夹中的其他文件，因此未考虑其 EDS 和项目规则 (edsdcf-check.json)：文件 › {1}</value>
+  </data>
 </root>

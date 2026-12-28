@@ -1,4 +1,5 @@
 using System.Text;
+using EdsDcfStudio.Core.Files;
 
 namespace EdsDcfStudio.Core.Reports;
 
@@ -45,29 +46,13 @@ public static class ReportFile
             throw new UnauthorizedAccessException($"'{fullPath}' is read-only.");
         }
 
-        string temporaryPath = Path.Join(Path.GetDirectoryName(fullPath), $".{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp");
-        try
+        using ReplacementFile replacement = await ReplacementFile.CreateAsync(fullPath, write).ConfigureAwait(false);
+        if (replacesFile && !OperatingSystem.IsWindows())
         {
-            await write(temporaryPath).ConfigureAwait(false);
-            if (replacesFile && !OperatingSystem.IsWindows())
-            {
-                // The new file keeps the permissions of the one it replaces.
-                File.SetUnixFileMode(temporaryPath, File.GetUnixFileMode(fullPath));
-            }
+            // The new file keeps the permissions of the one it replaces.
+            File.SetUnixFileMode(replacement.TemporaryPath, File.GetUnixFileMode(fullPath));
+        }
 
-            File.Move(temporaryPath, fullPath, overwrite: true);
-        }
-        finally
-        {
-            // Gone after the rename; left over after a failure.
-            try
-            {
-                File.Delete(temporaryPath);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // Not worth hiding the result behind a leftover.
-            }
-        }
+        replacement.Move(overwrite: true);
     }
 }

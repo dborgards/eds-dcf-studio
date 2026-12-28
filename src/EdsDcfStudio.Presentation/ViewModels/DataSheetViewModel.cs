@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Files;
 using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.Localization;
 
@@ -69,6 +70,10 @@ public sealed partial class DataSheetViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsChosen { get; private set; }
 
+    /// <summary><see langword="true"/> when the EDS may be missing only because a sandbox hides the folder.</summary>
+    [ObservableProperty]
+    public partial bool OffersFolder { get; private set; }
+
     /// <summary>The format the file has to have: XDD for an XDC, else EDS.</summary>
     public DeviceDescriptionFormat Format => _isXml ? DeviceDescriptionFormat.Xdd : DeviceDescriptionFormat.Eds;
 
@@ -85,6 +90,7 @@ public sealed partial class DataSheetViewModel : ObservableObject
         IsWarning = reference.Status is DataSheetStatus.Unreadable or DataSheetStatus.NotCheckable;
         IsMuted = !IsChecked && !IsWarning;
         IsChosen = reference.IsChosen;
+        OffersFolder = FileGrants.Current is not null && !IsChosen && reference.Status is DataSheetStatus.NotFound or DataSheetStatus.Unreadable;
         ChipText = reference.FileName.Length > 0 ? reference.FileName : sheet;
         Path = reference.Path ?? string.Empty;
 

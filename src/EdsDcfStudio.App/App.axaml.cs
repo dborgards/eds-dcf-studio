@@ -8,6 +8,7 @@ using EdsDcfStudio.App.Services;
 using EdsDcfStudio.App.Views;
 using EdsDcfStudio.Core.Diagnostics;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Files;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
@@ -46,6 +47,12 @@ public sealed partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // The Mac App Store variant reaches files outside its container only as the user allows them.
+            if (MacSecurityScope.IsSandboxed)
+            {
+                FileGrants.Current = new FileGrants(Path.GetDirectoryName(JsonSettingsStore.DefaultFilePath)!, new MacSecurityScope());
+            }
+
             ServiceProvider services = ConfigureServices(this, () => desktop.MainWindow, JsonSettingsStore.DefaultFilePath)
                 .BuildServiceProvider();
             desktop.Exit += (_, _) => services.Dispose();

@@ -367,6 +367,63 @@ Done by hand in [Partner Center](https://partner.microsoft.com/dashboard/apps-an
 A Store version is not a GitHub release: it is the same code, published separately and later.
 Submit after the release workflow has succeeded, with the bundle of that run.
 
+## Mac App Store
+
+*Prepared, not submitted yet.*
+
+The package holds the same application as the archive for Apple silicon, in Apple's sandbox. What is
+different in it, and why, is in [ADR 0059](decisions/0059-mac-app-store.md). The job
+`package mac app store` of the *Release* workflow makes it with `eng/macos/package-store.sh`, in a dry
+run too. Without credentials the job makes nothing and says so in a notice. It never holds up a release.
+On pull requests CI starts the variant in the sandbox (job `mac app store (dry run)`).
+
+### Setting it up, once
+
+Needed: the membership and the Mac from [macOS signature](#macos-signature).
+
+1. **App ID.** Under [Identifiers](https://developer.apple.com/account/resources/identifiers/list) press
+   **+**, choose *App IDs*, then *App*. Platform and description as offered, *Bundle ID* **Explicit**:
+   `net.eds-dcf.studio`. No capability has to be ticked. If the ID is there already, use it.
+2. **Certificates.** Under [Certificates](https://developer.apple.com/account/resources/certificates/list)
+   create two, with a certificate request as for the Developer ID: **Apple Distribution** and
+   **Mac Installer Distribution**. Open both with a double click.
+3. **Provisioning profile.** Under [Profiles](https://developer.apple.com/account/resources/profiles/list)
+   press **+**, choose *Distribution › Mac App Store Connect*, the App ID from step 1 and the *Apple
+   Distribution* certificate from step 2. Download it.
+4. **Export.** In *Keychain Access › My Certificates* select **both** certificates, right-click,
+   *Export 2 items…* and save them as one `.p12` with a password.
+5. **GitHub.** Add three secrets to the environment
+   [`macos-signing`](https://github.com/dborgards/eds-dcf-studio/settings/environments):
+
+   | Secret | Value |
+   | --- | --- |
+   | `MAC_STORE_CERTIFICATES` | `base64 -i certificates.p12 \| pbcopy` |
+   | `MAC_STORE_CERTIFICATES_PASSWORD` | the password from step 4 |
+   | `MAC_STORE_PROFILE` | `base64 -i <name>.provisionprofile \| pbcopy` |
+
+6. **App Store Connect.** Under [Apps](https://appstoreconnect.apple.com/apps) press **+**, *New App*:
+   platform macOS, name *EdsDcf Studio*, primary language, bundle ID `net.eds-dcf.studio`, and a SKU of
+   your choice, for example `edsdcf-studio`.
+7. **Try it.** Start the *Release* workflow as a dry run while a release is pending. It has to end with an artifact `store-mac-pkg`.
+
+The certificates and the profile expire after a year. Then repeat steps 2 to 5.
+
+### Submitting to the Store
+
+1. Download `store-mac-pkg` from the run of the *Release* workflow that published the version, and
+   unpack it.
+2. Upload the `.pkg` with [Transporter](https://apps.apple.com/app/transporter/id1450874784). Apple
+   checks it there and answers by e-mail as well.
+3. In App Store Connect fill in the version: description, keywords, support URL, screenshots, privacy
+   policy (<https://studio.eds-dcf.net/#privacy>), *App Privacy* (no data collected), age rating,
+   category *Developer Tools*, price, and the build that was uploaded.
+4. **Notes for the review**: say that the application opens CANopen device descriptions, and attach one,
+   for example `tests/EdsDcfStudio.Core.Tests/TestData/sample-device.eds`. The examples on the start page work without any file.
+5. **Submit for review.** With *Manually release this version* it goes live only on your click.
+
+App Store Connect takes a build number once per version. It is the number of the workflow run, so a
+second upload of the same version comes from a new run.
+
 ## Verifying a download
 
 ```bash

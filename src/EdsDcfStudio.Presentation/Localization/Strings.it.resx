@@ -3619,4 +3619,16 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Reason_OtherView" xml:space="preserve">
     <value>Solo nella vista corrispondente</value>
   </data>
+  <data name="Action_AllowFolder" xml:space="preserve">
+    <value>Consenti accesso a una cartella…</value>
+  </data>
+  <data name="Folder_AllowTitle" xml:space="preserve">
+    <value>Scegli la cartella a cui EdsDcf Studio può accedere</value>
+  </data>
+  <data name="Status_FolderAllowed" xml:space="preserve">
+    <value>Ora EdsDcf Studio può usare la cartella {0}. Se le regole del progetto (edsdcf-check.json) sono in una cartella superiore, consenti invece l’accesso a quella.</value>
+  </data>
+  <data name="Status_FolderNotAllowed" xml:space="preserve">
+    <value>{0} è aperto. I file accanto non sono ancora leggibili, quindi il suo EDS e le regole del progetto (edsdcf-check.json) non sono considerati: File › {1}</value>
+  </data>
 </root>

@@ -55,6 +55,7 @@ public sealed partial class MainWindowViewModel
             new(l => l["Palette_GoCompare"], () => SwitchViewCommand.Execute(ShellView.Compare), () => !IsShowingCompare) { Keywords = "Find_Compare", Unavailable = "Reason_Shown" },
             new(l => l["Palette_GoMigrate"], () => SwitchViewCommand.Execute(ShellView.Migration), () => !IsShowingMigration) { Keywords = "Find_Migrate", Unavailable = "Reason_Shown" },
             new(l => l["Action_ValidateFolder"], () => ValidateFolderCommand.Execute(null)) { Place = "Rail_Folder" },
+            .. AsksForFolders ? new PaletteCommand[] { new(l => l["Action_AllowFolder"], () => AllowFolderCommand.Execute(null)) { Place = "Menu_File" } } : [],
             new(l => l["Palette_ValidateFolderAgain"], () => FolderSummary?.ValidateAgainCommand.Execute(null), () => FolderSummary?.ValidateAgainCommand.CanExecute(null) == true) { Place = "Rail_Folder", Unavailable = noFolder },
             new(l => l["Palette_ExportFolderReport"], () => ExportFolderReportCommand.Execute(null), () => ExportFolderReportCommand.CanExecute(null)) { Place = "Rail_Folder", Keywords = "Find_Report", Unavailable = noFolder },
             new(l => l["Palette_ExportCompareReport"], () => ExportCompareReportCommand.Execute(null), () => ExportCompareReportCommand.CanExecute(null)) { Place = "Rail_Compare", Keywords = "Find_Report", Unavailable = Compare.HasResult ? "Reason_OtherView" : "Reason_NoComparison" },

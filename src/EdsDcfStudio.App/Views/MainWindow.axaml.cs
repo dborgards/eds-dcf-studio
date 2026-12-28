@@ -834,6 +834,12 @@ public sealed partial class MainWindow : Window
         ViewModel?.ChooseDataSheetCommand.Execute(null);
     }
 
+    private void OnDataSheetFolderWanted(object? sender, RoutedEventArgs e)
+    {
+        DataSheetChipButton.Flyout?.Hide();
+        ViewModel?.AllowFolderCommand.Execute(null);
+    }
+
     private void OnNamedDataSheetWanted(object? sender, RoutedEventArgs e)
     {
         DataSheetChipButton.Flyout?.Hide();
