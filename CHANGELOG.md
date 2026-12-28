@@ -4,6 +4,46 @@ All notable changes to EdsDcf Studio are recorded here. This file is generated b
 [semantic-release](https://semantic-release.gitbook.io/) from the
 [Conventional Commits](https://www.conventionalcommits.org/) on `main` — do not edit it by hand.
 
+## [1.4.0](https://github.com/dborgards/eds-dcf-studio/compare/v1.3.0...v1.4.0) (2026-12-28)
+
+### Features
+
+* **app:** find objects and functions with one search field ([#216](https://github.com/dborgards/eds-dcf-studio/issues/216)) ([14346bf](https://github.com/dborgards/eds-dcf-studio/commit/14346bf72a8b69af639606ad7fa59032459c359a))
+* **app:** inspect device assignments and export supplier acceptance reports ([#199](https://github.com/dborgards/eds-dcf-studio/issues/199)) ([3871f8e](https://github.com/dborgards/eds-dcf-studio/commit/3871f8e535bf5c5576f9106c4f9ded8054b39d24))
+* **app:** inspect network-wide CAN-ID assignments from folder validation ([#213](https://github.com/dborgards/eds-dcf-studio/issues/213)) ([c186919](https://github.com/dborgards/eds-dcf-studio/commit/c1869197d8aa05397bee3c7feb6ba2db6424d7bd))
+* **app:** name every view of a document in a view bar and gather exports in menus ([#215](https://github.com/dborgards/eds-dcf-studio/issues/215)) ([9b37e42](https://github.com/dborgards/eds-dcf-studio/commit/9b37e42b09eec084cd1b141272a5e2275bc6ee81))
+* **app:** name the activity rail and give the menu and the object's actions a button ([#218](https://github.com/dborgards/eds-dcf-studio/issues/218)) ([21d4c14](https://github.com/dborgards/eds-dcf-studio/commit/21d4c14a07395357edcdfff570e7bf7b5869393a))
+* **app:** open read-only review tabs and explore seven offline examples ([#198](https://github.com/dborgards/eds-dcf-studio/issues/198)) ([6c097b5](https://github.com/dborgards/eds-dcf-studio/commit/6c097b5590394a487283c989c18f4d7e8dbd4784))
+* **app:** preview and apply identity corrections with one undo step ([#212](https://github.com/dborgards/eds-dcf-studio/issues/212)) ([18bf056](https://github.com/dborgards/eds-dcf-studio/commit/18bf056e3537093b1089d26cd5a9ec4a46c34299))
+* **app:** show a navigable PDO summary above the mapping cards ([#211](https://github.com/dborgards/eds-dcf-studio/issues/211)) ([ee658b0](https://github.com/dborgards/eds-dcf-studio/commit/ee658b0eaa5d3e4a8cf22df3b6d3082a6b7fa898))
+* **core:** demonstrate CiA 402 commands and feedback in the drive example ([#209](https://github.com/dborgards/eds-dcf-studio/issues/209)) ([e216cc6](https://github.com/dborgards/eds-dcf-studio/commit/e216cc6915fc9816205a8d52fb8b31c37e74a10e))
+* **core:** report CAN-ID problems in XDD and XDC ([#224](https://github.com/dborgards/eds-dcf-studio/issues/224)) ([9fd7391](https://github.com/dborgards/eds-dcf-studio/commit/9fd7391fbdaa37dca51d6a667a0d580332db52f7))
+* **core:** share network analysis and preserve source diagnostics ([#201](https://github.com/dborgards/eds-dcf-studio/issues/201)) ([1bf2289](https://github.com/dborgards/eds-dcf-studio/commit/1bf22898ce2318686b3eebc3660f462845325fcb))
+* **editor:** create a DEFSTRUCT and choose the data types of its members ([#227](https://github.com/dborgards/eds-dcf-studio/issues/227)) ([eb5241f](https://github.com/dborgards/eds-dcf-studio/commit/eb5241f2b6ef2cf2660685c6a434919e13852d04)), references [#222](https://github.com/dborgards/eds-dcf-studio/issues/222)
+* **editor:** find and replace with regular expressions ([#223](https://github.com/dborgards/eds-dcf-studio/issues/223)) ([399a2bd](https://github.com/dborgards/eds-dcf-studio/commit/399a2bd7237b465c6aa2cef71950fc52ecf1ed4c))
+* **editor:** let MPDO lists follow a moved object ([#225](https://github.com/dborgards/eds-dcf-studio/issues/225)) ([60af416](https://github.com/dborgards/eds-dcf-studio/commit/60af4165cf22d5a581c11890784c69d44ecd1ac5))
+* **editor:** move the pairs of an SRDO ([#221](https://github.com/dborgards/eds-dcf-studio/issues/221)) ([38c1b56](https://github.com/dborgards/eds-dcf-studio/commit/38c1b5633f301d697e3d5c58e4cc730471d2ac24))
+* **editor:** save as the counterpart format ([#226](https://github.com/dborgards/eds-dcf-studio/issues/226)) ([584939c](https://github.com/dborgards/eds-dcf-studio/commit/584939c0fc925df45a5ec84de50dbb9c88df26be))
+* **editor:** set default value and limits of several rows at once ([#222](https://github.com/dborgards/eds-dcf-studio/issues/222)) ([be7ef29](https://github.com/dborgards/eds-dcf-studio/commit/be7ef29dd8165ffd7ac5b18c68ac0f543530b706))
+* **reports:** separate type and range checks in supplier reviews ([#210](https://github.com/dborgards/eds-dcf-studio/issues/210)) ([cf418d8](https://github.com/dborgards/eds-dcf-studio/commit/cf418d8009b2ab1d9bdb29e12388fd47ad4b6cea))
+* **validation:** compare configured bit rates across a network ([#197](https://github.com/dborgards/eds-dcf-studio/issues/197)) ([cc139ed](https://github.com/dborgards/eds-dcf-studio/commit/cc139ed4785a18a4bd27dad43b0e95ad0964642a))
+
+### Bug Fixes
+
+* **i18n:** keep query and fragment on every language link ([#184](https://github.com/dborgards/eds-dcf-studio/issues/184)) ([651cadb](https://github.com/dborgards/eds-dcf-studio/commit/651cadb17fd6f46a4ea64f3e17d98fe457a95680))
+* **reports:** require stable COB-ID flags before inferring a disabled service ([#200](https://github.com/dborgards/eds-dcf-studio/issues/200)) ([9c5aad1](https://github.com/dborgards/eds-dcf-studio/commit/9c5aad11600c3c4db4de7b5afc1fb99ac67234c1))
+
+### Documentation
+
+* bring manual, website and README to the new interface ([#220](https://github.com/dborgards/eds-dcf-studio/issues/220)) ([ee73d09](https://github.com/dborgards/eds-dcf-studio/commit/ee73d09d948fb23e01d665834ce5c31f057e83b4))
+* describe version 1.3.0 as the released version ([#176](https://github.com/dborgards/eds-dcf-studio/issues/176)) ([2376a41](https://github.com/dborgards/eds-dcf-studio/commit/2376a4165f6655a57ca472aad60826e623dc7fc1))
+* **i18n:** offer the Studio website in all eight app languages ([#183](https://github.com/dborgards/eds-dcf-studio/issues/183)) ([ce15994](https://github.com/dborgards/eds-dcf-studio/commit/ce15994162dd73d30099a641669f2c0cda82b5f6))
+* list what was built after 1.3.0 in the roadmap ([#229](https://github.com/dborgards/eds-dcf-studio/issues/229)) ([1796b5f](https://github.com/dborgards/eds-dcf-studio/commit/1796b5f62cb9e8f1e93d674a98595b6ebb951598)), references [#221](https://github.com/dborgards/eds-dcf-studio/issues/221) [#227](https://github.com/dborgards/eds-dcf-studio/issues/227) [#228](https://github.com/dborgards/eds-dcf-studio/issues/228)
+* **manual:** describe the seven new editing functions ([#228](https://github.com/dborgards/eds-dcf-studio/issues/228)) ([512af3c](https://github.com/dborgards/eds-dcf-studio/commit/512af3c8c5cbe118defde44a03ca9e5478e4cb80))
+* revise the roadmap after 1.3.0 and list what is open ([#219](https://github.com/dborgards/eds-dcf-studio/issues/219)) ([cc8c028](https://github.com/dborgards/eds-dcf-studio/commit/cc8c02869923f6b82c3bf53480feb5c9e38f0e66))
+* **website:** explain offline checks before commissioning in eight languages ([#214](https://github.com/dborgards/eds-dcf-studio/issues/214)) ([1ce7f69](https://github.com/dborgards/eds-dcf-studio/commit/1ce7f69d5c5c407b89c4281fb3db14dc63092fd6))
+* **website:** highlight the frame that two device versions read differently ([#217](https://github.com/dborgards/eds-dcf-studio/issues/217)) ([ba5c20b](https://github.com/dborgards/eds-dcf-studio/commit/ba5c20b2c53ef0ba85dfa41982251abdc2271180))
+
 ## [1.3.0](https://github.com/dborgards/eds-dcf-studio/compare/v1.2.0...v1.3.0) (2026-12-27)
 
 ### Features
