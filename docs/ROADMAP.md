@@ -51,8 +51,8 @@ that of the milestones, not a promise.
 
 - **Waits on EdsDcfNet** ([M2](#m2--validator)): rule codes for the findings that have none, and
   profile checks for further profiles
-- **Editor** ([M3](#m3--editor)): order code and revision number in XDD and XDC, DEFSTRUCT, limits and
-  default values of several rows, a note about unsaved changes in the validation report
+- **Editor** ([M3](#m3--editor)): order code and revision number in XDD and XDC, a note about unsaved
+  changes in the validation report
 - **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
   the project snippet and the preview of the generated code
 - **Installation** ([M7](#m7--distribution)): a signed Windows download, an installer and winget, a
