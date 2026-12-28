@@ -50,6 +50,18 @@ public sealed class TextReplacementTests
         new TextReplacement(find, "x").IsInvalid.Should().BeFalse("it is a text like any other");
     }
 
+    [Theory]
+    [InlineData("$99999999999")]
+    [InlineData("${99999999999}")]
+    public void A_replacement_that_cannot_be_used_finds_nothing(string with)
+    {
+        var replacement = new TextReplacement("a", with, isPattern: true);
+
+        replacement.IsInvalid.Should().BeTrue();
+        replacement.In("a").Should().BeNull();
+        new TextReplacement("a", with).In("a").Should().Be(with, "it is a text like any other without the pattern");
+    }
+
     [Fact]
     public void A_pattern_that_would_backtrack_for_ages_is_done_at_once()
         => new TextReplacement("^(a+)+$", "x", isPattern: true).In(new string('a', 5000) + "!").Should().BeNull();

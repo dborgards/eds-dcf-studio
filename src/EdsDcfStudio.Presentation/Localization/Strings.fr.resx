@@ -3310,7 +3310,7 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>$1 dans le texte de remplacement représente ce que la première paire de parenthèses a trouvé.</value>
   </data>
   <data name="Replace_PatternInvalid" xml:space="preserve">
-    <value>Cette expression régulière ne peut pas être utilisée. Elle est incomplète ou contient une référence arrière ou un lookaround, qui ne sont pas pris en charge.</value>
+    <value>Cette expression régulière ou son remplacement ne peut pas être utilisé. Elle est incomplète ou a besoin d’un élément qui n’est pas pris en charge, comme une référence arrière ou un lookaround.</value>
   </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>Seulement les lignes sélectionnées ({0})</value>

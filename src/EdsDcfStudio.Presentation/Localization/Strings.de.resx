@@ -3310,7 +3310,7 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <value>$1 im Ersatztext steht für das, was das erste Klammerpaar gefunden hat.</value>
   </data>
   <data name="Replace_PatternInvalid" xml:space="preserve">
-    <value>Dieser reguläre Ausdruck lässt sich nicht verwenden. Er ist unvollständig oder enthält einen Rückverweis oder Lookaround, die nicht unterstützt werden.</value>
+    <value>Dieser reguläre Ausdruck oder sein Ersatztext lässt sich nicht verwenden. Er ist unvollständig oder braucht etwas, das nicht unterstützt wird, zum Beispiel einen Rückverweis oder Lookaround.</value>
   </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>Nur die ausgewählten Zeilen ({0})</value>

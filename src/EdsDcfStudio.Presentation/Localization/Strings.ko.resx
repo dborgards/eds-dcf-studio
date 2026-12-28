@@ -3310,7 +3310,7 @@
     <value>바꿀 텍스트의 $1은 첫 번째 괄호가 찾은 내용을 나타냅니다.</value>
   </data>
   <data name="Replace_PatternInvalid" xml:space="preserve">
-    <value>이 정규식은 사용할 수 없습니다. 완성되지 않았거나 지원되지 않는 역참조 또는 전방·후방 탐색이 들어 있습니다.</value>
+    <value>이 정규식 또는 바꿀 내용은 사용할 수 없습니다. 완성되지 않았거나 역참조, 전방·후방 탐색처럼 지원되지 않는 기능이 필요합니다.</value>
   </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>선택한 행만({0})</value>

@@ -3310,7 +3310,7 @@
     <value>替换文本中的 $1 表示第一对括号匹配到的内容。</value>
   </data>
   <data name="Replace_PatternInvalid" xml:space="preserve">
-    <value>无法使用此正则表达式。它不完整,或包含不支持的反向引用或环视。</value>
+    <value>无法使用此正则表达式或其替换内容。它不完整，或需要不支持的功能，例如反向引用或环视。</value>
   </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>仅所选行（{0}）</value>

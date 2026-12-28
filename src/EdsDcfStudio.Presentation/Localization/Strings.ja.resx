@@ -3310,7 +3310,7 @@
     <value>置換後のテキストの $1 は、最初の括弧に一致した文字列を表します。</value>
   </data>
   <data name="Replace_PatternInvalid" xml:space="preserve">
-    <value>この正規表現は使用できません。不完全であるか、対応していない後方参照または先読み・後読みが含まれています。</value>
+    <value>この正規表現またはその置換文字列は使用できません。不完全であるか、後方参照や先読み・後読みなど、対応していない機能が必要です。</value>
   </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>選択した行のみ ({0})</value>

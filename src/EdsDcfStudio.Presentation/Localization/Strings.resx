@@ -3878,7 +3878,7 @@ Save them under another name to have both versions side by side.</value>
     <comment>Tooltip of the box for a regular expression. $1 stays as it is.</comment>
   </data>
   <data name="Replace_PatternInvalid" xml:space="preserve">
-    <value>This regular expression cannot be used. It is not complete, or it has a back reference or a lookaround, which are not supported.</value>
+    <value>This regular expression or its replacement cannot be used. It is not complete, or it needs something that is not supported, such as a back reference or a lookaround.</value>
   </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>Only the selected rows ({0})</value>

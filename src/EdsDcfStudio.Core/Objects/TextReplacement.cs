@@ -11,6 +11,7 @@ public sealed class TextReplacement
     private readonly bool _wholeText;
     private readonly Regex? _pattern;
 
+    /// <summary>Says what is looked for, and compiles a regular expression.</summary>
     /// <param name="find">The text to look for; nothing is found while it is empty.</param>
     /// <param name="with">What takes its place; empty takes it out.</param>
     /// <param name="matchCase">Whether <c>a</c> and <c>A</c> are different.</param>
@@ -32,12 +33,12 @@ public sealed class TextReplacement
         _comparison = matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
         if (isPattern && find.Length > 0)
         {
-            _pattern = Compile(wholeText ? $@"\A(?:{find})\z" : find, matchCase);
+            _pattern = Compile(wholeText ? $@"\A(?:{find})\z" : find, with, matchCase);
             IsInvalid = _pattern is null;
         }
     }
 
-    /// <summary>Whether the regular expression cannot be used; nothing is found then.</summary>
+    /// <summary>Whether the regular expression or its replacement cannot be used; nothing is found then.</summary>
     public bool IsInvalid { get; }
 
     /// <summary><paramref name="text"/> with every occurrence replaced; <see langword="null"/> when there is none.</summary>
@@ -61,11 +62,15 @@ public sealed class TextReplacement
 
     // The search runs with every key over thousands of texts. Without backtracking its time grows only with
     // their length; what needs backtracking (references back, lookarounds) is refused.
-    private static Regex? Compile(string pattern, bool matchCase)
+    private static Regex? Compile(string pattern, string with, bool matchCase)
     {
         try
         {
-            return new Regex(pattern, RegexOptions.NonBacktracking | RegexOptions.CultureInvariant | (matchCase ? RegexOptions.None : RegexOptions.IgnoreCase));
+            var compiled = new Regex(pattern, RegexOptions.NonBacktracking | RegexOptions.CultureInvariant | (matchCase ? RegexOptions.None : RegexOptions.IgnoreCase));
+
+            // A replacement is read only when it is used; "$99999999999" names no group and throws.
+            _ = compiled.Replace(string.Empty, with);
+            return compiled;
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
         {

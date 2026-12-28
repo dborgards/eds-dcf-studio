@@ -132,7 +132,7 @@ public sealed class ReplaceTests
 
         page.Find = "(status";
         (page.IsPatternInvalid, page.Hits.Count, page.ReplaceCommand.CanExecute(null)).Should().Be((true, 0, false));
-        page.SummaryText.Should().StartWith("This regular expression cannot be used.");
+        page.SummaryText.Should().StartWith("This regular expression or its replacement cannot be used.");
         page.IsPattern = false;
         page.IsPatternInvalid.Should().BeFalse();
         page.SummaryText.Should().Be("Nothing found that can be changed.");

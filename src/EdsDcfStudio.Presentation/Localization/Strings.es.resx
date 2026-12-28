@@ -3310,7 +3310,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <value>$1 en el texto de reemplazo representa lo que encontró el primer par de paréntesis.</value>
   </data>
   <data name="Replace_PatternInvalid" xml:space="preserve">
-    <value>Esta expresión regular no se puede usar. Está incompleta o contiene una referencia inversa o un lookaround, que no se admiten.</value>
+    <value>Esta expresión regular o su reemplazo no se puede usar. Está incompleta o necesita algo que no se admite, como una referencia inversa o un lookaround.</value>
   </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>Solo las filas seleccionadas ({0})</value>
