@@ -5,7 +5,7 @@
 | Status | Accepted |
 | Date | 2026-12-23 |
 | Quality goals | Q1 Usability; low running cost |
-| See also | [Release process](../release-process.md#macos-signature), [ADR 0002](0002-versioning-and-releases.md) |
+| See also | [Release process](../release-process.md#macos-signature), [ADR 0002](0002-versioning-and-releases.md), [ADR 0058](0058-macos-disk-image.md) adds the `.dmg` |
 
 ## Context
 

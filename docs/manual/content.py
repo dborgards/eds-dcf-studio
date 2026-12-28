@@ -152,7 +152,7 @@ def start(b, chapter):
         '</p>',
         b.table((t("System", "System"), t("Name endet auf", "Name ends with"), t("So startest du es", "How to start it")),
             ("Windows", "<code>win-x64</code>, <code>win-arm64</code>", t("Entpacken, <code>EdsDcfStudio.exe</code> starten", "Extract, run <code>EdsDcfStudio.exe</code>")),
-            ("macOS", t("<code>osx-arm64</code> für Apple Silicon, <code>osx-x64</code> für Intel", "<code>osx-arm64</code> for Apple silicon, <code>osx-x64</code> for Intel"), t("Entpacken, <code>EdsDcf Studio.app</code> in den Ordner Programme ziehen", "Extract, drag <code>EdsDcf Studio.app</code> to Applications")),
+            ("macOS", t("<code>osx-arm64</code> für Apple Silicon, <code>osx-x64</code> für Intel", "<code>osx-arm64</code> for Apple silicon, <code>osx-x64</code> for Intel"), t("<code>.dmg</code> öffnen (oder das Archiv entpacken), <code>EdsDcf Studio.app</code> in den Ordner Programme ziehen", "Open the <code>.dmg</code> (or extract the archive), drag <code>EdsDcf Studio.app</code> to Applications")),
             ("Linux", t("<code>.AppImage</code>, für <code>linux-x64</code> und <code>linux-arm64</code>", "<code>.AppImage</code>, for <code>linux-x64</code> and <code>linux-arm64</code>"), t("Ausführbar machen und starten, ohne Entpacken", "Make it executable and run it, nothing to extract")),
             (t("Linux, Archiv", "Linux, archive"), "<code>linux-x64</code>, <code>linux-arm64</code>", t("Entpacken, <code>./EdsDcfStudio</code> starten", "Extract, run <code>./EdsDcfStudio</code>")),
             widths=("16%", "38%", "46%")),
