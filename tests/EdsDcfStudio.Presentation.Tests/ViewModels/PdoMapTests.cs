@@ -63,16 +63,16 @@ public sealed class PdoMapTests
         Harness harness = await OpenAsync();
         DocumentViewModel document = harness.Document;
 
-        (document.ShowOverview, document.PdosReplaceOverview, document.PaneBesideTable).Should().Be((false, true, false));
+        (document.ShowOverview, (document.PaneInCentre && document.ShowPdos), document.PaneBesideTable).Should().Be((false, true, false));
 
         document.ShowSource = true;
-        (document.ShowPdos, document.SourceReplacesOverview).Should().Be((false, true));
+        (document.ShowPdos, (document.PaneInCentre && document.ShowSource)).Should().Be((false, true));
 
         document.ShowPdos = true;
-        (document.ShowSource, document.SourceReplacesOverview).Should().Be((false, false));
+        document.ShowSource.Should().BeFalse();
 
         document.IsTableView = true;
-        (document.PdosReplaceOverview, document.PaneBesideTable).Should().Be((false, true));
+        ((document.PaneInCentre && document.ShowPdos), document.PaneBesideTable).Should().Be((false, true));
 
         document.ShowPdos = false;
         document.PaneBesideTable.Should().BeFalse();

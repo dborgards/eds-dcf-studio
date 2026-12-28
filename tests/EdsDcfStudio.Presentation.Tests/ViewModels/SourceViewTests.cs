@@ -39,25 +39,25 @@ public sealed class SourceViewTests
         List<string?> changed = [];
         document.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
-        (document.ShowOverview, document.SourceReplacesOverview, document.SourceBesideTable)
+        (document.ShowOverview, (document.PaneInCentre && document.ShowSource), (document.PaneBesideTable && document.ShowSource))
             .Should().Be((true, false, false));
 
         document.ShowSource = true;
 
-        (document.ShowOverview, document.SourceReplacesOverview, document.SourceBesideTable)
+        (document.ShowOverview, (document.PaneInCentre && document.ShowSource), (document.PaneBesideTable && document.ShowSource))
             .Should().Be((false, true, false));
-        changed.Should().Contain([nameof(DocumentViewModel.ShowOverview), nameof(DocumentViewModel.SourceReplacesOverview)]);
+        changed.Should().Contain([nameof(DocumentViewModel.ShowOverview), nameof(DocumentViewModel.ShowSource)]);
 
         changed.Clear();
         document.IsTableView = true;
 
-        (document.ShowOverview, document.SourceReplacesOverview, document.SourceBesideTable)
+        (document.ShowOverview, (document.PaneInCentre && document.ShowSource), (document.PaneBesideTable && document.ShowSource))
             .Should().Be((false, false, true));
-        changed.Should().Contain([nameof(DocumentViewModel.SourceReplacesOverview), nameof(DocumentViewModel.SourceBesideTable)]);
+        changed.Should().Contain([nameof(DocumentViewModel.PaneInCentre), nameof(DocumentViewModel.PaneBesideTable)]);
 
         document.ShowSource = false;
 
-        (document.ShowOverview, document.SourceReplacesOverview, document.SourceBesideTable)
+        (document.ShowOverview, (document.PaneInCentre && document.ShowSource), (document.PaneBesideTable && document.ShowSource))
             .Should().Be((false, false, false));
     }
 
@@ -498,21 +498,22 @@ public sealed class SourceViewTests
     }
 
     [Fact]
-    public async Task The_palette_offers_to_show_and_then_to_hide_the_source()
+    public async Task The_palette_offers_the_source_and_the_way_back()
     {
         Harness harness = await OpenAsync();
         CommandPaletteViewModel palette = harness.Main.Palette;
 
         palette.Open();
         palette.Query = "source";
-        palette.Results.Select(r => r.Title).Should().Contain("Show source").And.NotContain("Hide source");
+        palette.Results.Select(r => r.Title).Should().Contain("Show source");
         palette.Run(palette.Results.Single(r => r.Title == "Show source"));
         harness.Document.ShowSource.Should().BeTrue();
 
         palette.Open();
         palette.Query = "source";
-        palette.Results.Select(r => r.Title).Should().Contain("Hide source").And.NotContain("Show source");
-        palette.Run(palette.Results.Single(r => r.Title == "Hide source"));
+        palette.Results.Select(r => r.Title).Should().NotContain("Show source");
+        palette.Query = "overview";
+        palette.Run(palette.Results.Single(r => r.Title == "Show overview"));
         harness.Document.ShowSource.Should().BeFalse();
     }
 

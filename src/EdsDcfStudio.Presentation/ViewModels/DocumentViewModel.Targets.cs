@@ -18,10 +18,6 @@ public sealed partial class DocumentViewModel
     [ObservableProperty]
     public partial ImportTarget? SelectedImportTarget { get; set; } = TargetCompatibility.Targets[0];
 
-    /// <summary>Defer dictionary inspection until the user expands the card.</summary>
-    [ObservableProperty]
-    public partial bool ShowTargetCheck { get; set; }
-
     /// <summary>The scope, reference cases and source of the selected profile.</summary>
     [ObservableProperty]
     public partial string TargetAdvice { get; private set; } = string.Empty;
@@ -91,8 +87,6 @@ public sealed partial class DocumentViewModel
         TargetFindingText = _localizer.Format("Target_" + finding.Code, finding.Detail);
     }
 
-    partial void OnShowTargetCheckChanged(bool value) => RefreshTargetCheck();
-
     partial void OnSelectedImportTargetChanged(ImportTarget? value)
     {
         _targetFindings = [];
@@ -101,7 +95,7 @@ public sealed partial class DocumentViewModel
 
     private void RefreshTargetCheck()
     {
-        if (!ShowTargetCheck || !CanCheckTargets || SelectedImportTarget is not { } target)
+        if (!ShowTargets || !CanCheckTargets || SelectedImportTarget is not { } target)
         {
             _targetFindings = [];
             _targetPosition = 0;
@@ -138,7 +132,7 @@ public sealed partial class DocumentViewModel
     internal void OpenTargetIssue(ImportTarget target, ImportFinding finding)
     {
         SelectedImportTarget = target;
-        ShowTargetCheck = true;
+        ShowTargets = true;
         for (int i = 0; i < _targetFindings.Count; i++)
         {
             if (_targetFindings[i] == finding)

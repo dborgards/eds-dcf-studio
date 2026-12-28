@@ -26,7 +26,7 @@ public sealed class TargetMatrixTests : IDisposable
         await vm.OpenFileAsync(Path.Join(AppContext.BaseDirectory, "TestData", "safety-encoder.eds"));
         vm.Settings.SelectedLanguage = vm.Settings.Languages.Single(l => l.Tag == language);
         var doc = vm.ActiveDocument!;
-        doc.ShowTargetCheck = true;
+        doc.ShowTargets = true;
         AccessibilityScenes.Pump();
         var matrix = vm.CreateTargetMatrix()!;
         var dialog = new TargetMatrixDialog { DataContext = matrix };

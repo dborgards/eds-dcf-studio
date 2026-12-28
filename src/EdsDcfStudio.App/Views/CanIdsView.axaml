@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:EdsDcfStudio.App.Localization"
+             xmlns:vm="using:EdsDcfStudio.Presentation.ViewModels"
+             x:Class="EdsDcfStudio.App.Views.CanIdsView"
+             x:DataType="vm:CanIdsViewModel">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Classes="heading" Margin="18,16,16,4" Text="{l:Tr Inspect_Map}" />
+    <TextBlock DockPanel.Dock="Top" Classes="label" Margin="18,0,16,8" TextWrapping="Wrap" TextTrimming="None" Text="{l:Tr Inspect_Hint}" />
+    <!-- One cell for each range, in the order of priority; a click narrows the list below to it. -->
+    <ScrollViewer DockPanel.Dock="Top" MaxHeight="150" Margin="14,0,10,8">
+      <ItemsControl Name="CanIdBands" ItemsSource="{Binding Bands}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel ItemWidth="88" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:IdBand">
+            <Button Classes="command quiet" Margin="0,0,4,4" Padding="8,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    Command="{Binding $parent[ItemsControl].((vm:CanIdsViewModel)DataContext).SelectBandCommand}" CommandParameter="{Binding}"
+                    ToolTip.Tip="{Binding}" AutomationProperties.Name="{Binding}">
+              <StackPanel Spacing="3">
+                <TextBlock Classes="mono" FontSize="11" Classes.alert="{Binding Conflict}" Text="{Binding ShortLabel}" />
+                <ProgressBar MinWidth="0" Height="5" Value="{Binding Used, Mode=OneWay}" Maximum="{Binding Capacity}"
+                             AutomationProperties.AccessibilityView="Raw" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="18,0,16,8">
+      <ComboBox Name="CanIdFormat" MinWidth="90" ItemsSource="{Binding Formats}" SelectedIndex="{Binding FormatIndex}"
+                AutomationProperties.Name="{l:Tr Inspect_Type}" />
+      <TextBox Grid.Column="1" Name="CanIdFilter" Text="{Binding Filter}" PlaceholderText="{l:Tr Inspect_Filter}"
+               AutomationProperties.Name="{l:Tr Inspect_Filter}" />
+      <Button Grid.Column="2" Name="ClearCanIdsButton" Classes="command" Content="{l:Tr Filter_Clear}" Command="{Binding ClearCommand}" />
+    </Grid>
+    <TextBlock DockPanel.Dock="Top" Name="SelectedBand" Classes="mono label" Margin="18,0,16,6" Text="{Binding SelectedBand}"
+               IsVisible="{Binding SelectedBand, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <TextBlock DockPanel.Dock="Top" Classes="muted" Margin="18,4,16,8" TextWrapping="Wrap" Text="{l:Tr Inspect_Empty}" IsVisible="{Binding IsEmpty}" />
+    <ListBox Name="CanIdsList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" Background="Transparent"
+             Margin="8,0,8,8" AutomationProperties.Name="{l:Tr Inspect_Map}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:CanIdRow">
+          <Grid ColumnDefinitions="96,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" Margin="0,2" Background="Transparent">
+            <TextBlock Classes="mono" FontWeight="SemiBold" Text="{Binding CanId}" />
+            <TextBlock Grid.Column="1" Text="{Binding Service}" />
+            <TextBlock Grid.Column="2" Classes="label" Classes.alert="{Binding Alert}" Text="{Binding State}" />
+            <TextBlock Grid.Row="1" Classes="mono label" Text="{Binding Address}" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Classes="label" TextTrimming="CharacterEllipsis" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Classes="mono label" Text="{Binding Raw}" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</UserControl>

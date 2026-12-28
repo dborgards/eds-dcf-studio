@@ -59,9 +59,9 @@ public sealed class MainMenuTests : IDisposable
         menu.Menu.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("File", "Edit", "View", "Go");
         Top(menu, "Edit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header).Should().Equal("Undo", "Redo", "-", "Edit Value", "-", "Copy objects", "Paste objects", "Find and replace…", "-", "Add object…", "Add sub-object…", "Insert objects…", "Save selection as object group…", "Duplicate…", "Move…", "Expand into single sub-objects", "Remove");
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("New…", "New from this device…", "Open for review…", "Open…", "Open Recent", "-", "Save", "Save As…", "Create DCF…", "Migrate configuration to another version…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export safety parameters…", "Export conversion report…", "Export folder report…", "Export comparison report…", "Export migration report…", "Export migration overview…", "Close document");
+            .Should().Equal("New…", "New from this device…", "Open for review…", "Open…", "Open Recent", "-", "Save", "Save As…", "Compare with another file…", "Create DCF…", "Migrate configuration to another version…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export safety parameters…", "Export conversion report…", "Device report…", "Supplier acceptance report…", "CAN-ID table…", "Device archive (JSON)…", "Export folder report…", "Export comparison report…", "Export migration report…", "Export migration overview…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("Documents", "Folder validation", "Compare", "Migration", "-", "Tree", "Table", "-", "Source", "PDOs", "SRDOs", "Profile", "Node-IDs", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
+            .Should().Equal("Documents", "Folder validation", "Compare", "Migration", "-", "Tree", "Table", "-", "Overview", "PDOs", "SRDOs", "CAN-IDs", "Profile", "Node-IDs", "Target systems", "Source", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Next Issue", "Previous Issue", "-", "Validate", "Validate folder…");
     }
@@ -289,13 +289,13 @@ public sealed class MainMenuTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task Source_is_a_check_entry_bound_to_the_state_of_the_document_in_front()
+    public async Task The_views_are_radio_entries_bound_to_the_state_of_the_document_in_front()
     {
         (MainWindowViewModel viewModel, ILocalizer localizer) = Create();
         MainMenu menu = Build(viewModel, localizer);
         NativeMenuItem source = Item(Top(menu, "View"), "Source");
 
-        source.ToggleType.Should().Be(MenuItemToggleType.CheckBox);
+        source.ToggleType.Should().Be(MenuItemToggleType.Radio);
         source.IsEnabled.Should().BeFalse("no document is open");
 
         await viewModel.OpenFileAsync(TestFile("sample-node.dcf"));

@@ -310,11 +310,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             // The message must be in sight: the table or the source may stand where the cards are.
             IsTableView = false;
-            ShowSource = false;
-            ShowPdos = false;
-            ShowProfile = false;
-            ShowNodeIds = false;
-            ShowSrdos = false;
+            Pane = DocumentPane.Overview;
         }
 
         return entryClosed && selectionClosed && cardsClosed;
@@ -377,6 +373,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         OnPropertyChanged(nameof(CanRedo));
         Pdos?.Reload();
         ReloadSrdos();
+        ReloadCanIds();
+        ReloadIdentity();
     }
 
     // The model changed: show the new values everywhere and validate again, against the text a
@@ -572,48 +570,9 @@ public sealed partial class DocumentViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<FileSectionViewModel> Sections { get; private set; }
 
-    /// <summary>
-    /// <see langword="true"/> while the file's text is shown beside the structured view. Per
-    /// document, off when the document opens, and not kept between sessions.
-    /// </summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowOverview))]
-    [NotifyPropertyChangedFor(nameof(SourceReplacesOverview))]
-    [NotifyPropertyChangedFor(nameof(SourceBesideTable))]
-    [NotifyPropertyChangedFor(nameof(PaneBesideTable))]
-    public partial bool ShowSource { get; set; }
-
-    /// <summary>
-    /// <see langword="true"/> while the PDOs of the file are shown, in the place the source would
-    /// take: they are never shown together. Per document, and not kept between sessions.
-    /// </summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowOverview))]
-    [NotifyPropertyChangedFor(nameof(PdosReplaceOverview))]
-    [NotifyPropertyChangedFor(nameof(PaneBesideTable))]
-    public partial bool ShowPdos { get; set; }
-
     /// <summary>The PDOs of the file; <see langword="null"/> until they were shown for the first time.</summary>
     [ObservableProperty]
     public partial PdoMapViewModel? Pdos { get; private set; }
-
-    /// <summary><see langword="true"/> while the PDOs stand where the file overview was, beside the tree.</summary>
-    public bool PdosReplaceOverview => !IsTableView && ShowPdos;
-
-    /// <summary><see langword="true"/> while the source, the PDOs, the SRDOs, the profile objects or the formulas have a pane of their own, to the right of the table.</summary>
-    public bool PaneBesideTable => IsTableView && (ShowSource || ShowPdos || ShowProfile || ShowNodeIds || ShowSrdos);
-
-    /// <summary>
-    /// <see langword="true"/> while the file overview has the centre: the tree is in front and the
-    /// source, the PDOs, the SRDOs, the profile objects and the formulas are off. The source says what the overview says, so the two are never shown together.
-    /// </summary>
-    public bool ShowOverview => !IsTableView && !ShowSource && !ShowPdos && !ShowProfile && !ShowNodeIds && !ShowSrdos;
-
-    /// <summary><see langword="true"/> while the source stands where the file overview was, beside the tree.</summary>
-    public bool SourceReplacesOverview => !IsTableView && ShowSource;
-
-    /// <summary><see langword="true"/> while the source has a pane of its own, to the right of the table.</summary>
-    public bool SourceBesideTable => IsTableView && ShowSource;
 
     /// <summary>
     /// The text of the file and its findings; <see langword="null"/> until the source was shown
@@ -630,13 +589,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsTreeView))]
-    [NotifyPropertyChangedFor(nameof(ShowOverview))]
-    [NotifyPropertyChangedFor(nameof(SourceReplacesOverview))]
-    [NotifyPropertyChangedFor(nameof(SourceBesideTable))]
-    [NotifyPropertyChangedFor(nameof(PdosReplaceOverview))]
-    [NotifyPropertyChangedFor(nameof(ProfileReplacesOverview))]
-    [NotifyPropertyChangedFor(nameof(NodeIdsReplaceOverview))]
-    [NotifyPropertyChangedFor(nameof(SrdosReplaceOverview))]
+    [NotifyPropertyChangedFor(nameof(PaneInCentre))]
     [NotifyPropertyChangedFor(nameof(PaneBesideTable))]
     public partial bool IsTableView { get; set; }
 
@@ -1446,7 +1399,13 @@ public sealed partial class DocumentViewModel : ObservableObject
         Document = saved;
         History.MarkClean(point);
         OnPropertyChanged(nameof(CanCheckTargets));
+        if (ShowTargets && !CanCheckTargets)
+        {
+            Pane = IsTableView ? DocumentPane.None : DocumentPane.Overview;
+        }
+
         RefreshTargetCheck();
+        ReloadIdentity();
 
         // The format can be another one now (a new EDS saved as XDD), and with it what can be edited.
         ReloadEditors();
@@ -1509,6 +1468,8 @@ public sealed partial class DocumentViewModel : ObservableObject
         UpdateNodeIdWarning();
         Pdos?.Reload();
         ReloadSrdos();
+        CanIds?.Relocalize();
+        ReloadIdentity();
         UpdateRowSummary();
 
         foreach (ValidationIssueViewModel issue in Issues)
@@ -1604,6 +1565,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             Pdos?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
             ProfileObjects?.Select(SelectedEntry?.Index);
             NodeIds?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
+            CanIds?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
             Srdos?.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
             UpdateReferences();
         }
@@ -1616,43 +1578,6 @@ public sealed partial class DocumentViewModel : ObservableObject
             && (issue.SubIndex is not { } sub
                 || entry.SubIndex == sub
                 || (entry.SubIndex is null && !_byAddress.ContainsKey((entry.Index, sub))));
-
-    partial void OnShowPdosChanged(bool value)
-    {
-        if (!value)
-        {
-            return;
-        }
-
-        ShowSource = false;
-        ShowProfile = false;
-        ShowNodeIds = false;
-        ShowSrdos = false;
-        Pdos ??= new PdoMapViewModel(this, _localizer);
-        Pdos.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
-    }
-
-    partial void OnShowSourceChanged(bool value)
-    {
-        if (!value)
-        {
-            return;
-        }
-
-        ShowPdos = false;
-        ShowProfile = false;
-        ShowNodeIds = false;
-        ShowSrdos = false;
-        EnsureChecked();
-        if (Source is null)
-        {
-            Source = new SourceViewModel(Document, _documents, _localizer, _analysis) { ValidationOptions = _effectiveOptions, IsBehindEdits = _isTextStale };
-            Source.PropertyChanged += OnSourcePropertyChanged;
-            Source.RevealRequested += (_, line) => SourceRevealRequested?.Invoke(this, line);
-        }
-
-        ApplySelectionToSource(reveal: true);
-    }
 
     // Object → source: the selected object's section is marked, and brought into sight unless the
     // selection came from a click in the pane, where the user is looking at it already.

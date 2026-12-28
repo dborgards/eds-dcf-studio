@@ -7,23 +7,9 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 /// <content>The <c>$NODEID</c> formulas: for every node-ID in a view of their own, and those that fail with the node-ID of a DCF.</content>
 public sealed partial class DocumentViewModel : INodeIdHost
 {
-    /// <summary>
-    /// <see langword="true"/> while the <c>$NODEID</c> formulas are shown, in the place the source,
-    /// the PDOs and the profile objects would take: only one of them shows. Per document, and not
-    /// kept between sessions.
-    /// </summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowOverview))]
-    [NotifyPropertyChangedFor(nameof(NodeIdsReplaceOverview))]
-    [NotifyPropertyChangedFor(nameof(PaneBesideTable))]
-    public partial bool ShowNodeIds { get; set; }
-
     /// <summary>The formulas; <see langword="null"/> until they were shown for the first time.</summary>
     [ObservableProperty]
     public partial NodeIdsViewModel? NodeIds { get; private set; }
-
-    /// <summary><see langword="true"/> while the formulas stand where the file overview was, beside the tree.</summary>
-    public bool NodeIdsReplaceOverview => !IsTableView && ShowNodeIds;
 
     /// <summary>
     /// The warning beside the node-ID of a DCF whose <c>$NODEID</c> formulas have no result with it;
@@ -41,29 +27,6 @@ public sealed partial class DocumentViewModel : INodeIdHost
 
     [RelayCommand]
     private void OpenNodeIds() => ShowNodeIds = true;
-
-    partial void OnShowNodeIdsChanged(bool value)
-    {
-        if (!value)
-        {
-            return;
-        }
-
-        ShowSource = false;
-        ShowPdos = false;
-        ShowProfile = false;
-        ShowSrdos = false;
-        if (NodeIds is { } shown)
-        {
-            shown.Reload();
-        }
-        else
-        {
-            NodeIds = new NodeIdsViewModel(this, _localizer);
-        }
-
-        NodeIds!.Select(SelectedEntry?.Index, SelectedEntry?.SubIndex);
-    }
 
     // Every formula is evaluated 127 times, so only for a view that is in sight.
     private void ReloadNodeIds()

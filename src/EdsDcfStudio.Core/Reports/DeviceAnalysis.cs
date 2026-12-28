@@ -45,16 +45,42 @@ public sealed class DeviceAnalysis
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(validation);
         var values = ParameterValues.Of(document);
-        NodeId = values.NodeId is <= 127 ? values.NodeId : null;
+        NodeId = NodeOf(values);
         Srdos = SrdoReader.Read(document);
         Identity = [.. ReadIdentity(document, values, modified)];
-        Assignment[] entries = [.. ReadAssignments(document, values, NodeId, Srdos)];
-        var collisions = entries.Where(a => a.Status == Assessment.Active && a.Direction.Contains("TX", StringComparison.Ordinal))
-            .GroupBy(a => (a.Identifier, a.Extended)).Where(g => g.Count() > 1).SelectMany(g => g).ToHashSet();
-        Assignments = [.. entries.Select(a => collisions.Contains(a) ? a with { Status = Assessment.Conflict } : a)
-            .OrderBy(a => a.Identifier ?? uint.MaxValue).ThenBy(a => a.Extended).ThenBy(a => a.Index)];
+        Assignments = Rate(ReadAssignments(document, values, NodeId, Srdos));
         Pdos = [.. PdoReader.Read(document).Select(p => Usage(p, validation))];
         Formulas = NodeIdAnalysis.Analyze(document.ObjectDictionary);
+    }
+
+    /// <summary>The identity in <c>[DeviceInfo]</c> against object 0x1018, as the analysis compares it.</summary>
+    /// <param name="document">The document as it is now.</param>
+    /// <param name="modified">Whether it has changed since its source was read.</param>
+    public static IReadOnlyList<IdentityField> IdentityOf(DeviceDocument document, bool modified)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return [.. ReadIdentity(document, ParameterValues.Of(document), modified)];
+    }
+
+    /// <summary>The CAN identifiers the device uses, by identifier, as the analysis lists them.</summary>
+    /// <param name="document">The document as it is now.</param>
+    public static IReadOnlyList<Assignment> AssignmentsOf(DeviceDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var values = ParameterValues.Of(document);
+        return Rate(ReadAssignments(document, values, NodeOf(values), SrdoReader.Read(document)));
+    }
+
+    private static byte? NodeOf(ParameterValues values) => values.NodeId is <= 127 ? values.NodeId : null;
+
+    // Two producers of one identifier are a conflict.
+    private static Assignment[] Rate(IEnumerable<Assignment> assignments)
+    {
+        Assignment[] entries = [.. assignments];
+        var collisions = entries.Where(a => a.Status == Assessment.Active && a.Direction.Contains("TX", StringComparison.Ordinal))
+            .GroupBy(a => (a.Identifier, a.Extended)).Where(g => g.Count() > 1).SelectMany(g => g).ToHashSet();
+        return [.. entries.Select(a => collisions.Contains(a) ? a with { Status = Assessment.Conflict } : a)
+            .OrderBy(a => a.Identifier ?? uint.MaxValue).ThenBy(a => a.Extended).ThenBy(a => a.Index)];
     }
 
     private static PdoUsage Usage(Pdo pdo, ValidationReport validation)

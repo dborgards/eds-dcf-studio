@@ -215,6 +215,19 @@ public sealed partial class CompareViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets ready to compare a document with another file. A comparison it is part of stays; any other
+    /// one makes room, and <see cref="EnterAsync"/> puts the document in place.
+    /// </summary>
+    /// <param name="document">An open document.</param>
+    internal void Prepare(DocumentViewModel document)
+    {
+        if (!ReferenceEquals(Left?.Document, document) && !ReferenceEquals(Right?.Document, document))
+        {
+            Arrange(() => Left = Right = null);
+        }
+    }
+
+    /// <summary>
     /// Gets ready to compare the safety configuration of a document: it goes to the right unless it is on
     /// a side already, and only the safety-relevant objects show. Compares when the view comes to the front.
     /// </summary>

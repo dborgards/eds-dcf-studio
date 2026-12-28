@@ -17,7 +17,7 @@ internal sealed class AccessibilityScenes : IDisposable
 {
     public static readonly string[] All =
     [
-        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "scaling", "profile", "nodeids", "edit", "choice", "add", "new", "dcf", "insert", "paste", "replace",
+        "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "scaling", "profile", "nodeids", "canids", "targets", "identity", "overviewtable", "export", "reuse", "edit", "choice", "add", "new", "dcf", "insert", "paste", "replace",
         "references", "folder", "compare", "compatibility", "machines", "migration", "migrations", "palette", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
@@ -104,7 +104,7 @@ internal sealed class AccessibilityScenes : IDisposable
     {
         Button owner = Window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == button);
         owner.Flyout!.ShowAt(owner);
-        Root = (Control)((Flyout)owner.Flyout).Content!;
+        Root = owner.Flyout is Flyout { Content: Control content } ? content : (Control)((MenuFlyout)owner.Flyout).Items.OfType<MenuItem>().First().Parent!;
     }
 
     private async Task PrepareAsync(string scene)
@@ -186,6 +186,38 @@ internal sealed class AccessibilityScenes : IDisposable
                 document.SelectedEntry.DefaultValueField.EditText = "$NODEID+0x7F0";
                 document.SelectedEntry.DefaultValueField.Commit();
                 document.ShowNodeIds = true;
+                break;
+            case "canids":
+                document = await OpenAsync(TestFile("safety-encoder.dcf"));
+                document.ShowCanIds = true;
+                document.CanIds!.SelectBandCommand.Execute(document.CanIds.Bands.First(b => b.Used > 0));
+                break;
+            case "targets":
+                document = await OpenAsync(TestFile("safety-encoder.eds"));
+                document.SelectedImportTarget = document.ImportTargets.Single(t => t.Key == "lely");
+                document.ShowTargets = true;
+                break;
+            case "identity":
+                document = await OpenAsync(TestFile("sample-device.eds"));
+                document.GoTo(0x1018, 1);
+                document.SelectedEntry!.DefaultValueField.BeginEdit();
+                document.SelectedEntry.DefaultValueField.EditText = "7";
+                document.SelectedEntry.DefaultValueField.Commit();
+                Pump();
+                Window.FindControl<Border>("IdentityCard")!.BringIntoView();
+                break;
+            case "overviewtable":
+                document = await OpenAsync(TestFile("sample-node.dcf"));
+                document.IsTableView = true;
+                document.SelectPaneCommand.Execute(DocumentPane.Overview);
+                break;
+            case "export":
+                await OpenAsync(TestFile("sample-device.eds"));
+                OpenFlyout("ExportButton");
+                break;
+            case "reuse":
+                await OpenAsync(TestFile("sample-device.eds"));
+                OpenFlyout("ReuseButton");
                 break;
             case "edit":
                 document = await OpenAsync(TestFile("sample-device.eds"));

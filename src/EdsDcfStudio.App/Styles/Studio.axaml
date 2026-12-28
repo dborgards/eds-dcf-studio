@@ -42,6 +42,11 @@
     <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
     <Setter Property="AutomationProperties.LiveSetting" Value="Assertive" />
   </Style>
+  <!-- A state that is wrong, in a list; unlike an error message it is not read out by itself. -->
+  <Style Selector="TextBlock.alert">
+    <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
   </Style>
@@ -288,6 +293,24 @@
   </Style>
   <Style Selector="RadioButton.rail:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource StudioSunkenBrush}" />
+  </Style>
+
+  <!-- The view bar: a name for each view of the document; the one that shows has the accent colour and a bar below it. -->
+  <Style Selector="RadioButton.view">
+    <Setter Property="Padding" Value="9,6" />
+    <Setter Property="CornerRadius" Value="4,4,0,0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
+  </Style>
+  <Style Selector="RadioButton.view:pointerover /template/ ContentPresenter#PART_ContentPresenter, RadioButton.view:pressed /template/ ContentPresenter#PART_ContentPresenter, RadioButton.view:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource StudioSunkenBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioTextBrush}" />
+  </Style>
+  <Style Selector="RadioButton.view.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioAccentBrush}" />
   </Style>
 
   <!-- Lists inside flyouts (theme, language). -->

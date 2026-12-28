@@ -7,14 +7,15 @@ in Studio. Edits can change that evidence before a file is saved.
 
 ## Decision
 
-Open a file, select its overview and choose **Device analysis**. The modal inspection
-reads the committed model once, including applied edits. Its exports are in English.
-A click on a listed assignment, identity value or PDO takes you to its dictionary address.
+The view **CAN-IDs** and the identity card of the overview read the model as it is, including
+applied edits, and again after each change. The reports are in the **Export** menu and in English.
+A click on a listed assignment takes you to its dictionary address. (Until
+[ADR 0055](0055-view-bar.md) this was a modal dialog, "Device analysis".)
 
 - The table includes declared SYNC, TIME, EMCY, SDO, PDO and SRDO communication parameters.
   Raw expressions stay visible. A formula needs a configured node-ID to occupy a slot.
   For an EDS use Create DCF to inspect a specific node, or use the node-ID view for all 127.
-- Each bar covers 128 base identifiers. Extended IDs have individual rows. Selecting a bar
+- Each cell of the map covers 128 base identifiers. Extended IDs have a cell each. Selecting a cell
   filters the table. Occupancy counts distinct active IDs. A collision requires competing
   producers of the same frame format. The table still lists disabled and unresolved entries.
   This view describes one file. Use folder validation for competing devices.

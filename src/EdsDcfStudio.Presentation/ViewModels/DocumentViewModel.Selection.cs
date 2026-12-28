@@ -344,6 +344,7 @@ public sealed partial class DocumentViewModel
 
     partial void OnIsTableViewChanged(bool value)
     {
+        FitPaneTo(value);
         KeepSelectedRows();
         if (SelectedEntry is { } entry && !IsInSight(entry))
         {

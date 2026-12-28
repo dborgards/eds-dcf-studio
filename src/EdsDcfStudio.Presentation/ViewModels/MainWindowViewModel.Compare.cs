@@ -88,6 +88,17 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    /// <summary>Compares the document in front with another file: it is on the right, as the newer one, and the left is to be chosen.</summary>
+    [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
+    private void CompareWith()
+    {
+        if (CanWorkOnDocument)
+        {
+            Compare.Prepare(ActiveDocument!);
+            ActiveView = ShellView.Compare;
+        }
+    }
+
     /// <summary>Compares the safety configuration of the document in front with that of another file.</summary>
     [RelayCommand]
     private void CompareSafety()

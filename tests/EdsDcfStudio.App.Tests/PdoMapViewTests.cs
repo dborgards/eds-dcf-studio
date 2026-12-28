@@ -57,7 +57,7 @@ public sealed class PdoMapViewTests : IDisposable
         Border pane = window.FindControl<Border>("PdoPane")!;
         pane.IsEffectivelyVisible.Should().BeFalse();
 
-        window.FindControl<Control>("PdosButton")!.SetValue(Avalonia.Controls.Primitives.ToggleButton.IsCheckedProperty, true);
+        document.SelectPaneCommand.Execute(window.FindControl<RadioButton>("PdosButton")!.CommandParameter);
         Dispatcher.UIThread.RunJobs();
 
         document.ShowPdos.Should().BeTrue();

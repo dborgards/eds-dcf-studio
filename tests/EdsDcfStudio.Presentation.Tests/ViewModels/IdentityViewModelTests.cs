@@ -1,9 +1,8 @@
 using EdsDcfStudio.Core.Documents;
-using EdsDcfStudio.Core.Reports;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
 
-public sealed class IdentitySyncTests
+public sealed class IdentityViewModelTests
 {
     [Theory]
     [InlineData("sample-device.eds", false)]
@@ -25,24 +24,29 @@ public sealed class IdentitySyncTests
             entries[2].DefaultValue = "9";
         }
 
-        var preview = harness.Main.InspectDevice()!;
+        doc.IsTableView = true; // The overview reads the identity again when it comes back.
+        doc.IsTableView = false;
+        var preview = doc.Identity;
         preview.Choices.Select(c => c.Name).Should().Equal("VendorNumber", "ProductNumber");
-        preview.ApplyIdentity().Should().BeFalse();
+        preview.ApplyCommand.CanExecute(null).Should().BeFalse();
+        preview.ApplyCommand.Execute(null);
+        doc.IsModified.Should().BeFalse("nothing is chosen");
+        preview.Rows[0].ToString().Should().Contain("VendorNumber").And.Contain("Mismatch");
         preview.Choices[0].SelectedIndex = 1;
         preview.Choices[1].SelectedIndex = 2;
-        preview.HasSelection.Should().BeTrue();
+        preview.ApplyCommand.CanExecute(null).Should().BeTrue();
         preview.Choices[1].Options[2].Should().Contain(configured ? "ParameterValue" : "DefaultValue");
         model.DeviceInfo.VendorNumber.Should().Be(1);
-        preview.ApplyIdentity().Should().BeTrue();
-        preview.ApplyIdentity().Should().BeFalse();
+        preview.ApplyCommand.Execute(null);
+        preview.ApplyCommand.Execute(null); // Of the state before the change: does nothing.
         model.DeviceInfo.VendorNumber.Should().Be(7);
         doc.History.Position.Should().Be(1);
-        harness.Main.InspectDevice()!.Review.Analysis.Identity.Take(2).Should().OnlyContain(f => f.Status == Assessment.Match);
+        doc.Identity.Rows.Take(2).Should().OnlyContain(r => r.State == "Match" && !r.Alert);
         doc.History.Undo().Should().BeTrue();
         model.DeviceInfo.VendorNumber.Should().Be(1);
         (configured ? entries[2].ParameterValue : entries[2].DefaultValue).Should().Be("9");
         doc.History.Redo().Should().BeTrue();
-        harness.Main.InspectDevice()!.CanSynchronize.Should().BeFalse();
+        doc.Identity.CanSynchronize.Should().BeFalse();
         var folder = Directory.CreateTempSubdirectory();
         try
         {
@@ -66,8 +70,9 @@ public sealed class IdentitySyncTests
         var harness = new Harness(pickedFile: Harness.TestFile("sample-device.eds"));
         await harness.Main.OpenReviewCommand.ExecuteAsync(null);
         harness.Document.Document.ObjectDictionary.Objects[0x1018].SubObjects[1].DefaultValue = "7";
-        var view = harness.Main.InspectDevice()!;
+        var view = harness.Document.Identity;
         view.CanSynchronize.Should().BeFalse();
-        view.ApplyIdentity().Should().BeFalse();
+        view.ApplyCommand.Execute(null);
+        harness.Document.IsModified.Should().BeFalse();
     }
 }

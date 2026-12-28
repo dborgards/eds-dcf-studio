@@ -54,26 +54,17 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Inspect_Title" xml:space="preserve">
-    <value>장치 분석</value>
-  </data>
   <data name="Inspect_Map" xml:space="preserve">
     <value>CAN-ID 할당</value>
   </data>
   <data name="Inspect_State" xml:space="preserve">
     <value>상태</value>
   </data>
-  <data name="Inspect_Value" xml:space="preserve">
-    <value>값</value>
-  </data>
   <data name="Inspect_Type" xml:space="preserve">
     <value>유형</value>
   </data>
   <data name="Inspect_Filter" xml:space="preserve">
     <value>ID, 객체 또는 서비스로 필터링</value>
-  </data>
-  <data name="Inspect_Usage" xml:space="preserve">
-    <value>항목 · 사용 비트 · 여유 비트 · 사용률 · 발견 사항</value>
   </data>
   <data name="Inspect_Report" xml:space="preserve">
     <value>장치 보고서…</value>
@@ -812,7 +803,7 @@
     <value>소스</value>
   </data>
   <data name="Source_Tooltip" xml:space="preserve">
-    <value>구조화된 보기 옆에 파일의 텍스트를 표시하거나 숨깁니다</value>
+    <value>구조화된 보기 옆에 파일의 텍스트를 표시합니다</value>
   </data>
   <data name="Source_Header" xml:space="preserve">
     <value>파일 텍스트</value>
@@ -828,9 +819,6 @@
   </data>
   <data name="Palette_ShowSource" xml:space="preserve">
     <value>소스 표시</value>
-  </data>
-  <data name="Palette_HideSource" xml:space="preserve">
-    <value>소스 숨기기</value>
   </data>
   <data name="Problems_ValidationOptions" xml:space="preserve">
     <value>검증 옵션</value>
@@ -2091,13 +2079,10 @@
     <value>PDOs</value>
   </data>
   <data name="Pdo_Tooltip" xml:space="preserve">
-    <value>장치의 PDO가 전송하는 내용 표시 또는 숨기기</value>
+    <value>장치의 PDO가 전송하는 내용 표시</value>
   </data>
   <data name="Palette_ShowPdos" xml:space="preserve">
     <value>PDO 표시</value>
-  </data>
-  <data name="Palette_HidePdos" xml:space="preserve">
-    <value>PDO 숨기기</value>
   </data>
   <data name="Pdo_Totals" xml:space="preserve">
     <value>PDO {0}개 · 매핑 항목 {1}개 · 초과 {2}개 · 비트 폭 불일치 {3}개</value>
@@ -2475,13 +2460,10 @@
     <value>프로파일</value>
   </data>
   <data name="Profile_Tooltip" xml:space="preserve">
-    <value>장치 프로파일이 요구하고 허용하는 오브젝트를 표시하거나 숨깁니다</value>
+    <value>장치 프로파일이 요구하고 허용하는 오브젝트를 표시합니다</value>
   </data>
   <data name="Palette_ShowProfile" xml:space="preserve">
     <value>프로파일 오브젝트 표시</value>
-  </data>
-  <data name="Palette_HideProfile" xml:space="preserve">
-    <value>프로파일 오브젝트 숨기기</value>
   </data>
   <data name="Profile_Header" xml:space="preserve">
     <value>프로파일 오브젝트</value>
@@ -2604,13 +2586,10 @@
     <value>$NODEID 수식</value>
   </data>
   <data name="NodeIds_Tooltip" xml:space="preserve">
-    <value>모든 노드 ID에 대한 $NODEID 수식의 결과를 표시하거나 숨깁니다</value>
+    <value>모든 노드 ID에 대한 $NODEID 수식의 결과를 표시합니다</value>
   </data>
   <data name="Palette_ShowNodeIds" xml:space="preserve">
     <value>모든 노드 ID에 대해 수식 검사</value>
-  </data>
-  <data name="Palette_HideNodeIds" xml:space="preserve">
-    <value>$NODEID 수식 숨기기</value>
   </data>
   <data name="NodeIds_None" xml:space="preserve">
     <value>이 파일에는 $NODEID를 사용하는 값이 없습니다.</value>
@@ -3019,13 +2998,10 @@
     <value>SRDOs</value>
   </data>
   <data name="Srdo_Tooltip" xml:space="preserve">
-    <value>장치의 안전 관련 데이터 오브젝트(SRDO) 표시 또는 숨기기</value>
+    <value>장치의 안전 관련 데이터 오브젝트(SRDO) 표시</value>
   </data>
   <data name="Palette_ShowSrdos" xml:space="preserve">
     <value>SRDO 표시</value>
-  </data>
-  <data name="Palette_HideSrdos" xml:space="preserve">
-    <value>SRDO 숨기기</value>
   </data>
   <data name="Palette_ExportSafetyReport" xml:space="preserve">
     <value>안전 파라미터 내보내기…</value>
@@ -3408,5 +3384,62 @@
   </data>
   <data name="Network_Rates" xml:space="preserve">
     <value>비트 전송률 불일치: {0} kbit/s</value>
+  </data>
+  <data name="View_Overview" xml:space="preserve">
+    <value>개요</value>
+  </data>
+  <data name="Overview_Tooltip" xml:space="preserve">
+    <value>장치와 파일의 섹션 표시</value>
+  </data>
+  <data name="View_CanIds" xml:space="preserve">
+    <value>CAN-ID</value>
+  </data>
+  <data name="CanIds_Tooltip" xml:space="preserve">
+    <value>장치가 사용하는 CAN-ID 표시</value>
+  </data>
+  <data name="View_Targets" xml:space="preserve">
+    <value>대상 시스템</value>
+  </data>
+  <data name="Targets_Tooltip" xml:space="preserve">
+    <value>다른 시스템으로 파일을 가져오는 것에 대해 알려진 내용 표시</value>
+  </data>
+  <data name="ViewBar_Name" xml:space="preserve">
+    <value>문서 보기</value>
+  </data>
+  <data name="Pane_Close" xml:space="preserve">
+    <value>표 옆의 보기 닫기</value>
+  </data>
+  <data name="Menu_Export" xml:space="preserve">
+    <value>내보내기</value>
+  </data>
+  <data name="Menu_Reuse" xml:space="preserve">
+    <value>재사용</value>
+  </data>
+  <data name="Action_CompareWith" xml:space="preserve">
+    <value>다른 파일과 비교…</value>
+  </data>
+  <data name="Export_Findings" xml:space="preserve">
+    <value>검증 보고서…</value>
+  </data>
+  <data name="Export_Dictionary" xml:space="preserve">
+    <value>오브젝트 딕셔너리…</value>
+  </data>
+  <data name="Export_PdoTable" xml:space="preserve">
+    <value>PDO 표…</value>
+  </data>
+  <data name="Export_Safety" xml:space="preserve">
+    <value>안전 파라미터…</value>
+  </data>
+  <data name="Export_Conversion" xml:space="preserve">
+    <value>변환 보고서…</value>
+  </data>
+  <data name="Palette_ShowOverview" xml:space="preserve">
+    <value>개요 표시</value>
+  </data>
+  <data name="Palette_ShowCanIds" xml:space="preserve">
+    <value>CAN-ID 할당 표시</value>
+  </data>
+  <data name="Palette_ShowTargets" xml:space="preserve">
+    <value>대상 호환성 확인</value>
   </data>
 </root>
