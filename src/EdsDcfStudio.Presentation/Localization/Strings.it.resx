@@ -2087,6 +2087,18 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Palette_HidePdos" xml:space="preserve">
     <value>Nascondi i PDO</value>
   </data>
+  <data name="Pdo_Totals" xml:space="preserve">
+    <value>{0} PDO · {1} voci mappate · {2} superamenti · {3} larghezze errate</value>
+  </data>
+  <data name="Pdo_Slots" xml:space="preserve">
+    <value>Voci</value>
+  </data>
+  <data name="Pdo_BitsUsed" xml:space="preserve">
+    <value>Usati (bit)</value>
+  </data>
+  <data name="Pdo_BitsLeft" xml:space="preserve">
+    <value>Liberi (bit)</value>
+  </data>
   <data name="Pdo_Empty" xml:space="preserve">
     <value>Questo file non descrive alcun PDO: non ha oggetti da 0x1400 a 0x1BFF.</value>
   </data>

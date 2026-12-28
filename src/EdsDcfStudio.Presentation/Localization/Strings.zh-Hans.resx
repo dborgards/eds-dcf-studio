@@ -2087,6 +2087,18 @@
   <data name="Palette_HidePdos" xml:space="preserve">
     <value>隐藏 PDO</value>
   </data>
+  <data name="Pdo_Totals" xml:space="preserve">
+    <value>{0} 个 PDO · {1} 个映射条目 · {2} 个溢出 · {3} 个位宽不匹配</value>
+  </data>
+  <data name="Pdo_Slots" xml:space="preserve">
+    <value>条目</value>
+  </data>
+  <data name="Pdo_BitsUsed" xml:space="preserve">
+    <value>已用位</value>
+  </data>
+  <data name="Pdo_BitsLeft" xml:space="preserve">
+    <value>剩余位</value>
+  </data>
   <data name="Pdo_Empty" xml:space="preserve">
     <value>此文件未描述任何 PDO：没有 0x1400 至 0x1BFF 的对象。</value>
   </data>

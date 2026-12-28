@@ -34,6 +34,38 @@
                 Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportPdoTableCommand}" />
         <TextBlock Name="PdoHowToMap" Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{l:Tr Pdo_HowToMap}" IsVisible="{Binding CanMap}" />
       </DockPanel>
+      <StackPanel IsVisible="{Binding !IsEmpty}" Spacing="4">
+        <TextBlock Name="PdoTotals" Text="{Binding Totals}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        <ScrollViewer MaxHeight="182" HorizontalScrollBarVisibility="Auto">
+          <StackPanel MinWidth="530">
+            <Grid ColumnDefinitions="78,82,92,92,72,*" Margin="6,3">
+              <TextBlock Text="{l:Tr View_Pdos}" />
+              <TextBlock Grid.Column="1" Text="{l:Tr Pdo_Slots}" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="2" Text="{l:Tr Pdo_BitsUsed}" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="3" Text="{l:Tr Pdo_BitsLeft}" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="4" Text="%" />
+              <TextBlock Grid.Column="5" Text="{l:Tr Inspect_State}" />
+            </Grid>
+            <ItemsControl Name="PdoSummary" ItemsSource="{Binding Summary}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PdoSummaryRow">
+                  <Button Classes="command quiet" Padding="6,2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                          Click="RevealMapping" ToolTip.Tip="{l:Tr Pdo_GoToMapping}">
+                    <Grid ColumnDefinitions="78,82,92,92,72,*">
+                      <TextBlock Text="{Binding Card.Title}" FontWeight="SemiBold" />
+                      <TextBlock Grid.Column="1" Text="{Binding Slots}" />
+                      <TextBlock Grid.Column="2" Text="{Binding Used}" />
+                      <TextBlock Grid.Column="3" Text="{Binding Free}" />
+                      <TextBlock Grid.Column="4" Text="{Binding Percent}" />
+                      <TextBlock Grid.Column="5" Text="{Binding State}" TextWrapping="Wrap" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </StackPanel>
       <ItemsControl Name="PdoGroups" ItemsSource="{Binding Groups}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:PdoGroupViewModel">

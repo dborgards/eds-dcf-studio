@@ -33,6 +33,18 @@ public partial class PdoMapView : UserControl
         }
     }
 
+    private void RevealMapping(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: PdoSummaryRow row })
+        {
+            var target = PdoGroups.GetVisualDescendants().OfType<Button>().FirstOrDefault(b =>
+                ReferenceEquals(b.DataContext, row.Card) &&
+                ReferenceEquals(b.Command, row.Card.HasMapping ? row.Card.GoToMappingCommand : row.Card.GoToCommunicationCommand));
+            target?.Focus();
+            target?.BringIntoView();
+        }
+    }
+
     private void FocusSimulateButton(string? title)
         => this.GetVisualDescendants().OfType<Button>()
             .FirstOrDefault(b => b.Classes.Contains("simulate") && b.DataContext is PdoViewModel pdo && pdo.Title == title)

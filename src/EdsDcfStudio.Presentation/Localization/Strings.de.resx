@@ -2087,6 +2087,18 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Palette_HidePdos" xml:space="preserve">
     <value>PDOs ausblenden</value>
   </data>
+  <data name="Pdo_Totals" xml:space="preserve">
+    <value>{0} PDOs · {1} belegte Einträge · {2} Überläufe · {3} falsche Bitbreiten</value>
+  </data>
+  <data name="Pdo_Slots" xml:space="preserve">
+    <value>Einträge</value>
+  </data>
+  <data name="Pdo_BitsUsed" xml:space="preserve">
+    <value>Belegt (Bit)</value>
+  </data>
+  <data name="Pdo_BitsLeft" xml:space="preserve">
+    <value>Frei (Bit)</value>
+  </data>
   <data name="Pdo_Empty" xml:space="preserve">
     <value>Diese Datei beschreibt kein PDO: Sie enthält kein Objekt von 0x1400 bis 0x1BFF.</value>
   </data>

@@ -18,6 +18,46 @@ public sealed class PdoMapTests
         => harness.Document.Pdos!.Groups.SelectMany(g => g.Pdos).Single(p => p.Title == title);
 
     [Fact]
+    public async Task Invalid_communication_and_truncated_overflow_are_not_reported_as_healthy_or_exact()
+    {
+        var token = TestContext.Current.CancellationToken;
+        string original = await File.ReadAllTextAsync(Harness.TestFile("pdo-drive.eds"), token);
+        string changed = original.Replace("$NODEID+0x200", "$NODEID+0x790", StringComparison.Ordinal);
+        int start = changed.IndexOf("[1A01sub0]", StringComparison.Ordinal);
+        int count = changed.IndexOf("DefaultValue=3", start, StringComparison.Ordinal) + "DefaultValue=".Length;
+        string file = Path.Join(Path.GetTempPath(), $"{Guid.NewGuid():N}.eds");
+        try
+        {
+            await File.WriteAllTextAsync(file, changed[..count] + "4" + changed[(count + 1)..], token);
+            var harness = new Harness();
+            await harness.Main.OpenFileAsync(file);
+            harness.Document.ShowPdos = true;
+            var rows = harness.Document.Pdos!.Summary;
+            var receive = rows.Single(r => r.Card.Title == "RPDO 1");
+            receive.Card.Communication!.Findings.Should().Contain(i => i.Code == "COB001" && i.IsError);
+            (receive.State, receive.Percent).Should().Be(("Invalid", "75%"));
+            var over = rows.Single(r => r.Card.Title == "TPDO 2");
+            (over.State, over.Slots, over.Used, over.Free, over.Percent).Should().Be(("Invalid", "4", "—", "—", "—"));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
+    public async Task Summary_keeps_overflow_and_unknown_capacity_distinct()
+    {
+        var map = (await OpenAsync()).Document.Pdos!;
+        map.Summary.Select(r => r.Card).Should().Equal(map.Groups.SelectMany(g => g.Pdos));
+        map.Totals.Should().Contain("7 PDOs").And.Contain("1 overflows");
+        var over = map.Summary.Single(r => r.Card.Title == "TPDO 2");
+        (over.Slots, over.Used, over.Free, over.Percent, over.State).Should().Be(("3", "80", "-16", "125%", "Invalid"));
+        map.Summary.Single(r => r.Card.Title == "TPDO 5").Free.Should().Be("—");
+        map.Summary.First().Percent.Should().Be("75%");
+    }
+
+    [Fact]
     public async Task The_PDOs_take_the_place_of_the_overview_and_of_the_source()
     {
         Harness harness = await OpenAsync();

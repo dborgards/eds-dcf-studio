@@ -2498,6 +2498,18 @@ Save them under another name to have both versions side by side.</value>
   <data name="Palette_HidePdos" xml:space="preserve">
     <value>Hide PDOs</value>
   </data>
+  <data name="Pdo_Totals" xml:space="preserve">
+    <value>{0} PDOs · {1} mapped entries · {2} overflows · {3} width mismatches</value>
+  </data>
+  <data name="Pdo_Slots" xml:space="preserve">
+    <value>Slots</value>
+  </data>
+  <data name="Pdo_BitsUsed" xml:space="preserve">
+    <value>Used (bits)</value>
+  </data>
+  <data name="Pdo_BitsLeft" xml:space="preserve">
+    <value>Free (bits)</value>
+  </data>
   <data name="Pdo_Empty" xml:space="preserve">
     <value>This file describes no PDO: it has no object from 0x1400 to 0x1BFF.</value>
   </data>

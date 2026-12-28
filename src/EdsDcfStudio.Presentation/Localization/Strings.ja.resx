@@ -2087,6 +2087,18 @@
   <data name="Palette_HidePdos" xml:space="preserve">
     <value>PDO を非表示</value>
   </data>
+  <data name="Pdo_Totals" xml:space="preserve">
+    <value>PDO {0} 件 · マッピング {1} 件 · 超過 {2} 件 · ビット幅の不一致 {3} 件</value>
+  </data>
+  <data name="Pdo_Slots" xml:space="preserve">
+    <value>項目</value>
+  </data>
+  <data name="Pdo_BitsUsed" xml:space="preserve">
+    <value>使用ビット</value>
+  </data>
+  <data name="Pdo_BitsLeft" xml:space="preserve">
+    <value>空きビット</value>
+  </data>
   <data name="Pdo_Empty" xml:space="preserve">
     <value>このファイルには PDO の記述がありません（0x1400～0x1BFF のオブジェクトなし）。</value>
   </data>
