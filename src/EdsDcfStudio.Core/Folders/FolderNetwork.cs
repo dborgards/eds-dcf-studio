@@ -188,7 +188,7 @@ public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice>
 
     // A DCF and the XDC it was converted to are one device, wherever the two lie: they have the same file
     // name, node-ID and node name. Two files of one format never are, so the format with more files stays.
-    private static NetworkDevice[] WithoutConversions(NetworkDevice[] nodes)
+    internal static NetworkDevice[] WithoutConversions(NetworkDevice[] nodes)
     {
         HashSet<NetworkDevice> kept = [.. nodes
             .GroupBy(n => (Path.GetFileNameWithoutExtension(n.File.FullPath), n.NodeId, n.NodeName))

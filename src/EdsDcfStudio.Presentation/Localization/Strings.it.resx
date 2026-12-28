@@ -985,6 +985,18 @@
   <data name="Folder_NoFindings" xml:space="preserve">
     <value>Nessun file ha rilevamenti.</value>
   </data>
+  <data name="Network_Allocation" xml:space="preserve">
+    <value>Assegnazione CAN-ID di rete</value>
+  </data>
+  <data name="Network_Partial" xml:space="preserve">
+    <value>Scansione incompleta. Alcuni dispositivi potrebbero mancare.</value>
+  </data>
+  <data name="Network_AllRows" xml:space="preserve">
+    <value>Esporta tutte le assegnazioni…</value>
+  </data>
+  <data name="Network_Search" xml:space="preserve">
+    <value>Filtra per nodo, file, ID, oggetto o servizio</value>
+  </data>
   <data name="Network_Title" xml:space="preserve">
     <value>Dispositivi nella stessa rete</value>
   </data>

@@ -6,6 +6,10 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Folders;
+using EdsDcfStudio.Core.Reports;
+using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -55,6 +59,73 @@ public sealed class FolderSummaryViewTests : IDisposable
         => window.FindControl<FolderSummaryView>("FolderPanel")!.FindControl<T>(name)!;
 
     private static string? Text(Window window, string name) => Part<TextBlock>(window, name).Text;
+
+    [AvaloniaFact]
+    public async Task Allocation_dialog_keeps_the_selected_network_row()
+    {
+        string folder = MakeFolder();
+        var path = Path.Join(folder, "drive.dcf");
+        string source = File.ReadAllText(Path.Join(AppContext.BaseDirectory, "TestData", "sample-nodeid.dcf"));
+        File.WriteAllText(path, source.Replace("1017", "1014", StringComparison.Ordinal));
+        var (owner, main) = ShowWindow();
+        await main.ValidateFolderAsync(folder);
+        Dispatcher.UIThread.RunJobs();
+        Part<Button>(owner, "NetworkAllocationButton").IsVisible.Should().BeTrue();
+        var view = main.FolderSummary!.InspectNetwork();
+        var dialog = new NetworkAllocationDialog { DataContext = view };
+        var result = dialog.ShowDialog<object?>(owner);
+        Dispatcher.UIThread.RunJobs();
+        var row = dialog.GetVisualDescendants().OfType<Button>().First(b => b.DataContext is NetworkLine);
+        row.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        (await result).Should().BeSameAs(view.Rows.Single());
+    }
+
+    [AvaloniaFact]
+    public async Task Allocation_dialog_realizes_only_visible_rows_and_can_filter_after_scrolling()
+    {
+        var (owner, _) = ShowWindow();
+        var file = new FolderFile(Path.Join(_root, "drive.dcf"), "drive.dcf");
+        const DeviceDescriptionFormat format = DeviceDescriptionFormat.Dcf;
+        var device = new FolderFileResult(file, format, null, null, null)
+        {
+            Node = new NetworkDevice(file, format, 5, "Drive", 1, []),
+            Assignments = [.. Enumerable.Range(0, 256).Select(i => new Assignment(
+                (ushort)(0x1800 + i), 1, "TPDO", "TX", null, (uint)(0x10000 + i), true, Assessment.Active))],
+        };
+        var view = new NetworkAllocationViewModel(new NetworkAllocation([device], incomplete: false), Localizer.Current);
+        var dialog = new NetworkAllocationDialog { DataContext = view, Width = 720, Height = 480 };
+        var result = dialog.ShowDialog<object?>(owner);
+        Dispatcher.UIThread.RunJobs();
+
+        IEnumerable<Button> Rows() => dialog.GetVisualDescendants().OfType<Button>().Where(b => b.DataContext is NetworkLine);
+        NetworkLine first = view.Rows[0];
+        NetworkLine last = view.Rows[^1];
+        Rows().First().DataContext.Should().BeSameAs(first);
+        Rows().Count().Should().BeLessThan(32);
+        dialog.GetVisualDescendants().OfType<ProgressBar>().Count().Should().BeInRange(1, 16);
+
+        var scroll = dialog.FindControl<ScrollViewer>("AssignmentScroller")!;
+        scroll.Bounds.Width.Should().BeLessThanOrEqualTo(dialog.ClientSize.Width);
+        scroll.Extent.Width.Should().BeGreaterThan(scroll.Viewport.Width);
+        scroll.Offset = new Vector(120, 0);
+        Dispatcher.UIThread.RunJobs();
+        var header = dialog.FindControl<ScrollViewer>("AssignmentHeader")!;
+        header.Offset.X.Should().Be(120);
+        var title = header.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "CAN-ID");
+        var cell = Rows().First().GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == first.Row.Entry.CanId);
+        cell.TranslatePoint(default, dialog)!.Value.X.Should().BeApproximately(title.TranslatePoint(default, dialog)!.Value.X, 0.5);
+
+        scroll.ScrollToEnd();
+        Dispatcher.UIThread.RunJobs();
+        Rows().Select(b => b.DataContext).Should().Contain(last).And.NotContain(first);
+
+        view.Filter = first.Row.Entry.CanId;
+        Dispatcher.UIThread.RunJobs();
+        Rows().Single().RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        (await result).Should().BeSameAs(first);
+    }
 
     [AvaloniaFact]
     public async Task The_folder_view_replaces_the_welcome_page_and_shows_the_totals_and_one_row_for_each_file()

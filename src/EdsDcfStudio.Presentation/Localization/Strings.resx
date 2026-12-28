@@ -1235,6 +1235,18 @@
     <value>No file has findings.</value>
     <comment>Shown instead of the table when the filter "only files with findings" leaves nothing.</comment>
   </data>
+  <data name="Network_Allocation" xml:space="preserve">
+    <value>Network CAN-ID allocation</value>
+  </data>
+  <data name="Network_Partial" xml:space="preserve">
+    <value>Incomplete scan. Some devices may be missing.</value>
+  </data>
+  <data name="Network_AllRows" xml:space="preserve">
+    <value>Export all assignments…</value>
+  </data>
+  <data name="Network_Search" xml:space="preserve">
+    <value>Filter by node, file, ID, object or service</value>
+  </data>
   <data name="Network_Title" xml:space="preserve">
     <value>Devices in the same network</value>
     <comment>Heading in the folder validation above what devices of one network must not share.</comment>

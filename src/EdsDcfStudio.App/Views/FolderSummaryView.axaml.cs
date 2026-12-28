@@ -12,6 +12,25 @@ public sealed partial class FolderSummaryView : UserControl
 
     private FolderSummaryViewModel? ViewModel => DataContext as FolderSummaryViewModel;
 
+    private async void InspectNetwork(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is Window { DataContext: MainWindowViewModel main } owner &&
+            ViewModel is { } summary)
+        {
+            var view = summary.InspectNetwork();
+            var dialog = new NetworkAllocationDialog { DataContext = view };
+            switch (await dialog.ShowDialog<object?>(owner))
+            {
+                case NetworkLine line:
+                    await main.LocateAssignmentAsync(line.Row);
+                    break;
+                case EdsDcfStudio.Core.Reports.NetworkAllocation allocation:
+                    await main.ExportAllocationAsync(allocation);
+                    break;
+            }
+        }
+    }
+
     // A double click on a row opens the file; a click in the empty part of the list is not on a row.
     private void OnRowDoubleTapped(object? sender, TappedEventArgs e)
     {

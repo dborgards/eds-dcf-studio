@@ -61,6 +61,8 @@ public sealed record FolderFileResult(
     /// <summary>What the file says about its device in a network; <see langword="null"/> without a node-ID, as in every EDS and XDD.</summary>
     public NetworkDevice? Node { get; init; }
 
+    public IReadOnlyList<Assignment> Assignments { get; init; } = [];
+
     /// <summary>Creates the result of a file that was read.</summary>
     public static FolderFileResult Read(FolderFile file, DeviceDescriptionFormat format, ValidationReport report)
     {
