@@ -1,22 +1,50 @@
 #!/usr/bin/env bash
-# Unpacks a macOS archive the way a user would, checks its signature and starts the application.
+# Unpacks a macOS archive or disk image the way a user would, checks its signature and starts the
+# application.
 # Runs on macOS only, on the architecture of the archive, and needs no credentials.
 #
-#   eng/macos/check.sh <archive.tar.gz>
+#   eng/macos/check.sh <archive.tar.gz | image.dmg>
 set -euo pipefail
 
-archive="${1:?usage: check.sh <archive.tar.gz>}"
-name="$(basename "$archive" .tar.gz)"
+package="${1:?usage: check.sh <archive.tar.gz | image.dmg>}"
+name="$(basename "$package")"
 work="$(mktemp -d)"
 pid=""
+volume=""
 cleanup() {
   [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
+  [ -z "$volume" ] || hdiutil detach -force -quiet "$volume" || true
   rm -rf "$work"
 }
 trap cleanup EXIT
 
-tar -xpzf "$archive" -C "$work"
-app="$work/$name/EdsDcf Studio.app"
+case "$package" in
+  *.dmg)
+    # The image has a signature of its own, and Gatekeeper judges it when it is opened.
+    details="$(codesign --display --verbose=2 "$package" 2>&1 || true)"
+    echo "$details"
+    if grep -q '^Authority=Developer ID Application: ' <<< "$details"; then
+      codesign --verify --strict --verbose=2 "$package"
+      xcrun stapler validate "$package"
+      spctl --assess --type open --context context:primary-signature --verbose=2 "$package"
+    fi
+    volume="$work/volume"
+    mkdir "$volume"
+    hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$volume" "$package"
+    if [ "$(readlink "$volume/Applications")" != /Applications ] || [ ! -f "$volume/.DS_Store" ]; then
+      echo "::error title=Disk image incomplete::$name lacks the link to Applications or the window layout."
+      exit 1
+    fi
+    app="$work/EdsDcf Studio.app"
+    ditto "$volume/EdsDcf Studio.app" "$app"
+    hdiutil detach "$volume" || hdiutil detach -force "$volume"
+    volume=""
+    ;;
+  *)
+    tar -xpzf "$package" -C "$work"
+    app="$work/$(basename "$package" .tar.gz)/EdsDcf Studio.app"
+    ;;
+esac
 
 # Copied to /Applications, the bundle has to work for every user of the Mac.
 private="$(find "$app" ! -perm -o=r -o -type d ! -perm -o=x)"

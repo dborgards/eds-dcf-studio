@@ -433,7 +433,7 @@ lookups into theme dictionaries, so every control follows without code.
 ```mermaid
 flowchart TB
     subgraph gh["GitHub"]
-        repo["Repository"] --> wf["Release workflow"] --> rel["GitHub Release<br/>6 archives · SHA256SUMS · SBOM · provenance"]
+        repo["Repository"] --> wf["Release workflow"] --> rel["GitHub Release<br/>6 archives · 2 AppImages · 2 disk images · SHA256SUMS · SBOM · provenance"]
     end
     subgraph pc["User's computer — Windows · Linux · macOS"]
         exe["EdsDcfStudio(.exe)<br/>single file, self-contained"]
@@ -449,11 +449,12 @@ flowchart TB
 | --- | --- |
 | Packaging, archives | One self-contained single-file executable per runtime identifier: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. Compiled ahead of time (ReadyToRun), so that starting and the first open do not wait for the compiler; that makes an archive about 70 MB instead of 50 MB. The user manual is in `Manual`. On macOS it sits in an application bundle, `EdsDcf Studio.app`, with the native libraries beside the executable so that they can be signed ([ADR 0032](../decisions/0032-macos-signature.md)). |
 | Packaging, AppImage | The Linux executables once more as one file each, with icon, desktop entry and file types ([ADR 0033](../decisions/0033-linux-appimage.md)). |
+| Packaging, macOS disk image | The signed bundle once more as a `.dmg` per architecture, signed and notarized itself, with a link to the Applications folder ([ADR 0058](../decisions/0058-macos-disk-image.md)). |
 | Packaging, Microsoft Store | An MSIX bundle for `win-x64` and `win-arm64`, built by the release workflow and submitted by hand; the Store signs it ([ADR 0013](../decisions/0013-store-package-version.md)). 1.2.0 is published there; every later version is submitted separately. |
-| Installation | Archives and AppImage: none. Unpack and run; delete to remove. The Store installs, registers the four file types and adds the `edsdcf-studio` command. Settings live in the per-user configuration directory. |
+| Installation | Archives and AppImage: none. Unpack and run; delete to remove. Disk image: drag the application to Applications. The Store installs, registers the four file types and adds the `edsdcf-studio` command. Settings live in the per-user configuration directory. |
 | Prerequisites | None beyond the operating system. The .NET runtime is inside the executable. |
-| Build | All six archives and both AppImages on Linux agents — a self-contained publish needs only the target's runtime pack. A macOS agent signs the macOS bundles and has Apple notarize them. The Store bundle on a Windows agent. |
-| Updates | Archives and AppImage: manual. The Store updates its package. An opt-in update *notification* is planned with [M7](../ROADMAP.md#m7--distribution). |
+| Build | All six archives and both AppImages on Linux agents — a self-contained publish needs only the target's runtime pack. A macOS agent signs the macOS bundles, makes the disk images and has Apple notarize both. The Store bundle on a Windows agent. |
+| Updates | Archives, AppImage and disk image: manual. The Store updates its package. An opt-in update *notification* is planned with [M7](../ROADMAP.md#m7--distribution). |
 | Not yet | Code signing of the Windows and Linux archives, installers, package-manager distribution — [M7](../ROADMAP.md#m7--distribution). |
 
 The release process is described in [release-process.md](../release-process.md).
@@ -642,6 +643,7 @@ whose change XML would not keep.
 | [0055](../decisions/0055-view-bar.md) | Every view of a document has a name in one bar and one is shown at a time; exports and reuse are two menus |
 | [0056](../decisions/0056-one-search.md) | One search finds objects and functions, functions also by other words, and says why one cannot run; the list filter stands above the list |
 | [0057](../decisions/0057-named-commands.md) | The rail has names; the menu is built once and shown as the macOS menu bar or behind a button; the selected object has an "Actions" button |
+| [0058](../decisions/0058-macos-disk-image.md) | The signed macOS bundle also comes as a disk image, signed and notarized itself; the archive stays |
 
 ---
 
