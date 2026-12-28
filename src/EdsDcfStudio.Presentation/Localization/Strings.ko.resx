@@ -3547,4 +3547,7 @@
   <data name="Find_Manual" xml:space="preserve">
     <value>도움말 문서 안내</value>
   </data>
+  <data name="Reason_OtherView" xml:space="preserve">
+    <value>해당 보기에서만 사용할 수 있습니다</value>
+  </data>
 </root>

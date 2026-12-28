@@ -595,6 +595,10 @@ public sealed class MigrationTests : IDisposable
         _harness.FilePicker.SuggestedReportName.Should().Be("machine-4711-migration");
 
         _harness.Main.SwitchViewCommand.Execute(ShellView.Documents);
+        _harness.Main.OpenPaletteCommand.Execute(null);
+        _harness.Main.Palette.Query = "Export migration report…";
+        _harness.Main.Palette.Results.Single().Detail.Should().Be("Only while its view is in front");
+        _harness.Main.Palette.Close();
         Run("Go to the migration view");
         _harness.Main.IsShowingMigration.Should().BeTrue();
 

@@ -344,6 +344,10 @@ public sealed class FolderSummaryTests : IDisposable
         await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
         FolderSummaryViewModel replaced = harness.Main.FolderSummary!;
         replaced.IsRunning.Should().BeTrue();
+        harness.Main.Palette.Open();
+        harness.Main.Palette.Query = "validate folder";
+        harness.Main.Palette.Results.Select(r => r.Title).Should().NotContain("Validate folder again", "there is a folder, it is being validated");
+        harness.Main.Palette.Close();
 
         await harness.Main.ValidateFolderAsync(fast);
         release.SetResult();
@@ -569,6 +573,9 @@ public sealed class FolderSummaryTests : IDisposable
 
         harness.Main.Palette.Results.Select(r => r.Title).Should().Contain(["Validate folder…", "Export folder report…", "Validate folder again", "Go to documents"])
             .And.NotContain("Go to folder validation", "the folder view is in front");
+        harness.Main.SwitchViewCommand.Execute(ShellView.Documents);
+        harness.Main.Palette.Query = "folder report";
+        harness.Main.Palette.Results.Should().ContainSingle().Which.IsAvailable.Should().BeTrue("the folder report does not need its view");
     }
 
     [Theory]

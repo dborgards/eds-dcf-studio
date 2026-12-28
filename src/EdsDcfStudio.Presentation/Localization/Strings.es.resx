@@ -3547,4 +3547,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Find_Manual" xml:space="preserve">
     <value>ayuda documentación guía instrucciones</value>
   </data>
+  <data name="Reason_OtherView" xml:space="preserve">
+    <value>Solo en la vista correspondiente</value>
+  </data>
 </root>

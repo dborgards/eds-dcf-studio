@@ -3547,4 +3547,7 @@
   <data name="Find_Manual" xml:space="preserve">
     <value>帮助 文档 指南</value>
   </data>
+  <data name="Reason_OtherView" xml:space="preserve">
+    <value>仅在对应视图中可用</value>
+  </data>
 </root>

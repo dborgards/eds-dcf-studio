@@ -3547,4 +3547,7 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Find_Manual" xml:space="preserve">
     <value>Hilfe Dokumentation Anleitung Bedienungsanleitung</value>
   </data>
+  <data name="Reason_OtherView" xml:space="preserve">
+    <value>Nur in der zugehörigen Ansicht</value>
+  </data>
 </root>

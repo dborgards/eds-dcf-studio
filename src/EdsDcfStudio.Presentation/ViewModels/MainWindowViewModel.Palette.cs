@@ -14,6 +14,7 @@ public sealed partial class MainWindowViewModel
         bool tableView = document?.IsTableView == true;
 
         string? noDocument = document is null ? "Reason_NoDocument" : null;
+        string? noFolder = FolderSummary is null ? "Reason_NoFolder" : null; // with one, it is only running
         string Of(string otherwise) => noDocument ?? otherwise;
         string OfSelection() => Of(entry is null ? "Reason_NoSelection" : "Reason_NotForObject");
 
@@ -54,11 +55,11 @@ public sealed partial class MainWindowViewModel
             new(l => l["Palette_GoCompare"], () => SwitchViewCommand.Execute(ShellView.Compare), () => !IsShowingCompare) { Keywords = "Find_Compare", Unavailable = "Reason_Shown" },
             new(l => l["Palette_GoMigrate"], () => SwitchViewCommand.Execute(ShellView.Migration), () => !IsShowingMigration) { Keywords = "Find_Migrate", Unavailable = "Reason_Shown" },
             new(l => l["Action_ValidateFolder"], () => ValidateFolderCommand.Execute(null)) { Place = "Rail_Folder" },
-            new(l => l["Palette_ValidateFolderAgain"], () => FolderSummary?.ValidateAgainCommand.Execute(null), () => FolderSummary?.ValidateAgainCommand.CanExecute(null) == true) { Place = "Rail_Folder", Unavailable = "Reason_NoFolder" },
-            new(l => l["Palette_ExportFolderReport"], () => ExportFolderReportCommand.Execute(null), () => ExportFolderReportCommand.CanExecute(null)) { Place = "Rail_Folder", Keywords = "Find_Report", Unavailable = "Reason_NoFolder" },
-            new(l => l["Palette_ExportCompareReport"], () => ExportCompareReportCommand.Execute(null), () => ExportCompareReportCommand.CanExecute(null)) { Place = "Rail_Compare", Keywords = "Find_Report", Unavailable = "Reason_NoComparison" },
-            new(l => l["Palette_ExportMigrationOverview"], () => ExportMigrationOverviewCommand.Execute(null), () => ExportMigrationOverviewCommand.CanExecute(null)) { Place = "Rail_Migrate", Keywords = "Find_Table", Unavailable = "Reason_NoMigration" },
-            new(l => l["Palette_ExportMigrationReport"], () => ExportMigrationReportCommand.Execute(null), () => ExportMigrationReportCommand.CanExecute(null)) { Place = "Rail_Migrate", Keywords = "Find_Report", Unavailable = "Reason_NoMigration" },
+            new(l => l["Palette_ValidateFolderAgain"], () => FolderSummary?.ValidateAgainCommand.Execute(null), () => FolderSummary?.ValidateAgainCommand.CanExecute(null) == true) { Place = "Rail_Folder", Unavailable = noFolder },
+            new(l => l["Palette_ExportFolderReport"], () => ExportFolderReportCommand.Execute(null), () => ExportFolderReportCommand.CanExecute(null)) { Place = "Rail_Folder", Keywords = "Find_Report", Unavailable = noFolder },
+            new(l => l["Palette_ExportCompareReport"], () => ExportCompareReportCommand.Execute(null), () => ExportCompareReportCommand.CanExecute(null)) { Place = "Rail_Compare", Keywords = "Find_Report", Unavailable = Compare.HasResult ? "Reason_OtherView" : "Reason_NoComparison" },
+            new(l => l["Palette_ExportMigrationOverview"], () => ExportMigrationOverviewCommand.Execute(null), () => ExportMigrationOverviewCommand.CanExecute(null)) { Place = "Rail_Migrate", Keywords = "Find_Table", Unavailable = Migration.CanExportBatch ? "Reason_OtherView" : "Reason_NoMigration" },
+            new(l => l["Palette_ExportMigrationReport"], () => ExportMigrationReportCommand.Execute(null), () => ExportMigrationReportCommand.CanExecute(null)) { Place = "Rail_Migrate", Keywords = "Find_Report", Unavailable = Migration.HasResult ? "Reason_OtherView" : "Reason_NoMigration" },
             new(l => l["View_Tree"], () => document!.IsTableView = false, () => document is not null && tableView) { Place = "Tree_Header", Unavailable = Of("Reason_Shown") },
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView) { Place = "Tree_Header", Unavailable = Of("Reason_Shown") },
             new(l => l["Palette_ShowOverview"], () => document!.Pane = DocumentPane.Overview, () => document is { ShowOverview: false }) { Place = "Place_ViewBar", Keywords = "Find_Overview", Unavailable = Of("Reason_Shown") },
