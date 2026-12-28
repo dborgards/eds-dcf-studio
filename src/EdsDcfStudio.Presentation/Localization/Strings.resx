@@ -4214,7 +4214,7 @@ Save them under another name to have both versions side by side.</value>
     <comment>Title of the dialog in which the user gives access to a folder.</comment>
   </data>
   <data name="Status_FolderAllowed" xml:space="preserve">
-    <value>EdsDcf Studio can use the folder {0} now.</value>
+    <value>EdsDcf Studio can use the folder {0} now. Project rules (edsdcf-check.json) in a folder above it need that folder instead.</value>
     <comment>Status line. {0} is the name of a folder.</comment>
   </data>
   <data name="Status_FolderNotAllowed" xml:space="preserve">

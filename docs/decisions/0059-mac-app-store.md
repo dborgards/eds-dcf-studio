@@ -49,5 +49,8 @@ last session would be lost.
 
 - Comparing files from the command line (`--diff`, `git difftool`) does not work in the Store variant:
   the sandbox does not hand over paths from a terminal.
+- Project rules also apply from a folder above the file. The sandbox does not tell whether there are any
+  above the allowed folder, and a warning at every file would be wrong for most projects. The message
+  after allowing a folder therefore says that such rules need the folder they lie in.
 - In a folder that is not allowed the backup is hard to find for the user.
 - The application calls Core Foundation directly for the bookmarks.

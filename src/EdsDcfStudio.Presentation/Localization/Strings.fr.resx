@@ -3626,7 +3626,7 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>Choisir le dossier auquel EdsDcf Studio peut accéder</value>
   </data>
   <data name="Status_FolderAllowed" xml:space="preserve">
-    <value>EdsDcf Studio peut maintenant utiliser le dossier {0}.</value>
+    <value>EdsDcf Studio peut maintenant utiliser le dossier {0}. Si les règles du projet (edsdcf-check.json) se trouvent dans un dossier parent, autorisez plutôt celui-ci.</value>
   </data>
   <data name="Status_FolderNotAllowed" xml:space="preserve">
     <value>{0} est ouvert. Les fichiers voisins ne sont pas encore lisibles ; son EDS et les règles du projet (edsdcf-check.json) ne sont donc pas pris en compte : Fichier › {1}</value>

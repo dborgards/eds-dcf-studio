@@ -3626,7 +3626,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <value>Elegir la carpeta a la que puede acceder EdsDcf Studio</value>
   </data>
   <data name="Status_FolderAllowed" xml:space="preserve">
-    <value>EdsDcf Studio ya puede usar la carpeta {0}.</value>
+    <value>EdsDcf Studio ya puede usar la carpeta {0}. Si las reglas del proyecto (edsdcf-check.json) están en una carpeta superior, permita el acceso a esa.</value>
   </data>
   <data name="Status_FolderNotAllowed" xml:space="preserve">
     <value>{0} está abierto. Los archivos contiguos aún no se pueden leer, por lo que no se tienen en cuenta su EDS ni las reglas del proyecto (edsdcf-check.json): Archivo › {1}</value>
