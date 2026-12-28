@@ -10,6 +10,10 @@
     "@semantic-release/git": "12.0.0",
     "@semantic-release/github": "13.0.0",
     "conventional-changelog-conventionalcommits": "10.4.1",
-    "semantic-release": "26.0.2"
+    "semantic-release": "26.0.3"
+  },
+  "//overrides": "semantic-release always installs its npm plugin, and with it a whole copy of npm. Nothing here is published to npm and .releaserc.json does not load the plugin, so a tiny package semantic-release needs anyway takes its place. See docs/release-process.md, \"Release tooling\".",
+  "overrides": {
+    "@semantic-release/npm": "npm:@semantic-release/error@4.0.0"
   }
 }

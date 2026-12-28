@@ -532,7 +532,8 @@ arguments. The composition root sets it to the same instance it registers for in
   in reviewed pull requests. CodeQL runs on every pull request and weekly.
 - Release jobs that run project code hold no secret; the job that holds the release token runs no
   project code.
-- Every release carries SHA-256 checksums, a CycloneDX SBOM and SLSA build provenance.
+- Every release carries SHA-256 checksums, a CycloneDX SBOM that includes the bundled .NET runtime,
+  and SLSA build provenance for both the archives and the SBOM.
 
 ### 8.7 Testing
 
