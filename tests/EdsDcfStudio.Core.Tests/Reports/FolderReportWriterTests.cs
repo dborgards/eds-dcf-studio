@@ -95,9 +95,9 @@ public sealed class FolderReportWriterTests
 
         totals.Should().Be(new FolderTotals(5, 1, 1, 1, 2, 1, 2));
         Sample().FolderName.Should().Be("my devices");
-        Sample().ChecksRun.Should().Equal("model validation", "text validation (EDS, DCF)", "device profile");
+        Sample().ChecksRun.Should().Equal("model validation", "text validation (EDS, DCF)", "CAN-IDs (XDD, XDC)", "device profile");
         (Sample() with { ProfileCheckRan = false, ReaderDiagnosticsRan = true, DataSheetCheckRan = true }).ChecksRun
-            .Should().Equal("model validation", "text validation (EDS, DCF)", "reader diagnostics (EDS, DCF)", "EDS of each DCF, XDD of each XDC");
+            .Should().Equal("model validation", "text validation (EDS, DCF)", "CAN-IDs (XDD, XDC)", "reader diagnostics (EDS, DCF)", "EDS of each DCF, XDD of each XDC");
     }
 
     [Fact]

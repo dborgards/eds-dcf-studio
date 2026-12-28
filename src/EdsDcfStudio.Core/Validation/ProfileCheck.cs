@@ -4,8 +4,8 @@ using EdsDcfStudio.Core.Documents;
 namespace EdsDcfStudio.Core.Validation;
 
 /// <summary>
-/// Brings a document to the rules of EdsDcfNet that read EDS and DCF text only: those of the device
-/// profiles, and those that hold a configuration against its data sheet. An XDD is
+/// Brings a document to the rules of EdsDcfNet that read EDS and DCF text only: those of the CAN-IDs, those
+/// of the device profiles, and those that hold a configuration against its data sheet. An XDD is
 /// written as an EDS and an XDC as a DCF for that, in memory only
 /// (docs/decisions/0028-profile-objects-from-the-validation-rules.md).
 /// </summary>
@@ -42,9 +42,13 @@ internal static class ProfileCheck
         SourceMap map = SourceMap.Parse(SourceMap.SplitLines(text));
         return [.. DeviceDocumentService.ValidateIni(document, text, options with { IncludeReaderDiagnostics = false }, OutsideOwnLimits)
             .Select(i => DocumentFinding.FromText(i, map) with { Line = null })
-            .Where(f => f.Origin is FindingOrigin.Profile or FindingOrigin.DataSheet)
+            .Where(f => f.Origin is FindingOrigin.Profile or FindingOrigin.DataSheet || IsAboutCanId(f.Code))
             .Select(f => f.Origin == FindingOrigin.DataSheet ? InXdc(f) : f)];
     }
+
+    // COB001 to COB003. The other base rules are about the structure of an EDS or DCF, which the file does not
+    // have, or about what the model validation reports for it already.
+    private static bool IsAboutCanId(string? code) => code?.StartsWith("COB", StringComparison.OrdinalIgnoreCase) == true;
 
     // An XDC has no sections: beside the objects the place is the path in the model, as for the model validation.
     private static DocumentFinding InXdc(DocumentFinding finding)

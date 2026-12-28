@@ -362,9 +362,9 @@ other profile it says "not checked". The application reads the profile from the 
 - [x] Check the `$NODEID` formulas for every node-ID from 1 to 127, in a view of
       their own: results the data type cannot hold, values outside their limits, COB-IDs that need more
       than 11 bits, use a CAN-ID that CiA 301 restricts or one the device sends already
-      ([ADR 0034](decisions/0034-node-id-formulas-for-every-node.md)). In EDS
-      and DCF the CAN-ID problems are also findings of the validation (COB001 to COB003). *Open:* in
-      XDD and XDC only the view shows them; SRDOs and the EMCY consumer object are left out
+      ([ADR 0034](decisions/0034-node-id-formulas-for-every-node.md)). The
+      CAN-ID problems are also findings of the validation (COB001 to COB003), in XDD and XDC too. *Open:*
+      `edsdcf-check` does not report them for XDD and XDC; SRDOs and the EMCY consumer object are left out
 - [x] Edit configured values of a DCF/XDC against the limits of the underlying description.
       *Done:* a configured value outside the entry's `LowLimit`/`HighLimit` (as the DCF or XDC has
       them, copied from its EDS or XDD) is taken with a warning under the field, which names the

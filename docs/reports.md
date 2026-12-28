@@ -37,7 +37,7 @@ The code is in `EdsDcfStudio.Core/Reports`: `ValidationReport` and `ReportFindin
 | file name, full path | The path is absent for a new document that has no file yet |
 | format | `EDS`, `DCF`, `XDD` or `XDC` |
 | device profile | The profile the file declares (`CiA 401`), whether EdsDcfNet has rules for it, and whether the profile check ran |
-| checks | `model validation` always; `text validation` for EDS and DCF; `device profile` when the option is on; `reader diagnostics` when the option is on (EDS and DCF only); `EDS (device.eds)` or `XDD (device.xdd)` when a DCF or XDC was checked against the file it is based on |
+| checks | `model validation` always; `text validation` for EDS and DCF; `CAN-IDs` for XDD and XDC, where it is not part of the text validation; `device profile` when the option is on; `reader diagnostics` when the option is on (EDS and DCF only); `EDS (device.eds)` or `XDD (device.xdd)` when a DCF or XDC was checked against the file it is based on |
 | project configuration | The `edsdcf-check.json` that judged the file: its path, whether it was applied or found invalid (and why), whether it excludes the file, and the rules it changes for this file. Absent when none was found ([rule configuration](#project-configuration)) |
 | tool, version, time | `EdsDcf Studio`, the application's version, when the report was made |
 | findings | Severity, rule code (may be empty), message, location, line (may be absent), origin, rule title and reference |
@@ -63,7 +63,7 @@ not there.
   "generatedAt": "2026-12-21T09:30:15Z",
   "document": { "fileName": "node.dcf", "filePath": "/home/me/node.dcf", "format": "DCF" },
   "profile": { "declared": 401, "name": "CiA 401", "hasRules": true, "checked": true },
-  "checks": { "model": true, "text": true, "profile": true, "readerDiagnostics": false, "dataSheet": true },
+  "checks": { "model": true, "text": true, "canIds": true, "profile": true, "readerDiagnostics": false, "dataSheet": true },
   "dataSheetPath": "/home/me/device.eds",
   "projectConfiguration": {
     "status": "applied",
@@ -93,7 +93,7 @@ not there.
 | `profile.declared` | number or null | The lower 16 bits of the device type (object 1000h): `401` for CiA 401; null for none |
 | `profile.hasRules` | bool | EdsDcfNet has a rule set for the declared profile |
 | `profile.checked` | bool | The profile check ran and there were rules for the profile |
-| `checks.*` | bool | Which checks ran; `model` is always true; `dataSheet`: a DCF was checked against its EDS, or an XDC against its XDD |
+| `checks.*` | bool | Which checks ran; `model` is always true; `canIds`: the CAN-IDs were checked, which for EDS and DCF is part of `text`; `dataSheet`: a DCF was checked against its EDS, or an XDC against its XDD |
 | `dataSheetPath` | string or null | The full path of that EDS or XDD; null when there was no such check |
 | `projectConfiguration.status` | `"none"`, `"applied"` or `"invalid"` | `none`: no configuration found (`path` and `error` are null); `invalid`: found but not usable, the file was checked without it |
 | `projectConfiguration.path` | string or null | The full path of the configuration file |
@@ -180,7 +180,8 @@ What a folder report holds:
   (`complete: false`) and holds the files reached by then.
 - For each file what a single report says — findings, device profile, checks — because each file was
   checked exactly like an opened document with the options of the run. The `checks` of the folder
-  are those of EDS and DCF files; XDD and XDC files get the model validation only.
+  are those of EDS and DCF files; XDD and XDC files get the model validation, the rules about CAN-IDs, the
+  device profile and the check against the XDD.
 - A file that cannot be read (malformed, I/O error) as an entry of its own with the reason, in
   every format. It counts as *unreadable* in the totals, not as an error.
 - A file the project configuration **excludes** as an entry of its own (state *Excluded*): it is
@@ -215,7 +216,7 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
   "tool": { "name": "EdsDcf Studio", "version": "0.4.0" },
   "generatedAt": "2026-12-21T09:30:15Z",
   "folder": { "path": "/home/me/devices", "complete": true, "skippedFolders": 0 },
-  "checks": { "model": true, "text": true, "profile": true, "readerDiagnostics": false },
+  "checks": { "model": true, "text": true, "canIds": true, "profile": true, "readerDiagnostics": false },
   "summary": {
     "files": 5, "filesWithErrors": 1, "filesWithWarningsOnly": 1, "cleanFiles": 1,
     "unreadableFiles": 2, "excludedFiles": 0, "errors": 3, "warnings": 4
@@ -242,7 +243,7 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
       "status": "errors",
       "document": { "fileName": "node.dcf", "filePath": "/home/me/devices/sub dir/node.dcf", "format": "DCF" },
       "profile": { "declared": 401, "name": "CiA 401", "hasRules": true, "checked": true },
-      "checks": { "model": true, "text": true, "profile": true, "readerDiagnostics": false },
+      "checks": { "model": true, "text": true, "canIds": true, "profile": true, "readerDiagnostics": false },
       "summary": { "errors": 1, "warnings": 1, "total": 2 },
       "findings": [ { "severity": "error", "code": "OBJ005", "message": "…", "location": "0x1018", "line": 42, "origin": "text", "ruleTitle": "…", "specReference": "…" } ]
     },

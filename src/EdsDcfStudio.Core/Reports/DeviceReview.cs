@@ -148,7 +148,7 @@ public sealed class DeviceReview
             ["Mandatory objects", _missing.Length == 0 ? "1000h, 1001h and 1018h present" : "Missing: " + string.Join(", ", _missing.Select(ObjectDescriptions.Index))],
             ["Device profile", v.ProfileStatus + " · " + Result(v.Findings.Where(f => f.Origin == FindingOrigin.Profile), v.ProfileCheckRan && v.ProfileHasRules)],
             ["PDO mapping", Summary(Analysis.Pdos.Select(p => p.Status)) + " · " + Result(v.Findings.Where(f => f.Code.StartsWith("PDO", StringComparison.Ordinal)), v.TextValidationRan && Analysis.Pdos.Count > 0)],
-            ["COB-IDs", Summary(Analysis.Assignments.Select(a => a.Status)) + " · " + Result(v.Findings.Where(f => f.Code.StartsWith("COB", StringComparison.Ordinal)), v.TextValidationRan && Analysis.Assignments.Count > 0)],
+            ["COB-IDs", Summary(Analysis.Assignments.Select(a => a.Status)) + " · " + Result(v.Findings.Where(f => f.Code.StartsWith("COB", StringComparison.Ordinal)), v.CanIdCheckRan && Analysis.Assignments.Count > 0)],
             ["$NODEID", Analysis.Formulas.Count == 0 ? "No formulas" : Analysis.Formulas.Any(f => f.Problems.Count > 0) ? "Review affected node-IDs below" : "Checked 1 to 127"],
             ["Import compatibility", _targets is null ? "Not assessed" : Summary(_targets.Rows.SelectMany(r => r.Cells).Select(c => c.Status))],
             ["Reader diagnostics (last saved source)", _reader is null ? "Not assessed" : _reader.Count == 0 ? "No findings" : Summary(_reader.Select(d => d.Severity))],

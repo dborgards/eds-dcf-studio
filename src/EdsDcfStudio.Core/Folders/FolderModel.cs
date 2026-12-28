@@ -204,5 +204,5 @@ public sealed record FolderReport(
 
     /// <summary>The checks that ran, in words, with the formats they apply to where that is not every one.</summary>
     public IReadOnlyList<string> ChecksRun
-        => ["model validation", "text validation (EDS, DCF)", .. ProfileCheckRan ? new[] { "device profile" } : [], .. ReaderDiagnosticsRan ? new[] { "reader diagnostics (EDS, DCF)" } : [], .. DataSheetCheckRan ? new[] { "EDS of each DCF, XDD of each XDC" } : []];
+        => ["model validation", "text validation (EDS, DCF)", "CAN-IDs (XDD, XDC)", .. ProfileCheckRan ? new[] { "device profile" } : [], .. ReaderDiagnosticsRan ? new[] { "reader diagnostics (EDS, DCF)" } : [], .. DataSheetCheckRan ? new[] { "EDS of each DCF, XDD of each XDC" } : []];
 }

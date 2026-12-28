@@ -99,6 +99,39 @@ public sealed class ProfileCheckTests
         all.Findings.Should().Contain(f => f.Code == "PRF001").And.Contain(f => f.Code == "PRF002");
     }
 
+    [Theory]
+    [InlineData("$NODEID+0x790", "COB001", true)]
+    [InlineData("$NODEID+0x600", "COB002", false)]
+    [InlineData("$NODEID+0x180", "COB003", false)]
+    public void A_CAN_ID_that_does_not_work_is_a_finding_in_an_XDD_as_in_its_EDS(string cobId, string code, bool isError)
+    {
+        ElectronicDataSheet sheet = DeviceTemplates.All.Single(t => t.Id == "cia406").ReadDocument().DataSheet!;
+        sheet.ObjectDictionary.Objects[0x1801].SubObjects[1].DefaultValue = cobId;
+        DeviceDocument eds = Read("device.eds", CanOpenFile.Eds.WriteToString(sheet), DeviceDescriptionFormat.Eds);
+        DeviceDocument xdd = Xdd(sheet);
+
+        DocumentFinding finding = Check(xdd, SourceValidationOptions.BaseRules).Findings.Should().ContainSingle(f => f.Code == code).Subject;
+
+        (finding.IsError, finding.Location).Should().Be((isError, "0x1801:01"));
+        SourceMap.SplitLines(_service.GetPendingText(xdd).Text!)[finding.Line!.Value - 1].Should().Contain(cobId);
+        WithoutLine([finding]).Should().BeEquivalentTo(WithoutLine(Check(eds, SourceValidationOptions.BaseRules).Findings.Where(f => f.Code == code)));
+
+        ValidationReport report = DocumentChecker.CreateReport(xdd, _service, null, "1.0", DateTimeOffset.UnixEpoch);
+        report.ChecksRun.Should().Equal("model validation", "CAN-IDs");
+        report.Findings.Should().Contain(f => f.Code == code);
+    }
+
+    [Fact]
+    public void An_XDC_is_judged_by_its_configured_CAN_IDs()
+    {
+        DeviceConfigurationFile configuration = CanOpenFile.Eds.ConvertToDcf(
+            DeviceTemplates.All.Single(t => t.Id == "cia406").ReadDocument().DataSheet!, 5, DateTime.UnixEpoch, 500, "Encoder");
+        configuration.ObjectDictionary.Objects[0x1801].SubObjects[1].ParameterValue = "0x601";
+        DeviceDocument xdc = Read("node.xdc", CanOpenFile.Xdc.WriteToString(configuration), DeviceDescriptionFormat.Xdc);
+
+        Check(xdc, SourceValidationOptions.BaseRules).Findings.Should().ContainSingle(f => f.Code == "COB002").Which.Location.Should().Be("0x1801:01");
+    }
+
     [Fact]
     public void A_file_the_rules_cannot_read_says_that_it_was_not_checked()
     {
@@ -112,7 +145,7 @@ public sealed class ProfileCheckTests
         check.Analysis.IsProfileReadable.Should().BeFalse();
         check.Findings.Should().NotContain(f => f.Origin == FindingOrigin.Profile);
         ProfileObjects.Read(xdd, text).Should().BeNull();
-        DocumentChecker.CreateReport(xdd, _service, ProfileOnly, "1.0", DateTimeOffset.UnixEpoch).ProfileStatus.Should().Be("CiA 402 (not checked)");
+        DocumentChecker.CreateReport(xdd, _service, ProfileOnly, "1.0", DateTimeOffset.UnixEpoch).Should().Match<ValidationReport>(r => r.ProfileStatus == "CiA 402 (not checked)" && !r.CanIdCheckRan);
     }
 
     [Fact]
@@ -121,7 +154,7 @@ public sealed class ProfileCheckTests
         ValidationReport report = DocumentChecker.CreateReport(Xdd(Broken("cia402")), _service, ProfileOnly, "1.0", DateTimeOffset.UnixEpoch);
 
         report.ProfileStatus.Should().Be("CiA 402 (checked)");
-        report.ChecksRun.Should().Equal("model validation", "device profile");
+        report.ChecksRun.Should().Equal("model validation", "CAN-IDs", "device profile");
         report.Findings.Should().Contain(f => f.Code == "PRF001");
     }
 }

@@ -55,7 +55,7 @@ public sealed class ReportWritersTests
         report.ProfileStatus.Should().Be("CiA 401 (checked)");
         report.GeneratedAtText.Should().Be("2026-12-21T07:30:15Z");
         report.ChecksRun.Should().Equal("model validation", "text validation", "device profile");
-        (report with { TextValidationRan = false, ProfileCheckRan = false, ReaderDiagnosticsRan = true, DataSheetPath = "/x/device.eds" }).ChecksRun
+        (report with { TextValidationRan = false, CanIdCheckRan = false, ProfileCheckRan = false, ReaderDiagnosticsRan = true, DataSheetPath = "/x/device.eds" }).ChecksRun
             .Should().Equal("model validation", "reader diagnostics", "EDS (device.eds)");
         (report with { Format = DeviceDescriptionFormat.Xdc, DataSheetPath = "/x/device.xdd" }).ChecksRun.Should().Contain("XDD (device.xdd)");
     }

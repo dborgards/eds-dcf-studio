@@ -30,7 +30,8 @@ the old number stayed without a word.
 4. The result is a view in the place of the overview, like the source, the PDOs and the profile objects.
    It adds no finding to the validation: rules live in EdsDcfNet, so that `edsdcf-check` and the
    application judge a file the same way. Since EdsDcfNet 1.22 the library has rules for the CAN-IDs
-   too (`COB001` to `COB003`), and the validation reports them for EDS and DCF.
+   too (`COB001` to `COB003`), and the validation reports them. They read EDS and DCF text; an XDD or XDC is
+   written as one for them, in memory only, as for the profile rules ([ADR 0028](0028-profile-objects-from-the-validation-rules.md)).
 5. After a change of the node-ID, the status line names the formulas that lost their result. A warning
    below the node-ID names all formulas without a result for it. It is worked out from the document, so
    it follows undo and is there again when the file is opened.
@@ -39,8 +40,9 @@ the old number stayed without a word.
 
 - The configured value of such a formula is not changed or removed; which number is right is for the
   user to say.
-- Reports and the folder validation contain the CAN-ID problems of EDS and DCF as findings. EdsDcfNet
-  has no such rules for XDD and XDC, so there only this view shows them.
+- Reports and the folder validation contain the CAN-ID problems as findings, in all four formats.
+  An XDD or XDC with something no EDS or DCF can hold, such as a name with a line break, is the exception: its
+  report does not name the check, and only this view shows them. `edsdcf-check` reads XDD and XDC without these rules.
 - Two nodes of the same type can still collide, for instance `$NODEID+0x1C0` of node 65 with
   `$NODEID+0x200` of node 1. That is a question about a network, which one file does not describe; the folder validation
   answers it for the configurations of a folder ([ADR 0045](0045-devices-of-a-folder-as-a-network.md)).
