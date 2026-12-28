@@ -386,7 +386,8 @@ Needed: the membership and the Mac from [macOS signature](#macos-signature).
    `net.eds-dcf.studio`. No capability has to be ticked. If the ID is there already, use it.
 2. **Certificates.** Under [Certificates](https://developer.apple.com/account/resources/certificates/list)
    create two, with a certificate request as for the Developer ID: **Apple Distribution** and
-   **Mac Installer Distribution**. Open both with a double click.
+   **Mac Installer Distribution**. Make a **new request for each**: from one request both get the same
+   key, and macOS then finds only one of them. Open both with a double click.
 3. **Provisioning profile.** Under [Profiles](https://developer.apple.com/account/resources/profiles/list)
    press **+**, choose *Distribution › Mac App Store Connect*, the App ID from step 1 and the *Apple
    Distribution* certificate from step 2. Download it.
