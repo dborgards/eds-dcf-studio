@@ -54,26 +54,17 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Inspect_Title" xml:space="preserve">
-    <value>Analyse de l’appareil</value>
-  </data>
   <data name="Inspect_Map" xml:space="preserve">
     <value>Affectation des CAN-ID</value>
   </data>
   <data name="Inspect_State" xml:space="preserve">
     <value>État</value>
   </data>
-  <data name="Inspect_Value" xml:space="preserve">
-    <value>Valeur</value>
-  </data>
   <data name="Inspect_Type" xml:space="preserve">
     <value>Type</value>
   </data>
   <data name="Inspect_Filter" xml:space="preserve">
     <value>Filtrer par ID, objet ou service</value>
-  </data>
-  <data name="Inspect_Usage" xml:space="preserve">
-    <value>Entrées · bits utilisés · bits libres · occupation · résultats</value>
   </data>
   <data name="Inspect_Report" xml:space="preserve">
     <value>Rapport de l’appareil…</value>
@@ -812,7 +803,7 @@
     <value>Source</value>
   </data>
   <data name="Source_Tooltip" xml:space="preserve">
-    <value>Afficher ou masquer le texte du fichier à côté de la vue structurée</value>
+    <value>Afficher le texte du fichier à côté de la vue structurée</value>
   </data>
   <data name="Source_Header" xml:space="preserve">
     <value>Texte du fichier</value>
@@ -828,9 +819,6 @@
   </data>
   <data name="Palette_ShowSource" xml:space="preserve">
     <value>Afficher la source</value>
-  </data>
-  <data name="Palette_HideSource" xml:space="preserve">
-    <value>Masquer la source</value>
   </data>
   <data name="Problems_ValidationOptions" xml:space="preserve">
     <value>Options de validation</value>
@@ -2091,13 +2079,10 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>PDOs</value>
   </data>
   <data name="Pdo_Tooltip" xml:space="preserve">
-    <value>Afficher ou masquer ce que transportent les PDO de l’appareil</value>
+    <value>Afficher ce que transportent les PDO de l’appareil</value>
   </data>
   <data name="Palette_ShowPdos" xml:space="preserve">
     <value>Afficher les PDO</value>
-  </data>
-  <data name="Palette_HidePdos" xml:space="preserve">
-    <value>Masquer les PDO</value>
   </data>
   <data name="Pdo_Totals" xml:space="preserve">
     <value>{0} PDO · {1} entrées mappées · {2} dépassements · {3} largeurs incorrectes</value>
@@ -2475,13 +2460,10 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>Profil</value>
   </data>
   <data name="Profile_Tooltip" xml:space="preserve">
-    <value>Afficher ou masquer les objets que le profil d'appareil exige et autorise</value>
+    <value>Afficher les objets que le profil d'appareil exige et autorise</value>
   </data>
   <data name="Palette_ShowProfile" xml:space="preserve">
     <value>Afficher les objets du profil</value>
-  </data>
-  <data name="Palette_HideProfile" xml:space="preserve">
-    <value>Masquer les objets du profil</value>
   </data>
   <data name="Profile_Header" xml:space="preserve">
     <value>Objets du profil</value>
@@ -2604,13 +2586,10 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>Formules $NODEID</value>
   </data>
   <data name="NodeIds_Tooltip" xml:space="preserve">
-    <value>Afficher ou masquer le résultat des formules $NODEID pour chaque Node-ID</value>
+    <value>Afficher le résultat des formules $NODEID pour chaque Node-ID</value>
   </data>
   <data name="Palette_ShowNodeIds" xml:space="preserve">
     <value>Vérifier les formules pour tous les Node-ID</value>
-  </data>
-  <data name="Palette_HideNodeIds" xml:space="preserve">
-    <value>Masquer les formules $NODEID</value>
   </data>
   <data name="NodeIds_None" xml:space="preserve">
     <value>Aucune valeur de ce fichier n'utilise $NODEID.</value>
@@ -3019,13 +2998,10 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>SRDOs</value>
   </data>
   <data name="Srdo_Tooltip" xml:space="preserve">
-    <value>Afficher ou masquer les objets de données relatifs à la sécurité (SRDO) de l’appareil</value>
+    <value>Afficher les objets de données relatifs à la sécurité (SRDO) de l’appareil</value>
   </data>
   <data name="Palette_ShowSrdos" xml:space="preserve">
     <value>Afficher les SRDO</value>
-  </data>
-  <data name="Palette_HideSrdos" xml:space="preserve">
-    <value>Masquer les SRDO</value>
   </data>
   <data name="Palette_ExportSafetyReport" xml:space="preserve">
     <value>Exporter les paramètres de sécurité…</value>
@@ -3408,5 +3384,62 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   </data>
   <data name="Network_Rates" xml:space="preserve">
     <value>Débits différents : {0} kbit/s</value>
+  </data>
+  <data name="View_Overview" xml:space="preserve">
+    <value>Aperçu</value>
+  </data>
+  <data name="Overview_Tooltip" xml:space="preserve">
+    <value>Afficher l’appareil et les sections de son fichier</value>
+  </data>
+  <data name="View_CanIds" xml:space="preserve">
+    <value>CAN-ID</value>
+  </data>
+  <data name="CanIds_Tooltip" xml:space="preserve">
+    <value>Afficher les CAN-ID utilisés par l’appareil</value>
+  </data>
+  <data name="View_Targets" xml:space="preserve">
+    <value>Systèmes cibles</value>
+  </data>
+  <data name="Targets_Tooltip" xml:space="preserve">
+    <value>Afficher ce que l’on sait de l’importation du fichier dans d’autres systèmes</value>
+  </data>
+  <data name="ViewBar_Name" xml:space="preserve">
+    <value>Vues du document</value>
+  </data>
+  <data name="Pane_Close" xml:space="preserve">
+    <value>Fermer la vue à côté du tableau</value>
+  </data>
+  <data name="Menu_Export" xml:space="preserve">
+    <value>Exporter</value>
+  </data>
+  <data name="Menu_Reuse" xml:space="preserve">
+    <value>Réutiliser</value>
+  </data>
+  <data name="Action_CompareWith" xml:space="preserve">
+    <value>Comparer avec un autre fichier…</value>
+  </data>
+  <data name="Export_Findings" xml:space="preserve">
+    <value>Rapport de validation…</value>
+  </data>
+  <data name="Export_Dictionary" xml:space="preserve">
+    <value>Dictionnaire d’objets…</value>
+  </data>
+  <data name="Export_PdoTable" xml:space="preserve">
+    <value>Tableau des PDO…</value>
+  </data>
+  <data name="Export_Safety" xml:space="preserve">
+    <value>Paramètres de sécurité…</value>
+  </data>
+  <data name="Export_Conversion" xml:space="preserve">
+    <value>Rapport de conversion…</value>
+  </data>
+  <data name="Palette_ShowOverview" xml:space="preserve">
+    <value>Afficher l’aperçu</value>
+  </data>
+  <data name="Palette_ShowCanIds" xml:space="preserve">
+    <value>Afficher l’affectation des CAN-ID</value>
+  </data>
+  <data name="Palette_ShowTargets" xml:space="preserve">
+    <value>Vérifier la compatibilité de la cible</value>
   </data>
 </root>

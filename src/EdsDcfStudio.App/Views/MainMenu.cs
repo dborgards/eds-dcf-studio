@@ -3,6 +3,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -28,11 +29,7 @@ internal sealed class MainMenu
     private readonly NativeMenuItem _openRecent;
     private readonly NativeMenuItem _tree;
     private readonly NativeMenuItem _table;
-    private readonly NativeMenuItem _source;
-    private readonly NativeMenuItem _pdos;
-    private readonly NativeMenuItem _srdos;
-    private readonly NativeMenuItem _profile;
-    private readonly NativeMenuItem _nodeIds;
+    private readonly List<(NativeMenuItem Item, DocumentPane Pane)> _panes = [];
     private readonly List<(NativeMenuItem Item, ThemeOptionViewModel Option)> _themes = [];
     private readonly List<(NativeMenuItem Item, LanguageOptionViewModel Option)> _languages = [];
     private DocumentViewModel? _observedDocument;
@@ -53,16 +50,6 @@ internal sealed class MainMenu
         _tree.Click += (_, _) => SetTableView(false);
         _table = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
         _table.Click += (_, _) => SetTableView(true);
-        _source = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
-        _source.Click += (_, _) => ToggleSource();
-        _pdos = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
-        _pdos.Click += (_, _) => TogglePdos();
-        _srdos = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
-        _srdos.Click += (_, _) => ToggleSrdos();
-        _profile = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
-        _profile.Click += (_, _) => ToggleProfile();
-        _nodeIds = new NativeMenuItem { ToggleType = MenuItemToggleType.CheckBox };
-        _nodeIds.Click += (_, _) => ToggleNodeIds();
 
         Menu =
         [
@@ -75,6 +62,7 @@ internal sealed class MainMenu
                 new NativeMenuItemSeparator(),
                 Entry("Action_Save", viewModel.SaveCommand, new KeyGesture(Key.S, _command)),
                 Entry("Action_SaveAs", viewModel.SaveAsCommand, new KeyGesture(Key.S, _command | KeyModifiers.Shift)),
+                Entry("Action_CompareWith", viewModel.CompareWithCommand),
                 Entry("Action_CreateDcf", viewModel.CreateDcfCommand),
                 Entry("Action_MigrateDcf", viewModel.MigrateDcfCommand),
                 Dynamic(viewModel.ConvertFormatCommand, null, () => viewModel.ConvertText),
@@ -83,6 +71,10 @@ internal sealed class MainMenu
                 Entry("Palette_ExportPdoTable", viewModel.ExportPdoTableCommand),
                 Entry("Palette_ExportSafetyReport", viewModel.ExportSafetyReportCommand),
                 Entry("Palette_ExportConversionReport", viewModel.ExportConversionReportCommand),
+                Entry("Inspect_Report", viewModel.ExportReviewCommand, parameter: ReviewExport.Device),
+                Entry("Inspect_Supplier", viewModel.ExportReviewCommand, parameter: ReviewExport.Supplier),
+                Entry("Inspect_Export", viewModel.ExportReviewCommand, parameter: ReviewExport.Identifiers),
+                Entry("Inspect_Archive", viewModel.ExportReviewCommand, parameter: ReviewExport.Archive),
                 Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
                 Entry("Palette_ExportCompareReport", viewModel.ExportCompareReportCommand),
                 Entry("Palette_ExportMigrationReport", viewModel.ExportMigrationReportCommand),
@@ -118,11 +110,14 @@ internal sealed class MainMenu
                 Titled(_tree, "View_Tree"),
                 Titled(_table, "View_Table"),
                 new NativeMenuItemSeparator(),
-                Titled(_source, "View_Source"),
-                Titled(_pdos, "View_Pdos"),
-                Titled(_srdos, "View_Srdos"),
-                Titled(_profile, "View_Profile"),
-                Titled(_nodeIds, "View_NodeIds"),
+                PaneEntry("View_Overview", DocumentPane.Overview),
+                PaneEntry("View_Pdos", DocumentPane.Pdos),
+                PaneEntry("View_Srdos", DocumentPane.Srdos),
+                PaneEntry("View_CanIds", DocumentPane.CanIds),
+                PaneEntry("View_Profile", DocumentPane.Profile),
+                PaneEntry("View_NodeIds", DocumentPane.NodeIds),
+                PaneEntry("View_Targets", DocumentPane.Targets),
+                PaneEntry("View_Source", DocumentPane.Source),
                 new NativeMenuItemSeparator(),
                 Entry("Palette_Title", viewModel.OpenPaletteCommand, new KeyGesture(Key.K, _command)),
                 Entry("Menu_Search", viewModel.FocusSearchCommand, new KeyGesture(Key.F, _command)),
@@ -306,7 +301,7 @@ internal sealed class MainMenu
         }
     }
 
-    // Tree, table and source are properties of the document in front; there is no command for
+    // Tree, table and view are properties of the document in front; there is no command for
     // them, the entries set those properties as the toolbar's switches do.
     private void RefreshViewChoice()
     {
@@ -327,79 +322,48 @@ internal sealed class MainMenu
         bool enabled = _viewModel.ShowDocument && _observedDocument is not null;
         _tree.IsEnabled = enabled;
         _table.IsEnabled = enabled;
-        _source.IsEnabled = enabled;
-        _source.IsChecked = enabled && _observedDocument!.ShowSource;
-        _pdos.IsEnabled = enabled;
-        _pdos.IsChecked = enabled && _observedDocument!.ShowPdos;
-        _srdos.IsEnabled = enabled && _observedDocument!.OffersSrdos;
-        _srdos.IsChecked = enabled && _observedDocument!.ShowSrdos;
-        _profile.IsEnabled = enabled;
-        _profile.IsChecked = enabled && _observedDocument!.ShowProfile;
-        _nodeIds.IsEnabled = enabled;
-        _nodeIds.IsChecked = enabled && _observedDocument!.ShowNodeIds;
+        foreach ((NativeMenuItem item, DocumentPane pane) in _panes)
+        {
+            item.IsEnabled = enabled && Offers(_observedDocument!, pane);
+            item.IsChecked = enabled && _observedDocument!.Pane == pane;
+        }
+
         _tree.IsChecked = enabled && !_observedDocument!.IsTableView;
         _table.IsChecked = enabled && _observedDocument!.IsTableView;
     }
 
     private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(DocumentViewModel.IsTableView) or nameof(DocumentViewModel.ShowSource)
-            or nameof(DocumentViewModel.ShowPdos) or nameof(DocumentViewModel.ShowProfile) or nameof(DocumentViewModel.ShowNodeIds)
-            or nameof(DocumentViewModel.OffersSrdos))
+        if (e.PropertyName is nameof(DocumentViewModel.IsTableView) or nameof(DocumentViewModel.Pane)
+            or nameof(DocumentViewModel.OffersSrdos) or nameof(DocumentViewModel.CanCheckTargets))
         {
             RefreshViewChoice();
         }
     }
 
-    private void ToggleSource()
+    // The views the view bar offers for a document.
+    private static bool Offers(DocumentViewModel document, DocumentPane pane) => pane switch
     {
-        if (_viewModel is { ShowDocument: true, ActiveDocument: { } document })
-        {
-            document.ShowSource = !document.ShowSource;
-        }
+        DocumentPane.Srdos => document.OffersSrdos,
+        DocumentPane.Targets => document.CanCheckTargets,
+        _ => true,
+    };
 
-        RefreshViewChoice();
-    }
-
-    private void TogglePdos()
+    private NativeMenuItem PaneEntry(string headerKey, DocumentPane pane)
     {
-        if (_viewModel is { ShowDocument: true, ActiveDocument: { } document })
+        var item = new NativeMenuItem { ToggleType = MenuItemToggleType.Radio };
+        item.Click += (_, _) =>
         {
-            document.ShowPdos = !document.ShowPdos;
-        }
+            // Enabled only while a document shows that has the view.
+            if (item.IsEnabled)
+            {
+                _observedDocument!.SelectPaneCommand.Execute(pane);
+            }
 
-        RefreshViewChoice();
-    }
-
-    private void ToggleSrdos()
-    {
-        // Enabled only while a document shows that has the view.
-        if (_srdos.IsEnabled)
-        {
-            _observedDocument!.ShowSrdos = !_observedDocument.ShowSrdos;
-        }
-
-        RefreshViewChoice();
-    }
-
-    private void ToggleProfile()
-    {
-        if (_viewModel is { ShowDocument: true, ActiveDocument: { } document })
-        {
-            document.ShowProfile = !document.ShowProfile;
-        }
-
-        RefreshViewChoice();
-    }
-
-    private void ToggleNodeIds()
-    {
-        if (_viewModel is { ShowDocument: true, ActiveDocument: { } document })
-        {
-            document.ShowNodeIds = !document.ShowNodeIds;
-        }
-
-        RefreshViewChoice();
+            RefreshViewChoice();
+        };
+        _panes.Add((item, pane));
+        return Titled(item, headerKey);
     }
 
     private void SetTableView(bool table)

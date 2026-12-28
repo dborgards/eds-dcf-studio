@@ -8,13 +8,11 @@ public sealed class TargetCheckTests
     [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task The_overview_distinguishes_the_parser_from_the_vendor_tool(bool dark)
+    public async Task The_view_distinguishes_the_parser_from_the_vendor_tool(bool dark)
     {
         using var scenes = new AccessibilityScenes();
         await scenes.ShowAsync("overview", dark);
-        var card = scenes.Window.FindControl<Expander>("TargetCheck")!;
-        card.IsVisible.Should().BeTrue();
-        card.IsExpanded = true;
+        scenes.ViewModel.ActiveDocument!.ShowTargets = true;
         AccessibilityScenes.Pump();
         var picker = scenes.Window.FindControl<ComboBox>("ImportTargetPicker")!;
         var document = scenes.ViewModel.ActiveDocument!;
@@ -37,7 +35,7 @@ public sealed class TargetCheckTests
         AccessibilityScenes.Pump();
         var doc = scenes.ViewModel.ActiveDocument!;
         doc.SelectedImportTarget = doc.ImportTargets.Single(t => t.Key == "lely");
-        doc.ShowTargetCheck = true;
+        doc.ShowTargets = true;
         AccessibilityScenes.Pump();
         doc.TargetFindingHeader.Should().Contain("TC105");
         doc.CanStepTargetFindings.Should().BeTrue();
@@ -69,7 +67,7 @@ public sealed class TargetCheckTests
         await scenes.ViewModel.OpenFileAsync(Path.Join(AppContext.BaseDirectory, "TestData", "safety-encoder.eds"));
         var doc = scenes.ViewModel.ActiveDocument!;
         doc.SelectedImportTarget = doc.ImportTargets.Single(t => t.Key == "cankit");
-        doc.ShowTargetCheck = true;
+        doc.ShowTargets = true;
         doc.TargetFindingHeader.Should().BeEmpty();
 
         doc.GoTo(0x1381, 2);
@@ -92,7 +90,7 @@ public sealed class TargetCheckTests
         await scenes.ViewModel.OpenFileAsync(Path.Join(AppContext.BaseDirectory, "TestData", "safety-encoder.eds"));
         var doc = scenes.ViewModel.ActiveDocument!;
         doc.SelectedImportTarget = doc.ImportTargets.Single(t => t.Key == "cankit");
-        doc.ShowTargetCheck = true;
+        doc.ShowTargets = true;
 
         void ChangeMapping(byte subIndex, string value)
         {

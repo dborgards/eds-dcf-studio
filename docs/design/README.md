@@ -159,6 +159,16 @@ heading, summary and chips wrap, and its toolbar puts the text box and the group
 and in narrow overview cards a value stands below its label. Headings that can be long — product
 and vendor name, tab titles — are one line with an ellipsis and the full text in a tooltip.
 
+**View bar.** Below the document tabs, one line names what can show beside the object dictionary: Overview,
+PDOs, SRDOs (for a device that has them), CAN-IDs, Profile, Node-IDs, Target systems (for EDS and DCF) and
+Source. The one that shows has the accent colour and a bar below it. Beside the table the overview steps
+aside, and choosing the view that shows, or the cross behind the names, gives the table the whole width.
+At the right end stand two menus: **Export** with every report about the document, and **Reuse** with compare,
+Create DCF, New from this device, convert and migrate. An entry that cannot run now is greyed out, not
+hidden. In a narrow window the icons go first, then the captions of the menus; the names of the views
+always stay. A new view or report goes here and gets no place of its own elsewhere
+([ADR 0055](../decisions/0055-view-bar.md)).
+
 **Activity rail.** A narrow vertical strip (48 px) at the left edge of the window, between the
 command bar and the status bar, with one icon button per view, top-aligned: Documents (stacked
 sheets), Folder validation (the folder with a check mark), Compare (two joined points) and Migration (an arrow into a file). The view in front is marked by an
@@ -289,8 +299,7 @@ remove work on all selected rows; the form says what the first new names or addr
 Commands that need one entry (add sub-object, expand) are off while several rows are selected; copying index and sub-index copies the
 addresses of all selected rows, one on each line; Ctrl+C (⌘C) copies them and the objects. The other copy commands stay with one entry.
 
-**Raw view.** A toggle above the object dictionary ("Source"; also in the macOS View menu and the
-command palette) shows the file's text. Beside the tree it takes the place of the file overview,
+**Raw view.** "Source" in the view bar (also in the macOS View menu and the command palette) shows the file's text. Beside the tree it takes the place of the file overview,
 which says the same thing in cards; beside the table it has a pane of its own to the right, with a
 splitter to size it. It is read-only: one row for each line, line numbers in a gutter, the monospaced face;
 long lines scroll sideways, and the gutter scrolls with them. It is off for each document that
@@ -305,8 +314,7 @@ finding that has one: the attribute or element with the value or, when the file 
 belongs in. A new document, and an EDS or DCF with unsaved changes, show what saving would
 write, labelled as a preview, and the file's text once it is saved.
 
-**PDOs.** A toggle beside "Source" (also in the macOS View menu and the command palette) shows what
-the PDOs of the file carry. It takes the same place as the source, and switches it off: the tree
+**PDOs.** "PDOs" in the view bar shows what the PDOs of the file carry. The tree
 stays beside it, since the objects to map are there. The PDOs are cards, the received ones first,
 then the sent ones: name, the index of the communication and of the mapping parameter (each selects
 the parameter), how many of the 64 bits are used, COB-ID, transmission type, inhibit time and event
@@ -360,7 +368,7 @@ frame reads the same and the button is off. The third card keeps frames as test 
 after every change, and one that fails names the object, the expected and the read value
 ([ADR 0037](../decisions/0037-pdo-simulator.md)).
 
-**SRDOs.** A device with SRDOs (0x1301 to 0x1340, 0x1381 to 0x13C0) has a toggle for them behind "PDOs";
+**SRDOs.** A device with SRDOs (0x1301 to 0x1340, 0x1381 to 0x13C0) has a view for them behind "PDOs";
 others are not offered it. The first line says that the view checks the file and is no assessment of
 functional safety. Each SRDO is a card. Two frames share one scale of bytes, the plain data above the
 inverted data, so that the two halves of a pair stand in the same place and a wrong length is seen at
@@ -373,9 +381,17 @@ pair is removed as a whole, with its button, the context menu, Del or ⌫. A sig
 follows each change; beside one that was not, a button writes the calculated one ([ADR
 0040](../decisions/0040-srdo-view.md), [ADR 0041](../decisions/0041-editing-srdos.md)).
 
-**Profile objects.** A toggle beside "Source" and "PDOs" (also in the macOS View menu and the command
-palette) shows which objects the device profile requires and allows. It takes the same place, and only
-one of these panes shows. The objects stand in three groups, missing, required and optional, the last
+**CAN-IDs.** The view lists every identifier the device uses, by identifier: service and direction, the
+object that sets it, the text in the file, and in words whether it is active, switched off, unresolved, too
+long or in conflict. Above the list a map has one cell for each 128 standard identifiers and one for each
+extended identifier in use; a cell narrows the list, as the format and the text do. A click on a row selects
+its object ([ADR 0052](../decisions/0052-device-analysis.md)).
+
+**Target systems.** The view says what is known about importing the file into the chosen system: the findings
+one after the other, each with a button to its object, and the references. "Compatibility matrix" compares all
+systems ([ADR 0049](../decisions/0049-target-matrix-and-reports.md)).
+
+**Profile objects.** "Profile" in the view bar shows which objects the device profile requires and allows. The objects stand in three groups, missing, required and optional, the last
 one folded, because a profile can allow several hundred. A click on an object that is there selects
 it. A missing or optional object can be added: from a template of the application where one has it,
 else through the form for a new object with the index filled in; one button adds all missing objects
@@ -383,7 +399,7 @@ that a template has, as one step of the history. A file of a profile without rul
 or XDC with a text the rules cannot read, gets a sentence that says why there is no list
 ([ADR 0028](../decisions/0028-profile-objects-from-the-validation-rules.md)).
 
-**Node-IDs.** The last toggle shows the `$NODEID` formulas of the file, evaluated for every node-ID
+**Node-IDs.** The view shows the `$NODEID` formulas of the file, evaluated for every node-ID
 from 1 to 127: the formula, its results for node 1 and node 127, and in words what goes wrong for
 which node-IDs. Formulas with a problem come first, and a click selects the object. In a DCF, a formula
 without a result for its node-ID is also a warning below the node-ID in the device card, with a button
@@ -543,8 +559,9 @@ where to search (names and values, or one of them), case, whole text only and, w
 only those rows. The list shows each change with a tick, old and new text; one that would not be valid
 is greyed with the reason. "Replace" makes the ticked changes as one step of the history.
 
-**File overview.** With the tree in front and nothing selected, the centre shows the device card,
-then one card per section the file contains: file data, device details (numbers, supported bit
+**File overview.** The first view shows the device card, then the identity
+as `[DeviceInfo]` and object 0x1018 state it, with a choice for each contradiction
+([ADR 0053](../decisions/0053-identity-sync.md)), then one card per section the file contains: file data, device details (numbers, supported bit
 rates as chips, boot-up and PDO capabilities), dummy usage, comments, supported modules, dynamic
 channels, tools, and any section the library does not interpret, as its raw `key = value` lines.
 A section the file lacks, or that has nothing to show, has no card, and a row without a value is
@@ -642,7 +659,7 @@ input, each with its shortcut where it has one: the file commands (New, New from
 Open, Save, Save As, Create DCF, Convert, Close), Undo and Redo (named after the change they take
 back or make again), the commands that change the structure, insert objects and save an object group,
 Validate and the exports, go to the views of the rail that are not in front, tree and table view,
-source, PDOs, SRDOs, profile objects and `$NODEID` formulas, the comparison of safety configurations, the PDO simulator, clear filter, the copy-as commands for the selected object, zoom, the validation
+the views of the view bar that do not show, comparing with another file, the comparison of safety configurations, the PDO simulator, clear filter, the copy-as commands for the selected object, zoom, the validation
 options, the other themes, and one entry per recent file. A command that cannot run
 now is not listed. With no input only the commands are shown. Esc, a click on the backdrop or running a result closes the palette, and the focus returns to
 where it was. It is an overlay in the window, not a window of its own.
@@ -789,9 +806,9 @@ while the tree or the table has the focus and no typed text is waiting to be app
 menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes.
 
 On macOS the same actions are also in the menu bar, as **File** (New, New from this device, Open, Open Recent, Save,
-Save As, Create DCF, Migrate configuration, Convert, the exports, Close), **Edit** (Undo, Redo — their titles name the change —
+Save As, Compare with another file, Create DCF, Migrate configuration, Convert, the exports, Close), **Edit** (Undo, Redo — their titles name the change —
 Edit Value, Add object, Add sub-object, Insert objects, Save object group, Duplicate, Move, Expand,
-Remove), **View** (Documents, Folder validation, Compare, Migration, Tree, Table, Source, PDOs, SRDOs, Profile, Node-IDs, Command palette,
+Remove), **View** (Documents, Folder validation, Compare, Migration, Tree, Table, the views of the view bar, Command palette,
 Search, Zoom in, Zoom out, Actual size, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (Manual, About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no

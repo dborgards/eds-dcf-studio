@@ -54,26 +54,17 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Inspect_Title" xml:space="preserve">
-    <value>设备分析</value>
-  </data>
   <data name="Inspect_Map" xml:space="preserve">
     <value>CAN-ID 分配</value>
   </data>
   <data name="Inspect_State" xml:space="preserve">
     <value>状态</value>
   </data>
-  <data name="Inspect_Value" xml:space="preserve">
-    <value>值</value>
-  </data>
   <data name="Inspect_Type" xml:space="preserve">
     <value>类型</value>
   </data>
   <data name="Inspect_Filter" xml:space="preserve">
     <value>按标识符、对象或服务筛选</value>
-  </data>
-  <data name="Inspect_Usage" xml:space="preserve">
-    <value>条目 · 已用位 · 空闲位 · 使用率 · 问题数</value>
   </data>
   <data name="Inspect_Report" xml:space="preserve">
     <value>设备报告…</value>
@@ -812,7 +803,7 @@
     <value>源码</value>
   </data>
   <data name="Source_Tooltip" xml:space="preserve">
-    <value>在结构化视图旁显示或隐藏文件文本</value>
+    <value>在结构化视图旁显示文件文本</value>
   </data>
   <data name="Source_Header" xml:space="preserve">
     <value>文件文本</value>
@@ -828,9 +819,6 @@
   </data>
   <data name="Palette_ShowSource" xml:space="preserve">
     <value>显示源码</value>
-  </data>
-  <data name="Palette_HideSource" xml:space="preserve">
-    <value>隐藏源码</value>
   </data>
   <data name="Problems_ValidationOptions" xml:space="preserve">
     <value>验证选项</value>
@@ -2091,13 +2079,10 @@
     <value>PDOs</value>
   </data>
   <data name="Pdo_Tooltip" xml:space="preserve">
-    <value>显示或隐藏设备的 PDO 所传输的内容</value>
+    <value>显示设备的 PDO 所传输的内容</value>
   </data>
   <data name="Palette_ShowPdos" xml:space="preserve">
     <value>显示 PDO</value>
-  </data>
-  <data name="Palette_HidePdos" xml:space="preserve">
-    <value>隐藏 PDO</value>
   </data>
   <data name="Pdo_Totals" xml:space="preserve">
     <value>{0} 个 PDO · {1} 个映射条目 · {2} 个溢出 · {3} 个位宽不匹配</value>
@@ -2475,13 +2460,10 @@
     <value>配置文件</value>
   </data>
   <data name="Profile_Tooltip" xml:space="preserve">
-    <value>显示或隐藏设备配置文件要求和允许的对象</value>
+    <value>显示设备配置文件要求和允许的对象</value>
   </data>
   <data name="Palette_ShowProfile" xml:space="preserve">
     <value>显示配置文件对象</value>
-  </data>
-  <data name="Palette_HideProfile" xml:space="preserve">
-    <value>隐藏配置文件对象</value>
   </data>
   <data name="Profile_Header" xml:space="preserve">
     <value>配置文件对象</value>
@@ -2604,13 +2586,10 @@
     <value>$NODEID 公式</value>
   </data>
   <data name="NodeIds_Tooltip" xml:space="preserve">
-    <value>显示或隐藏 $NODEID 公式对每个节点 ID 的结果</value>
+    <value>显示 $NODEID 公式对每个节点 ID 的结果</value>
   </data>
   <data name="Palette_ShowNodeIds" xml:space="preserve">
     <value>针对所有节点 ID 检查公式</value>
-  </data>
-  <data name="Palette_HideNodeIds" xml:space="preserve">
-    <value>隐藏 $NODEID 公式</value>
   </data>
   <data name="NodeIds_None" xml:space="preserve">
     <value>此文件中没有使用 $NODEID 的值。</value>
@@ -3019,13 +2998,10 @@
     <value>SRDOs</value>
   </data>
   <data name="Srdo_Tooltip" xml:space="preserve">
-    <value>显示或隐藏设备的安全相关数据对象 (SRDO)</value>
+    <value>显示设备的安全相关数据对象 (SRDO)</value>
   </data>
   <data name="Palette_ShowSrdos" xml:space="preserve">
     <value>显示 SRDO</value>
-  </data>
-  <data name="Palette_HideSrdos" xml:space="preserve">
-    <value>隐藏 SRDO</value>
   </data>
   <data name="Palette_ExportSafetyReport" xml:space="preserve">
     <value>导出安全参数…</value>
@@ -3408,5 +3384,62 @@
   </data>
   <data name="Network_Rates" xml:space="preserve">
     <value>位速率不同：{0} kbit/s</value>
+  </data>
+  <data name="View_Overview" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="Overview_Tooltip" xml:space="preserve">
+    <value>显示设备及其文件的各个部分</value>
+  </data>
+  <data name="View_CanIds" xml:space="preserve">
+    <value>CAN-ID</value>
+  </data>
+  <data name="CanIds_Tooltip" xml:space="preserve">
+    <value>显示设备使用的 CAN-ID</value>
+  </data>
+  <data name="View_Targets" xml:space="preserve">
+    <value>目标系统</value>
+  </data>
+  <data name="Targets_Tooltip" xml:space="preserve">
+    <value>显示将文件导入其他系统的已知情况</value>
+  </data>
+  <data name="ViewBar_Name" xml:space="preserve">
+    <value>文档视图</value>
+  </data>
+  <data name="Pane_Close" xml:space="preserve">
+    <value>关闭表格旁的视图</value>
+  </data>
+  <data name="Menu_Export" xml:space="preserve">
+    <value>导出</value>
+  </data>
+  <data name="Menu_Reuse" xml:space="preserve">
+    <value>再利用</value>
+  </data>
+  <data name="Action_CompareWith" xml:space="preserve">
+    <value>与其他文件比较…</value>
+  </data>
+  <data name="Export_Findings" xml:space="preserve">
+    <value>验证报告…</value>
+  </data>
+  <data name="Export_Dictionary" xml:space="preserve">
+    <value>对象字典…</value>
+  </data>
+  <data name="Export_PdoTable" xml:space="preserve">
+    <value>PDO 表…</value>
+  </data>
+  <data name="Export_Safety" xml:space="preserve">
+    <value>安全参数…</value>
+  </data>
+  <data name="Export_Conversion" xml:space="preserve">
+    <value>转换报告…</value>
+  </data>
+  <data name="Palette_ShowOverview" xml:space="preserve">
+    <value>显示概览</value>
+  </data>
+  <data name="Palette_ShowCanIds" xml:space="preserve">
+    <value>显示 CAN-ID 分配</value>
+  </data>
+  <data name="Palette_ShowTargets" xml:space="preserve">
+    <value>检查目标兼容性</value>
   </data>
 </root>

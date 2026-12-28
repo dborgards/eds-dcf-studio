@@ -50,7 +50,7 @@ public sealed class ProfileViewTests : IDisposable
         Border pane = window.FindControl<Border>("ProfilePane")!;
         pane.IsEffectivelyVisible.Should().BeFalse();
 
-        window.FindControl<ToggleButton>("ProfileButton")!.IsChecked = true;
+        document.SelectPaneCommand.Execute(window.FindControl<RadioButton>("ProfileButton")!.CommandParameter);
         Dispatcher.UIThread.RunJobs();
 
         pane.IsEffectivelyVisible.Should().BeTrue();

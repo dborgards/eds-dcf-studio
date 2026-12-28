@@ -1268,10 +1268,11 @@ public sealed class MainWindowTests : IDisposable
         pane.IsEffectivelyVisible.Should().BeFalse("the source is off when a document opens");
         button.IsChecked.Should().BeFalse();
 
-        button.IsChecked = true;
+        button.Command!.Execute(button.CommandParameter);
         Dispatcher.UIThread.RunJobs();
 
         viewModel.ActiveDocument!.ShowSource.Should().BeTrue("the button is the document's state");
+        button.IsChecked.Should().BeTrue();
         pane.IsEffectivelyVisible.Should().BeTrue();
         pane.Bounds.Width.Should().BeGreaterThan(200);
         ListBox lines = window.FindControl<ListBox>("SourceLines")!;
@@ -1280,9 +1281,11 @@ public sealed class MainWindowTests : IDisposable
         window.FindControl<TextBlock>("SourceSummary")!.Text.Should().Be($"Lines: {lines.ItemCount}");
         window.FindControl<TextBlock>("SourcePreviewNote")!.IsEffectivelyVisible.Should().BeFalse();
 
-        button.IsChecked = false;
+        RadioButton overview = window.FindControl<RadioButton>("OverviewButton")!;
+        overview.Command!.Execute(overview.CommandParameter);
         Dispatcher.UIThread.RunJobs();
 
+        button.IsChecked.Should().BeFalse();
         pane.IsEffectivelyVisible.Should().BeFalse();
         viewModel.ActiveDocument.ShowSource.Should().BeFalse();
     }

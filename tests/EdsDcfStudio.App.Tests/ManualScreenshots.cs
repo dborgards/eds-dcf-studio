@@ -685,9 +685,8 @@ public sealed class ManualScreenshots
                 d = await Open(vm, TestFile("safety-encoder.eds"));
                 vm.Settings.ProblemsCollapsed = true;
                 d.SelectedImportTarget = d.ImportTargets.Single(t => t.Key == "lely");
-                d.ShowTargetCheck = true;
+                d.ShowTargets = true;
                 Pump();
-                w.FindControl<Expander>("TargetCheck")!.BringIntoView();
                 Save(w, scene);
                 {
                     TargetMatrixViewModel matrix = vm.CreateTargetMatrix()!;

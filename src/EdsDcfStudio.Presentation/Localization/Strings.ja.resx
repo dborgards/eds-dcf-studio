@@ -54,26 +54,17 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Inspect_Title" xml:space="preserve">
-    <value>デバイス解析</value>
-  </data>
   <data name="Inspect_Map" xml:space="preserve">
     <value>CAN-ID 割り当て</value>
   </data>
   <data name="Inspect_State" xml:space="preserve">
     <value>状態</value>
   </data>
-  <data name="Inspect_Value" xml:space="preserve">
-    <value>値</value>
-  </data>
   <data name="Inspect_Type" xml:space="preserve">
     <value>種類</value>
   </data>
   <data name="Inspect_Filter" xml:space="preserve">
     <value>ID、オブジェクト、サービスで絞り込み</value>
-  </data>
-  <data name="Inspect_Usage" xml:space="preserve">
-    <value>エントリ数 · 使用ビット · 空きビット · 使用率 · 指摘数</value>
   </data>
   <data name="Inspect_Report" xml:space="preserve">
     <value>機器レポート…</value>
@@ -812,7 +803,7 @@
     <value>ソース</value>
   </data>
   <data name="Source_Tooltip" xml:space="preserve">
-    <value>構造化ビューの横にファイルのテキストを表示または非表示にします</value>
+    <value>構造化ビューの横にファイルのテキストを表示します</value>
   </data>
   <data name="Source_Header" xml:space="preserve">
     <value>ファイルのテキスト</value>
@@ -828,9 +819,6 @@
   </data>
   <data name="Palette_ShowSource" xml:space="preserve">
     <value>ソースを表示</value>
-  </data>
-  <data name="Palette_HideSource" xml:space="preserve">
-    <value>ソースを非表示</value>
   </data>
   <data name="Problems_ValidationOptions" xml:space="preserve">
     <value>検証オプション</value>
@@ -2091,13 +2079,10 @@
     <value>PDOs</value>
   </data>
   <data name="Pdo_Tooltip" xml:space="preserve">
-    <value>デバイスの PDO が運ぶ内容の表示を切り替える</value>
+    <value>デバイスの PDO が運ぶ内容を表示する</value>
   </data>
   <data name="Palette_ShowPdos" xml:space="preserve">
     <value>PDO を表示</value>
-  </data>
-  <data name="Palette_HidePdos" xml:space="preserve">
-    <value>PDO を非表示</value>
   </data>
   <data name="Pdo_Totals" xml:space="preserve">
     <value>PDO {0} 件 · マッピング {1} 件 · 超過 {2} 件 · ビット幅の不一致 {3} 件</value>
@@ -2475,13 +2460,10 @@
     <value>プロファイル</value>
   </data>
   <data name="Profile_Tooltip" xml:space="preserve">
-    <value>デバイスプロファイルが要求・許可するオブジェクトの表示/非表示</value>
+    <value>デバイスプロファイルが要求・許可するオブジェクトを表示する</value>
   </data>
   <data name="Palette_ShowProfile" xml:space="preserve">
     <value>プロファイルのオブジェクトを表示</value>
-  </data>
-  <data name="Palette_HideProfile" xml:space="preserve">
-    <value>プロファイルのオブジェクトを非表示</value>
   </data>
   <data name="Profile_Header" xml:space="preserve">
     <value>プロファイルのオブジェクト</value>
@@ -2604,13 +2586,10 @@
     <value>$NODEID の式</value>
   </data>
   <data name="NodeIds_Tooltip" xml:space="preserve">
-    <value>各ノード ID に対する $NODEID の式の結果の表示/非表示</value>
+    <value>各ノード ID に対する $NODEID の式の結果を表示する</value>
   </data>
   <data name="Palette_ShowNodeIds" xml:space="preserve">
     <value>すべてのノード ID で式を確認</value>
-  </data>
-  <data name="Palette_HideNodeIds" xml:space="preserve">
-    <value>$NODEID の式を非表示</value>
   </data>
   <data name="NodeIds_None" xml:space="preserve">
     <value>このファイルには $NODEID を使う値がありません。</value>
@@ -3019,13 +2998,10 @@
     <value>SRDOs</value>
   </data>
   <data name="Srdo_Tooltip" xml:space="preserve">
-    <value>デバイスの安全関連データオブジェクト（SRDO）の表示を切り替える</value>
+    <value>デバイスの安全関連データオブジェクト（SRDO）を表示する</value>
   </data>
   <data name="Palette_ShowSrdos" xml:space="preserve">
     <value>SRDO を表示</value>
-  </data>
-  <data name="Palette_HideSrdos" xml:space="preserve">
-    <value>SRDO を非表示</value>
   </data>
   <data name="Palette_ExportSafetyReport" xml:space="preserve">
     <value>安全パラメータをエクスポート…</value>
@@ -3408,5 +3384,62 @@
   </data>
   <data name="Network_Rates" xml:space="preserve">
     <value>ビットレートの不一致：{0} kbit/s</value>
+  </data>
+  <data name="View_Overview" xml:space="preserve">
+    <value>概要</value>
+  </data>
+  <data name="Overview_Tooltip" xml:space="preserve">
+    <value>デバイスとファイルの各セクションを表示する</value>
+  </data>
+  <data name="View_CanIds" xml:space="preserve">
+    <value>CAN-ID</value>
+  </data>
+  <data name="CanIds_Tooltip" xml:space="preserve">
+    <value>デバイスが使用する CAN-ID を表示する</value>
+  </data>
+  <data name="View_Targets" xml:space="preserve">
+    <value>対象システム</value>
+  </data>
+  <data name="Targets_Tooltip" xml:space="preserve">
+    <value>ほかのシステムへのファイルのインポートについて分かっていることを表示する</value>
+  </data>
+  <data name="ViewBar_Name" xml:space="preserve">
+    <value>ドキュメントのビュー</value>
+  </data>
+  <data name="Pane_Close" xml:space="preserve">
+    <value>表の横のビューを閉じる</value>
+  </data>
+  <data name="Menu_Export" xml:space="preserve">
+    <value>エクスポート</value>
+  </data>
+  <data name="Menu_Reuse" xml:space="preserve">
+    <value>再利用</value>
+  </data>
+  <data name="Action_CompareWith" xml:space="preserve">
+    <value>別のファイルと比較…</value>
+  </data>
+  <data name="Export_Findings" xml:space="preserve">
+    <value>検証レポート…</value>
+  </data>
+  <data name="Export_Dictionary" xml:space="preserve">
+    <value>オブジェクトディクショナリ…</value>
+  </data>
+  <data name="Export_PdoTable" xml:space="preserve">
+    <value>PDO 表…</value>
+  </data>
+  <data name="Export_Safety" xml:space="preserve">
+    <value>安全パラメータ…</value>
+  </data>
+  <data name="Export_Conversion" xml:space="preserve">
+    <value>変換レポート…</value>
+  </data>
+  <data name="Palette_ShowOverview" xml:space="preserve">
+    <value>概要を表示</value>
+  </data>
+  <data name="Palette_ShowCanIds" xml:space="preserve">
+    <value>CAN-ID の割り当てを表示</value>
+  </data>
+  <data name="Palette_ShowTargets" xml:space="preserve">
+    <value>対象との互換性を確認</value>
   </data>
 </root>

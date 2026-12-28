@@ -249,7 +249,7 @@ public sealed class SrdoMapTests : IDisposable
         {
             document.ShowSrdos = true;
             (document.ShowSource, document.ShowPdos, document.ShowProfile, document.ShowNodeIds).Should().Be((false, false, false, false));
-            document.SrdosReplaceOverview.Should().BeTrue();
+            document.PaneInCentre.Should().BeTrue();
             document.ShowOverview.Should().BeFalse();
             show(document);
             document.ShowSrdos.Should().BeFalse();
@@ -257,7 +257,7 @@ public sealed class SrdoMapTests : IDisposable
 
         document.ShowSrdos = true;
         document.IsTableView = true;
-        document.SrdosReplaceOverview.Should().BeFalse();
+        document.PaneInCentre.Should().BeFalse();
         document.PaneBesideTable.Should().BeTrue();
 
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
@@ -407,7 +407,7 @@ public sealed class SrdoMapTests : IDisposable
 
         Run("Show SRDOs");
         harness.Document.ShowSrdos.Should().BeTrue();
-        Run("Hide SRDOs");
+        Run("Show overview");
         harness.Document.ShowSrdos.Should().BeFalse();
         Run("Export safety parameters");
         harness.FilePicker.SuggestedReportName.Should().Be("encoder-safety");

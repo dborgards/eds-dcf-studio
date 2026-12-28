@@ -616,6 +616,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
         });
         ExportConversionReportCommand.NotifyCanExecuteChanged();
+        ExportReviewCommand.NotifyCanExecuteChanged();
+        CompareWithCommand.NotifyCanExecuteChanged();
         SetStatus(l => l.Format("Status_Converted", result.Document.FileName, sourceName));
     }
 
@@ -1301,6 +1303,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ExportPdoTableCommand.NotifyCanExecuteChanged();
         ExportSafetyReportCommand.NotifyCanExecuteChanged();
         ExportConversionReportCommand.NotifyCanExecuteChanged();
+        ExportReviewCommand.NotifyCanExecuteChanged();
+        CompareWithCommand.NotifyCanExecuteChanged();
         ExportDictionaryCommand.NotifyCanExecuteChanged();
         RaiseStructureStateChanged();
     }
@@ -1895,11 +1899,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         DocumentViewModel? document = ShowDocument ? ActiveDocument : null;
         ObjectEntryViewModel? entry = document?.SelectedEntry;
         bool tableView = document?.IsTableView == true;
-        bool showingSource = document?.ShowSource == true;
-        bool showingPdos = document?.ShowPdos == true;
-        bool showingProfile = document?.ShowProfile == true;
-        bool showingNodeIds = document?.ShowNodeIds == true;
-        bool showingSrdos = document?.ShowSrdos == true;
 
         List<PaletteCommand> commands =
         [
@@ -1909,6 +1908,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Action_Save"], () => SaveCommand.Execute(null), () => SaveCommand.CanExecute(null), ShortcutText.Command("S")),
             new(l => l["Action_SaveAs"], () => SaveAsCommand.Execute(null), () => SaveAsCommand.CanExecute(null), ShortcutText.SaveAs()),
 
+            new(l => l["Action_CompareWith"], () => CompareWithCommand.Execute(null), () => CompareWithCommand.CanExecute(null)),
             new(l => l["Action_NewFromDevice"], () => NewFromDeviceCommand.Execute(null), () => NewFromDeviceCommand.CanExecute(null)),
             new(l => l["Action_CreateDcf"], () => CreateDcfCommand.Execute(null), () => CreateDcfCommand.CanExecute(null)),
             new(l => l["Action_MigrateDcf"], () => MigrateDcfCommand.Execute(null), () => MigrateDcfCommand.CanExecute(null)),
@@ -1944,17 +1944,25 @@ public sealed partial class MainWindowViewModel : ObservableObject
             new(l => l["Palette_ExportMigrationReport"], () => ExportMigrationReportCommand.Execute(null), () => ExportMigrationReportCommand.CanExecute(null)),
             new(l => l["View_Tree"], () => document!.IsTableView = false, () => document is not null && tableView),
             new(l => l["View_Table"], () => document!.IsTableView = true, () => document is not null && !tableView),
-            new(l => l[showingSource ? "Palette_HideSource" : "Palette_ShowSource"], () => document!.ShowSource = !document.ShowSource, () => document is not null),
-            new(l => l[showingPdos ? "Palette_HidePdos" : "Palette_ShowPdos"], () => document!.ShowPdos = !document.ShowPdos, () => document is not null),
-            new(l => l[showingSrdos ? "Palette_HideSrdos" : "Palette_ShowSrdos"], () => document!.ShowSrdos = !document.ShowSrdos, () => document?.OffersSrdos == true),
+            new(l => l["Palette_ShowOverview"], () => document!.Pane = DocumentPane.Overview, () => document is { ShowOverview: false }),
+            new(l => l["Palette_ShowSource"], () => document!.ShowSource = true, () => document is { ShowSource: false }),
+            new(l => l["Palette_ShowPdos"], () => document!.ShowPdos = true, () => document is { ShowPdos: false }),
+            new(l => l["Palette_ShowSrdos"], () => document!.ShowSrdos = true, () => document is { OffersSrdos: true, ShowSrdos: false }),
+            new(l => l["Palette_ShowCanIds"], () => document!.ShowCanIds = true, () => document is { ShowCanIds: false }),
             new(l => l["Srdo_Compare"], () => CompareSafetyCommand.Execute(null), () => document?.HasSrdos == true),
             new(l => l["Palette_SimulatePdo"], () => document!.SimulatePdo(), () => document?.HasPdos == true),
-            new(l => l[showingProfile ? "Palette_HideProfile" : "Palette_ShowProfile"], () => document!.ShowProfile = !document.ShowProfile, () => document is not null),
-            new(l => l[showingNodeIds ? "Palette_HideNodeIds" : "Palette_ShowNodeIds"], () => document!.ShowNodeIds = !document.ShowNodeIds, () => document is not null),
+            new(l => l["Palette_ShowProfile"], () => document!.ShowProfile = true, () => document is { ShowProfile: false }),
+            new(l => l["Palette_ShowNodeIds"], () => document!.ShowNodeIds = true, () => document is { ShowNodeIds: false }),
+            new(l => l["Palette_ShowTargets"], () => document!.ShowTargets = true, () => document is { CanCheckTargets: true, ShowTargets: false }),
+            new(l => l["Pane_Close"], () => document!.ClosePaneCommand.Execute(null), () => document is { PaneBesideTable: true }),
             new(l => l["Palette_ExportDictionary"], () => ExportDictionaryCommand.Execute(null), () => document is not null && ExportDictionaryCommand.CanExecute(null)),
             new(l => l["Palette_ExportPdoTable"], () => ExportPdoTableCommand.Execute(null), () => document is not null && ExportPdoTableCommand.CanExecute(null)),
             new(l => l["Palette_ExportSafetyReport"], () => ExportSafetyReportCommand.Execute(null), () => ExportSafetyReportCommand.CanExecute(null)),
             new(l => l["Palette_ExportConversionReport"], () => ExportConversionReportCommand.Execute(null), () => ExportConversionReportCommand.CanExecute(null)),
+            new(l => l["Inspect_Report"], () => ExportReviewCommand.Execute(ReviewExport.Device), () => ExportReviewCommand.CanExecute(ReviewExport.Device)),
+            new(l => l["Inspect_Supplier"], () => ExportReviewCommand.Execute(ReviewExport.Supplier), () => ExportReviewCommand.CanExecute(ReviewExport.Supplier)),
+            new(l => l["Inspect_Export"], () => ExportReviewCommand.Execute(ReviewExport.Identifiers), () => ExportReviewCommand.CanExecute(ReviewExport.Identifiers)),
+            new(l => l["Inspect_Archive"], () => ExportReviewCommand.Execute(ReviewExport.Archive), () => ExportReviewCommand.CanExecute(ReviewExport.Archive)),
             new(l => l["Filter_Clear"], () => document!.Filter.ClearCommand.Execute(null), () => document?.Filter.ClearCommand.CanExecute(null) == true),
             new(l => l["Copy_Index"], () => entry!.CopyIndexCommand.Execute(null), () => entry is not null),
             new(l => l["Copy_IndexSub"], () => entry!.CopyAddressCommand.Execute(null), () => entry is not null),

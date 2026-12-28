@@ -39,7 +39,7 @@ public sealed class ProfileViewTests
     public void Only_one_of_source_PDOs_and_profile_shows()
     {
         DocumentViewModel document = New().Document;
-        (document.ShowOverview, document.ProfileReplacesOverview, document.PaneBesideTable).Should().Be((false, true, false));
+        (document.ShowOverview, (document.PaneInCentre && document.ShowProfile), document.PaneBesideTable).Should().Be((false, true, false));
 
         document.ShowPdos = true;
         document.ShowProfile.Should().BeFalse();
@@ -51,7 +51,7 @@ public sealed class ProfileViewTests
         document.ShowSource.Should().BeFalse();
 
         document.IsTableView = true;
-        (document.ProfileReplacesOverview, document.PaneBesideTable).Should().Be((false, true));
+        ((document.PaneInCentre && document.ShowProfile), document.PaneBesideTable).Should().Be((false, true));
         document.IsTableView = false;
         document.ShowProfile = false;
         document.ShowOverview.Should().BeTrue();

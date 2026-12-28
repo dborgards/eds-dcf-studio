@@ -139,7 +139,7 @@ public sealed class NodeIdsViewTests : IDisposable
         {
             document.ShowNodeIds = true;
             (document.ShowSource, document.ShowPdos, document.ShowProfile, document.ShowOverview).Should().Be((false, false, false, false));
-            document.NodeIdsReplaceOverview.Should().BeTrue();
+            (document.PaneInCentre && document.ShowNodeIds).Should().BeTrue();
             show(true);
             document.ShowNodeIds.Should().BeFalse();
         }
@@ -237,20 +237,20 @@ public sealed class NodeIdsViewTests : IDisposable
 
         harness.Document.ShowNodeIds = true;
 
-        harness.Document.NodeIdsReplaceOverview.Should().BeFalse();
+        (harness.Document.PaneInCentre, harness.Document.PaneBesideTable).Should().Be((false, true));
     }
 
     [Fact]
-    public async Task The_palette_offers_to_show_and_then_to_hide_the_formulas()
+    public async Task The_palette_offers_the_formulas_and_the_way_back()
     {
         var harness = new Harness();
         await harness.Main.OpenFileAsync(Harness.TestFile("sample-device.eds"));
         CommandPaletteViewModel palette = harness.Main.Palette;
 
-        foreach ((string title, bool shown) in new[] { ("Check formulas for all node-IDs", true), ("Hide the $NODEID formulas", false) })
+        foreach ((string title, bool shown) in new[] { ("Check formulas for all node-IDs", true), ("Show overview", false) })
         {
             palette.Open();
-            palette.Query = "formulas";
+            palette.Query = title;
             palette.Run(palette.Results.Single(r => r.Title == title));
             harness.Document.ShowNodeIds.Should().Be(shown);
         }

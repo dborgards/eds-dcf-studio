@@ -8,8 +8,7 @@ empty list of warnings as a measured result for their device.
 
 ## Decision
 
-Open **Target compatibility → Compatibility matrix** in the overview of
-an EDS or DCF file. Studio commits the active field and captures all six
+Open **Target systems → Compatibility matrix** for an EDS or DCF file. Studio commits the active field and captures all six
 parser versions and eight vendor paths. No importer runs. The dialog holds
 a snapshot until it closes. Selecting a cell reveals the relevant references,
 including their original status, sources and limitations. Selecting a finding's

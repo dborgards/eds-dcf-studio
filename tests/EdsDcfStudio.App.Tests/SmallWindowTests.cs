@@ -102,7 +102,7 @@ public sealed class SmallWindowTests : IDisposable
     [InlineData("ja")]
     [InlineData("ko")]
     [InlineData("zh-Hans")]
-    public async Task The_view_buttons_stay_inside_a_narrow_tree(string language)
+    public async Task The_header_of_the_tree_stays_inside_a_narrow_tree(string language)
     {
         (MainWindow window, _) = await OpenAsync(language, 1240, 700);
         ColumnDefinition tree = Named<Grid>(window, "DocumentGrid").ColumnDefinitions[0];
@@ -113,8 +113,29 @@ public sealed class SmallWindowTests : IDisposable
 
             Rect pane = Area(Named<Border>(window, "ObjectDictionary"), window);
             pane.Width.Should().Be(width);
-            Area(Named<ToggleButton>(window, "NodeIdsButton"), window).Right.Should().BeLessThanOrEqualTo(pane.Right, $"the tree is {width} wide");
+            Area(Named<Button>(window, "AddObjectButton"), window).Right.Should().BeLessThanOrEqualTo(pane.Right, $"the tree is {width} wide");
         }
+    }
+
+    // Every view keeps its name, and they take one line, so that the panes below keep their height.
+    [AvaloniaTheory]
+    [InlineData("de")]
+    [InlineData("en")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("it")]
+    [InlineData("ja")]
+    [InlineData("ko")]
+    [InlineData("zh-Hans")]
+    public async Task The_names_of_all_views_fit_into_one_line_of_the_smallest_window(string language)
+    {
+        (MainWindow window, _) = await OpenAsync(language, 900, 560);
+        RadioButton[] views = [.. Named<WrapPanel>(window, "ViewButtons").Children.OfType<RadioButton>().Where(b => b.IsVisible)];
+
+        views.Should().HaveCount(7);
+        (views.Max(v => Area(v, window).Y) - views.Min(v => Area(v, window).Y)).Should().BeLessThan(4, "they stand in one line");
+        AssertApart(window, [.. views, Named<Button>(window, "ExportButton"), Named<Button>(window, "ReuseButton")]);
+        views.SelectMany(v => v.GetVisualDescendants().OfType<TextBlock>()).Should().HaveCount(7).And.OnlyContain(t => t.IsEffectivelyVisible);
     }
 
     [AvaloniaTheory]
