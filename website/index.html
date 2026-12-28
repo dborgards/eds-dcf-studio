@@ -166,6 +166,21 @@
         <section id="version-1-3" tabindex="-1">
             <h2>{{new}}</h2>
             <p>{{newText}}</p>
+            <div class="counterexample">
+                <div>
+                    <h3>{{counterexample}}</h3>
+                    <p>{{counterexampleText}}</p>
+                </div>
+                <!-- The frame PdoLayoutComparison finds when one INTEGER16 becomes UNSIGNED16. -->
+                <table>
+                    <caption>{{sameFrame}} <code>00 80</code></caption>
+                    <thead><tr><th scope="col">{{version}}</th><th scope="col">{{dataType}}</th><th scope="col">{{value}}</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">{{oldVersion}}</th><td><code>INTEGER16</code></td><td><code>−32768</code></td></tr>
+                        <tr><th scope="row">{{newVersion}}</th><td><code>UNSIGNED16</code></td><td><code>32768</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
             <div class="features">
                 <article>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
