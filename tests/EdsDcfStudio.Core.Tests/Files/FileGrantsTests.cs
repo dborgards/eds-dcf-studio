@@ -1,4 +1,6 @@
 using System.Text;
+using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Files;
 
 namespace EdsDcfStudio.Core.Tests.Files;
@@ -157,6 +159,48 @@ public sealed class FileGrantsTests : IDisposable
         (await File.ReadAllTextAsync(FileGrants.Current.BackupPathFor(target), TestContext.Current.CancellationToken)).Should().Be("old");
         File.Exists(target + ".bak").Should().BeFalse();
         Directory.Exists(own).Should().BeFalse();
+    }
+
+    // Through the service, because the library reports a refused file with an exception of its own.
+    [Theory]
+    [InlineData("a.eds")]
+    [InlineData("a.dcf")]
+    [InlineData("a.xdd")]
+    [InlineData("a.xdc")]
+    public async Task A_new_document_is_written_to_the_folder_of_the_system_too(string name)
+    {
+        if (Environment.IsPrivilegedProcess || OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Needs a folder that refuses new files.");
+            return;
+        }
+
+        DeviceDescriptionFormats.TryFromPath(name, out DeviceDescriptionFormat format).Should().BeTrue();
+        DeviceDocument document = format is DeviceDescriptionFormat.Eds or DeviceDescriptionFormat.Xdd
+            ? DeviceDocument.ForNewDataSheet(name, new ElectronicDataSheet(), format)
+            : DeviceDocument.ForNewConfiguration(name, new DeviceConfigurationFile(), format);
+        string shared = Directory.CreateDirectory(Path.Join(_folder, "shared")).FullName;
+        _scope.ReplacementFolder = Path.Join(_folder, "replacement");
+        FileGrants.Current = new FileGrants(Own, _scope);
+
+        string target = Path.Join(shared, name);
+        await File.WriteAllTextAsync(target, "old", TestContext.Current.CancellationToken);
+        File.SetUnixFileMode(shared, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        bool wasWritten;
+        try
+        {
+            // The rename at the end is refused as well: only the sandbox tells the file from its folder.
+            Func<Task> save = () => new DeviceDocumentService().SaveAsync(document, target, TestContext.Current.CancellationToken);
+            await save.Should().ThrowAsync<DeviceDocumentException>();
+            wasWritten = File.Exists(FileGrants.Current.BackupPathFor(target));
+        }
+        finally
+        {
+            File.SetUnixFileMode(shared, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        // The new content was complete in the other folder, up to the backup right before the rename.
+        wasWritten.Should().BeTrue();
     }
 
     [Theory]

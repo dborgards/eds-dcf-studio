@@ -85,6 +85,8 @@ internal sealed class ReplacementFile : IDisposable
     {
         try
         {
+            // Created here, so that a refusal is always the same exception: EdsDcfNet's writers wrap it in their own.
+            await File.WriteAllBytesAsync(file.TemporaryPath, []).ConfigureAwait(false);
             await write(file.TemporaryPath).ConfigureAwait(false);
             return file;
         }
