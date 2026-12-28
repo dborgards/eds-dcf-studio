@@ -59,6 +59,7 @@ def components(lang, text):
         "security": f'<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">{text["ipLog"]}</a>',
         "policy": f'<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">{text["statement"]}</a>',
         "signpath": '<a href="https://signpath.org/">SignPath Foundation</a>',
+        "issues": f'<a href="{REPO}/issues">GitHub Issues</a>',
         "maintainer": '<a href="https://github.com/dborgards">Dietmar Borgards</a>',
     }
 
@@ -132,7 +133,7 @@ def check_links(site, path):
     page.references.update(re.findall(r'url\("([^"]+)"\)', css))
     for ref in page.references:
         url = urlsplit(ref)
-        if url.scheme == "https":
+        if url.scheme in ("https", "mailto", "tel"):
             continue
         if ref.startswith("#") and url.fragment in page.ids:
             continue

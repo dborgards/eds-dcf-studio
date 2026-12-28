@@ -414,7 +414,8 @@ The certificates and the profile expire after a year. Then repeat steps 2 to 5.
    unpack it.
 2. Upload the `.pkg` with [Transporter](https://apps.apple.com/app/transporter/id1450874784). Apple
    checks it there and answers by e-mail as well.
-3. In App Store Connect fill in the version: description, keywords, support URL, screenshots, privacy
+3. In App Store Connect fill in the version: description, keywords, support URL
+   (<https://studio.eds-dcf.net/#contact>), screenshots, privacy
    policy (<https://studio.eds-dcf.net/#privacy>), *App Privacy* (no data collected), age rating,
    category *Developer Tools*, price, and the build that was uploaded.
 4. **Notes for the review**: say that the application opens CANopen device descriptions, and attach one,

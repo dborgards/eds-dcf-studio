@@ -362,6 +362,8 @@ dialog div { display: flex; align-items: center; justify-content: space-between;
 .commands button:hover { text-decoration: underline; }
 pre { margin: 0; font-size: .925rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 #project p { max-width: 92ch; }
+#project h3 { margin-top: 1.5rem; }
+#project address { margin-top: .8rem; font-style: normal; }
 #project details { border-bottom: 1px solid var(--border); }
 #project details:first-of-type { margin-top: 1.5rem; border-top: 1px solid var(--border); }
 #project summary { padding: 1.2rem 0; cursor: pointer; color: var(--ink); font-weight: 630; }
