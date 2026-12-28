@@ -3309,6 +3309,15 @@
   <data name="Replace_WholeText" xml:space="preserve">
     <value>이름 또는 값 전체가 일치할 때만</value>
   </data>
+  <data name="Replace_Pattern" xml:space="preserve">
+    <value>정규식</value>
+  </data>
+  <data name="Replace_PatternTip" xml:space="preserve">
+    <value>바꿀 텍스트의 $1은 첫 번째 괄호가 찾은 내용을 나타냅니다.</value>
+  </data>
+  <data name="Replace_PatternInvalid" xml:space="preserve">
+    <value>이 정규식 또는 바꿀 내용은 사용할 수 없습니다. 완성되지 않았거나 역참조, 전방·후방 탐색처럼 지원되지 않는 기능이 필요합니다.</value>
+  </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>선택한 행만({0})</value>
   </data>
@@ -3542,7 +3551,7 @@
     <value>검사 오류 경고 문제</value>
   </data>
   <data name="Find_Replace" xml:space="preserve">
-    <value>검색 찾기 이름 바꾸기</value>
+    <value>검색 찾기 이름 바꾸기 정규식 패턴</value>
   </data>
   <data name="Find_Remove" xml:space="preserve">
     <value>삭제 지우기</value>

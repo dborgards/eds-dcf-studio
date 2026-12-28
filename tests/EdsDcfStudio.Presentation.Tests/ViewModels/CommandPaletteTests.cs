@@ -495,10 +495,12 @@ public sealed class CommandPaletteTests
 
     [Theory]
     [InlineData("en", "Excel", "Export object dictionary…", "Export")]
+    [InlineData("en", "regex", "Find and replace…", null)]
+    [InlineData("de", "Regulärer Ausdruck", "Suchen und Ersetzen…", null)]
     [InlineData("de", "löschen", "Entfernen", "Wähle zuerst ein Objekt aus")]
     [InlineData("en", "COB-ID", "Show CAN-ID allocation", "View bar")]
     [InlineData("en", "export pdo", "Export PDO table…", "Export")]
-    public async Task A_function_is_found_by_other_words_and_says_where_it_is(string language, string typed, string title, string detail)
+    public async Task A_function_is_found_by_other_words_and_says_where_it_is(string language, string typed, string title, string? detail)
     {
         Harness harness = await WithNodeAsync();
         harness.Settings.SelectedLanguage = harness.Settings.Languages.Single(l => l.Tag == language);

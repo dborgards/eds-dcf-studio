@@ -50,6 +50,11 @@
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource StudioMutedBrush}" />
   </Style>
+  <!-- Behind the one above, whose colour would win otherwise. -->
+  <Style Selector="TextBlock.muted.error">
+    <Setter Property="Foreground" Value="{DynamicResource StudioErrorBrush}" />
+    <Setter Property="AutomationProperties.LiveSetting" Value="Assertive" />
+  </Style>
   <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
     <Setter Property="FontFamily" Value="{StaticResource StudioMonoFont}" />
   </Style>

@@ -35,6 +35,7 @@
       <WrapPanel ItemSpacing="18" LineSpacing="2">
         <CheckBox Name="MatchCaseBox" Content="{l:Tr Replace_MatchCase}" IsChecked="{Binding MatchCase}" />
         <CheckBox Name="WholeTextBox" Content="{l:Tr Replace_WholeText}" IsChecked="{Binding WholeText}" />
+        <CheckBox Name="PatternBox" Content="{l:Tr Replace_Pattern}" IsChecked="{Binding IsPattern}" ToolTip.Tip="{l:Tr Replace_PatternTip}" />
         <CheckBox Name="OnlySelectedBox" Content="{Binding OnlySelectedText}" IsChecked="{Binding OnlySelectedRows}"
                   IsVisible="{Binding HasSelectedRows}" />
       </WrapPanel>
@@ -45,7 +46,7 @@
         <WrapPanel ItemSpacing="6" Margin="4,2,4,6">
           <Button Name="SelectAllButton" Classes="command quiet" Command="{Binding SelectAllCommand}" Content="{l:Tr Insert_All}" />
           <Button Name="SelectNoneButton" Classes="command quiet" Command="{Binding SelectNoneCommand}" Content="{l:Tr Insert_None}" />
-          <TextBlock Name="SummaryText" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding SummaryText}"
+          <TextBlock Name="SummaryText" Classes="muted" Classes.error="{Binding IsPatternInvalid}" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding SummaryText}"
                      AutomationProperties.LiveSetting="Polite" />
         </WrapPanel>
         <!-- Virtualised: a short text is found in thousands of places. -->

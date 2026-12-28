@@ -3309,6 +3309,15 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Replace_WholeText" xml:space="preserve">
     <value>Solo el nombre o valor completo</value>
   </data>
+  <data name="Replace_Pattern" xml:space="preserve">
+    <value>Expresión regular</value>
+  </data>
+  <data name="Replace_PatternTip" xml:space="preserve">
+    <value>$1 en el texto de reemplazo representa lo que encontró el primer par de paréntesis.</value>
+  </data>
+  <data name="Replace_PatternInvalid" xml:space="preserve">
+    <value>Esta expresión regular o su reemplazo no se puede usar. Está incompleta o necesita algo que no se admite, como una referencia inversa o un lookaround.</value>
+  </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>Solo las filas seleccionadas ({0})</value>
   </data>
@@ -3542,7 +3551,7 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <value>comprobar verificar errores advertencias problemas</value>
   </data>
   <data name="Find_Replace" xml:space="preserve">
-    <value>buscar sustituir renombrar</value>
+    <value>buscar sustituir renombrar expresión regular regex patrón</value>
   </data>
   <data name="Find_Remove" xml:space="preserve">
     <value>eliminar borrar</value>

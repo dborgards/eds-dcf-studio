@@ -3309,6 +3309,15 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Replace_WholeText" xml:space="preserve">
     <value>Nur ganzer Name oder Wert</value>
   </data>
+  <data name="Replace_Pattern" xml:space="preserve">
+    <value>Regulärer Ausdruck</value>
+  </data>
+  <data name="Replace_PatternTip" xml:space="preserve">
+    <value>$1 im Ersatztext steht für das, was das erste Klammerpaar gefunden hat.</value>
+  </data>
+  <data name="Replace_PatternInvalid" xml:space="preserve">
+    <value>Dieser reguläre Ausdruck oder sein Ersatztext lässt sich nicht verwenden. Er ist unvollständig oder braucht etwas, das nicht unterstützt wird, zum Beispiel einen Rückverweis oder Lookaround.</value>
+  </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>Nur die ausgewählten Zeilen ({0})</value>
   </data>
@@ -3542,7 +3551,7 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <value>validieren kontrollieren Fehler Warnungen Befunde Probleme</value>
   </data>
   <data name="Find_Replace" xml:space="preserve">
-    <value>suchen austauschen umbenennen</value>
+    <value>suchen austauschen umbenennen regulärer Ausdruck Regex Muster</value>
   </data>
   <data name="Find_Remove" xml:space="preserve">
     <value>löschen</value>

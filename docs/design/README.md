@@ -564,7 +564,8 @@ context menu, the search and the macOS Edit menu too
 ([ADR 0047](../decisions/0047-copied-objects-and-replaced-texts.md)).
 
 **Search and replace.** Ctrl+H (⌥⌘F) opens a page in the place of the document: search text, replacement,
-where to search (names and values, or one of them), case, whole text only and, with several rows selected,
+where to search (names and values, or one of them), case, whole text only, regular expression (`$1` in the replacement is
+what the first pair of brackets found; a pattern that cannot be used is named in the error colour) and, with several rows selected,
 only those rows. The list shows each change with a tick, old and new text; one that would not be valid
 is greyed with the reason. "Replace" makes the ticked changes as one step of the history.
 

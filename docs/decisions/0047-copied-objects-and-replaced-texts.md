@@ -37,6 +37,11 @@ in many names, or a value in many objects, had to be changed one object at a tim
 7. With several rows selected, it starts with those rows only.
 8. The shortcut is Ctrl+H; on macOS ⌥⌘F, because ⌘H hides the application.
 
+9. *Added 2026-12-28:* the text to look for can be a **regular expression**, with a tick; `$1` stands for what
+   a group found. It runs without backtracking, because the search follows every key in thousands of texts:
+   its time grows only with their length. References back and lookarounds need backtracking and are refused,
+   like an expression that is not valid; the page says so.
+
 ## Alternatives considered
 
 | Alternative | Why not |
@@ -44,8 +49,8 @@ in many names, or a value in many objects, had to be changed one object at a tim
 | Put the EDS text on the clipboard as plain text | Ctrl+C gives addresses since ADR 0019, for use in mails and code. |
 | Ask what to do for each index in use | A question per object; a block of objects is moved as a block. |
 | Replace in the source text | It could change section names and list entries, and a save writes from the model (ADR 0015). |
+| Regular expressions with a time limit | Every text could use up its limit, so the page would still hang; how much is found would depend on the computer. |
 | Replace without a preview | `0` is found in nearly every value; the user would see the damage only afterwards. |
-| Regular expressions | Not needed for names and values so far; they can be added as another option. |
 
 ## Consequences
 

@@ -3309,6 +3309,15 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Replace_WholeText" xml:space="preserve">
     <value>Solo nome o valore intero</value>
   </data>
+  <data name="Replace_Pattern" xml:space="preserve">
+    <value>Espressione regolare</value>
+  </data>
+  <data name="Replace_PatternTip" xml:space="preserve">
+    <value>$1 nel testo sostitutivo rappresenta ciò che ha trovato la prima coppia di parentesi.</value>
+  </data>
+  <data name="Replace_PatternInvalid" xml:space="preserve">
+    <value>Questa espressione regolare o la sua sostituzione non può essere usata. È incompleta oppure richiede qualcosa che non è supportato, come un riferimento all’indietro o un lookaround.</value>
+  </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>Solo le righe selezionate ({0})</value>
   </data>
@@ -3542,7 +3551,7 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
     <value>verificare controllare errori avvisi problemi</value>
   </data>
   <data name="Find_Replace" xml:space="preserve">
-    <value>cercare sostituire rinominare</value>
+    <value>cercare sostituire rinominare espressione regolare regex modello</value>
   </data>
   <data name="Find_Remove" xml:space="preserve">
     <value>eliminare cancellare</value>

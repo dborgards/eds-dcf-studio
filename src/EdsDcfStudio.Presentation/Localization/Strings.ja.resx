@@ -3309,6 +3309,15 @@
   <data name="Replace_WholeText" xml:space="preserve">
     <value>名前または値全体が一致する場合のみ</value>
   </data>
+  <data name="Replace_Pattern" xml:space="preserve">
+    <value>正規表現</value>
+  </data>
+  <data name="Replace_PatternTip" xml:space="preserve">
+    <value>置換後のテキストの $1 は、最初の括弧に一致した文字列を表します。</value>
+  </data>
+  <data name="Replace_PatternInvalid" xml:space="preserve">
+    <value>この正規表現またはその置換文字列は使用できません。不完全であるか、後方参照や先読み・後読みなど、対応していない機能が必要です。</value>
+  </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>選択した行のみ ({0})</value>
   </data>
@@ -3542,7 +3551,7 @@
     <value>チェック エラー 警告 問題</value>
   </data>
   <data name="Find_Replace" xml:space="preserve">
-    <value>検索 置き換え 名前の変更</value>
+    <value>検索 置き換え 名前の変更 正規表現 パターン</value>
   </data>
   <data name="Find_Remove" xml:space="preserve">
     <value>削除 消去</value>

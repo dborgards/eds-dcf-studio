@@ -3876,6 +3876,16 @@ Save them under another name to have both versions side by side.</value>
     <value>Whole name or value only</value>
     <comment>Check box: a name or value counts only when it is the text and nothing else.</comment>
   </data>
+  <data name="Replace_Pattern" xml:space="preserve">
+    <value>Regular expression</value>
+  </data>
+  <data name="Replace_PatternTip" xml:space="preserve">
+    <value>$1 in the replacement stands for what the first pair of brackets found.</value>
+    <comment>Tooltip of the box for a regular expression. $1 stays as it is.</comment>
+  </data>
+  <data name="Replace_PatternInvalid" xml:space="preserve">
+    <value>This regular expression or its replacement cannot be used. It is not complete, or it needs something that is not supported, such as a back reference or a lookaround.</value>
+  </data>
   <data name="Replace_OnlySelected" xml:space="preserve">
     <value>Only the selected rows ({0})</value>
     <comment>Check box; {0} is a number of table rows.</comment>
@@ -4118,7 +4128,7 @@ Save them under another name to have both versions side by side.</value>
     <value>check test errors warnings findings problems</value>
   </data>
   <data name="Find_Replace" xml:space="preserve">
-    <value>search substitute rename</value>
+    <value>search substitute rename regular expression regex pattern</value>
   </data>
   <data name="Find_Remove" xml:space="preserve">
     <value>delete erase</value>
