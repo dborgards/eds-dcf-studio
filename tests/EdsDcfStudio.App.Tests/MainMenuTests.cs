@@ -449,6 +449,7 @@ public sealed class MainMenuTests : IDisposable
         MenuItem save = Child(top[0], "Save");
         (save.Command, save.InputGesture!.Key, save.IsEnabled).Should().Be((viewModel.SaveCommand, Key.S, false));
         Child(Child(top[0], "Open Recent"), "my__node.dcf").Command.Should().BeSameAs(viewModel.OpenRecentCommand);
+        ToolTip.GetTip(Child(Child(top[0], "Open Recent"), "my__node.dcf")).Should().Be(viewModel.RecentFiles[0].FilePath, "two files can have the same name");
         top[0].Items.OfType<Separator>().Should().NotBeEmpty();
         Child(top[2], "SRDOs").IsEnabled.Should().BeFalse("the file has none");
         Child(top[2], "Overview").IsChecked.Should().BeTrue();

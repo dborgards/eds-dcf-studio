@@ -240,6 +240,7 @@ internal sealed class MainMenu
             ToggleType = item.ToggleType,
             IsChecked = item.IsChecked,
         };
+        ToolTip.SetTip(control, item.ToolTip); // the path of a recent file: names can be the same
         if (_clicks.TryGetValue(item, out Action? clicked))
         {
             control.Click += (_, _) => clicked();
