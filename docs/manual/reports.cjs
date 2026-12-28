@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 
-const heights = { 'report-dictionary': 560, 'report-pdos': 620, 'report-validation': 560 };
+const heights = { 'report-dictionary': 560, 'report-pdos': 620, 'report-validation': 560, 'report-supplier': 900 };
 
 (async () => {
   const folder = path.resolve(process.argv[2]);
