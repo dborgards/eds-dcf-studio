@@ -1735,6 +1735,31 @@
                                       IsChecked="{Binding PdoMapping, Mode=OneWay}" Command="{Binding TogglePdoMappingCommand}"
                                       IsEnabled="{Binding CanChangePdoMapping}" />
                           </StackPanel>
+                          <!-- One default value or limit for all rows, or none. -->
+                          <StackPanel Name="SelectionDefaultEditors" Spacing="6" IsVisible="{Binding CanChangeDefaults}">
+                            <StackPanel Spacing="2" IsVisible="{Binding DefaultValue.CanEdit}">
+                              <TextBlock Classes="label" Text="{l:Tr Detail_DefaultValue}" />
+                              <views:FieldView Name="SelectionDefaultField" Label="{l:Tr Detail_DefaultValue}" DataContext="{Binding DefaultValue}" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                              <StackPanel Spacing="2" IsVisible="{Binding LowLimit.CanEdit}">
+                                <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_LowLimit}" />
+                                <views:FieldView Name="SelectionLowLimitField" Label="{l:Tr Detail_LowLimit}" DataContext="{Binding LowLimit}" />
+                              </StackPanel>
+                              <StackPanel Grid.Column="1" Spacing="2" IsVisible="{Binding HighLimit.CanEdit}">
+                                <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Detail_HighLimit}" />
+                                <views:FieldView Name="SelectionHighLimitField" Label="{l:Tr Detail_HighLimit}" DataContext="{Binding HighLimit}" />
+                              </StackPanel>
+                            </Grid>
+                            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                              <Button Name="SelectionRemoveDefaultsButton" Classes="command" Command="{Binding RemoveDefaultsCommand}">
+                                <TextBlock TextWrapping="Wrap" Text="{l:Tr Selection_RemoveDefaults}" />
+                              </Button>
+                              <Button Name="SelectionRemoveLimitsButton" Classes="command" Command="{Binding RemoveLimitsCommand}">
+                                <TextBlock TextWrapping="Wrap" Text="{l:Tr Selection_RemoveLimits}" />
+                              </Button>
+                            </WrapPanel>
+                          </StackPanel>
                           <!-- The configured value, in a DCF or XDC: one for all rows, the default of each, or none. -->
                           <StackPanel Name="SelectionValueEditors" Spacing="6" IsVisible="{Binding Value.CanEdit}">
                             <StackPanel Spacing="2">
@@ -1789,6 +1814,10 @@
                                      IsVisible="{Binding HasAccessAppliesText}" />
                           <TextBlock Name="SelectionPdoApplies" Classes="label" TextWrapping="Wrap" Text="{Binding PdoAppliesText}"
                                      IsVisible="{Binding HasPdoAppliesText}" />
+                          <TextBlock Name="SelectionDefaultApplies" Classes="label" TextWrapping="Wrap" Text="{Binding DefaultAppliesText}"
+                                     IsVisible="{Binding HasDefaultAppliesText}" />
+                          <TextBlock Name="SelectionLimitsApply" Classes="label" TextWrapping="Wrap" Text="{Binding LimitsAppliesText}"
+                                     IsVisible="{Binding HasLimitsAppliesText}" />
                           <StackPanel Name="SelectionObjFlagEditors" Spacing="4" IsVisible="{Binding IsEditable}" IsEnabled="{Binding CanChangeObjFlags}">
                             <TextBlock Classes="label mono" Text="{x:Static objects:ObjectDescriptions.ObjFlagsKeyword}" />
                             <CheckBox Name="SelectionRefuseWriteChoice" IsChecked="{Binding RefusesWriteOnDownload, Mode=OneWay}"

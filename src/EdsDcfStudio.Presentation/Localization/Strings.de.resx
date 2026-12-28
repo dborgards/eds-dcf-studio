@@ -1605,6 +1605,18 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <value>Werte entfernen</value>
     <comment>Button in the card for several selected rows: removes their configured values (ParameterValue).</comment>
   </data>
+  <data name="Selection_RemoveDefaults" xml:space="preserve">
+    <value>Standardwerte entfernen</value>
+  </data>
+  <data name="Selection_RemoveLimits" xml:space="preserve">
+    <value>Grenzwerte entfernen</value>
+  </data>
+  <data name="Selection_DefaultAppliesTo" xml:space="preserve">
+    <value>Der Standardwert gilt für {0} von {1} ausgewählten Zeilen. Bei den anderen lässt er sich nicht ändern.</value>
+  </data>
+  <data name="Selection_LimitsApplyTo" xml:space="preserve">
+    <value>Die Grenzwerte gelten für {0} von {1} ausgewählten Zeilen. Bei den anderen lassen sie sich nicht ändern.</value>
+  </data>
   <data name="Selection_ValuesOutsideLimits" xml:space="preserve">
     <value>Zeilen mit einem konfigurierten Wert außerhalb der Grenzwerte: {0} ({1})</value>
     <comment>{0} = number of rows, {1} = their addresses (0x2000, 0x2001:01, …).</comment>
@@ -1628,6 +1640,12 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Edit_RemoveValue" xml:space="preserve">
     <value>Konfigurierten Wert von {0} Objekten entfernen</value>
     <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Edit_SetAttribute" xml:space="preserve">
+    <value>{1} von {0} Objekten setzen</value>
+  </data>
+  <data name="Edit_RemoveAttribute" xml:space="preserve">
+    <value>{1} von {0} Objekten entfernen</value>
   </data>
   <data name="Edit_ValueFromDefault" xml:space="preserve">
     <value>Standardwert für {0} Objekte übernehmen</value>

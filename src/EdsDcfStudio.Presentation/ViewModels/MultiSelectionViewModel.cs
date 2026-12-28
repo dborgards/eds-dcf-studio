@@ -7,8 +7,8 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 
 /// <summary>
 /// The inspector's card for several selected rows: their access type, PDO mapping, the two bits of
-/// <c>ObjFlags</c> and, in a DCF or XDC, the configured value, as far as they have one in common, and
-/// setting them for all of them.
+/// <c>ObjFlags</c>, default value, limits and, in a DCF or XDC, the configured value, as far as they
+/// have one in common, and setting them for all of them.
 /// </summary>
 public sealed partial class MultiSelectionViewModel : ObservableObject
 {
@@ -20,7 +20,10 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     {
         _document = document;
         _localizer = localizer;
-        Value = new SelectionValueFieldViewModel(document, localizer);
+        Value = new SelectionValueFieldViewModel(document, ObjectField.Value, localizer);
+        DefaultValue = new SelectionValueFieldViewModel(document, ObjectField.DefaultValue, localizer);
+        LowLimit = new SelectionValueFieldViewModel(document, ObjectField.LowLimit, localizer);
+        HighLimit = new SelectionValueFieldViewModel(document, ObjectField.HighLimit, localizer);
         Scaling = new SelectionScalingViewModel(document, localizer);
         Reload();
     }
@@ -105,6 +108,35 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     /// <summary>The configured value the rows share, and the text box that sets it for all of them.</summary>
     public SelectionValueFieldViewModel Value { get; }
 
+    /// <summary>The default value the rows share, and the text box that sets it for all of them.</summary>
+    public SelectionValueFieldViewModel DefaultValue { get; }
+
+    /// <summary>The low limit the rows share, and the text box that sets it for all of them.</summary>
+    public SelectionValueFieldViewModel LowLimit { get; }
+
+    /// <summary>The high limit the rows share, and the text box that sets it for all of them.</summary>
+    public SelectionValueFieldViewModel HighLimit { get; }
+
+    private SelectionValueFieldViewModel[] Fields => [DefaultValue, LowLimit, HighLimit, Value];
+
+    /// <summary>Whether any selected row can take a default value or a limit.</summary>
+    public bool CanChangeDefaults => DefaultValue.CanEdit || LowLimit.CanEdit || HighLimit.CanEdit;
+
+    /// <summary>
+    /// "Default value: can be changed for 1 of 2 selected rows."; empty unless rows without
+    /// sub-objects cannot take one.
+    /// </summary>
+    public string DefaultAppliesText { get; private set; } = string.Empty;
+
+    /// <summary>Whether <see cref="DefaultAppliesText"/> has something to say.</summary>
+    public bool HasDefaultAppliesText => DefaultAppliesText.Length > 0;
+
+    /// <summary>The same as <see cref="DefaultAppliesText"/> for the limits.</summary>
+    public string LimitsAppliesText { get; private set; } = string.Empty;
+
+    /// <summary>Whether <see cref="LimitsAppliesText"/> has something to say.</summary>
+    public bool HasLimitsAppliesText => LimitsAppliesText.Length > 0;
+
     /// <summary>
     /// "2 selected rows have a value outside their limits: …"; empty when none has. A warning only,
     /// as for a single entry.
@@ -155,14 +187,35 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanRemoveValues))]
     private void RemoveValues() => _document.SetValueOfSelectedRows(null);
 
+    [RelayCommand(CanExecute = nameof(CanRemoveDefaults))]
+    private void RemoveDefaults() => _document.SetTextOfSelectedRows(ObjectField.DefaultValue, null);
+
+    private bool CanRemoveDefaults() => DefaultValue.HasAny;
+
+    [RelayCommand(CanExecute = nameof(CanRemoveLimits))]
+    private void RemoveLimits() => _document.RemoveLimitsOfSelectedRows();
+
+    private bool CanRemoveLimits() => LowLimit.HasAny || HighLimit.HasAny;
+
     // The rows are about to be left: what was typed for them is applied, and dropped if it is invalid.
     internal void LeaveValue()
     {
-        if (!Value.Commit())
+        foreach (SelectionValueFieldViewModel field in Fields.Where(f => !f.Commit()))
         {
-            Value.Cancel();
+            field.Cancel();
         }
     }
+
+    internal bool IsEditing => Fields.Any(f => f.IsEditing);
+
+    internal bool HasTypedText => Fields.Any(f => f.HasTypedText);
+
+    // At most one text box is open at a time.
+    internal bool Commit() => Fields.All(f => f.Commit());
+
+    internal void Cancel() => Array.ForEach(Fields, f => f.Cancel());
+
+    internal void RelocalizeFields() => Array.ForEach(Fields, f => f.Relocalize());
 
     [RelayCommand]
     private void ToggleRefuseWrite()
@@ -200,6 +253,7 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
         ReloadPdoMapping(rows, withFlags);
         ReloadObjFlags(rows);
         ReloadValues(rows);
+        ReloadDefaults(rows, withFlags);
         ReloadStructure(rows);
         OnPropertyChanged(string.Empty);
         RemoveCommand.NotifyCanExecuteChanged();
@@ -286,6 +340,21 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
         Scaling.Reload();
         UseDefaultsCommand.NotifyCanExecuteChanged();
         RemoveValuesCommand.NotifyCanExecuteChanged();
+    }
+
+    private void ReloadDefaults(IReadOnlyList<ObjectEntryViewModel> rows, int withFlags)
+    {
+        string mixed = _localizer["Selection_Mixed"];
+        DefaultValue.Reload(mixed);
+        LowLimit.Reload(mixed);
+        HighLimit.Reload(mixed);
+        DefaultAppliesText = AppliesTo("Selection_DefaultAppliesTo", DefaultValue.RowCount);
+        LimitsAppliesText = AppliesTo("Selection_LimitsApplyTo", LowLimit.RowCount);
+        RemoveDefaultsCommand.NotifyCanExecuteChanged();
+        RemoveLimitsCommand.NotifyCanExecuteChanged();
+
+        // Where no row can take the change the card does not offer it.
+        string AppliesTo(string key, int able) => IsEditable && able > 0 && able < withFlags ? _localizer.Format(key, able, rows.Count) : string.Empty;
     }
 
     private string Tell(string key, IEnumerable<ObjectEntryViewModel> rows)
