@@ -192,6 +192,25 @@ public sealed class SaveAsTests : IDisposable
         harness.Main.SaveAsCommand.CanExecute(null).Should().BeTrue();
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_form_that_is_being_filled_in_stays_with_the_source(bool confirmed)
+    {
+        (Harness harness, _) = await OpenCopyAsync("convert-device.eds", Target("copy.xdd"));
+        DocumentViewModel source = harness.Document;
+        source.BeginAddObject();
+        StructureFormViewModel form = source.StructureForm!;
+        form.Name = "Half typed";
+        harness.Confirmation.Answer = confirmed;
+
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+
+        harness.Main.Documents.Should().HaveCount(confirmed ? 2 : 1);
+        source.StructureForm.Should().BeSameAs(form);
+        form.Name.Should().Be("Half typed");
+    }
+
     [Fact]
     public async Task A_conversion_without_losses_does_not_ask()
     {

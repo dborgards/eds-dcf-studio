@@ -593,6 +593,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        source.CloseStructureForm();
         if (Converted(source) is not { } result)
         {
             return;
@@ -606,7 +607,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // The document in the counterpart format; null when it cannot be converted, which the status line says then.
     private ConversionResult? Converted(DocumentViewModel source)
     {
-        source.CloseStructureForm();
         try
         {
             return _documents.Convert(source.Document);
