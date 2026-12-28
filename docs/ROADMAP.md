@@ -38,10 +38,12 @@ The milestones kept growing after their first release. Each point is described i
 
 - M1: a bar that names every view of a file, one search for objects and functions, names and buttons
   for what was an icon or a context menu; files opened for review only, and examples to try
-- M2: all CAN-IDs of a device and of a network, bit rates compared across a network, the report for
-  the acceptance of a supplied file, the device archive as JSON
-- M3: differences between the file's identity and object 1018h corrected in one step
-- M5: an overview of all PDOs with their use and state
+- M2: all CAN-IDs of a device and of a network, bit rates compared across a network, CAN-ID problems of
+  XDD and XDC as findings, the report for the acceptance of a supplied file, the device archive as JSON
+- M3: differences between the file's identity and object 1018h corrected in one step, default values and
+  limits of several rows, regular expressions in find and replace, DEFSTRUCT, "Save As" in the counterpart
+  format, MPDO lists that follow a moved object
+- M5: an overview of all PDOs with their use and state, the order of the pairs of an SRDO
 - M7: the website in all eight languages
 
 ## What is open
