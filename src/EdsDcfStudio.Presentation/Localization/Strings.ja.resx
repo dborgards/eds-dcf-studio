@@ -3619,4 +3619,16 @@
   <data name="Reason_OtherView" xml:space="preserve">
     <value>対応するビューでのみ使用できます</value>
   </data>
+  <data name="Action_AllowFolder" xml:space="preserve">
+    <value>フォルダーへのアクセスを許可…</value>
+  </data>
+  <data name="Folder_AllowTitle" xml:space="preserve">
+    <value>EdsDcf Studio にアクセスを許可するフォルダーを選択</value>
+  </data>
+  <data name="Status_FolderAllowed" xml:space="preserve">
+    <value>EdsDcf Studio でフォルダー {0} を使用できるようになりました。</value>
+  </data>
+  <data name="Status_FolderNotAllowed" xml:space="preserve">
+    <value>{0} を開きました。同じフォルダーのファイルはまだ読み込めないため、対応する EDS とプロジェクトの規則 (edsdcf-check.json) は考慮されません: ファイル › {1}</value>
+  </data>
 </root>

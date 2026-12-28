@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Files;
 using EdsDcfStudio.Core.Folders;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Settings;
@@ -787,6 +788,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 DocumentViewModel? lastRestored = null;
                 foreach (SessionDocument entry in session.Documents)
                 {
+                    if (FullPathOrNull(entry.FilePath) is { } stored)
+                    {
+                        FileGrants.Current?.Reopen(stored);
+                    }
+
                     if (FullPathOrNull(entry.FilePath) is not { } path
                         || !File.Exists(path)
                         || !await OpenCoreAsync(path, restoring: true)
@@ -915,6 +921,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         string fileName = Path.GetFileName(filePath);
         SetStatus(l => l.Format("Status_Loading", fileName));
         IsBusy = true;
+        FileGrants.Current?.Reopen(fullPath);
 
         int writesEnded = _writesEnded;
         try
@@ -935,9 +942,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
             // The file is shown before its findings are known; a large one takes a while to check.
             DocumentViewModel opened = Show(document, checksLater: true, review: review);
+            FileGrants.Current?.Remember(fullPath);
             if (!restoring)
             {
                 Remember(fullPath);
+                SayWhatIsOutOfReach(fullPath);
             }
 
             await (ViewUpdated?.Invoke() ?? Task.CompletedTask);
@@ -1144,6 +1153,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(IsDocumentNew));
             RaiseEditStateChanged();
             Remember(fullPath);
+            FileGrants.Current?.Remember(fullPath);
             SetStatus(l => l.Format("Status_Saved", saved.FileName));
             SaveSession();
         }
@@ -1183,6 +1193,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             DeviceDocument saved = await _documents.SaveAsync(active.Document, path);
             active.Saved(saved, point);
             RaiseEditStateChanged();
+
+            // The file was replaced by a new one.
+            FileGrants.Current?.Remember(path);
             SetStatus(l => l.Format("Status_Saved", saved.FileName));
         }
         catch (DeviceDocumentException ex)
@@ -1631,6 +1644,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
 
+        FileGrants.Current?.Remember(folderPath);
         FolderSummary?.Cancel();
         FolderSummaryViewModel? created = null;
         created = new FolderSummaryViewModel(

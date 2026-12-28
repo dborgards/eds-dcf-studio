@@ -4205,4 +4205,20 @@ Save them under another name to have both versions side by side.</value>
   <data name="Reason_OtherView" xml:space="preserve">
     <value>Only while its view is in front</value>
   </data>
+  <data name="Action_AllowFolder" xml:space="preserve">
+    <value>Allow folder access…</value>
+    <comment>Menu entry, only in the sandboxed variant (Mac App Store): opens a folder dialog.</comment>
+  </data>
+  <data name="Folder_AllowTitle" xml:space="preserve">
+    <value>Choose the folder to give EdsDcf Studio access to</value>
+    <comment>Title of the dialog in which the user gives access to a folder.</comment>
+  </data>
+  <data name="Status_FolderAllowed" xml:space="preserve">
+    <value>EdsDcf Studio can use the folder {0} now.</value>
+    <comment>Status line. {0} is the name of a folder.</comment>
+  </data>
+  <data name="Status_FolderNotAllowed" xml:space="preserve">
+    <value>{0} is open. The files beside it cannot be read yet, so its EDS and the project rules (edsdcf-check.json) are not taken into account: File › {1}</value>
+    <comment>Status line after opening a file whose folder is out of reach. {0} is the file, {1} the menu entry Action_AllowFolder in the File menu.</comment>
+  </data>
 </root>

@@ -879,6 +879,8 @@ public sealed class MainWindowTests : IDisposable
 
         public Task<string?> PickFolderAsync() => throw new NotSupportedException();
 
+        public Task<string?> PickFolderToAllowAsync(string? startFolder) => throw new NotSupportedException();
+
         public Task<IReadOnlyList<string>> PickConfigurationsAsync() => throw new NotSupportedException();
 
         public Task<string?> PickMigrationRulesAsync() => throw new NotSupportedException();

@@ -51,10 +51,30 @@ public sealed class FilePickerServiceTests
     }
 
     [AvaloniaFact]
+    public async Task A_folder_to_allow_is_asked_for_where_the_document_lies()
+    {
+        (FilePickerService picker, Dialogs dialogs) = Create();
+        string folder = Path.TrimEndingDirectorySeparator(Path.GetTempPath());
+        (await picker.PickFolderToAllowAsync(folder)).Should().BeNull("the dialog was cancelled");
+        dialogs.Answer = folder;
+        Path.TrimEndingDirectorySeparator((await picker.PickFolderToAllowAsync(folder))!).Should().Be(folder);
+
+        FolderPickerOpenOptions options = dialogs.Asked.Should().BeOfType<FolderPickerOpenOptions>().Subject;
+        options.Title.Should().Be(Localizer["Folder_AllowTitle"]);
+        Path.TrimEndingDirectorySeparator(options.SuggestedStartLocation!.TryGetLocalPath()!).Should().Be(folder);
+
+        Path.TrimEndingDirectorySeparator((await picker.PickFolderAsync())!).Should().Be(folder);
+        options = dialogs.Asked.Should().BeOfType<FolderPickerOpenOptions>().Subject;
+        options.Title.Should().Be(Localizer["Folder_PickerTitle"]);
+        options.SuggestedStartLocation.Should().BeNull();
+    }
+
+    [AvaloniaFact]
     public async Task Without_a_window_nothing_is_asked()
     {
         FilePickerService picker = new(() => null, Localizer);
 
+        (await picker.PickFolderAsync()).Should().BeNull();
         (await picker.PickPdoTestsAsync()).Should().BeNull();
         (await picker.PickPdoTestsLocationAsync("new.pdotests.json")).Should().BeNull();
     }
@@ -85,6 +105,9 @@ public sealed class FilePickerServiceTests
                 case nameof(IStorageProvider.OpenFilePickerAsync):
                     Asked = args![0];
                     return Task.FromResult<IReadOnlyList<IStorageFile>>(Answer is null ? [] : [Item<IStorageFile>(Answer)]);
+                case nameof(IStorageProvider.OpenFolderPickerAsync):
+                    Asked = args![0];
+                    return Task.FromResult<IReadOnlyList<IStorageFolder>>(Answer is null ? [] : [Item<IStorageFolder>(Answer)]);
                 case nameof(IStorageProvider.SaveFilePickerAsync):
                     Asked = args![0];
                     return Task.FromResult(Answer is null ? null : Item<IStorageFile>(Answer));

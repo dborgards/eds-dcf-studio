@@ -571,7 +571,8 @@ modified (`IConfirmationService.ConfirmCloseUnsavedAsync`).
 mark). `SaveAsync` asks EdsDcfNet for `UpdateString(originalText, model)`, which changes only
 the lines that carry a difference, encodes the result with the remembered encoding (a character it
 cannot hold is `DeviceDocumentError.UnencodableText`; nothing is written), writes it to a temporary
-file beside the target and replaces the target, which stays as `<name>.bak`. Identical bytes: no
+file beside the target and replaces the target, which stays as `<name>.bak`. In the Mac App
+Store's sandbox both go to folders the application may write to (ADR 0059). Identical bytes: no
 write, no backup. When the document's own file no longer holds what was read or last saved (compared by
 SHA-256), the save fails with `DeviceDocumentError.ChangedOnDisk`, touches nothing, and the window offers
 "Save As…". The corpus (`TestData/roundtrip`) proves it for every file in it. The
@@ -642,6 +643,7 @@ whose change XML would not keep.
 | [0055](../decisions/0055-view-bar.md) | Every view of a document has a name in one bar and one is shown at a time; exports and reuse are two menus |
 | [0056](../decisions/0056-one-search.md) | One search finds objects and functions, functions also by other words, and says why one cannot run; the list filter stands above the list |
 | [0057](../decisions/0057-named-commands.md) | The rail has names; the menu is built once and shown as the macOS menu bar or behind a button; the selected object has an "Actions" button |
+| [0059](../decisions/0059-mac-app-store.md) | The Mac App Store variant is the same application in the sandbox; access to files and folders is kept as bookmarks, and saving replaces the file from a folder of the system |
 
 ---
 

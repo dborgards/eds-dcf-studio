@@ -36,6 +36,11 @@ public interface IFilePickerService
     /// <returns>The chosen folder's path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickFolderAsync();
 
+    /// <summary>Lets the user choose a folder a sandboxed application may read and write from now on.</summary>
+    /// <param name="startFolder">The folder the dialog starts in, or <see langword="null"/>.</param>
+    /// <returns>The chosen folder's path, or <see langword="null"/> if the user cancelled.</returns>
+    Task<string?> PickFolderToAllowAsync(string? startFolder);
+
     /// <summary>Lets the user choose a file with test cases of PDOs.</summary>
     /// <returns>The chosen file's path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickPdoTestsAsync();

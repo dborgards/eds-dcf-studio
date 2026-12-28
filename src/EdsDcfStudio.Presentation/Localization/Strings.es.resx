@@ -3619,4 +3619,16 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Reason_OtherView" xml:space="preserve">
     <value>Solo en la vista correspondiente</value>
   </data>
+  <data name="Action_AllowFolder" xml:space="preserve">
+    <value>Permitir acceso a una carpeta…</value>
+  </data>
+  <data name="Folder_AllowTitle" xml:space="preserve">
+    <value>Elegir la carpeta a la que puede acceder EdsDcf Studio</value>
+  </data>
+  <data name="Status_FolderAllowed" xml:space="preserve">
+    <value>EdsDcf Studio ya puede usar la carpeta {0}.</value>
+  </data>
+  <data name="Status_FolderNotAllowed" xml:space="preserve">
+    <value>{0} está abierto. Los archivos contiguos aún no se pueden leer, por lo que no se tienen en cuenta su EDS ni las reglas del proyecto (edsdcf-check.json): Archivo › {1}</value>
+  </data>
 </root>

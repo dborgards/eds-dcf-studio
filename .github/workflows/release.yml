@@ -351,6 +351,46 @@ jobs:
           path: artifacts/release/*.msixbundle
           if-no-files-found: error
 
+  # The Mac App Store package: the archive of `package` for Apple silicon, sandboxed and signed for the
+  # Store. Like the Microsoft Store bundle it is not a `release-*` artifact: nobody can start it before
+  # Apple has signed it again. The maintainer downloads `store-mac-pkg` from this workflow run and uploads
+  # it with Transporter (docs/release-process.md, "Mac App Store"). The job holds credentials and starts
+  # no project code. Without them it makes nothing. The `release` job does not wait for it: the Store is
+  # served separately, and an expired certificate for it must not hold up a release.
+  package-mac-store:
+    name: package mac app store
+    needs: package
+    if: needs.package.result == 'success' && github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    environment: macos-signing
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-osx-arm64
+          path: artifacts/unsigned
+
+      - name: Sandbox, sign and package
+        env:
+          MAC_STORE_CERTIFICATES: ${{ secrets.MAC_STORE_CERTIFICATES }}
+          MAC_STORE_CERTIFICATES_PASSWORD: ${{ secrets.MAC_STORE_CERTIFICATES_PASSWORD }}
+          MAC_STORE_PROFILE: ${{ secrets.MAC_STORE_PROFILE }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: bash eng/macos/package-store.sh artifacts/unsigned/*.tar.gz artifacts/store
+
+      - name: Upload package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-mac-pkg
+          path: artifacts/store/*.pkg
+          if-no-files-found: ignore
+
   release:
     name: semantic-release
     needs: [verify, package, sbom, check-appimage, check-macos, package-msix]

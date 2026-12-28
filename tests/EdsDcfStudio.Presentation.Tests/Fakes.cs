@@ -44,6 +44,15 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
         return Task.FromResult(folderPath);
     }
 
+    /// <summary>Where the dialog for a folder to allow started.</summary>
+    public string? FolderToAllowStart { get; private set; }
+
+    public Task<string?> PickFolderToAllowAsync(string? startFolder)
+    {
+        FolderToAllowStart = startFolder;
+        return Task.FromResult(folderPath);
+    }
+
     /// <summary>The configurations the user chooses to migrate together.</summary>
     public IReadOnlyList<string> ConfigurationPaths { get; set; } = [];
 

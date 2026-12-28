@@ -55,12 +55,13 @@ internal sealed class MainMenu
 
         Menu =
         [
-            Submenu("Menu_File",
+            Submenu("Menu_File", [
                 Entry("Action_New", viewModel.NewCommand, new KeyGesture(Key.N, _command)),
                 Entry("Action_NewFromDevice", viewModel.NewFromDeviceCommand),
                 Entry("Review_Open", viewModel.OpenReviewCommand),
                 Entry("Action_Open", viewModel.OpenCommand, new KeyGesture(Key.O, _command)),
                 Titled(_openRecent, "Menu_OpenRecent"),
+                .. MainWindowViewModel.AsksForFolders ? new[] { Entry("Action_AllowFolder", viewModel.AllowFolderCommand) } : [],
                 new NativeMenuItemSeparator(),
                 Entry("Action_Save", viewModel.SaveCommand, new KeyGesture(Key.S, _command)),
                 Entry("Action_SaveAs", viewModel.SaveAsCommand, new KeyGesture(Key.S, _command | KeyModifiers.Shift)),
@@ -86,7 +87,7 @@ internal sealed class MainMenu
                     Entry("Palette_ExportMigrationReport", viewModel.ExportMigrationReportCommand),
                     Entry("Palette_ExportMigrationOverview", viewModel.ExportMigrationOverviewCommand)),
                 new NativeMenuItemSeparator(),
-                Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))),
+                Entry("Palette_CloseDocument", viewModel.CloseDocumentCommand, new KeyGesture(Key.W, _command))]),
             Submenu("Menu_Edit",
                 Dynamic(viewModel.UndoCommand, new KeyGesture(Key.Z, _command), () => viewModel.UndoText),
                 Dynamic(viewModel.RedoCommand, new KeyGesture(Key.Z, _command | KeyModifiers.Shift), () => viewModel.RedoText),
