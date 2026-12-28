@@ -195,6 +195,9 @@
   <data name="Detail_DataType" xml:space="preserve">
     <value>Tipo di dati</value>
   </data>
+  <data name="Detail_MemberType" xml:space="preserve">
+    <value>Tipo di dati del membro</value>
+  </data>
   <data name="Detail_Access" xml:space="preserve">
     <value>Accesso</value>
   </data>

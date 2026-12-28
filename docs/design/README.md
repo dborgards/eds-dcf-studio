@@ -484,7 +484,7 @@ or an undo back to the saved state. The rules and the reasons are in
 
 **Adding and removing.** In a document that can be edited, a "+" button in the header of the object
 dictionary adds an object, and the context menu of a row in the tree or table adds a sub-object to
-an ARRAY or RECORD, and duplicates, moves or removes the object or sub-object. The same commands are
+an ARRAY, RECORD or DEFSTRUCT, and duplicates, moves or removes the object or sub-object. The same commands are
 in the search and in the macOS Edit menu. What a command needs is asked for in a form at
 the top of the object dictionary, not in a dialog: index, name, object type and, for a VAR, data type; name and data type for a sub-object
 (fixed for an ARRAY that has sub-index 1, whose elements share its type); the new index for a
@@ -492,9 +492,11 @@ duplicate. Enter confirms, Esc closes it; input that cannot be used stays, with 
 error colour. Once input has been refused, the message follows what is typed: it changes while the
 input is still unusable and goes when it is corrected. A text box that is open elsewhere is applied first, and invalid text stops the
 action. Opening a text box or undoing closes the form. A new VAR is `rw` and not PDO-mappable, a
-new ARRAY or RECORD has sub-index 0 only, and a new sub-object takes the lowest free sub-index.
+new ARRAY, RECORD or DEFSTRUCT has sub-index 0 only, and a new sub-object takes the lowest free sub-index.
+For a member of a DEFSTRUCT the data type is the one it has in the structure: the list has the DEFTYPE
+objects of the file too, and the details show it as "Member data type" with a pencil.
 The "+" form also takes `index:sub-index` (both hexadecimal, `0x1018:05`), which adds that
-sub-object to the ARRAY or RECORD at the index: the object type choice is hidden while the index box
+sub-object to the ARRAY, RECORD or DEFSTRUCT at the index: the object type choice is hidden while the index box
 holds a colon, and the data type of an ARRAY's elements is shown and cannot be changed. While the
 index names such an object, the form is titled "Add sub-object to 0x1018", and a line below the box
 says in words what will be added ("Sub-object 0x1018:12 (sub-index 18 decimal) of Identity object"),

@@ -175,7 +175,10 @@ public sealed partial class DocumentViewModel
             form => AddSubObject(form, target),
             form => form.TryGetName(out _),
             CloseStructureForm,
-            elementType);
+            elementType)
+        {
+            Parent = (Document, target.Model),
+        };
     }
 
     private void OpenDuplicate(ObjectEntryViewModel source)
@@ -263,6 +266,24 @@ public sealed partial class DocumentViewModel
 
         string address = entry.FullAddress;
         Retype(ObjectRetyping.ChangeDataType(Document, entry.Index, entry.SubIndex, dataType), l => l.Format("Edit_ChangeDataType", address), entry);
+    }
+
+    private IReadOnlyList<(string Name, ushort Code)> MemberTypeChoices(ObjectEntryViewModel entry)
+        => StructureDefinition.IsMember(entry.Model, entry.SubIndex) ? Named(StructureDefinition.TypeChoices(Document, entry.Model, entry.SubIndex)) : [];
+
+    private IReadOnlyList<(string Name, ushort Code)> Named(IEnumerable<ushort> dataTypes)
+        => [.. dataTypes.Select(t => (StructureDefinition.TypeName(Document, t), t))];
+
+    private void ChangeMemberType(ObjectEntryViewModel entry, ushort dataType)
+    {
+        if (!History.IsEditable || !CommitEditing() || !IsInSight(entry) || !StructureDefinition.IsMember(entry.Model, entry.SubIndex))
+        {
+            return;
+        }
+
+        string address = entry.FullAddress;
+        Retype(
+            StructureDefinition.ChangeMemberType(Document, entry.Index, entry.SubIndex!.Value, dataType), l => l.Format("Edit_ChangeDataType", address), entry);
     }
 
     // The entry stays selected, before and after: its address does not change.

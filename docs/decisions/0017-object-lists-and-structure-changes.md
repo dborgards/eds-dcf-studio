@@ -189,8 +189,16 @@ XDD and XDC have no compact form in the file.
   the same holds for duplicating and moving a DEFTYPE or DEFSTRUCT. Because a change of the object
   type keeps the index, no other type becomes a DEFTYPE or the other way round. Its entries in a PDO
   mapping are gaps and do not follow a move.
-- **DEFSTRUCT** cannot be created: its sub-objects are references to data types, for which there is no
-  editor.
+- **DEFSTRUCT** can be created since 2026-12-28, asked for by the maintainer, at the indices of a DEFTYPE. It
+  starts with sub-index 0 only, like a RECORD. Its members are references to data types: a new member is an
+  `UNSIGNED16`, `ro`, whose default value is the index of its data type (`0x0007` for `UNSIGNED32`). The form
+  and the details offer that type by name, the CiA 301 basic types and the DEFTYPE objects of the
+  file, but no DEFSTRUCT. The value can still be typed as a number. This is CiA 301 4.2.0, 7.4.1 and 7.4.7.1:
+  the sub-indices contain the data type "encoded as UNSIGNED16", old implementations use `UNSIGNED8` (such a
+  member is offered only what fits), and structures are composed of standard data types. `ro` follows from the
+  standard providing them "at read access"; it names no access type. Its Table 44 also gives DEFTYPE and
+  DEFSTRUCT separate ranges of indices, which the studio does not enforce. Members do not
+  follow when a DEFTYPE they name is moved, and "Where used" does not list them.
 - **An ARRAY or RECORD with several elements** becomes a VAR of the lowest element. The studio does
   not ask before, as with removing: the status line says which element was kept and how many went,
   undo brings them back, and references to what went are named

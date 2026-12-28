@@ -170,6 +170,9 @@ public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService 
     /// <summary>The data types an entry can be given; empty when its data type cannot be changed.</summary>
     public Func<ObjectEntryViewModel, IReadOnlyList<ushort>>? DataTypeChoices { get; init; }
 
+    /// <summary>The data types a member of a DEFSTRUCT can be given, with the names they show; empty for every other entry.</summary>
+    public Func<ObjectEntryViewModel, IReadOnlyList<(string Name, ushort Code)>>? MemberTypeChoices { get; init; }
+
     /// <summary>Copies the object of an entry, or all selected ones when it is one of several, for pasting.</summary>
     public required Func<ObjectEntryViewModel, Task> CopyObjects { get; init; }
 
@@ -181,6 +184,9 @@ public sealed record ObjectEntryContext(ILocalizer Localizer, IClipboardService 
 
     /// <summary>Gives an entry, or the elements of an ARRAY, another data type.</summary>
     public Action<ObjectEntryViewModel, ushort>? ChangeDataType { get; init; }
+
+    /// <summary>Gives a member of a DEFSTRUCT another data type.</summary>
+    public Action<ObjectEntryViewModel, ushort>? ChangeMemberType { get; init; }
 }
 
 /// <summary>What can be done with an entry of the object dictionary besides changing its values.</summary>
@@ -375,18 +381,21 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     /// <summary>The data type, as the details panel shows and changes it; for an ARRAY the one of its elements.</summary>
     public ChoiceFieldViewModel DataTypeField => Editable.DataType;
 
+    /// <summary>The data type a member of a DEFSTRUCT has in the structure; not that of the sub-object, whose value it is.</summary>
+    public ChoiceFieldViewModel MemberTypeField => Editable.MemberType;
+
     /// <summary>The object type shows as a chip: it cannot be changed here.</summary>
     public bool ShowObjectTypeChip => !ObjectTypeField.CanEdit;
 
     /// <summary>The data type shows as a chip: there is one and it cannot be changed here.</summary>
     public bool ShowDataTypeChip => !DataTypeField.CanEdit && DataType.Length > 0;
 
-    /// <summary>Whether the object type or the data type can be changed.</summary>
-    public bool ShowTypeEditors => ObjectTypeField.CanEdit || DataTypeField.CanEdit;
+    /// <summary>Whether the object type, the data type or that of a member can be changed.</summary>
+    public bool ShowTypeEditors => ObjectTypeField.CanEdit || DataTypeField.CanEdit || MemberTypeField.CanEdit;
 
     // Everything that can be open on this entry; nothing while its details were never shown.
     private IEnumerable<EditableFieldViewModel> Editors
-        => _editors is { } made ? [.. made.Fields, made.ObjectType, made.DataType] : [];
+        => _editors is { } made ? [.. made.Fields, made.ObjectType, made.DataType, made.MemberType] : [];
 
     /// <summary>The name, as the details panel shows and edits it.</summary>
     public ObjectFieldViewModel NameField => Fields[(int)ObjectField.Name];
@@ -750,7 +759,8 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         => new(
             [.. Enum.GetValues<ObjectField>().Select(f => new ObjectFieldViewModel(this, f, _context.Localizer))],
             new ChoiceFieldViewModel(this, (e, code) => _context.ChangeObjectType?.Invoke(e, (byte)code), _context.Localizer),
-            new ChoiceFieldViewModel(this, (e, code) => _context.ChangeDataType?.Invoke(e, code), _context.Localizer));
+            new ChoiceFieldViewModel(this, (e, code) => _context.ChangeDataType?.Invoke(e, code), _context.Localizer),
+            new ChoiceFieldViewModel(this, (e, code) => _context.ChangeMemberType?.Invoke(e, code), _context.Localizer));
 
     private void ReloadChoices(EntryEditors editors)
     {
@@ -759,9 +769,12 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         IReadOnlyList<ushort> dataTypes = IsEditable ? _context.DataTypeChoices?.Invoke(this) ?? [] : [];
         string shown = dataTypes.Count > 0 ? ObjectDescriptions.DataType(ObjectRetyping.CurrentDataType(Model, SubIndex)) : DataType;
         editors.DataType.Reload(shown, dataTypes.Select(t => (ObjectDescriptions.DataType(t), t)));
+        IReadOnlyList<(string Name, ushort Code)> memberTypes = IsEditable ? _context.MemberTypeChoices?.Invoke(this) ?? [] : [];
+        ushort? member = memberTypes.Count > 0 ? StructureDefinition.MemberType(Model, SubIndex!.Value) : null;
+        editors.MemberType.Reload(memberTypes.FirstOrDefault(t => t.Code == member).Name, memberTypes);
     }
 
-    private sealed record EntryEditors(ObjectFieldViewModel[] Fields, ChoiceFieldViewModel ObjectType, ChoiceFieldViewModel DataType);
+    private sealed record EntryEditors(ObjectFieldViewModel[] Fields, ChoiceFieldViewModel ObjectType, ChoiceFieldViewModel DataType, ChoiceFieldViewModel MemberType);
 
     // Reads every attribute from the model again: after a change, an undo or a redo.
     internal void Reload()

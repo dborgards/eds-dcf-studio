@@ -1935,6 +1935,10 @@
                               <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Detail_DataType}" />
                               <views:ChoiceFieldView Name="DataTypeField" Label="{l:Tr Detail_DataType}" Grid.Column="1" DataContext="{Binding DataTypeField}" />
                             </Grid>
+                            <Grid ColumnDefinitions="130,*" IsVisible="{Binding MemberTypeField.CanEdit}">
+                              <TextBlock Classes="label" VerticalAlignment="Center" TextWrapping="Wrap" Text="{l:Tr Detail_MemberType}" />
+                              <views:ChoiceFieldView Name="MemberTypeField" Label="{l:Tr Detail_MemberType}" Grid.Column="1" DataContext="{Binding MemberTypeField}" />
+                            </Grid>
                           </StackPanel>
                           <!-- Where the document can be edited the two flags are controls instead of chips. -->
                           <WrapPanel Name="FlagEditors" Orientation="Horizontal" ItemSpacing="18" LineSpacing="8" IsVisible="{Binding ShowFlagEditors}">

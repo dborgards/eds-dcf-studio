@@ -229,7 +229,8 @@ other profile it says "not checked". The application reads the profile from the 
       ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). An object stored with
       `CompactSubObj` is expanded into single sub-objects by a command of its own, one step of the
       history; its sub-objects are then changed like any other, and a compact VAR becomes an ARRAY.
-      New objects are VAR, ARRAY, RECORD, DOMAIN or DEFTYPE. *Open:* DEFSTRUCT; a compact
+      New objects are VAR, ARRAY, RECORD, DOMAIN, DEFTYPE or DEFSTRUCT, whose members name
+      their data type. *Open:* a member of a DEFSTRUCT does not follow a DEFTYPE that moves; a compact
       object with a member without data type cannot be expanded; `CompactPDO` stays as it is; moving an
       object for whose index the file has sections that EdsDcfNet keeps as text (other than plain
       object links); the comment lines of a moved section, those directly above its header included,

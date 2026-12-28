@@ -79,6 +79,12 @@ public sealed partial class StructureFormViewModel : ObservableObject
     // The data type that is not the user's to choose; null while it is.
     private ushort? _fixedDataType;
 
+    // The data types of the file itself, which a member of a DEFSTRUCT can have besides the basic ones.
+    private (string Name, ushort Code)[] _ownDataTypes = [];
+
+    // One list for as long as the choice is the same: a combo box drops its selection when it gets another.
+    private IReadOnlyList<string> _choosableDataTypes = BasicDataTypes;
+
     // The name the form opened with.
     private readonly string _givenName;
 
@@ -124,6 +130,23 @@ public sealed partial class StructureFormViewModel : ObservableObject
         TargetText = hint?.Invoke(localizer) ?? string.Empty;
         IndexText = suggestion;
     }
+
+    // The object a sub-object is added to, where the form is opened for one.
+    internal (DeviceDocument Document, CanOpenObject Object) Parent
+    {
+        init => SetOwnDataTypes(OwnDataTypes(value.Document, value.Object));
+    }
+
+    private void SetOwnDataTypes((string Name, ushort Code)[] types)
+    {
+        _ownDataTypes = types;
+        _choosableDataTypes = types.Length == 0 ? BasicDataTypes : [.. BasicDataTypes, .. types.Select(t => t.Name)];
+    }
+
+    private static (string Name, ushort Code)[] OwnDataTypes(DeviceDocument document, CanOpenObject? parent)
+        => parent?.ObjectType == CanOpenObjectType.DefStruct
+            ? [.. StructureDefinition.TypeChoices(document, parent).Except(ObjectStructure.NewDataTypes).Select(t => (StructureDefinition.TypeName(document, t), t))]
+            : [];
 
     /// <summary>What the form asks for.</summary>
     public StructureFormKind Kind { get; }
@@ -235,7 +258,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
     /// <summary><see langword="true"/> while <see cref="TargetText"/> has something to show.</summary>
     public bool HasTargetText => TargetText.Length > 0;
 
-    /// <summary><c>VAR</c>, <c>ARRAY</c>, <c>RECORD</c>, <c>DOMAIN</c>, <c>DEFTYPE</c>: protocol terms.</summary>
+    /// <summary><c>VAR</c>, <c>ARRAY</c>, <c>RECORD</c>, <c>DOMAIN</c>, <c>DEFTYPE</c>, <c>DEFSTRUCT</c>: protocol terms.</summary>
     public IReadOnlyList<string> ObjectTypes { get; } = [.. ObjectStructure.NewObjectTypes.Select(ObjectDescriptions.ObjectType)];
 
     /// <summary>The object type chosen.</summary>
@@ -248,7 +271,7 @@ public sealed partial class StructureFormViewModel : ObservableObject
     public IReadOnlyList<string> DataTypes
         => _fixedDataType is { } only && !ObjectStructure.NewDataTypes.Contains(only)
             ? [ObjectDescriptions.DataType(only), .. BasicDataTypes]
-            : BasicDataTypes;
+            : _choosableDataTypes;
 
     /// <summary>The data type chosen, or the one that is fixed.</summary>
     public string SelectedDataType
@@ -286,7 +309,9 @@ public sealed partial class StructureFormViewModel : ObservableObject
 
     /// <summary>The index of <see cref="SelectedDataType"/>.</summary>
     internal ushort DataType
-        => _fixedDataType ?? ObjectStructure.NewDataTypes.FirstOrDefault(t => ObjectDescriptions.DataType(t) == SelectedDataType);
+        => _fixedDataType ?? (Array.Find(_ownDataTypes, t => t.Name == SelectedDataType) is { Name: not null } own
+            ? own.Code
+            : ObjectStructure.NewDataTypes.FirstOrDefault(t => ObjectDescriptions.DataType(t) == SelectedDataType));
 
     private static IReadOnlyList<string> BasicDataTypes { get; } = [.. ObjectStructure.NewDataTypes.Select(t => ObjectDescriptions.DataType(t))];
 
@@ -460,12 +485,20 @@ public sealed partial class StructureFormViewModel : ObservableObject
         DescribeTarget();
 
         ushort? elementType = parent is null ? null : ObjectStructure.ElementDataType(parent);
-        if (elementType == _fixedDataType)
+        (string Name, ushort Code)[] own = OwnDataTypes(document, parent);
+        if (elementType == _fixedDataType && own.SequenceEqual(_ownDataTypes))
         {
             return;
         }
 
+        if (_fixedDataType is null && Array.Exists(_ownDataTypes, t => t.Name == _chosenDataType) && !Array.Exists(own, t => t.Name == _chosenDataType))
+        {
+            // Said before the list goes: a combo box is left empty when its selection is not in the new one.
+            SelectedDataType = ObjectDescriptions.DataType(CanOpenDataType.Unsigned32);
+        }
+
         _fixedDataType = elementType;
+        SetOwnDataTypes(own);
         OnPropertyChanged(nameof(DataTypes));
         OnPropertyChanged(nameof(SelectedDataType));
         OnPropertyChanged(nameof(CanChooseDataType));

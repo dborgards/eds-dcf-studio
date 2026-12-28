@@ -154,8 +154,10 @@ public sealed partial class DocumentViewModel : ObservableObject
             PasteObjects = PasteObjectsAsync,
             ObjectTypeChoices = ObjectTypeChoices,
             DataTypeChoices = entry => ObjectRetyping.DataTypeChoices(entry.Model, entry.SubIndex),
+            MemberTypeChoices = MemberTypeChoices,
             ChangeObjectType = ChangeObjectType,
             ChangeDataType = ChangeDataType,
+            ChangeMemberType = ChangeMemberType,
             IsOneOfSeveral = IsOneOfSeveral,
             SelectedAddresses = SelectedAddressesFor,
         };

@@ -77,6 +77,62 @@ public sealed class StructureEditingTests : IDisposable
         harness.Document.SelectedRows.Select(r => r.FullAddress).Should().Equal("0x0061", "0x0062");
     }
 
+    [Fact]
+    public async Task A_DEFSTRUCT_is_added_with_members_whose_data_types_can_be_changed()
+    {
+        Harness harness = await OpenAsync();
+        AddObjectForm(harness, "40", "Angle", "DEFTYPE").SubmitCommand.Execute(null);
+        StructureFormViewModel form = AddObjectForm(harness, "60", "Sample", "DEFSTRUCT");
+        form.ShowDataType.Should().BeFalse("its members have one each");
+        form.IndexPlaceholder.Should().Be("Hexadecimal, 0001 to 025F");
+        form.SubmitCommand.Execute(null);
+        harness.Document.SelectedEntry!.ObjectType.Should().Be("DEFSTRUCT");
+
+        harness.Document.SelectedEntry!.AddSubObjectCommand.Execute(null);
+        form = harness.Document.StructureForm!;
+        form.DataTypes.Should().EndWith("0x0040 Angle");
+        form.Name = "Position";
+        form.SelectedDataType = "0x0040 Angle";
+        form.SubmitCommand.Execute(null);
+
+        ObjectEntryViewModel member = harness.Document.SelectedEntry!;
+        (member.FullAddress, member.DataType, member.Access, member.DefaultValue).Should().Be(("0x0060:01", "UNSIGNED16", "ro", "0x0040"));
+        member.ShowTypeEditors.Should().BeTrue();
+        member.DataTypeField.CanEdit.Should().BeFalse();
+        member.MemberTypeField.Text.Should().Be("0x0040 Angle");
+
+        member.MemberTypeField.BeginEditCommand.Execute(null);
+        member.MemberTypeField.Choose("REAL32");
+        harness.Document.SelectedEntry!.DefaultValue.Should().Be("0x0008");
+        harness.Document.SelectedEntry!.MemberTypeField.Text.Should().Be("REAL32");
+        harness.Main.UndoText.Should().Be("Undo: Change data type of 0x0060:01");
+
+        harness.Main.UndoCommand.Execute(null);
+        harness.Document.SelectedEntry!.MemberTypeField.Text.Should().Be("0x0040 Angle");
+        Select(harness, 0x1018).MemberTypeField.CanEdit.Should().BeFalse();
+    }
+
+    // The data types of the file are for members only, also when the address names the object.
+    [Fact]
+    public async Task The_data_types_to_choose_from_follow_the_object_that_is_typed()
+    {
+        Harness harness = await OpenAsync();
+        AddObjectForm(harness, "40", "Angle", "DEFTYPE").SubmitCommand.Execute(null);
+        AddObjectForm(harness, "60", "Sample", "DEFSTRUCT").SubmitCommand.Execute(null);
+        StructureFormViewModel form = AddObjectForm(harness, "60:3", "Position", "VAR");
+        form.SelectedDataType = "0x0040 Angle";
+
+        form.IndexText = "1018:9";
+        form.DataTypes.Should().NotContain("0x0040 Angle");
+        form.SelectedDataType.Should().Be("UNSIGNED32");
+
+        form.IndexText = "60:3";
+        form.SelectedDataType = "0x0040 Angle";
+        form.SubmitCommand.Execute(null);
+        Selected(harness).Should().Be("0x0060:03");
+        harness.Document.SelectedEntry!.DefaultValue.Should().Be("0x0040");
+    }
+
     private static string[] TreeObjects(Harness harness)
         => [.. harness.Document.Areas.OfType<ObjectAreaViewModel>().SelectMany(a => a.Children.OfType<ObjectEntryViewModel>()).Select(e => e.IndexText)];
 

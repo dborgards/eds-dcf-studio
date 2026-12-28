@@ -218,6 +218,10 @@
   <data name="Detail_DataType" xml:space="preserve">
     <value>Data type</value>
   </data>
+  <data name="Detail_MemberType" xml:space="preserve">
+    <value>Member data type</value>
+    <comment>Label of the data type that a member of a DEFSTRUCT (a structured data type) has.</comment>
+  </data>
   <data name="Detail_Access" xml:space="preserve">
     <value>Access</value>
     <comment>CiA 306 AccessType.</comment>
