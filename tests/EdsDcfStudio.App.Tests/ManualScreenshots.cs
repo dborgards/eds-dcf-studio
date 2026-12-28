@@ -37,6 +37,7 @@ public sealed class ManualScreenshots
         "nodeids", "network", "datasheet", "references", "leftbehind", "scale", "rename", "paste", "replace", "simulator", "scaling", "srdo",
         "compatibility", "migration", "migrations", "targets",
         "mainmenu", "viewbar", "actions", "canids", "identity", "allocation", "review", "examples", "darkpictures",
+        "replacepattern", "saveas", "defstruct",
     ];
 
     private string _tag = "en";
@@ -795,6 +796,42 @@ public sealed class ManualScreenshots
                 Save(w, scene);
                 break;
 
+            case "replacepattern":
+                w = Show(out vm);
+                await Open(vm, TestFile("pdo-drive.eds"));
+                vm.ReplaceCommand.Execute(null);
+                vm.ReplaceForm!.IsPattern = true;
+                vm.ReplaceForm.Find = "^(.+) actual value$";
+                vm.ReplaceForm.With = "Actual $1";
+                Save(w, scene);
+                break;
+
+            case "saveas":
+                w = Show(out vm);
+                await Open(vm, TestFile("convert-device.eds"));
+                Picker.Path = Path.Join(_tmp, "convert-device.xdd");
+                {
+                    Task saving = vm.SaveAsCommand.ExecuteAsync(null);
+                    Pump();
+                    ConfirmDialog dialog = w.OwnedWindows.OfType<ConfirmDialog>().Single();
+                    dialog.SetRenderScaling(2);
+                    Save(dialog, scene);
+                    dialog.Close(false);
+                    await saving;
+                }
+
+                break;
+
+            case "defstruct":
+                w = Show(out vm);
+                d = await Open(vm, TestFile("sample-device.eds"));
+                AddObject(vm, "0060", "Axis Status", "DEFSTRUCT");
+                AddObject(vm, "0060:01", "Position");
+                AddObject(vm, "0060:02", "Temperature");
+                d.GoTo(0x0060, 1);
+                Save(w, scene);
+                break;
+
             // Not in the manual, but on the website and the design page.
             case "darkpictures":
                 w = Show(out vm);
@@ -822,6 +859,22 @@ public sealed class ManualScreenshots
 
         w.Close();
         Application.Current!.RequestedThemeVariant = ThemeVariant.Default;
+    }
+
+    private static void AddObject(MainWindowViewModel vm, string index, string name, string? objectType = null)
+    {
+        vm.AddObjectCommand.Execute(null);
+        StructureFormViewModel form = vm.ActiveDocument!.StructureForm!;
+        form.IndexText = index;
+        form.Name = name;
+        if (objectType is not null)
+        {
+            form.SelectedObjectType = objectType;
+        }
+
+        form.SubmitCommand.Execute(null);
+        form.ErrorText.Should().BeNullOrEmpty();
+        Pump();
     }
 
     private static void SetDefault(DocumentViewModel document, ushort index, byte subIndex, string value)
