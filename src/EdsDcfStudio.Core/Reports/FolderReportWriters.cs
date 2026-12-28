@@ -365,6 +365,7 @@ public static class FolderJsonReportWriter
             json.WriteStartObject("checks");
             json.WriteBoolean("model", true);
             json.WriteBoolean("text", true);
+            json.WriteBoolean("canIds", true);
             json.WriteBoolean("profile", report.ProfileCheckRan);
             json.WriteBoolean("readerDiagnostics", report.ReaderDiagnosticsRan);
             json.WriteBoolean("dataSheet", report.DataSheetCheckRan);

@@ -1766,7 +1766,8 @@ public sealed partial class DocumentViewModel : ObservableObject
             generatedAt,
             _projectRules,
             _dataSheet,
-            _analysis.IsProfileReadable);
+            _analysis.IsProfileReadable,
+            _analysis.IsRuleReadable);
     }
 
     private void UpdateProfileChip()

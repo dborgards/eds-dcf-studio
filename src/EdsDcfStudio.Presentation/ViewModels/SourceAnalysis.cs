@@ -29,8 +29,11 @@ public sealed class SourceAnalysis
     /// <inheritdoc cref="DocumentAnalysis.IsProfileReadable"/>
     public bool IsProfileReadable { get; private init; } = true;
 
+    /// <inheritdoc cref="DocumentAnalysis.IsRuleReadable"/>
+    public bool IsRuleReadable { get; private init; } = true;
+
     /// <summary>A document without text.</summary>
-    public static SourceAnalysis Empty { get; } = new(null, [], SourceMap.Empty, [], null) { IsProfileReadable = false };
+    public static SourceAnalysis Empty { get; } = new(null, [], SourceMap.Empty, [], null) { IsProfileReadable = false, IsRuleReadable = false };
 
     /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
     public string? Text { get; }
@@ -97,5 +100,6 @@ public sealed class SourceAnalysis
                 IsPreview = isPreview,
                 XmlFindings = xmlFindings,
                 IsProfileReadable = analysis.IsProfileReadable,
+                IsRuleReadable = analysis.IsRuleReadable,
             };
 }

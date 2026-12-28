@@ -23,7 +23,7 @@ public sealed record SourceValidationOptions(bool CheckProfile = false, bool Inc
     /// <summary>
     /// The project configuration that judges the document, as <see cref="DocumentChecker"/>
     /// resolved it for this one validation; <see langword="null"/> for none. It changes the
-    /// severity of the rules of the raw-text pass (EDS and DCF) and nothing else.
+    /// severity of the rules of the raw-text pass, those applied to an XDD or XDC included, and nothing else.
     /// </summary>
     public ProjectRules? Rules { get; init; }
 

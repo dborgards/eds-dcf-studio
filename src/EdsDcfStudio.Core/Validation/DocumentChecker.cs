@@ -21,7 +21,7 @@ public sealed class DocumentAnalysis
     }
 
     /// <summary>A document without text.</summary>
-    public static DocumentAnalysis Empty { get; } = new(null, [], SourceMap.Empty, [], null) { IsProfileReadable = false, IsDataSheetCheckable = false };
+    public static DocumentAnalysis Empty { get; } = new(null, [], SourceMap.Empty, [], null) { IsProfileReadable = false, IsRuleReadable = false };
 
     /// <summary>The file's text; <see langword="null"/> for a new document the library could not render.</summary>
     public string? Text { get; }
@@ -40,7 +40,7 @@ public sealed class DocumentAnalysis
     public IReadOnlyList<IniValidationIssue> Findings { get; }
 
     /// <summary>
-    /// What the profile rules, and for an XDC those of its XDD, find in an XDD or XDC (<see cref="ProfileCheck"/>). They name no line of the
+    /// What the rules about CAN-IDs and profiles, and for an XDC those of its XDD, find in an XDD or XDC (<see cref="ProfileCheck"/>). They name no line of the
     /// text the rules read; <see cref="DocumentFindings.Merge"/> gives each the line of its path.
     /// None for EDS and DCF.
     /// </summary>
@@ -53,10 +53,10 @@ public sealed class DocumentAnalysis
     public bool IsProfileReadable { get; private init; } = true;
 
     /// <summary>
-    /// <see langword="false"/> when an XDC has something the rules cannot read, or the document has no
-    /// text, so that it was not checked against its data sheet.
+    /// <see langword="false"/> when an XDD or XDC has something the rules for EDS and DCF text cannot read, or the
+    /// document has no text, so that neither its CAN-IDs were checked nor an XDC against its data sheet.
     /// </summary>
-    internal bool IsDataSheetCheckable { get; private init; } = true;
+    public bool IsRuleReadable { get; private init; } = true;
 
     /// <summary>
     /// The device profile the document declares (CiA 401 → 401); <see langword="null"/> when it
@@ -94,7 +94,7 @@ public sealed class DocumentAnalysis
         string[] lines = SourceMap.SplitLines(text);
         bool ini = document.Format.IsIni();
 
-        IReadOnlyList<DocumentFinding>? xml = !ini && (options is { CheckProfile: true } or { DataSheet: not null }) ? ProfileCheck.FindInXml(document, options) : [];
+        IReadOnlyList<DocumentFinding>? xml = ini ? [] : ProfileCheck.FindInXml(document, options ?? SourceValidationOptions.BaseRules);
         return new DocumentAnalysis(
             text,
             lines,
@@ -104,7 +104,7 @@ public sealed class DocumentAnalysis
         {
             XmlFindings = xml ?? [],
             IsProfileReadable = xml is not null || options is not { CheckProfile: true },
-            IsDataSheetCheckable = xml is not null,
+            IsRuleReadable = xml is not null,
         };
     }
 }
@@ -201,7 +201,7 @@ public static class DocumentChecker
         SourceValidationOptions effective = (options ?? SourceValidationOptions.BaseRules) with { Rules = rules, DataSheet = dataSheet?.DataSheet };
         IReadOnlyList<ValidationIssue> issues = documents.Validate(document);
         DocumentAnalysis analysis = DocumentAnalysis.OfText(document, documents, text, effective);
-        if (dataSheet?.DataSheet is not null && !analysis.IsDataSheetCheckable)
+        if (dataSheet?.DataSheet is not null && !analysis.IsRuleReadable)
         {
             dataSheet = dataSheet with { Status = DataSheetStatus.NotCheckable, DataSheet = null };
         }
@@ -232,6 +232,6 @@ public static class DocumentChecker
         DataSheetResolver? dataSheets = null)
     {
         DocumentCheck check = Check(document, documents, options, rules ?? ProjectRules.None, dataSheets);
-        return ValidationReport.Create(document, options, check.ToReportFindings(), toolVersion, generatedAt, check.Rules, check.DataSheet, check.Analysis.IsProfileReadable);
+        return ValidationReport.Create(document, options, check.ToReportFindings(), toolVersion, generatedAt, check.Rules, check.DataSheet, check.Analysis.IsProfileReadable, check.Analysis.IsRuleReadable);
     }
 }

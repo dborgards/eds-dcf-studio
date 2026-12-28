@@ -106,6 +106,12 @@ public sealed record ValidationReport(
     ProjectRules? Rules = null,
     string? DataSheetPath = null)
 {
+    /// <summary>
+    /// <see langword="true"/> when the CAN-IDs of the COB-IDs were checked: with the text validation of an EDS or
+    /// DCF, and on its own for an XDD or XDC the rules can read.
+    /// </summary>
+    public bool CanIdCheckRan { get; init; } = TextValidationRan;
+
     /// <summary>The name the tools use for themselves in reports.</summary>
     public const string DefaultToolName = "EdsDcf Studio";
 
@@ -122,6 +128,7 @@ public sealed record ValidationReport(
     /// <param name="rules">The project configuration for the document's file; <see langword="null"/> means none.</param>
     /// <param name="dataSheet">The EDS a DCF was checked against, or why it was not.</param>
     /// <param name="isProfileReadable">Whether the profile rules could read the document (<see cref="DocumentAnalysis.IsProfileReadable"/>).</param>
+    /// <param name="isRuleReadable">Whether the rules about CAN-IDs could read the document (<see cref="DocumentAnalysis.IsRuleReadable"/>).</param>
     public static ValidationReport Create(
         DeviceDocument document,
         SourceValidationOptions? options,
@@ -130,7 +137,8 @@ public sealed record ValidationReport(
         DateTimeOffset generatedAt,
         ProjectRules? rules = null,
         DataSheetReference? dataSheet = null,
-        bool isProfileReadable = true)
+        bool isProfileReadable = true,
+        bool isRuleReadable = true)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(findings);
@@ -153,7 +161,10 @@ public sealed record ValidationReport(
             generatedAt,
             findings,
             rules is { Found: true } ? rules : null,
-            dataSheet?.CheckedPath);
+            dataSheet?.CheckedPath)
+        {
+            CanIdCheckRan = text || isRuleReadable,
+        };
     }
 
     /// <summary>The project configuration of the document; <see cref="ProjectRules.None"/> when there was none.</summary>
@@ -181,11 +192,11 @@ public sealed record ValidationReport(
     public string GeneratedAtText => GeneratedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// The checks that ran, in words: <c>model validation</c>, <c>text validation</c>,
+    /// The checks that ran, in words: <c>model validation</c>, <c>text validation</c> or, for XDD and XDC, <c>CAN-IDs</c>,
     /// <c>device profile</c>, <c>reader diagnostics</c>, <c>EDS (device.eds)</c>.
     /// </summary>
     public IReadOnlyList<string> ChecksRun
-        => ["model validation", .. TextValidationRan ? new[] { "text validation" } : [], .. ProfileCheckRan ? new[] { "device profile" } : [], .. ReaderDiagnosticsRan ? new[] { "reader diagnostics" } : [], .. DataSheetPath is { } eds ? new[] { $"{(Format.IsIni() ? "EDS" : "XDD")} ({Path.GetFileName(eds)})" } : []];
+        => ["model validation", .. TextValidationRan ? new[] { "text validation" } : CanIdCheckRan ? new[] { "CAN-IDs" } : [], .. ProfileCheckRan ? new[] { "device profile" } : [], .. ReaderDiagnosticsRan ? new[] { "reader diagnostics" } : [], .. DataSheetPath is { } eds ? new[] { $"{(Format.IsIni() ? "EDS" : "XDD")} ({Path.GetFileName(eds)})" } : []];
 
     /// <summary>
     /// What the report says about the profile: not declared, declared and checked, or declared
