@@ -431,6 +431,12 @@ public sealed partial class DocumentViewModel : ObservableObject
         // A mapping entry names another object, which may be the one that changed.
         SelectedEntry?.RefreshMapping();
 
+        // A member of a DEFSTRUCT is offered the DEFTYPE objects by name, and one of them may be new, renamed or gone.
+        foreach (ObjectEntryViewModel entry in _entries)
+        {
+            entry.ReloadMemberTypes();
+        }
+
         _pending = null;
         Validate();
         ReloadSelection();

@@ -112,6 +112,33 @@ public sealed class StructureEditingTests : IDisposable
         Select(harness, 0x1018).MemberTypeField.CanEdit.Should().BeFalse();
     }
 
+    [Fact]
+    public async Task The_data_types_of_a_member_follow_the_DEFTYPE_objects_of_the_file()
+    {
+        Harness harness = await OpenAsync();
+        AddObjectForm(harness, "60", "Sample", "DEFSTRUCT").SubmitCommand.Execute(null);
+        harness.Document.SelectedEntry!.AddSubObjectCommand.Execute(null);
+        harness.Document.StructureForm!.Name = "Position";
+        harness.Document.StructureForm!.SubmitCommand.Execute(null);
+        ChoiceFieldViewModel type = harness.Document.SelectedEntry!.MemberTypeField;
+        type.Choices.Should().NotContain("0x0040 Angle");
+
+        AddObjectForm(harness, "40", "Angle", "DEFTYPE").SubmitCommand.Execute(null);
+        type.Choices.Should().Contain("0x0040 Angle");
+
+        ObjectFieldViewModel name = harness.Document.SelectedEntry!.NameField;
+        name.BeginEditCommand.Execute(null);
+        name.EditText = "Degrees";
+        name.Commit().Should().BeTrue();
+        type.Choices.Should().Contain("0x0040 Degrees").And.NotContain("0x0040 Angle");
+
+        harness.Document.SelectedEntry!.RemoveCommand.Execute(null);
+        type.Choices.Should().NotContain("0x0040 Degrees");
+
+        harness.Main.UndoCommand.Execute(null);
+        type.Choices.Should().Contain("0x0040 Degrees");
+    }
+
     // The data types of the file are for members only, also when the address names the object.
     [Fact]
     public async Task The_data_types_to_choose_from_follow_the_object_that_is_typed()

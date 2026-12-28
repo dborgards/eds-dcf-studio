@@ -32,7 +32,8 @@ public sealed class StructureDefinitionTests
         CanOpenSubObject member = _structure.SubObjects[1];
 
         (member.DataType, member.AccessType, member.DefaultValue).Should().Be((CanOpenDataType.Unsigned16, AccessType.ReadOnly, "0x0007"));
-        (_structure.SubNumber, _structure.SubObjects[0].DefaultValue, _structure.DataType).Should().Be(((byte?)2, "1", (ushort?)null));
+        (_structure.SubNumber, _structure.SubObjects[0].DefaultValue).Should().Be(((byte?)2, "1"));
+        _structure.DataType.Should().BeNull();
         StructureDefinition.MemberType(_structure, 1).Should().Be(CanOpenDataType.Unsigned32);
     }
 

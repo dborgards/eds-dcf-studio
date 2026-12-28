@@ -769,6 +769,20 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         IReadOnlyList<ushort> dataTypes = IsEditable ? _context.DataTypeChoices?.Invoke(this) ?? [] : [];
         string shown = dataTypes.Count > 0 ? ObjectDescriptions.DataType(ObjectRetyping.CurrentDataType(Model, SubIndex)) : DataType;
         editors.DataType.Reload(shown, dataTypes.Select(t => (ObjectDescriptions.DataType(t), t)));
+        ReloadMemberTypes(editors);
+    }
+
+    /// <summary>Reads again what a member of a DEFSTRUCT can be given, where its details were shown before.</summary>
+    internal void ReloadMemberTypes()
+    {
+        if (_editors is { } editors && MemberTypeField.CanEdit)
+        {
+            ReloadMemberTypes(editors);
+        }
+    }
+
+    private void ReloadMemberTypes(EntryEditors editors)
+    {
         IReadOnlyList<(string Name, ushort Code)> memberTypes = IsEditable ? _context.MemberTypeChoices?.Invoke(this) ?? [] : [];
         ushort? member = memberTypes.Count > 0 ? StructureDefinition.MemberType(Model, SubIndex!.Value) : null;
         editors.MemberType.Reload(memberTypes.FirstOrDefault(t => t.Code == member).Name, memberTypes);
