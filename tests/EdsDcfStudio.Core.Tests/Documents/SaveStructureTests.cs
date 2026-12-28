@@ -86,6 +86,47 @@ public sealed partial class SaveStructureTests : IDisposable
 
     [Theory]
     [MemberData(nameof(IniNames))]
+    public async Task An_added_DEFSTRUCT_is_written_with_its_members(string name)
+    {
+        (DeviceDocument opened, string before) = await Open(name);
+        string[] findings = [.. Findings(opened)];
+        AddStructure(opened);
+
+        string after = await SaveAndReadBack(opened, name);
+
+        Findings(opened).Should().BeEquivalentTo(findings, "the file validates as before");
+        (_, List<string> added) = Differences(before, after);
+        added.Should().Contain(["[60]", "ObjectType=0x6", "SubNumber=3", "[60sub1]", "[60sub2]", "DataType=0x6", "DefaultValue=0x0007", "DefaultValue=0x0008"]);
+    }
+
+    [Theory]
+    [InlineData("crlf.xdd")]
+    [InlineData("crlf.xdc")]
+    public async Task An_XML_file_takes_a_DEFSTRUCT(string name)
+    {
+        string path = Path.Join(_directory, name);
+        File.Copy(RoundTripCorpus.Get(name).Path, path);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        AddStructure(opened);
+
+        await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+
+        CanOpenObject read = (await _service.OpenAsync(path, TestContext.Current.CancellationToken)).ObjectDictionary.Objects[0x60];
+        read.ObjectType.Should().Be(CanOpenObjectType.DefStruct);
+        (StructureDefinition.MemberType(read, 1), StructureDefinition.MemberType(read, 2)).Should().Be((CanOpenDataType.Unsigned32, CanOpenDataType.Real32));
+    }
+
+    private static void AddStructure(DeviceDocument document)
+    {
+        CanOpenObject structure = ObjectStructure.CreateObject(0x60, "Sample", CanOpenObjectType.DefStruct, 0);
+        ObjectStructure.AddObject(document, structure).Apply();
+        ObjectStructure.AddSubObject(document, structure, "Time", CanOpenDataType.Unsigned32).Apply();
+        ObjectStructure.AddSubObject(document, structure, "Value", CanOpenDataType.Unsigned8).Apply();
+        StructureDefinition.ChangeMemberType(document, 0x60, 2, CanOpenDataType.Real32).Apply();
+    }
+
+    [Theory]
+    [MemberData(nameof(IniNames))]
     public async Task An_added_array_with_an_element_adds_three_sections(string name)
     {
         (DeviceDocument opened, string before) = await Open(name);

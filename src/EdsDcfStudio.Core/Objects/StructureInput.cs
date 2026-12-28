@@ -168,7 +168,7 @@ public static class StructureInput
 
     /// <summary>
     /// Checks the index of an object a sub-object is to be added to: hexadecimal, with or without
-    /// <c>0x</c>, and of an ARRAY or RECORD that is not stored in the compact form. Whether the
+    /// <c>0x</c>, and of an ARRAY, RECORD or DEFSTRUCT that is not stored in the compact form. Whether the
     /// sub-index is free is for <see cref="CheckSubIndex"/>.
     /// </summary>
     /// <param name="input">The text before the colon; <see langword="null"/> is empty.</param>
@@ -197,7 +197,7 @@ public static class StructureInput
             return (TargetProblem.Compact, index, target);
         }
 
-        return (target.ObjectType is CanOpenObjectType.Array or CanOpenObjectType.Record ? TargetProblem.None : TargetProblem.NoSubObjects, index, target);
+        return (ObjectStructure.HasSubObjects(target.ObjectType) ? TargetProblem.None : TargetProblem.NoSubObjects, index, target);
     }
 
     /// <summary>Checks a sub-index for a new or moved sub-object: hexadecimal, with or without <c>0x</c>, and free.</summary>

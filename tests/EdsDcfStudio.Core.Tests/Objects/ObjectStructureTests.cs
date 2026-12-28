@@ -46,7 +46,7 @@ public sealed class ObjectStructureTests
     [Fact]
     public void Other_object_types_cannot_be_created()
     {
-        Action create = () => ObjectStructure.CreateObject(0x2001, "New", CanOpenObjectType.DefStruct, CanOpenDataType.Domain);
+        Action create = () => ObjectStructure.CreateObject(0x2001, "New", CanOpenObjectType.Null, CanOpenDataType.Domain);
 
         create.Should().Throw<ArgumentOutOfRangeException>();
     }

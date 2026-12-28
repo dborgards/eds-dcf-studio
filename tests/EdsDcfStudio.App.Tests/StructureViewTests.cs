@@ -179,6 +179,40 @@ public sealed class StructureViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_data_type_box_keeps_its_selection_while_the_types_of_the_file_come_and_go()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        foreach ((string at, string name, string type) in new[] { ("40", "Angle", "DEFTYPE"), ("60", "Sample", "DEFSTRUCT") })
+        {
+            document.BeginAddObject();
+            (document.StructureForm!.IndexText, document.StructureForm.Name, document.StructureForm.SelectedObjectType) = (at, name, type);
+            document.StructureForm.SubmitCommand.Execute(null);
+        }
+
+        Dispatcher.UIThread.RunJobs();
+        Click(AddButton(window));
+        StructureFormView form = Form(window);
+        TextBox index = form.FindControl<TextBox>("IndexBox")!;
+        ComboBox dataType = form.FindControl<ComboBox>("DataTypeBox")!;
+        dataType.SelectedItem = "REAL32";
+
+        index.Text = "60:1";
+        Dispatcher.UIThread.RunJobs();
+        dataType.SelectedItem.Should().Be("REAL32");
+        dataType.Items.Should().Contain("0x0040 Angle");
+
+        dataType.SelectedItem = "0x0040 Angle";
+        index.Text = "60:12";
+        Dispatcher.UIThread.RunJobs();
+        dataType.SelectedItem.Should().Be("0x0040 Angle");
+
+        index.Text = "1018:05";
+        Dispatcher.UIThread.RunJobs();
+        dataType.SelectedItem.Should().Be("UNSIGNED32");
+        dataType.Items.Should().NotContain("0x0040 Angle");
+    }
+
+    [AvaloniaFact]
     public async Task Escape_closes_the_form()
     {
         (MainWindow window, DocumentViewModel document) = await OpenAsync();

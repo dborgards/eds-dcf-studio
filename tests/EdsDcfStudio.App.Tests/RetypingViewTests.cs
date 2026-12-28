@@ -59,6 +59,29 @@ public sealed class RetypingViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_member_of_a_DEFSTRUCT_shows_its_data_type_and_takes_another()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        Field(window, "MemberTypeField").IsEffectivelyVisible.Should().BeFalse();
+        document.BeginAddObject();
+        (document.StructureForm!.IndexText, document.StructureForm.Name, document.StructureForm.SelectedObjectType) = ("60", "Sample", "DEFSTRUCT");
+        document.StructureForm.SubmitCommand.Execute(null);
+        document.Run(StructureAction.AddSubObject);
+        document.StructureForm!.Name = "Time";
+        document.StructureForm.SubmitCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        ChoiceFieldView field = Field(window, "MemberTypeField");
+        field.IsEffectivelyVisible.Should().BeTrue();
+        field.FindControl<SelectableTextBlock>("ValueText")!.Text.Should().Be("UNSIGNED32");
+        Begin(field).SelectedItem = "REAL32";
+        Dispatcher.UIThread.RunJobs();
+
+        document.SelectedEntry!.DefaultValue.Should().Be("0x0008");
+        field.FindControl<SelectableTextBlock>("ValueText")!.Text.Should().Be("REAL32");
+    }
+
+    [AvaloniaFact]
     public async Task The_pencil_opens_the_list_and_choosing_applies()
     {
         (MainWindow window, DocumentViewModel document) = await OpenAsync();

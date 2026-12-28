@@ -32,7 +32,8 @@ public static class ObjectStructure
 
     /// <summary>The object types a new object can have.</summary>
     public static IReadOnlyList<byte> NewObjectTypes { get; } =
-        [CanOpenObjectType.Var, CanOpenObjectType.Array, CanOpenObjectType.Record, CanOpenObjectType.Domain, CanOpenObjectType.DefType];
+        [CanOpenObjectType.Var, CanOpenObjectType.Array, CanOpenObjectType.Record, CanOpenObjectType.Domain, CanOpenObjectType.DefType,
+            CanOpenObjectType.DefStruct];
 
     /// <summary>The CiA 301 basic data types a new object or sub-object can have.</summary>
     public static IReadOnlyList<ushort> NewDataTypes { get; } =
@@ -48,6 +49,9 @@ public static class ObjectStructure
     /// <summary>Whether an object of this type defines a data type, and so belongs in 0001h to 025Fh.</summary>
     public static bool DefinesDataType(byte objectType) => objectType is CanOpenObjectType.DefType or CanOpenObjectType.DefStruct;
 
+    /// <summary>Whether an object of this type is made of sub-objects: ARRAY, RECORD and DEFSTRUCT.</summary>
+    public static bool HasSubObjects(byte objectType) => objectType is CanOpenObjectType.Array or CanOpenObjectType.Record or CanOpenObjectType.DefStruct;
+
     /// <summary>
     /// Whether an object of this type can be put at <paramref name="index"/>: a data type definition
     /// in 0001h to 025Fh, every other object from 1000h up (CiA 301).
@@ -57,7 +61,7 @@ public static class ObjectStructure
 
     /// <summary>
     /// A new object: a VAR of <paramref name="dataType"/> with access <c>rw</c> and no PDO mapping,
-    /// an ARRAY or RECORD that has sub-index 0 only, a DOMAIN with access <c>rw</c>, or a DEFTYPE
+    /// an ARRAY, RECORD or DEFSTRUCT that has sub-index 0 only, a DOMAIN with access <c>rw</c>, or a DEFTYPE
     /// with access <c>ro</c> (what is read there is the length of the type).
     /// </summary>
     /// <param name="index">The index.</param>
@@ -347,13 +351,13 @@ public static class ObjectStructure
     }
 
     /// <summary>
-    /// Whether sub-objects can be added to the object: an ARRAY or RECORD that is not stored in the
+    /// Whether sub-objects can be added to the object: an ARRAY, RECORD or DEFSTRUCT that is not stored in the
     /// compact form and has a free sub-index.
     /// </summary>
     public static bool CanAddSubObject(DeviceDocument document, CanOpenObject target)
     {
         ArgumentNullException.ThrowIfNull(target);
-        return target.ObjectType is CanOpenObjectType.Array or CanOpenObjectType.Record
+        return HasSubObjects(target.ObjectType)
             && !IsCompact(target)
             && NextFreeSubIndex(document, target) is not null;
     }
@@ -508,7 +512,7 @@ public static class ObjectStructure
         return first?.DataType;
     }
 
-    /// <summary>Adds a sub-object with access <c>rw</c> at the next free sub-index of an ARRAY or RECORD.</summary>
+    /// <summary>Adds a sub-object with access <c>rw</c> at the next free sub-index of an ARRAY or RECORD, or a member to a DEFSTRUCT.</summary>
     /// <exception cref="InvalidOperationException">The object takes no sub-object; see <see cref="CanAddSubObject"/>.</exception>
     public static StructureChange AddSubObject(DeviceDocument document, CanOpenObject target, string name, ushort dataType)
     {
@@ -521,7 +525,8 @@ public static class ObjectStructure
     }
 
     /// <summary>
-    /// Adds a sub-object with access <c>rw</c> at <paramref name="subIndex"/> of an ARRAY or RECORD.
+    /// Adds a sub-object with access <c>rw</c> at <paramref name="subIndex"/> of an ARRAY or RECORD, or
+    /// a member of <paramref name="dataType"/> to a DEFSTRUCT, which reads as the index of that type.
     /// The sub-indices below it may stay free; <c>SubNumber</c> counts the sub-objects, and sub-index 0
     /// follows the highest sub-index.
     /// </summary>
@@ -542,7 +547,7 @@ public static class ObjectStructure
             throw new ArgumentException($"Sub-index {subIndex} of {ObjectDescriptions.Index(target.Index)} cannot be used.", nameof(subIndex));
         }
 
-        var added = new CanOpenSubObject
+        CanOpenSubObject added = target.ObjectType == CanOpenObjectType.DefStruct ? StructureDefinition.NewMember(subIndex, name, dataType) : new CanOpenSubObject
         {
             SubIndex = subIndex,
             ParameterName = name,
@@ -559,7 +564,7 @@ public static class ObjectStructure
     /// nor a section of the file use the sub-index.
     /// </summary>
     internal static bool CanInsertSubObject(DeviceDocument document, CanOpenObject target, byte subIndex)
-        => target.ObjectType is CanOpenObjectType.Array or CanOpenObjectType.Record
+        => HasSubObjects(target.ObjectType)
             && !IsCompact(target)
             && !target.SubObjects.ContainsKey(subIndex)
             && !UnloadedSubIndexes(document, target.Index).Contains(subIndex);

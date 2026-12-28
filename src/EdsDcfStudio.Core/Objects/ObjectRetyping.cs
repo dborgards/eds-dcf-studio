@@ -18,7 +18,7 @@ public static class ObjectRetyping
     // CiA 301: FFh is not an element but describes the structure.
     private const byte StructureSubIndex = 0xFF;
 
-    // A DEFTYPE is not among them: it belongs in an index range of its own, and the index stays.
+    // A DEFTYPE or DEFSTRUCT is not among them: it belongs in an index range of its own, and the index stays.
     private static readonly byte[] InterchangeableTypes =
         [CanOpenObjectType.Var, CanOpenObjectType.Array, CanOpenObjectType.Record, CanOpenObjectType.Domain];
 
