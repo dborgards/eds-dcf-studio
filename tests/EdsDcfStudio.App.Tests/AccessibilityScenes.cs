@@ -283,7 +283,7 @@ internal sealed class AccessibilityScenes : IDisposable
                 break;
             case "references":
                 document = await OpenAsync(TestFile("references.dcf"));
-                document.GoTo(0x2000, 3);
+                document.GoTo(0x2000, 1);
                 document.Run(StructureAction.Move);
                 document.StructureForm!.IndexText = "9";
                 document.StructureForm.SubmitCommand.Execute(null);

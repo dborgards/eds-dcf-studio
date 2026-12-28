@@ -23,7 +23,7 @@ public sealed class ReferencesViewTests
         // The dynamic channel and the module are places no object holds: they lead to the source text.
         list.GetVisualDescendants().OfType<ObjectReferenceView>().Should().HaveCount(10);
         Buttons(list).Should().HaveCount(10);
-        AutomationProperties.GetName(Buttons(list)[0]).Should().Be("0x1381:01, Plain data, SRDO 1 · DefaultValue, → 0x2000:01");
+        AutomationProperties.GetName(Buttons(list)[0]).Should().Be("0x1381:01, Plain data, SRDO 1 · DefaultValue, → 0x2000:09");
 
         Buttons(list)[0].Command!.Execute(Buttons(list)[0].CommandParameter);
         AccessibilityScenes.Pump();
@@ -52,7 +52,7 @@ public sealed class ReferencesViewTests
         using var scenes = new AccessibilityScenes();
         await scenes.ShowAsync("references");
         scenes.Window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "FormWarningText")
-            .Text.Should().Contain("0x1FD0:01");
+            .Text.Should().Contain("0x1A00:02");
         Border card = scenes.Window.FindControl<Border>("LeftBehindCard")!;
         card.IsVisible.Should().BeTrue();
         Buttons(scenes.Window.FindControl<ItemsControl>("LeftBehindList")!).Should().ContainSingle();

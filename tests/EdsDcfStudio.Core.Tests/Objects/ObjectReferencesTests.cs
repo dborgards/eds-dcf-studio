@@ -261,9 +261,10 @@ public sealed class ObjectReferencesTests
     }
 
     [Fact]
-    public async Task Only_mappings_and_links_the_studio_can_write_follow_a_move()
+    public async Task Only_mappings_lists_and_links_the_studio_can_write_follow_a_move()
         => ObjectReferences.StayingOnMove(await Open(), 0x2000, null).Select(Describe).Should().Equal(
             ToThePressure.Where(r => !r.StartsWith("SrdoMapping", StringComparison.Ordinal) && !r.StartsWith("InvertedSrad", StringComparison.Ordinal)
+                && !r.StartsWith("ScannerList", StringComparison.Ordinal) && !r.StartsWith("DispatchingList", StringComparison.Ordinal)
                 && !r.Contains("1A00:01", StringComparison.Ordinal) && !r.Contains("ObjectLinks 1", StringComparison.Ordinal)));
 
     [Fact]

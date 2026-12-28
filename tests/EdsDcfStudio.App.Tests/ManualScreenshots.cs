@@ -527,7 +527,7 @@ public sealed class ManualScreenshots
             case "leftbehind":
                 w = Show(out vm);
                 d = await Open(vm, TestFile("references.dcf"));
-                d.GoTo(0x2000, 3);
+                d.GoTo(0x2000, 1);
                 d.Run(StructureAction.Move);
                 d.StructureForm!.IndexText = "9";
                 Save(w, "leftbehind-form");

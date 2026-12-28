@@ -8,7 +8,7 @@ namespace EdsDcfStudio.Core.Objects;
 
 /// <summary>
 /// The references inside a file that follow an object or sub-object that is moved: the entries of
-/// PDO and SRDO mappings, <c>InvertedSRAD</c> and, for a whole object, the object links that name it
+/// PDO and SRDO mappings and of the lists of multiplexed PDOs, <c>InvertedSRAD</c> and, for a whole object, the object links that name it
 /// (docs/decisions/0017-object-lists-and-structure-changes.md). The values to write are taken when
 /// this is made, so that <see cref="Apply"/> and <see cref="Revert"/> are exact.
 /// </summary>
@@ -29,7 +29,7 @@ internal sealed class MoveReferences
     private MoveReferences(ushort index, byte? subIndex, ushort newIndex, byte? newSubIndex)
         => (_index, _subIndex, _newIndex, _newSubIndex) = (index, subIndex, newIndex, newSubIndex);
 
-    /// <summary>How many mapping entries, links and values of <c>InvertedSRAD</c> follow.</summary>
+    /// <summary>How many mapping and list entries, links and values of <c>InvertedSRAD</c> follow.</summary>
     public int Count { get; private set; }
 
     /// <summary>
@@ -45,18 +45,15 @@ internal sealed class MoveReferences
             return OfSubObject(document, target, sub, ObjectCopy.To(target.SubObjects[sub], free))._followed;
         }
 
-        // Any free index will do, except that a mapping parameter has to stay one: an entry of its
-        // own that names it follows only then.
-        (bool, bool) kind = MappingKind(index);
+        // Any free index will do, except that a mapping parameter or a list has to stay one: an entry
+        // of its own that names it follows only then.
+        ObjectReferenceKind? kind = ObjectReferences.ListKind(index);
         ushort other = Enumerable.Range(0x1000, 0xF000).Select(i => (ushort)i)
             .Where(i => !document.ObjectDictionary.Objects.ContainsKey(i))
-            .OrderByDescending(i => MappingKind(i) == kind)
+            .OrderByDescending(i => ObjectReferences.ListKind(i) == kind)
             .First();
         return OfObject(document, index, ObjectCopy.To(target, other))._followed;
     }
-
-    private static (bool IsPdo, bool IsSrdo) MappingKind(ushort index)
-        => (PdoMappingEntry.IsMappingParameter(index), PdoMappingEntry.IsSrdoMappingParameter(index));
 
     public void Apply()
     {
@@ -80,7 +77,7 @@ internal sealed class MoveReferences
     /// <param name="moved">The copy.</param>
     /// <param name="finalIndex">
     /// The index an object has in the end, where others move in the same step: whether its entries
-    /// are a mapping depends on that, not on which of them moves first.
+    /// are a mapping or a list depends on that, not on which of them moves first.
     /// </param>
     public static MoveReferences OfObject(DeviceDocument document, ushort index, CanOpenObject moved, Func<ushort, ushort>? finalIndex = null)
     {
@@ -89,9 +86,9 @@ internal sealed class MoveReferences
         foreach (CanOpenObject holder in document.ObjectDictionary.Objects.Values.Where(o => o.Index != index).Append(moved))
         {
             // Below 1000h a mapping entry names a data type that fills a gap, not the object there.
-            if (index >= ObjectStructure.LowestIndex && PdoMappingEntry.IsAnyMappingParameter(finalIndex(holder.Index)))
+            if (index >= ObjectStructure.LowestIndex && ObjectReferences.ListKind(finalIndex(holder.Index)) is { } kind)
             {
-                references.FollowMappings(document, holder, holder.SubObjects);
+                references.FollowEntries(document, holder, holder.SubObjects, kind);
             }
 
             references.FollowInverted(holder, holder.SubObjects.Values);
@@ -110,9 +107,9 @@ internal sealed class MoveReferences
             IEnumerable<KeyValuePair<byte, CanOpenSubObject>> entries = ReferenceEquals(holder, target)
                 ? holder.SubObjects.Where(s => s.Key != subIndex).Append(KeyValuePair.Create(moved.SubIndex, moved))
                 : holder.SubObjects;
-            if (PdoMappingEntry.IsAnyMappingParameter(holder.Index))
+            if (ObjectReferences.ListKind(holder.Index) is { } kind)
             {
-                references.FollowMappings(document, holder, entries);
+                references.FollowEntries(document, holder, entries, kind);
             }
 
             references.FollowInverted(holder, entries.Select(e => e.Value));
@@ -121,8 +118,9 @@ internal sealed class MoveReferences
         return references;
     }
 
-    // Sub-index 0 of a mapping parameter is the number of entries, FFh its structure.
-    private void FollowMappings(DeviceDocument document, CanOpenObject holder, IEnumerable<KeyValuePair<byte, CanOpenSubObject>> entries)
+    // Sub-index 0 of a mapping parameter or list is the number of entries, FFh its structure.
+    private void FollowEntries(
+        DeviceDocument document, CanOpenObject holder, IEnumerable<KeyValuePair<byte, CanOpenSubObject>> entries, ObjectReferenceKind kind)
     {
         foreach (CanOpenSubObject entry in entries.Where(s => s.Key is not (0 or 0xFF)).Select(s => s.Value))
         {
@@ -130,14 +128,14 @@ internal sealed class MoveReferences
 
             // The default values of a compact object are the object's own: writing another one for
             // an entry would add a section for it, and change how the file stores the object.
-            if (!ObjectStructure.IsCompact(holder) && Rewritten(entry.DefaultValue) is { } defaultValue)
+            if (!ObjectStructure.IsCompact(holder) && Rewritten(entry.DefaultValue, kind) is { } defaultValue)
             {
                 string? previous = entry.DefaultValue;
                 _steps.Add((() => entry.DefaultValue = defaultValue, () => entry.DefaultValue = previous));
                 Remember(holder, entry.SubIndex, ObjectReferences.DefaultValue);
             }
 
-            if (document.Configuration is not null && Rewritten(entry.ParameterValue) is { } configured)
+            if (document.Configuration is not null && Rewritten(entry.ParameterValue, kind) is { } configured)
             {
                 string? previous = entry.ParameterValue;
                 _steps.Add((() => entry.ParameterValue = configured, () => entry.ParameterValue = previous));
@@ -182,10 +180,15 @@ internal sealed class MoveReferences
             holder.Index == _index && Nullable.Equals(subIndex, _newSubIndex) ? _subIndex : subIndex,
             place));
 
-    // The mapping value that names the new address, in the notation of the old one; null for a value
-    // that does not name the moved address, or is no number ($NODEID).
-    private string? Rewritten(string? raw)
+    // The value that names the new address, in the notation of the old one; null for a value that
+    // does not name the moved address, or is no number ($NODEID).
+    private string? Rewritten(string? raw, ObjectReferenceKind kind)
     {
+        if (kind is ObjectReferenceKind.ScannerList or ObjectReferenceKind.DispatchingList)
+        {
+            return RewrittenInList(raw, kind);
+        }
+
         if (PdoMappingEntry.Parse(raw) is not { } mapped
             || mapped.Index != _index
             || (_subIndex is { } only && mapped.SubIndex != only))
@@ -195,6 +198,27 @@ internal sealed class MoveReferences
 
         uint value = ((uint)_newIndex << 16) | (uint)((_newSubIndex ?? mapped.SubIndex) << 8) | mapped.BitLength;
         return ValueNotation.WriteLike(value, raw!, CanOpenDataType.Unsigned32);
+    }
+
+    // An entry of a list of multiplexed PDOs can name a block of sub-indices. The whole object takes the
+    // block along; one sub-object cannot, because the block would lose or gain the others.
+    private string? RewrittenInList(string? raw, ObjectReferenceKind kind)
+    {
+        if (!ValueNotation.TryParseInteger(raw, out BigInteger number)
+            || ObjectReferences.Target(number, kind) is not { } named
+            || named.Index != _index
+            || (_subIndex is { } only && (named.First != only || named.Last != only)))
+        {
+            return null;
+        }
+
+        // Index and sub-index are 24 bits in a row, above the address in the sending device in a
+        // dispatching list. The block size above them and everything below them stay.
+        int shift = kind == ObjectReferenceKind.DispatchingList ? 32 : 0;
+        BigInteger from = ((BigInteger)named.Index << 8) | named.First!.Value;
+        BigInteger to = ((BigInteger)_newIndex << 8) | (_newSubIndex ?? named.First.Value);
+        return ValueNotation.WriteLike(
+            number + ((to - from) << shift), raw!, shift == 0 ? CanOpenDataType.Unsigned32 : CanOpenDataType.Unsigned64);
     }
 
     // EdsDcfNet writes a link it has to change from the model, as 0x and four upper-case digits. A

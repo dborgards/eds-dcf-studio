@@ -215,6 +215,7 @@ public sealed class MultiSelectionStructureTests
     {
         Harness harness = await OpenAsync();
         DocumentViewModel document = harness.Document;
+        document.Document.ObjectDictionary.Objects[0x1FA0].SubObjects[2].DefaultValue = "$NODEID+0x01210000";
         Select(harness, "0x2000", "0x2100");
         document.Run(StructureAction.Move);
         document.StructureForm!.IndexText = "2100";

@@ -189,8 +189,8 @@ public sealed class StructureBatchTests
         DeviceDocument document = await Open();
         Add(document, 0x2001);
         CanOpenObject scanner = Add(document, 0x1FA0, CanOpenObjectType.Record, 2);
-        scanner.SubObjects[1].DefaultValue = "0x01200100";
-        scanner.SubObjects[2].DefaultValue = "0x01200000";
+        scanner.SubObjects[1].DefaultValue = "$NODEID+0x01200100";
+        scanner.SubObjects[2].DefaultValue = "$NODEID+0x01200000";
 
         StructureBatch.MoveObjects(document, [At(0x2000), At(0x2001)], 0x3000).Kept.Should().BeEmpty("nothing is where they were");
         StructureBatch.MoveObjects(document, [At(0x2000), At(0x2001)], 0x2001).Kept
@@ -231,8 +231,8 @@ public sealed class StructureBatchTests
     {
         DeviceDocument document = await Open();
         CanOpenObject scanner = Add(document, 0x1FA0, CanOpenObjectType.Record, 3);
-        scanner.SubObjects[1].DefaultValue = "0x011FA002";
-        scanner.SubObjects[3].DefaultValue = "0x011FA002";
+        scanner.SubObjects[1].DefaultValue = "0x021FA002";
+        scanner.SubObjects[3].DefaultValue = "0x021FA002";
 
         StructureBatch.MoveSubObjects(document, [At(0x1FA0, 1), At(0x1FA0, 2)], 4).Kept.Should().BeEmpty();
         ObjectStructure.MoveSubObject(document, scanner, 3, 5).Apply();

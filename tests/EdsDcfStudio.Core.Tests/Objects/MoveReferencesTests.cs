@@ -78,6 +78,51 @@ public sealed class MoveReferencesTests
         Defaults(mapping).Should().Equal(after);
     }
 
+    // A scanner list has block size, index and sub-index; a dispatching list has the same above the
+    // address in the sending device, which is none of this file.
+    [Theory]
+    [InlineData(0x1FA0, "0x01200000", "0x016A0B00")]
+    [InlineData(0x1FCF, "0x0820000a", "0x086a0b0a")]
+    [InlineData(0x1FA0, "18874368", "23726848")]
+    [InlineData(0x1FA0, "0x00200000", "0x006A0B00")]
+    [InlineData(0x1FA0, "0x01200100", "0x01200100")]
+    [InlineData(0x1FA0, "$NODEID+0x01200000", "$NODEID+0x01200000")]
+    [InlineData(0x1FD0, "0x0120000320000005", "0x016A0B0320000005")]
+    [InlineData(0x1FFF, "0xFF200001200000FF", "0xFF6A0B01200000FF")]
+    [InlineData(0x1FD0, "0x0121000320000005", "0x0121000320000005")]
+    [InlineData(0x1F9F, "0x01200000", "0x01200000")]
+    public async Task The_lists_of_multiplexed_PDOs_follow_an_object_with_the_whole_block(int list, string before, string after)
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject holder = Mapping(document, (ushort)list, before);
+        StructureChange change = ObjectStructure.MoveObject(document, 0x2000, 0x6A0B);
+
+        change.Apply();
+
+        Defaults(holder).Should().Equal(after);
+        change.ReferencesFollowed.Should().Be(before == after ? 0 : 1);
+
+        change.Revert();
+
+        Defaults(holder).Should().Equal(before);
+    }
+
+    [Theory]
+    [InlineData(0x1FA0, "0x01101801", "0x0110181F")]
+    [InlineData(0x1FA0, "0x02101801", "0x02101801")]
+    [InlineData(0x1FA0, "0x02101800", "0x02101800")]
+    [InlineData(0x1FD0, "0x0110180110180105", "0x0110181F10180105")]
+    [InlineData(0x1FD0, "0x0210180110180105", "0x0210180110180105")]
+    public async Task A_list_follows_a_sub_object_unless_it_names_a_block(int list, string before, string after)
+    {
+        DeviceDocument document = await Open();
+        CanOpenObject holder = Mapping(document, (ushort)list, before);
+
+        ObjectStructure.MoveSubObject(document, document.ObjectDictionary.Objects[0x1018], 1, 0x1F).Apply();
+
+        Defaults(holder).Should().Equal(after);
+    }
+
     [Fact]
     public async Task Only_the_mappings_of_a_moved_sub_object_follow()
     {
