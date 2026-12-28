@@ -773,6 +773,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             int skipped = _sessionSkipped;
             SetStatus(l => l.Format("Status_SessionSkipped", skipped));
         }
+        else if (atStartup && ActiveDocument?.Document.FilePath is { } inFront)
+        {
+            SayWhatIsOutOfReach(Path.GetFullPath(inFront));
+        }
     }
 
     private async Task RestoreSessionCoreAsync(IReadOnlyList<string> startupFiles)

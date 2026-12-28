@@ -57,6 +57,7 @@ public sealed class SandboxTests : IDisposable
 
         _scope.Opened.Should().Equal(_node);
         harness.Main.Documents.Should().ContainSingle();
+        harness.Main.StatusText.Should().Contain("node.dcf").And.Contain(harness.Localizer["Action_AllowFolder"]);
     }
 
     [Fact]
