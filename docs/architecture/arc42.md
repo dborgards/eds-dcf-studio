@@ -633,6 +633,12 @@ whose change XML would not keep.
 | [0049](../decisions/0049-target-matrix-and-reports.md) | All target profiles are compared in one matrix from one snapshot of the document; without evidence a cell stays unknown |
 | [0050](../decisions/0050-website-languages.md) | The homepage uses static language pages and browser preference detection at the root |
 | [0051](../decisions/0051-review-and-examples.md) | Review tabs protect the supplied file and examples open as fresh working copies |
+| [0052](../decisions/0052-device-analysis.md) | The CAN-ID view, the identity card and the device and supplier reports share one analysis of the current model; a report judges the file, never the device |
+| [0053](../decisions/0053-identity-sync.md) | A difference between the header and object 0x1018 is corrected field by field, on the side the user chooses, as one step of the history |
+| [0054](../decisions/0054-network-allocation.md) | The CAN-ID allocation of a network is kept from the folder scan and says what was read then |
+| [0055](../decisions/0055-view-bar.md) | Every view of a document has a name in one bar and one is shown at a time; exports and reuse are two menus |
+| [0056](../decisions/0056-one-search.md) | One search finds objects and functions, functions also by other words, and says why one cannot run; the list filter stands above the list |
+| [0057](../decisions/0057-named-commands.md) | The rail has names; the menu is built once and shown as the macOS menu bar or behind a button; the selected object has an "Actions" button |
 
 ---
 
