@@ -260,7 +260,9 @@ are; "Show differences" opens the list, each entry with what happened (not carri
 added), the place as the source format spells it, and the values. Selecting an entry of an object
 goes to that object. The list lasts as long as the tab. "Export conversion report…" beside it, in the
 File menu and in the search writes the differences as HTML, Markdown or PDF
-([reports](../reports.md#conversion-reports)).
+([reports](../reports.md#conversion-reports)). "Save As" offers the counterpart format too: a dialog lists what
+the new file does not carry before anything is written, and the converted file opens in a tab of its own while
+the source stays as it was.
 
 **Object tree.** Areas as groups with colour bar and count; objects as index and name; sub-objects
 below their object. The index is accent-coloured and monospaced. After each validation an object

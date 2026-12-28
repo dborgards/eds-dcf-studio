@@ -148,7 +148,91 @@ public sealed class SaveAsTests : IDisposable
 
         File.Exists(Target("copy.dcf")).Should().BeFalse();
         harness.Document.Document.FilePath.Should().Be(path);
-        harness.Main.StatusText.Should().Be("Not saved: the file keeps its format, so the name must end in .eds.");
+        harness.Main.StatusText.Should().Be("Not saved: the name must end in .eds or, for a conversion, in .xdd.");
+    }
+
+    [Theory]
+    [InlineData("convert-device.eds", "copy.xdd", "XDD")]
+    [InlineData("convert-node.dcf", "copy.xdc", "XDC")]
+    public async Task A_name_of_the_counterpart_format_saves_a_conversion_after_naming_its_losses(string file, string name, string format)
+    {
+        (Harness harness, string path) = await OpenCopyAsync(file, Target(name));
+        byte[] before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+        DocumentViewModel source = harness.Document;
+
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedCounterpart.Should().BeTrue();
+        (string asked, string target, IReadOnlyList<string> differences) = harness.Confirmation.Conversions.Should().ContainSingle().Subject;
+        (asked, target).Should().Be((file, format));
+        differences.Should().Contain("Not carried over: [DeviceInfo] CompactPDO (0x5)");
+
+        harness.Main.Documents.Should().HaveCount(2);
+        DocumentViewModel saved = harness.Document;
+        (saved.Title, saved.FormatName, saved.IsNew, saved.HasUnsavedChanges).Should().Be((name, format, false, false));
+        saved.Conversion!.Entries.Should().HaveCount(differences.Count);
+        harness.Main.StatusText.Should().Be($"Saved {name}");
+        source.Document.FilePath.Should().Be(path);
+        (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(before);
+        (await new DeviceDocumentService().OpenAsync(Target(name), TestContext.Current.CancellationToken))
+            .ObjectDictionary.Objects.Keys.Should().BeEquivalentTo(source.Document.ObjectDictionary.Objects.Keys);
+    }
+
+    [Fact]
+    public async Task A_conversion_that_is_refused_writes_nothing_and_opens_nothing()
+    {
+        (Harness harness, string path) = await OpenCopyAsync("convert-device.eds", Target("copy.xdd"));
+        harness.Confirmation.Answer = false;
+
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+
+        harness.Confirmation.Conversions.Should().ContainSingle();
+        File.Exists(Target("copy.xdd")).Should().BeFalse();
+        harness.Main.Documents.Should().ContainSingle().Which.Document.FilePath.Should().Be(path);
+        harness.Main.SaveAsCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_conversion_without_losses_does_not_ask()
+    {
+        (Harness harness, _) = await OpenCopyAsync("roundtrip/crlf.xdd", Target("copy.eds"));
+
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+
+        harness.Confirmation.Conversions.Should().BeEmpty();
+        harness.Main.StatusText.Should().Be("Saved copy.eds");
+        harness.Document.Conversion!.HasEntries.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_conversion_takes_changes_along_and_leaves_them_in_the_source()
+    {
+        (Harness harness, _) = await OpenCopyAsync("sample-device.eds", Target("copy.xdd"));
+        Type(harness, "500").Commit().Should().BeTrue();
+        DocumentViewModel source = harness.Document;
+
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+
+        harness.Document.Document.ObjectDictionary.Objects[0x1017].DefaultValue.Should().Be("500");
+        source.IsModified.Should().BeTrue("its own file does not have the change");
+    }
+
+    [Fact]
+    public async Task A_conversion_does_not_overwrite_a_file_that_is_open_with_changes()
+    {
+        (Harness harness, string path) = await OpenCopyAsync("sample-device.eds", Target("copy.xdd"));
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+        byte[] written = await File.ReadAllBytesAsync(Target("copy.xdd"), TestContext.Current.CancellationToken);
+        Type(harness, "500").Commit().Should().BeTrue();
+        await harness.Main.OpenFileAsync(path);
+        harness.Confirmation.Conversions.Clear();
+
+        await harness.Main.SaveAsCommand.ExecuteAsync(null);
+
+        harness.Main.StatusText.Should().StartWith("Not saved: copy.xdd is open with changes");
+        harness.Confirmation.Conversions.Should().BeEmpty();
+        harness.Main.Documents.Should().HaveCount(2);
+        (await File.ReadAllBytesAsync(Target("copy.xdd"), TestContext.Current.CancellationToken)).Should().Equal(written);
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -45,6 +46,16 @@ public sealed partial class ConfirmDialog : Window
     {
         get => CancelButton.Content as string;
         set => CancelButton.Content = value;
+    }
+
+    /// <summary>Shows lines below the question that say what it is about.</summary>
+    /// <param name="name">What the lines are, for a screen reader.</param>
+    /// <param name="lines">The lines.</param>
+    public void SetDetails(string name, IEnumerable<string> lines)
+    {
+        DetailsText.Text = string.Join('\n', lines);
+        DetailsText.IsVisible = true;
+        AutomationProperties.SetName(DetailsText, name);
     }
 
     private void OnConfirm(object? sender, RoutedEventArgs e) => Close(true);

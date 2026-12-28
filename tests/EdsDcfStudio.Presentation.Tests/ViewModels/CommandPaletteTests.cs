@@ -486,6 +486,15 @@ public sealed class CommandPaletteTests
         Titles(palette).Should().Equal(["Prüfen"], "the German titles do not contain the text, only the words that find one of them");
     }
 
+    // "Save As" writes the counterpart format too, so the words of a conversion find it.
+    [Fact]
+    public async Task Save_As_is_found_by_the_name_of_another_format()
+    {
+        Harness harness = await WithNodeAsync();
+
+        Find(harness.Main.Palette, "xdc", "Save As…").IsAvailable.Should().BeTrue();
+    }
+
     [Fact]
     public void Shortcuts_are_written_the_way_the_platform_does()
     {

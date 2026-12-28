@@ -14,7 +14,7 @@ internal sealed class PathPicker : IFilePickerService
 
     public Task<string?> PickDeviceDescriptionAsync() => Task.FromResult(Path);
 
-    public Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null) => Task.FromResult(Path);
+    public Task<string?> PickSaveLocationAsync(string suggestedFileName, DeviceDescriptionFormat? format = null, bool orCounterpart = false) => Task.FromResult(Path);
 
     public Task<string?> PickReportLocationAsync(string suggestedFileName, IReadOnlyList<ReportFormat> formats) => Task.FromResult(Path);
 

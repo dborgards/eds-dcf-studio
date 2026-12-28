@@ -24,7 +24,7 @@ public sealed partial class MainWindowViewModel
             new(l => l["Review_Open"], () => OpenReviewCommand.Execute(null)),
             new(l => l["Action_Open"], () => OpenCommand.Execute(null), shortcut: ShortcutText.Command("O")),
             new(l => l["Action_Save"], () => SaveCommand.Execute(null), () => SaveCommand.CanExecute(null), ShortcutText.Command("S")) { Unavailable = Of("Reason_Unchanged") },
-            new(l => l["Action_SaveAs"], () => SaveAsCommand.Execute(null), () => SaveAsCommand.CanExecute(null), ShortcutText.SaveAs()) { Unavailable = noDocument },
+            new(l => l["Action_SaveAs"], () => SaveAsCommand.Execute(null), () => SaveAsCommand.CanExecute(null), ShortcutText.SaveAs()) { Keywords = "Find_Convert", Unavailable = noDocument },
 
             new(l => l["Action_CompareWith"], () => CompareWithCommand.Execute(null), () => CompareWithCommand.CanExecute(null)) { Place = "Menu_Reuse", Keywords = "Find_Compare", Unavailable = noDocument },
             new(l => l["Action_NewFromDevice"], () => NewFromDeviceCommand.Execute(null), () => NewFromDeviceCommand.CanExecute(null)) { Place = "Menu_Reuse", Unavailable = Of("Reason_NotForFormat") },
