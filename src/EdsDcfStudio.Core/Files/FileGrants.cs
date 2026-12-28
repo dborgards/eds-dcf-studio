@@ -52,7 +52,7 @@ public sealed class FileGrants
 
         lock (_lock)
         {
-            List<FileGrant> grants = Load();
+            List<FileGrant> grants = _grants ??= Load();
             grants.RemoveAll(g => RecentFileList.PathComparer.Equals(g.Path, fullPath));
             grants.Insert(0, new FileGrant(fullPath, bookmark));
             if (grants.Count > Capacity)
@@ -75,14 +75,11 @@ public sealed class FileGrants
         string fullPath = Path.GetFullPath(path);
         lock (_lock)
         {
-            foreach (FileGrant grant in Load().Where(g => Covers(g.Path, fullPath) && !_open.Contains(g.Path)))
-            {
-                // One that fails is kept: its volume may only be missing at the moment.
-                if (_scope.Open(grant.Bookmark))
-                {
-                    _open.Add(grant.Path);
-                }
-            }
+            // One that fails is kept in the list: its volume may only be missing at the moment.
+            _grants ??= Load();
+            _open.UnionWith(_grants
+                .Where(g => Covers(g.Path, fullPath) && !_open.Contains(g.Path) && _scope.Open(g.Bookmark))
+                .Select(g => g.Path));
         }
     }
 
@@ -129,21 +126,16 @@ public sealed class FileGrants
 
     private List<FileGrant> Load()
     {
-        if (_grants is not null)
-        {
-            return _grants;
-        }
-
         try
         {
             using FileStream stream = File.OpenRead(ListPath);
             List<FileGrant?>? read = JsonSerializer.Deserialize(stream, FileGrantsJsonContext.Default.ListFileGrant);
-            return _grants = [.. (read ?? []).Where(g => g is { Path: not null, Bookmark: not null }).OfType<FileGrant>()];
+            return [.. (read ?? []).Where(g => g is { Path: not null, Bookmark: not null }).OfType<FileGrant>()];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
             // No list yet, or a damaged one: the user opens the files once more.
-            return _grants = [];
+            return [];
         }
     }
 

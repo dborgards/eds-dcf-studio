@@ -26,13 +26,14 @@ internal sealed class ReplacementFile : IDisposable
     public static async Task<ReplacementFile> CreateAsync(string targetPath, Func<string, Task> write)
     {
         string name = $".{Path.GetFileName(targetPath)}.{Guid.NewGuid():N}.tmp";
+        FileGrants? grants = FileGrants.Current;
         try
         {
             return await WriteAsync(new ReplacementFile(targetPath, Path.Join(Path.GetDirectoryName(targetPath), name), null), write).ConfigureAwait(false);
         }
-        catch (UnauthorizedAccessException) when (FileGrants.Current is not null)
+        catch (UnauthorizedAccessException) when (grants is not null)
         {
-            if (FileGrants.Current?.CreateReplacementFolder(targetPath) is not { } folder)
+            if (grants.CreateReplacementFolder(targetPath) is not { } folder)
             {
                 throw;
             }
