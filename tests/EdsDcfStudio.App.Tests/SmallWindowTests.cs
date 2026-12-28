@@ -133,7 +133,8 @@ public sealed class SmallWindowTests : IDisposable
         RadioButton[] views = [.. Named<WrapPanel>(window, "ViewButtons").Children.OfType<RadioButton>().Where(b => b.IsVisible)];
 
         views.Should().HaveCount(7);
-        (views.Max(v => Area(v, window).Y) - views.Min(v => Area(v, window).Y)).Should().BeLessThan(4, "they stand in one line");
+        (views.Max(v => Area(v, window).Y) - views.Min(v => Area(v, window).Y))
+            .Should().BeLessThan(views.Min(v => v.Bounds.Height) / 2, "they stand in one line, whatever the fonts of the platform differ by");
         AssertApart(window, [.. views, Named<Button>(window, "ExportButton"), Named<Button>(window, "ReuseButton")]);
         views.SelectMany(v => v.GetVisualDescendants().OfType<TextBlock>()).Should().HaveCount(7).And.OnlyContain(t => t.IsEffectivelyVisible);
     }
