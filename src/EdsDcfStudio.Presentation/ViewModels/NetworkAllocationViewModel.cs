@@ -21,12 +21,14 @@ public sealed partial class MainWindowViewModel
 {
     public async Task LocateAssignmentAsync(NetworkAssignment row)
     {
-        if (await OpenFileAsync(row.File.FullPath) && ActiveDocument is { } tab && IsAt(tab, row.File.FullPath))
+        if (!await OpenFileAsync(row.File.FullPath) || ActiveDocument is not { } tab || !IsAt(tab, row.File.FullPath))
         {
-            if (!tab.GoTo(row.Entry.Index, row.Entry.SubIndex) && row.Entry.SubIndex is not null)
-            {
-                tab.GoTo(row.Entry.Index, null);
-            }
+            return;
+        }
+
+        if (!tab.GoTo(row.Entry.Index, row.Entry.SubIndex) && row.Entry.SubIndex is not null)
+        {
+            tab.GoTo(row.Entry.Index, null);
         }
     }
 
