@@ -61,6 +61,7 @@
   "createText": "从 CiA 301、401、402、404、406 或 408 配置文件或现有 EDS 文件开始，将新设备保存为 EDS 或 XDD。",
   "counterexample": "找出两个设备版本解读不同的帧",
   "counterexampleText": "在 PDO 模拟器中比较新旧设备文件。即使 CAN-ID 和长度不变，它也能找出两者解读不同的 CAN 帧。如果不存在这样的帧，也会明确告知。",
+  "counterexampleAlt": "PDO 模拟器，显示两个版本的驱动器解读不同的一个帧",
   "sameFrame": "同一帧",
   "version": "版本",
   "value": "值",

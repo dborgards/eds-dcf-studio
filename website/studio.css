@@ -330,7 +330,9 @@ article p { font-size: .976rem; }
     border-radius: 11px;
 }
 .counterexample h3 { font-size: 1.4rem; }
-.counterexample table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.counterexample img { height: auto; border: 1px solid var(--border); border-radius: 9px; }
+.counterexample a:hover img { border-color: var(--copper); }
+.counterexample table { width: 100%; margin-top: 1.5rem; border-collapse: collapse; font-size: .95rem; }
 .counterexample caption { padding-bottom: .6rem; text-align: left; font-weight: 630; color: var(--ink); }
 .counterexample th, .counterexample td { padding: .55rem .75rem .55rem 0; border-top: 1px solid var(--border); text-align: left; }
 .counterexample th { font-weight: 550; }

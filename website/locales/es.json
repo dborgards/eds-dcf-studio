@@ -61,6 +61,7 @@
   "createText": "Parte de un perfil CiA 301, 401, 402, 404, 406 o 408 o de un EDS existente. Guarda el nuevo dispositivo como EDS o XDD.",
   "counterexample": "Encuentra la trama que dos versiones del dispositivo interpretan de forma distinta",
   "counterexampleText": "Indica al simulador de PDO el archivo antiguo y el nuevo del dispositivo. Busca una trama CAN que ambos interpreten de forma distinta, aunque el CAN-ID y la longitud no hayan cambiado. Si no existe ninguna, también te lo dice.",
+  "counterexampleAlt": "El simulador de PDO con una trama que dos versiones de un variador leen de forma distinta",
   "sameFrame": "La misma trama",
   "version": "Versión",
   "value": "Valor",

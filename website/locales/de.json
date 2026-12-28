@@ -61,6 +61,7 @@
   "createText": "Wählen Sie ein Profil nach CiA 301, 401, 402, 404, 406 oder 408 oder eine bestehende EDS-Datei als Vorlage. Speichern Sie das neue Gerät als EDS oder XDD.",
   "counterexample": "Den Frame finden, den zwei Geräteversionen unterschiedlich lesen",
   "counterexampleText": "Geben Sie dem PDO-Simulator die alte und die neue Gerätedatei. Er sucht einen CAN-Frame, den beide unterschiedlich interpretieren, auch wenn CAN-ID und Länge gleich geblieben sind. Gibt es keinen, erfahren Sie auch das.",
+  "counterexampleAlt": "Der PDO-Simulator mit einem Frame, den zwei Versionen eines Antriebs unterschiedlich lesen",
   "sameFrame": "Derselbe Frame",
   "version": "Version",
   "value": "Wert",

@@ -61,6 +61,7 @@
   "createText": "Parti da un profilo CiA 301, 401, 402, 404, 406 o 408 oppure da un EDS esistente. Salva il nuovo dispositivo come EDS o XDD.",
   "counterexample": "Trova il frame che due versioni del dispositivo leggono in modo diverso",
   "counterexampleText": "Fornisci al simulatore PDO il vecchio e il nuovo file del dispositivo. Cerca un frame CAN che i due interpretano in modo diverso, anche se CAN-ID e lunghezza sono rimasti uguali. Se non ne esiste nessuno, te lo dice.",
+  "counterexampleAlt": "Il simulatore PDO con un frame che due versioni di un azionamento leggono in modo diverso",
   "sameFrame": "Lo stesso frame",
   "version": "Versione",
   "value": "Valore",

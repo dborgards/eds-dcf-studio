@@ -170,16 +170,19 @@
                 <div>
                     <h3>{{counterexample}}</h3>
                     <p>{{counterexampleText}}</p>
+                    <!-- The frame PdoLayoutComparison finds when one INTEGER16 becomes UNSIGNED16. -->
+                    <table>
+                        <caption>{{sameFrame}} <code>00 80</code></caption>
+                        <thead><tr><th scope="col">{{version}}</th><th scope="col">{{dataType}}</th><th scope="col">{{value}}</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">{{oldVersion}}</th><td><code>INTEGER16</code></td><td><code>−32768</code></td></tr>
+                            <tr><th scope="row">{{newVersion}}</th><td><code>UNSIGNED16</code></td><td><code>32768</code></td></tr>
+                        </tbody>
+                    </table>
                 </div>
-                <!-- The frame PdoLayoutComparison finds when one INTEGER16 becomes UNSIGNED16. -->
-                <table>
-                    <caption>{{sameFrame}} <code>00 80</code></caption>
-                    <thead><tr><th scope="col">{{version}}</th><th scope="col">{{dataType}}</th><th scope="col">{{value}}</th></tr></thead>
-                    <tbody>
-                        <tr><th scope="row">{{oldVersion}}</th><td><code>INTEGER16</code></td><td><code>−32768</code></td></tr>
-                        <tr><th scope="row">{{newVersion}}</th><td><code>UNSIGNED16</code></td><td><code>32768</code></td></tr>
-                    </tbody>
-                </table>
+                <a href="media/counterexample-light.png">
+                    <img loading="lazy" src="media/counterexample-light.png" width="986" height="988" alt="{{counterexampleAlt}}">
+                </a>
             </div>
             <div class="features">
                 <article>
@@ -253,27 +256,27 @@
             <p>{{insideText}}</p>
             <div class="shots">
                 <a href="media/edit-light.png">
-                    <img loading="lazy" src="media/edit-light.png" width="2560" height="1600" alt="{{editingAlt}}">
+                    <img loading="lazy" src="media/edit-light.png" width="2480" height="1600" alt="{{editingAlt}}">
                     <span>{{editing}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/compare-light.png">
-                    <img loading="lazy" src="media/compare-light.png" width="2560" height="1600" alt="{{comparisonAlt}}">
+                    <img loading="lazy" src="media/compare-light.png" width="2480" height="1600" alt="{{comparisonAlt}}">
                     <span>{{comparison}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/pdo-light.png">
-                    <img loading="lazy" src="media/pdo-light.png" width="2560" height="1600" alt="{{pdoAlt}}">
+                    <img loading="lazy" src="media/pdo-light.png" width="2480" height="1600" alt="{{pdoAlt}}">
                     <span>{{pdo}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/finding-dark.png">
-                    <img loading="lazy" src="media/finding-dark.png" width="2560" height="1600" alt="{{validationAlt}}">
+                    <img loading="lazy" src="media/finding-dark.png" width="2480" height="1600" alt="{{validationAlt}}">
                     <span>{{validation}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/overview-light.png">
-                    <img loading="lazy" src="media/overview-light.png" width="2560" height="1600" alt="{{overviewAlt}}">
+                    <img loading="lazy" src="media/overview-light.png" width="2480" height="1600" alt="{{overviewAlt}}">
                     <span>{{overview}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
                 <a href="media/new-device-light.png">
-                    <img loading="lazy" src="media/new-device-light.png" width="2560" height="1600" alt="{{profilesAlt}}">
+                    <img loading="lazy" src="media/new-device-light.png" width="2480" height="1600" alt="{{profilesAlt}}">
                     <span>{{profiles}} <svg aria-hidden="true"><use href="#expand"/></svg></span>
                 </a>
             </div>
