@@ -22,10 +22,14 @@
     </Grid>
     <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
       <ItemsControl ItemsSource="{Binding Bands}">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="16" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:IdBand">
-            <StackPanel MinWidth="125" Spacing="3">
+            <StackPanel MinWidth="125" Spacing="3" Margin="0,0,16,0">
               <TextBlock Text="{Binding Label}" Classes.conflict="{Binding Conflict}" />
               <ProgressBar Value="{Binding Used, Mode=OneWay}" Maximum="{Binding Capacity}" Height="7" />
               <TextBlock Text="{Binding Occupancy}" />
@@ -36,8 +40,8 @@
     </ScrollViewer>
     <Grid Grid.Row="4">
       <TextBlock Text="{l:Tr Inspect_Empty}" IsVisible="{Binding Empty}" />
-      <ScrollViewer HorizontalScrollBarVisibility="Auto" IsVisible="{Binding !Empty}">
-        <StackPanel MinWidth="990" Spacing="3">
+      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding !Empty}">
+        <Grid MinWidth="990" RowDefinitions="Auto,*" RowSpacing="3">
           <Grid ColumnDefinitions="120,*,90,44,74,65,112,150,112" Margin="8,4">
             <TextBlock Text="NetNumber / Node-ID" TextWrapping="Wrap" />
             <TextBlock Grid.Column="1" Text="{l:Tr Folder_ColFile}" />
@@ -49,26 +53,33 @@
             <TextBlock Grid.Column="7" Text="COB-ID" />
             <TextBlock Grid.Column="8" Text="{l:Tr Inspect_State}" />
           </Grid>
-          <ItemsControl ItemsSource="{Binding Rows}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:NetworkLine">
-                <Button Click="Locate" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6" Margin="0,1">
-                  <Grid ColumnDefinitions="120,*,90,44,74,65,112,150,112">
-                    <TextBlock Text="{Binding Node}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Column="1" Text="{Binding Row.File.RelativePath}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Row.File.RelativePath}" />
-                    <TextBlock Grid.Column="2" Text="{Binding Row.Entry.CanId}" Classes.conflict="{Binding Conflict}" />
-                    <TextBlock Grid.Column="3" Text="{Binding Format}" />
-                    <TextBlock Grid.Column="4" Text="{Binding Row.Entry.Service}" />
-                    <TextBlock Grid.Column="5" Text="{Binding Row.Entry.Direction}" />
-                    <TextBlock Grid.Column="6" Text="{Binding Row.Entry.Address}" />
-                    <TextBlock Grid.Column="7" Text="{Binding Row.Entry.Raw}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Column="8" Text="{Binding State}" Classes.conflict="{Binding Conflict}" TextWrapping="Wrap" />
-                  </Grid>
-                </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
+          <ScrollViewer Grid.Row="1" Name="AssignmentScroller">
+            <ItemsControl ItemsSource="{Binding Rows}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:NetworkLine">
+                  <Button Click="Locate" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6" Margin="0,1">
+                    <Grid ColumnDefinitions="120,*,90,44,74,65,112,150,112">
+                      <TextBlock Text="{Binding Node}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Text="{Binding Row.File.RelativePath}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Row.File.RelativePath}" />
+                      <TextBlock Grid.Column="2" Text="{Binding Row.Entry.CanId}" Classes.conflict="{Binding Conflict}" />
+                      <TextBlock Grid.Column="3" Text="{Binding Format}" />
+                      <TextBlock Grid.Column="4" Text="{Binding Row.Entry.Service}" />
+                      <TextBlock Grid.Column="5" Text="{Binding Row.Entry.Direction}" />
+                      <TextBlock Grid.Column="6" Text="{Binding Row.Entry.Address}" />
+                      <TextBlock Grid.Column="7" Text="{Binding Row.Entry.Raw}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="8" Text="{Binding State}" Classes.conflict="{Binding Conflict}" TextWrapping="Wrap" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Grid>
       </ScrollViewer>
     </Grid>
     <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8">

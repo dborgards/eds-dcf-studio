@@ -6,6 +6,10 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EdsDcfStudio.App.Views;
+using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Folders;
+using EdsDcfStudio.Core.Reports;
+using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -75,6 +79,41 @@ public sealed class FolderSummaryViewTests : IDisposable
         row.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Dispatcher.UIThread.RunJobs();
         (await result).Should().BeSameAs(view.Rows.Single());
+    }
+
+    [AvaloniaFact]
+    public async Task Allocation_dialog_realizes_only_visible_rows_and_can_filter_after_scrolling()
+    {
+        var (owner, _) = ShowWindow();
+        var file = new FolderFile(Path.Join(_root, "drive.dcf"), "drive.dcf");
+        const DeviceDescriptionFormat format = DeviceDescriptionFormat.Dcf;
+        var device = new FolderFileResult(file, format, null, null, null)
+        {
+            Node = new NetworkDevice(file, format, 5, "Drive", 1, []),
+            Assignments = [.. Enumerable.Range(0, 256).Select(i => new Assignment(
+                (ushort)(0x1800 + i), 1, "TPDO", "TX", null, (uint)(0x10000 + i), true, Assessment.Active))],
+        };
+        var view = new NetworkAllocationViewModel(new NetworkAllocation([device], incomplete: false), Localizer.Current);
+        var dialog = new NetworkAllocationDialog { DataContext = view, Width = 720, Height = 480 };
+        var result = dialog.ShowDialog<object?>(owner);
+        Dispatcher.UIThread.RunJobs();
+
+        IEnumerable<Button> Rows() => dialog.GetVisualDescendants().OfType<Button>().Where(b => b.DataContext is NetworkLine);
+        NetworkLine first = view.Rows[0];
+        NetworkLine last = view.Rows[^1];
+        Rows().First().DataContext.Should().BeSameAs(first);
+        Rows().Count().Should().BeLessThan(32);
+        dialog.GetVisualDescendants().OfType<ProgressBar>().Count().Should().BeInRange(1, 16);
+
+        dialog.FindControl<ScrollViewer>("AssignmentScroller")!.ScrollToEnd();
+        Dispatcher.UIThread.RunJobs();
+        Rows().Select(b => b.DataContext).Should().Contain(last).And.NotContain(first);
+
+        view.Filter = first.Row.Entry.CanId;
+        Dispatcher.UIThread.RunJobs();
+        Rows().Single().RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        (await result).Should().BeSameAs(first);
     }
 
     [AvaloniaFact]
