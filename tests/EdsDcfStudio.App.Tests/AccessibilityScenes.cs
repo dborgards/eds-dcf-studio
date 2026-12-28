@@ -18,7 +18,7 @@ internal sealed class AccessibilityScenes : IDisposable
     public static readonly string[] All =
     [
         "welcome", "overview", "finding", "table", "multi", "source", "pdo", "srdo", "simulator", "scaling", "profile", "nodeids", "canids", "targets", "identity", "overviewtable", "export", "reuse", "edit", "choice", "add", "new", "dcf", "insert", "paste", "replace",
-        "references", "folder", "compare", "compatibility", "machines", "migration", "migrations", "palette", "theme", "language", "about", "filter", "options", "datasheet",
+        "references", "folder", "compare", "compatibility", "machines", "migration", "migrations", "palette", "functions", "theme", "language", "about", "filter", "options", "datasheet",
     ];
 
     private readonly string _root = Path.Join(Path.GetTempPath(), "EdsDcfStudio.Tests", Guid.NewGuid().ToString("N"));
@@ -339,6 +339,12 @@ internal sealed class AccessibilityScenes : IDisposable
                 ViewModel.OpenPaletteCommand.Execute(null);
                 Pump();
                 ViewModel.Palette.Query = "10";
+                break;
+            case "functions":
+                await OpenAsync(TestFile("sample-device.eds"));
+                ViewModel.OpenPaletteCommand.Execute(null);
+                Pump();
+                ViewModel.Palette.Query = "PDF";
                 break;
             case "theme":
                 OpenFlyout("ThemeButton");

@@ -88,7 +88,7 @@ Views use **semantic brushes** only (`App.axaml`); every brush has a light and a
 | Error | `StudioErrorBrush` | `#C22F3B` | `#FF7A84` |
 | Warning | `StudioWarningBrush` | `#8F5B00` | `#F2B84B` |
 | Sponsoring | `StudioSponsorBrush` | `#C2317A` | `#F778BA` |
-| Dimmed backdrop behind the command palette | `StudioBackdropBrush` | `#141A1C` at 40 % | `#000000` at 60 % |
+| Dimmed backdrop behind the search | `StudioBackdropBrush` | `#141A1C` at 40 % | `#000000` at 60 % |
 
 The accent is a petrol green; neutrals lean slightly towards it so the surfaces do not look grey
 next to it.
@@ -144,13 +144,13 @@ otherwise: with nothing open, on a clean file, on the New and Create DCF pages, 
 the folder validation and while a save is running. Undo
 and Redo are two icon buttons beside Validate while a document is in front; their tooltips name the
 change ("Undo: Change DefaultValue of 0x1017"). It stays across all views of the activity rail; what needs a
-document — Validate, the search box — is not shown while the folder validation or the comparison is
+document — Validate — is not shown while the folder validation or the comparison is
 in front, as it is not shown without a document.
 
 **Small windows.** The window can be as small as 900 × 560, and nothing in it overlaps or breaks a
 word apart there. The command bar gives up the name beside the mark first (below about 1120 px),
 then the captions of New, Open and Validate (below about 990 px; Save keeps its caption); the
-search box takes what is left. These two widths are container queries, chosen with the bundled
+search field takes what is left. These two widths are container queries, chosen with the bundled
 typeface in all languages. The tree and the inspector keep the width the user gave them while there
 is room; otherwise the inspector gives way first (down to 280 px), then the tree (down to 220 px),
 and both return when the window grows. The problems panel takes less height in a low window; its
@@ -233,7 +233,7 @@ more card, its identity fills the form, and a line says whose it is. There are n
 at the bottom while the form scrolls, and a refused Create scrolls to the first message.
 
 **Create DCF.** "Create DCF…" derives the configuration of one node from the EDS in front. It is
-in the macOS File menu, in the command palette and, for the windows without a menu bar, as a
+in the macOS File menu, in the search and, for the windows without a menu bar, as a
 button on the device card; a DCF, an XDD and an XDC have none of them. It opens a page like New,
 which covers the document and names it: node-ID (required, 1 to 127, decimal or `0x`), bit rate
 (the rates the EDS declares, or all of them with a note when it declares none; 250 kbit/s where
@@ -245,13 +245,13 @@ the DCF is made from the document as shown; typed text is applied first. The res
 tab, New or closing (Ctrl+W) leaves the page.
 
 **Convert.** "Convert to XDD…" (EDS), "Convert to EDS…" (XDD), "Convert to XDC…" (DCF) or
-"Convert to DCF…" (XDC) is where "Create DCF…" is: File menu, command palette and device card.
+"Convert to DCF…" (XDC) is where "Create DCF…" is: File menu, search and device card.
 Nothing is asked, as nothing is changed: the result opens in a new, unsaved tab. At the top of its
 overview the card "Conversion" says in one line where it came from and how many differences there
 are; "Show differences" opens the list, each entry with what happened (not carried over, changed,
 added), the place as the source format spells it, and the values. Selecting an entry of an object
 goes to that object. The list lasts as long as the tab. "Export conversion report…" beside it, in the
-File menu and in the command palette writes the differences as HTML, Markdown or PDF
+File menu and in the search writes the differences as HTML, Markdown or PDF
 ([reports](../reports.md#conversion-reports)).
 
 **Object tree.** Areas as groups with colour bar and count; objects as index and name; sub-objects
@@ -299,7 +299,7 @@ remove work on all selected rows; the form says what the first new names or addr
 Commands that need one entry (add sub-object, expand) are off while several rows are selected; copying index and sub-index copies the
 addresses of all selected rows, one on each line; Ctrl+C (⌘C) copies them and the objects. The other copy commands stay with one entry.
 
-**Raw view.** "Source" in the view bar (also in the macOS View menu and the command palette) shows the file's text. Beside the tree it takes the place of the file overview,
+**Raw view.** "Source" in the view bar (also in the macOS View menu and the search) shows the file's text. Beside the tree it takes the place of the file overview,
 which says the same thing in cards; beside the table it has a pane of its own to the right, with a
 splitter to size it. It is read-only: one row for each line, line numbers in a gutter, the monospaced face;
 long lines scroll sideways, and the gutter scrolls with them. It is off for each document that
@@ -350,7 +350,7 @@ to 0. A
 
 The button above the cards writes the mapping as tables ([reports](../reports.md#pdo-tables)).
 
-**PDO simulator.** "Simulate" on a PDO, or "Simulate PDO" in the command palette, puts the simulator in
+**PDO simulator.** "Simulate" on a PDO, or "Simulate PDO" in the search, puts the simulator in
 the place of the cards; "All PDOs" leads back, and the focus with it. Only a PDO whose mapping can be
 read and fits a frame has the button. The text box for the frame has the focus and its text is
 selected, so a frame can be pasted at once: bytes, or a line of a trace of candump, PCAN or Vector. A
@@ -405,8 +405,8 @@ which node-IDs. Formulas with a problem come first, and a click selects the obje
 without a result for its node-ID is also a warning below the node-ID in the device card, with a button
 that opens this view ([ADR 0034](../decisions/0034-node-id-formulas-for-every-node.md)).
 
-**Search.** The box in the command bar narrows tree and table to the entries whose name or index
-contains what was typed. It reads an address as the command palette does (`1018`, `0x1018`,
+**List filter.** The box above the object list narrows tree and table to the entries whose name or index
+contains what was typed. It reads an address as the search does (`1018`, `0x1018`,
 `1018h`, `0x1018:01`, `1018:1`), so what "Copy as" puts on the clipboard can be pasted back: an
 index shows the object with its sub-objects, an `index:sub-index` that sub-object alone, its object
 opened in the tree. While nothing matches, the view says so, in the table below the column headers.
@@ -477,7 +477,7 @@ or an undo back to the saved state. The rules and the reasons are in
 **Adding and removing.** In a document that can be edited, a "+" button in the header of the object
 dictionary adds an object, and the context menu of a row in the tree or table adds a sub-object to
 an ARRAY or RECORD, and duplicates, moves or removes the object or sub-object. The same commands are
-in the command palette and in the macOS Edit menu. What a command needs is asked for in a form at
+in the search and in the macOS Edit menu. What a command needs is asked for in a form at
 the top of the object dictionary, not in a dialog: index, name, object type and, for a VAR, data type; name and data type for a sub-object
 (fixed for an ARRAY that has sub-index 1, whose elements share its type); the new index for a
 duplicate. Enter confirms, Esc closes it; input that cannot be used stays, with a message in the
@@ -496,7 +496,7 @@ nothing, because Undo brings it back; it selects the neighbour: the next sub-obj
 before, else the object; for an object the next one as the tree or table shows them, else the one
 before. Sub-index 0 cannot be removed on its own, and the sub-objects of an object stored with
 `CompactSubObj` can be neither added nor removed until the object is expanded: "Expand into single
-sub-objects" (context menu of the object or of one of its sub-objects, Edit menu, command palette)
+sub-objects" (context menu of the object or of one of its sub-objects, Edit menu, search)
 is one step of the history, and a note in the details says beforehand that the file then has one
 section per sub-object ([ADR 0017](../decisions/0017-object-lists-and-structure-changes.md)).
 
@@ -551,7 +551,7 @@ escaped in Markdown.
 addresses as text for other programs; a sub-object stands for its object. Ctrl+V (⌘V) puts them into the
 document in front at their own indexes. If one is in use, a form at the top of the object dictionary asks
 for the index of the first object and suggests a free one; the others keep their distance. Both are in the
-context menu, the command palette and the macOS Edit menu too
+context menu, the search and the macOS Edit menu too
 ([ADR 0047](../decisions/0047-copied-objects-and-replaced-texts.md)).
 
 **Search and replace.** Ctrl+H (⌥⌘F) opens a page in the place of the document: search text, replacement,
@@ -579,7 +579,7 @@ those of the raw-text validator (EDS and DCF); where both report the same rule a
 the one with the line is kept. The raw-text validator also checks the device profile the file declares
 (where EdsDcfNet has rules for it) and lists what the reader tolerated in the file's text (a node-ID it replaced, a
 duplicate key it ignored); both are options, on by default, offered in a flyout behind the options
-button at the right of the panel's header and in the command palette, and stored with the settings.
+button at the right of the panel's header and in the search, and stored with the settings.
 The header names the profile the file declares in a small chip ("CiA 401") while profile checking is
 on; for a profile EdsDcfNet has no rules for (CiA 410, say) the chip is muted and its tooltip says so. So it
 is for an XDD or XDC with a text the rules cannot read (a name with a line break). The profile findings of
@@ -607,7 +607,7 @@ last one and says so. Save stays available: there is no question and no block
 ([ADR 0018](../decisions/0018-findings-follow-unsaved-changes.md)).
 
 **Report export.** A button at the right of the panel's header, next to the options button, the
-command "Export report…" in the command palette and in the macOS File menu write the findings of
+command "Export report…" in the search and in the macOS File menu write the findings of
 the document in front to a file. A save dialog offers HTML (`.html`), Markdown (`.md`), PDF (`.pdf`), SARIF
 (`.sarif`) and JSON (`.json`); the extension of the chosen file decides the format, and a file
 without one of these extensions is refused with a message in the status line. The report holds
@@ -648,25 +648,32 @@ EdsDcfNet's English text
 the plain title (the catalogue's title without one), and a group by rule names the rule after its
 code.
 
-**Command palette.** Ctrl/⌘ K opens a card near the top of the window, over a dimmed backdrop: one
-text box and the results below it. Typing an index (`1018`, `0x1018`, `1018h`, `1018:1`, `0x1018:01`) or part
-of a name lists the matching objects and sub-objects of the document in front — an exact index
-first, then indices that start with the input, then names — up to 50 of them; running one selects
-it in the tree or the table, whichever shows, and brings it into sight. An object the search or the
-filter hides is shown by clearing whichever of the two hides it; one that is shown does not cost
-the user their search or filter. Below the objects come the commands whose title contains the
-input, each with its shortcut where it has one: the file commands (New, New from this device,
-Open, Save, Save As, Create DCF, Convert, Close), Undo and Redo (named after the change they take
-back or make again), the commands that change the structure, insert objects and save an object group,
-Validate and the exports, go to the views of the rail that are not in front, tree and table view,
-the views of the view bar that do not show, comparing with another file, the comparison of safety configurations, the PDO simulator, clear filter, the copy-as commands for the selected object, zoom, the validation
-options, the other themes, and one entry per recent file. A command that cannot run
-now is not listed. With no input only the commands are shown. Esc, a click on the backdrop or running a result closes the palette, and the focus returns to
-where it was. It is an overlay in the window, not a window of its own.
+**Search.** One field in the command bar finds objects and functions; a click on it or Ctrl/⌘ K unfolds it
+into a card at the top of the window, over a dimmed backdrop: the text box and the results below it. It is
+there without a file as well. It is what the code calls the search
+([ADR 0056](../decisions/0056-one-search.md)).
+
+- **Objects.** Typing an index (`1018`, `0x1018`, `1018h`, `1018:1`, `0x1018:01`) or part of a name lists the
+  matching objects and sub-objects of the document in front — an exact index first, then indices that start
+  with the input, then names — up to 50 of them. Running one selects it in the tree or the table, whichever
+  shows, and brings it into sight. An object the list filter or the choices of the filter button hide is
+  shown by clearing whichever of the two hides it; one that is shown costs the user neither.
+- **Functions.** A function is found by its title, by the place where it is ("Export") and by other words for
+  it ("Excel", "delete"). Each word of the input has to match, in any order. The place stands beside the
+  title, and so does the shortcut where there is one. Listed are the file commands, Undo and Redo (named
+  after the change), the commands for the structure and the selected object, the exports, the views of the
+  rail and of the view bar, tree and table, zoom, the validation options, the themes, and one entry per
+  recent file.
+- **Order.** An index lists the objects first. Any other input lists the functions whose title has it, then
+  the objects, then the functions found by another word, and last those that cannot run now: muted, with the
+  reason in the place of the place ("Select an object first"). Running one of these does nothing.
+- With no input the functions that can run are listed. Esc, a click on the backdrop or running a result
+  closes the search, and the focus returns to where it was. It is an overlay in the window, not a window of
+  its own.
 
 **Folder summary.** "Validate folder…" validates every device description in a folder and shows
 one summary. It is offered as an icon button (a folder with a check mark) in the command bar next to
-Validate — the bar has no room for a fifth caption — in the command palette, in the macOS Go menu
+Validate — the bar has no room for a fifth caption — in the search, in the macOS Go menu
 and on the empty state of its view; it needs no open document. A folder dialog asks for the folder;
 the scan covers `.eds`, `.dcf`, `.xdd` and `.xdc` (any case) in the folder and all subfolders, in
 ordinal order of the relative paths. The result is the **folder validation view** of the activity
@@ -762,7 +769,7 @@ which is a button: a click shows the actual size again.
 **Zoom.** The whole interface — text, icons, spacing, hit areas, popups and dialogs — can be shown
 from 50 % to 200 % in steps of 10; the choice is remembered. It changes the layout, so a large zoom
 behaves like a smaller window. Where less than 800 × 470 units are left above the status line, that
-part scrolls; the status line and the command palette stay in sight. The window's frame and minimum
+part scrolls; the status line and the search stay in sight. The window's frame and minimum
 size and the macOS menu are not scaled
 ([ADR 0025](../decisions/0025-zoom-of-the-whole-interface.md)).
 
@@ -784,11 +791,11 @@ size and the macOS menu are not scaled
 | Paste copied objects (tree or table focused) | Ctrl+V | ⌘V |
 | Add the missing object, or open the optional ones (profile view) | Enter | Enter |
 | Close the document in front | Ctrl+W | ⌘W |
-| Command palette, go to index | Ctrl+K | ⌘K |
+| Search objects and functions, go to index | Ctrl+K | ⌘K |
 | Zoom in | Ctrl+Plus (also Ctrl+= and the number pad) | ⌘+ |
 | Zoom out | Ctrl+Minus (also the number pad) | ⌘− |
 | Actual size (100 %) | Ctrl+0 (also the number pad) | ⌘0 |
-| Search: focus the search box and select its text | Ctrl+F | ⌘F |
+| Filter the object list: focus the box and select its text | Ctrl+F | ⌘F |
 | Search and replace | Ctrl+H | ⌥⌘F |
 | Documents (activity rail) | Ctrl+1 | ⌘1 |
 | Folder validation (activity rail) | Ctrl+2 | ⌘2 |
@@ -799,7 +806,7 @@ size and the macOS menu are not scaled
 | Previous finding | Shift+F8 | Shift+F8 |
 | Open the user manual | F1 | F1 |
 
-While a text box has the keyboard focus — the edit box, the search box, the palette — Undo and Redo
+While a text box has the keyboard focus — the edit box, the list filter, the search — Undo and Redo
 belong to that text box and the document's history is left alone, so typing is never undone by
 accident. Enter and Esc in the edit box are listed under Editing above. Removing by key works only
 while the tree or the table has the focus and no typed text is waiting to be applied; on macOS the
@@ -808,14 +815,14 @@ menu entry has no key equivalent, so that ⌘⌫ keeps its meaning in text boxes
 On macOS the same actions are also in the menu bar, as **File** (New, New from this device, Open, Open Recent, Save,
 Save As, Compare with another file, Create DCF, Migrate configuration, Convert, the exports, Close), **Edit** (Undo, Redo — their titles name the change —
 Edit Value, Add object, Add sub-object, Insert objects, Save object group, Duplicate, Move, Expand,
-Remove), **View** (Documents, Folder validation, Compare, Migration, Tree, Table, the views of the view bar, Command palette,
-Search, Zoom in, Zoom out, Actual size, Theme, Language),
+Remove), **View** (Documents, Folder validation, Compare, Migration, Tree, Table, the views of the view bar, Search objects and functions,
+Filter the object list, Zoom in, Zoom out, Actual size, Theme, Language),
 **Go** (Next and Previous issue, Validate, Validate folder…) and **Help** (Manual, About). The entries run the commands of the main window, so they are enabled exactly when the
 command can run, and they carry the shortcuts above as key equivalents; the window registers no
 key bindings of its own there, or every shortcut would run twice. Windows and Linux have no menu
-bar: the toolbar and the command palette are the way in.
+bar: the toolbar and the search are the way in.
 
-Inside the command palette: Up and Down move the highlight, Enter runs the result, Esc closes it;
+Inside the search: Up and Down move the highlight, Enter runs the result, Esc closes it;
 the Tab key stays inside while it is open.
 
 ## Checklist for a UI change

@@ -832,7 +832,7 @@ public sealed class StructureEditingTests : IDisposable
         Select(harness, 0x1018);
         harness.Main.Palette.Open();
         harness.Main.Palette.Query = "Move";
-        harness.Main.Palette.Results.Select(r => r.Title).Should().NotContain("Move…");
+        harness.Main.Palette.Results.Single(r => r.Title == "Move…").IsAvailable.Should().BeFalse();
 
         Select(harness, 0x1017);
         harness.Main.Palette.Open();

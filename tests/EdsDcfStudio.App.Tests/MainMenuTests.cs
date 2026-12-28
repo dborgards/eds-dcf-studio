@@ -61,7 +61,7 @@ public sealed class MainMenuTests : IDisposable
         Top(menu, "File").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("New…", "New from this device…", "Open for review…", "Open…", "Open Recent", "-", "Save", "Save As…", "Compare with another file…", "Create DCF…", "Migrate configuration to another version…", "Convert…", "Export report…", "Export object dictionary…", "Export PDO table…", "Export safety parameters…", "Export conversion report…", "Device report…", "Supplier acceptance report…", "CAN-ID table…", "Device archive (JSON)…", "Export folder report…", "Export comparison report…", "Export migration report…", "Export migration overview…", "Close document");
         Top(menu, "View").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
-            .Should().Equal("Documents", "Folder validation", "Compare", "Migration", "-", "Tree", "Table", "-", "Overview", "PDOs", "SRDOs", "CAN-IDs", "Profile", "Node-IDs", "Target systems", "Source", "-", "Command palette", "Search", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
+            .Should().Equal("Documents", "Folder validation", "Compare", "Migration", "-", "Tree", "Table", "-", "Overview", "PDOs", "SRDOs", "CAN-IDs", "Profile", "Node-IDs", "Target systems", "Source", "-", "Search objects and functions", "Filter the object list", "-", "Zoom in", "Zoom out", "Actual size", "-", "Theme", "Language");
         Top(menu, "Go").Menu!.Items.Select(i => i is NativeMenuItemSeparator ? "-" : ((NativeMenuItem)i).Header)
             .Should().Equal("Next Issue", "Previous Issue", "-", "Validate", "Validate folder…");
     }
@@ -140,8 +140,8 @@ public sealed class MainMenuTests : IDisposable
         Item(file, "Convert…").Command.Should().BeSameAs(viewModel.ConvertFormatCommand);
         Item(file, "Export report…").Command.Should().BeSameAs(viewModel.ExportReportCommand);
         Item(file, "Close document").Command.Should().BeSameAs(viewModel.CloseDocumentCommand);
-        Item(view, "Command palette").Command.Should().BeSameAs(viewModel.OpenPaletteCommand);
-        Item(view, "Search").Command.Should().BeSameAs(viewModel.FocusSearchCommand);
+        Item(view, "Search objects and functions").Command.Should().BeSameAs(viewModel.OpenPaletteCommand);
+        Item(view, "Filter the object list").Command.Should().BeSameAs(viewModel.FocusSearchCommand);
         Item(go, "Next Issue").Command.Should().BeSameAs(viewModel.NextFindingCommand);
         Item(go, "Previous Issue").Command.Should().BeSameAs(viewModel.PreviousFindingCommand);
         Item(go, "Validate").Command.Should().BeSameAs(viewModel.ValidateCommand);
@@ -151,8 +151,8 @@ public sealed class MainMenuTests : IDisposable
         Item(file, "Save").Gesture.Should().Be(new KeyGesture(Key.S, KeyModifiers.Meta));
         Item(file, "Save As…").Gesture.Should().Be(new KeyGesture(Key.S, KeyModifiers.Meta | KeyModifiers.Shift));
         Item(file, "Close document").Gesture.Should().Be(new KeyGesture(Key.W, KeyModifiers.Meta));
-        Item(view, "Command palette").Gesture.Should().Be(new KeyGesture(Key.K, KeyModifiers.Meta));
-        Item(view, "Search").Gesture.Should().Be(new KeyGesture(Key.F, KeyModifiers.Meta));
+        Item(view, "Search objects and functions").Gesture.Should().Be(new KeyGesture(Key.K, KeyModifiers.Meta));
+        Item(view, "Filter the object list").Gesture.Should().Be(new KeyGesture(Key.F, KeyModifiers.Meta));
         Item(go, "Next Issue").Gesture.Should().Be(new KeyGesture(Key.F8));
         Item(go, "Previous Issue").Gesture.Should().Be(new KeyGesture(Key.F8, KeyModifiers.Shift));
     }

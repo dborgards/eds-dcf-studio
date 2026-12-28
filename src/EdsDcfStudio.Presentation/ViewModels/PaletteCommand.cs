@@ -11,7 +11,7 @@ public sealed class PaletteCommand
     /// <summary>Creates a palette command.</summary>
     /// <param name="title">Renders the title in the current language.</param>
     /// <param name="execute">What the command does.</param>
-    /// <param name="canExecute">Whether the command can run now; one that cannot is not listed. Always, when omitted.</param>
+    /// <param name="canExecute">Whether the command can run now. Always, when omitted.</param>
     /// <param name="shortcut">The keyboard shortcut as shown (<c>Ctrl+N</c>), if the command has one.</param>
     /// <param name="detail">A muted second line, e.g. the folder of a recent file.</param>
     public PaletteCommand(Func<ILocalizer, string> title, Action execute, Func<bool>? canExecute = null, string? shortcut = null, string? detail = null)
@@ -40,6 +40,18 @@ public sealed class PaletteCommand
 
     /// <summary>A muted second line, or <see langword="null"/>.</summary>
     public string? Detail { get; }
+
+    /// <summary>The key of the text that says where the command is in the window, shown beside its title.</summary>
+    public string? Place { get; init; }
+
+    /// <summary>The key of further words that find the command (<c>Excel</c> for an export as CSV).</summary>
+    public string? Keywords { get; init; }
+
+    /// <summary>
+    /// The key of the reason why the command cannot run now. A search lists it then, greyed out and with the
+    /// reason; without one it is left out.
+    /// </summary>
+    public string? Unavailable { get; init; }
 }
 
 /// <summary>Writes keyboard shortcuts the way the platform does.</summary>
@@ -97,6 +109,9 @@ public sealed class PaletteItemViewModel
     /// <summary>The object's area as an identifier (<c>Communication</c>), for the colour bar.</summary>
     public string? AreaName { get; private init; }
 
+    /// <summary>Whether running it does anything; a command that cannot run now says why in <see cref="Detail"/>.</summary>
+    public bool IsAvailable { get; private init; } = true;
+
     /// <summary><see langword="true"/> for an object, <see langword="false"/> for a command.</summary>
     public bool IsObject => Address is not null;
 
@@ -106,8 +121,17 @@ public sealed class PaletteItemViewModel
     internal static PaletteItemViewModel ForObject(ObjectEntryViewModel entry, Action run)
         => new(entry.Name, run) { Address = entry.FullAddress, AreaName = entry.AreaName };
 
-    internal static PaletteItemViewModel ForCommand(string title, PaletteCommand command)
-        => new(title, command.Execute) { Shortcut = command.Shortcut, Detail = command.Detail };
+    internal static PaletteItemViewModel ForCommand(PaletteCommand command, ILocalizer localizer)
+    {
+        bool available = command.CanExecute();
+        string? note = available ? command.Place : command.Unavailable;
+        return new(command.Title(localizer), command.Execute)
+        {
+            IsAvailable = available,
+            Shortcut = command.Shortcut,
+            Detail = note is null ? command.Detail : localizer[note],
+        };
+    }
 
     internal void Run() => _run();
 }

@@ -74,7 +74,7 @@ public sealed class AccessibilityTests
             again = top.FocusManager!.GetFocusedElement() is { } focused && reached.Add(focused) ? 0 : again + 1;
         }
 
-        if (scene == "palette")
+        if (scene is "palette" or "functions")
         {
             reached.Should().OnlyContain(e => scenes.Window.FindControl<Control>("PaletteOverlay")!.IsVisualAncestorOf((Visual)e));
             return;

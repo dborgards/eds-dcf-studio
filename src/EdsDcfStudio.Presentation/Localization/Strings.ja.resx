@@ -124,7 +124,7 @@
     <value>検証</value>
   </data>
   <data name="Search_Placeholder" xml:space="preserve">
-    <value>インデックスまたは名前で検索</value>
+    <value>インデックスまたは名前で絞り込み</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
     <value>言語</value>
@@ -761,10 +761,10 @@
     <value>自動</value>
   </data>
   <data name="Palette_Title" xml:space="preserve">
-    <value>コマンドパレット</value>
+    <value>オブジェクトと機能を検索</value>
   </data>
   <data name="Palette_Placeholder" xml:space="preserve">
-    <value>コマンド、または 1018 のようなインデックスを入力</value>
+    <value>オブジェクトまたは機能（例: 1018、Excel）</value>
   </data>
   <data name="Palette_NoResults" xml:space="preserve">
     <value>一致するオブジェクトやコマンドはありません</value>
@@ -794,7 +794,7 @@
     <value>前の問題</value>
   </data>
   <data name="Menu_Search" xml:space="preserve">
-    <value>検索</value>
+    <value>オブジェクト一覧を絞り込む</value>
   </data>
   <data name="Menu_Help" xml:space="preserve">
     <value>ヘルプ</value>
@@ -3441,5 +3441,110 @@
   </data>
   <data name="Palette_ShowTargets" xml:space="preserve">
     <value>対象との互換性を確認</value>
+  </data>
+  <data name="Place_ViewBar" xml:space="preserve">
+    <value>ビューバー</value>
+  </data>
+  <data name="Place_Object" xml:space="preserve">
+    <value>選択したオブジェクト</value>
+  </data>
+  <data name="Reason_NoDocument" xml:space="preserve">
+    <value>ここで開いているファイルがありません</value>
+  </data>
+  <data name="Reason_NoSelection" xml:space="preserve">
+    <value>先にオブジェクトを選択してください</value>
+  </data>
+  <data name="Reason_NotForObject" xml:space="preserve">
+    <value>選択したオブジェクトでは使用できません</value>
+  </data>
+  <data name="Reason_NotForFormat" xml:space="preserve">
+    <value>このファイル形式では使用できません</value>
+  </data>
+  <data name="Reason_Unchanged" xml:space="preserve">
+    <value>ファイルに未保存の変更はありません</value>
+  </data>
+  <data name="Reason_NoPdos" xml:space="preserve">
+    <value>ファイルに PDO の記述がありません</value>
+  </data>
+  <data name="Reason_NoSrdos" xml:space="preserve">
+    <value>ファイルに SRDO の記述がありません</value>
+  </data>
+  <data name="Reason_NotConverted" xml:space="preserve">
+    <value>変換した直後のファイルでのみ使用できます</value>
+  </data>
+  <data name="Reason_NoFolder" xml:space="preserve">
+    <value>先にフォルダーを検証してください</value>
+  </data>
+  <data name="Reason_NoComparison" xml:space="preserve">
+    <value>先に 2 つのファイルを比較してください</value>
+  </data>
+  <data name="Reason_NoMigration" xml:space="preserve">
+    <value>先に構成を移行してください</value>
+  </data>
+  <data name="Reason_Shown" xml:space="preserve">
+    <value>すでに表示されています</value>
+  </data>
+  <data name="Find_Table" xml:space="preserve">
+    <value>Excel CSV スプレッドシート 表 Markdown PDF 印刷 一覧</value>
+  </data>
+  <data name="Find_Report" xml:space="preserve">
+    <value>PDF HTML Markdown 印刷 文書</value>
+  </data>
+  <data name="Find_Archive" xml:space="preserve">
+    <value>JSON データ バックアップ</value>
+  </data>
+  <data name="Find_Compare" xml:space="preserve">
+    <value>diff 差分 違い 変更 バージョン</value>
+  </data>
+  <data name="Find_Convert" xml:space="preserve">
+    <value>EDS DCF XDD XDC XML 形式</value>
+  </data>
+  <data name="Find_CreateDcf" xml:space="preserve">
+    <value>構成 設定 試運転 node-ID ビットレート パラメーター</value>
+  </data>
+  <data name="Find_Migrate" xml:space="preserve">
+    <value>アップグレード 更新 ファームウェア 交換</value>
+  </data>
+  <data name="Find_Pdos" xml:space="preserve">
+    <value>マッピング プロセスデータ TPDO RPDO</value>
+  </data>
+  <data name="Find_Simulate" xml:space="preserve">
+    <value>テスト フレーム バイト 信号 デコード</value>
+  </data>
+  <data name="Find_Srdos" xml:space="preserve">
+    <value>安全 CiA 304 CRC 署名</value>
+  </data>
+  <data name="Find_CanIds" xml:space="preserve">
+    <value>COB-ID 識別子 heartbeat EMCY SDO SYNC 衝突</value>
+  </data>
+  <data name="Find_NodeIds" xml:space="preserve">
+    <value>$NODEID 式 アドレス ノード番号</value>
+  </data>
+  <data name="Find_Profile" xml:space="preserve">
+    <value>CiA 401 402 必須オブジェクト 不足</value>
+  </data>
+  <data name="Find_Targets" xml:space="preserve">
+    <value>PLC コントローラー マスター インポート 互換</value>
+  </data>
+  <data name="Find_Source" xml:space="preserve">
+    <value>テキスト 生 行 INI XML ファイル</value>
+  </data>
+  <data name="Find_Overview" xml:space="preserve">
+    <value>デバイス ベンダー 製品 識別 シリアル番号 リビジョン プロパティ</value>
+  </data>
+  <data name="Find_Validate" xml:space="preserve">
+    <value>チェック エラー 警告 問題</value>
+  </data>
+  <data name="Find_Replace" xml:space="preserve">
+    <value>検索 置き換え 名前の変更</value>
+  </data>
+  <data name="Find_Remove" xml:space="preserve">
+    <value>削除 消去</value>
+  </data>
+  <data name="Find_Move" xml:space="preserve">
+    <value>番号変更 インデックス変更</value>
+  </data>
+  <data name="Find_Manual" xml:space="preserve">
+    <value>ヘルプ ドキュメント ガイド</value>
   </data>
 </root>

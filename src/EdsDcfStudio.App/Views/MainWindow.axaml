@@ -72,7 +72,7 @@
     </Style>
 
     <!-- A small window. The command bar gives up the name beside the mark first, then the captions of
-         New, Open and Validate (their tooltips stay); the search box takes what is left. -->
+         New, Open and Validate (their tooltips stay); the search field takes what is left. -->
     <ContainerQuery Name="commandbar" Query="max-width:1096">
       <Style Selector="TextBlock#BrandName">
         <Setter Property="IsVisible" Value="False" />
@@ -80,6 +80,9 @@
     </ContainerQuery>
     <ContainerQuery Name="commandbar" Query="max-width:966">
       <Style Selector="TextBlock.caption">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="TextBlock#SearchShortcut">
         <Setter Property="IsVisible" Value="False" />
       </Style>
     </ContainerQuery>
@@ -93,6 +96,29 @@
         <Setter Property="Grid.Row" Value="1" />
         <Setter Property="Grid.Column" Value="1" />
         <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+    </ContainerQuery>
+
+    <!-- The filter of the object list: below the heading of the tree, beside the one of the table, which
+         needs the height, and in its place where the table is narrow. -->
+    <Style Selector="Grid.dictionaryhead > TextBox">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+      <Setter Property="Margin" Value="0,8,2,0" />
+    </Style>
+    <Style Selector="Grid.dictionaryhead.table > TextBox">
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+      <Setter Property="Margin" Value="16,0,8,0" />
+      <Setter Property="MaxWidth" Value="460" />
+    </Style>
+    <ContainerQuery Name="dictionary" Query="max-width:390">
+      <Style Selector="Grid.dictionaryhead.table > TextBlock">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="Grid.dictionaryhead.table > TextBox">
+        <Setter Property="Margin" Value="0,0,8,0" />
       </Style>
     </ContainerQuery>
 
@@ -265,16 +291,15 @@
                 </Button>
               </StackPanel>
 
-              <!-- Search -->
-              <TextBox Grid.Column="2" Name="SearchBox" AutomationProperties.Name="{l:Tr Search_Placeholder}" Margin="12,0" MinWidth="120"
-                       VerticalAlignment="Center" CornerRadius="8"
-                       Text="{Binding ActiveDocument.SearchText}" PlaceholderText="{l:Tr Search_Placeholder}"
-                       IsVisible="{Binding ShowDocument}">
-                <TextBox.InnerLeftContent>
-                  <c:StrokeIcon Width="15" Height="15" Margin="10,0,0,0" Data="{StaticResource Icon.Search}"
-                                TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
-                </TextBox.InnerLeftContent>
-              </TextBox>
+              <!-- One search for objects and functions; it unfolds into the palette below. -->
+              <Button Grid.Column="2" Name="SearchButton" Classes="searchfield" Margin="12,0" MinWidth="120" Command="{Binding OpenPaletteCommand}"
+                      ToolTip.Tip="{l:Tr Palette_Title}" AutomationProperties.Name="{l:Tr Palette_Title}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                  <c:StrokeIcon Width="15" Height="15" Data="{StaticResource Icon.Search}" />
+                  <TextBlock Grid.Column="1" Text="{l:Tr Palette_Title}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Name="SearchShortcut" Classes="label mono" VerticalAlignment="Center" Text="{Binding PaletteShortcut}" />
+                </Grid>
+              </Button>
 
               <!-- Theme · language · about -->
               <StackPanel Grid.Column="4" Name="GlobalControls" Orientation="Horizontal" Spacing="2">
@@ -697,15 +722,23 @@
               <Border Grid.Column="0" Name="ObjectDictionary" Classes="panel navigation" Classes.table="{Binding IsTableView}"
                       BorderThickness="0,0,1,0">
                 <DockPanel Container.Name="dictionary" Container.Sizing="Width">
-                  <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="18,16,10,8">
+                  <Grid DockPanel.Dock="Top" Classes="dictionaryhead" Classes.table="{Binding IsTableView}" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="18,16,10,8">
                     <TextBlock Classes="heading" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{l:Tr Tree_Header}"
                                ToolTip.Tip="{l:Tr Tree_Header}" />
                     <!-- A new object; only a document that can be edited offers it. -->
-                    <Button Grid.Column="1" Name="AddObjectButton" Classes="tool" Padding="5" Command="{Binding BeginAddObjectCommand}"
+                    <Button Grid.Column="2" Name="AddObjectButton" Classes="tool" Padding="5" Command="{Binding BeginAddObjectCommand}"
                             IsVisible="{Binding CanAddObject}" ToolTip.Tip="{l:Tr Action_AddObject}"
                             AutomationProperties.Name="{l:Tr Action_AddObject}">
                       <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Add}" />
                     </Button>
+                    <!-- Narrows this list only; the field in the command bar finds everything. -->
+                    <TextBox Name="SearchBox" CornerRadius="8" FontSize="13" MinHeight="30" Padding="8,4" Text="{Binding SearchText}"
+                             PlaceholderText="{l:Tr Search_Placeholder}" AutomationProperties.Name="{l:Tr Search_Placeholder}">
+                      <TextBox.InnerLeftContent>
+                        <c:StrokeIcon Width="14" Height="14" Margin="10,0,0,0" Data="{StaticResource Icon.Search}"
+                                      TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
+                      </TextBox.InnerLeftContent>
+                    </TextBox>
                   </Grid>
                   <!-- What a new object, sub-object, duplicate or move needs; a new view for every form. -->
                   <ContentControl DockPanel.Dock="Top" Name="StructureFormHost" Content="{Binding StructureForm}"
@@ -2026,7 +2059,7 @@
       <Grid Name="PaletteOverlay" IsVisible="{Binding Palette.IsOpen}" KeyboardNavigation.TabNavigation="Cycle">
         <Border Name="PaletteBackdrop" Background="{DynamicResource StudioBackdropBrush}"
                 PointerPressed="OnPaletteBackdropPressed" />
-        <Border Name="PaletteCard" Classes="palette" Width="600" MaxHeight="440" Margin="0,72,0,16"
+        <Border Name="PaletteCard" Classes="palette" Width="600" MaxHeight="460" Margin="0,8,0,16"
                 HorizontalAlignment="Center" VerticalAlignment="Top"
                 AutomationProperties.Name="{l:Tr Palette_Title}"
                 DataContext="{Binding Palette}" x:DataType="vm:CommandPaletteViewModel">
@@ -2050,15 +2083,15 @@
                      SelectedItem="{Binding SelectedItem}" Tapped="OnPaletteResultTapped">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:PaletteItemViewModel">
-                  <Grid ColumnDefinitions="14,Auto,*,Auto" ColumnSpacing="10">
+                  <!-- What cannot run now is muted; the reason stands where the place of a function does. -->
+                  <Grid ColumnDefinitions="14,Auto,*,Auto,Auto" ColumnSpacing="10" Classes.unavailable="{Binding !IsAvailable}">
                     <Border Classes="area" Tag="{Binding AreaName}" HorizontalAlignment="Left" IsVisible="{Binding IsObject}" />
                     <TextBlock Grid.Column="1" Classes="mono address" Text="{Binding Address}" IsVisible="{Binding IsObject}" />
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" Grid.ColumnSpan="1">
-                      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Classes="label mono" Text="{Binding Detail}" TextTrimming="CharacterEllipsis"
-                                 IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    </StackPanel>
-                    <TextBlock Grid.Column="3" Classes="label mono" Text="{Binding Shortcut}"
+                    <TextBlock Grid.Column="2" Classes="function" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="3" Classes="label" MaxWidth="280" VerticalAlignment="Center" Text="{Binding Detail}"
+                               TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Grid.Column="4" Classes="label mono" VerticalAlignment="Center" Text="{Binding Shortcut}"
                                IsVisible="{Binding Shortcut, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                   </Grid>
                 </DataTemplate>

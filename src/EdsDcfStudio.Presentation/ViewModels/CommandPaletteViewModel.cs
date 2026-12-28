@@ -7,9 +7,9 @@ using EdsDcfStudio.Presentation.Localization;
 namespace EdsDcfStudio.Presentation.ViewModels;
 
 /// <summary>
-/// The command palette: one text box that finds the objects of the document in front ("go to
-/// index") and the application's commands. Objects come first, then commands; with no input only
-/// the commands are listed.
+/// The search of the whole application: one text box that finds the objects of the document in front ("go to
+/// index") and the functions. A function is also found by where it is and by other words for it, and one that
+/// cannot run now is listed last, with the reason. With no input the functions that can run are listed.
 /// </summary>
 public sealed partial class CommandPaletteViewModel : ObservableObject
 {
@@ -50,7 +50,10 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
     [ObservableProperty]
     public partial string Query { get; set; } = string.Empty;
 
-    /// <summary>The objects that match, then the commands that match.</summary>
+    /// <summary>
+    /// What matches: the functions named so, the objects, the functions found by another word, and those that
+    /// cannot run now. An index lists the objects first.
+    /// </summary>
     public ObservableCollection<PaletteItemViewModel> Results { get; } = [];
 
     /// <summary>The highlighted result; Enter runs it.</summary>
@@ -98,10 +101,10 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
     /// <summary>Closes the palette and runs the highlighted result.</summary>
     public void RunSelected() => Run(SelectedItem);
 
-    /// <summary>Closes the palette and runs <paramref name="item"/>.</summary>
+    /// <summary>Closes the palette and runs <paramref name="item"/>; one that cannot run now does nothing.</summary>
     public void Run(PaletteItemViewModel? item)
     {
-        if (item is null)
+        if (item is not { IsAvailable: true })
         {
             return;
         }
@@ -113,29 +116,54 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
 
     partial void OnQueryChanged(string value) => Refresh();
 
-    private bool Contains(string title, string text) => _localizer.Culture.CompareInfo.IndexOf(title, text, CompareOptions.IgnoreCase) >= 0;
+    private bool Contains(string text, string word) => _localizer.Culture.CompareInfo.IndexOf(text, word, CompareOptions.IgnoreCase) >= 0;
+
+    // 0: the title starts with the input, 1: it contains every word of it, 2: some words are elsewhere, null: no match.
+    private int? Rank(string title, PaletteCommand command, string text, string[] words)
+    {
+        if (_localizer.Culture.CompareInfo.IsPrefix(title, text, CompareOptions.IgnoreCase))
+        {
+            return 0;
+        }
+
+        if (words.All(word => Contains(title, word)))
+        {
+            return 1;
+        }
+
+        string all = string.Join('\n', new[] { command.Place, command.Keywords }.OfType<string>().Select(key => _localizer[key]).Prepend(title));
+        return words.All(word => Contains(all, word)) ? 2 : null;
+    }
 
     private void Refresh(bool keepHighlight = false)
     {
         int highlighted = keepHighlight && SelectedItem is not null ? Math.Max(0, Results.IndexOf(SelectedItem)) : 0;
         string text = Query.Trim();
-        List<PaletteItemViewModel> items = [];
+        string[] words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var query = ObjectQuery.Parse(text);
 
-        if (_document() is { } document)
+        List<(PaletteItemViewModel Item, int Rank)> found = [];
+        foreach (PaletteCommand command in _commands())
         {
-            foreach (ObjectEntryViewModel entry in ObjectEntrySearch.Find(document.Entries, ObjectQuery.Parse(Query), MaxObjectResults))
+            PaletteItemViewModel item = PaletteItemViewModel.ForCommand(command, _localizer);
+            if ((item.IsAvailable || (words.Length > 0 && command.Unavailable is not null))
+                && Rank(item.Title, command, text, words) is { } rank)
             {
-                ObjectEntryViewModel target = entry;
-                items.Add(PaletteItemViewModel.ForObject(entry, () => document.GoTo(target)));
+                found.Add((item, item.IsAvailable ? rank : 3 + rank));
             }
         }
 
-        IEnumerable<PaletteItemViewModel> commands = _commands()
-            .Where(c => c.CanExecute())
-            .Select(c => PaletteItemViewModel.ForCommand(c.Title(_localizer), c))
-            .Where(i => text.Length == 0 || Contains(i.Title, text))
-            .OrderBy(i => text.Length > 0 && !_localizer.Culture.CompareInfo.IsPrefix(i.Title, text, CompareOptions.IgnoreCase));
-        items.AddRange(commands);
+        // Objects come between the functions named so and those found by another word; an address means an object.
+        PaletteItemViewModel[] commands = [.. found.OrderBy(f => f.Rank).Select(f => f.Item)];
+        int before = query.CanBeIndex ? 0 : found.Count(f => f.Rank < 2);
+        List<PaletteItemViewModel> items = [.. commands.Take(before)];
+        if (_document() is { } document)
+        {
+            items.AddRange(ObjectEntrySearch.Find(document.Entries, query, MaxObjectResults)
+                .Select(entry => PaletteItemViewModel.ForObject(entry, () => document.GoTo(entry))));
+        }
+
+        items.AddRange(commands.Skip(before));
 
         Results.Clear();
         foreach (PaletteItemViewModel item in items)
