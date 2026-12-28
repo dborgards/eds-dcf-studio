@@ -3144,6 +3144,12 @@
   <data name="Srdo_RemovePair" xml:space="preserve">
     <value>SRDO에서 쌍 제거</value>
   </data>
+  <data name="Srdo_MovePairUp" xml:space="preserve">
+    <value>쌍을 앞으로 이동</value>
+  </data>
+  <data name="Srdo_MovePairDown" xml:space="preserve">
+    <value>쌍을 뒤로 이동</value>
+  </data>
   <data name="Srdo_StoreSignature" xml:space="preserve">
     <value>계산된 서명 쓰기</value>
   </data>

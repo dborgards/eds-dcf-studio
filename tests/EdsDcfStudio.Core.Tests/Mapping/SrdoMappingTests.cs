@@ -63,6 +63,51 @@ public sealed class SrdoMappingTests
         document.Defaults(0x1381).Should().Equal("4", "0x61200010", "0x61210010", "0x61300008", "0x61310008");
     }
 
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void A_pair_moves_as_a_whole(int pair, int to)
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        PdoMappingChange change = SrdoMapping.Move(document, document.Srdo(1), pair, to);
+        change.Apply();
+
+        document.Defaults(0x1381).Should().Equal("4", "0x61300008", "0x61310008", "0x61200010", "0x61210010");
+        change.SubIndex.Should().Be((byte)((2 * to) - 1));
+        change.Revert();
+        document.Defaults(0x1381).Should().Equal("4", "0x61200010", "0x61210010", "0x61300008", "0x61310008");
+    }
+
+    [Fact]
+    public void A_configuration_moves_the_configured_values()
+    {
+        DeviceDocument document = SafetyDevice.Dcf();
+        string?[] defaults = [.. document.Defaults(0x1381)];
+        SrdoMapping.Move(document, document.Srdo(1), 1, 2).Apply();
+
+        document.Srdo(1).Pairs.Select(p => p.Plain!.Raw).Should().Equal("0x61300008", "0x61200010");
+        document.Defaults(0x1381).Should().Equal(defaults);
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(3, 1)]
+    [InlineData(1, 0)]
+    [InlineData(1, 3)]
+    public void A_pair_moves_only_among_the_others(int pair, int to)
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        FluentActions.Invoking(() => SrdoMapping.Move(document, document.Srdo(1), pair, to)).Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void A_pair_of_a_fixed_mapping_does_not_move()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Object(0x1381).CompactSubObj = 4;
+        FluentActions.Invoking(() => SrdoMapping.Move(document, document.Srdo(1), 1, 2)).Should().Throw<InvalidOperationException>();
+    }
+
     public static TheoryData<SrdoMappingRefusal, ushort, byte, Action<DeviceDocument>> Refusals => new()
     {
         { SrdoMappingRefusal.NotMappable, 0x7000, 0, _ => { } },

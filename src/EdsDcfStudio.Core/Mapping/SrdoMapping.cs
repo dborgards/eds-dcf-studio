@@ -164,6 +164,30 @@ public static class SrdoMapping
             : PdoMapping.TakeOut(parameter, first, 2, entries.Count);
     }
 
+    /// <summary>Moves a pair to another place in the same mapping.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="srdo">An SRDO that was read from the document as it is now.</param>
+    /// <param name="pair">The number of the pair, from 1.</param>
+    /// <param name="to">The number it has afterwards.</param>
+    /// <exception cref="InvalidOperationException">The mapping cannot be changed; <see cref="WhyFixed"/> says why.</exception>
+    public static PdoMappingChange Move(DeviceDocument document, Srdo srdo, int pair, int to)
+    {
+        if (WhyFixed(document, srdo) is not SrdoMappingRefusal.None and var refusal)
+        {
+            throw new InvalidOperationException($"The mapping cannot be changed: {refusal}.");
+        }
+
+        ArgumentOutOfRangeException.ThrowIfLessThan(pair, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(pair, srdo.Pairs.Count);
+        ArgumentOutOfRangeException.ThrowIfLessThan(to, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(to, srdo.Pairs.Count);
+        List<string> entries = PdoMapping.Active(srdo.Entries);
+        List<string> moved = entries.GetRange(2 * (pair - 1), 2);
+        entries.RemoveRange(2 * (pair - 1), 2);
+        entries.InsertRange(2 * (to - 1), moved);
+        return PdoMapping.Change(Parameter(document, srdo)!, document.Configuration is not null, srdo.Entries, entries, (byte)((2 * to) - 1));
+    }
+
     private static CanOpenObject? Parameter(DeviceDocument document, Srdo srdo) => document.ObjectDictionary.Objects.GetValueOrDefault(srdo.MappingIndex);
 
     /// <summary>Whether nothing in the file forbids to map an object into an SRDO: a file that does not have the key <c>SRDOMapping</c> says nothing.</summary>

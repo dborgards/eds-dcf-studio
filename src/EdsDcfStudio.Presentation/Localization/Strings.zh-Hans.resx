@@ -3144,6 +3144,12 @@
   <data name="Srdo_RemovePair" xml:space="preserve">
     <value>从 SRDO 中移除此对</value>
   </data>
+  <data name="Srdo_MovePairUp" xml:space="preserve">
+    <value>将此对向前移动</value>
+  </data>
+  <data name="Srdo_MovePairDown" xml:space="preserve">
+    <value>将此对向后移动</value>
+  </data>
   <data name="Srdo_StoreSignature" xml:space="preserve">
     <value>写入计算出的签名</value>
   </data>

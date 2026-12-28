@@ -435,9 +435,9 @@ rewriting writers (`WriteToString`) are used for new files only.
       the mapping and the parameters, the signature of 0x13FF calculated again, a comparison of two
       files with only the safety-relevant objects, and an export for the documentation
       ([ADR 0040](decisions/0040-srdo-view.md)). A check of the file, no safety assessment
-- [x] Edit SRDOs: pairs are mapped and removed as a whole, a signature that was right is calculated anew
+- [x] Edit SRDOs: pairs are mapped, moved and removed as a whole, a signature that was right is calculated anew
       with every change, and the references of an SRDO follow a moved object and a migration
-      ([ADR 0041](decisions/0041-editing-srdos.md)). *Open:* the order of the pairs cannot be changed; the
+      ([ADR 0041](decisions/0041-editing-srdos.md)). *Open:* the
       calculation is confirmed by a published example, not by a device
 
 ## M6 — Create

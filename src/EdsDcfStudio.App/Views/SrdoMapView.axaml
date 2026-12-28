@@ -133,6 +133,9 @@
                                                 Command="{Binding GoToCommand}" AutomationProperties.Name="{Binding Address}">
                                           <Button.ContextMenu>
                                             <ContextMenu>
+                                              <MenuItem Header="{l:Tr Srdo_MovePairUp}" Command="{Binding Pair.MoveUpCommand}" />
+                                              <MenuItem Header="{l:Tr Srdo_MovePairDown}" Command="{Binding Pair.MoveDownCommand}" />
+                                              <Separator />
                                               <MenuItem Header="{l:Tr Srdo_RemovePair}" Command="{Binding Pair.RemoveCommand}" InputGesture="Delete" />
                                             </ContextMenu>
                                           </Button.ContextMenu>
@@ -171,6 +174,9 @@
                                         AutomationProperties.Name="{Binding AccessibleName}">
                                   <Button.ContextMenu>
                                     <ContextMenu>
+                                      <MenuItem Header="{l:Tr Srdo_MovePairUp}" Command="{Binding Pair.MoveUpCommand}" />
+                                      <MenuItem Header="{l:Tr Srdo_MovePairDown}" Command="{Binding Pair.MoveDownCommand}" />
+                                      <Separator />
                                       <MenuItem Header="{l:Tr Srdo_RemovePair}" Command="{Binding Pair.RemoveCommand}" InputGesture="Delete" />
                                     </ContextMenu>
                                   </Button.ContextMenu>
@@ -189,10 +195,23 @@
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
                         </Border>
-                        <Button Grid.Column="2" Classes="tool removepair" VerticalAlignment="Center" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
-                                ToolTip.Tip="{l:Tr Srdo_RemovePair}" AutomationProperties.Name="{Binding RemoveName}">
-                          <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Close}" />
-                        </Button>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                          <!-- One above the other: a pair is two rows high, and the names need the width. -->
+                          <StackPanel VerticalAlignment="Center">
+                            <Button Classes="tool movepair up" Padding="6,4" Command="{Binding MoveUpCommand}" IsVisible="{Binding CanMoveUp}"
+                                    ToolTip.Tip="{l:Tr Srdo_MovePairUp}" AutomationProperties.Name="{Binding MoveUpName}">
+                              <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.ChevronUp}" />
+                            </Button>
+                            <Button Classes="tool movepair down" Padding="6,4" Command="{Binding MoveDownCommand}" IsVisible="{Binding CanMoveDown}"
+                                    ToolTip.Tip="{l:Tr Srdo_MovePairDown}" AutomationProperties.Name="{Binding MoveDownName}">
+                              <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.ChevronDown}" />
+                            </Button>
+                          </StackPanel>
+                          <Button Classes="tool removepair" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
+                                  ToolTip.Tip="{l:Tr Srdo_RemovePair}" AutomationProperties.Name="{Binding RemoveName}">
+                            <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Close}" />
+                          </Button>
+                        </StackPanel>
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>

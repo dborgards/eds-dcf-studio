@@ -3144,6 +3144,12 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Srdo_RemovePair" xml:space="preserve">
     <value>Paar aus dem SRDO entfernen</value>
   </data>
+  <data name="Srdo_MovePairUp" xml:space="preserve">
+    <value>Paar weiter nach vorn</value>
+  </data>
+  <data name="Srdo_MovePairDown" xml:space="preserve">
+    <value>Paar weiter nach hinten</value>
+  </data>
   <data name="Srdo_StoreSignature" xml:space="preserve">
     <value>Berechnete Prüfsumme schreiben</value>
   </data>

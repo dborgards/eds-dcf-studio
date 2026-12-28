@@ -11,7 +11,7 @@ namespace EdsDcfStudio.Presentation.ViewModels;
 /// <summary>
 /// The SRDOs of one document (EN 50325-5): the plain and the inverted data drawn to scale one below the
 /// other, the communication parameters, the signature, and what the check of the file found
-/// (docs/decisions/0040-srdo-view.md). Pairs are mapped and removed here (0041-editing-srdos.md).
+/// (docs/decisions/0040-srdo-view.md). Pairs are mapped, moved and removed here (0041-editing-srdos.md).
 /// </summary>
 public sealed partial class SrdoMapViewModel : ObservableObject
 {
@@ -126,6 +126,8 @@ public sealed partial class SrdoPairViewModel
     {
         (Srdo, _number) = (srdo, pair.Number);
         RemoveName = SpokenText.Join(localizer["Srdo_RemovePair"], Number);
+        MoveUpName = SpokenText.Join(localizer["Srdo_MovePairUp"], Number);
+        MoveDownName = SpokenText.Join(localizer["Srdo_MovePairDown"], Number);
         Entries = [.. pair.Entries.Select(e => new SrdoEntryViewModel(this, e, host, localizer))];
     }
 
@@ -147,6 +149,26 @@ public sealed partial class SrdoPairViewModel
     /// <summary>Takes both entries out of the mapping.</summary>
     [RelayCommand(CanExecute = nameof(CanRemove))]
     private void Remove() => Srdo.Remove(_number, Entries[0].Address);
+
+    /// <summary>What a screen reader says for the button that moves the pair towards the start.</summary>
+    public string MoveUpName { get; }
+
+    /// <summary>What a screen reader says for the button that moves the pair towards the end.</summary>
+    public string MoveDownName { get; }
+
+    /// <summary>Whether there is a pair before it to change places with.</summary>
+    public bool CanMoveUp => Srdo.CanChange && _number > 1;
+
+    /// <summary>Whether there is a pair behind it to change places with.</summary>
+    public bool CanMoveDown => Srdo.CanChange && _number < Srdo.PairCount;
+
+    /// <summary>Moves both entries one pair towards the start of the frames.</summary>
+    [RelayCommand(CanExecute = nameof(CanMoveUp))]
+    private void MoveUp() => Srdo.Move(_number, -1, Entries[0].Address);
+
+    /// <summary>Moves both entries one pair towards the end of the frames.</summary>
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
+    private void MoveDown() => Srdo.Move(_number, 1, Entries[0].Address);
 }
 
 /// <summary>One SRDO.</summary>
@@ -207,6 +229,9 @@ public sealed partial class SrdoViewModel : ObservableObject
 
     /// <summary>The plain and the inverted entries by twos.</summary>
     public IReadOnlyList<SrdoPairViewModel> Pairs { get; }
+
+    // Known before the list of the pairs is made.
+    internal int PairCount => _srdo.Pairs.Count;
 
     internal IEnumerable<SrdoEntryViewModel> Entries => Pairs.SelectMany(p => p.Entries);
 
@@ -371,6 +396,20 @@ public sealed partial class SrdoViewModel : ObservableObject
                 ? SrdoMapping.Remove(_host.Document, srdo, pair)
                 : null,
             l => l.Format("Edit_UnmapObject", address, Title));
+
+    internal void Move(int pair, int by, string address)
+    {
+        PdoMappingChange? change = _host.Change(
+            () => Current() is { } srdo && SrdoMapping.WhyFixed(_host.Document, srdo) == SrdoMappingRefusal.None && Math.Max(pair, pair + by) <= srdo.Pairs.Count
+                ? SrdoMapping.Move(_host.Document, srdo, pair, pair + by)
+                : null,
+            l => l.Format("Edit_MoveMapping", address, Title));
+        if (change is not null)
+        {
+            // The selection goes with the pair.
+            _host.GoTo(change.MappingIndex, change.SubIndex);
+        }
+    }
 
     // Text that was still being typed may have changed the mapping just now.
     private Srdo? Current() => SrdoReader.Read(_host.Document).FirstOrDefault(s => s.Number == _srdo.Number);

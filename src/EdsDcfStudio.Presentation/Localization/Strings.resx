@@ -3689,6 +3689,12 @@ Save them under another name to have both versions side by side.</value>
     <value>Remove the pair from the SRDO</value>
     <comment>SRDO view: takes the plain and the inverted entry out of the mapping.</comment>
   </data>
+  <data name="Srdo_MovePairUp" xml:space="preserve">
+    <value>Move the pair towards the start</value>
+  </data>
+  <data name="Srdo_MovePairDown" xml:space="preserve">
+    <value>Move the pair towards the end</value>
+  </data>
   <data name="Srdo_StoreSignature" xml:space="preserve">
     <value>Write the calculated signature</value>
     <comment>Button beside the signature.</comment>

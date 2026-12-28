@@ -385,7 +385,8 @@ name the pair, and signatures of SRDOs that the file does not describe are named
 last line compares the signature stored in 0x13FF with the calculated one. Two buttons at the top lead to
 the comparison, with "Safety-relevant only" switched on, and to the export. The selected object is
 offered to every SRDO that can take it, with its inverted counterpart; it can be dropped there too. A
-pair is removed as a whole, with its button, the context menu, Del or ⌫. A signature that was right
+pair is removed as a whole, with its button, the context menu, Del or ⌫, and moves up or down within its
+SRDO with two small buttons one above the other or the context menu. A signature that was right
 follows each change; beside one that was not, a button writes the calculated one ([ADR
 0040](../decisions/0040-srdo-view.md), [ADR 0041](../decisions/0041-editing-srdos.md)).
 

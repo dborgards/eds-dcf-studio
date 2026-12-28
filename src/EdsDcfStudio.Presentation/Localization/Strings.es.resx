@@ -3144,6 +3144,12 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Srdo_RemovePair" xml:space="preserve">
     <value>Quitar el par del SRDO</value>
   </data>
+  <data name="Srdo_MovePairUp" xml:space="preserve">
+    <value>Mover el par hacia el principio</value>
+  </data>
+  <data name="Srdo_MovePairDown" xml:space="preserve">
+    <value>Mover el par hacia el final</value>
+  </data>
   <data name="Srdo_StoreSignature" xml:space="preserve">
     <value>Escribir la firma calculada</value>
   </data>
