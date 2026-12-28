@@ -8,7 +8,7 @@ namespace EdsDcfStudio.Presentation.Tests.ViewModels;
 public sealed class ReferencesTests : IDisposable
 {
     private static readonly string[] LeftByThePressure =
-        ["0x1A00:02", "0x1FA0:01", "0x1FD0:01", "0x2100", "[DynamicChannels] Range1", "[M1SubExtends]"];
+        ["0x1A00:02", "0x2100", "[DynamicChannels] Range1", "[M1SubExtends]"];
 
     private readonly TempFiles _files = new();
 
@@ -135,7 +135,7 @@ public sealed class ReferencesTests : IDisposable
 
         form.HasWarning.Should().BeTrue();
         form.WarningText.Should().Be(
-            "References that cannot be updated and will keep the old address: 6 (0x1A00:02, 0x1FA0:01, 0x1FD0:01, 0x2100, [DynamicChannels] Range1, …)");
+            "References that cannot be updated and will keep the old address: 4 (0x1A00:02, 0x2100, [DynamicChannels] Range1, [M1SubExtends])");
         harness.Localizer.SetLanguage("de");
         form.WarningText.Should().StartWith("Verweise, die nicht mitgeführt werden können");
 
@@ -153,13 +153,13 @@ public sealed class ReferencesTests : IDisposable
 
         Move(harness, 0x2000, null, "2200");
 
-        harness.Main.StatusText.Should().Be("0x2000 moved to 0x2200. References that followed: 4. Left behind: 6.");
+        harness.Main.StatusText.Should().Be("0x2000 moved to 0x2200. References that followed: 6. Left behind: 4.");
         Left(harness).Should().Equal(LeftByThePressure);
-        harness.Document.References.Select(r => r.Address).Should().Equal("0x1381:01", "0x1A00:01", "0x2100", "0x2100");
+        harness.Document.References.Select(r => r.Address).Should().Equal("0x1381:01", "0x1A00:01", "0x1FA0:01", "0x1FD0:01", "0x2100", "0x2100");
 
         harness.Document.Undo();
 
-        harness.Main.StatusText.Should().Be("0x2200 moved to 0x2000. References that followed: 4.");
+        harness.Main.StatusText.Should().Be("0x2200 moved to 0x2000. References that followed: 6.");
         harness.Document.HasLeftBehind.Should().BeFalse();
 
         harness.Document.Redo();
@@ -175,12 +175,12 @@ public sealed class ReferencesTests : IDisposable
     public async Task A_place_that_is_corrected_leaves_the_warning()
     {
         Harness harness = await OpenAsync();
-        Move(harness, 0x2000, 3, "9");
-        Left(harness).Should().Equal("0x1FD0:01");
+        Move(harness, 0x2000, 1, "9");
+        Left(harness).Should().Equal(["0x1FA0:01"], "a block cannot follow one of its sub-objects");
 
-        ObjectEntryViewModel entry = Select(harness, 0x1FD0, 1);
+        ObjectEntryViewModel entry = Select(harness, 0x1FA0, 1);
         entry.DefaultValueField.BeginEditCommand.Execute(null);
-        entry.DefaultValueField.EditText = "0x0120000921000005";
+        entry.DefaultValueField.EditText = "0x01200009";
         entry.DefaultValueField.Commit();
 
         harness.Document.HasLeftBehind.Should().BeFalse();
@@ -195,10 +195,9 @@ public sealed class ReferencesTests : IDisposable
     {
         Harness harness = await OpenAsync();
         string address = FormattableString.Invariant($"0x{list:X4}:01");
-        Move(harness, 0x2000, moved, "4");
-        Left(harness).Should().Contain(address);
-
         SetEntry(both);
+
+        Move(harness, 0x2000, moved, "4");
         Left(harness).Should().Contain(address);
 
         SetEntry(corrected);

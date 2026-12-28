@@ -124,7 +124,7 @@ public static class ObjectReferences
 
         IReadOnlySet<(ushort Holder, byte? Sub, string Place)> followed = MoveReferences.Followed(document, index, subIndex);
         return [.. all.Where(r => r.Module is not null
-            || r.Kind is not (ObjectReferenceKind.PdoMapping or ObjectReferenceKind.SrdoMapping or ObjectReferenceKind.ObjectLink or ObjectReferenceKind.InvertedSrad)
+            || r.Kind is ObjectReferenceKind.DynamicChannel or ObjectReferenceKind.Module
             || !followed.Contains((r.HolderIndex!.Value, r.HolderSubIndex, r.Place)))];
     }
 
@@ -227,7 +227,7 @@ public static class ObjectReferences
 
         if (ValueNotation.TryParseInteger(raw, out BigInteger literal))
         {
-            if (Target(literal, kind, false) is { } target)
+            if (Target(literal, kind) is { } target)
             {
                 yield return target;
             }
@@ -256,7 +256,8 @@ public static class ObjectReferences
         }
     }
 
-    private static (ushort Index, byte? First, byte? Last)? Target(BigInteger number, ObjectReferenceKind kind, bool unknownSubIndex)
+    /// <summary>The address, or the block of sub-indices, that an entry of a mapping or list names; <see langword="null"/> for none.</summary>
+    internal static (ushort Index, byte? First, byte? Last)? Target(BigInteger number, ObjectReferenceKind kind, bool unknownSubIndex = false)
     {
         bool isWide = kind == ObjectReferenceKind.DispatchingList;
         if (number <= 0 || number > (isWide ? ulong.MaxValue : uint.MaxValue))

@@ -138,9 +138,10 @@ both. Removing and duplicating change no reference.
   is written anew anyway.
 - The status line says how many mapping entries and links followed.
 
-Not followed, and not offered as a choice: what names an index elsewhere (MPDO lists, `[DynamicChannels]`,
+Not followed, and not offered as a choice: what names an index elsewhere (`[DynamicChannels]`,
 module sections, comments). SRDO mappings and `InvertedSRAD` follow since
-[ADR 0041](0041-editing-srdos.md).
+[ADR 0041](0041-editing-srdos.md), and the lists of multiplexed PDOs since the addendum of 2026-12-28 to
+[ADR 0035](0035-where-used-and-references-left-behind.md).
 Since [ADR 0035](0035-where-used-and-references-left-behind.md) the studio names these places before
 and after the move.
 

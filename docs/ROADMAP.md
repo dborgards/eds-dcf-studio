@@ -235,15 +235,15 @@ other profile it says "not checked". The application reads the profile from the 
       object links); the comment lines of a moved section, those directly above its header included,
       are not carried to its new place.
       1000h, 1001h and 1018h cannot be moved, on purpose. *Done as well:* PDO mapping entries
-      (1600h–17FFh, 1A00h–1BFFh), SRDO mapping entries (1381h–13C0h), `InvertedSRAD` and object links
+      (1600h–17FFh, 1A00h–1BFFh), SRDO mapping entries (1381h–13C0h), entries of MPDO lists (1FA0h–1FFFh), `InvertedSRAD` and object links
       that name a moved object or sub-object follow in
       the same step ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* a
       link that the file does not write as `0x` and four upper-case digits (`8192`, `0x200a`), and
       the links of a section with a gap in its numbers or an entry EdsDcfNet cannot read, are not
       updated, because `UpdateString` writes a changed link only in that spelling and cannot write
-      such a section at all; default values of a mapping parameter stored with `CompactSubObj`;
-      `$NODEID` expressions; other places that name an index (MPDO
-      lists 1FA0h–1FFFh, `[DynamicChannels]` ranges, the sections of modules). *Done:* what does
+      such a section at all; default values of a mapping parameter or list stored with `CompactSubObj`;
+      `$NODEID` expressions; a block of an MPDO list when one of its sub-objects moves; other places that
+      name an index (`[DynamicChannels]` ranges, the sections of modules). *Done:* what does
       not follow is named in the form before the move and in a card after it, until it is corrected
       ([ADR 0035](decisions/0035-where-used-and-references-left-behind.md))
 - [x] Where used: the details of an object list every place of the file that names it — PDO and SRDO

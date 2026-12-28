@@ -57,7 +57,7 @@ way to ask which places name an object before changing it.
 
 | Option | Why not |
 | --- | --- |
-| Let SRDO mappings follow too | They are covered by a checksum (13FFh) that the studio did not calculate. Since [ADR 0041](0041-editing-srdos.md) it does, and they follow. MPDO lists still do not: a block of several sub-indices cannot follow the move of one, and the layout was checked against an implementation, not the standard. |
+| Let SRDO mappings follow too | They are covered by a checksum (13FFh) that the studio did not calculate. Since [ADR 0041](0041-editing-srdos.md) it does, and they follow. MPDO lists follow since the addendum below. |
 | A finding in the Problems panel | Findings come from EdsDcfNet's rules and are the same in `edsdcf-check` (ADR 0008, ADR 0010). What a move left behind is about an edit of this session. |
 | Ask before removing a used object | Removing is one step that undo takes back, and nothing is written before a save. A question would stand in the way each time. |
 | Refuse the move | Correcting the places by hand afterwards is a normal way to work. |
@@ -68,3 +68,17 @@ way to ask which places name an object before changing it.
 - Not found: entries EdsDcfNet cannot read (a link written `6000h`), and addresses in comments or in
   manufacturer-specific values.
 - The warning lasts until the tab is closed; it is not stored in the file.
+
+## Addendum, 2026-12-28: MPDO lists follow
+
+Asked for by the maintainer. The entries of the scanner lists (1FA0h–1FCFh) and dispatching lists
+(1FD0h–1FFFh) follow a move in the same step, in the notation they have.
+
+- When an **object** moves, a block of sub-indices goes along as a whole. Only the index changes.
+- When a **sub-object** moves, an entry follows only if it names that sub-index alone. A block would lose
+  one of its sub-objects or gain others, so it stays and the warning names it, as before.
+- The address in the sending device, in the lower half of a dispatching entry, belongs to another device
+  and is never changed.
+- `$NODEID` expressions and the shared default value of a compact list stay, as for a mapping.
+
+The layout is the one point 1 describes and was checked against an implementation, not the standard.
