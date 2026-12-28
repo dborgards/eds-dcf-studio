@@ -7,22 +7,23 @@ purpose: this is a single-maintainer project, and a date nobody can vouch for is
 Version numbers follow from the commits ([ADR 0002](decisions/0002-versioning-and-releases.md)), so
 the table names a version only for what is released. The first release is 1.0.0, because the
 Microsoft Store accepts no version that starts with 0
-([ADR 0013](decisions/0013-store-package-version.md)): 1.0 means "first release", not "everything on this page". From it on, a change that makes a user act
-after updating raises the major version.
+([ADR 0013](decisions/0013-store-package-version.md)): 1.0 means "first release", not "everything on
+this page". From it on, a change that makes a user act after updating raises the major version.
 
 | Milestone | First released | The user can… | Status |
 | --- | --- | --- | --- |
 | [M0 Foundation](#m0--foundation) | 1.0.0 | open a file or start a new device, and look at it in their language | **done** |
-| [M1 Viewer](#m1--viewer) | 1.0.0 | answer any question about a file without a text editor | **done** |
-| [M2 Validator](#m2--validator) | 1.0.0 | find out what is wrong with a file, and why | **done** but for what waits on EdsDcfNet |
+| [M1 Viewer](#m1--viewer) | 1.0.0 | answer any question about a file without a text editor, and find every function | **done** |
+| [M2 Validator](#m2--validator) | 1.0.0 | find out what is wrong with a file, and why, and judge a file somebody else supplied | **done** but for what waits on EdsDcfNet |
 | [M3 Editor](#m3--editor) | 1.1.0 | change a file and trust the result | **built** but for the open points listed there |
 | [M4 Compare](#m4--compare) | 1.1.0 | see what differs between two files, and what it means for the machines that use the device | **done** |
 | [M5 PDO mapping](#m5--pdo-mapping) | 1.1.0 | build and check PDO and SRDO mappings visually | **done** but for the open points listed there |
 | [M6 Create](#m6--create) | 1.1.0 | build a complete new device, guided, from a profile or an existing device | **built** but for the open points listed there |
 | [M7 Distribution](#m7--distribution) | in parts since 1.0.0 | install it like any other application and rely on it | **in progress**: 1.2.0 published in the Microsoft Store; accessibility, speed with large files, macOS signature and AppImage released in 1.2.0 |
 
-The milestones kept growing after their first release. These came after 1.2.0; each is described in
-its milestone below:
+The milestones kept growing after their first release. Each point is described in its milestone below.
+
+**Released in 1.3.0**
 
 - M2: a configuration checked against its EDS or XDD, a folder checked as one network, profile checks
   and findings with their line in XDD and XDC, target compatibility, reports as PDF
@@ -32,6 +33,32 @@ its milestone below:
 - M4: compatibility rating, also for concrete machines, and the migration of configurations
 - M5: the PDO simulator with scaling and units, and the SRDOs of CANopen Safety
 - M6: copy and paste of objects
+
+**Built after 1.3.0**
+
+- M1: a bar that names every view of a file, one search for objects and functions, names and buttons
+  for what was an icon or a context menu; files opened for review only, and examples to try
+- M2: all CAN-IDs of a device and of a network, bit rates compared across a network, the report for
+  the acceptance of a supplied file, the device archive as JSON
+- M3: differences between the file's identity and object 1018h corrected in one step
+- M5: an overview of all PDOs with their use and state
+- M7: the website in all eight languages
+
+## What is open
+
+The points without a tick, and the *Open* notes most likely to be missed, in one place. The order is
+that of the milestones, not a promise.
+
+- **Waits on EdsDcfNet** ([M2](#m2--validator)): rule codes for the findings that have none, and
+  profile checks for further profiles
+- **Editor** ([M3](#m3--editor)): order code and revision number in XDD and XDC, DEFSTRUCT, limits and
+  default values of several rows, a note about unsaved changes in the validation report
+- **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
+  the project snippet and the preview of the generated code
+- **Installation** ([M7](#m7--distribution)): a signed Windows download, an installer and winget, a
+  `.dmg` for macOS, a notification about updates. Flatpak is not planned for now
+- **For everybody** ([M7](#m7--distribution)): translations reviewed by native speakers, a test with
+  Narrator and NVDA, the inspector folding away under a large zoom, a documentation site
 
 What is deliberately *not* on this list is in
 [COMPARISON.md](COMPARISON.md#what-edsdcf-studio-is-not).
@@ -94,6 +121,16 @@ The shell and navigation of the [target design](design/README.md) arrive here.
 - [x] Values in context: hexadecimal and decimal, `$NODEID` expressions resolved for DCF, bit
       length and value range from the data type
 - [x] Command palette and keyboard navigation for everything (go to index: type `1018`)
+- [x] One search for objects and functions (Ctrl/⌘ K): it also finds a function by other words for it,
+      and says why one cannot be used at the moment; the filter of the object list stands above the
+      list ([ADR 0056](decisions/0056-one-search.md))
+- [x] A bar that names every view of a file — overview, PDOs, SRDOs, CAN-IDs, profile, node-IDs, target
+      systems, source — with one menu for all exports and one for what can be made of the file
+      ([ADR 0055](decisions/0055-view-bar.md))
+- [x] Names on the activity rail, a menu button on Windows and Linux with the entries of the macOS menu
+      bar, and an "Actions" button at the selected object ([ADR 0057](decisions/0057-named-commands.md))
+- [x] Open a file for review: its tab cannot change or save it. And seven example projects, opened as
+      fresh copies ([ADR 0051](decisions/0051-review-and-examples.md))
 - [x] Copy as: index, `index:sub`, CSV row, Markdown row
 - [x] Mandatory-object check: 1000h, 1001h and 1018h, names, data types and the mandatory file
       and device entries are part of validation
@@ -146,8 +183,15 @@ likely to bring people to the application.
       missing or additional objects, values outside the limits, another device or revision
       ([ADR 0036](decisions/0036-dcf-checked-against-its-eds.md))
 - [x] Compare the configurations of a folder as devices of one network: node-IDs and sent CAN-IDs that
-      are used twice ([ADR 0045](decisions/0045-devices-of-a-folder-as-a-network.md)). *Open:*
-      `edsdcf-check` does not know the check
+      are used twice, and bit rates that differ
+      ([ADR 0045](decisions/0045-devices-of-a-folder-as-a-network.md)). In a pipeline
+      `edsdcf-check network` does the same, from EdsDcfNet 1.24.0 on
+- [x] CAN-IDs: every identifier a device declares, with a map of the ranges, the object behind it and
+      collisions ([ADR 0052](decisions/0052-device-analysis.md)); and the same for all devices of a
+      folder ([ADR 0054](decisions/0054-network-allocation.md)). Both export as CSV, JSON and PDF
+- [x] Judge a supplied file: a report that says what needs rework, what needs a look and what could not
+      be checked, a device report, and an archive of the device and its findings as JSON
+      ([ADR 0052](decisions/0052-device-analysis.md)). An assessment of the file, not of the device
 - [x] Target compatibility: what six parser versions and eight vendor import paths are known to make
       of an EDS or DCF, with findings that lead to the object
       ([ADR 0046](decisions/0046-offline-import-profiles.md)), and all of them side by side in a matrix
@@ -186,8 +230,8 @@ other profile it says "not checked". The application reads the profile from the 
       changes only what was edited — comments, order, unknown sections and formatting survive.
       *Done* (`UpdateString` of EdsDcfNet, checked against the whole corpus) and used by the
       editor's Save; tests check that one edited value changes its line and the modification date
-      and time, and nothing else. *Not editable in XDD and XDC:* order code and revision number (the
-      library leaves the change out), file revision, description, `LastEDS` and `LSS_SerialNumber`,
+      and time, and nothing else. *Not editable in XDD and XDC:* order code and revision number (EdsDcfNet
+      writes them by now, the studio does not offer them yet), file revision, description, `LastEDS` and `LSS_SerialNumber`,
       `rwr`/`rww`, upload and download files, `Denotation` in an XDD, sections taken over in a
       comparison; new lines the library inserts into an XML file are indented as its writer does
 - [x] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save.
@@ -199,6 +243,10 @@ other profile it says "not checked". The application reads the profile from the 
       `FileVersion` and `FileRevision` are never changed automatically: whoever maintains the file
       sets them. `[DeviceComissioning]` of a DCF came with step 3.
       Not editable: `CompactPDO` and the CiA 302 flags
+- [x] Vendor-ID, product code and revision number of the file header beside those of object 1018h; a
+      difference is corrected on the side the user chooses, as one step of the history
+      ([ADR 0053](decisions/0053-identity-sync.md)). *Open:* the revision number in the header of an XDD
+      or XDC
 - [x] The holder of the vendor number, from CiA's list of CANopen vendor-IDs, stands beside it,
       with a note when the file names another vendor. The list ships with the application and is
       refreshed by `eng/update-vendor-list.mjs`; the application does not fetch it.
@@ -263,14 +311,13 @@ other profile it says "not checked". The application reads the profile from the 
       and `ObjectLinks` ([ADR 0041](decisions/0041-editing-srdos.md)). *Open:* `ObjFlags` of a sub-object of an object stored with
       `CompactSubObj` and `Denotation` of its sub-index 0 cannot be changed until the object is
       expanded; the object type and data type of objects
-      stored with `CompactSubObj` until they are expanded;
-      the command palette
+      stored with `CompactSubObj` until they are expanded; the search does not offer these changes
 - [x] Guard rails: a change that would make the file invalid is shown as such before it is saved —
       findings, line numbers and the source pane follow the text a save would write, findings new
       since the last save are marked, and a change that cannot be written is announced
       ([ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)). Save is not blocked. *Open:* a
       report of a modified document does not say that it has unsaved changes
-- [x] Quick fixes from the Problems panel for findings with one obvious repair: `SubNumber`,
+- [x] Quick fixes from the problems panel for findings with one obvious repair: `SubNumber`,
       sub-index 0, `$NODEID` not first, and entries of the object lists that are double or in the
       wrong list ([ADR 0020](decisions/0020-quick-fixes.md)). Most other rules have no single repair,
       or one the library cannot write (list counts, unlisted sections, keys it does not write back).
@@ -312,8 +359,8 @@ other profile it says "not checked". The application reads the profile from the 
       `CompactPDO`, vendor sections and keys, `rwr`/`rww`, the description and the file revision do
       not reach an XDD or XDC, and the application process, device manager and further XDD-only
       content do not reach an EDS or DCF
-- [x] Check the `$NODEID` formulas for every node-ID from 1 to 127, in a view beside source, PDOs and
-      profile: results the data type cannot hold, values outside their limits, COB-IDs that need more
+- [x] Check the `$NODEID` formulas for every node-ID from 1 to 127, in a view of
+      their own: results the data type cannot hold, values outside their limits, COB-IDs that need more
       than 11 bits, use a CAN-ID that CiA 301 restricts or one the device sends already
       ([ADR 0034](decisions/0034-node-id-formulas-for-every-node.md)). In EDS
       and DCF the CAN-ID problems are also findings of the validation (COB001 to COB003). *Open:* in
@@ -372,6 +419,8 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] All RPDOs and TPDOs in one view: COB-ID, transmission type, inhibit and event timer
 - [x] The 64 bits of each PDO drawn to scale; mapped objects as blocks; free bits visible
 - [x] Map by dragging an object onto a PDO; only mappable objects are offered
+- [x] Overview of all PDOs above the frames: used and free bits, state and problems, with a jump to the
+      frame ([ADR 0052](decisions/0052-device-analysis.md))
 - [x] Checks: length overflow, objects mapped twice, access type against direction, dummy mapping
 - [x] Mapping table export for documentation
 - [x] PDO simulator: read the values out of a CAN frame or a line of a trace, put values into it, find
@@ -470,6 +519,7 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [ ] Translations reviewed by native speakers; Traditional Chinese if there is a reviewer
 - [x] User manual as PDF in English and German, part of every package
       ([ADR 0029](decisions/0029-manual-as-pdf-in-every-package.md))
+- [x] Website in all eight languages ([ADR 0050](decisions/0050-website-languages.md))
 - [ ] User documentation site
 - [x] Performance budget met: a 5 000-object file opens in under a second and scrolls smoothly
       (measured on a four-core cloud machine; [ADR 0031](decisions/0031-the-tree-creates-only-the-rows-in-sight.md))
