@@ -52,16 +52,17 @@ public sealed class FileGrants
 
         lock (_lock)
         {
-            List<FileGrant> grants = _grants ??= Load();
-            grants.RemoveAll(g => RecentFileList.PathComparer.Equals(g.Path, fullPath));
-            grants.Insert(0, new FileGrant(fullPath, bookmark));
-            if (grants.Count > Capacity)
-            {
-                grants.RemoveRange(Capacity, grants.Count - Capacity);
-            }
-
+            // A folder above the file is in use with it, and must not be the one that leaves.
+            _grants =
+            [
+                new FileGrant(fullPath, bookmark),
+                .. (_grants ?? Load())
+                    .Where(g => !RecentFileList.PathComparer.Equals(g.Path, fullPath))
+                    .OrderByDescending(g => Covers(g.Path, fullPath))
+                    .Take(Capacity - 1),
+            ];
             _open.Add(fullPath);
-            Save(grants);
+            Save(_grants);
         }
     }
 

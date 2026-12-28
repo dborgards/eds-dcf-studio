@@ -91,6 +91,21 @@ public sealed class FileGrantsTests : IDisposable
         _scope.Opened.Should().HaveCount(2);
     }
 
+    [Fact]
+    public void A_folder_stays_in_the_full_list_while_its_files_are_used()
+    {
+        var grants = new FileGrants(Own, _scope);
+        grants.Remember(_folder);
+        for (int i = 0; i <= FileGrants.Capacity; i++)
+        {
+            grants.Remember(Path.Join(_folder, $"{i}.eds"));
+        }
+
+        new FileGrants(Own, _scope).Reopen(Path.Join(_folder, "0.eds"));
+
+        _scope.Opened.Should().Equal(_folder);
+    }
+
     [Theory]
     [InlineData("{ broken")]
     [InlineData("null")]
