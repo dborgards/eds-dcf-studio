@@ -244,6 +244,8 @@ public sealed class FolderSummaryViewTests : IDisposable
             await Task.Delay(5);
         }
 
+        // The tab is there before its findings: the check still reads files of the folder, the EDS a DCF names too.
+        await (viewModel.FolderSummary!.OpenRowCommand.ExecutionTask ?? Task.CompletedTask);
         Dispatcher.UIThread.RunJobs();
     }
 
