@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Signs the application bundle in a macOS archive, has Apple notarize it and packs it again.
+# Signs the application bundle in a macOS archive, has Apple notarize it and packs it twice: as an
+# archive again and as a disk image (.dmg), which is signed and notarized as well.
 # Runs on macOS only. It never starts the application, so it may run beside the credentials.
 #
 #   eng/macos/sign.sh <archive.tar.gz> <output directory>
@@ -11,9 +12,9 @@
 #   APPLE_API_KEY_ID            its key ID
 #   APPLE_API_ISSUER_ID         its issuer ID
 #
-# With none of them the archive is passed on unchanged, with a warning; with only some of them the
-# script fails. MACOS_AD_HOC=1 signs without a certificate and without notarization: CI uses it to
-# try the bundle under the same hardened runtime.
+# With none of them the archive is passed on unchanged and the disk image is not signed, with a
+# warning; with only some of them the script fails. MACOS_AD_HOC=1 signs without a certificate and
+# without notarization: CI uses it to try the bundle under the same hardened runtime.
 set -euo pipefail
 
 archive="${1:?usage: sign.sh <archive.tar.gz> <output directory>}"
@@ -31,10 +32,11 @@ done
 ad_hoc="${MACOS_AD_HOC:-}"
 if [ -z "$ad_hoc" ] && [ -z "$present" ]; then
   echo "::warning title=macOS archive not signed::No signing credentials are set; $name is released without a signature."
-  cp "$archive" "$output/"
-  exit 0
+  unsigned=1
+else
+  unsigned=""
 fi
-if [ -z "$ad_hoc" ] && [ -n "$missing" ]; then
+if [ -z "$ad_hoc" ] && [ -z "$unsigned" ] && [ -n "$missing" ]; then
   echo "::error title=Signing credentials incomplete::Missing:$missing"
   exit 1
 fi
@@ -54,6 +56,36 @@ trap cleanup EXIT
 mkdir "$work/content"
 tar -xpzf "$archive" -C "$work/content"
 app="$work/content/$name/EdsDcf Studio.app"
+
+# The disk image shows the application beside a link to the Applications folder, to drag it there.
+# The license is inside the bundle. The window's layout comes from generate-disk-image-layout.py.
+create_disk_image() {
+  local folder="$work/disk-image"
+  mkdir "$folder"
+  ditto "$app" "$folder/$(basename "$app")"
+  ln -s /Applications "$folder/Applications"
+  cp "$here/disk-image.DS_Store" "$folder/.DS_Store"
+  # ULMO is LZMA, a quarter smaller than the archive.
+  # hdiutil now and then reports "Resource busy" when the system scans the new volume.
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    if hdiutil create -volname "EdsDcf Studio" -srcfolder "$folder" -fs HFS+ -format ULMO -ov "$disk_image"; then
+      return 0
+    fi
+    echo "hdiutil failed, attempt $attempt"
+    sleep 10
+  done
+  echo "::error title=No disk image::hdiutil could not create $name.dmg."
+  return 1
+}
+disk_image="$output/$name.dmg"
+
+if [ -n "$unsigned" ]; then
+  cp "$archive" "$output/"
+  create_disk_image
+  exit 0
+fi
+
 entitlements="$work/entitlements.plist"
 cp "$here/entitlements.plist" "$entitlements"
 
@@ -88,15 +120,17 @@ find "$app/Contents/MacOS" -name '*.dylib' -print0 |
 codesign --force --options runtime "$timestamp" --entitlements "$entitlements" --sign "$identity" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 
-if [ -z "$ad_hoc" ]; then
-  notary() {
-    local command="$1"
-    shift
-    xcrun notarytool "$command" "$@" --key "$work/key.p8" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID"
-  }
-  ditto -c -k --keepParent "$app" "$work/submission.zip"
+notary() {
+  local command="$1"
+  shift
+  xcrun notarytool "$command" "$@" --key "$work/key.p8" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID"
+}
+
+# Sends a file to Apple and waits for the answer.
+notarize() {
+  local file="$1" submission status
   # A rejected submission is not an error to notarytool in every version: read the status.
-  notary submit "$work/submission.zip" --wait --timeout 90m --output-format json > "$work/result.json" || true
+  notary submit "$file" --wait --timeout 90m --output-format json > "$work/result.json" || true
   cat "$work/result.json"
   echo
   submission="$(plutil -extract id raw -o - "$work/result.json" || true)"
@@ -104,13 +138,28 @@ if [ -z "$ad_hoc" ]; then
   if [ "$status" != "Accepted" ]; then
     # The log says which file Apple objects to. There is none while Apple is still working.
     [ -z "$submission" ] || notary log "$submission" || true
-    echo "::error title=Not notarized::Apple's answer for $name: ${status:-none}"
+    echo "::error title=Not notarized::Apple's answer for $(basename "$file") of $name: ${status:-none}"
     exit 1
   fi
-  # The ticket travels with the bundle, so the first start needs no network.
+}
+
+# The ticket travels with the bundle, so the first start needs no network. The bundle therefore goes
+# to Apple before the disk image is made from it: a ticket for the image alone would stay behind when
+# the application is dragged out of it.
+if [ -z "$ad_hoc" ]; then
+  ditto -c -k --keepParent "$app" "$work/submission.zip"
+  notarize "$work/submission.zip"
   xcrun stapler staple "$app"
 fi
 
 # No AppleDouble files: another tar would unpack them into the bundle and break the signature.
 COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs -C "$work/content" -czf "$output/$name.tar.gz" "$name"
 echo "$output/$name.tar.gz"
+
+create_disk_image
+codesign --force "$timestamp" --sign "$identity" "$disk_image"
+if [ -z "$ad_hoc" ]; then
+  notarize "$disk_image"
+  xcrun stapler staple "$disk_image"
+fi
+echo "$disk_image"

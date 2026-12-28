@@ -58,7 +58,7 @@ that of the milestones, not a promise.
 - **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
   the project snippet and the preview of the generated code
 - **Installation** ([M7](#m7--distribution)): a signed Windows download, an installer and winget, a
-  `.dmg` for macOS, a notification about updates. Flatpak is not planned for now
+  notification about updates. Flatpak is not planned for now
 - **For everybody** ([M7](#m7--distribution)): translations reviewed by native speakers, a test with
   Narrator and NVDA, the inspector folding away under a large zoom, a documentation site
 
@@ -507,7 +507,8 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       workflow built. Depends on the project being accepted
 - [x] macOS: Developer ID signature and notarization of the `.app`
       ([ADR 0032](decisions/0032-macos-signature.md)), from 1.2.0 on
-- [ ] macOS: the `.app` in a `.dmg`
+- [x] macOS: the `.app` in a `.dmg` ([ADR 0058](decisions/0058-macos-disk-image.md)), in the first
+      release after 1.4.0
 - [ ] macOS, Mac App Store: the application works in the App Sandbox and the release workflow builds
       the package for Apple silicon ([ADR 0059](decisions/0059-mac-app-store.md)). *Open:* the entry in
       App Store Connect and the first submission

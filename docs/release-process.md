@@ -10,7 +10,7 @@ Commits on `main` follow [Conventional Commits](https://www.conventionalcommits.
 is cut **by hand** with the *Release* workflow. [semantic-release](https://semantic-release.gitbook.io/)
 reads every commit since the last `vX.Y.Z` tag, derives the next [SemVer](https://semver.org/)
 version, and — if anything releasable happened — writes `CHANGELOG.md`, creates the tag and
-publishes a GitHub Release with six platform archives, two AppImages, their checksums and an SBOM. Nobody types a
+publishes a GitHub Release with six platform archives, two AppImages, two macOS disk images, their checksums and an SBOM. Nobody types a
 version number, and no version number is stored in the repository.
 
 ## Which commit produces which version
@@ -105,7 +105,7 @@ What the workflow does:
 flowchart LR
     V["verify<br/>next version · build · test"] --> P["package ×6<br/>publish · archive · AppImage"]
     V --> M["package msix<br/>Windows · Store bundle"]
-    P --> S["sign ×2<br/>macOS · notarize"] --> C["check ×2<br/>macOS · start"] --> R
+    P --> S["sign ×2<br/>macOS · notarize · disk image"] --> C["check ×2<br/>macOS · start"] --> R
     P --> L["check ×2<br/>Linux · start"] --> R
     P --> R["release<br/>checksums · semantic-release"]
     P --> B["sbom<br/>packages · .NET runtimes"] --> R
@@ -119,11 +119,11 @@ flowchart LR
 | `package` | one self-contained single-file publish per platform, archived; for Linux also as an [AppImage](#appimage) | no secret |
 | `sbom` | writes the [SBOM](#the-sbom) from what the `package` jobs published | no secret |
 | `check` (Linux) | starts the AppImage on a Linux agent of each architecture | no secret |
-| `sign` | signs the two macOS bundles and has Apple notarize them — see [macOS signature](#macos-signature) | signing credentials, environment `macos-signing` |
-| `check` (macOS) | checks that signature and starts the application, on a Mac of each architecture | no secret |
+| `sign` | signs the two macOS bundles, makes a [disk image](#macos-disk-image) of each and has Apple notarize both — see [macOS signature](#macos-signature) | signing credentials, environment `macos-signing` |
+| `check` (macOS) | checks the signatures and starts the application from the archive and from the disk image, on a Mac of each architecture | no secret |
 | `package msix` | the Microsoft Store package, both Windows architectures, bundled — see [Microsoft Store](#microsoft-store) | no secret |
 | `release` | collects the files, writes `SHA256SUMS.txt`, runs semantic-release | `RELEASE_TOKEN` |
-| `attest` | signs SLSA build provenance for every archive, AppImage and the SBOM | OIDC identity, no secret |
+| `attest` | signs SLSA build provenance for every archive, AppImage, disk image and the SBOM | OIDC identity, no secret |
 
 The split is deliberate: every step that compiles or executes project code runs in a job without
 credentials; the job with the release token and the job with the signing credentials run none.
@@ -138,7 +138,8 @@ reports that there is nothing to publish.
 | `EdsDcfStudio-<version>-win-x64.zip`, `…-win-arm64.zip` | Windows 10/11 |
 | `EdsDcfStudio-<version>-linux-x64.tar.gz`, `…-linux-arm64.tar.gz` | Linux (glibc) |
 | `EdsDcfStudio-<version>-linux-x64.AppImage`, `…-linux-arm64.AppImage` | Linux (glibc), one file to start |
-| `EdsDcfStudio-<version>-osx-arm64.tar.gz`, `…-osx-x64.tar.gz` | macOS, Apple silicon and Intel |
+| `EdsDcfStudio-<version>-osx-arm64.dmg`, `…-osx-x64.dmg` | macOS, Apple silicon and Intel, as a [disk image](#macos-disk-image); not in 1.4.0 and earlier |
+| `EdsDcfStudio-<version>-osx-arm64.tar.gz`, `…-osx-x64.tar.gz` | the same application as an archive |
 | `EdsDcfStudio-<version>-Manual-en.pdf`, `…-Handbuch-de.pdf` | the [user manual](manual/README.md) |
 | `SHA256SUMS.txt` | SHA-256 of every file above and of the SBOM |
 | `EdsDcfStudio-<version>.cdx.json` | CycloneDX 1.6 [SBOM](#the-sbom) of the application |
@@ -169,6 +170,16 @@ itself; a tool such as Gear Lever or AppImageLauncher adds it to the application
 x64 agent. It downloads two tools, `appimagetool` and the AppImage runtime, pinned by version and
 SHA-256 in the script. Dependabot does not see them; to update one, change its URL and hash there.
 `eng/linux/check-appimage.sh` starts the result; CI does that on every pull request, on both architectures.
+
+### macOS disk image
+
+The `.dmg` holds the same signed application as the archive, beside a link to the *Applications*
+folder: open it, drag the application onto the link, eject it
+([ADR 0058](decisions/0058-macos-disk-image.md)). Releases up to 1.4.0 have the archive only.
+
+`eng/macos/sign.sh` makes it, because the bundle inside has to be signed first. Where the two icons
+stand is in `eng/macos/disk-image.DS_Store`, written by `eng/macos/generate-disk-image-layout.py`; a
+new name of the application has to be entered there too.
 
 ### File associations
 
@@ -204,9 +215,9 @@ macOS blocks a downloaded application unless it is signed with a *Developer ID* 
 Apple has checked it (*notarization*, an automatic malware scan). The job `sign` of the *Release*
 workflow does both with `eng/macos/sign.sh`: it signs the libraries and the bundle for the hardened
 runtime, sends the bundle to Apple, waits for the answer and attaches Apple's ticket, so that the
-first start needs no network. The reasoning is in [ADR 0032](decisions/0032-macos-signature.md).
+first start needs no network. The disk image made from it is signed and notarized the same way. The reasoning is in [ADR 0032](decisions/0032-macos-signature.md).
 
-- **Without credentials** the job passes the archives on unsigned and says so with a warning in the
+- **Without credentials** the job passes the archives and disk images on unsigned and says so with a warning in the
   run summary. With only some of them it fails, and so does the release.
 - **A dry run signs too**, so it shows whether the credentials work. It publishes nothing.
 - **On pull requests** CI signs the bundle without a certificate, under the same hardened runtime, and
@@ -423,7 +434,7 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 gh attestation verify EdsDcfStudio-1.4.0-linux-x64.tar.gz --repo dborgards/eds-dcf-studio
 ```
 
-The second command works for the AppImages and the SBOM too.
+The second command works for the AppImages, the disk images and the SBOM too.
 
 ### The SBOM
 

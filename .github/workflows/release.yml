@@ -236,14 +236,15 @@ jobs:
 
   # Signs the macOS bundles with the Developer ID certificate and has Apple notarize them. The job
   # holds the signing credentials, from the environment `macos-signing`, and starts no project code:
-  # it signs what `package` built. Without credentials it passes the archives on unsigned, with a
-  # warning. It runs in a dry run too, so that an expired certificate shows before the release.
+  # it signs what `package` built, and makes the disk images from it. Without credentials it passes
+  # both on unsigned, with a warning. It runs in a dry run too, so that an expired certificate shows before the release.
   sign-macos:
     name: sign ${{ matrix.rid }}
     needs: package
     if: needs.package.result == 'success' && github.ref == 'refs/heads/main'
     runs-on: macos-latest
-    timeout-minutes: 110
+    # Apple is asked twice, for the bundle and for the disk image, and has up to 90 minutes each.
+    timeout-minutes: 200
     environment: macos-signing
     strategy:
       matrix:
@@ -273,7 +274,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ matrix.rid }}
-          path: artifacts/release/*.tar.gz
+          path: |
+            artifacts/release/*.tar.gz
+            artifacts/release/*.dmg
           if-no-files-found: error
 
   # Starts the signed application, on a Mac of each architecture. A job of its own, because it runs
@@ -304,7 +307,10 @@ jobs:
           path: artifacts/release
 
       - name: Check the signature and start the application
-        run: bash eng/macos/check.sh artifacts/release/*.tar.gz
+        run: |
+          for package in artifacts/release/*.tar.gz artifacts/release/*.dmg; do
+            bash eng/macos/check.sh "$package"
+          done
 
   # The Microsoft Store package: one MSIX per Windows architecture and the bundle of both. No
   # secret: the package is unsigned, the Store signs it on submission. It is deliberately NOT
@@ -437,9 +443,10 @@ jobs:
         run: |
           set -euo pipefail
           ls -l
-          # Six platform archives, two AppImages and one SBOM, or the release is incomplete.
+          # Six platform archives, two AppImages, two disk images and one SBOM, or the release is incomplete.
           test "$(ls EdsDcfStudio-*.zip EdsDcfStudio-*.tar.gz | wc -l)" -eq 6
           test "$(ls EdsDcfStudio-*.AppImage | wc -l)" -eq 2
+          test "$(ls EdsDcfStudio-*.dmg | wc -l)" -eq 2
           test "$(ls EdsDcfStudio-*.cdx.json | wc -l)" -eq 1
           # The user manuals, also as downloads of their own.
           cp ../../docs/manual/EdsDcf-Studio-Handbuch-de.pdf "EdsDcfStudio-$VERSION-Handbuch-de.pdf"
@@ -492,4 +499,5 @@ jobs:
             artifacts/release/*.zip
             artifacts/release/*.tar.gz
             artifacts/release/*.AppImage
+            artifacts/release/*.dmg
             artifacts/release/*.cdx.json

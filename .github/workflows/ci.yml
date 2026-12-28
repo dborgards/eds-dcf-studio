@@ -176,7 +176,8 @@ jobs:
         run: bash eng/linux/check-appimage.sh artifacts/packages/*-${{ matrix.rid }}.AppImage
 
   # The macOS bundle under the hardened runtime, which notarization requires: signed without a
-  # certificate, unpacked again and started. The release workflow does the same with the certificate.
+  # certificate, unpacked again from the archive and from the disk image, and started. The release
+  # workflow does the same with the certificate.
   macos-bundle:
     name: macos bundle (dry run)
     needs: package
@@ -198,7 +199,10 @@ jobs:
         run: bash eng/macos/sign.sh artifacts/packages/*-osx-arm64.tar.gz artifacts/release
 
       - name: Check the signature and start the application
-        run: bash eng/macos/check.sh artifacts/release/*-osx-arm64.tar.gz
+        run: |
+          for package in artifacts/release/*.tar.gz artifacts/release/*.dmg; do
+            bash eng/macos/check.sh "$package"
+          done
 
   # The Mac App Store variant in the real App Sandbox, signed without a certificate: it opens a file and
   # finds it again after a restart.
