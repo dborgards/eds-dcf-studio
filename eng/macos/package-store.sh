@@ -105,8 +105,21 @@ else
     awk '/"(Apple Distribution|3rd Party Mac Developer Application): / { print $2; exit }')"
   installer="$(security find-identity -v "$keychain" |
     awk '/"(Mac Installer Distribution|3rd Party Mac Developer Installer): / { print $2; exit }')"
-  if [ -z "$identity" ] || [ -z "$installer" ]; then
-    echo "::error title=No usable certificate::MAC_STORE_CERTIFICATES has to hold a valid Apple Distribution and a valid Mac Installer Distribution certificate, each with its private key."
+  lacking=""
+  [ -n "$identity" ] || lacking="Apple Distribution"
+  [ -n "$installer" ] || lacking="${lacking:+$lacking and }Mac Installer Distribution"
+  if [ -n "$lacking" ]; then
+    # What was found, also what macOS does not trust, with the reason. The last list has every certificate:
+    # one that is only there has no private key, or shares it with another certificate.
+    security find-identity -p codesigning "$keychain"
+    security find-identity "$keychain"
+    echo "All certificates:"
+    security find-certificate -a -p "$keychain" | awk -v folder="$work" \
+      '/BEGIN CERTIFICATE/ { file = folder "/found-" ++n ".pem" } { print > file }'
+    for certificate in "$work"/found-*.pem; do
+      [ ! -f "$certificate" ] || openssl x509 -in "$certificate" -noout -subject -issuer -dates
+    done
+    echo "::error title=No usable certificate::MAC_STORE_CERTIFICATES holds no valid certificate with its private key for: $lacking."
     exit 1
   fi
   options=(--timestamp)
