@@ -280,9 +280,9 @@ other profile it says "not checked". The application reads the profile from the 
       ([ADR 0019](decisions/0019-selected-rows-and-primary-entry.md)). The two bits of `ObjFlags`
       can be set the same way, and several rows can be saved as an object group (M6). In a DCF or XDC
       the configured value of all rows can be set to one value, to the default value of each, changed
-      by a factor and an offset, or removed. Several objects can be removed, duplicated, moved (the
-      others keep their distance from the first) and renamed by a pattern. *Open:* limits and default
-      values of several rows; moving sub-objects of several objects together
+      by a factor and an offset, or removed. Default value, low and high limit can be set to one value or
+      removed the same way. Several objects can be removed, duplicated, moved (the
+      others keep their distance from the first) and renamed by a pattern. *Open:* moving sub-objects of several objects together
 - [x] Search and replace in names and values, in the whole file or the selected rows, with a preview
       of every change ([ADR 0047](decisions/0047-copied-objects-and-replaced-texts.md)). *Open:* regular expressions
 

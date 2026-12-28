@@ -301,7 +301,9 @@ unchecked or mixed; a click on a mixed box switches all on) and, below them, the
 compact object does not. The rows that can take the change are
 those whose details offer the two controls, so an ARRAY or RECORD with sub-objects is skipped, and a
 line says for how many of the selected rows the change applies; its sub-objects change only when
-they are selected themselves. A change is one step of the history. In a DCF or XDC the configured values can be multiplied and added to; the first
+they are selected themselves. A change is one step of the history. The default value and the two limits are
+set for all rows that can take them, or removed with a button each; the text is checked against the data type
+of every row, and a line says for how many rows they apply. In a DCF or XDC the configured values can be multiplied and added to; the first
 results show below the two boxes before the button changes them. Rename (F2), duplicate, move and
 remove work on all selected rows; the form says what the first new names or addresses will be.
 Commands that need one entry (add sub-object, expand) are off while several rows are selected; copying index and sub-index copies the

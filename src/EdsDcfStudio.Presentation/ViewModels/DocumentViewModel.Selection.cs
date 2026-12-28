@@ -166,6 +166,44 @@ public sealed partial class DocumentViewModel
             row => row.ValueChange(value));
 
     /// <summary>
+    /// Gives every selected row that can have it this configured value, default value or limit, as one
+    /// change; <see langword="null"/> removes it. Whether it fits their data types is for the caller to check.
+    /// </summary>
+    /// <param name="field">The attribute.</param>
+    /// <param name="value">The value.</param>
+    public void SetTextOfSelectedRows(ObjectField field, string? value)
+    {
+        if (field == ObjectField.Value)
+        {
+            SetValueOfSelectedRows(value);
+            return;
+        }
+
+        ChangeSelectedRows(
+            ObjectFieldViewModel.KeywordOf(field),
+            value is null ? "Edit_RemoveAttribute" : "Edit_SetAttribute",
+            row => row.CanEdit(field) && !string.Equals(row.GetText(field) ?? string.Empty, value ?? string.Empty, StringComparison.Ordinal),
+            row => row.TextChange(field, value));
+    }
+
+    /// <summary>Removes the low and the high limit of every selected row, as one change.</summary>
+    public void RemoveLimitsOfSelectedRows()
+    {
+        ObjectField[] limits = [ObjectField.LowLimit, ObjectField.HighLimit];
+        ChangeSelectedRows(
+            string.Join(", ", limits.Select(ObjectFieldViewModel.KeywordOf)),
+            "Edit_RemoveAttribute",
+            row => ToRemove(row).Any(),
+            row =>
+            {
+                (Action Apply, Action Revert)[] changes = [.. ToRemove(row).Select(limit => row.TextChange(limit, null))];
+                return (() => Array.ForEach(changes, c => c.Apply()), () => Array.ForEach(changes, c => c.Revert()));
+            });
+
+        IEnumerable<ObjectField> ToRemove(ObjectEntryViewModel row) => limits.Where(l => row.CanEdit(l) && !string.IsNullOrEmpty(row.GetText(l)));
+    }
+
+    /// <summary>
     /// Gives every selected row that has a default value this as its configured value, as one change;
     /// <c>$NODEID</c> is evaluated. Rows without a default value stay as they are.
     /// </summary>
@@ -209,7 +247,7 @@ public sealed partial class DocumentViewModel
         (Action Apply, Action Revert)[] changes = [.. rows.Select(change)];
         string address = rows[0].FullAddress;
         History.Execute(new EditCommand(
-            l => rows.Length == 1 ? l.Format("Edit_Change", keyword, address) : l.Format(descriptionKey, rows.Length),
+            l => rows.Length == 1 ? l.Format("Edit_Change", keyword, address) : l.Format(descriptionKey, rows.Length, keyword),
             () =>
             {
                 foreach ((Action apply, _) in changes)
@@ -307,7 +345,7 @@ public sealed partial class DocumentViewModel
         }
 
         // Typed for the rows that were selected; it must not reach others.
-        MultiSelection.Value.Cancel();
+        MultiSelection.Cancel();
         ReloadSelection();
         if (StructureForm is { IsForSeveral: true })
         {

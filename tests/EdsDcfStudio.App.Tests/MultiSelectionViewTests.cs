@@ -219,6 +219,26 @@ public sealed class MultiSelectionViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_limit_is_typed_for_all_rows_and_removed_again()
+    {
+        (MainWindow window, DocumentViewModel document, ListBox rows) = await OpenTableAsync();
+        Click(window, rows, "0x1017");
+        Click(window, rows, "0x6040", RawInputModifiers.Control);
+        FieldView limit = window.FindControl<FieldView>("SelectionHighLimitField")!;
+        Shown(window, "SelectionDefaultEditors").Should().BeTrue();
+        Shown(window, "SelectionValueEditors").Should().BeFalse("a device type has no configured values");
+
+        ClickOn(window, limit.FindControl<Button>("EditButton")!);
+        window.KeyTextInput("1500");
+        Press(window, Key.Enter, PhysicalKey.Enter);
+        document.SelectedRows.Should().HaveCount(2).And.OnlyContain(r => r.HighLimit == "1500");
+
+        ClickOn(window, window.FindControl<Button>("SelectionRemoveLimitsButton")!);
+        document.SelectedRows.Should().OnlyContain(r => string.IsNullOrEmpty(r.HighLimit));
+        document.History.Position.Should().Be(2);
+    }
+
+    [AvaloniaFact]
     public async Task A_refused_change_leaves_the_check_box_as_the_rows_are()
     {
         (MainWindow window, DocumentViewModel document, ListBox rows) = await OpenTableAsync();

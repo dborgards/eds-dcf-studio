@@ -1939,6 +1939,20 @@ Save them under another name to have both versions side by side.</value>
     <value>Remove values</value>
     <comment>Button in the card for several selected rows: removes their configured values (ParameterValue).</comment>
   </data>
+  <data name="Selection_RemoveDefaults" xml:space="preserve">
+    <value>Remove default values</value>
+  </data>
+  <data name="Selection_RemoveLimits" xml:space="preserve">
+    <value>Remove limits</value>
+  </data>
+  <data name="Selection_DefaultAppliesTo" xml:space="preserve">
+    <value>The default value applies to {0} of {1} selected rows. The others take no change of it.</value>
+    <comment>{0} = rows the default value can be set for, {1} = selected rows.</comment>
+  </data>
+  <data name="Selection_LimitsApplyTo" xml:space="preserve">
+    <value>The limits apply to {0} of {1} selected rows. The others take no change of them.</value>
+    <comment>{0} = rows the limits can be set for, {1} = selected rows.</comment>
+  </data>
   <data name="Selection_ValuesOutsideLimits" xml:space="preserve">
     <value>Rows with a configured value outside the limits: {0} ({1})</value>
     <comment>{0} = number of rows, {1} = their addresses (0x2000, 0x2001:01, …).</comment>
@@ -1962,6 +1976,14 @@ Save them under another name to have both versions side by side.</value>
   <data name="Edit_RemoveValue" xml:space="preserve">
     <value>Remove configured value of {0} objects</value>
     <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Edit_SetAttribute" xml:space="preserve">
+    <value>Set {1} of {0} objects</value>
+    <comment>Entry of the undo history. {0} = number of objects, {1} = the key as CiA 306 has it, such as LowLimit.</comment>
+  </data>
+  <data name="Edit_RemoveAttribute" xml:space="preserve">
+    <value>Remove {1} of {0} objects</value>
+    <comment>Entry of the undo history. {0} = number of objects, {1} = the key as CiA 306 has it, such as LowLimit.</comment>
   </data>
   <data name="Edit_ValueFromDefault" xml:space="preserve">
     <value>Use default value for {0} objects</value>

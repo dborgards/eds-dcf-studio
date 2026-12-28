@@ -292,7 +292,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// <see langword="true"/> while a text box of the selected entry or of the overview is open:
     /// there is typed text that is not applied yet.
     /// </summary>
-    public bool IsEditingValue => SelectedEntry?.IsEditing == true || MultiSelection.Value.IsEditing || _cardFields.IsEditing;
+    public bool IsEditingValue => SelectedEntry?.IsEditing == true || MultiSelection.IsEditing || _cardFields.IsEditing;
 
     internal void RaiseIsEditingValue() => OnPropertyChanged(nameof(IsEditingValue));
 
@@ -304,7 +304,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     public bool CommitEditing()
     {
         bool entryClosed = SelectedEntry?.CommitEditing() != false;
-        bool selectionClosed = MultiSelection.Value.Commit();
+        bool selectionClosed = MultiSelection.Commit();
         bool cardsClosed = _cardFields.Commit();
         if (!cardsClosed)
         {
@@ -318,7 +318,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     // Something was typed, into a text box or the form of the object dictionary, that is not applied.
     internal bool HasTypedText
-        => _cardFields.HasTypedText || MultiSelection.Value.HasTypedText || StructureForm?.HasTypedText == true || _entries.Any(e => e.HasTypedText);
+        => _cardFields.HasTypedText || MultiSelection.HasTypedText || StructureForm?.HasTypedText == true || _entries.Any(e => e.HasTypedText);
 
     /// <summary>
     /// Keeps the document as it is while its file is overwritten from another tab, and releases it
@@ -356,7 +356,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     public void CancelEditing()
     {
         _cardFields.Cancel();
-        MultiSelection.Value.Cancel();
+        MultiSelection.Cancel();
         foreach (ObjectEntryViewModel entry in _entries)
         {
             entry.CancelEditing();
@@ -1460,7 +1460,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
         Filter.Relocalize(_localizer);
         ReloadSelection();
-        MultiSelection.Value.Relocalize();
+        MultiSelection.RelocalizeFields();
         StructureForm?.Relocalize();
         Source?.Relocalize();
         ProfileObjects?.Render();

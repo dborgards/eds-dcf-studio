@@ -1590,6 +1590,18 @@
     <value>값 제거</value>
     <comment>Button in the card for several selected rows: removes their configured values (ParameterValue).</comment>
   </data>
+  <data name="Selection_RemoveDefaults" xml:space="preserve">
+    <value>기본값 제거</value>
+  </data>
+  <data name="Selection_RemoveLimits" xml:space="preserve">
+    <value>한계값 제거</value>
+  </data>
+  <data name="Selection_DefaultAppliesTo" xml:space="preserve">
+    <value>기본값은 선택한 {1}개 행 중 {0}개에 적용됩니다. 나머지 행에서는 변경할 수 없습니다.</value>
+  </data>
+  <data name="Selection_LimitsApplyTo" xml:space="preserve">
+    <value>한계값은 선택한 {1}개 행 중 {0}개에 적용됩니다. 나머지 행에서는 변경할 수 없습니다.</value>
+  </data>
   <data name="Selection_ValuesOutsideLimits" xml:space="preserve">
     <value>선택한 행 중 {0}개의 설정값이 한계값 범위를 벗어났습니다: {1}</value>
     <comment>{0} = number of rows, {1} = their addresses (0x2000, 0x2001:01, …).</comment>
@@ -1613,6 +1625,12 @@
   <data name="Edit_RemoveValue" xml:space="preserve">
     <value>객체 {0}개의 설정값 제거</value>
     <comment>Undo/redo description. {0} = number of objects, at least 2.</comment>
+  </data>
+  <data name="Edit_SetAttribute" xml:space="preserve">
+    <value>객체 {0}개의 {1} 설정</value>
+  </data>
+  <data name="Edit_RemoveAttribute" xml:space="preserve">
+    <value>객체 {0}개의 {1} 제거</value>
   </data>
   <data name="Edit_ValueFromDefault" xml:space="preserve">
     <value>객체 {0}개에 기본값 사용</value>
