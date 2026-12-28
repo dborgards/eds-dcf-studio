@@ -103,25 +103,27 @@ What the workflow does:
 
 ```mermaid
 flowchart LR
-    V["verify<br/>next version · build · test · SBOM"] --> P["package ×6<br/>publish · archive · AppImage"]
+    V["verify<br/>next version · build · test"] --> P["package ×6<br/>publish · archive · AppImage"]
     V --> M["package msix<br/>Windows · Store bundle"]
     P --> S["sign ×2<br/>macOS · notarize"] --> C["check ×2<br/>macOS · start"] --> R
     P --> L["check ×2<br/>Linux · start"] --> R
     P --> R["release<br/>checksums · semantic-release"]
+    P --> B["sbom<br/>packages · .NET runtimes"] --> R
     M --> R
     R --> A["attest<br/>build provenance"]
 ```
 
 | Job | Runs | Holds |
 | --- | --- | --- |
-| `verify` | resolves the next version, builds, runs all tests, writes the SBOM | no secret |
+| `verify` | resolves the next version, builds, runs all tests | no secret |
 | `package` | one self-contained single-file publish per platform, archived; for Linux also as an [AppImage](#appimage) | no secret |
+| `sbom` | writes the [SBOM](#the-sbom) from what the `package` jobs published | no secret |
 | `check` (Linux) | starts the AppImage on a Linux agent of each architecture | no secret |
 | `sign` | signs the two macOS bundles and has Apple notarize them — see [macOS signature](#macos-signature) | signing credentials, environment `macos-signing` |
 | `check` (macOS) | checks that signature and starts the application, on a Mac of each architecture | no secret |
 | `package msix` | the Microsoft Store package, both Windows architectures, bundled — see [Microsoft Store](#microsoft-store) | no secret |
 | `release` | collects the files, writes `SHA256SUMS.txt`, runs semantic-release | `RELEASE_TOKEN` |
-| `attest` | signs SLSA build provenance for every archive and AppImage | OIDC identity, no secret |
+| `attest` | signs SLSA build provenance for every archive, AppImage and the SBOM | OIDC identity, no secret |
 
 The split is deliberate: every step that compiles or executes project code runs in a job without
 credentials; the job with the release token and the job with the signing credentials run none.
@@ -139,7 +141,7 @@ reports that there is nothing to publish.
 | `EdsDcfStudio-<version>-osx-arm64.tar.gz`, `…-osx-x64.tar.gz` | macOS, Apple silicon and Intel |
 | `EdsDcfStudio-<version>-Manual-en.pdf`, `…-Handbuch-de.pdf` | the [user manual](manual/README.md) |
 | `SHA256SUMS.txt` | SHA-256 of every file above and of the SBOM |
-| `EdsDcfStudio-<version>.cdx.json` | CycloneDX 1.6 SBOM of the application |
+| `EdsDcfStudio-<version>.cdx.json` | CycloneDX 1.6 [SBOM](#the-sbom) of the application |
 
 Each archive holds one executable — the application with the .NET runtime inside; on macOS three native
 libraries lie beside it, so that they can be signed — plus `LICENSE`,
@@ -364,8 +366,35 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 gh attestation verify EdsDcfStudio-1.4.0-linux-x64.tar.gz --repo dborgards/eds-dcf-studio
 ```
 
-The SBOM lists every NuGet package inside the executable with version, licence and hash, for
-vulnerability scanners and for the documentation duties of the EU Cyber Resilience Act.
+The second command works for the AppImages and the SBOM too.
+
+### The SBOM
+
+The SBOM lists every NuGet package inside the executables and the .NET runtime of each platform
+(`Microsoft.NETCore.App.Runtime.<rid>`) with version, licence and hash, for vulnerability scanners
+and for the documentation duties of the EU Cyber Resilience Act. The runtime matters most: the
+application carries its own, so a security update of .NET reaches users only with a new release.
+
+There is one SBOM for all platforms. The property `eds-dcf-studio:platform` of a component names the
+platforms that ship it.
+
+`eng/package-release.sh` keeps the dependency list of each publish, and `eng/complete-sbom.mjs`
+completes the output of the CycloneDX tool from it. A published package that the SBOM does not list,
+or a platform without a runtime, fails the build, in CI too. Not listed is the start program of the
+AppImages; `eng/linux/package-appimage.sh` pins it by version and hash.
+
+## Release tooling
+
+semantic-release and its plugins come from `package.json`. They run in the workflow only and never
+reach a user, but they run beside the release token.
+
+- **No npm inside.** semantic-release always installs `@semantic-release/npm`, which brings a whole
+  copy of npm and with it most of the security advisories. Nothing here is published to npm and
+  `.releaserc.json` does not name the plugin, so it is never loaded. The entry in `overrides`
+  installs `@semantic-release/error`, a tiny package the tooling needs anyway, in its place. Remove
+  the entry once semantic-release no longer depends on the plugin.
+- **`npm audit` in CI** fails on high and critical advisories. If it turns red without a change to
+  `package-lock.json`, a new advisory was published: update the package it names.
 
 ## When something goes wrong
 

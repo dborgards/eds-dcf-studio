@@ -47,6 +47,18 @@ dotnet publish "$root/src/EdsDcfStudio.App/EdsDcfStudio.App.csproj" \
   -p:Version="$version" \
   --output "$publish_dir"
 
+# What went into the executable, for the SBOM (eng/complete-sbom.mjs): the publish's dependency list
+# and the hash of the .NET runtime pack, which restore put into the NuGet package folder.
+sbom_dir="$root/artifacts/sbom/$rid"
+packages_dir="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
+rm -rf "$sbom_dir"
+mkdir -p "$sbom_dir"
+deps="$root/src/EdsDcfStudio.App/obj/Release/net10.0/$rid/EdsDcfStudio.deps.json"
+cp "$deps" "$sbom_dir/"
+runtime_version="$(sed -nE "s#.*\"runtimepack\.Microsoft\.NETCore\.App\.Runtime\.$rid/([^\"]+)\": \{.*#\1#p" "$deps" | head -n 1)"
+runtime_pack="microsoft.netcore.app.runtime.$rid"
+cp "$packages_dir/$runtime_pack/$runtime_version/$runtime_pack.$runtime_version.nupkg.sha512" "$sbom_dir/"
+
 # Only the executable and the manual ship. The publish directory can also contain native debug
 # symbols of dependencies (libSkiaSharp.pdb alone is about 80 MB), which no user needs.
 case "$rid" in
