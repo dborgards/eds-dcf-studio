@@ -124,6 +124,11 @@ def start(b, chapter):
             new("10", t("Bitraten im Netz", "Bit rates in a network"), t("die Ordnerprüfung meldet Geräte mit verschiedenen Bitraten", "folder validation reports devices with different bit rates")),
             new("12", t("Identität", "Identity"), t("Gerätekopf und Objekt <code>0x1018</code> vergleichen und angleichen", "compare the device header with object <code>0x1018</code> and align them")),
             new("14", t("PDO-Übersicht", "PDO summary"), t("alle PDOs mit belegten und freien Bits in einer Tabelle", "all PDOs with their used and free bits in one table")),
+            new("12", t("Mehrere Objekte zugleich", "Several objects at once"), t("jetzt auch Standardwerte und Grenzen setzen oder entfernen", "now also set or remove default values and limits")),
+            new("12", t("Reguläre Ausdrücke", "Regular expressions"), t("Muster suchen und Teile davon in den neuen Text übernehmen", "search for patterns and reuse parts of them in the new text")),
+            new("13", "<code>DEFSTRUCT</code>", t("eigene Strukturen anlegen und die Datentypen ihrer Mitglieder nach Namen wählen", "create your own structures and choose the data types of their members by name")),
+            new("16", t("SRDO-Paare ordnen", "Order SRDO pairs"), t("ein Paar nach vorn oder hinten schieben", "move a pair forwards or backwards")),
+            new("19", t("Im anderen Format speichern", "Save in the other format"), t("„Speichern unter“ schreibt eine EDS auch als XDD, eine DCF auch als XDC und umgekehrt", "“Save as” also writes an EDS as XDD, a DCF as XDC, and the other way round")),
             new("24", t("Vier neue Berichte", "Four new reports"), t("Gerätebericht, Lieferantenprüfbericht, CAN-ID-Tabelle und Gerätearchiv", "device report, supplier acceptance report, CAN-ID table and device archive")),
             widths=("29%", "56%", "15%")),
         f'<h2>{t("Was jetzt woanders ist", "What has moved")}</h2>',
@@ -412,8 +417,8 @@ def read(b, chapter):
               b.shot("leftbehind", t("Karte Verweise ins Leere", "Card References left behind"), box=(926, 170, 312, 208))
               + b.cap(t("Danach: Eine Karte führt zu jeder Stelle, die noch die alte Adresse nennt.", "After: a card leads to every place that still names the old address."))),
         "<p style='margin-top:4mm'>",
-        t(f"PDO- und SRDO-Mappings sowie Verknüpfungen ziehen beim Verschieben mit um. Was das Programm nicht sicher mitführen kann, meldet es. Beim Entfernen erscheint dieselbe Karte. Sie verschwindet, sobald alle Stellen korrigiert sind oder du die Änderung mit {k('Ctrl', 'Z')} zurücknimmst.",
-          f"PDO and SRDO mappings and links follow a move. What the application cannot safely take along, it reports. The same card appears after you remove an object. It goes away once every place is corrected, or when you take the change back with {k('Ctrl', 'Z')}."), "</p>")
+        t(f"PDO- und SRDO-Mappings, die Listen der Multiplex-PDOs und Verknüpfungen ziehen beim Verschieben mit um. Nicht mit gehen Ausdrücke mit <code>$NODEID</code> und ein Block einer Multiplex-Liste, von dem nur ein Subobjekt umzieht. Was das Programm nicht sicher mitführen kann, meldet es. Beim Entfernen erscheint dieselbe Karte. Sie verschwindet, sobald alle Stellen korrigiert sind oder du die Änderung mit {k('Ctrl', 'Z')} zurücknimmst.",
+          f"PDO and SRDO mappings, the lists of multiplexed PDOs and links follow a move. Expressions with <code>$NODEID</code> do not, nor does a block of a multiplexed list when only one of its sub-objects moves. What the application cannot safely take along, it reports. The same card appears after you remove an object. It goes away once every place is corrected, or when you take the change back with {k('Ctrl', 'Z')}."), "</p>")
 
     chapter("8",
         t("EdsDcf Studio prüft jede Datei beim Öffnen und nach jeder Änderung. Zu einem Befund bekommst du nicht nur die Meldung, sondern auch die Stelle in der Datei und den Weg zur Lösung.",
@@ -445,6 +450,7 @@ def read(b, chapter):
             (t("Modell", "Model"), t("fehlende Pflichtangaben, unzulässige Werte", "missing mandatory entries, values that are not allowed"), t("alle Formate", "all formats")),
             (t("Dateitext", "File text"), t("falsche Zähler, doppelte Abschnitte, Verweise ins Leere; mit Zeilennummer", "wrong counters, duplicate sections, dangling references; with line numbers"), "EDS, DCF"),
             (ui("Problems_CheckProfile")[1:-1], t("Objekte, die das Geräteprofil verlangt und die fehlen", "objects the device profile requires and that are missing"), t("alle Formate", "all formats")),
+            ("CAN-IDs", t("zu lange, reservierte und doppelt vergebene CAN-IDs, auch aus Formeln mit <code>$NODEID</code>", "CAN-IDs that are too long, reserved or used twice, also from formulas with <code>$NODEID</code>"), t("alle Formate", "all formats")),
             (ui("Problems_ReaderDiagnostics")[1:-1], t("Stellen, an denen die Datei von der Norm abweicht, aber noch gelesen werden konnte", "places where the file departs from the standard but could still be read"), "EDS, DCF"),
             (ui("Problems_CheckDataSheet")[1:-1], t("Widersprüche zur Gerätebeschreibung, siehe nächste Seite", "contradictions to the device description, see the next page"), "DCF, XDC"),
             widths=("28%", "52%", "20%")),
@@ -514,7 +520,7 @@ def read(b, chapter):
         f'<h2>{t("Gut zu wissen", "Good to know")}</h2>',
         b.bullets(
             t("Für jede Datei gilt die nächstgelegene <code>edsdcf-check.json</code>. Sie wird bei jeder Prüfung neu gelesen.", "For every file the nearest <code>edsdcf-check.json</code> applies. It is read again at every validation."),
-            t("Die Regeln wirken auf Befunde mit einem Regelcode in EDS- und DCF-Dateien. Bei XDD und XDC gelten sie nur für das Geräteprofil und die Prüfung einer XDC gegen ihre XDD.", "The rules affect findings with a rule code in EDS and DCF files. For XDD and XDC they only apply to the device profile and to the check of an XDC against its XDD."),
+            t("Die Regeln wirken auf Befunde mit einem Regelcode in EDS- und DCF-Dateien. Bei XDD und XDC gelten sie nur für das Geräteprofil, die CAN-IDs und die Prüfung einer XDC gegen ihre XDD.", "The rules affect findings with a rule code in EDS and DCF files. For XDD and XDC they only apply to the device profile, the CAN-IDs and to the check of an XDC against its XDD."),
             t("Dieselbe Datei versteht das Befehlszeilenwerkzeug <code>edsdcf-check</code>. Damit prüfst du in einer CI-Pipeline nach denselben Regeln wie am Bildschirm.", "The command line tool <code>edsdcf-check</code> reads the same file. In a CI pipeline you validate by the same rules as on screen."),
             t("Ist die Datei fehlerhaft, prüft das Programm ohne sie und sagt das im Schild und in jedem Bericht.", "If the file is invalid, the application validates without it and says so in the chip and in every report.")))
 
@@ -650,9 +656,10 @@ def create(b, chapter):
           f"{k('Ctrl', 'Z')} takes back the last step, {k('Ctrl', 'Y')} restores it. Point at the arrow in the command bar to see which change it means."), "</p>")
 
     b.page(f'<h2 style="margin-top:0">{t("Mehrere Objekte auf einmal ändern", "Change several objects at once")}</h2>',
-        b.two(b.shot("multi", t("Karte für drei ausgewählte Objekte", "Card for three selected objects"), box=(922, 134, 318, 475)),
-            "<p>" + t(f"Wähle im Baum oder in der Tabelle mehrere Zeilen aus. Rechts erscheint eine gemeinsame Karte für Zugriff, PDO-Mapping, die beiden <code>ObjFlags</code> und die Befehle für alle Objekte.", f"Select several rows in the tree or the table. A common card appears on the right, with access, PDO mapping, the two <code>ObjFlags</code> and the commands for all objects.") + "</p><p>"
+        b.two(b.shot("multi", t("Karte für drei ausgewählte Objekte", "Card for three selected objects"), box=(922, 134, 318, 505)),
+            "<p>" + t(f"Wähle im Baum oder in der Tabelle mehrere Zeilen aus. Rechts erscheint eine gemeinsame Karte für Zugriff, PDO-Mapping, Standardwert, Grenzen, die beiden <code>ObjFlags</code> und die Befehle für alle Objekte.", f"Select several rows in the tree or the table. A common card appears on the right, with access, PDO mapping, default value, limits, the two <code>ObjFlags</code> and the commands for all objects.") + "</p><p>"
             + t("Haben die Objekte verschiedene Werte, steht dort „Gemischt“. Deine Auswahl gilt für alle Zeilen, die sie annehmen können, und zählt als ein Schritt.", "If the objects have different values, it says “Mixed”. Your choice applies to all rows that can take it, and counts as one step.") + "</p><p>"
+            + t(f"<strong>Standardwert und Grenzen:</strong> Der Stift setzt für alle denselben Wert. Passt er zu einem der Datentypen nicht, ändert sich keine Zeile. {ui('Selection_RemoveDefaults')} und {ui('Selection_RemoveLimits')} leeren die Angaben.", f"<strong>Default value and limits:</strong> The pencil sets the same value for all. If it does not fit one of the data types, no row changes. {ui('Selection_RemoveDefaults')} and {ui('Selection_RemoveLimits')} clear the entries.") + "</p><p>"
             + t("Wie du Werte umrechnest, Objekte umbenennst und Texte ersetzt, steht auf den nächsten Seiten.", "The next pages show how to calculate values, rename objects and replace text.") + "</p>", "78mm 1fr"),
         f'<h2>{t("Angaben zu Gerät und Datei", "Device and file data")}</h2>',
         b.two("<p>" + t("Die Karten der Datei stehen in der Ansicht „Übersicht“. Auch hier führt der Stift zur Eingabe.", "The cards of the file are in the view “Overview”. Here too, the pencil leads to the input.") + "</p><p>"
@@ -661,7 +668,7 @@ def create(b, chapter):
             b.shot("card", t("Gerätekarte einer DCF", "Device card of a DCF"), box=(405, 142, 500, 325)), "1fr 88mm"))
 
     b.page(f'<h2 style="margin-top:0">{t("Konfigurierte Werte umrechnen", "Calculate configured values")}</h2>',
-        b.two(b.shot("scale", t("Karte mit Faktor 1.1", "Card with the factor 1.1"), box=(926, 168, 312, 385), marks=[(1, "SelectionValueField", .6, .75), (2, "SelectionFactorBox", .85, 0), (3, "SelectionScalePreview", .8, .5)]),
+        b.two(b.shot("scale", t("Karte mit Faktor 1.1", "Card with the factor 1.1"), box=(926, 168, 312, 560), marks=[(1, "SelectionValueField", .6, .75), (2, "SelectionFactorBox", .85, 0), (3, "SelectionScalePreview", .8, .5)]),
             "<p>" + t("In einer DCF oder XDC setzt die Karte auch die konfigurierten Werte aller ausgewählten Objekte.", "In a DCF or XDC the card also sets the configured values of all selected objects.") + "</p>"
             + b.legend(
                 (t("Ein Wert für alle.", "One value for all."), t(f"Der Stift setzt überall denselben Wert. {ui('Selection_UseDefaults')} nimmt für jede Zeile ihren eigenen Standardwert.", f"The pencil sets the same value everywhere. {ui('Selection_UseDefaults')} takes the default value of each row.")),
@@ -695,7 +702,7 @@ def create(b, chapter):
         b.bullets(
             t(f"<strong>{k('Ctrl', 'S')} schreibt nur, was du geändert hast.</strong> Kommentare, Leerzeilen, Reihenfolge und Zeichensatz bleiben. In git siehst du nur die Zeilen, um die es geht.", f"<strong>{k('Ctrl', 'S')} writes only what you changed.</strong> Comments, blank lines, order and encoding stay. In git you see only the lines in question."),
             t("<strong>Die vorherige Fassung</strong> liegt danach als <code>.bak</code> neben der Datei.", "<strong>The previous version</strong> is then beside the file as <code>.bak</code>."),
-            t(f"<strong>{k('Ctrl', 'Shift', 'S')} speichert unter einem anderen Namen.</strong> Das Format bleibt dabei gleich.", f"<strong>{k('Ctrl', 'Shift', 'S')} saves under another name.</strong> The format stays the same."),
+            t(f"<strong>{k('Ctrl', 'Shift', 'S')} speichert unter einem anderen Namen.</strong> Auch im anderen Format, siehe {b.ref('19')}.", f"<strong>{k('Ctrl', 'Shift', 'S')} saves under another name.</strong> Also in the other format, see {b.ref('19')}."),
             t("<strong>Hat ein anderes Programm die Datei geändert,</strong> überschreibt EdsDcf Studio sie nicht. Speichere deine Fassung dann unter einem anderen Namen.", "<strong>If another program changed the file,</strong> EdsDcf Studio does not overwrite it. Save your version under another name then."),
             t("<strong>Passt eine Eingabe nicht,</strong> speichert das Programm nicht, sondern zeigt dir die Stelle.", "<strong>If an input is not valid,</strong> the application does not save but shows you the place.")),
         b.note(t("<strong>Grenzen bei XDD und XDC:</strong> Bestellcode, Revisionsnummer und die Angaben zu Upload- und Download-Dateien lassen sich dort nicht verlustfrei schreiben. Deshalb fehlt an diesen Stellen der Stift.",
@@ -704,13 +711,20 @@ def create(b, chapter):
     b.page(f'<h2 style="margin-top:0">{t("Suchen und Ersetzen", "Find and replace")}</h2><p>',
         t(f"{k('Ctrl', 'H')} öffnet eine Seite, die einen Text in den Namen und Werten aller Objekte ersetzt. Auf dem Mac ist es {k('⌥', '⌘', 'F')}. Sind mehrere Zeilen ausgewählt, sucht sie zuerst nur dort.",
           f"{k('Ctrl', 'H')} opens a page that replaces a text in the names and values of all objects. On a Mac it is {k('⌥', '⌘', 'F')}. If several rows are selected, it starts with those only."), "</p><br>",
-        b.shot("replace", t("Suchen und Ersetzen mit zwei Treffern", "Find and replace with two matches"), box=(235, 112, 850, 335), marks=[(1, "ScopeBox", .75, 0), (2, "WholeTextBox", 1.06, .5), (3, 850, 400)]),
+        b.shot("replace", t("Suchen und Ersetzen mit zwei Treffern", "Find and replace with two matches"), box=(235, 112, 850, 335), marks=[(1, "ScopeBox", 1.02, 0), (2, "PatternBox", 1.12, .5), (3, 850, 400)]),
         b.legend(
             (t("Suchen in.", "Search in."), t("Namen und Werte zusammen oder nur eines davon: Name, Standardwert, Grenzwerte, konfigurierter Wert oder <code>Denotation</code>.", "Names and values together or just one of them: name, default value, limits, configured value or <code>Denotation</code>.")),
             (t("Genauer suchen.", "Narrow it down."), t("Groß- und Kleinschreibung beachten, oder nur ganze Namen und Werte. Das hilft bei kurzen Texten wie <code>0</code>.", "Match the case, or whole names and values only. This helps with short texts such as <code>0</code>.")),
             (t("Vorschau.", "Preview."), t("Jede Änderung steht vorher da. Nimm den Haken weg, wo sie nicht passt. Was ungültig wäre, ist grau und nennt den Grund.", "Every change is listed first. Untick those you do not want. What would be invalid is grey and gives the reason."))),
         b.note(t(f"<strong>Ein Schritt:</strong> Alle Ersetzungen zusammen nimmst du mit einem {k('Ctrl', 'Z')} zurück. Kommentare, Verknüpfungen und die Angaben zu Gerät und Datei durchsucht die Seite nicht.",
-                 f"<strong>One step:</strong> One {k('Ctrl', 'Z')} takes back all replacements together. The page does not search comments, links or the device and file data.")))
+                 f"<strong>One step:</strong> One {k('Ctrl', 'Z')} takes back all replacements together. The page does not search comments, links or the device and file data.")),
+        f'<h2>{t("Mit regulären Ausdrücken", "With regular expressions")}</h2><p>',
+        t(f"Mit dem Haken {ui('Replace_Pattern')} beschreibst du ein Muster statt eines festen Textes. Was eine Klammer findet, setzt du im neuen Text mit <code>$1</code>, <code>$2</code> und so weiter wieder ein.",
+          f"With the tick {ui('Replace_Pattern')} you describe a pattern instead of a fixed text. What a pair of brackets finds, you put into the new text with <code>$1</code>, <code>$2</code> and so on."), "</p><br>",
+        b.shot("replacepattern", t("Zwei Namen mit einem regulären Ausdruck umstellen", "Rearranging two names with a regular expression"), box=(235, t(205, 188), 850, 235)),
+        b.cap(t("<code>(.+)</code> findet hier „Position“ und „Velocity“, <code>$1</code> setzt das Wort wieder ein.", "Here <code>(.+)</code> finds “Position” and “Velocity”, and <code>$1</code> puts the word back in.")), "<p>",
+        t("Rückverweise wie <code>\\1</code> und Lookarounds wie <code>(?=…)</code> gibt es nicht. Dann erscheint unter den Feldern ein Hinweis, und nichts wird ersetzt.",
+          "References back such as <code>\\1</code> and lookarounds such as <code>(?=…)</code> are not available. A message then appears below the boxes, and nothing is replaced."), "</p>")
 
     chapter("13",
         t("Das Objektverzeichnis wächst mit deinem Gerät. Du kannst einzelne Objekte anlegen, verschieben und ganze Gruppen aus anderen Dateien übernehmen.",
@@ -727,12 +741,12 @@ def create(b, chapter):
         b.bullets(
             t("Ein <code>VAR</code> ist lesbar und schreibbar (<code>rw</code>) und nicht PDO-mappbar.", "A <code>VAR</code> is readable and writable (<code>rw</code>) and not PDO-mappable."),
             t("Ein <code>ARRAY</code> oder <code>RECORD</code> hat zuerst nur Subindex 0. Dessen Zähler führt das Programm mit.", "An <code>ARRAY</code> or <code>RECORD</code> has only sub-index 0 at first. The application keeps its counter up to date."),
-            t("Ein <code>DEFTYPE</code> beschreibt einen Datentyp. Sein Index liegt zwischen 0001 und 025F.", "A <code>DEFTYPE</code> describes a data type. Its index is from 0001 to 025F."),
+            t("Ein <code>DEFTYPE</code> oder <code>DEFSTRUCT</code> beschreibt einen Datentyp. Sein Index liegt zwischen 0001 und 025F.", "A <code>DEFTYPE</code> or <code>DEFSTRUCT</code> describes a data type. Its index is from 0001 to 025F."),
             t("In welche Objektliste der EDS es gehört, entscheidet das Programm anhand des Index.", "The application decides from the index which object list of the EDS it belongs to.")),
         f'<h2>{t("Duplizieren, verschieben, entfernen", "Duplicate, move, remove")}</h2>',
         b.table((t("Unter „Aktionen“", "In “Actions”"), t("Was passiert", "What happens")),
             (ui("Action_Duplicate")[1:-1], t("Legt eine Kopie mit allen Subobjekten unter einem neuen Index an.", "Creates a copy with all sub-objects at a new index.")),
-            (ui("Action_Move")[1:-1], t("Gibt dem Objekt einen neuen Index. PDO- und SRDO-Mappings, die darauf zeigen, ziehen mit um. Für alles andere siehe Kapitel 7.", "Gives the object a new index. PDO and SRDO mappings that point to it move along. For everything else see chapter 7.")),
+            (ui("Action_Move")[1:-1], t("Gibt dem Objekt einen neuen Index. PDO- und SRDO-Mappings und Multiplex-Listen, die darauf zeigen, ziehen mit um. Für alles andere siehe Kapitel 7.", "Gives the object a new index. PDO and SRDO mappings and multiplexed lists that point to it move along. For everything else see chapter 7.")),
             (ui("Action_Remove")[1:-1], t(f"Entfernt es ohne Rückfrage. {k('Ctrl', 'Z')} holt es zurück. Subindex 0 lässt sich nicht einzeln entfernen.", f"Removes it without asking. {k('Ctrl', 'Z')} brings it back. Sub-index 0 cannot be removed on its own.")),
             widths=("32%", "68%")))
 
@@ -754,9 +768,28 @@ def create(b, chapter):
             ("<code>DOMAIN</code>", "<code>VAR</code>", t("Der Datentyp wird <code>UNSIGNED32</code>.", "The data type becomes <code>UNSIGNED32</code>.")),
             (t("kompaktes <code>VAR</code>", "compact <code>VAR</code>"), "<code>ARRAY</code>", t(f"Eine <code>VAR</code> mit <code>CompactSubObj</code> verletzt die Norm. {ui('Action_ExpandObject')} unter „Aktionen“ macht daraus ein <code>ARRAY</code>.", f"A <code>VAR</code> with <code>CompactSubObj</code> breaks the standard. {ui('Action_ExpandObject')} in “Actions” makes it an <code>ARRAY</code>.")),
             widths=("24%", "16%", "60%")), "<p>",
-        t("Ein <code>ARRAY</code> oder <code>RECORD</code> wird über den Umweg <code>VAR</code> zum <code>DOMAIN</code>. Zu oder von einem <code>DEFTYPE</code> führt kein Weg, weil er in einem eigenen Indexbereich liegt.",
-          "An <code>ARRAY</code> or <code>RECORD</code> becomes a <code>DOMAIN</code> by way of <code>VAR</code>. There is no way to or from a <code>DEFTYPE</code>, because it has an index range of its own."), "</p>",
+        t("Ein <code>ARRAY</code> oder <code>RECORD</code> wird über den Umweg <code>VAR</code> zum <code>DOMAIN</code>. Zu oder von einem <code>DEFTYPE</code> oder <code>DEFSTRUCT</code> führt kein Weg, weil beide in einem eigenen Indexbereich liegen.",
+          "An <code>ARRAY</code> or <code>RECORD</code> becomes a <code>DOMAIN</code> by way of <code>VAR</code>. There is no way to or from a <code>DEFTYPE</code> or <code>DEFSTRUCT</code>, because they have an index range of their own."), "</p>",
         b.note(t(f"<strong>Etwas zu viel entfernt?</strong> {k('Ctrl', 'Z')} bringt auch die weggefallenen Subobjekte zurück.", f"<strong>Removed too much?</strong> {k('Ctrl', 'Z')} brings back the sub-objects too.")))
+
+    b.page(f'<h2 style="margin-top:0">{t("Eigene Strukturen", "Your own structures")}</h2><p>',
+        t("Ein <code>DEFSTRUCT</code> beschreibt, wie ein eigener zusammengesetzter Datentyp aufgebaut ist: Jedes Mitglied nennt einen Datentyp. Werte des Geräts stehen darin nicht.",
+          "A <code>DEFSTRUCT</code> describes how a composite data type of your own is built: every member names a data type. It holds no values of the device."), "</p><br>",
+        b.two(b.shot("defstruct", t("Mitglied eines DEFSTRUCT mit dem Datentyp UNSIGNED32", "Member of a DEFSTRUCT with the data type UNSIGNED32"), box=(926, 134, 314, t(446, 430)), marks=[(1, "MemberTypeField", .72, .5), (2, 1165, t(556, 545))]),
+            b.steps(
+                t("<strong>Lege das Objekt an.</strong> Klicke auf „Hinzufügen“, gib einen freien Index zwischen 0001 und 025F ein und wähle den Objekttyp <code>DEFSTRUCT</code>.", "<strong>Create the object.</strong> Click “Add”, enter a free index from 0001 to 025F and choose the object type <code>DEFSTRUCT</code>."),
+                t("<strong>Füge die Mitglieder hinzu,</strong> zum Beispiel mit <code>0060:01</code> im Feld „Index“. Das Formular fragt nach dem Datentyp des Mitglieds.", "<strong>Add the members,</strong> for example with <code>0060:01</code> in the “Index” box. The form asks for the data type of the member."),
+                t("<strong>Ändere den Datentyp</strong> später mit dem Stift.", "<strong>Change the data type</strong> later with the pencil."))
+            + "<br>" + b.legend(
+                (t("Datentyp nach Namen.", "Data type by name."), t("Zur Wahl stehen die Datentypen aus CiA 301 und jeder <code>DEFTYPE</code> deiner Datei.", "You can choose the data types of CiA 301 and every <code>DEFTYPE</code> of your file.")),
+                (t("So steht es in der Datei.", "This is in the file."), t("Als Standardwert steht der Index des Datentyps, hier 7 für <code>UNSIGNED32</code>. Das Mitglied selbst ist <code>UNSIGNED16</code>.", "The default value is the index of the data type, here 7 for <code>UNSIGNED32</code>. The member itself is <code>UNSIGNED16</code>.")), cls="one"), "78mm 1fr"),
+        f'<h2>{t("Gut zu wissen", "Good to know")}</h2>',
+        b.bullets(
+            t("Ein <code>DEFSTRUCT</code> lässt sich nicht als Mitglied eines anderen wählen.", "A <code>DEFSTRUCT</code> cannot be chosen as the member of another one."),
+            t("Bei älteren Dateien sind die Mitglieder manchmal <code>UNSIGNED8</code>. Dann stehen nur Datentypen zur Wahl, deren Index hineinpasst.", "In older files the members are sometimes <code>UNSIGNED8</code>. Then you can only choose data types whose index fits in."),
+            t("Den Zähler in Subindex 0 führt das Programm mit.", "The application keeps the counter in sub-index 0 up to date.")),
+        b.note(t("<strong>Achtung beim Verschieben:</strong> Verschiebst du einen <code>DEFTYPE</code>, nennen die Mitglieder weiter seinen alten Index. Das Programm warnt hier nicht. Wähle den Datentyp der Mitglieder danach neu.",
+                 "<strong>Careful when moving:</strong> If you move a <code>DEFTYPE</code>, the members still name its old index. The application does not warn about this. Choose the data type of the members again afterwards.")))
 
     b.page(f'<h2 style="margin-top:0">{t("Objekte aus einer anderen Quelle einfügen", "Insert objects from another source")}</h2>',
         b.shot("insert", t("Objekte aus der Vorlage CiA 402 auswählen", "Choosing objects from the CiA 402 template"), box=(73, 94, 1167, 655), marks=[(1, "SourceBox", -.05, .5), (2, 238, 455), (3, "InsertButton", -.12, .5)]),
@@ -851,12 +884,12 @@ def create(b, chapter):
           "Devices with CANopen Safety transmit safety-relevant data twice: once as they are and once with every bit inverted. The SRDO view shows both frames one below the other."),
         '<div style="margin:-2mm 0 5mm">', b.note(t("<strong>Das ist eine Prüfung der Datei, keine Bewertung der funktionalen Sicherheit.</strong> EdsDcf Studio vergleicht nur, was in der Datei steht. Ob eine Sicherheitsfunktion ihren Zweck erfüllt, muss auf anderem Weg nachgewiesen werden: durch Analyse, Validierung an der Maschine und die dafür vorgesehenen Verfahren.",
                  "<strong>This is a check of the file, not an assessment of functional safety.</strong> EdsDcf Studio only compares what the file says. Whether a safety function serves its purpose has to be shown in other ways: by analysis, by validation at the machine and by the procedures made for that.")), "</div>",
-        b.shot("srdo", t("SRDO-Ansicht eines Drehgebers", "SRDO view of an encoder"), box=(73, 76, 847, 645), marks=[(1, "SrdosButton", .5, -.4), (2, "ExportSafetyButton", 1.04, .5), (3, 893, 470), (4, 893, 568), (5, 830, 701)]),
+        b.shot("srdo", t("SRDO-Ansicht eines Drehgebers", "SRDO view of an encoder"), box=(73, 76, 847, 645), marks=[(1, "SrdosButton", .5, -.4), (2, "ExportSafetyButton", 1.04, .5), (3, 893, 470), (4, 893, 568), (5, t(830, 893), t(701, 684))]),
         b.legend(
             (t("Einblenden.", "Show."), t("Die Ansicht gibt es nur bei Geräten mit SRDOs.", "Only devices with SRDOs have this view.")),
             (t("Vergleichen und exportieren.", "Compare and export."), t("Zwei Safety-Konfigurationen gegenüberstellen oder die Parameter als Bericht schreiben.", "Set two safety configurations side by side, or write the parameters as a report.")),
             (t("Zwei Telegramme.", "Two frames."), t("Normale Daten oben, invertierte darunter, im selben Maßstab.", "Plain data above, inverted data below, on the same scale.")),
-            (t("Paare.", "Pairs."), t("Je zwei Einträge gehören zusammen. Das Kreuz entfernt das ganze Paar.", "Two entries each belong together. The cross removes the whole pair.")),
+            (t("Paare.", "Pairs."), t("Je zwei Einträge gehören zusammen. Die Pfeile schieben das Paar nach vorn oder hinten, das Kreuz entfernt es ganz.", "Two entries each belong together. The arrows move the pair forwards or backwards; the cross removes all of it.")),
             (t("Prüfsumme.", "Signature."), t("Der Wert aus <code>0x13FF</code> im Vergleich mit dem berechneten.", "The value from <code>0x13FF</code> compared with the calculated one."))))
 
     b.page(f'<h2 style="margin-top:0">{t("Was die Ansicht prüft", "What the view checks")}</h2>',
@@ -871,6 +904,7 @@ def create(b, chapter):
         b.steps(
             t("<strong>Wähle das Objekt mit den normalen Daten.</strong> Es braucht den Haken „SRDO-Mapping“ und unter <code>InvertedSRAD</code> die Adresse des invertierten Objekts. Beides stellst du in den Details ein.", "<strong>Select the object with the plain data.</strong> It needs the tick “SRDO mapping” and, in <code>InvertedSRAD</code>, the address of the inverted object. You set both in the details."),
             t("<strong>Zieh es auf ein SRDO</strong> oder klicke dort auf die Schaltfläche, die beide Objekte nennt. Das Gegenstück kommt mit.", "<strong>Drag it onto an SRDO</strong> or click the button there that names both objects. The counterpart comes along."),
+            t("<strong>Ordne die Paare,</strong> falls die Reihenfolge im Telegramm nicht stimmt. Die Pfeile neben einem Paar schieben beide Hälften zusammen.", "<strong>Order the pairs</strong> if their sequence in the frame is not right. The arrows beside a pair move both halves together."),
             t("<strong>Sieh dir die Prüfsumme an,</strong> bevor du speicherst.", "<strong>Look at the signature</strong> before you save.")),
         f'<h2>{t("Die Prüfsumme in <code>0x13FF</code>", "The signature in <code>0x13FF</code>")}</h2><p>',
         t("Ein Gerät mit CANopen Safety nimmt eine Konfiguration nur an, wenn die Prüfsumme zu den Parametern passt.", "A device with CANopen Safety accepts a configuration only if the signature matches the parameters."), "</p>",
@@ -960,6 +994,25 @@ def use(b, chapter):
             t("<strong>Sieh dir die Abweichungen an.</strong> Kommentare und herstellereigene Schlüssel einer EDS haben in XDD zum Beispiel keinen Platz.", "<strong>Look at the differences.</strong> Comments and vendor-specific keys of an EDS, for example, have no place in XDD."),
             t(f"<strong>Speichere das Ergebnis,</strong> wenn nichts Wichtiges fehlt. {ui('Palette_ExportConversionReport')} hält die Abweichungen fest, denn die Liste verschwindet mit dem Reiter.", f"<strong>Save the result</strong> if nothing important is missing. {ui('Palette_ExportConversionReport')} keeps the differences, because the list goes with the tab.")),
         b.note(t("<strong>Behalte die Originaldatei.</strong> Eine Hin- und Rückumwandlung stellt nicht wieder her, was das andere Format nicht aufnehmen konnte.", "<strong>Keep the original file.</strong> Converting there and back does not restore what the other format could not hold.")))
+
+    b.page(f'<h2 style="margin-top:0">{t("Direkt im anderen Format speichern", "Save directly in the other format")}</h2><p>',
+        t("Weißt du schon, dass du die Datei im anderen Format brauchst? Dann wandelt „Speichern unter“ sie in einem Schritt um.",
+          "Do you know already that you need the file in the other format? Then “Save as” converts it in one step."), "</p><br>",
+        b.two(b.shot("saveas", t("Rückfrage mit den Abweichungen vor dem Speichern", "Question with the differences before saving")),
+            b.steps(
+                t(f"<strong>Drücke {k('Ctrl', 'Shift', 'S')}.</strong> Der Dialog bietet neben dem Format der Datei auch das Gegenstück an.", f"<strong>Press {k('Ctrl', 'Shift', 'S')}.</strong> The dialog offers the counterpart beside the format of the file."),
+                t("<strong>Gib einen Namen mit der passenden Endung ein,</strong> bei einer EDS also <code>.xdd</code>, bei einer DCF <code>.xdc</code>. Umgekehrt geht es genauso.", "<strong>Enter a name with the right extension,</strong> which is <code>.xdd</code> for an EDS and <code>.xdc</code> for a DCF. It works the other way round too."),
+                t("<strong>Lies die Abweichungen.</strong> Sie stehen vollständig da, bevor etwas geschrieben wird. Mit „Abbrechen“ bleibt alles, wie es ist. Ohne Abweichungen entfällt die Frage.", "<strong>Read the differences.</strong> All of them are listed before anything is written. “Cancel” leaves everything as it is. Without differences there is no question.")), "88mm 1fr"),
+        f'<h2>{t("Was danach offen ist", "What is open afterwards")}</h2>',
+        b.bullets(
+            t("Die neue Datei öffnet sich in einem eigenen Reiter. Dort steht auch die Liste der Abweichungen.", "The new file opens in a tab of its own. The list of differences is there too."),
+            t("Das Original behält seinen Reiter, seine Datei und alles, was du noch nicht gespeichert hast.", "The original keeps its tab, its file and everything you have not saved yet."),
+            t("Beide sind von da an unabhängig. Eine Änderung in der einen Datei kommt nicht in die andere.", "From then on the two are independent. A change in one file does not reach the other.")),
+        f'<h2>{t("Welcher Weg passt?", "Which way fits?")}</h2>',
+        b.table((t("Du willst", "You want"), t("Nimm", "Use")),
+            (t("das Ergebnis erst ansehen oder weiterbearbeiten", "to look at the result first, or to edit it"), t(f"{ui('Action_Convert', 'XDD')} im Menü {ui('Menu_Reuse')}", f"{ui('Action_Convert', 'XDD')} in the menu {ui('Menu_Reuse')}")),
+            (t("sofort eine Datei im anderen Format", "a file in the other format right away"), t("„Speichern unter“", "“Save as”")),
+            widths=("55%", "45%")))
 
     chapter("20",
         t("Was hat sich zwischen zwei Fassungen geändert? Der Vergleich antwortet Objekt für Objekt statt Zeile für Zeile, auch über Formate hinweg.",
