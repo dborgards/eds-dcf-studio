@@ -70,6 +70,33 @@ public sealed class SrdoEditingTests : IDisposable
     }
 
     [Fact]
+    public async Task A_pair_moves_with_the_selection_and_the_signature_follows()
+    {
+        Harness harness = await OpenAsync();
+        SrdoPairViewModel first = Srdo(harness, 1).Pairs[0];
+        (first.MoveUpName, first.MoveDownName).Should().Be(("Move the pair towards the start, 1", "Move the pair towards the end, 1"));
+        (first.MoveUpCommand.CanExecute(null), first.MoveDownCommand.CanExecute(null)).Should().Be((false, true));
+        Srdo(harness, 2).Pairs.Single().Should().Match<SrdoPairViewModel>(p => !p.CanMoveUp && !p.CanMoveDown, "it is alone");
+
+        first.MoveDownCommand.Execute(null);
+
+        Srdo(harness, 1).Entries.Select(e => e.Address).Should().Equal("0x6130:00", "0x6131:00", "0x6120:00", "0x6121:00");
+        Srdo(harness, 1).IsSignatureRight.Should().BeTrue();
+        harness.Document.SelectedEntry!.FullAddress.Should().Be("0x1381:03");
+        harness.Main.UndoText.Should().Contain("Move 0x6120:00 in SRDO 1");
+        SrdoPairViewModel last = Srdo(harness, 1).Pairs[1];
+        (last.MoveUpCommand.CanExecute(null), last.MoveDownCommand.CanExecute(null)).Should().Be((true, false));
+
+        last.MoveUpCommand.Execute(null);
+
+        Srdo(harness, 1).Entries.Select(e => e.Address).Should().Equal("0x6120:00", "0x6121:00", "0x6130:00", "0x6131:00");
+        harness.Document.Undo();
+        harness.Document.Undo();
+        harness.Document.IsModified.Should().BeFalse();
+        Srdo(harness, 1).IsSignatureRight.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Undo_and_redo_take_the_signature_along()
     {
         Harness harness = await OpenAsync();

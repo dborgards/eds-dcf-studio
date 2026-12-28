@@ -50,4 +50,5 @@ themselves, `SRDOMapping` and `InvertedSRAD`, could not be changed either.
   another way shows it as different, and then it is never written on its own.
 - That the file is consistent says nothing about functional safety. No text says otherwise.
 - A mapping stored with `CompactSubObj` has to be expanded before its pairs can be changed.
-- Pairs are added at the end; there is no command to reorder them.
+- Pairs are added at the end. A pair is moved among the others as a whole, like it is mapped and removed;
+  the order counts for the signature, which follows by point 2.

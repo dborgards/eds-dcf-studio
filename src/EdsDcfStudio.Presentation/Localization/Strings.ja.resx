@@ -3144,6 +3144,12 @@
   <data name="Srdo_RemovePair" xml:space="preserve">
     <value>ペアを SRDO から削除</value>
   </data>
+  <data name="Srdo_MovePairUp" xml:space="preserve">
+    <value>ペアを前へ移動</value>
+  </data>
+  <data name="Srdo_MovePairDown" xml:space="preserve">
+    <value>ペアを後ろへ移動</value>
+  </data>
   <data name="Srdo_StoreSignature" xml:space="preserve">
     <value>計算した署名を書き込む</value>
   </data>

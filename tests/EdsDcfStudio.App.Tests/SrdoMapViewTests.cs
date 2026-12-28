@@ -93,7 +93,8 @@ public sealed class SrdoMapViewTests
 
         Mapped(scenes, 1).Should().Equal("0x6130:00", "0x6131:00");
         ((scenes.Window.FocusManager!.GetFocusedElement() as Button)?.DataContext as SrdoEntryViewModel)?.Address.Should().Be("0x6131:00");
-        Entry(scenes, "0x6130:00").ContextMenu!.Items.OfType<MenuItem>().Should().ContainSingle();
+        Entry(scenes, "0x6130:00").ContextMenu!.Items.OfType<MenuItem>().Select(i => i.Header).Should().Equal(
+            "Move the pair towards the start", "Move the pair towards the end", "Remove the pair from the SRDO");
 
         scenes.Window.KeyPress(Key.Back, RawInputModifiers.None, PhysicalKey.Backspace, null);
         AccessibilityScenes.Pump();

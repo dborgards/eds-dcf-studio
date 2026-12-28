@@ -3144,6 +3144,12 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Srdo_RemovePair" xml:space="preserve">
     <value>Rimuovi la coppia dallo SRDO</value>
   </data>
+  <data name="Srdo_MovePairUp" xml:space="preserve">
+    <value>Sposta la coppia verso l’inizio</value>
+  </data>
+  <data name="Srdo_MovePairDown" xml:space="preserve">
+    <value>Sposta la coppia verso la fine</value>
+  </data>
   <data name="Srdo_StoreSignature" xml:space="preserve">
     <value>Scrivi la firma calcolata</value>
   </data>
