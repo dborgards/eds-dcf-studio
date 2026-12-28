@@ -50,11 +50,15 @@ jobs:
       # Source generators (System.Text.Json, xunit, CommunityToolkit.Mvvm) write into obj/.
       # Findings there cannot be fixed in this repository. `paths-ignore` in a CodeQL config does
       # not apply to a compiled language, so the results are filtered instead.
-      - name: Drop findings in generated code
+      # The calls to macOS in MacSecurityScope.cs have no managed counterpart; every other rule
+      # still checks that file.
+      - name: Drop findings that cannot be fixed here
         uses: advanced-security/filter-sarif@2da736ff05ef065cb2894ac6892e47b5eac2c3c0 # v1.1
         with:
           patterns: |
             -**/obj/**
+            -src/EdsDcfStudio.App/Services/MacSecurityScope.cs:cs/unmanaged-code
+            -src/EdsDcfStudio.App/Services/MacSecurityScope.cs:cs/call-to-unmanaged-code
           input: sarif-results/csharp.sarif
           output: sarif-results/csharp.sarif
 
