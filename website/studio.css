@@ -319,6 +319,23 @@ article svg {
 article:nth-child(3n + 2) svg { background: #fff1da; color: #a46106; }
 article:nth-child(3n) svg { background: #ecebff; color: #564ac3; }
 article p { font-size: .976rem; }
+.counterexample {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+    margin-top: 1.85rem;
+    padding: clamp(1.3rem, 2.5vw, 2.2rem);
+    border: 1px solid var(--copper);
+    border-radius: 11px;
+}
+.counterexample h3 { font-size: 1.4rem; }
+.counterexample table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.counterexample caption { padding-bottom: .6rem; text-align: left; font-weight: 630; color: var(--ink); }
+.counterexample th, .counterexample td { padding: .55rem .75rem .55rem 0; border-top: 1px solid var(--border); text-align: left; }
+.counterexample th { font-weight: 550; }
+.counterexample :is(th, td):last-child { padding-right: 0; text-align: right; }
+.counterexample td:last-child { color: var(--link); font-weight: 650; }
 .pairs { grid-template-columns: repeat(2, 1fr); }
 .shots a { color: var(--ink); }
 .shots img { height: auto; border: 1px solid var(--border); border-radius: 9px; }
@@ -396,7 +413,7 @@ footer p { color: #b7b3c9; font-size: .805rem; margin-top: 1.5rem; max-width: no
     }
     .bar:has(.menu:not([hidden])[aria-expanded="false"]) nav { display: none; }
     header:has(.menu[hidden]) { position: static; }
-    .features, .start { grid-template-columns: minmax(0, 1fr); }
+    .features, .start, .counterexample { grid-template-columns: minmax(0, 1fr); }
     article { padding: 1.35rem; }
     article svg { float: left; margin: 0 1.25rem 1rem 0; }
     article p { margin-left: calc(44px + 1.25rem); }
@@ -449,6 +466,8 @@ footer p { color: #b7b3c9; font-size: .805rem; margin-top: 1.5rem; max-width: no
     .inspector strong { display: inline; font-size: 1.05em; }
     .inspector dl { margin-bottom: 0; gap: .5em; padding-top: .8em; }
     .systems { font-size: .85rem; }
+    .counterexample table { font-size: .82rem; overflow-wrap: normal; }
+    .counterexample :is(th, td) { padding-right: .5rem; }
     .features article svg { float: none; }
     article p { margin-left: 0; }
 }
