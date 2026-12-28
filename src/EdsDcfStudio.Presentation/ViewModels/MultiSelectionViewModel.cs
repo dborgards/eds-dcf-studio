@@ -353,7 +353,8 @@ public sealed partial class MultiSelectionViewModel : ObservableObject
         RemoveDefaultsCommand.NotifyCanExecuteChanged();
         RemoveLimitsCommand.NotifyCanExecuteChanged();
 
-        string AppliesTo(string key, int able) => IsEditable && able < withFlags ? _localizer.Format(key, able, rows.Count) : string.Empty;
+        // Where no row can take the change the card does not offer it.
+        string AppliesTo(string key, int able) => IsEditable && able > 0 && able < withFlags ? _localizer.Format(key, able, rows.Count) : string.Empty;
     }
 
     private string Tell(string key, IEnumerable<ObjectEntryViewModel> rows)

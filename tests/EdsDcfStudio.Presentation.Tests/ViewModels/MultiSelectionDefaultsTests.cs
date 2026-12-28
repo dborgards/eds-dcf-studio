@@ -54,6 +54,28 @@ public sealed class MultiSelectionDefaultsTests
     }
 
     [Fact]
+    public async Task Nothing_is_said_about_limits_where_no_row_can_have_one()
+    {
+        Harness harness = await OpenAsync("0x1017");
+        foreach (string index in new[] { "2001", "2002" })
+        {
+            harness.Document.BeginAddObject();
+            StructureFormViewModel form = harness.Document.StructureForm!;
+            (form.IndexText, form.Name, form.SelectedObjectType) = (index, "Firmware", "DOMAIN");
+            form.SubmitCommand.Execute(null);
+        }
+
+        Select(harness, "0x2001", "0x2002");
+
+        MultiSelectionViewModel card = harness.Document.MultiSelection;
+        (card.DefaultValue.CanEdit, card.LowLimit.CanEdit).Should().Be((true, false), "a DOMAIN has no limits");
+        card.HasLimitsAppliesText.Should().BeFalse();
+
+        Select(harness, "0x1017", "0x2001");
+        card.HasLimitsAppliesText.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task A_limit_one_row_cannot_hold_changes_none()
     {
         Harness harness = await OpenAsync("0x1017", "0x2000");
