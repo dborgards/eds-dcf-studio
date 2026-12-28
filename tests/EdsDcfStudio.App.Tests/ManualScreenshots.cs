@@ -13,6 +13,7 @@ using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.App.Views;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Reports;
+using EdsDcfStudio.Presentation.Localization;
 using EdsDcfStudio.Presentation.Services;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,6 +36,7 @@ public sealed class ManualScreenshots
         "edit", "card", "add", "multi", "insert", "pdo", "profile", "dcf", "convert", "compare", "dark", "language", "about", "reports",
         "nodeids", "network", "datasheet", "references", "leftbehind", "scale", "rename", "paste", "replace", "simulator", "scaling", "srdo",
         "compatibility", "migration", "migrations", "targets",
+        "mainmenu", "viewbar", "actions", "canids", "identity", "allocation", "review", "examples", "darkpictures",
     ];
 
     private string _tag = "en";
@@ -54,6 +56,7 @@ public sealed class ManualScreenshots
         string tag = _tag;
         vm.Settings.SelectedLanguage = vm.Settings.Languages.Single(l => l.Tag == tag);
         window = new MainWindow { DataContext = vm, Width = w, Height = h };
+        MainMenu.Attach(window, vm, services.GetRequiredService<ILocalizer>(), isMacOS: false);
         window.SetRenderScaling(2);
         window.Show();
         Pump();
@@ -203,6 +206,8 @@ public sealed class ManualScreenshots
                 Pump();
                 vm.Palette!.Query = "export";
                 Save(w, "palette-commands");
+                vm.Palette.Query = "excel";
+                Save(w, "palette-words");
                 break;
 
             case "details":
@@ -214,6 +219,8 @@ public sealed class ManualScreenshots
                 w = Show(out vm);
                 d = await Open(vm, Copy("sample-node.dcf", "sample-node.dcf", t => WithValue(t, "1500")));
                 d.GoTo(0x2000, null);
+                Pump();
+                w.FindControl<ScrollViewer>("InspectorScroll")!.ScrollToEnd();
                 Save(w, "details-outside");
                 break;
 
@@ -389,6 +396,13 @@ public sealed class ManualScreenshots
                 }
 
                 Save(w, "pdo-long");
+                w.Close();
+                // Wide enough for every column of the summary.
+                w = Show(out vm, w: 1500);
+                d = await Open(vm, TestFile("pdo-drive.eds"));
+                vm.Settings.ProblemsCollapsed = true;
+                d.ShowPdos = true;
+                Save(w, "pdo-summary");
                 break;
 
             case "profile":
@@ -488,6 +502,8 @@ public sealed class ManualScreenshots
                     await export.ExecuteAsync(null);
                 }
 
+                Picker.Path = Path.Join(Out, _tag, "report-supplier.html");
+                await vm.ExportReviewCommand.ExecuteAsync(ReviewExport.Supplier);
                 break;
 
             case "nodeids":
@@ -701,6 +717,105 @@ public sealed class ManualScreenshots
 
                 break;
 
+            case "mainmenu":
+                w = Show(out vm);
+                await Open(vm, TestFile("pdo-drive.eds"));
+                OpenFlyout(w, "MenuButton");
+                w.GetVisualDescendants().OfType<MenuItem>().First().Open();
+                Save(w, scene);
+                break;
+
+            case "viewbar":
+                w = Show(out vm);
+                await Open(vm, TestFile("safety-encoder.eds"));
+                OpenFlyout(w, "ExportButton");
+                Save(w, "exportmenu");
+                w.FindControl<Button>("ExportButton")!.Flyout!.Hide();
+                OpenFlyout(w, "ReuseButton");
+                Save(w, "reusemenu");
+                break;
+
+            case "actions":
+                w = Show(out vm);
+                d = await Open(vm, TestFile("sample-device.eds"));
+                d.GoTo(0x2000, null);
+                Pump();
+                OpenFlyout(w, "ObjectActionsButton");
+                Save(w, scene);
+                break;
+
+            case "canids":
+                w = Show(out vm);
+                await Open(vm, TestFile("pdo-drive.eds"));
+                vm.CreateDcfCommand.Execute(null);
+                vm.DcfForm!.NodeIdText = "5";
+                vm.DcfForm.CreateCommand.Execute(null);
+                Pump();
+                d = vm.ActiveDocument!;
+                vm.Settings.ProblemsCollapsed = true;
+                d.ShowCanIds = true;
+                Save(w, scene);
+                break;
+
+            case "identity":
+                w = Show(out vm);
+                await vm.ExampleCommand.ExecuteAsync("Invalid");
+                vm.Settings.ProblemsCollapsed = true;
+                Pump();
+                w.FindControl<Border>("IdentityCard")!.BringIntoView();
+                Save(w, scene);
+                break;
+
+            case "allocation":
+                w = Show(out vm);
+                await vm.ValidateFolderAsync(MakeNetwork());
+                Pump();
+                {
+                    var dialog = new NetworkAllocationDialog { DataContext = vm.FolderSummary!.InspectNetwork() };
+                    dialog.SetRenderScaling(2);
+                    _ = dialog.ShowDialog<object?>(w);
+                    Save(dialog, scene);
+                    dialog.Close();
+                }
+
+                break;
+
+            case "review":
+                w = Show(out vm);
+                Picker.Path = TestFile("sample-node.dcf");
+                await vm.OpenReviewCommand.ExecuteAsync(null);
+                Pump();
+                vm.ActiveDocument!.GoTo(0x2000, null);
+                Save(w, scene);
+                break;
+
+            case "examples":
+                w = Show(out vm);
+                w.FindControl<Control>("WelcomePanel")!.GetVisualDescendants().OfType<Expander>().Single().IsExpanded = true;
+                Save(w, scene);
+                break;
+
+            // Not in the manual, but on the website and the design page.
+            case "darkpictures":
+                w = Show(out vm);
+                vm.Settings.SelectedTheme = vm.Settings.Themes.First(x => x.Preference.ToString() == "Dark");
+                d = await Open(vm, Copy("sample-device.eds", "sample-device.eds", BreakCount));
+                d.SelectedIssue = d.Issues.First(i => i.Code == "OBJ006");
+                Pump();
+                d.ShowSource = true;
+                Save(w, "dark-finding");
+                d = await Open(vm, TestFile("pdo-drive.eds"));
+                vm.Settings.ProblemsCollapsed = true;
+                d.IsTableView = true;
+                d.Filter.PdoMappableOnly = true;
+                OpenFlyout(w, "FilterButton");
+                Save(w, "dark-filter");
+                w.FindControl<Button>("FilterButton")!.Flyout!.Hide();
+                MakeFolder();
+                await vm.ValidateFolderAsync(Devices);
+                Save(w, "dark-folder");
+                break;
+
             default:
                 throw new InvalidOperationException(scene);
         }
@@ -728,20 +843,21 @@ public sealed class ManualScreenshots
     private static string OnlyDefaults(string text)
         => string.Join('\n', text.ReplaceLineEndings("\n").Split('\n').Where(l => !l.StartsWith("ParameterValue=", StringComparison.Ordinal)));
 
-    // Four valves on one bus: one was copied without a new node-ID, one sends with the CAN-ID of another.
+    // Four valves on one bus: one was copied without a new node-ID, one sends with the CAN-ID of another, one is set to another bit rate.
     private string MakeNetwork()
     {
         Copy("valve-1.0.eds", "press-line/valve-1.0.eds");
         Node("valve-5.dcf", "5");
         Node("valve-6.dcf", "5");
         Node("valve-7.dcf", "7", "0x188");
-        Node("valve-8.dcf", "8");
+        Node("valve-8.dcf", "8", baudrate: "500");
         return Path.Join(_tmp, "press-line");
 
-        void Node(string name, string id, string? cobId = null)
+        void Node(string name, string id, string? cobId = null, string baudrate = "250")
             => Copy("machine-4711.dcf", "press-line/" + name, t =>
             {
                 t = t.ReplaceLineEndings("\n").Replace("NodeID=5", "NodeID=" + id, StringComparison.Ordinal)
+                    .Replace("Baudrate=250", "Baudrate=" + baudrate, StringComparison.Ordinal)
                     .Replace("NodeName=Boom valve", "NodeName=" + Path.GetFileNameWithoutExtension(name), StringComparison.Ordinal);
                 int at = t.IndexOf("[1800sub2]", StringComparison.Ordinal);
                 return cobId is null ? t : t[..at].TrimEnd() + "\nParameterValue=" + cobId + "\n\n" + t[at..];

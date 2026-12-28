@@ -50,6 +50,32 @@ public sealed class PdoMapViewTests : IDisposable
         window.GetVisualDescendants().OfType<Button>().Single(b => b.IsFocused).Command.Should().BeSameAs(row.Card.GoToMappingCommand);
     }
 
+    [AvaloniaTheory]
+    [InlineData("de")]
+    [InlineData("en")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("it")]
+    [InlineData("ja")]
+    [InlineData("ko")]
+    [InlineData("zh-Hans")]
+    public async Task Summary_shows_every_column_at_the_usual_window_width(string language)
+    {
+        (MainWindow window, DocumentViewModel document) = await ShowAsync();
+        SettingsViewModel settings = ((MainWindowViewModel)window.DataContext!).Settings;
+        settings.SelectedLanguage = settings.Languages.Single(l => l.Tag == language);
+        document.ShowPdos = true;
+        Dispatcher.UIThread.RunJobs();
+
+        ItemsControl summary = window.GetVisualDescendants().OfType<ItemsControl>().Single(c => c.Name == "PdoSummary");
+        ScrollViewer scroll = summary.FindAncestorOfType<ScrollViewer>()!;
+        scroll.Extent.Width.Should().BeLessThanOrEqualTo(scroll.Viewport.Width);
+        foreach (TextBlock text in scroll.GetVisualDescendants().OfType<Grid>().SelectMany(g => g.Children.OfType<TextBlock>()))
+        {
+            text.TextLayout.WidthIncludingTrailingWhitespace.Should().BeLessThanOrEqualTo(text.Bounds.Width + 0.5, text.Text);
+        }
+    }
+
     [AvaloniaFact]
     public async Task The_button_shows_the_PDOs_beside_the_tree_and_beside_the_table()
     {

@@ -61,6 +61,7 @@
   "createText": "Partez d’un profil CiA 301, 401, 402, 404, 406 ou 408 ou d’un fichier EDS existant. Enregistrez le nouvel appareil au format EDS ou XDD.",
   "counterexample": "Trouvez la trame que deux versions d’un appareil lisent différemment",
   "counterexampleText": "Donnez au simulateur PDO l’ancien et le nouveau fichier de l’appareil. Il cherche une trame CAN que les deux interprètent différemment, même si le CAN-ID et la longueur n’ont pas changé. S’il n’y en a aucune, il vous le dit.",
+  "counterexampleAlt": "Le simulateur PDO avec une trame que deux versions d’un variateur lisent différemment",
   "sameFrame": "La même trame",
   "version": "Version",
   "value": "Valeur",

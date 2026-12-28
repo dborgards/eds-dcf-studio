@@ -61,6 +61,7 @@
   "createText": "Start from a CiA 301, 401, 402, 404, 406 or 408 profile. You can also use an existing EDS. Save the new device as EDS or XDD.",
   "counterexample": "Find the frame that two device versions read differently",
   "counterexampleText": "Give the PDO simulator the old and the new device file. It looks for a CAN frame that they read differently, even if CAN-ID and length are unchanged. If there is none, it tells you.",
+  "counterexampleAlt": "The PDO simulator with a frame that two versions of a drive read differently",
   "sameFrame": "Same frame",
   "version": "Version",
   "value": "Value",

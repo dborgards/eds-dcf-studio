@@ -11,18 +11,19 @@ tool gets a useful answer from a file within a minute, without documentation.
 ## Where things stand
 
 **Implemented:** everything under "Components and behaviour" below, on `main`; version 1.0.0 has the
-viewer and the validator. The first three rows and the New page show version 1.2.0, the two rows after them version 1.3.0; the other screenshots
-show the state of milestones M0 to M2:
+viewer and the validator. The screenshots show the interface of `main` after version 1.3.0, with
+the named view bar. They come from the same test as the pictures of the user manual, see
+[docs/manual](../manual/README.md):
 
 | | |
 | --- | --- |
 | ![Editing](screenshots/edit-light.png) Editing an EDS, with a preview of what a save writes | ![Finding, dark](screenshots/finding-dark.png) A finding with a quick fix, in the dark theme |
 | ![Comparison](screenshots/compare-light.png) Two files compared by object | ![PDO view](screenshots/pdo-light.png) The PDO view |
-| ![Overview](screenshots/overview-light.png) The overview of a DCF | |
+| ![Overview](screenshots/overview-light.png) The overview of a DCF | ![Counterexample](screenshots/counterexample-light.png) The PDO simulator with a frame that two device versions read differently |
 | ![PDO simulator](screenshots/simulator-light.png) The PDO simulator with a line of a CAN trace | ![Compatibility](screenshots/compatibility-light.png) The rating of a new device version |
 | ![Migration](screenshots/migration-light.png) A configuration on its way to a new device version | ![SRDO view](screenshots/srdo-light.png) The SRDO view |
 | ![Welcome page](screenshots/welcome-light.png) Welcome: the two ways in | ![New device](screenshots/new-device-light.png) New: start from a device specification |
-| ![Document, light](screenshots/document-light.png) A new CiA 408 device, not saved yet | ![Document, dark, German](screenshots/document-dark-de.png) A DCF in the dark theme, in German |
+| ![Document, light](screenshots/document-light.png) A new CiA 402 device, not saved yet | ![Document, dark, German](screenshots/document-dark-de.png) A DCF in the dark theme, in German |
 | ![Object table](screenshots/table-light.png) The object dictionary as a table | ![Filter, dark, German](screenshots/filter-dark-de.png) The filter, in the dark theme, in German |
 | ![Folder validation](screenshots/folder-light-de.png) The folder validation view, with the activity rail, in German | ![Folder validation, dark, German](screenshots/folder-dark-de.png) The folder validation view in the dark theme, in German |
 
