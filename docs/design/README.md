@@ -11,7 +11,7 @@ tool gets a useful answer from a file within a minute, without documentation.
 ## Where things stand
 
 **Implemented:** everything under "Components and behaviour" below, on `main`; version 1.0.0 has the
-viewer and the validator. The screenshots show the interface of `main` after version 1.3.0, with
+viewer and the validator. The screenshots show the interface of version 1.4.0, with
 the named view bar. They come from the same test as the pictures of the user manual, see
 [docs/manual](../manual/README.md):
 
