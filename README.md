@@ -16,7 +16,7 @@ it, compare it with another, map its PDOs — or start a new device from a devic
 Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 [Avalonia](https://avaloniaui.net/) for the UI. Runs on Windows, Linux and macOS. MIT licensed.
 
-> **Status: version 1.3.0 is released.** If you still edit files with 1.1.0, please update: 1.1.0 overwrites
+> **Status: version 1.4.0 is released.** If you still edit files with 1.1.0, please update: 1.1.0 overwrites
 > changes that another program made to an open file. See [Get it](#get-it) for downloads.
 
 ![The welcome page](docs/design/screenshots/welcome-light.png)
@@ -61,6 +61,23 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 - **Opens from the file manager** — native menu bar on macOS; file associations for the macOS
   bundle and Linux, “Open with” everywhere ([how to register them](docs/release-process.md#file-associations)).
 - **Stays on your machine** — no network access, no telemetry, no account.
+
+## New in version 1.4.0
+
+- **Every view has a name.** A bar below the file tabs leads to the overview, PDOs, SRDOs, CAN-IDs, profile,
+  node-IDs, target systems and source; exports are in one menu.
+- **One search for everything** (Ctrl/⌘ K) finds objects and functions, and says why a function cannot be used
+  at the moment.
+- **CAN-IDs of a device and of a network**: which ones are used, by what, and where devices collide. A folder run
+  also reports devices with different bit rates.
+- **Reviewing a file somebody else supplied**: open it for review only, so that nothing changes by accident, and
+  export a supplier acceptance report. Seven examples are there to try things out.
+- **Identity**: differences between the device header and object `0x1018` are shown and corrected in one step.
+- **Faster editing**: default values and limits of several objects at once, regular expressions in find and
+  replace, `DEFSTRUCT` with data types chosen by name, the order of the pairs of an SRDO, and MPDO lists that
+  follow a moved object.
+- **Save as the counterpart format**: an EDS as XDD, a DCF as XDC, and the other way round.
+- **An overview of all PDOs** with their used and free bits and their state.
 
 ## New in version 1.3.0
 
@@ -142,7 +159,7 @@ pipeline reads the same file, so both judge a file the same way:
 the configuration file. The application does not read this format itself: it uses EdsDcfNet's
 `CanOpenValidationConfiguration`, the type behind `edsdcf-check`.
 
-- **It is read again at every validation.** Edit the file, then choose *Validate*; a folder run
+- **It is read again at every validation.** Edit the file, then choose *Validate again*; a folder run
   reads it anew each time.
 - **The problems panel shows it.** A chip with the file name (the full path is its tooltip) opens a
   list of the rules the file turns off or changes for the document in front. No configuration, no chip.

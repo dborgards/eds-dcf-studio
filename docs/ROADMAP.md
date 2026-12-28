@@ -34,7 +34,7 @@ The milestones kept growing after their first release. Each point is described i
 - M5: the PDO simulator with scaling and units, and the SRDOs of CANopen Safety
 - M6: copy and paste of objects
 
-**Built after 1.3.0**
+**Released in 1.4.0**
 
 - M1: a bar that names every view of a file, one search for objects and functions, names and buttons
   for what was an icon or a context menu; files opened for review only, and examples to try
