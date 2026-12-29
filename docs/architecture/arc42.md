@@ -7,7 +7,8 @@ version 1.2.0 adds parts of M7 (accessibility, speed with large files, macOS sig
 version 1.3.0 adds the compatibility check, migration, the PDO simulator, SRDOs and checks across
 several files (ADR 0034 to 0049);
 version 1.4.0 adds named views and one search, the CAN-IDs of a device and of a network, and files opened
-for review only (ADR 0051 to 0057).
+for review only (ADR 0051 to 0057);
+version 1.5.0 adds the macOS disk image and the variant for the Mac App Store (ADR 0058 and 0059).
 
 | | |
 | --- | --- |

@@ -46,6 +46,10 @@ The milestones kept growing after their first release. Each point is described i
 - M5: an overview of all PDOs with their use and state, the order of the pairs of an SRDO
 - M7: the website in all eight languages
 
+**Released in 1.5.0**
+
+- M7: the macOS application as a disk image, and a variant that works in the sandbox of the Mac App Store
+
 ## What is open
 
 The points without a tick, and the *Open* notes most likely to be missed, in one place. The order is
@@ -509,8 +513,7 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       workflow built. Depends on the project being accepted
 - [x] macOS: Developer ID signature and notarization of the `.app`
       ([ADR 0032](decisions/0032-macos-signature.md)), from 1.2.0 on
-- [x] macOS: the `.app` in a `.dmg` ([ADR 0058](decisions/0058-macos-disk-image.md)), in the first
-      release after 1.4.0
+- [x] macOS: the `.app` in a `.dmg` ([ADR 0058](decisions/0058-macos-disk-image.md)), from 1.5.0 on
 - [ ] macOS, Mac App Store: the application works in the App Sandbox and the release workflow builds
       the package for Apple silicon ([ADR 0059](decisions/0059-mac-app-store.md)). *Open:* the entry in
       App Store Connect and the first submission

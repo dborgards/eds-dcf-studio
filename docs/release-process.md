@@ -98,6 +98,10 @@ Needed once, after the repository's first commit is on GitHub.
      screenshots name it. A patch release that changes nothing in the manual keeps the PDFs.
    - Look at every page, merge the result as a `docs:` pull request and go on once CI is green.
 4. **Release.** Run the workflow again with *dry_run* unticked.
+5. **Name the new version.** Once it is published, change the status line of the README, and with it the
+   website texts (`release` in `website/locales`), [COMPARISON](COMPARISON.md), the [roadmap](ROADMAP.md)
+   and the introduction of [arc42](architecture/arc42.md). `eng/prepare-pages.py`, which CI runs, fails while
+   one of them lacks the version of the README.
 
 What the workflow does:
 
