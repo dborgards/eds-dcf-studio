@@ -3667,6 +3667,9 @@
   <data name="Status_DbcVariants" xml:space="preserve">
     <value>DBC ファイルは書き込まれませんでした: {0} と {1} の内容が一致しません。正しくない方をフォルダーから取り除き、もう一度検証してください。</value>
   </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>DBC ファイルは書き込まれませんでした: フォルダーの検証後に {0} が変更されています。フォルダーをもう一度検証してください。</value>
+  </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>DBC ファイルは書き込まれませんでした: {0} の拡張子は .dbc である必要があります</value>
   </data>

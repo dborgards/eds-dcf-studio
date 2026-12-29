@@ -3667,6 +3667,9 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Status_DbcVariants" xml:space="preserve">
     <value>Fichier DBC non écrit : {0} et {1} se contredisent. Retirez du dossier celui qui ne fait pas foi et validez-le à nouveau.</value>
   </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>Fichier DBC non écrit : {0} a changé depuis la validation du dossier. Validez à nouveau le dossier.</value>
+  </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>Fichier DBC non écrit : {0} doit se terminer par .dbc</value>
   </data>

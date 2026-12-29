@@ -3667,6 +3667,9 @@
   <data name="Status_DbcVariants" xml:space="preserve">
     <value>DBC 파일을 저장하지 않았습니다: {0}과(와) {1}이(가) 서로 모순됩니다. 기준이 아닌 파일을 폴더에서 빼고 다시 검증하세요.</value>
   </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>DBC 파일을 저장하지 않았습니다: 폴더를 검증한 뒤 {0} 파일이 변경되었습니다. 폴더를 다시 검증하세요.</value>
+  </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>DBC 파일을 저장하지 않았습니다: {0}의 확장자는 .dbc여야 합니다</value>
   </data>

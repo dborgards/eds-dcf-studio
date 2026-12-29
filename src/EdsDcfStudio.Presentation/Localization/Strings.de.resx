@@ -3667,6 +3667,9 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Status_DbcVariants" xml:space="preserve">
     <value>DBC-Datei nicht geschrieben: {0} und {1} widersprechen sich. Entfernen Sie die nicht maßgebliche Datei aus dem Ordner und prüfen Sie ihn erneut.</value>
   </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>DBC-Datei nicht geschrieben: {0} hat sich seit der Prüfung des Ordners geändert. Prüfen Sie den Ordner erneut.</value>
+  </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>DBC-Datei nicht geschrieben: {0} muss auf .dbc enden</value>
   </data>

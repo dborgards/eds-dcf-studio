@@ -4269,6 +4269,10 @@ Save them under another name to have both versions side by side.</value>
     <value>DBC file not written: {0} and {1} contradict each other. Take the one that does not count out of the folder and validate it again.</value>
     <comment>Status line. {0}, {1} = a DCF and an XDC of the same device in the validated folder. "It" is the folder.</comment>
   </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>DBC file not written: {0} has changed since the folder was validated. Validate the folder again.</value>
+    <comment>Status line. {0} = a file of the validated folder.</comment>
+  </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>DBC file not written: {0} must end in .dbc</value>
     <comment>Status line. {0} = file name.</comment>

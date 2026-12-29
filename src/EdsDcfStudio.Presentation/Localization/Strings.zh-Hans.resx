@@ -3667,6 +3667,9 @@
   <data name="Status_DbcVariants" xml:space="preserve">
     <value>未写入 DBC 文件：{0} 与 {1} 相互矛盾。请将不作为依据的文件移出文件夹，然后重新验证。</value>
   </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>未写入 DBC 文件：{0} 在文件夹验证之后已更改。请重新验证该文件夹。</value>
+  </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>未写入 DBC 文件：{0} 必须以 .dbc 结尾</value>
   </data>

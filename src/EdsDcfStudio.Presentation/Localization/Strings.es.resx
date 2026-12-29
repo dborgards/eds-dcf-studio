@@ -3667,6 +3667,9 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Status_DbcVariants" xml:space="preserve">
     <value>Archivo DBC no escrito: {0} y {1} se contradicen. Retire de la carpeta el que no sea válido y vuelva a validarla.</value>
   </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>Archivo DBC no escrito: {0} ha cambiado desde la validación de la carpeta. Vuelva a validar la carpeta.</value>
+  </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>Archivo DBC no escrito: {0} debe terminar en .dbc</value>
   </data>

@@ -963,10 +963,7 @@ public sealed class FolderSummaryTests : IDisposable
     {
         string output = Path.Join(_root, "line.dbc");
         string folder = await MakeNetworksAsync("variants", "1", "2");
-        var service = new DeviceDocumentService();
-        DeviceDocument xdc = service.Convert(await service.OpenAsync(Path.Join(folder, "valve-1-5.dcf"), TestContext.Current.CancellationToken)).Document;
-        xdc.Configuration!.DeviceCommissioning.Baudrate = 125;
-        await service.SaveAsync(xdc, Path.Join(folder, "valve-1-5.xdc"), TestContext.Current.CancellationToken);
+        await ConvertAsync(folder, baudrate: 125);
         Harness harness = await ValidatedAsync(folder, reportTo: output);
 
         await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
@@ -974,5 +971,48 @@ public sealed class FolderSummaryTests : IDisposable
         harness.FilePicker.SuggestedReportName.Should().Be("variants-network-2");
         (await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken)).Should().NotContain("valve-1-");
         harness.Main.StatusText.Should().StartWith("DBC file not written: valve-1-5.dcf and valve-1-5.xdc contradict each other.");
+    }
+
+    private static async Task ConvertAsync(string folder, ushort? baudrate = null)
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument xdc = service.Convert(await service.OpenAsync(Path.Join(folder, "valve-1-5.dcf"), TestContext.Current.CancellationToken)).Document;
+        xdc.Configuration!.DeviceCommissioning.Baudrate = baudrate ?? xdc.Configuration.DeviceCommissioning.Baudrate;
+        await service.SaveAsync(xdc, Path.Join(folder, "valve-1-5.xdc"), TestContext.Current.CancellationToken);
+    }
+
+    // Also the file that does not count for the device: the two may contradict each other now.
+    [Theory]
+    [InlineData("valve-1-5.dcf")]
+    [InlineData("valve-1-5.xdc")]
+    public async Task A_network_whose_files_changed_since_the_scan_is_validated_again_before_its_export(string changed)
+    {
+        string output = Path.Join(_root, "line.dbc");
+        string folder = await MakeNetworksAsync("changed", "1");
+        await ConvertAsync(folder);
+        Harness harness = await ValidatedAsync(folder, reportTo: output);
+        string path = Path.Join(folder, changed);
+        var service = new DeviceDocumentService();
+        DeviceDocument file = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+        file.Configuration!.DeviceCommissioning.Baudrate = 125;
+        await service.SaveAsync(file, path, TestContext.Current.CancellationToken);
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        File.Exists(output).Should().BeFalse();
+        harness.Main.StatusText.Should().StartWith($"DBC file not written: {changed} has changed since the folder was validated.");
+    }
+
+    [Fact]
+    public async Task A_network_with_a_conversion_is_exported_with_each_device_once()
+    {
+        string output = Path.Join(_root, "line.dbc");
+        string folder = await MakeNetworksAsync("converted", "1");
+        await ConvertAsync(folder);
+        Harness harness = await ValidatedAsync(folder, reportTo: output);
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        harness.Main.StatusText.Should().StartWith("DBC file written to line.dbc. PDOs in it: 2,");
     }
 }

@@ -29,7 +29,7 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>
     /// Writes the PDOs of all devices of the folder in front as one CAN database. The files are read again,
-    /// so it has what they say now. A DBC file is about one bus: with several networks there is a file, and
+    /// so it has what they say now, but only while their node-IDs, bit rates and CAN-IDs are those of the scan. A DBC file is about one bus: with several networks there is a file, and
     /// a question for its place, for each.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanExportNetworkDbc))]
@@ -39,6 +39,7 @@ public sealed partial class MainWindowViewModel
         IReadOnlyList<FolderNetwork> networks = summary.Networks;
         List<(DeviceDocumentException Error, string File)> failures = [];
         NetworkConflict? unresolved = null;
+        string? changed = null;
         foreach (FolderNetwork network in networks)
         {
             // One of two files that contradict each other would be in it, and nothing would say so.
@@ -50,21 +51,34 @@ public sealed partial class MainWindowViewModel
 
             string name = networks.Count == 1 ? summary.FolderName : FormattableString.Invariant($"{summary.FolderName}-network-{network.NetNumber}");
             List<(string File, DeviceDocument Document)> devices = [];
-            int failuresBefore = failures.Count;
-            foreach (FolderFile file in network.Nodes.Select(n => n.File))
+            bool isAsScanned = true;
+            foreach (NetworkDevice scanned in network.Files)
             {
+                FolderFile file = scanned.File;
                 try
                 {
-                    devices.Add((file.RelativePath, await _documents.OpenAsync(file.FullPath)));
+                    DeviceDocument document = await _documents.OpenAsync(file.FullPath);
+
+                    // The conflicts are those of the scan. A file that says something else now may have others.
+                    if (!scanned.IsUnchangedIn(NetworkDevice.Of(file, document)))
+                    {
+                        changed ??= file.RelativePath;
+                        isAsScanned = false;
+                    }
+                    else if (network.Nodes.Contains(scanned))
+                    {
+                        devices.Add((file.RelativePath, document));
+                    }
                 }
                 catch (DeviceDocumentException ex)
                 {
                     failures.Add((ex, file.RelativePath));
+                    isAsScanned = false;
                 }
             }
 
             // Without one of its devices it would not be the network. The other networks do not depend on it.
-            if (failures.Count == failuresBefore)
+            if (isAsScanned)
             {
                 await WriteDbcAsync(DbcFile.OfNetwork(devices, name, DbcTool), name, name, summary.IsScannedFile);
             }
@@ -75,6 +89,11 @@ public sealed partial class MainWindowViewModel
         {
             string[] files = [.. unresolved.Places.DistinctBy(p => p.Node.Format).Select(p => p.Node.File.RelativePath)];
             SetStatus(l => l.Format("Status_DbcVariants", files[0], files[1]));
+        }
+
+        if (changed is not null)
+        {
+            SetStatus(l => l.Format("Status_DbcChanged", changed));
         }
 
         foreach ((DeviceDocumentException error, string file) in failures)

@@ -29,6 +29,11 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
     /// <summary>Configured rate in kbit/s, if explicitly stated.</summary>
     public ushort? BitRate { get; init; }
 
+    /// <summary>Whether the file still says all that the conflicts of a network are found with.</summary>
+    /// <param name="now">What the same file says now; <see langword="null"/> when it is no node any more.</param>
+    public bool IsUnchangedIn(NetworkDevice? now)
+        => now is not null && (now.NodeId, now.NodeName, now.NetNumber, now.BitRate) == (NodeId, NodeName, NetNumber, BitRate) && now.Sent.SequenceEqual(Sent);
+
     /// <summary>The node <paramref name="document"/> configures; <see langword="null"/> when it states no valid node-ID.</summary>
     /// <param name="file">The file it was read from.</param>
     /// <param name="document">The document.</param>
@@ -106,6 +111,9 @@ public sealed record NetworkConflict(NetworkConflictKind Kind, IReadOnlyList<Net
 /// <param name="Conflicts">What they must not share: node-IDs first, then CAN-IDs, both ascending; then the bit rates and the files that contradict each other.</param>
 public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice> Nodes, IReadOnlyList<NetworkConflict> Conflicts)
 {
+    /// <summary>All files of the network in the order of the scan, with those that count for no device of their own.</summary>
+    public IReadOnlyList<NetworkDevice> Files { get; private init; } = Nodes;
+
     /// <summary>
     /// The first device whose files contradict each other; <see langword="null"/> when there is none. As long as
     /// nobody has said which of them counts, <see cref="Nodes"/> has one of them only by chance.
@@ -124,7 +132,7 @@ public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice>
             .OrderBy(g => g.Key)
             .Select(g => (NetNumber: g.Key, Files: g.ToArray(), Nodes: WithoutConversions([.. g]), Variants: VariantsAmong([.. g]).ToArray()))
             .Where(n => n.Nodes.Length > 1 || n.Variants.Length > 0)
-            .Select(n => new FolderNetwork(n.NetNumber, n.Nodes, [.. ConflictsOf(n.Nodes), .. Rates(n.Files), .. n.Variants]))];
+            .Select(n => new FolderNetwork(n.NetNumber, n.Nodes, [.. ConflictsOf(n.Nodes), .. Rates(n.Files), .. n.Variants]) { Files = n.Files })];
     }
 
     // A DCF and the XDC it was converted to are one device, wherever the two lie: they have the same file
