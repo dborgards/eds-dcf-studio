@@ -328,6 +328,8 @@ internal sealed class HookedDocuments(Func<int, string, CancellationToken, Task>
 
     public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => _inner.SaveAsync(document, filePath, cancellationToken);
 
+    public Task<DeviceDocument?> SaveAsNewFileAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => _inner.SaveAsNewFileAsync(document, filePath, cancellationToken);
+
     public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document) => _inner.Validate(document);
 
     public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);
@@ -393,6 +395,17 @@ internal sealed class ScriptedDocuments : IDeviceDocumentService
     public DeviceDocument CreateConfiguration(DeviceDocument dataSheet, DcfOptions options) => _inner.CreateConfiguration(dataSheet, options);
     public ConversionResult Convert(DeviceDocument source) => _inner.Convert(source);
 
+
+    public async Task<DeviceDocument?> SaveAsNewFileAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default)
+    {
+        Saves++;
+        if (BeforeSave is not null)
+        {
+            await BeforeSave(document, filePath);
+        }
+
+        return await _inner.SaveAsNewFileAsync(document, filePath, cancellationToken);
+    }
 
     public async Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default)
     {

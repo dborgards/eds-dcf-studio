@@ -224,7 +224,8 @@ public sealed class MigrationBatchTests : IDisposable
         Migration.SelectedRow = Migration.Rows.First(r => r.IsDecided);
         Migration.KeepCommand.Execute(null);
         States[0].Should().Be("Ready");
-        _documents.BeforeSave = (_, _) => throw new DeviceDocumentException(DeviceDocumentError.Unwritable, "The disk is full.");
+        _documents.BeforeSave = (_, path) => Path.GetFileName(path) == "a-migrated.dcf"
+            ? Task.CompletedTask : throw new DeviceDocumentException(DeviceDocumentError.Unwritable, "The disk is full.");
         await Migration.CreateBatchCommand.ExecuteAsync(null);
         States[0].Should().Be("a-migrated.dcf is there already and was not replaced");
         States[1].Should().Contain("b-migrated.dcf").And.Contain("The disk is full.");
@@ -240,6 +241,22 @@ public sealed class MigrationBatchTests : IDisposable
         Migration.CreateBatchCommand.CanExecute(null).Should().BeTrue();
         await Migration.CreateBatchCommand.ExecuteAsync(null);
         States.Skip(1).Should().Equal("Created as b-migrated.dcf", "Created as c-migrated.dcf");
+    }
+
+    [Fact]
+    public async Task A_file_that_another_program_makes_meanwhile_is_not_replaced()
+    {
+        await StartAsync("a.dcf", "b.dcf");
+        await DecideAllAsync();
+        Migration.ShareDecisionsCommand.Execute(null);
+        string taken = Path.Join(_files.Directory, "a-migrated.dcf");
+        _documents.BeforeSave = (_, path) => path == taken ? File.WriteAllTextAsync(path, "another program") : Task.CompletedTask;
+
+        await Migration.CreateBatchCommand.ExecuteAsync(null);
+
+        States.Should().Equal("a-migrated.dcf is there already and was not replaced", "Created as b-migrated.dcf");
+        (await File.ReadAllTextAsync(taken, TestContext.Current.CancellationToken)).Should().Be("another program");
+        File.Exists(taken + ".bak").Should().BeFalse();
     }
 
     [Fact]

@@ -423,6 +423,8 @@ public sealed class SourceViewTests
 
         public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => _inner.SaveAsync(document, filePath, cancellationToken);
 
+        public Task<DeviceDocument?> SaveAsNewFileAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => _inner.SaveAsNewFileAsync(document, filePath, cancellationToken);
+
         public IReadOnlyList<EdsDcfNet.Validation.ValidationIssue> Validate(DeviceDocument document) => _inner.Validate(document);
 
         public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);

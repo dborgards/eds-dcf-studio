@@ -26,7 +26,8 @@ loses what only the XML format can say.
   the 900 of another.
 - **Writing is one step, and replaces nothing.** All configurations without an open decision are written, each
   beside its old file as `<name>-migrated`. The files are read again right before. An existing file is
-  left alone and named. A single configuration still opens as an unsaved document.
+  left alone and named, also one that another program makes at that moment: the file system decides whether the
+  name is free. A single configuration still opens as an unsaved document.
 - **A row says why it cannot go on**: a missing node-ID, a file that cannot be read, a format that does
   not go with the others. It does not hold up the rest.
 - **An overview report** has one row for each file, then the notes, decisions and lost values of all of

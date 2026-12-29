@@ -171,15 +171,14 @@ public sealed partial class MigrationViewModel
             foreach ((MigrationBatchRowViewModel row, DeviceDocument made) in ready)
             {
                 string name = made.FileName, target = Path.Join(Path.GetDirectoryName(row.Path), name);
-                if (File.Exists(target))
-                {
-                    row.NotCreated(l => l.Format("Migrate_BatchExists", name), $"{name} exists already and was not replaced");
-                    continue;
-                }
-
                 try
                 {
-                    await _documents.SaveAsync(made, target);
+                    if (await _documents.SaveAsNewFileAsync(made, target) is null)
+                    {
+                        row.NotCreated(l => l.Format("Migrate_BatchExists", name), $"{name} exists already and was not replaced");
+                        continue;
+                    }
+
                     row.Created(name);
                     written++;
                 }

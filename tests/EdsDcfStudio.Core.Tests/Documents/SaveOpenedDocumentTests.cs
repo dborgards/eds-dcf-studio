@@ -542,6 +542,39 @@ public sealed class SaveOpenedDocumentTests : IDisposable
         (await _service.OpenAsync(path, TestContext.Current.CancellationToken)).DeviceInfo.ProductName.Should().Be("Device");
     }
 
+    [Fact]
+    public async Task A_new_file_is_only_made_where_there_is_none()
+    {
+        string path = Path.Join(_directory, "new.eds"), other = Path.Join(_directory, "other.eds");
+        await File.WriteAllTextAsync(path, "old", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(path + ".bak", "older", TestContext.Current.CancellationToken);
+        DeviceDocument created = _service.CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia301"), new NewDeviceOptions("Vendor", "Device"));
+
+        (await _service.SaveAsNewFileAsync(created, path, TestContext.Current.CancellationToken)).Should().BeNull();
+
+        (await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)).Should().Be("old");
+        (await File.ReadAllTextAsync(path + ".bak", TestContext.Current.CancellationToken)).Should().Be("older");
+        created.IsNew.Should().BeTrue();
+
+        DeviceDocument saved = (await _service.SaveAsNewFileAsync(created, other, TestContext.Current.CancellationToken))!;
+
+        saved.FilePath.Should().Be(other);
+        saved.DeviceInfo.ProductName = "Changed";
+        await _service.SaveAsync(saved, other, TestContext.Current.CancellationToken); // it knows what the file holds
+        (await _service.OpenAsync(other, TestContext.Current.CancellationToken)).DeviceInfo.ProductName.Should().Be("Changed");
+        Directory.GetFiles(_directory).Select(Path.GetFileName).Should().BeEquivalentTo("new.eds", "new.eds.bak", "other.eds", "other.eds.bak");
+        await _service.Invoking(s => s.SaveAsNewFileAsync(saved, path, TestContext.Current.CancellationToken)).Should().ThrowAsync<ArgumentException>();
+    }
+
+    [Fact]
+    public async Task A_new_file_that_cannot_be_written_is_an_error_and_not_one_that_exists()
+    {
+        DeviceDocument created = _service.CreateFromTemplate(DeviceTemplates.All.Single(t => t.Id == "cia301"), new NewDeviceOptions("Vendor", "Device"));
+
+        (await _service.Invoking(s => s.SaveAsNewFileAsync(created, Path.Join(_directory, "missing", "new.eds"), TestContext.Current.CancellationToken))
+            .Should().ThrowAsync<DeviceDocumentException>()).Which.Error.Should().Be(DeviceDocumentError.Unwritable);
+    }
+
     private string Copy(string name)
     {
         string path = Path.Join(_directory, name);

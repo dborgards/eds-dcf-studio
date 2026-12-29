@@ -186,11 +186,22 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
         return document.IsNew
-            ? await SaveNewAsync(document, filePath, cancellationToken).ConfigureAwait(false)
+            ? (await SaveNewAsync(document, filePath, replaces: true, cancellationToken).ConfigureAwait(false))!
             : await SaveOpenedAsync(document, filePath, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<DeviceDocument> SaveNewAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public Task<DeviceDocument?> SaveAsNewFileAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        return document.IsNew
+            ? SaveNewAsync(document, filePath, replaces: false, cancellationToken)
+            : throw new ArgumentException("The document has a file already.", nameof(document));
+    }
+
+    // Null when there is a file that is not to be replaced.
+    private async Task<DeviceDocument?> SaveNewAsync(DeviceDocument document, string filePath, bool replaces, CancellationToken cancellationToken)
     {
         ElectronicDataSheet? dataSheet = document.DataSheet;
         DeviceConfigurationFile? configuration = document.Configuration;
@@ -227,11 +238,23 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         try
         {
             byte[] content = Render(format, dataSheet, configuration, options);
-            fileHash = await ReplaceFileAsync(
-                filePath,
-                expectedHash: null,
-                (temporaryPath, token) => File.WriteAllBytesAsync(temporaryPath, content, token),
-                cancellationToken).ConfigureAwait(false);
+            if (replaces)
+            {
+                fileHash = await ReplaceFileAsync(
+                    filePath,
+                    expectedHash: null,
+                    (temporaryPath, token) => File.WriteAllBytesAsync(temporaryPath, content, token),
+                    cancellationToken).ConfigureAwait(false);
+            }
+            else if (await TryCreateFileAsync(filePath, content, cancellationToken).ConfigureAwait(false))
+            {
+                fileHash = SHA256.HashData(content);
+            }
+            else
+            {
+                return null;
+            }
+
             isWritten = true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WriteException or ModelValidationException)
@@ -551,6 +574,24 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
 
         replacement.ReplaceWithBackup();
         return newHash;
+    }
+
+    // The file system decides whether the name is free, in one step with taking it: a check before that
+    // would miss a file that appears in between.
+    private static async Task<bool> TryCreateFileAsync(string targetPath, byte[] content, CancellationToken cancellationToken)
+    {
+        string fullPath = Path.GetFullPath(targetPath);
+        using ReplacementFile created = await ReplacementFile.CreateAsync(
+            fullPath, temporaryPath => File.WriteAllBytesAsync(temporaryPath, content, cancellationToken)).ConfigureAwait(false);
+        try
+        {
+            created.Move(overwrite: false);
+            return true;
+        }
+        catch (IOException) when (File.Exists(fullPath))
+        {
+            return false;
+        }
     }
 
     private static async Task<byte[]> HashFileAsync(string path, CancellationToken cancellationToken)
