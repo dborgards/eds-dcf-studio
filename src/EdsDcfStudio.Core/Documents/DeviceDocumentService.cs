@@ -21,6 +21,10 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     /// <summary>Name written to <c>CreatedBy</c> and <c>ModifiedBy</c> of a new device.</summary>
     public const string ToolName = "EdsDcf Studio";
 
+    // Code pages such as windows-1252 are not built into .NET, and the library looks up the encoding an
+    // XML declaration names. Registering the provider twice does nothing.
+    static DeviceDocumentService() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
     public DeviceDocumentService()
         : this(TimeProvider.System)
     {

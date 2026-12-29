@@ -425,4 +425,17 @@ public sealed class ObjectRetypingTests
         changed.SubObjects[2].Should().BeSameAs(record.SubObjects[2]);
         changed.SubNumber.Should().Be(record.SubNumber);
     }
+
+    // The library cannot write the change into an XML file, so the document could not be saved any more.
+    [Fact]
+    public async Task An_XML_object_that_refers_to_a_parameter_keeps_its_object_type()
+    {
+        DeviceDocument document = await new DeviceDocumentService().OpenAsync(TestFiles.PathOf("convert-device.xdd"), TestContext.Current.CancellationToken);
+        CanOpenObject target = Object(document, 0x2000);
+        target.UniqueIdRef.Should().NotBeNullOrEmpty();
+        ObjectRetyping.ObjectTypeChoices(document, target).Should().BeEmpty();
+
+        target.UniqueIdRef = null;
+        ObjectRetyping.ObjectTypeChoices(document, target).Should().NotBeEmpty();
+    }
 }

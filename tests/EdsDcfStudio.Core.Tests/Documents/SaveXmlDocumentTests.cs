@@ -83,6 +83,7 @@ public sealed class SaveXmlDocumentTests : IDisposable
     [InlineData("utf-16", false, false)]
     [InlineData("utf-16", true, false)]
     [InlineData("iso-8859-1", false, false)]
+    [InlineData("windows-1252", false, false)]
     [InlineData("utf-8", false, true)]
     public async Task The_declared_encoding_and_the_mark_are_kept(string declared, bool bigEndian, bool mark)
     {
@@ -90,6 +91,7 @@ public sealed class SaveXmlDocumentTests : IDisposable
         {
             "utf-16" => new UnicodeEncoding(bigEndian, mark),
             "iso-8859-1" => Encoding.Latin1,
+            "windows-1252" => CodePagesEncodingProvider.Instance.GetEncoding(1252)!,
             _ => new UTF8Encoding(mark),
         };
         string text = (await File.ReadAllTextAsync(RoundTripCorpus.Get("lf.xdd").Path, Token))
