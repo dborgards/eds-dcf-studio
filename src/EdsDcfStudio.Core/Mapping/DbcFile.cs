@@ -153,12 +153,9 @@ public sealed class DbcFile
 
         Line("BA_DEF_ BO_ \"GenMsgCycleTime\" INT 0 65535;");
         Line("BA_DEF_DEF_ \"GenMsgCycleTime\" 0;");
-        foreach (Message message in _messages)
+        foreach ((uint identifier, uint? cycle) in _messages.Select(m => (m.Identifier, Cycle(m.Layout.Pdo))).Where(m => m.Item2 is not null))
         {
-            if (Cycle(message.Layout.Pdo) is { } cycle)
-            {
-                Line($"BA_ \"GenMsgCycleTime\" BO_ {message.Identifier} {cycle};");
-            }
+            Line($"BA_ \"GenMsgCycleTime\" BO_ {identifier} {cycle};");
         }
 
         foreach (Message message in _messages)
