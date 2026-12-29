@@ -332,7 +332,7 @@ public sealed class DcfMigration
         {
             // The new version says what is in use, unless a rule moved another number there. Its mapping stays
             // on whatever is answered, so a direction that does not go with it cannot be kept.
-            return ([], counter is null && _pairs.ContainsValue(count) ? true : null);
+            return ([], _pairs.ContainsValue(count) && !_pairs.ContainsKey(count) ? true : null);
         }
 
         // The number itself, 0 as well, says what the entries are worth.

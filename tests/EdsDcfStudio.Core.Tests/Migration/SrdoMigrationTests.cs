@@ -291,6 +291,33 @@ public sealed class SrdoMigrationTests
         DcfMigration.Analyze(dcf, old, next, rules).Items.Single(i => i.Source == At("0x1302:01")).Mapping.Should().Be(0x1381);
     }
 
+    // The mapping of SRDO 2 becomes the one of SRDO 1, whose own one states no number. The direction can be kept with it.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_direction_can_be_kept_with_a_number_a_rule_moves_to_a_mapping_that_states_none(bool isGone)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        next.Sub(0x1381, 0).DefaultValue = "4";
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            document.Sub(0x1381, 0).DefaultValue = null;
+            document.Sub(0x1382, 0).DefaultValue = "0";
+            document.Sub(0x1382, 0).ParameterValue = null;
+            if (isGone)
+            {
+                document.Object(0x1381).SubObjects.Remove(0);
+            }
+        }
+
+        dcf.Sub(0x1301, 1).ParameterValue = "2";
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00")]);
+
+        Item(migration, "0x1301:01").Should().Match<MigrationItem>(i => i.NeedsDecision && i.CanKeep && i.Mapping == 0x1382);
+        (await Migrated(migration, MigrationChoice.Keep)).Should().Be((0, SrdoDirection.Receive, false));
+        (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((4, SrdoDirection.Transmit, false));
+    }
+
     // What the new version has in use itself and does not work in its own direction either is its own matter.
     [Theory]
     [InlineData(null, "0x61300008")] // no number of entries
