@@ -221,7 +221,7 @@ public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice>
     }
 
     // The files that name one device, by format; first the format that stays.
-    private static IEnumerable<NetworkDevice[][]> SameDevice(NetworkDevice[] nodes)
+    internal static IEnumerable<NetworkDevice[][]> SameDevice(NetworkDevice[] nodes)
         => nodes
             .GroupBy(n => (Path.GetFileNameWithoutExtension(n.File.FullPath), n.NodeId, n.NodeName))
             .Select(same => same.GroupBy(n => n.Format).OrderByDescending(g => g.Count()).Select(g => g.ToArray()).ToArray());

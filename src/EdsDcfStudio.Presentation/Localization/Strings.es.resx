@@ -1000,6 +1000,10 @@
   <data name="Network_Allocation" xml:space="preserve">
     <value>Asignación de CAN-ID de la red</value>
   </data>
+  <data name="Network_Contradictory" xml:space="preserve">
+    <value>Estos archivos describen el mismo dispositivo de forma distinta: {0}. Los CAN-ID en cuestión aparecen para cada archivo y se consideran sin resolver.</value>
+    <comment>Warning in the CAN-ID allocation. {0}: the paths of the files, with commas between them.</comment>
+  </data>
   <data name="Network_Partial" xml:space="preserve">
     <value>Análisis incompleto. Pueden faltar dispositivos.</value>
   </data>

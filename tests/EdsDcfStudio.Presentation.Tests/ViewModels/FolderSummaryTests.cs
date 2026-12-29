@@ -792,6 +792,30 @@ public sealed class FolderSummaryTests : IDisposable
         main.ActiveDocument.SelectedEntry.SubIndex.Should().BeNull();
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Files_that_contradict_each_other_are_named_above_the_allocation(bool isContradictory)
+    {
+        FolderFileResult File(string name, DeviceDescriptionFormat format, uint identifier)
+        {
+            var file = new FolderFile("/plant/" + name, name);
+            return new FolderFileResult(file, format, null, null, null)
+            {
+                Node = new NetworkDevice(file, format, 5, "Drive", 1, []),
+                Assignments = [new Assignment(0x1800, 1, "TPDO", "TX", null, identifier, false, Assessment.Active)],
+            };
+        }
+
+        var view = new NetworkAllocationViewModel(
+            new NetworkAllocation([File("a.dcf", DeviceDescriptionFormat.Dcf, 0x181), File("a.xdc", DeviceDescriptionFormat.Xdc, isContradictory ? 0x182u : 0x181u)], incomplete: false),
+            new Harness().Localizer);
+
+        view.ContradictionText.Should().Be(isContradictory
+            ? "These files describe the same device differently: a.dcf, a.xdc. The CAN-IDs in question are listed for each file and count as unresolved."
+            : string.Empty);
+    }
+
     // The machine 4711 twice, as nodes 5 and 6 of a network, or of two networks with two devices each.
     private async Task<string> MakeNetworksAsync(string name, params string[] networks)
     {

@@ -1000,6 +1000,10 @@
   <data name="Network_Allocation" xml:space="preserve">
     <value>네트워크 CAN-ID 할당</value>
   </data>
+  <data name="Network_Contradictory" xml:space="preserve">
+    <value>다음 파일이 같은 장치를 서로 다르게 설명합니다: {0}. 해당 CAN-ID는 파일별로 표시되며 미해결로 간주됩니다.</value>
+    <comment>Warning in the CAN-ID allocation. {0}: the paths of the files, with commas between them.</comment>
+  </data>
   <data name="Network_Partial" xml:space="preserve">
     <value>검사가 불완전합니다. 일부 장치가 누락될 수 있습니다.</value>
   </data>

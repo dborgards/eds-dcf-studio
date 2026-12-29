@@ -1256,6 +1256,10 @@
   <data name="Network_Allocation" xml:space="preserve">
     <value>Network CAN-ID allocation</value>
   </data>
+  <data name="Network_Contradictory" xml:space="preserve">
+    <value>These files describe the same device differently: {0}. The CAN-IDs in question are listed for each file and count as unresolved.</value>
+    <comment>Warning in the CAN-ID allocation. {0}: the paths of the files, with commas between them.</comment>
+  </data>
   <data name="Network_Partial" xml:space="preserve">
     <value>Incomplete scan. Some devices may be missing.</value>
   </data>

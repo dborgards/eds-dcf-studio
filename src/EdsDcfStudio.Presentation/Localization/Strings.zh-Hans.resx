@@ -1000,6 +1000,10 @@
   <data name="Network_Allocation" xml:space="preserve">
     <value>网络 CAN-ID 分配</value>
   </data>
+  <data name="Network_Contradictory" xml:space="preserve">
+    <value>以下文件对同一设备的描述不一致：{0}。有争议的 CAN-ID 按文件分别列出，并视为未确定。</value>
+    <comment>Warning in the CAN-ID allocation. {0}: the paths of the files, with commas between them.</comment>
+  </data>
   <data name="Network_Partial" xml:space="preserve">
     <value>扫描不完整，可能缺少设备。</value>
   </data>

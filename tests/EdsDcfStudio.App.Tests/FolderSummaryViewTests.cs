@@ -82,6 +82,30 @@ public sealed class FolderSummaryViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Allocation_dialog_names_files_that_contradict_each_other()
+    {
+        FolderFileResult Device(string name, DeviceDescriptionFormat format, uint identifier)
+        {
+            var file = new FolderFile("/plant/" + name, name);
+            return new FolderFileResult(file, format, null, null, null)
+            {
+                Node = new NetworkDevice(file, format, 5, "Drive", 1, []),
+                Assignments = [new Assignment(0x1800, 1, "TPDO", "TX", null, identifier, false, Assessment.Active)],
+            };
+        }
+
+        var allocation = new NetworkAllocation([Device("a.dcf", DeviceDescriptionFormat.Dcf, 0x181), Device("a.xdc", DeviceDescriptionFormat.Xdc, 0x182)], incomplete: false);
+        var dialog = new NetworkAllocationDialog { DataContext = new NetworkAllocationViewModel(allocation, Localizer.Current) };
+        dialog.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        TextBlock contradiction = dialog.FindControl<TextBlock>("Contradiction")!;
+        contradiction.IsEffectivelyVisible.Should().BeTrue();
+        contradiction.Text.Should().Contain("a.dcf, a.xdc");
+        dialog.GetVisualDescendants().OfType<TextBlock>().Should().NotContain(t => t.IsEffectivelyVisible && t.Text == Localizer.Current["Network_Partial"], "no device is missing");
+    }
+
+    [AvaloniaFact]
     public async Task Allocation_dialog_realizes_only_visible_rows_and_can_filter_after_scrolling()
     {
         var (owner, _) = ShowWindow();
