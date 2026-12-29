@@ -46,6 +46,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // Save and "Save as" are two commands; one that starts while the other writes would let the
     // slower one point the tab at the wrong file.
     private bool _isSaving;
+    private bool _isClosingWindow;
 
     // The file a "Save as" or a first save is writing: opening it has to wait, or a second tab
     // could read what is about to be replaced.
@@ -1430,38 +1431,79 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// Asks, for each document with changes that are not saved (new, or changed since it was
     /// opened or saved), whether it may be lost. The window calls this before it closes.
     /// </summary>
-    /// <returns><see langword="true"/> when the window may close; <see langword="false"/> as soon as the user keeps a document.</returns>
+    /// <returns>
+    /// <see langword="true"/> when the window may close; <see langword="false"/> as soon as the user keeps a document,
+    /// and while an earlier call is still asking or saving.
+    /// </returns>
     public async Task<bool> ConfirmCloseWindowAsync()
     {
-        (DocumentViewModel? inFront, DcfFormViewModel? dcfForm, InsertObjectsViewModel? insertForm, ReplaceViewModel? replaceForm) = (ActiveDocument, DcfForm, InsertForm, ReplaceForm);
-        foreach (DocumentViewModel document in Documents.ToArray())
+        if (_isClosingWindow)
         {
-            // Typed text that is valid becomes a change; one that is invalid would be lost as well.
-            bool pending = !document.CommitEditing();
-            if (!pending && !document.HasUnsavedChanges)
-            {
-                continue;
-            }
-
-            // The document the question is about is in front, so that the user sees what they are asked about.
-            if (Documents.Contains(document))
-            {
-                Activate(document);
-            }
-
-            if (!await MayCloseAsync(document, canSave: !pending))
-            {
-                // The page that covered the document made way for the question only.
-                if (ReferenceEquals(ActiveDocument, inFront))
-                {
-                    (DcfForm, InsertForm, ReplaceForm) = (dcfForm, insertForm, replaceForm);
-                }
-
-                return false;
-            }
+            return false;
         }
 
-        return true;
+        _isClosingWindow = true;
+        (DocumentViewModel? inFront, DcfFormViewModel? dcfForm, InsertObjectsViewModel? insertForm, ReplaceViewModel? replaceForm) = (ActiveDocument, DcfForm, InsertForm, ReplaceForm);
+        try
+        {
+            // While a document is saved the window can be used: one that was looked at before can be changed, and
+            // another one opened. The last pass over all of them asks nothing, so that nothing can come in between.
+            Dictionary<DocumentViewModel, (EditPoint At, int Saves)> givenUp = [];
+            int saves = 0;
+            while (NextToAskAbout() is var (document, isPending))
+            {
+                // The document the question is about is in front, so that the user sees what they are asked about.
+                Activate(document);
+                switch (await AskAndSaveAsync(document, canSave: !isPending))
+                {
+                    case UnsavedAnswer.Discard:
+                        givenUp[document] = (document.History.Snapshot(), saves);
+                        break;
+                    case UnsavedAnswer.Save:
+                        saves++;
+                        break;
+                    default:
+                        // The page that covered the document made way for the question only.
+                        if (ReferenceEquals(ActiveDocument, inFront))
+                        {
+                            (DcfForm, InsertForm, ReplaceForm) = (dcfForm, insertForm, replaceForm);
+                        }
+
+                        return false;
+                }
+            }
+
+            return true;
+
+            (DocumentViewModel Document, bool IsPending)? NextToAskAbout()
+            {
+                foreach (DocumentViewModel document in Documents.ToArray())
+                {
+                    // Typed text that is valid becomes a change; one that is invalid would be lost as well.
+                    bool pending = !document.CommitEditing();
+                    if (!pending && !document.HasUnsavedChanges)
+                    {
+                        continue;
+                    }
+
+                    // Given up is what the document said then. Invalid text is no point in the history: it may be
+                    // another one once the window could be used again.
+                    if (givenUp.TryGetValue(document, out (EditPoint At, int Saves) answer)
+                        && answer.At == document.History.Snapshot() && (!pending || answer.Saves == saves))
+                    {
+                        continue;
+                    }
+
+                    return (document, pending);
+                }
+
+                return null;
+            }
+        }
+        finally
+        {
+            _isClosingWindow = false;
+        }
     }
 
     /// <summary>
@@ -1823,7 +1865,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         // Typed text that is valid becomes a change; one that is invalid would be lost as well.
         bool pending = !document.CommitEditing();
-        if ((pending || document.HasUnsavedChanges) && !await MayCloseAsync(document, canSave: !pending))
+        if ((pending || document.HasUnsavedChanges) && await AskAndSaveAsync(document, canSave: !pending) == UnsavedAnswer.KeepOpen)
         {
             return;
         }
@@ -1831,20 +1873,23 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Remove(document);
     }
 
-    // Asks what is to become of the changes. A save that fails, or that the user breaks off, keeps the
-    // document open; the status line says why.
-    private async Task<bool> MayCloseAsync(DocumentViewModel document, bool canSave)
+    // Asks what is to become of the changes, and saves them. A save that fails, or that the user breaks off,
+    // keeps the document open; the status line says why.
+    private async Task<UnsavedAnswer> AskAndSaveAsync(DocumentViewModel document, bool canSave)
     {
-        switch (await _confirmation.ConfirmCloseUnsavedAsync(document.Title, canSave && !_isSaving))
+        UnsavedAnswer answer = await _confirmation.ConfirmCloseUnsavedAsync(document.Title, canSave && !_isSaving);
+        if (answer != UnsavedAnswer.Save)
         {
-            case UnsavedAnswer.Discard:
-                return true;
-            case UnsavedAnswer.Save when !_isSaving:
-                await SaveDocumentAsync(document);
-                return !document.HasUnsavedChanges && !document.HasTypedText;
-            default:
-                return false;
+            return answer;
         }
+
+        if (_isSaving)
+        {
+            return UnsavedAnswer.KeepOpen;
+        }
+
+        await SaveDocumentAsync(document);
+        return document.HasUnsavedChanges || document.HasTypedText ? UnsavedAnswer.KeepOpen : UnsavedAnswer.Save;
     }
 
     // Closing the page ends the summary: a run that is still going is stopped, the results are gone.

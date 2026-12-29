@@ -136,6 +136,9 @@ internal sealed class StubConfirmation : IConfirmationService
     /// <summary>Whether the user saves before closing; <see cref="Answer"/> does not count then.</summary>
     public bool Saves { get; set; }
 
+    /// <summary>The answers to the next questions before closing; <see cref="Saves"/> and <see cref="Answer"/> count after them.</summary>
+    public Queue<UnsavedAnswer> Answers { get; } = [];
+
     /// <summary>Whether the last question offered to save.</summary>
     public bool? CouldSave { get; private set; }
 
@@ -143,7 +146,7 @@ internal sealed class StubConfirmation : IConfirmationService
     {
         Asked.Add(fileName);
         CouldSave = canSave;
-        return Task.FromResult(Saves ? UnsavedAnswer.Save : Answer ? UnsavedAnswer.Discard : UnsavedAnswer.KeepOpen);
+        return Task.FromResult(Answers.TryDequeue(out UnsavedAnswer next) ? next : Saves ? UnsavedAnswer.Save : Answer ? UnsavedAnswer.Discard : UnsavedAnswer.KeepOpen);
     }
 
     /// <summary>What the question before a conversion named: file, format and differences.</summary>

@@ -1,3 +1,4 @@
+using EdsDcfStudio.Presentation.Services;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -511,5 +512,158 @@ public sealed class UnsavedChangesTests : IDisposable
 
         harness.Confirmation.CouldSave.Should().BeFalse();
         harness.Main.Documents.Should().ContainSingle();
+    }
+
+    // The window can be used while a file is written, and the documents before that one were asked about already.
+    private async Task<(Harness Harness, DocumentViewModel First, DocumentViewModel Second, TaskCompletionSource Written, TaskCompletionSource Writing)> OpenTwoWithASlowSaveAsync()
+    {
+        var written = new TaskCompletionSource();
+        var writing = new TaskCompletionSource();
+        var documents = new ScriptedDocuments
+        {
+            AfterSave = () =>
+            {
+                writing.TrySetResult();
+                return written.Task;
+            },
+        };
+        var harness = new Harness(documents: documents);
+        await harness.Main.OpenFileAsync(_files.Copy("sample-device.eds"));
+        await harness.Main.OpenFileAsync(_files.Copy("sample-node.dcf"));
+        DocumentViewModel[] opened = [.. harness.Main.Documents];
+        return (harness, opened[0], opened[1], written, writing);
+    }
+
+    private static void ChangeIn(Harness harness, DocumentViewModel document, string text)
+    {
+        harness.Main.ActiveDocument = document;
+        Change(harness, text);
+        document.IsModified.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_change_made_while_closing_saves_another_document_is_asked_about(bool discards)
+    {
+        (Harness harness, DocumentViewModel first, DocumentViewModel second, TaskCompletionSource written, TaskCompletionSource writing) = await OpenTwoWithASlowSaveAsync();
+        ChangeIn(harness, second, "77");
+        harness.Confirmation.Answers.Enqueue(UnsavedAnswer.Save);
+        harness.Confirmation.Answer = discards;
+
+        Task<bool> closing = harness.Main.ConfirmCloseWindowAsync();
+        await writing.Task;
+        ChangeIn(harness, first, "88");
+        written.SetResult();
+
+        (await closing).Should().Be(discards);
+        harness.Confirmation.Asked.Should().Equal("sample-node.dcf", "sample-device.eds");
+        first.IsModified.Should().BeTrue();
+        second.IsModified.Should().BeFalse();
+        harness.Main.ActiveDocument.Should().BeSameAs(first, "the question is about it");
+    }
+
+    [Fact]
+    public async Task A_document_given_up_is_asked_about_again_only_after_another_change()
+    {
+        (Harness harness, DocumentViewModel first, DocumentViewModel second, TaskCompletionSource written, TaskCompletionSource writing) = await OpenTwoWithASlowSaveAsync();
+        ChangeIn(harness, first, "88");
+        ChangeIn(harness, second, "77");
+        harness.Confirmation.Answers.Enqueue(UnsavedAnswer.Discard);
+        harness.Confirmation.Answers.Enqueue(UnsavedAnswer.Save);
+
+        Task<bool> closing = harness.Main.ConfirmCloseWindowAsync();
+        await writing.Task;
+        ChangeIn(harness, first, "99");
+        harness.Confirmation.Answer = false;
+        written.SetResult();
+
+        (await closing).Should().BeFalse();
+        harness.Confirmation.Asked.Should().Equal("sample-device.eds", "sample-node.dcf", "sample-device.eds");
+    }
+
+    [Fact]
+    public async Task A_document_given_up_and_left_alone_is_asked_about_once()
+    {
+        (Harness harness, DocumentViewModel first, DocumentViewModel second, TaskCompletionSource written, _) = await OpenTwoWithASlowSaveAsync();
+        ChangeIn(harness, first, "88");
+        ChangeIn(harness, second, "77");
+        harness.Confirmation.Answers.Enqueue(UnsavedAnswer.Discard);
+        harness.Confirmation.Answers.Enqueue(UnsavedAnswer.Save);
+        written.SetResult();
+
+        (await harness.Main.ConfirmCloseWindowAsync()).Should().BeTrue();
+
+        harness.Confirmation.Asked.Should().Equal("sample-device.eds", "sample-node.dcf");
+    }
+
+    [Fact]
+    public async Task A_document_opened_while_closing_saves_another_is_asked_about()
+    {
+        (Harness harness, _, DocumentViewModel second, TaskCompletionSource written, TaskCompletionSource writing) = await OpenTwoWithASlowSaveAsync();
+        ChangeIn(harness, second, "77");
+        harness.Confirmation.Answers.Enqueue(UnsavedAnswer.Save);
+        harness.Confirmation.Answer = false;
+
+        Task<bool> closing = harness.Main.ConfirmCloseWindowAsync();
+        await writing.Task;
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        written.SetResult();
+
+        (await closing).Should().BeFalse();
+        harness.Confirmation.Asked.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Closing_the_window_again_while_it_saves_asks_nothing_twice()
+    {
+        (Harness harness, _, DocumentViewModel second, TaskCompletionSource written, TaskCompletionSource writing) = await OpenTwoWithASlowSaveAsync();
+        ChangeIn(harness, second, "77");
+        harness.Confirmation.Answers.Enqueue(UnsavedAnswer.Save);
+
+        Task<bool> closing = harness.Main.ConfirmCloseWindowAsync();
+        await writing.Task;
+        (await harness.Main.ConfirmCloseWindowAsync()).Should().BeFalse("the first one goes on");
+        written.SetResult();
+
+        (await closing).Should().BeTrue();
+        harness.Confirmation.Asked.Should().Equal("sample-node.dcf");
+    }
+
+    [Fact]
+    public async Task The_page_over_the_document_in_front_comes_back_when_another_one_was_asked_about_first()
+    {
+        (Harness harness, DocumentViewModel first, DocumentViewModel second, _, _) = await OpenTwoWithASlowSaveAsync();
+        ChangeIn(harness, first, "88");
+        ChangeIn(harness, second, "77");
+        harness.Main.InsertObjectsCommand.Execute(null);
+        InsertObjectsViewModel insert = harness.Main.InsertForm!;
+        harness.Confirmation.Answers.Enqueue(UnsavedAnswer.Discard);
+        harness.Confirmation.Answer = false;
+
+        (await harness.Main.ConfirmCloseWindowAsync()).Should().BeFalse();
+
+        harness.Main.InsertForm.Should().BeSameAs(insert);
+    }
+
+    // Invalid text is no change in the history, so nothing says whether it is still the text that was given up.
+    [Fact]
+    public async Task Invalid_text_given_up_is_asked_about_again_after_the_window_could_be_used()
+    {
+        (Harness harness, DocumentViewModel first, DocumentViewModel second, TaskCompletionSource written, TaskCompletionSource writing) = await OpenTwoWithASlowSaveAsync();
+        ChangeIn(harness, second, "77");
+        harness.Main.ActiveDocument = first;
+        Type(harness, "not a number");
+        harness.Confirmation.Answers.Enqueue(UnsavedAnswer.Discard);
+        harness.Confirmation.Answers.Enqueue(UnsavedAnswer.Save);
+
+        Task<bool> closing = harness.Main.ConfirmCloseWindowAsync();
+        await writing.Task;
+        written.SetResult();
+
+        (await closing).Should().BeTrue();
+        harness.Confirmation.Asked.Should().Equal("sample-device.eds", "sample-node.dcf", "sample-device.eds");
     }
 }
