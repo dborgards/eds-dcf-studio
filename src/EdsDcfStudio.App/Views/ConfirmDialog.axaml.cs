@@ -6,7 +6,7 @@ using Avalonia.Media;
 namespace EdsDcfStudio.App.Views;
 
 /// <summary>
-/// A question with two answers; closes with <see langword="true"/> for the confirming one. The
+/// A question with two answers, or three (<see cref="OfferSave"/>); closes with <see langword="true"/> for the confirming one. The
 /// caller supplies the texts, already translated.
 /// </summary>
 public sealed partial class ConfirmDialog : Window
@@ -49,6 +49,20 @@ public sealed partial class ConfirmDialog : Window
         set => CancelButton.Content = value;
     }
 
+    /// <summary>Whether the dialog was closed with the button of <see cref="OfferSave"/>.</summary>
+    public bool IsSaveChosen { get; private set; }
+
+    /// <summary>
+    /// Adds a third answer, which saves first. It becomes the default, the answer of Enter; Escape and the
+    /// close box still cancel.
+    /// </summary>
+    /// <param name="text">The text of its button.</param>
+    public void OfferSave(string text)
+    {
+        SaveButton.Content = text;
+        (SaveButton.IsVisible, SaveButton.IsDefault, CancelButton.IsDefault) = (true, true, false);
+    }
+
     /// <summary>Shows lines below the question that say what it is about.</summary>
     /// <param name="name">What the lines are, for a screen reader.</param>
     /// <param name="lines">The lines.</param>
@@ -77,6 +91,12 @@ public sealed partial class ConfirmDialog : Window
     }
 
     private void OnInput(object? sender, TextChangedEventArgs e) => ConfirmButton.IsEnabled = _accepts(Input);
+
+    private void OnSave(object? sender, RoutedEventArgs e)
+    {
+        IsSaveChosen = true;
+        Close(true);
+    }
 
     private void OnConfirm(object? sender, RoutedEventArgs e) => Close(true);
 

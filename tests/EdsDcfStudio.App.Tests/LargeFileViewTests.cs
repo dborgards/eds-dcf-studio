@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -203,6 +204,32 @@ public sealed class LargeFileViewTests : IDisposable
         document.IsTableView = false;
         Settle(window);
         ShouldBeInSight(window, Row(window, document.SelectedEntry!));
+    }
+
+    // The horizontal scroll bar lies over the rows and takes the click.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_last_row_can_be_scrolled_clear_of_the_horizontal_scroll_bar(bool table)
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        document.IsTableView = table;
+        window.Width = 700;
+        Settle(window);
+        Control list = window.FindControl<Control>(table ? "ObjectRows" : "ObjectTree")!;
+        ScrollViewer scroll = list.GetVisualDescendants().OfType<ScrollViewer>().First();
+
+        for (int i = 0; i < 5; i++)
+        {
+            scroll.Offset = new Vector(0, scroll.Extent.Height);
+            Settle(window);
+        }
+
+        ScrollBar bar = scroll.GetVisualDescendants().OfType<ScrollBar>().Single(b => b.Orientation == Avalonia.Layout.Orientation.Horizontal && ReferenceEquals(b.TemplatedParent, scroll));
+        double bottom = list.GetVisualDescendants()
+            .OfType<Control>().Where(c => c is TreeViewItem or ListBoxItem && c.IsEffectivelyVisible)
+            .Max(r => r.TranslatePoint(new Point(0, r.Bounds.Height), scroll)!.Value.Y);
+        bottom.Should().BeLessThanOrEqualTo(bar.TranslatePoint(default, scroll)!.Value.Y + 0.5).And.BeGreaterThan(scroll.Bounds.Height / 2);
     }
 
     private async Task<(MainWindow Window, DocumentViewModel Document)> OpenAsync()

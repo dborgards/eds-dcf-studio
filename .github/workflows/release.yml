@@ -454,6 +454,17 @@ jobs:
           sha256sum EdsDcfStudio-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      # Kept before anything is published: if the release fails halfway, these are the files to finish it
+      # with (docs/release-process.md, "Finishing a release by hand").
+      - name: Keep the released files
+        if: ${{ !fromJSON(inputs.dry_run) && needs.verify.outputs.version != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: released-files
+          path: artifacts/release
+          if-no-files-found: error
+          overwrite: true
+
       # semantic-release decides the version from the conventional commits since the last tag,
       # writes CHANGELOG.md back to main, tags vX.Y.Z and creates the GitHub Release with the
       # archives, the checksums and the SBOM attached.
@@ -462,13 +473,26 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
 
-      - name: Keep the released files for attestation
+      # semantic-release reports success when it finds nothing to do, and that is what it finds when a
+      # failed job is run again after the tag was pushed: there would be a tag, but no release.
+      - name: Require the published release with all its files
         if: ${{ !fromJSON(inputs.dry_run) && needs.verify.outputs.version != '' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: released-files
-          path: artifacts/release
-          if-no-files-found: error
+        working-directory: artifacts/release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          help="See docs/release-process.md, \"Finishing a release by hand\"."
+          if ! published="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" --jq '.assets[] | select(.state == "uploaded") | .name')"; then
+            echo "::error title=No release::There is no published release v$VERSION. $help"
+            exit 1
+          fi
+          missing="$(comm -23 <(ls | LC_ALL=C sort) <(printf '%s\n' "$published" | LC_ALL=C sort))"
+          if [ -n "$missing" ]; then
+            echo "::error title=Incomplete release::v$VERSION lacks: $(echo $missing). $help"
+            exit 1
+          fi
 
   # Signed statements about what was released, made after the release and in a job of its own:
   # SLSA build provenance for every archive and the SBOM, verifiable with `gh attestation verify`. The job

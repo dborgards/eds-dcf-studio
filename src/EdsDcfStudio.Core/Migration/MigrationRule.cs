@@ -60,6 +60,18 @@ public sealed record MigrationRule(
     /// <summary>Whether the rule says what becomes of the value, which settles a change of the data type.</summary>
     public bool ConvertsValue => Factor is not null || Offset is not null || Values.Count > 0;
 
+    /// <summary>
+    /// Whether <paramref name="number"/>, read from <paramref name="text"/>, is what the text says. A
+    /// <see cref="decimal"/> rounds after 28 places when it is read, and the rule would be another one.
+    /// </summary>
+    /// <param name="text">The text, with a decimal point.</param>
+    /// <param name="number">What was read from it.</param>
+    public static bool IsExact(string text, decimal number)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return ExactNumber.Parse(text) is { } exact && (exact + ExactNumber.Of(-number)).Digits.IsZero;
+    }
+
     /// <summary>Whether the rule says anything.</summary>
     public bool IsEmpty => MovedTo is null && !ConvertsValue;
 }

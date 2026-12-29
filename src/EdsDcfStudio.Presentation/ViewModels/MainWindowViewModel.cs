@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Examples;
 using EdsDcfStudio.Core.Files;
 using EdsDcfStudio.Core.Folders;
 using EdsDcfStudio.Core.Reports;
@@ -45,6 +46,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // Save and "Save as" are two commands; one that starts while the other writes would let the
     // slower one point the tab at the wrong file.
     private bool _isSaving;
+    private bool _isClosingWindow;
 
     // The file a "Save as" or a first save is writing: opening it has to wait, or a second tab
     // could read what is about to be replaced.
@@ -707,6 +709,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
         return OpenCoreAsync(filePath, restoring: false);
     }
 
+    // A file whose tab is open already was checked when that was opened: what lies beside it may have
+    // changed, and the tab must not contradict the result it was chosen from.
+    private async Task<bool> OpenFromFolderAsync(string filePath)
+    {
+        bool wasOpen = FindOpen(Path.GetFullPath(filePath)) is not null;
+        bool opened = await OpenFileAsync(filePath);
+        if (opened && wasOpen)
+        {
+            ActiveDocument?.Validate();
+        }
+
+        return opened;
+    }
+
     /// <summary>
     /// Opens the files of the last session again, in their tabs' order, each in the view it had,
     /// and puts the one that was in front in front. A file that is gone or cannot be read is left
@@ -875,10 +891,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SessionDocument[] open =
         [
             .. Documents
-                .Where(d => !d.IsNew && !d.IsReview && d.Document.FilePath is not null)
+                .Where(d => !d.IsNew && !d.IsReview && !d.IsExample && d.Document.FilePath is not null)
                 .Select(d => new SessionDocument { FilePath = Path.GetFullPath(d.Document.FilePath!), IsTableView = d.IsTableView }),
         ];
-        string? active = ActiveDocument is { IsNew: false, IsReview: false } front && front.Document.FilePath is { } path
+        string? active = ActiveDocument is { IsNew: false, IsReview: false, IsExample: false } front && front.Document.FilePath is { } path
             ? Path.GetFullPath(path)
             : null;
         SessionState? session = open.Length == 0 ? null : new SessionState { Documents = open, ActiveFile = active };
@@ -996,16 +1012,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        await SaveDocumentAsync(active);
+    }
+
+    // To its own file, or, for a document without one and for an example, to a place the user chooses.
+    private async Task SaveDocumentAsync(DocumentViewModel document)
+    {
         _isSaving = true;
         try
         {
-            if (active.IsNew)
+            if (document.IsNew || document is { IsExample: true, IsModified: true })
             {
-                await SaveToChosenFileAsync(active);
+                await SaveToChosenFileAsync(document);
             }
-            else if (active is { IsModified: true } && active.Document.FilePath is { } path)
+            else if (document is { IsModified: true } && document.Document.FilePath is { } path)
             {
-                await SaveOpenedAsync(active, path);
+                await SaveOpenedAsync(document, path);
             }
         }
         finally
@@ -1042,8 +1064,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // A new document's first save and "Save as": the user chooses the file.
     private async Task SaveToChosenFileAsync(DocumentViewModel active, string? suggestedName = null)
     {
-        // A new EDS has nothing an XDD could not take, and may become either. Everything else is converted
-        // for the format it does not have.
+        // A new EDS may become either; the dialog offers both alike.
         DeviceDescriptionFormat? format = active.IsNew && active.Document.Format == DeviceDescriptionFormat.Eds ? null : active.Document.Format;
         if (await _filePicker.PickSaveLocationAsync(suggestedName ?? active.Title, format, orCounterpart: true) is not { } path)
         {
@@ -1068,6 +1089,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
 
             SetStatus(l => l.Format("Status_SaveAsFormats", ExtensionOf(own), ExtensionOf(counterpart)));
+            return;
+        }
+
+        // A new EDS that says something an XDD has no place for is a source like any other. Without
+        // such a thing the draft itself becomes the XDD.
+        if (format is null && DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat first)
+            && first == DeviceDescriptionFormat.Xdd && Converted(active) is { Losses.Count: > 0 })
+        {
+            await SaveConvertedAsync(active, path);
             return;
         }
 
@@ -1402,38 +1432,79 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// Asks, for each document with changes that are not saved (new, or changed since it was
     /// opened or saved), whether it may be lost. The window calls this before it closes.
     /// </summary>
-    /// <returns><see langword="true"/> when the window may close; <see langword="false"/> as soon as the user keeps a document.</returns>
+    /// <returns>
+    /// <see langword="true"/> when the window may close; <see langword="false"/> as soon as the user keeps a document,
+    /// and while an earlier call is still asking or saving.
+    /// </returns>
     public async Task<bool> ConfirmCloseWindowAsync()
     {
-        (DocumentViewModel? inFront, DcfFormViewModel? dcfForm, InsertObjectsViewModel? insertForm, ReplaceViewModel? replaceForm) = (ActiveDocument, DcfForm, InsertForm, ReplaceForm);
-        foreach (DocumentViewModel document in Documents.ToArray())
+        if (_isClosingWindow)
         {
-            // Typed text that is valid becomes a change; one that is invalid would be lost as well.
-            bool pending = !document.CommitEditing();
-            if (!pending && !document.HasUnsavedChanges)
-            {
-                continue;
-            }
-
-            // The document the question is about is in front, so that the user sees what they are asked about.
-            if (Documents.Contains(document))
-            {
-                Activate(document);
-            }
-
-            if (!await _confirmation.ConfirmCloseUnsavedAsync(document.Title))
-            {
-                // The page that covered the document made way for the question only.
-                if (ReferenceEquals(ActiveDocument, inFront))
-                {
-                    (DcfForm, InsertForm, ReplaceForm) = (dcfForm, insertForm, replaceForm);
-                }
-
-                return false;
-            }
+            return false;
         }
 
-        return true;
+        _isClosingWindow = true;
+        (DocumentViewModel? inFront, DcfFormViewModel? dcfForm, InsertObjectsViewModel? insertForm, ReplaceViewModel? replaceForm) = (ActiveDocument, DcfForm, InsertForm, ReplaceForm);
+        try
+        {
+            // While a document is saved the window can be used: one that was looked at before can be changed, and
+            // another one opened. The last pass over all of them asks nothing, so that nothing can come in between.
+            Dictionary<DocumentViewModel, (EditPoint At, int Saves)> givenUp = [];
+            int saves = 0;
+            while (NextToAskAbout() is var (document, isPending))
+            {
+                // The document the question is about is in front, so that the user sees what they are asked about.
+                Activate(document);
+                switch (await AskAndSaveAsync(document, canSave: !isPending))
+                {
+                    case UnsavedAnswer.Discard:
+                        givenUp[document] = (document.History.Snapshot(), saves);
+                        break;
+                    case UnsavedAnswer.Save:
+                        saves++;
+                        break;
+                    default:
+                        // The page that covered the document made way for the question only.
+                        if (ReferenceEquals(ActiveDocument, inFront))
+                        {
+                            (DcfForm, InsertForm, ReplaceForm) = (dcfForm, insertForm, replaceForm);
+                        }
+
+                        return false;
+                }
+            }
+
+            return true;
+
+            (DocumentViewModel Document, bool IsPending)? NextToAskAbout()
+            {
+                foreach (DocumentViewModel document in Documents.ToArray())
+                {
+                    // Typed text that is valid becomes a change; one that is invalid would be lost as well.
+                    bool pending = !document.CommitEditing();
+                    if (!pending && !document.HasUnsavedChanges)
+                    {
+                        continue;
+                    }
+
+                    // Given up is what the document said then. Invalid text is no point in the history: it may be
+                    // another one once the window could be used again.
+                    if (givenUp.TryGetValue(document, out (EditPoint At, int Saves) answer)
+                        && answer.At == document.History.Snapshot() && (!pending || answer.Saves == saves))
+                    {
+                        continue;
+                    }
+
+                    return (document, pending);
+                }
+
+                return null;
+            }
+        }
+        finally
+        {
+            _isClosingWindow = false;
+        }
     }
 
     /// <summary>
@@ -1455,7 +1526,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             path,
             ReportFormats.All,
             "Status_ReportFormatUnknown",
-            () => active.CreateReport(_about.Version, _time.GetUtcNow()),
+            () =>
+            {
+                active.Validate();
+                return active.CreateReport(_about.Version, _time.GetUtcNow());
+            },
             ReportFormats.Render,
             ReportFormats.Document,
             r => r.Findings.Count);
@@ -1679,7 +1754,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             () => Settings.ValidationOptions,
             _about.Version,
             _time,
-            OpenFileAsync,
+            OpenFromFolderAsync,
             status =>
             {
                 // A summary that was replaced meanwhile must not speak any more.
@@ -1795,12 +1870,31 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         // Typed text that is valid becomes a change; one that is invalid would be lost as well.
         bool pending = !document.CommitEditing();
-        if ((pending || document.HasUnsavedChanges) && !await _confirmation.ConfirmCloseUnsavedAsync(document.Title))
+        if ((pending || document.HasUnsavedChanges) && await AskAndSaveAsync(document, canSave: !pending) == UnsavedAnswer.KeepOpen)
         {
             return;
         }
 
         Remove(document);
+    }
+
+    // Asks what is to become of the changes, and saves them. A save that fails, or that the user breaks off,
+    // keeps the document open; the status line says why.
+    private async Task<UnsavedAnswer> AskAndSaveAsync(DocumentViewModel document, bool canSave)
+    {
+        UnsavedAnswer answer = await _confirmation.ConfirmCloseUnsavedAsync(document.Title, canSave && !_isSaving);
+        if (answer != UnsavedAnswer.Save)
+        {
+            return answer;
+        }
+
+        if (_isSaving)
+        {
+            return UnsavedAnswer.KeepOpen;
+        }
+
+        await SaveDocumentAsync(document);
+        return document.HasUnsavedChanges || document.HasTypedText ? UnsavedAnswer.KeepOpen : UnsavedAnswer.Save;
     }
 
     // Closing the page ends the summary: a run that is still going is stopped, the results are gone.
@@ -1893,11 +1987,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         // A document that comes to the front shows in the documents view and leaves the New page;
         // the folder summary stays as it is. The status line describes what is in front.
-        IsCreating = false;
         if (!_restoringSession)
         {
-            // The session comes back while the window is already usable; the view the user
-            // chose meanwhile stays in front.
+            // The session comes back while the window is already usable; the page and the view the
+            // user chose meanwhile stay in front.
+            IsCreating = false;
             ActiveView = ShellView.Documents;
         }
 
@@ -1970,8 +2064,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SetStatus(l => l.Format(key, fileName, reason));
     }
 
+    // The folder of an example is temporary: its files would be gone at the next start.
     private void Remember(string fullPath)
-        => StoreRecentFiles(RecentFileList.Add(CurrentRecentFiles(), fullPath));
+    {
+        if (!ExampleProject.IsExample(fullPath))
+        {
+            StoreRecentFiles(RecentFileList.Add(CurrentRecentFiles(), fullPath));
+        }
+    }
 
     private IReadOnlyList<string> CurrentRecentFiles() => [.. RecentFiles.Select(r => r.FilePath)];
 

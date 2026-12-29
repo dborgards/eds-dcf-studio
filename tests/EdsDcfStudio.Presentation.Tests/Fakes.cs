@@ -133,10 +133,20 @@ internal sealed class StubConfirmation : IConfirmationService
 
     public List<string> Asked { get; } = [];
 
-    public Task<bool> ConfirmCloseUnsavedAsync(string fileName)
+    /// <summary>Whether the user saves before closing; <see cref="Answer"/> does not count then.</summary>
+    public bool Saves { get; set; }
+
+    /// <summary>The answers to the next questions before closing; <see cref="Saves"/> and <see cref="Answer"/> count after them.</summary>
+    public Queue<UnsavedAnswer> Answers { get; } = [];
+
+    /// <summary>Whether the last question offered to save.</summary>
+    public bool? CouldSave { get; private set; }
+
+    public Task<UnsavedAnswer> ConfirmCloseUnsavedAsync(string fileName, bool canSave)
     {
         Asked.Add(fileName);
-        return Task.FromResult(Answer);
+        CouldSave = canSave;
+        return Task.FromResult(Answers.TryDequeue(out UnsavedAnswer next) ? next : Saves ? UnsavedAnswer.Save : Answer ? UnsavedAnswer.Discard : UnsavedAnswer.KeepOpen);
     }
 
     /// <summary>What the question before a conversion named: file, format and differences.</summary>
@@ -353,6 +363,9 @@ internal sealed class ScriptedDocuments : IDeviceDocumentService
     /// <summary>What an opened document is handed on as; for a document the service read differently.</summary>
     public Func<DeviceDocument, DeviceDocument>? AfterOpen { get; set; }
 
+    /// <summary>Runs before a file is read; may wait.</summary>
+    public Func<string, Task>? BeforeRead { get; set; }
+
     /// <summary>Runs after a file was read, before the caller hears of it; may wait.</summary>
     public Func<string, Task>? AfterRead { get; set; }
 
@@ -361,6 +374,11 @@ internal sealed class ScriptedDocuments : IDeviceDocumentService
 
     public async Task<DeviceDocument> OpenAsync(string filePath, CancellationToken cancellationToken = default)
     {
+        if (BeforeRead is not null)
+        {
+            await BeforeRead(filePath);
+        }
+
         DeviceDocument opened = await _inner.OpenAsync(filePath, cancellationToken);
         if (AfterRead is not null)
         {

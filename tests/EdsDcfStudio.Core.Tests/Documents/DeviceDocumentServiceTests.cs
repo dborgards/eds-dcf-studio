@@ -239,4 +239,29 @@ public sealed class DeviceDocumentServiceTests
             File.Delete(path);
         }
     }
+
+    [Theory]
+    [InlineData("new.eds")]
+    [InlineData("new.xdd")]
+    public async Task What_changes_while_a_new_document_is_written_is_not_in_the_file(string name)
+    {
+        string folder = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests").FullName;
+        try
+        {
+            string path = Path.Join(folder, name);
+            DeviceDocument created = _service.CreateFromTemplate(DeviceTemplates.Generic, new NewDeviceOptions("Vendor", "Before"));
+
+            // It stays editable meanwhile; the editor counts what is changed now as not saved.
+            Task<DeviceDocument> saving = _service.SaveAsync(created, path, TestContext.Current.CancellationToken);
+            created.DeviceInfo.ProductName = "Meanwhile";
+            DeviceDocument saved = await saving;
+
+            (await _service.OpenAsync(path, TestContext.Current.CancellationToken)).DeviceInfo.ProductName.Should().Be("Before");
+            saved.SourceText.Should().Contain("Before").And.NotContain("Meanwhile");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }

@@ -368,4 +368,41 @@ public sealed class ReportWritersTests
 
         reports.Should().AllSatisfy(r => ReportFormats.Document(r).ShouldSayWhat(ReportFormats.Render(r, ReportFormat.Markdown)));
     }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void A_report_about_unsaved_changes_says_so(ReportFormat format)
+    {
+        string path = Rooted("node.dcf");
+        string saved = ReportFormats.Render(Report(path), format);
+        string draft = ReportFormats.Render(Report(path) with { IsUnsaved = true }, format);
+        string isNew = ReportFormats.Render(Report(null) with { IsUnsaved = true }, format);
+
+        if (format is ReportFormat.Json or ReportFormat.Sarif)
+        {
+            saved.Should().Contain("\"unsavedChanges\": false");
+            draft.Should().Contain("\"unsavedChanges\": true");
+            isNew.Should().Contain("\"unsavedChanges\": true");
+        }
+        else
+        {
+            saved.Should().NotContain("Draft");
+            draft.Should().Contain("Draft — the document has unsaved changes");
+            isNew.Should().Contain("Draft — the document was never saved");
+        }
+    }
+
+    [Fact]
+    public void The_PDF_says_that_changes_are_unsaved()
+    {
+        ValidationReport report = Report(Rooted("node.dcf")) with { IsUnsaved = true };
+
+        ReportFormats.Document(report).ShouldSayWhat(MarkdownReportWriter.Write(report));
+    }
+
+    [Theory]
+    [InlineData("[here](https://example.com)", "[here\\](https://example.com)")]
+    [InlineData("[DeviceInfo] ProductName", "[DeviceInfo] ProductName")]
+    public void Markdown_makes_no_link_from_text_of_a_file(string text, string escaped)
+        => MarkdownReportWriter.Escape(text).Should().Be(escaped);
 }

@@ -12,6 +12,12 @@
   <data name="Demo_Title" xml:space="preserve">
     <value>Exemples · copies temporaires</value>
   </data>
+  <data name="Demo_Badge" xml:space="preserve">
+    <value>Exemple</value>
+  </data>
+  <data name="Demo_BadgeHint" xml:space="preserve">
+    <value>Une copie temporaire. L’enregistrement demande un emplacement permanent.</value>
+  </data>
   <data name="Demo_Invalid" xml:space="preserve">
     <value>Détecter l’écart d’identité</value>
   </data>
@@ -647,10 +653,10 @@
     <value>Appareil</value>
   </data>
   <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
-    <value>Fermer sans enregistrer ?</value>
+    <value>Modifications non enregistrées</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} contient des modifications non enregistrées. Si vous le fermez maintenant, elles seront perdues.</value>
+    <value>{0} contient des modifications non enregistrées. Si vous le fermez sans enregistrer, elles seront perdues.</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>Fermer sans enregistrer</value>
@@ -1030,6 +1036,9 @@
   <data name="Status_FolderValidated" xml:space="preserve">
     <value>{0} – fichiers : {1}, erreurs : {2}, avertissements : {3}</value>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0} – fichiers : {1}, erreurs : {2}, avertissements : {3}, conflits réseau : {4}</value>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>Validation de {0} annulée – {1} fichiers vérifiés sur {2}</value>
   </data>
@@ -1101,6 +1110,12 @@
   </data>
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>Exclus</value>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>Conflits</value>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>Conflit réseau</value>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>Exclu par la configuration du projet {0} ; non vérifié</value>
@@ -3436,6 +3451,9 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Network_Rates" xml:space="preserve">
     <value>Débits différents : {0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>Le DCF et le XDC du nœud {0} se contredisent</value>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>Aperçu</value>
   </data>
@@ -3645,6 +3663,12 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   </data>
   <data name="Status_DbcEmpty" xml:space="preserve">
     <value>Fichier DBC non écrit : aucun PDO de {0} n’est utilisé avec un identifiant CAN et un mapping complet.</value>
+  </data>
+  <data name="Status_DbcVariants" xml:space="preserve">
+    <value>Fichier DBC non écrit : {0} et {1} se contredisent. Retirez du dossier celui qui ne fait pas foi et validez-le à nouveau.</value>
+  </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>Fichier DBC non écrit : {0} a changé depuis la validation du dossier. Validez à nouveau le dossier.</value>
   </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>Fichier DBC non écrit : {0} doit se terminer par .dbc</value>

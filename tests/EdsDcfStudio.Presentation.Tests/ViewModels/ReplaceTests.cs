@@ -247,4 +247,31 @@ public sealed class ReplaceTests
     [Fact]
     public void Every_attribute_has_a_keyword_of_its_own()
         => Enum.GetValues<ObjectField>().Select(ObjectFieldViewModel.KeywordOf).Should().OnlyHaveUniqueItems();
+
+    [Fact]
+    public async Task What_the_document_says_by_now_is_replaced_and_what_was_unticked_stays_so()
+    {
+        (Harness harness, ReplaceViewModel page) = await OpenAsync();
+        page.Find = "word";
+        page.With = "Value";
+        page.Hits[0].IsSelected = false;
+
+        // As the comparison does while the page is left open.
+        ObjectEntryViewModel entry = harness.Document.Entries.Single(e => e.FullAddress == "0x6040");
+        entry.NameField.BeginEdit();
+        entry.NameField.EditText = "Control Word 2";
+        entry.NameField.Commit().Should().BeTrue();
+
+        Changes(page).Should().Equal(
+            "0x6000 ParameterName: Status Word > Status Value",
+            "0x6040 ParameterName: Control Word 2 > Control Value 2");
+        page.Hits.Select(h => h.IsSelected).Should().Equal(false, true);
+        page.ReplaceCommand.Execute(null);
+
+        harness.Document.Document.ObjectDictionary.Objects[0x6000].ParameterName.Should().Be("Status Word");
+        harness.Document.Document.ObjectDictionary.Objects[0x6040].ParameterName.Should().Be("Control Value 2");
+        IReadOnlyList<ReplaceHitViewModel> hits = page.Hits;
+        harness.Main.UndoCommand.Execute(null);
+        page.Hits.Should().BeSameAs(hits, "a closed page looks at nothing");
+    }
 }

@@ -1,4 +1,5 @@
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
@@ -646,5 +647,59 @@ public sealed class SaveAsTests : IDisposable
         harness.Main.CanSave.Should().BeTrue();
         harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
         Rename(harness, "And again");
+    }
+
+    private Harness NewDevice(string fileName)
+    {
+        var harness = new Harness(saveTo: Target(fileName));
+        harness.Main.NewCommand.Execute(null);
+        harness.Main.NewDevice.VendorName = "Test Vendor";
+        harness.Main.NewDevice.CreateCommand.Execute(null);
+        return harness;
+    }
+
+    [Fact]
+    public async Task A_new_EDS_with_nothing_to_lose_becomes_the_XDD_without_a_question()
+    {
+        Harness harness = NewDevice("device.xdd");
+        DocumentViewModel draft = harness.Document;
+        draft.Document.FileInfo.Description = string.Empty;
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.Confirmation.Conversions.Should().BeEmpty();
+        harness.Main.Documents.Should().ContainSingle().Which.Should().BeSameAs(draft);
+        (draft.Title, draft.FormatName, draft.HasUnsavedChanges).Should().Be(("device.xdd", "XDD", false));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task What_a_new_EDS_loses_as_XDD_is_named_before_anything_is_written_and_the_draft_stays(bool confirmed)
+    {
+        Harness harness = NewDevice("device.xdd");
+        DocumentViewModel draft = harness.Document;
+        harness.Confirmation.Answer = confirmed;
+
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        harness.Confirmation.Conversions.Should().ContainSingle().Which.Differences.Should()
+            .Equal("Not carried over: [FileInfo] Description (Generic CANopen device (CiA 301))");
+        File.Exists(Target("device.xdd")).Should().Be(confirmed);
+        harness.Main.Documents.Should().HaveCount(confirmed ? 2 : 1).And.Contain(draft);
+        (draft.FormatName, draft.IsNew, draft.Document.FileInfo.Description).Should().Be(("EDS", true, "Generic CANopen device (CiA 301)"));
+        if (!confirmed)
+        {
+            return;
+        }
+
+        // The tab says what the file says: what is exported now is what is exported after opening it again.
+        DocumentViewModel saved = harness.Document;
+        (saved.Title, saved.FormatName, saved.HasUnsavedChanges).Should().Be(("device.xdd", "XDD", false));
+        DeviceDocument reopened = await new DeviceDocumentService().OpenAsync(Target("device.xdd"), TestContext.Current.CancellationToken);
+        Archive(saved.Document).Should().Be(Archive(reopened));
+
+        static string Archive(DeviceDocument document)
+            => new DeviceReview(document, ValidationReport.Create(document, null, [], "1", DateTimeOffset.UnixEpoch), false, null).Render(ReviewExport.Archive, ReportFormat.Json);
     }
 }

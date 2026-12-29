@@ -429,4 +429,23 @@ public sealed class SrdoEditingTests : IDisposable
         (entry.CanEditSrdoMapping, entry.InvertedSradField.CanEdit, entry.ParamRefdField.CanEdit, entry.ObjectLinksField.CanEdit)
             .Should().Be((false, false, false, false));
     }
+
+    [Theory]
+    [InlineData((ushort)0x1381)]
+    [InlineData((ushort)0x1301)]
+    public async Task An_object_of_a_shown_SRDO_can_become_a_VAR_and_back(ushort index)
+    {
+        Harness harness = await OpenAsync();
+        Srdo(harness, 1).CanChange.Should().BeTrue();
+        ObjectEntryViewModel entry = Select(harness, index);
+
+        entry.ObjectTypeField.BeginEdit();
+        entry.ObjectTypeField.Choose("VAR");
+
+        harness.Document.Document.ObjectDictionary.Objects[index].SubObjects.Should().BeEmpty();
+        harness.Document.SelectedEntry!.FullAddress.Should().Be($"0x{index:X4}");
+        harness.Main.UndoCommand.Execute(null);
+        Srdo(harness, 1).Pairs.Should().HaveCount(2);
+        Srdo(harness, 1).CanChange.Should().BeTrue();
+    }
 }

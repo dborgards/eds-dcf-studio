@@ -846,19 +846,23 @@ public sealed partial class MainWindow : Window
         ViewModel?.UseNamedDataSheetCommand.Execute(null);
     }
 
-    private static string? DroppedDeviceDescription(DragEventArgs e)
-        => e.DataTransfer.TryGetFiles()?
-            .Select(f => f.TryGetLocalPath())
-            .FirstOrDefault(p => p is not null && DeviceDescriptionFormats.TryFromPath(p, out _));
+    private static string[] DroppedDeviceDescriptions(DragEventArgs e)
+        =>
+        [
+            .. (e.DataTransfer.TryGetFiles() ?? [])
+                .Select(f => f.TryGetLocalPath())
+                .OfType<string>()
+                .Where(p => DeviceDescriptionFormats.TryFromPath(p, out _)),
+        ];
 
     private void OnDragOver(object? sender, DragEventArgs e)
-        => e.DragEffects = DroppedDeviceDescription(e) is null ? DragDropEffects.None : DragDropEffects.Copy;
+        => e.DragEffects = DroppedDeviceDescriptions(e) is [] ? DragDropEffects.None : DragDropEffects.Copy;
 
     private async void OnDrop(object? sender, DragEventArgs e)
     {
-        if (DroppedDeviceDescription(e) is { } path && ViewModel is { } viewModel)
+        if (DroppedDeviceDescriptions(e) is { Length: > 0 } paths && ViewModel is { } viewModel)
         {
-            await viewModel.OpenFileAsync(path);
+            await viewModel.OpenFilesAsync(paths);
         }
     }
 }

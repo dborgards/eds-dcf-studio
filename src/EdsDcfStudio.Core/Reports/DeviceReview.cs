@@ -7,6 +7,7 @@ using EdsDcfNet.Diagnostics;
 using EdsDcfNet.Exceptions;
 using EdsDcfStudio.Core.Compatibility;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Core.Validation;
 
@@ -53,13 +54,44 @@ public sealed class DeviceReview
             ? "Rework required"
             : _reader is null || _hash is null || validation.ProjectRules.Error is not null || validation.ProjectRules.IsExcluded ||
                 validation.ProjectRules.Changes.Any(c => c.IsOff) || !validation.ProfileCheckRan || !validation.ProfileHasRules ||
-                !validation.TextValidationRan || Analysis.Identity.Take(3).Any(i => i.Status is Assessment.Missing or Assessment.Unresolved) ||
-                Analysis.Pdos.Any(p => p.Status == Assessment.Unchecked) || _targets is null
+                !validation.CanIdCheckRan || (device.Format.IsIni() && !validation.TextValidationRan) || Analysis.Identity.Take(3).Any(i => i.Status is Assessment.Missing or Assessment.Unresolved) ||
+                Analysis.Pdos.Any(p => p.Status == Assessment.Unchecked)
                 ? "Incomplete — manual review required"
                 : _reader.Any(d => d.Severity == ParseSeverity.Warning) || validation.WarningCount > 0 ||
-                    Analysis.Formulas.Any(f => f.Problems.Count > 0) || Analysis.Assignments.Any(a => a.Status is Assessment.Missing or Assessment.Unresolved or Assessment.Unchecked) ||
-                    _targets.Rows.SelectMany(row => row.Cells).Any(c => c.Status != "match")
+                    Analysis.Formulas.Any(f => f.Problems.Count > 0) || Analysis.Assignments.Any(IsOpen)
                     ? "Review required" : "Passed within checked scope";
+    }
+
+    // Without a node-ID a formula has no value yet. What it becomes for each node-ID is judged with the formulas.
+    private bool IsOpen(Assignment assignment) => assignment.Status switch
+    {
+        Assessment.Missing or Assessment.Unchecked => true,
+        Assessment.Unresolved => Analysis.NodeId is not null || assignment.Raw is not { } raw || ParameterValues.Resolve(raw, 1) is null,
+        _ => false,
+    };
+
+    // Said apart from the decision about the file: which target system counts is not known here, and most
+    // of the catalogue is guidance, which cannot prove that a file is imported as it stands.
+    private string ImportText
+    {
+        get
+        {
+            if (_targets is null)
+            {
+                return "Not assessed";
+            }
+
+            string[] With(string status) => [.. _targets.Rows.Where(r => r.Cells.Any(c => c.Status == status)).Select(r => r.Target.Name)];
+            (string[] problems, string[] risks) = (With("problem"), With("risk"));
+            string[] parts =
+            [
+                .. problems.Length > 0 ? ["Problems: " + string.Join(", ", problems)] : Array.Empty<string>(),
+                .. risks.Except(problems).ToArray() is { Length: > 0 } rest ? ["Risks: " + string.Join(", ", rest)] : Array.Empty<string>(),
+            ];
+            return parts.Length > 0
+                ? string.Join(". ", parts) + ". See the import evidence below"
+                : "No known problem. See the import evidence below for what was measured";
+        }
     }
 
     // After saving, the model can differ from the original read. Use the saved snapshot,
@@ -95,6 +127,7 @@ public sealed class DeviceReview
         if (kind == ReviewExport.Supplier)
         {
             yield return ("Decision", Decision);
+            yield return ("Import into target systems", ImportText);
         }
 
         yield return ("File", _device.FileName);
@@ -104,6 +137,12 @@ public sealed class DeviceReview
         yield return ("Generated", _validation.GeneratedAtText);
         yield return ("Tool", _validation.ToolName + " " + _validation.ToolVersion);
         yield return ("Checks", string.Join(", ", _validation.ChecksRun));
+        if (_device.Configuration is not null)
+        {
+            string sheet = _device.Format.IsIni() ? "EDS" : "XDD";
+            yield return ("Reference " + sheet, _validation.DataSheetPath ?? $"None — not checked against an {sheet}");
+        }
+
         yield return ("Rules", _validation.ProjectRules.ConfigurationFileName ?? "Built-in rules");
         yield return ("Overrides", string.Join(", ", _validation.ProjectRules.Changes.Select(c => c.Code + "=" + c.SettingName).DefaultIfEmpty("None")));
         yield return ("Configuration", _validation.ProjectRules.Error is not null ? "Invalid — built-in rules used"
@@ -252,7 +291,7 @@ public sealed class DeviceReview
         {
             ReportTable table = Identifiers();
             return "\uFEFF" + string.Concat(table.Rows.Prepend([.. table.Heads])
-                .Select(row => ObjectRowFormat.Csv(row.Select(SpreadsheetText)) + "\r\n"));
+                .Select(row => ObjectRowFormat.Csv(row.Select(SpreadsheetText.Of)) + "\r\n"));
         }
 
         return format switch
@@ -262,9 +301,6 @@ public sealed class DeviceReview
             _ => throw new ArgumentOutOfRangeException(nameof(format)),
         };
     }
-
-    private static string SpreadsheetText(string text)
-        => text.TrimStart() is ['=' or '+' or '-' or '@', ..] ? "'" + text : text;
 
     private string Archive() => JsonSerializer.Serialize(new
     {

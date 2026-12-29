@@ -21,6 +21,10 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     /// <summary>Name written to <c>CreatedBy</c> and <c>ModifiedBy</c> of a new device.</summary>
     public const string ToolName = "EdsDcf Studio";
 
+    // Code pages such as windows-1252 are not built into .NET, and the library looks up the encoding an
+    // XML declaration names. Registering the provider twice does nothing.
+    static DeviceDocumentService() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
     public DeviceDocumentService()
         : this(TimeProvider.System)
     {
@@ -209,42 +213,29 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         FileStamp previous = FileStamp.Of(fileInfo);
         fileInfo.FileName = Path.GetFileName(filePath);
         StampModification(fileInfo, format);
+        if (!format.IsIni() && FileInfoDate.TryParseTime(fileInfo.CreationTime, out TimeOnly created))
+        {
+            fileInfo.CreationTime = created.ToString(TimeFormat(format), CultureInfo.InvariantCulture);
+        }
 
         // The same bytes on every platform, for EDS, DCF, XDD and XDC alike: the library's default line
         // ending is the platform's.
         var options = new CanOpenWriteOptions { Encoding = NewEdsEncoding, NewLine = "\r\n" };
 
-        // What this XML format has no place for (a description of an EDS, say), taken from the model as
-        // it is now: the document stays editable while the file is written, and a change made
-        // meanwhile that misses the file must not pass as something the format cannot say.
+        // The document stays editable while the file is written, so both are taken from the model as it
+        // is now: what this XML format has no place for (a description of an EDS, say), and the bytes.
+        // A change made meanwhile is not in the file, nor does it pass as something the format cannot say.
         IReadOnlySet<string>? notCarried = format.IsIni() ? null : NotCarriedBy(format, dataSheet, configuration);
 
         bool isWritten = false;
         byte[] fileHash;
         try
         {
+            byte[] content = Render(format, dataSheet, configuration, options);
             fileHash = await ReplaceFileAsync(
                 filePath,
                 expectedHash: null,
-                async (temporaryPath, token) =>
-                {
-                    if (format == DeviceDescriptionFormat.Xdc)
-                    {
-                        await CanOpenFile.Xdc.WriteFileAsync(configuration!, temporaryPath, options, token).ConfigureAwait(false);
-                    }
-                    else if (configuration is not null)
-                    {
-                        await CanOpenFile.Dcf.WriteFileAsync(configuration, temporaryPath, options, token).ConfigureAwait(false);
-                    }
-                    else if (format == DeviceDescriptionFormat.Eds)
-                    {
-                        await CanOpenFile.Eds.WriteFileAsync(dataSheet!, temporaryPath, options, token).ConfigureAwait(false);
-                    }
-                    else
-                    {
-                        await CanOpenFile.Xdd.WriteFileAsync(dataSheet!, temporaryPath, options, token).ConfigureAwait(false);
-                    }
-                },
+                (temporaryPath, token) => File.WriteAllBytesAsync(temporaryPath, content, token),
                 cancellationToken).ConfigureAwait(false);
             isWritten = true;
         }
@@ -277,6 +268,30 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         }
 
         return saved;
+    }
+
+    private static byte[] Render(
+        DeviceDescriptionFormat format, ElectronicDataSheet? dataSheet, DeviceConfigurationFile? configuration, CanOpenWriteOptions options)
+    {
+        using var content = new MemoryStream();
+        if (format == DeviceDescriptionFormat.Xdc)
+        {
+            CanOpenFile.Xdc.WriteStream(configuration!, content, options);
+        }
+        else if (configuration is not null)
+        {
+            CanOpenFile.Dcf.WriteStream(configuration, content, options);
+        }
+        else if (format == DeviceDescriptionFormat.Eds)
+        {
+            CanOpenFile.Eds.WriteStream(dataSheet!, content, options);
+        }
+        else
+        {
+            CanOpenFile.Xdd.WriteStream(dataSheet!, content, options);
+        }
+
+        return content.ToArray();
     }
 
     private static IReadOnlySet<string>? NotCarriedBy(DeviceDescriptionFormat format, ElectronicDataSheet? dataSheet, DeviceConfigurationFile? configuration)
@@ -448,14 +463,15 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     }
 
     // What a save writes into [FileInfo] by itself, to take it back when the file is not written.
-    private readonly record struct FileStamp(string ModificationDate, string ModificationTime, string FileName)
+    private readonly record struct FileStamp(string ModificationDate, string ModificationTime, string CreationTime, string FileName)
     {
-        public static FileStamp Of(EdsFileInfo info) => new(info.ModificationDate, info.ModificationTime, info.FileName);
+        public static FileStamp Of(EdsFileInfo info) => new(info.ModificationDate, info.ModificationTime, info.CreationTime, info.FileName);
 
         public void Restore(EdsFileInfo info)
         {
             info.ModificationDate = ModificationDate;
             info.ModificationTime = ModificationTime;
+            info.CreationTime = CreationTime;
             info.FileName = FileName;
         }
     }
@@ -738,20 +754,22 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         DeviceDocumentError.UnsupportedFormat,
         $"'{Path.GetExtension(filePath)}' is not a supported device description format.");
 
-    // CiA 306 prescribes these two formats: "hh:mm(AM|PM)" and "mm-dd-yyyy".
+    // CiA 306 prescribes these two formats: "hh:mm(AM|PM)" and "mm-dd-yyyy". XML keeps the time as xs:time,
+    // which is what the reader hands back; a time in the form of CiA 306 would be written converted and
+    // read back as another text.
+    private static string TimeFormat(DeviceDescriptionFormat format) => format.IsIni() ? "hh:mmtt" : "HH:mm:ss";
+
     private void StampCreation(EdsFileInfo fileInfo)
     {
         DateTimeOffset now = timeProvider.GetLocalNow();
-        fileInfo.CreationTime = now.ToString("hh:mmtt", CultureInfo.InvariantCulture);
+        fileInfo.CreationTime = now.ToString(TimeFormat(DeviceDescriptionFormat.Eds), CultureInfo.InvariantCulture);
         fileInfo.CreationDate = now.ToString("MM-dd-yyyy", CultureInfo.InvariantCulture);
     }
 
-    // XML keeps the time as xs:time, which is what the reader hands back; a time in the form of CiA 306
-    // would be written converted and read back as another text.
     private void StampModification(EdsFileInfo fileInfo, DeviceDescriptionFormat format = DeviceDescriptionFormat.Eds)
     {
         DateTimeOffset now = timeProvider.GetLocalNow();
-        fileInfo.ModificationTime = now.ToString(format.IsIni() ? "hh:mmtt" : "HH:mm:ss", CultureInfo.InvariantCulture);
+        fileInfo.ModificationTime = now.ToString(TimeFormat(format), CultureInfo.InvariantCulture);
         fileInfo.ModificationDate = now.ToString("MM-dd-yyyy", CultureInfo.InvariantCulture);
     }
 }

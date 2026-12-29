@@ -12,6 +12,14 @@
   <data name="Demo_Title" xml:space="preserve">
     <value>Explore examples · temporary copies</value>
   </data>
+  <data name="Demo_Badge" xml:space="preserve">
+    <value>Example</value>
+    <comment>In front of the file name on the tab of an example.</comment>
+  </data>
+  <data name="Demo_BadgeHint" xml:space="preserve">
+    <value>A temporary copy. Saving asks for a place to keep it.</value>
+    <comment>Tooltip of Demo_Badge.</comment>
+  </data>
   <data name="Demo_Invalid" xml:space="preserve">
     <value>Find the identity mismatch</value>
   </data>
@@ -787,11 +795,11 @@
     <comment>Heading above the device summary.</comment>
   </data>
   <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
-    <value>Close without saving?</value>
+    <value>Unsaved changes</value>
     <comment>Title of the question asked before an unsaved document is closed.</comment>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} has changes that are not saved. If you close it now, they are lost.</value>
+    <value>{0} has changes that are not saved. If you close it without saving, they are lost.</value>
     <comment>{0} = file name.</comment>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
@@ -1170,7 +1178,7 @@
     <comment>Label of the number of files that have warnings but no errors.</comment>
   </data>
   <data name="Folder_FilesClean" xml:space="preserve">
-    <value>Clean</value>
+    <value>No findings</value>
     <comment>Label of the number of files without findings; also the state of such a file in the table.</comment>
   </data>
   <data name="Folder_FilesUnreadable" xml:space="preserve">
@@ -1293,6 +1301,10 @@
     <value>{0} – files: {1}, errors: {2}, warnings: {3}</value>
     <comment>Status line after a folder was validated. {0} = folder name, {1} = files, {2} = errors, {3} = warnings.</comment>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0} – files: {1}, errors: {2}, warnings: {3}, network conflicts: {4}</value>
+    <comment>As Status_FolderValidated, when devices of a network conflict. {4} = the conflicts between the files.</comment>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>Validation of {0} cancelled – {1} of {2} files checked</value>
     <comment>Status line after the user cancelled the validation of a folder. {0} = folder name, {1} = files checked, {2} = files in all.</comment>
@@ -1388,6 +1400,14 @@
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>Excluded</value>
     <comment>Label of the number of files the project configuration excludes; also the state of such a file in the table.</comment>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>Conflicts</value>
+    <comment>Label above a number: conflicts between the devices of a network, which belong to no single file. There is little room.</comment>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>Network conflict</value>
+    <comment>State of a file in the table that has no finding of its own, but conflicts with another device of its network.</comment>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>Excluded by the project configuration {0}; not checked</value>
@@ -4022,6 +4042,10 @@ Save them under another name to have both versions side by side.</value>
   <data name="Network_Rates" xml:space="preserve">
     <value>Different bit rates: {0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>DCF and XDC of node {0} contradict each other</value>
+    <comment>A DCF and an XDC with the same name, node-ID and node name that say different things. {0} = the node-ID, decimal. The files follow below, each with what it says and another one does not.</comment>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>Overview</value>
   </data>
@@ -4240,6 +4264,14 @@ Save them under another name to have both versions side by side.</value>
   <data name="Status_DbcEmpty" xml:space="preserve">
     <value>DBC file not written: no PDO of {0} is in use with a CAN identifier and a complete mapping.</value>
     <comment>Status line when there is nothing to export. {0} = name of the device description.</comment>
+  </data>
+  <data name="Status_DbcVariants" xml:space="preserve">
+    <value>DBC file not written: {0} and {1} contradict each other. Take the one that does not count out of the folder and validate it again.</value>
+    <comment>Status line. {0}, {1} = a DCF and an XDC of the same device in the validated folder. "It" is the folder.</comment>
+  </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>DBC file not written: {0} has changed since the folder was validated. Validate the folder again.</value>
+    <comment>Status line. {0} = a file of the validated folder.</comment>
   </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>DBC file not written: {0} must end in .dbc</value>

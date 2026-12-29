@@ -7,7 +7,7 @@
 # tar keeps the executable bit, zip tooling on those platforms often does not).
 #
 # The application is published self-contained as a single file, so the archive holds one
-# executable plus the license files (on Linux also the desktop entry and MIME types for file
+# executable plus the license files (those of the packages in Licenses/; on Linux also the desktop entry and MIME types for file
 # associations) and the user manual (Manual/, two PDFs) — nothing to install, no .NET runtime
 # required on the target.
 # On macOS the executable is wrapped in an application bundle, "EdsDcf Studio.app", which gives it
@@ -66,6 +66,14 @@ case "$rid" in
   *)     executable="EdsDcfStudio" ;;
 esac
 cp "$root/LICENSE" "$root/THIRD-PARTY-NOTICES.md" "$stage_dir/"
+# The license texts of the packages, collected by the publish (AddPackageLicenses in the project file).
+for licensed in SkiaSharp HarfBuzzSharp Microsoft.NETCore.App.Runtime Inter "JetBrains Mono"; do
+  compgen -G "$publish_dir/Licenses/$licensed*/*" > /dev/null || {
+    echo "The publish output lacks the license of $licensed." >&2
+    exit 1
+  }
+done
+cp -R "$publish_dir/Licenses" "$stage_dir/"
 
 case "$rid" in
   win-*)
@@ -87,6 +95,7 @@ case "$rid" in
     cp -R "$publish_dir/Manual" "$contents/Resources/"
     # The license travels with the bundle when it is moved out of the unpacked folder.
     cp "$root/LICENSE" "$root/THIRD-PARTY-NOTICES.md" "$contents/Resources/"
+    cp -R "$publish_dir/Licenses" "$contents/Resources/"
 
     # Bundle versions are up to three dot-separated numbers; a pre-release label is dropped.
     bundle_version="$(printf '%s' "$version" | sed -E 's/^([0-9]+(\.[0-9]+){0,2}).*$/\1/')"

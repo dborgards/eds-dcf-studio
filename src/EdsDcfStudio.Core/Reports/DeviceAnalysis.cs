@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Xml;
+using System.Xml.Linq;
 using EdsDcfNet.Models;
 using EdsDcfNet.Parsers;
 using EdsDcfNet.PdoTesting;
@@ -117,6 +119,7 @@ public sealed class DeviceAnalysis
         DeviceInfo info = document.DeviceInfo;
         var source = document.Format.IsIni() && document.SourceText is { Length: > 0 } text
             ? IniParser.ParseString(text, text.Length) : null;
+        XElement? xml = null;
         var identity = document.ObjectDictionary.Objects.GetValueOrDefault((ushort)0x1018);
         (string Key, uint? Value)[] fields =
         [
@@ -138,12 +141,49 @@ public sealed class DeviceAnalysis
                 }
             }
 
+            // The model does not say either whether an XML file states a zero, or no number at all.
+            if (!document.Format.IsIni() && header == 0 && sub < 4 && !StatesNumber(xml ??= ReadXmlIdentity(document.SourceText), sub))
+            {
+                header = null;
+            }
+
             string? raw = values.Raw(identity, sub);
             uint? actual = raw is null ? null : ParameterValues.Resolve(raw, values.NodeId);
             Assessment state = raw is null ? Assessment.Missing : actual is null ? Assessment.Unresolved
                 : header is null ? sub == 4 ? Assessment.Unchecked : Assessment.Missing : header == actual ? Assessment.Match : Assessment.Mismatch;
             yield return new(sub, key, header, raw, actual, state);
         }
+    }
+
+    // It stands near the start, so the objects need not be read again. Without a text nothing is stated.
+    private static XElement ReadXmlIdentity(string? text)
+    {
+        if (text is { Length: > 0 })
+        {
+            using var reader = XmlReader.Create(new StringReader(text), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+            while (reader.Read())
+            {
+                if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "DeviceIdentity")
+                {
+                    return (XElement)XNode.ReadFrom(reader);
+                }
+            }
+        }
+
+        return new XElement("DeviceIdentity");
+    }
+
+    // As the library reads them: the first two are hexadecimal, and the revision is the only firmware version.
+    private static bool StatesNumber(XElement identity, byte sub)
+    {
+        IEnumerable<XElement> Named(string name) => identity.Elements().Where(e => e.Name.LocalName == name);
+        return sub switch
+        {
+            1 => Named("vendorID").FirstOrDefault()?.Value.Trim() is { Length: > 0 },
+            2 => Named("productID").FirstOrDefault()?.Value.Trim() is { Length: > 0 },
+            _ => Named("version").Where(v => v.Attribute("versionType")?.Value.Trim() == "FW").ToArray() is [var only]
+                && uint.TryParse(only.Value, NumberStyles.None, CultureInfo.InvariantCulture, out _),
+        };
     }
 
     // Retain just the rows for folder scans, without the model or per-device formula analysis.

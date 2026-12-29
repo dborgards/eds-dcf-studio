@@ -12,6 +12,12 @@
   <data name="Demo_Title" xml:space="preserve">
     <value>サンプルを試す（一時コピー）</value>
   </data>
+  <data name="Demo_Badge" xml:space="preserve">
+    <value>サンプル</value>
+  </data>
+  <data name="Demo_BadgeHint" xml:space="preserve">
+    <value>一時的なコピーです。保存するときに保管場所を選びます。</value>
+  </data>
   <data name="Demo_Invalid" xml:space="preserve">
     <value>識別情報の不一致を探す</value>
   </data>
@@ -647,10 +653,10 @@
     <value>デバイス</value>
   </data>
   <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
-    <value>保存せずに閉じますか？</value>
+    <value>保存されていない変更</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} には保存されていない変更があります。今閉じると失われます。</value>
+    <value>{0} には保存されていない変更があります。保存せずに閉じると失われます。</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>保存せずに閉じる</value>
@@ -935,7 +941,7 @@
     <value>警告のみ</value>
   </data>
   <data name="Folder_FilesClean" xml:space="preserve">
-    <value>問題なし</value>
+    <value>指摘なし</value>
   </data>
   <data name="Folder_FilesUnreadable" xml:space="preserve">
     <value>読み取り不可</value>
@@ -1030,6 +1036,9 @@
   <data name="Status_FolderValidated" xml:space="preserve">
     <value>{0} – ファイル: {1}、エラー: {2}、警告: {3}</value>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0} – ファイル: {1}、エラー: {2}、警告: {3}、ネットワークの競合: {4}</value>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>{0} の検証をキャンセルしました – {1} / {2} ファイルを検証</value>
   </data>
@@ -1101,6 +1110,12 @@
   </data>
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>除外</value>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>競合</value>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>ネットワークの競合</value>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>プロジェクト設定 {0} により除外。検証されません</value>
@@ -3436,6 +3451,9 @@
   <data name="Network_Rates" xml:space="preserve">
     <value>ビットレートの不一致：{0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>ノード {0} の DCF と XDC の内容が一致しません</value>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>概要</value>
   </data>
@@ -3645,6 +3663,12 @@
   </data>
   <data name="Status_DbcEmpty" xml:space="preserve">
     <value>DBC ファイルは書き込まれませんでした: {0} には、CAN 識別子と完全なマッピングを持つ使用中の PDO がありません。</value>
+  </data>
+  <data name="Status_DbcVariants" xml:space="preserve">
+    <value>DBC ファイルは書き込まれませんでした: {0} と {1} の内容が一致しません。正しくない方をフォルダーから取り除き、もう一度検証してください。</value>
+  </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>DBC ファイルは書き込まれませんでした: フォルダーの検証後に {0} が変更されています。フォルダーをもう一度検証してください。</value>
   </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>DBC ファイルは書き込まれませんでした: {0} の拡張子は .dbc である必要があります</value>

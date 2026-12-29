@@ -75,7 +75,13 @@ public static class FolderReportFormats
     internal static string FailureKind(FolderFileResult file) => (file.Failure ?? DeviceDocumentError.Malformed).ToString().ToLowerInvariant();
 
     /// <summary>The sentence of the reports for the totals line.</summary>
-    internal static string TotalsLine(FolderTotals totals)
+    /// <summary>The totals of the files, and the conflicts between them, which belong to none of the files.</summary>
+    internal static string TotalsLine(FolderReport report)
+        => report.Networks.Sum(n => n.Conflicts.Count) is > 0 and var conflicts
+            ? $"{TotalsLine(report.Totals)} {Plural(conflicts, "network conflict")}."
+            : TotalsLine(report.Totals);
+
+    private static string TotalsLine(FolderTotals totals)
         => string.Create(
             CultureInfo.InvariantCulture,
             $"{Plural(totals.Files, "file")}: {totals.FilesWithErrors} with errors, {totals.FilesWithWarningsOnly} with warnings only, {totals.CleanFiles} clean, {totals.UnreadableFiles} unreadable{(totals.ExcludedFiles > 0 ? $", {totals.ExcludedFiles} excluded" : string.Empty)}. {Plural(totals.Errors, "error")}, {Plural(totals.Warnings, "warning")}.");
@@ -88,10 +94,13 @@ public static class FolderReportFormats
 
     /// <summary>What is wrong, in a sentence.</summary>
     internal static string ConflictText(NetworkConflict conflict)
-        => conflict.Kind == NetworkConflictKind.BitRate ? $"Different bit rates: {conflict.Number} kbit/s"
-            : conflict.Kind == NetworkConflictKind.NodeId
-            ? $"Node-ID {conflict.Number} is used by several devices"
-            : $"CAN-ID {conflict.Number} is sent by several devices";
+        => conflict.Kind switch
+        {
+            NetworkConflictKind.BitRate => $"Different bit rates: {conflict.Number} kbit/s",
+            NetworkConflictKind.Variants => $"DCF and XDC of node {conflict.Number} contradict each other",
+            NetworkConflictKind.NodeId => $"Node-ID {conflict.Number} is used by several devices",
+            _ => $"CAN-ID {conflict.Number} is sent by several devices",
+        };
 
     internal static string Plural(int count, string noun)
         => string.Create(CultureInfo.InvariantCulture, $"{count} {noun}{(count == 1 ? string.Empty : "s")}");
@@ -133,7 +142,7 @@ public static class FolderMarkdownReportWriter
             return text.ToString();
         }
 
-        text.Append("**Summary:** ").Append(FolderReportFormats.TotalsLine(report.Totals)).Append("\n\n");
+        text.Append("**Summary:** ").Append(FolderReportFormats.TotalsLine(report)).Append("\n\n");
         text.Append("| File | Format | Device profile | Errors | Warnings | State |\n");
         text.Append("| --- | --- | --- | --- | --- | --- |\n");
         foreach (FolderFileResult file in report.Files)
@@ -245,7 +254,7 @@ public static class FolderHtmlReportWriter
             return html.ToString();
         }
 
-        html.Append("<p class=\"summary\">").Append(HtmlReportWriter.Encode(FolderReportFormats.TotalsLine(report.Totals))).Append("</p>\n");
+        html.Append("<p class=\"summary\">").Append(HtmlReportWriter.Encode(FolderReportFormats.TotalsLine(report))).Append("</p>\n");
         html.Append("<table>\n<thead>\n<tr><th>File</th><th>Format</th><th>Device profile</th><th>Errors</th><th>Warnings</th><th>State</th></tr>\n</thead>\n<tbody>\n");
         foreach (FolderFileResult file in report.Files)
         {
@@ -381,6 +390,7 @@ public static class FolderJsonReportWriter
             json.WriteNumber("excludedFiles", totals.ExcludedFiles);
             json.WriteNumber("errors", totals.Errors);
             json.WriteNumber("warnings", totals.Warnings);
+            json.WriteNumber("networkConflicts", report.Networks.Sum(n => n.Conflicts.Count));
             json.WriteEndObject();
 
             json.WriteStartArray("projectConfigurations");
@@ -464,7 +474,7 @@ public static class FolderJsonReportWriter
         foreach (NetworkConflict conflict in network.Conflicts)
         {
             json.WriteStartObject();
-            json.WriteString("kind", conflict.Kind switch { NetworkConflictKind.NodeId => "nodeId", NetworkConflictKind.BitRate => "bitRate", _ => "canId" });
+            json.WriteString("kind", conflict.Kind switch { NetworkConflictKind.NodeId => "nodeId", NetworkConflictKind.BitRate => "bitRate", NetworkConflictKind.Variants => "variants", _ => "canId" });
             json.WriteString("value", conflict.Number);
             json.WriteStartArray("places");
             foreach (NetworkPlace place in conflict.Places)
@@ -680,6 +690,7 @@ public static class FolderSarifReportWriter
         {
             NetworkConflictKind.NodeId => NodeIdRuleId,
             NetworkConflictKind.BitRate => "NETWORK-BIT-RATE",
+            NetworkConflictKind.Variants => "NETWORK-VARIANTS",
             _ => CanIdRuleId,
         };
 
@@ -694,7 +705,8 @@ public static class FolderSarifReportWriter
             json.WriteNumber("ruleIndex", ruleIndex);
             json.WriteString("level", "error");
             json.WriteStartObject("message");
-            json.WriteString("text", $"{FolderReportFormats.ConflictText(conflict)}; also in {OtherFiles(conflict, place)}");
+            string difference = place.Difference is { } own ? $" ({own})" : string.Empty;
+            json.WriteString("text", $"{FolderReportFormats.ConflictText(conflict)}{difference}; also in {OtherFiles(conflict, place)}");
             json.WriteEndObject();
             json.WriteStartArray("locations");
             json.WriteStartObject();
@@ -728,6 +740,7 @@ public static class FolderSarifReportWriter
                 MalformedRuleId => "The file is not a valid device description",
                 UnreadableRuleId => "The file could not be read",
                 "NETWORK-BIT-RATE" => "Devices of a network specify different bit rates",
+                "NETWORK-VARIANTS" => "A DCF and an XDC of one device contradict each other",
                 NodeIdRuleId => "Several devices of a network use the same node-ID",
                 _ => "Several devices of a network send with the same CAN-ID",
             });

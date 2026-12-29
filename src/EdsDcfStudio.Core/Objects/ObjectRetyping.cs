@@ -31,13 +31,17 @@ public static class ObjectRetyping
     /// data type, which its element takes over, and a file without sub-object sections of its index
     /// that the library did not load. A RECORD becomes an ARRAY only when its elements have one data
     /// type. An ARRAY or RECORD always becomes a VAR, which keeps one element
-    /// (<see cref="ElementKeptByVar"/>). A DOMAIN becomes a VAR and a VAR a DOMAIN.
+    /// (<see cref="ElementKeptByVar"/>). A DOMAIN becomes a VAR and a VAR a DOMAIN. In an XDD or XDC an
+    /// object that refers to a parameter with <c>uniqueIDRef</c> stays what it is: the library cannot
+    /// write the change into the file.
     /// </remarks>
     public static IReadOnlyList<byte> ObjectTypeChoices(DeviceDocument document, CanOpenObject target)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(target);
-        if (ObjectStructure.IsCompact(target) || !InterchangeableTypes.Contains(target.ObjectType))
+        if (ObjectStructure.IsCompact(target)
+            || (!document.Format.IsIni() && RefersToParameter(target))
+            || !InterchangeableTypes.Contains(target.ObjectType))
         {
             return [];
         }
@@ -178,6 +182,9 @@ public static class ObjectRetyping
 
         return Replace(document, original, changed, subIndex);
     }
+
+    private static bool RefersToParameter(CanOpenObject target)
+        => !string.IsNullOrEmpty(target.UniqueIdRef) || target.SubObjects.Values.Any(s => !string.IsNullOrEmpty(s.UniqueIdRef));
 
     private static bool CanBecome(DeviceDocument document, CanOpenObject target, byte objectType)
     {

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Examples;
 using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Validation;
@@ -212,6 +213,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowModifiedMark))]
     [NotifyPropertyChangedFor(nameof(CanCreateDcf))]
     [NotifyPropertyChangedFor(nameof(ConvertText))]
+    [NotifyPropertyChangedFor(nameof(IsExample))]
     public partial DeviceDocument Document { get; private set; }
 
     /// <summary>
@@ -437,6 +439,14 @@ public sealed partial class DocumentViewModel : ObservableObject
             entry.ReloadMemberTypes();
         }
 
+        // Before anything is selected: the views offer the selected entry to the PDOs and SRDOs they
+        // show, and those of the dictionary as it was may name an object that is another one now.
+        if (e.Command.Structure is not null)
+        {
+            Pdos?.Reload();
+            ReloadSrdos();
+        }
+
         _pending = null;
         Validate();
         ReloadSelection();
@@ -536,6 +546,12 @@ public sealed partial class DocumentViewModel : ObservableObject
 
     /// <summary><see langword="true"/> for a document that was created and not saved yet.</summary>
     public bool IsNew => Document.IsNew;
+
+    /// <summary>
+    /// <see langword="true"/> for a file of one of the examples. It lies in a temporary folder, so that saving
+    /// asks for a place of its own, and neither the session nor the recent files name it.
+    /// </summary>
+    public bool IsExample => ExampleProject.IsExample(Document.FilePath);
 
     /// <summary>Review tabs stay read-only for their lifetime.</summary>
     public bool IsReview { get; internal init; }
@@ -1775,7 +1791,10 @@ public sealed partial class DocumentViewModel : ObservableObject
             _projectRules,
             _dataSheet,
             _analysis.IsProfileReadable,
-            _analysis.IsRuleReadable);
+            _analysis.IsRuleReadable) with
+        {
+            IsUnsaved = HasUnsavedChanges,
+        };
     }
 
     private void UpdateProfileChip()

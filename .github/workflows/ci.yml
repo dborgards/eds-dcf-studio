@@ -92,6 +92,18 @@ jobs:
           --logger "trx"
           --results-directory artifacts/test-results
           --collect "XPlat Code Coverage"
+          --settings coverage.runsettings
+
+      # The collector only logs that it could not write a report; the tests stay green without it.
+      - name: Require a coverage report of each test project
+        shell: bash
+        run: |
+          reports="$(find artifacts/test-results -name 'coverage.cobertura.xml' | wc -l)"
+          projects="$(find tests -name '*.csproj' | wc -l)"
+          if [ "$reports" -lt "$projects" ]; then
+            echo "::error title=Coverage::$reports coverage reports for $projects test projects."
+            exit 1
+          fi
 
       - name: Upload test results
         if: always()

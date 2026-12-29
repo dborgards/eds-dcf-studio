@@ -420,22 +420,15 @@ public sealed class DcfMigration
             return Transcribe(value, from, to);
         }
 
-        try
-        {
-            if (Exact(value, from) is not { } number)
-            {
-                return null;
-            }
-
-            decimal result = (number * (rule.Factor ?? 1)) + (rule.Offset ?? 0);
-            return !IsInteger(to)
-                ? result.ToString("0.############################", CultureInfo.InvariantCulture)
-                : decimal.IsInteger(result) ? Write((BigInteger)result, value, to) : null;
-        }
-        catch (OverflowException)
+        if (Exact(value, from) is not { } number)
         {
             return null;
         }
+
+        ExactNumber result = (number * ExactNumber.Of(rule.Factor ?? 1)) + ExactNumber.Of(rule.Offset ?? 0);
+        return IsInteger(to)
+            ? result.ToInteger() is { } whole ? Write(whole, value, to) : null
+            : result.ToDecimal(to == CanOpenDataType.Real32)?.ToString("0.############################", CultureInfo.InvariantCulture);
     }
 
     private string Transcribe(string value, ushort? from, ushort? to)
@@ -451,15 +444,8 @@ public sealed class DcfMigration
         return ValueInput.Check(plain, type).IsValid ? ValueNotation.WriteLike(number, like, type) : plain;
     }
 
-    private decimal? Exact(string value, ushort? type)
-    {
-        if (IsInteger(type))
-        {
-            return (decimal?)Number(value, type);
-        }
-
-        return decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal real) ? real : null;
-    }
+    private ExactNumber? Exact(string value, ushort? type)
+        => !IsInteger(type) ? ExactNumber.Parse(value) : Number(value, type) is { } number ? ExactNumber.Of(number) : null;
 
     private bool Fits(string value, ushort? type)
         => ValueInput.Check(value, type).IsValid && (!IsFormula(value) || !IsInteger(type) || Number(value, type) is not null);

@@ -62,3 +62,15 @@ EMCY to 0x87 to clear both conflicts. Set its node-ID to 5 to reproduce a duplic
 Export either DCF as XDC with the same stem to exercise conversion deduplication.
 Shared receive IDs do not count as competing producers (see FolderNetworkTests).
 The CLI takes explicit inputs. Omit files excluded by Studio project rules when comparing.
+
+## Addendum, 2026-12-29: a DCF and an XDC that contradict each other
+
+The files taken for one device (decision 2) were compared by name, node-ID and node name only, so a DCF with
+250 kbit/s hid an XDC with 500 kbit/s. Now a file counts as converted only when it states the same bit rate,
+where both state one, sends and receives with the same CAN-IDs in the same parameters, and its PDOs carry the same objects at
+the same cycle, read as the same kind of number (unsigned, signed, REAL) with the same unit and prefix of the device
+profile. What the parameter of an XDC says about scaling is not compared, since a DCF cannot say it; a DBC file has
+it only when the XDC is the file that counts. When only one of them states a bit rate, that one is
+compared with the other devices. Otherwise a fourth conflict names both files and what each of them says and
+the other does not. They still count as one device: the second file does not prove a duplicate node-ID,
+and nobody can tell which of the two the machine has. `edsdcf-check network` does not report this.

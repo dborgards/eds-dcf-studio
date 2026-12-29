@@ -43,6 +43,11 @@ public static class HtmlReportWriter
 
         html.Append("<dl>\n");
         Fact(html, "File", report.FilePath ?? report.FileName);
+        if (report.DraftText is { } draft)
+        {
+            Fact(html, "State", draft);
+        }
+
         Fact(html, "Format", report.FormatName);
         Fact(html, "Device profile", report.ProfileStatus);
         Fact(html, "Checks", string.Join(", ", report.ChecksRun));

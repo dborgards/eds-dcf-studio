@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 
@@ -27,9 +28,7 @@ public static class ObjectLinkList
             return false;
         }
 
-        // Most objects have no such section; only a file that names it is looked through.
         return document.SourceText is not { } text
-            || !text.Contains("ObjectLinks", StringComparison.OrdinalIgnoreCase)
             || SectionIn(text, holder.Index) is not { } section
             || IsReadCompletely(section);
     }
@@ -129,16 +128,32 @@ public static class ObjectLinkList
 
     /// <summary>The entries of an object's link section in the text; <see langword="null"/> when it has none.</summary>
     internal static Dictionary<string, string>? SectionIn(string text, ushort index)
+        => Read.GetValue(text, ReadSections).FirstOrDefault(s => IsSection(s.Name, index)).Entries;
+
+    // One text is asked for many objects; it is read once, and forgotten with the text.
+    private static readonly ConditionalWeakTable<string, List<(string Name, Dictionary<string, string> Entries)>> Read = [];
+
+    private static List<(string Name, Dictionary<string, string> Entries)> ReadSections(string text)
     {
-        string[] lines = SourceMap.SplitLines(text);
-        SourceSection? section = SourceMap.Parse(lines).Sections.FirstOrDefault(s => IsSection(s.Name, index));
-        if (section is null)
+        // Most files have no such section.
+        if (!text.Contains("ObjectLinks", StringComparison.OrdinalIgnoreCase))
         {
-            return null;
+            return [];
         }
 
+        string[] lines = SourceMap.SplitLines(text);
+        return
+        [
+            .. SourceMap.Parse(lines).Sections
+                .Where(s => s.Name.EndsWith("ObjectLinks", StringComparison.OrdinalIgnoreCase))
+                .Select(s => (s.Name, EntriesOf(lines[s.FirstLine..s.LastLine]))),
+        ];
+    }
+
+    private static Dictionary<string, string> EntriesOf(string[] lines)
+    {
         Dictionary<string, string> entries = new(StringComparer.OrdinalIgnoreCase);
-        foreach (string[] parts in lines[section.FirstLine..section.LastLine]
+        foreach (string[] parts in lines
             .Select(l => l.Trim())
             .Where(l => !l.StartsWith(';'))
             .Select(l => l.Split('=', 2))

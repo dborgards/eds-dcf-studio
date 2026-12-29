@@ -1,4 +1,5 @@
 using EdsDcfStudio.Core.Examples;
+using EdsDcfStudio.Presentation.ViewModels;
 
 namespace EdsDcfStudio.Presentation.Tests.ViewModels;
 
@@ -66,6 +67,44 @@ public sealed class ReviewTests
         {
             Directory.Delete(Path.GetDirectoryName(first[0])!, true);
             Directory.Delete(Path.GetDirectoryName(second[0])!, true);
+        }
+    }
+
+    [Fact]
+    public async Task An_example_is_saved_to_a_place_of_its_own_and_is_named_nowhere()
+    {
+        DirectoryInfo kept = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests");
+        string target = Path.Join(kept.FullName, "mine.eds");
+        var harness = new Harness();
+        harness.FilePicker.SavePath = target;
+        await harness.Main.ExampleCommand.ExecuteAsync("Invalid");
+        DocumentViewModel tab = harness.Main.ActiveDocument!;
+        string example = tab.Document.FilePath!;
+        string before = File.ReadAllText(example);
+        try
+        {
+            tab.IsExample.Should().BeTrue();
+            harness.Main.RecentFiles.Should().BeEmpty();
+            harness.Main.SaveSession();
+            harness.Store.Current.Session.Should().BeNull();
+
+            tab.GoTo(0x1000, null);
+            ObjectFieldViewModel name = tab.SelectedEntry!.NameField;
+            name.BeginEdit();
+            name.EditText = "Renamed";
+            name.Commit().Should().BeTrue();
+            await harness.Main.SaveCommand.ExecuteAsync(null);
+
+            File.ReadAllText(target).Should().Contain("Renamed");
+            File.ReadAllText(example).Should().Be(before);
+            (tab.IsExample, tab.IsModified, tab.Title).Should().Be((false, false, "mine.eds"));
+            harness.Main.RecentFiles.Select(r => r.FilePath).Should().Equal(target);
+            harness.Store.Current.Session!.Documents.Select(d => d.FilePath).Should().Equal(target);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(example)!, true);
+            kept.Delete(recursive: true);
         }
     }
 }

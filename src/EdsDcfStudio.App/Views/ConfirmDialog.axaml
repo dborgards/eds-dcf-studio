@@ -5,7 +5,7 @@
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource StudioPanelBrush}">
 
-  <!-- A question with two answers. Cancel is the default and the answer of Escape and the close box. -->
+  <!-- A question with two answers, or a third that saves first. Without that, Cancel is the default and the answer of Escape and the close box. -->
   <LayoutTransformControl Name="ZoomRoot">
     <StackPanel Margin="24,22,24,20" Spacing="20">
       <TextBlock Name="MessageText" TextWrapping="Wrap" Foreground="{DynamicResource StudioTextBrush}" />
@@ -19,6 +19,7 @@
       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
         <Button Name="CancelButton" Classes="command" IsDefault="True" IsCancel="True" Click="OnCancel" />
         <Button Name="ConfirmButton" Classes="command" Click="OnConfirm" />
+        <Button Name="SaveButton" Classes="command accent" IsVisible="False" Click="OnSave" />
       </StackPanel>
     </StackPanel>
   </LayoutTransformControl>

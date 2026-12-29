@@ -29,6 +29,11 @@ runtime, and the packages below.
 | [Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime) | MIT | Dependency injection container. |
 | [.NET runtime](https://github.com/dotnet/runtime) | MIT | Bundled, because releases are self-contained. Its own third-party notices apply: <https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT> |
 
+The folder `Licenses` of a download (on macOS inside the application, on Linux in the AppImage under
+`usr/share/doc/eds-dcf-studio`) has the license and notice files as the packages carry them, among them the
+notices of the libraries that Skia, HarfBuzz and the .NET runtime contain, and the licenses of the two
+typefaces. The texts of what brings no such file are [below](#license-texts).
+
 ## Data
 
 | What | Source | Note |
@@ -53,6 +58,43 @@ These never reach a user's machine.
 
 > AwesomeAssertions is used instead of FluentAssertions on purpose: from 8.0.0 FluentAssertions is
 > published under the Xceed commercial license.
+
+## License texts
+
+### MIT License
+
+Avalonia: Copyright 2013-2026 © The AvaloniaUI Project.
+MicroCom.Runtime: Copyright 2021 © Nikita Tsukanov.
+Tmds.DBus.Protocol: Tom Deseyn.
+canopen-interop: Copyright (c) 2026 Dietmar Borgards.
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+> associated documentation files (the "Software"), to deal in the Software without restriction, including
+> without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+> following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial
+> portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+> LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+> EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+> AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+> OR OTHER DEALINGS IN THE SOFTWARE.
+
+### ISC License
+
+Lucide, with the copyright notice in the table above.
+
+> Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is
+> hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+>
+> THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE
+> INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+> ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
+> DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+> CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ## Names and trademarks
 

@@ -328,7 +328,7 @@ def read(b, chapter):
         b.legend(
             (t("Format.", "Format."), t("Das Schild am Reiter nennt EDS, DCF, XDD oder XDC.", "The badge on the tab says EDS, DCF, XDD or XDC.")),
             (t("Geändert.", "Changed."), t("Der Punkt verschwindet, sobald du speicherst oder die Änderungen zurücknimmst.", "The dot goes when you save or take the changes back.")),
-            (t("Schließen.", "Close."), t(f"Mit dem Kreuz oder {k('Ctrl', 'W')}. Bei nicht gespeicherten Änderungen fragt das Programm nach.", f"With the cross or {k('Ctrl', 'W')}. The application asks if there are unsaved changes."))),
+            (t("Schließen.", "Close."), t(f"Mit dem Kreuz oder {k('Ctrl', 'W')}. Bei nicht gespeicherten Änderungen fragt das Programm nach und bietet an, sie zu speichern.", f"With the cross or {k('Ctrl', 'W')}. If there are unsaved changes, the application asks and offers to save them."))),
         f'<h2>{t("Vier Wege, eine Datei zu öffnen", "Four ways to open a file")}</h2>',
         b.bullets(
             t(f"{ui('Action_Open')} in der Befehlsleiste oder {k('Ctrl', 'O')}", f"{ui('Action_Open')} in the command bar or {k('Ctrl', 'O')}"),
@@ -354,7 +354,7 @@ def read(b, chapter):
             t("Beim nächsten Start öffnet das Programm schreibgeschützte Dateien nicht von selbst wieder.", "Files opened for review do not come back by themselves at the next start.")),
         f'<h2>{t("Mit Beispielen üben", "Practise with examples")}</h2>',
         b.two(b.shot("examples", t("Beispiele auf der Startseite", "Examples on the welcome page"), box=(255, 455, 650, 220)),
-            "<p>" + t("Die Startseite bietet sieben Beispiele an. Klicke auf „Beispiele entdecken“ und wähle eines aus. Es öffnet sich gleich in der passenden Ansicht.", "The welcome page offers seven examples. Click “Explore examples” and choose one. It opens in the view that fits it.") + "</p>", "100mm 1fr"),
+            "<p>" + t("Die Startseite bietet sieben Beispiele an. Klicke auf „Beispiele entdecken“ und wähle eines aus. Es öffnet sich gleich in der passenden Ansicht. Beispiele liegen in einem temporären Ordner. Speicherst du eine Änderung, fragt das Programm deshalb nach einem festen Ort.", "The welcome page offers seven examples. Click “Explore examples” and choose one. It opens in the view that fits it. Examples lie in a temporary folder, so the application asks for a permanent place when you save a change.") + "</p>", "100mm 1fr"),
         b.table(None,
             (ui("Demo_Invalid")[1:-1], t(f"eine Produktnummer, die an zwei Stellen verschieden ist ({b.ref('12')})", f"a product number that differs in two places ({b.ref('12')})")),
             (f'{ui("Demo_Drive")[1:-1]}<br>{ui("Demo_Valve")[1:-1]}', t(f"die PDOs eines Antriebs ({b.ref('14')}) und das Profil eines Ventils ({b.ref('17')})", f"the PDOs of a drive ({b.ref('14')}) and the profile of a valve ({b.ref('17')})")),
@@ -518,7 +518,7 @@ def read(b, chapter):
         b.legend(
             (t("Zahlen.", "Numbers."), t("Wie viele Dateien Fehler haben, nur Warnungen oder keine Befunde.", "How many files have errors, only warnings or no findings.")),
             (t("Fortschritt.", "Progress."), t("Während der Prüfung kannst du abbrechen und in anderen Ansichten weiterarbeiten.", "While the check runs you can cancel it, or go on working in other views.")),
-            (t("Nur Dateien mit Befunden.", "Only files with findings."), t("Blendet alles aus, was in Ordnung ist.", "Hides everything that is clean.")),
+            (t("Nur Dateien mit Befunden.", "Only files with findings."), t("Blendet alles aus, was keinen Befund hat und an keinem Netzwerkkonflikt beteiligt ist.", "Hides every file without findings that has no part in a network conflict.")),
             (t("Öffnen.", "Open."), t("Öffnet die Datei in einem Reiter, mit allen Befunden.", "Opens the file in a tab, with all its findings.")),
             (t("Bericht.", "Report."), t("Schreibt das Ergebnis aller Dateien in einen Bericht.", "Writes the result of all files to one report.")),
             (t("Anderer Ordner.", "Another folder."), t("Das Ordnersymbol wählt den nächsten Ordner.", "The folder icon picks the next folder."))),

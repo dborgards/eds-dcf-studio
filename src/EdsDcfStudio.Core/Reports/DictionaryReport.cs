@@ -168,7 +168,7 @@ public static class DictionaryReportFormats
             ObjectDescriptions.Index(r.Index), r.SubIndex is { } sub ? ObjectDescriptions.SubIndex(sub) : string.Empty,
             r.Name, r.ObjectType, r.DataType, r.Access, r.DefaultValue, r.ConfiguredValue, r.LowLimit, r.HighLimit, r.PdoMapping,
         });
-        return ByteOrderMark + string.Concat(rows.Prepend(heads).Select(row => ObjectRowFormat.Csv(row) + "\r\n"));
+        return ByteOrderMark + string.Concat(rows.Prepend(heads).Select(row => ObjectRowFormat.Csv(row.Select(SpreadsheetText.Of)) + "\r\n"));
     }
 
     private static string Address(DictionaryReportRow row)

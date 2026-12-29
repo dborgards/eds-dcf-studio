@@ -207,6 +207,27 @@ public sealed partial class ReplaceViewModel : ObservableObject
     /// <summary>The label of the button that replaces, with the number of ticked places.</summary>
     public string SubmitText => _localizer.Format("Replace_Submit", Hits.Count(h => h.IsSelected));
 
+    /// <summary>Searches again after every change of the document from now on, until <see cref="Unfollow"/>.</summary>
+    internal void Follow() => _document.History.Applied += OnDocumentChanged;
+
+    /// <summary>The page is closed.</summary>
+    internal void Unfollow() => _document.History.Applied -= OnDocumentChanged;
+
+    // What was unticked stays so.
+    private void OnDocumentChanged(object? sender, EditAppliedEventArgs e)
+    {
+        HashSet<(string, ObjectField)> left = [.. Hits.Where(h => h.CanReplace && !h.IsSelected).Select(h => (h.Address, h.Field))];
+        Search();
+        _filling = true;
+        foreach (ReplaceHitViewModel hit in Hits.Where(h => left.Contains((h.Address, h.Field))))
+        {
+            hit.IsSelected = false;
+        }
+
+        _filling = false;
+        OnChosen();
+    }
+
     internal void Relocalize()
     {
         foreach (ReplaceScopeViewModel scope in Scopes)
