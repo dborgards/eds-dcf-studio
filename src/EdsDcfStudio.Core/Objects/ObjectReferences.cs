@@ -196,8 +196,11 @@ public static class ObjectReferences
                 : null;
     }
 
-    // What CiA 301 defines at an index, such as UNSIGNED32, is meant with or without an object there.
-    private static bool IsDefinedByFile(BigInteger dataType)
+    /// <summary>
+    /// Whether an index names a data type that only an object of the file can define. What CiA 301 defines
+    /// at an index, such as UNSIGNED32, is meant with or without an object there.
+    /// </summary>
+    internal static bool IsDefinedByFile(BigInteger dataType)
         => dataType > 0 && dataType <= ObjectStructure.HighestDataTypeIndex && CanOpenDataType.GetName((ushort)dataType) is null;
 
     /// <summary>How <see cref="ObjectReference.Place"/> names a link, by its position in the model.</summary>

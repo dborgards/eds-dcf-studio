@@ -91,9 +91,10 @@ Asked for by the maintainer. A member whose value is the index of a DEFTYPE of t
 same step, in the notation it has, and "Where used" of the DEFTYPE lists it. The same holds for `DataType`
 of an object or sub-object, which EdsDcfNet writes in its own notation, and for a DEFSTRUCT that moves.
 
-- An index that CiA 301 names itself, such as 0007h for `UNSIGNED32`, is no reference: that
-  type is meant whether or not the file has an object there.
-- A member that is an `UNSIGNED8` stays when the new index is above FFh. The form cannot say so, because it
-  opens before the index is typed; the status line and the card do afterwards.
+- An index that CiA 301 names itself, such as 0007h for `UNSIGNED32`, is no reference: that type is
+  meant whether or not the file has an object there.
+- So nothing follows a DEFTYPE to such an index: it would mean the standard type from then on. And a member
+  that is an `UNSIGNED8` stays when the new index is above FFh. The form cannot say either, because it opens
+  before the index is typed; the status line and the card do afterwards.
 - `$NODEID` expressions and the shared default value of a compact DEFSTRUCT stay, as for a mapping.
 - A compact object names its type once: its entries change with it and are not listed.

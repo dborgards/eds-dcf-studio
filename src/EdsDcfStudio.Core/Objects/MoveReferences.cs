@@ -46,11 +46,13 @@ internal sealed class MoveReferences
         }
 
         // Any free index will do, except that a mapping parameter or a list has to stay one: an entry
-        // of its own that names it follows only then. A data type gets a low one, which every member can hold.
+        // of its own that names it follows only then. A data type
+        // gets a low one that CiA 301 leaves free, which every place that names it can take.
         ObjectReferenceKind? kind = ObjectReferences.ListKind(index);
         ushort other = Enumerable.Range(1, ushort.MaxValue).Select(i => (ushort)i)
             .Where(i => ObjectStructure.IsIndexFor(target.ObjectType, i) && !document.ObjectDictionary.Objects.ContainsKey(i))
             .OrderByDescending(i => ObjectReferences.ListKind(i) == kind)
+            .ThenByDescending(i => ObjectReferences.IsDefinedByFile(i))
             .DefaultIfEmpty(index)
             .First();
         return OfObject(document, index, ObjectCopy.To(target, other))._followed;
@@ -153,11 +155,14 @@ internal sealed class MoveReferences
         }
     }
 
+    // What CiA 301 defines at an index is no reference to the object there. So what names a type of the
+    // file stays when that goes to such an index: it would mean the standard type from then on.
+    private bool NamesDataType => ObjectReferences.IsDefinedByFile(_index) && ObjectReferences.IsDefinedByFile(_newIndex);
+
     // The entries of a compact object repeat its type in the model: they change with it, as one reference.
     private void FollowDataTypes(CanOpenObject holder)
     {
-        // What CiA 301 defines at an index is no reference to the object there.
-        if (ObjectReferences.Target(_index, ObjectReferenceKind.StructureMember) is null)
+        if (!NamesDataType)
         {
             return;
         }
@@ -240,9 +245,9 @@ internal sealed class MoveReferences
 
     // An UNSIGNED8, as old implementations have it, cannot hold every index: such a member stays.
     private string? RewrittenMember(string? raw, ushort? dataType)
-        => ValueNotation.TryParseInteger(raw, out BigInteger number)
-            && ObjectReferences.Target(number, ObjectReferenceKind.StructureMember) is { } named
-            && named.Index == _index
+        => NamesDataType
+            && ValueNotation.TryParseInteger(raw, out BigInteger number)
+            && number == _index
             && (dataType != CanOpenDataType.Unsigned8 || _newIndex <= byte.MaxValue)
                 ? ValueNotation.WriteLike(_newIndex, raw!, CanOpenDataType.Unsigned16)
                 : null;

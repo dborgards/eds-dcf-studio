@@ -178,6 +178,21 @@ public sealed class StructureDefinitionTests
         variable.DataType.Should().Be(0x07);
     }
 
+    [Fact]
+    public void Nothing_follows_to_the_index_of_a_data_type_of_CiA_301()
+    {
+        Add(0x40, "Angle", CanOpenObjectType.DefType);
+        CanOpenObject variable = Add(0x2000, "Position", CanOpenObjectType.Var);
+        variable.DataType = 0x40;
+        _structure.SubObjects[1].DefaultValue = "0x0040";
+        ObjectReferences.StayingOnMove(_document, 0x40, null).Should().BeEmpty("another index lets them follow");
+
+        Move(_document, 0x40, 0x08).ReferencesFollowed.Should().Be(0, "they would be a REAL32 from then on");
+
+        (variable.DataType, _structure.SubObjects[1].DefaultValue).Should().Be(((ushort?)0x40, "0x0040"));
+        ObjectReferences.To(_document, 0x40, null).Should().HaveCount(2);
+    }
+
     // The holder becomes a mapping parameter in the same step, which its data type has nothing to do with.
     [Fact]
     public void A_data_type_stays_one_where_its_holder_moves()

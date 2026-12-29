@@ -821,8 +821,8 @@ def create(b, chapter):
             t("Ein <code>DEFSTRUCT</code> lässt sich nicht als Mitglied eines anderen wählen.", "A <code>DEFSTRUCT</code> cannot be chosen as the member of another one."),
             t("Bei älteren Dateien sind die Mitglieder manchmal <code>UNSIGNED8</code>. Dann stehen nur Datentypen zur Wahl, deren Index hineinpasst.", "In older files the members are sometimes <code>UNSIGNED8</code>. Then you can only choose data types whose index fits in."),
             t("Den Zähler in Subindex 0 führt das Programm mit.", "The application keeps the counter in sub-index 0 up to date.")),
-        b.note(t("<strong>Beim Verschieben:</strong> Verschiebst du einen <code>DEFTYPE</code>, nennen die Mitglieder und alle Objekte mit diesem Datentyp danach seinen neuen Index. Passt er nicht in ein <code>UNSIGNED8</code>, bleibt das Mitglied stehen, und das Programm meldet es.",
-                 "<strong>When moving:</strong> If you move a <code>DEFTYPE</code>, the members and every object with this data type name its new index afterwards. If it does not fit into an <code>UNSIGNED8</code>, the member stays as it is and the application reports it.")))
+        b.note(t("<strong>Beim Verschieben:</strong> Verschiebst du einen <code>DEFTYPE</code>, nennen die Mitglieder und alle Objekte mit diesem Datentyp danach seinen neuen Index. Passt er nicht in ein <code>UNSIGNED8</code> oder gehört er zu einem Datentyp aus CiA 301, bleiben sie stehen, und das Programm meldet es.",
+                 "<strong>When moving:</strong> If you move a <code>DEFTYPE</code>, the members and every object with this data type name its new index afterwards. If it does not fit into an <code>UNSIGNED8</code> or belongs to a data type of CiA 301, they stay as they are and the application reports it.")))
 
     b.page(f'<h2 style="margin-top:0">{t("Objekte aus einer anderen Quelle einfügen", "Insert objects from another source")}</h2>',
         b.shot("insert", t("Objekte aus der Vorlage CiA 402 auswählen", "Choosing objects from the CiA 402 template"), box=(73, 94, 1167, 655), marks=[(1, "SourceBox", -.05, .5), (2, 238, 455), (3, "InsertButton", -.12, .5)]),
