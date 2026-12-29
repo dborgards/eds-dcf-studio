@@ -352,6 +352,9 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasNetworks))]
     public partial string NetworkText { get; private set; }
 
+    /// <summary>The networks of two devices or more; empty until the run has ended.</summary>
+    internal IReadOnlyList<FolderNetwork> Networks { get; private set; } = [];
+
     /// <summary><see langword="true"/> when devices of one network were compared.</summary>
     public bool HasNetworks => NetworkText.Length > 0;
 
@@ -563,6 +566,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     private void SetNetworks(IReadOnlyList<FolderNetwork> networks)
     {
         HasAssignments = _all.Any(r => r.Result.Assignments.Count != 0);
+        Networks = networks;
         _devices = networks.Sum(n => n.Nodes.Count);
         Conflicts = [.. networks.SelectMany(n => n.Conflicts).Select(c => new NetworkConflictViewModel(c, _localizer))];
         NetworkText = RenderNetworks();

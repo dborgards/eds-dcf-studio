@@ -11,7 +11,7 @@ public sealed class DbcFileTests
     private static ElectronicDataSheet Drive() => CanOpenFile.Eds.ReadFile(Path.Join(AppContext.BaseDirectory, "TestData", "pdo-drive.eds"));
 
     private static DbcFile Export(ElectronicDataSheet sheet, byte nodeId = 5)
-        => new(DeviceDocument.ForNewDataSheet("drive.eds", sheet), nodeId, "EdsDcf Studio 1.6.0");
+        => DbcFile.Of(DeviceDocument.ForNewDataSheet("drive.eds", sheet), nodeId, "EdsDcf Studio 1.6.0");
 
     private static CanOpenObject Variable(ushort index, string name, ushort dataType)
         => new() { Index = index, ObjectType = CanOpenObjectType.Var, ParameterName = name, DataType = dataType, AccessType = AccessType.ReadWrite, PdoMapping = true };
@@ -46,7 +46,6 @@ public sealed class DbcFileTests
     {
         DbcFile file = Export(Drive());
 
-        file.NodeId.Should().Be(5);
         string[] lines = file.Text.Split("\r\n");
         lines.Should().Contain([
             "BU_: Sample_Drive_5",
@@ -72,7 +71,7 @@ public sealed class DbcFileTests
         file.Text.Should().Contain("CM_ \"PDOs of drive.eds, node-ID 5, written by EdsDcf Studio 1.6.0.\r\nWithout RPDO2: it is switched off.\r\n")
             .And.Contain("Without TPDO2: it has no complete mapping of up to 64 bits.")
             .And.Contain("Without TPDO6: it has no CAN identifier.");
-        file.MessageCount.Should().Be(PdoReader.Read(DeviceDocument.ForNewDataSheet("drive.eds", Drive())).Count - file.Omitted.Count);
+        file.PdoCount.Should().Be(PdoReader.Read(DeviceDocument.ForNewDataSheet("drive.eds", Drive())).Count - file.Omitted.Count);
     }
 
     [Fact]
@@ -84,10 +83,10 @@ public sealed class DbcFileTests
 
         DbcFile file = Export(sheet);
 
-        file.MessageCount.Should().Be(1);
+        file.PdoCount.Should().Be(1);
         file.Omitted.Should().ContainSingle().Which.Reason.Should().Be(DbcOmission.SameIdentifier);
         file.Text.Should().Contain("Without TPDO2: another PDO has the same CAN identifier.");
-        Export(sheet, 6).MessageCount.Should().Be(2);
+        Export(sheet, 6).PdoCount.Should().Be(2);
     }
 
     [Theory]
@@ -182,7 +181,7 @@ public sealed class DbcFileTests
         DeviceDocument document = DeviceDocument.ForNewConfiguration("pump.dcf", configuration);
 
         DbcFile.NodeIdOf(document).Should().Be(9);
-        new DbcFile(document, 5, "Tool").Text.Should().Contain("BO_ 393 Pump_left_9_TPDO1: 2 Pump_left_9");
+        DbcFile.Of(document, 5, "Tool").Text.Should().Contain("BO_ 393 Pump_left_9_TPDO1: 2 Pump_left_9");
         DbcFile.NodeIdOf(DeviceDocument.ForNewDataSheet("drive.eds", Drive())).Should().BeNull();
     }
 
@@ -201,8 +200,67 @@ public sealed class DbcFileTests
         ReportFormats.NameOf(ReportFormat.Dbc).Should().Be("DBC");
         ReportFormats.ExtensionOf(ReportFormat.Dbc).Should().Be(".dbc");
 
-        file.MessageCount.Should().Be(0);
+        file.PdoCount.Should().Be(0);
         file.Omitted.Should().BeEmpty();
         file.Text.Should().Contain("BU_: Node_5\r\n");
+    }
+
+    // A configured device with an RPDO or TPDO 1 that maps the objects 0x2000, 0x2001 …, each as an unsigned number.
+    // 0 bits stand for a dummy entry of 16 bits, which the device skips.
+    private static (string, DeviceDocument) Node(byte nodeId, string name, bool sends, string cobId, params byte[] bits)
+    {
+        DeviceConfigurationFile configuration = new();
+        configuration.DeviceCommissioning.NodeId = nodeId;
+        configuration.DeviceCommissioning.NodeName = name;
+        void Add(CanOpenObject item) => configuration.ObjectDictionary.Objects[item.Index] = item;
+        foreach (int i in Enumerable.Range(0, bits.Length).Where(i => bits[i] > 0))
+        {
+            Add(Variable((ushort)(0x2000 + i), $"{name} {i}", bits[i] == 8 ? CanOpenDataType.Unsigned8 : CanOpenDataType.Unsigned16));
+        }
+
+        Add(Record((ushort)(sends ? 0x1800 : 0x1400), "2", cobId, "255"));
+        Add(Record((ushort)(sends ? 0x1A00 : 0x1600), [$"{bits.Length}", .. bits.Select((b, i) => b == 0 ? "0x00060010" : $"0x{0x2000 + i:X4}00{b:X2}")]));
+        return ($"{name}.dcf", DeviceDocument.ForNewConfiguration("node.dcf", configuration));
+    }
+
+    [Fact]
+    public void A_frame_of_a_network_is_one_message_of_its_sender_with_the_devices_that_receive_it()
+    {
+        DbcFile file = DbcFile.OfNetwork(
+            [
+                Node(2, "Valve", sends: false, "0x181", 16), Node(1, "Sensor", sends: true, "$NODEID+0x180", 16, 8),
+                Node(3, "Panel", sends: false, "0x181", 8, 8, 8), Node(4, "Lamp", sends: false, "0x204", 8), Node(5, "Horn", sends: false, "0x204", 8),
+                Node(6, "Relay", sends: false, "0x181", 0, 8),
+            ],
+            "line", "Tool");
+
+        file.PdoCount.Should().Be(6);
+        file.Omitted.Should().BeEmpty();
+        file.Text.Split("\r\n").Where(l => l.StartsWith("BU_", StringComparison.Ordinal) || l.StartsWith("BO_", StringComparison.Ordinal) || l.Contains("SG_ ", StringComparison.Ordinal) && !l.StartsWith("CM_", StringComparison.Ordinal))
+            .Should().Equal(
+                "BU_: Valve_2 Sensor_1 Panel_3 Lamp_4 Horn_5 Relay_6",
+                "BO_ 385 Sensor_1_TPDO1: 3 Sensor_1",
+                " SG_ Sensor_0_2000_00 : 0|16@1+ (1,0) [0|0] \"\" Valve_2,Panel_3",
+                " SG_ Sensor_1_2001_00 : 16|8@1+ (1,0) [0|0] \"\" Panel_3,Relay_6",
+                "BO_ 516 Lamp_4_RPDO1: 1 Vector__XXX",
+                " SG_ Lamp_0_2000_00 : 0|8@1+ (1,0) [0|0] \"\" Lamp_4,Horn_5");
+        file.Text.Should().Contain("CM_ \"PDOs of the network line, written by Tool.\";\r\nCM_ BU_ Valve_2 \"Valve.dcf\";")
+            .And.Contain("CM_ BO_ 385 \"Received as RPDO1 of Valve_2, RPDO1 of Panel_3, RPDO1 of Relay_6.\";");
+    }
+
+    [Fact]
+    public void Devices_that_collide_in_a_network_are_named()
+    {
+        DbcFile file = DbcFile.OfNetwork(
+            [
+                Node(1, "First", sends: true, "0x181", 8), Node(1, "Twin", sends: true, "0x182", 8), Node(2, "Second", sends: true, "0x181", 8),
+                ("drive.eds", DeviceDocument.ForNewDataSheet("drive.eds", Drive())),
+            ],
+            "line", "Tool");
+
+        file.PdoCount.Should().Be(1);
+        file.Omitted.Select(o => $"{o.FileName} {o.Reason}").Should().BeEquivalentTo("Twin.dcf SameNodeId", "Second.dcf SameIdentifier");
+        file.Text.Should().Contain("Without Twin.dcf: another device has the same node-ID.\r\nWithout TPDO1 of Second.dcf: another PDO has the same CAN identifier.\";")
+            .And.NotContain("Drive");
     }
 }
