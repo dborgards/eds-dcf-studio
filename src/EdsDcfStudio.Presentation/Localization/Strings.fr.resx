@@ -3676,4 +3676,10 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Dbc_NodeId_Action" xml:space="preserve">
     <value>Continuer</value>
   </data>
+  <data name="Palette_ExportNetworkDbc" xml:space="preserve">
+    <value>Exporter le réseau en DBC…</value>
+  </data>
+  <data name="Reason_NoNetwork" xml:space="preserve">
+    <value>Le dossier ne contient pas deux appareils configurés d’un même réseau</value>
+  </data>
 </root>

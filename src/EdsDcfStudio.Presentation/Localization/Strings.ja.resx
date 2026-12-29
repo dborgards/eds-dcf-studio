@@ -3676,4 +3676,10 @@
   <data name="Dbc_NodeId_Action" xml:space="preserve">
     <value>続行</value>
   </data>
+  <data name="Palette_ExportNetworkDbc" xml:space="preserve">
+    <value>ネットワークを DBC としてエクスポート…</value>
+  </data>
+  <data name="Reason_NoNetwork" xml:space="preserve">
+    <value>フォルダーに、同じネットワークの構成済みデバイスが 2 台以上ありません</value>
+  </data>
 </root>

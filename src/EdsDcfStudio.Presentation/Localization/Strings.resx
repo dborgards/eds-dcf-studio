@@ -4281,4 +4281,12 @@ Save them under another name to have both versions side by side.</value>
     <value>Continue</value>
     <comment>Button of that dialog; the choice of the file follows.</comment>
   </data>
+  <data name="Palette_ExportNetworkDbc" xml:space="preserve">
+    <value>Export network as DBC…</value>
+    <comment>Menu, command palette and button in the folder view: writes one CAN database (.dbc) for all devices of the network.</comment>
+  </data>
+  <data name="Reason_NoNetwork" xml:space="preserve">
+    <value>The folder has no two configured devices of one network</value>
+    <comment>Why the search cannot run the export of a network.</comment>
+  </data>
 </root>

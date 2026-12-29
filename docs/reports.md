@@ -385,6 +385,10 @@ bus analyser shows the values of a trace by name. The model is `DbcFile`
   and with factor, offset and unit where the file states them. The comment has the full name.
 - **Node-ID:** that of the DCF or XDC. For an EDS or XDD the application asks for one.
 
+The folder view writes one file for all configured devices of a network
+([ADR 0061](decisions/0061-dbc-of-a-network.md)). A frame that one device sends and others receive is one
+message of the sender, and the others are the receivers of its signals.
+
 The file is in Windows-1252, as the tools expect.
 
 ## Safety parameters

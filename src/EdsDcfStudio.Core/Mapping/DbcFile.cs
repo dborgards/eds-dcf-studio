@@ -16,17 +16,29 @@ public enum DbcOmission
     /// <summary>The file states no CAN identifier for it, or 0, which belongs to NMT.</summary>
     NoIdentifier,
 
-    /// <summary>Another PDO of the device has the same identifier, and a DBC file has every identifier once.</summary>
+    /// <summary>
+    /// Another PDO has the same identifier, and a DBC file has every identifier once. An RPDO that receives
+    /// the frame of another device is not left out: the device is a receiver of the message.
+    /// </summary>
     SameIdentifier,
 
     /// <summary>The places of its objects are not known: no mapping, a multiplexed one, or one that is incomplete or too long.</summary>
     NoLayout,
+
+    /// <summary>Another device of the network has the same node-ID.</summary>
+    SameNodeId,
 }
 
+/// <summary>A PDO that is not in a DBC file.</summary>
+/// <param name="FileName">The file of its device.</param>
+/// <param name="Pdo">The PDO.</param>
+/// <param name="Reason">Why.</param>
+public sealed record DbcOmittedPdo(string FileName, Pdo Pdo, DbcOmission Reason);
+
 /// <summary>
-/// The PDOs of a device as a CAN database (<c>.dbc</c>), with which a bus analyser shows the values in
+/// The PDOs of a device, or of all devices of a network, as a CAN database (<c>.dbc</c>), with which a bus analyser shows the values in
 /// their frames by name: a message for every PDO that is in use, a signal for every mapped object
-/// (docs/decisions/0060-dbc-export.md).
+/// (docs/decisions/0060-dbc-export.md and 0061-dbc-of-a-network.md).
 /// </summary>
 public sealed class DbcFile
 {
@@ -38,65 +50,100 @@ public sealed class DbcFile
 
     private const uint ExtendedMessage = 1u << 31;
 
-    private readonly DeviceDocument _document;
     private readonly List<Message> _messages = [];
-    private readonly string _node;
+    private readonly List<Device> _devices = [];
+    private readonly List<DbcOmittedPdo> _omitted = [];
 
-    /// <summary>Reads the PDOs of <paramref name="document"/>.</summary>
-    /// <param name="document">The device.</param>
-    /// <param name="nodeId">The node-ID its identifiers are calculated with, from 1 to 127; that of a commissioned DCF goes first.</param>
-    /// <param name="tool">What writes the file, with its version.</param>
-    public DbcFile(DeviceDocument document, byte nodeId, string tool)
+    private DbcFile(IEnumerable<Device> devices)
     {
-        ArgumentNullException.ThrowIfNull(document);
-        _document = document;
-        NodeId = NodeIdOf(document) ?? nodeId;
-        string suffix = string.Create(CultureInfo.InvariantCulture, $"_{NodeId}");
-        string? given = document.Commissioning?.NodeName;
-        string name = string.IsNullOrWhiteSpace(given) ? document.DeviceInfo.ProductName : given;
-        _node = Identifier(name, "Node", suffix);
-
-        List<(Pdo Pdo, DbcOmission Reason)> omitted = [];
-        HashSet<uint> identifiers = [];
-        foreach (Pdo pdo in PdoReader.Read(document, NodeId))
+        List<(Device Device, Pdo Pdo, uint Identifier, PdoLayout Layout)> found = [];
+        foreach (Device device in devices)
         {
-            if (pdo.CobId is { IsSwitchedOff: true })
+            IReadOnlyList<Pdo> pdos = PdoReader.Read(device.Document, device.NodeId);
+            if (_devices.Exists(d => d.NodeId == device.NodeId))
             {
-                omitted.Add((pdo, DbcOmission.SwitchedOff));
+                _omitted.AddRange(pdos.Select(p => new DbcOmittedPdo(device.File, p, DbcOmission.SameNodeId)));
+                continue;
             }
-            else if (Identifier(pdo.CobId) is not { } identifier)
+
+            _devices.Add(device);
+            foreach (Pdo pdo in pdos)
             {
-                omitted.Add((pdo, DbcOmission.NoIdentifier));
-            }
-            else if (PdoLayout.Of(document, pdo) is not { } layout)
-            {
-                omitted.Add((pdo, DbcOmission.NoLayout));
-            }
-            else if (!identifiers.Add(identifier))
-            {
-                omitted.Add((pdo, DbcOmission.SameIdentifier));
-            }
-            else
-            {
-                _messages.Add(new Message(identifier, Identifier(name, "Node", $"{suffix}_{NameOf(pdo)}"), layout));
+                if (pdo.CobId is { IsSwitchedOff: true })
+                {
+                    Omit(device, pdo, DbcOmission.SwitchedOff);
+                }
+                else if (Identifier(pdo.CobId) is not { } identifier)
+                {
+                    Omit(device, pdo, DbcOmission.NoIdentifier);
+                }
+                else if (PdoLayout.Of(device.Document, pdo) is not { } layout)
+                {
+                    Omit(device, pdo, DbcOmission.NoLayout);
+                }
+                else
+                {
+                    found.Add((device, pdo, identifier, layout));
+                }
             }
         }
 
-        Omitted = omitted;
-        Text = Write(tool);
+        // One frame on the bus is one message: that of its sender where the file has it.
+        foreach (var frame in found.GroupBy(f => f.Identifier))
+        {
+            var (device, pdo, identifier, layout) = frame.FirstOrDefault(f => f.Pdo.Direction == PdoDirection.Transmit, frame.First());
+            Message message = new(device, identifier, device.Named(NameOf(pdo)), layout);
+            _messages.Add(message);
+            HashSet<Device> takingPart = [device];
+            foreach (var other in frame.Where(f => f.Pdo != pdo || f.Device != device))
+            {
+                if (other.Pdo.Direction == PdoDirection.Receive && takingPart.Add(other.Device))
+                {
+                    message.Receivers.Add((other.Device, other.Layout));
+                }
+                else
+                {
+                    Omit(other.Device, other.Pdo, DbcOmission.SameIdentifier);
+                }
+            }
+        }
     }
 
-    /// <summary>The node-ID the identifiers are calculated with.</summary>
-    public byte NodeId { get; }
+    /// <summary>The PDOs of one device.</summary>
+    /// <param name="document">The device.</param>
+    /// <param name="nodeId">The node-ID its identifiers are calculated with, from 1 to 127; that of a commissioned DCF goes first.</param>
+    /// <param name="tool">What writes the file, with its version.</param>
+    public static DbcFile Of(DeviceDocument document, byte nodeId, string tool)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        DbcFile file = new([new Device(document.FileName, document, NodeIdOf(document) ?? nodeId)]);
+        file.Text = file.Write(FormattableString.Invariant($"PDOs of {document.FileName}, node-ID {file._devices[0].NodeId}, written by {tool}."));
+        return file;
+    }
 
-    /// <summary>How many PDOs are in the file.</summary>
-    public int MessageCount => _messages.Count;
+    /// <summary>The PDOs of all devices of a network. Of several devices with one node-ID the first one counts.</summary>
+    /// <param name="documents">The configurations, each with what its file is called. One without a node-ID is not part of a network.</param>
+    /// <param name="name">What the network is called.</param>
+    /// <param name="tool">What writes the file, with its version.</param>
+    public static DbcFile OfNetwork(IEnumerable<(string File, DeviceDocument Document)> documents, string name, string tool)
+    {
+        ArgumentNullException.ThrowIfNull(documents);
+        DbcFile file = new(from item in documents
+                           let nodeId = NodeIdOf(item.Document)
+                           where nodeId is not null
+                           select new Device(item.File, item.Document, nodeId.Value));
+        file.Text = file.Write($"PDOs of the network {name}, written by {tool}.");
+        return file;
+    }
+
+    /// <summary>How many PDOs are in the file, as a message or as the receiver of one.</summary>
+    public int PdoCount => _messages.Sum(m => 1 + m.Receivers.Count);
 
     /// <summary>The PDOs that are not, with the reason. The comment of the file names them too.</summary>
-    public IReadOnlyList<(Pdo Pdo, DbcOmission Reason)> Omitted { get; }
+    public IReadOnlyList<DbcOmittedPdo> Omitted => _omitted;
 
     /// <summary>The file.</summary>
-    public string Text { get; }
+    public string Text { get; private set; } = string.Empty;
 
     /// <summary>The file as it is stored: in Windows-1252, which the tools expect, with <c>?</c> for what that does not have.</summary>
     public byte[] ToBytes() => SourceTextDecoder.Windows1252.GetBytes(Text);
@@ -109,6 +156,8 @@ public sealed class DbcFile
         return ParameterValues.Of(document).NodeId;
     }
 
+    private void Omit(Device device, Pdo pdo, DbcOmission reason) => _omitted.Add(new DbcOmittedPdo(device.File, pdo, reason));
+
     // As a DBC file has it: bit 31 marks 29 bits.
     private static uint? Identifier(PdoCobId? cobId)
         => cobId is { Identifier: > 0 and var identifier } ? identifier | (cobId.IsExtended ? ExtendedMessage : 0) : null;
@@ -116,7 +165,7 @@ public sealed class DbcFile
     private static string NameOf(Pdo pdo)
         => string.Create(CultureInfo.InvariantCulture, $"{(pdo.Direction == PdoDirection.Receive ? "RPDO" : "TPDO")}{pdo.Number}");
 
-    private string Write(string tool)
+    private string Write(string title)
     {
         var text = new StringBuilder();
         Line("VERSION \"\"");
@@ -125,29 +174,39 @@ public sealed class DbcFile
         Line();
         Line("BS_:");
         Line();
-        Line($"BU_: {_node}");
+        Line($"BU_: {string.Join(' ', _devices.Select(d => d.Node))}");
         foreach (Message message in _messages)
         {
             bool isSent = message.Layout.Pdo.Direction == PdoDirection.Transmit;
             Line();
-            Line($"BO_ {message.Identifier} {message.Name}: {message.Layout.Length} {(isSent ? _node : NoNode)}");
+            Line($"BO_ {message.Identifier} {message.Name}: {message.Layout.Length} {(isSent ? message.Device.Node : NoNode)}");
             foreach (PdoSignal signal in message.Signals)
             {
                 (decimal factor, decimal offset, string unit) = Scaling(signal);
 
                 // Little-endian, so the first bit is where the signal starts. Without limits: [0|0].
                 string sign = signal.Kind is PdoValueKind.Signed or PdoValueKind.Real ? "-" : "+";
-                Line($" SG_ {SignalName(signal)} : {signal.StartBit}|{signal.BitLength}@1{sign} ({PdoScaling.Write(factor)},{PdoScaling.Write(offset)}) [0|0] \"{Quoted(unit)}\" {(isSent ? NoNode : _node)}");
+                Line($" SG_ {SignalName(message.Device.Document, signal)} : {signal.StartBit}|{signal.BitLength}@1{sign} ({PdoScaling.Write(factor)},{PdoScaling.Write(offset)}) [0|0] \"{Quoted(unit)}\" {string.Join(',', message.ReceiversOf(signal).DefaultIfEmpty(NoNode))}");
             }
         }
 
         Line();
-        Line($"CM_ \"{string.Join("\r\n", Comment(tool).Select(Quoted))}\";");
+        Line($"CM_ \"{string.Join("\r\n", Comment(title).Select(Quoted))}\";");
+        foreach (Device device in _devices)
+        {
+            Line($"CM_ BU_ {device.Node} \"{Quoted(device.File)}\";");
+        }
+
         foreach (Message message in _messages)
         {
+            if (message.Receivers.Count > 0)
+            {
+                Line($"CM_ BO_ {message.Identifier} \"Received as {string.Join(", ", message.Receivers.Select(r => $"{NameOf(r.Layout.Pdo)} of {r.Device.Node}"))}.\";");
+            }
+
             foreach (PdoSignal signal in message.Signals)
             {
-                Line($"CM_ SG_ {message.Identifier} {SignalName(signal)} \"{Quoted($"{signal.Address} {FullName(signal)}".TrimEnd())}\";");
+                Line($"CM_ SG_ {message.Identifier} {SignalName(message.Device.Document, signal)} \"{Quoted($"{signal.Address} {FullName(message.Device.Document, signal)}".TrimEnd())}\";");
             }
         }
 
@@ -162,7 +221,7 @@ public sealed class DbcFile
         {
             foreach (PdoSignal signal in message.Signals.Where(s => s.Kind == PdoValueKind.Real))
             {
-                Line($"SIG_VALTYPE_ {message.Identifier} {SignalName(signal)} : {(signal.BitLength == 32 ? 1 : 2)};");
+                Line($"SIG_VALTYPE_ {message.Identifier} {SignalName(message.Device.Document, signal)} : {(signal.BitLength == 32 ? 1 : 2)};");
             }
         }
 
@@ -171,12 +230,17 @@ public sealed class DbcFile
         void Line(string line = "") => text.Append(line).Append("\r\n");
     }
 
-    private IEnumerable<string> Comment(string tool)
+    private IEnumerable<string> Comment(string title)
     {
-        yield return FormattableString.Invariant($"PDOs of {_document.FileName}, node-ID {NodeId}, written by {tool}.");
-        foreach ((Pdo pdo, DbcOmission reason) in Omitted)
+        yield return title;
+        foreach (string file in _omitted.Where(o => o.Reason == DbcOmission.SameNodeId).Select(o => o.FileName).Distinct())
         {
-            yield return $"Without {NameOf(pdo)}: " + reason switch
+            yield return $"Without {file}: another device has the same node-ID.";
+        }
+
+        foreach ((string file, Pdo pdo, DbcOmission reason) in _omitted.Where(o => o.Reason != DbcOmission.SameNodeId))
+        {
+            yield return $"Without {NameOf(pdo)}{(_devices.Count > 1 ? " of " + file : string.Empty)}: " + reason switch
             {
                 DbcOmission.SwitchedOff => "it is switched off.",
                 DbcOmission.NoIdentifier => "it has no CAN identifier.",
@@ -210,23 +274,23 @@ public sealed class DbcFile
     }
 
     // The address makes the name unique, and the same whatever else is mapped.
-    private string SignalName(PdoSignal signal)
+    private static string SignalName(DeviceDocument document, PdoSignal signal)
     {
-        (string holder, string? sub) = NamesOf(signal);
+        (string holder, string? sub) = NamesOf(document, signal);
         string name = sub is null || sub.StartsWith(holder, StringComparison.OrdinalIgnoreCase) ? sub ?? holder : $"{holder} {sub}";
         string again = signal.Occurrence == 0 ? string.Empty : string.Create(CultureInfo.InvariantCulture, $"_{signal.Occurrence + 1}");
         return Identifier(name, "Object", string.Create(CultureInfo.InvariantCulture, $"_{signal.Index:X4}_{signal.SubIndex:X2}{again}"));
     }
 
-    private string FullName(PdoSignal signal)
+    private static string FullName(DeviceDocument document, PdoSignal signal)
     {
-        (string holder, string? sub) = NamesOf(signal);
+        (string holder, string? sub) = NamesOf(document, signal);
         return string.IsNullOrWhiteSpace(sub) ? holder : $"{holder} / {sub}";
     }
 
-    private (string Holder, string? Sub) NamesOf(PdoSignal signal)
+    private static (string Holder, string? Sub) NamesOf(DeviceDocument document, PdoSignal signal)
     {
-        CanOpenObject? holder = _document.ObjectDictionary.Objects.GetValueOrDefault(signal.Index);
+        CanOpenObject? holder = document.ObjectDictionary.Objects.GetValueOrDefault(signal.Index);
         return (holder?.ParameterName ?? string.Empty, holder?.SubObjects.GetValueOrDefault(signal.SubIndex)?.ParameterName);
     }
 
@@ -255,8 +319,41 @@ public sealed class DbcFile
     private static string Quoted(string text)
         => string.Concat(text.Select(c => c switch { '"' => '\'', '\\' => '/', _ when char.IsControl(c) => ' ', _ => c }));
 
-    private sealed record Message(uint Identifier, string Name, PdoLayout Layout)
+    // A device with the node-ID in its name, so that every name is there once.
+    private sealed class Device
     {
+        private readonly string _name;
+
+        public Device(string file, DeviceDocument document, byte nodeId)
+        {
+            (File, Document, NodeId) = (file, document, nodeId);
+            string? given = document.Commissioning?.NodeName;
+            _name = string.IsNullOrWhiteSpace(given) ? document.DeviceInfo.ProductName : given;
+            Node = Named(null);
+        }
+
+        public string File { get; }
+
+        public DeviceDocument Document { get; }
+
+        public byte NodeId { get; }
+
+        public string Node { get; }
+
+        public string Named(string? pdo)
+            => Identifier(_name, "Node", string.Create(CultureInfo.InvariantCulture, $"_{NodeId}{(pdo is null ? null : "_" + pdo)}"));
+    }
+
+    // The frame as Device sends it, or as it receives it when nobody in the file sends it.
+    private sealed record Message(Device Device, uint Identifier, string Name, PdoLayout Layout)
+    {
+        public List<(Device Device, PdoLayout Layout)> Receivers { get; } = [];
+
         public IEnumerable<PdoSignal> Signals => Layout.Signals.Where(s => !s.IsGap);
+
+        // Who maps at least one bit of the signal to an object.
+        public IEnumerable<string> ReceiversOf(PdoSignal signal)
+            => (Layout.Pdo.Direction == PdoDirection.Receive ? [Device.Node] : Array.Empty<string>())
+                .Concat(Receivers.Where(r => r.Layout.Signals.Any(s => !s.IsGap && s.StartBit < signal.StartBit + signal.BitLength && signal.StartBit < s.StartBit + s.BitLength)).Select(r => r.Device.Node));
     }
 }

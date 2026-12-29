@@ -235,6 +235,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>The folder summary: the result of the last "Validate folder", or <see langword="null"/> when there is none. There is at most one; validating another folder replaces it.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ExportFolderReportCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportNetworkDbcCommand))]
     [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
     public partial FolderSummaryViewModel? FolderSummary { get; private set; }
 
@@ -1768,6 +1769,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             if (e.PropertyName == nameof(FolderSummaryViewModel.CanExport))
             {
                 ExportFolderReportCommand.NotifyCanExecuteChanged();
+            }
+            else if (e.PropertyName == nameof(FolderSummaryViewModel.HasNetworks))
+            {
+                ExportNetworkDbcCommand.NotifyCanExecuteChanged();
             }
             else if (e.PropertyName is nameof(FolderSummaryViewModel.State) or nameof(FolderSummaryViewModel.Totals))
             {

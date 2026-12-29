@@ -3676,4 +3676,10 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Dbc_NodeId_Action" xml:space="preserve">
     <value>Weiter</value>
   </data>
+  <data name="Palette_ExportNetworkDbc" xml:space="preserve">
+    <value>Netzwerk als DBC exportieren…</value>
+  </data>
+  <data name="Reason_NoNetwork" xml:space="preserve">
+    <value>Im Ordner sind keine zwei konfigurierten Geräte eines Netzwerks</value>
+  </data>
 </root>

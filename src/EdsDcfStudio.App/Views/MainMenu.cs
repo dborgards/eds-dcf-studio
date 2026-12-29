@@ -84,6 +84,7 @@ internal sealed class MainMenu
                     Entry("Inspect_Archive", viewModel.ExportReviewCommand, parameter: ReviewExport.Archive),
                     new NativeMenuItemSeparator(),
                     Entry("Palette_ExportFolderReport", viewModel.ExportFolderReportCommand),
+                    Entry("Palette_ExportNetworkDbc", viewModel.ExportNetworkDbcCommand),
                     Entry("Palette_ExportCompareReport", viewModel.ExportCompareReportCommand),
                     Entry("Palette_ExportMigrationReport", viewModel.ExportMigrationReportCommand),
                     Entry("Palette_ExportMigrationOverview", viewModel.ExportMigrationOverviewCommand)),
