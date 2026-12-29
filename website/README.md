@@ -33,6 +33,12 @@ Choose **Browser language** to clear the preference. With storage blocked, links
 still work. With JavaScript off, the root stays in English and the menu uses plain links.
 Screenshots are shared. The manual is available in English and German.
 
+## Imprint
+
+`imprint.html` is a single English page that every language links to in its footer. It follows the
+[imprint of borgards.biz](https://borgards.biz/impressum); update both together. The Mac App Store
+listing uses it as the support URL, so keep the contact details and the address of the page.
+
 ## Local preview
 
 Run these commands from the repository root with Python 3 installed.

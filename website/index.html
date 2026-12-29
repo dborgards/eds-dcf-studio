@@ -19,6 +19,7 @@
     <link rel="icon" href="media/app-icon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="studio.css">
+    <script defer src="theme.js"></script>
     <script defer src="studio.js"></script>
 </head>
 <body id="top">
@@ -350,15 +351,6 @@ dotnet run --project src/EdsDcfStudio.App</code></pre>
         <section id="project">
             <h2>{{about}}</h2>
             <p>{{aboutText}}</p>
-            <h3 id="contact">{{contact}}</h3>
-            <p>{{contactText}}</p>
-            <address>
-                Dietmar Borgards<br>
-                Rosa-Aschenbrenner-Bogen 8<br>
-                80797 München, {{country}}<br>
-                <a href="mailto:info@borgards.biz">info@borgards.biz</a><br>
-                <a href="tel:+498944235530">+49 89 44235530</a>
-            </address>
             <details id="privacy">
                 <summary>{{privacy}}</summary>
                 <p>{{appPrivacy}}</p>
@@ -379,9 +371,9 @@ dotnet run --project src/EdsDcfStudio.App</code></pre>
                 <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/CONTRIBUTING.md">{{contribute}}</a>
                 <a href="https://github.com/dborgards/eds-dcf-studio/issues">{{issues}}</a>
                 <a href="https://github.com/dborgards/eds-dcf-studio/security">{{security}}</a>
-                <a href="#contact">{{contact}}</a>
                 <a href="#privacy">{{privacy}}</a>
                 <a href="#code-signing-policy">{{signing}}</a>
+                <a hreflang="en" href="imprint.html">{{imprint}}</a>
             </div>
             <p>© Dietmar Borgards · {{trademarks}}</p>
         </div>

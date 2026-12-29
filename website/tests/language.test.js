@@ -69,3 +69,17 @@ test("every locale explains the offline checks on the generated page", () => {
         assert.match(copy.reportsText, /PDF.*HTML.*Markdown/);
     }
 });
+
+test("every language links to the English imprint, which has the contact details", () => {
+    for (const { hreflang: tag } of links.filter(link => link.hreflang !== "x-default")) {
+        const copy = JSON.parse(fs.readFileSync(`website/locales/${tag}.json`, "utf8"));
+        const html = fs.readFileSync(`artifacts/pages/${tag}.html`, "utf8");
+        assert.ok(html.includes(`<a hreflang="en" href="imprint.html">${copy.imprint}</a>`), tag);
+        assert.doesNotMatch(html, /mailto:|tel:|<address>/, tag);
+    }
+    const imprint = fs.readFileSync("artifacts/pages/imprint.html", "utf8");
+    assert.match(imprint, /<html lang="en">/);
+    assert.match(imprint, /mailto:/);
+    assert.match(imprint, /tel:/);
+    assert.doesNotMatch(imprint, /{{/);
+});
