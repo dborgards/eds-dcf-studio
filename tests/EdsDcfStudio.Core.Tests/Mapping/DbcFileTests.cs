@@ -94,6 +94,7 @@ public sealed class DbcFileTests
     [InlineData("0x20012345", "BO_ 2147558213 Sensor_5_TPDO1: 2 Sensor_5")]
     [InlineData("$NODEID+0x180", "BO_ 389 Sensor_5_TPDO1: 2 Sensor_5")]
     [InlineData("0", null)]
+    [InlineData("not a number", null)]
     public void An_identifier_of_29_bits_is_marked_and_0_is_none(string cobId, string? expected)
     {
         DbcFile file = Export(Device(cobId, ["0x20000010"], Variable(0x2000, "Value", CanOpenDataType.Unsigned16)));
@@ -106,6 +107,16 @@ public sealed class DbcFileTests
         {
             file.Text.Should().Contain(expected);
         }
+    }
+
+    [Fact]
+    public void Every_formula_of_a_PDO_is_calculated_with_the_node_ID_asked_for()
+    {
+        ElectronicDataSheet sheet = Device("$NODEID+0x180", ["$NODEID+0x2000000B"], Variable(0x2000, "Value", CanOpenDataType.Unsigned16));
+        CanOpenObject communication = sheet.ObjectDictionary.Objects[0x1800];
+        communication.SubObjects[5] = new CanOpenSubObject { SubIndex = 5, ParameterName = "Event timer", DataType = CanOpenDataType.Unsigned16, DefaultValue = "$NODEID+100" };
+
+        Export(sheet).Text.Should().Contain("SG_ Value_2000_00 : 0|16@1+").And.Contain("BA_ \"GenMsgCycleTime\" BO_ 389 105;");
     }
 
     [Fact]

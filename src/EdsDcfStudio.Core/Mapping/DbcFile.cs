@@ -58,15 +58,13 @@ public sealed class DbcFile
 
         List<(Pdo Pdo, DbcOmission Reason)> omitted = [];
         HashSet<uint> identifiers = [];
-        foreach (Pdo pdo in PdoReader.Read(document))
+        foreach (Pdo pdo in PdoReader.Read(document, NodeId))
         {
-            // With the node-ID also the flags are certain, which a formula can have.
-            uint? cobId = pdo.CobId is { } stated ? ParameterValues.Resolve(stated.Raw, NodeId) : null;
-            if (cobId >> 31 == 1)
+            if (pdo.CobId is { IsSwitchedOff: true })
             {
                 omitted.Add((pdo, DbcOmission.SwitchedOff));
             }
-            else if (Identifier(cobId) is not { } identifier)
+            else if (Identifier(pdo.CobId) is not { } identifier)
             {
                 omitted.Add((pdo, DbcOmission.NoIdentifier));
             }
@@ -112,17 +110,8 @@ public sealed class DbcFile
     }
 
     // As a DBC file has it: bit 31 marks 29 bits.
-    private static uint? Identifier(uint? cobId)
-    {
-        if (cobId is not { } value)
-        {
-            return null;
-        }
-
-        bool isExtended = (value & (1u << 29)) != 0;
-        uint identifier = value & (isExtended ? 0x1FFFFFFFu : 0x7FFu);
-        return identifier == 0 ? null : identifier | (isExtended ? ExtendedMessage : 0);
-    }
+    private static uint? Identifier(PdoCobId? cobId)
+        => cobId is { Identifier: > 0 and var identifier } ? identifier | (cobId.IsExtended ? ExtendedMessage : 0) : null;
 
     private static string NameOf(Pdo pdo)
         => string.Create(CultureInfo.InvariantCulture, $"{(pdo.Direction == PdoDirection.Receive ? "RPDO" : "TPDO")}{pdo.Number}");
