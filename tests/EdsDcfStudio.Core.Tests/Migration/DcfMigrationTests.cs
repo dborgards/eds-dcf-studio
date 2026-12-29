@@ -806,6 +806,7 @@ public sealed class DcfMigrationTests
     [InlineData("0x00050010", "1", AccessType.ReadWrite, true)] // a dummy entry, in what is sent
     [InlineData("nothing", "1", AccessType.ReadWrite, true)] // no value of the data type
     [InlineData("nothing", "1", AccessType.Constant, true)]
+    [InlineData("0", "2", AccessType.ReadWrite, false)] // the new version counts an empty place itself
     public void Only_an_entry_that_is_switched_on_and_cannot_be_mapped_is_asked_for(string entry, string? newCount, AccessType access, bool isAsked)
     {
         MigrationDevice old = WithMapping(access, "0x20000010", entry), next = WithMapping(access, "0x20000010", entry);
@@ -901,6 +902,11 @@ public sealed class DcfMigrationTests
         (count.DefaultValue, count.AccessType) = ("1", AccessType.Constant);
 
         Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.IsDefaultOnly);
+
+        // A rule that leads to the fixed number says that the first entry is to be kept.
+        MigrationItem[] items = [.. Analyze(old, next, [("0x1A00:00", "2"), ("0x1A00:01", "0x20500010")], Rule("0x1A00:00", values: ("2", "1"))).Items];
+        items.Should().NotContain(i => i.NeedsDecision || i.Outcome == MigrationOutcome.ReadOnly);
+        items.Single(i => i.Source == At("0x1A00:01")).Kept.Should().Be("0x20500010");
     }
 
     [Theory]
@@ -911,6 +917,15 @@ public sealed class DcfMigrationTests
         MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010", "0x20000010");
 
         Analyze(old, next, [("0x1A00:00", count), ("0x1A00:01", "0x20500010")], Rule("0x1A00:00", "0x1A00:03")).Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.IsDefaultOnly);
+    }
+
+    [Fact]
+    public void An_entry_without_a_value_does_not_arrive_where_the_new_version_fixes_one()
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(AccessType.Constant, "0x20000010", "0x20000010");
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[2].DefaultValue = null;
+
+        Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.IsDefaultOnly);
     }
 
     // Entry 3 is off in the old version; moving it does not bring entry 2 along, which is in use.

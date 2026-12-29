@@ -64,19 +64,21 @@ public sealed class DcfMigration
         {
             // Half of the old mapping and half of the new one is neither.
             (ParameterAddress[] used, bool? fits) = Carry(mapping, source, items);
+            ParameterAddress? direction = OpposingDirection(mapping, items);
+            bool IsPart(MigrationItem i) => i.Source is { } address && (address.Index == mapping || address == direction);
             if (fits is null)
             {
-                items = [.. items.Select(i => i.Source?.Index == mapping ? OnlyReplaced(Together(i)) : i)];
+                items = [.. items.Select(i => IsPart(i) ? OnlyReplaced(Together(i, mapping)) : i)];
             }
             else if (fits is false)
             {
                 // The number is what makes it wrong, also where nothing else differs from the new version.
-                items = [.. items.Select(i => i.Source?.Index == mapping ? Together(i) : i)
+                items = [.. items.Select(i => IsPart(i) ? Together(i, mapping) : i)
                     .Select(i => i.Source == used[0] && i.NeedsDecision ? i with { Outcome = MigrationOutcome.MappingBroken } : i)];
             }
             else if (items.Any(i => i.NeedsDecision && used.Contains(i.Source!.Value)))
             {
-                items = [.. items.Select(i => i.Source?.Index == mapping ? Together(i) : i)];
+                items = [.. items.Select(i => IsPart(i) ? Together(i, mapping) : i)];
             }
         }
 
@@ -367,24 +369,52 @@ public sealed class DcfMigration
             && places.All(p => TakesUsableEntry(p, p.SubIndex > own, items.FirstOrDefault(i => i.Target == p)?.Kept)));
     }
 
-    // What the new version has in use itself is its own matter. An empty place, 0, is no entry to be counted.
+    // What the new version has in use itself is its own matter, unless it is only wrong because the SRDO
+    // keeps another direction. An empty place, 0, is no entry to be counted.
     private bool TakesUsableEntry(ParameterAddress place, bool isSwitchedOn, string? kept)
     {
         Entry next = _target[place];
         string? standard = DefaultOf(next);
         string? entry = kept ?? standard;
+        PdoMappingEntry? named = PdoMappingEntry.Parse(entry, _nodeId);
         if (!isSwitchedOn && Same(entry, next.DataType, standard, next.DataType))
         {
-            return true;
+            return named is not { } own || !OnlyInOwnDirection(own, place.Index);
         }
 
-        return PdoMappingEntry.Parse(entry, _nodeId) is { } mapped
-            && CanBeMapped(mapped, place.Index);
+        return named is { } mapped && CanBeMapped(mapped, place.Index);
     }
+
+    private bool OnlyInOwnDirection(PdoMappingEntry mapped, ushort parameter)
+        => PdoMappingEntry.IsSrdoMappingParameter(parameter) && !CanBeMapped(mapped, parameter) && CanBeMapped(mapped, parameter, [OwnDirectionOf(parameter)]);
+
+    // The direction that is taken over for an SRDO when the mapping of the new version does not work with
+    // it. The two are one question then: neither goes with the other version's half.
+    private ParameterAddress? OpposingDirection(ushort mapping, MigrationItem[] items)
+    {
+        ushort there = _pairs.TryGetValue(new ParameterAddress(mapping, 0), out ParameterAddress to) ? to.Index : mapping;
+        if (!PdoMappingEntry.IsSrdoMappingParameter(there) || !_target.TryGetValue(new ParameterAddress(there, 0), out Entry? counter))
+        {
+            return null;
+        }
+
+        BigInteger own = Number(DefaultOf(counter) ?? "0", counter.DataType) ?? 0;
+        return _target.Where(e => e.Key.Index == there && e.Key.SubIndex > 0 && e.Key.SubIndex <= own)
+            .Any(e => PdoMappingEntry.Parse(DefaultOf(e.Value), _nodeId) is { } mapped && OnlyInOwnDirection(mapped, there))
+            ? items.First(i => i.Target == DirectionOf(there)).Source
+            : null;
+    }
+
+    private static ParameterAddress DirectionOf(ushort mapping) => new((ushort)(mapping - SrdoReader.MappingOffset), 1);
+
+    private SrdoDirection OwnDirectionOf(ushort mapping)
+        => _target.TryGetValue(DirectionOf(mapping), out Entry? entry) ? Direction(DefaultOf(entry), entry) : SrdoDirection.Unknown;
+
+    private SrdoDirection Direction(string? value, Entry entry) => SrdoReader.DirectionOf(value is null ? null : Number(value, entry.DataType));
 
     // Whether the new version can map what an entry names into that mapping parameter: the object with its
     // length, and in the direction of the parameter. A dummy entry fills a gap only in what is received.
-    private bool CanBeMapped(PdoMappingEntry mapped, ushort parameter)
+    private bool CanBeMapped(PdoMappingEntry mapped, ushort parameter, SrdoDirection[]? directions = null)
     {
         bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(parameter);
         PdoDirection direction = parameter < FirstTransmitMapping ? PdoDirection.Receive : PdoDirection.Transmit;
@@ -400,14 +430,14 @@ public sealed class DcfMigration
         }
 
         return isSrdo
-            ? entry.IsSrdoMappable && _srdoDirections[parameter].All(d => SrdoMapping.Fits(entry.Access, d))
+            ? entry.IsSrdoMappable && (directions ?? _srdoDirections[parameter]).All(d => SrdoMapping.Fits(entry.Access, d))
             : entry.IsMappable && PdoMapping.Fits(entry.Access, entry.Mode, direction);
     }
 
     // The communication parameter states the direction, and it is migrated like any other parameter.
     private SrdoDirection[] DirectionsOf(ushort mapping, SortedDictionary<ParameterAddress, Entry> source)
     {
-        var direction = new ParameterAddress((ushort)(mapping - SrdoReader.MappingOffset), 1);
+        ParameterAddress direction = DirectionOf(mapping);
         if (!_target.TryGetValue(direction, out Entry? next))
         {
             return [];
@@ -421,7 +451,7 @@ public sealed class DcfMigration
             { NeedsDecision: true } => [item.NewDefault],
             _ => [item.Kept],
         };
-        return [.. values.Select(v => SrdoReader.DirectionOf(v is null ? null : Number(v, next.DataType)))];
+        return [.. values.Select(v => Direction(v, next))];
     }
 
     private bool Arrives(ParameterAddress address, Entry entry)
@@ -433,14 +463,18 @@ public sealed class DcfMigration
 
         Entry next = _target[target];
         return (next.IsWritable && (entry.IsWritable || IsOwn(address, entry)))
-            || Same(entry.Value ?? OldDefaultOf(address, entry), entry.DataType, DefaultOf(next), next.DataType);
+            || IsFixedAt(next, entry.Value ?? OldDefaultOf(address, entry), _rules.GetValueOrDefault(address), entry.DataType);
     }
 
+    // Whether the new version has the value already, as a rule converts it.
+    private bool IsFixedAt(Entry next, string? value, MigrationRule? rule, ushort? type)
+        => Same(value is null ? null : Convert(value, rule, type, next.DataType), next.DataType, DefaultOf(next), next.DataType);
+
     // An entry that is decided about with its whole mapping. Nothing to ask where the new version has the same one.
-    private MigrationItem Together(MigrationItem item)
-        => item.NeedsDecision ? item with { Mapping = item.Source!.Value.Index }
+    private MigrationItem Together(MigrationItem item, ushort mapping)
+        => item.NeedsDecision ? item with { Mapping = mapping }
             : item.Outcome is MigrationOutcome.Unchanged or MigrationOutcome.ByRule && !Same(item.Kept, item.NewType, item.NewDefault, item.NewType)
-                ? item with { Outcome = MigrationOutcome.MappingBroken, Mapping = item.Source!.Value.Index }
+                ? item with { Outcome = MigrationOutcome.MappingBroken, Mapping = mapping }
                 : item;
 
     private static MigrationItem OnlyReplaced(MigrationItem item)
@@ -469,7 +503,7 @@ public sealed class DcfMigration
             MigrationOutcome.Unchanged, address, target, next.Name, value, entry.Value is not null, oldDefault, newDefault, OldType: entry.DataType, NewType: next.DataType, Rule: rule);
         if (!next.IsWritable)
         {
-            return entry.Value is not null && (entry.IsWritable || isOwn) && !Same(value, entry.DataType, newDefault, next.DataType)
+            return entry.Value is not null && (entry.IsWritable || isOwn) && !IsFixedAt(next, value, rule, entry.DataType)
                 ? item with { Outcome = MigrationOutcome.ReadOnly }
                 : null;
         }

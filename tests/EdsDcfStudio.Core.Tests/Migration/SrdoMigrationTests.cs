@@ -144,6 +144,107 @@ public sealed class SrdoMigrationTests
         Item(DcfMigration.Analyze(dcf, old, next, rules), "0x1381:01").Outcome.Should().Be(expected);
     }
 
+    // The first pair works in both directions, the second one can only be read.
+    private static (DeviceDocument Old, DeviceDocument Next, DeviceDocument Dcf) TwoPairs()
+    {
+        (DeviceDocument Old, DeviceDocument Next, DeviceDocument Dcf) device = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        foreach (DeviceDocument document in new[] { device.Old, device.Next, device.Dcf })
+        {
+            (document.Object(0x6120).AccessType, document.Object(0x6121).AccessType) = (AccessType.ReadWrite, AccessType.ReadWrite);
+            (document.Object(0x6130).AccessType, document.Object(0x6131).AccessType) = (AccessType.ReadOnly, AccessType.ReadOnly);
+            string[] mapping = ["2", "0x61200010", "0x61210010", "0x61300008", "0x61310008"];
+            for (byte i = 0; i < mapping.Length; i++)
+            {
+                document.Sub(0x1381, i).DefaultValue = mapping[i];
+                document.Sub(0x1381, i).ParameterValue = null;
+            }
+
+            document.Sub(0x1301, 1).DefaultValue = "1";
+            document.Sub(0x1301, 1).ParameterValue = null;
+        }
+
+        return device;
+    }
+
+    private static async Task<(int? Count, SrdoDirection Direction, bool HasWrongAccess)> Migrated(DcfMigration migration, MigrationChoice choice)
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument made = migration.Create(service, migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(choice)));
+        string path = Path.Join(Path.GetTempPath(), $"{Guid.NewGuid():N}.dcf");
+        try
+        {
+            await service.SaveAsync(made, path, TestContext.Current.CancellationToken);
+            DeviceDocument reopened = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            Srdo srdo = reopened.Srdo(1);
+            return ((int?)srdo.MappedCount, srdo.Direction, SrdoChecks.Of(reopened, srdo).Any(p => p.Kind == SrdoProblemKind.Access));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public async Task A_pair_that_can_only_be_sent_is_not_kept_unasked_in_an_SRDO_the_new_version_fixes_to_receive()
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        dcf.Sub(0x1381, 0).ParameterValue = "4";
+        (next.Sub(0x1301, 1).DefaultValue, next.Sub(0x1301, 1).AccessType) = ("2", AccessType.Constant);
+        SrdoChecks.Of(dcf, dcf.Srdo(1)).Should().NotContain(p => p.Kind == SrdoProblemKind.Access);
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, []);
+
+        migration.Items.Where(i => i.NeedsDecision).Should().ContainSingle().Which.Should()
+            .Match<MigrationItem>(i => i.Source == At("0x1381:00") && i.Outcome == MigrationOutcome.MappingBroken && i.Mapping == 0x1381);
+        (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((2, SrdoDirection.Receive, false));
+        (await Migrated(migration, MigrationChoice.Keep)).Should().Be((4, SrdoDirection.Receive, true));
+    }
+
+    // The new version sends both pairs. An SRDO that receives cannot, whatever becomes of its mapping.
+    [Theory]
+    [InlineData("4", null, 1)] // only the direction differs
+    [InlineData("4", "3", 2)] // and the mapping has one place too few
+    [InlineData("2", null, 0)] // the first pair can be received
+    public async Task A_direction_the_new_mapping_does_not_go_with_is_decided_with_it(string newCount, string? oldCount, int asked)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        next.ObjectDictionary.Objects.Remove(0x1300); // something else is gone
+        next.ObjectDictionary.OptionalObjects.Remove(0x1300);
+        next.Sub(0x1381, 0).DefaultValue = newCount;
+        old.Sub(0x1381, 0).DefaultValue = newCount;
+        (dcf.Sub(0x1301, 1).ParameterValue, dcf.Sub(0x1381, 0).ParameterValue) = ("2", oldCount);
+        dcf.Sub(0x1381, 0).DefaultValue = newCount;
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, []);
+
+        MigrationItem[] open = [.. migration.Items.Where(i => i.NeedsDecision)];
+        open.Should().HaveCount(asked).And.OnlyContain(i => i.Mapping == 0x1381);
+        open.Any(i => i.Source == At("0x1301:01")).Should().Be(asked > 0);
+        (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((asked > 0 ? 4 : 2, asked > 0 ? SrdoDirection.Transmit : SrdoDirection.Receive, false));
+    }
+
+    // What the new version has in use itself and does not work in its own direction either is its own matter.
+    [Theory]
+    [InlineData(null, "0x61300008")] // no number of entries
+    [InlineData("many", "0x61300008")]
+    [InlineData("4", "0")] // an empty place
+    [InlineData("4", "0x62000010")] // cannot be mapped at all
+    public void A_direction_is_taken_over_where_the_new_mapping_does_not_speak_against_it(string? count, string entry)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        next.Object(0x6131).AccessType = AccessType.ReadWrite;
+        (next.Object(0x6200).SrdoMapping, next.Object(0x6200).SrdoMappingSpecified) = (false, true);
+        foreach (DeviceDocument document in new[] { old, next, dcf })
+        {
+            document.Sub(0x1381, 0).DefaultValue = count;
+            document.Sub(0x1381, 3).DefaultValue = entry;
+        }
+
+        dcf.Sub(0x1301, 1).ParameterValue = "2";
+
+        DcfMigration.Analyze(dcf, old, next, []).Items.Should().NotContain(i => i.Source!.Value.Index == 0x1301 && i.NeedsDecision);
+        next.Object(0x1301).SubObjects.Remove(1);
+        DcfMigration.Analyze(dcf, old, next, []).Items.Should().NotContain(i => i.Source!.Value.Index == 0x1381 && i.Outcome == MigrationOutcome.MappingBroken);
+    }
+
     // The communication parameter says the direction: 1 sends, 2 receives.
     [Theory]
     [InlineData("1", "0x61200010", MigrationOutcome.MappingBroken)]
@@ -152,7 +253,7 @@ public sealed class SrdoMigrationTests
     public void An_object_that_can_only_be_written_breaks_the_mapping_of_an_SRDO_that_is_sent(string direction, string entry, MigrationOutcome expected)
     {
         DeviceDocument next = SafetyDevice.Eds(), dcf = SafetyDevice.Dcf();
-        next.Object(0x6120).AccessType = AccessType.WriteOnly;
+        (next.Object(0x6120).AccessType, next.Object(0x6121).AccessType) = (AccessType.WriteOnly, AccessType.ReadWrite);
         next.Sub(0x1381, 1).DefaultValue = "0";
         dcf.Sub(0x1301, 1).ParameterValue = direction;
         dcf.Sub(0x1381, 1).ParameterValue = entry;
