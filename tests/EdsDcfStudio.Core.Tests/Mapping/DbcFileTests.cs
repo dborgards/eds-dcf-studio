@@ -1,3 +1,4 @@
+using System.Text;
 using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
@@ -87,6 +88,29 @@ public sealed class DbcFileTests
         file.Omitted.Should().ContainSingle().Which.Reason.Should().Be(DbcOmission.SameIdentifier);
         file.Text.Should().Contain("Without TPDO2: another PDO has the same CAN identifier.");
         Export(sheet, 6).PdoCount.Should().Be(2);
+    }
+
+    [Theory]
+    [InlineData("0x985")]
+    [InlineData("$NODEID+0x7FB")]
+    public void An_identifier_that_does_not_fit_its_frame_is_left_out_and_not_cut(string cobId)
+    {
+        DbcFile file = Export(Device(cobId, ["0x20000010"], Variable(0x2000, "Value", CanOpenDataType.Unsigned16)));
+
+        file.Omitted.Should().ContainSingle().Which.Reason.Should().Be(DbcOmission.IdentifierTooLong);
+        file.Text.Should().Contain("Without TPDO1: its CAN identifier does not fit a frame with 11 bits.").And.NotContain("BO_ 389");
+    }
+
+    [Fact]
+    public void A_letter_the_encoding_lacks_becomes_a_question_mark_and_no_similar_one()
+    {
+        DbcFile file = Export(Device("0x185", ["0x20000010"], Variable(0x2000, "Größe\uFF02 1\uFF3C2 \"a\" ß", CanOpenDataType.Unsigned16)));
+
+        string comment = Encoding.Latin1.GetString(file.ToBytes()).Split("\r\n").Single(l => l.StartsWith("CM_ SG_", StringComparison.Ordinal));
+
+        // A plain quotation mark would end the text.
+        comment.Should().StartWith("CM_ SG_ 389 ").And.Contain("0x2000:00 Größe? 1?2 ").And.EndWith(" ß\";");
+        comment.Count(c => c == '"').Should().Be(2);
     }
 
     [Theory]

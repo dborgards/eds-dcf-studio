@@ -16,6 +16,9 @@ public enum DbcOmission
     /// <summary>The file states no CAN identifier for it, or 0, which belongs to NMT.</summary>
     NoIdentifier,
 
+    /// <summary>Its identifier needs more than 11 bits, and bit 29 of its COB-ID does not say that the frame has 29.</summary>
+    IdentifierTooLong,
+
     /// <summary>
     /// Another PDO has the same identifier, and a DBC file has every identifier once. An RPDO that receives
     /// the frame of another device is not left out: the device is a receiver of the message.
@@ -50,6 +53,10 @@ public sealed class DbcFile
 
     private const uint ExtendedMessage = 1u << 31;
 
+    // Not the nearest letter: that of a fullwidth quotation mark is a plain one, which ends a text.
+    private static readonly Encoding Encoding = CodePagesEncodingProvider.Instance.GetEncoding(
+        SourceTextDecoder.Windows1252.CodePage, new EncoderReplacementFallback("?"), DecoderFallback.ReplacementFallback)!;
+
     private readonly List<Message> _messages = [];
     private readonly List<Device> _devices = [];
     private readonly List<DbcOmittedPdo> _omitted = [];
@@ -72,6 +79,10 @@ public sealed class DbcFile
                 if (pdo.CobId is { IsSwitchedOff: true })
                 {
                     Omit(device, pdo, DbcOmission.SwitchedOff);
+                }
+                else if (pdo.CobId is { IsTooLong: true })
+                {
+                    Omit(device, pdo, DbcOmission.IdentifierTooLong);
                 }
                 else if (Identifier(pdo.CobId) is not { } identifier)
                 {
@@ -146,7 +157,7 @@ public sealed class DbcFile
     public string Text { get; private set; } = string.Empty;
 
     /// <summary>The file as it is stored: in Windows-1252, which the tools expect, with <c>?</c> for what that does not have.</summary>
-    public byte[] ToBytes() => SourceTextDecoder.Windows1252.GetBytes(Text);
+    public byte[] ToBytes() => Encoding.GetBytes(Text);
 
     /// <summary>The node-ID a document has itself; <see langword="null"/> when it has to be asked for.</summary>
     /// <param name="document">The device.</param>
@@ -244,6 +255,7 @@ public sealed class DbcFile
             {
                 DbcOmission.SwitchedOff => "it is switched off.",
                 DbcOmission.NoIdentifier => "it has no CAN identifier.",
+                DbcOmission.IdentifierTooLong => "its CAN identifier does not fit a frame with 11 bits.",
                 DbcOmission.SameIdentifier => "another PDO has the same CAN identifier.",
                 _ => "it has no complete mapping of up to 64 bits.",
             };

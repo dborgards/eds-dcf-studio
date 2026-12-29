@@ -80,6 +80,22 @@ public sealed class PdoReaderTests
         => PdoReader.Read(Dcf(5, Record(0x1800, (1, raw))))[0].CobId
             .Should().Be(new PdoCobId(raw, (uint?)identifier, extended, switchedOff));
 
+    [Theory]
+    [InlineData("0x7FF", 0x7FF, false)]
+    [InlineData("0x800", null, true)]
+    [InlineData("0x985", null, true)] // its lower 11 bits are those of another frame
+    [InlineData("0x40000985", null, true)] // bit 30 says something about remote frames
+    [InlineData("0xC0000185", 0x185, false)]
+    [InlineData("$NODEID+0x7FA", 0x7FF, false)]
+    [InlineData("$NODEID+0x7FB", null, true)]
+    [InlineData("0x20000985", 0x985, false)] // 29 bits
+    public void A_number_that_needs_more_than_11_bits_is_no_identifier_without_bit_29(string raw, int? identifier, bool isTooLong)
+    {
+        PdoCobId cobId = PdoReader.Read(Dcf(5, Record(0x1800, (1, raw))))[0].CobId!;
+
+        (cobId.Identifier, cobId.IsTooLong).Should().Be(((uint?)identifier, isTooLong));
+    }
+
     [Fact]
     public void Without_a_node_ID_the_flags_of_the_COB_ID_are_known_all_the_same()
         => PdoReader.Read(Eds(Record(0x1400, (1, "$NODEID+0x80000200"))))[0].CobId

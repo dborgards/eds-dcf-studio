@@ -30,10 +30,14 @@ public sealed record PdoParameter(byte SubIndex, string Raw, uint? Number);
 
 /// <summary>The COB-ID of a PDO: the identifier of its CAN frame and the flags beside it.</summary>
 /// <param name="Raw">The value as the file writes it, often <c>$NODEID+0x180</c>.</param>
-/// <param name="Identifier">The CAN identifier; <see langword="null"/> when it depends on a node-ID that is not known.</param>
+/// <param name="Identifier">The CAN identifier; <see langword="null"/> when it depends on a node-ID that is not known, or does not fit the frame.</param>
 /// <param name="IsExtended">Whether the identifier has 29 bits (bit 29).</param>
 /// <param name="IsSwitchedOff">Whether bit 31 says that the PDO does not exist, that is, is not used.</param>
-public sealed record PdoCobId(string Raw, uint? Identifier, bool IsExtended, bool IsSwitchedOff);
+public sealed record PdoCobId(string Raw, uint? Identifier, bool IsExtended, bool IsSwitchedOff)
+{
+    /// <summary>Whether the number needs more than 11 bits without saying that the frame has 29: it is the identifier of no frame.</summary>
+    public bool IsTooLong { get; init; }
+}
 
 /// <summary>One entry of a PDO mapping parameter.</summary>
 /// <param name="SubIndex">The sub-index of the entry, from 1.</param>
