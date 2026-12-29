@@ -318,6 +318,36 @@ public sealed class SrdoMigrationTests
         (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((4, SrdoDirection.Transmit, false));
     }
 
+    // The number comes from an object that is no mapping, and the old version has no mapping of its own.
+    [Theory]
+    [InlineData("0", U16, 2, true)] // the other type is a question itself
+    [InlineData("0", U8, 0, true)]
+    [InlineData("4", U8, 1, false)] // the entries are the ones of the new version
+    public async Task A_direction_is_decided_with_a_number_a_rule_moves_from_another_object(string number, ushort type, int asked, bool canKeep)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        next.Sub(0x1381, 0).DefaultValue = "4";
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            document.ObjectDictionary.Objects.Remove(0x1381);
+            document.ObjectDictionary.OptionalObjects.Remove(0x1381);
+            document.ObjectDictionary.Objects[0x2100] = new CanOpenObject { Index = 0x2100, ParameterName = "Entries", ObjectType = 7, DataType = type, AccessType = AccessType.ReadWrite, DefaultValue = "1" };
+            document.ObjectDictionary.ManufacturerObjects.Add(0x2100);
+        }
+
+        dcf.Object(0x2100).ParameterValue = number;
+        dcf.Sub(0x1301, 1).ParameterValue = "2";
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x2100", "0x1381:00")]);
+
+        MigrationItem[] open = [.. migration.Items.Where(i => i.NeedsDecision)];
+        open.Should().HaveCount(asked).And.OnlyContain(i => i.Mapping == 0x1381 && i.CanKeep == canKeep);
+        (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((asked > 0 ? 4 : 0, asked > 0 ? SrdoDirection.Transmit : SrdoDirection.Receive, false));
+        if (canKeep)
+        {
+            (await Migrated(migration, MigrationChoice.Keep)).Should().Be((0, SrdoDirection.Receive, false));
+        }
+    }
+
     // What the new version has in use itself and does not work in its own direction either is its own matter.
     [Theory]
     [InlineData(null, "0x61300008")] // no number of entries

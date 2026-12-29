@@ -66,7 +66,7 @@ public sealed class DcfMigration
             // Half of the old mapping and half of the new one is neither.
             ParameterAddress? direction = OpposingDirection(mapping, items);
             (ParameterAddress[] used, bool? fits) = Carry(mapping, source, items, direction is not null);
-            bool IsPart(MigrationItem i) => i.Source is { } address && (address.Index == mapping || address == direction);
+            bool IsPart(MigrationItem i) => i.Source is { } address && (address == direction || IsOf(mapping, address));
             if (fits is null)
             {
                 items = [.. items.Select(i => IsPart(i) ? OnlyReplaced(Together(i, mapping)) : i)];
@@ -75,9 +75,9 @@ public sealed class DcfMigration
             {
                 // The number is what makes it wrong, also where nothing else differs from the new version.
                 items = [.. items.Select(i => IsPart(i) ? Together(i, mapping) : i)
-                    .Select(i => i.Source == new ParameterAddress(mapping, 0) && i.NeedsDecision ? i with { Outcome = MigrationOutcome.MappingBroken } : i)];
+                    .Select(i => i.Source == NumberOf(mapping) && i.NeedsDecision ? i with { Outcome = MigrationOutcome.MappingBroken } : i)];
             }
-            else if (items.Any(i => i.NeedsDecision && (used.Contains(i.Source!.Value) || (direction is not null && i.Source.Value.Index == mapping))))
+            else if (items.Any(i => i.NeedsDecision && (used.Contains(i.Source!.Value) || ((direction is not null || IsFilledFromElsewhere(mapping)) && IsOf(mapping, i.Source.Value)))))
             {
                 items = [.. items.Select(i => IsPart(i) ? Together(i, mapping) : i)];
             }
@@ -326,7 +326,7 @@ public sealed class DcfMigration
     // that the new version leaves off and cannot map, or an empty one.
     private (ParameterAddress[] Used, bool? Fits) Carry(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items, bool isOpposed)
     {
-        var count = new ParameterAddress(mapping, 0);
+        ParameterAddress count = NumberOf(mapping);
         string? stated = source.TryGetValue(count, out Entry? counter) ? counter.Value ?? OldDefaultOf(count, counter) : null;
         if (stated is null && isOpposed)
         {
@@ -360,12 +360,13 @@ public sealed class DcfMigration
 
         if (counted.IsZero)
         {
-            return ([], true);
+            // Nothing is in use. Where the number is a question, the entries are part of it.
+            return ([count], true);
         }
 
         // What counts is where an entry goes: a rule can move one into a place that is counted, or out of it.
         BigInteger last = BigInteger.Max(old ?? 0, counted);
-        ParameterAddress[] inUse = [.. source.Keys.Where(a => a.Index == mapping && a.SubIndex > 0 && a.SubIndex <= last)];
+        ParameterAddress[] inUse = [.. source.Keys.Where(a => a != count && IsOf(mapping, a) && PlaceOf(mapping, a) > 0 && PlaceOf(mapping, a) <= last)];
         ParameterAddress[] landed = [.. inUse.Where(a => Arrives(a, source[a]) && _pairs[a].Index == counterThere.Index && _pairs[a].SubIndex > 0 && _pairs[a].SubIndex <= counted)];
         ParameterAddress[] used = [count, .. landed];
         ParameterAddress[] places = [.. Enumerable.Range(1, (int)counted).Select(n => new ParameterAddress(counterThere.Index, (byte)n))];
@@ -374,9 +375,34 @@ public sealed class DcfMigration
             return (used, null);
         }
 
+        if (isOpposed && landed.Length == 0)
+        {
+            // All entries are the ones of the new version, and they do not go with the old direction.
+            return (used, null);
+        }
+
         BigInteger own = Number(DefaultOf(_target[counterThere]) ?? "0", _target[counterThere].DataType) ?? 0;
         return (used, landed.Count(a => (source[a].Value ?? OldDefaultOf(a, source[a])) is not null) == places.Length
             && places.All(p => TakesUsableEntry(p, p.SubIndex > own, items.FirstOrDefault(i => i.Target == p)?.Kept)));
+    }
+
+    // Whether a parameter is part of a mapping: its own ones, and what a rule moves there from an object that is
+    // no mapping itself. What comes from another mapping is decided about with that one.
+    private bool IsOf(ushort mapping, ParameterAddress address)
+        => address.Index == mapping
+            || (!PdoMappingEntry.IsAnyMappingParameter(address.Index) && _pairs.TryGetValue(address, out ParameterAddress to) && to.Index == mapping);
+
+    // A rule that puts something else into a mapping makes a new one of it, which is one question.
+    private bool IsFilledFromElsewhere(ushort mapping)
+        => _pairs.Any(p => p.Value.Index == mapping && p.Value.SubIndex > 0 && !PdoMappingEntry.IsAnyMappingParameter(p.Key.Index));
+
+    private byte PlaceOf(ushort mapping, ParameterAddress address) => address.Index == mapping ? address.SubIndex : _pairs[address].SubIndex;
+
+    // Where the configuration has the number of entries of a mapping.
+    private ParameterAddress NumberOf(ushort mapping)
+    {
+        var own = new ParameterAddress(mapping, 0);
+        return _pairs.ContainsKey(own) ? own : _pairs.Where(p => p.Value == own && IsOf(mapping, p.Key)).Select(p => p.Key).DefaultIfEmpty(own).First();
     }
 
     // The number of entries in the new version, also of a mapping that had none in the old one.
@@ -492,7 +518,7 @@ public sealed class DcfMigration
     {
         Entry next = _target[target];
         string? kept = value is null ? null : Convert(value, _rules.GetValueOrDefault(address), entry.DataType, next.DataType);
-        if (IsMappingEntry(address))
+        if (IsMappingEntry(address) || IsMappingEntry(target))
         {
             kept = Follow(kept, target.Index).Value;
         }
@@ -560,7 +586,8 @@ public sealed class DcfMigration
     private MigrationItem Migrate(MigrationItem item, Entry entry, Entry next, string value)
     {
         (ParameterAddress address, ParameterAddress target) = (item.Source!.Value, item.Target!.Value);
-        bool isMapping = IsMappingEntry(address);
+        // Also what a rule moves into a mapping from elsewhere names an object there.
+        bool isMapping = IsMappingEntry(address) || IsMappingEntry(target);
         string? kept = Convert(value, item.Rule, entry.DataType, next.DataType);
         string? standard = item.OldDefault is { } text ? Convert(text, item.Rule, entry.DataType, next.DataType) : null;
         bool follows = false, isBroken = false;

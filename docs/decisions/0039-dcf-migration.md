@@ -39,7 +39,9 @@ the maker of the device knows.
   includes the direction: the access type, the kind of PDO mapping, and dummy entries only in what is received.
   For an SRDO it is the direction after the migration; when the mapping of the new version does not go with the
   direction that is taken over, both are one question. Where the old version stated no number of entries, the
-  number of the new one counts, and such a direction can only be replaced by the new default. Another value can be typed only where a single entry is open;
+  number of the new one counts, and such a direction can only be replaced by the new default. What a rule moves
+  into a mapping from an object that is no mapping, its number or an entry, is decided about with that mapping
+  and checked like its own. Another value can be typed only where a single entry is open;
   everything else is a matter for the PDO editor in the new DCF.
 - **Rules are explicit and belong to the device.** They stand in a JSON file beside the new EDS
   (`valve-2.0.migration.json`), written at once when one is applied, and used for every DCF that goes

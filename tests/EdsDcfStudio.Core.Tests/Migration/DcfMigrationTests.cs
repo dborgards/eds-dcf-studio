@@ -970,6 +970,23 @@ public sealed class DcfMigrationTests
             .Should().NotContain(i => i.Outcome == MigrationOutcome.MappingBroken);
     }
 
+    // A rule fills an entry from an object that is no mapping. What arrives there names an object like any entry.
+    [Theory]
+    [InlineData("0x20000010", "1", 0, "0x20000010")] // fits
+    [InlineData("0x20010008", "1", 1, "0x20000010")] // an object the new version does not have
+    [InlineData("0", "0", 2, "0x20000010")] // an empty place the new number would count
+    public void An_entry_a_rule_moves_into_a_mapping_from_elsewhere_is_checked_like_one(string moved, string count, int asked, string made)
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
+        old.Var(0x2100, U32, "0", AccessType.ReadWrite);
+        DcfMigration migration = Analyze(old, next, [("0x2100", moved), ("0x1A00:00", count)], [Rule("0x2100", "0x1A00:01")]);
+
+        MigrationItem[] open = [.. migration.Items.Where(i => i.NeedsDecision)];
+        open.Should().HaveCount(asked).And.OnlyContain(i => i.Mapping == 0x1A00 || i.Outcome == MigrationOutcome.MappingBroken);
+        DeviceDocument result = migration.Create(new DeviceDocumentService(), open.ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.NewDefault)));
+        (result.ObjectDictionary.Objects[0x1A00].SubObjects[1].ParameterValue ?? result.ObjectDictionary.Objects[0x1A00].SubObjects[1].DefaultValue).Should().Be(made);
+    }
+
     // Entry 3 is off in the old version; moving it does not bring entry 2 along, which is in use.
     [Fact]
     public void An_entry_that_is_off_does_not_stand_in_for_one_in_use()
