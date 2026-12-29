@@ -409,17 +409,20 @@ public sealed class DcfMigration
         return _pairs.Where(p => p.Value == own && p.Key != own).Select(p => (ParameterAddress?)p.Key).FirstOrDefault();
     }
 
-    // Whether the number that will be there counts an entry of the old mapping that stays in its place and is
-    // not the one of the new version. The number is the one that arrives, or the new default where it is asked
-    // about or nothing arrives.
+    // Whether the number that can be there counts an entry of the old mapping that is not the one of the new
+    // version. The number is the one that arrives or the new default: which of them it becomes is decided
+    // with the mapping it comes from, and a number that cannot be set stays what the new version has.
     private bool CountsWhatStays(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
     {
         var own = new ParameterAddress(mapping, 0);
         Entry next = _target[own];
-        IEnumerable<string?> possible = items.Where(i => i.Target == own).SelectMany(i => i.NeedsDecision ? new[] { i.Kept, DefaultOf(next) } : [i.Kept]);
-        BigInteger counted = possible.Select(v => v is null ? 0 : Number(v, next.DataType) ?? 0).DefaultIfEmpty(0).Max();
-        return source.Keys.Any(a => a.Index == mapping && a.SubIndex > 0 && a.SubIndex <= counted && _pairs.GetValueOrDefault(a) == a && !IsAsInNewVersion(a, items));
+        IEnumerable<string?> possible = items.Where(i => i.Target == own).Select(i => i.Kept).Append(DefaultOf(next));
+        BigInteger counted = possible.Max(v => v is null ? 0 : Number(v, next.DataType) ?? 0);
+        return source.Keys.Where(a => a.Index == mapping && a.SubIndex > 0).Any(a => StaysWithin(a, counted) && !IsAsInNewVersion(_pairs[a], items));
     }
+
+    private bool StaysWithin(ParameterAddress address, BigInteger counted)
+        => _pairs.TryGetValue(address, out ParameterAddress to) && to.Index == address.Index && to.SubIndex <= counted;
 
     private bool IsAsInNewVersion(ParameterAddress place, MigrationItem[] items)
         => Same(items.FirstOrDefault(i => i.Target == place)?.Kept, _target[place].DataType, DefaultOf(_target[place]), _target[place].DataType);

@@ -368,16 +368,18 @@ public sealed class SrdoMigrationTests
         (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((2, SrdoDirection.Receive, false));
     }
 
-    // The mapping was off and its first entry emptied. The number of SRDO 2 is the one of the new version, so
-    // nothing is asked about it, and it would count the empty place.
+    // The mapping was off and its first entry emptied. Whatever number arrives from SRDO 2, the one that is
+    // there in the end could count the empty place, so the mapping can only be the one of the new version.
     [Theory]
-    [InlineData("2", null, true)]
-    [InlineData("1", 2, true)] // the rule doubles it
-    [InlineData(null, null, true)] // no number arrives, and the one of the new version counts
-    [InlineData("many", null, true)]
-    [InlineData("many", 2, true)] // nothing to convert
-    [InlineData("0", 1, false)] // somebody's own number, and the mapping stays off
-    public async Task A_number_from_another_mapping_does_not_switch_on_the_entries_that_stay(string? moved, int? factor, bool counts)
+    [InlineData("2", null, null)] // the number of the new version, nothing to ask about it
+    [InlineData("1", 2, null)] // the rule doubles it
+    [InlineData(null, null, null)] // no number arrives
+    [InlineData("many", null, null)]
+    [InlineData("many", 2, null)] // nothing to convert
+    [InlineData("0", 1, null)] // the number of the new version could still become it
+    [InlineData("0", 1, "fixed")] // the new version does not let the number be set
+    [InlineData("2", null, "moved")] // a rule moves the empty entry to the second place
+    public async Task A_number_from_another_mapping_does_not_switch_on_the_entries_that_stay(string? moved, int? factor, string? variant)
     {
         (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
         foreach (DeviceDocument document in new[] { old, dcf })
@@ -386,20 +388,27 @@ public sealed class SrdoMigrationTests
             document.Sub(0x1382, 0).ParameterValue = null;
         }
 
+        next.Sub(0x1381, 0).AccessType = variant == "fixed" ? AccessType.Constant : AccessType.ReadWrite;
         dcf.Sub(0x1382, 0).ParameterValue = factor is null ? null : moved;
         (dcf.Sub(0x1381, 0).ParameterValue, dcf.Sub(0x1381, 1).ParameterValue) = ("0", "0");
-        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00", factor)]);
+        MigrationRule[] rules = [Rule("0x1382:00", "0x1381:00", factor), .. variant == "moved" ? new[] { Rule("0x1381:01", "0x1381:02") } : []];
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, rules);
 
-        Item(migration, "0x1381:01").IsDefaultOnly.Should().Be(counts);
-        if (!counts)
-        {
-            return;
-        }
-
-        Item(migration, "0x1381:01").Should().Match<MigrationItem>(i => i.NeedsDecision && !i.CanKeep);
+        Item(migration, "0x1381:01").Should().Match<MigrationItem>(i => i.NeedsDecision && !i.CanKeep && i.IsDefaultOnly);
         (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((2, SrdoDirection.Transmit, false));
         DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.NewDefault)));
         SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
+    }
+
+    // Nothing of the old mapping that differs from the new version is in a place that is counted: one entry
+    // leaves the mapping, one loses its place to another, and that one comes from behind the number.
+    [Fact]
+    public void A_number_from_another_mapping_is_taken_where_nothing_else_stays()
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        MigrationRule[] rules = [Rule("0x1382:00", "0x1381:00"), Rule("0x1381:02", "0x1382:01"), Rule("0x1381:04", "0x1381:03")];
+
+        DcfMigration.Analyze(dcf, old, next, rules).Items.Should().NotContain(i => i.IsDefaultOnly && i.Source!.Value.Index == 0x1381);
     }
 
     // What the new version has in use itself and does not work in its own direction either is its own matter.
