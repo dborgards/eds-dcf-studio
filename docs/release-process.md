@@ -474,12 +474,35 @@ reach a user, but they run beside the release token.
 | `verify` says *No release pending* but changes were merged | Only non-releasing commit types since the last tag | Intended. If a change was mislabelled, add a correctly typed commit |
 | `package msix` fails in `makeappx` or `makepri` | The manifest or the package layout, which only the Windows job can check | Read the tool's message in the log; `eng/verify-msix.mjs` and `StorePackageManifestTests` cover what can be checked elsewhere |
 | `release` fails with `EGITNOPERMISSION` or `EINVALIDGHTOKEN` | `RELEASE_TOKEN` missing, expired or without *Contents: write* | Renew the token; re-run the failed job |
-| `release` fails after the tag was pushed | GitHub Release creation failed | Re-run the failed job; semantic-release picks up from the existing tag |
+| `release` fails after the tag was pushed, or says *There is no published release* | GitHub Release creation failed. semantic-release does not repeat it: it finds the tag and has nothing to do | [Finish the release by hand](#finishing-a-release-by-hand) |
 | `attest` fails | Attestation service hiccup | *Re-run failed jobs* repeats `attest` alone against the retained files |
 | The dry run announces a major version nobody planned | A commit since the last tag has `!` or a `BREAKING CHANGE:` footer | Intended if a user has to act after updating. Find out before the real run; a published version is not taken back |
 
 A published release is not deleted or replaced. If a release is bad, the fix is the next patch
 release.
+
+### Finishing a release by hand
+
+If the tag `vX.Y.Z` exists and the release does not, or lacks files, the run has kept what was to be published as
+the artifact `released-files`. If there is no tag either, nothing was released: start the workflow again.
+
+1. Download the files of the failed run and check them:
+
+   ```bash
+   gh run download <run-id> --name released-files --dir released-files
+   (cd released-files && sha256sum --check SHA256SUMS.txt)
+   ```
+
+2. semantic-release uploads to a draft and publishes it last. Delete a draft that was left behind (on the
+   releases page), then create the release. The notes are the section of the version in `CHANGELOG.md`:
+
+   ```bash
+   gh release create vX.Y.Z --verify-tag --title vX.Y.Z --notes-file notes.md released-files/*
+   ```
+
+   If the release is published and lacks files, add them with `gh release upload vX.Y.Z <files>`.
+
+3. *Re-run failed jobs* in the same run. `release` finds the release complete, and `attest` signs the files.
 
 ## The first release
 
