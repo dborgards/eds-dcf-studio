@@ -609,4 +609,12 @@ public sealed class MigrationTests : IDisposable
             _harness.Main.Palette.RunSelected();
         }
     }
+
+    [Theory]
+    [InlineData("1,5", true)]
+    [InlineData("-0.0000000000000000000000000001", true)]
+    [InlineData("0.00000000000000000000000000015", false)] // would be read as 2e-28
+    [InlineData("1x", false)]
+    public void A_number_that_would_be_rounded_is_none_for_a_rule(string text, bool expected)
+        => MigrationRuleFormViewModel.TryNumber(text, out _).Should().Be(expected);
 }
