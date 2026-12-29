@@ -8,7 +8,7 @@ namespace EdsDcfStudio.Core.Objects;
 
 /// <summary>
 /// The references inside a file that follow an object or sub-object that is moved: the entries of
-/// PDO and SRDO mappings and of the lists of multiplexed PDOs, <c>InvertedSRAD</c> and, for a whole object, the object links that name it
+/// PDO and SRDO mappings and of the lists of multiplexed PDOs, the members of a DEFSTRUCT, data types, <c>InvertedSRAD</c> and, for a whole object, the object links that name it
 /// (docs/decisions/0017-object-lists-and-structure-changes.md). The values to write are taken when
 /// this is made, so that <see cref="Apply"/> and <see cref="Revert"/> are exact.
 /// </summary>
@@ -29,7 +29,7 @@ internal sealed class MoveReferences
     private MoveReferences(ushort index, byte? subIndex, ushort newIndex, byte? newSubIndex)
         => (_index, _subIndex, _newIndex, _newSubIndex) = (index, subIndex, newIndex, newSubIndex);
 
-    /// <summary>How many mapping and list entries, links and values of <c>InvertedSRAD</c> follow.</summary>
+    /// <summary>How many mapping and list entries, members, data types, links and values of <c>InvertedSRAD</c> follow.</summary>
     public int Count { get; private set; }
 
     /// <summary>
@@ -46,11 +46,14 @@ internal sealed class MoveReferences
         }
 
         // Any free index will do, except that a mapping parameter or a list has to stay one: an entry
-        // of its own that names it follows only then.
+        // of its own that names it follows only then. A data type
+        // gets a low one that CiA 301 leaves free, which every place that names it can take.
         ObjectReferenceKind? kind = ObjectReferences.ListKind(index);
-        ushort other = Enumerable.Range(0x1000, 0xF000).Select(i => (ushort)i)
-            .Where(i => !document.ObjectDictionary.Objects.ContainsKey(i))
+        ushort other = Enumerable.Range(1, ushort.MaxValue).Select(i => (ushort)i)
+            .Where(i => ObjectStructure.IsIndexFor(target.ObjectType, i) && !document.ObjectDictionary.Objects.ContainsKey(i))
             .OrderByDescending(i => ObjectReferences.ListKind(i) == kind)
+            .ThenByDescending(i => ObjectReferences.IsDefinedByFile(i))
+            .DefaultIfEmpty(index)
             .First();
         return OfObject(document, index, ObjectCopy.To(target, other))._followed;
     }
@@ -85,12 +88,15 @@ internal sealed class MoveReferences
         var references = new MoveReferences(index, null, moved.Index, null);
         foreach (CanOpenObject holder in document.ObjectDictionary.Objects.Values.Where(o => o.Index != index).Append(moved))
         {
-            // Below 1000h a mapping entry names a data type that fills a gap, not the object there.
-            if (index >= ObjectStructure.LowestIndex && ObjectReferences.ListKind(finalIndex(holder.Index)) is { } kind)
+            // Below 1000h a mapping entry names a data type that fills a gap, not the object there; a
+            // member of a DEFSTRUCT does name it.
+            if (ObjectReferences.EntryKind(holder, finalIndex(holder.Index)) is { } kind
+                && (index >= ObjectStructure.LowestIndex || kind == ObjectReferenceKind.StructureMember))
             {
                 references.FollowEntries(document, holder, holder.SubObjects, kind);
             }
 
+            references.FollowDataTypes(holder);
             references.FollowInverted(holder, holder.SubObjects.Values);
             references.FollowLinks(document, holder);
         }
@@ -118,7 +124,7 @@ internal sealed class MoveReferences
         return references;
     }
 
-    // Sub-index 0 of a mapping parameter or list is the number of entries, FFh its structure.
+    // Sub-index 0 of a mapping parameter, list or DEFSTRUCT is the number of entries, FFh its structure.
     private void FollowEntries(
         DeviceDocument document, CanOpenObject holder, IEnumerable<KeyValuePair<byte, CanOpenSubObject>> entries, ObjectReferenceKind kind)
     {
@@ -128,14 +134,14 @@ internal sealed class MoveReferences
 
             // The default values of a compact object are the object's own: writing another one for
             // an entry would add a section for it, and change how the file stores the object.
-            if (!ObjectStructure.IsCompact(holder) && Rewritten(entry.DefaultValue, kind) is { } defaultValue)
+            if (!ObjectStructure.IsCompact(holder) && Rewritten(entry.DefaultValue, kind, entry.DataType) is { } defaultValue)
             {
                 string? previous = entry.DefaultValue;
                 _steps.Add((() => entry.DefaultValue = defaultValue, () => entry.DefaultValue = previous));
                 Remember(holder, entry.SubIndex, ObjectReferences.DefaultValue);
             }
 
-            if (document.Configuration is not null && Rewritten(entry.ParameterValue, kind) is { } configured)
+            if (document.Configuration is not null && Rewritten(entry.ParameterValue, kind, entry.DataType) is { } configured)
             {
                 string? previous = entry.ParameterValue;
                 _steps.Add((() => entry.ParameterValue = configured, () => entry.ParameterValue = previous));
@@ -144,6 +150,38 @@ internal sealed class MoveReferences
 
             if (_steps.Count > before)
             {
+                Count++;
+            }
+        }
+    }
+
+    // What CiA 301 defines at an index is no reference to the object there. So what names a type of the
+    // file stays when that goes to such an index: it would mean the standard type from then on.
+    private bool NamesDataType => ObjectReferences.IsDefinedByFile(_index) && ObjectReferences.IsDefinedByFile(_newIndex);
+
+    // The entries of a compact object repeat its type in the model: they change with it, as one reference.
+    private void FollowDataTypes(CanOpenObject holder)
+    {
+        if (!NamesDataType)
+        {
+            return;
+        }
+
+        ushort previous = _index, followed = _newIndex;
+        bool compact = ObjectStructure.IsCompact(holder);
+        if (holder.DataType == previous)
+        {
+            _steps.Add((() => holder.DataType = followed, () => holder.DataType = previous));
+            Remember(holder, null, ObjectReferences.DataType);
+            Count++;
+        }
+
+        foreach (CanOpenSubObject entry in holder.SubObjects.Values.Where(s => s.DataType == previous))
+        {
+            _steps.Add((() => entry.DataType = followed, () => entry.DataType = previous));
+            if (!compact)
+            {
+                Remember(holder, entry.SubIndex, ObjectReferences.DataType);
                 Count++;
             }
         }
@@ -182,8 +220,13 @@ internal sealed class MoveReferences
 
     // The value that names the new address, in the notation of the old one; null for a value that
     // does not name the moved address, or is no number ($NODEID).
-    private string? Rewritten(string? raw, ObjectReferenceKind kind)
+    private string? Rewritten(string? raw, ObjectReferenceKind kind, ushort? dataType)
     {
+        if (kind == ObjectReferenceKind.StructureMember)
+        {
+            return RewrittenMember(raw, dataType);
+        }
+
         if (kind is ObjectReferenceKind.ScannerList or ObjectReferenceKind.DispatchingList)
         {
             return RewrittenInList(raw, kind);
@@ -199,6 +242,15 @@ internal sealed class MoveReferences
         uint value = ((uint)_newIndex << 16) | (uint)((_newSubIndex ?? mapped.SubIndex) << 8) | mapped.BitLength;
         return ValueNotation.WriteLike(value, raw!, CanOpenDataType.Unsigned32);
     }
+
+    // An UNSIGNED8, as old implementations have it, cannot hold every index: such a member stays.
+    private string? RewrittenMember(string? raw, ushort? dataType)
+        => NamesDataType
+            && ValueNotation.TryParseInteger(raw, out BigInteger number)
+            && number == _index
+            && (dataType != CanOpenDataType.Unsigned8 || _newIndex <= byte.MaxValue)
+                ? ValueNotation.WriteLike(_newIndex, raw!, CanOpenDataType.Unsigned16)
+                : null;
 
     // An entry of a list of multiplexed PDOs can name a block of sub-indices. The whole object takes the
     // block along; one sub-object cannot, because the block would lose or gain the others.

@@ -213,7 +213,7 @@ public static class ObjectStructure
     /// Moves the object at <paramref name="index"/> with everything it says to
     /// <paramref name="newIndex"/>: it leaves the dictionary, the lists and the sections of the file
     /// as <see cref="RemoveObject"/> does, and a copy is added as <see cref="AddObject"/> does.
-    /// PDO mapping entries and object links that name the old index follow, as part of the same
+    /// PDO mapping entries, members of a DEFSTRUCT, data types and object links that name the old index follow, as part of the same
     /// change; <see cref="StructureChange.ReferencesFollowed"/> counts them.
     /// </summary>
     /// <exception cref="InvalidOperationException">The object cannot be moved; see <see cref="CanMoveObject"/>.</exception>

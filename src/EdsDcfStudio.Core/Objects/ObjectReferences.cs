@@ -21,6 +21,12 @@ public enum ObjectReferenceKind
     /// <summary>An entry of an object dispatching list (0x1FD0…0x1FFF): the object of this device that takes a value received.</summary>
     DispatchingList,
 
+    /// <summary>A member of a DEFSTRUCT, whose value is the index of its data type.</summary>
+    StructureMember,
+
+    /// <summary>The key <c>DataType</c> of an object or sub-object, where the file itself defines that type.</summary>
+    DataType,
+
     /// <summary>An entry of <c>[xxxxObjectLinks]</c>.</summary>
     ObjectLink,
 
@@ -83,13 +89,13 @@ public sealed record ObjectReference(
 
         // What an entry of a list or mapping is depends on the index of the object it is in.
         ObjectReferenceKind KindAt(ushort index)
-            => Kind is ObjectReferenceKind.ObjectLink or ObjectReferenceKind.InvertedSrad ? Kind : ObjectReferences.ListKind(index) ?? Kind;
+            => Kind is ObjectReferenceKind.ObjectLink or ObjectReferenceKind.InvertedSrad or ObjectReferenceKind.DataType ? Kind : ObjectReferences.ListKind(index) ?? Kind;
     }
 }
 
 /// <summary>
 /// Finds the places of a device description that name an object: PDO and SRDO mappings, the lists of
-/// multiplexed PDOs, object links, <c>InvertedSRAD</c>, dynamic channels and modules
+/// multiplexed PDOs, the members of a DEFSTRUCT, data types, object links, <c>InvertedSRAD</c>, dynamic channels and modules
 /// (docs/decisions/0035-where-used-and-references-left-behind.md).
 /// </summary>
 public static class ObjectReferences
@@ -99,6 +105,9 @@ public static class ObjectReferences
 
     /// <summary>The keyword of a configured value, as <see cref="ObjectReference.Place"/> has it.</summary>
     internal const string ParameterValue = "ParameterValue";
+
+    /// <summary>The keyword of a data type, as <see cref="ObjectReference.Place"/> has it.</summary>
+    internal const string DataType = "DataType";
 
     /// <summary>The references to an object, or to one of its sub-objects, in the order of the places that hold them.</summary>
     /// <param name="document">The document.</param>
@@ -142,12 +151,25 @@ public static class ObjectReferences
 
     private static IEnumerable<ObjectReference> Of(CanOpenObject holder, int? module, bool configured, byte? nodeId)
     {
-        if (ListKind(holder.Index) is { } kind)
+        if (EntryKind(holder, holder.Index) is { } kind)
         {
             foreach (ObjectReference entry in OfList(holder, kind, module, configured, nodeId))
             {
                 yield return entry;
             }
+        }
+
+        if (OfDataType(holder.DataType, null) is { } type)
+        {
+            yield return type;
+        }
+
+        // The entries of a compact object have the type of the object, not one of their own.
+        foreach (ObjectReference entryType in holder.SubObjects.Values.Where(_ => !ObjectStructure.IsCompact(holder)).OrderBy(s => s.SubIndex)
+            .Select(s => OfDataType(s.DataType, s.SubIndex))
+            .OfType<ObjectReference>())
+        {
+            yield return entryType;
         }
 
         for (int i = 0; i < holder.ObjectLinks.Count; i++)
@@ -167,7 +189,19 @@ public static class ObjectReferences
         {
             yield return inverted;
         }
+
+        ObjectReference? OfDataType(ushort? dataType, byte? subIndex)
+            => dataType is { } index && IsDefinedByFile(index)
+                ? new ObjectReference(ObjectReferenceKind.DataType, holder.Index, subIndex, module, DataType, index, null, index, null)
+                : null;
     }
+
+    /// <summary>
+    /// Whether an index names a data type that only an object of the file can define. What CiA 301 defines
+    /// at an index, such as UNSIGNED32, is meant with or without an object there.
+    /// </summary>
+    internal static bool IsDefinedByFile(BigInteger dataType)
+        => dataType > 0 && dataType <= ObjectStructure.HighestDataTypeIndex && CanOpenDataType.GetName((ushort)dataType) is null;
 
     /// <summary>How <see cref="ObjectReference.Place"/> names a link, by its position in the model.</summary>
     internal static string LinkPlace(int position) => string.Create(CultureInfo.InvariantCulture, $"ObjectLinks {position + 1}");
@@ -180,6 +214,10 @@ public static class ObjectReferences
         >= 0x1FD0 and <= 0x1FFF => ObjectReferenceKind.DispatchingList,
         _ => null,
     };
+
+    /// <summary>What the sub-objects of an object name when it is at <paramref name="index"/>; <see langword="null"/> for nothing.</summary>
+    internal static ObjectReferenceKind? EntryKind(CanOpenObject holder, ushort index)
+        => ListKind(index) ?? (holder.ObjectType == CanOpenObjectType.DefStruct ? ObjectReferenceKind.StructureMember : null);
 
     // Sub-index 0 of such an object is the number of entries, FFh its structure. The default values
     // of a compact object are the object's own, one for all entries.
@@ -259,6 +297,11 @@ public static class ObjectReferences
     /// <summary>The address, or the block of sub-indices, that an entry of a mapping or list names; <see langword="null"/> for none.</summary>
     internal static (ushort Index, byte? First, byte? Last)? Target(BigInteger number, ObjectReferenceKind kind, bool unknownSubIndex = false)
     {
+        if (kind == ObjectReferenceKind.StructureMember)
+        {
+            return IsDefinedByFile(number) ? ((ushort)number, null, null) : null;
+        }
+
         bool isWide = kind == ObjectReferenceKind.DispatchingList;
         if (number <= 0 || number > (isWide ? ulong.MaxValue : uint.MaxValue))
         {

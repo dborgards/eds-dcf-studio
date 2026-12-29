@@ -171,6 +171,21 @@ public sealed class ReferencesTests : IDisposable
         harness.Document.HasLeftBehind.Should().BeFalse();
     }
 
+    // Lists of multiplexed PDOs follow like a mapping, and what is shown has to as well.
+    [Fact]
+    public async Task An_entry_of_an_MPDO_list_shows_the_value_a_move_gave_it()
+    {
+        Harness harness = await OpenAsync();
+        string before = Select(harness, 0x1FD0, 1).DefaultValue!;
+
+        Move(harness, 0x2000, null, "2200");
+        Select(harness, 0x1FD0, 1).DefaultValue.Should().NotBe(before)
+            .And.Be(harness.Document.Document.ObjectDictionary.Objects[0x1FD0].SubObjects[1].DefaultValue);
+
+        harness.Document.Undo();
+        Select(harness, 0x1FD0, 1).DefaultValue.Should().Be(before);
+    }
+
     [Fact]
     public async Task A_place_that_is_corrected_leaves_the_warning()
     {

@@ -228,7 +228,7 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     private readonly ObjectEntryContext _context;
     private readonly CanOpenObject? _object;
     private readonly CanOpenSubObject? _sub;
-    private readonly DataTypeLimits? _limits;
+    private DataTypeLimits? _limits;
 
     // Kept by sub-object, so that one that is taken out and put back keeps its view model: the
     // history's changes hold on to it.
@@ -242,11 +242,8 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
         _context = context;
         _object = source;
-        _limits = DataTypeLimits.Of(source.DataType);
-        DataTypeIndex = source.DataType;
         Index = source.Index;
         ObjectType = ObjectDescriptions.ObjectType(source.ObjectType);
-        DataType = ObjectDescriptions.DataType(source.DataType);
         Reload();
         Relocalize();
 
@@ -258,12 +255,9 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
         Parent = parent;
         _context = parent._context;
         _sub = source;
-        _limits = DataTypeLimits.Of(source.DataType);
-        DataTypeIndex = source.DataType;
         Index = parent.Index;
         SubIndex = source.SubIndex;
         ObjectType = ObjectDescriptions.ObjectType(source.ObjectType);
-        DataType = ObjectDescriptions.DataType(source.DataType);
         Reload();
         Relocalize();
     }
@@ -301,14 +295,14 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
     public string SubIndexSuffix => SubIndex is { } sub ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $":{sub:X2}") : string.Empty;
 
     /// <summary>The CiA 301 data type index, or <see langword="null"/> when the entry has none; values are checked against it.</summary>
-    public ushort? DataTypeIndex { get; }
+    public ushort? DataTypeIndex { get; private set; }
 
     /// <summary><c>ParameterName</c>.</summary>
     public string Name { get; private set; } = string.Empty;
 
     public string ObjectType { get; }
 
-    public string DataType { get; }
+    public string DataType { get; private set; } = string.Empty;
 
     /// <summary>The access type as CiA 306 writes it (<c>rww</c>); empty for an object that has sub-objects.</summary>
     public string Access { get; private set; } = string.Empty;
@@ -790,9 +784,20 @@ public sealed partial class ObjectEntryViewModel : ObjectTreeNodeViewModel
 
     private sealed record EntryEditors(ObjectFieldViewModel[] Fields, ChoiceFieldViewModel ObjectType, ChoiceFieldViewModel DataType, ChoiceFieldViewModel MemberType);
 
+    private ushort? ModelDataType => _object is not null ? _object.DataType : _sub!.DataType;
+
+    /// <summary>Whether a change made elsewhere, such as the move of an object that is named here, wrote something the entry does not show yet.</summary>
+    internal bool IsOutdated
+        => DataTypeIndex != ModelDataType
+            || DefaultValue != (_object is not null ? _object.DefaultValue : _sub!.DefaultValue)
+            || Value != (_object is not null ? _object.ParameterValue : _sub!.ParameterValue);
+
     // Reads every attribute from the model again: after a change, an undo or a redo.
     internal void Reload()
     {
+        DataTypeIndex = ModelDataType;
+        DataType = ObjectDescriptions.DataType(DataTypeIndex);
+        _limits = DataTypeLimits.Of(DataTypeIndex);
         Name = _object?.ParameterName ?? _sub!.ParameterName;
         Access = HasSubObjects ? string.Empty : ObjectDescriptions.Access(_object?.AccessType ?? _sub!.AccessType);
         DefaultValue = _object is not null ? _object.DefaultValue : _sub!.DefaultValue;
