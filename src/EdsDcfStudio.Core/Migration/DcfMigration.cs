@@ -420,27 +420,15 @@ public sealed class DcfMigration
             return Transcribe(value, from, to);
         }
 
-        try
-        {
-            if (Exact(value, from) is not { } number)
-            {
-                return null;
-            }
-
-            decimal result = (number * (rule.Factor ?? 1)) + (rule.Offset ?? 0);
-            if (result == 0 && number != 0 && rule is { Factor: not 0, Offset: null or 0 })
-            {
-                return null; // too small for the calculation, but not zero
-            }
-
-            return !IsInteger(to)
-                ? result.ToString("0.############################", CultureInfo.InvariantCulture)
-                : decimal.IsInteger(result) ? Write((BigInteger)result, value, to) : null;
-        }
-        catch (OverflowException)
+        if (Exact(value, from) is not { } number)
         {
             return null;
         }
+
+        ExactNumber result = (number * ExactNumber.Of(rule.Factor ?? 1)) + ExactNumber.Of(rule.Offset ?? 0);
+        return IsInteger(to)
+            ? result.ToInteger() is { } whole ? Write(whole, value, to) : null
+            : result.ToDecimal()?.ToString("0.############################", CultureInfo.InvariantCulture);
     }
 
     private string Transcribe(string value, ushort? from, ushort? to)
@@ -456,25 +444,8 @@ public sealed class DcfMigration
         return ValueInput.Check(plain, type).IsValid ? ValueNotation.WriteLike(number, like, type) : plain;
     }
 
-    private decimal? Exact(string value, ushort? type)
-    {
-        if (IsInteger(type))
-        {
-            return (decimal?)Number(value, type);
-        }
-
-        // A decimal has 28 places: a very small number would lose digits, or become zero, without a word.
-        return decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal real)
-            && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double exact)
-            && (exact != 0 || !HasDigitBut0(value))
-            && Math.Abs((double)real - exact) <= Math.Abs(exact) * 1e-12
-                ? real
-                : null;
-    }
-
-    // "1e-400" is not zero, but even a double has no other number for it.
-    private static bool HasDigitBut0(string value)
-        => value.TakeWhile(c => c is not ('e' or 'E')).Any(c => c is >= '1' and <= '9');
+    private ExactNumber? Exact(string value, ushort? type)
+        => !IsInteger(type) ? ExactNumber.Parse(value) : Number(value, type) is { } number ? ExactNumber.Of(number) : null;
 
     private bool Fits(string value, ushort? type)
         => ValueInput.Check(value, type).IsValid && (!IsFormula(value) || !IsInteger(type) || Number(value, type) is not null);

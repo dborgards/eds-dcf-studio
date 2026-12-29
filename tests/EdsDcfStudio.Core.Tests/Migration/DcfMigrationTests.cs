@@ -588,4 +588,28 @@ public sealed class DcfMigrationTests
             item.Kept.Should().Be(expected);
         }
     }
+
+    // Rounding the product before the offset is added makes another number of it.
+    [Theory]
+    [InlineData("1e-28", "0.6", "-0.0000000000000000000000000001", null)]
+    [InlineData("1e-28", "1.5", null, null)]
+    [InlineData("0.10000000000000000000000000001", null, "-0.1", null)]
+    [InlineData("1e-20", "1", "1", "1.00000000000000000001")]
+    [InlineData("1e-40", "10000000000000000000000000000", null, "0.000000000001")]
+    [InlineData("-2.5", "0.5", "1.25", "0")]
+    [InlineData("1e30", "1", null, null)]
+    public void A_rule_calculates_without_rounding_on_the_way(string value, string? factor, string? offset, string? expected)
+    {
+        MigrationDevice device = new MigrationDevice().Var(0x2000, CanOpenDataType.Real32, "1");
+        MigrationRule rule = Rule("0x2000", factor: Number(factor), offset: Number(offset));
+        MigrationItem item = Single(device, new MigrationDevice().Var(0x2000, CanOpenDataType.Real32, "1"), value, rule)!;
+
+        item.Outcome.Should().Be(expected is null ? MigrationOutcome.RuleFailed : MigrationOutcome.ByRule);
+        if (expected is not null)
+        {
+            item.Kept.Should().Be(expected);
+        }
+
+        static decimal? Number(string? text) => text is null ? null : decimal.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
+    }
 }
