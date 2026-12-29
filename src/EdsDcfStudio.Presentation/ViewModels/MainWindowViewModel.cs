@@ -1480,8 +1480,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 foreach (DocumentViewModel document in Documents.ToArray())
                 {
-                    // Typed text that is valid becomes a change; one that is invalid would be lost as well.
-                    bool pending = !document.CommitEditing();
+                    // Typed text that is valid becomes a change; one that is invalid, or in an open form, would be lost as well.
+                    bool pending = !document.CommitBeforeClosing();
                     if (!pending && !document.HasUnsavedChanges)
                     {
                         continue;
@@ -1868,8 +1868,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        // Typed text that is valid becomes a change; one that is invalid would be lost as well.
-        bool pending = !document.CommitEditing();
+        // Typed text that is valid becomes a change; one that is invalid, or in an open form, would be lost as well.
+        bool pending = !document.CommitBeforeClosing();
         if ((pending || document.HasUnsavedChanges) && await AskAndSaveAsync(document, canSave: !pending) == UnsavedAnswer.KeepOpen)
         {
             return;

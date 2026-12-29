@@ -346,7 +346,7 @@ public sealed partial class MainWindow : Window
     {
         base.OnClosing(e);
 
-        if (e.Cancel || _closeConfirmed || ViewModel is not { } viewModel || !viewModel.Documents.Any(d => d.HasUnsavedChanges || d.IsEditingValue))
+        if (e.Cancel || _closeConfirmed || ViewModel is not { } viewModel || !viewModel.Documents.Any(d => d.HasUnsavedChanges || d.HasOpenInput))
         {
             return;
         }

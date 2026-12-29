@@ -320,6 +320,16 @@ public sealed partial class DocumentViewModel : ObservableObject
         return entryClosed && selectionClosed && cardsClosed;
     }
 
+    /// <summary>
+    /// What closing would lose without being a change: a text box is open, or something was typed into the
+    /// form of the object dictionary.
+    /// </summary>
+    public bool HasOpenInput => IsEditingValue || StructureForm?.HasTypedText == true;
+
+    // Applies the text boxes before the document closes. The form adds nothing by itself: what was typed
+    // there may be half of an object. False when something is left that closing would lose.
+    internal bool CommitBeforeClosing() => CommitEditing() && StructureForm?.HasTypedText != true;
+
     // Something was typed, into a text box or the form of the object dictionary, that is not applied.
     internal bool HasTypedText
         => _cardFields.HasTypedText || MultiSelection.HasTypedText || StructureForm?.HasTypedText == true || _entries.Any(e => e.HasTypedText);
