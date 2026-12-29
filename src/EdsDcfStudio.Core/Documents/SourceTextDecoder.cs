@@ -134,7 +134,7 @@ internal static partial class SourceTextDecoder
     private const int Utf32BigEndian = 12001;
 
     // Code pages are not built into .NET; the provider ships with the runtime.
-    private static Encoding Windows1252 { get; } = CodePagesEncodingProvider.Instance.GetEncoding(1252)
+    internal static Encoding Windows1252 { get; } = CodePagesEncodingProvider.Instance.GetEncoding(1252)
         ?? throw new InvalidOperationException("The runtime has no Windows-1252 code page.");
 
     private static bool TryFindMark(byte[] bytes, out Encoding encoding, out int length)

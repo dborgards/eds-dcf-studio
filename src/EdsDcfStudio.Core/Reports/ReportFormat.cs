@@ -20,13 +20,16 @@ public enum ReportFormat
 
     /// <summary>Pages for people, to print and to pass on (<c>.pdf</c>). No text: the application writes it from a <see cref="ReportDocument"/>.</summary>
     Pdf,
+
+    /// <summary>A CAN database, for bus analysers (<c>.dbc</c>); only for PDOs, written by <see cref="Mapping.DbcFile"/>.</summary>
+    Dbc,
 }
 
 /// <summary>Maps report formats to file extensions and renders a report in a format.</summary>
 public static class ReportFormats
 {
     /// <summary>The extensions of the report formats, lower case, with the leading dot, in the order of <see cref="ReportFormat"/>.</summary>
-    public static IReadOnlyList<string> Extensions { get; } = [".html", ".md", ".sarif", ".json", ".csv", ".pdf"];
+    public static IReadOnlyList<string> Extensions { get; } = [".html", ".md", ".sarif", ".json", ".csv", ".pdf", ".dbc"];
 
     /// <summary>The formats of the validation reports.</summary>
     public static IReadOnlyList<ReportFormat> All { get; } = [ReportFormat.Html, ReportFormat.Markdown, ReportFormat.Pdf, ReportFormat.Sarif, ReportFormat.Json];
@@ -39,6 +42,7 @@ public static class ReportFormats
         ReportFormat.Sarif => "SARIF 2.1.0",
         ReportFormat.Csv => "CSV",
         ReportFormat.Pdf => "PDF",
+        ReportFormat.Dbc => "DBC",
         _ => "JSON",
     };
 

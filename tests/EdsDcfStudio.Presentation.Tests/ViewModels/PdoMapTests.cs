@@ -438,6 +438,58 @@ public sealed class PdoMapTests
         }
     }
 
+    [Theory]
+    [InlineData("drive.dbc", (byte)5, "DBC file written to drive.dbc. PDOs in it: 2, left out: 5.")]
+    [InlineData("drive.txt", (byte)5, "DBC file not written: drive.txt must end in .dbc")]
+    [InlineData("drive.dbc", null, null)]
+    public async Task The_PDOs_are_exported_as_a_CAN_database(string fileName, byte? nodeId, string? status)
+    {
+        string directory = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests").FullName;
+        try
+        {
+            string target = Path.Join(directory, fileName);
+            Harness harness = new(reportTo: target);
+            harness.Confirmation.NodeId = nodeId;
+            harness.Main.ExportDbcCommand.CanExecute(null).Should().BeFalse("no document is open");
+            await harness.Main.OpenFileAsync(Harness.TestFile("pdo-drive.eds"));
+
+            await harness.Main.ExportDbcCommand.ExecuteAsync(null);
+
+            harness.Confirmation.NodeIdQuestions.Should().Equal("pdo-drive.eds");
+            if (status is null)
+            {
+                harness.FilePicker.SuggestedReportName.Should().BeNull("without a node-ID there is nothing to write");
+                return;
+            }
+
+            harness.FilePicker.SuggestedReportName.Should().Be("pdo-drive");
+            harness.FilePicker.OfferedReportFormats.Should().Equal(ReportFormat.Dbc);
+            harness.Main.StatusText.Should().Be(status);
+            if (File.Exists(target))
+            {
+                File.ReadAllText(target).Should().Contain("BU_: Sample_Drive_5");
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task A_configuration_is_exported_with_its_own_node_ID_and_nothing_without_a_PDO_in_use()
+    {
+        Harness harness = new();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-node.dcf"));
+        harness.Document.Document.ObjectDictionary.Objects.Clear();
+
+        await harness.Main.ExportDbcCommand.ExecuteAsync(null);
+
+        harness.Confirmation.NodeIdQuestions.Should().BeEmpty();
+        harness.FilePicker.SuggestedReportName.Should().BeNull();
+        harness.Main.StatusText.Should().Be("DBC file not written: no PDO of sample-node.dcf is in use with a CAN identifier and a complete mapping.");
+    }
+
     [Fact]
     public async Task The_texts_follow_the_language()
     {

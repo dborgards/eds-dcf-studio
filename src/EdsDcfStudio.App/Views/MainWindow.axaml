@@ -610,6 +610,7 @@
                         <MenuItem Header="{l:Tr Export_Findings}" Command="{Binding ExportReportCommand}" />
                         <MenuItem Header="{l:Tr Export_Dictionary}" Command="{Binding ExportDictionaryCommand}" />
                         <MenuItem Header="{l:Tr Export_PdoTable}" Command="{Binding ExportPdoTableCommand}" />
+                        <MenuItem Header="{l:Tr Export_Dbc}" Command="{Binding ExportDbcCommand}" />
                         <MenuItem Header="{l:Tr Export_Safety}" Command="{Binding ExportSafetyReportCommand}" />
                         <MenuItem Header="{l:Tr Export_Conversion}" Command="{Binding ExportConversionReportCommand}" />
                         <Separator />

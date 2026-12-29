@@ -3631,4 +3631,31 @@
   <data name="Status_FolderNotAllowed" xml:space="preserve">
     <value>{0} を開きました。同じフォルダーのファイルはまだ読み込めないため、対応する EDS とプロジェクトの規則 (edsdcf-check.json) は考慮されません: ファイル › {1}</value>
   </data>
+  <data name="Palette_ExportDbc" xml:space="preserve">
+    <value>PDO を DBC としてエクスポート…</value>
+  </data>
+  <data name="Export_Dbc" xml:space="preserve">
+    <value>DBC (CAN データベース)…</value>
+  </data>
+  <data name="Find_Dbc" xml:space="preserve">
+    <value>CAN データベース Vector CANalyzer CANoe PCAN トレース 信号</value>
+  </data>
+  <data name="Status_DbcExported" xml:space="preserve">
+    <value>DBC ファイルを書き込みました: {0}。含まれる PDO: {1}、除外: {2}。</value>
+  </data>
+  <data name="Status_DbcEmpty" xml:space="preserve">
+    <value>DBC ファイルは書き込まれませんでした: {0} には、CAN 識別子と完全なマッピングを持つ使用中の PDO がありません。</value>
+  </data>
+  <data name="Status_DbcFormatUnknown" xml:space="preserve">
+    <value>DBC ファイルは書き込まれませんでした: {0} の拡張子は .dbc である必要があります</value>
+  </data>
+  <data name="Dbc_NodeId_Title" xml:space="preserve">
+    <value>DBC ファイルの Node-ID</value>
+  </data>
+  <data name="Dbc_NodeId_Text" xml:space="preserve">
+    <value>DBC ファイルの CAN 識別子は固定値ですが、{0} には Node-ID がありません。バス上のデバイスの Node-ID を入力してください。</value>
+  </data>
+  <data name="Dbc_NodeId_Action" xml:space="preserve">
+    <value>続行</value>
+  </data>
 </root>

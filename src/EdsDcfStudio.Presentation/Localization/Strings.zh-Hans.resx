@@ -3631,4 +3631,31 @@
   <data name="Status_FolderNotAllowed" xml:space="preserve">
     <value>{0} 已打开。目前还无法读取同一文件夹中的其他文件，因此未考虑其 EDS 和项目规则 (edsdcf-check.json)：文件 › {1}</value>
   </data>
+  <data name="Palette_ExportDbc" xml:space="preserve">
+    <value>将 PDO 导出为 DBC…</value>
+  </data>
+  <data name="Export_Dbc" xml:space="preserve">
+    <value>DBC（CAN 数据库）…</value>
+  </data>
+  <data name="Find_Dbc" xml:space="preserve">
+    <value>CAN 数据库 Vector CANalyzer CANoe PCAN 跟踪 信号</value>
+  </data>
+  <data name="Status_DbcExported" xml:space="preserve">
+    <value>已写入 DBC 文件：{0}。包含的 PDO：{1}，省略：{2}。</value>
+  </data>
+  <data name="Status_DbcEmpty" xml:space="preserve">
+    <value>未写入 DBC 文件：{0} 中没有既在使用、又有 CAN 标识符和完整映射的 PDO。</value>
+  </data>
+  <data name="Status_DbcFormatUnknown" xml:space="preserve">
+    <value>未写入 DBC 文件：{0} 必须以 .dbc 结尾</value>
+  </data>
+  <data name="Dbc_NodeId_Title" xml:space="preserve">
+    <value>DBC 文件的 Node-ID</value>
+  </data>
+  <data name="Dbc_NodeId_Text" xml:space="preserve">
+    <value>DBC 文件中的 CAN 标识符是固定的，但 {0} 没有 Node-ID。该设备在总线上的 Node-ID 是多少？</value>
+  </data>
+  <data name="Dbc_NodeId_Action" xml:space="preserve">
+    <value>继续</value>
+  </data>
 </root>

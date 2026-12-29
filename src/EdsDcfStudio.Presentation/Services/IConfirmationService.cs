@@ -1,6 +1,6 @@
 namespace EdsDcfStudio.Presentation.Services;
 
-/// <summary>Asks the user before something is lost. Implemented by the application layer.</summary>
+/// <summary>Asks the user before something is lost, or for what a command needs to know. Implemented by the application layer.</summary>
 public interface IConfirmationService
 {
     /// <summary>
@@ -26,4 +26,11 @@ public interface IConfirmationService
     /// <param name="differences">What the new file does not say the way the document does; never empty.</param>
     /// <returns><see langword="true"/> to save it; <see langword="false"/> to write nothing.</returns>
     Task<bool> ConfirmConversionAsync(string fileName, string formatName, IReadOnlyList<string> differences);
+
+    /// <summary>
+    /// Asks for the node-ID an export is made with, because the document has none.
+    /// </summary>
+    /// <param name="fileName">The document's name, for the question.</param>
+    /// <returns>A node-ID from 1 to 127; <see langword="null"/> to export nothing.</returns>
+    Task<byte?> AskNodeIdAsync(string fileName);
 }

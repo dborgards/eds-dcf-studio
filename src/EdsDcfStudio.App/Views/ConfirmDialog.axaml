@@ -11,6 +11,11 @@
       <TextBlock Name="MessageText" TextWrapping="Wrap" Foreground="{DynamicResource StudioTextBrush}" />
       <!-- A text box, so that a long list can be scrolled with the keyboard and copied. -->
       <TextBox Name="DetailsText" IsVisible="False" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="240" />
+      <StackPanel Name="InputPanel" IsVisible="False" Spacing="4">
+        <TextBlock Name="InputLabel" Classes="label" />
+        <TextBox Name="InputBox" Classes="mono" HorizontalAlignment="Left" Width="120" TextChanged="OnInput" />
+        <TextBlock Name="InputHint" Classes="label" TextWrapping="Wrap" />
+      </StackPanel>
       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
         <Button Name="CancelButton" Classes="command" IsDefault="True" IsCancel="True" Click="OnCancel" />
         <Button Name="ConfirmButton" Classes="command" Click="OnConfirm" />

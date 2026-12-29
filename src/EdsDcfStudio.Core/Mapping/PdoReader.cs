@@ -26,8 +26,15 @@ public static class PdoReader
     public static IReadOnlyList<Pdo> Read(DeviceDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        return [.. Read(document, PdoDirection.Receive, 0x1400), .. Read(document, PdoDirection.Transmit, 0x1800)];
+        return Read(document, ParameterValues.Of(document));
     }
+
+    /// <summary>The same with <paramref name="nodeId"/> in place of the document's own node-ID.</summary>
+    internal static IReadOnlyList<Pdo> Read(DeviceDocument document, byte nodeId)
+        => Read(document, ParameterValues.Of(document) with { NodeId = nodeId });
+
+    private static IReadOnlyList<Pdo> Read(DeviceDocument document, ParameterValues values)
+        => [.. Read(document, values, PdoDirection.Receive, 0x1400), .. Read(document, values, PdoDirection.Transmit, 0x1800)];
 
     /// <summary>The node-ID with which a COB-ID that depends on it has <paramref name="identifier"/>; <see langword="null"/> when there is none.</summary>
     internal static byte? NodeIdFor(PdoCobId cobId, uint identifier)
@@ -47,10 +54,9 @@ public static class PdoReader
     internal static uint? IdentifierFor(PdoCobId cobId, byte nodeId)
         => ParameterValues.Resolve(cobId.Raw, nodeId) & (cobId.IsExtended ? ExtendedIdentifier : BaseIdentifier);
 
-    private static IEnumerable<Pdo> Read(DeviceDocument document, PdoDirection direction, int first)
+    private static IEnumerable<Pdo> Read(DeviceDocument document, ParameterValues values, PdoDirection direction, int first)
     {
         var objects = document.ObjectDictionary.Objects;
-        var values = ParameterValues.Of(document);
         for (int i = 0; i < PerDirection; i++)
         {
             var communicationIndex = (ushort)(first + i);
