@@ -367,6 +367,8 @@ pre { margin: 0; font-size: .925rem; white-space: pre-wrap; overflow-wrap: anywh
 .imprint h1 { max-width: none; margin: 0 0 1.5rem; color: var(--ink); font-size: clamp(2rem, 5vw, 2.75rem); }
 .imprint h2 { margin: 2.25rem 0 .6rem; font-size: 1.3rem; }
 .imprint h2::before { display: none; }
+.business { display: inline-block; margin-bottom: 1.25rem; }
+.business img { height: auto; border-radius: 6px; }
 .imprint address { font-style: normal; }
 #project details { border-bottom: 1px solid var(--border); }
 #project details:first-of-type { margin-top: 1.5rem; border-top: 1px solid var(--border); }
