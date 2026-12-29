@@ -1,4 +1,5 @@
 using System.Text.Json;
+using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Reports;
@@ -262,5 +263,28 @@ public sealed class DeviceReviewTests
         Review(doc).Analysis.Identity[2].Status.Should().Be(Assessment.Missing);
         doc.DeviceInfo.RevisionNumber = 9;
         Review(doc).Analysis.Identity[2].Status.Should().Be(Assessment.Mismatch);
+    }
+
+    // A zero in the object agrees with a zero in the file, but not with no number at all.
+    [Theory]
+    [InlineData("<co:productID>0x00000000</co:productID>", 2, Assessment.Match)]
+    [InlineData("", 2, Assessment.Missing)]
+    [InlineData("<co:productID></co:productID>", 2, Assessment.Missing)]
+    [InlineData("<co:productID>0x00000000</co:productID><co:version versionType=\"FW\">0</co:version>", 3, Assessment.Match)]
+    [InlineData("<co:productID>0x00000000</co:productID><co:version versionType=\"FW\">V1.02</co:version>", 3, Assessment.Missing)]
+    [InlineData("<co:productID>0x00000000</co:productID>", 3, Assessment.Missing)]
+    public void An_XDD_states_a_zero_or_no_number(string stated, int sub, Assessment expected)
+    {
+        string text = File.ReadAllText(TestFiles.PathOf("convert-device.xdd")).Replace("<co:productID>0x00000002</co:productID>", stated, StringComparison.Ordinal);
+        DeviceDocument doc = DeviceDocument.ForDataSheet("device.xdd", DeviceDescriptionFormat.Xdd, CanOpenFile.Xdd.ReadString(text), text);
+        Set(doc, 0x1018, (byte)sub, "0x00000000");
+
+        DeviceReview review = Review(doc);
+
+        review.Analysis.Identity[sub - 1].Status.Should().Be(expected);
+        if (expected == Assessment.Missing)
+        {
+            review.Decision.Should().NotStartWith("Passed");
+        }
     }
 }
