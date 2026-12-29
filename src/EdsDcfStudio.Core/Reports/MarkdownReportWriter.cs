@@ -72,8 +72,9 @@ public static partial class MarkdownReportWriter
 
     /// <summary>
     /// Makes text safe for a Markdown table cell or line: backslash, backtick, <c>*</c>, <c>_</c>
-    /// and <c>|</c> are escaped, <c>&amp;</c>, <c>&lt;</c> and <c>&gt;</c> become entities (so that
-    /// no HTML gets through), and line breaks become <c>&lt;br&gt;</c>.
+    /// and <c>|</c> are escaped, <c>]</c> before <c>(</c> as well (so that no link or picture comes out
+    /// of it), <c>&amp;</c>, <c>&lt;</c> and <c>&gt;</c> become entities (so that no HTML gets through),
+    /// and line breaks become <c>&lt;br&gt;</c>.
     /// </summary>
     public static string Escape(string text)
     {

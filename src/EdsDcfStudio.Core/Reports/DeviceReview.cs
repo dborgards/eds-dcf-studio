@@ -252,7 +252,7 @@ public sealed class DeviceReview
         {
             ReportTable table = Identifiers();
             return "\uFEFF" + string.Concat(table.Rows.Prepend([.. table.Heads])
-                .Select(row => ObjectRowFormat.Csv(row.Select(SpreadsheetText)) + "\r\n"));
+                .Select(row => ObjectRowFormat.Csv(row.Select(SpreadsheetText.Of)) + "\r\n"));
         }
 
         return format switch
@@ -262,9 +262,6 @@ public sealed class DeviceReview
             _ => throw new ArgumentOutOfRangeException(nameof(format)),
         };
     }
-
-    private static string SpreadsheetText(string text)
-        => text.TrimStart() is ['=' or '+' or '-' or '@', ..] ? "'" + text : text;
 
     private string Archive() => JsonSerializer.Serialize(new
     {

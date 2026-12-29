@@ -147,7 +147,7 @@ with its `id` only.
 Both show the same: heading, the facts (file, format, device profile, checks, the project configuration and its rule changes when one was found, tool, time), a
 summary line (`2 errors, 1 warning.`, or `No findings.`) and a table with severity, rule (code and
 title), location, line, message and reference. Everything that comes from the file is made safe:
-in Markdown `\`, `` ` ``, `*`, `_` and `|` are escaped, `&`, `<` and `>` become entities and line
+in Markdown `\`, `` ` ``, `*`, `_`, `|` and the `]` of a link are escaped, `&`, `<` and `>` become entities and line
 breaks become `<br>` so that a cell stays on one line; in HTML every text is encoded with
 `WebUtility.HtmlEncode`. The HTML declares a Content-Security-Policy that allows inline style and
 nothing else.
@@ -414,7 +414,8 @@ are, with a note in the facts.
   columns are the same for every format. It is comma-separated with CR LF (RFC 4180) and, unlike the
   other reports, starts with a UTF-8 byte-order mark, because spreadsheets take a file without one
   for the character set of the system.
-- Values stand as the file writes them, `$NODEID` expressions included.
+- Values stand as the file writes them, `$NODEID` expressions included. In the CSV, text that a spreadsheet would
+  take for a formula (`=`, `+`, `-` or `@` in front, unless it is a number) gets an apostrophe before it.
 
 ## Project configuration
 
