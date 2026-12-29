@@ -39,10 +39,13 @@ internal readonly record struct ExactNumber(BigInteger Digits, int Places)
             return null;
         }
 
-        int point = mantissa.IndexOf('.', StringComparison.Ordinal);
-        int places = point < 0 ? 0 : mantissa.Length - point - 1;
-        return BigInteger.TryParse(point < 0 ? mantissa : mantissa.Remove(point, 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out BigInteger digits)
-            ? new ExactNumber(digits, places - exponent).WithPlaces()
+        // The sign comes off before the point does: ".-1" is no number.
+        bool isNegative = mantissa.StartsWith('-');
+        string unsigned = isNegative || mantissa.StartsWith('+') ? mantissa[1..] : mantissa;
+        int point = unsigned.IndexOf('.', StringComparison.Ordinal);
+        int places = point < 0 ? 0 : unsigned.Length - point - 1;
+        return BigInteger.TryParse(point < 0 ? unsigned : unsigned.Remove(point, 1), NumberStyles.None, CultureInfo.InvariantCulture, out BigInteger digits)
+            ? new ExactNumber(isNegative ? -digits : digits, places - exponent).WithPlaces()
             : null;
     }
 
@@ -62,23 +65,34 @@ internal readonly record struct ExactNumber(BigInteger Digits, int Places)
     }
 
     /// <summary>
-    /// The number as a <see cref="decimal"/>; <see langword="null"/> when that would be another number:
-    /// too large, or so small that digits are lost that a REAL64 still has room for.
+    /// The number as a <see cref="decimal"/>; <see langword="null"/> when that would be another number for the
+    /// device: too large, zero instead of a very small one, or another REAL32 or REAL64.
     /// </summary>
-    public decimal? ToDecimal()
+    /// <param name="isSingle">Whether the device has it as a REAL32.</param>
+    public decimal? ToDecimal(bool isSingle)
     {
         BigInteger size = BigInteger.Abs(Digits);
         int length = size.ToString(CultureInfo.InvariantCulture).Length;
         int dropped = Math.Clamp(Math.Max(Places - MaxPlaces, length - MaxPlaces), 0, Places);
         BigInteger unit = BigInteger.Pow(10, dropped);
         BigInteger rounded = (size + (unit / 2)) / unit;
-        if (rounded > Largest || BigInteger.Abs(size - (rounded * unit)) * 1_000_000_000_000 > size)
+        if (rounded > Largest || (rounded.IsZero && !size.IsZero)
+            || (rounded * unit != size && Bits(size, Places, isSingle) != Bits(rounded, Places - dropped, isSingle)))
         {
             return null;
         }
 
         int[] bits = decimal.GetBits((decimal)rounded);
         return new decimal(bits[0], bits[1], bits[2], Digits.Sign < 0, (byte)(Places - dropped));
+    }
+
+    // What the device gets: the nearest number of its data type.
+    private static long Bits(BigInteger digits, int places, bool isSingle)
+    {
+        string text = string.Create(CultureInfo.InvariantCulture, $"{digits}E-{places}");
+        return isSingle
+            ? BitConverter.SingleToInt32Bits(float.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture))
+            : BitConverter.DoubleToInt64Bits(double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture));
     }
 
     private BigInteger DigitsAt(int places) => Digits * BigInteger.Pow(10, places - Places);

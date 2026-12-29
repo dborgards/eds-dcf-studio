@@ -428,7 +428,7 @@ public sealed class DcfMigration
         ExactNumber result = (number * ExactNumber.Of(rule.Factor ?? 1)) + ExactNumber.Of(rule.Offset ?? 0);
         return IsInteger(to)
             ? result.ToInteger() is { } whole ? Write(whole, value, to) : null
-            : result.ToDecimal()?.ToString("0.############################", CultureInfo.InvariantCulture);
+            : result.ToDecimal(to == CanOpenDataType.Real32)?.ToString("0.############################", CultureInfo.InvariantCulture);
     }
 
     private string Transcribe(string value, ushort? from, ushort? to)

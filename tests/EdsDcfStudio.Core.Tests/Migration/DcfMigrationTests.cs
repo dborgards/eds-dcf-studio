@@ -612,4 +612,29 @@ public sealed class DcfMigrationTests
 
         static decimal? Number(string? text) => text is null ? null : decimal.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
     }
+
+    // The device must get what the rule says, down to the last bit of its data type.
+    [Theory]
+    [InlineData(CanOpenDataType.Real64, "1.0000000000004e-16", null)]
+    [InlineData(CanOpenDataType.Real32, "1.0000000000004e-16", "0.0000000000000001")]
+    [InlineData(CanOpenDataType.Real64, "1.0000000000004e-10", "0.00000000010000000000004")]
+    [InlineData(CanOpenDataType.Real64, "0.1000000000000000055511151231257827", "0.1000000000000000055511151231")]
+    [InlineData(CanOpenDataType.Real64, ".-1", null)]
+    [InlineData(CanOpenDataType.Real64, ".+2", null)]
+    [InlineData(CanOpenDataType.Real64, "-+1", null)]
+    [InlineData(CanOpenDataType.Real64, ".", null)]
+    [InlineData(CanOpenDataType.Real64, "-.1", "-0.1")]
+    [InlineData(CanOpenDataType.Real64, "+5.", "5")]
+    public void A_factor_of_one_changes_no_value(ushort type, string value, string? expected)
+    {
+        MigrationDevice device = new MigrationDevice().Var(0x2000, type, "1");
+        DcfMigration migration = Analyze(device, new MigrationDevice().Var(0x2000, type, "1"), [("0x2000", value)], Rule("0x2000", factor: 1));
+
+        MigrationItem item = migration.Items.Single(i => i.Source == At("0x2000"));
+        item.Outcome.Should().Be(expected is null ? MigrationOutcome.RuleFailed : MigrationOutcome.ByRule);
+        if (expected is not null)
+        {
+            migration.Create(new DeviceDocumentService(), NothingDecided).ObjectDictionary.Objects[0x2000].ParameterValue.Should().Be(expected);
+        }
+    }
 }
