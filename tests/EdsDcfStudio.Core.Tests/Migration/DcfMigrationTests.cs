@@ -573,7 +573,9 @@ public sealed class DcfMigrationTests
     [InlineData("1e-30", 10, null)]
     [InlineData("1.23456e-26", 10, null)]
     [InlineData("1e-20", 0.0000000001, null)]
+    [InlineData("1e-400", 10, null)]
     [InlineData("0", 10, "0")]
+    [InlineData("0.0e5", 10, "0")]
     [InlineData("0.001", 10, "0.01")]
     public void A_very_small_number_is_not_calculated_to_zero(string value, double factor, string? expected)
     {

@@ -466,10 +466,15 @@ public sealed class DcfMigration
         // A decimal has 28 places: a very small number would lose digits, or become zero, without a word.
         return decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal real)
             && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double exact)
+            && (exact != 0 || !HasDigitBut0(value))
             && Math.Abs((double)real - exact) <= Math.Abs(exact) * 1e-12
                 ? real
                 : null;
     }
+
+    // "1e-400" is not zero, but even a double has no other number for it.
+    private static bool HasDigitBut0(string value)
+        => value.TakeWhile(c => c is not ('e' or 'E')).Any(c => c is >= '1' and <= '9');
 
     private bool Fits(string value, ushort? type)
         => ValueInput.Check(value, type).IsValid && (!IsFormula(value) || !IsInteger(type) || Number(value, type) is not null);
