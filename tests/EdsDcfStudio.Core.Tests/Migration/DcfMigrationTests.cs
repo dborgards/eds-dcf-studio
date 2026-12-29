@@ -567,4 +567,23 @@ public sealed class DcfMigrationTests
     [InlineData(MigrationOutcome.OutOfRange, MigrationChoice.Other, "3")]
     public void The_new_value_follows_from_the_outcome_and_the_decision(MigrationOutcome outcome, MigrationChoice? choice, string? expected)
         => new MigrationItem(outcome, At("0x2000"), At("0x2000"), "P", NewDefault: "2", Kept: "1").NewValue(choice is { } made ? new MigrationDecision(made, "3") : null).Should().Be(expected);
+
+    // A decimal calculates with 28 places; a value below that must not become another one, least of all 0.
+    [Theory]
+    [InlineData("1e-30", 10, null)]
+    [InlineData("1.23456e-26", 10, null)]
+    [InlineData("1e-20", 0.0000000001, null)]
+    [InlineData("0", 10, "0")]
+    [InlineData("0.001", 10, "0.01")]
+    public void A_very_small_number_is_not_calculated_to_zero(string value, double factor, string? expected)
+    {
+        MigrationDevice device = new MigrationDevice().Var(0x2000, CanOpenDataType.Real32, "1");
+        MigrationItem item = Single(device, new MigrationDevice().Var(0x2000, CanOpenDataType.Real32, "1"), value, Rule("0x2000", factor: (decimal)factor))!;
+
+        item.Outcome.Should().Be(expected is null ? MigrationOutcome.RuleFailed : MigrationOutcome.ByRule);
+        if (expected is not null)
+        {
+            item.Kept.Should().Be(expected);
+        }
+    }
 }

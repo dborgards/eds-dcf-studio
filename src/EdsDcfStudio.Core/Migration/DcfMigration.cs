@@ -428,6 +428,11 @@ public sealed class DcfMigration
             }
 
             decimal result = (number * (rule.Factor ?? 1)) + (rule.Offset ?? 0);
+            if (result == 0 && number != 0 && rule is { Factor: not 0, Offset: null or 0 })
+            {
+                return null; // too small for the calculation, but not zero
+            }
+
             return !IsInteger(to)
                 ? result.ToString("0.############################", CultureInfo.InvariantCulture)
                 : decimal.IsInteger(result) ? Write((BigInteger)result, value, to) : null;
@@ -458,7 +463,12 @@ public sealed class DcfMigration
             return (decimal?)Number(value, type);
         }
 
-        return decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal real) ? real : null;
+        // A decimal has 28 places: a very small number would lose digits, or become zero, without a word.
+        return decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal real)
+            && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double exact)
+            && Math.Abs((double)real - exact) <= Math.Abs(exact) * 1e-12
+                ? real
+                : null;
     }
 
     private bool Fits(string value, ushort? type)
