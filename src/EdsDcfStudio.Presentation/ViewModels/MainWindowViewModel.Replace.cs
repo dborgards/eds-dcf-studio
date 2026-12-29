@@ -20,7 +20,13 @@ public sealed partial class MainWindowViewModel
     /// <summary>The "Find and replace" page shows.</summary>
     public bool ShowReplacePage => IsShowingDocuments && ReplaceForm is not null;
 
-    partial void OnReplaceFormChanged(ReplaceViewModel? value) => RaiseEditStateChanged();
+    // The page can be left open and the document changed elsewhere: the comparison takes values over.
+    partial void OnReplaceFormChanged(ReplaceViewModel? oldValue, ReplaceViewModel? newValue)
+    {
+        oldValue?.Unfollow();
+        newValue?.Follow();
+        RaiseEditStateChanged();
+    }
 
     /// <summary>Shows the page that replaces a text in the names and values of the document in front.</summary>
     [RelayCommand(CanExecute = nameof(CanAddObject))]
