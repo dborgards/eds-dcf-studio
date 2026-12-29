@@ -45,6 +45,19 @@ public sealed class QuickFixCommandTests : IDisposable
     }
 
     [Fact]
+    public async Task A_fix_does_nothing_while_the_document_is_locked()
+    {
+        Harness harness = await OpenWrongSubNumberAsync();
+        ValidationIssueViewModel issue = Issue(harness, "OBJ006");
+        harness.Document.SetLocked(true);
+
+        issue.ApplyFixCommand.Execute(null);
+
+        harness.Document.History.Position.Should().Be(0);
+        Issue(harness, "OBJ006").Should().BeSameAs(issue);
+    }
+
+    [Fact]
     public async Task A_finding_with_a_fix_says_what_it_will_do_in_the_language_of_the_interface()
     {
         Harness harness = await OpenWrongSubNumberAsync();

@@ -50,7 +50,8 @@ before.
 - One edit costs one `UpdateString` more than before. It reads the original text and writes the
   model, so its cost grows with the file. Measured for one edit and its validation: about 2 ms for
   the test files; about 110 ms, up from about 45 ms, for a generated EDS of 2000 objects
-  (238 KB). There is no background work; a much larger file would feel it.
+  (238 KB). There is no background work; a much larger file would feel it. (Changed for large files
+  by the addendum to [ADR 0031](0031-the-tree-creates-only-the-rows-in-sight.md).)
 - The pending text and the saved file differ in the modification date and time. A file without
   those lines gets them on save, which can move later lines; the save checks the file again.
 - Findings are matched by what they say. A finding whose message names a changed value, or whose
