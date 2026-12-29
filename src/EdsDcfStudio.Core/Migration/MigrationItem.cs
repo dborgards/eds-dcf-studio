@@ -54,6 +54,7 @@ public enum MigrationOutcome
 /// <param name="Range">What the limits of the new version leave, for a value outside of them.</param>
 /// <param name="Rule">The rule that applies to it.</param>
 /// <param name="Mapping">The PDO or SRDO mapping parameter whose entries can only be decided together.</param>
+/// <param name="IsDefaultOnly">Whether only the default of the new version can be chosen: it has no place for the mapping this belongs to.</param>
 public sealed record MigrationItem(
     MigrationOutcome Outcome,
     ParameterAddress? Source,
@@ -69,7 +70,8 @@ public sealed record MigrationItem(
     ushort? NewType = null,
     string? Range = null,
     MigrationRule? Rule = null,
-    ushort? Mapping = null)
+    ushort? Mapping = null,
+    bool IsDefaultOnly = false)
 {
     /// <summary>Whether somebody has to say which value the new configuration gets.</summary>
     public bool NeedsDecision => Outcome is MigrationOutcome.DefaultChanged or MigrationOutcome.OutOfRange or MigrationOutcome.DataTypeChanged

@@ -506,8 +506,13 @@ public sealed class DcfMigrationTests
     {
         MigrationDevice Version() => new MigrationDevice().Var(0x2000, Text, "a", mappable: true).Mapping(0x1600, "0", "0", "0");
 
-        Analyze(Version(), Version(), [("0x1600:01", "0x00050008"), ("0x1600:02", "none"), ("0x1600:03", "0x20000040")]).Items.Where(i => i.IsConfigured && i.Source!.Value.Index == 0x1600)
-            .Should().OnlyContain(i => i.Outcome == MigrationOutcome.Unchanged || i.Kept == "none");
+        IEnumerable<MigrationItem> Entries(string second) => Analyze(Version(), Version(), [("0x1600:01", "0x00050008"), ("0x1600:02", second), ("0x1600:03", "0x20000040")])
+            .Items.Where(i => i.IsConfigured && i.Source!.Value.Index == 0x1600);
+
+        Entries("0x00060010").Should().HaveCount(3).And.OnlyContain(i => i.Outcome == MigrationOutcome.Unchanged);
+
+        // What is no mapping entry at all makes the mapping a question.
+        Entries("none").Should().HaveCount(3).And.OnlyContain(i => i.NeedsDecision);
     }
 
     [Theory]
@@ -665,9 +670,10 @@ public sealed class DcfMigrationTests
 
         MigrationItem[] asked = [.. migration.Items.Where(i => i.NeedsDecision)];
 
-        asked.Should().NotBeEmpty().And.OnlyContain(i => i.Outcome == MigrationOutcome.MappingBroken && !i.CanKeep && i.Mapping == 0x1A00);
+        asked.Should().NotBeEmpty().And.OnlyContain(i => i.Outcome == MigrationOutcome.MappingBroken && !i.CanKeep && i.IsDefaultOnly && i.Mapping == 0x1A00);
         migration.DecidedWith(asked[0]).Should().Equal(asked);
         var service = new DeviceDocumentService();
+        migration.Invoking(m => m.Create(service, asked.ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.Other, "2")))).Should().Throw<InvalidOperationException>();
         migration.Invoking(m => m.Create(service, NothingDecided)).Should().Throw<InvalidOperationException>();
         migration.Invoking(m => m.Create(service, asked.ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.Keep)))).Should().Throw<InvalidOperationException>();
 
@@ -685,6 +691,45 @@ public sealed class DcfMigrationTests
         {
             File.Delete(path);
         }
+    }
+
+    // The places are all there, but the new version starts with one entry and does not let 0x2000 be mapped.
+    [Fact]
+    public async Task An_own_mapping_with_a_broken_entry_is_kept_or_replaced_as_a_whole()
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20500010", "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20500010", "0");
+        next.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "1";
+        next.Sheet.ObjectDictionary.Objects[0x2000].PdoMapping = false;
+        DcfMigration migration = Analyze(old, next, [("0x1A00:01", "0x20000010"), ("0x1A00:02", "0x20500010")]);
+        MigrationItem[] asked = [.. migration.Items.Where(i => i.NeedsDecision)];
+
+        asked.Select(i => i.Source).Should().Equal(At("0x1A00:00"), At("0x1A00:01"), At("0x1A00:02"));
+        asked.Should().OnlyContain(i => i.Outcome == MigrationOutcome.MappingBroken && i.CanKeep && !i.IsDefaultOnly && i.Mapping == 0x1A00);
+        var service = new DeviceDocumentService();
+        DeviceDocument Create(MigrationChoice choice) => migration.Create(service, asked.ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(choice)));
+        Get(Create(MigrationChoice.Keep), "0x1A00:01").Should().Be("0x20000010");
+        string path = Path.Join(Path.GetTempPath(), $"{Guid.NewGuid():N}.dcf");
+        try
+        {
+            await service.SaveAsync(Create(MigrationChoice.NewDefault), path, TestContext.Current.CancellationToken);
+            DeviceDocument reopened = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            Pdo pdo = PdoReader.Read(reopened).Single();
+            pdo.MappedCount.Should().Be(1);
+            PdoLayout.Of(reopened, pdo).Should().NotBeNull();
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void A_broken_entry_that_is_not_in_use_is_a_question_of_its_own()
+    {
+        MigrationDevice device = WithMapping(AccessType.ReadWrite, "0x20500010", "0x20500010");
+
+        Analyze(device, device, [("0x1A00:00", "1"), ("0x1A00:02", "0x20510010")]).Items.Where(i => i.NeedsDecision)
+            .Should().ContainSingle().Which.Should().Match<MigrationItem>(i => i.Source == At("0x1A00:02") && i.Mapping == null);
     }
 
     [Theory]

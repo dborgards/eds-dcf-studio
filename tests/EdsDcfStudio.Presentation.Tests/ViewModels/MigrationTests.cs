@@ -337,6 +337,29 @@ public sealed class MigrationTests : IDisposable
         Row("0x2002").IsOpen.Should().BeTrue();
     }
 
+    // The first entry is the same in both, so only the number of entries is open.
+    [Fact]
+    public async Task No_other_value_can_be_typed_where_only_the_new_default_fits()
+    {
+        await _harness.Main.OpenFileAsync(Take(Dcf));
+        await _harness.Main.OpenFileAsync(Take(New, t =>
+        {
+            t = t.ReplaceLineEndings("\n").Replace("[2200", "[2100", StringComparison.Ordinal).Replace("=0x2200", "=0x2100", StringComparison.Ordinal)
+                .Replace("DefaultValue=0x22000110", "DefaultValue=0x21000110", StringComparison.Ordinal)
+                .Replace("Number of mapped objects\nObjectType=0x7\nDataType=0x0005\nAccessType=rw\nDefaultValue=2", "Number of mapped objects\nObjectType=0x7\nDataType=0x0005\nAccessType=rw\nDefaultValue=1", StringComparison.Ordinal);
+            int start = t.IndexOf("[1A00sub2]", StringComparison.Ordinal), end = t.IndexOf("\n[", start, StringComparison.Ordinal);
+            return t.Remove(start, (end < 0 ? t.Length : end + 1) - start);
+        }));
+        await EnterAsync();
+        MigrationRowViewModel open = Migration.Rows.Single(r => r.Address.StartsWith("0x1A00", StringComparison.Ordinal) && r.Item.NeedsDecision);
+        open.Item.Source.Should().Be(new ParameterAddress(0x1A00, 0));
+
+        Migration.SelectedRows = [open];
+        Migration.OtherText = "2";
+
+        (Migration.CanKeep, Migration.CanTypeOther, Migration.TakeOtherCommand.CanExecute(null), Migration.TakeDefaultCommand.CanExecute(null)).Should().Be((false, false, false, true));
+    }
+
     [Fact]
     public async Task The_entries_of_a_mapping_are_decided_together()
     {

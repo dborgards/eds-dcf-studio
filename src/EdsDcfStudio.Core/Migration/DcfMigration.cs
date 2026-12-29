@@ -52,8 +52,19 @@ public sealed class DcfMigration
                 .OrderBy(i => i.Source ?? i.Target),
         ];
 
-        HashSet<ushort> incomplete = [.. source.Keys.Select(a => a.Index).Distinct().Where(i => PdoMappingEntry.IsAnyMappingParameter(i) && !ArrivesWhole(i, source))];
-        items = [.. items.Select(i => i.Source is { } at && incomplete.Contains(at.Index) ? OfIncompleteMapping(i) : i)];
+        foreach (ushort mapping in source.Keys.Select(a => a.Index).Distinct().Where(PdoMappingEntry.IsAnyMappingParameter))
+        {
+            // Half of the old mapping and half of the new one is neither.
+            ParameterAddress[] used = EntriesInUse(mapping, source);
+            if (!ArrivesWhole(used, source))
+            {
+                items = [.. items.Select(i => i.Source?.Index == mapping ? OnlyReplaced(Together(i)) : i)];
+            }
+            else if (items.Any(i => i.NeedsDecision && used.Contains(i.Source!.Value)))
+            {
+                items = [.. items.Select(i => i.Source?.Index == mapping ? Together(i) : i)];
+            }
+        }
 
         // A mapping is kept as a whole or not at all.
         HashSet<ushort?> cannotStay = [.. items.Where(i => i is { Mapping: not null, CanKeep: false }).Select(i => i.Mapping)];
@@ -172,6 +183,11 @@ public sealed class DcfMigration
                 throw new InvalidOperationException($"Nothing that can be done was decided about {item.Source}.");
             }
 
+            if (item.IsDefaultOnly && decision!.Choice != MigrationChoice.NewDefault)
+            {
+                throw new InvalidOperationException($"The new version has no place for all entries of the mapping {item.Source}; only its own can be chosen.");
+            }
+
             if (DecidedWith(item).Any(i => decisions.GetValueOrDefault(i.Source!.Value)?.Choice != decision?.Choice))
             {
                 throw new InvalidOperationException($"The entries of the mapping {item.Source} were decided differently.");
@@ -287,21 +303,23 @@ public sealed class DcfMigration
         }
     }
 
-    // Whether the new version has a place for the number of entries and for each entry it counts, all in
-    // one mapping parameter. Otherwise the mapping would count entries that are not there.
-    private bool ArrivesWhole(ushort mapping, SortedDictionary<ParameterAddress, Entry> source)
+    // The number of entries and each entry it counts; none when the mapping is off or states no number.
+    private ParameterAddress[] EntriesInUse(ushort mapping, SortedDictionary<ParameterAddress, Entry> source)
     {
         var count = new ParameterAddress(mapping, 0);
         int limit = PdoMappingEntry.IsSrdoMappingParameter(mapping) ? SrdoReader.MaxEntries : Pdo.FrameBits;
-        if (!source.TryGetValue(count, out Entry? counter) || (counter.Value ?? OldDefaultOf(count, counter)) is not { } text
-            || Number(text, counter.DataType) is not { } used || used < 1 || used > limit)
-        {
-            return true;
-        }
+        return source.TryGetValue(count, out Entry? counter) && (counter.Value ?? OldDefaultOf(count, counter)) is { } text
+            && Number(text, counter.DataType) is { } used && used >= 1 && used <= limit
+            ? [.. source.Keys.Where(a => a.Index == mapping && a.SubIndex <= used)]
+            : [];
+    }
 
-        ParameterAddress[] needed = [.. source.Keys.Where(a => a.Index == mapping && a.SubIndex <= used)];
-        ParameterAddress[] targets = [.. needed.Where(a => Arrives(a, source[a])).Select(a => _pairs[a])];
-        return targets.Length == needed.Length && targets.DistinctBy(t => t.Index).Count() == 1 && targets.All(t => t.SubIndex <= used);
+    // Whether the new version has a place for all of them in one mapping parameter. Otherwise the mapping
+    // would count entries that are not there.
+    private bool ArrivesWhole(ParameterAddress[] used, SortedDictionary<ParameterAddress, Entry> source)
+    {
+        ParameterAddress[] targets = [.. used.Where(a => Arrives(a, source[a])).Select(a => _pairs[a])];
+        return targets.Length == used.Length && targets.DistinctBy(t => t.Index).Count() <= 1 && targets.All(t => t.SubIndex <= used[^1].SubIndex);
     }
 
     private bool Arrives(ParameterAddress address, Entry entry)
@@ -316,12 +334,15 @@ public sealed class DcfMigration
             || Same(entry.Value ?? OldDefaultOf(address, entry), entry.DataType, DefaultOf(next), next.DataType);
     }
 
-    // Only the mapping of the new version is one again. Nothing to ask where it has the same entry.
-    private MigrationItem OfIncompleteMapping(MigrationItem item)
-        => item.NeedsDecision
-            || (item.Outcome is MigrationOutcome.Unchanged or MigrationOutcome.ByRule && !Same(item.Kept, item.NewType, item.NewDefault, item.NewType))
-            ? item with { Outcome = MigrationOutcome.MappingBroken, Mapping = item.Source!.Value.Index, CanKeep = false }
-            : item;
+    // An entry that is decided about with its whole mapping. Nothing to ask where the new version has the same one.
+    private MigrationItem Together(MigrationItem item)
+        => item.NeedsDecision ? item with { Mapping = item.Source!.Value.Index }
+            : item.Outcome is MigrationOutcome.Unchanged or MigrationOutcome.ByRule && !Same(item.Kept, item.NewType, item.NewDefault, item.NewType)
+                ? item with { Outcome = MigrationOutcome.MappingBroken, Mapping = item.Source!.Value.Index }
+                : item;
+
+    private static MigrationItem OnlyReplaced(MigrationItem item)
+        => item.NeedsDecision ? item with { Outcome = MigrationOutcome.MappingBroken, CanKeep = false, IsDefaultOnly = true } : item;
 
     private bool IsOwn(ParameterAddress address, Entry entry)
         => entry.Value is not null && !Same(entry.Value, entry.DataType, OldDefaultOf(address, entry), entry.DataType);
