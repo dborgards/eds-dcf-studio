@@ -182,7 +182,7 @@ public sealed class DeviceAnalysis
             1 => Named("vendorID").FirstOrDefault()?.Value.Trim() is { Length: > 0 },
             2 => Named("productID").FirstOrDefault()?.Value.Trim() is { Length: > 0 },
             _ => Named("version").Where(v => v.Attribute("versionType")?.Value.Trim() == "FW").ToArray() is [var only]
-                && only.Value.Length > 0 && only.Value.All(char.IsAsciiDigit),
+                && uint.TryParse(only.Value, NumberStyles.None, CultureInfo.InvariantCulture, out _),
         };
     }
 

@@ -272,6 +272,8 @@ public sealed class DeviceReviewTests
     [InlineData("<co:productID></co:productID>", 2, Assessment.Missing)]
     [InlineData("<co:productID>0x00000000</co:productID><co:version versionType=\"FW\">0</co:version>", 3, Assessment.Match)]
     [InlineData("<co:productID>0x00000000</co:productID><co:version versionType=\"FW\">V1.02</co:version>", 3, Assessment.Missing)]
+    [InlineData("<co:productID>0x00000000</co:productID><co:version versionType=\"FW\">4294967295</co:version>", 3, Assessment.Mismatch)]
+    [InlineData("<co:productID>0x00000000</co:productID><co:version versionType=\"FW\">4294967296</co:version>", 3, Assessment.Missing)]
     [InlineData("<co:productID>0x00000000</co:productID>", 3, Assessment.Missing)]
     public void An_XDD_states_a_zero_or_no_number(string stated, int sub, Assessment expected)
     {
