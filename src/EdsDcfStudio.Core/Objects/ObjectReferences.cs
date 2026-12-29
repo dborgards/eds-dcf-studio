@@ -24,6 +24,9 @@ public enum ObjectReferenceKind
     /// <summary>A member of a DEFSTRUCT, whose value is the index of its data type.</summary>
     StructureMember,
 
+    /// <summary>The key <c>DataType</c> of an object or sub-object, where the file itself defines that type.</summary>
+    DataType,
+
     /// <summary>An entry of <c>[xxxxObjectLinks]</c>.</summary>
     ObjectLink,
 
@@ -86,13 +89,13 @@ public sealed record ObjectReference(
 
         // What an entry of a list or mapping is depends on the index of the object it is in.
         ObjectReferenceKind KindAt(ushort index)
-            => Kind is ObjectReferenceKind.ObjectLink or ObjectReferenceKind.InvertedSrad ? Kind : ObjectReferences.ListKind(index) ?? Kind;
+            => Kind is ObjectReferenceKind.ObjectLink or ObjectReferenceKind.InvertedSrad or ObjectReferenceKind.DataType ? Kind : ObjectReferences.ListKind(index) ?? Kind;
     }
 }
 
 /// <summary>
 /// Finds the places of a device description that name an object: PDO and SRDO mappings, the lists of
-/// multiplexed PDOs, the members of a DEFSTRUCT, object links, <c>InvertedSRAD</c>, dynamic channels and modules
+/// multiplexed PDOs, the members of a DEFSTRUCT, data types, object links, <c>InvertedSRAD</c>, dynamic channels and modules
 /// (docs/decisions/0035-where-used-and-references-left-behind.md).
 /// </summary>
 public static class ObjectReferences
@@ -102,6 +105,9 @@ public static class ObjectReferences
 
     /// <summary>The keyword of a configured value, as <see cref="ObjectReference.Place"/> has it.</summary>
     internal const string ParameterValue = "ParameterValue";
+
+    /// <summary>The keyword of a data type, as <see cref="ObjectReference.Place"/> has it.</summary>
+    internal const string DataType = "DataType";
 
     /// <summary>The references to an object, or to one of its sub-objects, in the order of the places that hold them.</summary>
     /// <param name="document">The document.</param>
@@ -153,6 +159,19 @@ public static class ObjectReferences
             }
         }
 
+        if (OfDataType(holder.DataType, null) is { } type)
+        {
+            yield return type;
+        }
+
+        // The entries of a compact object have the type of the object, not one of their own.
+        foreach (ObjectReference entryType in holder.SubObjects.Values.Where(_ => !ObjectStructure.IsCompact(holder)).OrderBy(s => s.SubIndex)
+            .Select(s => OfDataType(s.DataType, s.SubIndex))
+            .OfType<ObjectReference>())
+        {
+            yield return entryType;
+        }
+
         for (int i = 0; i < holder.ObjectLinks.Count; i++)
         {
             ushort link = holder.ObjectLinks[i];
@@ -170,7 +189,16 @@ public static class ObjectReferences
         {
             yield return inverted;
         }
+
+        ObjectReference? OfDataType(ushort? dataType, byte? subIndex)
+            => dataType is { } index && IsDefinedByFile(index)
+                ? new ObjectReference(ObjectReferenceKind.DataType, holder.Index, subIndex, module, DataType, index, null, index, null)
+                : null;
     }
+
+    // What CiA 301 defines at an index, such as UNSIGNED32, is meant with or without an object there.
+    private static bool IsDefinedByFile(BigInteger dataType)
+        => dataType > 0 && dataType <= ObjectStructure.HighestDataTypeIndex && CanOpenDataType.GetName((ushort)dataType) is null;
 
     /// <summary>How <see cref="ObjectReference.Place"/> names a link, by its position in the model.</summary>
     internal static string LinkPlace(int position) => string.Create(CultureInfo.InvariantCulture, $"ObjectLinks {position + 1}");
@@ -268,10 +296,7 @@ public static class ObjectReferences
     {
         if (kind == ObjectReferenceKind.StructureMember)
         {
-            // What CiA 301 defines at an index, such as UNSIGNED32, is meant with or without an object there.
-            return number > 0 && number <= ObjectStructure.HighestDataTypeIndex && CanOpenDataType.GetName((ushort)number) is null
-                ? ((ushort)number, null, null)
-                : null;
+            return IsDefinedByFile(number) ? ((ushort)number, null, null) : null;
         }
 
         bool isWide = kind == ObjectReferenceKind.DispatchingList;

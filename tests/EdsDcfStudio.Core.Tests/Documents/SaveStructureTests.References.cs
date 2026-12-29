@@ -74,6 +74,51 @@ public sealed partial class SaveStructureTests
     [Theory]
     [InlineData("lf.eds")]
     [InlineData("lf.dcf")]
+    [InlineData("crlf.xdd")]
+    [InlineData("crlf.xdc")]
+    public async Task A_data_type_is_saved_with_the_new_index_of_its_DEFTYPE(string name)
+    {
+        string path = Path.Join(_directory, name);
+        File.Copy(RoundTripCorpus.Get(name).Path, path);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(0x40, "Angle", CanOpenObjectType.DefType, CanOpenDataType.Unsigned8)).Apply();
+        ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(0x2F00, "Position", CanOpenObjectType.Var, 0x40)).Apply();
+        CanOpenObject record = ObjectStructure.CreateObject(0x2F01, "Positions", CanOpenObjectType.Record, 0);
+        ObjectStructure.AddObject(opened, record).Apply();
+        ObjectStructure.AddSubObject(opened, record, "First", 0x40).Apply();
+        await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+        opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+
+        ObjectStructure.MoveObject(opened, 0x40, 0x41).Apply();
+        await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+
+        DeviceDocument saved = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        saved.ObjectDictionary.Objects[0x2F00].DataType.Should().Be(0x41);
+        saved.ObjectDictionary.Objects[0x2F01].SubObjects[1].DataType.Should().Be(0x41);
+        ObjectReferences.To(saved, 0x40, null).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_compact_object_stays_compact_when_its_data_type_follows()
+    {
+        const string sections = "[40]\nParameterName=Angle\nObjectType=0x5\nDataType=0x0007\nAccessType=ro\nPDOMapping=0\n\n"
+            + "[2F00]\nParameterName=Compact\nObjectType=0x8\nDataType=0x0040\nAccessType=rw\nPDOMapping=0\nCompactSubObj=3\n\n";
+        string text = await File.ReadAllTextAsync(RoundTripCorpus.Get("lf.eds").Path, TestContext.Current.CancellationToken);
+        (DeviceDocument opened, string before) = await OpenText(
+            "lf.eds", text.Replace("SupportedObjects=1\n1=0x2000", "SupportedObjects=3\n1=0x2000\n2=0x2F00\n3=0x40", StringComparison.Ordinal) + "\n" + sections);
+        opened.ObjectDictionary.Objects.Should().ContainKeys((ushort)0x40, (ushort)0x2F00);
+
+        ObjectStructure.MoveObject(opened, 0x40, 0x41).Apply();
+        string after = await SaveAndReadBack(opened, "lf.eds");
+
+        (List<string> removed, List<string> added) = Differences(WithoutSectionsOf(before, "40"), WithoutSectionsOf(after, "41"));
+        removed.Should().Contain("DataType=0x0040");
+        added.Should().Contain("DataType=0x41").And.NotContain(l => l.Contains("2F00sub", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData("lf.eds")]
+    [InlineData("lf.dcf")]
     public async Task Taking_a_move_with_references_back_saves_nothing(string name)
     {
         (DeviceDocument opened, _) = await OpenText(name, await TextWithMappings(name));

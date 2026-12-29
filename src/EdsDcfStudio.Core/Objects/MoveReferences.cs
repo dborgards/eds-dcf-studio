@@ -8,7 +8,7 @@ namespace EdsDcfStudio.Core.Objects;
 
 /// <summary>
 /// The references inside a file that follow an object or sub-object that is moved: the entries of
-/// PDO and SRDO mappings and of the lists of multiplexed PDOs, the members of a DEFSTRUCT, <c>InvertedSRAD</c> and, for a whole object, the object links that name it
+/// PDO and SRDO mappings and of the lists of multiplexed PDOs, the members of a DEFSTRUCT, data types, <c>InvertedSRAD</c> and, for a whole object, the object links that name it
 /// (docs/decisions/0017-object-lists-and-structure-changes.md). The values to write are taken when
 /// this is made, so that <see cref="Apply"/> and <see cref="Revert"/> are exact.
 /// </summary>
@@ -29,7 +29,7 @@ internal sealed class MoveReferences
     private MoveReferences(ushort index, byte? subIndex, ushort newIndex, byte? newSubIndex)
         => (_index, _subIndex, _newIndex, _newSubIndex) = (index, subIndex, newIndex, newSubIndex);
 
-    /// <summary>How many mapping and list entries, members, links and values of <c>InvertedSRAD</c> follow.</summary>
+    /// <summary>How many mapping and list entries, members, data types, links and values of <c>InvertedSRAD</c> follow.</summary>
     public int Count { get; private set; }
 
     /// <summary>
@@ -94,6 +94,7 @@ internal sealed class MoveReferences
                 references.FollowEntries(document, holder, holder.SubObjects, kind);
             }
 
+            references.FollowDataTypes(holder);
             references.FollowInverted(holder, holder.SubObjects.Values);
             references.FollowLinks(document, holder);
         }
@@ -147,6 +148,35 @@ internal sealed class MoveReferences
 
             if (_steps.Count > before)
             {
+                Count++;
+            }
+        }
+    }
+
+    // The entries of a compact object repeat its type in the model: they change with it, as one reference.
+    private void FollowDataTypes(CanOpenObject holder)
+    {
+        // What CiA 301 defines at an index is no reference to the object there.
+        if (ObjectReferences.Target(_index, ObjectReferenceKind.StructureMember) is null)
+        {
+            return;
+        }
+
+        ushort previous = _index, followed = _newIndex;
+        bool compact = ObjectStructure.IsCompact(holder);
+        if (holder.DataType == previous)
+        {
+            _steps.Add((() => holder.DataType = followed, () => holder.DataType = previous));
+            Remember(holder, null, ObjectReferences.DataType);
+            Count++;
+        }
+
+        foreach (CanOpenSubObject entry in holder.SubObjects.Values.Where(s => s.DataType == previous))
+        {
+            _steps.Add((() => entry.DataType = followed, () => entry.DataType = previous));
+            if (!compact)
+            {
+                Remember(holder, entry.SubIndex, ObjectReferences.DataType);
                 Count++;
             }
         }

@@ -281,13 +281,13 @@ other profile it says "not checked". The application reads the profile from the 
       `CompactSubObj` is expanded into single sub-objects by a command of its own, one step of the
       history; its sub-objects are then changed like any other, and a compact VAR becomes an ARRAY.
       New objects are VAR, ARRAY, RECORD, DOMAIN, DEFTYPE or DEFSTRUCT, whose members name
-      their data type. *Open:* `DataType` of an object does not follow a DEFTYPE that moves; a compact
+      their data type. *Open:* a compact
       object with a member without data type cannot be expanded; `CompactPDO` stays as it is; moving an
       object for whose index the file has sections that EdsDcfNet keeps as text (other than plain
       object links); the comment lines of a moved section, those directly above its header included,
       are not carried to its new place.
       1000h, 1001h and 1018h cannot be moved, on purpose. *Done as well:* PDO mapping entries
-      (1600h–17FFh, 1A00h–1BFFh), SRDO mapping entries (1381h–13C0h), entries of MPDO lists (1FA0h–1FFFh), members of a DEFSTRUCT, `InvertedSRAD` and object links
+      (1600h–17FFh, 1A00h–1BFFh), SRDO mapping entries (1381h–13C0h), entries of MPDO lists (1FA0h–1FFFh), members of a DEFSTRUCT, `DataType`, `InvertedSRAD` and object links
       that name a moved object or sub-object follow in
       the same step ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* a
       link that the file does not write as `0x` and four upper-case digits (`8192`, `0x200a`), and

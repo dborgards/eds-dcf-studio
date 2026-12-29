@@ -137,6 +137,55 @@ public sealed class StructureDefinitionTests
     }
 
     [Fact]
+    public void The_data_type_of_objects_and_sub_objects_follows_the_DEFTYPE()
+    {
+        Add(0x40, "Angle", CanOpenObjectType.DefType);
+        CanOpenObject variable = Add(0x2000, "Position", CanOpenObjectType.Var);
+        CanOpenObject record = Add(0x2001, "Positions", CanOpenObjectType.Record);
+        ObjectStructure.AddSubObject(_document, record, "First", CanOpenDataType.Unsigned32).Apply();
+        CanOpenObject compact = Add(0x2002, "Compact", CanOpenObjectType.Array);
+        ObjectStructure.AddSubObject(_document, compact, "Compact1", CanOpenDataType.Unsigned8).Apply();
+        compact.CompactSubObj = 1;
+        variable.DataType = record.SubObjects[1].DataType = 0x40;
+        compact.DataType = compact.SubObjects[1].DataType = 0x40;
+        ObjectReferences.To(_document, 0x40, null).Select(r => (r.Kind, r.HolderIndex, r.HolderSubIndex, r.Place)).Should().Equal(
+            (ObjectReferenceKind.DataType, 0x2000, null, "DataType"),
+            (ObjectReferenceKind.DataType, 0x2001, (byte?)1, "DataType"),
+            (ObjectReferenceKind.DataType, 0x2002, null, "DataType"));
+        ObjectReferences.StayingOnMove(_document, 0x40, null).Should().BeEmpty();
+
+        StructureChange change = Move(_document, 0x40, 0x100);
+
+        change.ReferencesFollowed.Should().Be(3);
+        Types().Should().Equal(0x100, 0x100, 0x100, 0x100);
+        record.SubObjects[0].DataType.Should().Be(CanOpenDataType.Unsigned8);
+
+        change.Revert();
+        Types().Should().Equal(0x40, 0x40, 0x40, 0x40);
+
+        ushort?[] Types() => [variable.DataType, record.SubObjects[1].DataType, compact.DataType, compact.SubObjects[1].DataType];
+    }
+
+    [Fact]
+    public void A_data_type_of_CiA_301_does_not_follow_the_object_that_describes_it()
+    {
+        Add(0x07, "UNSIGNED32", CanOpenObjectType.DefType);
+        CanOpenObject variable = Add(0x2000, "Position", CanOpenObjectType.Var);
+        variable.DataType = 0x07;
+
+        Move(_document, 0x07, 0x40).ReferencesFollowed.Should().Be(0);
+
+        variable.DataType.Should().Be(0x07);
+    }
+
+    // The holder becomes a mapping parameter in the same step, which its data type has nothing to do with.
+    [Fact]
+    public void A_data_type_stays_one_where_its_holder_moves()
+        => new ObjectReference(ObjectReferenceKind.DataType, 0x2000, null, null, "DataType", 0x40, null, 0x40, null)
+            .HeldAfter(new Dictionary<EntryAddress, EntryAddress> { [new EntryAddress(0x2000, null)] = new EntryAddress(0x1A00, null) })
+            .Should().Match<ObjectReference>(r => r.HolderIndex == 0x1A00 && r.Kind == ObjectReferenceKind.DataType);
+
+    [Fact]
     public void An_expression_and_the_shared_value_of_a_compact_DEFSTRUCT_stay()
     {
         Add(0x40, "Angle", CanOpenObjectType.DefType);

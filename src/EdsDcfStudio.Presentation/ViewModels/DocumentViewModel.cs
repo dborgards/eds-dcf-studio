@@ -399,7 +399,7 @@ public sealed partial class DocumentViewModel : ObservableObject
             (ushort, byte?)[] before = [.. _byAddress.Keys];
             SyncEntries(structure);
             gone = e.Kind == EditKind.Undo ? [] : GoneSince(before);
-            ReloadMappingEntries();
+            ReloadReferringEntries();
             OnPropertyChanged(nameof(ObjectCount));
         }
 

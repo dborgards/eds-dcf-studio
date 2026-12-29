@@ -158,9 +158,11 @@ public sealed class StructureEditingTests : IDisposable
         harness.Main.StatusText.Should().Be("0x0040 moved to 0x0041. References that followed: 1.");
         harness.Document.HasLeftBehind.Should().BeFalse();
         Select(harness, 0x60, 1).MemberTypeField.Text.Should().Be("0x0041 Angle");
+        Select(harness, 0x60, 1).DefaultValue.Should().Be("0x0041");
 
         harness.Document.Undo();
         Select(harness, 0x60, 1).MemberTypeField.Text.Should().Be("0x0040 Angle");
+        Select(harness, 0x60, 1).DefaultValue.Should().Be("0x0040");
 
         harness.Document.Document.ObjectDictionary.Objects[0x60].SubObjects[1].DataType = 0x05;
         Move("100");
@@ -176,6 +178,31 @@ public sealed class StructureEditingTests : IDisposable
             harness.Document.StructureForm!.IndexText = index;
             harness.Document.StructureForm!.SubmitCommand.Execute(null);
         }
+    }
+
+    [Fact]
+    public async Task The_data_type_of_an_object_follows_its_DEFTYPE_and_is_named_where_it_is_used()
+    {
+        Harness harness = await OpenAsync();
+        AddObjectForm(harness, "40", "Angle", "DEFTYPE").SubmitCommand.Execute(null);
+        harness.Document.Document.ObjectDictionary.Objects[0x1017].DataType = 0x40;
+        Select(harness, 0x1018);
+
+        Select(harness, 0x40);
+        harness.Document.References.Select(r => (r.Address, r.Detail, r.Target)).Should().Equal(("0x1017", "DataType", "→ 0x0040"));
+
+        Select(harness, 0x40).MoveCommand.Execute(null);
+        harness.Document.StructureForm!.HasWarning.Should().BeFalse();
+        harness.Document.StructureForm!.IndexText = "41";
+        harness.Document.StructureForm!.SubmitCommand.Execute(null);
+        harness.Main.StatusText.Should().Be("0x0040 moved to 0x0041. References that followed: 1.");
+        Select(harness, 0x1017).DataType.Should().Be("0x0041");
+
+        harness.Document.Undo();
+        Select(harness, 0x1017).DataType.Should().Be("0x0040");
+
+        Select(harness, 0x40).RemoveCommand.Execute(null);
+        harness.Document.LeftBehind.Select(r => r.Address).Should().Equal("0x1017");
     }
 
     // The data types of the file are for members only, also when the address names the object.
