@@ -62,14 +62,16 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
 
         // EdsDcfNet uses sub-index zero for a scalar. Studio navigates to the object itself.
         var sent = node.Producers.Select(p => new SentIdentifier(p.Identifier, p.Extended, p.Index, p.SubIndex == 0 ? null : p.SubIndex));
+        ParameterValues values = ParameterValues.Of(document);
         return new NetworkDevice(file, document.Format, node.NodeId, node.NodeName, node.NetNumber, [.. sent])
         {
             BitRate = node.BitRate,
-            Pdos = [.. PdoReader.Read(document, node.NodeId).Where(p => p.CobId is { Identifier: > 0, IsSwitchedOff: false }).SelectMany(StatementsOf)],
+            Pdos = [.. PdoReader.Read(document, node.NodeId).Where(p => p.CobId is { Identifier: > 0, IsSwitchedOff: false })
+                .SelectMany(p => StatementsOf(p, values.Raw(document.ObjectDictionary.Objects.GetValueOrDefault(p.MappingIndex), 0) is { } count ? ParameterValues.Resolve(count, node.NodeId) : null))],
         };
     }
 
-    private static IEnumerable<PdoStatement> StatementsOf(Pdo pdo)
+    private static IEnumerable<PdoStatement> StatementsOf(Pdo pdo, uint? mapped)
     {
         // That of a TPDO is among the CAN-IDs the device sends with.
         if (pdo is { Direction: PdoDirection.Receive, CobId: { Identifier: { } identifier } cobId })
@@ -81,6 +83,12 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
         if (DbcFile.CycleOf(pdo) is { } cycle)
         {
             yield return new PdoStatement(string.Create(CultureInfo.InvariantCulture, $"0x{pdo.CommunicationIndex:X4}:05"), string.Create(CultureInfo.InvariantCulture, $"{cycle} ms"));
+        }
+
+        // It says more than the entries that are there: some can be missing, and 0 or 254 are no number of them.
+        if (mapped is { } number)
+        {
+            yield return new PdoStatement(string.Create(CultureInfo.InvariantCulture, $"0x{pdo.MappingIndex:X4}:00"), number.ToString(CultureInfo.InvariantCulture));
         }
 
         foreach (PdoEntry entry in pdo.Entries.Where(e => e.IsActive))

@@ -519,4 +519,16 @@ public sealed class FolderNetworkTests
         FolderNetwork.Of([Result("a/v.dcf", Every("100")), Result("b/v.xdc", Every("50"))]).Single()
             .Unresolved!.Places.Select(p => p.Difference).Should().Equal("100 ms (0x1800:05)", "50 ms (0x1800:05)");
     }
+
+    // With one of two entries missing the PDO has no layout, and it is not in the DBC file.
+    [Theory]
+    [InlineData("2")]
+    [InlineData("254")]
+    public void Variants_that_count_other_mapping_entries_contradict_each_other(string count)
+    {
+        DeviceDocument Counting(string entries) => Device(5, 0, (0x1400, 1, "0x205", null), (0x1600, 0, entries, null), (0x1600, 1, "0x20000010", null));
+
+        FolderNetwork.Of([Result("a/v.dcf", Counting("1")), Result("b/v.xdc", Counting(count))]).Single()
+            .Unresolved!.Places[1].Difference.Should().Be($"{count} (0x1600:00)");
+    }
 }
