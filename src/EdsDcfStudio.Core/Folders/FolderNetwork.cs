@@ -3,6 +3,7 @@ using EdsDcfNet.PdoTesting;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
+using EdsDcfStudio.Core.Objects;
 
 namespace EdsDcfStudio.Core.Folders;
 
@@ -19,7 +20,10 @@ public sealed record SentIdentifier(uint Identifier, bool IsExtended, ushort Ind
         : string.Create(CultureInfo.InvariantCulture, $"0x{Index:X4}");
 }
 
-/// <summary>What a PDO in use receives with, carries or is timed by: the CAN-ID of an RPDO, an entry of a mapping, the cycle of a TPDO.</summary>
+/// <summary>
+/// What a PDO in use receives with, carries or is timed by: the CAN-ID of an RPDO, an entry of a mapping with how its
+/// bits are read, the cycle of a TPDO.
+/// </summary>
 /// <param name="Location">The parameter, as <c>0x1400:01</c>.</param>
 /// <param name="Value">What it says, resolved.</param>
 public sealed record PdoStatement(string Location, string Value);
@@ -67,11 +71,11 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
         {
             BitRate = node.BitRate,
             Pdos = [.. PdoReader.Read(document, node.NodeId).Where(p => p.CobId is { Identifier: > 0, IsSwitchedOff: false })
-                .SelectMany(p => StatementsOf(p, values.Raw(document.ObjectDictionary.Objects.GetValueOrDefault(p.MappingIndex), 0) is { } count ? ParameterValues.Resolve(count, node.NodeId) : null))],
+                .SelectMany(p => StatementsOf(document, p, values.Raw(document.ObjectDictionary.Objects.GetValueOrDefault(p.MappingIndex), 0) is { } count ? ParameterValues.Resolve(count, node.NodeId) : null))],
         };
     }
 
-    private static IEnumerable<PdoStatement> StatementsOf(Pdo pdo, uint? mapped)
+    private static IEnumerable<PdoStatement> StatementsOf(DeviceDocument document, Pdo pdo, uint? mapped)
     {
         // That of a TPDO is among the CAN-IDs the device sends with.
         if (pdo is { Direction: PdoDirection.Receive, CobId: { Identifier: { } identifier } cobId })
@@ -91,12 +95,37 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
             yield return new PdoStatement(string.Create(CultureInfo.InvariantCulture, $"0x{pdo.MappingIndex:X4}:00"), number.ToString(CultureInfo.InvariantCulture));
         }
 
+        Dictionary<byte, PdoSignal> signals = PdoLayout.Of(document, pdo)?.Signals.ToDictionary(s => s.EntrySubIndex) ?? [];
         foreach (PdoEntry entry in pdo.Entries.Where(e => e.IsActive))
         {
+            string reading = signals.TryGetValue(entry.SubIndex, out PdoSignal? signal) ? ReadingOf(document, signal, entry.Target!.Value) : string.Empty;
             yield return new PdoStatement(
                 string.Create(CultureInfo.InvariantCulture, $"0x{pdo.MappingIndex:X4}:{entry.SubIndex:X2}"),
-                entry.Target is { } target ? string.Create(CultureInfo.InvariantCulture, $"0x{target.Index:X4}{target.SubIndex:X2}{target.BitLength:X2}") : entry.Raw);
+                entry.Target is { } target ? string.Create(CultureInfo.InvariantCulture, $"0x{target.Index:X4}{target.SubIndex:X2}{target.BitLength:X2}{reading}") : entry.Raw);
         }
+    }
+
+    // How the bits become a value, not the data type itself: BOOLEAN and UNSIGNED8 are read alike in one bit. What the
+    // parameter of an XDC says about scaling is left out, since no DCF can say it.
+    private static string ReadingOf(DeviceDocument document, PdoSignal signal, PdoMappingEntry target)
+    {
+        string? type = signal.Kind switch
+        {
+            PdoValueKind.Unsigned => "UNSIGNED",
+            PdoValueKind.Signed => "INTEGER",
+            PdoValueKind.Real => "REAL",
+            _ => null,
+        };
+        if (type is null)
+        {
+            return string.Empty;
+        }
+
+        PdoScaling? scaling = signal.IsGap ? null : ProfileScaling.Of(document, target);
+        string factor = scaling is { IsReadable: true }
+            ? $" × {PdoScaling.Write(scaling.Multiplier)} {scaling.UnitIn("en")}".TrimEnd()
+            : string.Empty;
+        return string.Create(CultureInfo.InvariantCulture, $" {type}{signal.BitLength}{factor}");
     }
 }
 

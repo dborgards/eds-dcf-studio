@@ -1,5 +1,7 @@
 using System.Text;
 using System.Text.Json;
+using EdsDcfNet;
+using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Folders;
@@ -1063,5 +1065,28 @@ public sealed class FolderSummaryTests : IDisposable
         await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
 
         harness.Main.StatusText.Should().StartWith("DBC file written to line.dbc. PDOs in it: 2,");
+    }
+
+    // The bits of the PDOs stay where they are, but the signal of the DBC file would have another sign.
+    [Theory]
+    [InlineData("valve-1-5.dcf")]
+    [InlineData("valve-1-5.xdc")]
+    public async Task A_network_is_validated_again_after_a_mapped_object_got_another_data_type(string changed)
+    {
+        string output = Path.Join(_root, "line.dbc");
+        string folder = await MakeNetworksAsync("retyped", "1");
+        await ConvertAsync(folder);
+        Harness harness = await ValidatedAsync(folder, reportTo: output);
+        string path = Path.Join(folder, changed);
+        var service = new DeviceDocumentService();
+        DeviceDocument file = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+        CanOpenObject mapped = file.ObjectDictionary.Objects[0x2006];
+        mapped.DataType = mapped.DataType == CanOpenDataType.Unsigned16 ? CanOpenDataType.Integer16 : CanOpenDataType.Unsigned16;
+        await service.SaveAsync(file, path, TestContext.Current.CancellationToken);
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        File.Exists(output).Should().BeFalse();
+        harness.Main.StatusText.Should().StartWith($"DBC file not written: {changed} has changed since the folder was validated.");
     }
 }

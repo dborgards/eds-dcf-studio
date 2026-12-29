@@ -31,7 +31,7 @@ cannot simply be joined: a frame that one device sends and another receives is i
 7. **The networks are those of the scan.** All DCF and XDC files of the run are read again before the first DBC
    file is written, also a converted one that counts for no device of its own and one that was alone in its
    network. When one of them has another node-ID, node name, network number, bit rate, CAN-ID or PDO mapping than
-   at the scan, the network it was in and the one it is in now are not exported until the folder is validated
+   at the scan, or reads a mapped object as another kind of number, the network it was in and the one it is in now are not exported until the folder is validated
    again. A file that came into the folder since then is not known.
 
 ## Consequences

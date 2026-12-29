@@ -531,4 +531,44 @@ public sealed class FolderNetworkTests
         FolderNetwork.Of([Result("a/v.dcf", Counting("1")), Result("b/v.xdc", Counting(count))]).Single()
             .Unresolved!.Places[1].Difference.Should().Be($"{count} (0x1600:00)");
     }
+
+    private static DeviceDocument Mapping(ushort dataType, byte nodeId = 5)
+    {
+        DeviceDocument device = Device(nodeId, 0, (0x1800, 1, "$NODEID+0x180", null), (0x1A00, 0, "1", null), (0x1A00, 1, "0x20000010", null), (0x2000, null, null, null));
+        device.ObjectDictionary.Objects[0x2000].DataType = dataType;
+        return device;
+    }
+
+    // The bits are the same, but FF FF is 65535 in one file and -1 in the other.
+    [Theory]
+    [InlineData("a/v.dcf", "b/v.xdc")]
+    [InlineData("b/v.dcf", "a/v.xdc")]
+    public void Variants_that_read_the_bits_of_an_object_differently_contradict_each_other(string dcf, string xdc)
+    {
+        FolderFileResult[] files = [Result(dcf, Mapping(CanOpenDataType.Unsigned16)), Result(xdc, Mapping(CanOpenDataType.Integer16)), Result("c/w.dcf", Mapping(CanOpenDataType.Unsigned16, 6))];
+
+        FolderNetwork network = FolderNetwork.Of(files.OrderBy(f => f.File.RelativePath, StringComparer.Ordinal)).Single();
+
+        network.Unresolved!.Places.Select(p => (p.Node.File.RelativePath, p.Difference)).Should().BeEquivalentTo(
+            [(dcf, "0x20000010 UNSIGNED16 (0x1A00:01)"), (xdc, "0x20000010 INTEGER16 (0x1A00:01)")]);
+        files[0].Node!.IsUnchangedIn(NetworkDevice.Of(files[0].File, Mapping(CanOpenDataType.Integer16))).Should().BeFalse();
+        files[0].Node!.IsUnchangedIn(NetworkDevice.Of(files[0].File, Mapping(CanOpenDataType.Unsigned16))).Should().BeTrue();
+    }
+
+    // CiA 402: 0x60A8 is the unit of the position, here metres with the prefix milli or micro.
+    [Fact]
+    public void Variants_that_scale_an_object_differently_contradict_each_other()
+    {
+        DeviceDocument Drive(string unit)
+        {
+            DeviceDocument drive = Device(5, 0, (0x1000, null, "402", null), (0x1800, 1, "0x185", null), (0x1A00, 0, "1", null), (0x1A00, 1, "0x60640020", null), (0x6064, null, null, null), (0x60A8, null, unit, null));
+            drive.ObjectDictionary.Objects[0x6064].DataType = CanOpenDataType.Integer32;
+            return drive;
+        }
+
+        FolderNetwork.Of([Result("a/v.dcf", Drive("0xFD010000")), Result("b/v.xdc", Drive("0xFA010000"))]).Single()
+            .Unresolved!.Places.Select(p => p.Difference).Should().Equal(
+                "0x60640020 INTEGER32 × 0.001 m (0x1A00:01)", "0x60640020 INTEGER32 × 0.000001 m (0x1A00:01)");
+        FolderNetwork.Of([Result("a/v.dcf", Drive("0xFD010000")), Result("b/v.xdc", Drive("0xFD010000"))]).Should().BeEmpty();
+    }
 }

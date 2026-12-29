@@ -68,7 +68,9 @@ The CLI takes explicit inputs. Omit files excluded by Studio project rules when 
 The files taken for one device (decision 2) were compared by name, node-ID and node name only, so a DCF with
 250 kbit/s hid an XDC with 500 kbit/s. Now a file counts as converted only when it states the same bit rate,
 where both state one, sends and receives with the same CAN-IDs in the same parameters, and its PDOs carry the same objects at
-the same cycle. When only one of them states a bit rate, that one is
+the same cycle, read as the same kind of number (unsigned, signed, REAL) with the same unit and prefix of the device
+profile. What the parameter of an XDC says about scaling is not compared, since a DCF cannot say it; a DBC file has
+it only when the XDC is the file that counts. When only one of them states a bit rate, that one is
 compared with the other devices. Otherwise a fourth conflict names both files and what each of them says and
 the other does not. They still count as one device: the second file does not prove a duplicate node-ID,
 and nobody can tell which of the two the machine has. `edsdcf-check network` does not report this.
