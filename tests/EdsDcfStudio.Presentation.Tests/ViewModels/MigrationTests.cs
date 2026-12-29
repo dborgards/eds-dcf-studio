@@ -11,7 +11,10 @@ public sealed class MigrationTests : IDisposable
     private const string Old = "valve-1.0.eds", New = "valve-2.0.eds", Dcf = "machine-4711.dcf";
 
     private readonly TempFiles _files = new();
-    private readonly Harness _harness = new();
+    private readonly ScriptedDocuments _documents = new();
+    private readonly Harness _harness;
+
+    public MigrationTests() => _harness = new Harness(documents: _documents);
 
     public void Dispose() => _files.Dispose();
 
@@ -494,8 +497,11 @@ public sealed class MigrationTests : IDisposable
         Migration.CreateCommand.CanExecute(null).Should().BeTrue();
 
         CompareSourceViewModel sheet = Migration.NewSheet.Selected!;
+        var reading = new TaskCompletionSource();
+        _documents.BeforeRead = _ => reading.Task;
         Migration.NewSheet.Selected = Migration.NewSheet.For(Path.Join(_files.Directory, "gone.eds"));
         (Migration.HasResult, Migration.CreateCommand.CanExecute(null)).Should().Be((true, false));
+        reading.SetResult();
         await Migration.Running;
         Migration.CreateCommand.CanExecute(null).Should().BeFalse();
 
