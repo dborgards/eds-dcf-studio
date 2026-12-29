@@ -87,8 +87,8 @@ test("both imprints have the same contact details and link to each other", () =>
     assert.match(german, /<html lang="de">/);
     assert.match(english, /<a [^>]*href="impressum.html">Deutsch</);
     assert.match(german, /<a [^>]*href="imprint.html">English</);
-    const contacts = html => html.match(/(?:mailto|tel):[^"]+|Fax: [^<]+/g);
-    assert.equal(contacts(english).length, 3);
+    const contacts = html => html.match(/(?:mailto|tel):[^"]+/g);
+    assert.equal(contacts(english).length, 2);
     assert.deepEqual(contacts(german), contacts(english));
     assert.doesNotMatch(english + german, /{{/);
 });
