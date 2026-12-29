@@ -55,8 +55,8 @@ public sealed class DcfMigration
         foreach (ushort mapping in source.Keys.Select(a => a.Index).Distinct().Where(PdoMappingEntry.IsAnyMappingParameter))
         {
             // Half of the old mapping and half of the new one is neither.
-            ParameterAddress[] used = EntriesInUse(mapping, source);
-            if (!ArrivesWhole(used, source))
+            (ParameterAddress[] used, int count) = EntriesInUse(mapping, source);
+            if (!ArrivesWhole(used, count, source))
             {
                 items = [.. items.Select(i => i.Source?.Index == mapping ? OnlyReplaced(Together(i)) : i)];
             }
@@ -304,23 +304,23 @@ public sealed class DcfMigration
     }
 
     // The number of entries and each entry it counts, as many as a rule says the new version has; none when the mapping is off or states no number.
-    private ParameterAddress[] EntriesInUse(ushort mapping, SortedDictionary<ParameterAddress, Entry> source)
+    private (ParameterAddress[] Entries, int Count) EntriesInUse(ushort mapping, SortedDictionary<ParameterAddress, Entry> source)
     {
         var count = new ParameterAddress(mapping, 0);
         int limit = PdoMappingEntry.IsSrdoMappingParameter(mapping) ? SrdoReader.MaxEntries : Pdo.FrameBits;
         return source.TryGetValue(count, out Entry? counter) && (counter.Value ?? OldDefaultOf(count, counter)) is { } text
             && Number(Convert(text, _rules.GetValueOrDefault(count), counter.DataType, counter.DataType) ?? text, counter.DataType) is { } used
             && used >= 1 && used <= limit
-            ? [.. source.Keys.Where(a => a.Index == mapping && a.SubIndex <= used)]
-            : [];
+            ? ([.. source.Keys.Where(a => a.Index == mapping && a.SubIndex <= used)], (int)used)
+            : ([], 0);
     }
 
     // Whether the new version has a place for all of them in one mapping parameter. Otherwise the mapping
     // would count entries that are not there.
-    private bool ArrivesWhole(ParameterAddress[] used, SortedDictionary<ParameterAddress, Entry> source)
+    private bool ArrivesWhole(ParameterAddress[] used, int count, SortedDictionary<ParameterAddress, Entry> source)
     {
         ParameterAddress[] targets = [.. used.Where(a => Arrives(a, source[a])).Select(a => _pairs[a])];
-        return targets.Length == used.Length && targets.DistinctBy(t => t.Index).Count() <= 1 && targets.All(t => t.SubIndex <= used[^1].SubIndex);
+        return targets.Length == used.Length && targets.DistinctBy(t => t.Index).Count() <= 1 && targets.All(t => t.SubIndex <= count);
     }
 
     private bool Arrives(ParameterAddress address, Entry entry)

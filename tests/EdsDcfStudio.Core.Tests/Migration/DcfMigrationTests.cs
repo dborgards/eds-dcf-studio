@@ -766,6 +766,15 @@ public sealed class DcfMigrationTests
     }
 
     [Fact]
+    public void An_entry_may_move_to_a_counted_place_the_old_version_did_not_have()
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010");
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "2";
+
+        Analyze(old, next, [("0x1A00:01", "0x20500010")], Rule("0x1A00:01", "0x1A00:02")).Items.Should().NotContain(i => i.NeedsDecision);
+    }
+
+    [Fact]
     public void A_rule_that_cannot_convert_the_number_of_entries_leaves_it_as_it_is()
     {
         MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
