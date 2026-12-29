@@ -68,7 +68,8 @@ public sealed class DcfMigration
             (ParameterAddress[] used, bool? fits) = Carry(mapping, source, items, direction is not null);
             bool isOne = direction is not null || IsFilledFromElsewhere(mapping);
             bool IsAsked(ParameterAddress address) => used.Contains(address) || (isOne && IsOf(mapping, address));
-            bool IsPart(MigrationItem i) => i.Source is { } address && (address == direction || IsOf(mapping, address));
+            ParameterAddress? number = fits is null ? NumberArriving(mapping) : null;
+            bool IsPart(MigrationItem i) => i.Source is { } address && (address == direction || address == number || IsOf(mapping, address));
             if (fits is null)
             {
                 items = [.. items.Select(i => IsPart(i) ? OnlyReplaced(Together(i, mapping)) : i)];
@@ -331,8 +332,9 @@ public sealed class DcfMigration
         ParameterAddress count = NumberOf(mapping);
         if (_pairs.ContainsValue(count) && !_pairs.ContainsKey(count))
         {
-            // A rule moved the number of another mapping there. It is decided about where it comes from.
-            return ([], true);
+            // A rule moved the number of another mapping there. It is decided about where it comes from, unless
+            // it counts entries that stay here: half of each mapping is neither.
+            return ([], CountsWhatStays(mapping, source) ? null : true);
         }
 
         string? stated = source.TryGetValue(count, out Entry? counter) ? counter.Value ?? OldDefaultOf(count, counter) : null;
@@ -399,6 +401,26 @@ public sealed class DcfMigration
     private bool IsOf(ushort mapping, ParameterAddress address)
         => address.Index == mapping
             || (!PdoMappingEntry.IsAnyMappingParameter(address.Index) && _pairs.TryGetValue(address, out ParameterAddress to) && to.Index == mapping);
+
+    // The number of entries that a rule moves to a mapping from another place.
+    private ParameterAddress? NumberArriving(ushort mapping)
+    {
+        var own = new ParameterAddress(mapping, 0);
+        return _pairs.Where(p => p.Value == own && p.Key != own).Select(p => (ParameterAddress?)p.Key).FirstOrDefault();
+    }
+
+    private bool CountsWhatStays(ushort mapping, SortedDictionary<ParameterAddress, Entry> source)
+    {
+        ParameterAddress from = NumberArriving(mapping)!.Value;
+        Entry counter = source[from];
+        if ((counter.Value ?? OldDefaultOf(from, counter)) is not { } text)
+        {
+            return false;
+        }
+
+        BigInteger counted = Number(Convert(text, _rules.GetValueOrDefault(from), counter.DataType, counter.DataType) ?? text, counter.DataType) ?? 0;
+        return source.Keys.Any(a => a.Index == mapping && a.SubIndex > 0 && _pairs.TryGetValue(a, out ParameterAddress to) && to.Index == mapping && to.SubIndex <= counted);
+    }
 
     // A rule that puts something else into a mapping makes a new one of it, which is one question.
     private bool IsFilledFromElsewhere(ushort mapping)

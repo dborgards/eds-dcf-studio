@@ -349,6 +349,58 @@ public sealed class SrdoMigrationTests
         }
     }
 
+    // Only the number of SRDO 2 goes to SRDO 1. It would count the second pair there, which cannot be received.
+    [Fact]
+    public async Task A_number_from_another_mapping_does_not_count_the_entries_that_stay()
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            document.Sub(0x1382, 0).DefaultValue = "4";
+            document.Sub(0x1382, 0).ParameterValue = null;
+        }
+
+        dcf.Sub(0x1301, 1).ParameterValue = "2";
+        SrdoChecks.Of(dcf, dcf.Srdo(1)).Should().NotContain(p => p.Kind == SrdoProblemKind.Access);
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00")]);
+
+        Item(migration, "0x1382:00").Should().Match<MigrationItem>(i => i.NeedsDecision && !i.CanKeep && i.IsDefaultOnly);
+        (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((2, SrdoDirection.Receive, false));
+    }
+
+    // The mapping was off and its first entry emptied. The number of SRDO 2 is the one of the new version, so
+    // nothing is asked about it, and it would count the empty place.
+    [Theory]
+    [InlineData("2", null, true)]
+    [InlineData("1", 2, true)] // the rule doubles it
+    [InlineData(null, null, false)] // no number arrives
+    [InlineData("many", null, false)]
+    [InlineData("many", 2, false)] // nothing to convert
+    public async Task A_number_from_another_mapping_does_not_switch_on_the_entries_that_stay(string? moved, int? factor, bool counts)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            document.Sub(0x1382, 0).DefaultValue = factor is null ? moved : null;
+            document.Sub(0x1382, 0).ParameterValue = null;
+        }
+
+        dcf.Sub(0x1382, 0).ParameterValue = factor is null ? null : moved;
+        (dcf.Sub(0x1381, 0).ParameterValue, dcf.Sub(0x1381, 1).ParameterValue) = ("0", "0");
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00", factor)]);
+
+        Item(migration, "0x1381:01").IsDefaultOnly.Should().Be(counts);
+        if (!counts)
+        {
+            return;
+        }
+
+        Item(migration, "0x1381:01").Should().Match<MigrationItem>(i => i.NeedsDecision && !i.CanKeep);
+        (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((2, SrdoDirection.Transmit, false));
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.NewDefault)));
+        SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
+    }
+
     // What the new version has in use itself and does not work in its own direction either is its own matter.
     [Theory]
     [InlineData(null, "0x61300008")] // no number of entries
