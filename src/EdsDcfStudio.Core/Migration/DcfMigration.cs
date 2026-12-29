@@ -311,14 +311,20 @@ public sealed class DcfMigration
 
     // The number of entries and the entries that take the places it counts in the new version, and whether
     // they fit there. Null: something of the mapping has no place, and it would count what is not there.
-    // False: the number would switch on an entry of the new version that the old mapping does not have, or
-    // one that the new version leaves off and cannot map.
+    // False: the number would switch on an entry of the new version that the old mapping does not have, one
+    // that the new version leaves off and cannot map, or an empty one.
     private (ParameterAddress[] Used, bool? Fits) Carry(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
     {
         var count = new ParameterAddress(mapping, 0);
         if (!source.TryGetValue(count, out Entry? counter) || (counter.Value ?? OldDefaultOf(count, counter)) is not { } text)
         {
             return ([], true);
+        }
+
+        // The number itself, 0 as well, says what the entries are worth.
+        if (!Arrives(count, counter) || _pairs[count].SubIndex > 0)
+        {
+            return ([], null);
         }
 
         // A rule may say that the new version counts another number.
@@ -336,11 +342,6 @@ public sealed class DcfMigration
             return ([], true);
         }
 
-        if (!Arrives(count, counter) || _pairs[count].SubIndex > 0)
-        {
-            return ([], null);
-        }
-
         // What counts is where an entry goes: a rule can move one into a place that is counted, or out of it.
         ParameterAddress counterThere = _pairs[count];
         BigInteger last = BigInteger.Max(old ?? 0, counted);
@@ -355,12 +356,18 @@ public sealed class DcfMigration
 
         BigInteger own = Number(DefaultOf(_target[counterThere]) ?? "0", _target[counterThere].DataType) ?? 0;
         return (used, landed.Count(a => (source[a].Value ?? OldDefaultOf(a, source[a])) is not null) == places.Length
-            && !places.Where(p => p.SubIndex > own).Any(p => NamesWhatCannotBeMapped(items.FirstOrDefault(i => i.Target == p)?.Kept ?? DefaultOf(_target[p]), isSrdo)));
+            && places.All(p => TakesUsableEntry(p, p.SubIndex > own, items.FirstOrDefault(i => i.Target == p)?.Kept, isSrdo)));
     }
 
-    private bool NamesWhatCannotBeMapped(string? entry, bool isSrdo)
-        => PdoMappingEntry.Parse(entry, _nodeId) is { IsDummy: false } mapped
-            && !CanBeMapped(new ParameterAddress(mapped.Index, mapped.SubIndex), mapped.BitLength, isSrdo);
+    // What the new version has in use itself is its own matter. An empty place, 0, is no entry to be counted.
+    private bool TakesUsableEntry(ParameterAddress place, bool isSwitchedOn, string? kept, bool isSrdo)
+    {
+        Entry next = _target[place];
+        string? standard = DefaultOf(next);
+        return (!isSwitchedOn && Same(kept ?? standard, next.DataType, standard, next.DataType))
+            || (PdoMappingEntry.Parse(kept ?? standard, _nodeId) is { } mapped
+                && (mapped.IsDummy || CanBeMapped(new ParameterAddress(mapped.Index, mapped.SubIndex), mapped.BitLength, isSrdo)));
+    }
 
     // Whether the new version can map an object with that length.
     private bool CanBeMapped(ParameterAddress address, int bitLength, bool isSrdo)

@@ -805,13 +805,32 @@ public sealed class DcfMigrationTests
     [InlineData("0x20510010", "2", AccessType.ReadWrite, false)] // the new version has it in use itself
     [InlineData("0x00050010", "1", AccessType.ReadWrite, false)] // a dummy entry
     [InlineData("nothing", "1", AccessType.ReadWrite, true)] // no value of the data type
-    [InlineData("nothing", "1", AccessType.Constant, false)]
+    [InlineData("nothing", "1", AccessType.Constant, true)]
     public void Only_an_entry_that_is_switched_on_and_cannot_be_mapped_is_asked_for(string entry, string? newCount, AccessType access, bool isAsked)
     {
         MigrationDevice old = WithMapping(access, "0x20000010", entry), next = WithMapping(access, "0x20000010", entry);
         next.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = newCount;
 
         Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Any(i => i.Source == At("0x1A00:00") && i.Outcome == MigrationOutcome.MappingBroken).Should().Be(isAsked);
+    }
+
+    // An empty place is there, but it is no entry. The validation says nothing about it.
+    [Theory]
+    [InlineData("1", "2", "1", "0")] // a rule counts it
+    [InlineData("2", null, "1", "0")] // the DCF counts it already
+    [InlineData("2", null, "2", "0x20500010")] // and the new version has an entry there
+    public async Task An_empty_place_is_not_counted_unasked(string oldCount, string? ruleCount, string newCount, string newEntry)
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0"), next = WithMapping(AccessType.ReadWrite, "0x20000010", newEntry);
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "1";
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[2].DefaultValue = "0x20500010";
+        next.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = newCount;
+        DcfMigration migration = Analyze(
+            old, next, [("0x1A00:00", oldCount), ("0x1A00:02", "0")], ruleCount is null ? [] : [Rule("0x1A00:00", values: (oldCount, ruleCount))]);
+
+        migration.Items.Where(i => i.NeedsDecision).Should().ContainSingle().Which.Should().Match<MigrationItem>(i => i.Outcome == MigrationOutcome.MappingBroken && i.Mapping == 0x1A00);
+        migration.Invoking(m => m.Create(new DeviceDocumentService(), NothingDecided)).Should().Throw<InvalidOperationException>();
+        await Findings(migration, MigrationChoice.NewDefault, newCount == "1" ? 1 : 2); // with a layout
     }
 
     // The rule for the number of entries leaves one, and another rule says which.
@@ -837,12 +856,14 @@ public sealed class DcfMigrationTests
         Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.IsDefaultOnly);
     }
 
-    [Fact]
-    public void A_number_of_entries_that_moves_to_the_place_of_an_entry_counts_nothing()
+    [Theory]
+    [InlineData("2")]
+    [InlineData("0")]
+    public void A_number_of_entries_that_moves_to_the_place_of_an_entry_counts_nothing(string count)
     {
         MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010", "0x20000010");
 
-        Analyze(old, next, [("0x1A00:01", "0x20500010")], Rule("0x1A00:00", "0x1A00:03")).Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.IsDefaultOnly);
+        Analyze(old, next, [("0x1A00:00", count), ("0x1A00:01", "0x20500010")], Rule("0x1A00:00", "0x1A00:03")).Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.IsDefaultOnly);
     }
 
     // Entry 3 is off in the old version; moving it does not bring entry 2 along, which is in use.
