@@ -837,6 +837,14 @@ public sealed class DcfMigrationTests
         Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.IsDefaultOnly);
     }
 
+    [Fact]
+    public void A_number_of_entries_that_moves_to_the_place_of_an_entry_counts_nothing()
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010", "0x20000010");
+
+        Analyze(old, next, [("0x1A00:01", "0x20500010")], Rule("0x1A00:00", "0x1A00:03")).Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.IsDefaultOnly);
+    }
+
     // Entry 3 is off in the old version; moving it does not bring entry 2 along, which is in use.
     [Fact]
     public void An_entry_that_is_off_does_not_stand_in_for_one_in_use()

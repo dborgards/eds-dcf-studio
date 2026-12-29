@@ -336,7 +336,7 @@ public sealed class DcfMigration
             return ([], true);
         }
 
-        if (!Arrives(count, counter))
+        if (!Arrives(count, counter) || _pairs[count].SubIndex > 0)
         {
             return ([], null);
         }
