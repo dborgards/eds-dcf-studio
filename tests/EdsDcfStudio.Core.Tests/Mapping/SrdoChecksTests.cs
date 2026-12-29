@@ -90,4 +90,15 @@ public sealed class SrdoChecksTests
         });
         SafetyObjects.Of(DeviceDocument.ForNewDataSheet("device.eds", new ElectronicDataSheet())).Should().BeEmpty();
     }
+
+    [Fact]
+    public void An_SRDO_that_is_switched_off_needs_no_identifiers()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x1301, 1).DefaultValue = "0";
+        document.Sub(0x1301, 5).DefaultValue = "0";
+        document.Sub(0x1301, 6).DefaultValue = "0";
+
+        SrdoChecks.Of(document, document.Srdo(1)).Should().BeEmpty();
+    }
 }
