@@ -16,6 +16,11 @@ public static partial class MarkdownReportWriter
         text.Append("# Validation report: ").Append(Escape(report.FileName)).Append("\n\n");
 
         text.Append("- **File:** ").Append(Escape(report.FilePath ?? report.FileName)).Append('\n');
+        if (report.DraftText is { } draft)
+        {
+            text.Append("- **State:** ").Append(draft).Append('\n');
+        }
+
         text.Append("- **Format:** ").Append(report.FormatName).Append('\n');
         text.Append("- **Device profile:** ").Append(Escape(report.ProfileStatus)).Append('\n');
         text.Append("- **Checks:** ").Append(string.Join(", ", report.ChecksRun)).Append('\n');

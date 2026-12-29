@@ -1783,7 +1783,10 @@ public sealed partial class DocumentViewModel : ObservableObject
             _projectRules,
             _dataSheet,
             _analysis.IsProfileReadable,
-            _analysis.IsRuleReadable);
+            _analysis.IsRuleReadable) with
+        {
+            IsUnsaved = HasUnsavedChanges,
+        };
     }
 
     private void UpdateProfileChip()

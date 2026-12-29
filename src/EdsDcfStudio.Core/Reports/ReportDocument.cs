@@ -45,6 +45,7 @@ internal static class ReportDocuments
         $"Validation report: {report.FileName}",
         [
             ("File", report.FilePath ?? report.FileName),
+            .. report.DraftText is { } draft ? [("State", draft)] : Array.Empty<(string, string)>(),
             ("Format", report.FormatName),
             ("Device profile", report.ProfileStatus),
             ("Checks", string.Join(", ", report.ChecksRun)),

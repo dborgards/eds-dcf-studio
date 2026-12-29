@@ -53,8 +53,7 @@ that of the milestones, not a promise.
 
 - **Waits on EdsDcfNet** ([M2](#m2--validator)): rule codes for the findings that have none, and
   profile checks for further profiles
-- **Editor** ([M3](#m3--editor)): order code and revision number in XDD and XDC, a note about unsaved
-  changes in the validation report
+- **Editor** ([M3](#m3--editor)): order code and revision number in XDD and XDC
 - **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
   the project snippet and the preview of the generated code
 - **Installation** ([M7](#m7--distribution)): a signed Windows download, an installer and winget, a
@@ -319,8 +318,8 @@ other profile it says "not checked". The application reads the profile from the 
 - [x] Guard rails: a change that would make the file invalid is shown as such before it is saved —
       findings, line numbers and the source pane follow the text a save would write, findings new
       since the last save are marked, and a change that cannot be written is announced
-      ([ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)). Save is not blocked. *Open:* a
-      report of a modified document does not say that it has unsaved changes
+      ([ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)). Save is not blocked. A
+      report of a modified document says that it has unsaved changes
 - [x] Quick fixes from the problems panel for findings with one obvious repair: `SubNumber`,
       sub-index 0, `$NODEID` not first, and entries of the object lists that are double or in the
       wrong list ([ADR 0020](decisions/0020-quick-fixes.md)). Most other rules have no single repair,

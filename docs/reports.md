@@ -35,6 +35,7 @@ The code is in `EdsDcfStudio.Core/Reports`: `ValidationReport` and `ReportFindin
 | Fact | Meaning |
 | --- | --- |
 | file name, full path | The path is absent for a new document that has no file yet |
+| draft | Whether the document has changes that are not in its file, or has no file: the findings are then not those of the file. HTML, Markdown and PDF say it as *State*, right below the file, and only then |
 | format | `EDS`, `DCF`, `XDD` or `XDC` |
 | device profile | The profile the file declares (`CiA 401`), whether EdsDcfNet has rules for it, and whether the profile check ran |
 | checks | `model validation` always; `text validation` for EDS and DCF; `CAN-IDs` for XDD and XDC, where it is not part of the text validation; `device profile` when the option is on; `reader diagnostics` when the option is on (EDS and DCF only); `EDS (device.eds)` or `XDD (device.xdd)` when a DCF or XDC was checked against the file it is based on |
@@ -61,7 +62,7 @@ not there.
   "schemaVersion": 1,
   "tool": { "name": "EdsDcf Studio", "version": "0.4.0" },
   "generatedAt": "2026-12-21T09:30:15Z",
-  "document": { "fileName": "node.dcf", "filePath": "/home/me/node.dcf", "format": "DCF" },
+  "document": { "fileName": "node.dcf", "filePath": "/home/me/node.dcf", "format": "DCF", "unsavedChanges": false },
   "profile": { "declared": 401, "name": "CiA 401", "hasRules": true, "checked": true },
   "checks": { "model": true, "text": true, "canIds": true, "profile": true, "readerDiagnostics": false, "dataSheet": true },
   "dataSheetPath": "/home/me/device.eds",
@@ -90,6 +91,7 @@ not there.
 
 | Property | Type | Notes |
 | --- | --- | --- |
+| `document.unsavedChanges` | bool | The findings are those of the document as edited, not of the file; always true without a file, always false in a folder report |
 | `profile.declared` | number or null | The lower 16 bits of the device type (object 1000h): `401` for CiA 401; null for none |
 | `profile.hasRules` | bool | EdsDcfNet has a rule set for the declared profile |
 | `profile.checked` | bool | The profile check ran and there were rules for the profile |
@@ -128,7 +130,7 @@ reflection).
 | `results[].properties.origin` | `model`, `text`, `profile`, `reader` or `datasheet` |
 | `artifacts[0].location.uri` | the same URI |
 | `invocations[0]` | `executionSuccessful: true` and `endTimeUtc` = the report's time |
-| `properties` of the run | `format`, when declared `deviceProfile`, when a DCF or XDC was checked against its EDS or XDD `dataSheetPath`, and when a configuration was found `projectConfiguration`: `path`, `status` (`applied` or `invalid`), `error` (invalid only), `excludesFile`, and `ruleChanges` as an object of rule code to `none`, `error` or `warning` |
+| `properties` of the run | `format`, `unsavedChanges`, when declared `deviceProfile`, when a DCF or XDC was checked against its EDS or XDD `dataSheetPath`, and when a configuration was found `projectConfiguration`: `path`, `status` (`applied` or `invalid`), `error` (invalid only), `excludesFile`, and `ruleChanges` as an object of rule code to `none`, `error` or `warning` |
 
 **The URI.** A document with a file gets the file URI of its full path, escaped by .NET's `Uri`:
 `/home/me/Meine Geräte/node #1.dcf` becomes `file:///home/me/Meine%20Ger%C3%A4te/node%20%231.dcf`
