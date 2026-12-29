@@ -29,7 +29,7 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>
     /// Writes the PDOs of all devices of the folder in front as one CAN database. The files are read again,
-    /// so it has what they say now, but only while their node-IDs, bit rates and CAN-IDs are those of the scan. A DBC file is about one bus: with several networks there is a file, and
+    /// so it has what they say now, but only while their node-IDs, bit rates, CAN-IDs and PDO mappings are those of the scan. A DBC file is about one bus: with several networks there is a file, and
     /// a question for its place, for each.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanExportNetworkDbc))]
@@ -37,51 +37,56 @@ public sealed partial class MainWindowViewModel
     {
         FolderSummaryViewModel summary = FolderSummary!;
         IReadOnlyList<FolderNetwork> networks = summary.Networks;
+
+        // One of two files that contradict each other would be in it, and nothing would say so.
+        NetworkConflict? unresolved = networks.Select(n => n.Unresolved).FirstOrDefault(c => c is not null);
+        HashSet<ulong> open = [.. networks.Where(n => n.Unresolved is null).Select(n => n.NetNumber)];
+        HashSet<NetworkDevice> wanted = [.. networks.Where(n => open.Contains(n.NetNumber)).SelectMany(n => n.Nodes)];
+        Dictionary<NetworkDevice, DeviceDocument> read = [];
         List<(DeviceDocumentException Error, string File)> failures = [];
-        NetworkConflict? unresolved = null;
         string? changed = null;
-        foreach (FolderNetwork network in networks)
+
+        // All configurations before the first file is written: a device can have moved into a network, or out of it.
+        foreach (FolderFileResult result in open.Count > 0 ? summary.Configurations : [])
         {
-            // One of two files that contradict each other would be in it, and nothing would say so.
-            if (network.Unresolved is { } variants)
+            try
             {
-                unresolved ??= variants;
-                continue;
+                DeviceDocument document = await _documents.OpenAsync(result.File.FullPath);
+                NetworkDevice? now = NetworkDevice.Of(result.File, document);
+                if (result.Node is { } same && same.IsUnchangedIn(now))
+                {
+                    if (wanted.Contains(same))
+                    {
+                        read[same] = document;
+                    }
+                }
+                else
+                {
+                    // Without one of its devices it would not be the network. The other networks do not depend on it.
+                    bool wasOpen = result.Node is { } before && open.Remove(before.NetNumber);
+                    bool isOpen = now is not null && open.Remove(now.NetNumber);
+                    changed ??= wasOpen || isOpen ? result.File.RelativePath : null;
+                }
             }
+            catch (DeviceDocumentException ex)
+            {
+                if (result.Node is { } lost && networks.Any(n => n.NetNumber == lost.NetNumber && n.Unresolved is null))
+                {
+                    open.Remove(lost.NetNumber);
+                    failures.Add((ex, result.File.RelativePath));
+                }
+            }
+#pragma warning disable CA1031 // As in the scan, which could not read this file either: it says nothing about a network.
+            catch (Exception ex) when (result.Node is null && ex is not (OperationCanceledException or OutOfMemoryException))
+#pragma warning restore CA1031
+            {
+            }
+        }
 
+        foreach (FolderNetwork network in networks.Where(n => open.Contains(n.NetNumber)))
+        {
             string name = networks.Count == 1 ? summary.FolderName : FormattableString.Invariant($"{summary.FolderName}-network-{network.NetNumber}");
-            List<(string File, DeviceDocument Document)> devices = [];
-            bool isAsScanned = true;
-            foreach (NetworkDevice scanned in network.Files)
-            {
-                FolderFile file = scanned.File;
-                try
-                {
-                    DeviceDocument document = await _documents.OpenAsync(file.FullPath);
-
-                    // The conflicts are those of the scan. A file that says something else now may have others.
-                    if (!scanned.IsUnchangedIn(NetworkDevice.Of(file, document)))
-                    {
-                        changed ??= file.RelativePath;
-                        isAsScanned = false;
-                    }
-                    else if (network.Nodes.Contains(scanned))
-                    {
-                        devices.Add((file.RelativePath, document));
-                    }
-                }
-                catch (DeviceDocumentException ex)
-                {
-                    failures.Add((ex, file.RelativePath));
-                    isAsScanned = false;
-                }
-            }
-
-            // Without one of its devices it would not be the network. The other networks do not depend on it.
-            if (isAsScanned)
-            {
-                await WriteDbcAsync(DbcFile.OfNetwork(devices, name, DbcTool), name, name, summary.IsScannedFile);
-            }
+            await WriteDbcAsync(DbcFile.OfNetwork(network.Nodes.Select(n => (n.File.RelativePath, read[n])), name, DbcTool), name, name, summary.IsScannedFile);
         }
 
         // Last, so that the message about a written file does not hide it.

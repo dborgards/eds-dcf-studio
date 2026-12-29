@@ -373,6 +373,10 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     /// <summary>The networks of two devices or more; empty until the run has ended.</summary>
     internal IReadOnlyList<FolderNetwork> Networks { get; private set; } = [];
 
+    /// <summary>The DCF and XDC files of the run, those that are no node of a network included. What the project configuration excludes is not among them.</summary>
+    internal IReadOnlyList<FolderFileResult> Configurations
+        => [.. _all.Select(r => r.Result).Where(r => !r.IsExcluded && r.Format is (DeviceDescriptionFormat.Dcf or DeviceDescriptionFormat.Xdc))];
+
     /// <summary><see langword="true"/> when devices of one network were compared.</summary>
     public bool HasNetworks => NetworkText.Length > 0;
 

@@ -389,7 +389,7 @@ The folder view writes one file for all configured devices of a network
 ([ADR 0061](decisions/0061-dbc-of-a-network.md)). A frame that one device sends and others receive is one
 message of the sender, and the others are the receivers of its signals. A network with a DCF and an XDC of one
 device that contradict each other is not exported until one of them is out of the folder, and one whose files
-have other node-IDs, bit rates or CAN-IDs than at the validation not until the folder is validated again.
+have other network numbers, node-IDs, bit rates, CAN-IDs or PDO mappings than at the validation not until the folder is validated again.
 
 The file is in Windows-1252, as the tools expect.
 

@@ -28,9 +28,11 @@ cannot simply be joined: a frame that one device sends and another receives is i
 6. **No network with an open contradiction.** When a DCF and an XDC of one device say different things
    ([ADR 0045](0045-devices-of-a-folder-as-a-network.md), addendum), nobody has said which of them counts. The
    network is not exported until one of them is out of the folder; the status line names both.
-7. **The conflicts are those of the scan.** All files of the network are read again for the export, also a
-   converted one that counts for no device of its own. When one of them has another node-ID, node name, network
-   number, bit rate or CAN-ID than at the scan, the folder has to be validated again first.
+7. **The networks are those of the scan.** All DCF and XDC files of the run are read again before the first DBC
+   file is written, also a converted one that counts for no device of its own and one that was alone in its
+   network. When one of them has another node-ID, node name, network number, bit rate, CAN-ID or PDO mapping than
+   at the scan, the network it was in and the one it is in now are not exported until the folder is validated
+   again. A file that came into the folder since then is not known.
 
 ## Consequences
 

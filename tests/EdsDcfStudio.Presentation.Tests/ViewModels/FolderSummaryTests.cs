@@ -1015,4 +1015,53 @@ public sealed class FolderSummaryTests : IDisposable
 
         harness.Main.StatusText.Should().StartWith("DBC file written to line.dbc. PDOs in it: 2,");
     }
+
+    private static async Task EditAsync(string path, string old, string @new)
+    {
+        string text = await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken);
+        text.Should().Contain(old);
+        await File.WriteAllTextAsync(path, text.Replace(old, @new, StringComparison.Ordinal), TestContext.Current.CancellationToken);
+    }
+
+    // It belongs to no network the view shows, so only a look at all files finds it.
+    [Fact]
+    public async Task A_device_that_moved_into_a_network_since_the_scan_is_not_left_out_of_its_export()
+    {
+        string output = Path.Join(_root, "line.dbc");
+        string folder = await MakeNetworksAsync("moved", "1", "2", "3");
+        File.Delete(Path.Join(folder, "valve-3-6.dcf"));
+        Harness harness = await ValidatedAsync(folder, reportTo: output);
+        await EditAsync(Path.Join(folder, "valve-3-5.dcf"), "NetNumber=3", "NetNumber=1");
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedReportName.Should().Be("moved-network-2", "it does not depend on the move");
+        (await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken)).Should().NotContain("valve-1-");
+        harness.Main.StatusText.Should().StartWith("DBC file not written: valve-3-5.dcf has changed");
+    }
+
+    [Fact]
+    public async Task A_move_between_two_networks_keeps_both_from_being_exported()
+    {
+        string folder = await MakeNetworksAsync("between", "1", "2");
+        Harness harness = await ValidatedAsync(folder, reportTo: Path.Join(_root, "line.dbc"));
+        await EditAsync(Path.Join(folder, "valve-2-6.dcf"), "NetNumber=2", "NetNumber=1");
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedReportName.Should().BeNull();
+        harness.Main.StatusText.Should().StartWith("DBC file not written: valve-2-6.dcf has changed");
+    }
+
+    [Fact]
+    public async Task A_file_that_could_not_be_read_at_the_scan_does_not_stop_the_export()
+    {
+        string folder = await MakeNetworksAsync("broken", "1");
+        await File.WriteAllTextAsync(Path.Join(folder, "broken.xdc"), "<no", TestContext.Current.CancellationToken);
+        Harness harness = await ValidatedAsync(folder, reportTo: Path.Join(_root, "line.dbc"));
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        harness.Main.StatusText.Should().StartWith("DBC file written to line.dbc. PDOs in it: 2,");
+    }
 }
