@@ -66,6 +66,17 @@ public sealed class NetworkAllocationTests
         json.RootElement.GetProperty("contradictoryFiles").EnumerateArray().Select(f => f.GetString()).Should().Equal("same.dcf", "same.xdc");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_collision_within_one_version_shows_at_what_both_say(bool isReversed)
+    {
+        FolderFileResult[] files = [Assigning("same.dcf", 5, "Drive", 0x185, 0x285), Assigning("same.xdc", 5, "Drive", 0x185, 0x185)];
+
+        Lines(new NetworkAllocation(isReversed ? files.Reverse() : files, incomplete: false))
+            .Should().BeEquivalentTo(isReversed ? "same.xdc 185 Conflict" : "same.dcf 185 Conflict", "same.xdc 185 Conflict", "same.dcf 285 Unresolved");
+    }
+
     [Fact]
     public void An_assignment_that_only_one_version_switches_off_is_disputed_there_and_stays_off_here()
     {

@@ -44,13 +44,15 @@ public sealed class NetworkAllocation
             .OrderBy(c => c.Row.Network).ThenBy(c => c.Row.Entry.Extended).ThenBy(c => c.Row.Entry.Identifier ?? uint.MaxValue)
             .ThenBy(c => c.Row.NodeId).ThenBy(c => c.Row.File.RelativePath, StringComparer.Ordinal).ThenBy(c => c.Row.Entry.Index)];
         ILookup<(ulong, bool, uint?), Candidate> senders = rows.Where(c => c.Row.Sends).ToLookup(c => c.Row.Key);
-        Rows = [.. rows.Select(c => Judged(c, senders[c.Row.Key]))];
+        Rows = [.. rows.Where(c => c.IsShown).Select(c => Judged(c, [.. senders[c.Row.Key]]))];
         ContradictoryFiles = [.. contradictory.OrderBy(f => f.RelativePath, StringComparer.Ordinal)];
     }
 
-    private static NetworkAssignment Judged(Candidate candidate, IEnumerable<Candidate> senders)
+    // A row stands for what the other files of its device say as well, so a conflict within one of them is
+    // one of the row, too.
+    private static NetworkAssignment Judged(Candidate candidate, Candidate[] senders)
     {
-        if (candidate.Row.Sends && senders.Any(candidate.CompetesWith))
+        if (candidate.Row.Sends && senders.Where(candidate.SaysTheSameAs).Any(c => senders.Any(c.CompetesWith)))
         {
             return candidate.As(Assessment.Conflict);
         }
@@ -71,7 +73,7 @@ public sealed class NetworkAllocation
         }
 
         HashSet<Assignment>[] saidByKept = [.. kept.Select(Said)], saidByOthers = [.. others.Select(Said)];
-        return [.. kept.SelectMany(n => RowsIn(n, saidByOthers)), .. others.SelectMany(n => RowsIn(n, saidByKept)).Where(c => c.IsDisputed)];
+        return [.. kept.SelectMany(n => RowsIn(n, saidByOthers)), .. others.SelectMany(n => RowsIn(n, saidByKept)).Select(c => c with { IsShown = c.IsDisputed })];
 
         HashSet<Assignment> Said(NetworkDevice node) => [.. assignments[node].Select(Statement)];
 
@@ -91,6 +93,11 @@ public sealed class NetworkAllocation
     // A row with the device it belongs to.
     private sealed record Candidate(NetworkAssignment Row, NetworkDevice[][] Device, DeviceDescriptionFormat Format, bool IsDisputed)
     {
+        // Not where another file of the device says the same and has the row.
+        public bool IsShown { get; init; } = true;
+
+        public bool SaysTheSameAs(Candidate other) => Device == other.Device && Statement(Row.Entry) == Statement(other.Row.Entry);
+
         // What one device says in another format is an alternative and no second sender.
         public bool CompetesWith(Candidate other) => !ReferenceEquals(this, other) && (Device != other.Device || Format == other.Format);
 
