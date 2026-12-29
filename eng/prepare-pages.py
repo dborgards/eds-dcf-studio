@@ -104,8 +104,8 @@ def render_pages(site):
 
 def prepare(site):
     # Publish only the website and the shared assets it uses.
-    for name in ("language.js", "studio.css", "studio.js", "theme.js", "imprint.html", "impressum.html", "borgards-biz.png",
-                 "sections.svg",
+    for name in ("language.js", "studio.css", "studio.js", "theme.js", "sections.svg",
+                 "imprint.html", "impressum.html", "borgards-biz-light.png", "borgards-biz-dark.png",
                  "fonts/inter-latin.woff2", "fonts/OFL.txt", "octicons-LICENSE.txt"):
         (site / name).parent.mkdir(exist_ok=True)
         shutil.copyfile(ROOT / "website" / name, site / name)

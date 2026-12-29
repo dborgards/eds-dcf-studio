@@ -76,7 +76,7 @@ to it from the release notes.
 
 - [Inter](https://rsms.me/inter/) Latin variable font from `@fontsource-variable/inter` 5.3.2,
   distributed under the [SIL Open Font License](fonts/OFL.txt).
-- `borgards-biz.png`: the logo of borgards.biz with its subtitle, for the imprint. It is not
-  covered by the MIT license.
+- `borgards-biz-light.png` and `borgards-biz-dark.png`: the logo of borgards.biz with its subtitle for
+  the light and the dark theme of the imprint, scaled down from that site. Not covered by the MIT license.
 - GitHub mark from [Octicons](https://github.com/primer/octicons) under the
   [MIT license](octicons-LICENSE.txt).
