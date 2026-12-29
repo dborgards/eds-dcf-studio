@@ -467,4 +467,28 @@ public sealed class MigrationBatchTests : IDisposable
         await ChooseAsync(Migration.OldSheet, Take(Old));
         Migration.HasError.Should().BeTrue("the old version is an EDS");
     }
+
+    [Fact]
+    public async Task Nothing_is_decided_while_the_next_configuration_is_read()
+    {
+        await StartAsync("a.dcf", "b.dcf");
+        MigrationRowViewModel shown = Migration.Rows.First(r => r.Item.NeedsDecision && r.Item.CanKeep);
+        Migration.SelectedRow = shown;
+        Migration.KeepCommand.CanExecute(null).Should().BeTrue();
+
+        // The rows of a.dcf show until b.dcf is read.
+        var read = new TaskCompletionSource();
+        _documents.AfterRead = _ => read.Task;
+        Migration.SelectedBatchRow = Migration.BatchRows[1];
+
+        Migration.IsRunning.Should().BeTrue();
+        (Migration.KeepCommand.CanExecute(null), Migration.TakeDefaultCommand.CanExecute(null), Migration.TakeOtherCommand.CanExecute(null))
+            .Should().Be((false, false, false));
+        read.SetResult();
+        await Migration.Running;
+
+        Migration.BatchRows[1].Decisions.Should().BeEmpty();
+        Migration.SelectedRow = Migration.Rows.First(r => r.Item.NeedsDecision && r.Item.CanKeep);
+        Migration.KeepCommand.CanExecute(null).Should().BeTrue();
+    }
 }

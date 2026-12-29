@@ -132,6 +132,9 @@ public sealed partial class MigrationViewModel : ObservableObject
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ShareDecisionsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(KeepCommand))]
+    [NotifyCanExecuteChangedFor(nameof(TakeDefaultCommand))]
+    [NotifyCanExecuteChangedFor(nameof(TakeOtherCommand))]
     public partial bool IsRunning { get; private set; }
 
     /// <summary>Why there is no result; empty when nothing failed.</summary>
@@ -297,15 +300,15 @@ public sealed partial class MigrationViewModel : ObservableObject
     }
 
     /// <summary>Keeps the old value of the chosen rows, where that is possible.</summary>
-    [RelayCommand(CanExecute = nameof(CanKeep))]
+    [RelayCommand(CanExecute = nameof(CanKeepNow))]
     private void Keep() => Decide(new MigrationDecision(MigrationChoice.Keep), r => r.Item.CanKeep);
 
     /// <summary>Takes the new default for the chosen rows.</summary>
-    [RelayCommand(CanExecute = nameof(CanDecide))]
+    [RelayCommand(CanExecute = nameof(CanDecideNow))]
     private void TakeDefault() => Decide(new MigrationDecision(MigrationChoice.NewDefault), _ => true);
 
     /// <summary>Takes the typed value for the chosen row.</summary>
-    [RelayCommand(CanExecute = nameof(CanTypeOther))]
+    [RelayCommand(CanExecute = nameof(CanTypeOtherNow))]
     private void TakeOther()
     {
         MigrationItem item = SelectedRows[0].Item;
@@ -334,6 +337,14 @@ public sealed partial class MigrationViewModel : ObservableObject
         string source = _files!.Value.Configuration.FileName;
         _created(_migration!.Create(_documents, Decided()), source);
     }
+
+    // While the files are read, the rows are still those of the result before, and the decisions
+    // already those of the configuration that was chosen last.
+    private bool CanKeepNow() => CanKeep && !IsRunning;
+
+    private bool CanDecideNow() => CanDecide && !IsRunning;
+
+    private bool CanTypeOtherNow() => CanTypeOther && !IsRunning;
 
     private bool CanCreate() => HasResult && !IsRunning && OpenDecisions == 0;
 
