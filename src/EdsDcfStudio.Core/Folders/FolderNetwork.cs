@@ -19,7 +19,7 @@ public sealed record SentIdentifier(uint Identifier, bool IsExtended, ushort Ind
         : string.Create(CultureInfo.InvariantCulture, $"0x{Index:X4}");
 }
 
-/// <summary>What a PDO in use receives with or carries: the CAN-ID of an RPDO, or an entry of a mapping.</summary>
+/// <summary>What a PDO in use receives with, carries or is timed by: the CAN-ID of an RPDO, an entry of a mapping, the cycle of a TPDO.</summary>
 /// <param name="Location">The parameter, as <c>0x1400:01</c>.</param>
 /// <param name="Value">What it says, resolved.</param>
 public sealed record PdoStatement(string Location, string Value);
@@ -76,6 +76,11 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
         {
             var received = new SentIdentifier(identifier, cobId.IsExtended, pdo.CommunicationIndex, 1);
             yield return new PdoStatement(received.Location, NetworkConflict.Text(received));
+        }
+
+        if (DbcFile.CycleOf(pdo) is { } cycle)
+        {
+            yield return new PdoStatement(string.Create(CultureInfo.InvariantCulture, $"0x{pdo.CommunicationIndex:X4}:05"), string.Create(CultureInfo.InvariantCulture, $"{cycle} ms"));
         }
 
         foreach (PdoEntry entry in pdo.Entries.Where(e => e.IsActive))
@@ -199,10 +204,11 @@ public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice>
         }
     }
 
-    // A file without a bit rate says nothing about it.
+    // A file without a bit rate says nothing about it. With its parameter, as two PDOs that swap their CAN-IDs
+    // are no longer the same.
     private static bool SaysTheSame(NetworkDevice first, NetworkDevice second)
         => (first.BitRate is null || second.BitRate is null || first.BitRate == second.BitRate)
-            && first.Sent.Select(Key).ToHashSet().SetEquals(second.Sent.Select(Key))
+            && first.Sent.ToHashSet().SetEquals(second.Sent)
             && first.Pdos.ToHashSet().SetEquals(second.Pdos);
 
     private static string? DifferenceOf(NetworkDevice node, NetworkDevice[] all)
@@ -211,7 +217,7 @@ public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice>
         NetworkDevice[] others = [.. all.Where(n => !ReferenceEquals(n, node))];
         string[] own =
         [
-            .. node.Sent.DistinctBy(Key).Where(s => others.Any(o => !o.Sent.Select(Key).Contains(Key(s)))).Select(s => $"{NetworkConflict.Text(s)} ({s.Location})"),
+            .. node.Sent.Where(s => others.Any(o => !o.Sent.Contains(s))).Select(s => $"{NetworkConflict.Text(s)} ({s.Location})"),
             .. node.Pdos.Where(p => others.Any(o => !o.Pdos.Contains(p))).Select(p => $"{p.Value} ({p.Location})"),
         ];
         List<string> parts = [.. own.Take(Named)];
@@ -227,8 +233,6 @@ public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice>
 
         return parts.Count > 0 ? string.Join(", ", parts) : null;
     }
-
-    private static (uint Identifier, bool IsExtended) Key(SentIdentifier sent) => (sent.Identifier, sent.IsExtended);
 
     // Of a device only the files that count are asked, but one that states no rate must not hide what the
     // same device says in the other format.

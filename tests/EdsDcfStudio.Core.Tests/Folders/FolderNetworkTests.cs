@@ -499,4 +499,24 @@ public sealed class FolderNetworkTests
         scanned.IsUnchangedIn(Read("0x205", "0x20010010")).Should().BeFalse();
         scanned.IsUnchangedIn(null).Should().BeFalse();
     }
+
+    // Each CAN-ID is in both files, but it carries something else.
+    [Fact]
+    public void Variants_that_swap_the_CAN_IDs_of_two_PDOs_contradict_each_other()
+    {
+        FolderNetwork.Of([
+            Result("a/v.dcf", Device(5, 0, (0x1800, 1, "0x185", null), (0x1801, 1, "0x285", null))),
+            Result("b/v.xdc", Device(5, 0, (0x1800, 1, "0x285", null), (0x1801, 1, "0x185", null))),
+        ]).Single().Unresolved!.Places.Select(p => p.Difference).Should().Equal(
+            "0x185 (0x1800:01), 0x285 (0x1801:01)", "0x285 (0x1800:01), 0x185 (0x1801:01)");
+    }
+
+    [Fact]
+    public void Variants_that_send_at_another_cycle_contradict_each_other()
+    {
+        DeviceDocument Every(string time) => Device(5, 0, (0x1800, 1, "0x185", null), (0x1800, 2, "255", null), (0x1800, 5, time, null));
+
+        FolderNetwork.Of([Result("a/v.dcf", Every("100")), Result("b/v.xdc", Every("50"))]).Single()
+            .Unresolved!.Places.Select(p => p.Difference).Should().Equal("100 ms (0x1800:05)", "50 ms (0x1800:05)");
+    }
 }

@@ -212,7 +212,7 @@ public sealed class DbcFile
 
         Line("BA_DEF_ BO_ \"GenMsgCycleTime\" INT 0 65535;");
         Line("BA_DEF_DEF_ \"GenMsgCycleTime\" 0;");
-        foreach ((uint identifier, uint? cycle) in _messages.Select(m => (m.Identifier, Cycle(m.Layout.Pdo))).Where(m => m.Item2 is not null))
+        foreach ((uint identifier, uint? cycle) in _messages.Select(m => (m.Identifier, CycleOf(m.Layout.Pdo))).Where(m => m.Item2 is not null))
         {
             Line($"BA_ \"GenMsgCycleTime\" BO_ {identifier} {cycle};");
         }
@@ -251,7 +251,7 @@ public sealed class DbcFile
     }
 
     // The event timer makes a cycle of what is sent on an event. For an RPDO it is a time limit.
-    private static uint? Cycle(Pdo pdo)
+    internal static uint? CycleOf(Pdo pdo)
         => pdo is { Direction: PdoDirection.Transmit, TransmissionType.Number: 254 or 255, EventTimer.Number: > 0 and <= ushort.MaxValue and var time } ? time : null;
 
     // CiA 311 adds before it multiplies, a DBC file afterwards.
