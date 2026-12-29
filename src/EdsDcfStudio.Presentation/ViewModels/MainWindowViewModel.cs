@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Examples;
 using EdsDcfStudio.Core.Files;
 using EdsDcfStudio.Core.Folders;
 using EdsDcfStudio.Core.Reports;
@@ -1022,7 +1023,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 await SaveToChosenFileAsync(document);
             }
-            else if (active is { IsModified: true } && active.Document.FilePath is { } path)
+            else if (document is { IsModified: true } && document.Document.FilePath is { } path)
             {
                 await SaveOpenedAsync(document, path);
             }
@@ -1936,11 +1937,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         // A document that comes to the front shows in the documents view and leaves the New page;
         // the folder summary stays as it is. The status line describes what is in front.
-        IsCreating = false;
         if (!_restoringSession)
         {
-            // The session comes back while the window is already usable; the view the user
-            // chose meanwhile stays in front.
+            // The session comes back while the window is already usable; the page and the view the
+            // user chose meanwhile stay in front.
+            IsCreating = false;
             ActiveView = ShellView.Documents;
         }
 
@@ -2013,6 +2014,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SetStatus(l => l.Format(key, fileName, reason));
     }
 
+    // The folder of an example is temporary: its files would be gone at the next start.
     private void Remember(string fullPath)
     {
         if (!ExampleProject.IsExample(fullPath))
