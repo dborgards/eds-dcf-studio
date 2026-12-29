@@ -1,3 +1,5 @@
+using EdsDcfNet;
+using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
 
@@ -44,6 +46,29 @@ public sealed partial class SaveStructureTests
                 Stamp(before, "ModificationDate="), Stamp(before, "ModificationTime=")]);
         added.Where(l => l.Length > 0).Should().BeEquivalentTo(
             [.. MappedAfter, "1=0x2100", .. isDcf ? ["ParameterValue=553648144"] : Array.Empty<string>(), DateLine, TimeLine]);
+    }
+
+    [Theory]
+    [InlineData("lf.eds")]
+    [InlineData("lf.dcf")]
+    public async Task A_member_of_a_DEFSTRUCT_is_saved_with_the_new_index_of_its_DEFTYPE(string name)
+    {
+        (DeviceDocument opened, _) = await OpenText(name, await TextWithMappings(name));
+        CanOpenObject structure = ObjectStructure.CreateObject(0x60, "Sample", CanOpenObjectType.DefStruct, 0);
+        ObjectStructure.AddObject(opened, ObjectStructure.CreateObject(0x40, "Angle", CanOpenObjectType.DefType, CanOpenDataType.Unsigned8)).Apply();
+        ObjectStructure.AddObject(opened, structure).Apply();
+        ObjectStructure.AddSubObject(opened, structure, "Position", 0x40).Apply();
+        bool isDcf = opened.Configuration is not null;
+        structure.SubObjects[1].ParameterValue = isDcf ? "64" : null;
+        string before = await SaveAndReadBack(opened, name);
+
+        ObjectStructure.MoveObject(opened, 0x40, 0x41).Apply();
+        string after = await SaveAndReadBack(opened, name);
+
+        (List<string> removed, List<string> added) = Differences(WithoutSectionsOf(before, "40"), WithoutSectionsOf(after, "41"));
+        removed.Should().Contain("DefaultValue=0x0040").And.NotContain("DefaultValue=0x0041");
+        added.Should().Contain("DefaultValue=0x0041");
+        (removed.Contains("ParameterValue=64"), added.Contains("ParameterValue=65")).Should().Be((isDcf, isDcf));
     }
 
     [Theory]

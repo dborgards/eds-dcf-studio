@@ -23,6 +23,7 @@ way to ask which places name an object before changing it.
    | SRDO mapping, 1381h–13C0h | the same |
    | Object scanner list, 1FA0h–1FCFh | block size, index, first sub-index |
    | Object dispatching list, 1FD0h–1FFFh | block size, then the address in this device; the address in the sending device is not a reference to this file |
+   | Member of a DEFSTRUCT | index of its data type, 0001h–025Fh |
    | `[xxxxObjectLinks]` | index |
    | `InvertedSRAD` | index and sub-index in one number |
    | `[DynamicChannels]` | a range of indices |
@@ -82,3 +83,15 @@ Asked for by the maintainer. The entries of the scanner lists (1FA0h–1FCFh) an
 - `$NODEID` expressions and the shared default value of a compact list stay, as for a mapping.
 
 The layout is the one point 1 describes and was checked against an implementation, not the standard.
+
+## Addendum, 2026-12-29: members of a DEFSTRUCT follow
+
+Asked for by the maintainer. A member whose value is the index of a DEFTYPE of the file follows it in the
+same step, in the notation it has, and "Where used" of the DEFTYPE lists it.
+
+- An index that CiA 301 names itself, such as 0007h for `UNSIGNED32`, is no reference: the member means that
+  type whether or not the file has an object there.
+- A member that is an `UNSIGNED8` stays when the new index is above FFh. The form cannot say so, because it
+  opens before the index is typed; the status line and the card do afterwards.
+- `$NODEID` expressions and the shared default value of a compact DEFSTRUCT stay, as for a mapping.
+- `DataType` of an object that names a DEFTYPE is not a reference yet: it neither follows nor is reported.

@@ -21,6 +21,9 @@ public enum ObjectReferenceKind
     /// <summary>An entry of an object dispatching list (0x1FD0…0x1FFF): the object of this device that takes a value received.</summary>
     DispatchingList,
 
+    /// <summary>A member of a DEFSTRUCT, whose value is the index of its data type.</summary>
+    StructureMember,
+
     /// <summary>An entry of <c>[xxxxObjectLinks]</c>.</summary>
     ObjectLink,
 
@@ -89,7 +92,7 @@ public sealed record ObjectReference(
 
 /// <summary>
 /// Finds the places of a device description that name an object: PDO and SRDO mappings, the lists of
-/// multiplexed PDOs, object links, <c>InvertedSRAD</c>, dynamic channels and modules
+/// multiplexed PDOs, the members of a DEFSTRUCT, object links, <c>InvertedSRAD</c>, dynamic channels and modules
 /// (docs/decisions/0035-where-used-and-references-left-behind.md).
 /// </summary>
 public static class ObjectReferences
@@ -142,7 +145,7 @@ public static class ObjectReferences
 
     private static IEnumerable<ObjectReference> Of(CanOpenObject holder, int? module, bool configured, byte? nodeId)
     {
-        if (ListKind(holder.Index) is { } kind)
+        if (EntryKind(holder, holder.Index) is { } kind)
         {
             foreach (ObjectReference entry in OfList(holder, kind, module, configured, nodeId))
             {
@@ -180,6 +183,10 @@ public static class ObjectReferences
         >= 0x1FD0 and <= 0x1FFF => ObjectReferenceKind.DispatchingList,
         _ => null,
     };
+
+    /// <summary>What the sub-objects of an object name when it is at <paramref name="index"/>; <see langword="null"/> for nothing.</summary>
+    internal static ObjectReferenceKind? EntryKind(CanOpenObject holder, ushort index)
+        => ListKind(index) ?? (holder.ObjectType == CanOpenObjectType.DefStruct ? ObjectReferenceKind.StructureMember : null);
 
     // Sub-index 0 of such an object is the number of entries, FFh its structure. The default values
     // of a compact object are the object's own, one for all entries.
@@ -259,6 +266,14 @@ public static class ObjectReferences
     /// <summary>The address, or the block of sub-indices, that an entry of a mapping or list names; <see langword="null"/> for none.</summary>
     internal static (ushort Index, byte? First, byte? Last)? Target(BigInteger number, ObjectReferenceKind kind, bool unknownSubIndex = false)
     {
+        if (kind == ObjectReferenceKind.StructureMember)
+        {
+            // What CiA 301 defines at an index, such as UNSIGNED32, is meant with or without an object there.
+            return number > 0 && number <= ObjectStructure.HighestDataTypeIndex && CanOpenDataType.GetName((ushort)number) is null
+                ? ((ushort)number, null, null)
+                : null;
+        }
+
         bool isWide = kind == ObjectReferenceKind.DispatchingList;
         if (number <= 0 || number > (isWide ? ulong.MaxValue : uint.MaxValue))
         {
