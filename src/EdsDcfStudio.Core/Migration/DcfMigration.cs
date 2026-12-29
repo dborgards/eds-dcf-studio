@@ -364,9 +364,14 @@ public sealed class DcfMigration
     {
         Entry next = _target[place];
         string? standard = DefaultOf(next);
-        return (!isSwitchedOn && Same(kept ?? standard, next.DataType, standard, next.DataType))
-            || (PdoMappingEntry.Parse(kept ?? standard, _nodeId) is { } mapped
-                && (mapped.IsDummy || CanBeMapped(new ParameterAddress(mapped.Index, mapped.SubIndex), mapped.BitLength, isSrdo)));
+        string? entry = kept ?? standard;
+        if (!isSwitchedOn && Same(entry, next.DataType, standard, next.DataType))
+        {
+            return true;
+        }
+
+        return PdoMappingEntry.Parse(entry, _nodeId) is { } mapped
+            && (mapped.IsDummy || CanBeMapped(new ParameterAddress(mapped.Index, mapped.SubIndex), mapped.BitLength, isSrdo));
     }
 
     // Whether the new version can map an object with that length.
