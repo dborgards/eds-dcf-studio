@@ -23,7 +23,8 @@ cannot simply be joined: a frame that one device sends and another receives is i
    several TPDOs with one identifier too. The folder view shows these conflicts already.
 4. **One file for each network.** A DBC file is about one bus; with several networks each has its own question
    for a place, so the export also works where only chosen files may be written (ADR 0059).
-5. **All devices or none.** When a file can no longer be read, nothing is written.
+5. **All devices of a network or none.** When a file can no longer be read, nothing is written for its network.
+   The other networks are exported, and the failure is reported at the end.
 
 ## Consequences
 

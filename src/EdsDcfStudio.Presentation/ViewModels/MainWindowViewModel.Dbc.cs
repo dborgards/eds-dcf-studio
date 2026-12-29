@@ -37,10 +37,12 @@ public sealed partial class MainWindowViewModel
     {
         FolderSummaryViewModel summary = FolderSummary!;
         IReadOnlyList<FolderNetwork> networks = summary.Networks;
+        List<(DeviceDocumentException Error, string File)> failures = [];
         foreach (FolderNetwork network in networks)
         {
             string name = networks.Count == 1 ? summary.FolderName : FormattableString.Invariant($"{summary.FolderName}-network-{network.NetNumber}");
             List<(string File, DeviceDocument Document)> devices = [];
+            int failuresBefore = failures.Count;
             foreach (FolderFile file in network.Nodes.Select(n => n.File))
             {
                 try
@@ -49,13 +51,21 @@ public sealed partial class MainWindowViewModel
                 }
                 catch (DeviceDocumentException ex)
                 {
-                    // Without one of its devices it would not be the network.
-                    ReportFailure(ex, file.RelativePath);
-                    return;
+                    failures.Add((ex, file.RelativePath));
                 }
             }
 
-            await WriteDbcAsync(DbcFile.OfNetwork(devices, name, DbcTool), name, name, summary.IsScannedFile);
+            // Without one of its devices it would not be the network. The other networks do not depend on it.
+            if (failures.Count == failuresBefore)
+            {
+                await WriteDbcAsync(DbcFile.OfNetwork(devices, name, DbcTool), name, name, summary.IsScannedFile);
+            }
+        }
+
+        // Last, so that the message about a written file does not hide it.
+        foreach ((DeviceDocumentException error, string file) in failures)
+        {
+            ReportFailure(error, file);
         }
     }
 

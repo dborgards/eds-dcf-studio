@@ -847,6 +847,21 @@ public sealed class FolderSummaryTests : IDisposable
     }
 
     [Fact]
+    public async Task A_network_with_an_unreadable_device_does_not_stop_the_export_of_the_next_one()
+    {
+        string output = Path.Join(_root, "second.dbc");
+        string folder = await MakeNetworksAsync("two", "1", "2");
+        Harness harness = await ValidatedAsync(folder, reportTo: output);
+        File.Delete(Path.Join(folder, "valve-1-6.dcf"));
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedReportName.Should().Be("two-network-2");
+        (await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken)).Should().Contain("PDOs of the network two-network-2,");
+        harness.Main.StatusText.Should().Contain("valve-1-6.dcf", "the failure is what the user has to know in the end");
+    }
+
+    [Fact]
     public async Task The_search_says_why_a_network_cannot_be_exported()
     {
         Harness harness = await ValidatedAsync(MakeFolder("single", "sample-node.dcf"));
