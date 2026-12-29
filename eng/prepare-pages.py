@@ -92,7 +92,8 @@ def render_pages(site):
             links.append(f'<a lang="{tag}" hreflang="{tag}" href="{tag}.html"{current}>{name}</a>')
         text.update(lang=lang, file=f"{lang}.html", code=lang.split("-")[0].upper(),
                     alternates="\n    ".join(alternates), languages="\n                        ".join(links),
-                    detect="")
+                    detect="", imprintLang="de" if lang == "de" else "en",
+                    imprintFile="impressum.html" if lang == "de" else "imprint.html")
         # Only the neutral entry point negotiates. Shared language links always win.
         for filename in ([f"{lang}.html", "index.html"] if lang == "en" else [f"{lang}.html"]):
             if filename == "index.html":
@@ -103,7 +104,8 @@ def render_pages(site):
 
 def prepare(site):
     # Publish only the website and the shared assets it uses.
-    for name in ("language.js", "studio.css", "studio.js", "theme.js", "imprint.html", "sections.svg",
+    for name in ("language.js", "studio.css", "studio.js", "theme.js", "imprint.html", "impressum.html",
+                 "sections.svg",
                  "fonts/inter-latin.woff2", "fonts/OFL.txt", "octicons-LICENSE.txt"):
         (site / name).parent.mkdir(exist_ok=True)
         shutil.copyfile(ROOT / "website" / name, site / name)

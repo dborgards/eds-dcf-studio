@@ -35,9 +35,10 @@ Screenshots are shared. The manual is available in English and German.
 
 ## Imprint
 
-`imprint.html` is a single English page that every language links to in its footer. It follows the
-[imprint of borgards.biz](https://borgards.biz/impressum); update both together. The Mac App Store
-listing uses it as the support URL, so keep the contact details and the address of the page.
+`impressum.html` is the German imprint and `imprint.html` the English one, which every other language
+links to in its footer. They follow the [imprint of borgards.biz](https://borgards.biz/impressum);
+update all three together. The Mac App Store listing uses `imprint.html` as the support URL, so keep
+the contact details and the address of that page.
 
 ## Local preview
 

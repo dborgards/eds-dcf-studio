@@ -362,6 +362,7 @@ dialog div { display: flex; align-items: center; justify-content: space-between;
 .commands button:hover { text-decoration: underline; }
 pre { margin: 0; font-size: .925rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 #project p { max-width: 92ch; }
+.other-language { padding: .5rem; font-size: .88rem; font-weight: 600; }
 .imprint { padding-block: var(--space); }
 .imprint h1 { max-width: none; margin: 0 0 1.5rem; color: var(--ink); font-size: clamp(2rem, 5vw, 2.75rem); }
 .imprint h2 { margin: 2.25rem 0 .6rem; font-size: 1.3rem; }
