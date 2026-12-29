@@ -38,6 +38,12 @@ public static class PdoReader
     /// <summary>The node-ID with which a COB-ID that depends on it has <paramref name="identifier"/>; <see langword="null"/> when there is none.</summary>
     internal static byte? NodeIdFor(PdoCobId cobId, uint identifier)
     {
+        // Its node-ID is known, and gives no identifier.
+        if (cobId.IsTooLong)
+        {
+            return null;
+        }
+
         for (byte nodeId = 1; nodeId <= 127; nodeId++)
         {
             if (IdentifierFor(cobId, nodeId) == identifier)

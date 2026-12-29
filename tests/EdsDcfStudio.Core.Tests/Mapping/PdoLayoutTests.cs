@@ -231,6 +231,18 @@ public sealed class PdoLayoutTests
     public void A_number_that_is_too_long_is_not_the_identifier_of_another_frame(string cobId, byte? nodeId)
         => PdoLayout.Find(PdoLayout.ReadAll(Device(cobId, nodeId, (0x2000, Unsigned8, 8))), new CanFrame(0x181, false, [])).Should().BeNull();
 
+    // 0x7FB and node 5 are 0x800; no other node is to be assumed for a known one.
+    [Theory]
+    [InlineData((byte)5, false)]
+    [InlineData(null, true)]
+    public void Another_node_is_only_assumed_where_the_node_is_not_known(byte? nodeId, bool isFound)
+    {
+        (PdoLayout Layout, byte? NodeId)? match = PdoLayout.Find(PdoLayout.ReadAll(Device("$NODEID+0x7FB", nodeId, (0x2000, Unsigned8, 8))), new CanFrame(0x7FC, false, []));
+
+        match.HasValue.Should().Be(isFound);
+        match?.NodeId.Should().Be(1);
+    }
+
     [Fact]
     public void Two_numbers_that_are_too_long_are_still_two()
     {
