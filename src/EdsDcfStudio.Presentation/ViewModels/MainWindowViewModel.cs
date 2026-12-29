@@ -706,6 +706,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
         return OpenCoreAsync(filePath, restoring: false);
     }
 
+    // A file whose tab is open already was checked when that was opened: what lies beside it may have
+    // changed, and the tab must not contradict the result it was chosen from.
+    private async Task<bool> OpenFromFolderAsync(string filePath)
+    {
+        bool wasOpen = FindOpen(Path.GetFullPath(filePath)) is not null;
+        bool opened = await OpenFileAsync(filePath);
+        if (opened && wasOpen)
+        {
+            ActiveDocument?.Validate();
+        }
+
+        return opened;
+    }
+
     /// <summary>
     /// Opens the files of the last session again, in their tabs' order, each in the view it had,
     /// and puts the one that was in front in front. A file that is gone or cannot be read is left
@@ -1462,7 +1476,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             path,
             ReportFormats.All,
             "Status_ReportFormatUnknown",
-            () => active.CreateReport(_about.Version, _time.GetUtcNow()),
+            () =>
+            {
+                active.Validate();
+                return active.CreateReport(_about.Version, _time.GetUtcNow());
+            },
             ReportFormats.Render,
             ReportFormats.Document,
             r => r.Findings.Count);
@@ -1686,7 +1704,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             () => Settings.ValidationOptions,
             _about.Version,
             _time,
-            OpenFileAsync,
+            OpenFromFolderAsync,
             status =>
             {
                 // A summary that was replaced meanwhile must not speak any more.

@@ -36,8 +36,11 @@ overloaded frames separately from PDO003 findings in the active validation.
 The CAN-ID table (CSV, JSON, PDF) contains all rows, including those hidden by a filter.
 Device and supplier reports share the PDF, Markdown and HTML renderers. The supplier decision
 gives errors, missing mandatory objects, mismatched identities, overflow and conflicting producers
-priority. Missing checks, disabled rules and absent file digests require manual review. Uncertain
-import evidence and warnings also require review. The matrix distinguishes measured results for
+priority. Missing checks, disabled rules and absent file digests require manual review. Warnings
+also require review. What is known about the import into target systems is a statement of its own beside
+the decision: most of the catalogue is vendor guidance that cannot prove a file is imported as it stands,
+so a decision that waited for it could never be positive. An XDD or XDC has no raw-text check; the checks
+that exist for it have to have run. The matrix distinguishes measured results for
 identical bytes from examples and vendor guidance. Only a file can be assessed. No report
 certifies a device, live bus operation or functional safety.
 

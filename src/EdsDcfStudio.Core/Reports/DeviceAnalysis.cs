@@ -138,13 +138,22 @@ public sealed class DeviceAnalysis
                 }
             }
 
+            // In XML as well an identity that is absent, or no number ("V1.02"), is read as zero, and the text
+            // does not say which element the library took it from. Zero is no evidence against the object.
             string? raw = values.Raw(identity, sub);
+            if (!document.Format.IsIni() && header == 0 && !IsZero(raw, values.NodeId))
+            {
+                header = null;
+            }
+
             uint? actual = raw is null ? null : ParameterValues.Resolve(raw, values.NodeId);
             Assessment state = raw is null ? Assessment.Missing : actual is null ? Assessment.Unresolved
                 : header is null ? sub == 4 ? Assessment.Unchecked : Assessment.Missing : header == actual ? Assessment.Match : Assessment.Mismatch;
             yield return new(sub, key, header, raw, actual, state);
         }
     }
+
+    private static bool IsZero(string? raw, byte? node) => raw is not null && ParameterValues.Resolve(raw, node) == 0;
 
     // Retain just the rows for folder scans, without the model or per-device formula analysis.
     internal static Assignment[] NetworkRows(DeviceDocument document, byte node)
