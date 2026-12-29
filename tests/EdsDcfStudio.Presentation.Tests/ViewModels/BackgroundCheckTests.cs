@@ -51,6 +51,15 @@ public sealed class BackgroundCheckTests : IDisposable
         field.Commit().Should().BeTrue();
     }
 
+    private static void Rename(Harness harness, ushort index, string name)
+    {
+        harness.Document.GoTo(index, null).Should().BeTrue();
+        ObjectFieldViewModel field = harness.Document.SelectedEntry!.NameField;
+        field.BeginEdit();
+        field.EditText = name;
+        field.Commit().Should().BeTrue();
+    }
+
     private static string?[] Codes(Harness harness) => [.. harness.Document.Issues.Select(i => i.Code)];
 
     [Theory]
@@ -168,6 +177,78 @@ public sealed class BackgroundCheckTests : IDisposable
 
         harness.Document.ShowSource = true;
         harness.Document.Source!.Lines.Should().NotContain(l => l.Text.Contains("01-01-2000", StringComparison.Ordinal));
+    }
+
+    // To offer a fix it is made on the model and taken back, which no edit tells of.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_check_starts_again_when_a_fix_was_tried_meanwhile(bool theFirstFails)
+    {
+        Harness harness = await OpenAsync();
+        SetSubIndexCount(harness, "1");
+        await harness.Document.EditsChecked;
+        ValidationIssueViewModel issue = harness.Document.Issues.Single(i => i.Code == "OBJ007");
+        int before = _documents.Validations;
+        HoldNextCheck(theFirstFails ? () => throw new InvalidOperationException("The model changed while it was read.") : null);
+        Rename(harness, 0x1017, "Heartbeat");
+        WaitUntilHeld();
+
+        issue.HasFix.Should().BeTrue();
+        _goOn.Set();
+        await harness.Document.EditsChecked;
+
+        (_documents.Validations - before).Should().Be(3, "the check, the trial of the fix and the check again");
+        harness.Document.Issues.Should().ContainSingle(i => i.Code == "OBJ007");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_finding_shown_in_the_source_is_at_its_line_of_now(bool itIsRepaired)
+    {
+        Harness harness = await OpenAsync();
+        SetSubIndexCount(harness, "1");
+        await harness.Document.EditsChecked;
+        ValidationIssueViewModel issue = harness.Document.Issues.Single(i => i.Code == "OBJ007");
+        harness.Document.SelectedIssue = issue;
+        HoldNextCheck();
+        if (itIsRepaired)
+        {
+            SetSubIndexCount(harness, "2");
+        }
+        else
+        {
+            // One line more, before that of the finding.
+            harness.Document.GoTo(0x1000, null).Should().BeTrue();
+            ObjectFieldViewModel limit = harness.Document.SelectedEntry!.LowLimitField;
+            limit.BeginEdit();
+            limit.EditText = "0";
+            limit.Commit().Should().BeTrue();
+        }
+
+        WaitUntilHeld();
+        harness.Document.SelectedIssue = null;
+        harness.Document.ShowIssueInSource();
+        harness.Document.ShowSource.Should().BeFalse("no finding is selected");
+        harness.Document.SelectedIssue = issue;
+
+        harness.Document.ShowIssueInSource();
+
+        if (itIsRepaired)
+        {
+            harness.Document.SelectedIssue.Should().BeNull();
+            harness.Document.ShowSource.Should().BeFalse();
+        }
+        else
+        {
+            ValidationIssueViewModel now = harness.Document.SelectedIssue!;
+            now.Line.Should().Be(issue.Line + 1);
+            harness.Document.Source!.SelectedLine!.Number.Should().Be(now.Line);
+        }
+
+        _goOn.Set();
+        await harness.Document.EditsChecked;
     }
 
     // Making the text of such a document changes the model for a moment.

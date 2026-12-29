@@ -1016,19 +1016,21 @@ public sealed partial class DocumentViewModel : ObservableObject
             {
                 CheckRequest request = RequestCheck();
                 int validations = _validations;
+                int trials = request.Document.Trials;
                 CheckResult result;
                 try
                 {
                     result = await Task.Run(() => RunCheck(request));
                 }
 #pragma warning disable CA1031 // Whatever an edit made while the model was read caused: the check starts again.
-                catch (Exception) when (_validations != validations)
+                catch (Exception) when (_validations != validations || request.Document.Trials != trials)
 #pragma warning restore CA1031
                 {
                     continue;
                 }
 
-                if (_validations == validations)
+                // A quick fix, a take-over or a change of several objects is tried on the model without an edit.
+                if (_validations == validations && request.Document.Trials == trials)
                 {
                     Adopt(request, result);
                 }
@@ -1389,6 +1391,14 @@ public sealed partial class DocumentViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanShowIssueInSource))]
     public void ShowIssueInSource()
     {
+        // After an edit of a large file its lines may be those of before the edit.
+        if (_isUnchecked && SelectedIssue is { Finding: var earlier })
+        {
+            EnsureChecked();
+            DocumentFinding? now = FindingChanges.Counterpart(Issues.Select(i => i.Finding), earlier);
+            SelectedIssue = Issues.FirstOrDefault(i => ReferenceEquals(i.Finding, now));
+        }
+
         if (SelectedIssue is not { Line: { } line })
         {
             return;

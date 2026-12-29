@@ -47,6 +47,7 @@ public static partial class QuickFixes
             return null;
         }
 
+        document.NoteTrial();
         fix.Change.Apply();
         try
         {

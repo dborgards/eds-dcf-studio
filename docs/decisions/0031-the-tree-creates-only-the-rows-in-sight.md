@@ -60,7 +60,10 @@ waited for it. This changes the last sentence of point 4:
   source pane and the save notice follow. Until then they are those of before the edit.
 - An edit made meanwhile starts the check again when the running one ends; several edits share one.
   A result, or an exception, of a model that changed while it was read is dropped.
-- What needs the findings now (the report, opening the source or profile pane, applying a quick fix)
+  That includes a change that was only tried and taken back, which no edit tells of
+  (`DeviceDocument.Trials`): to offer a quick fix, for a take-over, for a change of several objects.
+- What needs the findings now (the report, opening the source or profile pane, showing a finding in
+  the source, applying a quick fix)
   checks at once, as with a file that was just opened.
 - Smaller files, new documents, and an XDD or XDC made from a new document that could not keep all
   its values are checked with the edit, as before. For the last, making the text changes the model

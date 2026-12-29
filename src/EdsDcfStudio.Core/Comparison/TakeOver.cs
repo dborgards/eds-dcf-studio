@@ -53,6 +53,7 @@ public static class TakeOver
             source = DocumentComparison.Convert(source);
         }
 
+        target.NoteTrial();
         HashSet<Statement> lostBefore = LostBySaving(target, render) ?? [];
         HashSet<ComparisonEntry> kept = [];
         Keep(offered);

@@ -188,6 +188,7 @@ public static class StructureBatch
     {
         ArgumentNullException.ThrowIfNull(entries);
         return Prepare(
+            document,
             entries,
             entry => entry.SubIndex is { } sub
                 ? ObjectStructure.RemoveSubObject(document, Owner(document, entry), sub)
@@ -204,6 +205,7 @@ public static class StructureBatch
         ArgumentNullException.ThrowIfNull(objects);
         int distance = first - objects[0].Index;
         return Prepare(
+            document,
             objects,
             entry => ObjectStructure.AddObject(document, ObjectCopy.To(Owner(document, entry), (ushort)(entry.Index + distance))));
     }
@@ -214,7 +216,7 @@ public static class StructureBatch
     public static StructureBatchChange DuplicateSubObjects(DeviceDocument document, IReadOnlyList<EntryAddress> subObjects)
     {
         ArgumentNullException.ThrowIfNull(subObjects);
-        return Prepare(subObjects, entry => ObjectStructure.DuplicateSubObject(document, Owner(document, entry), entry.SubIndex!.Value));
+        return Prepare(document, subObjects, entry => ObjectStructure.DuplicateSubObject(document, Owner(document, entry), entry.SubIndex!.Value));
     }
 
     /// <summary>
@@ -261,11 +263,13 @@ public static class StructureBatch
     // Each step is prepared for the state the ones before it leave, so they are made while
     // preparing and taken back at the end.
     private static StructureBatchChange Prepare(
+        DeviceDocument document,
         IReadOnlyList<EntryAddress> entries,
         Func<EntryAddress, StructureChange> prepare,
         bool places = true,
         Func<IReadOnlyList<(EntryAddress From, EntryAddress To)>, IReadOnlySet<ObjectReference>>? kept = null)
     {
+        document.NoteTrial();
         IReadOnlySet<ObjectReference> keptReferences = new HashSet<ObjectReference>();
         List<StructureChange> steps = [];
         List<(EntryAddress From, EntryAddress To)> placed = [];
@@ -301,7 +305,7 @@ public static class StructureBatch
     private static StructureBatchChange PrepareMove(DeviceDocument document, IReadOnlyList<EntryAddress> entries, Func<EntryAddress, StructureChange> prepare)
     {
         ObjectReference[] before = [.. ObjectReferences.All(document)];
-        return Prepare(entries, prepare, kept: Kept);
+        return Prepare(document, entries, prepare, kept: Kept);
 
         // Called while the entries are moved.
         IReadOnlySet<ObjectReference> Kept(IReadOnlyList<(EntryAddress From, EntryAddress To)> placed)
