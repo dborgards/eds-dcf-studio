@@ -1030,6 +1030,9 @@
   <data name="Status_FolderValidated" xml:space="preserve">
     <value>{0} – 文件：{1}，错误：{2}，警告：{3}</value>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0} – 文件：{1}，错误：{2}，警告：{3}，网络冲突：{4}</value>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>已取消验证 {0} – 已检查 {1} / {2} 个文件</value>
   </data>
@@ -1101,6 +1104,12 @@
   </data>
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>已排除</value>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>冲突</value>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>网络冲突</value>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>被项目配置 {0} 排除；未检查</value>

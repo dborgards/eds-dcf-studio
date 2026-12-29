@@ -72,7 +72,7 @@ internal static class ReportDocuments
             ? [new ReportSection(string.Empty, ["No device descriptions found."])]
             :
             [
-                new ReportSection(string.Empty, [FolderReportFormats.TotalsLine(report.Totals)])
+                new ReportSection(string.Empty, [FolderReportFormats.TotalsLine(report)])
                 {
                     Heads = ["File", "Format", "Device profile", "Errors", "Warnings", "State"],
                     Rows =

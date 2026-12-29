@@ -92,6 +92,7 @@ public static partial class MarkdownReportWriter
             switch (c)
             {
                 case '\\' or '`' or '*' or '_' or '|':
+                case ']' when i + 1 < text.Length && text[i + 1] == '(':
                     escaped.Append('\\').Append(c);
                     break;
                 case '&':

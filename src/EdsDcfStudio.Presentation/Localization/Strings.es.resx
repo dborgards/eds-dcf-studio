@@ -1030,6 +1030,9 @@
   <data name="Status_FolderValidated" xml:space="preserve">
     <value>{0}: archivos {1}, errores {2}, advertencias {3}</value>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0}: archivos {1}, errores {2}, advertencias {3}, conflictos de red {4}</value>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>Validación de {0} cancelada: {1} de {2} archivos comprobados</value>
   </data>
@@ -1101,6 +1104,12 @@
   </data>
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>Excluidos</value>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>Conflictos</value>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>Conflicto de red</value>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>Excluido por la configuración del proyecto {0}; no se comprueba</value>

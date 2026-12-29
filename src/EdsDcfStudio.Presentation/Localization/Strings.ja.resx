@@ -935,7 +935,7 @@
     <value>警告のみ</value>
   </data>
   <data name="Folder_FilesClean" xml:space="preserve">
-    <value>問題なし</value>
+    <value>指摘なし</value>
   </data>
   <data name="Folder_FilesUnreadable" xml:space="preserve">
     <value>読み取り不可</value>
@@ -1030,6 +1030,9 @@
   <data name="Status_FolderValidated" xml:space="preserve">
     <value>{0} – ファイル: {1}、エラー: {2}、警告: {3}</value>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0} – ファイル: {1}、エラー: {2}、警告: {3}、ネットワークの競合: {4}</value>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>{0} の検証をキャンセルしました – {1} / {2} ファイルを検証</value>
   </data>
@@ -1101,6 +1104,12 @@
   </data>
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>除外</value>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>競合</value>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>ネットワークの競合</value>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>プロジェクト設定 {0} により除外。検証されません</value>

@@ -1030,6 +1030,9 @@
   <data name="Status_FolderValidated" xml:space="preserve">
     <value>{0} – 파일: {1}, 오류: {2}, 경고: {3}</value>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0} – 파일: {1}, 오류: {2}, 경고: {3}, 네트워크 충돌: {4}</value>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>{0} 검증이 취소됨 – {2}개 중 {1}개 파일 검증</value>
   </data>
@@ -1101,6 +1104,12 @@
   </data>
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>제외됨</value>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>충돌</value>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>네트워크 충돌</value>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>프로젝트 구성 {0}에 의해 제외됨. 검사하지 않음</value>

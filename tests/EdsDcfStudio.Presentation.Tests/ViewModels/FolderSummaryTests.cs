@@ -131,7 +131,8 @@ public sealed class FolderSummaryTests : IDisposable
         (totals.FilesWithErrors + totals.FilesWithWarningsOnly + totals.CleanFiles + totals.UnreadableFiles).Should().Be(4);
         totals.Errors.Should().Be(summary.Rows.Sum(r => r.ErrorCount));
         totals.Warnings.Should().Be(summary.Rows.Sum(r => r.WarningCount));
-        harness.Main.StatusText.Should().Be($"mixed – files: 4, errors: {totals.Errors}, warnings: {totals.Warnings}");
+        harness.Main.StatusText.Should().Be($"mixed – files: 4, errors: {totals.Errors}, warnings: {totals.Warnings}, network conflicts: {summary.Conflicts.Count}");
+        summary.Conflicts.Should().NotBeEmpty();
     }
 
     [Theory]
@@ -857,5 +858,22 @@ public sealed class FolderSummaryTests : IDisposable
         conflict.Places.Should().HaveCount(NetworkConflictViewModel.MaxPlaces);
         conflict.HasMore.Should().BeTrue();
         conflict.MoreText.Should().Be("and 3 more");
+    }
+
+    [Fact]
+    public async Task A_file_without_findings_that_conflicts_with_another_is_not_filtered_out()
+    {
+        Harness harness = await ValidatedAsync(MixedFolder());
+        FolderSummaryViewModel summary = harness.Main.FolderSummary!;
+        FolderRowViewModel[] involved = [.. summary.Rows.Where(r => r.IsInConflict)];
+        involved.Should().HaveCountGreaterThan(1);
+
+        summary.OnlyWithFindings = true;
+
+        summary.Rows.Should().Contain(involved).And.OnlyContain(r => r.HasFindings || r.IsInConflict);
+        foreach (FolderRowViewModel row in involved.Where(r => r.Status == FolderFileStatus.Clean))
+        {
+            (row.StateText, row.IsWarningState).Should().Be(("Network conflict", true));
+        }
     }
 }

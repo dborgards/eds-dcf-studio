@@ -194,12 +194,13 @@ What a folder report holds:
   was found invalid is named with the reason; the files below it were checked without it.
 - The **networks** among the files ([ADR 0045](decisions/0045-devices-of-a-folder-as-a-network.md)): which
   configurations were compared with each other, and the node-IDs and CAN-IDs that several of them use. A
-  conflict belongs to no single file and is counted neither in the totals nor in the state of a file.
+  conflict belongs to no single file. It is not among the errors and warnings and not in the state of a file; the
+  summary counts the conflicts by themselves.
 - The target is never an open document and never one of the device files the scan read.
 
 **Markdown and HTML** show the facts (folder, checks, tool, time, skipped folders, "cancelled" when
 it was), a summary line (`5 files: 1 with errors, 1 with warnings only, 1 clean, 2 unreadable. 3
-errors, 4 warnings.`; `, 1 excluded` follows the unreadable count when files were excluded), one
+errors, 4 warnings.`; `, 1 excluded` follows the unreadable count when files were excluded, ` 1 network conflict.` the whole line when there are any), one
 "Project configuration" fact for each configuration file that was used, a table with one row per file (file, format, device profile, errors,
 warnings, state) and then one section for every file that has findings or could not be read, with
 the findings table of the single report. Between the two, *Devices in the same network* lists the
@@ -221,7 +222,7 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
   "checks": { "model": true, "text": true, "canIds": true, "profile": true, "readerDiagnostics": false },
   "summary": {
     "files": 5, "filesWithErrors": 1, "filesWithWarningsOnly": 1, "cleanFiles": 1,
-    "unreadableFiles": 2, "excludedFiles": 0, "errors": 3, "warnings": 4
+    "unreadableFiles": 2, "excludedFiles": 0, "errors": 3, "warnings": 4, "networkConflicts": 1
   },
   "projectConfigurations": [
     { "path": "/home/me/devices/edsdcf-check.json", "status": "applied", "error": null, "files": 5 }
@@ -265,7 +266,7 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
 | `folder.complete` | bool | `false` when the scan was cancelled |
 | `folder.skippedFolders` | number | Subfolders that were not entered: links (never followed) and folders that may not be read |
 | `checks.*` | bool | What ran on EDS and DCF files; `profile`, `readerDiagnostics` and `dataSheet` follow the options of the run |
-| `summary.*` | number | `files` = `filesWithErrors` + `filesWithWarningsOnly` + `cleanFiles` + `unreadableFiles` + `excludedFiles`; `errors` and `warnings` add up the findings of the files that were read |
+| `summary.*` | number | `files` = `filesWithErrors` + `filesWithWarningsOnly` + `cleanFiles` + `unreadableFiles` + `excludedFiles`; `errors` and `warnings` add up the findings of the files that were read; `networkConflicts` counts the conflicts between files, which are in none of the other numbers |
 | `projectConfigurations[]` | `{ path, status, error, files }` | The configuration files that judged files of the scan, ordered by path; `status` is `"applied"` or `"invalid"`, `files` the number of files it covered |
 | `networks[]` | `{ netNumber, devices, conflicts }` | The configurations taken for one network, two or more or one whose DCF and XDC contradict each other, whatever subfolders they are in; `netNumber` is 0 when the files state none |
 | `networks[].conflicts[]` | `{ kind, value, places }` | `kind` is `"nodeId"` (`value` decimal) or `"canId"` (`value` hexadecimal) or `"bitRate"` (distinct kbit/s values, per-file rates in `location`) or `"variants"` (a DCF and an XDC of one device that contradict each other: `value` is the node-ID, `location` what only that file says); each place has the `path` of the file and the `location` of the COB-ID, `null` for a node-ID |

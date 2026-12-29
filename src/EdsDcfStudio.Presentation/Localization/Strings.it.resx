@@ -935,7 +935,7 @@
     <value>Solo avvisi</value>
   </data>
   <data name="Folder_FilesClean" xml:space="preserve">
-    <value>Senza rilevamenti</value>
+    <value>Senza rilievi</value>
   </data>
   <data name="Folder_FilesUnreadable" xml:space="preserve">
     <value>Non leggibili</value>
@@ -1030,6 +1030,9 @@
   <data name="Status_FolderValidated" xml:space="preserve">
     <value>{0} – file: {1}, errori: {2}, avvisi: {3}</value>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0} – file: {1}, errori: {2}, avvisi: {3}, conflitti di rete: {4}</value>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>Convalida di {0} annullata – {1} di {2} file verificati</value>
   </data>
@@ -1101,6 +1104,12 @@
   </data>
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>Esclusi</value>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>Conflitti</value>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>Conflitto di rete</value>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>Escluso dalla configurazione del progetto {0}; non controllato</value>

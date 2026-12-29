@@ -935,7 +935,7 @@
     <value>Nur Warnungen</value>
   </data>
   <data name="Folder_FilesClean" xml:space="preserve">
-    <value>In Ordnung</value>
+    <value>Ohne Befund</value>
   </data>
   <data name="Folder_FilesUnreadable" xml:space="preserve">
     <value>Nicht lesbar</value>
@@ -1030,6 +1030,9 @@
   <data name="Status_FolderValidated" xml:space="preserve">
     <value>{0} – Dateien: {1}, Fehler: {2}, Warnungen: {3}</value>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0} – Dateien: {1}, Fehler: {2}, Warnungen: {3}, Netzwerkkonflikte: {4}</value>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>Prüfung von {0} abgebrochen – {1} von {2} Dateien geprüft</value>
   </data>
@@ -1101,6 +1104,12 @@
   </data>
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>Ausgeschlossen</value>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>Konflikte</value>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>Netzwerkkonflikt</value>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>Durch die Projektkonfiguration {0} ausgeschlossen; nicht geprüft</value>

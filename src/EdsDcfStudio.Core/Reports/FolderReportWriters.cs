@@ -75,7 +75,13 @@ public static class FolderReportFormats
     internal static string FailureKind(FolderFileResult file) => (file.Failure ?? DeviceDocumentError.Malformed).ToString().ToLowerInvariant();
 
     /// <summary>The sentence of the reports for the totals line.</summary>
-    internal static string TotalsLine(FolderTotals totals)
+    /// <summary>The totals of the files, and the conflicts between them, which belong to none of the files.</summary>
+    internal static string TotalsLine(FolderReport report)
+        => report.Networks.Sum(n => n.Conflicts.Count) is > 0 and var conflicts
+            ? $"{TotalsLine(report.Totals)} {Plural(conflicts, "network conflict")}."
+            : TotalsLine(report.Totals);
+
+    private static string TotalsLine(FolderTotals totals)
         => string.Create(
             CultureInfo.InvariantCulture,
             $"{Plural(totals.Files, "file")}: {totals.FilesWithErrors} with errors, {totals.FilesWithWarningsOnly} with warnings only, {totals.CleanFiles} clean, {totals.UnreadableFiles} unreadable{(totals.ExcludedFiles > 0 ? $", {totals.ExcludedFiles} excluded" : string.Empty)}. {Plural(totals.Errors, "error")}, {Plural(totals.Warnings, "warning")}.");
@@ -136,7 +142,7 @@ public static class FolderMarkdownReportWriter
             return text.ToString();
         }
 
-        text.Append("**Summary:** ").Append(FolderReportFormats.TotalsLine(report.Totals)).Append("\n\n");
+        text.Append("**Summary:** ").Append(FolderReportFormats.TotalsLine(report)).Append("\n\n");
         text.Append("| File | Format | Device profile | Errors | Warnings | State |\n");
         text.Append("| --- | --- | --- | --- | --- | --- |\n");
         foreach (FolderFileResult file in report.Files)
@@ -248,7 +254,7 @@ public static class FolderHtmlReportWriter
             return html.ToString();
         }
 
-        html.Append("<p class=\"summary\">").Append(HtmlReportWriter.Encode(FolderReportFormats.TotalsLine(report.Totals))).Append("</p>\n");
+        html.Append("<p class=\"summary\">").Append(HtmlReportWriter.Encode(FolderReportFormats.TotalsLine(report))).Append("</p>\n");
         html.Append("<table>\n<thead>\n<tr><th>File</th><th>Format</th><th>Device profile</th><th>Errors</th><th>Warnings</th><th>State</th></tr>\n</thead>\n<tbody>\n");
         foreach (FolderFileResult file in report.Files)
         {
@@ -384,6 +390,7 @@ public static class FolderJsonReportWriter
             json.WriteNumber("excludedFiles", totals.ExcludedFiles);
             json.WriteNumber("errors", totals.Errors);
             json.WriteNumber("warnings", totals.Warnings);
+            json.WriteNumber("networkConflicts", report.Networks.Sum(n => n.Conflicts.Count));
             json.WriteEndObject();
 
             json.WriteStartArray("projectConfigurations");
