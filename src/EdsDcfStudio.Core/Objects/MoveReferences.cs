@@ -290,16 +290,22 @@ internal sealed class MoveReferences
         Dictionary<string, string>? written = null;
         if (holder.Index != _newIndex && document.SourceText is { } original)
         {
-            _written ??= new Lazy<string?>(() => Updated(document, original));
-            if (_written.Value is not { } text)
+            // Where every link stands as the library writes it, or the file has no section yet, a save
+            // writes each of them that way, whatever was changed: the text need not be made for that.
+            Dictionary<string, string>? read = ObjectLinkList.SectionIn(original, holder.Index);
+            if (read is not null && !(HoldsEveryLink(read, links) && IsAsTheLibraryWrites(read)))
             {
-                return;
-            }
+                _written ??= new Lazy<string?>(() => Updated(document, original));
+                if (_written.Value is not { } text)
+                {
+                    return;
+                }
 
-            written = ObjectLinkList.SectionIn(text, holder.Index);
-            if (written is not null && !HoldsEveryLink(written, links))
-            {
-                return;
+                written = ObjectLinkList.SectionIn(text, holder.Index);
+                if (written is not null && !HoldsEveryLink(written, links))
+                {
+                    return;
+                }
             }
         }
 
@@ -345,6 +351,12 @@ internal sealed class MoveReferences
             return null;
         }
     }
+
+    private static bool IsAsTheLibraryWrites(Dictionary<string, string> section)
+        => section.Where(e => !e.Key.Equals("ObjectLinks", StringComparison.OrdinalIgnoreCase))
+            .All(e => ValueNotation.TryParseInteger(e.Value, out BigInteger number)
+                && number >= 0 && number <= ushort.MaxValue
+                && e.Value == ObjectDescriptions.Index((ushort)number));
 
     // Whether the section holds as many links as the model and as it declares. The library reads only
     // what is numbered from 1 and an index, so that then it is the same links.
