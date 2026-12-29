@@ -366,6 +366,9 @@ public sealed class UnsavedChangesTests : IDisposable
         harness.Main.NewCommand.Execute(null);
         harness.Main.NewDevice.VendorName = "Test Vendor";
         harness.Main.NewDevice.CreateCommand.Execute(null);
+
+        // The one thing of the template that an XDD has no place for: with it, the XDD is a document of its own.
+        harness.Document.Document.FileInfo.Description = string.Empty;
         Change(harness, "7");
         harness.Main.UndoCommand.CanExecute(null).Should().BeTrue();
 

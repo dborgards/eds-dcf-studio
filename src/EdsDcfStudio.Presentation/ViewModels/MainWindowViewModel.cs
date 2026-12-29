@@ -1041,8 +1041,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // A new document's first save and "Save as": the user chooses the file.
     private async Task SaveToChosenFileAsync(DocumentViewModel active, string? suggestedName = null)
     {
-        // A new EDS has nothing an XDD could not take, and may become either. Everything else is converted
-        // for the format it does not have.
+        // A new EDS may become either; the dialog offers both alike.
         DeviceDescriptionFormat? format = active.IsNew && active.Document.Format == DeviceDescriptionFormat.Eds ? null : active.Document.Format;
         if (await _filePicker.PickSaveLocationAsync(suggestedName ?? active.Title, format, orCounterpart: true) is not { } path)
         {
@@ -1067,6 +1066,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
 
             SetStatus(l => l.Format("Status_SaveAsFormats", ExtensionOf(own), ExtensionOf(counterpart)));
+            return;
+        }
+
+        // A new EDS that says something an XDD has no place for is a source like any other. Without
+        // such a thing the draft itself becomes the XDD.
+        if (format is null && DeviceDescriptionFormats.TryFromPath(path, out DeviceDescriptionFormat first)
+            && first == DeviceDescriptionFormat.Xdd && Converted(active) is { Losses.Count: > 0 })
+        {
+            await SaveConvertedAsync(active, path);
             return;
         }
 

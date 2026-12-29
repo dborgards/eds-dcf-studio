@@ -125,8 +125,10 @@ keeps matching the declaration. Bytes that are not valid in the encoding are ref
 ignores, or takes from another part of the file, is left out without an error. So after every
 update the studio reads the new text and compares it with the model, property by property
 (`XmlSaveCheck`); a difference fails the save with `DeviceDocumentError.Unwritable`, as a refusal of
-the library does. A new EDS saved as XDD keeps a model that says more than XML can hold; what
-differs right after that first save is remembered and not taken for a lost change.
+the library does. A new document in XML can keep a model that says more than XML can hold; what
+differs right after that first save is remembered and not taken for a lost change. A new EDS whose
+first save is an XDD is converted instead when it would lose something
+([ADR 0022](0022-conversion-reports-its-losses.md)).
 
 **What is offered.** `EditRules` says by format what a save writes. Compared with EDS and DCF, an
 XDD or XDC does not offer:
