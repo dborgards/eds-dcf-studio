@@ -48,3 +48,28 @@ others, the arrow keys got stuck at the edge of the view, and a key took up to 0
 - Assistive technology sees the rows that exist, as with every virtualized list.
 - Not improved: a change of an EDS of this size takes over a second and saving it about three,
   because the library makes and checks the whole text (`UpdateString`). That is for EdsDcfNet.
+
+## Addendum, 2026-12-29: the check after an edit of a large file runs in the background
+
+EdsDcfNet 1.24.1 makes `UpdateString` faster, and with it one edit of a file with 5 000 objects took
+0.32 to 0.36 s. Nearly all of that was the text a save would write and its check, and the user
+waited for it. This changes the last sentence of point 4:
+
+- From 2 000 objects and sub-objects on, an edit is applied and shown at once. Text and check are
+  made on another thread, "Checking…" stands where the number of findings is, and the findings, the
+  source pane and the save notice follow. Until then they are those of before the edit.
+- An edit made meanwhile starts the check again when the running one ends; several edits share one.
+  A result, or an exception, of a model that changed while it was read is dropped.
+  That includes a change that was only tried and taken back, which no edit tells of
+  (`DeviceDocument.Trials`): to offer a quick fix, for a take-over, for a change of several objects.
+- What needs the findings now (the report, opening the source or profile pane, showing a finding in
+  the source, applying a quick fix)
+  checks at once, as with a file that was just opened.
+- Smaller files, new documents, and an XDD or XDC made from a new document that could not keep all
+  its values are checked with the edit, as before. For the last, making the text changes the model
+  for a moment (`XmlProjection`), which must not happen on another thread.
+
+Measured like above, an edit holds the user up for 30 to 40 ms, and the findings follow about 0.3 s
+after it. A garbage collection during the check still stops the interface for its duration.
+Saving is not changed by this. Saving an XDD or XDC got faster by about a fifth, because the file is
+no longer read again for values it could not keep when there are none.

@@ -37,6 +37,18 @@ public static partial class FindingChanges
         return introduced;
     }
 
+    /// <summary>The finding of <paramref name="current"/> that says what <paramref name="earlier"/> said; <see langword="null"/> when it has gone.</summary>
+    /// <param name="current">The findings of the document as it is now.</param>
+    /// <param name="earlier">A finding of the document as it was.</param>
+    public static DocumentFinding? Counterpart(IEnumerable<DocumentFinding> current, DocumentFinding earlier)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        ArgumentNullException.ThrowIfNull(earlier);
+
+        Key key = KeyOf(earlier);
+        return current.FirstOrDefault(finding => KeyOf(finding) == key);
+    }
+
     private static Key KeyOf(DocumentFinding finding) => new(
         finding.Code ?? string.Empty,
         finding.IsError,

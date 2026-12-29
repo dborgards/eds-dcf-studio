@@ -232,6 +232,27 @@ public sealed class LargeFileViewTests : IDisposable
         bottom.Should().BeLessThanOrEqualTo(bar.TranslatePoint(default, scroll)!.Value.Y + 0.5).And.BeGreaterThan(scroll.Bounds.Height / 2);
     }
 
+    [AvaloniaFact]
+    public async Task The_findings_of_an_edit_follow_it_on_the_UI_thread()
+    {
+        (MainWindow window, DocumentViewModel document) = await OpenAsync();
+        document.GoTo(0x2100, 0).Should().BeTrue();
+        Settle(window);
+        ObjectFieldViewModel field = document.SelectedEntry!.DefaultValueField;
+        field.BeginEdit();
+        field.EditText = "2";
+        bool onUiThread = false;
+        document.PropertyChanged += (_, e) => onUiThread |= e.PropertyName == nameof(DocumentViewModel.Issues) && Dispatcher.UIThread.CheckAccess();
+
+        field.Commit().Should().BeTrue();
+        document.EditsChecked.IsCompleted.Should().BeFalse("the edit does not wait for the check");
+        await document.EditsChecked;
+        Settle(window);
+
+        onUiThread.Should().BeTrue();
+        document.Issues.Should().Contain(i => i.Code == "OBJ007" && i.IsNewSinceSave);
+    }
+
     private async Task<(MainWindow Window, DocumentViewModel Document)> OpenAsync()
     {
         ServiceProvider services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_directory, "settings.json")).BuildServiceProvider();

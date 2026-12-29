@@ -90,6 +90,20 @@ public sealed class DeviceDocument
     internal IReadOnlySet<string> NotCarried { get; set; } = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>
+    /// Whether <see cref="IDeviceDocumentService.GetPendingText"/> only reads the model, so that it
+    /// can run on another thread. For <see cref="NotCarried"/> values it changes the model for a moment.
+    /// </summary>
+    public bool LeavesModelAlone => NotCarried.Count == 0;
+
+    /// <summary>
+    /// How often a change was made on the model to see what it does, and taken back. Nobody hears of
+    /// such a change, so whoever reads the model on another thread compares this before and after.
+    /// </summary>
+    public int Trials { get; private set; }
+
+    internal void NoteTrial() => Trials++;
+
+    /// <summary>
     /// The SHA-256 of the file's bytes when the document was read or last saved, by which a save
     /// notices that somebody else changed the file; <see langword="null"/> for a document that the
     /// service neither read nor saved.

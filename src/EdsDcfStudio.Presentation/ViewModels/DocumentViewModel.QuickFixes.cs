@@ -26,7 +26,13 @@ public sealed partial class DocumentViewModel
     {
         // Typed text is applied first; an invalid one stops the action, with its message. What was
         // applied may have changed what the finding is about, so the fix is sought again.
-        if (!History.IsEditable || !CommitEditing() || FindFix(issue.Finding) is not { } fix)
+        if (!History.IsEditable || !CommitEditing())
+        {
+            return;
+        }
+
+        EnsureChecked();
+        if (FindFix(issue.Finding) is not { } fix)
         {
             return;
         }
