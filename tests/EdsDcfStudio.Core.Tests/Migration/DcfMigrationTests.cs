@@ -942,12 +942,17 @@ public sealed class DcfMigrationTests
 
     // The new version counts one entry, and the DCF has emptied it. The rule is about a number that is not stated.
     [Theory]
-    [InlineData(null)]
-    [InlineData("0")]
-    public void The_number_of_the_new_version_counts_where_the_old_one_states_none(string? ruled)
+    [InlineData(null, false)]
+    [InlineData("0", false)]
+    [InlineData(null, true)] // there is not even the parameter
+    public void The_number_of_the_new_version_counts_where_the_old_one_states_none(string? ruled, bool isGone)
     {
         MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
         old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = null;
+        if (isGone)
+        {
+            old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects.Remove(0);
+        }
 
         Analyze(old, next, [("0x1A00:01", "0")], ruled is null ? [] : [Rule("0x1A00:00", values: ("1", ruled))]).Items.Where(i => i.NeedsDecision)
             .Should().ContainSingle().Which.Should().Match<MigrationItem>(i => i.Source == At("0x1A00:01") && i.Outcome == MigrationOutcome.MappingBroken);

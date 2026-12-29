@@ -327,28 +327,30 @@ public sealed class DcfMigration
     private (ParameterAddress[] Used, bool? Fits) Carry(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items, bool isOpposed)
     {
         var count = new ParameterAddress(mapping, 0);
-        if (!source.TryGetValue(count, out Entry? counter))
+        string? stated = source.TryGetValue(count, out Entry? counter) ? counter.Value ?? OldDefaultOf(count, counter) : null;
+        if (stated is null && isOpposed)
         {
-            // The new version says what is in use, unless a rule moved another number there.
-            return ([], !isOpposed || _pairs.ContainsValue(count));
-        }
-
-        // Without a number in the old version it is the one of the new version that counts.
-        string? stated = counter.Value ?? OldDefaultOf(count, counter);
-        if ((stated ?? (_pairs.TryGetValue(count, out ParameterAddress to) ? DefaultOf(_target[to]) : null)) is not { } text)
-        {
-            return ([], true);
+            // The new version says what is in use, unless a rule moved another number there. Its mapping stays
+            // on whatever is answered, so a direction that does not go with it cannot be kept.
+            return ([], counter is null && _pairs.ContainsValue(count) ? true : null);
         }
 
         // The number itself, 0 as well, says what the entries are worth.
-        if ((stated is not null && !Arrives(count, counter)) || _pairs[count].SubIndex > 0)
+        bool isLost = stated is not null && !Arrives(count, counter!);
+        if (isLost || (_pairs.TryGetValue(count, out ParameterAddress to) && to.SubIndex > 0))
         {
             return ([], null);
         }
 
+        if (CounterOf(count) is not { } counterThere || (stated ?? DefaultOf(_target[counterThere])) is not { } text)
+        {
+            return ([], true);
+        }
+
         // A rule may say that the new version counts another number than the old one stated.
-        BigInteger? old = Number(text, counter.DataType);
-        BigInteger? number = Number(Convert(text, stated is null ? null : _rules.GetValueOrDefault(count), counter.DataType, counter.DataType) ?? text, counter.DataType);
+        ushort? type = (counter ?? _target[counterThere]).DataType;
+        BigInteger? old = Number(text, type);
+        BigInteger? number = Number(Convert(text, stated is null ? null : _rules.GetValueOrDefault(count), type, type) ?? text, type);
         bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(mapping);
         if (number is not { } counted || counted < 0 || counted > (isSrdo ? SrdoReader.MaxEntries : Pdo.FrameBits))
         {
@@ -362,7 +364,6 @@ public sealed class DcfMigration
         }
 
         // What counts is where an entry goes: a rule can move one into a place that is counted, or out of it.
-        ParameterAddress counterThere = _pairs[count];
         BigInteger last = BigInteger.Max(old ?? 0, counted);
         ParameterAddress[] inUse = [.. source.Keys.Where(a => a.Index == mapping && a.SubIndex > 0 && a.SubIndex <= last)];
         ParameterAddress[] landed = [.. inUse.Where(a => Arrives(a, source[a]) && _pairs[a].Index == counterThere.Index && _pairs[a].SubIndex > 0 && _pairs[a].SubIndex <= counted)];
@@ -376,6 +377,17 @@ public sealed class DcfMigration
         BigInteger own = Number(DefaultOf(_target[counterThere]) ?? "0", _target[counterThere].DataType) ?? 0;
         return (used, landed.Count(a => (source[a].Value ?? OldDefaultOf(a, source[a])) is not null) == places.Length
             && places.All(p => TakesUsableEntry(p, p.SubIndex > own, items.FirstOrDefault(i => i.Target == p)?.Kept)));
+    }
+
+    // The number of entries in the new version, also of a mapping that had none in the old one.
+    private ParameterAddress? CounterOf(ParameterAddress count)
+    {
+        if (_pairs.TryGetValue(count, out ParameterAddress there))
+        {
+            return there;
+        }
+
+        return _target.ContainsKey(count) && !_pairs.ContainsValue(count) ? count : null;
     }
 
     // What the new version has in use itself is its own matter, unless it is only wrong because the SRDO

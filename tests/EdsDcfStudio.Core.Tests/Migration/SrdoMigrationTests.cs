@@ -245,12 +245,31 @@ public sealed class SrdoMigrationTests
         DcfMigration migration = DcfMigration.Analyze(dcf, old, next, []);
 
         MigrationItem[] open = [.. migration.Items.Where(i => i.NeedsDecision)];
-        open.Should().HaveCount(asked).And.OnlyContain(i => i.Mapping == 0x1381 && i.CanKeep).And.Contain(i => i.Source == At("0x1301:01"));
+        open.Should().HaveCount(asked).And.OnlyContain(i => i.Mapping == 0x1381 && i.CanKeep == (oldCount == "0")).And.Contain(i => i.Source == At("0x1301:01"));
         (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((4, SrdoDirection.Transmit, false));
         if (oldCount == "0")
         {
             (await Migrated(migration, MigrationChoice.Keep)).Should().Be((0, SrdoDirection.Receive, false));
         }
+    }
+
+    // A direction the new version fixes is the one its own mapping goes with, whatever the old one was set to.
+    [Fact]
+    public void A_mapping_only_the_new_version_has_goes_with_a_direction_that_is_fixed()
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        next.Sub(0x1381, 0).DefaultValue = "4";
+        next.Sub(0x1301, 1).AccessType = AccessType.Constant;
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            document.Sub(0x1301, 1).AccessType = AccessType.Constant;
+            document.ObjectDictionary.Objects.Remove(0x1381);
+            document.ObjectDictionary.OptionalObjects.Remove(0x1381);
+        }
+
+        dcf.Sub(0x1301, 1).DefaultValue = "2";
+
+        DcfMigration.Analyze(dcf, old, next, []).Items.Should().NotContain(i => i.NeedsDecision);
     }
 
     // The mapping of SRDO 1 becomes the one of SRDO 2, which both versions send.
