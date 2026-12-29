@@ -789,6 +789,86 @@ public sealed class FolderSummaryTests : IDisposable
         main.ActiveDocument.SelectedEntry.SubIndex.Should().BeNull();
     }
 
+    // The machine 4711 twice, as nodes 5 and 6 of a network, or of two networks with two devices each.
+    private async Task<string> MakeNetworksAsync(string name, params string[] networks)
+    {
+        string folder = MakeFolder(name);
+        string text = await File.ReadAllTextAsync(Harness.TestFile("machine-4711.dcf"), TestContext.Current.CancellationToken);
+        foreach (string network in networks)
+        {
+            foreach (string id in new[] { "5", "6" })
+            {
+                string node = text.Replace("NodeID=5", $"NodeID={id}", StringComparison.Ordinal).Replace("NetNumber=1", $"NetNumber={network}", StringComparison.Ordinal);
+                await File.WriteAllTextAsync(Path.Join(folder, $"valve-{network}-{id}.dcf"), node, TestContext.Current.CancellationToken);
+            }
+        }
+
+        return folder;
+    }
+
+    [Fact]
+    public async Task The_devices_of_a_network_are_exported_as_one_CAN_database()
+    {
+        string output = Path.Join(_root, "line.dbc");
+        string folder = await MakeNetworksAsync("line", "1");
+        Harness harness = new(reportTo: output);
+        harness.Main.ExportNetworkDbcCommand.CanExecute(null).Should().BeFalse("no folder was validated");
+        harness = await ValidatedAsync(folder, reportTo: output);
+        harness.Main.ExportNetworkDbcCommand.CanExecute(null).Should().BeTrue();
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedReportName.Should().Be("line");
+        harness.Main.StatusText.Should().StartWith("DBC file written to line.dbc. PDOs in it: 2,");
+        (await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken)).Should().Contain("PDOs of the network line,").And.Contain("\"valve-1-6.dcf\";");
+    }
+
+    [Fact]
+    public async Task Every_network_of_a_folder_has_a_CAN_database_of_its_own()
+    {
+        Harness harness = await ValidatedAsync(await MakeNetworksAsync("plant", "1", "2"), reportTo: Path.Join(_root, "plant.dbc"));
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedReportName.Should().Be("plant-network-2");
+    }
+
+    [Fact]
+    public async Task A_network_is_not_exported_without_one_of_its_devices()
+    {
+        string folder = await MakeNetworksAsync("gone", "1");
+        Harness harness = await ValidatedAsync(folder, reportTo: Path.Join(_root, "gone.dbc"));
+        File.Delete(Path.Join(folder, "valve-1-6.dcf"));
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedReportName.Should().BeNull();
+        harness.Main.StatusText.Should().Contain("valve-1-6.dcf");
+    }
+
+    [Fact]
+    public async Task A_network_with_an_unreadable_device_does_not_stop_the_export_of_the_next_one()
+    {
+        string output = Path.Join(_root, "second.dbc");
+        string folder = await MakeNetworksAsync("two", "1", "2");
+        Harness harness = await ValidatedAsync(folder, reportTo: output);
+        File.Delete(Path.Join(folder, "valve-1-6.dcf"));
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedReportName.Should().Be("two-network-2");
+        (await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken)).Should().Contain("PDOs of the network two-network-2,");
+        harness.Main.StatusText.Should().Contain("valve-1-6.dcf", "the failure is what the user has to know in the end");
+    }
+
+    [Fact]
+    public async Task The_search_says_why_a_network_cannot_be_exported()
+    {
+        Harness harness = await ValidatedAsync(MakeFolder("single", "sample-node.dcf"));
+
+        harness.Main.ExportNetworkDbcCommand.CanExecute(null).Should().BeFalse("one device is no network");
+    }
+
     [Fact]
     public async Task Devices_with_the_same_node_id_are_named_and_a_place_opens_its_file()
     {

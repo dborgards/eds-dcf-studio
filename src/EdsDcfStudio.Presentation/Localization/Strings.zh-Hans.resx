@@ -3658,4 +3658,10 @@
   <data name="Dbc_NodeId_Action" xml:space="preserve">
     <value>继续</value>
   </data>
+  <data name="Palette_ExportNetworkDbc" xml:space="preserve">
+    <value>将网络导出为 DBC…</value>
+  </data>
+  <data name="Reason_NoNetwork" xml:space="preserve">
+    <value>文件夹中没有同一网络的两个或更多已配置设备</value>
+  </data>
 </root>

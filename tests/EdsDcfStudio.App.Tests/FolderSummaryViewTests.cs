@@ -284,6 +284,7 @@ public sealed class FolderSummaryViewTests : IDisposable
 
         Part<Border>(window, "NetworkPanel").IsEffectivelyVisible.Should().BeTrue();
         Text(window, "NetworkLabel").Should().Contain("Conflicts: 1");
+        Part<Button>(window, "ExportNetworkDbcButton").IsEffectivelyEnabled.Should().BeTrue();
 
         // The smallest window still shows files below the conflicts.
         (window.Width, window.Height) = (window.MinWidth, window.MinHeight);

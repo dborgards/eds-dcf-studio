@@ -3658,4 +3658,10 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Dbc_NodeId_Action" xml:space="preserve">
     <value>Continuar</value>
   </data>
+  <data name="Palette_ExportNetworkDbc" xml:space="preserve">
+    <value>Exportar la red como DBC…</value>
+  </data>
+  <data name="Reason_NoNetwork" xml:space="preserve">
+    <value>La carpeta no contiene dos dispositivos configurados de una misma red</value>
+  </data>
 </root>
