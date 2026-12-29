@@ -55,12 +55,12 @@ public sealed class DcfMigration
         foreach (ushort mapping in source.Keys.Select(a => a.Index).Distinct().Where(PdoMappingEntry.IsAnyMappingParameter))
         {
             // Half of the old mapping and half of the new one is neither.
-            (ParameterAddress[] used, int count) = EntriesInUse(mapping, source);
-            if (!ArrivesWhole(used, count, source))
+            (ParameterAddress[] used, bool? fits) = Carry(mapping, source, items);
+            if (fits is null)
             {
                 items = [.. items.Select(i => i.Source?.Index == mapping ? OnlyReplaced(Together(i)) : i)];
             }
-            else if (CountsWhatItShouldNot(used, count, source, items))
+            else if (fits is false)
             {
                 // The number is what makes it wrong, also where nothing else differs from the new version.
                 items = [.. items.Select(i => i.Source?.Index == mapping ? Together(i) : i)
@@ -309,49 +309,58 @@ public sealed class DcfMigration
         }
     }
 
-    // The number of entries and each entry it counts, as many as a rule says the new version has; none when the mapping is off or states no number.
-    private (ParameterAddress[] Entries, int Count) EntriesInUse(ushort mapping, SortedDictionary<ParameterAddress, Entry> source)
+    // The number of entries and the entries that take the places it counts in the new version, and whether
+    // they fit there. Null: something of the mapping has no place, and it would count what is not there.
+    // False: the number would switch on an entry of the new version that the old mapping does not have, or
+    // one that the new version leaves off and cannot map.
+    private (ParameterAddress[] Used, bool? Fits) Carry(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
     {
         var count = new ParameterAddress(mapping, 0);
-        int limit = PdoMappingEntry.IsSrdoMappingParameter(mapping) ? SrdoReader.MaxEntries : Pdo.FrameBits;
-        return source.TryGetValue(count, out Entry? counter) && (counter.Value ?? OldDefaultOf(count, counter)) is { } text
-            && Number(Convert(text, _rules.GetValueOrDefault(count), counter.DataType, counter.DataType) ?? text, counter.DataType) is { } used
-            && used >= 1 && used <= limit
-            ? ([.. source.Keys.Where(a => a.Index == mapping && a.SubIndex <= used)], (int)used)
-            : ([], 0);
-    }
-
-    // Whether the new version has a place for all of them in one mapping parameter. Otherwise the mapping
-    // would count entries that are not there.
-    private bool ArrivesWhole(ParameterAddress[] used, int count, SortedDictionary<ParameterAddress, Entry> source)
-    {
-        ParameterAddress[] targets = [.. used.Where(a => Arrives(a, source[a])).Select(a => _pairs[a])];
-        return targets.Length == used.Length && targets.DistinctBy(t => t.Index).Count() <= 1 && targets.All(t => t.SubIndex <= count)
-            && Enumerable.Range(1, count).All(n => _target.ContainsKey(new ParameterAddress(targets[0].Index, (byte)n)));
-    }
-
-    // Whether the number of entries, taken over, would switch on one of the new version that the old
-    // mapping does not have, or one that the new version leaves off and cannot map.
-    private bool CountsWhatItShouldNot(ParameterAddress[] used, int count, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
-    {
-        if (used.Length == 0)
+        if (!source.TryGetValue(count, out Entry? counter) || (counter.Value ?? OldDefaultOf(count, counter)) is not { } text)
         {
-            return false;
+            return ([], true);
         }
 
-        ParameterAddress[] filled = [.. used.Where(a => a.SubIndex > 0 && (source[a].Value ?? OldDefaultOf(a, source[a])) is not null).Select(a => _pairs[a])];
-        if (filled.Length < count)
+        // A rule may say that the new version counts another number.
+        BigInteger? old = Number(text, counter.DataType);
+        BigInteger? number = Number(Convert(text, _rules.GetValueOrDefault(count), counter.DataType, counter.DataType) ?? text, counter.DataType);
+        bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(mapping);
+        if (number is not { } counted || counted < 0 || counted > (isSrdo ? SrdoReader.MaxEntries : Pdo.FrameBits))
         {
-            return true;
+            // It was no number of entries before, or a rule made it none.
+            return ([], number == old ? true : null);
         }
 
-        ParameterAddress counter = _pairs[used[0]];
-        BigInteger own = Number(DefaultOf(_target[counter]) ?? "0", _target[counter].DataType) ?? 0;
-        bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(counter.Index);
-        return filled.Where(t => t.SubIndex > own).Any(t =>
-            PdoMappingEntry.Parse(items.FirstOrDefault(i => i.Target == t)?.Kept ?? DefaultOf(_target[t]), _nodeId) is { IsDummy: false } mapped
-            && !CanBeMapped(new ParameterAddress(mapped.Index, mapped.SubIndex), mapped.BitLength, isSrdo));
+        if (counted.IsZero)
+        {
+            return ([], true);
+        }
+
+        if (!Arrives(count, counter))
+        {
+            return ([], null);
+        }
+
+        // What counts is where an entry goes: a rule can move one into a place that is counted, or out of it.
+        ParameterAddress counterThere = _pairs[count];
+        BigInteger last = BigInteger.Max(old ?? 0, counted);
+        ParameterAddress[] inUse = [.. source.Keys.Where(a => a.Index == mapping && a.SubIndex > 0 && a.SubIndex <= last)];
+        ParameterAddress[] landed = [.. inUse.Where(a => Arrives(a, source[a]) && _pairs[a].Index == counterThere.Index && _pairs[a].SubIndex > 0 && _pairs[a].SubIndex <= counted)];
+        ParameterAddress[] used = [count, .. landed];
+        ParameterAddress[] places = [.. Enumerable.Range(1, (int)counted).Select(n => new ParameterAddress(counterThere.Index, (byte)n))];
+        if (!places.All(_target.ContainsKey) || (landed.Length < places.Length && landed.Length < inUse.Length))
+        {
+            return (used, null);
+        }
+
+        BigInteger own = Number(DefaultOf(_target[counterThere]) ?? "0", _target[counterThere].DataType) ?? 0;
+        return (used, landed.Count(a => (source[a].Value ?? OldDefaultOf(a, source[a])) is not null) == places.Length
+            && !places.Where(p => p.SubIndex > own).Any(p => NamesWhatCannotBeMapped(items.FirstOrDefault(i => i.Target == p)?.Kept ?? DefaultOf(_target[p]), isSrdo)));
     }
+
+    private bool NamesWhatCannotBeMapped(string? entry, bool isSrdo)
+        => PdoMappingEntry.Parse(entry, _nodeId) is { IsDummy: false } mapped
+            && !CanBeMapped(new ParameterAddress(mapped.Index, mapped.SubIndex), mapped.BitLength, isSrdo);
 
     // Whether the new version can map an object with that length.
     private bool CanBeMapped(ParameterAddress address, int bitLength, bool isSrdo)

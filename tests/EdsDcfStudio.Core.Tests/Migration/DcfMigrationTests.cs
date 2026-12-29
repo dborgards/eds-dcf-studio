@@ -814,6 +814,59 @@ public sealed class DcfMigrationTests
         Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Any(i => i.Source == At("0x1A00:00") && i.Outcome == MigrationOutcome.MappingBroken).Should().Be(isAsked);
     }
 
+    // The rule for the number of entries leaves one, and another rule says which.
+    [Fact]
+    public void A_later_entry_that_moves_into_the_place_that_is_left_is_kept()
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
+        DcfMigration migration = Analyze(
+            old, next, [("0x1A00:02", "0x20500010")], Rule("0x1A00:00", values: ("2", "1")), Rule("0x1A00:02", "0x1A00:01"));
+
+        migration.Items.Should().NotContain(i => i.Outcome == MigrationOutcome.MappingBroken || i.IsDefaultOnly);
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.Keep)));
+        (Get(made, "0x1A00:00") ?? "1", Get(made, "0x1A00:01")).Should().Be(("1", "0x20500010"));
+    }
+
+    [Fact]
+    public void A_mapping_whose_number_of_entries_is_fixed_at_another_is_replaced()
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010");
+        CanOpenSubObject count = next.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0];
+        (count.DefaultValue, count.AccessType) = ("1", AccessType.Constant);
+
+        Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.IsDefaultOnly);
+    }
+
+    // Entry 3 is off in the old version; moving it does not bring entry 2 along, which is in use.
+    [Fact]
+    public void An_entry_that_is_off_does_not_stand_in_for_one_in_use()
+    {
+        string[] entries = ["0x20000010", "0x20000010", "0x20000010"];
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, entries), next = WithMapping(AccessType.ReadWrite, entries);
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "2";
+
+        Analyze(old, next, [("0x1A00:01", "0x20500010")], Rule("0x1A00:03", "0x1A00:02")).Items.Should().Contain(i => i.IsDefaultOnly);
+    }
+
+    // What a rule makes of the number of entries can be none.
+    [Theory]
+    [InlineData("2", "200", true)]
+    [InlineData("2", "300", true)] // no UNSIGNED8 either
+    [InlineData("2", "many", true)]
+    [InlineData("2", "-1", true)]
+    [InlineData("many", "2", true)] // one now, and more than the new version has
+    [InlineData("2", "0", false)] // the mapping is off
+    [InlineData("200", "200", false)] // it was none before
+    public void A_rule_that_makes_the_number_of_entries_useless_leaves_only_the_new_mapping(string oldCount, string count, bool isDefaultOnly)
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = oldCount;
+
+        MigrationItem[] items = [.. Analyze(old, next, [("0x1A00:01", "0x20500010")], Rule("0x1A00:00", values: (oldCount, count))).Items.Where(i => i.Source?.Index == 0x1A00 && i.NeedsDecision)];
+
+        items.Any(i => i.Source == At("0x1A00:00") && i.IsDefaultOnly && !i.CanKeep).Should().Be(isDefaultOnly);
+    }
+
     // The old mapping counts two entries and has one.
     [Fact]
     public async Task A_mapping_that_counts_an_entry_neither_version_has_is_replaced()
