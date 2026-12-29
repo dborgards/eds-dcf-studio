@@ -150,7 +150,8 @@ reports that there is nothing to publish.
 
 Each archive holds one executable — the application with the .NET runtime inside; on macOS three native
 libraries lie beside it, so that they can be signed — plus `LICENSE`,
-`THIRD-PARTY-NOTICES.md` and the user manual in `Manual` (on macOS inside the bundle). Nothing is installed; unpack and run. On macOS the executable is
+`THIRD-PARTY-NOTICES.md`, the license texts of the packages inside it in `Licenses` and the user manual in
+`Manual` (on macOS both inside the bundle). Nothing is installed; unpack and run. On macOS the executable is
 wrapped in an application bundle, `EdsDcf Studio.app` (identifier `net.eds-dcf.studio`), which
 carries the icon; `eng/package-release.sh` assembles it on the Linux build agent, and a macOS agent
 signs it.

@@ -69,7 +69,7 @@ mkdir -p "$app_dir/usr/bin" "$app_dir/usr/share/applications" "$app_dir/usr/shar
 cp "$stage_dir/EdsDcfStudio" "$app_dir/usr/bin/"
 # The application looks for the manual beside its executable.
 cp -R "$stage_dir/Manual" "$app_dir/usr/bin/"
-cp "$stage_dir/LICENSE" "$stage_dir/THIRD-PARTY-NOTICES.md" "$app_dir/usr/share/doc/eds-dcf-studio/"
+cp -R "$stage_dir/LICENSE" "$stage_dir/THIRD-PARTY-NOTICES.md" "$stage_dir/Licenses" "$app_dir/usr/share/doc/eds-dcf-studio/"
 cp "$stage_dir/eds-dcf-studio.desktop" "$app_dir/usr/share/applications/"
 cp "$stage_dir/eds-dcf-studio-mime.xml" "$app_dir/usr/share/mime/packages/"
 # The 256-pixel icon of the Store package is the application icon without a background.
