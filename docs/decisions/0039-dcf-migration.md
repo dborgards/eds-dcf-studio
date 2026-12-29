@@ -37,7 +37,7 @@ the maker of the device knows.
   (`valve-2.0.migration.json`), written at once when one is applied, and used for every DCF that goes
   to this EDS. A rule is about one parameter: where it moved, a factor and an addend, values that are
   replaced, and a note. The studio never guesses one. A file with an unknown key, two rules for one
-  object or two objects moved to one place is refused, because half a rule set gives wrong values.
+  object, two objects moved to one place or an empty value is refused, because half a rule set gives wrong values.
 - **A fourth view of the rail.** The files, decisions and filter stay while another view is in front.
 - **The analysis is Core** (`Migration.DcfMigration`) and returns plain items, so that a report, a test
   or a later command line use the same result.
