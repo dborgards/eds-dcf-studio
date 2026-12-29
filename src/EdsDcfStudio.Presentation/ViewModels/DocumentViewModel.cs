@@ -437,6 +437,14 @@ public sealed partial class DocumentViewModel : ObservableObject
             entry.ReloadMemberTypes();
         }
 
+        // Before anything is selected: the views offer the selected entry to the PDOs and SRDOs they
+        // show, and those of the dictionary as it was may name an object that is another one now.
+        if (e.Command.Structure is not null)
+        {
+            Pdos?.Reload();
+            ReloadSrdos();
+        }
+
         _pending = null;
         Validate();
         ReloadSelection();
