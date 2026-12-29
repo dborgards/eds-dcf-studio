@@ -3631,4 +3631,31 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Status_FolderNotAllowed" xml:space="preserve">
     <value>{0} è aperto. I file accanto non sono ancora leggibili, quindi il suo EDS e le regole del progetto (edsdcf-check.json) non sono considerati: File › {1}</value>
   </data>
+  <data name="Palette_ExportDbc" xml:space="preserve">
+    <value>Esporta i PDO come DBC…</value>
+  </data>
+  <data name="Export_Dbc" xml:space="preserve">
+    <value>DBC (database CAN)…</value>
+  </data>
+  <data name="Find_Dbc" xml:space="preserve">
+    <value>CAN database Vector CANalyzer CANoe PCAN traccia segnali</value>
+  </data>
+  <data name="Status_DbcExported" xml:space="preserve">
+    <value>File DBC scritto: {0}. PDO inclusi: {1}, omessi: {2}.</value>
+  </data>
+  <data name="Status_DbcEmpty" xml:space="preserve">
+    <value>File DBC non scritto: nessun PDO di {0} è in uso con un identificatore CAN e una mappatura completa.</value>
+  </data>
+  <data name="Status_DbcFormatUnknown" xml:space="preserve">
+    <value>File DBC non scritto: {0} deve terminare con .dbc</value>
+  </data>
+  <data name="Dbc_NodeId_Title" xml:space="preserve">
+    <value>Node-ID per il file DBC</value>
+  </data>
+  <data name="Dbc_NodeId_Text" xml:space="preserve">
+    <value>Un file DBC contiene identificatori CAN fissi, ma {0} non ha un Node-ID. Quale ha il dispositivo sul bus?</value>
+  </data>
+  <data name="Dbc_NodeId_Action" xml:space="preserve">
+    <value>Continua</value>
+  </data>
 </root>

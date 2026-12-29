@@ -186,6 +186,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportDbcCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportSafetyReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportConversionReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
@@ -220,6 +221,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ValidateCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportDbcCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportSafetyReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportConversionReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
@@ -1386,6 +1388,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ValidateCommand.NotifyCanExecuteChanged();
         ExportReportCommand.NotifyCanExecuteChanged();
         ExportPdoTableCommand.NotifyCanExecuteChanged();
+        ExportDbcCommand.NotifyCanExecuteChanged();
         ExportSafetyReportCommand.NotifyCanExecuteChanged();
         ExportConversionReportCommand.NotifyCanExecuteChanged();
         ExportReviewCommand.NotifyCanExecuteChanged();
@@ -1578,6 +1581,34 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Func<TReport, ReportDocument> document,
         Func<TReport, int> count,
         Func<string, bool>? isScannedFile = null)
+        => await WriteExportAsync(
+            path,
+            formats,
+            unknownFormatKey,
+            async (fullPath, format) =>
+            {
+                TReport report = create();
+                int findings = count(report);
+                if (format == ReportFormat.Pdf)
+                {
+                    await ReportFile.WriteBytesAsync(fullPath, _pdf.Write(document(report)));
+                }
+                else
+                {
+                    await ReportFile.WriteAsync(fullPath, render(report, format));
+                }
+
+                return l => l.Format("Status_ReportExported", Path.GetFileName(path), findings);
+            },
+            isScannedFile);
+
+    // The same for a file of any kind: write puts it there and gives the text of the status line.
+    private async Task WriteExportAsync(
+        string path,
+        IReadOnlyList<ReportFormat> formats,
+        string unknownFormatKey,
+        Func<string, ReportFormat, Task<Func<ILocalizer, string>>> write,
+        Func<string, bool>? isScannedFile = null)
     {
         string fileName = Path.GetFileName(path);
         try
@@ -1603,18 +1634,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 return;
             }
 
-            TReport report = create();
-            int findings = count(report);
-            if (format == ReportFormat.Pdf)
-            {
-                await ReportFile.WriteBytesAsync(fullPath, _pdf.Write(document(report)));
-            }
-            else
-            {
-                await ReportFile.WriteAsync(fullPath, render(report, format));
-            }
-
-            SetStatus(l => l.Format("Status_ReportExported", fileName, findings));
+            SetStatus(await write(fullPath, format));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {

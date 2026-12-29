@@ -158,6 +158,17 @@ internal sealed class StubConfirmation : IConfirmationService
         Conflicts.Add(fileName);
         return Task.FromResult(SavesAsAfterConflict);
     }
+
+    /// <summary>The node-ID the user types; <see langword="null"/> cancels.</summary>
+    public byte? NodeId { get; set; }
+
+    public List<string> NodeIdQuestions { get; } = [];
+
+    public Task<byte?> AskNodeIdAsync(string fileName)
+    {
+        NodeIdQuestions.Add(fileName);
+        return Task.FromResult(NodeId);
+    }
 }
 
 /// <summary>Remembers which manual was asked for.</summary>

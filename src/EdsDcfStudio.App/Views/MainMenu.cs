@@ -75,6 +75,7 @@ internal sealed class MainMenu
                     Entry("Action_ExportReport", viewModel.ExportReportCommand),
                     Entry("Palette_ExportDictionary", viewModel.ExportDictionaryCommand),
                     Entry("Palette_ExportPdoTable", viewModel.ExportPdoTableCommand),
+                    Entry("Palette_ExportDbc", viewModel.ExportDbcCommand),
                     Entry("Palette_ExportSafetyReport", viewModel.ExportSafetyReportCommand),
                     Entry("Palette_ExportConversionReport", viewModel.ExportConversionReportCommand),
                     Entry("Inspect_Report", viewModel.ExportReviewCommand, parameter: ReviewExport.Device),

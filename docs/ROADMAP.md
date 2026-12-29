@@ -429,6 +429,9 @@ rewriting writers (`WriteToString`) are used for new files only.
       frame ([ADR 0052](decisions/0052-device-analysis.md))
 - [x] Checks: length overflow, objects mapped twice, access type against direction, dummy mapping
 - [x] Mapping table export for documentation
+- [x] The PDOs as a DBC file for bus analysers, with scaling and units
+      ([ADR 0060](decisions/0060-dbc-export.md)). *Open:* one file for all devices of a network, value
+      ranges from the limits, and comparing with an existing DBC file
 - [x] PDO simulator: read the values out of a CAN frame or a line of a trace, put values into it, find
       a frame that two versions of a file read differently, and keep frames with their values as test
       cases ([ADR 0037](decisions/0037-pdo-simulator.md)). In a pipeline they run with

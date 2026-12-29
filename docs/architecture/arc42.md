@@ -268,6 +268,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Mapping.SrdoChecks`, `SafetyObjects` | What does not fit in the mapping and the parameters of an SRDO; which objects of a file are safety-relevant, for the comparison. |
 | `Reports.SrdoReport`, `SrdoReportFormats` | The safety-relevant parameters for a documentation, in HTML, Markdown and PDF ([Reports](../reports.md#safety-parameters)). |
 | `Reports.PdoReport`, `PdoReportFormats` | The mapping as tables for a documentation, in HTML, Markdown and PDF. |
+| `Mapping.DbcFile` | The PDOs that are in use as a CAN database for bus analysers, and which are left out and why ([ADR 0060](../decisions/0060-dbc-export.md)). |
 | `Reports.DictionaryReport`, `DictionaryReportFormats` | The object dictionary for a documentation, in HTML, Markdown, PDF and CSV ([Reports](../reports.md#object-dictionary)). |
 | `Settings.AppSettings`, `SessionState`, `ISettingsStore`, `JsonSettingsStore` | Language, theme, zoom, validation options, the recent files and the last session, persisted as JSON; never fails the application. |
 
@@ -646,6 +647,7 @@ whose change XML would not keep.
 | [0057](../decisions/0057-named-commands.md) | The rail has names; the menu is built once and shown as the macOS menu bar or behind a button; the selected object has an "Actions" button |
 | [0058](../decisions/0058-macos-disk-image.md) | The signed macOS bundle also comes as a disk image, signed and notarized itself; the archive stays |
 | [0059](../decisions/0059-mac-app-store.md) | The Mac App Store variant is the same application in the sandbox; access to files and folders is kept as bookmarks, and saving replaces the file from a folder of the system |
+| [0060](../decisions/0060-dbc-export.md) | The PDOs of a device are exported as a DBC file: only those in use, names with the object's address, a node-ID asked for where the file has none |
 
 ---
 

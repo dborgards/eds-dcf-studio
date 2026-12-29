@@ -370,6 +370,20 @@ format)` picks the writer. It holds what the view shows, as two tables:
 
 Findings are not part of it; they are in the validation report.
 
+## CAN database (DBC)
+
+The PDO view, the export menu and the search write the PDOs of a document as a **DBC file**, with which a
+bus analyser shows the values of a trace by name. The model is `DbcFile`
+([ADR 0060](decisions/0060-dbc-export.md)):
+
+- **Messages:** every PDO that is switched on and has a CAN identifier and a complete mapping of up to
+  64 bits, as `<device>_<node-ID>_TPDO1`. The comment of the file names the others with the reason.
+- **Signals:** every mapped object as `<name>_<index>_<sub-index>`, up to 32 characters, with sign or REAL,
+  and with factor, offset and unit where the file states them. The comment has the full name.
+- **Node-ID:** that of the DCF or XDC. For an EDS or XDD the application asks for one.
+
+The file is in Windows-1252, as the tools expect.
+
 ## Safety parameters
 
 The SRDO view can write the safety-relevant parameters of a document for its documentation, as **HTML,

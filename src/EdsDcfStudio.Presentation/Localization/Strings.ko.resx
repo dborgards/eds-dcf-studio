@@ -3631,4 +3631,31 @@
   <data name="Status_FolderNotAllowed" xml:space="preserve">
     <value>{0}을(를) 열었습니다. 같은 폴더의 파일은 아직 읽을 수 없으므로 해당 EDS와 프로젝트 규칙(edsdcf-check.json)은 고려되지 않습니다: 파일 › {1}</value>
   </data>
+  <data name="Palette_ExportDbc" xml:space="preserve">
+    <value>PDO를 DBC로 내보내기…</value>
+  </data>
+  <data name="Export_Dbc" xml:space="preserve">
+    <value>DBC(CAN 데이터베이스)…</value>
+  </data>
+  <data name="Find_Dbc" xml:space="preserve">
+    <value>CAN 데이터베이스 Vector CANalyzer CANoe PCAN 트레이스 신호</value>
+  </data>
+  <data name="Status_DbcExported" xml:space="preserve">
+    <value>DBC 파일을 저장했습니다: {0}. 포함된 PDO: {1}, 제외됨: {2}.</value>
+  </data>
+  <data name="Status_DbcEmpty" xml:space="preserve">
+    <value>DBC 파일을 저장하지 않았습니다: {0}에 CAN 식별자와 완전한 매핑을 가진 사용 중인 PDO가 없습니다.</value>
+  </data>
+  <data name="Status_DbcFormatUnknown" xml:space="preserve">
+    <value>DBC 파일을 저장하지 않았습니다: {0}의 확장자는 .dbc여야 합니다</value>
+  </data>
+  <data name="Dbc_NodeId_Title" xml:space="preserve">
+    <value>DBC 파일의 Node-ID</value>
+  </data>
+  <data name="Dbc_NodeId_Text" xml:space="preserve">
+    <value>DBC 파일의 CAN 식별자는 고정된 값이지만 {0}에는 Node-ID가 없습니다. 버스에서 장치의 Node-ID는 무엇입니까?</value>
+  </data>
+  <data name="Dbc_NodeId_Action" xml:space="preserve">
+    <value>계속</value>
+  </data>
 </root>

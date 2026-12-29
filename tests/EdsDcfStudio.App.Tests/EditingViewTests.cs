@@ -46,6 +46,8 @@ public sealed class EditingViewTests : IDisposable
 
         public Task<bool> OfferSaveAsAfterConflictAsync(string fileName) => Task.FromResult(false);
 
+        public Task<byte?> AskNodeIdAsync(string fileName) => Task.FromResult<byte?>(null);
+
         public Task<bool> ConfirmConversionAsync(string fileName, string formatName, IReadOnlyList<string> differences) => Task.FromResult(Answer);
     }
 

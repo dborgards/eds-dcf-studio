@@ -3631,4 +3631,31 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Status_FolderNotAllowed" xml:space="preserve">
     <value>{0} ist geöffnet. Die Dateien daneben sind noch nicht lesbar, deshalb bleiben die zugehörige EDS und die Projektregeln (edsdcf-check.json) unberücksichtigt: Datei › {1}</value>
   </data>
+  <data name="Palette_ExportDbc" xml:space="preserve">
+    <value>PDOs als DBC exportieren…</value>
+  </data>
+  <data name="Export_Dbc" xml:space="preserve">
+    <value>DBC (CAN-Datenbank)…</value>
+  </data>
+  <data name="Find_Dbc" xml:space="preserve">
+    <value>CAN Datenbank Vector CANalyzer CANoe PCAN Trace Signale</value>
+  </data>
+  <data name="Status_DbcExported" xml:space="preserve">
+    <value>DBC-Datei geschrieben: {0}. PDOs darin: {1}, weggelassen: {2}.</value>
+  </data>
+  <data name="Status_DbcEmpty" xml:space="preserve">
+    <value>DBC-Datei nicht geschrieben: Kein PDO von {0} ist mit CAN-Identifier und vollständigem Mapping in Gebrauch.</value>
+  </data>
+  <data name="Status_DbcFormatUnknown" xml:space="preserve">
+    <value>DBC-Datei nicht geschrieben: {0} muss auf .dbc enden</value>
+  </data>
+  <data name="Dbc_NodeId_Title" xml:space="preserve">
+    <value>Node-ID für die DBC-Datei</value>
+  </data>
+  <data name="Dbc_NodeId_Text" xml:space="preserve">
+    <value>In einer DBC-Datei stehen feste CAN-Identifier, aber {0} hat keine Node-ID. Welche hat das Gerät am Bus?</value>
+  </data>
+  <data name="Dbc_NodeId_Action" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
 </root>
