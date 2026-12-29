@@ -225,6 +225,20 @@ public sealed class DataSheetPanelTests : IDisposable
     }
 
     [Fact]
+    public async Task A_report_notices_an_EDS_that_was_replaced_with_its_old_time()
+    {
+        string eds = _files.Copy("sample-device.eds");
+        Harness harness = await OpenAsync("sample-node.dcf");
+        DateTime written = File.GetLastWriteTimeUtc(eds);
+        string text = await File.ReadAllTextAsync(eds, TestContext.Current.CancellationToken);
+        string line = text.Split('\n').First(l => l.StartsWith("VendorNumber=", StringComparison.Ordinal)).TrimEnd();
+        await File.WriteAllTextAsync(eds, text.Replace(line, line[..^1] + (line[^1] == '9' ? '8' : '9'), StringComparison.Ordinal), TestContext.Current.CancellationToken);
+        File.SetLastWriteTimeUtc(eds, written);
+
+        harness.Main.CreateReview()!.Render(ReviewExport.Supplier, ReportFormat.Markdown).Should().Contain("REF007");
+    }
+
+    [Fact]
     public async Task A_report_checks_again_against_the_data_sheet_as_it_is_now()
     {
         Harness harness = await OpenAsync("sample-node.dcf");

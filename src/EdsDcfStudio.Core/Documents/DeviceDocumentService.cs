@@ -85,20 +85,15 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
     /// asynchronous; otherwise like <see cref="OpenAsync"/>.
     /// </summary>
     /// <exception cref="DeviceDocumentException">The file cannot be read or parsed in that format.</exception>
-    internal static DeviceDocument ReadDataSheet(string filePath, bool isXml)
+    internal static DeviceDocument ReadDataSheet(string filePath, byte[] bytes, bool isXml)
     {
         try
         {
-            byte[] bytes = File.ReadAllBytes(filePath);
             DecodedSource decoded = SourceTextDecoder.Decode(bytes, isXml);
             using var stream = new MemoryStream(bytes, writable: false);
             return isXml
                 ? DeviceDocument.ForDataSheet(filePath, DeviceDescriptionFormat.Xdd, CanOpenFile.Xdd.ReadStream(stream), decoded.Text, decoded.Encoding)
                 : DeviceDocument.ForDataSheet(filePath, DeviceDescriptionFormat.Eds, CanOpenFile.Eds.ReadString(decoded.Text), decoded.Text, decoded.Encoding);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            throw new DeviceDocumentException(DeviceDocumentError.Unreadable, ex.Message, ex);
         }
         catch (Exception ex) when (ex is EdsParseException or XmlException or FormatException)
         {

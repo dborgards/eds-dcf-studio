@@ -510,6 +510,24 @@ public sealed class DataSheetCheckTests : IDisposable
         resolver.Resolve(dcf).DataSheet.Should().NotBeNull().And.NotBeSameAs(first);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_data_sheet_that_changed_without_another_time_or_length_is_read_again(bool isXml)
+    {
+        (string configuration, string sheet) = isXml ? await WriteXmlPairAsync() : (Copy("sample-node.dcf"), Copy("sample-device.eds"));
+        DeviceDocument document = await _service.OpenAsync(configuration, Token);
+        var resolver = new DataSheetResolver();
+        DeviceDocument first = resolver.Resolve(document).DataSheet!;
+        DateTime written = File.GetLastWriteTimeUtc(sheet);
+        string text = await File.ReadAllTextAsync(sheet, Token), name = first.DeviceInfo.ProductName;
+
+        await File.WriteAllTextAsync(sheet, text.Replace(name, new string('X', name.Length), StringComparison.Ordinal), Token);
+        File.SetLastWriteTimeUtc(sheet, written);
+
+        resolver.Resolve(document).DataSheet!.DeviceInfo.ProductName.Should().Be(new string('X', name.Length));
+    }
+
     [Fact]
     public async Task A_data_sheet_that_was_locked_is_read_at_the_next_check()
     {

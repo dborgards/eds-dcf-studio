@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using EdsDcfStudio.Core.Documents;
 
 namespace EdsDcfStudio.Core.Validation;
@@ -72,8 +73,9 @@ public sealed record DataSheetReference(
 /// <remarks>
 /// Only the file name of <c>LastEDS</c> counts, not a path in it: opening a DCF from somewhere else must
 /// not make the application reach for a place its author chose, a network share for instance. The file is looked
-/// up at every call, and read again only when it changed since the last one. One resolver keeps one
-/// EDS, so that validating after every edit, or a folder of nodes of one device, reads it once.
+/// up and its content read at every call, because time and length can stay the same over a change. It is
+/// taken apart again only when the content is another one: one resolver keeps one EDS, so that validating
+/// after every edit, or a folder of nodes of one device, does that once.
 /// </remarks>
 public sealed class DataSheetResolver
 {
@@ -163,27 +165,32 @@ public sealed class DataSheetResolver
 
     private Loaded Load(string path, bool isXml)
     {
-        var file = new FileInfo(path);
-        (string Path, DateTime Written, long Length) stamp = (path, file.LastWriteTimeUtc, file.Length);
-        if (_last is { } last && last.Stamp == stamp)
+        byte[] content;
+        try
+        {
+            content = File.ReadAllBytes(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // What was read before stays: a file that is locked can become readable without being changed.
+            return new Loaded(path, [], null, ex.Message);
+        }
+
+        byte[] hash = SHA256.HashData(content);
+        if (_last is { } last && last.Path == path && last.Hash.AsSpan().SequenceEqual(hash))
         {
             return last;
         }
 
         try
         {
-            return _last = new Loaded(stamp, DeviceDocumentService.ReadDataSheet(path, isXml), null);
-        }
-        catch (DeviceDocumentException ex) when (ex.Error == DeviceDocumentError.Malformed)
-        {
-            return _last = new Loaded(stamp, null, ex.Message);
+            return _last = new Loaded(path, hash, DeviceDocumentService.ReadDataSheet(path, content, isXml), null);
         }
         catch (DeviceDocumentException ex)
         {
-            // Not kept: a file that is locked or not permitted can become readable without being changed.
-            return new Loaded(stamp, null, ex.Message);
+            return _last = new Loaded(path, hash, null, ex.Message);
         }
     }
 
-    private sealed record Loaded((string Path, DateTime Written, long Length) Stamp, DeviceDocument? DataSheet, string? Error);
+    private sealed record Loaded(string Path, byte[] Hash, DeviceDocument? DataSheet, string? Error);
 }
