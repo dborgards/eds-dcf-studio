@@ -439,4 +439,64 @@ public sealed class FolderNetworkTests
         conflict.Kind.Should().Be(NetworkConflictKind.BitRate);
         conflict.Places.Select(p => p.Node.File.RelativePath).Should().Equal(stated.File.RelativePath, "c/other.dcf");
     }
+
+    // Two devices may receive one frame, but two files of one device cannot both be right.
+    [Theory]
+    [InlineData((ushort)0x1400, "0x205", "0x321", "0x321 (0x1400:01)")]
+    [InlineData((ushort)0x1600, "0x20000010", "0x20010010", "0x20010010 (0x1600:01)")]
+    public void Variants_differ_in_what_a_PDO_receives_with_or_carries(ushort index, string dcf, string xdc, string difference)
+    {
+        DeviceDocument With(string value)
+        {
+            (ushort, byte?, string?, string?)[] pdo = [(0x1400, 1, "0x205", null), (0x1600, 0, "1", null), (0x1600, 1, "0x20000010", null)];
+            return Device(5, 0, [.. pdo.Select(p => p.Item1 == index && p.Item2 == 1 ? (p.Item1, p.Item2, value, p.Item4) : p)]);
+        }
+
+        FolderNetwork.Of([Result("a/v.dcf", With(dcf)), Result("b/v.xdc", With(dcf))]).Should().BeEmpty();
+        FolderNetwork.Of([Result("a/v.dcf", With(dcf)), Result("b/w.dcf", With(dcf))]).Single().Conflicts.Select(c => c.Kind).Should().Equal(NetworkConflictKind.NodeId);
+
+        FolderNetwork.Of([Result("a/v.dcf", With(dcf)), Result("b/v.xdc", With(xdc))]).Single()
+            .Unresolved!.Places[1].Difference.Should().Be(difference);
+    }
+
+    [Theory]
+    [InlineData("convert-node.dcf")]
+    [InlineData("machine-4711.dcf")]
+    [InlineData("sample-node.dcf")]
+    [InlineData("sample-nodeid.dcf")]
+    [InlineData("safety-encoder.dcf")]
+    public async Task A_conversion_of_Studio_says_the_same_as_its_original(string name)
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument dcf = await service.OpenAsync(TestFiles.PathOf(name), TestContext.Current.CancellationToken);
+        DirectoryInfo folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            string path = Path.Join(folder.FullName, Path.ChangeExtension(name, ".xdc"));
+            await service.SaveAsync(service.Convert(dcf).Document, path, TestContext.Current.CancellationToken);
+            DeviceDocument xdc = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+
+            FolderNetwork.Of([Result("a/" + name, dcf), Result("b/" + Path.GetFileName(path), xdc)]).Should().BeEmpty();
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    // What the export of a network relies on: the DBC file has the frames a device receives as well.
+    [Fact]
+    public void A_device_is_unchanged_only_with_the_same_PDOs()
+    {
+        var file = new FolderFile("a.dcf", "a.dcf");
+        NetworkDevice Read(string received, string mapped)
+            => NetworkDevice.Of(file, Device(5, 1, (0x1400, 1, received, null), (0x1600, 0, "1", null), (0x1600, 1, mapped, null)))!;
+
+        NetworkDevice scanned = Read("$NODEID+0x200", "0x20000010");
+
+        scanned.IsUnchangedIn(Read("0x205", "0x20000010")).Should().BeTrue("the notation does not matter");
+        scanned.IsUnchangedIn(Read("0x321", "0x20000010")).Should().BeFalse();
+        scanned.IsUnchangedIn(Read("0x205", "0x20010010")).Should().BeFalse();
+        scanned.IsUnchangedIn(null).Should().BeFalse();
+    }
 }

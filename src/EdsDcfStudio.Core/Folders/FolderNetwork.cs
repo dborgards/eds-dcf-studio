@@ -1,6 +1,8 @@
 using System.Globalization;
+using EdsDcfNet.PdoTesting;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
 
 namespace EdsDcfStudio.Core.Folders;
 
@@ -17,6 +19,11 @@ public sealed record SentIdentifier(uint Identifier, bool IsExtended, ushort Ind
         : string.Create(CultureInfo.InvariantCulture, $"0x{Index:X4}");
 }
 
+/// <summary>What a PDO in use receives with or carries: the CAN-ID of an RPDO, or an entry of a mapping.</summary>
+/// <param name="Location">The parameter, as <c>0x1400:01</c>.</param>
+/// <param name="Value">What it says, resolved.</param>
+public sealed record PdoStatement(string Location, string Value);
+
 /// <summary>A configured device as a node of a network.</summary>
 /// <param name="File">The DCF or XDC.</param>
 /// <param name="Format">Which of the two.</param>
@@ -29,10 +36,17 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
     /// <summary>Configured rate in kbit/s, if explicitly stated.</summary>
     public ushort? BitRate { get; init; }
 
-    /// <summary>Whether the file still says all that the conflicts of a network are found with.</summary>
+    /// <summary>
+    /// What its PDOs receive with and carry. No conflict between devices, which may well receive the same frame;
+    /// but two files of one device have to agree on it.
+    /// </summary>
+    public IReadOnlyList<PdoStatement> Pdos { get; init; } = [];
+
+    /// <summary>Whether the file still says all that a network is compared by.</summary>
     /// <param name="now">What the same file says now; <see langword="null"/> when it is no node any more.</param>
     public bool IsUnchangedIn(NetworkDevice? now)
-        => now is not null && (now.NodeId, now.NodeName, now.NetNumber, now.BitRate) == (NodeId, NodeName, NetNumber, BitRate) && now.Sent.SequenceEqual(Sent);
+        => now is not null && (now.NodeId, now.NodeName, now.NetNumber, now.BitRate) == (NodeId, NodeName, NetNumber, BitRate)
+            && now.Sent.SequenceEqual(Sent) && now.Pdos.SequenceEqual(Pdos);
 
     /// <summary>The node <paramref name="document"/> configures; <see langword="null"/> when it states no valid node-ID.</summary>
     /// <param name="file">The file it was read from.</param>
@@ -48,7 +62,28 @@ public sealed record NetworkDevice(FolderFile File, DeviceDescriptionFormat Form
 
         // EdsDcfNet uses sub-index zero for a scalar. Studio navigates to the object itself.
         var sent = node.Producers.Select(p => new SentIdentifier(p.Identifier, p.Extended, p.Index, p.SubIndex == 0 ? null : p.SubIndex));
-        return new NetworkDevice(file, document.Format, node.NodeId, node.NodeName, node.NetNumber, [.. sent]) { BitRate = node.BitRate };
+        return new NetworkDevice(file, document.Format, node.NodeId, node.NodeName, node.NetNumber, [.. sent])
+        {
+            BitRate = node.BitRate,
+            Pdos = [.. PdoReader.Read(document, node.NodeId).Where(p => p.CobId is { Identifier: > 0, IsSwitchedOff: false }).SelectMany(StatementsOf)],
+        };
+    }
+
+    private static IEnumerable<PdoStatement> StatementsOf(Pdo pdo)
+    {
+        // That of a TPDO is among the CAN-IDs the device sends with.
+        if (pdo is { Direction: PdoDirection.Receive, CobId: { Identifier: { } identifier } cobId })
+        {
+            var received = new SentIdentifier(identifier, cobId.IsExtended, pdo.CommunicationIndex, 1);
+            yield return new PdoStatement(received.Location, NetworkConflict.Text(received));
+        }
+
+        foreach (PdoEntry entry in pdo.Entries.Where(e => e.IsActive))
+        {
+            yield return new PdoStatement(
+                string.Create(CultureInfo.InvariantCulture, $"0x{pdo.MappingIndex:X4}:{entry.SubIndex:X2}"),
+                entry.Target is { } target ? string.Create(CultureInfo.InvariantCulture, $"0x{target.Index:X4}{target.SubIndex:X2}{target.BitLength:X2}") : entry.Raw);
+        }
     }
 }
 
@@ -167,14 +202,19 @@ public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice>
     // A file without a bit rate says nothing about it.
     private static bool SaysTheSame(NetworkDevice first, NetworkDevice second)
         => (first.BitRate is null || second.BitRate is null || first.BitRate == second.BitRate)
-            && first.Sent.Select(Key).ToHashSet().SetEquals(second.Sent.Select(Key));
+            && first.Sent.Select(Key).ToHashSet().SetEquals(second.Sent.Select(Key))
+            && first.Pdos.ToHashSet().SetEquals(second.Pdos);
 
     private static string? DifferenceOf(NetworkDevice node, NetworkDevice[] all)
     {
         const int Named = 5;
         NetworkDevice[] others = [.. all.Where(n => !ReferenceEquals(n, node))];
-        SentIdentifier[] own = [.. node.Sent.DistinctBy(Key).Where(s => others.Any(o => !o.Sent.Select(Key).Contains(Key(s))))];
-        List<string> parts = [.. own.Take(Named).Select(s => $"{NetworkConflict.Text(s)} ({s.Location})")];
+        string[] own =
+        [
+            .. node.Sent.DistinctBy(Key).Where(s => others.Any(o => !o.Sent.Select(Key).Contains(Key(s)))).Select(s => $"{NetworkConflict.Text(s)} ({s.Location})"),
+            .. node.Pdos.Where(p => others.Any(o => !o.Pdos.Contains(p))).Select(p => $"{p.Value} ({p.Location})"),
+        ];
+        List<string> parts = [.. own.Take(Named)];
         if (own.Length > Named)
         {
             parts.Add("…");
