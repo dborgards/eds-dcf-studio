@@ -113,4 +113,22 @@ public sealed class SrdoMigrationTests
 
         Item(DcfMigration.Analyze(dcf, SafetyDevice.Eds(), next, []), "0x1381:01").Outcome.Should().Be(expected);
     }
+
+    [Fact]
+    public void An_own_mapping_the_new_version_has_no_place_for_is_replaced_as_a_whole()
+    {
+        DeviceDocument dcf = SafetyDevice.Dcf(), next = SafetyDevice.Eds();
+        (dcf.Sub(0x1381, 1).ParameterValue, dcf.Sub(0x1381, 3).ParameterValue) = ("0x61300010", "0x61200010");
+        (next.Sub(0x1381, 0).DefaultValue, next.Object(0x1381).SubNumber) = ("2", 3);
+        next.Object(0x1381).SubObjects.Remove(3);
+        next.Object(0x1381).SubObjects.Remove(4);
+
+        DcfMigration migration = DcfMigration.Analyze(dcf, SafetyDevice.Eds(), next, []);
+        MigrationItem[] asked = [.. migration.Items.Where(i => i.Source?.Index == 0x1381 && i.NeedsDecision)];
+
+        asked.Should().NotBeEmpty().And.OnlyContain(i => i.Outcome == MigrationOutcome.MappingBroken && !i.CanKeep);
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.NewDefault)));
+        made.Srdo(1).Pairs.Should().ContainSingle();
+        SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
+    }
 }

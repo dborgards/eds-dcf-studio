@@ -1,6 +1,7 @@
 using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Migration;
 using static EdsDcfStudio.Core.Tests.Migration.MigrationDevice;
 
@@ -636,5 +637,124 @@ public sealed class DcfMigrationTests
         {
             migration.Create(new DeviceDocumentService(), NothingDecided).ObjectDictionary.Objects[0x2000].ParameterValue.Should().Be(expected);
         }
+    }
+
+    private static MigrationDevice WithMapping(AccessType entryAccess, params string[] entries)
+    {
+        MigrationDevice device = Mapped(0x2000, U16, entries);
+        device.Sheet.ObjectDictionary.Objects[0x1800] = new MigrationDevice().Record(0x1800, (0, U8, "2", AccessType.ReadOnly), (1, U32, "$NODEID+0x180", AccessType.ReadWrite))
+            .Sheet.ObjectDictionary.Objects[0x1800];
+        device.Sheet.ObjectDictionary.OptionalObjects.Add(0x1800);
+        device.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[(byte)entries.Length].AccessType = entryAccess;
+        return device;
+    }
+
+    public static TheoryData<MigrationDeviceChange> Shortened => new()
+    {
+        new MigrationDeviceChange("one entry less", AccessType.ReadWrite, ["0x20000010"]),
+        new MigrationDeviceChange("an entry that is fixed", AccessType.Constant, ["0x20000010", "0x20000010"]),
+    };
+
+    // The number of entries would be taken over, and one of the entries it counts would not.
+    [Theory]
+    [MemberData(nameof(Shortened))]
+    public async Task An_own_mapping_the_new_version_has_no_place_for_is_replaced_as_a_whole(MigrationDeviceChange change)
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(change.Access, change.Entries);
+        DcfMigration migration = Analyze(old, next, [("0x1A00:01", "0x20500010"), ("0x1A00:02", "0x20500010")]);
+
+        MigrationItem[] asked = [.. migration.Items.Where(i => i.NeedsDecision)];
+
+        asked.Should().NotBeEmpty().And.OnlyContain(i => i.Outcome == MigrationOutcome.MappingBroken && !i.CanKeep && i.Mapping == 0x1A00);
+        migration.DecidedWith(asked[0]).Should().Equal(asked);
+        var service = new DeviceDocumentService();
+        migration.Invoking(m => m.Create(service, NothingDecided)).Should().Throw<InvalidOperationException>();
+        migration.Invoking(m => m.Create(service, asked.ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.Keep)))).Should().Throw<InvalidOperationException>();
+
+        DeviceDocument made = migration.Create(service, asked.ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.NewDefault)));
+        string path = Path.Join(Path.GetTempPath(), $"{Guid.NewGuid():N}.dcf");
+        try
+        {
+            await service.SaveAsync(made, path, TestContext.Current.CancellationToken);
+            DeviceDocument reopened = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            Pdo pdo = PdoReader.Read(reopened).Single();
+            PdoLayout.Of(reopened, pdo).Should().NotBeNull();
+            pdo.MappedCount.Should().Be(change.Entries.Length);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
+    [InlineData("1", "0x20500010", false)] // the entry that is gone was not in use
+    [InlineData("0", "0x20500010", false)] // switched off
+    [InlineData("255", "0x20500010", false)] // no number of entries
+    [InlineData("no number", "0x20500010", false)]
+    [InlineData("2", "0x20500010", true)]
+    [InlineData(null, "0x20500010", true)] // the default counts
+    public void Only_the_entries_in_use_need_a_place(string? count, string first, bool isAsked)
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
+
+        Analyze(old, next, [("0x1A00:01", first), .. count is null ? Array.Empty<(string, string)>() : [("0x1A00:00", count)]])
+            .Items.Any(i => i.Outcome == MigrationOutcome.MappingBroken).Should().Be(isAsked);
+    }
+
+    [Fact]
+    public void A_mapping_that_does_not_say_how_many_entries_it_has_is_none_to_break()
+    {
+        MigrationDevice Version(string? count)
+        {
+            MigrationDevice device = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010");
+            Dictionary<byte, CanOpenSubObject> entries = device.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects;
+            if (count is null)
+            {
+                entries.Remove(0);
+            }
+            else
+            {
+                entries[0].DefaultValue = null;
+            }
+
+            return device;
+        }
+
+        foreach (MigrationDevice old in new[] { Version(null), Version(string.Empty) })
+        {
+            Analyze(old, WithMapping(AccessType.ReadWrite, "0x20000010"), [("0x1A00:01", "0x20500010")]).Items.Should().NotContain(i => i.Outcome == MigrationOutcome.MappingBroken);
+        }
+    }
+
+    // A fixed mapping of the old version may be one to be set in the new one, and starts with its default there.
+    [Theory]
+    [InlineData("0x20000010", null, false)]
+    [InlineData("0x20500010", null, true)]
+    [InlineData("0x20500010", "0x20500010", false)] // set against what the EDS says
+    public void An_entry_that_was_fixed_does_not_arrive_when_the_default_is_another(string oldEntry, string? newEntry, bool isAsked)
+    {
+        MigrationDevice old = WithMapping(AccessType.Constant, "0x20000010", oldEntry), next = WithMapping(AccessType.ReadWrite, "0x20000010", newEntry ?? "0x20000010");
+
+        Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Any(i => i.Outcome == MigrationOutcome.MappingBroken).Should().Be(isAsked);
+        Analyze(old, next, [("0x1A00:01", "0x20500010"), ("0x1A00:02", "0x00050010")]).Items.Should().NotContain(i => i.Outcome == MigrationOutcome.MappingBroken);
+    }
+
+    [Fact]
+    public void A_mapping_whose_entries_moved_to_two_places_is_none()
+    {
+        MigrationDevice old = Mapped(0x2000, U16, "0x20000010", "0x20500010"), next = Mapped(0x2000, U16, "0x20000010", "0x20000010").Mapping(0x1A01, "0x20000010", "0x20000010");
+        next.Sheet.ObjectDictionary.OptionalObjects.Sort();
+
+        Analyze(old, next, [], Rule("0x1A00:02", "0x1A01:02")).Items.Where(i => i.Source?.Index == 0x1A00 && i.NeedsDecision)
+            .Should().OnlyContain(i => i.Outcome == MigrationOutcome.MappingBroken && !i.CanKeep).And.NotBeEmpty();
+        Analyze(old, next, [], Rule("0x1A00:00", "0x1A01:00"), Rule("0x1A00:01", "0x1A01:01"), Rule("0x1A00:02", "0x1A01:02")).Items
+            .Should().NotContain(i => i.Outcome == MigrationOutcome.MappingBroken);
+    }
+
+    /// <summary>What becomes of the mapping of a device in its new version.</summary>
+    public sealed record MigrationDeviceChange(string Name, AccessType Access, string[] Entries)
+    {
+        public override string ToString() => Name;
     }
 }

@@ -31,7 +31,9 @@ the maker of the device knows.
   keeping and the new default lead to the same value there is no question.
 - **Nothing is decided silently.** The new DCF can be created only when no decision is open.
 - **A PDO mapping is one thing.** Entries that follow the old default are kept or replaced together, and an
-  own mapping is taken over as a whole. Another value can be typed only where a single entry is open;
+  own mapping is taken over as a whole. When the new version has no place for one of the entries in use, or
+  fixes it at something else, only its own mapping can be chosen: the old number of entries would count one
+  that is not there. Another value can be typed only where a single entry is open;
   everything else is a matter for the PDO editor in the new DCF.
 - **Rules are explicit and belong to the device.** They stand in a JSON file beside the new EDS
   (`valve-2.0.migration.json`), written at once when one is applied, and used for every DCF that goes

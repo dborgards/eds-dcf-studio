@@ -21,7 +21,8 @@ public enum MigrationOutcome
     /// <summary>The data type changed, or the value does not fit it.</summary>
     DataTypeChanged,
 
-    /// <summary>The PDO or SRDO mapping entry names an object that is gone, cannot be mapped or has another length.</summary>
+    /// <summary>The PDO or SRDO mapping entry names an object that is gone, cannot be mapped or has another length,
+    /// or the new version has no place for all entries of the mapping.</summary>
     MappingBroken,
 
     /// <summary>The rule cannot convert the value: it is no number, or the result is no whole one where that is needed.</summary>
