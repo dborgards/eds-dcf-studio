@@ -1,5 +1,6 @@
 using EdsDcfNet;
 using EdsDcfNet.Models;
+using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Migration;
@@ -766,12 +767,100 @@ public sealed class DcfMigrationTests
     }
 
     [Fact]
-    public void An_entry_may_move_to_a_counted_place_the_old_version_did_not_have()
+    public void An_entry_that_moves_and_leaves_a_counted_place_to_the_new_version_is_a_question()
     {
         MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010");
         old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "2";
 
-        Analyze(old, next, [("0x1A00:01", "0x20500010")], Rule("0x1A00:01", "0x1A00:02")).Items.Should().NotContain(i => i.NeedsDecision);
+        Analyze(old, next, [("0x1A00:01", "0x20500010")], Rule("0x1A00:01", "0x1A00:02")).Items.Where(i => i.NeedsDecision)
+            .Should().OnlyContain(i => i.Outcome == MigrationOutcome.MappingBroken && i.CanKeep && !i.IsDefaultOnly && i.Mapping == 0x1A00).And.NotBeEmpty();
+    }
+
+    // The entry has the same value in both versions; only the number of entries switches it on.
+    [Theory]
+    [InlineData("1", false, U16, "PDO002")]
+    [InlineData("1", true, U32, "PDO003")]
+    [InlineData("2", false, U16, "PDO002")] // the DCF follows the old default
+    public async Task An_entry_the_new_version_leaves_off_and_cannot_map_is_not_switched_on_unasked(string oldCount, bool isMappable, ushort type, string code)
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20500010"), next = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20500010");
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = oldCount;
+        next.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "1";
+        (next.Sheet.ObjectDictionary.Objects[0x2050].PdoMapping, next.Sheet.ObjectDictionary.Objects[0x2050].DataType) = (isMappable, type);
+        DcfMigration migration = Analyze(old, next, [("0x1A00:00", "2")]);
+
+        MigrationItem asked = migration.Items.Single(i => i.NeedsDecision);
+
+        asked.Should().Match<MigrationItem>(i => i.Source == At("0x1A00:00") && i.Outcome == MigrationOutcome.MappingBroken && i.Mapping == 0x1A00 && i.CanKeep);
+        migration.Invoking(m => m.Create(new DeviceDocumentService(), NothingDecided)).Should().Throw<InvalidOperationException>();
+        (await Findings(migration, MigrationChoice.NewDefault, 1)).Should().NotContain(c => c.StartsWith("PDO", StringComparison.Ordinal));
+        (await Findings(migration, MigrationChoice.Keep, 2)).Should().Contain(code);
+    }
+
+    // The object 0x2051 cannot be mapped in either version.
+    [Theory]
+    [InlineData("0x20510010", "1", AccessType.Constant, true)] // fixed, so it is no parameter to be taken over
+    [InlineData("0x20510010", null, AccessType.ReadWrite, true)]
+    [InlineData("0x20510010", "many", AccessType.ReadWrite, true)]
+    [InlineData("0x20510010", "2", AccessType.ReadWrite, false)] // the new version has it in use itself
+    [InlineData("0x00050010", "1", AccessType.ReadWrite, false)] // a dummy entry
+    [InlineData("nothing", "1", AccessType.ReadWrite, true)] // no value of the data type
+    [InlineData("nothing", "1", AccessType.Constant, false)]
+    public void Only_an_entry_that_is_switched_on_and_cannot_be_mapped_is_asked_for(string entry, string? newCount, AccessType access, bool isAsked)
+    {
+        MigrationDevice old = WithMapping(access, "0x20000010", entry), next = WithMapping(access, "0x20000010", entry);
+        next.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = newCount;
+
+        Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Any(i => i.Source == At("0x1A00:00") && i.Outcome == MigrationOutcome.MappingBroken).Should().Be(isAsked);
+    }
+
+    // The old mapping counts two entries and has one.
+    [Fact]
+    public async Task A_mapping_that_counts_an_entry_neither_version_has_is_replaced()
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "2";
+        DcfMigration migration = Analyze(old, next, [("0x1A00:01", "0x20500010")]);
+
+        migration.Items.Where(i => i.NeedsDecision).Should().HaveCount(2).And.OnlyContain(i => i.IsDefaultOnly && !i.CanKeep && i.Mapping == 0x1A00);
+        (await Findings(migration, MigrationChoice.NewDefault, 1)).Should().NotContain(c => c.StartsWith("PDO", StringComparison.Ordinal));
+    }
+
+    // Without the gap in the new version, what it has there would be switched on.
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(3, false)] // not counted
+    public void A_gap_in_the_old_mapping_is_not_filled_by_the_new_version_unasked(byte missing, bool isAsked)
+    {
+        string[] entries = ["0x20000010", "0x20000010", "0x20000010"];
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, entries), next = WithMapping(AccessType.ReadWrite, entries);
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "2";
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects.Remove(missing);
+
+        Analyze(old, next, [("0x1A00:00", "2")]).Items.Any(i => i.Outcome == MigrationOutcome.MappingBroken).Should().Be(isAsked);
+    }
+
+    // What the validation says about the migrated DCF once it was saved and opened again.
+    private static async Task<string[]> Findings(DcfMigration migration, MigrationChoice choice, int count)
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument made = migration.Create(service, migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(choice)));
+        string path = Path.Join(Path.GetTempPath(), $"{Guid.NewGuid():N}.dcf");
+        try
+        {
+            await service.SaveAsync(made, path, TestContext.Current.CancellationToken);
+            DeviceDocument reopened = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            Pdo pdo = PdoReader.Read(reopened).Single();
+            pdo.MappedCount.Should().Be(count);
+            PdoLayout.Of(reopened, pdo).Should().NotBeNull();
+            string text = await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken);
+            return [.. CanOpenIniValidator.ValidateString(text, CanOpenIniFormat.Dcf, path, new CanOpenIniValidationOptions(), TestContext.Current.CancellationToken).Select(i => i.Code)];
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Fact]

@@ -34,7 +34,8 @@ the maker of the device knows.
   own mapping is taken over as a whole. When an entry in use cannot be taken over without a question, the whole
   mapping is that question: kept as it was, or replaced. When the new version has no place for one of the entries in use, or
   fixes it at something else, only its own mapping can be chosen: the old number of entries would count one
-  that is not there. Another value can be typed only where a single entry is open;
+  that is not there. It is a question as well when the old number would switch on an entry of the new version that the
+  old mapping does not have, or one the new version leaves off because it cannot map it. Another value can be typed only where a single entry is open;
   everything else is a matter for the PDO editor in the new DCF.
 - **Rules are explicit and belong to the device.** They stand in a JSON file beside the new EDS
   (`valve-2.0.migration.json`), written at once when one is applied, and used for every DCF that goes

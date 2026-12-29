@@ -60,6 +60,12 @@ public sealed class DcfMigration
             {
                 items = [.. items.Select(i => i.Source?.Index == mapping ? OnlyReplaced(Together(i)) : i)];
             }
+            else if (CountsWhatItShouldNot(used, count, source, items))
+            {
+                // The number is what makes it wrong, also where nothing else differs from the new version.
+                items = [.. items.Select(i => i.Source?.Index == mapping ? Together(i) : i)
+                    .Select(i => i.Source == used[0] && i.NeedsDecision ? i with { Outcome = MigrationOutcome.MappingBroken } : i)];
+            }
             else if (items.Any(i => i.NeedsDecision && used.Contains(i.Source!.Value)))
             {
                 items = [.. items.Select(i => i.Source?.Index == mapping ? Together(i) : i)];
@@ -320,8 +326,37 @@ public sealed class DcfMigration
     private bool ArrivesWhole(ParameterAddress[] used, int count, SortedDictionary<ParameterAddress, Entry> source)
     {
         ParameterAddress[] targets = [.. used.Where(a => Arrives(a, source[a])).Select(a => _pairs[a])];
-        return targets.Length == used.Length && targets.DistinctBy(t => t.Index).Count() <= 1 && targets.All(t => t.SubIndex <= count);
+        return targets.Length == used.Length && targets.DistinctBy(t => t.Index).Count() <= 1 && targets.All(t => t.SubIndex <= count)
+            && Enumerable.Range(1, count).All(n => _target.ContainsKey(new ParameterAddress(targets[0].Index, (byte)n)));
     }
+
+    // Whether the number of entries, taken over, would switch on one of the new version that the old
+    // mapping does not have, or one that the new version leaves off and cannot map.
+    private bool CountsWhatItShouldNot(ParameterAddress[] used, int count, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
+    {
+        if (used.Length == 0)
+        {
+            return false;
+        }
+
+        ParameterAddress[] filled = [.. used.Where(a => a.SubIndex > 0 && (source[a].Value ?? OldDefaultOf(a, source[a])) is not null).Select(a => _pairs[a])];
+        if (filled.Length < count)
+        {
+            return true;
+        }
+
+        ParameterAddress counter = _pairs[used[0]];
+        BigInteger own = Number(DefaultOf(_target[counter]) ?? "0", _target[counter].DataType) ?? 0;
+        bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(counter.Index);
+        return filled.Where(t => t.SubIndex > own).Any(t =>
+            PdoMappingEntry.Parse(items.FirstOrDefault(i => i.Target == t)?.Kept ?? DefaultOf(_target[t]), _nodeId) is { IsDummy: false } mapped
+            && !CanBeMapped(new ParameterAddress(mapped.Index, mapped.SubIndex), mapped.BitLength, isSrdo));
+    }
+
+    // Whether the new version can map an object with that length.
+    private bool CanBeMapped(ParameterAddress address, int bitLength, bool isSrdo)
+        => _target.TryGetValue(address, out Entry? entry) && (isSrdo ? entry.IsSrdoMappable : entry.IsMappable)
+            && (DataTypeLimits.Of(entry.DataType) is not { } limits || limits.BitLength == bitLength);
 
     private bool Arrives(ParameterAddress address, Entry entry)
     {
@@ -464,8 +499,7 @@ public sealed class DcfMigration
             to = from;
         }
 
-        bool isBroken = !_target.TryGetValue(to, out Entry? entry) || !(isSrdo ? entry.IsSrdoMappable : entry.IsMappable)
-            || DataTypeLimits.Of(entry.DataType) is { } limits && limits.BitLength != mapped.BitLength;
+        bool isBroken = !CanBeMapped(to, mapped.BitLength, isSrdo);
         return to == from
             ? (mapping, false, isBroken)
             : (string.Create(CultureInfo.InvariantCulture, $"0x{to.Index:X4}{to.SubIndex:X2}{mapped.BitLength:X2}"), true, isBroken);
