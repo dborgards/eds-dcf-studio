@@ -4044,7 +4044,7 @@ Save them under another name to have both versions side by side.</value>
   </data>
   <data name="Network_Variants" xml:space="preserve">
     <value>DCF and XDC of node {0} contradict each other</value>
-    <comment>A DCF and an XDC with the same name, node-ID and node name that say different things. {0} = the node-ID, decimal. The files follow below, each with what only it says.</comment>
+    <comment>A DCF and an XDC with the same name, node-ID and node name that say different things. {0} = the node-ID, decimal. The files follow below, each with what it says and another one does not.</comment>
   </data>
   <data name="View_Overview" xml:space="preserve">
     <value>Overview</value>

@@ -68,7 +68,7 @@ public enum NetworkConflictKind
 /// <param name="Sent">The CAN-ID and its parameter; <see langword="null"/> for a node-ID.</param>
 public sealed record NetworkPlace(NetworkDevice Node, SentIdentifier? Sent)
 {
-    /// <summary>What only this file says, among variants of one device; <see langword="null"/> when the others say more.</summary>
+    /// <summary>What this file says and at least one other variant of the device does not; <see langword="null"/> when there is nothing.</summary>
     public string? Difference { get; init; }
 
     /// <summary>The evidence against this file.</summary>

@@ -116,7 +116,7 @@ public sealed class SaveConflictViewTests : IDisposable
         window.Show();
         Dispatcher.UIThread.RunJobs();
         using var data = new DataTransfer();
-        foreach (string path in (string[])[.. files, Path.Join(_directory, "notes.txt")])
+        foreach (string path in files.Append(Path.Join(_directory, "notes.txt")))
         {
             data.Add(DataTransferItem.CreateFile(DroppedFile.At(path)));
         }
@@ -143,7 +143,7 @@ public sealed class SaveConflictViewTests : IDisposable
         public static IStorageFile At(string path)
         {
             IStorageFile file = Create<IStorageFile, DroppedFile>();
-            ((DroppedFile)(object)file)._path = new Uri(path);
+            ((DroppedFile)file)._path = new Uri(path);
             return file;
         }
 

@@ -388,11 +388,23 @@ public sealed class FolderNetworkTests
         ]).Should().ContainSingle().Which.Conflicts.Select(c => c.Kind).Should().Equal(NetworkConflictKind.NodeId, NetworkConflictKind.BitRate);
     }
 
+    // The two that agree have to say what the third lacks: it has nothing of its own to show.
+    [Fact]
+    public void What_one_variant_lacks_is_named_at_each_of_the_others()
+    {
+        (ushort, byte?, string?, string?) sender = (0x1800, 1, "0x190", null);
+
+        FolderNetwork.Of([
+            Result("a/v.dcf", Device(5, 0, sender)), Result("b/v.dcf", Device(5, 0, sender)), Result("c/v.xdc", Device(5, 0)),
+        ]).Single().Conflicts.Single(c => c.Kind == NetworkConflictKind.Variants).Places.Select(p => p.Difference).Should().Equal(
+            "0x190 (0x1800:01)", "0x190 (0x1800:01)", null);
+    }
+
     [Fact]
     public void Many_senders_of_one_variant_are_named_in_part()
         => FolderNetwork.Of([
             Result("v.dcf", Device(5, 0)),
-            Result("v.xdc", Device(5, 0, [.. Enumerable.Range(0, 7).Select(i => ((ushort)(0x1800 + i), (byte?)1, (string?)$"0x{0x190 + i:X}", (string?)null))])),
+            Result("v.xdc", Device(5, 0, [.. Enumerable.Range(0, 7).Select<int, (ushort, byte?, string?, string?)>(i => ((ushort)(0x1800 + i), 1, $"0x{0x190 + i:X}", null))])),
         ]).Single().Conflicts.Single().Places.Select(p => p.Difference).Should().Equal(
             null, "0x190 (0x1800:01), 0x191 (0x1801:01), 0x192 (0x1802:01), 0x193 (0x1803:01), 0x194 (0x1804:01), …");
 
