@@ -785,7 +785,7 @@
                       </RadioButton>
                     </StackPanel>
 
-                    <Button Name="FilterButton" Padding="9,5,11,5" CornerRadius="8" FontSize="12" VerticalAlignment="Center"
+                    <Button Name="FilterButton" Classes="command" Padding="9,5,11,5" CornerRadius="8" FontSize="12" VerticalAlignment="Center"
                             ToolTip.Tip="{l:Tr Filter_Button}" AutomationProperties.Name="{l:Tr Filter_Button}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Filter}" />
@@ -891,7 +891,7 @@
                       <TextBlock Name="TableEmpty" DockPanel.Dock="Top" Classes="muted" Margin="18,16" TextWrapping="Wrap"
                                  IsVisible="{Binding IsTreeEmpty}" Text="{l:Tr Tree_Empty}" />
                       <!-- The rows and the selection are set by RowSelectionSync: several can be selected. -->
-                      <ListBox Name="ObjectRows" AutomationProperties.Name="{l:Tr Tree_Header}" Classes="rows" SelectionMode="Multiple"
+                      <ListBox Name="ObjectRows" AutomationProperties.Name="{l:Tr Tree_Header}" Classes="rows" SelectionMode="Multiple" Padding="0,0,0,16"
                                ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <ListBox.ItemTemplate>
                           <DataTemplate x:DataType="vm:ObjectEntryViewModel">
@@ -941,9 +941,10 @@
                         </ListBox.ItemTemplate>
                       </ListBox>
                     </DockPanel>
-                    <!-- The nodes and the selection are set by TreeSelectionSync: several can be selected. -->
+                    <!-- The nodes and the selection are set by TreeSelectionSync: several can be selected. The horizontal scroll bar lies
+                         over the rows; the space below lets the last one be scrolled clear of it. -->
                     <c:ObjectTreeView Name="ObjectTree" AutomationProperties.Name="{l:Tr Tree_Header}" IsVisible="{Binding IsTreeView}"
-                                      SelectionMode="Multiple">
+                                      SelectionMode="Multiple" Padding="0,0,0,16">
                       <TreeView.DataTemplates>
                         <TreeDataTemplate DataType="vm:ObjectAreaViewModel" ItemsSource="{Binding Children}">
                           <StackPanel Orientation="Horizontal" Spacing="10">
@@ -1337,10 +1338,10 @@
                               <SelectableTextBlock Name="DataSheetPath" Classes="label mono" TextWrapping="Wrap" Text="{Binding DataSheetState.Path}"
                                                    IsVisible="{Binding DataSheetState.HasPath}" />
                               <TextBlock Name="DataSheetSummary" TextWrapping="Wrap" Text="{Binding DataSheetState.Summary}" />
-                              <Button Name="ChooseDataSheetButton" Content="{l:Tr DataSheet_Choose}" Click="OnDataSheetChosen" />
-                              <Button Name="AllowDataSheetFolderButton" Content="{l:Tr Action_AllowFolder}" Click="OnDataSheetFolderWanted"
+                              <Button Name="ChooseDataSheetButton" Classes="command" Content="{l:Tr DataSheet_Choose}" Click="OnDataSheetChosen" />
+                              <Button Name="AllowDataSheetFolderButton" Classes="command" Content="{l:Tr Action_AllowFolder}" Click="OnDataSheetFolderWanted"
                                       IsVisible="{Binding DataSheetState.OffersFolder}" />
-                              <Button Name="UseNamedDataSheetButton" Content="{l:Tr DataSheet_UseNamed}" Click="OnNamedDataSheetWanted"
+                              <Button Name="UseNamedDataSheetButton" Classes="command" Content="{l:Tr DataSheet_UseNamed}" Click="OnNamedDataSheetWanted"
                                       IsVisible="{Binding DataSheetState.IsChosen}" />
                               <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding DataSheetState.Scope}" />
                             </StackPanel>
