@@ -369,7 +369,7 @@ Submit after the release workflow has succeeded, with the bundle of that run.
 
 ## Mac App Store
 
-*Prepared, not submitted yet.*
+*Published as <https://apps.apple.com/app/id6853299184> (Apple ID `6853299184`).*
 
 The package holds the same application as the archive for Apple silicon, in Apple's sandbox. What is
 different in it, and why, is in [ADR 0059](decisions/0059-mac-app-store.md). The job

@@ -53,6 +53,17 @@ test("manual choice takes precedence and storage is optional", () => {
     assert.equal(destination(["es"], new Error("blocked")), "es.html?ref=docs#privacy");
 });
 
+test("every language shows its own store badges, Apple's first", () => {
+    for (const { hreflang: tag } of links.filter(link => link.hreflang !== "x-default")) {
+        const html = fs.readFileSync(`artifacts/pages/${tag}.html`, "utf8");
+        const stores = html.match(/<div class="stores">.*?<\/div>/s)[0];
+        assert.deepEqual(Array.from(stores.matchAll(/href="([^"]+)"><img src="([^"]+)"/g), match => match.slice(1)), [
+            ["https://apps.apple.com/app/id6853299184", `badges/mac-app-store-${tag}.svg`],
+            ["https://apps.microsoft.com/detail/9P1F1LP0388K", `badges/microsoft-store-${tag}.svg`],
+        ]);
+    }
+});
+
 test("every locale explains the offline checks on the generated page", () => {
     for (const { hreflang: tag } of links.filter(link => link.hreflang !== "x-default")) {
         const copy = JSON.parse(fs.readFileSync(`website/locales/${tag}.json`, "utf8"));
