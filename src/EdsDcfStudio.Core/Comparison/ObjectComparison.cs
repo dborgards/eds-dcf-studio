@@ -104,7 +104,7 @@ internal sealed class ObjectComparison
             _mixed ? null : Exact(ObjectDescriptions.UploadFileKeyword, before.UploadFile, after.UploadFile, DifferenceCategory.Value),
             _mixed ? null : Exact(ObjectDescriptions.DownloadFileKeyword, before.DownloadFile, after.DownloadFile, DifferenceCategory.Value),
             _mixed ? null : Exact("ParamRefd", before.ParamRefd, after.ParamRefd, DifferenceCategory.Description),
-            Structure("SRDOMapping", Flag(before.SrdoMapping), Flag(after.SrdoMapping)),
+            Structure("SRDOMapping", Stated(before.SrdoMapping, before.SrdoMappingSpecified), Stated(after.SrdoMapping, after.SrdoMappingSpecified)),
             Value("InvertedSRAD", before.InvertedSrad, null, after.InvertedSrad, null),
             _xml ? Structure("uniqueIDRef", before.UniqueIdRef, after.UniqueIdRef) : null,
             .. Remaining(before.RemainingEntries, after.RemainingEntries),
@@ -137,7 +137,7 @@ internal sealed class ObjectComparison
             Structure(ObjectDescriptions.ObjFlagsKeyword, Flags(before.ObjFlags), Flags(after.ObjFlags)),
             _mixed ? null : Text(ObjectDescriptions.DenotationKeyword, before.Denotation, after.Denotation),
             _mixed ? null : Exact("ParamRefd", before.ParamRefd, after.ParamRefd, DifferenceCategory.Description),
-            Structure("SRDOMapping", Flag(before.SrdoMapping), Flag(after.SrdoMapping)),
+            Structure("SRDOMapping", Stated(before.SrdoMapping, before.SrdoMappingSpecified), Stated(after.SrdoMapping, after.SrdoMappingSpecified)),
             Value("InvertedSRAD", before.InvertedSrad, null, after.InvertedSrad, null),
             _xml ? Structure("uniqueIDRef", before.UniqueIdRef, after.UniqueIdRef) : null,
             .. Remaining(before.RemainingEntries, after.RemainingEntries),
@@ -235,6 +235,9 @@ internal sealed class ObjectComparison
     private static string Flags(uint flags) => flags == 0 ? string.Empty : ObjectDescriptions.ObjFlags(flags);
 
     private static string Flag(bool value) => value ? "1" : "0";
+
+    // Without the key an object may be mapped into an SRDO, with a 0 it must not.
+    private static string? Stated(bool value, bool isSpecified) => value || isSpecified ? Flag(value) : null;
 }
 
 /// <summary>Whether two values of a file are the same, however they are written.</summary>
