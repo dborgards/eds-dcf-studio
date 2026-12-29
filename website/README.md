@@ -37,8 +37,9 @@ Screenshots are shared. The manual is available in English and German.
 
 `impressum.html` is the German imprint and `imprint.html` the English one, which every other language
 links to in its footer. They follow the [imprint of borgards.biz](https://borgards.biz/impressum);
-update all three together. The Mac App Store listing uses `imprint.html` as the support URL, so keep
-the contact details and the address of that page.
+update all three together. Two differences are intended: these pages have their own e-mail address and
+no fax number. The Mac App Store listing uses `imprint.html` as the support URL, so keep the contact
+details and the address of that page.
 
 ## Local preview
 
