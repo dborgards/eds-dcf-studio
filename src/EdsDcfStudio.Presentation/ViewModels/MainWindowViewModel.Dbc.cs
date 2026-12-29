@@ -38,8 +38,16 @@ public sealed partial class MainWindowViewModel
         FolderSummaryViewModel summary = FolderSummary!;
         IReadOnlyList<FolderNetwork> networks = summary.Networks;
         List<(DeviceDocumentException Error, string File)> failures = [];
+        NetworkConflict? unresolved = null;
         foreach (FolderNetwork network in networks)
         {
+            // One of two files that contradict each other would be in it, and nothing would say so.
+            if (network.Unresolved is { } variants)
+            {
+                unresolved ??= variants;
+                continue;
+            }
+
             string name = networks.Count == 1 ? summary.FolderName : FormattableString.Invariant($"{summary.FolderName}-network-{network.NetNumber}");
             List<(string File, DeviceDocument Document)> devices = [];
             int failuresBefore = failures.Count;
@@ -63,6 +71,12 @@ public sealed partial class MainWindowViewModel
         }
 
         // Last, so that the message about a written file does not hide it.
+        if (unresolved is not null)
+        {
+            string[] files = [.. unresolved.Places.DistinctBy(p => p.Node.Format).Select(p => p.Node.File.RelativePath)];
+            SetStatus(l => l.Format("Status_DbcVariants", files[0], files[1]));
+        }
+
         foreach ((DeviceDocumentException error, string file) in failures)
         {
             ReportFailure(error, file);

@@ -3664,6 +3664,9 @@
   <data name="Status_DbcEmpty" xml:space="preserve">
     <value>DBC ファイルは書き込まれませんでした: {0} には、CAN 識別子と完全なマッピングを持つ使用中の PDO がありません。</value>
   </data>
+  <data name="Status_DbcVariants" xml:space="preserve">
+    <value>DBC ファイルは書き込まれませんでした: {0} と {1} の内容が一致しません。正しくない方をフォルダーから取り除き、もう一度検証してください。</value>
+  </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>DBC ファイルは書き込まれませんでした: {0} の拡張子は .dbc である必要があります</value>
   </data>

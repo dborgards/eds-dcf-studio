@@ -3664,6 +3664,9 @@
   <data name="Status_DbcEmpty" xml:space="preserve">
     <value>未写入 DBC 文件：{0} 中没有既在使用、又有 CAN 标识符和完整映射的 PDO。</value>
   </data>
+  <data name="Status_DbcVariants" xml:space="preserve">
+    <value>未写入 DBC 文件：{0} 与 {1} 相互矛盾。请将不作为依据的文件移出文件夹，然后重新验证。</value>
+  </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>未写入 DBC 文件：{0} 必须以 .dbc 结尾</value>
   </data>

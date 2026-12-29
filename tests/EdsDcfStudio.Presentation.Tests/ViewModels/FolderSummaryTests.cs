@@ -956,4 +956,23 @@ public sealed class FolderSummaryTests : IDisposable
             (row.StateText, row.IsWarningState).Should().Be(("Network conflict", true));
         }
     }
+
+    // Which of the two the machine has is for the user to say; the other networks do not depend on it.
+    [Fact]
+    public async Task A_network_whose_files_contradict_each_other_is_not_exported()
+    {
+        string output = Path.Join(_root, "line.dbc");
+        string folder = await MakeNetworksAsync("variants", "1", "2");
+        var service = new DeviceDocumentService();
+        DeviceDocument xdc = service.Convert(await service.OpenAsync(Path.Join(folder, "valve-1-5.dcf"), TestContext.Current.CancellationToken)).Document;
+        xdc.Configuration!.DeviceCommissioning.Baudrate = 125;
+        await service.SaveAsync(xdc, Path.Join(folder, "valve-1-5.xdc"), TestContext.Current.CancellationToken);
+        Harness harness = await ValidatedAsync(folder, reportTo: output);
+
+        await harness.Main.ExportNetworkDbcCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedReportName.Should().Be("variants-network-2");
+        (await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken)).Should().NotContain("valve-1-");
+        harness.Main.StatusText.Should().StartWith("DBC file not written: valve-1-5.dcf and valve-1-5.xdc contradict each other.");
+    }
 }

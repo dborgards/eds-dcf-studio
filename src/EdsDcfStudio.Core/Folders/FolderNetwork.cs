@@ -106,6 +106,12 @@ public sealed record NetworkConflict(NetworkConflictKind Kind, IReadOnlyList<Net
 /// <param name="Conflicts">What they must not share: node-IDs first, then CAN-IDs, both ascending; then the bit rates and the files that contradict each other.</param>
 public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice> Nodes, IReadOnlyList<NetworkConflict> Conflicts)
 {
+    /// <summary>
+    /// The first device whose files contradict each other; <see langword="null"/> when there is none. As long as
+    /// nobody has said which of them counts, <see cref="Nodes"/> has one of them only by chance.
+    /// </summary>
+    public NetworkConflict? Unresolved => Conflicts.FirstOrDefault(c => c.Kind == NetworkConflictKind.Variants);
+
     /// <summary>The networks of two devices or more among <paramref name="results"/>, and those with a contradiction, by network number.</summary>
     /// <param name="results">The results of a folder run.</param>
     public static IReadOnlyList<FolderNetwork> Of(IEnumerable<FolderFileResult> results)

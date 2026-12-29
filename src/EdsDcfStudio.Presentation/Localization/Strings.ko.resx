@@ -3664,6 +3664,9 @@
   <data name="Status_DbcEmpty" xml:space="preserve">
     <value>DBC 파일을 저장하지 않았습니다: {0}에 CAN 식별자와 완전한 매핑을 가진 사용 중인 PDO가 없습니다.</value>
   </data>
+  <data name="Status_DbcVariants" xml:space="preserve">
+    <value>DBC 파일을 저장하지 않았습니다: {0}과(와) {1}이(가) 서로 모순됩니다. 기준이 아닌 파일을 폴더에서 빼고 다시 검증하세요.</value>
+  </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>DBC 파일을 저장하지 않았습니다: {0}의 확장자는 .dbc여야 합니다</value>
   </data>

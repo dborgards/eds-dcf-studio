@@ -3664,6 +3664,9 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Status_DbcEmpty" xml:space="preserve">
     <value>Fichier DBC non écrit : aucun PDO de {0} n’est utilisé avec un identifiant CAN et un mapping complet.</value>
   </data>
+  <data name="Status_DbcVariants" xml:space="preserve">
+    <value>Fichier DBC non écrit : {0} et {1} se contredisent. Retirez du dossier celui qui ne fait pas foi et validez-le à nouveau.</value>
+  </data>
   <data name="Status_DbcFormatUnknown" xml:space="preserve">
     <value>Fichier DBC non écrit : {0} doit se terminer par .dbc</value>
   </data>

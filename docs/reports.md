@@ -387,7 +387,8 @@ bus analyser shows the values of a trace by name. The model is `DbcFile`
 
 The folder view writes one file for all configured devices of a network
 ([ADR 0061](decisions/0061-dbc-of-a-network.md)). A frame that one device sends and others receive is one
-message of the sender, and the others are the receivers of its signals.
+message of the sender, and the others are the receivers of its signals. A network with a DCF and an XDC of one
+device that contradict each other is not exported until one of them is out of the folder.
 
 The file is in Windows-1252, as the tools expect.
 
