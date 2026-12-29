@@ -431,6 +431,8 @@
                       <TextBlock Classes="mono" FontSize="11" Text="{Binding FormatName}" />
                     </Border>
                     <TextBlock VerticalAlignment="Center" IsVisible="{Binding IsReview}" Text="{l:Tr Review_Badge}" />
+                    <TextBlock Name="ExampleMark" VerticalAlignment="Center" IsVisible="{Binding IsExample}" Text="{l:Tr Demo_Badge}"
+                               ToolTip.Tip="{l:Tr Demo_BadgeHint}" />
                     <TextBlock VerticalAlignment="Center" MaxWidth="240" TextTrimming="CharacterEllipsis" Text="{Binding Title}"
                                ToolTip.Tip="{Binding Title}" />
                     <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{DynamicResource StudioWarningBrush}"

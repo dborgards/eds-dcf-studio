@@ -12,6 +12,12 @@
   <data name="Demo_Title" xml:space="preserve">
     <value>Esempi · copie temporanee</value>
   </data>
+  <data name="Demo_Badge" xml:space="preserve">
+    <value>Esempio</value>
+  </data>
+  <data name="Demo_BadgeHint" xml:space="preserve">
+    <value>Una copia temporanea. Al salvataggio si sceglie una posizione definitiva.</value>
+  </data>
   <data name="Demo_Invalid" xml:space="preserve">
     <value>Trova la discrepanza di identità</value>
   </data>

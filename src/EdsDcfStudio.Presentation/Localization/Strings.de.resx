@@ -12,6 +12,12 @@
   <data name="Demo_Title" xml:space="preserve">
     <value>Beispiele entdecken · temporäre Kopien</value>
   </data>
+  <data name="Demo_Badge" xml:space="preserve">
+    <value>Beispiel</value>
+  </data>
+  <data name="Demo_BadgeHint" xml:space="preserve">
+    <value>Eine temporäre Kopie. Beim Speichern wählst du einen festen Ort.</value>
+  </data>
   <data name="Demo_Invalid" xml:space="preserve">
     <value>Identitätsfehler finden</value>
   </data>

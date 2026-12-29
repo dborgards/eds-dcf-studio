@@ -888,10 +888,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SessionDocument[] open =
         [
             .. Documents
-                .Where(d => !d.IsNew && !d.IsReview && d.Document.FilePath is not null)
+                .Where(d => !d.IsNew && !d.IsReview && !d.IsExample && d.Document.FilePath is not null)
                 .Select(d => new SessionDocument { FilePath = Path.GetFullPath(d.Document.FilePath!), IsTableView = d.IsTableView }),
         ];
-        string? active = ActiveDocument is { IsNew: false, IsReview: false } front && front.Document.FilePath is { } path
+        string? active = ActiveDocument is { IsNew: false, IsReview: false, IsExample: false } front && front.Document.FilePath is { } path
             ? Path.GetFullPath(path)
             : null;
         SessionState? session = open.Length == 0 ? null : new SessionState { Documents = open, ActiveFile = active };
@@ -1009,16 +1009,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        await SaveDocumentAsync(active);
+    }
+
+    // To its own file, or, for a document without one and for an example, to a place the user chooses.
+    private async Task SaveDocumentAsync(DocumentViewModel document)
+    {
         _isSaving = true;
         try
         {
-            if (active.IsNew)
+            if (document.IsNew || document is { IsExample: true, IsModified: true })
             {
-                await SaveToChosenFileAsync(active);
+                await SaveToChosenFileAsync(document);
             }
             else if (active is { IsModified: true } && active.Document.FilePath is { } path)
             {
-                await SaveOpenedAsync(active, path);
+                await SaveOpenedAsync(document, path);
             }
         }
         finally
@@ -1992,7 +1998,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     private void Remember(string fullPath)
-        => StoreRecentFiles(RecentFileList.Add(CurrentRecentFiles(), fullPath));
+    {
+        if (!ExampleProject.IsExample(fullPath))
+        {
+            StoreRecentFiles(RecentFileList.Add(CurrentRecentFiles(), fullPath));
+        }
+    }
 
     private IReadOnlyList<string> CurrentRecentFiles() => [.. RecentFiles.Select(r => r.FilePath)];
 
