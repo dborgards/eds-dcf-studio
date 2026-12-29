@@ -24,7 +24,7 @@ also keeps a signature of each SRDO in 0x13FF, and nobody can tell from the file
    "valid"; the best result is that the signature matches the parameters.
 3. **Two frames on one scale**, the plain data above the inverted data.
 4. **The check covers what the file alone can answer:** direction, the two COB-IDs, times of 0, an
-   entry without a counterpart, lengths, missing objects, `SRDOMapping`, access against direction, and
+   entry without a counterpart, a counted pair that is not there, lengths, missing objects, `SRDOMapping`, access against direction, and
    `InvertedSRAD` against the mapping. What the file does not state is not contradicted.
 5. **The check belongs to the view, not to the validation.** Findings of the validation come from
    EdsDcfNet, with codes and texts; it has no rules for SRDOs. They can move there later.

@@ -3108,6 +3108,9 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
     <value>Der normale oder der invertierte Eintrag fehlt.</value>
   </data>
+  <data name="Srdo_ProblemPairMissing" xml:space="preserve">
+    <value>Die Anzahl der Einträge zählt dieses Paar mit, aber beide Einträge fehlen.</value>
+  </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>Es ist mehr gemappt als die 64 Bit eines Telegramms.</value>
   </data>

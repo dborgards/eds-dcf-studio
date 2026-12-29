@@ -3108,6 +3108,9 @@
   <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
     <value>通常エントリまたは反転エントリがありません。</value>
   </data>
+  <data name="Srdo_ProblemPairMissing" xml:space="preserve">
+    <value>エントリ数にはこのペアが含まれていますが、両方のエントリがありません。</value>
+  </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>1 フレームの 64 ビットを超えてマッピングされています。</value>
   </data>

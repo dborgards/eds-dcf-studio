@@ -3108,6 +3108,9 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
     <value>Manca la voce normale o quella invertita.</value>
   </data>
+  <data name="Srdo_ProblemPairMissing" xml:space="preserve">
+    <value>Il numero di voci conta questa coppia, ma mancano entrambe le voci.</value>
+  </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>Sono mappati più dei 64 bit di un frame.</value>
   </data>

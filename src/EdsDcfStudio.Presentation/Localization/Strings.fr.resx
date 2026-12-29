@@ -3108,6 +3108,9 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
     <value>L’entrée normale ou l’entrée inversée manque.</value>
   </data>
+  <data name="Srdo_ProblemPairMissing" xml:space="preserve">
+    <value>Le nombre d’entrées compte cette paire, mais ses deux entrées manquent.</value>
+  </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>Plus de 64 bits, la taille d’une trame, sont mappés.</value>
   </data>

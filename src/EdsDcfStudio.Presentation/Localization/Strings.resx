@@ -3646,6 +3646,9 @@ Save them under another name to have both versions side by side.</value>
   <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
     <value>The plain or the inverted entry is missing.</value>
   </data>
+  <data name="Srdo_ProblemPairMissing" xml:space="preserve">
+    <value>The number of entries counts this pair, but both its entries are missing.</value>
+  </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>More is mapped than the 64 bits of a frame.</value>
   </data>
