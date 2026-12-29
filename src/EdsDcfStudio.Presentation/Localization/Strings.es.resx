@@ -3436,6 +3436,9 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Network_Rates" xml:space="preserve">
     <value>Velocidades distintas: {0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>El DCF y el XDC del nodo {0} se contradicen</value>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>Resumen</value>
   </data>

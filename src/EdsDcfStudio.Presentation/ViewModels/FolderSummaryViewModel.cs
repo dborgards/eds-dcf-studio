@@ -208,6 +208,7 @@ public sealed partial class NetworkConflictViewModel : ObservableObject
         {
             NetworkConflictKind.NodeId => "Network_SameNodeId",
             NetworkConflictKind.BitRate => "Network_Rates",
+            NetworkConflictKind.Variants => "Network_Variants",
             _ => "Network_SameIdentifier",
         }, _conflict.Number);
         int more = _conflict.Places.Count - Places.Count;

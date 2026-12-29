@@ -88,10 +88,13 @@ public static class FolderReportFormats
 
     /// <summary>What is wrong, in a sentence.</summary>
     internal static string ConflictText(NetworkConflict conflict)
-        => conflict.Kind == NetworkConflictKind.BitRate ? $"Different bit rates: {conflict.Number} kbit/s"
-            : conflict.Kind == NetworkConflictKind.NodeId
-            ? $"Node-ID {conflict.Number} is used by several devices"
-            : $"CAN-ID {conflict.Number} is sent by several devices";
+        => conflict.Kind switch
+        {
+            NetworkConflictKind.BitRate => $"Different bit rates: {conflict.Number} kbit/s",
+            NetworkConflictKind.Variants => $"DCF and XDC of node {conflict.Number} contradict each other",
+            NetworkConflictKind.NodeId => $"Node-ID {conflict.Number} is used by several devices",
+            _ => $"CAN-ID {conflict.Number} is sent by several devices",
+        };
 
     internal static string Plural(int count, string noun)
         => string.Create(CultureInfo.InvariantCulture, $"{count} {noun}{(count == 1 ? string.Empty : "s")}");
@@ -464,7 +467,7 @@ public static class FolderJsonReportWriter
         foreach (NetworkConflict conflict in network.Conflicts)
         {
             json.WriteStartObject();
-            json.WriteString("kind", conflict.Kind switch { NetworkConflictKind.NodeId => "nodeId", NetworkConflictKind.BitRate => "bitRate", _ => "canId" });
+            json.WriteString("kind", conflict.Kind switch { NetworkConflictKind.NodeId => "nodeId", NetworkConflictKind.BitRate => "bitRate", NetworkConflictKind.Variants => "variants", _ => "canId" });
             json.WriteString("value", conflict.Number);
             json.WriteStartArray("places");
             foreach (NetworkPlace place in conflict.Places)
@@ -680,6 +683,7 @@ public static class FolderSarifReportWriter
         {
             NetworkConflictKind.NodeId => NodeIdRuleId,
             NetworkConflictKind.BitRate => "NETWORK-BIT-RATE",
+            NetworkConflictKind.Variants => "NETWORK-VARIANTS",
             _ => CanIdRuleId,
         };
 
@@ -694,7 +698,8 @@ public static class FolderSarifReportWriter
             json.WriteNumber("ruleIndex", ruleIndex);
             json.WriteString("level", "error");
             json.WriteStartObject("message");
-            json.WriteString("text", $"{FolderReportFormats.ConflictText(conflict)}; also in {OtherFiles(conflict, place)}");
+            string difference = place.Difference is { } own ? $" ({own})" : string.Empty;
+            json.WriteString("text", $"{FolderReportFormats.ConflictText(conflict)}{difference}; also in {OtherFiles(conflict, place)}");
             json.WriteEndObject();
             json.WriteStartArray("locations");
             json.WriteStartObject();
@@ -728,6 +733,7 @@ public static class FolderSarifReportWriter
                 MalformedRuleId => "The file is not a valid device description",
                 UnreadableRuleId => "The file could not be read",
                 "NETWORK-BIT-RATE" => "Devices of a network specify different bit rates",
+                "NETWORK-VARIANTS" => "A DCF and an XDC of one device contradict each other",
                 NodeIdRuleId => "Several devices of a network use the same node-ID",
                 _ => "Several devices of a network send with the same CAN-ID",
             });

@@ -58,6 +58,9 @@ public enum NetworkConflictKind
 
     /// <summary>The configured bit rates differ.</summary>
     BitRate,
+
+    /// <summary>A DCF and an XDC that name the same device say different things about it.</summary>
+    Variants,
 }
 
 /// <summary>A device that takes part in a conflict.</summary>
@@ -65,9 +68,18 @@ public enum NetworkConflictKind
 /// <param name="Sent">The CAN-ID and its parameter; <see langword="null"/> for a node-ID.</param>
 public sealed record NetworkPlace(NetworkDevice Node, SentIdentifier? Sent)
 {
+    /// <summary>What only this file says, among variants of one device; <see langword="null"/> when the others say more.</summary>
+    public string? Difference { get; init; }
+
     /// <summary>The evidence against this file.</summary>
-    public string? Detail(NetworkConflictKind kind) => kind == NetworkConflictKind.BitRate
-        ? FormattableString.Invariant($"{Node.BitRate} kbit/s") : Sent?.Location;
+    public string? Detail(NetworkConflictKind kind) => kind switch
+    {
+        NetworkConflictKind.BitRate => Rate(Node),
+        NetworkConflictKind.Variants => Difference,
+        _ => Sent?.Location,
+    };
+
+    internal static string Rate(NetworkDevice node) => FormattableString.Invariant($"{node.BitRate} kbit/s");
 }
 
 /// <summary>A node-ID or CAN-ID that several devices of a network use.</summary>
@@ -79,8 +91,10 @@ public sealed record NetworkConflict(NetworkConflictKind Kind, IReadOnlyList<Net
     public string Number => Kind == NetworkConflictKind.BitRate
         ? string.Join(", ", Places.Select(p => p.Node.BitRate!.Value).Distinct().Order().Select(r => r.ToString(CultureInfo.InvariantCulture)))
         : Places[0].Sent is { } sent
-        ? string.Create(CultureInfo.InvariantCulture, $"0x{sent.Identifier.ToString(sent.IsExtended ? "X8" : "X3", CultureInfo.InvariantCulture)}")
+        ? Text(sent)
         : Places[0].Node.NodeId.ToString(CultureInfo.InvariantCulture);
+
+    internal static string Text(SentIdentifier sent) => "0x" + sent.Identifier.ToString(sent.IsExtended ? "X8" : "X3", CultureInfo.InvariantCulture);
 }
 
 /// <summary>
@@ -88,11 +102,11 @@ public sealed record NetworkConflict(NetworkConflictKind Kind, IReadOnlyList<Net
 /// its subfolders that have the same network number.
 /// </summary>
 /// <param name="NetNumber">The network number the files state; 0 when they state none.</param>
-/// <param name="Nodes">The devices, two or more, in the order of the scan.</param>
-/// <param name="Conflicts">What they must not share: node-IDs first, then CAN-IDs, both ascending.</param>
+/// <param name="Nodes">The devices in the order of the scan: two or more, or one whose files contradict each other.</param>
+/// <param name="Conflicts">What they must not share: node-IDs first, then CAN-IDs, both ascending; then the bit rates and the files that contradict each other.</param>
 public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice> Nodes, IReadOnlyList<NetworkConflict> Conflicts)
 {
-    /// <summary>The networks of two devices or more among <paramref name="results"/>, by network number.</summary>
+    /// <summary>The networks of two devices or more among <paramref name="results"/>, and those with a contradiction, by network number.</summary>
     /// <param name="results">The results of a folder run.</param>
     public static IReadOnlyList<FolderNetwork> Of(IEnumerable<FolderFileResult> results)
     {
@@ -102,20 +116,65 @@ public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice>
             .OfType<NetworkDevice>()
             .GroupBy(n => n.NetNumber)
             .OrderBy(g => g.Key)
-            .Select(g => (NetNumber: g.Key, Nodes: WithoutConversions([.. g])))
-            .Where(n => n.Nodes.Length > 1)
-            .Select(n => new FolderNetwork(n.NetNumber, n.Nodes, [.. ConflictsOf(n.Nodes)]))];
+            .Select(g => (NetNumber: g.Key, Nodes: WithoutConversions([.. g]), Variants: VariantsAmong([.. g]).ToArray()))
+            .Where(n => n.Nodes.Length > 1 || n.Variants.Length > 0)
+            .Select(n => new FolderNetwork(n.NetNumber, n.Nodes, [.. ConflictsOf(n.Nodes), .. n.Variants]))];
     }
 
     // A DCF and the XDC it was converted to are one device, wherever the two lie: they have the same file
     // name, node-ID and node name. Two files of one format never are, so the format with more files stays.
     internal static NetworkDevice[] WithoutConversions(NetworkDevice[] nodes)
     {
-        HashSet<NetworkDevice> kept = [.. nodes
-            .GroupBy(n => (Path.GetFileNameWithoutExtension(n.File.FullPath), n.NodeId, n.NodeName))
-            .SelectMany(same => same.GroupBy(n => n.Format).MaxBy(g => g.Count())!)];
+        HashSet<NetworkDevice> kept = [.. SameDevice(nodes).SelectMany(files => files[0])];
         return [.. nodes.Where(kept.Contains)];
     }
+
+    // The files that name one device, by format; first the format that stays.
+    private static IEnumerable<NetworkDevice[][]> SameDevice(NetworkDevice[] nodes)
+        => nodes
+            .GroupBy(n => (Path.GetFileNameWithoutExtension(n.File.FullPath), n.NodeId, n.NodeName))
+            .Select(same => same.GroupBy(n => n.Format).OrderByDescending(g => g.Count()).Select(g => g.ToArray()).ToArray());
+
+    // A file that was converted says the same as the other one. One that does not is still no second
+    // device, but nobody can tell which of the two the machine has.
+    private static IEnumerable<NetworkConflict> VariantsAmong(NetworkDevice[] nodes)
+    {
+        foreach (NetworkDevice[][] files in SameDevice(nodes).Where(f => f.Length > 1))
+        {
+            NetworkDevice[] others = [.. files[1].Where(other => !files[0].Any(n => SaysTheSame(n, other)))];
+            if (others.Length > 0)
+            {
+                NetworkDevice[] all = [.. nodes.Where(n => files[0].Contains(n) || others.Contains(n))];
+                yield return new NetworkConflict(NetworkConflictKind.Variants, [.. all.Select(n => new NetworkPlace(n, null) { Difference = DifferenceOf(n, all) })]);
+            }
+        }
+    }
+
+    // A file without a bit rate says nothing about it.
+    private static bool SaysTheSame(NetworkDevice first, NetworkDevice second)
+        => (first.BitRate is null || second.BitRate is null || first.BitRate == second.BitRate)
+            && first.Sent.Select(Key).ToHashSet().SetEquals(second.Sent.Select(Key));
+
+    private static string? DifferenceOf(NetworkDevice node, NetworkDevice[] all)
+    {
+        const int Named = 5;
+        NetworkDevice[] others = [.. all.Where(n => !ReferenceEquals(n, node))];
+        SentIdentifier[] own = [.. node.Sent.DistinctBy(Key).Where(s => others.Any(o => !o.Sent.Select(Key).Contains(Key(s))))];
+        List<string> parts = [.. own.Take(Named).Select(s => $"{NetworkConflict.Text(s)} ({s.Location})")];
+        if (own.Length > Named)
+        {
+            parts.Add("…");
+        }
+
+        if (node.BitRate is { } rate && others.Any(o => o.BitRate is { } other && other != rate))
+        {
+            parts.Insert(0, NetworkPlace.Rate(node));
+        }
+
+        return parts.Count > 0 ? string.Join(", ", parts) : null;
+    }
+
+    private static (uint Identifier, bool IsExtended) Key(SentIdentifier sent) => (sent.Identifier, sent.IsExtended);
 
     private static IEnumerable<NetworkConflict> Rates(NetworkDevice[] nodes)
     {

@@ -3436,6 +3436,9 @@
   <data name="Network_Rates" xml:space="preserve">
     <value>ビットレートの不一致：{0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>ノード {0} の DCF と XDC の内容が一致しません</value>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>概要</value>
   </data>

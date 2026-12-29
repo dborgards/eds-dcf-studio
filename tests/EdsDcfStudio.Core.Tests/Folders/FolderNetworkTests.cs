@@ -347,4 +347,66 @@ public sealed class FolderNetworkTests
         var document = DeviceDocument.ForConfiguration("a.xdc", DeviceDescriptionFormat.Xdc, CanOpenFile.Xdc.ReadString(text));
         NetworkDevice.Of(file, document)!.NetNumber.Should().Be(4294967296UL);
     }
+
+    private static DeviceDocument AtRate(ushort rate, DeviceDocument device)
+    {
+        device.Commissioning!.Baudrate = rate;
+        return device;
+    }
+
+    [Fact]
+    public void A_dcf_and_an_xdc_of_one_device_that_differ_are_reported_as_variants_and_not_as_two_devices()
+    {
+        FolderFileResult[] files =
+        [
+            Result("a/valve.dcf", AtRate(250, Device(5, 0, (0x1800, 1, "0x185", null)))),
+            Result("b/valve.xdc", AtRate(500, Device(5, 0, (0x1800, 1, "0x185", null), (0x1801, 1, "0x285", null)))),
+        ];
+
+        FolderNetwork network = FolderNetwork.Of(files).Should().ContainSingle().Subject;
+
+        network.Nodes.Should().ContainSingle();
+        NetworkConflict conflict = network.Conflicts.Should().ContainSingle().Subject;
+        (conflict.Kind, conflict.Number).Should().Be((NetworkConflictKind.Variants, "5"));
+        conflict.Places.Select(p => (p.Node.File.RelativePath, p.Detail(conflict.Kind))).Should().Equal(
+            ("a/valve.dcf", "250 kbit/s"), ("b/valve.xdc", "500 kbit/s, 0x285 (0x1801:01)"));
+
+        FolderReportFormats.Render(Report(files), ReportFormat.Markdown).Should()
+            .Contain("| DCF and XDC of node 5 contradict each other | b/valve.xdc | 500 kbit/s, 0x285 (0x1801:01) |\n");
+        FolderReportFormats.Render(Report(files), ReportFormat.Html).Should().Contain("contradict each other").And.Contain("1 device, 1 conflict");
+        FolderReportFormats.Render(Report(files), ReportFormat.Json).Should().Contain("\"kind\": \"variants\"");
+        FolderReportFormats.Render(Report(files), ReportFormat.Sarif).Should().Contain("NETWORK-VARIANTS")
+            .And.Contain("DCF and XDC of node 5 contradict each other (250 kbit/s); also in b/valve.xdc");
+    }
+
+    [Fact]
+    public void A_file_without_a_bit_rate_does_not_contradict_and_one_match_makes_a_conversion()
+    {
+        FolderNetwork.Of([Result("a/v.dcf", AtRate(250, Device(5, 0))), Result("b/v.xdc", AtRate(0, Device(5, 0)))]).Should().BeEmpty();
+        FolderNetwork.Of([
+            Result("a/v.dcf", AtRate(250, Device(5, 0))), Result("b/v.dcf", AtRate(500, Device(5, 0))), Result("c/v.xdc", AtRate(500, Device(5, 0))),
+        ]).Should().ContainSingle().Which.Conflicts.Select(c => c.Kind).Should().Equal(NetworkConflictKind.NodeId, NetworkConflictKind.BitRate);
+    }
+
+    [Fact]
+    public void Many_senders_of_one_variant_are_named_in_part()
+        => FolderNetwork.Of([
+            Result("v.dcf", Device(5, 0)),
+            Result("v.xdc", Device(5, 0, [.. Enumerable.Range(0, 7).Select(i => ((ushort)(0x1800 + i), (byte?)1, (string?)$"0x{0x190 + i:X}", (string?)null))])),
+        ]).Single().Conflicts.Single().Places.Select(p => p.Difference).Should().Equal(
+            null, "0x190 (0x1800:01), 0x191 (0x1801:01), 0x192 (0x1802:01), 0x193 (0x1803:01), 0x194 (0x1804:01), …");
+
+    [Theory]
+    [InlineData("machine-4711.dcf")]
+    [InlineData("safety-encoder.dcf")]
+    [InlineData("convert-node.dcf")]
+    [InlineData("sample-nodeid.dcf")]
+    [InlineData("sample-node.dcf")]
+    public async Task What_the_studio_converts_does_not_contradict_its_source(string name)
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument source = await service.OpenAsync(TestFiles.PathOf(name), TestContext.Current.CancellationToken);
+
+        FolderNetwork.Of([Result("a/node.dcf", source), Result("b/node.xdc", service.Convert(source).Document)]).Should().BeEmpty();
+    }
 }

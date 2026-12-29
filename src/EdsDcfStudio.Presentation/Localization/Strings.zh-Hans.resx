@@ -3436,6 +3436,9 @@
   <data name="Network_Rates" xml:space="preserve">
     <value>位速率不同：{0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>节点 {0} 的 DCF 与 XDC 相互矛盾</value>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>概览</value>
   </data>

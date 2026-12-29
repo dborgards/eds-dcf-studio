@@ -3436,6 +3436,9 @@
   <data name="Network_Rates" xml:space="preserve">
     <value>비트 전송률 불일치: {0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>노드 {0}의 DCF와 XDC가 서로 모순됩니다</value>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>개요</value>
   </data>

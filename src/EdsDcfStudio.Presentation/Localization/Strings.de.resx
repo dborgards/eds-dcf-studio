@@ -3436,6 +3436,9 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Network_Rates" xml:space="preserve">
     <value>Unterschiedliche Bitraten: {0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>DCF und XDC von Knoten {0} widersprechen sich</value>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>Übersicht</value>
   </data>

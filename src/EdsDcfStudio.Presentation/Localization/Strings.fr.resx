@@ -3436,6 +3436,9 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Network_Rates" xml:space="preserve">
     <value>Débits différents : {0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>Le DCF et le XDC du nœud {0} se contredisent</value>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>Aperçu</value>
   </data>
