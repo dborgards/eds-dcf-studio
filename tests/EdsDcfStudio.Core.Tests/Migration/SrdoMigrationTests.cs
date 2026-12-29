@@ -293,18 +293,19 @@ public sealed class SrdoMigrationTests
 
     // The mapping of SRDO 2 becomes the one of SRDO 1, whose own one states no number. The direction can be kept with it.
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task A_direction_can_be_kept_with_a_number_a_rule_moves_to_a_mapping_that_states_none(bool isGone)
+    [InlineData(null)]
+    [InlineData("gone")]
+    [InlineData("2")] // or states one that the rule displaces
+    public async Task A_direction_can_be_kept_with_a_number_a_rule_moves_to_a_mapping_that_states_none(string? own)
     {
         (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
         next.Sub(0x1381, 0).DefaultValue = "4";
         foreach (DeviceDocument document in new[] { old, dcf })
         {
-            document.Sub(0x1381, 0).DefaultValue = null;
+            document.Sub(0x1381, 0).DefaultValue = own == "gone" ? null : own;
             document.Sub(0x1382, 0).DefaultValue = "0";
             document.Sub(0x1382, 0).ParameterValue = null;
-            if (isGone)
+            if (own == "gone")
             {
                 document.Object(0x1381).SubObjects.Remove(0);
             }

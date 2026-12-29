@@ -327,12 +327,18 @@ public sealed class DcfMigration
     private (ParameterAddress[] Used, bool? Fits) Carry(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items, bool isOpposed)
     {
         ParameterAddress count = NumberOf(mapping);
+        if (_pairs.ContainsValue(count) && !_pairs.ContainsKey(count))
+        {
+            // A rule moved the number of another mapping there. It is decided about where it comes from.
+            return ([], true);
+        }
+
         string? stated = source.TryGetValue(count, out Entry? counter) ? counter.Value ?? OldDefaultOf(count, counter) : null;
         if (stated is null && isOpposed)
         {
-            // The new version says what is in use, unless a rule moved another number there. Its mapping stays
-            // on whatever is answered, so a direction that does not go with it cannot be kept.
-            return ([], _pairs.ContainsValue(count) && !_pairs.ContainsKey(count) ? true : null);
+            // The new version says what is in use. Its mapping stays on whatever is answered, so a direction
+            // that does not go with it cannot be kept.
+            return ([], null);
         }
 
         // The number itself, 0 as well, says what the entries are worth.
@@ -413,7 +419,7 @@ public sealed class DcfMigration
             return there;
         }
 
-        return _target.ContainsKey(count) && !_pairs.ContainsValue(count) ? count : null;
+        return _target.ContainsKey(count) ? count : null;
     }
 
     // What the new version has in use itself is its own matter, unless it is only wrong because the SRDO
