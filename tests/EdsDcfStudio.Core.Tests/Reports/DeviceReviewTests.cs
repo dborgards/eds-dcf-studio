@@ -248,6 +248,53 @@ public sealed class DeviceReviewTests
         review.Render(ReviewExport.Supplier, ReportFormat.Markdown).Should().Contain("- **Import into target systems:** ");
     }
 
+    // The template with one SRDO, whose signature is that of a published example and not its own.
+    private static string TemplateWithSrdo(string direction = "1", string? signature = "0x5609", string cycle = "25")
+    {
+        string template = Template(0);
+        template.Should().Contain("SupportedObjects=13\n");
+        return template.Replace("SupportedObjects=13\n", "SupportedObjects=16\n14=0x1301\n15=0x1381\n16=0x13FF\n", StringComparison.Ordinal)
+            + Record("1301", 9, "5:ro:6", $"5:rw:{direction}", $"6:rw:{cycle}", "5:rw:20", "5:ro:254", "7:rw:0x101", "7:rw:0x102")
+            + Record("1381", 9, "5:rw:4", "7:rw:0x60410010", "7:rw:0x60400010", "7:rw:0x60610008", "7:rw:0x60600008")
+            + Record("13FF", 8, "5:ro:1", $"6:rw:{signature}");
+
+        static string Record(string index, int type, params string[] entries)
+            => $"\n[{index}]\nParameterName=Safety {index}\nObjectType={type}\nSubNumber={entries.Length}\n" + string.Concat(entries.Select((entry, sub) =>
+            {
+                string[] parts = entry.Split(':');
+                return $"\n[{index}sub{sub}]\nParameterName=Entry {sub}\nObjectType=7\nDataType={parts[0]}\nAccessType={parts[1]}\nDefaultValue={parts[2]}\nPDOMapping=0\n";
+            }));
+    }
+
+    [Theory]
+    [InlineData("1", "0x5609", "25", "Review required", "differs")]
+    [InlineData("1", "0xF8EC", "25", "Passed within checked scope", "matches")]
+    [InlineData("1", "", "25", "Passed within checked scope", "not stored")]
+    [InlineData("0", "0x5609", "25", "Passed within checked scope", "differs")] // nobody uses it
+    [InlineData("1", "0x5609", "", "Passed within checked scope", "cannot be calculated")]
+    public async Task A_signature_that_does_not_fit_its_SRDO_requires_a_review(string direction, string signature, string cycle, string decision, string result)
+    {
+        DeviceReview review = await ReviewOfFileAsync(TemplateWithSrdo(direction, signature, cycle));
+
+        review.Decision.Should().Be(decision);
+        foreach (ReviewExport export in new[] { ReviewExport.Device, ReviewExport.Supplier })
+        {
+            review.Document(export).Sections.Single(s => s.Title == "SRDO signatures").Rows.Should().ContainSingle()
+                .Which.Should().Contain("0x13FF:01").And.EndWith(result);
+            review.Render(export, ReportFormat.Markdown).Should().Contain($"| SRDO signatures | {result}: 1 |");
+            review.Render(export, ReportFormat.Html).Should().Contain("SRDO signatures");
+        }
+    }
+
+    [Fact]
+    public async Task Without_SRDOs_there_is_no_table_of_signatures()
+    {
+        DeviceReview review = await ReviewOfFileAsync(Template(0));
+
+        review.Document(ReviewExport.Supplier).Sections.Should().NotContain(s => s.Title == "SRDO signatures");
+        review.Render(ReviewExport.Supplier, ReportFormat.Markdown).Should().Contain("| SRDO signatures | No SRDOs |");
+    }
+
     [Fact]
     public async Task A_contradicting_identity_needs_rework()
         => (await ReviewOfFileAsync(Template(9))).Decision.Should().Be("Rework required");

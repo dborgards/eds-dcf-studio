@@ -88,14 +88,17 @@ public sealed class SrdoReport(DeviceDocument document, bool hasUnsavedChanges, 
         string.Create(CultureInfo.InvariantCulture, $"{srdo.UsedBits} of {Pdo.FrameBits} bits"),
         srdo.StoredSignature?.Raw ?? None,
         srdo.CalculatedSignature is { } signature ? ObjectDescriptions.Index(signature) : None,
-        srdo.SignatureState switch
-        {
-            SrdoSignatureState.Matches => "matches",
-            SrdoSignatureState.Differs => "differs",
-            SrdoSignatureState.Missing => "not stored",
-            _ => "cannot be calculated",
-        },
+        SignatureText(srdo),
     ];
+
+    /// <summary>How the stored signature compares with the calculated one, in the words of the reports.</summary>
+    internal static string SignatureText(Srdo srdo) => srdo.SignatureState switch
+    {
+        SrdoSignatureState.Matches => "matches",
+        SrdoSignatureState.Differs => "differs",
+        SrdoSignatureState.Missing => "not stored",
+        _ => "cannot be calculated",
+    };
 
     private static IEnumerable<string[]> Rows(DeviceDocument document, Srdo srdo, SrdoPair pair)
         => pair.Entries.Select(e => Entry(document, srdo, pair, e, e.SubIndex % 2 == 1 ? "plain" : "inverted"));
