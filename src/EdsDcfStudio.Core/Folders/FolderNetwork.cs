@@ -116,9 +116,9 @@ public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice>
             .OfType<NetworkDevice>()
             .GroupBy(n => n.NetNumber)
             .OrderBy(g => g.Key)
-            .Select(g => (NetNumber: g.Key, Nodes: WithoutConversions([.. g]), Variants: VariantsAmong([.. g]).ToArray()))
+            .Select(g => (NetNumber: g.Key, Files: g.ToArray(), Nodes: WithoutConversions([.. g]), Variants: VariantsAmong([.. g]).ToArray()))
             .Where(n => n.Nodes.Length > 1 || n.Variants.Length > 0)
-            .Select(n => new FolderNetwork(n.NetNumber, n.Nodes, [.. ConflictsOf(n.Nodes), .. n.Variants]))];
+            .Select(n => new FolderNetwork(n.NetNumber, n.Nodes, [.. ConflictsOf(n.Nodes), .. Rates(n.Files), .. n.Variants]))];
     }
 
     // A DCF and the XDC it was converted to are one device, wherever the two lie: they have the same file
@@ -176,9 +176,14 @@ public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice>
 
     private static (uint Identifier, bool IsExtended) Key(SentIdentifier sent) => (sent.Identifier, sent.IsExtended);
 
-    private static IEnumerable<NetworkConflict> Rates(NetworkDevice[] nodes)
+    // Of a device only the files that count are asked, but one that states no rate must not hide what the
+    // same device says in the other format.
+    private static IEnumerable<NetworkConflict> Rates(NetworkDevice[] files)
     {
-        NetworkDevice[] known = [.. nodes.Where(n => n.BitRate.HasValue)];
+        HashSet<NetworkDevice> asked = [.. SameDevice(files).SelectMany(formats => formats[0].All(n => n.BitRate.HasValue)
+            ? formats[0]
+            : [.. formats[0], .. formats.Skip(1).SelectMany(f => f).Where(other => !formats[0].Any(n => n.BitRate == other.BitRate))])];
+        NetworkDevice[] known = [.. files.Where(n => n.BitRate.HasValue && asked.Contains(n))];
         if (known.DistinctBy(n => n.BitRate).Skip(1).Any())
         {
             yield return new NetworkConflict(NetworkConflictKind.BitRate, [.. known.Select(n => new NetworkPlace(n, null))]);
@@ -198,6 +203,5 @@ public sealed record FolderNetwork(ulong NetNumber, IReadOnlyList<NetworkDevice>
                 // Devices with the same node-ID share most of their CAN-IDs; the node-ID is what is wrong there.
                 .Where(g => g.DistinctBy(p => p.Node.NodeId).Skip(1).Any())
                 .OrderBy(g => g.Key)
-                .Select(g => new NetworkConflict(NetworkConflictKind.Identifier, [.. g])))
-            .Concat(Rates(nodes));
+                .Select(g => new NetworkConflict(NetworkConflictKind.Identifier, [.. g])));
 }

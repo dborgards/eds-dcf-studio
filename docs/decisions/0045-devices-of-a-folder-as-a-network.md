@@ -67,6 +67,7 @@ The CLI takes explicit inputs. Omit files excluded by Studio project rules when 
 
 The files taken for one device (decision 2) were compared by name, node-ID and node name only, so a DCF with
 250 kbit/s hid an XDC with 500 kbit/s. Now a file counts as converted only when it states the same bit rate,
-where both state one, and sends with the same CAN-IDs. Otherwise a fourth conflict names both files and what
-only each of them says. They still count as one device: the second file does not prove a duplicate node-ID,
+where both state one, and sends with the same CAN-IDs. When only one of them states a bit rate, that one is
+compared with the other devices. Otherwise a fourth conflict names both files and what each of them says and
+the other does not. They still count as one device: the second file does not prove a duplicate node-ID,
 and nobody can tell which of the two the machine has. `edsdcf-check network` does not report this.

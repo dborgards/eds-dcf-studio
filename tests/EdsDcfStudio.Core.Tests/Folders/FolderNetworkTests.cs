@@ -421,4 +421,22 @@ public sealed class FolderNetworkTests
 
         FolderNetwork.Of([Result("a/node.dcf", source), Result("b/node.xdc", service.Convert(source).Document)]).Should().BeEmpty();
     }
+
+    // The format of the first file counts for a device, so the order decides which of the two is asked.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_conversion_without_a_bit_rate_does_not_hide_the_rate_of_the_original(bool withoutFirst)
+    {
+        FolderFileResult without = Result(withoutFirst ? "a/node.dcf" : "b/node.dcf", AtRate(0, Device(5, 1)));
+        FolderFileResult stated = Result(withoutFirst ? "b/node.xdc" : "a/node.xdc", AtRate(500, Device(5, 1)));
+        FolderFileResult other = Result("c/other.dcf", AtRate(250, Device(6, 1)));
+
+        FolderNetwork network = FolderNetwork.Of(withoutFirst ? [without, stated, other] : [stated, without, other]).Should().ContainSingle().Subject;
+
+        network.Nodes.Should().HaveCount(2, "the device counts once");
+        NetworkConflict conflict = network.Conflicts.Should().ContainSingle().Subject;
+        conflict.Kind.Should().Be(NetworkConflictKind.BitRate);
+        conflict.Places.Select(p => p.Node.File.RelativePath).Should().Equal(stated.File.RelativePath, "c/other.dcf");
+    }
 }
