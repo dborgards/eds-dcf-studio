@@ -60,11 +60,12 @@ public sealed class DcfMigration
                 .OrderBy(i => i.Source ?? i.Target),
         ];
 
-        foreach (ushort mapping in source.Keys.Select(a => a.Index).Distinct().Where(PdoMappingEntry.IsAnyMappingParameter))
+        // Also a mapping that only the new version has can go against the direction of its SRDO.
+        foreach (ushort mapping in source.Keys.Concat(_target.Keys).Select(a => a.Index).Distinct().Where(PdoMappingEntry.IsAnyMappingParameter))
         {
             // Half of the old mapping and half of the new one is neither.
-            (ParameterAddress[] used, bool? fits) = Carry(mapping, source, items);
             ParameterAddress? direction = OpposingDirection(mapping, items);
+            (ParameterAddress[] used, bool? fits) = Carry(mapping, source, items, direction is not null);
             bool IsPart(MigrationItem i) => i.Source is { } address && (address.Index == mapping || address == direction);
             if (fits is null)
             {
@@ -74,9 +75,9 @@ public sealed class DcfMigration
             {
                 // The number is what makes it wrong, also where nothing else differs from the new version.
                 items = [.. items.Select(i => IsPart(i) ? Together(i, mapping) : i)
-                    .Select(i => i.Source == used[0] && i.NeedsDecision ? i with { Outcome = MigrationOutcome.MappingBroken } : i)];
+                    .Select(i => i.Source == new ParameterAddress(mapping, 0) && i.NeedsDecision ? i with { Outcome = MigrationOutcome.MappingBroken } : i)];
             }
-            else if (items.Any(i => i.NeedsDecision && used.Contains(i.Source!.Value)))
+            else if (items.Any(i => i.NeedsDecision && (used.Contains(i.Source!.Value) || (direction is not null && i.Source.Value.Index == mapping))))
             {
                 items = [.. items.Select(i => IsPart(i) ? Together(i, mapping) : i)];
             }
@@ -323,23 +324,31 @@ public sealed class DcfMigration
     // they fit there. Null: something of the mapping has no place, and it would count what is not there.
     // False: the number would switch on an entry of the new version that the old mapping does not have, one
     // that the new version leaves off and cannot map, or an empty one.
-    private (ParameterAddress[] Used, bool? Fits) Carry(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
+    private (ParameterAddress[] Used, bool? Fits) Carry(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items, bool isOpposed)
     {
         var count = new ParameterAddress(mapping, 0);
-        if (!source.TryGetValue(count, out Entry? counter) || (counter.Value ?? OldDefaultOf(count, counter)) is not { } text)
+        if (!source.TryGetValue(count, out Entry? counter))
+        {
+            // The new version says what is in use, unless a rule moved another number there.
+            return ([], !isOpposed || _pairs.ContainsValue(count));
+        }
+
+        // Without a number in the old version it is the one of the new version that counts.
+        string? stated = counter.Value ?? OldDefaultOf(count, counter);
+        if ((stated ?? (_pairs.TryGetValue(count, out ParameterAddress to) ? DefaultOf(_target[to]) : null)) is not { } text)
         {
             return ([], true);
         }
 
         // The number itself, 0 as well, says what the entries are worth.
-        if (!Arrives(count, counter) || _pairs[count].SubIndex > 0)
+        if ((stated is not null && !Arrives(count, counter)) || _pairs[count].SubIndex > 0)
         {
             return ([], null);
         }
 
-        // A rule may say that the new version counts another number.
+        // A rule may say that the new version counts another number than the old one stated.
         BigInteger? old = Number(text, counter.DataType);
-        BigInteger? number = Number(Convert(text, _rules.GetValueOrDefault(count), counter.DataType, counter.DataType) ?? text, counter.DataType);
+        BigInteger? number = Number(Convert(text, stated is null ? null : _rules.GetValueOrDefault(count), counter.DataType, counter.DataType) ?? text, counter.DataType);
         bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(mapping);
         if (number is not { } counted || counted < 0 || counted > (isSrdo ? SrdoReader.MaxEntries : Pdo.FrameBits))
         {
@@ -463,12 +472,23 @@ public sealed class DcfMigration
 
         Entry next = _target[target];
         return (next.IsWritable && (entry.IsWritable || IsOwn(address, entry)))
-            || IsFixedAt(next, entry.Value ?? OldDefaultOf(address, entry), _rules.GetValueOrDefault(address), entry.DataType);
+            || IsFixedAt(target, address, entry, entry.Value ?? OldDefaultOf(address, entry));
     }
 
-    // Whether the new version has the value already, as a rule converts it.
-    private bool IsFixedAt(Entry next, string? value, MigrationRule? rule, ushort? type)
-        => Same(value is null ? null : Convert(value, rule, type, next.DataType), next.DataType, DefaultOf(next), next.DataType);
+    // Whether the new version has the value already, as a rule converts it or moves the object it maps.
+    private bool IsFixedAt(ParameterAddress target, ParameterAddress address, Entry entry, string? value)
+    {
+        Entry next = _target[target];
+        string? kept = value is null ? null : Convert(value, _rules.GetValueOrDefault(address), entry.DataType, next.DataType);
+        if (IsMappingEntry(address))
+        {
+            kept = Follow(kept, target.Index).Value;
+        }
+
+        return Same(kept, next.DataType, DefaultOf(next), next.DataType);
+    }
+
+    private static bool IsMappingEntry(ParameterAddress address) => PdoMappingEntry.IsAnyMappingParameter(address.Index) && address.SubIndex > 0;
 
     // An entry that is decided about with its whole mapping. Nothing to ask where the new version has the same one.
     private MigrationItem Together(MigrationItem item, ushort mapping)
@@ -503,7 +523,7 @@ public sealed class DcfMigration
             MigrationOutcome.Unchanged, address, target, next.Name, value, entry.Value is not null, oldDefault, newDefault, OldType: entry.DataType, NewType: next.DataType, Rule: rule);
         if (!next.IsWritable)
         {
-            return entry.Value is not null && (entry.IsWritable || isOwn) && !IsFixedAt(next, value, rule, entry.DataType)
+            return entry.Value is not null && (entry.IsWritable || isOwn) && !IsFixedAt(target, address, entry, value)
                 ? item with { Outcome = MigrationOutcome.ReadOnly }
                 : null;
         }
@@ -528,7 +548,7 @@ public sealed class DcfMigration
     private MigrationItem Migrate(MigrationItem item, Entry entry, Entry next, string value)
     {
         (ParameterAddress address, ParameterAddress target) = (item.Source!.Value, item.Target!.Value);
-        bool isMapping = PdoMappingEntry.IsAnyMappingParameter(address.Index) && address.SubIndex > 0;
+        bool isMapping = IsMappingEntry(address);
         string? kept = Convert(value, item.Rule, entry.DataType, next.DataType);
         string? standard = item.OldDefault is { } text ? Convert(text, item.Rule, entry.DataType, next.DataType) : null;
         bool follows = false, isBroken = false;

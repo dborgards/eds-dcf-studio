@@ -928,6 +928,43 @@ public sealed class DcfMigrationTests
         Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.IsDefaultOnly);
     }
 
+    [Fact]
+    public void An_entry_that_is_fixed_at_the_object_a_rule_moved_to_arrives()
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = Mapped(0x2010, U16, "0x20100010", "0x20100010");
+        next.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[2].AccessType = AccessType.Constant;
+
+        MigrationItem[] items = [.. Analyze(old, next, [("0x1A00:01", "0x20500010"), ("0x1A00:02", "0x20000010")], Rule("0x2000", "0x2010")).Items.Where(i => i.Source?.Index == 0x1A00)];
+
+        items.Should().NotContain(i => i.NeedsDecision || i.Outcome == MigrationOutcome.ReadOnly);
+        items.Single(i => i.Source == At("0x1A00:01")).Kept.Should().Be("0x20500010");
+    }
+
+    // The new version counts one entry, and the DCF has emptied it. The rule is about a number that is not stated.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("0")]
+    public void The_number_of_the_new_version_counts_where_the_old_one_states_none(string? ruled)
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = null;
+
+        Analyze(old, next, [("0x1A00:01", "0")], ruled is null ? [] : [Rule("0x1A00:00", values: ("1", ruled))]).Items.Where(i => i.NeedsDecision)
+            .Should().ContainSingle().Which.Should().Match<MigrationItem>(i => i.Source == At("0x1A00:01") && i.Outcome == MigrationOutcome.MappingBroken);
+    }
+
+    [Fact]
+    public void A_mapping_without_a_number_that_the_new_version_does_not_have_is_no_broken_mapping()
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
+        old.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = null;
+        next.Sheet.ObjectDictionary.Objects.Remove(0x1A00);
+        next.Sheet.ObjectDictionary.OptionalObjects.Remove(0x1A00);
+
+        Analyze(old, next, [("0x1A00:01", "0x20000010")], []).Items
+            .Should().NotContain(i => i.Outcome == MigrationOutcome.MappingBroken);
+    }
+
     // Entry 3 is off in the old version; moving it does not bring entry 2 along, which is in use.
     [Fact]
     public void An_entry_that_is_off_does_not_stand_in_for_one_in_use()

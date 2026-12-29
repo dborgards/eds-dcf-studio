@@ -221,6 +221,57 @@ public sealed class SrdoMigrationTests
         (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((asked > 0 ? 4 : 2, asked > 0 ? SrdoDirection.Transmit : SrdoDirection.Receive, false));
     }
 
+    // The mapping was off, stated no number, or was not there. With the new version four entries are on.
+    [Theory]
+    [InlineData("0", 2)] // the number is a question itself
+    [InlineData(null, 1)]
+    [InlineData("gone", 1)]
+    public async Task A_direction_is_decided_with_a_mapping_that_the_new_version_switches_on(string? oldCount, int asked)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        next.Sub(0x1381, 0).DefaultValue = "4";
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            document.Sub(0x1381, 0).DefaultValue = oldCount;
+            if (oldCount == "gone")
+            {
+                document.ObjectDictionary.Objects.Remove(0x1381);
+                document.ObjectDictionary.OptionalObjects.Remove(0x1381);
+            }
+        }
+
+        dcf.Sub(0x1301, 1).ParameterValue = "2";
+        SrdoChecks.Of(dcf, dcf.Srdo(1)).Should().NotContain(p => p.Kind == SrdoProblemKind.Access);
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, []);
+
+        MigrationItem[] open = [.. migration.Items.Where(i => i.NeedsDecision)];
+        open.Should().HaveCount(asked).And.OnlyContain(i => i.Mapping == 0x1381 && i.CanKeep).And.Contain(i => i.Source == At("0x1301:01"));
+        (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((4, SrdoDirection.Transmit, false));
+        if (oldCount == "0")
+        {
+            (await Migrated(migration, MigrationChoice.Keep)).Should().Be((0, SrdoDirection.Receive, false));
+        }
+    }
+
+    // The mapping of SRDO 1 becomes the one of SRDO 2, which both versions send.
+    [Fact]
+    public void A_direction_is_decided_with_the_mapping_a_rule_moves_to_its_SRDO()
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        old.ObjectDictionary.Objects.Remove(0x1382);
+        old.ObjectDictionary.OptionalObjects.Remove(0x1382);
+        dcf.ObjectDictionary.Objects.Remove(0x1382);
+        dcf.ObjectDictionary.OptionalObjects.Remove(0x1382);
+        next.Sub(0x1382, 0).DefaultValue = "2";
+        (next.Sub(0x1382, 1).DefaultValue, next.Sub(0x1382, 2).DefaultValue) = ("0x61300008", "0x61310008");
+        next.Sub(0x1302, 1).DefaultValue = "1";
+        dcf.Sub(0x1302, 1).ParameterValue = "2";
+
+        MigrationRule[] rules = [.. Enumerable.Range(0, 3).Select(n => Rule($"0x1381:0{n}", $"0x1382:0{n}"))];
+
+        DcfMigration.Analyze(dcf, old, next, rules).Items.Single(i => i.Source == At("0x1302:01")).Mapping.Should().Be(0x1381);
+    }
+
     // What the new version has in use itself and does not work in its own direction either is its own matter.
     [Theory]
     [InlineData(null, "0x61300008")] // no number of entries
