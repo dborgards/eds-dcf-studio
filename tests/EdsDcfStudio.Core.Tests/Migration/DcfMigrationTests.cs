@@ -747,6 +747,32 @@ public sealed class DcfMigrationTests
             .Items.Any(i => i.Outcome == MigrationOutcome.MappingBroken).Should().Be(isAsked);
     }
 
+    [Theory]
+    [InlineData("2", "1", false)] // the entry without a place is given up on purpose
+    [InlineData("1", "2", true)]
+    public void A_rule_for_the_number_of_entries_says_which_need_a_place(string from, string to, bool isAsked)
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
+
+        DcfMigration migration = Analyze(old, next, [("0x1A00:00", from), ("0x1A00:01", "0x20500010")], Rule("0x1A00:00", values: (from, to)));
+
+        migration.Items.Any(i => i.IsDefaultOnly).Should().Be(isAsked);
+        if (!isAsked)
+        {
+            DeviceDocument made = migration.Create(new DeviceDocumentService(), NothingDecided);
+            Get(made, "0x1A00:01").Should().Be("0x20500010");
+            PdoLayout.Of(made, PdoReader.Read(made).Single()).Should().NotBeNull();
+        }
+    }
+
+    [Fact]
+    public void A_rule_that_cannot_convert_the_number_of_entries_leaves_it_as_it_is()
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010", "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
+
+        Analyze(old, next, [("0x1A00:01", "0x20500010")], Rule("0x1A00:00", factor: 0.3m)).Items.Should().Contain(i => i.IsDefaultOnly);
+    }
+
     [Fact]
     public void A_mapping_that_does_not_say_how_many_entries_it_has_is_none_to_break()
     {

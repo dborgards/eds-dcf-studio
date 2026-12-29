@@ -303,13 +303,14 @@ public sealed class DcfMigration
         }
     }
 
-    // The number of entries and each entry it counts; none when the mapping is off or states no number.
+    // The number of entries and each entry it counts, as many as a rule says the new version has; none when the mapping is off or states no number.
     private ParameterAddress[] EntriesInUse(ushort mapping, SortedDictionary<ParameterAddress, Entry> source)
     {
         var count = new ParameterAddress(mapping, 0);
         int limit = PdoMappingEntry.IsSrdoMappingParameter(mapping) ? SrdoReader.MaxEntries : Pdo.FrameBits;
         return source.TryGetValue(count, out Entry? counter) && (counter.Value ?? OldDefaultOf(count, counter)) is { } text
-            && Number(text, counter.DataType) is { } used && used >= 1 && used <= limit
+            && Number(Convert(text, _rules.GetValueOrDefault(count), counter.DataType, counter.DataType) ?? text, counter.DataType) is { } used
+            && used >= 1 && used <= limit
             ? [.. source.Keys.Where(a => a.Index == mapping && a.SubIndex <= used)]
             : [];
     }
