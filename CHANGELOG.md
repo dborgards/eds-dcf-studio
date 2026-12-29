@@ -4,6 +4,37 @@ All notable changes to EdsDcf Studio are recorded here. This file is generated b
 [semantic-release](https://semantic-release.gitbook.io/) from the
 [Conventional Commits](https://www.conventionalcommits.org/) on `main` — do not edit it by hand.
 
+## [1.5.0](https://github.com/dborgards/eds-dcf-studio/compare/v1.4.0...v1.5.0) (2026-12-29)
+
+### Features
+
+* **app:** run in the sandbox of the Mac App Store ([#233](https://github.com/dborgards/eds-dcf-studio/issues/233)) ([38b5089](https://github.com/dborgards/eds-dcf-studio/commit/38b508936e6902f65d0ba69f7ec1e4f58691d29a))
+
+### Bug Fixes
+
+* **core:** save new documents in the Mac App Store variant ([#238](https://github.com/dborgards/eds-dcf-studio/issues/238)) ([3ff5215](https://github.com/dborgards/eds-dcf-studio/commit/3ff5215200bf84b58e1076b3e2ea8c2ff766672e))
+
+### Documentation
+
+* describe version 1.4.0 as the released version ([#230](https://github.com/dborgards/eds-dcf-studio/issues/230)) ([b824978](https://github.com/dborgards/eds-dcf-studio/commit/b824978cf6a97bda7f57f872f3e62ac248e8be80))
+* **manual:** rebuild for version 1.5.0 with the macOS disk image ([#240](https://github.com/dborgards/eds-dcf-studio/issues/240)) ([dd9ede2](https://github.com/dborgards/eds-dcf-studio/commit/dd9ede2bcf49cdd7f3f1237957495489950d21b5))
+* **website:** add contact details ([#234](https://github.com/dborgards/eds-dcf-studio/issues/234)) ([c061778](https://github.com/dborgards/eds-dcf-studio/commit/c061778acd1d3425c29bafa475a114f1d7690b05))
+* **website:** move the contact details to an imprint page ([#239](https://github.com/dborgards/eds-dcf-studio/issues/239)) ([b44b6f6](https://github.com/dborgards/eds-dcf-studio/commit/b44b6f61f26e4a7d538420d418d0bd2227dfdf81))
+
+### Tests
+
+* **app:** close the windows a test leaves open ([#237](https://github.com/dborgards/eds-dcf-studio/issues/237)) ([67c1148](https://github.com/dborgards/eds-dcf-studio/commit/67c1148fd5b9cd1155eac52fb8c2ec3f9a5cbafe))
+
+### CI
+
+* list the bundled .NET runtimes in the SBOM and leave npm out of the release tooling ([#231](https://github.com/dborgards/eds-dcf-studio/issues/231)) ([604fea5](https://github.com/dborgards/eds-dcf-studio/commit/604fea5f2b699c1255d67de5eb5bc13f891c5ace))
+* name the missing Mac App Store certificate ([#236](https://github.com/dborgards/eds-dcf-studio/issues/236)) ([0e0bbb3](https://github.com/dborgards/eds-dcf-studio/commit/0e0bbb34fff19730bdb262685d88b45e3f37c61b))
+* offer the macOS application as a disk image ([#232](https://github.com/dborgards/eds-dcf-studio/issues/232)) ([f0b332f](https://github.com/dborgards/eds-dcf-studio/commit/f0b332fe04e0c47205c8891a774b7b685d8632e3))
+
+### Chores
+
+* **deps:** bump the release-tooling group with 2 updates ([#235](https://github.com/dborgards/eds-dcf-studio/issues/235)) ([a09ba37](https://github.com/dborgards/eds-dcf-studio/commit/a09ba3791430138f5123d12f13ebe5ceb5974c3e))
+
 ## [1.4.0](https://github.com/dborgards/eds-dcf-studio/compare/v1.3.0...v1.4.0) (2026-12-28)
 
 ### Features
