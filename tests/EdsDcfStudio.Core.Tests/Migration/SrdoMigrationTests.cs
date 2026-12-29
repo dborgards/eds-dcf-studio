@@ -114,6 +114,23 @@ public sealed class SrdoMigrationTests
         Item(DcfMigration.Analyze(dcf, SafetyDevice.Eds(), next, []), "0x1381:01").Outcome.Should().Be(expected);
     }
 
+    // The communication parameter says the direction: 1 sends, 2 receives.
+    [Theory]
+    [InlineData("1", "0x61200010", MigrationOutcome.MappingBroken)]
+    [InlineData("2", "0x61200010", MigrationOutcome.Unchanged)]
+    [InlineData("1", "0x00060010", MigrationOutcome.Unchanged)] // a gap
+    public void An_object_that_can_only_be_written_breaks_the_mapping_of_an_SRDO_that_is_sent(string direction, string entry, MigrationOutcome expected)
+    {
+        DeviceDocument next = SafetyDevice.Eds(), dcf = SafetyDevice.Dcf();
+        next.Object(0x6120).AccessType = AccessType.WriteOnly;
+        next.Sub(0x1381, 1).DefaultValue = "0";
+        dcf.Sub(0x1301, 1).ParameterValue = direction;
+        dcf.Sub(0x1381, 1).ParameterValue = entry;
+        dcf.Sub(0x1381, 0).ParameterValue = "2";
+
+        Item(DcfMigration.Analyze(dcf, SafetyDevice.Eds(), next, []), "0x1381:01").Outcome.Should().Be(expected);
+    }
+
     [Fact]
     public void An_own_mapping_the_new_version_has_no_place_for_is_replaced_as_a_whole()
     {

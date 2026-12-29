@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using EdsDcfNet;
 using EdsDcfNet.Models;
+using EdsDcfNet.PdoTesting;
 using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
@@ -17,6 +18,8 @@ namespace EdsDcfStudio.Core.Migration;
 /// </summary>
 public sealed class DcfMigration
 {
+    private const ushort FirstTransmitMapping = 0x1A00;
+
     private readonly DeviceDocument _configuration;
     private readonly DeviceDocument? _oldSheet;
     private readonly DeviceDocument _newSheet;
@@ -34,12 +37,16 @@ public sealed class DcfMigration
     // The SRDOs whose signature in the DCF is the one of their parameters.
     private readonly IReadOnlyDictionary<int, string> _signatures;
 
+    // The direction of each SRDO, which its communication parameter states, by the index of its mapping.
+    private readonly Dictionary<ushort, SrdoDirection> _srdoDirections;
+
     private DcfMigration(DeviceDocument configuration, DeviceDocument? oldSheet, DeviceDocument newSheet, IReadOnlyList<MigrationRule> rules)
     {
         (_configuration, _oldSheet, _newSheet) = (configuration, oldSheet, newSheet);
         _nodeId = configuration.Commissioning!.NodeId;
         _rules = rules.ToDictionary(r => r.Object);
         _signatures = SrdoSignature.Right(configuration);
+        _srdoDirections = SrdoReader.Read(configuration).ToDictionary(s => s.MappingIndex, s => s.Direction);
         SortedDictionary<ParameterAddress, Entry> source = Read(configuration);
         _defaults = oldSheet is null ? source : Read(oldSheet);
         _target = Read(newSheet);
@@ -356,11 +363,11 @@ public sealed class DcfMigration
 
         BigInteger own = Number(DefaultOf(_target[counterThere]) ?? "0", _target[counterThere].DataType) ?? 0;
         return (used, landed.Count(a => (source[a].Value ?? OldDefaultOf(a, source[a])) is not null) == places.Length
-            && places.All(p => TakesUsableEntry(p, p.SubIndex > own, items.FirstOrDefault(i => i.Target == p)?.Kept, isSrdo)));
+            && places.All(p => TakesUsableEntry(p, p.SubIndex > own, items.FirstOrDefault(i => i.Target == p)?.Kept)));
     }
 
     // What the new version has in use itself is its own matter. An empty place, 0, is no entry to be counted.
-    private bool TakesUsableEntry(ParameterAddress place, bool isSwitchedOn, string? kept, bool isSrdo)
+    private bool TakesUsableEntry(ParameterAddress place, bool isSwitchedOn, string? kept)
     {
         Entry next = _target[place];
         string? standard = DefaultOf(next);
@@ -371,13 +378,30 @@ public sealed class DcfMigration
         }
 
         return PdoMappingEntry.Parse(entry, _nodeId) is { } mapped
-            && (mapped.IsDummy || CanBeMapped(new ParameterAddress(mapped.Index, mapped.SubIndex), mapped.BitLength, isSrdo));
+            && CanBeMapped(mapped, place.Index);
     }
 
-    // Whether the new version can map an object with that length.
-    private bool CanBeMapped(ParameterAddress address, int bitLength, bool isSrdo)
-        => _target.TryGetValue(address, out Entry? entry) && (isSrdo ? entry.IsSrdoMappable : entry.IsMappable)
-            && (DataTypeLimits.Of(entry.DataType) is not { } limits || limits.BitLength == bitLength);
+    // Whether the new version can map what an entry names into that mapping parameter: the object with its
+    // length, and in the direction of the parameter. A dummy entry fills a gap only in what is received.
+    private bool CanBeMapped(PdoMappingEntry mapped, ushort parameter)
+    {
+        bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(parameter);
+        PdoDirection direction = parameter < FirstTransmitMapping ? PdoDirection.Receive : PdoDirection.Transmit;
+        if (mapped.IsDummy)
+        {
+            return isSrdo || direction == PdoDirection.Receive;
+        }
+
+        if (!_target.TryGetValue(new ParameterAddress(mapped.Index, mapped.SubIndex), out Entry? entry)
+            || (DataTypeLimits.Of(entry.DataType) is { } limits && limits.BitLength != mapped.BitLength))
+        {
+            return false;
+        }
+
+        return isSrdo
+            ? entry.IsSrdoMappable && SrdoMapping.Fits(entry.Access, _srdoDirections.GetValueOrDefault(parameter, SrdoDirection.Unknown))
+            : entry.IsMappable && PdoMapping.Fits(entry.Access, entry.Mode, direction);
+    }
 
     private bool Arrives(ParameterAddress address, Entry entry)
     {
@@ -460,8 +484,8 @@ public sealed class DcfMigration
         item = item with { Mapping = PdoMappingEntry.IsAnyMappingParameter(address.Index) && !isOwnMapping ? address.Index : null };
         if (isMapping)
         {
-            (kept, follows, isBroken) = Follow(kept, PdoMappingEntry.IsSrdoMappingParameter(address.Index));
-            (standard, _, _) = Follow(standard, PdoMappingEntry.IsSrdoMappingParameter(address.Index));
+            (kept, follows, isBroken) = Follow(kept, target.Index);
+            (standard, _, _) = Follow(standard, target.Index);
         }
 
         if (kept is not { } proposal)
@@ -507,9 +531,9 @@ public sealed class DcfMigration
 
     // A mapping entry names an object. It follows one that a rule moved, and it is broken when the new
     // version cannot map what it names.
-    private (string? Value, bool Follows, bool IsBroken) Follow(string? mapping, bool isSrdo)
+    private (string? Value, bool Follows, bool IsBroken) Follow(string? mapping, ushort parameter)
     {
-        if (PdoMappingEntry.Parse(mapping, _nodeId) is not { IsDummy: false } mapped)
+        if (PdoMappingEntry.Parse(mapping, _nodeId) is not { } mapped)
         {
             return (mapping, false, false);
         }
@@ -520,7 +544,7 @@ public sealed class DcfMigration
             to = from;
         }
 
-        bool isBroken = !CanBeMapped(to, mapped.BitLength, isSrdo);
+        bool isBroken = !CanBeMapped(new PdoMappingEntry(to.Index, to.SubIndex, mapped.BitLength), parameter);
         return to == from
             ? (mapping, false, isBroken)
             : (string.Create(CultureInfo.InvariantCulture, $"0x{to.Index:X4}{to.SubIndex:X2}{mapped.BitLength:X2}"), true, isBroken);
@@ -743,7 +767,7 @@ public sealed class DcfMigration
 
     // What the analysis asks of an object without sub-objects and of a sub-object alike.
     private sealed record Entry(
-        string Name, bool IsSub, ushort? DataType, AccessType Access, bool IsMappable, bool IsSrdoMappable, string? DefaultValue, string? ParameterValue, string? LowLimit, string? HighLimit)
+        string Name, bool IsSub, ushort? DataType, AccessType Access, bool IsMappable, PdoMappingMode Mode, bool IsSrdoMappable, string? DefaultValue, string? ParameterValue, string? LowLimit, string? HighLimit)
     {
         public bool IsWritable => Access is not (AccessType.ReadOnly or AccessType.Constant);
 
@@ -760,7 +784,7 @@ public sealed class DcfMigration
             if (o.SubObjects.Count == 0)
             {
                 entries.Add(new ParameterAddress(o.Index, 0), new Entry(
-                    o.ParameterName, false, o.DataType, o.AccessType, o.PdoMapping, o.SrdoMapping || !o.SrdoMappingSpecified, o.DefaultValue, o.ParameterValue, o.LowLimit, o.HighLimit));
+                    o.ParameterName, false, o.DataType, o.AccessType, o.PdoMapping, o.PdoMappingMode, o.SrdoMapping || !o.SrdoMappingSpecified, o.DefaultValue, o.ParameterValue, o.LowLimit, o.HighLimit));
                 continue;
             }
 
@@ -768,7 +792,7 @@ public sealed class DcfMigration
             {
                 (string? low, string? high) = ObjectComparison.Limits(o, s.SubIndex, s);
                 entries.Add(new ParameterAddress(o.Index, s.SubIndex), new Entry(
-                    $"{o.ParameterName} / {s.ParameterName}", true, s.DataType, s.AccessType, s.PdoMapping, s.SrdoMapping || !s.SrdoMappingSpecified, s.DefaultValue, s.ParameterValue, low, high));
+                    $"{o.ParameterName} / {s.ParameterName}", true, s.DataType, s.AccessType, s.PdoMapping, s.PdoMappingMode, s.SrdoMapping || !s.SrdoMappingSpecified, s.DefaultValue, s.ParameterValue, low, high));
             }
         }
 

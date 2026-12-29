@@ -35,7 +35,8 @@ the maker of the device knows.
   mapping is that question: kept as it was, or replaced. When the new version has no place for one of the entries in use, or
   fixes it at something else, only its own mapping can be chosen: the old number of entries would count one
   that is not there. It is a question as well when the old number would switch on an entry of the new version that the
-  old mapping does not have, one the new version leaves off because it cannot map it, or an empty one. Another value can be typed only where a single entry is open;
+  old mapping does not have, one the new version leaves off because it cannot map it there, or an empty one. Whether it can
+  includes the direction: the access type, the kind of PDO mapping, and dummy entries only in what is received. Another value can be typed only where a single entry is open;
   everything else is a matter for the PDO editor in the new DCF.
 - **Rules are explicit and belong to the device.** They stand in a JSON file beside the new EDS
   (`valve-2.0.migration.json`), written at once when one is applied, and used for every DCF that goes

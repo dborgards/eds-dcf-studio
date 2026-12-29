@@ -803,7 +803,7 @@ public sealed class DcfMigrationTests
     [InlineData("0x20510010", null, AccessType.ReadWrite, true)]
     [InlineData("0x20510010", "many", AccessType.ReadWrite, true)]
     [InlineData("0x20510010", "2", AccessType.ReadWrite, false)] // the new version has it in use itself
-    [InlineData("0x00050010", "1", AccessType.ReadWrite, false)] // a dummy entry
+    [InlineData("0x00050010", "1", AccessType.ReadWrite, true)] // a dummy entry, in what is sent
     [InlineData("nothing", "1", AccessType.ReadWrite, true)] // no value of the data type
     [InlineData("nothing", "1", AccessType.Constant, true)]
     public void Only_an_entry_that_is_switched_on_and_cannot_be_mapped_is_asked_for(string entry, string? newCount, AccessType access, bool isAsked)
@@ -812,6 +812,53 @@ public sealed class DcfMigrationTests
         next.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = newCount;
 
         Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Any(i => i.Source == At("0x1A00:00") && i.Outcome == MigrationOutcome.MappingBroken).Should().Be(isAsked);
+    }
+
+    // What the second entry names may be mapped, but only in one direction. Without the question the file
+    // had a layout and a finding.
+    [Theory]
+    [InlineData(0x1A00, "0x20500010", AccessType.WriteOnly, true)]
+    [InlineData(0x1600, "0x20500010", AccessType.WriteOnly, false)]
+    [InlineData(0x1A00, "0x20500010", AccessType.ReadOnly, false)]
+    [InlineData(0x1600, "0x20500010", AccessType.ReadOnly, true)]
+    [InlineData(0x1A00, "0x00050008", AccessType.ReadWrite, true)]
+    [InlineData(0x1600, "0x00050008", AccessType.ReadWrite, false)]
+    public async Task An_entry_is_switched_on_unasked_only_in_the_direction_it_can_be_mapped(ushort parameter, string entry, AccessType access, bool isAsked)
+    {
+        MigrationDevice Version()
+        {
+            MigrationDevice device = new MigrationDevice().Var(0x2000, U16, "0", mappable: true).Var(0x2050, U16, "0", mappable: true)
+                .Record((ushort)(parameter - 0x200), (0, U8, "2", AccessType.ReadOnly), (1, U32, "$NODEID+0x200", AccessType.ReadWrite)).Mapping(parameter, "0x20000010", entry);
+            device.Sheet.ObjectDictionary.Objects[parameter].SubObjects[0].DefaultValue = "1";
+            device.Sheet.ObjectDictionary.DummyUsage[5] = true;
+            return device;
+        }
+
+        MigrationDevice old = Version(), next = Version();
+        CanOpenObject mapped = next.Sheet.ObjectDictionary.Objects[0x2050];
+        (mapped.AccessType, mapped.PdoMapping) = (access, true);
+        DcfMigration migration = Analyze(old, next, [($"0x{parameter:X4}:00", "2")]);
+
+        migration.Items.Any(i => i.NeedsDecision).Should().Be(isAsked);
+        (await Findings(migration, MigrationChoice.NewDefault, isAsked ? 1 : 2)).Should().NotContain(c => c.StartsWith("PDO", StringComparison.Ordinal));
+        if (isAsked)
+        {
+            (await Findings(migration, MigrationChoice.Keep, 2)).Should().Contain("PDO002");
+        }
+    }
+
+    // An XDD can say the direction beside the access type.
+    [Theory]
+    [InlineData(PdoMappingMode.Rpdo, true)]
+    [InlineData(PdoMappingMode.Tpdo, false)]
+    public void An_own_entry_that_the_new_version_maps_only_the_other_way_is_a_decision(PdoMappingMode mode, bool isAsked)
+    {
+        MigrationDevice old = WithMapping(AccessType.ReadWrite, "0x20000010"), next = WithMapping(AccessType.ReadWrite, "0x20000010");
+        CanOpenObject mapped = next.Sheet.ObjectDictionary.Objects[0x2050];
+        (mapped.AccessType, mapped.PdoMappingMode) = (AccessType.Constant, mode);
+        mapped.PdoMapping = true;
+
+        Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Any(i => i.Outcome == MigrationOutcome.MappingBroken).Should().Be(isAsked);
     }
 
     // An empty place is there, but it is no entry. The validation says nothing about it.
@@ -986,9 +1033,11 @@ public sealed class DcfMigrationTests
     public void An_entry_that_was_fixed_does_not_arrive_when_the_default_is_another(string oldEntry, string? newEntry, bool isAsked)
     {
         MigrationDevice old = WithMapping(AccessType.Constant, "0x20000010", oldEntry), next = WithMapping(AccessType.ReadWrite, "0x20000010", newEntry ?? "0x20000010");
+        old.Var(0x2052, U16, "0", mappable: true);
+        next.Var(0x2052, U16, "0", mappable: true);
 
         Analyze(old, next, [("0x1A00:01", "0x20500010")]).Items.Any(i => i.Outcome == MigrationOutcome.MappingBroken).Should().Be(isAsked);
-        Analyze(old, next, [("0x1A00:01", "0x20500010"), ("0x1A00:02", "0x00050010")]).Items.Should().NotContain(i => i.Outcome == MigrationOutcome.MappingBroken);
+        Analyze(old, next, [("0x1A00:01", "0x20500010"), ("0x1A00:02", "0x20520010")]).Items.Should().NotContain(i => i.Outcome == MigrationOutcome.MappingBroken);
     }
 
     [Fact]
