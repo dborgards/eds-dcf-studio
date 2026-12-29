@@ -33,6 +33,13 @@ Choose **Browser language** to clear the preference. With storage blocked, links
 still work. With JavaScript off, the root stays in English and the menu uses plain links.
 Screenshots are shared. The manual is available in English and German.
 
+## Imprint
+
+`impressum.html` is the German imprint and `imprint.html` the English one, which every other language
+links to in its footer. They follow the [imprint of borgards.biz](https://borgards.biz/impressum);
+update all three together. The Mac App Store listing uses `imprint.html` as the support URL, so keep
+the contact details and the address of that page.
+
 ## Local preview
 
 Run these commands from the repository root with Python 3 installed.
@@ -69,5 +76,7 @@ to it from the release notes.
 
 - [Inter](https://rsms.me/inter/) Latin variable font from `@fontsource-variable/inter` 5.3.2,
   distributed under the [SIL Open Font License](fonts/OFL.txt).
+- `borgards-biz-light.png` and `borgards-biz-dark.png`: the logo of borgards.biz with its subtitle for
+  the light and the dark theme of the imprint, scaled down from that site. Not covered by the MIT license.
 - GitHub mark from [Octicons](https://github.com/primer/octicons) under the
   [MIT license](octicons-LICENSE.txt).

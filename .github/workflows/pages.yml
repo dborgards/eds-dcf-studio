@@ -37,6 +37,7 @@ jobs:
       - name: Check script syntax and prepare the static site
         run: |
           node --check website/studio.js
+          node --check website/theme.js
           node --check website/language.js
           python3 eng/prepare-pages.py
           node --test website/tests/language.test.js

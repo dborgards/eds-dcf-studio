@@ -69,3 +69,26 @@ test("every locale explains the offline checks on the generated page", () => {
         assert.match(copy.reportsText, /PDF.*HTML.*Markdown/);
     }
 });
+
+test("German links to the German imprint, every other language to the English one", () => {
+    for (const { hreflang: tag } of links.filter(link => link.hreflang !== "x-default")) {
+        const copy = JSON.parse(fs.readFileSync(`website/locales/${tag}.json`, "utf8"));
+        const html = fs.readFileSync(`artifacts/pages/${tag}.html`, "utf8");
+        const target = tag === "de" ? 'hreflang="de" href="impressum.html"' : 'hreflang="en" href="imprint.html"';
+        assert.ok(html.includes(`<a ${target}>${copy.imprint}</a>`), tag);
+        assert.doesNotMatch(html, /mailto:|tel:|<address>/, tag);
+    }
+});
+
+test("both imprints have the same contact details and link to each other", () => {
+    const english = fs.readFileSync("artifacts/pages/imprint.html", "utf8");
+    const german = fs.readFileSync("artifacts/pages/impressum.html", "utf8");
+    assert.match(english, /<html lang="en">/);
+    assert.match(german, /<html lang="de">/);
+    assert.match(english, /<a [^>]*href="impressum.html">Deutsch</);
+    assert.match(german, /<a [^>]*href="imprint.html">English</);
+    const contacts = html => html.match(/(?:mailto|tel):[^"]+|Fax: [^<]+/g);
+    assert.equal(contacts(english).length, 3);
+    assert.deepEqual(contacts(german), contacts(english));
+    assert.doesNotMatch(english + german, /{{/);
+});

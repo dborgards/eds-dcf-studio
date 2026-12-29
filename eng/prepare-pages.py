@@ -59,7 +59,6 @@ def components(lang, text):
         "security": f'<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">{text["ipLog"]}</a>',
         "policy": f'<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">{text["statement"]}</a>',
         "signpath": '<a href="https://signpath.org/">SignPath Foundation</a>',
-        "issues": f'<a href="{REPO}/issues">GitHub Issues</a>',
         "maintainer": '<a href="https://github.com/dborgards">Dietmar Borgards</a>',
     }
 
@@ -93,7 +92,8 @@ def render_pages(site):
             links.append(f'<a lang="{tag}" hreflang="{tag}" href="{tag}.html"{current}>{name}</a>')
         text.update(lang=lang, file=f"{lang}.html", code=lang.split("-")[0].upper(),
                     alternates="\n    ".join(alternates), languages="\n                        ".join(links),
-                    detect="")
+                    detect="", imprintLang="de" if lang == "de" else "en",
+                    imprintFile="impressum.html" if lang == "de" else "imprint.html")
         # Only the neutral entry point negotiates. Shared language links always win.
         for filename in ([f"{lang}.html", "index.html"] if lang == "en" else [f"{lang}.html"]):
             if filename == "index.html":
@@ -104,7 +104,8 @@ def render_pages(site):
 
 def prepare(site):
     # Publish only the website and the shared assets it uses.
-    for name in ("language.js", "studio.css", "studio.js", "sections.svg",
+    for name in ("language.js", "studio.css", "studio.js", "theme.js", "sections.svg",
+                 "imprint.html", "impressum.html", "borgards-biz-light.png", "borgards-biz-dark.png",
                  "fonts/inter-latin.woff2", "fonts/OFL.txt", "octicons-LICENSE.txt"):
         (site / name).parent.mkdir(exist_ok=True)
         shutil.copyfile(ROOT / "website" / name, site / name)
@@ -126,9 +127,14 @@ def prepare(site):
         check_links(site, path)
 
 
-def check_links(site, path):
+def parse(path):
     page = Page()
     page.feed(path.read_text(encoding="utf-8"))
+    return page
+
+
+def check_links(site, path):
+    page = parse(path)
     css = (site / "studio.css").read_text(encoding="utf-8")
     page.references.update(re.findall(r'url\("([^"]+)"\)', css))
     for ref in page.references:
@@ -137,8 +143,9 @@ def check_links(site, path):
             continue
         if ref.startswith("#") and url.fragment in page.ids:
             continue
-        if not url.scheme and not url.netloc and (site / ref).is_file():
-            continue
+        if not url.scheme and not url.netloc and (site / url.path).is_file():
+            if not url.fragment or url.fragment in parse(site / url.path).ids:
+                continue
         raise ValueError(f"Invalid website reference: {ref}")
 
 
