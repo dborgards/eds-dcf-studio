@@ -38,10 +38,10 @@ public sealed class EditingViewTests : IDisposable
 
         public List<string> Asked { get; } = [];
 
-        public Task<bool> ConfirmCloseUnsavedAsync(string fileName)
+        public Task<UnsavedAnswer> ConfirmCloseUnsavedAsync(string fileName, bool canSave)
         {
             Asked.Add(fileName);
-            return Task.FromResult(Answer);
+            return Task.FromResult(Answer ? UnsavedAnswer.Discard : UnsavedAnswer.KeepOpen);
         }
 
         public Task<bool> OfferSaveAsAfterConflictAsync(string fileName) => Task.FromResult(false);

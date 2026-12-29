@@ -653,10 +653,10 @@
     <value>デバイス</value>
   </data>
   <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
-    <value>保存せずに閉じますか？</value>
+    <value>保存されていない変更</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} には保存されていない変更があります。今閉じると失われます。</value>
+    <value>{0} には保存されていない変更があります。保存せずに閉じると失われます。</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>保存せずに閉じる</value>

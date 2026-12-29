@@ -467,4 +467,49 @@ public sealed class UnsavedChangesTests : IDisposable
 
         harness.Main.CanSave.Should().BeFalse("the document and its text box are not showing");
     }
+
+    [Fact]
+    public async Task Closing_can_save_first()
+    {
+        Harness harness = await OpenAsync();
+        string path = harness.Document.Document.FilePath!;
+        Change(harness, "77");
+        harness.Confirmation.Saves = true;
+
+        await harness.Main.CloseDocumentCommand.ExecuteAsync(null);
+
+        harness.Confirmation.CouldSave.Should().BeTrue();
+        harness.Main.Documents.Should().BeEmpty();
+        (await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)).Should().Contain("DefaultValue=77");
+    }
+
+    [Fact]
+    public async Task A_save_that_fails_keeps_the_document_open_when_the_application_closes()
+    {
+        Harness harness = await OpenAsync();
+        Change(harness);
+        await File.AppendAllTextAsync(harness.Document.Document.FilePath!, "; other editor\n", TestContext.Current.CancellationToken);
+        harness.Confirmation.Saves = true;
+
+        (await harness.Main.ConfirmCloseWindowAsync()).Should().BeFalse();
+
+        harness.Main.Documents.Should().ContainSingle().Which.IsModified.Should().BeTrue();
+        harness.Main.StatusText.Should().Contain("was not saved");
+    }
+
+    [Fact]
+    public async Task Saving_is_no_answer_while_a_text_box_holds_no_valid_value()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.GoTo(0x1017, null);
+        ObjectFieldViewModel field = harness.Document.SelectedEntry!.DefaultValueField;
+        field.BeginEdit();
+        field.EditText = "no number";
+        harness.Confirmation.Answer = false;
+
+        await harness.Main.CloseDocumentCommand.ExecuteAsync(null);
+
+        harness.Confirmation.CouldSave.Should().BeFalse();
+        harness.Main.Documents.Should().ContainSingle();
+    }
 }

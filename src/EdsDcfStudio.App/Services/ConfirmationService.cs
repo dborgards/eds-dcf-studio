@@ -12,8 +12,24 @@ namespace EdsDcfStudio.App.Services;
 internal sealed class ConfirmationService(Func<TopLevel?> owner, ILocalizer localizer) : IConfirmationService
 {
     // Without a window there is nobody to ask and nothing on screen to protect.
-    public Task<bool> ConfirmCloseUnsavedAsync(string fileName)
-        => AskAsync("Confirm_CloseUnsaved_Title", "Confirm_CloseUnsaved_Text", localizer["Confirm_CloseUnsaved_Action"], withoutWindow: true, null, fileName);
+    public async Task<UnsavedAnswer> ConfirmCloseUnsavedAsync(string fileName, bool canSave)
+    {
+        if (owner() is not Window window)
+        {
+            return UnsavedAnswer.Discard;
+        }
+
+        ConfirmDialog dialog = CreateDialog(
+            window, "Confirm_CloseUnsaved_Title", localizer.Format("Confirm_CloseUnsaved_Text", fileName), localizer["Confirm_CloseUnsaved_Action"]);
+        if (canSave)
+        {
+            dialog.OfferSave(localizer["Action_Save"]);
+        }
+
+        return !await dialog.ShowDialog<bool>(window) ? UnsavedAnswer.KeepOpen
+            : dialog.IsSaveChosen ? UnsavedAnswer.Save
+            : UnsavedAnswer.Discard;
+    }
 
     public Task<bool> OfferSaveAsAfterConflictAsync(string fileName)
         => AskAsync("Conflict_Title", "Conflict_Text", localizer["Action_SaveAs"], withoutWindow: false, null, fileName);

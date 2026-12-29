@@ -1448,7 +1448,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 Activate(document);
             }
 
-            if (!await _confirmation.ConfirmCloseUnsavedAsync(document.Title))
+            if (!await MayCloseAsync(document, canSave: !pending))
             {
                 // The page that covered the document made way for the question only.
                 if (ReferenceEquals(ActiveDocument, inFront))
@@ -1822,12 +1822,28 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         // Typed text that is valid becomes a change; one that is invalid would be lost as well.
         bool pending = !document.CommitEditing();
-        if ((pending || document.HasUnsavedChanges) && !await _confirmation.ConfirmCloseUnsavedAsync(document.Title))
+        if ((pending || document.HasUnsavedChanges) && !await MayCloseAsync(document, canSave: !pending))
         {
             return;
         }
 
         Remove(document);
+    }
+
+    // Asks what is to become of the changes. A save that fails, or that the user breaks off, keeps the
+    // document open; the status line says why.
+    private async Task<bool> MayCloseAsync(DocumentViewModel document, bool canSave)
+    {
+        switch (await _confirmation.ConfirmCloseUnsavedAsync(document.Title, canSave && !_isSaving))
+        {
+            case UnsavedAnswer.Discard:
+                return true;
+            case UnsavedAnswer.Save when !_isSaving:
+                await SaveDocumentAsync(document);
+                return !document.HasUnsavedChanges && !document.HasTypedText;
+            default:
+                return false;
+        }
     }
 
     // Closing the page ends the summary: a run that is still going is stopped, the results are gone.

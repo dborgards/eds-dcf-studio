@@ -653,10 +653,10 @@
     <value>Dispositivo</value>
   </data>
   <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
-    <value>¿Cerrar sin guardar?</value>
+    <value>Cambios sin guardar</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} tiene cambios sin guardar. Si lo cierra ahora, se perderán.</value>
+    <value>{0} tiene cambios sin guardar. Si lo cierra sin guardar, se perderán.</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>Cerrar sin guardar</value>

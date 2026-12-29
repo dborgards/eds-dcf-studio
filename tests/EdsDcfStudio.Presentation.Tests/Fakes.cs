@@ -133,10 +133,17 @@ internal sealed class StubConfirmation : IConfirmationService
 
     public List<string> Asked { get; } = [];
 
-    public Task<bool> ConfirmCloseUnsavedAsync(string fileName)
+    /// <summary>Whether the user saves before closing; <see cref="Answer"/> does not count then.</summary>
+    public bool Saves { get; set; }
+
+    /// <summary>Whether the last question offered to save.</summary>
+    public bool? CouldSave { get; private set; }
+
+    public Task<UnsavedAnswer> ConfirmCloseUnsavedAsync(string fileName, bool canSave)
     {
         Asked.Add(fileName);
-        return Task.FromResult(Answer);
+        CouldSave = canSave;
+        return Task.FromResult(Saves ? UnsavedAnswer.Save : Answer ? UnsavedAnswer.Discard : UnsavedAnswer.KeepOpen);
     }
 
     /// <summary>What the question before a conversion named: file, format and differences.</summary>
