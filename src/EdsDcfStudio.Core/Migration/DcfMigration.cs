@@ -66,6 +66,8 @@ public sealed class DcfMigration
             // Half of the old mapping and half of the new one is neither.
             ParameterAddress? direction = OpposingDirection(mapping, items);
             (ParameterAddress[] used, bool? fits) = Carry(mapping, source, items, direction is not null);
+            bool isOne = direction is not null || IsFilledFromElsewhere(mapping);
+            bool IsAsked(ParameterAddress address) => used.Contains(address) || (isOne && IsOf(mapping, address));
             bool IsPart(MigrationItem i) => i.Source is { } address && (address == direction || IsOf(mapping, address));
             if (fits is null)
             {
@@ -77,7 +79,7 @@ public sealed class DcfMigration
                 items = [.. items.Select(i => IsPart(i) ? Together(i, mapping) : i)
                     .Select(i => i.Source == NumberOf(mapping) && i.NeedsDecision ? i with { Outcome = MigrationOutcome.MappingBroken } : i)];
             }
-            else if (items.Any(i => i.NeedsDecision && (used.Contains(i.Source!.Value) || ((direction is not null || IsFilledFromElsewhere(mapping)) && IsOf(mapping, i.Source.Value)))))
+            else if (items.Any(i => i.NeedsDecision && IsAsked(i.Source!.Value)))
             {
                 items = [.. items.Select(i => IsPart(i) ? Together(i, mapping) : i)];
             }
