@@ -373,9 +373,10 @@ public sealed class SrdoMigrationTests
     [Theory]
     [InlineData("2", null, true)]
     [InlineData("1", 2, true)] // the rule doubles it
-    [InlineData(null, null, false)] // no number arrives
-    [InlineData("many", null, false)]
-    [InlineData("many", 2, false)] // nothing to convert
+    [InlineData(null, null, true)] // no number arrives, and the one of the new version counts
+    [InlineData("many", null, true)]
+    [InlineData("many", 2, true)] // nothing to convert
+    [InlineData("0", 1, false)] // somebody's own number, and the mapping stays off
     public async Task A_number_from_another_mapping_does_not_switch_on_the_entries_that_stay(string? moved, int? factor, bool counts)
     {
         (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();

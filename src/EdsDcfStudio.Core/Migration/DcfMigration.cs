@@ -334,7 +334,7 @@ public sealed class DcfMigration
         {
             // A rule moved the number of another mapping there. It is decided about where it comes from, unless
             // it counts entries that stay here: half of each mapping is neither.
-            return ([], CountsWhatStays(mapping, source) ? null : true);
+            return ([], CountsWhatStays(mapping, source, items) ? null : true);
         }
 
         string? stated = source.TryGetValue(count, out Entry? counter) ? counter.Value ?? OldDefaultOf(count, counter) : null;
@@ -409,18 +409,20 @@ public sealed class DcfMigration
         return _pairs.Where(p => p.Value == own && p.Key != own).Select(p => (ParameterAddress?)p.Key).FirstOrDefault();
     }
 
-    private bool CountsWhatStays(ushort mapping, SortedDictionary<ParameterAddress, Entry> source)
+    // Whether the number that will be there counts an entry of the old mapping that stays in its place and is
+    // not the one of the new version. The number is the one that arrives, or the new default where it is asked
+    // about or nothing arrives.
+    private bool CountsWhatStays(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
     {
-        ParameterAddress from = NumberArriving(mapping)!.Value;
-        Entry counter = source[from];
-        if ((counter.Value ?? OldDefaultOf(from, counter)) is not { } text)
-        {
-            return false;
-        }
-
-        BigInteger counted = Number(Convert(text, _rules.GetValueOrDefault(from), counter.DataType, counter.DataType) ?? text, counter.DataType) ?? 0;
-        return source.Keys.Any(a => a.Index == mapping && a.SubIndex > 0 && _pairs.TryGetValue(a, out ParameterAddress to) && to.Index == mapping && to.SubIndex <= counted);
+        var own = new ParameterAddress(mapping, 0);
+        Entry next = _target[own];
+        IEnumerable<string?> possible = items.Where(i => i.Target == own).SelectMany(i => i.NeedsDecision ? new[] { i.Kept, DefaultOf(next) } : [i.Kept]);
+        BigInteger counted = possible.Select(v => v is null ? 0 : Number(v, next.DataType) ?? 0).DefaultIfEmpty(0).Max();
+        return source.Keys.Any(a => a.Index == mapping && a.SubIndex > 0 && a.SubIndex <= counted && _pairs.GetValueOrDefault(a) == a && !IsAsInNewVersion(a, items));
     }
+
+    private bool IsAsInNewVersion(ParameterAddress place, MigrationItem[] items)
+        => Same(items.FirstOrDefault(i => i.Target == place)?.Kept, _target[place].DataType, DefaultOf(_target[place]), _target[place].DataType);
 
     // A rule that puts something else into a mapping makes a new one of it, which is one question.
     private bool IsFilledFromElsewhere(ushort mapping)
