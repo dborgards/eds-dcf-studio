@@ -37,8 +37,9 @@ public sealed class DcfMigration
     // The SRDOs whose signature in the DCF is the one of their parameters.
     private readonly IReadOnlyDictionary<int, string> _signatures;
 
-    // The direction of each SRDO, which its communication parameter states, by the index of its mapping.
-    private readonly Dictionary<ushort, SrdoDirection> _srdoDirections;
+    // The directions each SRDO can have in the new configuration, by the index of its mapping: two while
+    // it is a question which one it gets.
+    private readonly Dictionary<ushort, SrdoDirection[]> _srdoDirections;
 
     private DcfMigration(DeviceDocument configuration, DeviceDocument? oldSheet, DeviceDocument newSheet, IReadOnlyList<MigrationRule> rules)
     {
@@ -46,12 +47,12 @@ public sealed class DcfMigration
         _nodeId = configuration.Commissioning!.NodeId;
         _rules = rules.ToDictionary(r => r.Object);
         _signatures = SrdoSignature.Right(configuration);
-        _srdoDirections = SrdoReader.Read(configuration).ToDictionary(s => s.MappingIndex, s => s.Direction);
         SortedDictionary<ParameterAddress, Entry> source = Read(configuration);
         _defaults = oldSheet is null ? source : Read(oldSheet);
         _target = Read(newSheet);
         Pair(source);
         FindOwnMappings(source);
+        _srdoDirections = _target.Keys.Select(a => a.Index).Distinct().Where(PdoMappingEntry.IsSrdoMappingParameter).ToDictionary(m => m, m => DirectionsOf(m, source));
         MigrationItem[] items =
         [
             .. source.Select(e => Migrate(e.Key, e.Value)).OfType<MigrationItem>()
@@ -399,8 +400,28 @@ public sealed class DcfMigration
         }
 
         return isSrdo
-            ? entry.IsSrdoMappable && SrdoMapping.Fits(entry.Access, _srdoDirections.GetValueOrDefault(parameter, SrdoDirection.Unknown))
+            ? entry.IsSrdoMappable && _srdoDirections[parameter].All(d => SrdoMapping.Fits(entry.Access, d))
             : entry.IsMappable && PdoMapping.Fits(entry.Access, entry.Mode, direction);
+    }
+
+    // The communication parameter states the direction, and it is migrated like any other parameter.
+    private SrdoDirection[] DirectionsOf(ushort mapping, SortedDictionary<ParameterAddress, Entry> source)
+    {
+        var direction = new ParameterAddress((ushort)(mapping - SrdoReader.MappingOffset), 1);
+        if (!_target.TryGetValue(direction, out Entry? next))
+        {
+            return [];
+        }
+
+        MigrationItem? item = source.Where(e => _pairs.TryGetValue(e.Key, out ParameterAddress to) && to == direction).Select(e => Migrate(e.Key, e.Value)).FirstOrDefault();
+        string?[] values = item switch
+        {
+            null or { Outcome: MigrationOutcome.ReadOnly or MigrationOutcome.New } => [DefaultOf(next)],
+            { NeedsDecision: true, CanKeep: true } => [item.Kept, item.NewDefault],
+            { NeedsDecision: true } => [item.NewDefault],
+            _ => [item.Kept],
+        };
+        return [.. values.Select(v => SrdoReader.DirectionOf(v is null ? null : Number(v, next.DataType)))];
     }
 
     private bool Arrives(ParameterAddress address, Entry entry)

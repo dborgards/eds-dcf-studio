@@ -1,3 +1,4 @@
+using System.Numerics;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Objects;
@@ -18,6 +19,9 @@ public static class SrdoReader
 
     private const ushort FirstCommunication = 0x1301;
     private const ushort FirstMapping = 0x1381;
+
+    /// <summary>How far the mapping parameter of an SRDO is behind its communication parameter.</summary>
+    internal const ushort MappingOffset = FirstMapping - FirstCommunication;
 
     /// <summary>All SRDOs of <paramref name="document"/> that have one of the two parameters, by number.</summary>
     /// <param name="document">The document. Of a configuration the configured values count, and its node-ID resolves <c>$NODEID</c>.</param>
@@ -58,13 +62,7 @@ public static class SrdoReader
             MappingIndex = mappingIndex,
             HasCommunication = communication is not null,
             HasMapping = mapping is not null,
-            Direction = values.Parameter(communication, 1)?.Number switch
-            {
-                0 => SrdoDirection.Off,
-                1 => SrdoDirection.Transmit,
-                2 => SrdoDirection.Receive,
-                _ => SrdoDirection.Unknown,
-            },
+            Direction = DirectionOf(values.Parameter(communication, 1)?.Number),
             CycleTime = values.Parameter(communication, 2),
             ValidationTime = values.Parameter(communication, 3),
             PlainCobId = values.Parameter(communication, 5),
@@ -77,6 +75,16 @@ public static class SrdoReader
             MissingValues = missing,
         };
     }
+
+    // What sub-index 1 of the communication parameter says.
+    internal static SrdoDirection DirectionOf(BigInteger? value) => value is { } number && number >= 0 && number <= 2
+        ? (int)number switch
+        {
+            0 => SrdoDirection.Off,
+            1 => SrdoDirection.Transmit,
+            _ => SrdoDirection.Receive,
+        }
+        : SrdoDirection.Unknown;
 
     // Odd sub-indices are the plain data in one frame, even ones the inverted data in the other.
     private static List<PdoEntry> Entries(ParameterValues values, CanOpenObject mapping, uint count)

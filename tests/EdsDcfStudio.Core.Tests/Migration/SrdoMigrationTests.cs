@@ -114,6 +114,36 @@ public sealed class SrdoMigrationTests
         Item(DcfMigration.Analyze(dcf, SafetyDevice.Eds(), next, []), "0x1381:01").Outcome.Should().Be(expected);
     }
 
+    // What counts is the direction the SRDO has in the new version, 0x6120 can only be written there.
+    [Theory]
+    [InlineData("1", "2", AccessType.ReadWrite, "2", MigrationOutcome.Unchanged)] // a rule turns it round
+    [InlineData("2", "2", AccessType.ReadWrite, "1", MigrationOutcome.MappingBroken)]
+    [InlineData("2", "1", AccessType.Constant, null, MigrationOutcome.MappingBroken)] // the new version fixes it
+    [InlineData("1", "2", AccessType.Constant, null, MigrationOutcome.Unchanged)]
+    [InlineData(null, "2", AccessType.ReadWrite, null, MigrationOutcome.MappingBroken)] // a question: 1 as before, or 2
+    [InlineData("2", "1", AccessType.ReadWrite, "300", MigrationOutcome.MappingBroken)] // cannot be kept, so 1 it is
+    [InlineData("1", "", AccessType.Constant, null, MigrationOutcome.Unchanged)] // it does not say which
+    [InlineData("2", null, AccessType.ReadWrite, null, MigrationOutcome.Unchanged)] // not there: nothing says a direction
+    public void The_direction_of_an_SRDO_is_the_one_it_is_migrated_to(string? configured, string? newDefault, AccessType access, string? ruled, MigrationOutcome expected)
+    {
+        DeviceDocument old = SafetyDevice.Eds(), next = SafetyDevice.Eds(), dcf = SafetyDevice.Dcf();
+        next.Object(0x6120).AccessType = AccessType.WriteOnly;
+        next.Sub(0x1381, 1).DefaultValue = "0";
+        old.Sub(0x1301, 1).DefaultValue = "1";
+        dcf.Sub(0x1301, 1).ParameterValue = configured;
+        dcf.Sub(0x1381, 1).ParameterValue = "0x61200010";
+        dcf.Sub(0x1381, 0).ParameterValue = "2";
+        (next.Sub(0x1301, 1).DefaultValue, next.Sub(0x1301, 1).AccessType) = (newDefault, access);
+        if (newDefault is null)
+        {
+            next.Object(0x1301).SubObjects.Remove(1);
+        }
+
+        MigrationRule[] rules = ruled is null ? [] : [MigrationDevice.Rule("0x1301:01", values: (configured!, ruled))];
+
+        Item(DcfMigration.Analyze(dcf, old, next, rules), "0x1381:01").Outcome.Should().Be(expected);
+    }
+
     // The communication parameter says the direction: 1 sends, 2 receives.
     [Theory]
     [InlineData("1", "0x61200010", MigrationOutcome.MappingBroken)]
