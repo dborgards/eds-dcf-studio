@@ -1001,8 +1001,8 @@
     <value>Assegnazione CAN-ID di rete</value>
   </data>
   <data name="Network_Contradictory" xml:space="preserve">
-    <value>Questi file descrivono lo stesso dispositivo in modo diverso: {0}. I CAN-ID in questione sono elencati per ogni file e risultano non risolti.</value>
-    <comment>Warning in the CAN-ID allocation. {0}: the paths of the files, with commas between them.</comment>
+    <value>Alcuni file descrivono lo stesso dispositivo in modo diverso. I CAN-ID in questione sono elencati per ogni file e risultano non risolti.</value>
+    <comment>Warning in the CAN-ID allocation. The files stand below.</comment>
   </data>
   <data name="Network_Partial" xml:space="preserve">
     <value>Scansione incompleta. Alcuni dispositivi potrebbero mancare.</value>

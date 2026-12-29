@@ -1001,8 +1001,8 @@
     <value>ネットワークの CAN-ID 割り当て</value>
   </data>
   <data name="Network_Contradictory" xml:space="preserve">
-    <value>次のファイルは同じデバイスを異なる内容で記述しています: {0}。該当する CAN-ID はファイルごとに表示され、未解決として扱われます。</value>
-    <comment>Warning in the CAN-ID allocation. {0}: the paths of the files, with commas between them.</comment>
+    <value>一部のファイルは同じデバイスを異なる内容で記述しています。該当する CAN-ID はファイルごとに表示され、未解決として扱われます。</value>
+    <comment>Warning in the CAN-ID allocation. The files stand below.</comment>
   </data>
   <data name="Network_Partial" xml:space="preserve">
     <value>スキャンが未完了です。一部のデバイスが表示されない可能性があります。</value>

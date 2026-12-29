@@ -81,28 +81,34 @@ public sealed class FolderSummaryViewTests : IDisposable
         (await result).Should().BeSameAs(view.Rows.Single());
     }
 
-    [AvaloniaFact]
-    public void Allocation_dialog_names_files_that_contradict_each_other()
+    [AvaloniaTheory]
+    [InlineData(1)]
+    [InlineData(15)]
+    public void Allocation_dialog_names_contradicting_files_and_leaves_room_for_the_rows(int pairs)
     {
-        FolderFileResult Device(string name, DeviceDescriptionFormat format, uint identifier)
+        FolderFileResult Device(int number, string extension, DeviceDescriptionFormat format, uint identifier)
         {
+            string name = $"Linie-{number:00}/Ventilsteuerung-Antrieb-{number:00}{extension}";
             var file = new FolderFile("/plant/" + name, name);
             return new FolderFileResult(file, format, null, null, null)
             {
-                Node = new NetworkDevice(file, format, 5, "Drive", 1, []),
-                Assignments = [new Assignment(0x1800, 1, "TPDO", "TX", null, identifier, false, Assessment.Active)],
+                Node = new NetworkDevice(file, format, (byte)number, "Drive", 1, []),
+                Assignments = [new Assignment(0x1800, 1, "TPDO", "TX", null, identifier + (uint)number, false, Assessment.Active)],
             };
         }
 
-        var allocation = new NetworkAllocation([Device("a.dcf", DeviceDescriptionFormat.Dcf, 0x181), Device("a.xdc", DeviceDescriptionFormat.Xdc, 0x182)], incomplete: false);
-        var dialog = new NetworkAllocationDialog { DataContext = new NetworkAllocationViewModel(allocation, Localizer.Current) };
+        var allocation = new NetworkAllocation(
+            Enumerable.Range(1, pairs).SelectMany(n => new[] { Device(n, ".dcf", DeviceDescriptionFormat.Dcf, 0x180), Device(n, ".xdc", DeviceDescriptionFormat.Xdc, 0x280) }), incomplete: false);
+        var dialog = new NetworkAllocationDialog { DataContext = new NetworkAllocationViewModel(allocation, Localizer.Current), Width = 720, Height = 480 };
         dialog.Show();
         Dispatcher.UIThread.RunJobs();
 
-        TextBlock contradiction = dialog.FindControl<TextBlock>("Contradiction")!;
-        contradiction.IsEffectivelyVisible.Should().BeTrue();
-        contradiction.Text.Should().Contain("a.dcf, a.xdc");
+        dialog.FindControl<StackPanel>("Contradiction")!.IsEffectivelyVisible.Should().BeTrue();
+        dialog.FindControl<ScrollViewer>("ContradictoryFiles")!.Bounds.Height.Should().BeInRange(1, 56);
+        ((TextBlock)dialog.FindControl<ScrollViewer>("ContradictoryFiles")!.Content!).Text!.Split('\n').Should().HaveCount(2 * pairs);
         dialog.GetVisualDescendants().OfType<TextBlock>().Should().NotContain(t => t.IsEffectivelyVisible && t.Text == Localizer.Current["Network_Partial"], "no device is missing");
+        Button row = dialog.GetVisualDescendants().OfType<Button>().First(b => b.DataContext is NetworkLine);
+        dialog.FindControl<ScrollViewer>("AssignmentScroller")!.Viewport.Height.Should().BeGreaterThanOrEqualTo(row.Bounds.Height);
     }
 
     [AvaloniaFact]

@@ -1001,8 +1001,8 @@
     <value>CAN-ID-Belegung im Netzwerk</value>
   </data>
   <data name="Network_Contradictory" xml:space="preserve">
-    <value>Diese Dateien beschreiben dasselbe Gerät unterschiedlich: {0}. Die strittigen CAN-IDs stehen für jede Datei in der Liste und gelten als ungeklärt.</value>
-    <comment>Warning in the CAN-ID allocation. {0}: the paths of the files, with commas between them.</comment>
+    <value>Einige Dateien beschreiben dasselbe Gerät unterschiedlich. Die strittigen CAN-IDs stehen für jede Datei in der Liste und gelten als ungeklärt.</value>
+    <comment>Warning in the CAN-ID allocation. The files stand below.</comment>
   </data>
   <data name="Network_Partial" xml:space="preserve">
     <value>Unvollständige Prüfung. Geräte können fehlen.</value>

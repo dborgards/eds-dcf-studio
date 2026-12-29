@@ -811,9 +811,7 @@ public sealed class FolderSummaryTests : IDisposable
             new NetworkAllocation([File("a.dcf", DeviceDescriptionFormat.Dcf, 0x181), File("a.xdc", DeviceDescriptionFormat.Xdc, isContradictory ? 0x182u : 0x181u)], incomplete: false),
             new Harness().Localizer);
 
-        view.ContradictionText.Should().Be(isContradictory
-            ? "These files describe the same device differently: a.dcf, a.xdc. The CAN-IDs in question are listed for each file and count as unresolved."
-            : string.Empty);
+        view.ContradictoryFiles.Should().Be(isContradictory ? "a.dcf\na.xdc" : string.Empty);
     }
 
     // The machine 4711 twice, as nodes 5 and 6 of a network, or of two networks with two devices each.
