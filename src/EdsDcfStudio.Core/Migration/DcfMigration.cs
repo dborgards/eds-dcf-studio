@@ -78,15 +78,16 @@ public sealed class DcfMigration
             // An entry that comes alone from another mapping into a place that is in use makes neither of the two.
             ParameterAddress[] strangers = arrived[mapping];
             fits = strangers.Length > 0 ? null : fits;
-            ParameterAddress? number = fits is null ? NumberArriving(mapping) : null;
+            // Where the number of this mapping goes elsewhere itself, it is that place that has no room, not this one:
+            // what arrives here is decided with the mapping it comes from.
+            bool isHere = !_pairs.ContainsKey(new ParameterAddress(mapping, 0));
+            ParameterAddress? number = fits is null && isHere ? NumberArriving(mapping) : null;
             bool IsPart(MigrationItem i) => i.Source is { } address
                 && (address == direction || address == number || strangers.Contains(address) || (!gone.Contains(address) && !taken.Contains(address) && IsOf(mapping, address)));
             if (fits is null)
             {
                 // Also an entry that came with the number of its mapping: the number does not stay, so neither does it.
-                // Where the number of this mapping goes elsewhere itself, it is that place that has no room, not this one.
-                bool isHere = number is not null && !_pairs.ContainsKey(new ParameterAddress(mapping, 0));
-                ParameterAddress[] with = [.. source.Keys.Where(a => isHere && a.Index != mapping && _pairs.TryGetValue(a, out ParameterAddress to) && to.Index == mapping)];
+                ParameterAddress[] with = [.. source.Keys.Where(a => number is not null && a.Index != mapping && _pairs.TryGetValue(a, out ParameterAddress to) && to.Index == mapping)];
                 taken.UnionWith(with);
                 items = [.. items.Select(i => IsPart(i) || with.Contains(i.Source ?? default) ? OnlyReplaced(Together(i, mapping)) : i)];
             }

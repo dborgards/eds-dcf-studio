@@ -503,8 +503,10 @@ public sealed class SrdoMigrationTests
     }
 
     // SRDO 1 and 2 change places. What SRDO 1 had does not fit SRDO 2, what SRDO 2 had fits SRDO 1 and its direction.
-    [Fact]
-    public void A_mapping_that_changes_places_with_one_that_does_not_fit_can_be_kept()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("0")] // switched off
+    public void A_mapping_that_changes_places_with_one_that_does_not_fit_can_be_kept(string? number)
     {
         (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
         foreach (DeviceDocument document in new[] { old, next, dcf })
@@ -523,16 +525,19 @@ public sealed class SrdoMigrationTests
 
         dcf.Sub(0x1301, 1).ParameterValue = "2";
         (dcf.Sub(0x1382, 1).ParameterValue, dcf.Sub(0x1382, 2).ParameterValue) = ("0x61300008", "0x61310008");
+        dcf.Sub(0x1382, 0).ParameterValue = number;
         SrdoChecks.Of(dcf, dcf.Srdo(1)).Should().BeEmpty();
         SrdoChecks.Of(next, next.Srdo(1)).Should().BeEmpty();
         MigrationRule[] rules = [.. new[] { "00", "01", "02" }.SelectMany(s => new[] { Rule($"0x1381:{s}", $"0x1382:{s}"), Rule($"0x1382:{s}", $"0x1381:{s}") })];
         DcfMigration migration = DcfMigration.Analyze(dcf, old, next, rules);
 
+        migration.Items.Where(i => i.Source is { Index: 0x1382 }).Should().NotContain(i => i.IsDefaultOnly || !i.CanKeep || i.Mapping == 0x1381);
         Dictionary<ParameterAddress, MigrationDecision> decisions = migration.Items.Where(i => i.NeedsDecision)
             .ToDictionary(i => i.Source!.Value, i => new MigrationDecision(i.CanKeep && !i.IsDefaultOnly ? MigrationChoice.Keep : MigrationChoice.NewDefault));
         DeviceDocument made = migration.Create(new DeviceDocumentService(), decisions);
         string?[] entries = [.. new byte[] { 1, 2 }.Select(s => made.Sub(0x1381, s).ParameterValue ?? made.Sub(0x1381, s).DefaultValue)];
         entries.Should().Equal("0x61300008", "0x61310008");
+        (made.Sub(0x1381, 0).ParameterValue ?? made.Sub(0x1381, 0).DefaultValue).Should().Be(number ?? "2");
         made.Srdo(1).Direction.Should().Be(SrdoDirection.Receive);
         SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
     }
