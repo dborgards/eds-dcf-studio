@@ -455,6 +455,30 @@ public sealed class SrdoMigrationTests
         (await Migrated(migration, MigrationChoice.Keep)).Count.Should().Be(0);
     }
 
+    // The new version does not use its mapping, and fixes an entry in it that names no object.
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public void A_number_from_another_mapping_does_not_switch_on_an_entry_that_is_fixed_and_of_no_use(bool isFixed, bool isStated)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            (document.Sub(0x1382, 0).DefaultValue, document.Sub(0x1382, 0).ParameterValue) = ("2", null);
+        }
+
+        dcf.Sub(0x1381, 1).ParameterValue = isStated ? "0x61200010" : null;
+        next.Sub(0x1381, 0).DefaultValue = "0";
+        (next.Sub(0x1381, 1).DefaultValue, next.Sub(0x1381, 1).AccessType) = ("0x70000010", isFixed ? AccessType.Constant : AccessType.ReadWrite);
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00")]);
+
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision)
+            .ToDictionary(i => i.Source!.Value, i => new MigrationDecision(i.CanKeep && !i.IsDefaultOnly ? MigrationChoice.Keep : MigrationChoice.NewDefault)));
+        ((int?)made.Srdo(1).MappedCount).Should().Be(0);
+        SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
+    }
+
     // The new version fixes the entries, and they are the ones the configuration has. Nothing is written there.
     [Fact]
     public async Task A_number_from_another_mapping_can_be_kept_over_entries_that_are_fixed_as_they_were()
