@@ -456,6 +456,35 @@ public sealed class SrdoMigrationTests
         SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
     }
 
+    // The number and the first entry of SRDO 1 go to SRDO 2 together. Neither mapping is in use, and both are emptied
+    // where they are not.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_entry_that_comes_with_its_number_does_not_stay_where_the_number_does_not(bool isWholeMapping)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            foreach (ushort mapping in new ushort[] { 0x1381, 0x1382 })
+            {
+                (document.Sub(mapping, 0).DefaultValue, document.Sub(mapping, 0).ParameterValue) = ("0", null);
+            }
+        }
+
+        (dcf.Sub(0x1381, 1).ParameterValue, dcf.Sub(0x1382, 2).ParameterValue) = ("0", "0");
+        SrdoChecks.Of(dcf, dcf.Srdo(2)).Should().BeEmpty();
+        SrdoChecks.Of(next, next.Srdo(2)).Should().BeEmpty();
+        MigrationRule[] rules = [Rule("0x1381:00", "0x1382:00"), Rule("0x1381:01", "0x1382:01"), .. isWholeMapping ? new[] { Rule("0x1381:02", "0x1382:02") } : []];
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, rules);
+
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.NewDefault)));
+        string?[] entries = [.. new byte[] { 0, 1, 2 }.Select(s => made.Sub(0x1382, s).ParameterValue ?? made.Sub(0x1382, s).DefaultValue)];
+        // A mapping that moves as a whole arrives as it was: not in use.
+        entries.Should().Equal(isWholeMapping ? ["0", "0", "0x61210010"] : ["2", "0x61260110", "0x61270110"]);
+        SrdoChecks.Of(made, made.Srdo(2)).Should().BeEmpty();
+    }
+
     // The entry belongs to the mapping it arrives in only, also where the one it comes from is asked about.
     [Fact]
     public void An_entry_that_went_to_another_mapping_does_not_bind_the_one_it_came_from()

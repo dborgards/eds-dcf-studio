@@ -66,6 +66,8 @@ public sealed class DcfMigration
         MigrationItem[] first = items;
         Dictionary<ushort, ParameterAddress[]> arrived = mappings.ToDictionary(m => m, m => StrangersIn(m, source, first));
         HashSet<ParameterAddress> gone = [.. arrived.Values.SelectMany(a => a)];
+        // What a mapping that can only be replaced takes with it does not go back to the one it came from.
+        HashSet<ParameterAddress> taken = [];
         foreach (ushort mapping in mappings)
         {
             // Half of the old mapping and half of the new one is neither.
@@ -77,10 +79,14 @@ public sealed class DcfMigration
             ParameterAddress[] strangers = arrived[mapping];
             fits = strangers.Length > 0 ? null : fits;
             ParameterAddress? number = fits is null ? NumberArriving(mapping) : null;
-            bool IsPart(MigrationItem i) => i.Source is { } address && (address == direction || address == number || strangers.Contains(address) || (!gone.Contains(address) && IsOf(mapping, address)));
+            bool IsPart(MigrationItem i) => i.Source is { } address
+                && (address == direction || address == number || strangers.Contains(address) || (!gone.Contains(address) && !taken.Contains(address) && IsOf(mapping, address)));
             if (fits is null)
             {
-                items = [.. items.Select(i => IsPart(i) ? OnlyReplaced(Together(i, mapping)) : i)];
+                // Also an entry that came with the number of its mapping: the number does not stay, so neither does it.
+                ParameterAddress[] with = [.. source.Keys.Where(a => a.Index != mapping && _pairs.TryGetValue(a, out ParameterAddress to) && to.Index == mapping)];
+                taken.UnionWith(with);
+                items = [.. items.Select(i => IsPart(i) || with.Contains(i.Source ?? default) ? OnlyReplaced(Together(i, mapping)) : i)];
             }
             else if (fits is false)
             {
