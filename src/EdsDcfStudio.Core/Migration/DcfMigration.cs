@@ -102,17 +102,26 @@ public sealed class DcfMigration
             {
                 // Where two mappings change their numbers, the number that can be kept is asked about with the
                 // places the number of the new version would switch on where it arrives.
+                // The same where the number there goes on to a third, and where the number is a question only
+                // because it is asked about with its mapping.
                 var own = new ParameterAddress(mapping, 0);
-                IEnumerable<ParameterAddress> swapped = _pairs.Where(p => p.Key == own).Select(p => p.Value).Where(other => other != own).Where(other => _pairs.GetValueOrDefault(other) == own);
-                ParameterAddress[] with = [.. swapped.Where(_ => items.Any(i => i.Source == own && i.NeedsDecision)).SelectMany(_ => CountedWhereTheNumberGoes(mapping, source, items))];
+                MigrationItem[] asked = items;
+                bool isAsked = asked.Where(i => i.Source == own).Where(IsPart).Select(i => Together(i, mapping)).Any(i => i.NeedsDecision);
+                IEnumerable<ParameterAddress> movesOn = _pairs.Where(p => p.Key == own).Select(p => p.Value).Where(other => other != own).Where(_pairs.ContainsKey);
+                ParameterAddress[] with = [.. movesOn.Where(_ => isAsked).SelectMany(_ => CountedWhereTheNumberGoes(mapping, source, asked))];
                 taken.UnionWith(with);
                 items = [.. items.Select(i => IsPart(i) || with.Contains(i.Source ?? default) ? Together(i, mapping) : i)];
             }
 
-            // The number goes elsewhere and none arrives: the mapping has the number of the new version, whatever
-            // is decided. What it counts and is not what the new version has there cannot stay.
-            ParameterAddress[] left = [.. LeftWithoutItsNumber(mapping).SelectMany(number => StayingWithin(number, source, items))];
-            items = [.. items.Select(i => left.Contains(i.Source ?? default) ? OnlyReplaced(Together(i, mapping)) : i)];
+            // The number goes elsewhere and none arrives, or only one from an object that is no mapping and brings
+            // no entries: the mapping has that number or the one of the new version, whatever is decided. What it
+            // counts and is not what the new version has there cannot stay, and neither can a direction the
+            // entries of the new version do not go with.
+            MigrationItem[] before = items;
+            (ParameterAddress Number, BigInteger Counted)[] alone = [.. LeftWithoutItsNumber(mapping).Select(number => (number, CountedAfter(number, before)))];
+            ParameterAddress?[] left = [.. alone.SelectMany(n => StayingWithin(n.Number, n.Counted, source, before).Cast<ParameterAddress?>())
+                .Concat(alone.Select(n => OpposingDirectionAt(mapping, before, n.Counted)))];
+            items = [.. items.Select(i => i.Source is not null && left.Contains(i.Source) ? OnlyReplaced(Together(i, mapping)) : i)];
         }
 
         // A mapping is kept as a whole or not at all.
@@ -455,18 +464,28 @@ public sealed class DcfMigration
         var own = new ParameterAddress(mapping, 0);
         IEnumerable<ParameterAddress> goes = _pairs.Where(p => p.Key == own).Select(p => p.Value)
             .Where(to => to.Index != mapping).Where(to => PdoMappingEntry.IsAnyMappingParameter(to.Index)).Where(to => to.SubIndex == 0).Where(_target.ContainsKey);
-        return [.. goes.SelectMany(to => StayingWithin(to, source, items))];
+        return [.. goes.SelectMany(to => StayingWithin(to, MostCounted(to, []), source, items))];
     }
 
+    // A number that another mapping brings comes with what that mapping says about its entries; one from any
+    // other object, or none, leaves the entries that are here.
     private IEnumerable<ParameterAddress> LeftWithoutItsNumber(ushort mapping)
     {
         var own = new ParameterAddress(mapping, 0);
-        return _pairs.Where(p => p.Key == own).Where(p => p.Value != own).Select(_ => own).Where(_target.ContainsKey).Where(_ => !_pairs.ContainsValue(own));
+        return _pairs.Where(p => p.Key == own).Where(p => p.Value != own).Select(_ => own).Where(_target.ContainsKey)
+            .Where(_ => NumberArriving(mapping) is not { } arriving || !PdoMappingEntry.IsAnyMappingParameter(arriving.Index));
     }
 
-    private IEnumerable<ParameterAddress> StayingWithin(ParameterAddress number, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
+    // What the number is afterwards: what arrives there unasked, and else the most that an answer can make it.
+    private BigInteger CountedAfter(ParameterAddress number, MigrationItem[] items)
     {
-        BigInteger counted = MostCounted(number, []);
+        MigrationItem[] arriving = [.. items.Where(i => i.Target == number).Where(i => i.Outcome is MigrationOutcome.Unchanged or MigrationOutcome.ByRule)];
+        return arriving.Select(i => i.Kept).OfType<string>().Select(v => Number(v, _target[number].DataType)).OfType<BigInteger>()
+            .DefaultIfEmpty(MostCounted(number, items)).Max();
+    }
+
+    private IEnumerable<ParameterAddress> StayingWithin(ParameterAddress number, BigInteger counted, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
+    {
         return source.Keys.Where(a => IsOf(number.Index, a)).Where(a => EndsWithin(a, number.Index, counted))
             .Where(a => _pairs[a].SubIndex > 0).Where(a => !IsAsInNewVersion(_pairs[a], items));
     }
@@ -549,14 +568,17 @@ public sealed class DcfMigration
     // The direction that is taken over for an SRDO when the mapping of the new version does not work with
     // it. The two are one question then: neither goes with the other version's half.
     private ParameterAddress? OpposingDirection(ushort mapping, MigrationItem[] items)
+        => OpposingDirectionAt(_pairs.TryGetValue(new ParameterAddress(mapping, 0), out ParameterAddress to) ? to.Index : mapping, items, null);
+
+    // The same for the mapping parameter of the new version itself, with the number it has there.
+    private ParameterAddress? OpposingDirectionAt(ushort there, MigrationItem[] items, BigInteger? counted)
     {
-        ushort there = _pairs.TryGetValue(new ParameterAddress(mapping, 0), out ParameterAddress to) ? to.Index : mapping;
         if (!PdoMappingEntry.IsSrdoMappingParameter(there) || !_target.TryGetValue(new ParameterAddress(there, 0), out Entry? counter))
         {
             return null;
         }
 
-        BigInteger own = Number(DefaultOf(counter) ?? "0", counter.DataType) ?? 0;
+        BigInteger own = counted ?? Number(DefaultOf(counter) ?? "0", counter.DataType) ?? 0;
         return _target.Where(e => e.Key.Index == there && e.Key.SubIndex > 0 && e.Key.SubIndex <= own)
             .Any(e => PdoMappingEntry.Parse(DefaultOf(e.Value), _nodeId) is { } mapped && OnlyInOwnDirection(mapped, there))
             ? items.First(i => i.Target == DirectionOf(there)).Source

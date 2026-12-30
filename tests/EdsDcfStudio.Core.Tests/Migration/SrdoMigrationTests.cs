@@ -506,6 +506,119 @@ public sealed class SrdoMigrationTests
         }
     }
 
+    // Every answer that can be given, saved and opened again: what the two SRDOs count and whether they pass.
+    private static async Task<(int? First, int? Second, SrdoDirection Direction, bool IsValid)> Reopened(DcfMigration migration, MigrationChoice choice)
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument made = migration.Create(service, migration.Items.Where(i => i.NeedsDecision)
+            .ToDictionary(i => i.Source!.Value, i => new MigrationDecision(i.CanKeep && !i.IsDefaultOnly ? choice : MigrationChoice.NewDefault)));
+        string path = Path.Join(Path.GetTempPath(), $"{Guid.NewGuid():N}.dcf");
+        try
+        {
+            await service.SaveAsync(made, path, TestContext.Current.CancellationToken);
+            DeviceDocument reopened = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            (Srdo first, Srdo second) = (reopened.Srdo(1), reopened.Srdo(2));
+            return ((int?)first.MappedCount, (int?)second.MappedCount, second.Direction, !SrdoChecks.Of(reopened, first).Concat(SrdoChecks.Of(reopened, second)).Any());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    // The number of SRDO 2 goes to SRDO 1, and a variable becomes the number of SRDO 2. What the variable says
+    // counts there: 2 switches on the place that was emptied while the SRDO was off, 0 leaves it off.
+    [Theory]
+    [InlineData("2", MigrationChoice.Keep, 2)]
+    [InlineData("2", MigrationChoice.NewDefault, 2)]
+    [InlineData("0", MigrationChoice.Keep, 0)]
+    public async Task A_number_from_a_variable_does_not_switch_on_what_was_left_empty(string number, MigrationChoice choice, int count)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        (dcf.Sub(0x1382, 0).ParameterValue, dcf.Sub(0x1382, 1).ParameterValue) = ("0", "0");
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            document.ObjectDictionary.Objects[0x2100] = new CanOpenObject { Index = 0x2100, ParameterName = "Entries", ObjectType = 7, DataType = U8, AccessType = AccessType.ReadWrite, DefaultValue = "2" };
+            document.ObjectDictionary.ManufacturerObjects.Add(0x2100);
+        }
+
+        dcf.Object(0x2100).ParameterValue = number;
+        SrdoChecks.Of(dcf, dcf.Srdo(2)).Should().BeEmpty();
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00"), Rule("0x2100", "0x1382:00")]);
+
+        (int? _, int? second, SrdoDirection _, bool isValid) = await Reopened(migration, choice);
+        (second, isValid).Should().Be((count, true));
+    }
+
+    // The number of SRDO 2 goes to SRDO 1 and none comes back, so SRDO 2 sends the pair of the new version. It
+    // was set to receive, which that pair cannot: the direction is replaced with the pair, also where the
+    // places have the values of the new version already.
+    [Theory]
+    [InlineData(true, MigrationChoice.Keep)]
+    [InlineData(true, MigrationChoice.NewDefault)]
+    [InlineData(false, MigrationChoice.Keep)]
+    [InlineData(false, MigrationChoice.NewDefault)]
+    public async Task A_mapping_whose_number_goes_elsewhere_does_not_keep_a_direction_its_new_pair_cannot_have(bool isOwn, MigrationChoice choice)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        (dcf.Sub(0x1302, 1).ParameterValue, dcf.Sub(0x1382, 0).ParameterValue) = ("2", "0");
+        if (isOwn)
+        {
+            (dcf.Sub(0x1382, 1).ParameterValue, dcf.Sub(0x1382, 2).ParameterValue) = ("0x62000008", "0x62010008");
+        }
+
+        SrdoChecks.Of(dcf, dcf.Srdo(2)).Should().BeEmpty();
+        SrdoChecks.Of(next, next.Srdo(2)).Should().BeEmpty();
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00")]);
+
+        Item(migration, "0x1302:01").Should().Match<MigrationItem>(i => i.NeedsDecision && i.IsDefaultOnly && i.Mapping == 0x1382);
+        (int? _, int? second, SrdoDirection direction, bool isValid) = await Reopened(migration, choice);
+        (second, direction, isValid).Should().Be((2, SrdoDirection.Transmit, true));
+    }
+
+    // The numbers change places, and a variable becomes the first entry of SRDO 1. The variable is the question;
+    // the number becomes one only with it. Who takes the new version gets the pair of SRDO 2 with its number.
+    [Theory]
+    [InlineData(MigrationChoice.Keep, 0)]
+    [InlineData(MigrationChoice.NewDefault, 2)]
+    public async Task A_number_that_is_asked_about_only_with_its_mapping_is_decided_with_what_stays_where_it_arrives(MigrationChoice choice, int count)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        (dcf.Sub(0x1381, 0).ParameterValue, dcf.Sub(0x1382, 0).ParameterValue, dcf.Sub(0x1382, 1).ParameterValue) = ("0", "0", "0");
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            document.ObjectDictionary.Objects[0x2100] = new CanOpenObject { Index = 0x2100, ParameterName = "Entry", ObjectType = 7, DataType = U32, AccessType = AccessType.ReadWrite, DefaultValue = "0x61210010" };
+            document.ObjectDictionary.ManufacturerObjects.Add(0x2100);
+        }
+
+        dcf.Object(0x2100).ParameterValue = "0x61210010";
+        SrdoChecks.Of(dcf, dcf.Srdo(1)).Concat(SrdoChecks.Of(dcf, dcf.Srdo(2))).Should().BeEmpty();
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1381:00", "0x1382:00"), Rule("0x1382:00", "0x1381:00"), Rule("0x2100", "0x1381:01")]);
+
+        (int? _, int? second, SrdoDirection _, bool isValid) = await Reopened(migration, choice);
+        (second, isValid).Should().Be((count, true));
+    }
+
+    // The number of SRDO 1 goes to SRDO 2, whose own number goes on to a third: none of them comes back.
+    [Theory]
+    [InlineData(MigrationChoice.Keep, 0)]
+    [InlineData(MigrationChoice.NewDefault, 2)]
+    public async Task A_number_that_arrives_where_the_number_goes_on_is_decided_with_what_stays_there(MigrationChoice choice, int count)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        (dcf.Sub(0x1382, 0).ParameterValue, dcf.Sub(0x1382, 1).ParameterValue, dcf.Sub(0x1383, 0).ParameterValue) = ("0", "0", "0");
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            (document.Sub(0x1381, 0).DefaultValue, document.Sub(0x1381, 0).ParameterValue) = ("0", null);
+        }
+
+        SrdoChecks.Of(dcf, dcf.Srdo(2)).Should().BeEmpty();
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1381:00", "0x1382:00"), Rule("0x1382:00", "0x1383:00")]);
+
+        (int? _, int? second, SrdoDirection _, bool isValid) = await Reopened(migration, choice);
+        (second, isValid).Should().Be((count, true));
+    }
+
     // The entry was fixed and can now be set. Nothing is written for it: it starts with what the new version has.
     [Theory]
     [InlineData(AccessType.Constant)]
