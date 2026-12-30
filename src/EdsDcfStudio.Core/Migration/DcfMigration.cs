@@ -443,15 +443,15 @@ public sealed class DcfMigration
     {
         var own = new ParameterAddress(mapping, 0);
         IEnumerable<ParameterAddress> goes = _pairs.Where(p => p.Key == own).Select(p => p.Value)
-            .Where(to => to.Index != mapping).Where(to => to.SubIndex == 0).Where(_target.ContainsKey);
+            .Where(to => to.Index != mapping).Where(to => PdoMappingEntry.IsAnyMappingParameter(to.Index)).Where(to => to.SubIndex == 0).Where(_target.ContainsKey);
         return [.. goes.SelectMany(to => StayingWithin(to, source, items))];
     }
 
     private IEnumerable<ParameterAddress> StayingWithin(ParameterAddress number, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
     {
         BigInteger counted = MostCounted(number, []);
-        return source.Keys.Where(a => a.Index == number.Index).Where(a => a.SubIndex > 0).Where(a => _pairs.GetValueOrDefault(a) == a)
-            .Where(a => a.SubIndex <= counted).Where(a => !IsAsInNewVersion(a, items));
+        return source.Keys.Where(a => IsOf(number.Index, a)).Where(a => EndsWithin(a, number.Index, counted))
+            .Where(a => _pairs[a].SubIndex > 0).Where(a => !IsAsInNewVersion(_pairs[a], items));
     }
 
     // The entries of other mappings that a rule moves into counted places of this one without the number of
@@ -480,9 +480,10 @@ public sealed class DcfMigration
     private bool EndsWithin(ParameterAddress address, ushort mapping, BigInteger counted)
         => _pairs.TryGetValue(address, out ParameterAddress to) && to.Index == mapping && to.SubIndex <= counted;
 
-    // Nothing is written to a place the new version fixes at the value it had: it stays what the new version has.
+    // Nothing is written to a place the new version fixes, or to one that was fixed and no longer is: it stays
+    // what the new version has.
     private bool IsAsInNewVersion(ParameterAddress place, MigrationItem[] items)
-        => items.Where(i => i.Target == place && i.Outcome != MigrationOutcome.ReadOnly)
+        => items.Where(i => i.Target == place).Where(i => i.Outcome is not (MigrationOutcome.ReadOnly or MigrationOutcome.New))
             .All(i => Same(i.Kept, _target[place].DataType, DefaultOf(_target[place]), _target[place].DataType));
 
     // A rule that puts something else into a mapping makes a new one of it, which is one question.

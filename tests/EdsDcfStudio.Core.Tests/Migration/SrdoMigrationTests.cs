@@ -403,13 +403,16 @@ public sealed class SrdoMigrationTests
 
     // Only the numbers change places. The four entries of SRDO 1 do not fit SRDO 2, so its number becomes the one
     // of the new version, which counts the place that was emptied there.
-    [Fact]
-    public async Task A_number_that_is_replaced_where_it_arrives_does_not_count_what_stays_there()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // and a rule moves the emptied entry to the second place
+    public async Task A_number_that_is_replaced_where_it_arrives_does_not_count_what_stays_there(bool isMoved)
     {
         (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
         (dcf.Sub(0x1382, 0).ParameterValue, dcf.Sub(0x1382, 1).ParameterValue) = ("0", "0");
         SrdoChecks.Of(dcf, dcf.Srdo(2)).Should().BeEmpty();
-        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1381:00", "0x1382:00"), Rule("0x1382:00", "0x1381:00")]);
+        MigrationRule[] rules = [Rule("0x1381:00", "0x1382:00"), Rule("0x1382:00", "0x1381:00"), .. isMoved ? new[] { Rule("0x1382:01", "0x1382:02") } : []];
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, rules);
 
         Item(migration, "0x1382:00").Should().Match<MigrationItem>(i => !i.IsDefaultOnly);
         var service = new DeviceDocumentService();
@@ -430,6 +433,22 @@ public sealed class SrdoMigrationTests
         {
             File.Delete(path);
         }
+    }
+
+    // The entry was fixed and can now be set. Nothing is written for it: it starts with what the new version has.
+    [Theory]
+    [InlineData(AccessType.Constant)]
+    [InlineData(AccessType.ReadWrite)]
+    public async Task A_number_from_another_mapping_can_be_kept_over_an_entry_that_is_no_longer_fixed(AccessType before)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        (dcf.Sub(0x1381, 0).ParameterValue, dcf.Sub(0x1382, 0).ParameterValue) = ("0", "0");
+        (old.Sub(0x1381, 1).AccessType, dcf.Sub(0x1381, 1).AccessType) = (before, before);
+        next.Sub(0x1381, 0).DefaultValue = "2";
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00")]);
+
+        migration.Items.Should().NotContain(i => i.IsDefaultOnly);
+        (await Migrated(migration, MigrationChoice.Keep)).Count.Should().Be(0);
     }
 
     // The new version fixes the entries at other values. What the configuration has there is not written, whether

@@ -645,6 +645,17 @@ public sealed class DcfMigrationTests
         }
     }
 
+    // The number of a mapping goes to a record that is no mapping and cannot be set there. What the record has
+    // is not the mapping's.
+    [Fact]
+    public void A_number_that_goes_to_an_object_that_is_no_mapping_does_not_take_its_values()
+    {
+        MigrationDevice Device() => Mapped(0x2000, U16, "0x20000010", "0x20500010").Record(0x2100, (0, U8, "1", AccessType.ReadOnly), (1, U16, "10", AccessType.ReadWrite));
+        DcfMigration migration = Analyze(Device(), Device(), [("0x2100:01", "42")], Rule("0x1A00:00", "0x2100:00"));
+
+        migration.Items.Single(i => i.Source == At("0x2100:01")).Should().Match<MigrationItem>(i => !i.NeedsDecision && i.Mapping == null && i.Kept == "42");
+    }
+
     private static MigrationDevice WithMapping(AccessType entryAccess, params string[] entries)
     {
         MigrationDevice device = Mapped(0x2000, U16, entries);
