@@ -645,6 +645,23 @@ public sealed class DcfMigrationTests
         }
     }
 
+    // Two mappings change their numbers, and a variable goes to the first place of the one that has one entry. The
+    // 2 does not fit there, which takes the variable with it. The 0 that goes the other way is no question of its own,
+    // whichever of the two mappings comes first.
+    [Theory]
+    [InlineData(0x1A00, 0x1A01)]
+    [InlineData(0x1A01, 0x1A00)]
+    public void What_a_mapping_that_is_replaced_took_does_not_ask_about_the_other_one(int two, int one)
+    {
+        MigrationDevice Device() => new MigrationDevice().Var(0x2000, U8, "0", mappable: true).Var(0x2050, U16, "0", mappable: true)
+            .Mapping((ushort)two, "0x20000008", "0x20500010").Mapping((ushort)one, "0x20000008").Var(0x2100, U32, "0x20000008");
+        MigrationRule[] rules = [Rule($"0x{two:X4}:00", $"0x{one:X4}:00"), Rule($"0x{one:X4}:00", $"0x{two:X4}:00"), Rule("0x2100", $"0x{one:X4}:01")];
+        DcfMigration migration = Analyze(Device(), Device(), [($"0x{one:X4}:00", "0"), ("0x2100", "0")], rules);
+
+        migration.Items.Single(i => i.Source == At($"0x{one:X4}:00")).Should().Match<MigrationItem>(i => !i.NeedsDecision && i.Outcome == MigrationOutcome.ByRule && i.Kept == "0");
+        migration.Items.Single(i => i.Source == At("0x2100")).Should().Match<MigrationItem>(i => i.IsDefaultOnly && i.Mapping == two);
+    }
+
     // The number of a mapping goes to a record that is no mapping and cannot be set there. What the record has
     // is not the mapping's.
     [Fact]

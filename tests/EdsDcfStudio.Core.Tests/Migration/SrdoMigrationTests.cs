@@ -435,6 +435,44 @@ public sealed class SrdoMigrationTests
         }
     }
 
+    // Only the numbers change places, and SRDO 1 was off: its 0 can be kept in SRDO 2. Who takes the number of the
+    // new version instead gets its entries with it.
+    [Theory]
+    [InlineData(false, MigrationChoice.Keep, 0)]
+    [InlineData(true, MigrationChoice.Keep, 0)]
+    [InlineData(false, MigrationChoice.NewDefault, 2)]
+    [InlineData(true, MigrationChoice.NewDefault, 2)]
+    public async Task A_number_that_can_be_kept_where_it_arrives_is_decided_with_what_stays_there(bool isMoved, MigrationChoice choice, int count)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        (dcf.Sub(0x1382, 0).ParameterValue, dcf.Sub(0x1382, 1).ParameterValue) = ("0", "0");
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            (document.Sub(0x1381, 0).DefaultValue, document.Sub(0x1381, 0).ParameterValue) = ("0", null);
+        }
+
+        SrdoChecks.Of(dcf, dcf.Srdo(2)).Should().BeEmpty();
+        MigrationRule[] rules = [Rule("0x1381:00", "0x1382:00"), Rule("0x1382:00", "0x1381:00"), .. isMoved ? new[] { Rule("0x1382:01", "0x1382:02") } : []];
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, rules);
+
+        Item(migration, "0x1381:00").Should().Match<MigrationItem>(i => i.NeedsDecision && i.CanKeep && !i.IsDefaultOnly);
+        var service = new DeviceDocumentService();
+        DeviceDocument made = migration.Create(service, migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(choice)));
+        string path = Path.Join(Path.GetTempPath(), $"{Guid.NewGuid():N}.dcf");
+        try
+        {
+            await service.SaveAsync(made, path, TestContext.Current.CancellationToken);
+            DeviceDocument reopened = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            ((int?)reopened.Srdo(2).MappedCount).Should().Be(count);
+            SrdoChecks.Of(reopened, reopened.Srdo(2)).Should().BeEmpty();
+            ((int?)reopened.Srdo(1).MappedCount).Should().Be(0);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     // The entry was fixed and can now be set. Nothing is written for it: it starts with what the new version has.
     [Theory]
     [InlineData(AccessType.Constant)]

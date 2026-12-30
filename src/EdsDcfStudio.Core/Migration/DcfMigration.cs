@@ -74,7 +74,7 @@ public sealed class DcfMigration
             ParameterAddress? direction = OpposingDirection(mapping, items);
             (ParameterAddress[] used, bool? fits) = Carry(mapping, source, items, direction is not null);
             bool isOne = direction is not null || IsFilledFromElsewhere(mapping);
-            bool IsAsked(ParameterAddress address) => used.Contains(address) || (isOne && IsOf(mapping, address));
+            bool IsAsked(ParameterAddress address) => !taken.Contains(address) && (used.Contains(address) || (isOne && IsOf(mapping, address)));
             // An entry that comes alone from another mapping into a place that is in use makes neither of the two.
             ParameterAddress[] strangers = arrived[mapping];
             fits = strangers.Length > 0 ? null : fits;
@@ -100,7 +100,13 @@ public sealed class DcfMigration
             }
             else if (items.Any(i => i.NeedsDecision && IsAsked(i.Source!.Value)))
             {
-                items = [.. items.Select(i => IsPart(i) ? Together(i, mapping) : i)];
+                // Where two mappings change their numbers, the number that can be kept is asked about with the
+                // places the number of the new version would switch on where it arrives.
+                var own = new ParameterAddress(mapping, 0);
+                IEnumerable<ParameterAddress> swapped = _pairs.Where(p => p.Key == own).Select(p => p.Value).Where(other => other != own).Where(other => _pairs.GetValueOrDefault(other) == own);
+                ParameterAddress[] with = [.. swapped.Where(_ => items.Any(i => i.Source == own && i.NeedsDecision)).SelectMany(_ => CountedWhereTheNumberGoes(mapping, source, items))];
+                taken.UnionWith(with);
+                items = [.. items.Select(i => IsPart(i) || with.Contains(i.Source ?? default) ? Together(i, mapping) : i)];
             }
         }
 
