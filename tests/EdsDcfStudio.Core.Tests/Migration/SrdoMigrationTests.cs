@@ -401,6 +401,60 @@ public sealed class SrdoMigrationTests
         SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
     }
 
+    // Only the numbers change places. The four entries of SRDO 1 do not fit SRDO 2, so its number becomes the one
+    // of the new version, which counts the place that was emptied there.
+    [Fact]
+    public async Task A_number_that_is_replaced_where_it_arrives_does_not_count_what_stays_there()
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        (dcf.Sub(0x1382, 0).ParameterValue, dcf.Sub(0x1382, 1).ParameterValue) = ("0", "0");
+        SrdoChecks.Of(dcf, dcf.Srdo(2)).Should().BeEmpty();
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1381:00", "0x1382:00"), Rule("0x1382:00", "0x1381:00")]);
+
+        Item(migration, "0x1382:00").Should().Match<MigrationItem>(i => !i.IsDefaultOnly);
+        var service = new DeviceDocumentService();
+        DeviceDocument made = migration.Create(service, migration.Items.Where(i => i.NeedsDecision)
+            .ToDictionary(i => i.Source!.Value, i => new MigrationDecision(i.CanKeep && !i.IsDefaultOnly ? MigrationChoice.Keep : MigrationChoice.NewDefault)));
+        string path = Path.Join(Path.GetTempPath(), $"{Guid.NewGuid():N}.dcf");
+        try
+        {
+            await service.SaveAsync(made, path, TestContext.Current.CancellationToken);
+            DeviceDocument reopened = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            string?[] entries = [.. new byte[] { 1, 2 }.Select(s => reopened.Sub(0x1382, s)).Select(s => string.IsNullOrEmpty(s.ParameterValue) ? s.DefaultValue : s.ParameterValue)];
+            entries.Should().Equal("0x61260110", "0x61270110");
+            ((int?)reopened.Srdo(2).MappedCount).Should().Be(2);
+            SrdoChecks.Of(reopened, reopened.Srdo(2)).Should().BeEmpty();
+            ((int?)reopened.Srdo(1).MappedCount).Should().Be(0);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    // The new version fixes the entries at other values. What the configuration has there is not written, whether
+    // it states the old default or not.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_number_from_another_mapping_can_be_kept_over_entries_that_are_fixed_anew(bool isStated)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        (dcf.Sub(0x1381, 0).ParameterValue, dcf.Sub(0x1382, 0).ParameterValue) = ("0", "0");
+        if (isStated)
+        {
+            (dcf.Sub(0x1381, 1).ParameterValue, dcf.Sub(0x1381, 2).ParameterValue) = ("0x61200010", "0x61210010");
+        }
+
+        next.Sub(0x1381, 0).DefaultValue = "2";
+        (next.Sub(0x1381, 1).DefaultValue, next.Sub(0x1381, 1).AccessType) = ("0x61300008", AccessType.Constant);
+        (next.Sub(0x1381, 2).DefaultValue, next.Sub(0x1381, 2).AccessType) = ("0x61310008", AccessType.Constant);
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00")]);
+
+        migration.Items.Should().NotContain(i => i.IsDefaultOnly);
+        (await Migrated(migration, MigrationChoice.Keep)).Count.Should().Be(0);
+    }
+
     // The new version fixes the entries, and they are the ones the configuration has. Nothing is written there.
     [Fact]
     public async Task A_number_from_another_mapping_can_be_kept_over_entries_that_are_fixed_as_they_were()

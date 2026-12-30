@@ -87,7 +87,8 @@ public sealed class DcfMigration
             if (fits is null)
             {
                 // Also an entry that came with the number of its mapping: the number does not stay, so neither does it.
-                ParameterAddress[] with = [.. source.Keys.Where(a => number is not null && a.Index != mapping && _pairs.TryGetValue(a, out ParameterAddress to) && to.Index == mapping)];
+                ParameterAddress[] with = [.. source.Keys.Where(a => number is not null && a.Index != mapping && _pairs.TryGetValue(a, out ParameterAddress to) && to.Index == mapping)
+                    .Concat(CountedWhereTheNumberGoes(mapping, source, items))];
                 taken.UnionWith(with);
                 items = [.. items.Select(i => IsPart(i) || with.Contains(i.Source ?? default) ? OnlyReplaced(Together(i, mapping)) : i)];
             }
@@ -436,6 +437,23 @@ public sealed class DcfMigration
         return source.Keys.Where(a => a != own && IsOf(mapping, a)).Any(a => EndsWithin(a, mapping, counted) && !IsAsInNewVersion(_pairs[a], items));
     }
 
+    // The number of the mapping goes to another one alone and becomes the one of the new version there. What that
+    // mapping keeps in the places this number counts, and is not what the new version has, cannot stay either.
+    private ParameterAddress[] CountedWhereTheNumberGoes(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
+    {
+        var own = new ParameterAddress(mapping, 0);
+        IEnumerable<ParameterAddress> goes = _pairs.Where(p => p.Key == own).Select(p => p.Value)
+            .Where(to => to.Index != mapping).Where(to => to.SubIndex == 0).Where(_target.ContainsKey);
+        return [.. goes.SelectMany(to => StayingWithin(to, source, items))];
+    }
+
+    private IEnumerable<ParameterAddress> StayingWithin(ParameterAddress number, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
+    {
+        BigInteger counted = MostCounted(number, []);
+        return source.Keys.Where(a => a.Index == number.Index).Where(a => a.SubIndex > 0).Where(a => _pairs.GetValueOrDefault(a) == a)
+            .Where(a => a.SubIndex <= counted).Where(a => !IsAsInNewVersion(a, items));
+    }
+
     // The entries of other mappings that a rule moves into counted places of this one without the number of
     // their mapping, and that are not what the new version has there. A place behind the number is not in use.
     private ParameterAddress[] StrangersIn(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
@@ -464,7 +482,8 @@ public sealed class DcfMigration
 
     // Nothing is written to a place the new version fixes at the value it had: it stays what the new version has.
     private bool IsAsInNewVersion(ParameterAddress place, MigrationItem[] items)
-        => items.Where(i => i.Target == place).All(i => Same(i.Kept, _target[place].DataType, DefaultOf(_target[place]), _target[place].DataType));
+        => items.Where(i => i.Target == place && i.Outcome != MigrationOutcome.ReadOnly)
+            .All(i => Same(i.Kept, _target[place].DataType, DefaultOf(_target[place]), _target[place].DataType));
 
     // A rule that puts something else into a mapping makes a new one of it, which is one question.
     private bool IsFilledFromElsewhere(ushort mapping)
