@@ -401,6 +401,23 @@ public sealed class SrdoMigrationTests
         SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
     }
 
+    // The new version fixes the entries, and they are the ones the configuration has. Nothing is written there.
+    [Fact]
+    public async Task A_number_from_another_mapping_can_be_kept_over_entries_that_are_fixed_as_they_were()
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            (document.Sub(0x1382, 0).DefaultValue, document.Sub(0x1382, 0).ParameterValue) = ("0", null);
+        }
+
+        (next.Sub(0x1381, 1).AccessType, next.Sub(0x1381, 2).AccessType) = (AccessType.Constant, AccessType.Constant);
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00")]);
+
+        migration.Items.Should().NotContain(i => i.IsDefaultOnly);
+        (await Migrated(migration, MigrationChoice.Keep)).Should().Be((0, SrdoDirection.Transmit, false));
+    }
+
     // The number comes from SRDO 2 and the first entry from an object that is no mapping, where it was emptied.
     [Theory]
     [InlineData("2")]

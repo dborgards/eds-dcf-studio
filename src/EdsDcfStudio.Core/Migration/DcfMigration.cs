@@ -461,8 +461,9 @@ public sealed class DcfMigration
     private bool EndsWithin(ParameterAddress address, ushort mapping, BigInteger counted)
         => _pairs.TryGetValue(address, out ParameterAddress to) && to.Index == mapping && to.SubIndex <= counted;
 
+    // Nothing is written to a place the new version fixes at the value it had: it stays what the new version has.
     private bool IsAsInNewVersion(ParameterAddress place, MigrationItem[] items)
-        => Same(items.FirstOrDefault(i => i.Target == place)?.Kept, _target[place].DataType, DefaultOf(_target[place]), _target[place].DataType);
+        => items.Where(i => i.Target == place).All(i => Same(i.Kept, _target[place].DataType, DefaultOf(_target[place]), _target[place].DataType));
 
     // A rule that puts something else into a mapping makes a new one of it, which is one question.
     private bool IsFilledFromElsewhere(ushort mapping)
