@@ -84,7 +84,9 @@ public sealed class DcfMigration
             if (fits is null)
             {
                 // Also an entry that came with the number of its mapping: the number does not stay, so neither does it.
-                ParameterAddress[] with = [.. source.Keys.Where(a => a.Index != mapping && _pairs.TryGetValue(a, out ParameterAddress to) && to.Index == mapping)];
+                // Where the number of this mapping goes elsewhere itself, it is that place that has no room, not this one.
+                bool isHere = number is not null && !_pairs.ContainsKey(new ParameterAddress(mapping, 0));
+                ParameterAddress[] with = [.. source.Keys.Where(a => isHere && a.Index != mapping && _pairs.TryGetValue(a, out ParameterAddress to) && to.Index == mapping)];
                 taken.UnionWith(with);
                 items = [.. items.Select(i => IsPart(i) || with.Contains(i.Source ?? default) ? OnlyReplaced(Together(i, mapping)) : i)];
             }

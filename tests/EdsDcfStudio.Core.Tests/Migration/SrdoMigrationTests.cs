@@ -485,6 +485,41 @@ public sealed class SrdoMigrationTests
         SrdoChecks.Of(made, made.Srdo(2)).Should().BeEmpty();
     }
 
+    // SRDO 1 and 2 change places. What SRDO 1 had does not fit SRDO 2, what SRDO 2 had fits SRDO 1 and its direction.
+    [Fact]
+    public void A_mapping_that_changes_places_with_one_that_does_not_fit_can_be_kept()
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        foreach (DeviceDocument document in new[] { old, next, dcf })
+        {
+            AccessType first = document == next ? AccessType.ReadOnly : AccessType.ReadWrite;
+            (document.Object(0x6120).AccessType, document.Object(0x6121).AccessType) = (first, first);
+            (document.Object(0x6130).AccessType, document.Object(0x6131).AccessType) = (AccessType.ReadWrite, AccessType.ReadWrite);
+            string[] mapping = [document == next ? "2" : "4", "0x61200010", "0x61210010", "0x61300008", "0x61310008"];
+            for (byte i = 0; i < mapping.Length; i++)
+            {
+                (document.Sub(0x1381, i).DefaultValue, document.Sub(0x1381, i).ParameterValue) = (mapping[i], null);
+            }
+
+            (document.Sub(0x1301, 1).DefaultValue, document.Sub(0x1301, 1).ParameterValue) = ("1", null);
+        }
+
+        dcf.Sub(0x1301, 1).ParameterValue = "2";
+        (dcf.Sub(0x1382, 1).ParameterValue, dcf.Sub(0x1382, 2).ParameterValue) = ("0x61300008", "0x61310008");
+        SrdoChecks.Of(dcf, dcf.Srdo(1)).Should().BeEmpty();
+        SrdoChecks.Of(next, next.Srdo(1)).Should().BeEmpty();
+        MigrationRule[] rules = [.. new[] { "00", "01", "02" }.SelectMany(s => new[] { Rule($"0x1381:{s}", $"0x1382:{s}"), Rule($"0x1382:{s}", $"0x1381:{s}") })];
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, rules);
+
+        Dictionary<ParameterAddress, MigrationDecision> decisions = migration.Items.Where(i => i.NeedsDecision)
+            .ToDictionary(i => i.Source!.Value, i => new MigrationDecision(i.CanKeep && !i.IsDefaultOnly ? MigrationChoice.Keep : MigrationChoice.NewDefault));
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), decisions);
+        string?[] entries = [.. new byte[] { 1, 2 }.Select(s => made.Sub(0x1381, s).ParameterValue ?? made.Sub(0x1381, s).DefaultValue)];
+        entries.Should().Equal("0x61300008", "0x61310008");
+        made.Srdo(1).Direction.Should().Be(SrdoDirection.Receive);
+        SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
+    }
+
     // The entry belongs to the mapping it arrives in only, also where the one it comes from is asked about.
     [Fact]
     public void An_entry_that_went_to_another_mapping_does_not_bind_the_one_it_came_from()
