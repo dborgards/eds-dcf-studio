@@ -456,6 +456,27 @@ public sealed class SrdoMigrationTests
         SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
     }
 
+    // The entry belongs to the mapping it arrives in only, also where the one it comes from is asked about.
+    [Fact]
+    public void An_entry_that_went_to_another_mapping_does_not_bind_the_one_it_came_from()
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            (document.Sub(0x1382, 0).DefaultValue, document.Sub(0x1382, 0).ParameterValue) = ("1", null);
+            (document.Sub(0x1382, 2).DefaultValue, document.Sub(0x1382, 2).ParameterValue) = ("0x61200010", null);
+        }
+
+        dcf.Sub(0x1382, 2).ParameterValue = "0";
+        dcf.Sub(0x1382, 1).ParameterValue = "0x61270110";
+        next.ObjectDictionary.Objects.Remove(0x6127);
+        (next.Sub(0x1382, 0).DefaultValue, next.Sub(0x1382, 2).DefaultValue) = ("1", "0x61210010");
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:02", "0x1381:01")]);
+
+        Item(migration, "0x1382:02").Should().Match<MigrationItem>(i => i.Mapping == 0x1381 && i.IsDefaultOnly);
+        Item(migration, "0x1382:01").Should().Match<MigrationItem>(i => i.NeedsDecision && i.Mapping == 0x1382 && i.CanKeep);
+    }
+
     // Nothing of the old mapping that differs from the new version is in a place that is counted: one entry
     // leaves the mapping, one loses its place to another, and that one comes from behind the number.
     [Fact]

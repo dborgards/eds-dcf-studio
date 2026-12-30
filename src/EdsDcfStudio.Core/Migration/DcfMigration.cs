@@ -61,7 +61,11 @@ public sealed class DcfMigration
         ];
 
         // Also a mapping that only the new version has can go against the direction of its SRDO.
-        foreach (ushort mapping in source.Keys.Concat(_target.Keys).Select(a => a.Index).Distinct().Where(PdoMappingEntry.IsAnyMappingParameter))
+        ushort[] mappings = [.. source.Keys.Concat(_target.Keys).Select(a => a.Index).Distinct().Where(PdoMappingEntry.IsAnyMappingParameter)];
+        // An entry that goes alone into a place another mapping has in use is decided with that one only.
+        MigrationItem[] first = items;
+        HashSet<ParameterAddress> gone = [.. mappings.SelectMany(m => StrangersIn(m, source, first))];
+        foreach (ushort mapping in mappings)
         {
             // Half of the old mapping and half of the new one is neither.
             ParameterAddress? direction = OpposingDirection(mapping, items);
@@ -72,7 +76,7 @@ public sealed class DcfMigration
             ParameterAddress[] strangers = StrangersIn(mapping, source, items);
             fits = strangers.Length > 0 ? null : fits;
             ParameterAddress? number = fits is null ? NumberArriving(mapping) : null;
-            bool IsPart(MigrationItem i) => i.Source is { } address && (address == direction || address == number || strangers.Contains(address) || IsOf(mapping, address));
+            bool IsPart(MigrationItem i) => i.Source is { } address && (address == direction || address == number || strangers.Contains(address) || (!gone.Contains(address) && IsOf(mapping, address)));
             if (fits is null)
             {
                 items = [.. items.Select(i => IsPart(i) ? OnlyReplaced(Together(i, mapping)) : i)];
