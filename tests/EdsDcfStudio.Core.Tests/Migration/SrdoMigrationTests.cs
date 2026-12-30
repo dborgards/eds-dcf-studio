@@ -1,3 +1,4 @@
+using System.Globalization;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
@@ -397,6 +398,33 @@ public sealed class SrdoMigrationTests
         Item(migration, "0x1381:01").Should().Match<MigrationItem>(i => i.NeedsDecision && !i.CanKeep && i.IsDefaultOnly);
         (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((2, SrdoDirection.Transmit, false));
         DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.NewDefault)));
+        SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
+    }
+
+    // The number comes from SRDO 2 and the first entry from an object that is no mapping, where it was emptied.
+    [Theory]
+    [InlineData("2")]
+    [InlineData("4")]
+    public async Task A_number_from_another_mapping_does_not_count_an_entry_from_elsewhere(string newCount)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        next.Sub(0x1381, 0).DefaultValue = newCount;
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            document.Sub(0x1382, 0).DefaultValue = "2";
+            document.Sub(0x1382, 0).ParameterValue = null;
+            document.ObjectDictionary.Objects[0x2100] = new CanOpenObject { Index = 0x2100, ParameterName = "Entry", ObjectType = 7, DataType = U32, AccessType = AccessType.ReadWrite, DefaultValue = "0x61200010" };
+            document.ObjectDictionary.ManufacturerObjects.Add(0x2100);
+        }
+
+        dcf.Object(0x2100).ParameterValue = "0";
+        SrdoChecks.Of(dcf, dcf.Srdo(1)).Should().BeEmpty();
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00"), Rule("0x2100", "0x1381:01")]);
+
+        Item(migration, "0x2100:00").Should().Match<MigrationItem>(i => i.NeedsDecision && !i.CanKeep && i.IsDefaultOnly);
+        (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((int.Parse(newCount, CultureInfo.InvariantCulture), SrdoDirection.Transmit, false));
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.NewDefault)));
+        (made.Sub(0x1381, 1).ParameterValue ?? made.Sub(0x1381, 1).DefaultValue).Should().Be("0x61200010");
         SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
     }
 

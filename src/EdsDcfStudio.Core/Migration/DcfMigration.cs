@@ -418,11 +418,12 @@ public sealed class DcfMigration
         Entry next = _target[own];
         IEnumerable<string?> possible = items.Where(i => i.Target == own).Select(i => i.Kept).Append(DefaultOf(next));
         BigInteger counted = possible.Max(v => v is null ? 0 : Number(v, next.DataType) ?? 0);
-        return source.Keys.Where(a => a.Index == mapping && a.SubIndex > 0).Any(a => StaysWithin(a, counted) && !IsAsInNewVersion(_pairs[a], items));
+        return source.Keys.Where(a => a != own && IsOf(mapping, a)).Any(a => EndsWithin(a, mapping, counted) && !IsAsInNewVersion(_pairs[a], items));
     }
 
-    private bool StaysWithin(ParameterAddress address, BigInteger counted)
-        => _pairs.TryGetValue(address, out ParameterAddress to) && to.Index == address.Index && to.SubIndex <= counted;
+    // Also an entry that a rule puts into the mapping from an object that is no mapping ends in a place there.
+    private bool EndsWithin(ParameterAddress address, ushort mapping, BigInteger counted)
+        => _pairs.TryGetValue(address, out ParameterAddress to) && to.Index == mapping && to.SubIndex <= counted;
 
     private bool IsAsInNewVersion(ParameterAddress place, MigrationItem[] items)
         => Same(items.FirstOrDefault(i => i.Target == place)?.Kept, _target[place].DataType, DefaultOf(_target[place]), _target[place].DataType);
