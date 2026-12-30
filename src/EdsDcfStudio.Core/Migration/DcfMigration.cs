@@ -68,8 +68,11 @@ public sealed class DcfMigration
             (ParameterAddress[] used, bool? fits) = Carry(mapping, source, items, direction is not null);
             bool isOne = direction is not null || IsFilledFromElsewhere(mapping);
             bool IsAsked(ParameterAddress address) => used.Contains(address) || (isOne && IsOf(mapping, address));
+            // An entry that comes alone from another mapping into a place that is in use makes neither of the two.
+            ParameterAddress[] strangers = StrangersIn(mapping, source, items);
+            fits = strangers.Length > 0 ? null : fits;
             ParameterAddress? number = fits is null ? NumberArriving(mapping) : null;
-            bool IsPart(MigrationItem i) => i.Source is { } address && (address == direction || address == number || IsOf(mapping, address));
+            bool IsPart(MigrationItem i) => i.Source is { } address && (address == direction || address == number || strangers.Contains(address) || IsOf(mapping, address));
             if (fits is null)
             {
                 items = [.. items.Select(i => IsPart(i) ? OnlyReplaced(Together(i, mapping)) : i)];
@@ -415,10 +418,29 @@ public sealed class DcfMigration
     private bool CountsWhatStays(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
     {
         var own = new ParameterAddress(mapping, 0);
-        Entry next = _target[own];
-        IEnumerable<string?> possible = items.Where(i => i.Target == own).Select(i => i.Kept).Append(DefaultOf(next));
-        BigInteger counted = possible.Max(v => v is null ? 0 : Number(v, next.DataType) ?? 0);
+        BigInteger counted = MostCounted(own, items);
         return source.Keys.Where(a => a != own && IsOf(mapping, a)).Any(a => EndsWithin(a, mapping, counted) && !IsAsInNewVersion(_pairs[a], items));
+    }
+
+    // The entries of other mappings that a rule moves into counted places of this one without the number of
+    // their mapping, and that are not what the new version has there. A place behind the number is not in use.
+    private ParameterAddress[] StrangersIn(ushort mapping, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
+    {
+        var own = new ParameterAddress(mapping, 0);
+        if (!_target.ContainsKey(own))
+        {
+            return [];
+        }
+
+        ParameterAddress[] arriving = [.. source.Keys.Where(a => a.Index != mapping && IsMappingEntry(a) && _pairs.GetValueOrDefault(new ParameterAddress(a.Index, 0)) != own)];
+        return [.. arriving.Where(a => EndsWithin(a, mapping, MostCounted(own, items)) && _pairs[a].SubIndex > 0 && !IsAsInNewVersion(_pairs[a], items))];
+    }
+
+    private BigInteger MostCounted(ParameterAddress number, MigrationItem[] items)
+    {
+        Entry next = _target[number];
+        IEnumerable<string?> possible = items.Where(i => i.Target == number).Select(i => i.Kept).Append(DefaultOf(next));
+        return possible.Max(v => v is null ? 0 : Number(v, next.DataType) ?? 0);
     }
 
     // Also an entry that a rule puts into the mapping from an object that is no mapping ends in a place there.

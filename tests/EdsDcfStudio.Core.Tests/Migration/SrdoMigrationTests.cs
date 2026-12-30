@@ -428,6 +428,34 @@ public sealed class SrdoMigrationTests
         SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
     }
 
+    // An entry of SRDO 2 that is not in use there, and emptied, goes to SRDO 1 alone.
+    [Theory]
+    [InlineData("2", 1, true, false)]
+    [InlineData("4", 1, true, false)]
+    [InlineData("2", 3, false, false)] // a place that is not counted
+    [InlineData("2", 1, true, true)]
+    [InlineData("4", 1, true, true)]
+    public async Task An_entry_from_another_mapping_does_not_replace_one_that_is_in_use(string newCount, int place, bool isAsked, bool isNumberMoved)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
+        next.Sub(0x1381, 0).DefaultValue = newCount;
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            (document.Sub(0x1382, 0).DefaultValue, document.Sub(0x1382, 0).ParameterValue) = (isNumberMoved ? "1" : "0", null);
+            (document.Sub(0x1382, 2).DefaultValue, document.Sub(0x1382, 2).ParameterValue) = ("0x61200010", null);
+        }
+
+        dcf.Sub(0x1382, 2).ParameterValue = "0";
+        SrdoChecks.Of(dcf, dcf.Srdo(1)).Should().BeEmpty();
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:02", $"0x1381:0{place}"), .. isNumberMoved ? new[] { Rule("0x1382:00", "0x1381:00") } : []]);
+
+        Item(migration, "0x1382:02").Should().Match<MigrationItem>(i => i.NeedsDecision == isAsked && i.IsDefaultOnly == isAsked);
+        (await Migrated(migration, MigrationChoice.NewDefault)).Should().Be((int.Parse(newCount, CultureInfo.InvariantCulture), SrdoDirection.Transmit, false));
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, _ => new MigrationDecision(MigrationChoice.NewDefault)));
+        (made.Sub(0x1381, 1).ParameterValue ?? made.Sub(0x1381, 1).DefaultValue).Should().Be("0x61200010");
+        SrdoChecks.Of(made, made.Srdo(1)).Should().BeEmpty();
+    }
+
     // Nothing of the old mapping that differs from the new version is in a place that is counted: one entry
     // leaves the mapping, one loses its place to another, and that one comes from behind the number.
     [Fact]
@@ -436,7 +464,7 @@ public sealed class SrdoMigrationTests
         (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = TwoPairs();
         MigrationRule[] rules = [Rule("0x1382:00", "0x1381:00"), Rule("0x1381:02", "0x1382:01"), Rule("0x1381:04", "0x1381:03")];
 
-        DcfMigration.Analyze(dcf, old, next, rules).Items.Should().NotContain(i => i.IsDefaultOnly && i.Source!.Value.Index == 0x1381);
+        DcfMigration.Analyze(dcf, old, next, rules).Items.Where(i => i.IsDefaultOnly).Select(i => i.Target?.Index).Should().NotContain((ushort)0x1381);
     }
 
     // What the new version has in use itself and does not work in its own direction either is its own matter.
