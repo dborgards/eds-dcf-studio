@@ -108,6 +108,11 @@ public sealed class DcfMigration
                 taken.UnionWith(with);
                 items = [.. items.Select(i => IsPart(i) || with.Contains(i.Source ?? default) ? Together(i, mapping) : i)];
             }
+
+            // The number goes elsewhere and none arrives: the mapping has the number of the new version, whatever
+            // is decided. What it counts and is not what the new version has there cannot stay.
+            ParameterAddress[] left = [.. LeftWithoutItsNumber(mapping).SelectMany(number => StayingWithin(number, source, items))];
+            items = [.. items.Select(i => left.Contains(i.Source ?? default) ? OnlyReplaced(Together(i, mapping)) : i)];
         }
 
         // A mapping is kept as a whole or not at all.
@@ -451,6 +456,12 @@ public sealed class DcfMigration
         IEnumerable<ParameterAddress> goes = _pairs.Where(p => p.Key == own).Select(p => p.Value)
             .Where(to => to.Index != mapping).Where(to => PdoMappingEntry.IsAnyMappingParameter(to.Index)).Where(to => to.SubIndex == 0).Where(_target.ContainsKey);
         return [.. goes.SelectMany(to => StayingWithin(to, source, items))];
+    }
+
+    private IEnumerable<ParameterAddress> LeftWithoutItsNumber(ushort mapping)
+    {
+        var own = new ParameterAddress(mapping, 0);
+        return _pairs.Where(p => p.Key == own).Where(p => p.Value != own).Select(_ => own).Where(_target.ContainsKey).Where(_ => !_pairs.ContainsValue(own));
     }
 
     private IEnumerable<ParameterAddress> StayingWithin(ParameterAddress number, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
