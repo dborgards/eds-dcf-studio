@@ -64,7 +64,8 @@ public sealed class DcfMigration
         ushort[] mappings = [.. source.Keys.Concat(_target.Keys).Select(a => a.Index).Distinct().Where(PdoMappingEntry.IsAnyMappingParameter)];
         // An entry that goes alone into a place another mapping has in use is decided with that one only.
         MigrationItem[] first = items;
-        HashSet<ParameterAddress> gone = [.. mappings.SelectMany(m => StrangersIn(m, source, first))];
+        Dictionary<ushort, ParameterAddress[]> arrived = mappings.ToDictionary(m => m, m => StrangersIn(m, source, first));
+        HashSet<ParameterAddress> gone = [.. arrived.Values.SelectMany(a => a)];
         foreach (ushort mapping in mappings)
         {
             // Half of the old mapping and half of the new one is neither.
@@ -73,7 +74,7 @@ public sealed class DcfMigration
             bool isOne = direction is not null || IsFilledFromElsewhere(mapping);
             bool IsAsked(ParameterAddress address) => used.Contains(address) || (isOne && IsOf(mapping, address));
             // An entry that comes alone from another mapping into a place that is in use makes neither of the two.
-            ParameterAddress[] strangers = StrangersIn(mapping, source, items);
+            ParameterAddress[] strangers = arrived[mapping];
             fits = strangers.Length > 0 ? null : fits;
             ParameterAddress? number = fits is null ? NumberArriving(mapping) : null;
             bool IsPart(MigrationItem i) => i.Source is { } address && (address == direction || address == number || strangers.Contains(address) || (!gone.Contains(address) && IsOf(mapping, address)));
@@ -437,7 +438,8 @@ public sealed class DcfMigration
         }
 
         ParameterAddress[] arriving = [.. source.Keys.Where(a => a.Index != mapping && IsMappingEntry(a) && _pairs.GetValueOrDefault(new ParameterAddress(a.Index, 0)) != own)];
-        return [.. arriving.Where(a => EndsWithin(a, mapping, MostCounted(own, items)) && _pairs[a].SubIndex > 0 && !IsAsInNewVersion(_pairs[a], items))];
+        BigInteger counted = MostCounted(own, items);
+        return [.. arriving.Where(a => EndsWithin(a, mapping, counted) && _pairs[a].SubIndex > 0 && !IsAsInNewVersion(_pairs[a], items))];
     }
 
     private BigInteger MostCounted(ParameterAddress number, MigrationItem[] items)
