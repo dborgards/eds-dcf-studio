@@ -129,6 +129,10 @@ public sealed class DbcComparisonTests
         new DbcComparison(device, DbcDatabase.Read(device.ToBytes())).Differences.Should().BeEmpty();
     }
 
+    [Fact]
+    public void Tabs_separate_like_spaces()
+        => new DbcComparison(Sensor(), DbcDatabase.Read(Encoding.Latin1.GetBytes(Sensor().Text.Replace(' ', '\t')))).Differences.Should().BeEmpty();
+
     // CiA 311: without a multiplier it is 1, so 123 is 123 bar.
     [Fact]
     public void A_unit_without_a_multiplier_states_the_scaling_too()
@@ -199,6 +203,8 @@ public sealed class DbcComparisonTests
     [InlineData("CM_ \"Diameter 3\\\" and\nBO_ 2 Text: 8 Plc\n4\\\"\";")]
     [InlineData("CM_ \"C:\\bus\\\";")]
     [InlineData("CM_ \"C:\\bus\";")]
+    [InlineData("CM_ \"C:\\\\bus\\\\\";")]
+    [InlineData("CM_ \"C:\\\\bus\\\\\" ; // path")]
     public void A_quotation_mark_in_a_text_hides_no_message(string comment)
     {
         DbcDatabase database = DbcDatabase.Parse($"{comment}\nBO_ 1 A: 8 Plc\n SG_ S : 0|8@1+ (1,0) [0|0] \"\\\"\" Plc\n SG_ T : 8|8@1+ (1,0) [0|0] \"mm\" Plc");

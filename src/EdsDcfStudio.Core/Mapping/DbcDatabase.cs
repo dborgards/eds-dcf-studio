@@ -119,18 +119,20 @@ public sealed partial class DbcDatabase
             isInText = EndsInText(line, isInText);
             if (begins)
             {
-                yield return line.Trim();
+                // A tab separates like a space.
+                yield return line.Replace('\t', ' ').Trim();
             }
         }
     }
 
-    // \" is a quotation mark in the text. At the end of a statement it closes the text all the same:
+    // \" is a quotation mark in the text, and \\ a backslash. At the end of a statement it closes the text all the same:
     // a path such as "C:\bus\"; may stand there as it is.
     private static bool EndsInText(string line, bool isInText)
     {
         for (int i = 0; i < line.Length; i++)
         {
-            if (isInText && line.AsSpan(i).StartsWith("\\\"") && line.AsSpan(i + 2).Trim() is not ";")
+            ReadOnlySpan<char> rest = line.AsSpan(i);
+            if (isInText && (rest.StartsWith(@"\\") || (rest.StartsWith("\\\"") && rest[2..].Trim() is not ";")))
             {
                 i++;
             }
