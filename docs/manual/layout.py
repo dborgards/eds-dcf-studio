@@ -5,8 +5,6 @@ import pathlib
 import re
 import xml.etree.ElementTree as ElementTree
 
-from PIL import Image
-
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 FONTS = REPO / "src/EdsDcfStudio.App/Assets/Fonts"
@@ -58,18 +56,8 @@ class Book:
                 found.setdefault(name, []).append([float(n) for n in numbers])
         return found
 
-    def shot(self, scene, alt, box=None, marks=(), cls=""):
-        """A screenshot or a part of it: box is x, y, width, height in window units (1240 x 800).
-
-        A mark is (number, x, y), or (number, control, fx, fy[, n]): a place inside the n-th control
-        of that name, so that it stays right when texts of another language move the control.
-        """
-        image = Image.open(self.shots / f"{scene}.png").convert("RGB")
-        scale = 2
-        x0, y0, w, h = box or (0, 0, image.width / scale, image.height / scale)
-        image = image.crop([round(v * scale) for v in (x0, y0, x0 + w, y0 + h)])
-        data = io.BytesIO()
-        image.save(data, "PNG")
+    def _dots(self, scene, box, marks):
+        x0, y0, w, h = box
         dots = []
         for number, *place in marks:
             if isinstance(place[0], str):
@@ -77,8 +65,24 @@ class Book:
                 place = (x + cw * place[1], y + ch * place[2])
             left, top = (place[0] - x0) / w * 100, (place[1] - y0) / h * 100
             dots.append(f'<b class="mark" style="left:{left:.2f}%;top:{top:.2f}%">{number}</b>')
+        return "".join(dots)
+
+    def shot(self, scene, alt, box=None, marks=(), cls=""):
+        """A screenshot or a part of it: box is x, y, width, height in window units (1240 x 800).
+
+        A mark is (number, x, y), or (number, control, fx, fy[, n]): a place inside the n-th control
+        of that name, so that it stays right when texts of another language move the control.
+        """
+        from PIL import Image  # Not at the top: the website reads the texts without Pillow.
+
+        image = Image.open(self.shots / f"{scene}.png").convert("RGB")
+        scale = 2
+        x0, y0, w, h = box or (0, 0, image.width / scale, image.height / scale)
+        image = image.crop([round(v * scale) for v in (x0, y0, x0 + w, y0 + h)])
+        data = io.BytesIO()
+        image.save(data, "PNG")
         source = "data:image/png;base64," + base64.b64encode(data.getvalue()).decode()
-        return f'<div class="shot {cls}"><img src="{source}" alt="{alt}">{"".join(dots)}</div>'
+        return f'<div class="shot {cls}"><img src="{source}" alt="{alt}">{self._dots(scene, (x0, y0, w, h), marks)}</div>'
 
     # --- Parts of a page ---------------------------------------------------------------------
 

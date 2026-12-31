@@ -1,16 +1,22 @@
 """Stage the static homepage and verify its local links before publishing."""
 
+from functools import cache
 from html import escape
 import json
 from html.parser import HTMLParser
 from pathlib import Path
 import re
 import shutil
+import sys
 import tempfile
 from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs/manual"))
+from content import titles
+from web import PICTURES, SLUGS, WebBook, plain
+
 OUT = ROOT / "artifacts/pages"
 
 
@@ -104,14 +110,98 @@ def render_pages(site):
             links.append(f'<a lang="{tag}" hreflang="{tag}" href="{tag}.html"{current}>{name}</a>')
         text.update(lang=lang, file=f"{lang}.html", code=lang.split("-")[0].upper(),
                     alternates="\n    ".join(alternates), languages="\n                        ".join(links),
+                    docs="de" if lang == "de" else "en",
                     detect="", imprintLang="de" if lang == "de" else "en",
                     imprintFile="impressum.html" if lang == "de" else "imprint.html")
         # Only the neutral entry point negotiates. Shared language links always win.
         for filename in ([f"{lang}.html", "index.html"] if lang == "en" else [f"{lang}.html"]):
             if filename == "index.html":
                 text["detect"] = '<script src="language.js"></script>'
-            html = re.sub(r"{{(\w+)}}", lambda match: text[match[1]], template)
-            (site / filename).write_text(html, encoding="utf-8")
+            (site / filename).write_text(fill(template, text), encoding="utf-8")
+
+
+def fill(template, text):
+    return re.sub(r"{{(\w+)}}", lambda match: text[match[1]], template)
+
+
+def summary(text, limit=155):
+    """The first sentences of a text, or its first words, for the results of a search engine."""
+    if len(text) <= limit:
+        return text
+    end = text.rfind(". ", 0, limit)
+    return text[:end + 1] if end > 60 else text[:text.rfind(" ", 0, limit)] + " …"
+
+
+def docs_contents(book, parts, current=None):
+    """The chapters of all parts. The current one also lists its sections."""
+    html = ""
+    for colour, part, _, chapters in parts:
+        items = ""
+        for number, title in chapters:
+            here = current is not None and number == current.number
+            sections = "".join(f'<li><a href="#{name}">{escape(text)}</a></li>' for name, text, _ in current.sections if name) if here else ""
+            items += (f'<li><a href="{SLUGS[number]}.html"{" aria-current=page" if here else ""}><b>{number}</b><span>{title}</span></a>'
+                      f'{f"<ol>{sections}</ol>" if sections else ""}</li>')
+        html += f'<section class="{colour}"><h2>{part}</h2><ol>{items}</ol></section>\n'
+    return html
+
+
+def render_docs(site):
+    docs = site / "docs"
+    docs.mkdir()
+    for name in ("index.html", "language.js", "docs.css", "docs.js"):
+        shutil.copyfile(SOURCE / "docs" / name, docs / name)
+    template = (SOURCE / "docs/page.html").read_text(encoding="utf-8")
+    texts = {lang: json.loads((SOURCE / f"docs/locales/{lang}.json").read_text(encoding="utf-8")) for lang in ("en", "de")}
+    if texts["en"].keys() != texts["de"].keys():
+        raise ValueError(f"docs: different keys {texts['en'].keys() ^ texts['de'].keys()}")
+
+    for lang, other in (("en", "de"), ("de", "en")):
+        folder = docs / lang
+        folder.mkdir()
+        book = WebBook(lang)
+        parts = titles(book.t)
+        # The names of the site's own controls and links are those of the homepage.
+        text = {key: escape(value) for key, value in translations(lang).items()} | {key: escape(value) for key, value in texts[lang].items()}
+        pdf = "EdsDcf-Studio-Handbuch-de.pdf" if lang == "de" else "EdsDcf-Studio-Manual-en.pdf"
+        text["trademarks"] = text["trademarks"].format_map(components(lang, text))
+        text.update(lang=lang, otherLang=other, otherName=LANGUAGES[other], pdf=pdf, pdfName=text["pdf"],
+                    imprintFile="impressum.html" if lang == "de" else "imprint.html")
+
+        state = text["state"].format(version=book.version, key="<kbd>F1</kbd>", pdf=f'<a href="../../manual/{pdf}">{text["pdfName"]}</a>')
+        home = f'<h1>{text["documentation"]}</h1><p class="lead">{text["lead"]}</p><p>{state}</p><div class="parts">'
+        for colour, part, about, chapters in parts:
+            items = "".join(f'<li><a href="{SLUGS[number]}.html"><b>{number}</b><span>{title}</span></a></li>' for number, title in chapters)
+            home += f'<section class="{colour}"><h2>{part}</h2><p>{about}</p><ol>{items}</ol></section>'
+        (folder / "index.html").write_text(fill(template, text | {
+            "title": text["documentation"], "address": "", "homeCurrent": ' aria-current="page"', "colour": "n",
+            "contents": docs_contents(book, parts), "body": home + "</div>"}), encoding="utf-8")
+
+        index = []
+        for position, chapter in enumerate(book.chapters):
+            address = f"{chapter.slug}.html"
+            steer = ""
+            for rel, step in (("prev", -1), ("next", 1)):
+                if 0 <= position + step < len(book.chapters):
+                    target = book.chapters[position + step]
+                    label = text["previous" if rel == "prev" else "next"]
+                    steer += f'<a rel="{rel}" href="{target.slug}.html"><small>{label}</small>{target.title}</a>'
+            body = (f'<p class="part">{chapter.part}</p><h1><i>{chapter.number}</i>{chapter.title}</h1>'
+                    f'<p class="lead">{chapter.lead}</p>{chapter.html}'
+                    f'<div class="steer" role="navigation" aria-label="{text["pagination"]}">{steer}</div>')
+            (folder / address).write_text(fill(template, text | {
+                "title": escape(plain(chapter.title)), "description": escape(summary(plain(chapter.lead))), "address": address,
+                "homeCurrent": "", "colour": chapter.colour, "contents": docs_contents(book, parts, chapter), "body": body}), encoding="utf-8")
+            word = text["chapter"] if chapter.number.isdigit() else text["appendix"]
+            index += [{"url": address + (f"#{name}" if name else ""), "title": title, "text": words,
+                       "chapter": f"{word} {chapter.number}" + (f" · {plain(chapter.title)}" if name else "")}
+                      for name, title, words in chapter.sections]
+        (folder / "search.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+        media = docs / "media" / lang
+        media.mkdir(parents=True)
+        for name in sorted(book.used):
+            shutil.copyfile(PICTURES / lang / name, media / name)
 
 
 def prepare(site):
@@ -136,10 +226,12 @@ def prepare(site):
         shutil.copyfile(ROOT / "docs/manual" / pdf, site / "manual" / pdf)
 
     render_pages(site)
-    for path in site.glob("*.html"):
+    render_docs(site)
+    for path in site.rglob("*.html"):
         check_links(site, path)
 
 
+@cache
 def parse(path):
     page = Page()
     page.feed(path.read_text(encoding="utf-8"))
@@ -148,24 +240,29 @@ def parse(path):
 
 def check_links(site, path):
     page = parse(path)
-    css = (site / "studio.css").read_text(encoding="utf-8")
-    page.references.update(re.findall(r'url\("([^"]+)"\)', css))
-    for ref in page.references:
+    references = {(path.parent, ref) for ref in page.references}
+    for style in [ref for ref in page.references if ref.endswith(".css")]:
+        css = path.parent / style
+        references.update((css.parent, ref) for ref in re.findall(r'url\("([^"]+)"\)', css.read_text(encoding="utf-8")))
+    for folder, ref in references:
         url = urlsplit(ref)
         if url.scheme in ("https", "mailto", "tel"):
             continue
         if ref.startswith("#") and url.fragment in page.ids:
             continue
-        if not url.scheme and not url.netloc and (site / url.path).is_file():
-            if not url.fragment or url.fragment in parse(site / url.path).ids:
+        target = (folder / url.path).resolve()
+        if target.is_dir():
+            target /= "index.html"
+        if not url.scheme and not url.netloc and url.path and target.is_relative_to(site) and target.is_file():
+            if not url.fragment or url.fragment in parse(target).ids:
                 continue
-        raise ValueError(f"Invalid website reference: {ref}")
+        raise ValueError(f"Invalid website reference in {path.relative_to(site)}: {ref}")
 
 
 if __name__ == "__main__":
     OUT.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=OUT.parent) as temp:
-        staging = Path(temp)
+        staging = Path(temp).resolve()
         prepare(staging)
         if OUT.exists():
             shutil.rmtree(OUT)

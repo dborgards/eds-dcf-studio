@@ -6,6 +6,21 @@ function setTheme(dark) {
     theme.setAttribute("aria-pressed", String(dark));
     theme.title = dark ? theme.dataset.light : theme.dataset.dark;
 }
-setTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
+let savedTheme;
+try {
+    savedTheme = localStorage.getItem("studio.theme");
+} catch {
+    // The system's preference applies when storage is disabled.
+}
+setTheme(savedTheme ? savedTheme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
 theme.hidden = false;
-theme.onclick = () => setTheme(!document.documentElement.classList.contains("dark"));
+theme.onclick = () => {
+    const dark = !document.documentElement.classList.contains("dark");
+    setTheme(dark);
+    try {
+        // Without this, the next page of the documentation would switch back.
+        localStorage.setItem("studio.theme", dark ? "dark" : "light");
+    } catch {
+        // The choice then applies to this page.
+    }
+};

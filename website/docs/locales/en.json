@@ -1,0 +1,18 @@
+{
+  "documentation": "Documentation",
+  "description": "How to open, validate, edit, compare and migrate CANopen EDS, DCF, XDD and XDC files with EdsDcf Studio, chapter by chapter with pictures.",
+  "lead": "Everything EdsDcf Studio does, step by step and with pictures. You can read every chapter on its own.",
+  "state": "These pages describe version {version}. The same text is available as a {pdf} to read offline. It also comes with the application: press {key}.",
+  "pdf": "PDF manual",
+  "search": "Search the documentation",
+  "chapters": "Chapters",
+  "chapter": "Chapter",
+  "appendix": "Appendix",
+  "none": "Nothing found.",
+  "one": "1 result",
+  "many": "{n} results",
+  "error": "The search could not be loaded.",
+  "previous": "Previous",
+  "next": "Next",
+  "pagination": "Previous and next chapter"
+}

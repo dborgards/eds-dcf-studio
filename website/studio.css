@@ -386,7 +386,6 @@ footer p { color: #b7b3c9; font-size: .805rem; margin-top: 1.5rem; max-width: no
     .inspector { padding-inline: 1em; }
     .tree button { gap: .55em; padding-left: 1em; }
     .features, .shots { gap: 1rem; }
-    .bar { gap: 1.25rem; }
     .tools { gap: .5rem; }
     .button { padding-inline: 1em; }
 }
@@ -402,12 +401,7 @@ footer p { color: #b7b3c9; font-size: .805rem; margin-top: 1.5rem; max-width: no
     .brand { font-size: 1.12rem; }
     .links .brand { width: 100%; }
 }
-@media (max-width: 66rem) {
-    .bar { gap: .75rem; }
-    nav { gap: 1rem; }
-    .tools { gap: .3rem; }
-}
-@media (max-width: 61rem) {
+@media (max-width: 74rem) {
     :root { --bar-min-height: 66px; }
     .bar { flex-wrap: wrap; gap: .25rem; padding-block: .6rem; }
     .tools .menu { display: grid; }
@@ -424,6 +418,8 @@ footer p { color: #b7b3c9; font-size: .805rem; margin-top: 1.5rem; max-width: no
     }
     .bar:has(.menu:not([hidden])[aria-expanded="false"]) nav { display: none; }
     header:has(.menu[hidden]) { position: static; }
+}
+@media (max-width: 61rem) {
     .features, .start, .counterexample { grid-template-columns: minmax(0, 1fr); }
     article { padding: 1.35rem; }
     article svg { float: left; margin: 0 1.25rem 1rem 0; }
