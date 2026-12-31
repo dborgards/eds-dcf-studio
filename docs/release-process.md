@@ -376,7 +376,8 @@ Submit after the release workflow has succeeded, with the bundle of that run.
 
 ## WinGet and Chocolatey
 
-*Not submitted yet.* Both packages install the zip archives of the GitHub release
+*Not submitted yet.* Chocolatey goes first, WinGet follows with a Windows installer. Until then both
+packages install the zip archives of the GitHub release
 ([ADR 0064](decisions/0064-winget-and-chocolatey.md)). The templates are in `eng/winget` and
 `eng/chocolatey`; `eng/package-managers.mjs` fills in version, date and checksums.
 
@@ -394,10 +395,12 @@ starts, upgrades and removes them on a Windows agent and keeps them as the artif
 4. The checks run on their own; a moderator approves. The package can be installed about an hour after
    the merge, with `winget install dborgards.EdsDcfStudio`.
 
-**Chocolatey**, with an account at <https://community.chocolatey.org> and its API key:
+**Chocolatey**. Once: make an account at <https://community.chocolatey.org>, create the environment
+`chocolatey` in the repository settings, limited to the branch `main`, and put the API key of the account in
+its secret `CHOCOLATEY_API_KEY`. Then, for each release:
 
-1. On Windows: `choco push edsdcf-studio.<version>.nupkg --source https://push.chocolatey.org/ --api-key <key>`,
-   with the package from the folder `chocolatey` of the artifact.
+1. Tick *publish_chocolatey* when starting *Package managers*. The package is published only after it passed on
+   x64 and arm64. A published version cannot be taken back, only hidden.
 2. Automatic checks install the package and scan it, then a moderator looks at it. Answer remarks on the
    package's page; a corrected package may keep its version until it is approved.
 3. Then `choco install edsdcf-studio` works for everybody.
