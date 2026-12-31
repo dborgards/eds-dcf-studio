@@ -234,8 +234,43 @@ public sealed class SrdoReaderTests
     {
         DeviceDocument document = WithFormulas(signature: stored);
 
-        document.Srdo(1).Should().Match<Srdo>(s => s.SignatureState == expected && s.SignatureNodeId == null && s.SignatureWithFirstNodeId == 0x5609);
+        document.Srdo(1).SignatureState.Should().Be(expected);
+        document.Srdo(1).SignatureNodeId.Should().BeNull();
+        document.Srdo(1).SignatureExample.Should().Be(((byte)1, (ushort)0x5609));
         SrdoSignature.Store(document, document.Srdo(1)).Should().BeNull("nobody knows the node-ID");
+    }
+
+    [Fact]
+    public void Node_ids_a_formula_has_no_value_for_are_skipped()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x1301, 2).DefaultValue = "$NODEID-10"; // 25 ms with node-ID 35, below 0 up to 9
+
+        Srdo srdo = document.Srdo(1);
+        srdo.SignatureExample!.Value.NodeId.Should().Be(10);
+        srdo.SignatureNodeId.Should().Be(35);
+        srdo.SignatureState.Should().Be(SrdoSignatureState.MatchesNodeId);
+    }
+
+    [Theory]
+    [InlineData("$NODEID+0x5608", SrdoSignatureState.MatchesNodeId)]
+    [InlineData("$NODEID+0x1000", SrdoSignatureState.Differs)]
+    [InlineData("$NODEID+text", SrdoSignatureState.Unreadable)]
+    [InlineData("garbage", SrdoSignatureState.Unreadable)]
+    public void A_stored_value_that_is_no_number_is_not_a_missing_one(string stored, SrdoSignatureState expected)
+    {
+        DeviceDocument formulas = WithFormulas(signature: stored), numbers = SafetyDevice.Eds();
+        numbers.Sub(0x13FF, 1).DefaultValue = stored;
+
+        formulas.Srdo(1).SignatureState.Should().Be(expected);
+        numbers.Srdo(1).SignatureState.Should().Be(expected);
+        SrdoSignature.Right(formulas).Should().NotContainKey(1);
+        (SrdoSignature.Store(numbers, numbers.Srdo(1)) is null).Should().Be(expected == SrdoSignatureState.MatchesNodeId);
+
+        numbers.Sub(0x1301, 2).DefaultValue = null;
+        numbers.Srdo(1).SignatureState.Should().Be(stored.EndsWith("text", StringComparison.Ordinal) || stored == "garbage"
+            ? SrdoSignatureState.Unreadable
+            : SrdoSignatureState.NotCalculable);
     }
 
     [Fact]

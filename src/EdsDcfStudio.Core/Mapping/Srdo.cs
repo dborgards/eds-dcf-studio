@@ -21,8 +21,11 @@ public enum SrdoDirection
 /// <summary>Why the signature of an SRDO is, or is not, the one of its parameters.</summary>
 public enum SrdoSignatureState
 {
-    /// <summary>The file has no entry for it in 0x13FF, or one without a number.</summary>
+    /// <summary>The file has no entry for it in 0x13FF, or one without a value.</summary>
     Missing,
+
+    /// <summary>The stored value is no number, whatever the node-ID.</summary>
+    Unreadable,
 
     /// <summary>A value it is calculated from is missing or is no number.</summary>
     NotCalculable,
@@ -111,10 +114,14 @@ public sealed record Srdo
     public ushort? CalculatedSignature { get; init; }
 
     /// <summary>
-    /// The signature the parameters have with node-ID 1, when they depend on a node-ID that is not known;
-    /// <see langword="null"/> in every other case. The data sheet of a device type has no node-ID.
+    /// The lowest node-ID the parameters can be evaluated with and the signature they then have, when it
+    /// or the stored one depends on a node-ID that is not known; <see langword="null"/> in every other
+    /// case. The data sheet of a device type has no node-ID.
     /// </summary>
-    public ushort? SignatureWithFirstNodeId { get; init; }
+    public (byte NodeId, ushort Signature)? SignatureExample { get; init; }
+
+    /// <summary>Whether the stored signature is a formula that gives a number with a node-ID that is not known.</summary>
+    public bool IsStoredSignatureFormula { get; init; }
 
     /// <summary>The lowest node-ID the stored signature is right for, when the parameters depend on one that is not known.</summary>
     public byte? SignatureNodeId { get; init; }
@@ -129,12 +136,14 @@ public sealed record Srdo
     public int FreeBits => Math.Max(0, Pdo.FrameBits - UsedBits);
 
     /// <summary>How the stored signature compares with the calculated one.</summary>
-    public SrdoSignatureState SignatureState => (StoredSignature?.Number, CalculatedSignature) switch
+    public SrdoSignatureState SignatureState => (StoredSignature, CalculatedSignature) switch
     {
         (null, _) => SrdoSignatureState.Missing,
-        ({ } stored, { } calculated) => stored == calculated ? SrdoSignatureState.Matches : SrdoSignatureState.Differs,
+        ({ Number: { } stored }, { } calculated) => stored == calculated ? SrdoSignatureState.Matches : SrdoSignatureState.Differs,
         _ when SignatureNodeId is not null => SrdoSignatureState.MatchesNodeId,
-        ({ } stored, _) when SignatureWithFirstNodeId is not null => stored == 0 ? SrdoSignatureState.DependsOnNodeId : SrdoSignatureState.Differs,
-        _ => SrdoSignatureState.NotCalculable,
+        ({ Number: null }, _) when !IsStoredSignatureFormula => SrdoSignatureState.Unreadable,
+        _ when SignatureExample is null => SrdoSignatureState.NotCalculable,
+        ({ Number: 0 }, _) => SrdoSignatureState.DependsOnNodeId,
+        _ => SrdoSignatureState.Differs,
     };
 }

@@ -91,9 +91,10 @@ public sealed class SrdoReport(DeviceDocument document, bool hasUnsavedChanges, 
         srdo.SignatureState switch
         {
             SrdoSignatureState.Matches => "matches",
-            SrdoSignatureState.Differs => srdo.CalculatedSignature is null ? "differs for every node-ID" : "differs",
+            SrdoSignatureState.Differs => srdo.SignatureExample is not null ? "differs for every node-ID" : "differs",
             SrdoSignatureState.Missing => "not stored",
             SrdoSignatureState.MatchesNodeId => string.Create(CultureInfo.InvariantCulture, $"matches with node-ID {srdo.SignatureNodeId}"),
+            SrdoSignatureState.Unreadable => "stored value is no number",
             SrdoSignatureState.DependsOnNodeId => "depends on the node-ID",
             _ => "cannot be calculated",
         },

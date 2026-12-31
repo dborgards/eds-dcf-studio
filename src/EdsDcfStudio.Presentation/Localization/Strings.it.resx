@@ -3145,10 +3145,10 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
     <value>La firma {0} corrisponde ai parametri con il Node-ID {1}. Dipendono dal Node-ID, che questo file non stabilisce.</value>
   </data>
   <data name="Srdo_SignatureMatchesNoNodeId" xml:space="preserve">
-    <value>La firma salvata {0} non corrisponde ai parametri con nessun Node-ID. Con il Node-ID 1 danno {1}.</value>
+    <value>La firma salvata {0} non corrisponde ai parametri con nessun Node-ID. Con il Node-ID {2} danno {1}.</value>
   </data>
   <data name="Srdo_SignatureDependsOnNodeId" xml:space="preserve">
-    <value>La firma dipende dal Node-ID, che questo file non stabilisce, e non ne è salvata alcuna. Con il Node-ID 1 i parametri danno {0}.</value>
+    <value>La firma dipende dal Node-ID, che questo file non stabilisce, e non ne è salvata alcuna. Con il Node-ID {1} i parametri danno {0}.</value>
   </data>
   <data name="Srdo_PreviewNodeId" xml:space="preserve">
     <value>Node-ID per l’anteprima</value>
@@ -3158,6 +3158,9 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   </data>
   <data name="Srdo_PreviewSignature" xml:space="preserve">
     <value>Anteprima: i parametri danno {0}.</value>
+  </data>
+  <data name="Srdo_SignatureUnreadable" xml:space="preserve">
+    <value>La firma salvata {0} non è un numero.</value>
   </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>La firma non può essere calcolata perché queste voci non hanno un valore utilizzabile: {0}.</value>

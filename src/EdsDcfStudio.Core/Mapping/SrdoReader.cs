@@ -70,7 +70,9 @@ public static class SrdoReader
         List<PdoEntry> entries = mapping is null ? [] : Entries(values, mapping, count ?? 0);
         (ushort? signature, IReadOnlyList<(ushort, byte)> missing) = SrdoSignature.Calculate(values, communication, communicationIndex, mapping, mappingIndex);
         PdoParameter? stored = values.Parameter(objects.GetValueOrDefault(SrdoSignature.Index), (byte)number);
-        ushort? withFirst = signature is null && values.NodeId is null ? SignatureWith(document, number, 1) : null;
+        (var example, byte? fitting, bool isFormula) = values.NodeId is null && DependsOnNodeId()
+            ? WithEachNodeId(document, number, stored)
+            : default;
         return new Srdo
         {
             Number = number,
@@ -94,24 +96,41 @@ public static class SrdoReader
             Pairs = Pairs(entries),
             StoredSignature = stored,
             CalculatedSignature = signature,
-            SignatureWithFirstNodeId = withFirst,
-            SignatureNodeId = withFirst is null || stored?.Number is not > 0 ? null : NodeIdOf(stored.Number.Value),
+            SignatureExample = example,
+            SignatureNodeId = fitting,
+            IsStoredSignatureFormula = isFormula,
             MissingValues = missing,
         };
 
-        // Manufacturers state the signature the device leaves the factory with, mostly that of node-ID 1.
-        byte? NodeIdOf(uint signatureInFile)
+        // Without a formula, no node-ID helps, and none has to be tried.
+        bool DependsOnNodeId()
+            => (stored is { Number: null } && IsFormula(stored.Raw))
+                || (missing.Count > 0 && missing.All(m => IsFormula(values.Raw(m.Item1 == mappingIndex ? mapping : communication, m.Item2))));
+    }
+
+    private static bool IsFormula(string? raw) => raw?.Contains('$', StringComparison.Ordinal) == true;
+
+    // Manufacturers state the signature the device leaves the factory with, mostly that of node-ID 1.
+    // A formula can have no value for some node-IDs.
+    private static ((byte NodeId, ushort Signature)? Example, byte? Fitting, bool IsFormula) WithEachNodeId(DeviceDocument document, int number, PdoParameter? stored)
+    {
+        (byte, ushort)? example = null;
+        bool isFormula = false;
+        for (byte nodeId = 1; nodeId <= CommissioningInput.MaxNodeId; nodeId++)
         {
-            for (byte nodeId = 1; nodeId <= CommissioningInput.MaxNodeId; nodeId++)
+            uint? inFile = stored is null ? null : ParameterValues.Resolve(stored.Raw, nodeId);
+            isFormula |= inFile is not null && stored!.Number is null;
+            if (SignatureWith(document, number, nodeId) is { } signature)
             {
-                if (SignatureWith(document, number, nodeId) == signatureInFile)
+                example ??= (nodeId, signature);
+                if (inFile > 0 && inFile == signature)
                 {
-                    return nodeId;
+                    return (example, nodeId, isFormula);
                 }
             }
-
-            return null;
         }
+
+        return (example, null, isFormula);
     }
 
     // Odd sub-indices are the plain data in one frame, even ones the inverted data in the other.

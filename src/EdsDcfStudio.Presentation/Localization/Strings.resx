@@ -3690,12 +3690,12 @@ Save them under another name to have both versions side by side.</value>
     <comment>{0} = the stored signature, {1} = a node-ID.</comment>
   </data>
   <data name="Srdo_SignatureMatchesNoNodeId" xml:space="preserve">
-    <value>The stored signature {0} does not match the parameters with any node-ID. With node-ID 1 they give {1}.</value>
-    <comment>{0} = the stored signature, {1} = the calculated one.</comment>
+    <value>The stored signature {0} does not match the parameters with any node-ID. With node-ID {2} they give {1}.</value>
+    <comment>{0} = the stored signature, {1} = the calculated one, {2} = the node-ID it is calculated for.</comment>
   </data>
   <data name="Srdo_SignatureDependsOnNodeId" xml:space="preserve">
-    <value>The signature depends on the node-ID, which this file does not set, and none is stored. With node-ID 1 the parameters give {0}.</value>
-    <comment>{0} = the calculated signature.</comment>
+    <value>The signature depends on the node-ID, which this file does not set, and none is stored. With node-ID {1} the parameters give {0}.</value>
+    <comment>{0} = the calculated signature, {1} = the node-ID it is calculated for.</comment>
   </data>
   <data name="Srdo_PreviewNodeId" xml:space="preserve">
     <value>Node-ID for the preview</value>
@@ -3706,6 +3706,10 @@ Save them under another name to have both versions side by side.</value>
   <data name="Srdo_PreviewSignature" xml:space="preserve">
     <value>Preview: the parameters give {0}.</value>
     <comment>{0} = the calculated signature.</comment>
+  </data>
+  <data name="Srdo_SignatureUnreadable" xml:space="preserve">
+    <value>The stored signature {0} is no number.</value>
+    <comment>{0} = the stored value.</comment>
   </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>The signature cannot be calculated, because these entries have no usable value: {0}.</value>

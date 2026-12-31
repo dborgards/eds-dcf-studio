@@ -65,7 +65,7 @@ public sealed partial class SrdoMapViewModel : ObservableObject
     internal void Reload()
     {
         IReadOnlyList<Srdo> srdos = SrdoReader.Read(_host.Document);
-        OffersPreview = srdos.Any(s => s.SignatureWithFirstNodeId is not null);
+        OffersPreview = srdos.Any(s => s.SignatureExample is not null);
         IReadOnlyList<Srdo> shown = OffersPreview && PreviewNodeId > 0 ? SrdoReader.Read(_host.Document, (byte)PreviewNodeId) : srdos;
         Srdos = [.. srdos.Zip(shown, (srdo, preview) => new SrdoViewModel(srdo, preview, _host, _localizer))];
         IReadOnlyList<int> left = SrdoSignature.WithoutSrdo(_host.Document);
@@ -165,7 +165,7 @@ public sealed partial class SrdoPairViewModel
     public string RemoveName { get; }
 
     /// <summary>Whether the pair can be removed.</summary>
-    public bool CanRemove => Srdo.CanChange;
+    public bool CanRemove => Srdo.CanChange && _number <= Srdo.PairCount;
 
     /// <summary>Takes both entries out of the mapping.</summary>
     [RelayCommand(CanExecute = nameof(CanRemove))]
@@ -178,7 +178,7 @@ public sealed partial class SrdoPairViewModel
     public string MoveDownName { get; }
 
     /// <summary>Whether there is a pair before it to change places with.</summary>
-    public bool CanMoveUp => Srdo.CanChange && _number > 1;
+    public bool CanMoveUp => CanRemove && _number > 1;
 
     /// <summary>Whether there is a pair behind it to change places with.</summary>
     public bool CanMoveDown => Srdo.CanChange && _number < Srdo.PairCount;
@@ -210,9 +210,9 @@ public sealed partial class SrdoViewModel : ObservableObject
         (_srdo, _preview, _host, _localizer) = (srdo, preview, host, localizer);
         CanChange = host.CanEdit && SrdoMapping.WhyFixed(host.Document, srdo) == SrdoMappingRefusal.None;
         CanStoreSignature = host.CanEdit && SrdoSignature.Store(host.Document, srdo) is not null;
-        Pairs = [.. srdo.Pairs.Select(p => new SrdoPairViewModel(this, p, host, localizer))];
-        TotalBits = Math.Max(Pdo.FrameBits, (Math.Max(srdo.UsedBits, InvertedBits) + 7) / 8 * 8);
-        Frames = srdo.Pairs.Count == 0 ? [] : [FrameOf("Srdo_Plain", false, srdo.UsedBits), FrameOf("Srdo_Inverted", true, InvertedBits)];
+        Pairs = [.. preview.Pairs.Select(p => new SrdoPairViewModel(this, p, host, localizer))];
+        TotalBits = Math.Max(Pdo.FrameBits, (Math.Max(preview.UsedBits, InvertedBits) + 7) / 8 * 8);
+        Frames = preview.Pairs.Count == 0 ? [] : [FrameOf("Srdo_Plain", false, preview.UsedBits), FrameOf("Srdo_Inverted", true, InvertedBits)];
         Facts = [.. ReadFacts()];
         Problems = [.. SrdoChecks.Of(host.Document, preview).Select(TextOf)];
         SignatureText = ReadSignature();
@@ -259,7 +259,7 @@ public sealed partial class SrdoViewModel : ObservableObject
     /// <summary>The plain and the inverted entries by twos.</summary>
     public IReadOnlyList<SrdoPairViewModel> Pairs { get; }
 
-    // Known before the list of the pairs is made.
+    // Of the document: a preview can count pairs that cannot be changed. Known before the list of the pairs is made.
     internal int PairCount => _srdo.Pairs.Count;
 
     internal IEnumerable<SrdoEntryViewModel> Entries => Pairs.SelectMany(p => p.Entries);
@@ -278,7 +278,7 @@ public sealed partial class SrdoViewModel : ObservableObject
         => [.. Enumerable.Range(0, TotalBits / 8).Select(b => new PdoByteViewModel(b * 8, b.ToString(CultureInfo.InvariantCulture)))];
 
     /// <summary>How much of each frame is used.</summary>
-    public string Usage => ShowFrames ? _localizer.Format("Pdo_Usage", _srdo.UsedBits, _srdo.FreeBits) : string.Empty;
+    public string Usage => ShowFrames ? _localizer.Format("Pdo_Usage", _preview.UsedBits, _preview.FreeBits) : string.Empty;
 
     /// <summary>Why there is no frame to see; empty when there is one.</summary>
     public string Note => ShowFrames ? string.Empty
@@ -305,7 +305,7 @@ public sealed partial class SrdoViewModel : ObservableObject
 
     /// <summary>Whether nothing can be said about the signature before the device has a node-ID.</summary>
     public bool IsSignatureOpen => _srdo is { SignatureState: SrdoSignatureState.DependsOnNodeId }
-        or { SignatureState: SrdoSignatureState.Missing, SignatureWithFirstNodeId: not null };
+        or { SignatureState: SrdoSignatureState.Missing, SignatureExample: not null };
 
     /// <summary>Whether the signature needs a look: it is wrong, missing or cannot be calculated.</summary>
     public bool IsSignatureDoubtful => !IsSignatureRight && !IsSignatureOpen;
@@ -456,7 +456,7 @@ public sealed partial class SrdoViewModel : ObservableObject
     // Text that was still being typed may have changed the mapping just now.
     private Srdo? Current() => SrdoReader.Read(_host.Document).FirstOrDefault(s => s.Number == _srdo.Number);
 
-    private int InvertedBits => _srdo.Pairs.Sum(p => p.Inverted?.BitLength ?? 0);
+    private int InvertedBits => _preview.Pairs.Sum(p => p.Inverted?.BitLength ?? 0);
 
     private SrdoFrameViewModel FrameOf(string label, bool isInverted, int used)
     {
@@ -516,11 +516,12 @@ public sealed partial class SrdoViewModel : ObservableObject
         string calculated = ObjectDescriptions.Index(_srdo.CalculatedSignature.GetValueOrDefault());
         return _srdo switch
         {
+            { CalculatedSignature: null, SignatureExample: null } => _localizer.Format("Srdo_SignatureNotCalculable", string.Join(", ", _srdo.MissingValues.Select(m => PdoEntryViewModel.AddressOf(m.Index, m.SubIndex)))),
             { SignatureState: SrdoSignatureState.MatchesNodeId } => _localizer.Format("Srdo_SignatureMatchesNodeId", _srdo.StoredSignature!.Raw, _srdo.SignatureNodeId!),
-            { SignatureWithFirstNodeId: { } first } => _srdo.SignatureState == SrdoSignatureState.Differs
-                ? _localizer.Format("Srdo_SignatureMatchesNoNodeId", _srdo.StoredSignature!.Raw, ObjectDescriptions.Index(first))
-                : _localizer.Format("Srdo_SignatureDependsOnNodeId", ObjectDescriptions.Index(first)),
-            { CalculatedSignature: null } => _localizer.Format("Srdo_SignatureNotCalculable", string.Join(", ", _srdo.MissingValues.Select(m => PdoEntryViewModel.AddressOf(m.Index, m.SubIndex)))),
+            { SignatureState: SrdoSignatureState.Unreadable } => _localizer.Format("Srdo_SignatureUnreadable", _srdo.StoredSignature!.Raw),
+            { SignatureExample: { } example } => _srdo.SignatureState == SrdoSignatureState.Differs
+                ? _localizer.Format("Srdo_SignatureMatchesNoNodeId", _srdo.StoredSignature!.Raw, ObjectDescriptions.Index(example.Signature), example.NodeId)
+                : _localizer.Format("Srdo_SignatureDependsOnNodeId", ObjectDescriptions.Index(example.Signature), example.NodeId),
             { SignatureState: SrdoSignatureState.Matches } => _localizer.Format("Srdo_SignatureMatches", _srdo.StoredSignature!.Raw),
             { SignatureState: SrdoSignatureState.Differs } => _localizer.Format("Srdo_SignatureDiffers", _srdo.StoredSignature!.Raw, calculated),
             _ => _localizer.Format("Srdo_SignatureMissing", calculated),

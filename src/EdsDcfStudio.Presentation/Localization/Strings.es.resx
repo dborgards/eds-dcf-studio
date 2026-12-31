@@ -3145,10 +3145,10 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
     <value>La firma {0} corresponde a los parámetros con el Node-ID {1}. Dependen del Node-ID, que este archivo no establece.</value>
   </data>
   <data name="Srdo_SignatureMatchesNoNodeId" xml:space="preserve">
-    <value>La firma guardada {0} no corresponde a los parámetros con ningún Node-ID. Con el Node-ID 1 dan {1}.</value>
+    <value>La firma guardada {0} no corresponde a los parámetros con ningún Node-ID. Con el Node-ID {2} dan {1}.</value>
   </data>
   <data name="Srdo_SignatureDependsOnNodeId" xml:space="preserve">
-    <value>La firma depende del Node-ID, que este archivo no establece, y no hay ninguna guardada. Con el Node-ID 1 los parámetros dan {0}.</value>
+    <value>La firma depende del Node-ID, que este archivo no establece, y no hay ninguna guardada. Con el Node-ID {1} los parámetros dan {0}.</value>
   </data>
   <data name="Srdo_PreviewNodeId" xml:space="preserve">
     <value>Node-ID para la vista previa</value>
@@ -3158,6 +3158,9 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   </data>
   <data name="Srdo_PreviewSignature" xml:space="preserve">
     <value>Vista previa: los parámetros dan {0}.</value>
+  </data>
+  <data name="Srdo_SignatureUnreadable" xml:space="preserve">
+    <value>La firma guardada {0} no es un número.</value>
   </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>No se puede calcular la firma porque estas entradas no tienen un valor utilizable: {0}.</value>

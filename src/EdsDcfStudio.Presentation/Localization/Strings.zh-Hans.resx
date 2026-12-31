@@ -3145,10 +3145,10 @@
     <value>签名 {0} 与 Node-ID 为 {1} 时的参数一致。这些参数取决于 Node-ID，而此文件未设置 Node-ID。</value>
   </data>
   <data name="Srdo_SignatureMatchesNoNodeId" xml:space="preserve">
-    <value>存储的签名 {0} 与任何 Node-ID 下的参数都不符。Node-ID 为 1 时的计算结果为 {1}。</value>
+    <value>存储的签名 {0} 与任何 Node-ID 下的参数都不符。Node-ID 为 {2} 时的计算结果为 {1}。</value>
   </data>
   <data name="Srdo_SignatureDependsOnNodeId" xml:space="preserve">
-    <value>签名取决于 Node-ID，而此文件未设置 Node-ID，也没有存储签名。Node-ID 为 1 时的计算结果为 {0}。</value>
+    <value>签名取决于 Node-ID，而此文件未设置 Node-ID，也没有存储签名。Node-ID 为 {1} 时的计算结果为 {0}。</value>
   </data>
   <data name="Srdo_PreviewNodeId" xml:space="preserve">
     <value>预览用的 Node-ID</value>
@@ -3158,6 +3158,9 @@
   </data>
   <data name="Srdo_PreviewSignature" xml:space="preserve">
     <value>预览：计算结果为 {0}。</value>
+  </data>
+  <data name="Srdo_SignatureUnreadable" xml:space="preserve">
+    <value>存储的签名 {0} 不是数字。</value>
   </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>无法计算签名，因为以下条目没有可用的值：{0}。</value>

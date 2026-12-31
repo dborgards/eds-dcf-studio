@@ -79,7 +79,7 @@ public static class SrdoSignature
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(srdo);
-        if (srdo.CalculatedSignature is not { } signature || srdo.SignatureState == SrdoSignatureState.Matches || Entry(document, srdo.Number) is not { } entry)
+        if (srdo.CalculatedSignature is not { } signature || srdo.SignatureState is SrdoSignatureState.Matches or SrdoSignatureState.MatchesNodeId || Entry(document, srdo.Number) is not { } entry)
         {
             return null;
         }
@@ -93,13 +93,13 @@ public static class SrdoSignature
     /// <summary>
     /// Remembers which signatures are right, so that they can be kept right after a change
     /// (<see cref="Outdated"/>). One that is wrong is left out: it says that the parameters were not
-    /// confirmed, and writing it anew would hide that.
+    /// confirmed, and writing it anew would hide that. So is a formula, which a number would replace.
     /// </summary>
     /// <param name="document">The document before the change.</param>
     /// <returns>The stored signatures by the number of the SRDO.</returns>
     public static IReadOnlyDictionary<int, RightSignature> Right(DeviceDocument document)
         => SrdoReader.Read(document)
-            .Where(s => s.SignatureState is SrdoSignatureState.Matches or SrdoSignatureState.MatchesNodeId)
+            .Where(s => (s.SignatureState is SrdoSignatureState.Matches or SrdoSignatureState.MatchesNodeId) && s.StoredSignature!.Number is not null)
             .ToDictionary(s => s.Number, s => new RightSignature(s.StoredSignature!.Raw, s.SignatureNodeId));
 
     /// <summary>The SRDOs whose signature was right and is not any more, although nobody changed the signature itself.</summary>

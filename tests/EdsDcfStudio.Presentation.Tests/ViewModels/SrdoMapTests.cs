@@ -118,6 +118,7 @@ public sealed class SrdoMapTests : IDisposable
 
     [Theory]
     [InlineData("0x5609", "right", "The signature 0x5609 matches the parameters with node-ID 1. They depend on the node-ID, which this file does not set.")]
+    [InlineData("garbage", "doubtful", "The stored signature garbage is no number.")]
     [InlineData("0x1234", "doubtful", "The stored signature 0x1234 does not match the parameters with any node-ID. With node-ID 1 they give 0x5609.")]
     [InlineData("0x0000", "open", "The signature depends on the node-ID, which this file does not set, and none is stored. With node-ID 1 the parameters give 0x5609.")]
     [InlineData("", "open", "The signature depends on the node-ID, which this file does not set, and none is stored. With node-ID 1 the parameters give 0x5609.")]
@@ -156,6 +157,33 @@ public sealed class SrdoMapTests : IDisposable
         map.Srdos[0].Problems.Should().ContainSingle().Which.Should().Contain("0x17F");
 
         harness.Document.History.CanUndo.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_preview_draws_the_mapping_it_checks()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", [("DefaultValue=0x61200010", "DefaultValue=$NODEID+0x6120000F")]);
+        SrdoMapViewModel map = Show(harness);
+        map.Srdos[0].Usage.Should().StartWith("8 of 64");
+
+        map.PreviewNodeId = 1;
+
+        map.Srdos[0].Usage.Should().StartWith("24 of 64");
+        map.Srdos[0].Pairs[0].Entries[0].Address.Should().Be("0x6120:00");
+        map.Srdos[0].Frames[0].Blocks[0].BitLength.Should().Be(16);
+        map.Srdos[0].Problems.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_preview_with_more_pairs_than_the_file_counts_changes_only_those_of_the_file()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", []);
+        SrdoMapViewModel map = Show(harness);
+        Set(harness, 0x1381, 0, "$NODEID+3");
+        map.PreviewNodeId = 1;
+
+        map.Srdos[0].Pairs.Should().HaveCount(2);
+        map.Srdos[0].Pairs.Should().OnlyContain(p => !p.CanRemove && !p.CanMoveUp && !p.CanMoveDown);
     }
 
     [Fact]
