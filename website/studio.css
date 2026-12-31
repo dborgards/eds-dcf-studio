@@ -93,6 +93,8 @@ header {
 .bar { min-height: var(--bar-min-height); gap: 2.25rem; }
 header a, footer a, .button, .shots a { color: inherit; text-decoration: none; }
 .brand { color: white; font-size: 1.25rem; letter-spacing: -.035em; font-weight: 710; gap: .75rem; margin-right: auto; }
+/* The name stands beside the icon, so the icon is decoration and no image with an empty description. */
+.brand::before { content: ""; flex: none; width: 38px; height: 38px; background: url("media/app-icon.svg") center / contain no-repeat; }
 nav { gap: clamp(1.15rem, 2.5vw, 2.2rem); }
 nav a, .repo { font-size: .94rem; font-weight: 520; min-height: 40px; }
 nav a { gap: .35rem; color: #dfdceb; }
@@ -386,6 +388,7 @@ details p:last-child { padding-bottom: .8rem; }
 footer { padding: 2.5rem 0; background: #171428; color: #e3e1ee; font-size: .935rem; }
 .links { flex-wrap: wrap; gap: 1rem 1.6rem; }
 .links .brand { font-size: 1.07rem; }
+.links .brand::before { width: 30px; height: 30px; }
 footer p { color: #b7b3c9; font-size: .805rem; margin-top: 1.5rem; max-width: none; }
 
 @media (max-width: 70rem) {
@@ -450,7 +453,7 @@ footer p { color: #b7b3c9; font-size: .805rem; margin-top: 1.5rem; max-width: no
 .viewer select { display: none; }
 @media (max-width: 35rem) {
     .brand { gap: .5rem; }
-    .brand img { width: 32px; height: auto; }
+    header .brand::before { width: 32px; height: 32px; }
     .tools { gap: 0; }
     .language div {
         position: fixed;

@@ -1,6 +1,6 @@
 {
-  "title": "EdsDcf Studio – Éditeur et validateur de fichiers CANopen EDS, DCF, XDD et XDC",
-  "description": "Créez, vérifiez, comparez et migrez vos fichiers EDS, DCF, XDD et XDC hors ligne. Vérifiez le mappage PDO, repérez les conflits réseau et évaluez les changements de micrologiciel. Logiciel libre et gratuit.",
+  "title": "EdsDcf Studio – Éditeur et validateur CANopen EDS, DCF, XDD et XDC",
+  "description": "Créez, vérifiez, comparez et migrez vos fichiers EDS, DCF, XDD et XDC hors ligne. Vérifiez le mappage PDO et les conflits réseau. Libre et gratuit.",
   "socialTitle": "EdsDcf Studio – Détecter les erreurs CANopen avant la mise en service",
   "socialDescription": "Créez, vérifiez, comparez et migrez vos fichiers EDS, DCF, XDD et XDC hors ligne. Vérifiez le mappage PDO, repérez les conflits réseau et évaluez les changements de micrologiciel. Logiciel libre et gratuit.",
   "socialImage": "Dictionnaire d’objets d’une commande de vanne dans EdsDcf Studio",

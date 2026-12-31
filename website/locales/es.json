@@ -1,6 +1,6 @@
 {
-  "title": "EdsDcf Studio – Editor y validador de archivos CANopen EDS, DCF, XDD y XDC",
-  "description": "Crea, valida, compara y migra archivos EDS, DCF, XDD y XDC sin conexión. Comprueba el mapeo de PDO, detecta conflictos de red y evalúa cambios de firmware. Gratis y de código abierto.",
+  "title": "EdsDcf Studio – Editor y validador CANopen de EDS, DCF, XDD y XDC",
+  "description": "Crea, valida, compara y migra archivos EDS, DCF, XDD y XDC sin conexión. Comprueba el mapeo de PDO y los conflictos de red. Gratis y de código abierto.",
   "socialTitle": "EdsDcf Studio – Detecta errores de CANopen antes de la puesta en marcha",
   "socialDescription": "Crea, valida, compara y migra archivos EDS, DCF, XDD y XDC sin conexión. Comprueba el mapeo de PDO, detecta conflictos de red y evalúa cambios de firmware. Gratis y de código abierto.",
   "socialImage": "Diccionario de objetos de un controlador de válvula en EdsDcf Studio",

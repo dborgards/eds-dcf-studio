@@ -1,6 +1,6 @@
 {
   "title": "EdsDcf Studio – CANopen EDS, DCF, XDD and XDC editor and validator",
-  "description": "Create, check, compare and migrate EDS, DCF, XDD and XDC device files offline. Check PDO mappings, spot network conflicts and assess firmware changes. Free and open source.",
+  "description": "Create, check, compare and migrate EDS, DCF, XDD and XDC files offline. Check PDO mappings, network conflicts and firmware changes. Free and open source.",
   "socialTitle": "EdsDcf Studio – Find CANopen errors before commissioning",
   "socialDescription": "Create, check, compare and migrate EDS, DCF, XDD and XDC device files offline. Check PDO mappings, spot network conflicts and assess firmware changes. Free and open source.",
   "socialImage": "A valve controller’s object dictionary in EdsDcf Studio",
