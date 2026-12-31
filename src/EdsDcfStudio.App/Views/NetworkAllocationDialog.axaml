@@ -14,7 +14,15 @@
   </Window.Styles>
   <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="18" RowSpacing="10">
     <TextBlock Classes="heading" Text="{l:Tr Network_Allocation}" />
-    <TextBlock Grid.Row="1" Classes="conflict" IsVisible="{Binding Allocation.Incomplete}" Text="{l:Tr Network_Partial}" TextWrapping="Wrap" />
+    <StackPanel Grid.Row="1" Spacing="4" IsVisible="{Binding Allocation.Incomplete}">
+      <TextBlock Classes="conflict" IsVisible="{Binding Allocation.IsPartialScan}" Text="{l:Tr Network_Partial}" TextWrapping="Wrap" />
+      <StackPanel Name="Contradiction" Spacing="4" IsVisible="{Binding ContradictoryFiles.Length}">
+        <TextBlock Classes="conflict" Text="{l:Tr Network_Contradictory}" TextWrapping="Wrap" />
+        <ScrollViewer Name="ContradictoryFiles" MaxHeight="56" Focusable="True" AutomationProperties.Name="{l:Tr Network_Contradictory}">
+          <SelectableTextBlock Text="{Binding ContradictoryFiles}" TextWrapping="Wrap" />
+        </ScrollViewer>
+      </StackPanel>
+    </StackPanel>
     <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
       <ComboBox ItemsSource="{Binding Networks}" SelectedIndex="{Binding NetworkIndex}" MinWidth="135" AutomationProperties.Name="NetNumber" />
       <ComboBox Grid.Column="1" ItemsSource="{Binding Formats}" SelectedIndex="{Binding FormatIndex}" AutomationProperties.Name="CAN-ID" />

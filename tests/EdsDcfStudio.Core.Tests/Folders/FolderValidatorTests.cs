@@ -365,6 +365,8 @@ public sealed class FolderValidatorTests : IDisposable
 
         public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
+        public Task<DeviceDocument?> SaveAsNewFileAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
         public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document) => throw new NotSupportedException();
 
         public string? GetSourceText(DeviceDocument document) => throw new NotSupportedException();

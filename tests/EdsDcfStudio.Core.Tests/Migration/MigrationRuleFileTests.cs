@@ -58,6 +58,8 @@ public sealed class MigrationRuleFileTests : IDisposable
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "2", "factor": 2 }] }""", "\"2\" is no object")]
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000" }] }""", "says nothing")]
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "factor": 0 }] }""", "is 0")]
+    [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "values": [{ "from": "3", "to": "" }] }] }""", "value of the rule for 0x2000:00 is empty")]
+    [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "values": [{ "from": " ", "to": "3" }] }] }""", "is empty")]
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "factor": 1.5e-28 }] }""", "1.5e-28")]
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "offset": 0.10000000000000000000000000001 }] }""", "28 decimal places")]
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "factor": 1e40 }] }""", "too large")]
@@ -66,6 +68,11 @@ public sealed class MigrationRuleFileTests : IDisposable
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "movedTo": "0x3000" }, { "object": "0x2001", "movedTo": "0x3000" }] }""", "to 0x3000:00")]
     public void What_is_not_understood_is_refused(string text, string reason)
         => ((Action)(() => MigrationRuleFile.Parse(text))).Should().Throw<MigrationRuleFileException>().WithMessage($"*{reason}*");
+
+    [Fact]
+    public void Zero_is_a_value()
+        => MigrationRuleFile.Parse("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "values": [{ "from": "0", "to": "0x0" }] }] }""")[0].Values
+            .Should().Equal(new ValueReplacement("0", "0x0"));
 
     [Fact]
     public async Task A_rule_is_added_replaced_and_taken_out()

@@ -1000,6 +1000,10 @@
   <data name="Network_Allocation" xml:space="preserve">
     <value>CAN-ID-Belegung im Netzwerk</value>
   </data>
+  <data name="Network_Contradictory" xml:space="preserve">
+    <value>Einige Dateien beschreiben dasselbe Gerät unterschiedlich. Die strittigen CAN-IDs stehen für jede Datei in der Liste und gelten als ungeklärt.</value>
+    <comment>Warning in the CAN-ID allocation. The files stand below.</comment>
+  </data>
   <data name="Network_Partial" xml:space="preserve">
     <value>Unvollständige Prüfung. Geräte können fehlen.</value>
   </data>
@@ -3107,6 +3111,9 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   </data>
   <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
     <value>Der normale oder der invertierte Eintrag fehlt.</value>
+  </data>
+  <data name="Srdo_ProblemPairMissing" xml:space="preserve">
+    <value>Die Anzahl der Einträge zählt dieses Paar mit, aber beide Einträge fehlen.</value>
   </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>Es ist mehr gemappt als die 64 Bit eines Telegramms.</value>

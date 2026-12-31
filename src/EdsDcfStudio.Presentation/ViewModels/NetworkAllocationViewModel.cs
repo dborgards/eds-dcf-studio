@@ -57,6 +57,10 @@ public sealed partial class NetworkAllocationViewModel : ObservableObject
 {
     private readonly NetworkLine[] _all;
     public NetworkAllocation Allocation { get; }
+
+    /// <summary>The files that describe one device differently, each on a line of its own; empty when none do.</summary>
+    public string ContradictoryFiles { get; }
+
     public string[] Formats { get; }
     public string[] Networks { get; }
 
@@ -77,6 +81,7 @@ public sealed partial class NetworkAllocationViewModel : ObservableObject
     public NetworkAllocationViewModel(NetworkAllocation allocation, ILocalizer localizer)
     {
         Allocation = allocation;
+        ContradictoryFiles = string.Join("\n", allocation.ContradictoryFiles.Select(f => f.RelativePath));
         Formats = [localizer["Inspect_All"], "11 bit", "29 bit"];
         Networks = [localizer["Inspect_All"], .. allocation.Rows.Select(r => r.Network).Distinct()
             .Select(n => n.ToString(CultureInfo.InvariantCulture))];

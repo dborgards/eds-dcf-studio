@@ -58,7 +58,7 @@ public sealed class MigrationReportTests
             | Default value changed | 1 |
             | Outside the new limits | 1 |
             | Data type changed or does not fit | 1 |
-            | Mapped object is gone or different | 1 |
+            | Mapping does not fit the new version | 1 |
             | Rule cannot convert the value | 1 |
             | Not in the new version | 1 |
             | Read-only in the new version | 1 |
@@ -67,7 +67,7 @@ public sealed class MigrationReportTests
 
             | Object | Name | Reason | Old value | Old default | New default | Decision | New value |
             | --- | --- | --- | --- | --- | --- | --- | --- |
-            | 0x1A00:01 | P1A00 / S1 | Mapped object is gone or different | 0x20060010 | 0x20000010 | 0x20070010 | open | – |
+            | 0x1A00:01 | P1A00 / S1 | Mapping does not fit the new version | 0x20060010 | 0x20000010 | 0x20070010 | open | – |
             | 0x2000:00 | P2000 | Default value changed | 1 | 1 | 2 | new default | 2 |
             | 0x2001:00 | P2001 | Outside the new limits (0 … 5) | 9 | 1 | 1 | old value | 9 |
             | 0x2002:00 | P2002 | Data type changed or does not fit (UNSIGNED16 → UNSIGNED8) | 300 | 1 | 1 | other value | 200 |

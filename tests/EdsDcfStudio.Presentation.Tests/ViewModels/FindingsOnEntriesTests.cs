@@ -26,6 +26,8 @@ public sealed class FindingsOnEntriesTests
 
         public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => _inner.SaveAsync(document, filePath, cancellationToken);
 
+        public Task<DeviceDocument?> SaveAsNewFileAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default) => _inner.SaveAsNewFileAsync(document, filePath, cancellationToken);
+
         public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document) => [.. Model];
 
         public string? GetSourceText(DeviceDocument document) => _inner.GetSourceText(document);

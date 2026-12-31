@@ -371,4 +371,61 @@ public sealed class TakeOverTests
         Prepare(target, source, Entry(target, source, 0x1017))!.Apply();
         target.ObjectDictionary.Objects[0x1017].RemainingEntries.Should().BeEmpty();
     }
+
+    // Without the key an object may be mapped into an SRDO, with a 0 it must not.
+    [Theory]
+    [InlineData(null, null, false)]
+    [InlineData(null, "0", false)]
+    [InlineData(null, "1", false)]
+    [InlineData("0", null, false)]
+    [InlineData("0", "0", false)]
+    [InlineData("0", "1", false)]
+    [InlineData("1", null, false)]
+    [InlineData("1", "0", false)]
+    [InlineData("1", "1", false)]
+    [InlineData(null, null, true)]
+    [InlineData(null, "0", true)]
+    [InlineData(null, "1", true)]
+    [InlineData("0", null, true)]
+    [InlineData("0", "0", true)]
+    [InlineData("0", "1", true)]
+    [InlineData("1", null, true)]
+    [InlineData("1", "0", true)]
+    [InlineData("1", "1", true)]
+    public async Task Whether_SRDOMapping_is_stated_is_compared_and_taken_over(string? from, string? to, bool isSub)
+    {
+        string folder = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            DeviceDocument target = await OpenWithFlagAsync(folder, "target.eds", from, isSub), source = await OpenWithFlagAsync(folder, "source.eds", to, isSub);
+            ComparisonEntry[] entries = [.. DocumentComparison.Compare(target, source).Where(e => e.Index == 0x1018)];
+            entries.Should().HaveCount(from == to ? 0 : 1);
+            if (from == to)
+            {
+                return;
+            }
+
+            Prepare(target, source, entries[0])!.Apply();
+            DocumentComparison.Compare(target, source).Should().NotContain(e => e.Index == 0x1018);
+            await _service.SaveAsync(target, Path.Join(folder, "saved.eds"), Token);
+            DeviceDocument saved = await _service.OpenAsync(Path.Join(folder, "saved.eds"), Token);
+
+            CanOpenObject item = saved.ObjectDictionary.Objects[0x1018];
+            (isSub ? (item.SubObjects[1].SrdoMappingSpecified, item.SubObjects[1].SrdoMapping) : (item.SrdoMappingSpecified, item.SrdoMapping))
+                .Should().Be((to is not null, to == "1"));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    private async Task<DeviceDocument> OpenWithFlagAsync(string folder, string name, string? flag, bool isSub)
+    {
+        string path = Path.Join(folder, name), section = isSub ? "[1018sub1]" : "[1018]";
+        string text = await File.ReadAllTextAsync(TestFiles.PathOf("sample-device.eds"), Token);
+        text.Should().Contain(section);
+        await File.WriteAllTextAsync(path, flag is null ? text : text.Replace(section, $"{section}{Environment.NewLine}SRDOMapping={flag}", StringComparison.Ordinal), Token);
+        return await _service.OpenAsync(path, Token);
+    }
 }

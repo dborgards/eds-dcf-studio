@@ -159,6 +159,8 @@ public static class MigrationRuleFile
             [.. (rule.Values ?? []).Select(v => new ValueReplacement(v.From, v.To))],
             rule.Note ?? string.Empty);
         return read.IsEmpty ? throw new MigrationRuleFileException($"The rule for {read.Object} says nothing.")
+            : read.Values.Any(v => string.IsNullOrWhiteSpace(v.From) || string.IsNullOrWhiteSpace(v.To))
+                ? throw new MigrationRuleFileException($"A value of the rule for {read.Object} is empty.")
             : read.Factor == 0 ? throw new MigrationRuleFileException($"The factor of the rule for {read.Object} is 0.")
             : read;
     }

@@ -94,7 +94,7 @@ public sealed record MigrationReport(
         MigrationOutcome.DefaultChanged => "Default value changed",
         MigrationOutcome.OutOfRange => "Outside the new limits",
         MigrationOutcome.DataTypeChanged => "Data type changed or does not fit",
-        MigrationOutcome.MappingBroken => "Mapped object is gone or different",
+        MigrationOutcome.MappingBroken => "Mapping does not fit the new version",
         MigrationOutcome.RuleFailed => "Rule cannot convert the value",
         MigrationOutcome.Removed => "Not in the new version",
         MigrationOutcome.ReadOnly => "Read-only in the new version",

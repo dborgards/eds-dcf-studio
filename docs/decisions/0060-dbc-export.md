@@ -17,7 +17,8 @@ the file states them. Typing it again is slow and goes wrong unnoticed.
 
 1. **One device, its PDOs.** A PDO becomes a message, a mapped object a signal; a gap is left free. Places,
    data types and scaling come from the `PdoLayout` of the simulator, so both read a frame the same way.
-2. **Only what is certain is written.** A PDO that is switched off, has no identifier or identifier 0, no
+2. **Only what is certain is written.** A PDO that is switched off, has no identifier or identifier 0, one of
+   more than 11 bits without the flag for 29 (cut to 11 bits it would be the identifier of another frame), no
    complete mapping of up to 64 bits, or the identifier of another PDO of the device is left out. The comment
    of the file says which and why, and the status line how many.
 3. **A node-ID is asked for, never assumed**, when the document has none. A DBC file has fixed identifiers.

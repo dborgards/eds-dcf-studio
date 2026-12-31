@@ -2,6 +2,7 @@ using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
+using EdsDcfStudio.Core.Reports;
 
 namespace EdsDcfStudio.Core.Tests.Mapping;
 
@@ -27,6 +28,10 @@ public sealed class SrdoChecksTests
         { SrdoProblemKind.HalfMissing, 2, d => d.Sub(0x1381, 0).DefaultValue = "3" },
         { SrdoProblemKind.HalfMissing, 2, d => d.Object(0x1381).SubObjects.Remove(4) }, // the count is still even
         { SrdoProblemKind.HalfMissing, 1, d => d.Object(0x1381).SubObjects.Remove(1) },
+        { SrdoProblemKind.PairMissing, 1, d => Remove(d, 1, 2) },
+        { SrdoProblemKind.PairMissing, 2, d => Remove(d, 3, 4) },
+        { SrdoProblemKind.PairMissing, 3, d => d.Sub(0x1381, 0).DefaultValue = "6" },
+        { SrdoProblemKind.PairMissing, 3, d => d.Sub(0x1381, 0).DefaultValue = "5" },
         { SrdoProblemKind.PairLength, 2, d => (d.Sub(0x1381, 4).DefaultValue, d.Object(0x6131).DataType) = ("0x61310010", CanOpenDataType.Unsigned16) },
         { SrdoProblemKind.ObjectMissing, 1, d => d.Sub(0x1381, 1).DefaultValue = "0" },
         { SrdoProblemKind.ObjectMissing, 2, d => d.ObjectDictionary.Objects.Remove(0x6131) },
@@ -35,6 +40,37 @@ public sealed class SrdoChecksTests
         { SrdoProblemKind.Access, 1, d => d.Object(0x6120).AccessType = AccessType.WriteOnly },
         { SrdoProblemKind.Counterpart, 1, d => d.Object(0x6120).InvertedSrad = "0x613100" },
     };
+
+    private static void Remove(DeviceDocument document, params byte[] subIndices)
+        => Array.ForEach(subIndices, s => document.Object(0x1381).SubObjects.Remove(s));
+
+    [Fact]
+    public void Every_pair_that_is_missing_is_named_in_its_place()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x1381, 0).DefaultValue = "8";
+        Remove(document, 1, 4);
+
+        SrdoChecks.Of(document, document.Srdo(1)).Should().Equal(
+            new SrdoProblem(SrdoProblemKind.HalfMissing, 1), new SrdoProblem(SrdoProblemKind.HalfMissing, 2),
+            new SrdoProblem(SrdoProblemKind.PairMissing, 3), new SrdoProblem(SrdoProblemKind.PairMissing, 4));
+        SrdoReportFormats.Render(new SrdoReport(document, false, "Tool", "1", DateTimeOffset.UnixEpoch), ReportFormat.Markdown)
+            .Should().Contain("Sub-index 0 counts the pair, but the file has neither its plain nor its inverted entry.");
+    }
+
+    [Theory]
+    [InlineData("0")] // switched off
+    [InlineData("2")] // the second pair is a reserve
+    [InlineData("200")] // more than fits a frame: no number of pairs
+    [InlineData(null)]
+    public void What_the_number_of_entries_does_not_count_is_not_missing(string? count)
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x1381, 0).DefaultValue = count;
+        Remove(document, 3, 4);
+
+        SrdoChecks.Of(document, document.Srdo(1)).Should().NotContain(p => p.Kind == SrdoProblemKind.PairMissing);
+    }
 
     [Theory]
     [MemberData(nameof(Problems))]

@@ -18,8 +18,7 @@ public static class PdoReader
 
     private const uint SwitchedOffFlag = 1u << 31;
     private const uint ExtendedFlag = 1u << 29;
-    private const uint ExtendedIdentifier = 0x1FFFFFFF;
-    private const uint BaseIdentifier = 0x7FF;
+    internal const uint ExtendedIdentifier = 0x1FFFFFFF;
 
     /// <summary>All PDOs of <paramref name="document"/> that have one of the two parameters: the RPDOs, then the TPDOs.</summary>
     /// <param name="document">The document. Of a configuration the configured values count, and its node-ID resolves <c>$NODEID</c>.</param>
@@ -39,6 +38,12 @@ public static class PdoReader
     /// <summary>The node-ID with which a COB-ID that depends on it has <paramref name="identifier"/>; <see langword="null"/> when there is none.</summary>
     internal static byte? NodeIdFor(PdoCobId cobId, uint identifier)
     {
+        // Its node-ID is known, and gives no identifier.
+        if (cobId.IsTooLong)
+        {
+            return null;
+        }
+
         for (byte nodeId = 1; nodeId <= 127; nodeId++)
         {
             if (IdentifierFor(cobId, nodeId) == identifier)
@@ -51,8 +56,13 @@ public static class PdoReader
     }
 
     /// <summary>The CAN identifier a COB-ID stands for with a node-ID.</summary>
-    internal static uint? IdentifierFor(PdoCobId cobId, byte nodeId)
-        => ParameterValues.Resolve(cobId.Raw, nodeId) & (cobId.IsExtended ? ExtendedIdentifier : BaseIdentifier);
+    internal static uint? IdentifierFor(PdoCobId cobId, byte nodeId) => IdentifierIn(ParameterValues.Resolve(cobId.Raw, nodeId), cobId.IsExtended).Identifier;
+
+    // Without its upper bits a number that is too large for 11 bits would be the identifier of another frame.
+    private static (uint? Identifier, bool IsTooLong) IdentifierIn(uint? cobId, bool isExtended)
+        => (cobId & ExtendedIdentifier) is { } identifier && (isExtended || identifier <= Objects.CobId.BaseIdentifier)
+            ? (identifier, false)
+            : (null, cobId is not null);
 
     private static IEnumerable<Pdo> Read(DeviceDocument document, ParameterValues values, PdoDirection direction, int first)
     {
@@ -107,11 +117,8 @@ public static class PdoReader
 
         uint flags = ParameterValues.CobIdFlags(parameter.Raw, values.NodeId, parameter.Number) ?? 0;
         bool extended = (flags & ExtendedFlag) != 0;
-        return new PdoCobId(
-            parameter.Raw,
-            parameter.Number & (extended ? ExtendedIdentifier : BaseIdentifier),
-            extended,
-            (flags & SwitchedOffFlag) != 0);
+        (uint? identifier, bool isTooLong) = IdentifierIn(parameter.Number, extended);
+        return new PdoCobId(parameter.Raw, identifier, extended, (flags & SwitchedOffFlag) != 0) { IsTooLong = isTooLong };
     }
 
     // The entries follow one another without a gap, in the order of their sub-indices.

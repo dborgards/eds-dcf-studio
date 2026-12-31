@@ -344,6 +344,9 @@ public sealed class QuickFixTests : IDisposable
         public Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default)
             => real.SaveAsync(document, filePath, cancellationToken);
 
+        public Task<DeviceDocument?> SaveAsNewFileAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default)
+            => real.SaveAsNewFileAsync(document, filePath, cancellationToken);
+
         public IReadOnlyList<ValidationIssue> Validate(DeviceDocument document) => real.Validate(document);
 
         public string? GetSourceText(DeviceDocument document) => real.GetSourceText(document);

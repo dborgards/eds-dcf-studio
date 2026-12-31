@@ -31,13 +31,23 @@ the maker of the device knows.
   keeping and the new default lead to the same value there is no question.
 - **Nothing is decided silently.** The new DCF can be created only when no decision is open.
 - **A PDO mapping is one thing.** Entries that follow the old default are kept or replaced together, and an
-  own mapping is taken over as a whole. Another value can be typed only where a single entry is open;
+  own mapping is taken over as a whole. When an entry in use cannot be taken over without a question, the whole
+  mapping is that question: kept as it was, or replaced. When the new version has no place for one of the entries in use, or
+  fixes it at something else, only its own mapping can be chosen: the old number of entries would count one
+  that is not there. It is a question as well when the old number would switch on an entry of the new version that the
+  old mapping does not have, one the new version leaves off because it cannot map it there, or an empty one. Whether it can
+  includes the direction: the access type, the kind of PDO mapping, and dummy entries only in what is received.
+  For an SRDO it is the direction after the migration; when the mapping of the new version does not go with the
+  direction that is taken over, both are one question. Where the old version stated no number of entries, the
+  number of the new one counts, and such a direction can only be replaced by the new default. What a rule moves
+  into a mapping from an object that is no mapping, its number or an entry, is decided about with that mapping
+  and checked like its own. Another value can be typed only where a single entry is open;
   everything else is a matter for the PDO editor in the new DCF.
 - **Rules are explicit and belong to the device.** They stand in a JSON file beside the new EDS
   (`valve-2.0.migration.json`), written at once when one is applied, and used for every DCF that goes
   to this EDS. A rule is about one parameter: where it moved, a factor and an addend, values that are
   replaced, and a note. The studio never guesses one. A file with an unknown key, two rules for one
-  object or two objects moved to one place is refused, because half a rule set gives wrong values.
+  object, two objects moved to one place or an empty value is refused, because half a rule set gives wrong values.
 - **A fourth view of the rail.** The files, decisions and filter stay while another view is in front.
 - **The analysis is Core** (`Migration.DcfMigration`) and returns plain items, so that a report, a test
   or a later command line use the same result.

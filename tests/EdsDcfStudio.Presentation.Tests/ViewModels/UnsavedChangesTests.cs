@@ -152,6 +152,50 @@ public sealed class UnsavedChangesTests : IDisposable
     }
 
     [Fact]
+    public async Task What_was_typed_into_the_form_for_an_object_is_asked_about()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.HasOpenInput.Should().BeFalse();
+        harness.Document.GoTo(0x1000, null);
+        harness.Document.SelectedEntry!.NameField.BeginEdit();
+        harness.Document.HasOpenInput.Should().BeTrue("a text box is open");
+        harness.Document.SelectedEntry.NameField.Commit();
+        harness.Document.BeginAddObject();
+        harness.Document.HasOpenInput.Should().BeFalse("nothing was typed yet");
+        StructureFormViewModel form = harness.Document.StructureForm!;
+        form.Name = "Pressure feedback";
+        harness.Document.HasOpenInput.Should().BeTrue();
+        harness.Confirmation.Answer = false;
+
+        (await harness.Main.ConfirmCloseWindowAsync()).Should().BeFalse();
+        await harness.Main.CloseDocumentCommand.ExecuteAsync(null);
+
+        harness.Confirmation.Asked.Should().HaveCount(2);
+        harness.Confirmation.CouldSave.Should().BeFalse("half an object cannot be saved");
+        harness.Document.StructureForm.Should().BeSameAs(form);
+        form.Name.Should().Be("Pressure feedback");
+
+        harness.Confirmation.Answer = true;
+        (await harness.Main.ConfirmCloseWindowAsync()).Should().BeTrue();
+        await harness.Main.CloseDocumentCommand.ExecuteAsync(null);
+        harness.Main.Documents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task The_form_of_a_tab_in_the_background_is_asked_about_too()
+    {
+        Harness harness = await OpenAsync();
+        harness.Document.BeginAddObject();
+        harness.Document.StructureForm!.Name = "Pressure feedback";
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-node.dcf"));
+        harness.Document.BeginAddObject();
+
+        (await harness.Main.ConfirmCloseWindowAsync()).Should().BeTrue();
+
+        harness.Confirmation.Asked.Should().Equal(["sample-device.eds"], "the other form is empty");
+    }
+
+    [Fact]
     public async Task Closing_the_window_without_unsaved_changes_asks_nothing()
     {
         Harness harness = await OpenAsync();

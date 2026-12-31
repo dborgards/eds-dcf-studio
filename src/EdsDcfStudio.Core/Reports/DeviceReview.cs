@@ -34,6 +34,10 @@ public sealed class DeviceReview
     private readonly string? _hash;
     private readonly ushort[] _missing;
     public DeviceAnalysis Analysis { get; }
+
+    // A stored signature of an SRDO in use that is not the calculated one, or that cannot be held against it.
+    private static readonly SrdoSignatureState[] SignaturesToReview = [SrdoSignatureState.Differs, SrdoSignatureState.Unreadable, SrdoSignatureState.NotComparable];
+
     public string Decision { get; }
 
     public DeviceReview(DeviceDocument device, ValidationReport validation, bool modified, TargetMatrix? targets, Func<ReportFinding, string?>? action = null)
@@ -58,7 +62,8 @@ public sealed class DeviceReview
                 Analysis.Pdos.Any(p => p.Status == Assessment.Unchecked)
                 ? "Incomplete — manual review required"
                 : _reader.Any(d => d.Severity == ParseSeverity.Warning) || validation.WarningCount > 0 ||
-                    Analysis.Formulas.Any(f => f.Problems.Count > 0) || Analysis.Assignments.Any(IsOpen)
+                    Analysis.Formulas.Any(f => f.Problems.Count > 0) || Analysis.Assignments.Any(IsOpen) ||
+                    Analysis.Srdos.Any(s => s.Direction != SrdoDirection.Off && SignaturesToReview.Contains(s.SignatureState))
                     ? "Review required" : "Passed within checked scope";
     }
 
@@ -188,6 +193,7 @@ public sealed class DeviceReview
             ["Device profile", v.ProfileStatus + " · " + Result(v.Findings.Where(f => f.Origin == FindingOrigin.Profile), v.ProfileCheckRan && v.ProfileHasRules)],
             ["PDO mapping", Summary(Analysis.Pdos.Select(p => p.Status)) + " · " + Result(v.Findings.Where(f => f.Code.StartsWith("PDO", StringComparison.Ordinal)), v.TextValidationRan && Analysis.Pdos.Count > 0)],
             ["COB-IDs", Summary(Analysis.Assignments.Select(a => a.Status)) + " · " + Result(v.Findings.Where(f => f.Code.StartsWith("COB", StringComparison.Ordinal)), v.CanIdCheckRan && Analysis.Assignments.Count > 0)],
+            ["SRDO signatures", Analysis.Srdos.Count == 0 ? "No SRDOs" : Summary(Analysis.Srdos.Select(SrdoReport.SignatureText))],
             ["$NODEID", Analysis.Formulas.Count == 0 ? "No formulas" : Analysis.Formulas.Any(f => f.Problems.Count > 0) ? "Review affected node-IDs below" : "Checked 1 to 127"],
             ["Import compatibility", _targets is null ? "Not assessed" : Summary(_targets.Rows.SelectMany(r => r.Cells).Select(c => c.Status))],
             ["Reader diagnostics (last saved source)", _reader is null ? "Not assessed" : _reader.Count == 0 ? "No findings" : Summary(_reader.Select(d => d.Severity))],
@@ -218,6 +224,13 @@ public sealed class DeviceReview
             yield return new("PDO mapping", ["PDO", "Object", "Slots", "Bits", "Free", "Usage", "State"],
                 Analysis.Pdos.Select(p => new[] { p.Name, ObjectDescriptions.Index(p.Index), Number(p.Pdo.MappedCount), Number(p.Pdo.UsedBits),
                     Number(p.Remaining), FormattableString.Invariant($"{p.Percent:0.##}%"), p.Status.ToString() }));
+        }
+
+        if (Analysis.Srdos.Count > 0)
+        {
+            yield return new("SRDO signatures", ["SRDO", "Object", "Stored", "Calculated", "Result"],
+                Analysis.Srdos.Select(s => new[] { Number(s.Number) + (s.Direction == SrdoDirection.Off ? " (not used)" : ""), $"{ObjectDescriptions.Index(SrdoSignature.Index)}:{s.Number:X2}",
+                    s.StoredSignature?.Raw ?? "—", s.CalculatedSignature is { } signature ? ObjectDescriptions.Index(signature) : "—", SrdoReport.SignatureText(s) }));
         }
 
         if (Analysis.Assignments.Any(a => a.Status == Assessment.Conflict))

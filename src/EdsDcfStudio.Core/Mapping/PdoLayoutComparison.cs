@@ -65,9 +65,13 @@ public sealed record PdoLayoutComparison(PdoLayout Left, PdoLayout Right)
         ({ Identifier: { } left }, { Identifier: { } right }) => left != right,
         ({ Identifier: { } left }, { } right) => PdoReader.NodeIdFor(right, left) is null,
         ({ } left, { Identifier: { } right }) => PdoReader.NodeIdFor(left, right) is null,
-        ({ } left, { } right) => PdoReader.IdentifierFor(left, 1) != PdoReader.IdentifierFor(right, 1),
+
+        // The numbers themselves: one that fits no frame is no identifier, but still another one.
+        ({ } left, { } right) => NumberOf(left) != NumberOf(right),
         var (left, right) => (left is null) != (right is null),
     };
+
+    private static uint? NumberOf(PdoCobId cobId) => ParameterValues.Resolve(cobId.Raw, 1) & PdoReader.ExtendedIdentifier;
 
     /// <summary>
     /// A frame that the two versions read differently, or <see langword="null"/> when they read every

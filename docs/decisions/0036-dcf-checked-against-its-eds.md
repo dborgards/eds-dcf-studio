@@ -66,7 +66,8 @@ somebody who suspects them, and it does not say which of them matter.
 - `edsdcf-check.json` sets the severity of these rules like that of any other. The check can be
   switched off as a whole, in the validation options.
 - `edsdcf-check --eds` or `--last-eds` reports the same findings for a DCF. It does not check an XDC.
-- The EDS is read again when the file changed, at the next validation. Unsaved changes of an EDS that is
+- The EDS is read again when its content changed, at the next validation. The time and length of the file do
+  not tell: a copy can keep both. Unsaved changes of an EDS that is
   open in another tab do not count.
 - With an EDS that describes modules (`[SupportedModules]`), objects it lacks are not reported, since a
   module may bring them; the same goes for A000h to AFFFh with dynamic channels.

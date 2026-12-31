@@ -215,8 +215,8 @@ public sealed partial class MigrationViewModel : ObservableObject
     /// <summary>Whether one row is chosen and can be decided about, so that its values can be shown.</summary>
     public bool CanDecideOne => SelectedRows is [{ Item.NeedsDecision: true }];
 
-    /// <summary>Whether another value can be typed: for one row, but not for a part of a PDO mapping.</summary>
-    public bool CanTypeOther => CanDecideOne && !IsMapping;
+    /// <summary>Whether another value can be typed: for one row, but not for a part of a PDO mapping, or where only the new default fits.</summary>
+    public bool CanTypeOther => CanDecideOne && !IsMapping && !SelectedRows[0].Item.IsDefaultOnly;
 
     /// <summary>Another value, as typed.</summary>
     [ObservableProperty]

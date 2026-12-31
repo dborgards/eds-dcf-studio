@@ -1000,6 +1000,10 @@
   <data name="Network_Allocation" xml:space="preserve">
     <value>Affectation des CAN-ID du réseau</value>
   </data>
+  <data name="Network_Contradictory" xml:space="preserve">
+    <value>Certains fichiers décrivent le même appareil différemment. Les CAN-ID en question sont listés pour chaque fichier et restent non résolus.</value>
+    <comment>Warning in the CAN-ID allocation. The files stand below.</comment>
+  </data>
   <data name="Network_Partial" xml:space="preserve">
     <value>Analyse incomplète. Des appareils peuvent manquer.</value>
   </data>
@@ -3107,6 +3111,9 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   </data>
   <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
     <value>L’entrée normale ou l’entrée inversée manque.</value>
+  </data>
+  <data name="Srdo_ProblemPairMissing" xml:space="preserve">
+    <value>Le nombre d’entrées compte cette paire, mais ses deux entrées manquent.</value>
   </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>Plus de 64 bits, la taille d’une trame, sont mappés.</value>

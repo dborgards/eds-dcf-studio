@@ -623,6 +623,23 @@ public sealed class EditingViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Closing_the_window_asks_about_an_object_that_is_being_typed()
+    {
+        (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
+        await viewModel.OpenFileAsync(TestFile("sample-device.eds"));
+        viewModel.ActiveDocument!.BeginAddObject();
+        viewModel.ActiveDocument.StructureForm!.Name = "Pressure feedback";
+        _confirmation.Answer = false;
+
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+
+        _confirmation.Asked.Should().Equal("sample-device.eds");
+        window.IsVisible.Should().BeTrue();
+        viewModel.ActiveDocument.StructureForm!.Name.Should().Be("Pressure feedback");
+    }
+
+    [AvaloniaFact]
     public async Task A_window_a_test_leaves_open_is_closed_even_with_unsaved_changes()
     {
         (MainWindow window, _, ObjectEntryViewModel entry) = await OpenAndSelectAsync();

@@ -88,18 +88,21 @@ public sealed class SrdoReport(DeviceDocument document, bool hasUnsavedChanges, 
         string.Create(CultureInfo.InvariantCulture, $"{srdo.UsedBits} of {Pdo.FrameBits} bits"),
         srdo.StoredSignature?.Raw ?? None,
         srdo.CalculatedSignature is { } signature ? ObjectDescriptions.Index(signature) : None,
-        srdo.SignatureState switch
-        {
-            SrdoSignatureState.Matches => "matches",
-            SrdoSignatureState.Differs => srdo.SignatureExample is not null ? "differs for every node-ID" : "differs",
-            SrdoSignatureState.Missing => srdo.SignatureExample is null ? "not stored" : "not stored, depends on the node-ID",
-            SrdoSignatureState.MatchesNodeId => string.Create(CultureInfo.InvariantCulture, $"matches with node-ID {srdo.SignatureNodeId}"),
-            SrdoSignatureState.NotComparable => "cannot be compared for any node-ID",
-            SrdoSignatureState.Unreadable => "stored value is no number",
-            SrdoSignatureState.DependsOnNodeId => "depends on the node-ID",
-            _ => "cannot be calculated",
-        },
+        SignatureText(srdo),
     ];
+
+    /// <summary>How the stored signature compares with the calculated one, in the words of the reports.</summary>
+    internal static string SignatureText(Srdo srdo) => srdo.SignatureState switch
+    {
+        SrdoSignatureState.Matches => "matches",
+        SrdoSignatureState.Differs => srdo.SignatureExample is not null ? "differs for every node-ID" : "differs",
+        SrdoSignatureState.Missing => srdo.SignatureExample is null ? "not stored" : "not stored, depends on the node-ID",
+        SrdoSignatureState.MatchesNodeId => string.Create(CultureInfo.InvariantCulture, $"matches with node-ID {srdo.SignatureNodeId}"),
+        SrdoSignatureState.NotComparable => "cannot be compared for any node-ID",
+        SrdoSignatureState.Unreadable => "stored value is no number",
+        SrdoSignatureState.DependsOnNodeId => "depends on the node-ID",
+        _ => "cannot be calculated",
+    };
 
     private static IEnumerable<string[]> Rows(DeviceDocument document, Srdo srdo, SrdoPair pair)
         => pair.Entries.Select(e => Entry(document, srdo, pair, e, e.SubIndex % 2 == 1 ? "plain" : "inverted"));
@@ -158,6 +161,7 @@ public sealed class SrdoReport(DeviceDocument document, bool hasUnsavedChanges, 
         SrdoProblemKind.CobIds => "The COB-IDs are no pair of an odd number from 0x101 to 0x17F and the next one.",
         SrdoProblemKind.Times => "The refresh time or the validation time is 0.",
         SrdoProblemKind.HalfMissing => "The plain or the inverted entry is missing.",
+        SrdoProblemKind.PairMissing => "Sub-index 0 counts the pair, but the file has neither its plain nor its inverted entry.",
         SrdoProblemKind.TooLong => "More bits are mapped than a CAN frame carries.",
         SrdoProblemKind.PairLength => "The plain and the inverted entry do not have the same length.",
         SrdoProblemKind.ObjectMissing => "A mapped object is not in the object dictionary.",

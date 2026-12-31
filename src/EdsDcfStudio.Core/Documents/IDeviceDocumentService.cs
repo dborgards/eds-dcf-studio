@@ -89,6 +89,18 @@ public interface IDeviceDocumentService
     /// </exception>
     Task<DeviceDocument> SaveAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Writes a new, unsaved document to a file that does not exist yet. A file that is there, also one that
+    /// appears while this one is written, stays as it is, and so does its backup.
+    /// </summary>
+    /// <param name="document">A new document.</param>
+    /// <param name="filePath">Where to; the extension has to fit the document.</param>
+    /// <param name="cancellationToken">Cancels before the file gets its name.</param>
+    /// <returns>The saved document; <see langword="null"/> when there is a file of that name.</returns>
+    /// <exception cref="ArgumentException">The document has a file already.</exception>
+    /// <exception cref="DeviceDocumentException">As for <see cref="SaveAsync"/>.</exception>
+    Task<DeviceDocument?> SaveAsNewFileAsync(DeviceDocument document, string filePath, CancellationToken cancellationToken = default);
+
     /// <summary>Runs the EdsDcfNet model validation (CiA 306 / CiA 311 rules) on the document.</summary>
     IReadOnlyList<ValidationIssue> Validate(DeviceDocument document);
 

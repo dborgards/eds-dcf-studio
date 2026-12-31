@@ -1000,6 +1000,10 @@
   <data name="Network_Allocation" xml:space="preserve">
     <value>ネットワークの CAN-ID 割り当て</value>
   </data>
+  <data name="Network_Contradictory" xml:space="preserve">
+    <value>一部のファイルは同じデバイスを異なる内容で記述しています。該当する CAN-ID はファイルごとに表示され、未解決として扱われます。</value>
+    <comment>Warning in the CAN-ID allocation. The files stand below.</comment>
+  </data>
   <data name="Network_Partial" xml:space="preserve">
     <value>スキャンが未完了です。一部のデバイスが表示されない可能性があります。</value>
   </data>
@@ -3107,6 +3111,9 @@
   </data>
   <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
     <value>通常エントリまたは反転エントリがありません。</value>
+  </data>
+  <data name="Srdo_ProblemPairMissing" xml:space="preserve">
+    <value>エントリ数にはこのペアが含まれていますが、両方のエントリがありません。</value>
   </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>1 フレームの 64 ビットを超えてマッピングされています。</value>

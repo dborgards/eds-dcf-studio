@@ -379,7 +379,7 @@ The PDO view, the export menu and the search write the PDOs of a document as a *
 bus analyser shows the values of a trace by name. The model is `DbcFile`
 ([ADR 0060](decisions/0060-dbc-export.md)):
 
-- **Messages:** every PDO that is switched on and has a CAN identifier and a complete mapping of up to
+- **Messages:** every PDO that is switched on and has a CAN identifier that fits its frame and a complete mapping of up to
   64 bits, as `<device>_<node-ID>_TPDO1`. The comment of the file names the others with the reason.
 - **Signals:** every mapped object as `<name>_<index>_<sub-index>`, up to 32 characters, with sign or REAL,
   and with factor, offset and unit where the file states them. The comment has the full name.

@@ -22,6 +22,9 @@ public enum SrdoProblemKind
     /// <summary>A pair has only its plain or only its inverted entry.</summary>
     HalfMissing,
 
+    /// <summary>The number of entries counts a pair of which the file has neither the plain nor the inverted entry.</summary>
+    PairMissing,
+
     /// <summary>The plain and the inverted entry of a pair do not have the same length.</summary>
     PairLength,
 
@@ -60,8 +63,20 @@ public static class SrdoChecks
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(srdo);
-        return [.. OfWhole(srdo).Select(kind => new SrdoProblem(kind)), .. srdo.Pairs.SelectMany(pair => OfPair(document, srdo, pair).Distinct().Select(kind => new SrdoProblem(kind, pair.Number)))];
+        return
+        [
+            .. OfWhole(srdo).Select(kind => new SrdoProblem(kind)),
+            .. srdo.Pairs.SelectMany(pair => OfPair(document, srdo, pair).Distinct().Select(kind => new SrdoProblem(kind, pair.Number)))
+                .Concat(MissingPairs(srdo).Select(number => new SrdoProblem(SrdoProblemKind.PairMissing, number)))
+                .OrderBy(problem => problem.Pair),
+        ];
     }
+
+    // From the number of entries and not from those that are there. A number beyond what fits a frame counts nothing.
+    private static IEnumerable<int> MissingPairs(Srdo srdo)
+        => srdo.MappedCount is { } count and <= SrdoReader.MaxEntries
+            ? Enumerable.Range(1, ((int)count + 1) / 2).Except(srdo.Pairs.Select(p => p.Number))
+            : [];
 
     private static IEnumerable<SrdoProblemKind> OfWhole(Srdo srdo)
     {

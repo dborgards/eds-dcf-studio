@@ -1000,6 +1000,10 @@
   <data name="Network_Allocation" xml:space="preserve">
     <value>网络 CAN-ID 分配</value>
   </data>
+  <data name="Network_Contradictory" xml:space="preserve">
+    <value>部分文件对同一设备的描述不一致。有争议的 CAN-ID 按文件分别列出，并视为未确定。</value>
+    <comment>Warning in the CAN-ID allocation. The files stand below.</comment>
+  </data>
   <data name="Network_Partial" xml:space="preserve">
     <value>扫描不完整，可能缺少设备。</value>
   </data>
@@ -3107,6 +3111,9 @@
   </data>
   <data name="Srdo_ProblemHalfMissing" xml:space="preserve">
     <value>缺少正常条目或反转条目。</value>
+  </data>
+  <data name="Srdo_ProblemPairMissing" xml:space="preserve">
+    <value>条目数包含此对，但其两个条目都缺少。</value>
   </data>
   <data name="Srdo_ProblemTooLong" xml:space="preserve">
     <value>映射的数据超过一帧的 64 位。</value>

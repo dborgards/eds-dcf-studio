@@ -37,7 +37,9 @@ The CAN-ID table (CSV, JSON, PDF) contains all rows, including those hidden by a
 Device and supplier reports share the PDF, Markdown and HTML renderers. The supplier decision
 gives errors, missing mandatory objects, mismatched identities, overflow and conflicting producers
 priority. Missing checks, disabled rules and absent file digests require manual review. Warnings
-also require review. What is known about the import into target systems is a statement of its own beside
+also require review, and so does an SRDO in use whose stored signature is not the calculated one. That is no
+rework: the studio has no device to compare with, and one sensor calculates another value (ADR 0040). The
+reports list the stored and the calculated signature of each SRDO. What is known about the import into target systems is a statement of its own beside
 the decision: most of the catalogue is vendor guidance that cannot prove a file is imported as it stands,
 so a decision that waited for it could never be positive. An XDD or XDC has no raw-text check; the checks
 that exist for it have to have run. The matrix distinguishes measured results for

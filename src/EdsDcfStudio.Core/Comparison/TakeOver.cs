@@ -486,6 +486,9 @@ public static class TakeOver
                 break;
             case "SRDOMapping":
                 to.SrdoMapping = from.SrdoMapping;
+
+                // Set last: the value alone would state the key, also where the source has none.
+                to.SrdoMappingSpecified = from.SrdoMappingSpecified;
                 break;
             case "InvertedSRAD":
                 to.InvertedSrad = from.InvertedSrad;
@@ -541,6 +544,9 @@ public static class TakeOver
                 break;
             case "SRDOMapping":
                 to.SrdoMapping = from.SrdoMapping;
+
+                // Set last: the value alone would state the key, also where the source has none.
+                to.SrdoMappingSpecified = from.SrdoMappingSpecified;
                 break;
             case "InvertedSRAD":
                 to.InvertedSrad = from.InvertedSrad;
