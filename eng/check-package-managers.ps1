@@ -46,7 +46,6 @@ function Test-Start([string] $version) {
   Get-Studio | Stop-Process -Force
   Start-Sleep 2
   if ($product -notlike "$version*") { throw "Version $product runs, expected $version." }
-  $arch = if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64') { 'arm64' } else { 'x64' }
   if ($file -notlike "*-win-$arch*") { throw "$file is not the application for $arch." }
   if (-not (Get-ChildItem (Join-Path (Split-Path $file) 'Manual') -Filter *.pdf)) { throw 'The manual is not beside the application.' }
   return $file
@@ -67,25 +66,38 @@ function Get-Manifest([string] $directory) {
 }
 
 $version = Get-Version $New
+$arch = if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64') { 'arm64' } else { 'x64' }
 
-Write-Host '::group::WinGet'
-Invoke-Tool winget @('--version')
-Invoke-Tool winget @('settings', '--enable', 'LocalManifestFiles')
-# 0x8A150028, valid with warnings: a WinGet older than the schema of the manifests does not know its address.
-Invoke-Tool winget @('validate', '--manifest', (Get-Manifest $New), '--disable-interactivity') @(0, -1978335192)
-$agree = @('--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
-if ($Old) {
-  Invoke-Tool winget (@('install', '--manifest', (Get-Manifest $Old)) + $agree)
-  $oldFile = Test-Start (Get-Version $Old)
-  Invoke-Tool winget (@('upgrade', '--manifest', (Get-Manifest $New)) + $agree)
-} else {
-  Invoke-Tool winget (@('install', '--manifest', (Get-Manifest $New)) + $agree)
+# The arm64 agent comes without WinGet for its account; the package it is part of may be there.
+$family = 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe'
+if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+  try { Add-AppxPackage -RegisterByFamilyName -MainPackage $family } catch { Write-Host $_ }
+  $env:Path += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"
 }
-$file = Test-Start $version
-if ($Old -and (Test-Path $oldFile) -and $oldFile -ne $file) { throw "The upgrade left $oldFile behind." }
-Invoke-Tool winget @('uninstall', '--manifest', (Get-Manifest $New), '--disable-interactivity')
-Assert-Gone $file
-Write-Host '::endgroup::'
+if (Get-Command winget -ErrorAction SilentlyContinue) {
+  Write-Host '::group::WinGet'
+  Invoke-Tool winget @('--version')
+  Invoke-Tool winget @('settings', '--enable', 'LocalManifestFiles')
+  # 0x8A150028, valid with warnings: a WinGet older than the schema of the manifests does not know its address.
+  Invoke-Tool winget @('validate', '--manifest', (Get-Manifest $New), '--disable-interactivity') @(0, -1978335192)
+  $agree = @('--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
+  if ($Old) {
+    Invoke-Tool winget (@('install', '--manifest', (Get-Manifest $Old)) + $agree)
+    $oldFile = Test-Start (Get-Version $Old)
+    Invoke-Tool winget (@('upgrade', '--manifest', (Get-Manifest $New)) + $agree)
+  } else {
+    Invoke-Tool winget (@('install', '--manifest', (Get-Manifest $New)) + $agree)
+  }
+  $file = Test-Start $version
+  if ($Old -and (Test-Path $oldFile) -and $oldFile -ne $file) { throw "The upgrade left $oldFile behind." }
+  Invoke-Tool winget @('uninstall', '--manifest', (Get-Manifest $New), '--disable-interactivity')
+  Assert-Gone $file
+  Write-Host '::endgroup::'
+} elseif ($arch -eq 'arm64') {
+  Write-Host '::warning title=WinGet not tried::This arm64 agent has no WinGet. Only Chocolatey is tried.'
+} else {
+  throw 'WinGet is not on this machine.'
+}
 
 Write-Host '::group::Chocolatey'
 $shortcut = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'EdsDcf Studio.lnk'
@@ -105,4 +117,4 @@ Invoke-Tool choco @('uninstall', 'edsdcf-studio', '--yes')
 Assert-Gone $file
 if (Test-Path $shortcut) { throw 'The Start menu entry is still there.' }
 Write-Host '::endgroup::'
-Write-Host "WinGet and Chocolatey install, start and remove version $version."
+Write-Host "Version $version passed on $arch."
