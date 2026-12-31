@@ -989,9 +989,12 @@ public sealed class DcfMigration
 
         // A REAL has no room for every large integer.
         return IsInteger(to) ? Write(number, value, to)
-            : !IsReal(to) || (to == CanOpenDataType.Real32 ? new BigInteger((float)number) == number : new BigInteger((double)number) == number)
+            : !IsReal(to) || IsExact(number, to == CanOpenDataType.Real32 ? (float)number : (double)number)
                 ? number.ToString(CultureInfo.InvariantCulture) : null;
     }
+
+    // A number that is too large becomes infinite.
+    private static bool IsExact(BigInteger number, double real) => double.IsFinite(real) && new BigInteger(real) == number;
 
     private static string? TranscribeReal(string value, ushort? from, ushort? to)
         => ValueNotation.ReadReal(value, from) is not { } number ? value

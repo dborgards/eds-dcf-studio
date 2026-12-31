@@ -1430,6 +1430,19 @@ public sealed class DcfMigrationTests
         }
     }
 
+    // An entry without a data type can hold a number of any length.
+    [Theory]
+    [InlineData(Real, 40)]
+    [InlineData(Real64, 400)]
+    public void A_number_beyond_the_range_of_a_REAL_is_a_question(ushort to, int digits)
+    {
+        string value = new('9', digits);
+
+        MigrationItem item = Single(new MigrationDevice().Var(0x2000, null, "1"), new MigrationDevice().Var(0x2000, to, "1"), value)!;
+
+        (item.Outcome, item.Kept, item.CanKeep).Should().Be((MigrationOutcome.DataTypeChanged, value, false));
+    }
+
     [Theory]
     [InlineData("0x3F800000", "1", null, U32, MigrationOutcome.ByRule, "7")] // replaced by its number
     [InlineData("0x3FC00000", null, 2, U32, MigrationOutcome.ByRule, "3")]
