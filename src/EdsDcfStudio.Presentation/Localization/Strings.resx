@@ -4437,6 +4437,10 @@ Save them under another name to have both versions side by side.</value>
     <value>The DBC file divides the object into signals: {1}.</value>
     <comment>{1} = number of signals.</comment>
   </data>
+  <data name="DbcDiff_DividedPartly" xml:space="preserve">
+    <value>The DBC file divides the object into signals: {1}. No signal is at bits {0}.</value>
+    <comment>{0} = bits such as 4–7, {1} = number of signals.</comment>
+  </data>
   <data name="DbcDiff_ScalingAdded" xml:space="preserve">
     <value>Only the DBC file states a scaling: {1}.</value>
     <comment>{1} = a formula such as x × 0.1 + 5 bar.</comment>

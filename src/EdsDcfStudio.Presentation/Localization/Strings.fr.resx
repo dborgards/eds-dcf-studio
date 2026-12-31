@@ -3797,6 +3797,9 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="DbcDiff_Divided" xml:space="preserve">
     <value>Le fichier DBC divise l’objet en signaux : {1}.</value>
   </data>
+  <data name="DbcDiff_DividedPartly" xml:space="preserve">
+    <value>Le fichier DBC divise l’objet en signaux : {1}. Aucun signal aux bits {0}.</value>
+  </data>
   <data name="DbcDiff_ScalingAdded" xml:space="preserve">
     <value>Seul le fichier DBC indique une mise à l’échelle : {1}.</value>
   </data>

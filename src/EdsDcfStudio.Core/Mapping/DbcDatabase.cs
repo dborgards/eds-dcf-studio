@@ -116,12 +116,31 @@ public sealed partial class DbcDatabase
         foreach (string line in text.Split('\n'))
         {
             bool begins = !isInText;
-            isInText ^= line.Count(c => c == '"') % 2 == 1;
+            isInText = EndsInText(line, isInText);
             if (begins)
             {
                 yield return line.Trim();
             }
         }
+    }
+
+    // \" is a quotation mark in the text. At the end of a statement it closes the text all the same:
+    // a path such as "C:\bus\"; may stand there as it is.
+    private static bool EndsInText(string line, bool isInText)
+    {
+        for (int i = 0; i < line.Length; i++)
+        {
+            if (isInText && line.AsSpan(i).StartsWith("\\\"") && line.AsSpan(i + 2).Trim() is not ";")
+            {
+                i++;
+            }
+            else if (line[i] == '"')
+            {
+                isInText = !isInText;
+            }
+        }
+
+        return isInText;
     }
 
     private static DbcSignal? SignalOf(string line)
@@ -139,7 +158,7 @@ public sealed partial class DbcDatabase
         bool hasRange = TryReadDecimal(parts[9], out decimal low) & TryReadDecimal(parts[10], out decimal high);
         return new DbcSignal(
             parts[1].Value, (int)start, (int)length, parts[5].Value == "0", parts[6].Value == "-" ? PdoValueKind.Signed : PdoValueKind.Unsigned,
-            factor, offset, hasRange ? low : 0, hasRange ? high : 0, parts[11].Value.Trim())
+            factor, offset, hasRange ? low : 0, hasRange ? high : 0, parts[11].Value.Replace("\\\"", "\"", StringComparison.Ordinal).Trim())
         {
             // "M" alone is the signal that selects, which is in every frame.
             IsMultiplexed = parts[2].Value.StartsWith('m'),
@@ -155,7 +174,7 @@ public sealed partial class DbcDatabase
     [GeneratedRegex(@"^BO_ +([0-9]+) +(\w+) *: *([0-9]+)")]
     private static partial Regex MessageLine();
 
-    [GeneratedRegex(@"^SG_ +(\w+)(?: +(M|m[0-9]+M?))? *: *([0-9]+)\|([0-9]+)@([01])([+-]) *\( *([^,() ]+) *, *([^,() ]+) *\) *\[ *([^|\[\] ]*) *\| *([^|\[\] ]*) *\] *""([^""]*)""")]
+    [GeneratedRegex(@"^SG_ +(\w+)(?: +(M|m[0-9]+M?))? *: *([0-9]+)\|([0-9]+)@([01])([+-]) *\( *([^,() ]+) *, *([^,() ]+) *\) *\[ *([^|\[\] ]*) *\| *([^|\[\] ]*) *\] *""((?:\\""|[^""])*)""")]
     private static partial Regex SignalLine();
 
     [GeneratedRegex(@"^SIG_VALTYPE_ +([0-9]+) +(\w+) *:? *[12] *;")]

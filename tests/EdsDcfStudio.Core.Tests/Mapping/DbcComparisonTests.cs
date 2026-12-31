@@ -92,6 +92,7 @@ public sealed class DbcComparisonTests
     [InlineData("SG_ P : 0|12@1+ (0.1,0) [0|400] \"bar\" Plc", DbcDifferenceKind.Place, false)]
     [InlineData("SG_ P m1 : 0|16@1+ (0.1,0) [0|400] \"bar\" Plc", DbcDifferenceKind.Multiplexed, false)]
     [InlineData("SG_ P1 : 0|8@1+ (1,0) [0|0] \"\" Plc\r\nSG_ P2 : 8|8@1+ (1,0) [0|0] \"\" Plc", DbcDifferenceKind.Divided, true)]
+    [InlineData("SG_ P1 : 0|4@1+ (1,0) [0|0] \"\" Plc\r\nSG_ P2 : 8|4@1+ (1,0) [0|0] \"\" Plc", DbcDifferenceKind.DividedPartly, true)]
     [InlineData("", DbcDifferenceKind.SignalMissing, false)]
     public void A_signal_that_is_read_otherwise_is_a_difference_and_the_rest_a_note(string pressure, DbcDifferenceKind kind, bool isNote)
     {
@@ -101,7 +102,7 @@ public sealed class DbcComparisonTests
         difference.IsNote.Should().Be(isNote);
         difference.Own!.Object!.Address.Should().Be("0x2000:00");
         (difference.Pdo.Direction, difference.Pdo.Number).Should().Be((EdsDcfNet.PdoTesting.PdoDirection.Transmit, 1));
-        difference.Signals.Count.Should().Be(kind == DbcDifferenceKind.Divided ? 2 : kind == DbcDifferenceKind.SignalMissing ? 0 : 1);
+        difference.Signals.Count.Should().Be(kind is DbcDifferenceKind.Divided or DbcDifferenceKind.DividedPartly ? 2 : kind == DbcDifferenceKind.SignalMissing ? 0 : 1);
     }
 
     [Theory]
@@ -168,6 +169,19 @@ public sealed class DbcComparisonTests
         signal.Kind.Should().Be(DbcDifferenceKind.SignalExtra);
         signal.Signals.Should().ContainSingle().Which.Name.Should().Be("Extra");
         signal.Own.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("CM_ \"Diameter 3\\\"\";")]
+    [InlineData("CM_ \"Diameter 3\\\" and\nBO_ 2 Text: 8 Plc\n4\\\"\";")]
+    [InlineData("CM_ \"C:\\bus\\\";")]
+    [InlineData("CM_ \"C:\\bus\";")]
+    public void A_quotation_mark_in_a_text_hides_no_message(string comment)
+    {
+        DbcDatabase database = DbcDatabase.Parse($"{comment}\nBO_ 1 A: 8 Plc\n SG_ S : 0|8@1+ (1,0) [0|0] \"\\\"\" Plc\n SG_ T : 8|8@1+ (1,0) [0|0] \"mm\" Plc");
+
+        database.UnreadableCount.Should().Be(0);
+        database.Messages.Should().ContainSingle().Which.Signals.Select(s => (s.Name, s.Unit)).Should().Equal(("S", "\""), ("T", "mm"));
     }
 
     [Fact]

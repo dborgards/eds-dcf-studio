@@ -36,6 +36,9 @@ public enum DbcDifferenceKind
     /// <summary>Several signals share the bits of the object, such as the single bits of a status word.</summary>
     Divided,
 
+    /// <summary>The same, and some of the bits have no signal, such as the reserved ones.</summary>
+    DividedPartly,
+
     /// <summary>The device description says nothing about the scaling, the DBC file does.</summary>
     ScalingAdded,
 
@@ -143,9 +146,13 @@ public sealed class DbcComparison
                     Add(kind, signal, same);
                 }
             }
+            else if (there.Length == 1 || there.Any(s => s.Bits.Except(signal.Bits).Any()))
+            {
+                Add(DbcDifferenceKind.Place, signal, there);
+            }
             else
             {
-                Add(there.Length > 1 && !there.Any(s => s.Bits.Except(signal.Bits).Any()) ? DbcDifferenceKind.Divided : DbcDifferenceKind.Place, signal, there);
+                Add(signal.Bits.Except(there.SelectMany(s => s.Bits)).Any() ? DbcDifferenceKind.DividedPartly : DbcDifferenceKind.Divided, signal, there);
             }
         }
 

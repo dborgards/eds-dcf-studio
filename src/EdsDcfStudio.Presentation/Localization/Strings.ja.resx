@@ -3797,6 +3797,9 @@
   <data name="DbcDiff_Divided" xml:space="preserve">
     <value>DBC ファイルはオブジェクトを複数の信号に分割しています: {1}。</value>
   </data>
+  <data name="DbcDiff_DividedPartly" xml:space="preserve">
+    <value>DBC ファイルはオブジェクトを複数の信号に分割しています: {1}。ビット {0} に信号がありません。</value>
+  </data>
   <data name="DbcDiff_ScalingAdded" xml:space="preserve">
     <value>スケーリングは DBC ファイルにのみ記載されています: {1}。</value>
   </data>

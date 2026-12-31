@@ -71,6 +71,7 @@ public sealed class DbcComparisonViewModel
             DbcDifferenceKind.Unit or DbcDifferenceKind.UnitMissing => (own!.Unit, other!.Unit),
             DbcDifferenceKind.Range => (RangeOf(own!), RangeOf(other!)),
             DbcDifferenceKind.Divided => (string.Empty, Number(difference.Signals.Count)),
+            DbcDifferenceKind.DividedPartly => (Bits(own!.Bits.Except(difference.Signals.SelectMany(s => s.Bits))), Number(difference.Signals.Count)),
             DbcDifferenceKind.Cycle => (Number(pdo.EventTimer!.Number!.Value), Number(message!.Cycle!.Value)),
             _ => (Bits(own?.Bits ?? []), Bits(difference.Signals.SelectMany(s => s.Bits))),
         };

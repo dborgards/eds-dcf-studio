@@ -62,7 +62,7 @@ public sealed class DbcComparisonViewModelTests
             $"BO_ 2147484037 S: 4 Plc\n{bits} SG_ L : 16|16@1- (1,0) [0|0] \"\" Plc\n SG_ X : 40|8@1+ (1,0) [0|0] \"\" Plc\nBA_ \"GenMsgCycleTime\" BO_ 2147484037 20;\nSIG_VALTYPE_ 2147484037 L : 1;");
 
         result.Rows.Select(r => (r.Object, r.Signals, r.Text)).Should().Equal(
-            ("0x2000:00 Pressure", "B0, B1, B2, B3, …", "The DBC file divides the object into signals: 5."),
+            ("0x2000:00 Pressure", "B0, B1, B2, B3, …", "The DBC file divides the object into signals: 5. No signal is at bits 5–15."),
             ("0x2001:00 Level", "L", "Data type: INTEGER here, REAL in the DBC file."),
             (string.Empty, "X", "The DBC file has a signal at bits 40–47, the PDO maps no object there."),
             (string.Empty, string.Empty, "Cycle time: 100 ms here, 20 ms in the DBC file."));

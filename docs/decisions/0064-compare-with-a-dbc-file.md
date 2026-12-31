@@ -20,8 +20,8 @@ the file goes on being used and shows wrong values, and nobody notices.
    They are shown and never count.
 3. **Differences and notes are kept apart.** With a difference the two read a frame in different ways: message or
    signal missing, other length, bits, byte order, data type, factor, offset or unit. A note changes no value: an
-   object divided into several signals, a scaling or unit only one of them states, another range or cycle, and a
-   PDO that is not in use here.
+   object divided into several signals (bits that no signal takes, such as reserved ones, are named), a scaling
+   or unit only one of them states, another range or cycle, and a PDO that is not in use here.
 4. **What the device description does not state cannot contradict.** An EDS seldom has a scaling, and a DBC file
    often adds one.
 5. **Messages of other devices and services are counted, not listed.** The DBC file of a machine has many.

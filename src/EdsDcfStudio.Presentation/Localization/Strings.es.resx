@@ -3797,6 +3797,9 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="DbcDiff_Divided" xml:space="preserve">
     <value>El archivo DBC divide el objeto en señales: {1}.</value>
   </data>
+  <data name="DbcDiff_DividedPartly" xml:space="preserve">
+    <value>El archivo DBC divide el objeto en señales: {1}. No hay ninguna señal en los bits {0}.</value>
+  </data>
   <data name="DbcDiff_ScalingAdded" xml:space="preserve">
     <value>Solo el archivo DBC indica un escalado: {1}.</value>
   </data>

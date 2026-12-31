@@ -3797,6 +3797,9 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="DbcDiff_Divided" xml:space="preserve">
     <value>Die DBC-Datei teilt das Objekt in Signale auf: {1}.</value>
   </data>
+  <data name="DbcDiff_DividedPartly" xml:space="preserve">
+    <value>Die DBC-Datei teilt das Objekt in Signale auf: {1}. An den Bits {0} ist kein Signal.</value>
+  </data>
   <data name="DbcDiff_ScalingAdded" xml:space="preserve">
     <value>Nur die DBC-Datei nennt eine Skalierung: {1}.</value>
   </data>
