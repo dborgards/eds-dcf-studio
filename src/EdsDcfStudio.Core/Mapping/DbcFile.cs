@@ -194,7 +194,6 @@ public sealed class DbcFile
             foreach (PdoSignal signal in message.Signals)
             {
                 (decimal factor, decimal offset, string unit) = Scaling(signal);
-
                 (decimal low, decimal high) = Range(message.Device, signal, factor, offset);
 
                 // Little-endian, so the first bit is where the signal starts.
@@ -301,6 +300,13 @@ public sealed class DbcFile
         (string? lowLimit, string? highLimit) = holder.SubObjects.TryGetValue(signal.SubIndex, out CanOpenSubObject? sub)
             ? (sub.LowLimit, sub.HighLimit)
             : (holder.LowLimit, holder.HighLimit);
+        if (ObjectStructure.IsCompact(holder) && signal.SubIndex is not (0 or 0xFF))
+        {
+            // The library does not hand the limits of the object to its elements.
+            lowLimit = string.IsNullOrEmpty(lowLimit) ? holder.LowLimit : lowLimit;
+            highLimit = string.IsNullOrEmpty(highLimit) ? holder.HighLimit : highLimit;
+        }
+
         if (ValueLimits.Of(signal.DataType, lowLimit, highLimit, device.NodeId)?.EndsIn(signal.BitLength) is not { } raw)
         {
             return (0, 0);

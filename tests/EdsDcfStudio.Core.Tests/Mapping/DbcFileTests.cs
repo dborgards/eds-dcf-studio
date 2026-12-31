@@ -313,6 +313,20 @@ public sealed class DbcFileTests
         Export(Device("0x185", [$"0x200000{bits:X2}"], value)).Text.Should().Contain($" (1,0) {range} \"\" Vector__XXX");
     }
 
+    [Theory]
+    [InlineData(4, 1, null, null, "[1|2]")]
+    [InlineData(4, 1, "0", "9", "[0|9]")]
+    [InlineData(4, 0, null, null, "[0|0]")]
+    [InlineData(4, 255, null, null, "[0|0]")]
+    [InlineData(0, 1, null, null, "[0|0]")]
+    public void The_elements_of_a_compact_array_have_the_limits_of_the_array(byte compact, byte subIndex, string? low, string? high, string range)
+    {
+        CanOpenObject array = new() { Index = 0x2000, ObjectType = CanOpenObjectType.Array, ParameterName = "Level", CompactSubObj = compact, LowLimit = "1", HighLimit = "2" };
+        array.SubObjects[subIndex] = new CanOpenSubObject { SubIndex = subIndex, ParameterName = "Level", DataType = CanOpenDataType.Unsigned8, PdoMapping = true, LowLimit = low, HighLimit = high };
+
+        Export(Device("0x185", [$"0x2000{subIndex:X2}08"], array)).Text.Should().Contain($" : 0|8@1+ (1,0) {range}");
+    }
+
     [Fact]
     public void The_limits_of_a_sub_object_go_before_those_of_its_object()
     {
