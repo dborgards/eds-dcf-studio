@@ -699,6 +699,26 @@ public sealed class DcfMigrationTests
         migration.Items.Single(i => i.Source == At("0x2100")).Should().Match<MigrationItem>(i => i.IsDefaultOnly == isReplaced && i.Kept == "3");
     }
 
+    // The same where the entry that makes it too long is one of the configuration: the mapping was off, and the
+    // variable would switch it on with that entry.
+    [Theory]
+    [InlineData("0x20010020", true)] // 32 + 32 + 8 bits
+    [InlineData("0x20510010", false)] // 32 + 16 + 8 bits
+    public void A_number_from_a_variable_does_not_count_own_entries_that_are_more_than_a_frame_holds(string own, bool isReplaced)
+    {
+        MigrationDevice Device()
+        {
+            MigrationDevice device = new MigrationDevice().Var(0x2000, U32, "0", mappable: true).Var(0x2001, U32, "0", mappable: true).Var(0x2002, U8, "0", mappable: true)
+                .Var(0x2050, U16, "0", mappable: true).Var(0x2051, U16, "0", mappable: true).Mapping(0x1A00, "0x20000020", "0x20500010", "0x20020008").Var(0x2100, U8, "2");
+            device.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "2";
+            return device;
+        }
+
+        DcfMigration migration = Analyze(Device(), Device(), [("0x1A00:00", "0"), ("0x1A00:02", own), ("0x2100", "3")], Rule("0x2100", "0x1A00:00"));
+
+        migration.Items.Single(i => i.Source == At("0x2100")).Should().Match<MigrationItem>(i => i.IsDefaultOnly == isReplaced && i.Kept == "3");
+    }
+
     // The number of a mapping goes to a record that is no mapping and cannot be set there. What the record has
     // is not the mapping's.
     [Fact]
