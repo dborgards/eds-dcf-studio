@@ -856,9 +856,9 @@ public sealed class DcfMigration
         }
 
         // One that was wrong before is taken over like any other value: nobody confirmed those parameters.
-        // A rule that replaces other values says nothing about this one.
+        // A rule that replaces other values says nothing about this one, and neither does one that calculates nothing.
         if (address == target && address.Index == SrdoSignature.Index && _signatures.ContainsKey(address.SubIndex)
-            && (value is null || !Convert(value, rule, entry.DataType, next.DataType).IsConverted))
+            && !ChangesValue(rule, value, entry.DataType))
         {
             return item with { Outcome = MigrationOutcome.Recalculated };
         }
@@ -974,7 +974,7 @@ public sealed class DcfMigration
     // is. A rule that replaces other values says nothing about this one.
     private (string? Value, bool IsConverted) Convert(string value, MigrationRule? rule, ushort? from, ushort? to)
     {
-        if (rule?.Values.FirstOrDefault(v => Same(value, from, v.From, from)) is { } replaced)
+        if (Replacement(value, rule, from) is { } replaced)
         {
             return (replaced.To.Trim(), true);
         }
@@ -985,7 +985,7 @@ public sealed class DcfMigration
         }
 
         // A rule that leaves the number as it is does not make one of it that the data type has.
-        if (Exact(value, from) is not { } number || (rule is { Factor: null or 1, Offset: null or 0 } && Transcribe(value, from, to) is null))
+        if (Exact(value, from) is not { } number || (IsIdentity(rule) && Transcribe(value, from, to) is null))
         {
             return (null, true);
         }
@@ -997,6 +997,14 @@ public sealed class DcfMigration
             : result.ToDecimal(to == CanOpenDataType.Real32)?.ToString("0.############################", CultureInfo.InvariantCulture);
         return (converted, true);
     }
+
+    private ValueReplacement? Replacement(string value, MigrationRule? rule, ushort? type) => rule?.Values.FirstOrDefault(v => Same(value, type, v.From, type));
+
+    private bool ChangesValue(MigrationRule? rule, string? value, ushort? type)
+        => rule is not null && value is not null && (!IsIdentity(rule) || Replacement(value, rule, type) is not null);
+
+    // Whether it leaves every number as it is, but for the values it replaces.
+    private static bool IsIdentity(MigrationRule rule) => rule is { Factor: null or 1, Offset: null or 0 };
 
     // The same number in the other data type; null when that has none.
     private string? Transcribe(string value, ushort? from, ushort? to)

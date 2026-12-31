@@ -1210,17 +1210,41 @@ public sealed class SrdoMigrationTests
         }
     }
 
+    // The report is about the decisions a row has, and not about the ones it was copied from.
+    [Fact]
+    public void A_row_copied_with_other_decisions_has_their_signatures()
+    {
+        DeviceDocument dcf = SafetyDevice.Dcf(), old = SafetyDevice.Eds(), next = SafetyDevice.Eds();
+        old.Sub(0x13FF, 1).DefaultValue = "0x0000";
+        (dcf.Sub(0x13FF, 1).DefaultValue, dcf.Sub(0x13FF, 1).ParameterValue) = ("0x0000", null);
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, []);
+        Dictionary<ParameterAddress, MigrationDecision> chosen = NewDefaults(migration);
+        var kept = new Dictionary<ParameterAddress, MigrationDecision>(chosen) { [At("0x13FF:01")] = new(MigrationChoice.Keep) };
+        string expected = RenderBatch(migration, chosen);
+        expected.Should().MatchRegex(@"\| 0x13FF:01 \|.*\| new default \| 0x[0-9A-F]{4} \|");
+
+        foreach (Dictionary<ParameterAddress, MigrationDecision> before in new[] { kept, Undecided })
+        {
+            RenderBatch(BatchFile(migration, before) with { Decisions = chosen }).Should().Be(expected);
+        }
+    }
+
     // A rule that replaces another value says nothing about this one; one that replaces it is an answer.
     [Theory]
-    [InlineData("0x1234", MigrationOutcome.Recalculated, SrdoSignatureState.Matches)]
-    [InlineData("0x5609", MigrationOutcome.DefaultChanged, SrdoSignatureState.Differs)]
-    public void Only_a_rule_for_the_value_replaces_a_signature(string replaced, MigrationOutcome expected, SrdoSignatureState state)
+    [InlineData("0x1234", null, null, MigrationOutcome.Recalculated, SrdoSignatureState.Matches)]
+    [InlineData("0x1234", 1, null, MigrationOutcome.Recalculated, SrdoSignatureState.Matches)]
+    [InlineData("0x1234", null, 0, MigrationOutcome.Recalculated, SrdoSignatureState.Matches)]
+    [InlineData("0x1234", 1, 0, MigrationOutcome.Recalculated, SrdoSignatureState.Matches)]
+    [InlineData("0x1234", null, 1, MigrationOutcome.DefaultChanged, SrdoSignatureState.Differs)]
+    [InlineData("0x5609", null, null, MigrationOutcome.DefaultChanged, SrdoSignatureState.Differs)]
+    [InlineData("0x5609", 1, 0, MigrationOutcome.DefaultChanged, SrdoSignatureState.Differs)]
+    public void Only_a_rule_for_the_value_replaces_a_signature(string replaced, int? factor, int? offset, MigrationOutcome expected, SrdoSignatureState state)
     {
         DeviceDocument dcf = SafetyDevice.Dcf(), next = SafetyDevice.Eds();
         dcf.Sub(0x13FF, 1).ParameterValue = "0x5609";
         next.Sub(0x1301, 5).DefaultValue = "0xFF+2*$NODEID";
         next.Sub(0x1301, 6).DefaultValue = "0x100+2*$NODEID";
-        DcfMigration migration = DcfMigration.Analyze(dcf, SafetyDevice.Eds(), next, [Rule("0x13FF:01", values: (replaced, "0x5678"))]);
+        DcfMigration migration = DcfMigration.Analyze(dcf, SafetyDevice.Eds(), next, [Rule("0x13FF:01", factor: factor, offset: offset, values: (replaced, "0x5678"))]);
 
         Item(migration, "0x13FF:01").Outcome.Should().Be(expected);
         Dictionary<ParameterAddress, MigrationDecision> decisions = NewDefaults(migration);
@@ -1276,9 +1300,13 @@ public sealed class SrdoMigrationTests
         DcfMigration.Analyze(dcf, old, SafetyDevice.Eds(), []).Items.Single(i => i.Source == At("0x13FF:01")).Outcome.Should().Be(expected);
     }
 
-    private static string RenderBatch(DcfMigration migration, Dictionary<ParameterAddress, MigrationDecision> decisions)
-        => MigrationReportFormats.Render(new MigrationBatchReport(
-            new ComparedDocument("b.eds", null, DeviceDescriptionFormat.Eds), null, [new MigrationBatchFile(new ComparedDocument("a.dcf", null, DeviceDescriptionFormat.Dcf), migration, decisions)], "Tool", "1", DateTimeOffset.UnixEpoch), ReportFormat.Markdown);
+    private static MigrationBatchFile BatchFile(DcfMigration migration, Dictionary<ParameterAddress, MigrationDecision> decisions)
+        => new(new ComparedDocument("a.dcf", null, DeviceDescriptionFormat.Dcf), migration, decisions);
+
+    private static string RenderBatch(DcfMigration migration, Dictionary<ParameterAddress, MigrationDecision> decisions) => RenderBatch(BatchFile(migration, decisions));
+
+    private static string RenderBatch(MigrationBatchFile file)
+        => MigrationReportFormats.Render(new MigrationBatchReport(new ComparedDocument("b.eds", null, DeviceDescriptionFormat.Eds), null, [file], "Tool", "1", DateTimeOffset.UnixEpoch), ReportFormat.Markdown);
 
     private static string Render(DcfMigration migration, Dictionary<ParameterAddress, MigrationDecision> decisions)
         => MigrationReportFormats.Render(new MigrationReport(

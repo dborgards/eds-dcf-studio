@@ -20,14 +20,7 @@ public sealed record MigrationBatchFile(
     /// <summary>How many questions have no answer yet.</summary>
     public int OpenDecisions => Migration?.Items.Count(i => i.NeedsDecision && !Decisions.ContainsKey(i.Source!.Value)) ?? 0;
 
-    internal IReadOnlyList<MigratedSignature>? Signatures { get; } = Migration?.Signatures(Decisions);
-
-    // The signatures the new file has as the new version states them, because they cannot be calculated.
-    internal IEnumerable<MigratedSignature> LeftSignatures => Signatures?.Where(s => !s.IsCalculated) ?? [];
-
-    internal string State => !LeftSignatures.Any() ? Progress : $"{Progress}; signature cannot be calculated";
-
-    private string Progress => this switch
+    internal string Progress => this switch
     {
         { Problem: { } problem } => problem,
         { Migration: null } => "Not migrated",
@@ -69,13 +62,20 @@ public sealed record MigrationBatchReport(
     {
         get
         {
+            // Every calculation makes the new configuration, so that there is one for each file.
+            var signatures = new Dictionary<MigrationBatchFile, IReadOnlyList<MigratedSignature>?>(ReferenceEqualityComparer.Instance);
+            foreach (MigrationBatchFile file in Files)
+            {
+                signatures[file] = file.Migration?.Signatures(file.Decisions);
+            }
+
             var tables = new List<ReportTable>
             {
                 new("Files", ["File", "Path", "Node-ID", "State", "Taken over", "By rule", "To decide", "Open", "Lost", "New"], Files.Select(f => Row(
                     f.Configuration.FileName,
                     f.Configuration.FilePath ?? MigrationReport.None,
                     f.Migration is { } migration ? Text(migration.NodeId) : MigrationReport.None,
-                    f.State,
+                    Left(f).Any() ? $"{f.Progress}; signature cannot be calculated" : f.Progress,
                     Count(f, i => i.Outcome == MigrationOutcome.Unchanged),
                     Count(f, i => i.Outcome is MigrationOutcome.ByRule or MigrationOutcome.Recalculated),
                     Count(f, i => i.NeedsDecision),
@@ -87,13 +87,16 @@ public sealed record MigrationBatchReport(
             Add("Decisions", ["File", "Object", "Name", "Reason", "Old value", "Decision", "New value"], f => f.Migration!.Items.Where(i => i.NeedsDecision).Select(i =>
             {
                 MigrationDecision? decision = f.Decisions.GetValueOrDefault(i.Source!.Value);
-                return Row(i.Address, i.Name, MigrationReport.ReasonText(i), MigrationReport.Value(i.OldValue), MigrationReport.DecisionText(decision), MigrationReport.NewValueText(i, decision, f.Signatures));
+                return Row(i.Address, i.Name, MigrationReport.ReasonText(i), MigrationReport.Value(i.OldValue), MigrationReport.DecisionText(decision), MigrationReport.NewValueText(i, decision, signatures[f]));
             }));
-            Add("Signatures that cannot be calculated", ["File", "Object", "Name", "Old value", "New value", "Without a usable value"], f => f.LeftSignatures
+            Add("Signatures that cannot be calculated", ["File", "Object", "Name", "Old value", "New value", "Without a usable value"], f => Left(f)
                 .Select(s => Row(s.Item.Address, s.Item.Name, MigrationReport.Value(s.Item.OldValue), MigrationReport.Value(s.Value), MigrationReport.MissingText(s))));
             Add("Values that are lost", ["File", "Object", "Name", "Reason", "Old value"], f => f.Migration!.Items.Where(i => i.IsLost)
                 .Select(i => Row(i.Address, i.Name, MigrationReport.OutcomeText(i.Outcome), MigrationReport.Value(i.OldValue))));
             return tables;
+
+            // The signatures the new file has as the new version states them, because they cannot be calculated.
+            IEnumerable<MigratedSignature> Left(MigrationBatchFile file) => signatures[file]?.Where(s => !s.IsCalculated) ?? [];
 
             void Add(string title, string[] heads, Func<MigrationBatchFile, IEnumerable<string[]>> rowsOf)
             {
