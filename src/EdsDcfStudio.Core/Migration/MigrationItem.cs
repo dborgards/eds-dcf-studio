@@ -62,6 +62,7 @@ public enum MigrationOutcome
 /// <param name="Rule">The rule that applies to it.</param>
 /// <param name="Mapping">The PDO or SRDO mapping parameter whose entries can only be decided together.</param>
 /// <param name="IsDefaultOnly">Whether only the default of the new version can be chosen: it has no place for the mapping this belongs to.</param>
+/// <param name="IsDefaultCalculated">Whether <paramref name="NewDefault"/> is a signature that is right in the new version: chosen, it is calculated for the new parameters.</param>
 public sealed record MigrationItem(
     MigrationOutcome Outcome,
     ParameterAddress? Source,
@@ -78,7 +79,8 @@ public sealed record MigrationItem(
     string? Range = null,
     MigrationRule? Rule = null,
     ushort? Mapping = null,
-    bool IsDefaultOnly = false)
+    bool IsDefaultOnly = false,
+    bool IsDefaultCalculated = false)
 {
     /// <summary>Whether somebody has to say which value the new configuration gets.</summary>
     public bool NeedsDecision => Outcome is MigrationOutcome.DefaultChanged or MigrationOutcome.OutOfRange or MigrationOutcome.DataTypeChanged
@@ -115,7 +117,7 @@ public sealed record MigrationItem(
     private string? Decided(MigrationDecision decision) => decision.Choice switch
     {
         MigrationChoice.Keep => Kept,
-        MigrationChoice.NewDefault => NewDefault,
+        MigrationChoice.NewDefault => IsDefaultCalculated ? null : NewDefault,
         _ => decision.Value,
     };
 }

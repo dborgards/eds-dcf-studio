@@ -30,8 +30,9 @@ the maker of the device knows.
   limits, of another data type, or mappings of objects that are gone are questions as well. Where
   keeping and the new default lead to the same value there is no question.
 - **Another data type gets the same number, not the same characters.** A `REAL32` written as its bit pattern
-  (`0x3F800000`) is 1 in an `UNSIGNED32`. A number the new type does not have, such as 1.5 in an integer or
-  a large integer in a `REAL32`, cannot be kept. A rule that replaces values answers the question only for
+  (`0x3F800000`) is 1 in an `UNSIGNED32`. A number the new type does not have, such as 1.5 in an integer, or
+  a large integer or the `REAL64` 0.1 in a `REAL32`, cannot be kept. The number is the one the device has: `0x4D000000`
+  is 134217728, although 134217730 is the shortest text that is read as this `REAL32`. A rule that replaces values answers the question only for
   the values it names.
 - **Nothing is decided silently.** The new DCF can be created only when no decision is open.
 - **A PDO mapping is one thing.** Entries that follow the old default are kept or replaced together, and an
@@ -78,7 +79,7 @@ The format of the file:
   Object links and the lists of multiplexed PDOs are not followed.
 - The rules are kept, the decisions are not.
 - The configured value of 0x13FE, which confirms the parameters it was written with, is reported as lost, also when a
-  rule moves it or moves something there ([ADR 0041](0041-editing-srdos.md), point 5).
+  rule moves it or moves something there, or when the new version starts with the same value ([ADR 0041](0041-editing-srdos.md), point 5).
 - A signature can be calculated only when the decisions leave every parameter with a value. Until everything is decided the
   report says that it is to be calculated; afterwards it lists the calculated ones and those that cannot
   be, with the parameters that are missing. The migration can be done all the same, and the view says so too.

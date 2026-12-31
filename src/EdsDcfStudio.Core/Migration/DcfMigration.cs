@@ -54,6 +54,13 @@ public sealed class DcfMigration
         SortedDictionary<ParameterAddress, Entry> source = Read(configuration);
         _defaults = oldSheet is null ? source : Read(oldSheet);
         _target = Read(newSheet);
+
+        // The new configuration does not get a value the new version has there.
+        foreach (ParameterAddress address in _target.Keys.Where(a => a.Index == SrdoSignature.ConfirmationIndex).ToArray())
+        {
+            _target[address] = _target[address] with { ParameterValue = null };
+        }
+
         Pair(source);
         FindOwnMappings(source);
         _srdoDirections = _target.Keys.Select(a => a.Index).Distinct().Where(PdoMappingEntry.IsSrdoMappingParameter).ToDictionary(m => m, m => DirectionsOf(m, source));
@@ -247,8 +254,7 @@ public sealed class DcfMigration
     public IReadOnlyList<MigratedSignature>? Signatures(IReadOnlyDictionary<ParameterAddress, MigrationDecision> decisions)
     {
         ArgumentNullException.ThrowIfNull(decisions);
-        MigrationItem[] signatures = [.. Items.Where(i => i.Outcome == MigrationOutcome.Recalculated)];
-        if (signatures.Length == 0)
+        if (!Items.Any(i => i.Outcome == MigrationOutcome.Recalculated || i.IsDefaultCalculated))
         {
             return [];
         }
@@ -257,6 +263,8 @@ public sealed class DcfMigration
         {
             return null;
         }
+
+        MigrationItem[] signatures = [.. Items.Where(i => IsCalculated(i, decisions))];
 
         DeviceDocument made = Fill(DcfFromEds.Convert(_newSheet.DataSheet!, string.Empty, Options()), decisions);
         Dictionary<int, Srdo> srdos = SrdoReader.Read(made).ToDictionary(s => s.Number);
@@ -273,6 +281,11 @@ public sealed class DcfMigration
                    [.. srdo?.MissingValues.Select(m => new ParameterAddress(m.Index, m.SubIndex)) ?? []]),
         ];
     }
+
+    // Also a signature somebody chose the one of the new version for: it is right for the parameters there only.
+    private static bool IsCalculated(MigrationItem item, IReadOnlyDictionary<ParameterAddress, MigrationDecision> decisions)
+        => item.Outcome == MigrationOutcome.Recalculated
+            || (item is { NeedsDecision: true, IsDefaultCalculated: true } && decisions[item.Source!.Value].Choice == MigrationChoice.NewDefault);
 
     private DcfOptions Options()
     {
@@ -332,7 +345,7 @@ public sealed class DcfMigration
         string fileName = MigratedName(_configuration.FileName);
         made.FileInfo.FileName = fileName;
         DeviceDocument document = DeviceDocument.ForNewConfiguration(fileName, made, _configuration.Format);
-        int[] recalculated = [.. Items.Where(i => i.Outcome == MigrationOutcome.Recalculated).Select(i => (int)i.Target!.Value.SubIndex)];
+        int[] recalculated = [.. Items.Where(i => IsCalculated(i, decisions)).Select(i => (int)i.Target!.Value.SubIndex)];
         Srdo[] srdos = [.. SrdoReader.Read(document).Where(s => recalculated.Contains(s.Number))];
         foreach (Srdo srdo in srdos)
         {
@@ -827,7 +840,7 @@ public sealed class DcfMigration
         Entry next = _target[target];
         string? newDefault = DefaultOf(next);
         var item = new MigrationItem(
-            MigrationOutcome.Unchanged, address, target, next.Name, value, entry.Value is not null, oldDefault, newDefault, OldType: entry.DataType, NewType: next.DataType, Rule: rule);
+            MigrationOutcome.Unchanged, address, target, next.Name, value, entry.Value is not null, oldDefault, newDefault, OldType: entry.DataType, NewType: next.DataType, Rule: rule, IsDefaultCalculated: IsNewSignature(target));
         if (!next.IsWritable)
         {
             return entry.Value is not null && (entry.IsWritable || isOwn) && !IsFixedAt(target, address, entry, value)
@@ -849,7 +862,7 @@ public sealed class DcfMigration
         // It confirms the parameters it was written with, wherever a rule takes it or brings it from.
         if (IsConfirmation(address, target))
         {
-            return entry.Value is not null && !Same(entry.Value, entry.DataType, newDefault, next.DataType) ? item with { Outcome = MigrationOutcome.ConfirmationDropped }
+            return entry.Value is { } confirmed && (!Same(confirmed, entry.DataType, newDefault, next.DataType) || Number(confirmed, entry.DataType) is not { IsZero: true }) ? item with { Outcome = MigrationOutcome.ConfirmationDropped }
                 : newDefault is null ? null : item with { Kept = newDefault };
         }
 
@@ -900,10 +913,11 @@ public sealed class DcfMigration
             return item with { Outcome = MigrationOutcome.DataTypeChanged };
         }
 
-        // Nothing to decide where both ways lead to the same value.
+        // Nothing to decide where both ways lead to the same value. What nobody configured is the signature of the
+        // new version then, and not one that is kept.
         if (isNewDefault)
         {
-            return done;
+            return item is { IsDefaultCalculated: true, IsConfigured: false } ? done with { Outcome = MigrationOutcome.Recalculated } : done;
         }
 
         if (isBroken)
@@ -962,7 +976,7 @@ public sealed class DcfMigration
             return (Transcribe(value, from, to), false);
         }
 
-        if (Exact(value, from) is not { } number)
+        if (Exact(value, from, to) is not { } number)
         {
             return (null, true);
         }
@@ -970,6 +984,7 @@ public sealed class DcfMigration
         ExactNumber result = (number * ExactNumber.Of(rule.Factor ?? 1)) + ExactNumber.Of(rule.Offset ?? 0);
         string? converted = IsInteger(to)
             ? result.ToInteger() is { } whole ? Write(whole, IsInteger(from) ? value : string.Empty, to) : null
+            : from != to && IsReal(to) && result.ToInteger() is { } integer && !HasRoomFor(integer, to) ? null
             : result.ToDecimal(to == CanOpenDataType.Real32)?.ToString("0.############################", CultureInfo.InvariantCulture);
         return (converted, true);
     }
@@ -989,20 +1004,21 @@ public sealed class DcfMigration
 
         // A REAL has no room for every large integer.
         return IsInteger(to) ? Write(number, value, to)
-            : !IsReal(to) || IsExact(number, to == CanOpenDataType.Real32 ? (float)number : (double)number)
-                ? number.ToString(CultureInfo.InvariantCulture) : null;
+            : !IsReal(to) || HasRoomFor(number, to) ? number.ToString(CultureInfo.InvariantCulture) : null;
     }
 
     // A number that is too large becomes infinite.
-    private static bool IsExact(BigInteger number, double real) => double.IsFinite(real) && new BigInteger(real) == number;
+    private static bool HasRoomFor(BigInteger number, ushort? real)
+        => (real == CanOpenDataType.Real32 ? (float)number : (double)number) is var nearest && double.IsFinite(nearest) && new BigInteger(nearest) == number;
 
     private static string? TranscribeReal(string value, ushort? from, ushort? to)
         => ValueNotation.ReadReal(value, from) is not { } number ? value
             : !double.IsFinite(number) ? null
             : IsInteger(to) ? (double.IsInteger(number) ? new BigInteger(number).ToString(CultureInfo.InvariantCulture) : null)
-            : ValueNotation.IsRealPattern(value) ? RealText(number, from) : value;
+            : to == CanOpenDataType.Real32 && (float)number != number ? null
+            : ValueNotation.IsRealPattern(value) || (double.IsInteger(number) && ValueNotation.ReadReal(value, CanOpenDataType.Real64) != number) ? RealText(number, to) : value;
 
-    // The shortest text that is read as the same number, in the precision the number has.
+    // The shortest text that is read as the same number, in the precision of the data type.
     private static string RealText(double number, ushort? type)
         => type == CanOpenDataType.Real32 ? ((float)number).ToString("R", CultureInfo.InvariantCulture) : number.ToString("R", CultureInfo.InvariantCulture);
 
@@ -1014,8 +1030,10 @@ public sealed class DcfMigration
         return ValueInput.Check(plain, type).IsValid ? ValueNotation.WriteLike(number, like, type) : plain;
     }
 
-    private ExactNumber? Exact(string value, ushort? type)
-        => IsReal(type) && ValueNotation.IsRealPattern(value) ? ValueNotation.ReadReal(value, type) is { } real && double.IsFinite(real) ? ExactNumber.Parse(RealText(real, type)) : null
+    // A bit pattern counts as the number the device has, and so does a whole number that goes to another data type, where
+    // the difference shows. Another literal such as 0.1 is what somebody wrote, and not the nearest REAL to it.
+    private ExactNumber? Exact(string value, ushort? type, ushort? to)
+        => IsReal(type) && ValueNotation.ReadReal(value, type) is { } real && (ValueNotation.IsRealPattern(value) || (type != to && double.IsInteger(real) && real != 0)) ? ExactNumber.Of(real)
             : !IsInteger(type) ? ExactNumber.Parse(value) : Number(value, type) is { } number ? ExactNumber.Of(number) : null;
 
     private bool Fits(string value, ushort? type)

@@ -1413,6 +1413,16 @@ public sealed class DcfMigrationTests
     [InlineData(Real, "3", U32, "3", true)]
     [InlineData(Real, "0x3FC00000", Real64, "1.5", true)]
     [InlineData(Real, "0.1", Real64, "0.1", true)]
+    [InlineData(Real, "0x4D000000", U32, "134217728", true)]
+    [InlineData(Real, "0x4D000000", Real64, "134217728", true)] // not 134217730, the shortest text of the REAL32
+    [InlineData(Real, "134217730", Real64, "134217728", true)]
+    [InlineData(Real, "0x3DCCCCCD", Real64, "0.10000000149011612", true)]
+    [InlineData(Real64, "1E-50", Real, "1E-50", false)] // 0 in a REAL32
+    [InlineData(Real64, "0x358DEE7A4AD4B81F", Real, "0x358DEE7A4AD4B81F", false)]
+    [InlineData(Real64, "16777217", Real, "16777217", false)]
+    [InlineData(Real64, "1E300", Real, "1E300", false)]
+    [InlineData(Real64, "0.1", Real, "0.1", false)] // another number in each of the two
+    [InlineData(Real64, "0.25", Real, "0.25", true)]
     [InlineData(Real64, "0x3FF8000000000000", Real, "1.5", true)]
     [InlineData(U32, "16777217", Real, "16777217", false)] // a REAL32 has 16777216 only
     [InlineData(U32, "16777217", Real64, "16777217", true)]
@@ -1449,6 +1459,15 @@ public sealed class DcfMigrationTests
     [InlineData("0x3FC00000", null, 2, Real, MigrationOutcome.ByRule, "3")]
     [InlineData("0x7F800000", null, 2, U32, MigrationOutcome.RuleFailed, null)]
     [InlineData("0x1FFFFFFFF", null, 2, U32, MigrationOutcome.RuleFailed, null)]
+    [InlineData("0x4D000000", null, 1, U32, MigrationOutcome.ByRule, "134217728")]
+    [InlineData("0x4D000000", null, 2, U32, MigrationOutcome.ByRule, "268435456")]
+    [InlineData("0x4D000000", null, 2, Real, MigrationOutcome.ByRule, "268435456")]
+    [InlineData("0x4D000000", null, 1, Real64, MigrationOutcome.ByRule, "134217728")]
+    [InlineData("134217730", null, 1, U32, MigrationOutcome.ByRule, "134217728")] // what a REAL32 makes of it
+    [InlineData("134217730", null, 1, Real64, MigrationOutcome.ByRule, "134217728")]
+    [InlineData("0.1", null, 10, U32, MigrationOutcome.ByRule, "1")]
+    [InlineData("0x3DCCCCCD", null, 10, U32, MigrationOutcome.RuleFailed, null)] // 1.00000001490116...
+    [InlineData("0x3DCCCCCD", null, 1, Real64, MigrationOutcome.ByRule, "0.100000001490116119384765625")]
     public void A_rule_reads_the_number_of_a_bit_pattern(string value, string? replaced, int? factor, ushort to, MigrationOutcome outcome, string? kept)
     {
         MigrationRule rule = replaced is null ? Rule("0x2000", factor: factor) : Rule("0x2000", values: (replaced, "7"));
@@ -1457,6 +1476,14 @@ public sealed class DcfMigrationTests
 
         (item.Outcome, item.Kept).Should().Be((outcome, kept));
     }
+
+    // A REAL32 has 16777216 only: without a rule that is a question, and a rule that leaves the number as it is does not hide it.
+    [Theory]
+    [InlineData(U32)]
+    [InlineData(Real64)]
+    public void A_whole_number_a_REAL32_does_not_have_fails_a_rule(ushort from)
+        => Single(new MigrationDevice().Var(0x2000, from, "0"), new MigrationDevice().Var(0x2000, Real, "0"), "16777217", Rule("0x2000", factor: 1))!
+            .Outcome.Should().Be(MigrationOutcome.RuleFailed);
 
     [Theory]
     [InlineData(Real, "0x3F800000", Real, "1.0", true)]

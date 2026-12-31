@@ -1131,21 +1131,110 @@ public sealed class SrdoMigrationTests
         made.Srdo(1).Should().Match<Srdo>(s => s.SignatureState == SrdoSignatureState.Differs && s.StoredSignature!.Number == 0x1234);
     }
 
+    // The new version can bring one itself: as a value, or as a formula that is evaluated for the node.
+    [Theory]
+    [InlineData("0xA5", "0")]
+    [InlineData(null, "$NODEID+160")]
+    public async Task No_confirmation_comes_from_the_new_version_either(string? value, string standard)
+    {
+        string directory = Directory.CreateTempSubdirectory("eds-confirmation-").FullName;
+        try
+        {
+            var service = new DeviceDocumentService();
+            DeviceDocument dcf = SafetyDevice.Dcf(), next = SafetyDevice.Eds();
+            dcf.Object(0x13FE).ParameterValue = "0xA5";
+            (next.Object(0x13FE).ParameterValue, next.Object(0x13FE).DefaultValue) = (value, standard);
+            DcfMigration migration = DcfMigration.Analyze(dcf, SafetyDevice.Eds(), next, []);
+
+            Render(migration, NewDefaults(migration)).Should().MatchRegex(@"\| 0x13FE:00 \|.*Confirmation of the old parameters.*\| 0xA5 \|");
+            foreach (DeviceDocument made in new[] { migration.Create(service, NewDefaults(migration)), service.CreateConfiguration(next, new DcfOptions(5, 250)) })
+            {
+                string path = Path.Join(directory, "made.dcf");
+                await service.SaveAsync(made, path, TestContext.Current.CancellationToken);
+                CanOpenObject saved = (await service.OpenAsync(path, TestContext.Current.CancellationToken)).Object(0x13FE);
+                (saved.ParameterValue, saved.DefaultValue).Should().Be((string.Empty, standard));
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    // It is a VAR by CiA 304, but an EDS can have it with sub-objects.
+    [Fact]
+    public void No_confirmation_comes_from_a_sub_object_either()
+    {
+        DeviceDocument next = SafetyDevice.Eds();
+        next.Object(0x13FE).SubObjects[1] = new CanOpenSubObject { SubIndex = 1, DataType = EdsDcfNet.CanOpenDataType.Unsigned8, DefaultValue = "0", ParameterValue = "0xA5" };
+
+        CanOpenSubObject made = new DeviceDocumentService().CreateConfiguration(next, new DcfOptions(5, 250)).Sub(0x13FE, 1);
+
+        (made.ParameterValue, made.DefaultValue).Should().Be((null, "0"));
+    }
+
+    // The signature of the new version is the one of node-ID 1; chosen for node 5 it has to be that of node 5.
+    [Theory]
+    [InlineData(MigrationChoice.NewDefault, SrdoSignatureState.Matches)]
+    [InlineData(MigrationChoice.Keep, SrdoSignatureState.Differs)]
+    [InlineData(MigrationChoice.Other, SrdoSignatureState.Differs)]
+    public void The_signature_of_the_new_version_is_calculated_when_it_is_chosen(MigrationChoice choice, SrdoSignatureState expected)
+    {
+        DeviceDocument dcf = SafetyDevice.Dcf(), old = SafetyDevice.Eds(), next = SafetyDevice.Eds();
+        old.Sub(0x13FF, 1).DefaultValue = "0x0000";
+        (dcf.Sub(0x13FF, 1).DefaultValue, dcf.Sub(0x13FF, 1).ParameterValue) = ("0x0000", null);
+        next.Sub(0x1301, 5).DefaultValue = "0xFF+2*$NODEID";
+        next.Sub(0x1301, 6).DefaultValue = "0x100+2*$NODEID";
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, []);
+        Item(migration, "0x13FF:01").Outcome.Should().Be(MigrationOutcome.DefaultChanged);
+        Dictionary<ParameterAddress, MigrationDecision> decisions = NewDefaults(migration);
+        decisions[At("0x13FF:01")] = new MigrationDecision(choice, choice == MigrationChoice.Other ? "0x5609" : null);
+
+        migration.Signatures(Undecided).Should().BeNull();
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), decisions);
+
+        made.Srdo(1).SignatureState.Should().Be(expected);
+        string? stored = made.Srdo(1).StoredSignature!.Raw;
+        MigratedSignature[] first = [.. migration.Signatures(decisions)!.Where(s => s.Item.Target == At("0x13FF:01"))];
+        first.Select(s => (s.IsCalculated, s.Value)).Should().Equal(choice == MigrationChoice.NewDefault ? [(true, stored)] : []);
+        Item(migration, "0x13FF:01").NewValue(decisions[At("0x13FF:01")]).Should().Be(choice == MigrationChoice.NewDefault ? null : stored);
+        if (choice == MigrationChoice.NewDefault)
+        {
+            Render(migration, decisions).Should().Contain("## Signatures calculated anew").And.Contain($"| {stored} |");
+        }
+    }
+
+    // A default both versions have, which was wrong in the old one and is right in the new one.
+    [Theory]
+    [InlineData(false, MigrationOutcome.Recalculated)]
+    [InlineData(true, MigrationOutcome.Unchanged)]
+    public void A_signature_nobody_configured_is_the_one_of_the_new_version(bool isConfigured, MigrationOutcome expected)
+    {
+        DeviceDocument dcf = SafetyDevice.Dcf(), old = SafetyDevice.Eds();
+        string signature = old.Sub(0x13FF, 1).DefaultValue!;
+        old.Sub(0x1301, 2).DefaultValue = "40";
+        dcf.Sub(0x1301, 2).ParameterValue = "40";
+        (dcf.Sub(0x13FF, 1).DefaultValue, dcf.Sub(0x13FF, 1).ParameterValue) = (signature, isConfigured ? signature : null);
+
+        DcfMigration.Analyze(dcf, old, SafetyDevice.Eds(), []).Items.Single(i => i.Source == At("0x13FF:01")).Outcome.Should().Be(expected);
+    }
+
     private static string Render(DcfMigration migration, Dictionary<ParameterAddress, MigrationDecision> decisions)
         => MigrationReportFormats.Render(new MigrationReport(
             new ComparedDocument("a.dcf", null, DeviceDescriptionFormat.Dcf, false), null, new ComparedDocument("b.eds", null, DeviceDescriptionFormat.Eds, false), null, migration, decisions, "Tool", "1", DateTimeOffset.UnixEpoch), ReportFormat.Markdown);
 
     [Theory]
-    [InlineData("0xA5", "0xA5", true)] // the new version starts with it
-    [InlineData(null, null, false)]
-    public void A_confirmation_that_is_the_default_is_not_lost(string? configured, string? newDefault, bool isListed)
+    [InlineData("0xA5", "0xA5", MigrationOutcome.ConfirmationDropped)] // also where the new version starts with it
+    [InlineData("0", "0x00", MigrationOutcome.Unchanged)]
+    [InlineData(null, null, null)]
+    public void Only_a_confirmation_is_lost(string? configured, string? newDefault, MigrationOutcome? expected)
     {
         DeviceDocument dcf = SafetyDevice.Dcf(), next = SafetyDevice.Eds();
         dcf.Object(0x13FE).ParameterValue = configured;
         next.Object(0x13FE).DefaultValue = newDefault;
 
         DcfMigration.Analyze(dcf, SafetyDevice.Eds(), next, []).Items.Where(i => i.Source == At("0x13FE")).Select(i => i.Outcome)
-            .Should().Equal(isListed ? [MigrationOutcome.Unchanged] : []);
+            .Should().Equal(expected is { } outcome ? [outcome] : []);
     }
 
     [Fact]

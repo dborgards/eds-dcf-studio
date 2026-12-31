@@ -51,11 +51,14 @@ public sealed record MigrationReport(
             MigrationItem[] decided = [.. Migration.Items.Where(i => i.NeedsDecision)];
             IReadOnlyList<MigratedSignature>? signatures = Migration.Signatures(Decisions);
             MigratedSignature[] left = [.. signatures?.Where(s => !s.IsCalculated) ?? []];
+
+            // One that was decided about is counted as a decision.
+            int leftUndecided = left.Count(s => !s.Item.NeedsDecision);
             var tables = new List<ReportTable>
             {
                 new("Result", ["Result", "Number"], Enum.GetValues<MigrationOutcome>()
-                    .Select(o => (Text: o == MigrationOutcome.Recalculated && signatures is not null ? "Signature calculated anew" : OutcomeText(o), Count: Migration.Items.Count(i => i.Outcome == o) - (o == MigrationOutcome.Recalculated ? left.Length : 0)))
-                    .Append((Text: "Signature that cannot be calculated", Count: left.Length)).Where(o => o.Count > 0)
+                    .Select(o => (Text: o == MigrationOutcome.Recalculated && signatures is not null ? "Signature calculated anew" : OutcomeText(o), Count: Migration.Items.Count(i => i.Outcome == o) - (o == MigrationOutcome.Recalculated ? leftUndecided : 0)))
+                    .Append((Text: "Signature that cannot be calculated", Count: leftUndecided)).Where(o => o.Count > 0)
                     .Select(o => new[] { o.Text, o.Count.ToString(CultureInfo.InvariantCulture) })),
             };
             Add("Decisions", ["Object", "Name", "Reason", "Old value", "Old default", "New default", "Decision", "New value"], decided, i =>
