@@ -3148,6 +3148,36 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Srdo_SignatureMissing" xml:space="preserve">
     <value>0x13FF no tiene firma para este SRDO. Los parámetros dan {0}.</value>
   </data>
+  <data name="Srdo_SignatureMatchesNodeId" xml:space="preserve">
+    <value>La firma {0} corresponde a los parámetros con el Node-ID {1}. Dependen del Node-ID, que este archivo no establece.</value>
+  </data>
+  <data name="Srdo_SignatureMatchesNoNodeId" xml:space="preserve">
+    <value>La firma guardada {0} no corresponde a los parámetros con ningún Node-ID. Con el Node-ID {2} dan {1}.</value>
+  </data>
+  <data name="Srdo_SignatureDependsOnNodeId" xml:space="preserve">
+    <value>La firma depende del Node-ID, que este archivo no establece, y no hay ninguna guardada. Con el Node-ID {1} los parámetros dan {0}.</value>
+  </data>
+  <data name="Srdo_PreviewNodeId" xml:space="preserve">
+    <value>Node-ID para la vista previa</value>
+  </data>
+  <data name="Srdo_PreviewHint" xml:space="preserve">
+    <value>Muestra los COB-ID y las firmas para este Node-ID. El archivo no se modifica.</value>
+  </data>
+  <data name="Srdo_PreviewSignature" xml:space="preserve">
+    <value>Vista previa: los parámetros dan {0}.</value>
+  </data>
+  <data name="Srdo_SignatureUnreadable" xml:space="preserve">
+    <value>La firma guardada {0} no es un número.</value>
+  </data>
+  <data name="Srdo_PreviewBothSignatures" xml:space="preserve">
+    <value>Vista previa: la firma guardada da {0}, los parámetros dan {1}.</value>
+  </data>
+  <data name="Srdo_SignatureNotComparable" xml:space="preserve">
+    <value>La firma guardada {0} no se puede comparar: ningún Node-ID da un número tanto para ella como para los parámetros.</value>
+  </data>
+  <data name="Srdo_PreviewNotCalculable" xml:space="preserve">
+    <value>Vista previa: no se puede calcular la firma para este Node-ID porque estas entradas no dan un valor utilizable: {0}.</value>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>No se puede calcular la firma porque estas entradas no tienen un valor utilizable: {0}.</value>
   </data>

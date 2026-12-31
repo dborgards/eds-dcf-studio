@@ -33,7 +33,12 @@ also keeps a signature of each SRDO in 0x13FF, and nobody can tell from the file
    COB-ID 2, the number of entries, and each entry with its sub-index before it. The transmission type
    is not part of it. The example in the manual of the encoder SIKO SGH25 (SRDO 2, 0xB5BA) is a test, and so
    are the two default signatures in the manual of an encoder by TWK (0x250D and 0x597B).
-   Without one of the values there is no signature, and the view names what is missing. A signature
+   An EDS has no node-ID, and its COB-IDs are mostly formulas with `$NODEID`. The stored signature is then
+   checked with every node-ID: the view names the one it is right for, says that it is right for none, or,
+   where none is stored, that it depends on the node-ID.
+   No node-ID is assumed silently. The user can choose one for a preview, which shows the COB-IDs and the
+   signature for it, changes nothing in the document and never decides whether the stored signature is right.
+   Without one of the other values there is no signature, and the view names what is missing. A signature
    other than 0 for an SRDO that the file does not describe is named as well.
 7. **Two safety configurations are compared by the comparison that exists**, with a filter for the
    safety-relevant objects of either file: 0x1300 to 0x13FF, what is mapped into an SRDO, and what
@@ -45,8 +50,9 @@ also keeps a signature of each SRDO in 0x13FF, and nobody can tell from the file
 
 - Only devices with SRDOs show the button.
 - A signature that a device forms in another way is shown as different. Three published values of
-  two manufacturers confirm the calculation; no device was tested. The EDS of an inclinometer by DIS
-  Sensors has a signature that its parameters do not give for any node-ID from 1 to 64. Whether the value is out
+  two manufacturers confirm the calculation, and so do five signatures in the EDS files of encoders by TR
+  Electronic and Encoder Products Company, each for node-ID 1; no device was tested. The EDS of an inclinometer by DIS
+  Sensors has a signature that its parameters do not give for any node-ID from 1 to 127. Whether the value is out
   of date or the device calculates in another way is not known.
 - That EDS writes its COB-IDs as `0xFF+2*$NODEID`. CiA 306 has no factor; EdsDcfNet evaluates one since
   1.23.0 and warns about it (FRM006), so the signature is calculated once the node-ID is known.

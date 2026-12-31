@@ -35,7 +35,7 @@ public sealed class DcfMigration
     private readonly HashSet<ushort> _ownMappings = [];
 
     // The SRDOs whose signature in the DCF is the one of their parameters.
-    private readonly IReadOnlyDictionary<int, string> _signatures;
+    private readonly IReadOnlyDictionary<int, RightSignature> _signatures;
 
     // The directions each SRDO can have in the new configuration, by the index of its mapping: two while
     // it is a question which one it gets.

@@ -102,6 +102,33 @@ public sealed class SrdoMapViewTests
     }
 
     [AvaloniaFact]
+    public async Task A_node_id_is_chosen_for_a_preview_where_the_file_has_none()
+    {
+        using var scenes = new AccessibilityScenes();
+        await scenes.ShowAsync("srdo");
+        scenes.Window.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "NodeIdPreview").IsVisible.Should().BeFalse("the DCF has a node-ID");
+
+        string path = Path.Join(Directory.CreateTempSubdirectory("srdo-").FullName, "encoder.eds");
+        string text = await File.ReadAllTextAsync(Path.Join(AppContext.BaseDirectory, "TestData", "safety-encoder.eds"), TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(
+            path,
+            text.Replace("0x00000101", "0xFF+2*$NODEID", StringComparison.Ordinal).Replace("0x00000102", "0x100+2*$NODEID", StringComparison.Ordinal),
+            TestContext.Current.CancellationToken);
+        await scenes.ViewModel.OpenFileAsync(path);
+        scenes.ViewModel.ActiveDocument!.ShowSrdos = true;
+        AccessibilityScenes.Pump();
+        ComboBox box = scenes.Window.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "PreviewNodeIdBox");
+        box.IsEffectivelyVisible.Should().BeTrue();
+        box.SelectedItem.Should().Be("–");
+
+        box.SelectedItem = "28";
+        AccessibilityScenes.Pump();
+        scenes.Window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("previewtext") && t.IsEffectivelyVisible)
+            .Should().ContainSingle().Which.Text.Should().StartWith("Preview: the parameters give 0x");
+        Directory.Delete(Path.GetDirectoryName(path)!, true);
+    }
+
+    [AvaloniaFact]
     public async Task An_object_dropped_on_an_SRDO_is_mapped_with_its_counterpart()
     {
         using var scenes = new AccessibilityScenes();

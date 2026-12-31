@@ -27,6 +27,8 @@ themselves, `SRDOMapping` and `InvertedSRAD`, could not be changed either.
    it along with some other change would hide that. The view has a button that writes the calculated one;
    its tooltip asks to check the parameters first.
 4. **A signature the user changes is left alone**, and so is one that can no longer be calculated.
+   One that was right for a node-ID (ADR 0040, point 6) is calculated for the same node-ID again.
+   A signature written as a formula is kept as it is.
 5. **0x13FE is never written.** Confirming a configuration is done in the device.
 6. **References of SRDOs follow a move**: entries of the mapping and `InvertedSRAD`. In a migration the
    entries follow a rule that moves an object, and a signature that was right in the old configuration is

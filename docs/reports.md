@@ -402,6 +402,8 @@ check of the file and no assessment of functional safety. Below stand:
 
 - **SRDOs:** the indices of the two parameters, direction, both COB-IDs, refresh time or SCT, SRVT, how
   many bits are mapped, the signature stored in 0x13FF, the calculated one, and whether they match.
+  Where the file has no node-ID and the COB-IDs depend on it, the result names the node-ID the stored
+  signature is right for.
 - **Mapped objects:** SRDO, pair, plain or inverted data, bits counted from 0, object, name, data type
   and access.
 - **Findings:** what does not fit, as the view says it, and signatures without their SRDO.

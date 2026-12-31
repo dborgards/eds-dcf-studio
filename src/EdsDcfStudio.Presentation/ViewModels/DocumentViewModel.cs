@@ -53,8 +53,12 @@ public sealed partial class DocumentViewModel : ObservableObject
     // The findings of the saved state, to tell which the unsaved changes brought.
     private (string Judgement, DeviceDocument? DataSheet, IReadOnlyList<DocumentFinding> Findings)? _saved;
 
-    // Set until the first validation of a document that was shown before it.
+    // Set until the first validation of a document that was shown before it, and from an edit of a
+    // large document until its check: the findings and the text are those of before.
     private bool _isUnchecked;
+
+    // Set while the check after an edit runs on another thread.
+    private bool _isCheckingEdits;
 
     // Counts the validations, so that a check that ran meanwhile knows whether it is the latest.
     private int _validations;
@@ -458,7 +462,7 @@ public sealed partial class DocumentViewModel : ObservableObject
         }
 
         _pending = null;
-        Validate();
+        ValidateAfterEdit();
         ReloadSelection();
 
         Watch(e.Command, e.Kind, gone);
@@ -498,6 +502,12 @@ public sealed partial class DocumentViewModel : ObservableObject
     {
         _cardFields.Reload();
         RefreshSections();
+
+        // A check of the last edit that has not ended may have read the date of the failed save: it starts again.
+        if (_isCheckingEdits)
+        {
+            _validations++;
+        }
 
         // A change made while the file was written was checked with the date of the failed save in it.
         if (_pending is { } shown && _documents.GetPendingText(Document) is var now && now != shown)
@@ -922,23 +932,124 @@ public sealed partial class DocumentViewModel : ObservableObject
     /// </summary>
     public void Validate()
     {
-        // The same path the folder summary takes: model validation, text analysis, one merged list.
-        // The text is read and checked once; the panel and the source pane share the result.
-        // The configuration is looked up and read here, at every validation: an edited file takes effect at the next "Validate".
+        CheckRequest request = RequestCheck();
+        Adopt(request, RunCheck(request));
+    }
+
+    // The configuration is looked up and read here, at every validation: an edited file takes effect at the next "Validate".
+    private CheckRequest RequestCheck()
+    {
         // While there are unsaved changes, the text is what a save would write, not the file.
         bool modified = History.IsModified;
         // A saved document that lost the text it was read from has no file text to show either, and
         // says so whether it is changed or not.
         bool lostText = !Document.IsNew && Document.SourceText is null;
-        PendingText? pending = Document.IsNew || modified || lostText ? _pending ??= _documents.GetPendingText(Document) : null;
-        string? text = pending is null ? _documents.GetSourceText(Document) : pending.Text ?? _lastText;
-        _lastText = text;
-        _isTextStale = pending is { Text: null, Error: not null };
-        UpdateSaveNotice(pending);
+        return new CheckRequest(
+            Document,
+            NeedsPending: Document.IsNew || modified || lostText,
+            IsPreview: (Document.IsNew || modified) && !lostText,
+            _pending,
+            _lastText,
+            _validationOptions,
+            _rulesResolver.Resolve(Document.FilePath),
+            _chosenDataSheet);
+    }
 
-        ProjectRules rules = _rulesResolver.Resolve(Document.FilePath);
-        DocumentCheck check = DocumentChecker.CheckText(Document, _documents, text, _validationOptions, rules, textIsCurrent: !_isTextStale, ResolveDataSheet(Document, _validationOptions, _chosenDataSheet));
-        Apply(check, isPreview: (Document.IsNew || modified) && !lostText && !_isTextStale);
+    // The same path the folder summary takes: model validation, text analysis, one merged list.
+    // The text is read and checked once; the panel and the source pane share the result. Changes
+    // nothing here, so that it can run on another thread.
+    private CheckResult RunCheck(CheckRequest request)
+    {
+        PendingText? pending = request.NeedsPending ? request.Pending ?? _documents.GetPendingText(request.Document) : null;
+        string? text = pending is null ? _documents.GetSourceText(request.Document) : pending.Text ?? request.LastText;
+        bool stale = pending is { Text: null, Error: not null };
+        DocumentCheck check = DocumentChecker.CheckText(
+            request.Document, _documents, text, request.Options, request.Rules, textIsCurrent: !stale, ResolveDataSheet(request.Document, request.Options, request.ChosenDataSheet));
+        return new CheckResult(pending, text, stale, check);
+    }
+
+    private void Adopt(CheckRequest request, CheckResult result)
+    {
+        if (request.NeedsPending)
+        {
+            _pending = result.Pending;
+        }
+
+        _lastText = result.Text;
+        _isTextStale = result.IsStale;
+        UpdateSaveNotice(result.Pending);
+        Apply(result.Check, isPreview: request.IsPreview && !result.IsStale);
+    }
+
+    // What a check needs to know, as it was when the check was asked for.
+    private sealed record CheckRequest(
+        DeviceDocument Document, bool NeedsPending, bool IsPreview, PendingText? Pending, string? LastText, SourceValidationOptions Options, ProjectRules Rules, string? ChosenDataSheet);
+
+    private sealed record CheckResult(PendingText? Pending, string? Text, bool IsStale, DocumentCheck Check);
+
+    /// <summary>
+    /// From this many objects and sub-objects on, the check after an edit runs on another thread
+    /// (ADR 0031). Below, it takes a few hundredths of a second.
+    /// </summary>
+    internal int BackgroundCheckFrom { get; set; } = 2000;
+
+    /// <summary>Ends when the check after the last edit has.</summary>
+    internal Task EditsChecked { get; private set; } = Task.CompletedTask;
+
+    // The findings of a small file come with the edit. Those of a large one follow, so that the edit is not
+    // held up. No task is returned: what fails here must reach the crash report, as from any other edit.
+    private async void ValidateAfterEdit()
+    {
+        if (_entries.Count < BackgroundCheckFrom || Document.IsNew || !Document.LeavesModelAlone)
+        {
+            Validate();
+            return;
+        }
+
+        // A check that runs already is of the model before this edit: it notices, and starts again.
+        _validations++;
+        _isUnchecked = true;
+        UpdateIssueSummary();
+        if (!_isCheckingEdits)
+        {
+            await (EditsChecked = CheckEditsAsync());
+        }
+    }
+
+    private async Task CheckEditsAsync()
+    {
+        _isCheckingEdits = true;
+        try
+        {
+            // Whatever validated the document meanwhile counts instead.
+            while (_isUnchecked)
+            {
+                CheckRequest request = RequestCheck();
+                int validations = _validations;
+                int trials = request.Document.Trials;
+                CheckResult result;
+                try
+                {
+                    result = await Task.Run(() => RunCheck(request));
+                }
+#pragma warning disable CA1031 // Whatever an edit made while the model was read caused: the check starts again.
+                catch (Exception) when (_validations != validations || request.Document.Trials != trials)
+#pragma warning restore CA1031
+                {
+                    continue;
+                }
+
+                // A quick fix, a take-over or a change of several objects is tried on the model without an edit.
+                if (_validations == validations && request.Document.Trials == trials)
+                {
+                    Adopt(request, result);
+                }
+            }
+        }
+        finally
+        {
+            _isCheckingEdits = false;
+        }
     }
 
     private DataSheetReference ResolveDataSheet(DeviceDocument document, SourceValidationOptions options, string? chosen)
@@ -1290,6 +1401,14 @@ public sealed partial class DocumentViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanShowIssueInSource))]
     public void ShowIssueInSource()
     {
+        // After an edit of a large file its lines may be those of before the edit.
+        if (_isUnchecked && SelectedIssue is { Finding: var earlier })
+        {
+            EnsureChecked();
+            DocumentFinding? now = FindingChanges.Counterpart(Issues.Select(i => i.Finding), earlier);
+            SelectedIssue = Issues.FirstOrDefault(i => ReferenceEquals(i.Finding, now));
+        }
+
         if (SelectedIssue is not { Line: { } line })
         {
             return;

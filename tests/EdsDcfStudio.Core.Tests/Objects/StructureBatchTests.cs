@@ -62,7 +62,9 @@ public sealed class StructureBatchTests
         removable.Should().Equal(At(0x1018), At(0x2100, 1), At(0x2100, 3), At(0x6000));
 
         string before = State(document);
+        int trials = document.Trials;
         StructureBatchChange change = StructureBatch.Remove(document, removable);
+        document.Trials.Should().Be(trials + 1, "a check on another thread must not trust what it read meanwhile");
         change.Placed.Should().BeEmpty();
         change.Indexes.Should().BeEquivalentTo([0x1018, 0x2100, 0x6000]);
         MakeAndTakeBack(document, change, before, () =>

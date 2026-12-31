@@ -25,10 +25,16 @@ public static class SrdoReader
 
     /// <summary>All SRDOs of <paramref name="document"/> that have one of the two parameters, by number.</summary>
     /// <param name="document">The document. Of a configuration the configured values count, and its node-ID resolves <c>$NODEID</c>.</param>
-    public static IReadOnlyList<Srdo> Read(DeviceDocument document)
+    public static IReadOnlyList<Srdo> Read(DeviceDocument document) => Read(document, null);
+
+    /// <summary>The same as if the device had a node-ID, for a document that has none.</summary>
+    /// <param name="document">The document; it is not changed.</param>
+    /// <param name="assumedNodeId">The node-ID that resolves <c>$NODEID</c> where the document has none.</param>
+    public static IReadOnlyList<Srdo> Read(DeviceDocument document, byte? assumedNodeId)
     {
         ArgumentNullException.ThrowIfNull(document);
         var values = ParameterValues.Of(document);
+        values = values with { NodeId = values.NodeId ?? assumedNodeId };
         return [.. Enumerable.Range(1, MaxSrdos).Select(number => Read(document, values, number)).OfType<Srdo>()];
     }
 
@@ -38,6 +44,18 @@ public static class SrdoReader
     {
         ArgumentNullException.ThrowIfNull(document);
         return document.ObjectDictionary.Objects.Keys.Any(i => i is >= FirstCommunication and < FirstCommunication + MaxSrdos || PdoMappingEntry.IsSrdoMappingParameter(i));
+    }
+
+    /// <summary>The signature the SRDO has with a node-ID the document does not state; <see langword="null"/> when it cannot be calculated.</summary>
+    internal static ushort? SignatureWith(DeviceDocument document, int number, byte nodeId)
+    {
+        var communicationIndex = (ushort)(FirstCommunication + number - 1);
+        var mappingIndex = (ushort)(FirstMapping + number - 1);
+        Dictionary<ushort, CanOpenObject> objects = document.ObjectDictionary.Objects;
+        return SrdoSignature.Calculate(
+            ParameterValues.Of(document) with { NodeId = nodeId },
+            objects.GetValueOrDefault(communicationIndex), communicationIndex,
+            objects.GetValueOrDefault(mappingIndex), mappingIndex).Signature;
     }
 
     private static Srdo? Read(DeviceDocument document, ParameterValues values, int number)
@@ -55,6 +73,10 @@ public static class SrdoReader
         uint? count = values.Parameter(mapping, 0)?.Number;
         List<PdoEntry> entries = mapping is null ? [] : Entries(values, mapping, count ?? 0);
         (ushort? signature, IReadOnlyList<(ushort, byte)> missing) = SrdoSignature.Calculate(values, communication, communicationIndex, mapping, mappingIndex);
+        PdoParameter? stored = values.Parameter(objects.GetValueOrDefault(SrdoSignature.Index), (byte)number);
+        (var example, byte? fitting, bool isFormula, bool isComparable) = values.NodeId is null && DependsOnNodeId()
+            ? WithEachNodeId(document, number, stored)
+            : default;
         return new Srdo
         {
             Number = number,
@@ -70,10 +92,52 @@ public static class SrdoReader
             MappedCount = count,
             Entries = entries,
             Pairs = Pairs(entries),
-            StoredSignature = values.Parameter(objects.GetValueOrDefault(SrdoSignature.Index), (byte)number),
+            StoredSignature = stored,
             CalculatedSignature = signature,
+            SignatureExample = example,
+            SignatureNodeId = fitting,
+            IsStoredSignatureFormula = isFormula,
+            HasComparableNodeId = isComparable,
             MissingValues = missing,
         };
+
+        // Without a formula, no node-ID helps, and none has to be tried.
+        bool DependsOnNodeId()
+            => (stored is { Number: null } && IsFormula(stored.Raw))
+                || (missing.Count > 0 && missing.All(m => IsFormula(values.Raw(m.Item1 == mappingIndex ? mapping : communication, m.Item2))));
+    }
+
+    private static bool IsFormula(string? raw) => raw?.Contains('$', StringComparison.Ordinal) == true;
+
+    // Manufacturers state the signature the device leaves the factory with, mostly that of node-ID 1.
+    // A formula can have no value for some node-IDs.
+    private static ((byte NodeId, ushort Signature)? Example, byte? Fitting, bool IsFormula, bool IsComparable) WithEachNodeId(DeviceDocument document, int number, PdoParameter? stored)
+    {
+        // No value and a 0 are no signature, so there is none to find a node-ID for.
+        bool isStored = stored is not null && stored.Number != 0;
+        (byte, ushort)? example = null;
+        bool isFormula = false, isComparable = false;
+        for (byte nodeId = 1; nodeId <= CommissioningInput.MaxNodeId; nodeId++)
+        {
+            uint? inFile = stored is null ? null : ParameterValues.Resolve(stored.Raw, nodeId);
+            isFormula |= inFile is not null && stored!.Number is null;
+            if (SignatureWith(document, number, nodeId) is { } signature)
+            {
+                example ??= (nodeId, signature);
+                if (!isStored)
+                {
+                    break;
+                }
+
+                isComparable |= inFile is not null;
+                if (inFile == signature)
+                {
+                    return (example, nodeId, isFormula, true);
+                }
+            }
+        }
+
+        return (example, null, isFormula, isComparable);
     }
 
     // What sub-index 1 of the communication parameter says.

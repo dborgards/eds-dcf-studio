@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="EdsDcfStudio.Presentation.Tests" />
+    <InternalsVisibleTo Include="EdsDcfStudio.App.Tests" />
   </ItemGroup>
 
 </Project>
