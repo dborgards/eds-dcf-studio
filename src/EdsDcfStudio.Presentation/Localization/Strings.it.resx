@@ -3725,4 +3725,91 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Reason_NoNetwork" xml:space="preserve">
     <value>La cartella non contiene due dispositivi configurati di una stessa rete</value>
   </data>
+  <data name="Palette_CompareDbc" xml:space="preserve">
+    <value>Confronta i PDO con un file DBC…</value>
+  </data>
+  <data name="DbcCompare_Choose" xml:space="preserve">
+    <value>Scegli un file DBC</value>
+  </data>
+  <data name="DbcCompare_Title" xml:space="preserve">
+    <value>{0} confrontato con {1}</value>
+  </data>
+  <data name="DbcCompare_Summary" xml:space="preserve">
+    <value>PDO confrontati: {0}. Differenze: {1}, note: {2}. Altri messaggi nel file DBC: {3}.</value>
+  </data>
+  <data name="DbcCompare_Hint" xml:space="preserve">
+    <value>Con una differenza, i due file leggono un frame in modo diverso. Una nota non cambia i valori.</value>
+  </data>
+  <data name="DbcCompare_Equal" xml:space="preserve">
+    <value>I due file leggono i PDO confrontati allo stesso modo.</value>
+  </data>
+  <data name="DbcCompare_Unreadable" xml:space="preserve">
+    <value>Messaggi e segnali del file DBC non leggibili: {0}. Mancano nel confronto.</value>
+  </data>
+  <data name="DbcCompare_Signal" xml:space="preserve">
+    <value>Oggetto / segnale</value>
+  </data>
+  <data name="DbcCompare_What" xml:space="preserve">
+    <value>Che cosa è diverso</value>
+  </data>
+  <data name="DbcCompare_Difference" xml:space="preserve">
+    <value>Differenza</value>
+  </data>
+  <data name="DbcCompare_Note" xml:space="preserve">
+    <value>Nota</value>
+  </data>
+  <data name="Status_DbcNoMessages" xml:space="preserve">
+    <value>{0} non è stato confrontato: non contiene messaggi CAN. È un file DBC?</value>
+  </data>
+  <data name="Status_DbcNotCompared" xml:space="preserve">
+    <value>Niente da confrontare: {0} non ha PDO.</value>
+  </data>
+  <data name="DbcDiff_MessageMissing" xml:space="preserve">
+    <value>Il file DBC non ha messaggi con questo identificatore CAN.</value>
+  </data>
+  <data name="DbcDiff_Length" xml:space="preserve">
+    <value>Lunghezza: {0} byte qui, {1} nel file DBC.</value>
+  </data>
+  <data name="DbcDiff_SignalMissing" xml:space="preserve">
+    <value>Il file DBC non ha segnali nei bit {0}.</value>
+  </data>
+  <data name="DbcDiff_SignalExtra" xml:space="preserve">
+    <value>Il file DBC ha un segnale nei bit {1}, dove il PDO non mappa alcun oggetto.</value>
+  </data>
+  <data name="DbcDiff_Place" xml:space="preserve">
+    <value>Bit: {0} qui, {1} nel file DBC.</value>
+  </data>
+  <data name="DbcDiff_ByteOrder" xml:space="preserve">
+    <value>Ordine dei byte: little-endian qui, big-endian nel file DBC.</value>
+  </data>
+  <data name="DbcDiff_Type" xml:space="preserve">
+    <value>Tipo di dati: {0} qui, {1} nel file DBC.</value>
+  </data>
+  <data name="DbcDiff_Scaling" xml:space="preserve">
+    <value>Scala: {0} qui, {1} nel file DBC.</value>
+  </data>
+  <data name="DbcDiff_Unit" xml:space="preserve">
+    <value>Unità: {0} qui, {1} nel file DBC.</value>
+  </data>
+  <data name="DbcDiff_Multiplexed" xml:space="preserve">
+    <value>Nel file DBC questa posizione è multiplexata: il significato cambia da un frame all’altro. Qui è lo stesso oggetto in ogni frame.</value>
+  </data>
+  <data name="DbcDiff_Divided" xml:space="preserve">
+    <value>Il file DBC divide l’oggetto in segnali: {1}.</value>
+  </data>
+  <data name="DbcDiff_ScalingAdded" xml:space="preserve">
+    <value>Solo il file DBC indica una scala: {1}.</value>
+  </data>
+  <data name="DbcDiff_UnitMissing" xml:space="preserve">
+    <value>Il file DBC non indica l’unità {0}.</value>
+  </data>
+  <data name="DbcDiff_Range" xml:space="preserve">
+    <value>Intervallo di valori: {0} qui, {1} nel file DBC.</value>
+  </data>
+  <data name="DbcDiff_Cycle" xml:space="preserve">
+    <value>Tempo di ciclo: {0} ms qui, {1} ms nel file DBC.</value>
+  </data>
+  <data name="DbcDiff_NotCompared" xml:space="preserve">
+    <value>Non confrontato: il file DBC ha questo identificatore CAN, ma qui il PDO è disattivato o non ha una mappatura completa.</value>
+  </data>
 </root>

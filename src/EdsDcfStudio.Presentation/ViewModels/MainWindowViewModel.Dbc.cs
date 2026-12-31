@@ -6,7 +6,7 @@ using EdsDcfStudio.Core.Reports;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
 
-/// <content>The PDOs as a CAN database (docs/decisions/0060-dbc-export.md and 0061-dbc-of-a-network.md).</content>
+/// <content>The PDOs as a CAN database (docs/decisions/0060-dbc-export.md, 0061-dbc-of-a-network.md and 0064-compare-with-a-dbc-file.md).</content>
 public sealed partial class MainWindowViewModel
 {
     /// <summary>
@@ -25,6 +25,62 @@ public sealed partial class MainWindowViewModel
 
         // Made before the dialog opens, like the PDO table.
         await WriteDbcAsync(DbcFile.Of(active.Document, nodeId, DbcTool), active.Title, Path.GetFileNameWithoutExtension(active.Title));
+    }
+
+    /// <summary>Shows the result of a comparison with a DBC file, and gives back the row whose object the user wants to see. Set by the window.</summary>
+    public Func<DbcComparisonViewModel, Task<DbcDifferenceLine?>>? ShowDbcComparison { get; set; }
+
+    /// <summary>Compares the PDOs of the document in front with a DBC file the user chooses. It is only read.</summary>
+    [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
+    private async Task CompareDbcAsync()
+    {
+        DocumentViewModel active = ActiveDocument!;
+        if (!active.CommitEditing())
+        {
+            return;
+        }
+
+        if (PdoReader.Read(active.Document).Count == 0)
+        {
+            SetStatus(l => l.Format("Status_DbcNotCompared", active.Title));
+            return;
+        }
+
+        if (await _filePicker.PickDbcAsync() is not { } path
+            || (DbcFile.NodeIdOf(active.Document) ?? await _confirmation.AskNodeIdAsync(active.Title)) is not { } nodeId)
+        {
+            return;
+        }
+
+        string name = Path.GetFileName(path);
+        DbcDatabase database;
+        try
+        {
+            database = await DbcDatabase.OpenAsync(path);
+        }
+        catch (DeviceDocumentException ex)
+        {
+            ReportFailure(ex, name);
+            return;
+        }
+
+        if (database.Messages.Count == 0)
+        {
+            SetStatus(l => l.Format("Status_DbcNoMessages", name));
+            return;
+        }
+
+        DbcComparison comparison = new(DbcFile.Of(active.Document, nodeId, DbcTool), database);
+        if (ShowDbcComparison is { } show
+            && await show(new DbcComparisonViewModel(comparison, database.UnreadableCount, active.Title, name, _localizer)) is { Difference: var wanted })
+        {
+            // One about the whole message leads to the parameter of the PDO.
+            (ushort index, byte? subIndex) = wanted.Own?.Object is { } mapped ? (mapped.Index, (byte?)mapped.SubIndex) : (wanted.Pdo.CommunicationIndex, null);
+            if (!active.GoTo(index, subIndex))
+            {
+                active.GoTo(index, null);
+            }
+        }
     }
 
     /// <summary>

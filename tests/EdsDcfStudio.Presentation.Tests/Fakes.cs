@@ -58,6 +58,11 @@ internal sealed class StubFilePicker(string? openPath = null, string? savePath =
 
     public Task<IReadOnlyList<string>> PickConfigurationsAsync() => Task.FromResult(ConfigurationPaths);
 
+    /// <summary>The DBC file the user chooses to compare with.</summary>
+    public string? DbcPath { get; set; }
+
+    public Task<string?> PickDbcAsync() => Task.FromResult(DbcPath);
+
     /// <summary>The file with migration rules the user chooses to read.</summary>
     public string? RulesPath { get; set; }
 

@@ -3725,4 +3725,91 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Reason_NoNetwork" xml:space="preserve">
     <value>La carpeta no contiene dos dispositivos configurados de una misma red</value>
   </data>
+  <data name="Palette_CompareDbc" xml:space="preserve">
+    <value>Comparar los PDO con un archivo DBC…</value>
+  </data>
+  <data name="DbcCompare_Choose" xml:space="preserve">
+    <value>Elegir un archivo DBC</value>
+  </data>
+  <data name="DbcCompare_Title" xml:space="preserve">
+    <value>{0} comparado con {1}</value>
+  </data>
+  <data name="DbcCompare_Summary" xml:space="preserve">
+    <value>PDO comparados: {0}. Diferencias: {1}, notas: {2}. Otros mensajes en el archivo DBC: {3}.</value>
+  </data>
+  <data name="DbcCompare_Hint" xml:space="preserve">
+    <value>Con una diferencia, los dos archivos leen una trama de forma distinta. Una nota no cambia los valores.</value>
+  </data>
+  <data name="DbcCompare_Equal" xml:space="preserve">
+    <value>Los dos archivos leen los PDO comparados de la misma forma.</value>
+  </data>
+  <data name="DbcCompare_Unreadable" xml:space="preserve">
+    <value>Mensajes y señales del archivo DBC que no se pudieron leer: {0}. Faltan en la comparación.</value>
+  </data>
+  <data name="DbcCompare_Signal" xml:space="preserve">
+    <value>Objeto / señal</value>
+  </data>
+  <data name="DbcCompare_What" xml:space="preserve">
+    <value>Qué es distinto</value>
+  </data>
+  <data name="DbcCompare_Difference" xml:space="preserve">
+    <value>Diferencia</value>
+  </data>
+  <data name="DbcCompare_Note" xml:space="preserve">
+    <value>Nota</value>
+  </data>
+  <data name="Status_DbcNoMessages" xml:space="preserve">
+    <value>{0} no se comparó: no contiene mensajes CAN. ¿Es un archivo DBC?</value>
+  </data>
+  <data name="Status_DbcNotCompared" xml:space="preserve">
+    <value>Nada que comparar: {0} no tiene ningún PDO.</value>
+  </data>
+  <data name="DbcDiff_MessageMissing" xml:space="preserve">
+    <value>El archivo DBC no tiene ningún mensaje con este identificador CAN.</value>
+  </data>
+  <data name="DbcDiff_Length" xml:space="preserve">
+    <value>Longitud: {0} bytes aquí, {1} en el archivo DBC.</value>
+  </data>
+  <data name="DbcDiff_SignalMissing" xml:space="preserve">
+    <value>El archivo DBC no tiene ninguna señal en los bits {0}.</value>
+  </data>
+  <data name="DbcDiff_SignalExtra" xml:space="preserve">
+    <value>El archivo DBC tiene una señal en los bits {1}, donde el PDO no mapea ningún objeto.</value>
+  </data>
+  <data name="DbcDiff_Place" xml:space="preserve">
+    <value>Bits: {0} aquí, {1} en el archivo DBC.</value>
+  </data>
+  <data name="DbcDiff_ByteOrder" xml:space="preserve">
+    <value>Orden de bytes: little-endian aquí, big-endian en el archivo DBC.</value>
+  </data>
+  <data name="DbcDiff_Type" xml:space="preserve">
+    <value>Tipo de datos: {0} aquí, {1} en el archivo DBC.</value>
+  </data>
+  <data name="DbcDiff_Scaling" xml:space="preserve">
+    <value>Escalado: {0} aquí, {1} en el archivo DBC.</value>
+  </data>
+  <data name="DbcDiff_Unit" xml:space="preserve">
+    <value>Unidad: {0} aquí, {1} en el archivo DBC.</value>
+  </data>
+  <data name="DbcDiff_Multiplexed" xml:space="preserve">
+    <value>En el archivo DBC este lugar está multiplexado: su significado cambia de una trama a otra. Aquí es el mismo objeto en todas las tramas.</value>
+  </data>
+  <data name="DbcDiff_Divided" xml:space="preserve">
+    <value>El archivo DBC divide el objeto en señales: {1}.</value>
+  </data>
+  <data name="DbcDiff_ScalingAdded" xml:space="preserve">
+    <value>Solo el archivo DBC indica un escalado: {1}.</value>
+  </data>
+  <data name="DbcDiff_UnitMissing" xml:space="preserve">
+    <value>El archivo DBC no indica la unidad {0}.</value>
+  </data>
+  <data name="DbcDiff_Range" xml:space="preserve">
+    <value>Rango de valores: {0} aquí, {1} en el archivo DBC.</value>
+  </data>
+  <data name="DbcDiff_Cycle" xml:space="preserve">
+    <value>Tiempo de ciclo: {0} ms aquí, {1} ms en el archivo DBC.</value>
+  </data>
+  <data name="DbcDiff_NotCompared" xml:space="preserve">
+    <value>No comparado: el archivo DBC tiene este identificador CAN, pero aquí el PDO está desactivado o no tiene un mapeo completo.</value>
+  </data>
 </root>

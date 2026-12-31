@@ -67,6 +67,7 @@ internal sealed class MainMenu
                 Entry("Action_SaveAs", viewModel.SaveAsCommand, new KeyGesture(Key.S, _command | KeyModifiers.Shift)),
                 new NativeMenuItemSeparator(),
                 Entry("Action_CompareWith", viewModel.CompareWithCommand),
+                Entry("Palette_CompareDbc", viewModel.CompareDbcCommand),
                 Entry("Action_CreateDcf", viewModel.CreateDcfCommand),
                 Entry("Action_MigrateDcf", viewModel.MigrateDcfCommand),
                 Dynamic(viewModel.ConvertFormatCommand, null, () => viewModel.ConvertText),

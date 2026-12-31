@@ -27,6 +27,22 @@ public sealed class MigrationRulesPickerTests
     }
 
     [AvaloniaFact]
+    public async Task A_DBC_file_is_opened()
+    {
+        (FilePickerService picker, Dialogs dialogs) = Create();
+        (await picker.PickDbcAsync()).Should().BeNull("the dialog was cancelled");
+
+        dialogs.Answer = Path.Join(Path.GetTempPath(), "bus.dbc");
+        (await picker.PickDbcAsync()).Should().Be(dialogs.Answer);
+
+        FilePickerOpenOptions options = dialogs.Asked.Should().BeOfType<FilePickerOpenOptions>().Subject;
+        options.Title.Should().Be(Localizer["DbcCompare_Choose"]);
+        options.AllowMultiple.Should().BeFalse();
+        options.FileTypeFilter.Should().HaveCount(2).And.Subject.First().Patterns.Should().Contain("*.dbc");
+        (await new FilePickerService(() => null, Localizer).PickDbcAsync()).Should().BeNull("there is no window");
+    }
+
+    [AvaloniaFact]
     public async Task Several_configurations_can_be_chosen()
     {
         (FilePickerService picker, Dialogs dialogs) = Create();

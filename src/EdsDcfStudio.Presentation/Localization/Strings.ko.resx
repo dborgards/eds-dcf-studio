@@ -3725,4 +3725,91 @@
   <data name="Reason_NoNetwork" xml:space="preserve">
     <value>폴더에 같은 네트워크의 구성된 장치가 두 개 이상 없습니다</value>
   </data>
+  <data name="Palette_CompareDbc" xml:space="preserve">
+    <value>PDO를 DBC 파일과 비교…</value>
+  </data>
+  <data name="DbcCompare_Choose" xml:space="preserve">
+    <value>DBC 파일 선택</value>
+  </data>
+  <data name="DbcCompare_Title" xml:space="preserve">
+    <value>{0}과(와) {1} 비교</value>
+  </data>
+  <data name="DbcCompare_Summary" xml:space="preserve">
+    <value>비교한 PDO: {0}. 차이: {1}, 참고: {2}. DBC 파일의 다른 메시지: {3}.</value>
+  </data>
+  <data name="DbcCompare_Hint" xml:space="preserve">
+    <value>차이가 있으면 두 파일이 프레임을 서로 다르게 읽습니다. 참고는 값을 바꾸지 않습니다.</value>
+  </data>
+  <data name="DbcCompare_Equal" xml:space="preserve">
+    <value>두 파일이 비교한 PDO를 똑같이 읽습니다.</value>
+  </data>
+  <data name="DbcCompare_Unreadable" xml:space="preserve">
+    <value>읽을 수 없는 DBC 파일의 메시지와 신호: {0}. 비교에서 빠져 있습니다.</value>
+  </data>
+  <data name="DbcCompare_Signal" xml:space="preserve">
+    <value>오브젝트 / 신호</value>
+  </data>
+  <data name="DbcCompare_What" xml:space="preserve">
+    <value>다른 점</value>
+  </data>
+  <data name="DbcCompare_Difference" xml:space="preserve">
+    <value>차이</value>
+  </data>
+  <data name="DbcCompare_Note" xml:space="preserve">
+    <value>참고</value>
+  </data>
+  <data name="Status_DbcNoMessages" xml:space="preserve">
+    <value>{0}을(를) 비교하지 않았습니다: CAN 메시지가 없습니다. DBC 파일이 맞습니까?</value>
+  </data>
+  <data name="Status_DbcNotCompared" xml:space="preserve">
+    <value>비교할 것이 없습니다: {0}에 PDO가 없습니다.</value>
+  </data>
+  <data name="DbcDiff_MessageMissing" xml:space="preserve">
+    <value>DBC 파일에 이 CAN 식별자의 메시지가 없습니다.</value>
+  </data>
+  <data name="DbcDiff_Length" xml:space="preserve">
+    <value>길이: 여기는 {0}바이트, DBC 파일은 {1}.</value>
+  </data>
+  <data name="DbcDiff_SignalMissing" xml:space="preserve">
+    <value>DBC 파일의 비트 {0}에 신호가 없습니다.</value>
+  </data>
+  <data name="DbcDiff_SignalExtra" xml:space="preserve">
+    <value>DBC 파일의 비트 {1}에 신호가 있지만, PDO는 그곳에 오브젝트를 매핑하지 않습니다.</value>
+  </data>
+  <data name="DbcDiff_Place" xml:space="preserve">
+    <value>비트: 여기는 {0}, DBC 파일은 {1}.</value>
+  </data>
+  <data name="DbcDiff_ByteOrder" xml:space="preserve">
+    <value>바이트 순서: 여기는 리틀 엔디언, DBC 파일은 빅 엔디언.</value>
+  </data>
+  <data name="DbcDiff_Type" xml:space="preserve">
+    <value>데이터 타입: 여기는 {0}, DBC 파일은 {1}.</value>
+  </data>
+  <data name="DbcDiff_Scaling" xml:space="preserve">
+    <value>스케일링: 여기는 {0}, DBC 파일은 {1}.</value>
+  </data>
+  <data name="DbcDiff_Unit" xml:space="preserve">
+    <value>단위: 여기는 {0}, DBC 파일은 {1}.</value>
+  </data>
+  <data name="DbcDiff_Multiplexed" xml:space="preserve">
+    <value>DBC 파일에서는 이 위치가 다중화되어 프레임마다 의미가 달라집니다. 여기서는 모든 프레임에서 같은 오브젝트입니다.</value>
+  </data>
+  <data name="DbcDiff_Divided" xml:space="preserve">
+    <value>DBC 파일은 오브젝트를 여러 신호로 나눕니다: {1}.</value>
+  </data>
+  <data name="DbcDiff_ScalingAdded" xml:space="preserve">
+    <value>DBC 파일에만 스케일링이 있습니다: {1}.</value>
+  </data>
+  <data name="DbcDiff_UnitMissing" xml:space="preserve">
+    <value>DBC 파일에 단위 {0}이(가) 없습니다.</value>
+  </data>
+  <data name="DbcDiff_Range" xml:space="preserve">
+    <value>값 범위: 여기는 {0}, DBC 파일은 {1}.</value>
+  </data>
+  <data name="DbcDiff_Cycle" xml:space="preserve">
+    <value>주기 시간: 여기는 {0} ms, DBC 파일은 {1} ms.</value>
+  </data>
+  <data name="DbcDiff_NotCompared" xml:space="preserve">
+    <value>비교하지 않음: DBC 파일에 이 CAN 식별자가 있지만, 여기서는 PDO가 꺼져 있거나 매핑이 완전하지 않습니다.</value>
+  </data>
 </root>

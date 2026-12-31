@@ -883,6 +883,8 @@ public sealed class MainWindowTests : IDisposable
 
         public Task<IReadOnlyList<string>> PickConfigurationsAsync() => throw new NotSupportedException();
 
+        public Task<string?> PickDbcAsync() => throw new NotSupportedException();
+
         public Task<string?> PickMigrationRulesAsync() => throw new NotSupportedException();
 
         public Task<string?> PickMigrationRulesLocationAsync(string suggestedPath) => throw new NotSupportedException();

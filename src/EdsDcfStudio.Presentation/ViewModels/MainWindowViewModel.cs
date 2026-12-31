@@ -189,6 +189,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportDbcCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CompareDbcCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportSafetyReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportConversionReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
@@ -224,6 +225,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportPdoTableCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportDbcCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CompareDbcCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportSafetyReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportConversionReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportDictionaryCommand))]
@@ -1420,6 +1422,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ExportReportCommand.NotifyCanExecuteChanged();
         ExportPdoTableCommand.NotifyCanExecuteChanged();
         ExportDbcCommand.NotifyCanExecuteChanged();
+        CompareDbcCommand.NotifyCanExecuteChanged();
         ExportSafetyReportCommand.NotifyCanExecuteChanged();
         ExportConversionReportCommand.NotifyCanExecuteChanged();
         ExportReviewCommand.NotifyCanExecuteChanged();
