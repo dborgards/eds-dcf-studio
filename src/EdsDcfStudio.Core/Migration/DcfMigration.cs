@@ -259,7 +259,7 @@ public sealed class DcfMigration
             // written as a whole: what it leaves at the old default may have another one now.
             bool isTaken = item.Outcome switch
             {
-                MigrationOutcome.Unchanged or MigrationOutcome.ByRule => item.IsConfigured || _ownMappings.Contains(item.Source.Value.Index),
+                MigrationOutcome.Unchanged or MigrationOutcome.ByRule => item.IsConfigured || (_ownMappings.Contains(item.Source.Value.Index) && !CountMovedOut(item.Source.Value)),
                 MigrationOutcome.New or MigrationOutcome.ReadOnly or MigrationOutcome.Recalculated => false,
                 _ => decision!.Choice != MigrationChoice.NewDefault,
             };
@@ -379,7 +379,7 @@ public sealed class DcfMigration
             return ([], CountsWhatStays(mapping, source, items) ? null : true);
         }
 
-        if (_pairs.Where(p => p.Key == count).Any(p => !PdoMappingEntry.IsAnyMappingParameter(p.Value.Index)))
+        if (CountMovedOut(count))
         {
             // A rule moved the number to an object that is no mapping. It counts nothing there: it is a value
             // like any other, and the mapping has the number of the new version.
@@ -452,10 +452,16 @@ public sealed class DcfMigration
             && places.All(p => TakesUsableEntry(p, p.SubIndex > own, items.FirstOrDefault(i => i.Target == p)?.Kept)));
     }
 
+    // The number of a mapping that a rule moves to an object that is no mapping. It is no part of the mapping any
+    // more: what is decided about the entries does not decide about it, and it is written only where it was set.
+    private bool CountMovedOut(ParameterAddress address)
+        => address.SubIndex == 0 && PdoMappingEntry.IsAnyMappingParameter(address.Index)
+            && _pairs.TryGetValue(address, out ParameterAddress to) && !PdoMappingEntry.IsAnyMappingParameter(to.Index);
+
     // Whether a parameter is part of a mapping: its own ones, and what a rule moves there from an object that is
     // no mapping itself. What comes from another mapping is decided about with that one.
     private bool IsOf(ushort mapping, ParameterAddress address)
-        => address.Index == mapping
+        => (address.Index == mapping && !CountMovedOut(address))
             || (!PdoMappingEntry.IsAnyMappingParameter(address.Index) && _pairs.TryGetValue(address, out ParameterAddress to) && to.Index == mapping);
 
     // The number of entries that a rule moves to a mapping from another place.
@@ -516,13 +522,13 @@ public sealed class DcfMigration
     private bool CanCountHere(ParameterAddress number, BigInteger proposed, MigrationItem[] items)
     {
         BigInteger standard = MostCounted(number, []);
-        if (proposed == standard && items.Length == 0)
+        ParameterAddress[] places = [.. _target.Keys.Where(p => p.Index == number.Index && p.SubIndex > 0 && p.SubIndex <= proposed)];
+        if (proposed == standard && places.All(p => IsAsInNewVersion(p, items)))
         {
             return true;
         }
 
         bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(number.Index);
-        ParameterAddress[] places = [.. _target.Keys.Where(p => p.Index == number.Index && p.SubIndex > 0 && p.SubIndex <= proposed)];
         PdoMappingEntry[] mapped = [.. places.Select(p => PdoMappingEntry.Parse(EntryAt(p, items), _nodeId)).OfType<PdoMappingEntry>()];
         if (mapped.Length != proposed || (isSrdo && !proposed.IsEven) || places.Where(p => p.SubIndex > standard).Any(p => !TakesUsableEntry(p, true, EntryAt(p, items))))
         {
@@ -786,8 +792,9 @@ public sealed class DcfMigration
 
         // Of a mapping that follows the old default all open entries are one question. In an own mapping
         // the rest is taken over, and only what cannot be is asked for.
-        bool isOwnMapping = _ownMappings.Contains(address.Index);
-        item = item with { Mapping = PdoMappingEntry.IsAnyMappingParameter(address.Index) && !isOwnMapping ? address.Index : null };
+        bool isOfMapping = PdoMappingEntry.IsAnyMappingParameter(address.Index) && !CountMovedOut(address);
+        bool isOwnMapping = isOfMapping && _ownMappings.Contains(address.Index);
+        item = item with { Mapping = isOfMapping && !isOwnMapping ? address.Index : null };
         if (isMapping)
         {
             (kept, follows, isBroken) = Follow(kept, target.Index);

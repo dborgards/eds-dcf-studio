@@ -702,21 +702,25 @@ public sealed class DcfMigrationTests
     // The same where the entry that makes it too long is one of the configuration: the mapping was off, and the
     // variable would switch it on with that entry.
     [Theory]
-    [InlineData("0x20010020", true)] // 32 + 32 + 8 bits
-    [InlineData("0x20510010", false)] // 32 + 16 + 8 bits
-    public void A_number_from_a_variable_does_not_count_own_entries_that_are_more_than_a_frame_holds(string own, bool isReplaced)
+    [InlineData("2", "0x20010020", true)] // 32 + 32 + 8 bits
+    [InlineData("2", "0x20510010", false)] // 32 + 16 + 8 bits
+    [InlineData("3", "0x20010020", true)] // the number the new version has itself
+    [InlineData("3", "0x20510010", false)]
+    public void A_number_from_a_variable_does_not_count_own_entries_that_are_more_than_a_frame_holds(string standard, string own, bool isReplaced)
     {
         MigrationDevice Device()
         {
             MigrationDevice device = new MigrationDevice().Var(0x2000, U32, "0", mappable: true).Var(0x2001, U32, "0", mappable: true).Var(0x2002, U8, "0", mappable: true)
                 .Var(0x2050, U16, "0", mappable: true).Var(0x2051, U16, "0", mappable: true).Mapping(0x1A00, "0x20000020", "0x20500010", "0x20020008").Var(0x2100, U8, "2");
-            device.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "2";
+            device.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = standard;
             return device;
         }
 
         DcfMigration migration = Analyze(Device(), Device(), [("0x1A00:00", "0"), ("0x1A00:02", own), ("0x2100", "3")], Rule("0x2100", "0x1A00:00"));
 
-        migration.Items.Single(i => i.Source == At("0x2100")).Should().Match<MigrationItem>(i => i.IsDefaultOnly == isReplaced && i.Kept == "3");
+        // Where the 3 is what the new version has anyway, it is the entry that cannot stay.
+        migration.Items.Single(i => i.Source == At("0x1A00:02")).Should().Match<MigrationItem>(i => i.IsDefaultOnly == isReplaced && i.NeedsDecision == isReplaced);
+        migration.Items.Single(i => i.Source == At("0x2100")).IsDefaultOnly.Should().Be(isReplaced && standard == "2");
     }
 
     // The number of a mapping goes to a record that is no mapping and cannot be set there. What the record has
@@ -740,6 +744,40 @@ public sealed class DcfMigrationTests
         MigrationDevice Device() => Mapped(0x2000, U16, "0x20000010", "0x20500010").Var(0x2100, U8, "0");
         DcfMigration migration = Analyze(Device(), Device(), [("0x1A00:00", number)], Rule("0x1A00:00", "0x2100"));
         migration.Items.Single(i => i.Source == At("0x1A00:00")).Should().Match<MigrationItem>(i => !i.IsDefaultOnly && i.CanKeep && i.Kept == number);
+    }
+
+    // The new version has the two entries the other way round, which is a question of its own. It does not decide
+    // about the number that went to the variable.
+    [Fact]
+    public void A_number_that_goes_to_a_variable_is_not_decided_with_the_mapping_it_left()
+    {
+        MigrationDevice old = Mapped(0x2000, U16, "0x20000010", "0x20500010").Var(0x2100, U8, "0");
+        MigrationDevice next = Mapped(0x2000, U16, "0x20500010", "0x20000010").Var(0x2100, U8, "0");
+        DcfMigration migration = Analyze(old, next, [("0x1A00:00", "2")], Rule("0x1A00:00", "0x2100"));
+
+        migration.Items.Single(i => i.Source == At("0x1A00:00")).Should().Match<MigrationItem>(i => i.NeedsDecision && i.CanKeep && i.Mapping == null);
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision)
+            .ToDictionary(i => i.Source!.Value, i => new MigrationDecision(i.Source == At("0x1A00:00") ? MigrationChoice.Keep : MigrationChoice.NewDefault)));
+        made.ObjectDictionary.Objects[0x2100].ParameterValue.Should().Be("2");
+    }
+
+    // The configuration has the entries the other way round, with the number it started with or one that was set.
+    // The first is not taken to the variable unasked because the mapping is an own one: the variable starts
+    // with another value, which is a question. The second was set and goes there.
+    [Theory]
+    [InlineData(null, MigrationChoice.NewDefault, null)]
+    [InlineData(null, MigrationChoice.Keep, "2")]
+    [InlineData("1", MigrationChoice.Keep, "1")]
+    public void A_number_that_goes_to_a_variable_from_an_own_mapping_is_asked_about(string? number, MigrationChoice choice, string? expected)
+    {
+        MigrationDevice Device() => Mapped(0x2000, U16, "0x20000010", "0x20500010").Var(0x2100, U8, "0");
+        (string, string)[] values = [("0x1A00:01", "0x20500010"), ("0x1A00:02", "0x20000010"), .. number is null ? [] : new[] { ("0x1A00:00", number) }];
+        DcfMigration migration = Analyze(Device(), Device(), values, Rule("0x1A00:00", "0x2100"));
+
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision).ToDictionary(i => i.Source!.Value, i => new MigrationDecision(i.IsDefaultOnly ? MigrationChoice.NewDefault : choice)));
+        migration.Items.Single(i => i.Source == At("0x1A00:00")).Should().Match<MigrationItem>(i => i.NeedsDecision == (number == null) && i.CanKeep && i.Mapping == null);
+        string? written = made.ObjectDictionary.Objects[0x2100].ParameterValue;
+        (string.IsNullOrEmpty(written) ? null : written).Should().Be(expected);
     }
 
     private static MigrationDevice WithMapping(AccessType entryAccess, params string[] entries)
