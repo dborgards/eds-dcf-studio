@@ -723,6 +723,54 @@ public sealed class DcfMigrationTests
         migration.Items.Single(i => i.Source == At("0x2100")).IsDefaultOnly.Should().Be(isReplaced && standard == "2");
     }
 
+    // Everything that can be kept is kept; then the document is saved and read again.
+    private static async Task<bool> FitsAFrameReopened(DcfMigration migration)
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument made = migration.Create(service, migration.Items.Where(i => i.NeedsDecision)
+            .ToDictionary(i => i.Source!.Value, i => new MigrationDecision(i.CanKeep && !i.IsDefaultOnly ? MigrationChoice.Keep : MigrationChoice.NewDefault)));
+        string path = Path.Join(Path.GetTempPath(), $"{Guid.NewGuid():N}.dcf");
+        try
+        {
+            await service.SaveAsync(made, path, TestContext.Current.CancellationToken);
+            DeviceDocument reopened = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            return PdoLayout.Of(reopened, PdoReader.Read(reopened).Single()) is not null;
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    private static MigrationDevice Framed() => new MigrationDevice().Var(0x2000, U32, "0", mappable: true).Var(0x2001, U32, "0", mappable: true)
+        .Var(0x2002, U8, "0", mappable: true).Var(0x2003, U16, "0", mappable: true).Var(0x2050, U16, "0", mappable: true).Var(0x2051, U16, "0", mappable: true)
+        .Mapping(0x1A00, "0x20000020", "0x20500010", "0x20020008").Var(0x2100, U32, "0");
+
+    // The number stays as it is, and a single entry that a rule brings from a variable makes the frame too long.
+    [Theory]
+    [InlineData("0x20010020", true)] // 32 + 32 + 8 bits
+    [InlineData("0x20510010", false)] // 32 + 16 + 8 bits
+    public async Task An_entry_from_a_variable_does_not_make_more_than_a_frame_holds(string entry, bool isReplaced)
+    {
+        DcfMigration migration = Analyze(Framed(), Framed(), [("0x2100", entry)], Rule("0x2100", "0x1A00:02"));
+
+        migration.Items.Single(i => i.Source == At("0x2100")).Should().Match<MigrationItem>(i => i.IsDefaultOnly == isReplaced && i.NeedsDecision == isReplaced);
+        (await FitsAFrameReopened(migration)).Should().BeTrue();
+    }
+
+    // An entry in use goes to a variable, and its place has the entry of the new version. What stays is judged
+    // with that one.
+    [Theory]
+    [InlineData("0x20010020", true)] // 32 of the new version + 32 + 8 bits
+    [InlineData("0x20510010", false)]
+    public async Task What_stays_of_a_mapping_whose_entry_goes_to_a_variable_fits_a_frame(string second, bool isReplaced)
+    {
+        DcfMigration migration = Analyze(Framed(), Framed(), [("0x1A00:01", "0x20030010"), ("0x1A00:02", second)], Rule("0x1A00:01", "0x2100"));
+
+        migration.Items.Single(i => i.Source == At("0x1A00:02")).Should().Match<MigrationItem>(i => i.CanKeep == !isReplaced && i.IsDefaultOnly == isReplaced);
+        (await FitsAFrameReopened(migration)).Should().BeTrue();
+    }
+
     // The number of a mapping goes to a record that is no mapping and cannot be set there. What the record has
     // is not the mapping's.
     [Fact]
@@ -815,15 +863,18 @@ public sealed class DcfMigrationTests
 
     // A fixed variable that happens to hold the number of the moved object does not have the value: the number is
     // not followed there, so the value that cannot be written is still said.
-    [Fact]
-    public void An_entry_that_goes_to_a_fixed_variable_is_not_followed_to_the_value_there()
+    [Theory]
+    [InlineData(AccessType.Constant, "0x20100010", true)]
+    [InlineData(AccessType.Constant, "0x20000010", false)] // the variable has the number already
+    [InlineData(AccessType.ReadOnly, "0x20000010", false)]
+    public void An_entry_that_goes_to_a_fixed_variable_is_not_followed_to_the_value_there(AccessType fixedAs, string there, bool isLost)
     {
         MigrationDevice Device(ushort mapped, AccessType access, string number) => new MigrationDevice().Var(mapped, U16, "0", AccessType.ReadOnly, mappable: true)
             .Var(0x2050, U16, "0", mappable: true).Mapping(0x1A00, "0x20500010", $"0x{mapped:X4}0010").Var(0x2100, U32, number, access);
         DcfMigration migration = Analyze(
-            Device(0x2000, AccessType.ReadWrite, "0"), Device(0x2010, AccessType.Constant, "0x20100010"), [("0x1A00:01", "0x20000010")], [Rule("0x1A00:01", "0x2100"), Rule("0x2000", "0x2010")]);
+            Device(0x2000, AccessType.ReadWrite, "0"), Device(0x2010, fixedAs, there), [("0x1A00:01", "0x20000010")], [Rule("0x1A00:01", "0x2100"), Rule("0x2000", "0x2010")]);
 
-        migration.Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.Outcome == MigrationOutcome.ReadOnly);
+        migration.Items.Any(i => i.Source == At("0x1A00:01") && i.Outcome == MigrationOutcome.ReadOnly).Should().Be(isLost);
     }
 
     // The variable is no PDO of either direction: what could only be received is not refused there.

@@ -434,10 +434,13 @@ public sealed class DcfMigration
             return (used, null);
         }
 
-        if (!PdoMappingEntry.IsAnyMappingParameter(count.Index) && !CanCountHere(counterThere, counted, items))
+        // A rule can change the frame or an SRDO pair through the number, a single entry or a place left to
+        // the new version because its entry went elsewhere. What is in use then is judged as a whole, the
+        // entries of the new version and the ones that are taken over.
+        bool isChanged = used.Any(a => !PdoMappingEntry.IsAnyMappingParameter(a.Index)) || used.Any(ConvertsValue)
+            || (landed.Length < places.Length && source.Keys.Where(a => a.Index == mapping && a.SubIndex > 0 && a.SubIndex <= last).Any(MovedOut));
+        if (isChanged && !CanCountHere(counterThere, counted, items))
         {
-            // A number from another object counts entries that are no mapping together, the ones of the new
-            // version or the ones that are taken over.
             return (used, null);
         }
 
@@ -451,6 +454,8 @@ public sealed class DcfMigration
         return (used, landed.Count(a => (source[a].Value ?? OldDefaultOf(a, source[a])) is not null) == places.Length
             && places.All(p => TakesUsableEntry(p, p.SubIndex > own, items.FirstOrDefault(i => i.Target == p)?.Kept)));
     }
+
+    private bool ConvertsValue(ParameterAddress address) => _rules.GetValueOrDefault(address) is { ConvertsValue: true };
 
     // The number or an entry of a mapping that a rule moves to an object that is no mapping. It is no part of the
     // mapping any more: what is decided about the mapping does not decide about it, and it is written only where
