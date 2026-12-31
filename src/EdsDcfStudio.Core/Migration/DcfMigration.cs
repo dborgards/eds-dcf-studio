@@ -94,9 +94,11 @@ public sealed class DcfMigration
             }
             else if (fits is false)
             {
-                // The number is what makes it wrong, also where nothing else differs from the new version.
+                // If the direction alone is the question, show the conflict there as well.
+                ParameterAddress?[] ways = direction is null ? [] : [direction];
                 items = [.. items.Select(i => IsPart(i) ? Together(i, mapping) : i)
-                    .Select(i => i.Source == NumberOf(mapping) && i.NeedsDecision ? i with { Outcome = MigrationOutcome.MappingBroken } : i)];
+                    .Select(i => i.Source == NumberOf(mapping) && i.NeedsDecision ? i with { Outcome = MigrationOutcome.MappingBroken } : i)
+                    .Select(i => i.Outcome == MigrationOutcome.DefaultChanged && ways.Contains(i.Source) ? i with { Outcome = MigrationOutcome.MappingBroken } : i)];
             }
             else if (items.Any(i => i.NeedsDecision && IsAsked(i.Source!.Value)))
             {
@@ -410,11 +412,14 @@ public sealed class DcfMigration
         ushort? type = (counter ?? _target[counterThere]).DataType;
         BigInteger? old = Number(text, type);
         BigInteger? number = Number(Convert(text, stated is null ? null : _rules.GetValueOrDefault(count), type, type) ?? text, type);
-        bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(mapping);
+        bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(counterThere.Index);
         if (number is not { } counted || counted < 0 || counted > (isSrdo ? SrdoReader.MaxEntries : Pdo.FrameBits))
         {
             // It was no number of entries before, or a rule made it none.
-            return ([], number == old ? true : null);
+            bool previousCount = count.SubIndex == 0 && PdoMappingEntry.IsAnyMappingParameter(count.Index)
+                && PdoMappingEntry.IsSrdoMappingParameter(count.Index) == isSrdo;
+            bool multiplexed = !isSrdo && (number == 254 || number == 255);
+            return ([], number == old && (previousCount || multiplexed) ? true : null);
         }
 
         if (counted.IsZero)
@@ -437,9 +442,10 @@ public sealed class DcfMigration
         // A rule can change the frame or an SRDO pair through the number, a single entry or a place left to
         // the new version because its entry went elsewhere. What is in use then is judged as a whole, the
         // entries of the new version and the ones that are taken over.
-        bool isChanged = used.Any(a => !PdoMappingEntry.IsAnyMappingParameter(a.Index)) || used.Any(ConvertsValue)
+        // A change of place can split a pair. Even without rules the sheet can name a different inverted object.
+        bool isChanged = used.Any(a => _pairs.GetValueOrDefault(a, a) != a) || used.Any(ConvertsValue)
             || (landed.Length < places.Length && source.Keys.Where(a => a.Index == mapping && a.SubIndex > 0 && a.SubIndex <= last).Any(MovedOut));
-        if (isChanged && !CanCountHere(counterThere, counted, items))
+        if ((isChanged || (isSrdo && counted.IsEven)) && !CanCountHere(counterThere, counted, items, checkAccess: isChanged))
         {
             return (used, null);
         }
@@ -525,7 +531,7 @@ public sealed class DcfMigration
     // has them: all of them are there and name an entry, what the new version leaves off can be used, the
     // entries fit into one frame, and an SRDO has whole pairs of an entry and its inverted one. The places have
     // what the items put there, and what the new version has where no item does.
-    private bool CanCountHere(ParameterAddress number, BigInteger proposed, MigrationItem[] items)
+    private bool CanCountHere(ParameterAddress number, BigInteger proposed, MigrationItem[] items, bool checkAccess = true)
     {
         BigInteger standard = MostCounted(number, []);
         ParameterAddress[] places = [.. _target.Keys.Where(p => p.Index == number.Index && p.SubIndex > 0 && p.SubIndex <= proposed)];
@@ -536,7 +542,8 @@ public sealed class DcfMigration
 
         bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(number.Index);
         PdoMappingEntry[] mapped = [.. places.Select(p => PdoMappingEntry.Parse(EntryAt(p, items), _nodeId)).OfType<PdoMappingEntry>()];
-        if (mapped.Length != proposed || (isSrdo && !proposed.IsEven) || places.Where(p => p.SubIndex > standard).Any(p => !TakesUsableEntry(p, true, EntryAt(p, items))))
+        if (mapped.Length != proposed || mapped.Any(m => m.BitLength == 0) || (isSrdo && !proposed.IsEven)
+            || (checkAccess && places.Where(p => p.SubIndex > standard).Any(p => !TakesUsableEntry(p, true, EntryAt(p, items)))))
         {
             return false;
         }
@@ -671,7 +678,7 @@ public sealed class DcfMigration
         PdoDirection direction = parameter < FirstTransmitMapping ? PdoDirection.Receive : PdoDirection.Transmit;
         if (mapped.IsDummy)
         {
-            return isSrdo || direction == PdoDirection.Receive;
+            return mapped.BitLength > 0 && (isSrdo || direction == PdoDirection.Receive);
         }
 
         if (!_target.TryGetValue(new ParameterAddress(mapped.Index, mapped.SubIndex), out Entry? entry)

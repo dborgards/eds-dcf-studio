@@ -771,6 +771,34 @@ public sealed class DcfMigrationTests
         (await FitsAFrameReopened(migration)).Should().BeTrue();
     }
 
+    private static MigrationDevice Received() => new MigrationDevice().Var(0x2000, U16, "0", mappable: true).Var(0x2050, U16, "0", mappable: true)
+        .Mapping(0x1600, "0x20000010", "0x20500010").Var(0x2200, U8, "0").Var(0x2201, U32, "0");
+
+    // A variable may hold any number. As the number of a mapping it is one only within what a mapping can count.
+    [Theory]
+    [InlineData("65", true)]
+    [InlineData("2", false)]
+    [InlineData("254", false)] // the two numbers that say the PDO is multiplexed
+    [InlineData("255", false)]
+    public void A_number_from_a_variable_that_no_mapping_can_count_is_replaced(string number, bool isReplaced)
+    {
+        DcfMigration migration = Analyze(Received(), Received(), [("0x1600:00", "0"), ("0x2200", number)], Rule("0x2200", "0x1600:00"));
+
+        migration.Items.Single(i => i.Source == At("0x2200")).Should().Match<MigrationItem>(i => i.IsDefaultOnly == isReplaced && !i.CanKeep == isReplaced);
+    }
+
+    // A dummy of no length parses, and leaves a PDO nothing can be laid out for.
+    [Theory]
+    [InlineData("0x00050000", true)]
+    [InlineData("0x00050008", false)]
+    public async Task A_dummy_of_no_length_is_no_entry(string dummy, bool isReplaced)
+    {
+        DcfMigration migration = Analyze(Received(), Received(), [("0x2201", dummy)], Rule("0x2201", "0x1600:02"));
+
+        migration.Items.Single(i => i.Source == At("0x2201")).Should().Match<MigrationItem>(i => i.NeedsDecision == isReplaced && !i.CanKeep == isReplaced);
+        (await FitsAFrameReopened(migration)).Should().BeTrue();
+    }
+
     // The number of a mapping goes to a record that is no mapping and cannot be set there. What the record has
     // is not the mapping's.
     [Fact]

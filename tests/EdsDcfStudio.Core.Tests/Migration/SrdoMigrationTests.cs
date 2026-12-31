@@ -526,6 +526,32 @@ public sealed class SrdoMigrationTests
         }
     }
 
+    // No rule at all: the new version names another inverted object for the one the configuration maps, and has
+    // another pair itself. The pair of the configuration is none there.
+    [Fact]
+    public async Task A_pair_that_the_new_version_does_not_pair_is_replaced()
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        (dcf.Sub(0x1382, 1).ParameterValue, dcf.Sub(0x1382, 2).ParameterValue) = ("0x61260110", "0x61270110");
+        next.Sub(0x6126, 1).InvertedSrad = "0x612100";
+        (next.Sub(0x1382, 1).DefaultValue, next.Sub(0x1382, 2).DefaultValue) = ("0x61200010", "0x61210010");
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, []);
+
+        MigrationItem[] entries = [Item(migration, "0x1382:01"), Item(migration, "0x1382:02")];
+        entries.Should().OnlyContain(i => i.NeedsDecision && !i.CanKeep);
+        (int? _, int? second, SrdoDirection _, bool isValid) = await Reopened(migration, MigrationChoice.Keep);
+        (second, isValid).Should().Be((2, true));
+    }
+
+    // The direction is the only thing asked, and what is wrong with keeping it is the mapping.
+    [Fact]
+    public void A_direction_that_does_not_go_with_the_mapping_says_so()
+    {
+        DcfMigration migration = DcfMigration.Analyze(SafetyDevice.Dcf(), SafetyDevice.Eds(), SafetyDevice.Eds(), [Rule("0x1301:01", values: ("1", "2"))]);
+
+        Item(migration, "0x1301:01").Should().Match<MigrationItem>(i => i.NeedsDecision && i.CanKeep && i.Outcome == MigrationOutcome.MappingBroken);
+    }
+
     // The number of SRDO 2 goes to SRDO 1, and a variable becomes the number of SRDO 2. What the variable says
     // counts there: 2 switches on the place that was emptied while the SRDO was off, 0 leaves it off.
     [Theory]
@@ -555,6 +581,7 @@ public sealed class SrdoMigrationTests
     // that is asked.
     [Theory]
     [InlineData("2", "4", false, 2)]
+    [InlineData("2", "129", false, 2)] // more than an SRDO can count at all
     [InlineData("2", "1", false, 2)]
     [InlineData("0", "2", true, 0)]
     public async Task A_number_from_a_variable_that_the_places_do_not_go_with_is_replaced(string standard, string number, bool isOff, int count)
