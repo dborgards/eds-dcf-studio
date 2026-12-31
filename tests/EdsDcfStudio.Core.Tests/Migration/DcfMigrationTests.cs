@@ -1464,6 +1464,10 @@ public sealed class DcfMigrationTests
     [InlineData("0x4D000000", null, 2, Real, MigrationOutcome.ByRule, "268435456")]
     [InlineData("0x4D000000", null, 1, Real64, MigrationOutcome.ByRule, "134217728")]
     [InlineData("134217730", null, 1, U32, MigrationOutcome.ByRule, "134217728")] // what a REAL32 makes of it
+    [InlineData("134217730", null, 2, Real, MigrationOutcome.ByRule, "268435456")]
+    [InlineData("16777215", null, 2, Real, MigrationOutcome.ByRule, "33554430")]
+    [InlineData("16777215", null, 3, Real, MigrationOutcome.RuleFailed, null)] // 50331645, and the device would have 50331644
+    [InlineData("0x4B7FFFFF", null, 3, Real, MigrationOutcome.RuleFailed, null)]
     [InlineData("134217730", null, 1, Real64, MigrationOutcome.ByRule, "134217728")]
     [InlineData("0.1", null, 10, U32, MigrationOutcome.ByRule, "1")]
     [InlineData("0x3DCCCCCD", null, 10, U32, MigrationOutcome.RuleFailed, null)] // 1.00000001490116...

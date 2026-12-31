@@ -981,12 +981,21 @@ public sealed class DcfMigration
             return (null, true);
         }
 
-        ExactNumber result = (number * ExactNumber.Of(rule.Factor ?? 1)) + ExactNumber.Of(rule.Offset ?? 0);
+        ExactNumber result = Calculate(number);
+
+        // What was written may be a rounded text of what the device has, such as 134217730 for the REAL32 134217728.
+        if (IsReal(to) && result.ToInteger() is { } written && !HasRoomFor(written, to))
+        {
+            result = Calculate(Exact(value, from, null)!.Value);
+        }
+
         string? converted = IsInteger(to)
             ? result.ToInteger() is { } whole ? Write(whole, IsInteger(from) ? value : string.Empty, to) : null
-            : from != to && IsReal(to) && result.ToInteger() is { } integer && !HasRoomFor(integer, to) ? null
+            : IsReal(to) && result.ToInteger() is { } integer && !HasRoomFor(integer, to) ? null
             : result.ToDecimal(to == CanOpenDataType.Real32)?.ToString("0.############################", CultureInfo.InvariantCulture);
         return (converted, true);
+
+        ExactNumber Calculate(ExactNumber old) => (old * ExactNumber.Of(rule.Factor ?? 1)) + ExactNumber.Of(rule.Offset ?? 0);
     }
 
     // The same number in the other data type; null when that has none.
