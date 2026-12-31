@@ -188,6 +188,20 @@ public sealed class DocumentComparisonTests
         }
     }
 
+    [Theory]
+    [InlineData("0.10", "0.1", true)]
+    [InlineData("0.1", "0.2", false)]
+    [InlineData("0x3F800000", "0x3FF0000000000000", true)]
+    [InlineData("0x3F800000", "0x3FE0000000000000", false)]
+    [InlineData("0.5", "0x3FE0000000000000", true)]
+    [InlineData("0.1", "0x3FB999999999999A", false)] // The device has the REAL32 next to 0.1.
+    [InlineData("abc", "0.1", false)]
+    public void Numbers_of_two_precisions_are_compared_as_written_or_as_the_device_has_them(string single, string @double, bool equal)
+    {
+        ComparedValue.AreEqual(single, CanOpenDataType.Real32, @double, CanOpenDataType.Real64).Should().Be(equal);
+        ComparedValue.AreEqual(@double, CanOpenDataType.Real64, single, CanOpenDataType.Real32).Should().Be(equal);
+    }
+
     [Fact]
     public void Order_spelling_and_comments_of_the_file_are_no_differences()
     {
