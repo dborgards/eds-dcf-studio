@@ -113,7 +113,7 @@ public sealed class StatedNodeIdTests : IDisposable
         StatedNodeId.Set(saved.Commissioning!, 1, isAssumed: true);
 
         DeviceDocument undone = await _service.SaveAsync(saved, Path, TestContext.Current.CancellationToken);
-        (await SavedAsync(undone)).Should().Equal(["NodeID="], "also when it is saved once more");
+        (await SavedAsync(undone)).Should().BeEmpty("also when it is saved once more");
         (await _service.OpenAsync(Path, TestContext.Current.CancellationToken)).NodeId.Should().BeNull();
     }
 

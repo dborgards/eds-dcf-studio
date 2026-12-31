@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using EdsDcfNet.Models;
 
 namespace EdsDcfStudio.Core.Documents;
@@ -20,7 +19,7 @@ public static class StatedNodeId
     public static bool IsAssumed(DeviceCommissioning commissioning)
     {
         ArgumentNullException.ThrowIfNull(commissioning);
-        return GetAssumed(commissioning);
+        return commissioning.IsNodeIdAssumed;
     }
 
     /// <summary>Sets the node-ID, or puts back one that was only assumed.</summary>
@@ -33,13 +32,6 @@ public static class StatedNodeId
 
         // The library takes every node-ID that is set for a stated one.
         commissioning.NodeId = nodeId;
-        SetAssumed(commissioning, isAssumed);
+        commissioning.IsNodeIdAssumed = isAssumed;
     }
-
-    // EdsDcfNet keeps the mark to itself. Its ConfiguredNetworkNode reads it, but nothing puts it back, which undo needs.
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_IsNodeIdAssumed")]
-    private static extern bool GetAssumed(DeviceCommissioning commissioning);
-
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_IsNodeIdAssumed")]
-    private static extern void SetAssumed(DeviceCommissioning commissioning, bool value);
 }

@@ -61,7 +61,7 @@ address of nobody, and it must not turn into one by a migration, a DBC export or
   (`DeviceDocument.NodeId`). Formulas, signatures, comparison, reports, the network and the migration ask it.
   Without a node-ID a formula has no number, and the migration and the DBC export refuse or ask.
 - The field in the commissioning is empty then. Entering 1 is a change like any other, and undo makes
-  the field empty again, also in the file when the node-ID was saved in between (`NodeID=`).
+  the field empty again; when the node-ID was saved in between, its line is removed from the file.
 - An XDC cannot leave the node-ID out. The conversion report lists the 1 as added.
-- EdsDcfNet keeps the mark to itself, so `StatedNodeId` reads and sets it through an `UnsafeAccessor`.
-  It goes when the library offers it.
+- EdsDcfNet offers the mark since 1.25.0 (`DeviceCommissioning.IsNodeIdAssumed`), leaves an assumed node-ID out
+  of a DCF and writes one that was entered, also 1. The studio adds nothing to that when it saves.
