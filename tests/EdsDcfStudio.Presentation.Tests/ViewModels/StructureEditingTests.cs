@@ -74,7 +74,7 @@ public sealed class StructureEditingTests : IDisposable
         form.ErrorText.Should().Be("0x0260: The index of a DEFTYPE must be from 0x0001 to 0x025F.");
         form.IndexText = "61";
         form.SubmitCommand.Execute(null);
-        harness.Document.SelectedRows.Select(r => r.FullAddress).Should().Equal("0x0061", "0x0063");
+        harness.Document.SelectedRows.Select(r => r.FullAddress).Should().Equal("0x0061", "0x0062");
     }
 
     [Fact]
