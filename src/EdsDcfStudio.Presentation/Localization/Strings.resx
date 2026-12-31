@@ -4342,4 +4342,16 @@ Save them under another name to have both versions side by side.</value>
     <value>The folder has no two configured devices of one network</value>
     <comment>Why the search cannot run the export of a network.</comment>
   </data>
+  <data name="Action_OpenReleases" xml:space="preserve">
+    <value>Look for a new version</value>
+    <comment>Help menu and command palette: opens the page of the latest release in the browser. The application itself does not check anything, so the text must not promise a check that reports back.</comment>
+  </data>
+  <data name="Status_ReleasesNotOpened" xml:space="preserve">
+    <value>The browser could not be opened. New versions are at github.com/dborgards/eds-dcf-studio/releases.</value>
+    <comment>Status bar. The address stays as it is.</comment>
+  </data>
+  <data name="Find_Releases" xml:space="preserve">
+    <value>update upgrade download release</value>
+    <comment>Further words that find the command in the palette.</comment>
+  </data>
 </root>

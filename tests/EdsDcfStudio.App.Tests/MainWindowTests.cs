@@ -302,7 +302,7 @@ public sealed class MainWindowTests : IDisposable
         Press(window, Key.K, RawInputModifiers.Control);
         Type(window, "new");
         ListBox list = window.FindControl<ListBox>("PaletteList")!;
-        list.ItemCount.Should().Be(2, "a device cannot be made from a file that is not open");
+        list.ItemCount.Should().Be(3, "the way to a new version matches too, but a device cannot be made from a file that is not open");
 
         window.MouseDown(new Point(10, 10), MouseButton.Left);
         window.MouseUp(new Point(10, 10), MouseButton.Left);

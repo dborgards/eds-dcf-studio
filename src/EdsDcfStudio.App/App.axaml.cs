@@ -106,7 +106,13 @@ public sealed partial class App : Application
         var localizer = new Localizer();
         Localizer.Current = localizer;
 
-        return new ServiceCollection()
+        var services = new ServiceCollection();
+        if (!StoreInstallation.IsCurrent)
+        {
+            services.AddSingleton<IReleasePageService>(new ReleasePageService(() => mainWindow()?.Launcher));
+        }
+
+        return services
             .AddSingleton<ILocalizer>(localizer)
             .AddSingleton<ISettingsStore>(new JsonSettingsStore(settingsFilePath))
             .AddSingleton<IThemeService>(new ThemeService(application))

@@ -59,8 +59,8 @@ that of the milestones, not a promise.
   profile checks for further profiles
 - **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
   the project snippet and the preview of the generated code
-- **Installation** ([M7](#m7--distribution)): a signed Windows download, an installer and winget, a
-  notification about updates. Flatpak is not planned for now
+- **Installation** ([M7](#m7--distribution)): a signed Windows download, an installer and winget.
+  Flatpak is not planned for now
 - **For everybody** ([M7](#m7--distribution)): translations reviewed by native speakers, a test with
   Narrator and NVDA, the inspector folding away under a large zoom, a documentation site
 
@@ -520,7 +520,10 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       signature is planned
 - [ ] Linux: Flatpak. Not for now; the reasons are in
       [ADR 0033](decisions/0033-linux-appimage.md)
-- [ ] Update notification (opt-in; the only network access, and off by default)
+- [x] The way to a new version: an entry in the Help menu opens the page of the latest release in the
+      browser. It replaces the notification about updates that was planned here, because the
+      application is to stay without any network access
+      ([ADR 0063](decisions/0063-no-update-check.md))
 - [x] Zoom of the whole interface from 50 to 200 %, by keys, menu, command palette and the status
       line ([ADR 0025](decisions/0025-zoom-of-the-whole-interface.md))
 - [ ] Under a large zoom in a small window (from about 150 %) the inspector folds away instead of

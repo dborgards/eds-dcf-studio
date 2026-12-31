@@ -7,8 +7,10 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using EdsDcfStudio.App.Views;
 using EdsDcfStudio.Presentation.Localization;
+using EdsDcfStudio.Presentation.Services;
 using EdsDcfStudio.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace EdsDcfStudio.App.Tests;
 
@@ -367,6 +369,26 @@ public sealed class MainMenuTests : IDisposable
         Click(Item(Top(menu, "Help"), "About EdsDcf Studio"));
 
         shown.Should().Be(1);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Help_leads_to_new_versions_unless_a_store_updates_the_application(bool fromStore)
+    {
+        IServiceCollection services = App.ConfigureServices(Application.Current!, () => null, Path.Join(_settingsDirectory, "settings.json"));
+        if (fromStore)
+        {
+            services.RemoveAll<IReleasePageService>();
+        }
+
+        MainWindowViewModel viewModel = services.BuildServiceProvider().GetRequiredService<MainWindowViewModel>();
+        viewModel.Settings.SelectedLanguage = viewModel.Settings.Languages.Single(l => l.Tag == "en");
+        var menu = new MainMenu(viewModel, Localizer.Current, KeyModifiers.Meta, () => { });
+
+        string?[] entries = [.. Top(menu, "Help").Menu!.Items.OfType<NativeMenuItem>().Where(i => i is not NativeMenuItemSeparator).Select(i => i.Header)];
+
+        entries.Should().Equal(fromStore ? ["Manual", "About EdsDcf Studio"] : ["Manual", "Look for a new version", "About EdsDcf Studio"]);
     }
 
     [AvaloniaFact]

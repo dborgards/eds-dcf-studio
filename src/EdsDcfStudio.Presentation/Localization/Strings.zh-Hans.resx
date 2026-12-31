@@ -3725,4 +3725,13 @@
   <data name="Reason_NoNetwork" xml:space="preserve">
     <value>文件夹中没有同一网络的两个或更多已配置设备</value>
   </data>
+  <data name="Action_OpenReleases" xml:space="preserve">
+    <value>查看新版本</value>
+  </data>
+  <data name="Status_ReleasesNotOpened" xml:space="preserve">
+    <value>无法打开浏览器。新版本位于 github.com/dborgards/eds-dcf-studio/releases。</value>
+  </data>
+  <data name="Find_Releases" xml:space="preserve">
+    <value>更新 升级 下载</value>
+  </data>
 </root>
