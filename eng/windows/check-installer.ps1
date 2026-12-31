@@ -129,6 +129,14 @@ $manifests = Join-Path $work "out/winget/manifests/d/dborgards/EdsDcfStudio/$Ver
 $installer = Join-Path $manifests 'dborgards.EdsDcfStudio.installer.yaml'
 (Get-Content $installer -Raw).Replace("https://github.com/dborgards/eds-dcf-studio/releases/download/v$Version/", 'http://localhost:8123/') | Set-Content $installer -NoNewline
 
+# WinGet trusts files named in its own source and starts them without a question. It marks those of a local
+# manifest as downloaded from the internet, and Windows then asks on arm64, where nobody answers. These two
+# take the question away.
+$env:SEE_MASK_NOZONECHECKS = '1'
+$zone = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\Domains\localhost'
+New-Item $zone -Force | Out-Null
+New-ItemProperty $zone -Name http -Value 2 -PropertyType DWord -Force | Out-Null
+
 $server = Start-Process python @('-m', 'http.server', '8123', '--bind', 'localhost', '--directory', "`"$release`"") -PassThru -WindowStyle Hidden
 try {
   Start-Sleep 3
