@@ -252,8 +252,6 @@ def prepare(site):
                  "fonts/inter-latin.woff2", "fonts/OFL.txt", "octicons-LICENSE.txt"):
         (site / name).parent.mkdir(exist_ok=True)
         shutil.copyfile(ROOT / "website" / name, site / name)
-    for name in TOOLS.values():
-        shutil.copyfile(SOURCE / name, site / name)
     media = site / "media"
     media.mkdir()
     shutil.copyfile(ROOT / "src/EdsDcfStudio.App/Assets/app-icon.svg", media / "app-icon.svg")
@@ -262,6 +260,9 @@ def prepare(site):
                   "compatibility-light.png", "migration-light.png", "srdo-light.png",
                   "counterexample-light.png"):
         shutil.copyfile(ROOT / "docs/design/screenshots" / image, media / image)
+
+    for name in TOOLS.values():
+        shutil.copyfile(SOURCE / name, site / name)
 
     (site / "manual").mkdir()
     for pdf in ("EdsDcf-Studio-Handbuch-de.pdf", "EdsDcf-Studio-Manual-en.pdf"):
