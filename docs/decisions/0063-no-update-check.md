@@ -1,4 +1,4 @@
-# ADR 0062 — The application does not look for updates, it links to them
+# ADR 0063 — The application does not look for updates, it links to them
 
 | | |
 | --- | --- |

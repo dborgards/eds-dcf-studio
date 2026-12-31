@@ -526,7 +526,7 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [x] The way to a new version: an entry in the Help menu opens the page of the latest release in the
       browser. It replaces the notification about updates that was planned here, because the
       application is to stay without any network access
-      ([ADR 0062](decisions/0062-no-update-check.md))
+      ([ADR 0063](decisions/0063-no-update-check.md))
 - [x] Zoom of the whole interface from 50 to 200 %, by keys, menu, command palette and the status
       line ([ADR 0025](decisions/0025-zoom-of-the-whole-interface.md))
 - [ ] Under a large zoom in a small window (from about 150 %) the inspector folds away instead of
