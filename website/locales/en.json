@@ -134,6 +134,7 @@
   "buildText": "The main branch holds what comes with the next release. Install {git} and the {sdk}, then run these commands.",
   "sample": "Try opening {sample} from the test files.",
   "aboutText": "Dietmar Borgards maintains EdsDcf Studio under the {mit}. The app uses {library} to read and validate CiA 306 and CiA 311 files. It works without a CAN bus connection.",
+  "tools": "Which tool fits? Large projects, DCF validation and batch processing of XDD files",
   "imprint": "Imprint",
   "appPrivacy": "The desktop app processes files locally. It requires no account and sends no telemetry. Settings such as your language, theme and recent file paths stay in your user profile. If the app ends unexpectedly, it leaves a local crash report there; it is never sent. When you follow an external link, your browser opens the destination site.",
   "sitePrivacy": "This site loads fonts and images locally and uses no analytics or tracking cookies. Your browser saves your language and color theme only if you choose them. GitHub Pages {security}. See the {policy}.",

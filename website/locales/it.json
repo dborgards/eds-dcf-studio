@@ -134,6 +134,7 @@
   "buildText": "Il ramo main contiene le modifiche della prossima versione. Installa {git} e {sdk}, poi esegui questi comandi.",
   "sample": "Prova ad aprire {sample} tra i file di test.",
   "aboutText": "Dietmar Borgards mantiene EdsDcf Studio con {mit}. L’app usa {library} per leggere e convalidare file CiA 306 e CiA 311. Funziona senza connessione al bus CAN.",
+  "tools": "Quale strumento scegliere? Grandi progetti, convalida DCF ed elaborazione in blocco di file XDD (in inglese)",
   "imprint": "Note legali",
   "appPrivacy": "L’app elabora i file in locale, senza account né invio di telemetria. Lingua, tema e percorsi dei file recenti restano nel profilo utente. In caso di arresto imprevisto viene salvato nel profilo un report locale che non viene mai inviato. I collegamenti esterni si aprono nel browser.",
   "sitePrivacy": "Questo sito ospita i caratteri e le immagini e non usa strumenti di analisi né cookie di tracciamento. Il browser memorizza la lingua e il tema dei colori solo se li selezioni. GitHub Pages {security}. Consulta l’{policy}.",

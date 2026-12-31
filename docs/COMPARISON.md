@@ -45,6 +45,22 @@ rather than a principle, it says so.
 | **A tool for other fieldbuses.** No EtherNet/IP or DeviceNet EDS (a different format with the same name), no EtherCAT ESI, no IO-Link IODD. | Different standards, different communities. | ODVA's EZ-EDS for CIP EDS files. |
 | **A command-line tool.** | That exists already: `edsdcf-check`, the validator that ships with EdsDcfNet, is the pipeline counterpart to the application's validation. | [EdsDcfNet.Checker](https://www.nuget.org/packages/EdsDcfNet.Checker) |
 
+## Large projects and batch work
+
+What EdsDcf Studio and its command-line counterpart do with many files or objects:
+
+| Task | EDS, DCF | XDD, XDC |
+| --- | --- | --- |
+| Validate a folder with its subfolders, with one report | application, `edsdcf-check` | application |
+| Validate in a CI pipeline, with an exit code and SARIF | `edsdcf-check` | not covered |
+| Find node-IDs and CAN-IDs that several devices use | application, for DCF | application, for XDC |
+| Take several configurations to a new device version | application, for DCF | application, for XDC |
+| Change several objects of one file at once | application | application |
+| Edit or convert many files in one run | with a program on EdsDcfNet | with a program on EdsDcfNet |
+
+A file with 5,000 objects shows in about a second. The checks read files: they do not monitor a running
+network and are no proof of availability or functional safety.
+
 ## The landscape
 
 ### File editors

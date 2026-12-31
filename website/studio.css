@@ -371,6 +371,13 @@ pre { margin: 0; font-size: .925rem; white-space: pre-wrap; overflow-wrap: anywh
 .business img { height: auto; }
 :root:not(.dark) .on-dark, .dark .on-light { display: none; }
 .imprint address { font-style: normal; }
+.tools-page { max-width: 60rem; }
+.tools-page :is(p, ul) { margin: 0 0 1rem; }
+.tools-page ul { padding-left: 1.4rem; }
+.tools-page li { margin-bottom: .5rem; }
+.tools-page .scroll { overflow-x: auto; margin-bottom: 1rem; }
+.tools-page table { width: 100%; border-collapse: collapse; }
+.tools-page :is(th, td) { padding: .55rem 1rem .55rem 0; border-top: 1px solid var(--border); text-align: left; vertical-align: top; }
 #project details { border-bottom: 1px solid var(--border); }
 #project details:first-of-type { margin-top: 1.5rem; border-top: 1px solid var(--border); }
 #project summary { padding: 1.2rem 0; cursor: pointer; color: var(--ink); font-weight: 630; }

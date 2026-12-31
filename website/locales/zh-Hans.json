@@ -134,6 +134,7 @@
   "buildText": "main 分支包含下一版本的改动。安装 {git} 和 {sdk}，然后运行以下命令。",
   "sample": "试着打开测试文件中的 {sample}。",
   "aboutText": "EdsDcf Studio 由 Dietmar Borgards 维护，采用 {mit}。应用使用 {library} 读取并验证 CiA 306 和 CiA 311 文件，无需连接 CAN 总线。",
+  "tools": "如何选择工具？大型项目、DCF 验证和 XDD 文件批处理（英文）",
   "imprint": "网站信息",
   "appPrivacy": "桌面应用在本地处理文件，无需账户，也不发送遥测数据。语言、主题、最近使用的文件路径等设置保存在本地用户配置中。应用异常退出时会在该位置生成本地崩溃报告，报告不会发送。点击外部链接时，浏览器会打开目标网站。",
   "sitePrivacy": "本站自行托管字体和图片，不使用分析工具或跟踪 Cookie。仅在您手动选择语言或颜色主题时，浏览器才会保存该选择。GitHub Pages {security}。详情请参阅{policy}。",
