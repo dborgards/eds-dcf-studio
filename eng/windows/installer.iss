@@ -97,3 +97,37 @@ Root: HKA; Subkey: "Software\EdsDcfStudio\Capabilities\FileAssociations"; ValueT
 
 [Run]
 Filename: "{app}\EdsDcfStudio.exe"; Description: "{cm:LaunchProgram,EdsDcf Studio}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// A running application, or a virus scanner just after it ended, keeps the executable open.
+function IsApplicationInUse: Boolean;
+var
+  Path: String;
+  Stream: TFileStream;
+begin
+  Path := ExpandConstant('{app}\EdsDcfStudio.exe');
+  Result := False;
+  if FileExists(Path) then
+    try
+      Stream := TFileStream.Create(Path, fmOpenReadWrite or fmShareExclusive);
+      Stream.Free;
+    except
+      Result := True;
+    end;
+end;
+
+// Inno Setup closes the application for an update, but not for an uninstallation: the executable would
+// stay behind without a word.
+function InitializeUninstall: Boolean;
+var
+  Attempt: Integer;
+begin
+  Result := True;
+  while Result and IsApplicationInUse do begin
+    for Attempt := 1 to 20 do
+      if IsApplicationInUse then Sleep(500);
+    if IsApplicationInUse then
+      Result := not UninstallSilent and
+        (MsgBox(FmtMessage(SetupMessage(msgUninstallAppRunningError), ['EdsDcf Studio']), mbError, MB_OKCANCEL) = IDOK);
+  end;
+end;

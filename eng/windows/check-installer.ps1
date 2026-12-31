@@ -14,6 +14,7 @@ $setup = Join-Path $release "EdsDcfStudio-$Version-win-$arch-setup.exe"
 $folder = Join-Path $env:LOCALAPPDATA 'Programs\EdsDcf Studio'
 $application = Join-Path $folder 'EdsDcfStudio.exe'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'EdsDcf Studio.lnk'
+$log = Join-Path ([IO.Path]::GetTempPath()) 'uninstall.log'
 $types = 'eds', 'dcf', 'xdd', 'xdc'
 
 function Assert([bool] $condition, [string] $message) { if (-not $condition) { throw $message } }
@@ -59,7 +60,11 @@ function Assert-Removed {
     if (-not (Test-Path $folder)) { break }
     Start-Sleep 1
   }
-  Assert (-not (Test-Path $folder)) "$folder is still there."
+  if (Test-Path $folder) {
+    Get-ChildItem $folder -Recurse -File | ForEach-Object { Write-Host "Left behind: $($_.FullName)" }
+    if (Test-Path $log) { Get-Content $log | Write-Host }
+    throw "$folder is still there."
+  }
   Assert (-not (Test-Path $shortcut)) 'The Start menu entry is still there.'
   Assert (@(Get-Entry).Count -eq 0) 'Windows still lists the application.'
   Assert (-not (Test-Path 'HKCU:\Software\EdsDcfStudio')) 'The registration is still there.'
@@ -86,9 +91,15 @@ $sample = (Resolve-Path (Join-Path $PSScriptRoot '../../tests/EdsDcfStudio.Core.
 Start-Process $application "`"$sample`""
 $window = Wait-Window
 Write-Host "Window '$($window.MainWindowTitle)' with a file"
+# While the application runs, a silent uninstallation refuses instead of leaving half of it.
+$uninstaller = Join-Path $folder 'unins000.exe'
+$refused = Start-Process $uninstaller $silent -PassThru
+Assert ($refused.WaitForExit(60000)) 'The uninstaller did not end within a minute.'
+Assert ($refused.ExitCode -ne 0) 'The uninstaller did not notice the running application.'
+Assert-Installed
 $window | Stop-Process -Force
 $window.WaitForExit()
-Invoke-Setup (Join-Path $folder 'unins000.exe') $silent
+Invoke-Setup $uninstaller ($silent + "/LOG=`"$log`"")
 Assert-Removed
 Write-Host '::endgroup::'
 
