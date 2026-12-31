@@ -717,7 +717,7 @@ public sealed class DcfMigration
     {
         Entry next = _target[target];
         string? kept = value is null ? null : Convert(value, _rules.GetValueOrDefault(address), entry.DataType, next.DataType);
-        if (IsMappingEntry(address) || IsMappingEntry(target))
+        if (IsMappingEntry(target))
         {
             kept = Follow(kept, target.Index).Value;
         }

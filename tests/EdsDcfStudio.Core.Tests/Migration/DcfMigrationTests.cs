@@ -813,6 +813,19 @@ public sealed class DcfMigrationTests
         migration.Items.Single(i => i.Source == At("0x1A00:01")).Should().Match<MigrationItem>(i => !i.NeedsDecision && i.Outcome == MigrationOutcome.ByRule && i.Kept == "0x20000010");
     }
 
+    // A fixed variable that happens to hold the number of the moved object does not have the value: the number is
+    // not followed there, so the value that cannot be written is still said.
+    [Fact]
+    public void An_entry_that_goes_to_a_fixed_variable_is_not_followed_to_the_value_there()
+    {
+        MigrationDevice Device(ushort mapped, AccessType access, string number) => new MigrationDevice().Var(mapped, U16, "0", AccessType.ReadOnly, mappable: true)
+            .Var(0x2050, U16, "0", mappable: true).Mapping(0x1A00, "0x20500010", $"0x{mapped:X4}0010").Var(0x2100, U32, number, access);
+        DcfMigration migration = Analyze(
+            Device(0x2000, AccessType.ReadWrite, "0"), Device(0x2010, AccessType.Constant, "0x20100010"), [("0x1A00:01", "0x20000010")], [Rule("0x1A00:01", "0x2100"), Rule("0x2000", "0x2010")]);
+
+        migration.Items.Should().Contain(i => i.Source == At("0x1A00:01") && i.Outcome == MigrationOutcome.ReadOnly);
+    }
+
     // The variable is no PDO of either direction: what could only be received is not refused there.
     [Fact]
     public void An_entry_of_a_receive_PDO_that_goes_to_a_variable_is_not_judged_as_sent()
