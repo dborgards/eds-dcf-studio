@@ -136,7 +136,7 @@ public sealed class SrdoReportTests
 
     [Theory]
     [InlineData("0x5609", "matches with node-ID 1")]
-    [InlineData("0x1234", "matches with no node-ID")]
+    [InlineData("0x1234", "differs for every node-ID")]
     [InlineData("0x0000", "depends on the node-ID")]
     public void Without_a_node_id_the_result_says_which_one_the_signature_is_right_for(string stored, string expected)
     {
