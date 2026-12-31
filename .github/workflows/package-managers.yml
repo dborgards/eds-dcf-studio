@@ -64,6 +64,7 @@ jobs:
 
       - name: Install, start, upgrade and remove
         shell: pwsh
+        timeout-minutes: 12
         run: |
           $arguments = @{ New = 'artifacts/package-managers' }
           if (Test-Path artifacts/previous) { $arguments.Old = 'artifacts/previous' }

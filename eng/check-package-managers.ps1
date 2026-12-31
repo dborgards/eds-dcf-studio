@@ -26,7 +26,13 @@ function Test-Start([string] $version) {
   Update-Path
   $command = Get-Command EdsDcfStudio.exe -ErrorAction Stop
   Write-Host "Command: $($command.Source)"
-  Start-Process EdsDcfStudio.exe
+  # Windows warns about an unsigned file with this mark when Explorer starts it, and Start-Process does as
+  # Explorer does: the dialog would wait forever here. A terminal starts the file without it.
+  $marked = [bool](Get-Item $command.Source -Stream Zone.Identifier -ErrorAction SilentlyContinue)
+  Write-Host "Marked as downloaded from the internet: $marked"
+  $start = [Diagnostics.ProcessStartInfo]::new($command.Source)
+  $start.UseShellExecute = $false
+  [Diagnostics.Process]::Start($start) | Out-Null
   $window = $null
   foreach ($second in 1..60) {
     Start-Sleep 1
