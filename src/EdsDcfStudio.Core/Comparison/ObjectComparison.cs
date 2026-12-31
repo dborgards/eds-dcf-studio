@@ -258,13 +258,7 @@ internal static class ComparedValue
 
         if (!IsNumber(leftType) || !IsNumber(rightType))
         {
-            // Two literals are compared as they are written, also of types with another precision. A bit
-            // pattern is the number the device has.
-            return IsReal(leftType) && IsReal(rightType)
-                && (ValueNotation.IsRealPattern(left) == ValueNotation.IsRealPattern(right) && leftType != rightType
-                    ? ValueNotation.ReadReal(left, ValueNotation.IsRealPattern(left) ? leftType : CanOpenDataType.Real64) is { } first
-                        && ValueNotation.ReadReal(right, ValueNotation.IsRealPattern(right) ? rightType : CanOpenDataType.Real64) is { } second && first.Equals(second)
-                    : ValueNotation.ReadReal(left, leftType) is { } one && ValueNotation.ReadReal(right, rightType) is { } other && one.Equals(other));
+            return IsReal(leftType) && IsReal(rightType) && AreEqualReals(left, leftType, right, rightType);
         }
 
         if (HasNodeId(left) && HasNodeId(right))
@@ -289,6 +283,17 @@ internal static class ComparedValue
         return AreEqual(value, type, text, standardType)
             || (nodeId is { } id && IsNumber(type) && IsNumber(standardType) && HasNodeId(text) && !HasNodeId(value)
                 && Same(ValueNotation.ReadInteger(value, type), ValueNotation.ResolveNodeIdNumber(text, standardType, id)));
+    }
+
+    // Two literals are compared as they are written, also of types with another precision. A bit
+    // pattern is the number the device has.
+    private static bool AreEqualReals(string left, ushort? leftType, string right, ushort? rightType)
+    {
+        bool asWritten = leftType != rightType && ValueNotation.IsRealPattern(left) == ValueNotation.IsRealPattern(right);
+        return Same(Read(left, leftType), Read(right, rightType));
+
+        double? Read(string text, ushort? type)
+            => ValueNotation.ReadReal(text, asWritten && !ValueNotation.IsRealPattern(text) ? CanOpenDataType.Real64 : type);
     }
 
     private static bool Same<T>(T? left, T? right)
