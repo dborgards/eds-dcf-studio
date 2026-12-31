@@ -687,6 +687,18 @@ public sealed class DcfMigrationTests
         migration.Items.Single(i => i.Source == At("0x2100:01")).Should().Match<MigrationItem>(i => !i.NeedsDecision && i.Mapping == null && i.Kept == "42");
     }
 
+    // The number of a mapping goes to a variable that is no mapping. What it says there counts nothing: it can
+    // be kept as any other value.
+    [Theory]
+    [InlineData("2")]
+    [InlineData("1")]
+    public void A_number_that_goes_to_a_variable_is_a_value_like_any_other(string number)
+    {
+        MigrationDevice Device() => Mapped(0x2000, U16, "0x20000010", "0x20500010").Var(0x2100, U8, "0");
+        DcfMigration migration = Analyze(Device(), Device(), [("0x1A00:00", number)], Rule("0x1A00:00", "0x2100"));
+        migration.Items.Single(i => i.Source == At("0x1A00:00")).Should().Match<MigrationItem>(i => !i.IsDefaultOnly && i.CanKeep && i.Kept == number);
+    }
+
     private static MigrationDevice WithMapping(AccessType entryAccess, params string[] entries)
     {
         MigrationDevice device = Mapped(0x2000, U16, entries);

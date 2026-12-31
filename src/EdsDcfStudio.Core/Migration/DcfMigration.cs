@@ -379,6 +379,13 @@ public sealed class DcfMigration
             return ([], CountsWhatStays(mapping, source, items) ? null : true);
         }
 
+        if (_pairs.Where(p => p.Key == count).Any(p => !PdoMappingEntry.IsAnyMappingParameter(p.Value.Index)))
+        {
+            // A rule moved the number to an object that is no mapping. It counts nothing there: it is a value
+            // like any other, and the mapping has the number of the new version.
+            return ([], true);
+        }
+
         string? stated = source.TryGetValue(count, out Entry? counter) ? counter.Value ?? OldDefaultOf(count, counter) : null;
         if (stated is null && isOpposed)
         {
