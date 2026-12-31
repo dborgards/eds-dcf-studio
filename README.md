@@ -8,13 +8,16 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b7a75.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/github/sponsors/dborgards?label=sponsor&logo=githubsponsors&color=c2317a)](https://github.com/sponsors/dborgards)
 
-A modern, cross-platform desktop application for **CANopen device descriptions** — EDS and DCF
-(CiA 306), XDD and XDC (CiA 311). Open a file, see what is in it, find what is wrong with it, change
+A free, offline editor and validator for **CANopen device descriptions** — EDS and DCF (CiA 306), XDD
+and XDC (CiA 311) — as a desktop application for Windows, Linux and macOS. Open a file, see what is in it, find what is wrong with it, change
 it, compare it with another, map its PDOs — or start a new device from a device profile
 ([roadmap](docs/ROADMAP.md)).
 
 Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
-[Avalonia](https://avaloniaui.net/) for the UI. Runs on Windows, Linux and macOS. MIT licensed.
+[Avalonia](https://avaloniaui.net/) for the UI. MIT licensed.
+
+Large projects, DCF validation or batch processing of XDD files?
+[Which tool fits](https://studio.eds-dcf.net/canopen-file-tools.html) says what this application does and what it does not.
 
 > **Status: version 1.5.0 is released.** If you still edit files with 1.1.0, please update: 1.1.0 overwrites
 > changes that another program made to an open file. See [Get it](#get-it) for downloads.

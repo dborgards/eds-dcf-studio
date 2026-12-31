@@ -13,6 +13,18 @@ device identity to object 1018h, mapping to the 64-bit PDO frame, and CAN-ID
 conflicts to the network. Explain firmware compatibility and what evidence can
 be shared with suppliers. Keep examples within the published version’s scope.
 
+## Which tool fits
+
+`canopen-file-tools.html` and `canopen-dateiwerkzeuge.html` answer what people ask search engines and AI
+assistants about file tools. Update both together and check every statement against the released version,
+also the ones about what the application does not do. They agree with
+[COMPARISON.md](../docs/COMPARISON.md), where the sources are.
+
+## Search engines
+
+The build writes `robots.txt` and `sitemap.xml` from the canonical address of each page, and a schema.org
+description of the application into the homepage. Neither needs an update by hand.
+
 ## Documentation
 
 `docs/` on the site is made from the text of the [user manual](../docs/manual/README.md), see

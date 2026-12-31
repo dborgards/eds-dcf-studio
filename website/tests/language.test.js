@@ -92,3 +92,30 @@ test("both imprints have the same contact details and link to each other", () =>
     assert.deepEqual(contacts(german), contacts(english));
     assert.doesNotMatch(english + german, /{{/);
 });
+
+test("the sitemap lists every page once, and robots.txt names it", () => {
+    const urls = Array.from(fs.readFileSync("artifacts/pages/sitemap.xml", "utf8").matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
+    assert.equal(new Set(urls).size, urls.length);
+    for (const page of ["en.html", "de.html", "canopen-file-tools.html", "canopen-dateiwerkzeuge.html", "docs/en/", "docs/de/findings.html"]) {
+        assert.ok(urls.includes(`https://studio.eds-dcf.net/${page}`), page);
+    }
+    // These two only choose a language.
+    for (const page of ["", "index.html", "docs/", "docs/index.html"]) {
+        assert.ok(!urls.includes(`https://studio.eds-dcf.net/${page}`), page);
+    }
+    const robots = fs.readFileSync("artifacts/pages/robots.txt", "utf8");
+    assert.match(robots, /^Sitemap: https:\/\/studio\.eds-dcf\.net\/sitemap\.xml$/m);
+    assert.doesNotMatch(robots, /Disallow/);
+});
+
+test("every homepage describes the released application for search engines", () => {
+    const version = fs.readFileSync("README.md", "utf8").match(/version (\d+\.\d+\.\d+) is released/)[1];
+    for (const { hreflang: tag } of links.filter(link => link.hreflang !== "x-default")) {
+        const html = fs.readFileSync(`artifacts/pages/${tag}.html`, "utf8");
+        const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+        assert.equal(data["@type"], "SoftwareApplication");
+        assert.equal(data.softwareVersion, version);
+        assert.equal(data.description, JSON.parse(fs.readFileSync(`website/locales/${tag}.json`, "utf8")).description);
+        assert.ok(html.includes(`href="${tag === "de" ? "canopen-dateiwerkzeuge" : "canopen-file-tools"}.html"`), tag);
+    }
+});

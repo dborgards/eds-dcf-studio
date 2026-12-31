@@ -25,8 +25,11 @@ class Page(HTMLParser):
         super().__init__()
         self.ids = set()
         self.references = set()
+        self.canonical = None
 
     def handle_starttag(self, tag, attrs):
+        if tag == "link" and ("rel", "canonical") in attrs:
+            self.canonical = dict(attrs)["href"]
         for key, value in attrs:
             if key == "id":
                 if value in self.ids:
@@ -41,6 +44,8 @@ LANGUAGES = {
     "it": "Italiano", "zh-Hans": "简体中文", "ko": "한국어", "ja": "日本語",
 }
 SOURCE = ROOT / "website"
+# The answers to common questions about file tools, in the two languages of the imprint.
+TOOLS = {"en": "canopen-file-tools.html", "de": "canopen-dateiwerkzeuge.html"}
 HOME = "https://studio.eds-dcf.net/"
 REPO = "https://github.com/dborgards/eds-dcf-studio"
 
@@ -84,9 +89,30 @@ def check_version():
     for name in ("docs/COMPARISON.md", "docs/ROADMAP.md", "docs/architecture/arc42.md"):
         if version not in (ROOT / name).read_text(encoding="utf-8"):
             raise ValueError(f"{name} does not name version {version}, which README.md calls released")
+    for name in TOOLS.values():
+        if f"ersion {version}" not in (SOURCE / name).read_text(encoding="utf-8"):
+            raise ValueError(f"website/{name} does not name version {version}, which README.md calls released")
+    return version
 
 
-def render_pages(site):
+def application(lang, messages, version):
+    """What the application is, for search engines (schema.org), only with facts the page states too."""
+    data = {
+        "@context": "https://schema.org", "@type": "SoftwareApplication",
+        "name": "EdsDcf Studio", "description": messages["description"], "inLanguage": lang,
+        "url": f"{HOME}{lang}.html", "image": f"{HOME}media/overview-light.png",
+        "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux",
+        "softwareVersion": version, "downloadUrl": f"{REPO}/releases/latest",
+        "license": f"{REPO}/blob/main/LICENSE",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+        "author": {"@type": "Person", "name": "Dietmar Borgards", "url": "https://github.com/dborgards"},
+        "sameAs": [REPO, "https://apps.microsoft.com/detail/9P1F1LP0388K"],
+    }
+    # The text must not be able to close the script element.
+    return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+
+
+def render_pages(site, version):
     template = (SOURCE / "index.html").read_text(encoding="utf-8")
     reference = translations("en")
     alternates = [f'<link rel="alternate" hreflang="{tag}" href="{HOME}{tag}.html">'
@@ -108,6 +134,7 @@ def render_pages(site):
         for tag, name in LANGUAGES.items():
             current = ' aria-current="page"' if tag == lang else ""
             links.append(f'<a lang="{tag}" hreflang="{tag}" href="{tag}.html"{current}>{name}</a>')
+        text |= {"application": application(lang, messages, version), "toolsFile": TOOLS["de" if lang == "de" else "en"]}
         text.update(lang=lang, file=f"{lang}.html", code=lang.split("-")[0].upper(),
                     alternates="\n    ".join(alternates), languages="\n                        ".join(links),
                     docs="de" if lang == "de" else "en",
@@ -204,8 +231,21 @@ def render_docs(site):
             shutil.copyfile(PICTURES / lang / name, media / name)
 
 
+def write_sitemap(site):
+    # The neutral entry points name another page as the one to list.
+    pages = sorted({parse(path).canonical for path in site.rglob("*.html")})
+    for url in pages:
+        target = site / url.removeprefix(HOME)
+        if not url.startswith(HOME) or not (target / "index.html" if target.is_dir() else target).is_file():
+            raise ValueError(f"The canonical address {url} is no page of this website")
+    urls = "".join(f"  <url><loc>{escape(url)}</loc></url>\n" for url in pages)
+    (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
+    (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {HOME}sitemap.xml\n", encoding="utf-8")
+
+
 def prepare(site):
-    check_version()
+    version = check_version()
     # Publish only the website and the shared assets it uses.
     for name in ("language.js", "studio.css", "studio.js", "theme.js", "sections.svg",
                  "imprint.html", "impressum.html", "borgards-biz-light.png", "borgards-biz-dark.png",
@@ -221,14 +261,18 @@ def prepare(site):
                   "counterexample-light.png"):
         shutil.copyfile(ROOT / "docs/design/screenshots" / image, media / image)
 
+    for name in TOOLS.values():
+        shutil.copyfile(SOURCE / name, site / name)
+
     (site / "manual").mkdir()
     for pdf in ("EdsDcf-Studio-Handbuch-de.pdf", "EdsDcf-Studio-Manual-en.pdf"):
         shutil.copyfile(ROOT / "docs/manual" / pdf, site / "manual" / pdf)
 
-    render_pages(site)
+    render_pages(site, version)
     render_docs(site)
     for path in site.rglob("*.html"):
         check_links(site, path)
+    write_sitemap(site)
 
 
 @cache

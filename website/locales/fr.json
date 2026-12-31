@@ -134,6 +134,7 @@
   "buildText": "La branche main contient les changements de la prochaine version. Installez {git} et le {sdk}, puis exécutez ces commandes.",
   "sample": "Essayez d’ouvrir le fichier de test {sample}.",
   "aboutText": "Dietmar Borgards assure la maintenance d’EdsDcf Studio sous {mit}. L’application utilise {library} pour lire et valider les fichiers CiA 306 et CiA 311. Elle fonctionne sans connexion au bus CAN.",
+  "tools": "Quel outil choisir ? Grands projets, validation de DCF et traitement par lots de fichiers XDD (en anglais)",
   "imprint": "Mentions légales",
   "appPrivacy": "L’application traite les fichiers localement, sans compte ni envoi de télémétrie. La langue, le thème et les chemins des fichiers récents restent dans votre profil. En cas d’arrêt inattendu, un rapport local y est enregistré et n’est jamais envoyé. Les liens externes s’ouvrent dans votre navigateur.",
   "sitePrivacy": "Ce site héberge ses polices et ses images et n’utilise ni outils d’analyse ni cookies de suivi. Votre navigateur mémorise la langue et le thème de couleurs uniquement si vous les choisissez manuellement. GitHub Pages {security}. Consultez la {policy}.",

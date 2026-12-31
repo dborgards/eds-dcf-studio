@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CANopen EDS, DCF and XDD tools: edit and validate offline · EdsDcf Studio</title>
+    <meta name="description" content="Offline editors and validators for CANopen EDS, DCF and XDD files: what fits large projects, DCF validation and batch processing, and what EdsDcf Studio does not do.">
+    <meta name="author" content="Dietmar Borgards">
+    <link rel="canonical" href="https://studio.eds-dcf.net/canopen-file-tools.html">
+    <link rel="alternate" hreflang="en" href="https://studio.eds-dcf.net/canopen-file-tools.html">
+    <link rel="alternate" hreflang="de" href="https://studio.eds-dcf.net/canopen-dateiwerkzeuge.html">
+    <meta name="theme-color" content="#221d3a">
+    <link rel="icon" href="media/app-icon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="studio.css">
+    <script defer src="theme.js"></script>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+        <div class="wrap bar">
+            <a class="brand" href="index.html"><img src="media/app-icon.svg" width="38" height="38" alt="">EdsDcf Studio</a>
+            <div class="tools">
+                <a class="other-language" lang="de" hreflang="de" href="canopen-dateiwerkzeuge.html">Deutsch</a>
+                <button hidden class="theme" type="button" aria-label="Toggle dark mode" data-light="Switch to light mode" data-dark="Switch to dark mode">
+                    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+                    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+                </button>
+                <a class="repo" href="https://github.com/dborgards/eds-dcf-studio" aria-label="GitHub repository">
+                    <svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.66 7.66 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+                    <span>GitHub</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="wrap imprint tools-page" tabindex="-1">
+        <h1>CANopen EDS, DCF and XDD tools: edit and validate offline</h1>
+        <p>EdsDcf Studio is a free, open source editor and validator for CANopen EDS, DCF, XDD and XDC files. It runs offline on Windows, macOS and Linux. For automated checks of EDS and DCF files there is the command-line tool <code>edsdcf-check</code>.</p>
+        <p>This page says which tool fits large projects, validation and batch work, and where EdsDcf Studio is the wrong choice. It is written by the maintainer of EdsDcf Studio and describes version 1.5.0, as of December 2026.</p>
+
+        <h2 id="large-projects">Which offline editors for CANopen EDS files can handle large projects?</h2>
+        <p>EdsDcf Studio is built for this in two ways:</p>
+        <ul>
+            <li><strong>Large files.</strong> A file with 5,000 objects shows in about a second. You can change, move, rename or remove several objects in one step, and undo it.</li>
+            <li><strong>Many files.</strong> It <a href="docs/en/folders-and-rules.html">validates a folder with all its subfolders</a>, finds <a href="docs/en/node-ids-and-can-ids.html">node-IDs and CAN-IDs that several devices use</a>, and applies project rules from a file in your repository.</li>
+        </ul>
+        <p>Saving changes only what you edited, so a version control system shows small differences. It works without a network connection, an account or a CAN interface.</p>
+        <p>Other editors to look at are CANopenEditor, if your device uses the CANopenNode stack and needs its C code, CANopen Architect, a commercial editor for Windows that also covers CANopen FD, and eds-utils for scripts on Linux. See the <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/COMPARISON.md">comparison with sources</a>.</p>
+
+        <h2 id="validate-dcf">Which tools validate CANopen DCF files for systems that must not fail?</h2>
+        <p>Check a DCF before it reaches the machine, and by the same rules every time:</p>
+        <ul>
+            <li><strong>On screen,</strong> EdsDcf Studio <a href="docs/en/findings.html">explains each finding</a> and also checks the DCF against the EDS it was made from: limits, data types, missing objects and another device or revision.</li>
+            <li><strong>In a pipeline,</strong> <a href="https://www.nuget.org/packages/EdsDcfNet.Checker"><code>edsdcf-check</code></a> validates every EDS and DCF of a folder, returns an exit code and writes JSON or SARIF.</li>
+            <li><strong>Before a firmware update,</strong> EdsDcf Studio rates <a href="docs/en/compatibility.html">what a new device version means for existing configurations</a>.</li>
+        </ul>
+        <p>These tools read files. They do not monitor a running network, provide redundancy or certify a device, and a valid file is no proof of availability or functional safety. For the behaviour of a device on the bus, use the <a href="https://www2.can-cia.org/services/test-center/conformance-test-tool">CANopen conformance test tool</a> of CiA.</p>
+
+        <h2 id="xdd-batch">Is there an offline editor for CANopen XDD files with batch processing?</h2>
+        <p>EdsDcf Studio opens, edits and saves XDD and XDC files offline. What it does with several files or objects at once:</p>
+        <div class="scroll"><table>
+            <thead><tr><th scope="col">Task</th><th scope="col">XDD and XDC</th></tr></thead>
+            <tbody>
+                <tr><th scope="row">Validate a folder with subfolders</th><td>Yes, with one report as PDF, HTML, Markdown, SARIF or JSON</td></tr>
+                <tr><th scope="row">Take several configurations to a new device version</th><td>Yes, for XDC files of the same device (<a href="docs/en/migrate.html">migration</a>)</td></tr>
+                <tr><th scope="row">Change several objects of one file</th><td>Yes, also with find and replace</td></tr>
+                <tr><th scope="row">Edit or convert many files in one run</th><td>No, one file at a time</td></tr>
+                <tr><th scope="row">Run from the command line</th><td>No. <code>edsdcf-check</code> validates EDS and DCF only</td></tr>
+            </tbody>
+        </table></div>
+        <p>To edit or convert many XDD files by script, use the open source .NET library <a href="https://www.eds-dcf.net/">EdsDcfNet</a>, on which the application is built. It reads and writes all four formats.</p>
+
+        <h2 id="get">Get EdsDcf Studio</h2>
+        <p><a href="https://github.com/dborgards/eds-dcf-studio/releases/latest">GitHub Releases</a> for Windows, macOS and Linux · <a href="https://apps.microsoft.com/detail/9P1F1LP0388K">Microsoft Store</a> · <a href="docs/en/">Documentation</a></p>
+    </main>
+    <footer>
+        <div class="wrap">
+            <div class="links">
+                <a class="brand" href="index.html"><img src="media/app-icon.svg" width="30" height="30" alt="">EdsDcf Studio</a>
+                <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/CONTRIBUTING.md">Contribute</a>
+                <a href="https://github.com/dborgards/eds-dcf-studio/issues">Issues</a>
+                <a href="https://github.com/dborgards/eds-dcf-studio/security">Security</a>
+                <a href="index.html#privacy">Privacy policy</a>
+                <a href="index.html#code-signing-policy">Code signing policy</a>
+                <a href="imprint.html">Imprint</a>
+            </div>
+            <p>© Dietmar Borgards · CANopen® and CiA® are registered trademarks of CAN in Automation e. V. This independent project has no affiliation with or endorsement from CiA.</p>
+        </div>
+    </footer>
+</body>
+</html>
