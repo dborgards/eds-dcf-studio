@@ -138,13 +138,14 @@ public sealed class SrdoReportTests
     [InlineData("0x5609", "matches with node-ID 1")]
     [InlineData("0x1234", "differs for every node-ID")]
     [InlineData("garbage", "stored value is no number")]
+    [InlineData(null, "not stored, depends on the node-ID")]
     [InlineData("0x0000", "depends on the node-ID")]
-    public void Without_a_node_id_the_result_says_which_one_the_signature_is_right_for(string stored, string expected)
+    public void Without_a_node_id_the_result_says_which_one_the_signature_is_right_for(string? stored, string expected)
     {
         DeviceDocument document = SafetyDevice.Eds();
         (document.Sub(0x1301, 5).DefaultValue, document.Sub(0x1301, 6).DefaultValue) = ("0xFF+2*$NODEID", "0x100+2*$NODEID");
         document.Sub(0x13FF, 1).DefaultValue = stored;
 
-        Render(document).Should().Contain($"| {stored} | – | {expected} |");
+        Render(document).Should().Contain($"| {stored ?? "–"} | – | {expected} |");
     }
 }
