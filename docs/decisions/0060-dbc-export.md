@@ -30,10 +30,14 @@ the file states them. Typing it again is slow and goes wrong unnoticed.
    without a unit.
 6. **The event timer is the cycle** (`GenMsgCycleTime`) of a TPDO with transmission type 254 or 255. For an RPDO
    it is a time limit and not written.
-7. **Windows-1252 with CR LF**, which the tools expect. A letter it lacks becomes `?`; Ω is written "Ohm".
+7. **`LowLimit` and `HighLimit` are the value range**, converted with factor and offset. With one limit only,
+   an integer has the end of its mapped bits at the other side. A REAL then has no range, and neither has an
+   object without limits: `[0|0]`, which the tools read as "not stated".
+8. **Windows-1252 with CR LF**, which the tools expect. A letter it lacks becomes `?`; Ω is written "Ohm".
 
 ## Consequences
 
 - An EDS often has PDOs switched off that a machine uses. The DCF of the machine is the better source.
-- The value range is `[0|0]`, that is, not stated. `LowLimit` and `HighLimit` could fill it.
+- The range is what the device description allows. A device can still send another value, which a tool may then
+  mark. The allowed values of an XDD parameter are not used.
 - SRDOs, SDOs, EMCY and other services are not in the file, nor are multiplexed PDOs.
