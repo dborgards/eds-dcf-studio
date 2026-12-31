@@ -76,10 +76,11 @@ public sealed partial class MainWindowViewModel
                     failures.Add((ex, result.File.RelativePath));
                 }
             }
-#pragma warning disable CA1031 // As in the scan, which could not read this file either: it says nothing about a network.
+#pragma warning disable CA1031 // Whatever the reader throws, as in the scan.
             catch (Exception ex) when (result.Node is null && ex is not (OperationCanceledException or OutOfMemoryException))
 #pragma warning restore CA1031
             {
+                // The scan could not read this file either: it says nothing about a network.
             }
         }
 
