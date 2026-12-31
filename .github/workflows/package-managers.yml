@@ -1,0 +1,124 @@
+name: Package managers
+
+# Makes the WinGet manifests and the Chocolatey package for a published release and tries them on
+# Windows: install, start, upgrade from the release before, remove. On request it then publishes the
+# Chocolatey package it has just tried (docs/release-process.md, "WinGet and Chocolatey").
+# Runs after a release because both packages carry the checksums of the released files.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released version, such as 1.5.0; empty for the latest"
+        type: string
+        default: ""
+      publish_chocolatey:
+        description: "Publish the Chocolatey package after the checks (cannot be undone)"
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/package-managers.yml
+      - eng/chocolatey/**
+      - eng/winget/**
+      - eng/package-managers.mjs
+      - eng/check-package-managers.ps1
+
+concurrency:
+  group: package-managers-${{ github.ref }}
+  # A run that may be publishing is left alone.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  package-managers:
+    name: winget and chocolatey (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            os: windows-latest
+          - arch: arm64
+            os: windows-11-arm
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Write the packages of this release and the one before
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          releases="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft or .prerelease | not) | .tag_name' | sort -rV)"
+          tag="${VERSION:+v$VERSION}"
+          tag="${tag:-$(head -n 1 <<< "$releases")}"
+          previous="$(grep -Fx -A 1 -- "$tag" <<< "$releases" | sed -n 2p)"
+          write() {
+            mkdir -p "artifacts/$2-input"
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$1" > "artifacts/$2-input/release.json"
+            gh release download "$1" --pattern SHA256SUMS.txt --dir "artifacts/$2-input"
+            node eng/package-managers.mjs "${1#v}" "artifacts/$2-input/release.json" "artifacts/$2-input/SHA256SUMS.txt" "artifacts/$2"
+          }
+          write "$tag" package-managers
+          [ -z "$previous" ] || write "$previous" previous
+
+      - name: Install, start, upgrade and remove
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          $arguments = @{ New = 'artifacts/package-managers' }
+          if (Test-Path artifacts/previous) { $arguments.Old = 'artifacts/previous' }
+          ./eng/check-package-managers.ps1 @arguments
+
+      # The files are the same on both.
+      - name: Upload what is to be submitted
+        if: matrix.arch == 'x64'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-managers
+          path: artifacts/package-managers
+          if-no-files-found: error
+
+  # Holds the key of the maintainer's Chocolatey account, from the environment `chocolatey`, and runs no
+  # project code: it hands over the package that was tried above.
+  publish-chocolatey:
+    name: publish to chocolatey
+    needs: package-managers
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_chocolatey && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    environment: chocolatey
+    permissions: {}
+    steps:
+      - name: Download the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-managers
+          path: package
+
+      - name: Publish
+        shell: pwsh
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          if (-not $env:CHOCOLATEY_API_KEY) {
+            Write-Host '::error title=No key::The environment chocolatey has no secret CHOCOLATEY_API_KEY.'
+            exit 1
+          }
+          $package = @(Get-ChildItem package/chocolatey -Filter edsdcf-studio.*.nupkg)
+          if ($package.Count -ne 1) { throw "Expected one package, found $($package.Count)." }
+          choco push $package[0].FullName --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
+          exit $LASTEXITCODE

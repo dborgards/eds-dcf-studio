@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.12.0.schema.json
+
+PackageIdentifier: dborgards.EdsDcfStudio
+PackageVersion: {{version}}
+PackageLocale: de-DE
+ShortDescription: Editor und Prüfwerkzeug für CANopen-Gerätebeschreibungen (EDS, DCF, XDD, XDC)
+Description: |-
+  EdsDcf Studio öffnet, prüft und bearbeitet CANopen-Gerätebeschreibungen: EDS und DCF (CiA 306), XDD und XDC (CiA 311).
+  Es erklärt jeden Befund in Klartext, speichert nur, was geändert wurde, vergleicht zwei Dateien, mappt PDOs, bringt Konfigurationen auf eine neue Geräteversion und legt neue Geräte aus CiA-Profilen an.
+  Es arbeitet offline und braucht keine CAN-Hardware.
+ManifestType: locale
+ManifestVersion: 1.12.0

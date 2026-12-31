@@ -103,6 +103,7 @@ Needed once, after the repository's first commit is on GitHub.
    website texts (`release` in `website/locales`), [COMPARISON](COMPARISON.md), the [roadmap](ROADMAP.md)
    and the introduction of [arc42](architecture/arc42.md). `eng/prepare-pages.py`, which CI runs, fails while
    one of them lacks the version of the README.
+6. **Hand it to the package managers**: see [WinGet and Chocolatey](#winget-and-chocolatey).
 
 What the workflow does:
 
@@ -372,6 +373,39 @@ Done by hand in [Partner Center](https://partner.microsoft.com/dashboard/apps-an
 
 A Store version is not a GitHub release: it is the same code, published separately and later.
 Submit after the release workflow has succeeded, with the bundle of that run.
+
+## WinGet and Chocolatey
+
+*Not submitted yet.* Chocolatey goes first, WinGet follows with a Windows installer. Until then both
+packages install the zip archives of the GitHub release
+([ADR 0065](decisions/0065-winget-and-chocolatey.md)). The templates are in `eng/winget` and
+`eng/chocolatey`; `eng/package-managers.mjs` fills in version, date and checksums.
+
+After a release, run *Actions → Package managers*. It writes both for the latest release, installs,
+starts, upgrades and removes them on a Windows agent and keeps them as the artifact `package-managers`.
+
+**WinGet**, a pull request to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs):
+
+1. Copy the folder `winget/manifests` of the artifact into a fork, on a branch of its own. Nothing else may
+   be in the pull request, and only one version.
+2. Title: `New package: dborgards.EdsDcfStudio version <version>`, later
+   `New version: dborgards.EdsDcfStudio version <version>`.
+3. The first time, a bot asks for Microsoft's contributor agreement. The account that opened the pull
+   request has to accept it itself.
+4. The checks run on their own; a moderator approves. The package can be installed about an hour after
+   the merge, with `winget install dborgards.EdsDcfStudio`.
+
+**Chocolatey**. Once: make an account at <https://community.chocolatey.org>, create the environment
+`chocolatey` in the repository settings, limited to the branch `main`, and put the API key of the account in
+its secret `CHOCOLATEY_API_KEY`. Then, for each release:
+
+1. Tick *publish_chocolatey* when starting *Package managers*. The package is published only after it passed on
+   x64 and arm64. A published version cannot be taken back, only hidden.
+2. Automatic checks install the package and scan it, then a moderator looks at it. Answer remarks on the
+   package's page; a corrected package may keep its version until it is approved.
+3. Then `choco install edsdcf-studio` works for everybody.
+
+Name the two commands in the README and on the website only once they work.
 
 ## Mac App Store
 

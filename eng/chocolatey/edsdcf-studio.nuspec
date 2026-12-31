@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>edsdcf-studio</id>
+    <version>{{version}}</version>
+    <title>EdsDcf Studio</title>
+    <authors>Dietmar Borgards</authors>
+    <owners>dborgards</owners>
+    <projectUrl>https://studio.eds-dcf.net/</projectUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/dborgards/eds-dcf-studio@v{{version}}/eng/msix/Assets/Square150x150Logo.scale-200.png</iconUrl>
+    <copyright>Copyright (c) 2026 Dietmar Borgards</copyright>
+    <licenseUrl>https://github.com/dborgards/eds-dcf-studio/blob/v{{version}}/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/dborgards/eds-dcf-studio</projectSourceUrl>
+    <packageSourceUrl>https://github.com/dborgards/eds-dcf-studio/tree/main/eng/chocolatey</packageSourceUrl>
+    <docsUrl>https://studio.eds-dcf.net/docs/</docsUrl>
+    <bugTrackerUrl>https://github.com/dborgards/eds-dcf-studio/issues</bugTrackerUrl>
+    <tags>edsdcf-studio canopen eds dcf xdd xdc can-bus cia-306 cia-311</tags>
+    <summary>Editor and validator for CANopen device descriptions (EDS, DCF, XDD, XDC)</summary>
+    <description><![CDATA[
+EdsDcf Studio opens, checks and edits CANopen device descriptions: EDS and DCF (CiA 306), XDD and XDC (CiA 311). It works offline and needs no CAN hardware.
+
+- Checks every file when it is opened and explains each finding in plain language
+- Changes only what was edited when it saves, and keeps the previous version as a backup
+- Compares two files object by object and takes differences over
+- Shows and maps PDOs, and simulates their CAN frames
+- Migrates configurations to a new version of a device
+- Creates new devices from CiA profiles
+
+The package adds EdsDcf Studio to the Start menu and the command `EdsDcfStudio` to the PATH. It does not change which application opens a file type.
+]]></description>
+    <releaseNotes>https://github.com/dborgards/eds-dcf-studio/releases/tag/v{{version}}</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

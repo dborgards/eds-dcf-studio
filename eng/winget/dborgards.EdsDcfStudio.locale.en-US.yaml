@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: dborgards.EdsDcfStudio
+PackageVersion: {{version}}
+PackageLocale: en-US
+Publisher: Dietmar Borgards
+PublisherUrl: https://github.com/dborgards
+PublisherSupportUrl: https://github.com/dborgards/eds-dcf-studio/issues
+PrivacyUrl: https://studio.eds-dcf.net/#privacy
+Author: Dietmar Borgards
+PackageName: EdsDcf Studio
+PackageUrl: https://studio.eds-dcf.net/
+License: MIT
+LicenseUrl: https://github.com/dborgards/eds-dcf-studio/blob/v{{version}}/LICENSE
+Copyright: Copyright (c) 2026 Dietmar Borgards
+ShortDescription: Editor and validator for CANopen device descriptions (EDS, DCF, XDD, XDC)
+Description: |-
+  EdsDcf Studio opens, checks and edits CANopen device descriptions: EDS and DCF (CiA 306), XDD and XDC (CiA 311).
+  It explains every finding in plain language, saves only what was changed, compares two files, maps PDOs, migrates configurations to a new device version and creates new devices from CiA profiles.
+  It works offline and needs no CAN hardware.
+Tags:
+- can-bus
+- canopen
+- cia-306
+- cia-311
+- dcf
+- eds
+- xdc
+- xdd
+ReleaseNotesUrl: https://github.com/dborgards/eds-dcf-studio/releases/tag/v{{version}}
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://studio.eds-dcf.net/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
