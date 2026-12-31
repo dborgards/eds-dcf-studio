@@ -119,3 +119,26 @@ test("every homepage describes the released application for search engines", () 
         assert.ok(html.includes(`href="${tag === "de" ? "canopen-dateiwerkzeuge" : "canopen-file-tools"}.html"`), tag);
     }
 });
+
+test("every image on every page has a description", () => {
+    const pages = fs.readdirSync("artifacts/pages", { recursive: true }).filter(name => name.endsWith(".html"));
+    assert.ok(pages.length > 60);
+    for (const page of pages) {
+        for (const [image] of fs.readFileSync(`artifacts/pages/${page}`, "utf8").matchAll(/<img\b[^>]*>/g)) {
+            assert.match(image, / alt="[^"]*\S[^"]*"/, `${page}: ${image}`);
+        }
+    }
+});
+
+test("search engines show the title and the description of every page in full", () => {
+    const text = html => html.replaceAll("&amp;", "&").replaceAll("&#x27;", "'").replaceAll("&quot;", '"');
+    for (const page of fs.readdirSync("artifacts/pages", { recursive: true }).filter(name => name.endsWith(".html"))) {
+        const html = fs.readFileSync(`artifacts/pages/${page}`, "utf8");
+        const title = text(html.match(/<title>(.*?)<\/title>/)[1]);
+        const description = text(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "");
+        assert.ok(title.length <= 70, `${page}: title of ${title.length} characters`);
+        assert.ok(description.length >= 25 && description.length <= 160, `${page}: description of ${description.length} characters`);
+        assert.equal(html.match(/<h1\b/g)?.length, 1, `${page}: number of h1`);
+        assert.match(html, /<link rel="canonical" href="https:/, page);
+    }
+});

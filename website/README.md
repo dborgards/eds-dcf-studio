@@ -24,6 +24,8 @@ also the ones about what the application does not do. They agree with
 
 The build writes `robots.txt` and `sitemap.xml` from the canonical address of each page, and a schema.org
 description of the application into the homepage. Neither needs an update by hand.
+A test limits titles to 70 and descriptions to 160 characters and asks for a description of every image, as
+the webmaster tools of the search engines do.
 
 ## Documentation
 

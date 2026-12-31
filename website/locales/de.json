@@ -1,6 +1,6 @@
 {
-  "title": "EdsDcf Studio – CANopen-Dateien im Format EDS, DCF, XDD und XDC bearbeiten und prüfen",
-  "description": "Erstellen, prüfen, vergleichen und migrieren Sie EDS-, DCF-, XDD- und XDC-Dateien offline. Prüfen Sie PDO-Mappings, erkennen Sie Netzwerkkonflikte und bewerten Sie Firmwareänderungen. Kostenlos und quelloffen.",
+  "title": "EdsDcf Studio – Editor und Validator für CANopen EDS, DCF, XDD, XDC",
+  "description": "EDS, DCF, XDD und XDC offline erstellen, prüfen, vergleichen und migrieren. Mit Prüfung von PDO-Mapping und Netzwerkkonflikten. Kostenlos und quelloffen.",
   "socialTitle": "EdsDcf Studio – CANopen-Fehler vor der Inbetriebnahme finden",
   "socialDescription": "Erstellen, prüfen, vergleichen und migrieren Sie EDS-, DCF-, XDD- und XDC-Dateien offline. Prüfen Sie PDO-Mappings, erkennen Sie Netzwerkkonflikte und bewerten Sie Firmwareänderungen. Kostenlos und quelloffen.",
   "socialImage": "Objektverzeichnis einer Ventilsteuerung in EdsDcf Studio",
