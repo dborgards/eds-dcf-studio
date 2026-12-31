@@ -132,7 +132,7 @@ public static class SrdoReader
                 }
 
                 isComparable |= inFile is not null;
-                if (inFile > 0 && inFile == signature)
+                if (inFile == signature)
                 {
                     return (example, nodeId, isFormula, true);
                 }

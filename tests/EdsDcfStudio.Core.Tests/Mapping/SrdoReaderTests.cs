@@ -298,6 +298,18 @@ public sealed class SrdoReaderTests
     }
 
     [Fact]
+    public void A_formula_that_gives_0_is_a_signature_unlike_a_0()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x1301, 2).DefaultValue = "37239"; // the signature of these parameters is 0
+        document.Sub(0x13FF, 1).DefaultValue = "$NODEID-1";
+
+        document.Srdo(1).CalculatedSignature.Should().Be(0);
+        document.Srdo(1).SignatureNodeId.Should().Be(1);
+        document.Srdo(1).SignatureState.Should().Be(SrdoSignatureState.MatchesNodeId);
+    }
+
+    [Fact]
     public void A_signature_of_one_node_id_stays_that_of_the_same()
     {
         DeviceDocument document = WithFormulas();
