@@ -51,6 +51,7 @@
 
     ["@semantic-release/github", {
       "assets": [
+        { "path": "artifacts/release/*-setup.exe" },
         { "path": "artifacts/release/*.zip" },
         { "path": "artifacts/release/*.tar.gz" },
         { "path": "artifacts/release/*.AppImage" },

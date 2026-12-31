@@ -41,6 +41,11 @@ typefaces. The texts of what brings no such file are [below](#license-texts).
 | List of CANopen vendor-IDs (`canopen-vendor-id.json`) | CAN in Automation e. V., <https://can-cia.org/services/canopen-vendor-id> | A copy ships inside the application, to show the holder's name beside a vendor number. It is CiA's list as published, with the day the copy was taken; CiA states no licence terms for it. The application never fetches it. |
 | Import profiles of CANopen parsers and vendor tools (`profiles.json`, `vendor-profiles.json`) | canopen-interop, <https://github.com/busandtrace/canopen-interop> | MIT. Copyright (c) 2026 Dietmar Borgards. A copy ships inside the application, for the target compatibility of an EDS or DCF; the license text is `src/EdsDcfStudio.Core/canopen-interop.LICENSE` and is embedded beside it. The application never fetches it. |
 
+## Windows installer
+
+The installer and its uninstaller are made with [Inno Setup](https://jrsoftware.org/isinfo.php), Copyright (C)
+1997-2026 Jordan Russell, portions Copyright (C) 2000-2026 Martijn Laan (Inno Setup License).
+
 ## Build- and test-only dependencies
 
 These never reach a user's machine.

@@ -13,7 +13,7 @@ const [version, releaseFile, sumsFile, output] = process.argv.slice(2);
 if (!output) {
   throw new Error("usage: package-managers.mjs <version> <release.json> <SHA256SUMS.txt> <output directory>");
 }
-if (!/^\d+\.\d+\.\d+$/.test(version)) {
+if (!/^\d+\.\d+\.\d+([-+].*)?$/.test(version)) {
   throw new Error(`"${version}" is not a released version such as 1.5.0.`);
 }
 
@@ -23,8 +23,8 @@ if (release.tag_name !== `v${version}` || release.draft || release.prerelease) {
 }
 
 const sums = readFileSync(sumsFile, "utf8");
-const checksum = (rid) => {
-  const name = `EdsDcfStudio-${version}-${rid}.zip`;
+const checksum = (file) => {
+  const name = `EdsDcfStudio-${version}-${file}`;
   const line = sums.split(/\r?\n/).find((l) => l.endsWith(` ${name}`) || l.endsWith(`*${name}`));
   const hash = line?.split(" ")[0] ?? "";
   if (!/^[0-9a-f]{64}$/.test(hash)) {
@@ -36,9 +36,16 @@ const checksum = (rid) => {
 const values = {
   version,
   date: release.published_at.slice(0, 10),
-  "sha256-x64": checksum("win-x64"),
-  "sha256-arm64": checksum("win-arm64"),
+  "sha256-x64": checksum("win-x64.zip"),
+  "sha256-arm64": checksum("win-arm64.zip"),
 };
+
+// Releases up to 1.5.0 have no installer, so there is nothing for WinGet in them.
+const hasInstaller = sums.includes("-setup.exe");
+if (hasInstaller) {
+  values["sha256-setup-x64"] = checksum("win-x64-setup.exe");
+  values["sha256-setup-arm64"] = checksum("win-arm64-setup.exe");
+}
 
 const fill = (from, to) => {
   mkdirSync(to, { recursive: true });
@@ -60,6 +67,10 @@ const fill = (from, to) => {
 };
 
 const eng = dirname(fileURLToPath(import.meta.url));
-// The folder structure of microsoft/winget-pkgs, so that it can be copied into a fork as it is.
-fill(join(eng, "winget"), join(output, "winget", "manifests", "d", "dborgards", "EdsDcfStudio", version));
+if (hasInstaller) {
+  // The folder structure of microsoft/winget-pkgs, so that it can be copied into a fork as it is.
+  fill(join(eng, "winget"), join(output, "winget", "manifests", "d", "dborgards", "EdsDcfStudio", version));
+} else {
+  console.log(`Release ${version} has no installer: only the Chocolatey package is written.`);
+}
 fill(join(eng, "chocolatey"), join(output, "chocolatey"));

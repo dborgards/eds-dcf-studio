@@ -110,6 +110,7 @@ What the workflow does:
 ```mermaid
 flowchart LR
     V["verify<br/>next version · build · test"] --> P["package ×6<br/>publish · archive · AppImage"]
+    P --> I["package installer<br/>Windows · Inno Setup"] --> K["check ×2<br/>Windows · install, start, update, remove"] --> R
     V --> M["package msix<br/>Windows · Store bundle"]
     P --> S["sign ×2<br/>macOS · notarize · disk image"] --> C["check ×2<br/>macOS · start"] --> R
     P --> L["check ×2<br/>Linux · start"] --> R
@@ -127,6 +128,7 @@ flowchart LR
 | `check` (Linux) | starts the AppImage on a Linux agent of each architecture | no secret |
 | `sign` | signs the two macOS bundles, makes a [disk image](#macos-disk-image) of each and has Apple notarize both — see [macOS signature](#macos-signature) | signing credentials, environment `macos-signing` |
 | `check` (macOS) | checks the signatures and starts the application from the archive and from the disk image, on a Mac of each architecture | no secret |
+| `package installer`, `check installer` | the [Windows installers](#windows-installer) from the archives of `package`; installed, started, updated and removed on x64 and arm64 | no secret |
 | `package msix` | the Microsoft Store package, both Windows architectures, bundled — see [Microsoft Store](#microsoft-store) | no secret |
 | `release` | collects the files, writes `SHA256SUMS.txt`, runs semantic-release | `RELEASE_TOKEN` |
 | `attest` | signs SLSA build provenance for every archive, AppImage, disk image and the SBOM | OIDC identity, no secret |
@@ -142,6 +144,7 @@ reports that there is nothing to publish.
 | File | Content |
 | --- | --- |
 | `EdsDcfStudio-<version>-win-x64.zip`, `…-win-arm64.zip` | Windows 10/11 |
+| `EdsDcfStudio-<version>-win-x64-setup.exe`, `…-win-arm64-setup.exe` | Windows 10/11, the same application as an [installer](#windows-installer); not in 1.5.0 and earlier |
 | `EdsDcfStudio-<version>-linux-x64.tar.gz`, `…-linux-arm64.tar.gz` | Linux (glibc) |
 | `EdsDcfStudio-<version>-linux-x64.AppImage`, `…-linux-arm64.AppImage` | Linux (glibc), one file to start |
 | `EdsDcfStudio-<version>-osx-arm64.dmg`, `…-osx-x64.dmg` | macOS, Apple silicon and Intel, as a [disk image](#macos-disk-image); not in 1.4.0 and earlier |
@@ -188,6 +191,21 @@ folder: open it, drag the application onto the link, eject it
 stand is in `eng/macos/disk-image.DS_Store`, written by `eng/macos/generate-disk-image-layout.py`; a
 new name of the application has to be entered there too.
 
+### Windows installer
+
+`eng/windows/package-installer.ps1` makes it from the archive with Inno Setup 6, which is on GitHub's Windows
+image ([ADR 0066](decisions/0066-windows-installer.md)). It installs to `%LocalAppData%\Programs\EdsDcf Studio`
+for the current user, or for all users when that is chosen in its first dialog. `eng/windows/check-installer.ps1`
+installs, starts, updates and removes it, by itself and with WinGet; CI and the release workflow run it on x64
+and arm64.
+
+While the application runs, an update asks it to close and the uninstaller asks the user to; a silent
+uninstallation then ends with an error and leaves everything as it was.
+
+Never change the `AppId` in `eng/windows/installer.iss`: an update would no longer find the installed version.
+
+Administrators install it without questions with `/VERYSILENT`, for all users with `/ALLUSERS` as well.
+
 ### File associations
 
 - **macOS**: the bundle declares the four file types (`.eds`, `.dcf`, `.xdd`, `.xdc`) as an
@@ -203,9 +221,9 @@ new name of the application has to be entered there too.
   update-desktop-database ~/.local/share/applications
   ```
 - **Windows**: the archive registers nothing; "Open with" on a file works. The Store package
-  ([below](#microsoft-store)) registers the four file types and the `edsdcf-studio` command; the
-  installer planned with [M7](ROADMAP.md#m7--distribution) will do the same for the direct
-  download.
+  ([below](#microsoft-store)) registers the four file types and the `edsdcf-studio` command. The installer
+  offers the four file types under "Open with"; `edsdcf-studio` works in the Run dialog and with `start`, not
+  as a command of a terminal.
 
 **Signatures**: from 1.2.0 on the macOS bundles are signed with a Developer ID and notarized by Apple
 ([macOS signature](#macos-signature)), so macOS starts them without a work-around. For 1.1.0 and
@@ -213,8 +231,8 @@ earlier the quarantine attribute has to be removed by hand
 (`xattr -dr com.apple.quarantine "EdsDcf Studio.app"`).
 
 **Not there yet** (planned with [M7](ROADMAP.md#m7--distribution)): the Windows and Linux archives are
-**not code-signed**, so Windows SmartScreen warns on first start. There is no installer and no
-auto-update.
+**not code-signed**, so Windows SmartScreen warns on first start. The Windows
+installer is not signed either. There is no auto-update.
 
 ## macOS signature
 
@@ -376,9 +394,9 @@ Submit after the release workflow has succeeded, with the bundle of that run.
 
 ## WinGet and Chocolatey
 
-*Not submitted yet.* Chocolatey goes first, WinGet follows with a Windows installer. Until then both
-packages install the zip archives of the GitHub release
-([ADR 0065](decisions/0065-winget-and-chocolatey.md)). The templates are in `eng/winget` and
+*Not submitted yet.* The Chocolatey package installs the zip archive of the GitHub release
+([ADR 0065](decisions/0065-winget-and-chocolatey.md)), WinGet the
+[installer](#windows-installer), so from 1.6.0 on. The templates are in `eng/winget` and
 `eng/chocolatey`; `eng/package-managers.mjs` fills in version, date and checksums.
 
 After a release, run *Actions → Package managers*. It writes both for the latest release, installs,

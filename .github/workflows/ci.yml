@@ -134,10 +134,11 @@ jobs:
 
       # One archive of each kind — Windows zip, Linux tarball, macOS application bundle: enough to
       # notice a broken publish or packaging script on a pull request. linux-arm64 is there for its
-      # AppImage. The release workflow builds all six.
-      - name: Package win-x64, linux-x64, linux-arm64 and osx-arm64
+      # AppImage, win-arm64 for its installer. The release workflow builds all six.
+      - name: Package win-x64, win-arm64, linux-x64, linux-arm64 and osx-arm64
         run: |
           bash eng/package-release.sh "${{ needs.version.outputs.semver }}" win-x64
+          bash eng/package-release.sh "${{ needs.version.outputs.semver }}" win-arm64
           bash eng/package-release.sh "${{ needs.version.outputs.semver }}" linux-x64
           bash eng/package-release.sh "${{ needs.version.outputs.semver }}" linux-arm64
           bash eng/package-release.sh "${{ needs.version.outputs.semver }}" osx-arm64
@@ -150,7 +151,7 @@ jobs:
       - name: Generate SBOM
         run: |
           dotnet tool restore
-          bash eng/generate-sbom.sh "${{ needs.version.outputs.semver }}" win-x64 linux-x64 linux-arm64 osx-arm64
+          bash eng/generate-sbom.sh "${{ needs.version.outputs.semver }}" win-x64 win-arm64 linux-x64 linux-arm64 osx-arm64
 
       - name: Upload packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -240,6 +241,76 @@ jobs:
 
       - name: Open a file, restart, find it again
         run: bash eng/macos/check-store.sh "artifacts/store/EdsDcf Studio.app" tests/EdsDcfStudio.Core.Tests/TestData/sample-node.dcf
+
+  package-installer:
+    name: windows installer (dry run)
+    needs: [version, package]
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: artifacts/release
+
+      - name: Package win-x64 and win-arm64
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.version.outputs.semver }}
+        run: |
+          ./eng/windows/package-installer.ps1 -Version $env:VERSION -Rid win-x64
+          ./eng/windows/package-installer.ps1 -Version $env:VERSION -Rid win-arm64
+
+      - name: Upload the installers
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installers
+          path: artifacts/release/*-setup.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  # The same check as in the release workflow, also with WinGet.
+  check-installer:
+    name: check installer ${{ matrix.arch }} (dry run)
+    needs: [version, package-installer]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            os: windows-latest
+          - arch: arm64
+            os: windows-11-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Download the installers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installers
+          path: artifacts/release
+
+      - name: Install, start, update and remove
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.version.outputs.semver }}
+        run: ./eng/windows/check-installer.ps1 -Version $env:VERSION
 
   package-msix:
     name: package msix (dry run)

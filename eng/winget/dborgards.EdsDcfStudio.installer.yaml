@@ -5,14 +5,10 @@ PackageVersion: {{version}}
 Platform:
 - Windows.Desktop
 MinimumOSVersion: 10.0.19041.0
-InstallerType: zip
-NestedInstallerType: portable
-# The folder of the application goes on the PATH instead of a link to the executable: the manual lies beside it.
-ArchiveBinariesDependOnPath: true
-# The folder has the version in its name. With an upgrade in place, WinGet leaves the PATH at the old one.
-UpgradeBehavior: uninstallPrevious
-Commands:
-- EdsDcfStudio
+InstallerType: inno
+Scope: user
+UpgradeBehavior: install
+ProductCode: '{1CE90563-65D0-4363-81F0-8E3D0C11D3BC}_is1'
 FileExtensions:
 - dcf
 - eds
@@ -21,14 +17,10 @@ FileExtensions:
 ReleaseDate: {{date}}
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/dborgards/eds-dcf-studio/releases/download/v{{version}}/EdsDcfStudio-{{version}}-win-x64.zip
-  InstallerSha256: {{sha256-x64}}
-  NestedInstallerFiles:
-  - RelativeFilePath: EdsDcfStudio-{{version}}-win-x64\EdsDcfStudio.exe
+  InstallerUrl: https://github.com/dborgards/eds-dcf-studio/releases/download/v{{version}}/EdsDcfStudio-{{version}}-win-x64-setup.exe
+  InstallerSha256: {{sha256-setup-x64}}
 - Architecture: arm64
-  InstallerUrl: https://github.com/dborgards/eds-dcf-studio/releases/download/v{{version}}/EdsDcfStudio-{{version}}-win-arm64.zip
-  InstallerSha256: {{sha256-arm64}}
-  NestedInstallerFiles:
-  - RelativeFilePath: EdsDcfStudio-{{version}}-win-arm64\EdsDcfStudio.exe
+  InstallerUrl: https://github.com/dborgards/eds-dcf-studio/releases/download/v{{version}}/EdsDcfStudio-{{version}}-win-arm64-setup.exe
+  InstallerSha256: {{sha256-setup-arm64}}
 ManifestType: installer
 ManifestVersion: 1.12.0
