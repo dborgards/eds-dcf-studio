@@ -785,8 +785,9 @@ public sealed class DcfMigration
     private MigrationItem Migrate(MigrationItem item, Entry entry, Entry next, string value)
     {
         (ParameterAddress address, ParameterAddress target) = (item.Source!.Value, item.Target!.Value);
-        // Also what a rule moves into a mapping from elsewhere names an object there.
-        bool isMapping = IsMappingEntry(address) || IsMappingEntry(target);
+        // What names an object is what ends in a mapping, also where a rule moves it there from elsewhere. An
+        // entry that a rule moves out of a mapping is a number where it goes.
+        bool isMapping = IsMappingEntry(target);
         string? kept = Convert(value, item.Rule, entry.DataType, next.DataType);
         string? standard = item.OldDefault is { } text ? Convert(text, item.Rule, entry.DataType, next.DataType) : null;
         bool follows = false, isBroken = false;

@@ -798,6 +798,21 @@ public sealed class DcfMigrationTests
         made.ObjectDictionary.Objects[0x2100].ParameterValue.Should().Be("0x20500010");
     }
 
+    // In the variable the value names nothing: it is not judged as an entry of a PDO there, which the object it
+    // named could not be received in, and it does not follow that object to where a rule moves it.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_entry_that_goes_to_a_variable_is_a_number_there(bool isMoved)
+    {
+        MigrationDevice Device(ushort mapped) => new MigrationDevice().Var(mapped, U16, "0", AccessType.ReadOnly, mappable: true).Var(0x2050, U16, "0", mappable: true)
+            .Mapping(0x1A00, "0x20500010", $"0x{mapped:X4}0010").Var(0x2100, U32, "0");
+        MigrationRule[] rules = [Rule("0x1A00:01", "0x2100"), .. isMoved ? new[] { Rule("0x2000", "0x2010") } : []];
+        DcfMigration migration = Analyze(Device(0x2000), Device(isMoved ? (ushort)0x2010 : (ushort)0x2000), [("0x1A00:01", "0x20000010")], rules);
+
+        migration.Items.Single(i => i.Source == At("0x1A00:01")).Should().Match<MigrationItem>(i => !i.NeedsDecision && i.Outcome == MigrationOutcome.ByRule && i.Kept == "0x20000010");
+    }
+
     private static MigrationDevice WithMapping(AccessType entryAccess, params string[] entries)
     {
         MigrationDevice device = Mapped(0x2000, U16, entries);
