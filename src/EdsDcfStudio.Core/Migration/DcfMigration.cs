@@ -976,26 +976,17 @@ public sealed class DcfMigration
             return (Transcribe(value, from, to), false);
         }
 
-        if (Exact(value, from, to) is not { } number)
+        if (Exact(value, from) is not { } number)
         {
             return (null, true);
         }
 
-        ExactNumber result = Calculate(number);
-
-        // What was written may be a rounded text of what the device has, such as 134217730 for the REAL32 134217728.
-        if (IsReal(to) && result.ToInteger() is { } written && !HasRoomFor(written, to))
-        {
-            result = Calculate(Exact(value, from, null)!.Value);
-        }
-
+        ExactNumber result = (number * ExactNumber.Of(rule.Factor ?? 1)) + ExactNumber.Of(rule.Offset ?? 0);
         string? converted = IsInteger(to)
             ? result.ToInteger() is { } whole ? Write(whole, IsInteger(from) ? value : string.Empty, to) : null
             : IsReal(to) && result.ToInteger() is { } integer && !HasRoomFor(integer, to) ? null
             : result.ToDecimal(to == CanOpenDataType.Real32)?.ToString("0.############################", CultureInfo.InvariantCulture);
         return (converted, true);
-
-        ExactNumber Calculate(ExactNumber old) => (old * ExactNumber.Of(rule.Factor ?? 1)) + ExactNumber.Of(rule.Offset ?? 0);
     }
 
     // The same number in the other data type; null when that has none.
@@ -1039,10 +1030,10 @@ public sealed class DcfMigration
         return ValueInput.Check(plain, type).IsValid ? ValueNotation.WriteLike(number, like, type) : plain;
     }
 
-    // A bit pattern counts as the number the device has, and so does a whole number that goes to another data type, where
-    // the difference shows. Another literal such as 0.1 is what somebody wrote, and not the nearest REAL to it.
-    private ExactNumber? Exact(string value, ushort? type, ushort? to)
-        => IsReal(type) && ValueNotation.ReadReal(value, type) is { } real && (ValueNotation.IsRealPattern(value) || (type != to && double.IsInteger(real) && !real.Equals(0))) ? ExactNumber.Of(real)
+    // A bit pattern counts as the number the device has, and so does what is a whole number there: 134217730 is
+    // 134217728 in a REAL32. Another literal such as 0.1 is what somebody wrote, and not the nearest REAL to it.
+    private ExactNumber? Exact(string value, ushort? type)
+        => IsReal(type) && ValueNotation.ReadReal(value, type) is { } real && (ValueNotation.IsRealPattern(value) || (double.IsInteger(real) && !real.Equals(0))) ? ExactNumber.Of(real)
             : !IsInteger(type) ? ExactNumber.Parse(value) : Number(value, type) is { } number ? ExactNumber.Of(number) : null;
 
     private bool Fits(string value, ushort? type)

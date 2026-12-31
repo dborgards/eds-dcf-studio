@@ -1465,6 +1465,7 @@ public sealed class DcfMigrationTests
     [InlineData("0x4D000000", null, 1, Real64, MigrationOutcome.ByRule, "134217728")]
     [InlineData("134217730", null, 1, U32, MigrationOutcome.ByRule, "134217728")] // what a REAL32 makes of it
     [InlineData("134217730", null, 2, Real, MigrationOutcome.ByRule, "268435456")]
+    [InlineData("16777216.4", null, 2, Real, MigrationOutcome.ByRule, "33554432")] // the REAL32 is 16777216
     [InlineData("16777215", null, 2, Real, MigrationOutcome.ByRule, "33554430")]
     [InlineData("16777215", null, 3, Real, MigrationOutcome.RuleFailed, null)] // 50331645, and the device would have 50331644
     [InlineData("0x4B7FFFFF", null, 3, Real, MigrationOutcome.RuleFailed, null)]
@@ -1477,6 +1478,21 @@ public sealed class DcfMigrationTests
         MigrationRule rule = replaced is null ? Rule("0x2000", factor: factor) : Rule("0x2000", values: (replaced, "7"));
 
         MigrationItem item = Single(new MigrationDevice().Var(0x2000, Real, "0"), new MigrationDevice().Var(0x2000, to, "0"), value, rule)!;
+
+        (item.Outcome, item.Kept).Should().Be((outcome, kept));
+    }
+
+    // It has 16777216 for what is written as 16777217, and nothing between 16777216 and 16777218. Calculated with what is
+    // written, 1 more would be a number it has.
+    [Theory]
+    [InlineData("1", MigrationOutcome.RuleFailed, null)]
+    [InlineData("2", MigrationOutcome.ByRule, "16777218")]
+    [InlineData("-16777215.5", MigrationOutcome.ByRule, "0.5")]
+    public void An_offset_is_added_to_the_number_a_REAL_has(string offset, MigrationOutcome outcome, string? kept)
+    {
+        MigrationDevice device = new MigrationDevice().Var(0x2000, Real, "0");
+
+        MigrationItem item = Single(device, new MigrationDevice().Var(0x2000, Real, "0"), "16777217", Rule("0x2000", offset: decimal.Parse(offset, System.Globalization.CultureInfo.InvariantCulture)))!;
 
         (item.Outcome, item.Kept).Should().Be((outcome, kept));
     }

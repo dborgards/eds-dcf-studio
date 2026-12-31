@@ -129,15 +129,15 @@ public sealed class MigrationRuleFileTests : IDisposable
     public void Addresses_are_read_as_they_are_usually_written(string? text, string? expected)
         => (ParameterAddress.TryParse(text, out ParameterAddress address) ? address.ToString() : null).Should().Be(expected);
 
-    // From the file to the value that is written: nothing on the way may round.
+    // From the file to the value that is written: nothing on the way may round. A REAL64 has 1e22 exactly.
     [Fact]
     public void A_factor_of_the_file_is_the_one_that_is_calculated_with()
     {
         MigrationDevice device = new MigrationDevice().Var(0x2000, EdsDcfNet.CanOpenDataType.Real64, "1");
         IReadOnlyList<MigrationRule> rules = MigrationRuleFile.Parse("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "factor": 1.5e-27, "offset": null }] }""");
 
-        DcfMigration.Analyze(device.Dcf([("0x2000", "1e27")]), device.Eds(), device.Eds("next.eds"), rules)
+        DcfMigration.Analyze(device.Dcf([("0x2000", "1e22")]), device.Eds(), device.Eds("next.eds"), rules)
             .Create(new EdsDcfStudio.Core.Documents.DeviceDocumentService(), new Dictionary<ParameterAddress, MigrationDecision>())
-            .ObjectDictionary.Objects[0x2000].ParameterValue.Should().Be("1.5");
+            .ObjectDictionary.Objects[0x2000].ParameterValue.Should().Be("0.000015");
     }
 }
