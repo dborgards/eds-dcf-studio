@@ -173,11 +173,12 @@ Checked in December 2026.
 - eds-utils — <https://github.com/oresat/eds-utils>
 - Open EDS Studio — <https://github.com/ju-emb/open-eds-studio>
 - CANopen Architect — <https://www.canopenarchitect.com/>,
-  <https://www.esacademystore.eu/en/CANopen-Architect-Standard>,
-  <https://www.esacademystore.eu/en/CANopen-Architect-Professional>
+  <https://esacademystore.eu/products/canopen-architect-standard>,
+  <https://esacademystore.eu/products/canopen-architect-professional>
 - CANeds — Vector Download Center; usage described by third parties, e.g.
   <https://sites.google.com/g.rit.edu/evt-home-page/firmware-team/team-procedures/can-bus-definition/caneds>
-- CiA EDS checker — <https://www.can-cia.org/services/test-center/eds-checker/>
+- CANopen conformance test tool — <https://www.can-cia.org/services/canopen-conformance-test-tool>
+- CiA EDS checker — the CiA page that said where it went is no longer online
 - CANopen DeviceDesigner —
   <https://www.emotas.com/products/canopen-software/canopen-tools/canopen-devicedesigner/>
 - CANopen Design Tool — <https://kvaser.com/software/canopen-design-tool/>
