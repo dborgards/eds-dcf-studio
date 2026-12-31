@@ -48,7 +48,6 @@ public sealed class DeviceDocument
             Configuration = configuration,
             SourceText = sourceText,
             SourceEncoding = sourceEncoding,
-            SourceStatesNodeId = StatedNodeId.Of(configuration) is not null,
         };
     }
 
@@ -115,9 +114,6 @@ public sealed class DeviceDocument
     /// service neither read nor saved.
     /// </summary>
     internal byte[]? FileHash { get; set; }
-
-    /// <summary>Whether <see cref="SourceText"/> of a configuration states a node-ID.</summary>
-    internal bool SourceStatesNodeId { get; private init; }
 
     /// <summary>The node-ID the configuration states, 1 to 127; <see langword="null"/> for a device type, and where the file has none.</summary>
     public byte? NodeId => StatedNodeId.Of(Configuration);

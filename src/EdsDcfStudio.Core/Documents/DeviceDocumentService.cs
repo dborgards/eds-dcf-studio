@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Xml;
 using EdsDcfNet;
 using EdsDcfNet.Diagnostics;
@@ -18,7 +17,7 @@ namespace EdsDcfStudio.Core.Documents;
 
 /// <inheritdoc />
 /// <param name="timeProvider">Supplies the creation and modification time stamps written into files.</param>
-public sealed partial class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDocumentService
+public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDocumentService
 {
     /// <summary>Name written to <c>CreatedBy</c> and <c>ModifiedBy</c> of a new device.</summary>
     public const string ToolName = "EdsDcf Studio";
@@ -437,7 +436,7 @@ public sealed partial class DeviceDocumentService(TimeProvider timeProvider) : I
             string text = document.Format switch
             {
                 DeviceDescriptionFormat.Eds => CanOpenFile.Eds.UpdateString(originalText, document.DataSheet!),
-                DeviceDescriptionFormat.Dcf => WithoutAssumedNodeId(document, CanOpenFile.Dcf.UpdateString(WithNodeId(document, originalText), document.Configuration!)),
+                DeviceDescriptionFormat.Dcf => CanOpenFile.Dcf.UpdateString(originalText, document.Configuration!),
                 DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.UpdateString(originalText, document.DataSheet!),
                 _ => CanOpenFile.Xdc.UpdateString(originalText, document.Configuration!),
             };
@@ -454,30 +453,6 @@ public sealed partial class DeviceDocumentService(TimeProvider timeProvider) : I
             throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
         }
     }
-
-    // The library compares numbers: a node-ID 1 that somebody entered is the 1 it takes for a missing one, and
-    // is not written. It is when the text has another one before. The model is left alone (LeavesModelAlone).
-    private static string WithNodeId(DeviceDocument document, string originalText)
-    {
-        if (document.SourceStatesNodeId || document.NodeId != 1)
-        {
-            return originalText;
-        }
-
-        DeviceConfigurationFile source = CanOpenFile.Dcf.ReadString(originalText);
-        source.DeviceCommissioning.NodeId = 2;
-        return CanOpenFile.Dcf.UpdateString(originalText, source);
-    }
-
-    // The other way round: undo can take back the node-ID that was saved to a file without one, and the library
-    // would write the 1 that only stands for it.
-    private static string WithoutAssumedNodeId(DeviceDocument document, string text)
-        => StatedNodeId.IsAssumed(document.Commissioning!) && !StatedNodeId.IsAssumed(CanOpenFile.Dcf.ReadString(text).DeviceCommissioning)
-            ? NodeIdValue().Replace(text, "${key}", 1)
-            : text;
-
-    [GeneratedRegex(@"(?<key>(?<=^|[\r\n])[ \t]*\[DeviceComm?issioning\][^\r\n]*(?:[\r\n]+(?![ \t]*\[)[^\r\n]*)*?[\r\n]+[ \t]*NodeID[ \t]*=)[^\r\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex NodeIdValue();
 
     // UpdateString checks its result against what the library's writer writes, so a value the
     // writer ignores is left out without an error. Read the text back and refuse to lose it.

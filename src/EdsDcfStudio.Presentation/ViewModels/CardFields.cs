@@ -144,7 +144,8 @@ internal sealed class CardFields
     public void RaiseEditingChanged() => EditingChanged?.Invoke();
 
     // The rates the device says it supports, or all of CiA 306 when it names none, and always the
-    // one the node has, whatever it is, so that opening the list changes nothing.
+    // one the node has, whatever it is, so that opening the list changes nothing. A file that states
+    // no rate shows none.
     private void ReloadBitRate()
     {
         if (Configuration is not { } configuration)
@@ -153,20 +154,26 @@ internal sealed class CardFields
             return;
         }
 
-        ushort current = configuration.DeviceCommissioning.Baudrate;
+        ushort? current = StatedBitRate.Of(configuration.DeviceCommissioning);
         IReadOnlyList<ushort> supported = DcfFromEds.SupportedBitRates(configuration.DeviceInfo.SupportedBaudRates);
-        IEnumerable<ushort> offered = (supported.Count == 0 ? DcfFromEds.BitRates : supported).Append(current).Distinct().Order();
-        BitRate.Reload(RateText(current), History.IsEditable ? offered.Select(r => (RateText(r), r)) : []);
+        IEnumerable<ushort> offered = supported.Count == 0 ? DcfFromEds.BitRates : supported;
+        if (current is { } own)
+        {
+            offered = offered.Append(own).Distinct().Order();
+        }
+
+        BitRate.Reload(current is { } rate ? RateText(rate) : null, History.IsEditable ? offered.Select(r => (RateText(r), r)) : []);
     }
 
     private static string RateText(ushort rate) => string.Create(CultureInfo.InvariantCulture, $"{rate} kbit/s");
 
     private void ApplyBitRate(ushort rate)
     {
-        ushort old = Configuration!.DeviceCommissioning.Baudrate;
+        DeviceCommissioning node = Configuration!.DeviceCommissioning;
+        (ushort old, bool wasAssumed) = (node.Baudrate, node.IsBaudrateAssumed);
         History.Execute(new EditCommand(
             l => l.Format("Edit_Change", "Baudrate", "[DeviceComissioning]"),
-            () => Configuration!.DeviceCommissioning.Baudrate = rate,
-            () => Configuration!.DeviceCommissioning.Baudrate = old));
+            () => StatedBitRate.Set(Configuration!.DeviceCommissioning, rate),
+            () => StatedBitRate.Set(Configuration!.DeviceCommissioning, old, wasAssumed)));
     }
 }
