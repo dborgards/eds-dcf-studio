@@ -813,6 +813,17 @@ public sealed class DcfMigrationTests
         migration.Items.Single(i => i.Source == At("0x1A00:01")).Should().Match<MigrationItem>(i => !i.NeedsDecision && i.Outcome == MigrationOutcome.ByRule && i.Kept == "0x20000010");
     }
 
+    // The variable is no PDO of either direction: what could only be received is not refused there.
+    [Fact]
+    public void An_entry_of_a_receive_PDO_that_goes_to_a_variable_is_not_judged_as_sent()
+    {
+        MigrationDevice Device() => new MigrationDevice().Var(0x2000, U16, "0", AccessType.WriteOnly, mappable: true).Var(0x2050, U16, "0", mappable: true)
+            .Mapping(0x1600, "0x20500010", "0x20000010").Var(0x2100, U32, "0");
+        DcfMigration migration = Analyze(Device(), Device(), [("0x1600:01", "0x20000010")], [Rule("0x1600:01", "0x2100")]);
+
+        migration.Items.Single(i => i.Source == At("0x1600:01")).Should().Match<MigrationItem>(i => !i.NeedsDecision && i.Outcome == MigrationOutcome.ByRule && i.Kept == "0x20000010");
+    }
+
     private static MigrationDevice WithMapping(AccessType entryAccess, params string[] entries)
     {
         MigrationDevice device = Mapped(0x2000, U16, entries);
