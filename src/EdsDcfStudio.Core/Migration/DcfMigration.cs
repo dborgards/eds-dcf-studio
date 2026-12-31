@@ -1021,11 +1021,31 @@ public sealed class DcfMigration
         => (real == CanOpenDataType.Real32 ? (float)number : (double)number) is var nearest && double.IsFinite(nearest) && new BigInteger(nearest) == number;
 
     private static string? TranscribeReal(string value, ushort? from, ushort? to)
-        => ValueNotation.ReadReal(value, from) is not { } number ? (IsInteger(to) || IsReal(to) ? null : value)
-            : !double.IsFinite(number) ? null
-            : IsInteger(to) ? (double.IsInteger(number) ? new BigInteger(number).ToString(CultureInfo.InvariantCulture) : null)
-            : to == CanOpenDataType.Real32 && !((double)(float)number).Equals(number) ? null
-            : ValueNotation.IsRealPattern(value) || (double.IsInteger(number) && !number.Equals(ValueNotation.ReadReal(value, CanOpenDataType.Real64))) ? RealText(number, to) : value;
+    {
+        if (ValueNotation.ReadReal(value, from) is not { } number)
+        {
+            return IsInteger(to) || IsReal(to) ? null : value;
+        }
+
+        if (!double.IsFinite(number))
+        {
+            return null;
+        }
+
+        if (IsInteger(to))
+        {
+            return double.IsInteger(number) ? new BigInteger(number).ToString(CultureInfo.InvariantCulture) : null;
+        }
+
+        if (to == CanOpenDataType.Real32 && !((double)(float)number).Equals(number))
+        {
+            return null;
+        }
+
+        // What is written stays, unless it is a bit pattern or a rounded text of a whole number.
+        bool isRounded = double.IsInteger(number) && !number.Equals(ValueNotation.ReadReal(value, CanOpenDataType.Real64));
+        return isRounded || ValueNotation.IsRealPattern(value) ? RealText(number, to) : value;
+    }
 
     // The shortest text that is read as the same number, in the precision of the data type.
     private static string RealText(double number, ushort? type)
