@@ -61,6 +61,19 @@ public sealed class SrdoEditingTests : IDisposable
     }
 
     [Fact]
+    public async Task A_signature_written_as_a_formula_is_left_alone()
+    {
+        // The configuration has node-ID 5.
+        Harness harness = await OpenAsync("safety-encoder.dcf", ("DefaultValue=0x5609", "DefaultValue=0x5609\nParameterValue=$NODEID+0x5604"));
+        Srdo(harness, 1).IsSignatureRight.Should().BeTrue();
+
+        Srdo(harness, 1).Pairs[0].RemoveCommand.Execute(null);
+
+        Signature(harness, 1).Should().Be("$NODEID+0x5604");
+        Srdo(harness, 1).IsSignatureRight.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task A_pair_is_removed_and_mapped_again_and_the_signature_follows()
     {
         Harness harness = await OpenAsync();

@@ -114,6 +114,8 @@ public static class SrdoReader
     // A formula can have no value for some node-IDs.
     private static ((byte NodeId, ushort Signature)? Example, byte? Fitting, bool IsFormula) WithEachNodeId(DeviceDocument document, int number, PdoParameter? stored)
     {
+        // No value and a 0 are no signature, so there is none to find a node-ID for.
+        bool isStored = stored is not null && stored.Number != 0;
         (byte, ushort)? example = null;
         bool isFormula = false;
         for (byte nodeId = 1; nodeId <= CommissioningInput.MaxNodeId; nodeId++)
@@ -123,6 +125,11 @@ public static class SrdoReader
             if (SignatureWith(document, number, nodeId) is { } signature)
             {
                 example ??= (nodeId, signature);
+                if (!isStored)
+                {
+                    break;
+                }
+
                 if (inFile > 0 && inFile == signature)
                 {
                     return (example, nodeId, isFormula);

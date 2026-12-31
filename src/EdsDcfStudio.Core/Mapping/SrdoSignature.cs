@@ -99,7 +99,7 @@ public static class SrdoSignature
     /// <returns>The stored signatures by the number of the SRDO.</returns>
     public static IReadOnlyDictionary<int, RightSignature> Right(DeviceDocument document)
         => SrdoReader.Read(document)
-            .Where(s => (s.SignatureState is SrdoSignatureState.Matches or SrdoSignatureState.MatchesNodeId) && s.StoredSignature!.Number is not null)
+            .Where(s => (s.SignatureState is SrdoSignatureState.Matches or SrdoSignatureState.MatchesNodeId) && ValueNotation.TryParseInteger(s.StoredSignature!.Raw, out _))
             .ToDictionary(s => s.Number, s => new RightSignature(s.StoredSignature!.Raw, s.SignatureNodeId));
 
     /// <summary>The SRDOs whose signature was right and is not any more, although nobody changed the signature itself.</summary>

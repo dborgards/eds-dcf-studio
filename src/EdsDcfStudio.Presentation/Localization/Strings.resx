@@ -3711,6 +3711,10 @@ Save them under another name to have both versions side by side.</value>
     <value>The stored signature {0} is no number.</value>
     <comment>{0} = the stored value.</comment>
   </data>
+  <data name="Srdo_PreviewBothSignatures" xml:space="preserve">
+    <value>Preview: the stored signature gives {0}, the parameters give {1}.</value>
+    <comment>{0} = the stored signature, {1} = the calculated one, both for the chosen node-ID.</comment>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>The signature cannot be calculated, because these entries have no usable value: {0}.</value>
     <comment>{0} = addresses, 0x1301:02, 0x1301:03.</comment>

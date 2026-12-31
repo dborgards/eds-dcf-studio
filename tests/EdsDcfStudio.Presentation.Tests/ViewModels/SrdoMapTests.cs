@@ -160,6 +160,33 @@ public sealed class SrdoMapTests : IDisposable
     }
 
     [Fact]
+    public async Task The_preview_shows_both_signatures_where_the_stored_one_is_a_formula()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", [("DefaultValue=0x5609", "DefaultValue=$NODEID+0x5608")]);
+        SrdoMapViewModel map = Show(harness);
+        map.Srdos[0].HasPreviewText.Should().BeFalse();
+
+        map.PreviewNodeId = 2;
+
+        map.Srdos[0].PreviewText.Should().Be("Preview: the stored signature gives 0x560A, the parameters give 0x5609.");
+        map.Srdos[0].SignatureText.Should().StartWith("The signature $NODEID+0x5608 matches the parameters with node-ID 1.");
+    }
+
+    [Fact]
+    public async Task The_preview_shows_the_direction_it_checks()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", []);
+        SrdoMapViewModel map = Show(harness);
+        Set(harness, 0x1301, 1, "$NODEID");
+        string unknown = map.Srdos[0].Direction;
+
+        map.PreviewNodeId = 1;
+        map.Srdos[0].Direction.Should().Be(map.Srdos[1].Direction).And.NotBe(unknown);
+        map.PreviewNodeId = 2;
+        map.Srdos[0].Direction.Should().Be(map.Srdos[2].Direction);
+    }
+
+    [Fact]
     public async Task The_preview_draws_the_mapping_it_checks()
     {
         Harness harness = await OpenAsync("safety-encoder.eds", [("DefaultValue=0x61200010", "DefaultValue=$NODEID+0x6120000F")]);

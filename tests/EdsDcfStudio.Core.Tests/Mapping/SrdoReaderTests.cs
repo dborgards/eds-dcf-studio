@@ -274,6 +274,30 @@ public sealed class SrdoReaderTests
     }
 
     [Fact]
+    public void A_signature_that_is_a_formula_does_not_follow_in_a_configuration_either()
+    {
+        DeviceDocument document = SafetyDevice.Dcf();
+        document.Commissioning!.NodeId = 1;
+        document.Sub(0x13FF, 1).ParameterValue = "$NODEID+0x5608";
+        document.Srdo(1).SignatureState.Should().Be(SrdoSignatureState.Matches);
+
+        SrdoSignature.Right(document).Keys.Should().NotContain(1).And.Contain(2);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("0")]
+    public void Without_a_signature_the_first_node_id_with_a_value_is_the_example(string? stored)
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x1301, 2).DefaultValue = "$NODEID-10";
+        document.Sub(0x13FF, 1).DefaultValue = stored;
+
+        document.Srdo(1).SignatureExample!.Value.NodeId.Should().Be(10);
+        document.Srdo(1).SignatureNodeId.Should().BeNull();
+    }
+
+    [Fact]
     public void A_signature_of_one_node_id_stays_that_of_the_same()
     {
         DeviceDocument document = WithFormulas();

@@ -3162,6 +3162,9 @@
   <data name="Srdo_SignatureUnreadable" xml:space="preserve">
     <value>저장된 서명 {0}은(는) 숫자가 아닙니다.</value>
   </data>
+  <data name="Srdo_PreviewBothSignatures" xml:space="preserve">
+    <value>미리 보기: 저장된 서명은 {0}, 파라미터의 계산값은 {1}입니다.</value>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>다음 항목에 사용할 수 있는 값이 없어 서명을 계산할 수 없습니다: {0}.</value>
   </data>

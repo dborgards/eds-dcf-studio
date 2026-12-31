@@ -3162,6 +3162,9 @@
   <data name="Srdo_SignatureUnreadable" xml:space="preserve">
     <value>保存された署名 {0} は数値ではありません。</value>
   </data>
+  <data name="Srdo_PreviewBothSignatures" xml:space="preserve">
+    <value>プレビュー：保存された署名は {0}、パラメータからの計算値は {1} です。</value>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>次のエントリに使用できる値がないため、署名を計算できません：{0}。</value>
   </data>

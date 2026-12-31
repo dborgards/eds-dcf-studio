@@ -216,9 +216,7 @@ public sealed partial class SrdoViewModel : ObservableObject
         Facts = [.. ReadFacts()];
         Problems = [.. SrdoChecks.Of(host.Document, preview).Select(TextOf)];
         SignatureText = ReadSignature();
-        PreviewText = srdo.CalculatedSignature is null && preview.CalculatedSignature is { } signature
-            ? localizer.Format("Srdo_PreviewSignature", ObjectDescriptions.Index(signature))
-            : string.Empty;
+        PreviewText = ReadPreview();
     }
 
     /// <summary><c>SRDO 1</c>; a protocol term, never translated.</summary>
@@ -251,7 +249,7 @@ public sealed partial class SrdoViewModel : ObservableObject
     public partial ObjectEntryViewModel? Mapping { get; internal set; }
 
     /// <summary>Whether the device sends or receives it, or does not use it.</summary>
-    public string Direction => _localizer[$"Srdo_Direction{_srdo.Direction}"];
+    public string Direction => _localizer[$"Srdo_Direction{_preview.Direction}"];
 
     /// <summary>COB-IDs and times; only what the file states.</summary>
     public IReadOnlyList<PdoFactViewModel> Facts { get; }
@@ -509,6 +507,19 @@ public sealed partial class SrdoViewModel : ObservableObject
     {
         string text = _localizer[$"Srdo_Problem{problem.Kind}"];
         return problem.Pair is { } pair ? _localizer.Format("Srdo_PairProblem", pair, text) : text;
+    }
+
+    private string ReadPreview()
+    {
+        if (ReferenceEquals(_srdo, _preview) || _srdo.SignatureExample is null || _preview.CalculatedSignature is not { } signature)
+        {
+            return string.Empty;
+        }
+
+        string calculated = ObjectDescriptions.Index(signature);
+        return _srdo.IsStoredSignatureFormula && _preview.StoredSignature!.Number is { } stored
+            ? _localizer.Format("Srdo_PreviewBothSignatures", string.Create(CultureInfo.InvariantCulture, $"0x{stored:X4}"), calculated)
+            : _localizer.Format("Srdo_PreviewSignature", calculated);
     }
 
     private string ReadSignature()
