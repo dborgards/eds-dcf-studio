@@ -3165,6 +3165,12 @@
   <data name="Srdo_PreviewBothSignatures" xml:space="preserve">
     <value>预览：存储的签名为 {0}，参数的计算结果为 {1}。</value>
   </data>
+  <data name="Srdo_SignatureNotComparable" xml:space="preserve">
+    <value>无法比较存储的签名 {0}：没有任何 Node-ID 能使签名和参数都得到数值。</value>
+  </data>
+  <data name="Srdo_PreviewNotCalculable" xml:space="preserve">
+    <value>预览：无法计算此 Node-ID 下的签名，因为以下条目得不到可用的值：{0}。</value>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>无法计算签名，因为以下条目没有可用的值：{0}。</value>
   </data>

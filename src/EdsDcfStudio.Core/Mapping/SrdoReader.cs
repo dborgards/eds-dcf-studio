@@ -70,7 +70,7 @@ public static class SrdoReader
         List<PdoEntry> entries = mapping is null ? [] : Entries(values, mapping, count ?? 0);
         (ushort? signature, IReadOnlyList<(ushort, byte)> missing) = SrdoSignature.Calculate(values, communication, communicationIndex, mapping, mappingIndex);
         PdoParameter? stored = values.Parameter(objects.GetValueOrDefault(SrdoSignature.Index), (byte)number);
-        (var example, byte? fitting, bool isFormula) = values.NodeId is null && DependsOnNodeId()
+        (var example, byte? fitting, bool isFormula, bool isComparable) = values.NodeId is null && DependsOnNodeId()
             ? WithEachNodeId(document, number, stored)
             : default;
         return new Srdo
@@ -99,6 +99,7 @@ public static class SrdoReader
             SignatureExample = example,
             SignatureNodeId = fitting,
             IsStoredSignatureFormula = isFormula,
+            HasComparableNodeId = isComparable,
             MissingValues = missing,
         };
 
@@ -112,12 +113,12 @@ public static class SrdoReader
 
     // Manufacturers state the signature the device leaves the factory with, mostly that of node-ID 1.
     // A formula can have no value for some node-IDs.
-    private static ((byte NodeId, ushort Signature)? Example, byte? Fitting, bool IsFormula) WithEachNodeId(DeviceDocument document, int number, PdoParameter? stored)
+    private static ((byte NodeId, ushort Signature)? Example, byte? Fitting, bool IsFormula, bool IsComparable) WithEachNodeId(DeviceDocument document, int number, PdoParameter? stored)
     {
         // No value and a 0 are no signature, so there is none to find a node-ID for.
         bool isStored = stored is not null && stored.Number != 0;
         (byte, ushort)? example = null;
-        bool isFormula = false;
+        bool isFormula = false, isComparable = false;
         for (byte nodeId = 1; nodeId <= CommissioningInput.MaxNodeId; nodeId++)
         {
             uint? inFile = stored is null ? null : ParameterValues.Resolve(stored.Raw, nodeId);
@@ -130,14 +131,15 @@ public static class SrdoReader
                     break;
                 }
 
+                isComparable |= inFile is not null;
                 if (inFile > 0 && inFile == signature)
                 {
-                    return (example, nodeId, isFormula);
+                    return (example, nodeId, isFormula, true);
                 }
             }
         }
 
-        return (example, null, isFormula);
+        return (example, null, isFormula, isComparable);
     }
 
     // Odd sub-indices are the plain data in one frame, even ones the inverted data in the other.

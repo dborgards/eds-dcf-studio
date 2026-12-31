@@ -3715,6 +3715,14 @@ Save them under another name to have both versions side by side.</value>
     <value>Preview: the stored signature gives {0}, the parameters give {1}.</value>
     <comment>{0} = the stored signature, {1} = the calculated one, both for the chosen node-ID.</comment>
   </data>
+  <data name="Srdo_SignatureNotComparable" xml:space="preserve">
+    <value>The stored signature {0} cannot be compared: no node-ID gives a number for both it and the parameters.</value>
+    <comment>{0} = the stored signature, a formula.</comment>
+  </data>
+  <data name="Srdo_PreviewNotCalculable" xml:space="preserve">
+    <value>Preview: the signature cannot be calculated for this node-ID, because these entries give no usable value: {0}.</value>
+    <comment>{0} = addresses, 0x1301:02, 0x1301:03.</comment>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>The signature cannot be calculated, because these entries have no usable value: {0}.</value>
     <comment>{0} = addresses, 0x1301:02, 0x1301:03.</comment>

@@ -3165,6 +3165,12 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Srdo_PreviewBothSignatures" xml:space="preserve">
     <value>Vista previa: la firma guardada da {0}, los parámetros dan {1}.</value>
   </data>
+  <data name="Srdo_SignatureNotComparable" xml:space="preserve">
+    <value>La firma guardada {0} no se puede comparar: ningún Node-ID da un número tanto para ella como para los parámetros.</value>
+  </data>
+  <data name="Srdo_PreviewNotCalculable" xml:space="preserve">
+    <value>Vista previa: no se puede calcular la firma para este Node-ID porque estas entradas no dan un valor utilizable: {0}.</value>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>No se puede calcular la firma porque estas entradas no tienen un valor utilizable: {0}.</value>
   </data>

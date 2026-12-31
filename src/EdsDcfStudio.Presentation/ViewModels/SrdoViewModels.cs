@@ -509,11 +509,18 @@ public sealed partial class SrdoViewModel : ObservableObject
         return problem.Pair is { } pair ? _localizer.Format("Srdo_PairProblem", pair, text) : text;
     }
 
+    private static string MissingIn(Srdo srdo) => string.Join(", ", srdo.MissingValues.Select(m => PdoEntryViewModel.AddressOf(m.Index, m.SubIndex)));
+
     private string ReadPreview()
     {
-        if (ReferenceEquals(_srdo, _preview) || _srdo.SignatureExample is null || _preview.CalculatedSignature is not { } signature)
+        if (ReferenceEquals(_srdo, _preview) || _srdo.SignatureExample is null)
         {
             return string.Empty;
+        }
+
+        if (_preview.CalculatedSignature is not { } signature)
+        {
+            return _localizer.Format("Srdo_PreviewNotCalculable", MissingIn(_preview));
         }
 
         string calculated = ObjectDescriptions.Index(signature);
@@ -530,6 +537,7 @@ public sealed partial class SrdoViewModel : ObservableObject
             { CalculatedSignature: null, SignatureExample: null } => _srdo.SignatureState == SrdoSignatureState.Unreadable ? $"{Unreadable()} {NotCalculable()}" : NotCalculable(),
             { SignatureState: SrdoSignatureState.MatchesNodeId } => _localizer.Format("Srdo_SignatureMatchesNodeId", _srdo.StoredSignature!.Raw, _srdo.SignatureNodeId!),
             { SignatureState: SrdoSignatureState.Unreadable } => Unreadable(),
+            { SignatureState: SrdoSignatureState.NotComparable } => _localizer.Format("Srdo_SignatureNotComparable", _srdo.StoredSignature!.Raw),
             { SignatureExample: { } example } => _srdo.SignatureState == SrdoSignatureState.Differs
                 ? _localizer.Format("Srdo_SignatureMatchesNoNodeId", _srdo.StoredSignature!.Raw, ObjectDescriptions.Index(example.Signature), example.NodeId)
                 : _localizer.Format("Srdo_SignatureDependsOnNodeId", ObjectDescriptions.Index(example.Signature), example.NodeId),
@@ -540,7 +548,7 @@ public sealed partial class SrdoViewModel : ObservableObject
 
         string Unreadable() => _localizer.Format("Srdo_SignatureUnreadable", _srdo.StoredSignature!.Raw);
 
-        string NotCalculable() => _localizer.Format("Srdo_SignatureNotCalculable", string.Join(", ", _srdo.MissingValues.Select(m => PdoEntryViewModel.AddressOf(m.Index, m.SubIndex))));
+        string NotCalculable() => _localizer.Format("Srdo_SignatureNotCalculable", MissingIn(_srdo));
     }
 }
 

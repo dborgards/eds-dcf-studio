@@ -29,6 +29,19 @@ public sealed class SrdoReportTests
     }
 
     [Fact]
+    public void Formulas_that_have_no_node_id_in_common_are_not_said_to_differ()
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        document.Sub(0x1301, 3).DefaultValue = "$NODEID+250"; // one byte: node-ID 1 to 5
+        document.Sub(0x13FF, 1).DefaultValue = "$NODEID-10"; // from node-ID 10 on
+        document.Srdo(1).SignatureState.Should().Be(SrdoSignatureState.NotComparable);
+        Render(document).Should().Contain("| $NODEID-10 | – | cannot be compared for any node-ID |");
+
+        document.Sub(0x13FF, 1).DefaultValue = "$NODEID-3";
+        document.Srdo(1).SignatureState.Should().Be(SrdoSignatureState.Differs);
+    }
+
+    [Fact]
     public void A_signature_without_its_SRDO_is_a_finding()
     {
         DeviceDocument document = SafetyDevice.Eds();

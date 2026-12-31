@@ -182,6 +182,30 @@ public sealed class SrdoMapTests : IDisposable
     }
 
     [Fact]
+    public async Task The_preview_says_which_values_a_node_id_does_not_give()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", []);
+        SrdoMapViewModel map = Show(harness);
+        Set(harness, 0x1301, 2, "$NODEID-10");
+
+        map.PreviewNodeId = 5;
+
+        map.Srdos[0].PreviewText.Should().Be("Preview: the signature cannot be calculated for this node-ID, because these entries give no usable value: 0x1301:02.");
+        map.Srdos[0].IsSignatureRight.Should().BeTrue("the signature is that of node-ID 35");
+    }
+
+    [Fact]
+    public async Task Formulas_that_have_no_node_id_in_common_need_a_look()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", [("DefaultValue=0x5609", "DefaultValue=$NODEID-10")]);
+        SrdoMapViewModel map = Show(harness);
+        Set(harness, 0x1301, 3, "$NODEID+250");
+
+        map.Srdos[0].SignatureText.Should().Be("The stored signature $NODEID-10 cannot be compared: no node-ID gives a number for both it and the parameters.");
+        map.Srdos[0].IsSignatureDoubtful.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task The_preview_shows_the_direction_it_checks()
     {
         Harness harness = await OpenAsync("safety-encoder.eds", []);

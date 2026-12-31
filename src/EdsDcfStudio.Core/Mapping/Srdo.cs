@@ -30,6 +30,9 @@ public enum SrdoSignatureState
     /// <summary>A value it is calculated from is missing or is no number.</summary>
     NotCalculable,
 
+    /// <summary>The stored value and the parameters are formulas, and no node-ID gives both of them a number.</summary>
+    NotComparable,
+
     /// <summary>The values depend on the node-ID, which the file does not have, and no signature is stored.</summary>
     DependsOnNodeId,
 
@@ -123,6 +126,9 @@ public sealed record Srdo
     /// <summary>Whether the stored signature is a formula that gives a number with a node-ID that is not known.</summary>
     public bool IsStoredSignatureFormula { get; init; }
 
+    /// <summary>Whether a node-ID that is not known gives both the stored signature and the parameters a number.</summary>
+    public bool HasComparableNodeId { get; init; }
+
     /// <summary>The lowest node-ID the stored signature is right for, when the parameters depend on one that is not known.</summary>
     public byte? SignatureNodeId { get; init; }
 
@@ -144,6 +150,7 @@ public sealed record Srdo
         ({ Number: null }, _) when !IsStoredSignatureFormula => SrdoSignatureState.Unreadable,
         _ when SignatureExample is null => SrdoSignatureState.NotCalculable,
         ({ Number: 0 }, _) => SrdoSignatureState.DependsOnNodeId,
+        _ when !HasComparableNodeId => SrdoSignatureState.NotComparable,
         _ => SrdoSignatureState.Differs,
     };
 }

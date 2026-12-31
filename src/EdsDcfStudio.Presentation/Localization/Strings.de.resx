@@ -3165,6 +3165,12 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Srdo_PreviewBothSignatures" xml:space="preserve">
     <value>Vorschau: Die gespeicherte Prüfsumme ergibt {0}, die Parameter ergeben {1}.</value>
   </data>
+  <data name="Srdo_SignatureNotComparable" xml:space="preserve">
+    <value>Die gespeicherte Prüfsumme {0} lässt sich nicht vergleichen: Keine Node-ID ergibt sowohl für sie als auch für die Parameter eine Zahl.</value>
+  </data>
+  <data name="Srdo_PreviewNotCalculable" xml:space="preserve">
+    <value>Vorschau: Für diese Node-ID lässt sich die Prüfsumme nicht berechnen, weil diese Einträge keinen brauchbaren Wert ergeben: {0}.</value>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>Die Prüfsumme lässt sich nicht berechnen, weil diese Einträge keinen brauchbaren Wert haben: {0}.</value>
   </data>

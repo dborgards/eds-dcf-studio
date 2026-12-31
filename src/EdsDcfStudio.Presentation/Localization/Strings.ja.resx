@@ -3165,6 +3165,12 @@
   <data name="Srdo_PreviewBothSignatures" xml:space="preserve">
     <value>プレビュー：保存された署名は {0}、パラメータからの計算値は {1} です。</value>
   </data>
+  <data name="Srdo_SignatureNotComparable" xml:space="preserve">
+    <value>保存された署名 {0} は比較できません。署名とパラメータの両方が数値になる Node-ID がありません。</value>
+  </data>
+  <data name="Srdo_PreviewNotCalculable" xml:space="preserve">
+    <value>プレビュー：次のエントリが使用できる値にならないため、この Node-ID では署名を計算できません：{0}。</value>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>次のエントリに使用できる値がないため、署名を計算できません：{0}。</value>
   </data>
