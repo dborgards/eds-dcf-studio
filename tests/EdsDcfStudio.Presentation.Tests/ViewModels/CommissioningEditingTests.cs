@@ -108,6 +108,35 @@ public sealed class CommissioningEditingTests : IDisposable
     }
 
     [Fact]
+    public async Task A_missing_bit_rate_is_shown_as_none_and_250_can_be_chosen_and_undone()
+    {
+        string path = _files.Copy("sample-node.dcf");
+        string text = (await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)).Replace("Baudrate=250", "Baudrate=", StringComparison.Ordinal);
+        await File.WriteAllTextAsync(path, text, TestContext.Current.CancellationToken);
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(path);
+        ChoiceFieldViewModel field = harness.Document.BitRateField;
+
+        field.Text.Should().BeNullOrEmpty();
+        field.Choices.Should().Equal("125 kbit/s", "250 kbit/s", "500 kbit/s", "1000 kbit/s");
+        field.BeginEdit();
+        field.Commit().Should().BeTrue();
+        harness.Document.IsModified.Should().BeFalse("opening the list changes nothing");
+
+        ChooseRate(harness, "250 kbit/s");
+        field.Text.Should().Be("250 kbit/s");
+        harness.Document.IsModified.Should().BeTrue();
+
+        harness.Document.Undo();
+        field.Text.Should().BeNullOrEmpty();
+        harness.Document.IsModified.Should().BeFalse();
+
+        harness.Document.Redo();
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+        (await File.ReadAllLinesAsync(path, TestContext.Current.CancellationToken)).Should().Contain("Baudrate=250");
+    }
+
+    [Fact]
     public async Task A_rate_the_device_does_not_support_stays_offered_while_it_is_the_rate()
     {
         string path = _files.Copy("sample-node.dcf");

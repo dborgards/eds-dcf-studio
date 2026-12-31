@@ -1106,8 +1106,7 @@ public sealed class DcfMigration
             yield return new MigrationNote(MigrationNoteKind.NewOfOtherDevice);
         }
 
-        ushort rate = _configuration.Commissioning!.Baudrate;
-        if (DcfFromEds.SupportedBitRates(_newSheet.DeviceInfo.SupportedBaudRates) is { Count: > 0 } supported && !supported.Contains(rate))
+        if (StatedBitRate.Of(_configuration.Commissioning!) is { } rate && DcfFromEds.SupportedBitRates(_newSheet.DeviceInfo.SupportedBaudRates) is { Count: > 0 } supported && !supported.Contains(rate))
         {
             yield return new MigrationNote(MigrationNoteKind.BitRateNotSupported, rate.ToString(CultureInfo.InvariantCulture));
         }
@@ -1151,7 +1150,7 @@ public sealed class DcfMigration
 
     private static void TakeOverNode(DeviceCommissioning from, DeviceCommissioning to)
     {
-        to.Baudrate = from.Baudrate;
+        StatedBitRate.Copy(to, from);
         to.NodeName = from.NodeName;
         to.NetNumber = from.NetNumber;
         to.NetworkName = from.NetworkName;

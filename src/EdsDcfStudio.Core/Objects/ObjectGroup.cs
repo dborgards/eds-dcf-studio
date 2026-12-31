@@ -69,7 +69,7 @@ public static class ObjectGroup
         {
             var node = new DeviceConfigurationFile();
             StatedNodeId.Set(node.DeviceCommissioning, configuration.DeviceCommissioning.NodeId, StatedNodeId.IsAssumed(configuration.DeviceCommissioning));
-            node.DeviceCommissioning.Baudrate = configuration.DeviceCommissioning.Baudrate;
+            StatedBitRate.Copy(node.DeviceCommissioning, configuration.DeviceCommissioning);
             made = DeviceDocument.ForNewConfiguration(fileName, node);
         }
 

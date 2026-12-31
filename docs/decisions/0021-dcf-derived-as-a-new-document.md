@@ -62,6 +62,8 @@ address of nobody, and it must not turn into one by a migration, a DBC export or
   Without a node-ID a formula has no number, and the migration and the DBC export refuse or ask.
 - The field in the commissioning is empty then. Entering 1 is a change like any other, and undo makes
   the field empty again; when the node-ID was saved in between, its line is removed from the file.
-- An XDC cannot leave the node-ID out. The conversion report lists the 1 as added.
+- An XDC cannot leave the node-ID out. The conversion report lists the 1, and a bit rate the DCF does not state, as added.
 - EdsDcfNet offers the mark since 1.25.0 (`DeviceCommissioning.IsNodeIdAssumed`), leaves an assumed node-ID out
   of a DCF and writes one that was entered, also 1. The studio adds nothing to that when it saves.
+- The same holds for a missing `Baudrate`, which the reader takes for 250 (`StatedBitRate`): the card shows none, a
+  chosen one is written, undo takes it out again, and the migration and copied objects do not turn it into one.
