@@ -42,6 +42,9 @@ and checks its SHA-256.
 
 - WinGet gives a portable application a command and an entry in the installed apps, but no Start menu
   entry and no file associations. Chocolatey's package adds the Start menu entry itself.
+- WinGet marks the unsigned application as downloaded from the internet. Started from a terminal it opens
+  directly; started from Explorer, Windows asks first, as it does with the archive today. Chocolatey leaves no
+  such mark. Only a signature removes the question.
 - An installer would close that gap. WinGet does not upgrade from one kind of installation to another
   by itself, so users of the portable entry would have to install once again.
 - Each release needs two more submissions.

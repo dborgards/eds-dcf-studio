@@ -53,7 +53,8 @@ function Test-Start([string] $version) {
 function Assert-Gone([string] $file) {
   Update-Path
   if (Test-Path $file) { throw "$file is still there." }
-  if (Get-Command EdsDcfStudio.exe -ErrorAction SilentlyContinue) { throw 'The command is still there.' }
+  $command = Get-Command EdsDcfStudio.exe -ErrorAction SilentlyContinue
+  if ($command) { throw "The command $($command.Source) is still there." }
 }
 
 function Get-Version([string] $directory) {

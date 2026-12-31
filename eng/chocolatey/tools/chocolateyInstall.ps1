@@ -11,6 +11,9 @@ if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 
   $checksum = '{{sha256-x64}}'
 }
 
+# The folder has the version in its name, so an upgrade would leave the old one behind.
+Get-ChildItem $toolsDir -Directory -Filter 'EdsDcfStudio-*' | Remove-Item -Recurse -Force
+
 $packageArgs = @{
   packageName    = $env:ChocolateyPackageName
   unzipLocation  = $toolsDir
