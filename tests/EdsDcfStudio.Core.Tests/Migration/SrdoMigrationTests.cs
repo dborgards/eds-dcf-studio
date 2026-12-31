@@ -582,6 +582,38 @@ public sealed class SrdoMigrationTests
         (second, isValid).Should().Be((count, true));
     }
 
+    // The variable counts a second pair that the new version has and leaves off. The 4 is taken only where the two
+    // entries are a pair: of the same length, and the second the one the first names as its inverted one.
+    [Theory]
+    [InlineData("0x61300008", "0x62010008", 2)]
+    [InlineData("0x61310008", "0x61210010", 2)]
+    [InlineData("0x61300008", "0x61310008", 4)]
+    public async Task A_number_from_a_variable_does_not_switch_on_two_entries_that_are_no_pair(string plain, string inverted, int count)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        dcf.Sub(0x1382, 0).ParameterValue = "0";
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            document.ObjectDictionary.Objects[0x2100] = new CanOpenObject { Index = 0x2100, ParameterName = "Entries", ObjectType = 7, DataType = U8, AccessType = AccessType.ReadWrite, DefaultValue = "2" };
+            document.ObjectDictionary.ManufacturerObjects.Add(0x2100);
+        }
+
+        dcf.Object(0x2100).ParameterValue = "4";
+        foreach ((byte place, string entry) in new[] { ((byte)3, plain), ((byte)4, inverted) })
+        {
+            next.Object(0x1382).SubObjects[place] = new CanOpenSubObject { SubIndex = place, ParameterName = $"Entry {place}", ObjectType = 7, DataType = U32, AccessType = AccessType.ReadWrite, DefaultValue = entry };
+        }
+
+        next.Object(0x1382).SubNumber = 5;
+        SrdoChecks.Of(dcf, dcf.Srdo(2)).Should().BeEmpty();
+        SrdoChecks.Of(next, next.Srdo(2)).Should().BeEmpty();
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00"), Rule("0x2100", "0x1382:00")]);
+
+        Item(migration, "0x2100:00").IsDefaultOnly.Should().Be(count == 2);
+        (int? _, int? second, SrdoDirection _, bool isValid) = await Reopened(migration, MigrationChoice.Keep);
+        (second, isValid).Should().Be((count, true));
+    }
+
     // The number of SRDO 2 goes to SRDO 1 and none comes back, so SRDO 2 sends the pair of the new version. It
     // was set to receive, which that pair cannot: the direction is replaced with the pair, also where the
     // places have the values of the new version already.

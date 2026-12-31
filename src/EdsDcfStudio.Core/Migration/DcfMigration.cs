@@ -434,6 +434,12 @@ public sealed class DcfMigration
             return (used, null);
         }
 
+        if (!PdoMappingEntry.IsAnyMappingParameter(count.Index) && places.All(p => IsAsInNewVersion(p, items)) && !CanCountHere(counterThere, counted))
+        {
+            // A number from another object counts the entries of the new version, which are no mapping together.
+            return (used, null);
+        }
+
         if (isOpposed && landed.Length == 0)
         {
             // All entries are the ones of the new version, and they do not go with the old direction.
@@ -503,7 +509,8 @@ public sealed class DcfMigration
         => new[] { item.Kept }.OfType<string>().Select(v => Number(v, _target[number].DataType)).OfType<BigInteger>();
 
     // Whether a mapping of the new version can have that number of entries with the places as the new version
-    // has them: all of them are there, an SRDO has whole pairs, and what the new version leaves off can be used.
+    // has them: all of them are there and name an entry, what the new version leaves off can be used, the
+    // entries fit into one frame, and an SRDO has whole pairs of an entry and its inverted one.
     private bool CanCountHere(ParameterAddress number, BigInteger proposed)
     {
         BigInteger standard = MostCounted(number, []);
@@ -512,10 +519,23 @@ public sealed class DcfMigration
             return true;
         }
 
+        bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(number.Index);
         ParameterAddress[] places = [.. _target.Keys.Where(p => p.Index == number.Index && p.SubIndex > 0 && p.SubIndex <= proposed)];
-        return places.Length == proposed && (proposed.IsEven || !PdoMappingEntry.IsSrdoMappingParameter(number.Index))
-            && places.Where(p => p.SubIndex > standard).All(p => TakesUsableEntry(p, true, null));
+        PdoMappingEntry[] mapped = [.. places.Select(p => PdoMappingEntry.Parse(DefaultOf(_target[p]), _nodeId)).OfType<PdoMappingEntry>()];
+        if (mapped.Length != proposed || (isSrdo && !proposed.IsEven) || places.Where(p => p.SubIndex > standard).Any(p => !TakesUsableEntry(p, true, null)))
+        {
+            return false;
+        }
+
+        // The two halves of an SRDO go in a frame each.
+        PdoMappingEntry[] frame = isSrdo ? [.. mapped.Where((_, i) => i % 2 == 0)] : mapped;
+        PdoMappingEntry[] inverted = isSrdo ? [.. mapped.Where((_, i) => i % 2 == 1)] : [];
+        return frame.Sum(m => m.BitLength) <= Pdo.FrameBits && frame.Zip(inverted).All(pair => IsPair(pair.First, pair.Second));
     }
+
+    private bool IsPair(PdoMappingEntry plain, PdoMappingEntry inverted)
+        => plain.BitLength == inverted.BitLength && new[] { SrdoMapping.InvertedOf(_newSheet, plain.Index, plain.SubIndex) }.OfType<InvertedSrad>()
+            .All(named => named == new InvertedSrad(inverted.Index, inverted.SubIndex));
 
     private IEnumerable<ParameterAddress> StayingWithin(ParameterAddress number, BigInteger counted, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)
     {

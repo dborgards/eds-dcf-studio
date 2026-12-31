@@ -676,6 +676,29 @@ public sealed class DcfMigrationTests
         migration.Items.Single(i => i.Source == At("0x2100")).Should().Match<MigrationItem>(i => i.NeedsDecision && i.Mapping == 0x1A00 && i.Kept == number);
     }
 
+    // A variable becomes the number of a mapping and counts a third entry the new version has and leaves off. Each
+    // of the three can be mapped; together they must fit into one frame.
+    [Theory]
+    [InlineData(false, "0x20010020", true)] // 32 + 32 + 8 bits
+    [InlineData(true, "0x20010020", true)]
+    [InlineData(false, "0x20500010", false)] // 32 + 16 + 8 bits
+    [InlineData(true, "0x20500010", false)]
+    public void A_number_from_a_variable_does_not_count_more_than_a_frame_holds(bool goesElsewhere, string second, bool isReplaced)
+    {
+        MigrationDevice Device()
+        {
+            MigrationDevice device = new MigrationDevice().Var(0x2000, U32, "0", mappable: true).Var(0x2001, U32, "0", mappable: true).Var(0x2002, U8, "0", mappable: true)
+                .Var(0x2050, U16, "0", mappable: true).Mapping(0x1A00, "0x20000020", second, "0x20020008").Mapping(0x1A01, "0x20000020", second, "0x20020008").Var(0x2100, U8, "2");
+            device.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "2";
+            return device;
+        }
+
+        MigrationRule[] rules = [Rule("0x2100", "0x1A00:00"), .. goesElsewhere ? new[] { Rule("0x1A00:00", "0x1A01:00") } : []];
+        DcfMigration migration = Analyze(Device(), Device(), [("0x1A00:00", "0"), ("0x2100", "3")], rules);
+
+        migration.Items.Single(i => i.Source == At("0x2100")).Should().Match<MigrationItem>(i => i.IsDefaultOnly == isReplaced && i.Kept == "3");
+    }
+
     // The number of a mapping goes to a record that is no mapping and cannot be set there. What the record has
     // is not the mapping's.
     [Fact]
