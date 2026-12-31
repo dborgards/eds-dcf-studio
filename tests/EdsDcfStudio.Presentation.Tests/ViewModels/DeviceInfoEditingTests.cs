@@ -63,19 +63,40 @@ public sealed class DeviceInfoEditingTests : IDisposable
     [Theory]
     [InlineData("roundtrip/lf.xdd")]
     [InlineData("roundtrip/crlf.xdc")]
-    public async Task An_xml_file_offers_no_editor_for_what_a_save_would_not_change(string file)
+    public async Task The_order_code_and_the_revision_number_of_an_xml_file_are_saved(string file)
     {
-        (Harness harness, _) = await OpenCopyAsync(file);
+        (Harness harness, string path) = await OpenCopyAsync(file);
+        string before = harness.Document.OrderCodeField.Text!;
+        Type(harness, "OrderCode", "OC-2").Commit().Should().BeTrue();
+        Type(harness, "RevisionNumber", "0x7").Commit().Should().BeTrue();
 
-        harness.Document.ProductNameField.CanEdit.Should().BeTrue();
-        harness.Document.VendorNameField.CanEdit.Should().BeTrue();
-        foreach (DeviceFieldViewModel field in new[] { harness.Document.RevisionNumberField, harness.Document.OrderCodeField })
-        {
-            field.Text.Should().NotBeNullOrEmpty("the value is still shown");
-            field.CanEdit.Should().BeFalse();
-            field.BeginEdit();
-            field.IsEditing.Should().BeFalse();
-        }
+        harness.Document.Undo();
+        harness.Document.Undo();
+        harness.Document.OrderCodeField.Text.Should().Be(before);
+        harness.Document.IsModified.Should().BeFalse();
+        harness.Document.Redo();
+        harness.Document.Redo();
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+
+        string text = await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken);
+        text.Should().Contain("<co:orderNumber>OC-2</co:orderNumber>").And.Contain("<co:version versionType=\"FW\">7</co:version>");
+        harness.Document.IsModified.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_firmware_version_that_is_a_text_leaves_no_revision_number_to_edit()
+    {
+        string path = _files.Copy("roundtrip/lf.xdd");
+        string text = await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(path, text.Replace("\"FW\">65538<", "\"FW\">V1.04<", StringComparison.Ordinal), TestContext.Current.CancellationToken);
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(path);
+
+        harness.Document.OrderCodeField.CanEdit.Should().BeTrue();
+        DeviceFieldViewModel field = harness.Document.RevisionNumberField;
+        field.CanEdit.Should().BeFalse();
+        field.BeginEdit();
+        field.IsEditing.Should().BeFalse();
     }
 
     [Theory]
