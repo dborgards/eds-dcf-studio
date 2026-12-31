@@ -37,7 +37,7 @@ public sealed class ManualScreenshots
         "nodeids", "network", "datasheet", "references", "leftbehind", "scale", "rename", "paste", "replace", "simulator", "scaling", "srdo",
         "compatibility", "migration", "migrations", "targets",
         "mainmenu", "viewbar", "actions", "canids", "identity", "allocation", "review", "examples", "darkpictures",
-        "replacepattern", "saveas", "defstruct",
+        "replacepattern", "saveas", "defstruct", "dbc", "srdopreview",
     ];
 
     private string _tag = "en";
@@ -829,6 +829,35 @@ public sealed class ManualScreenshots
                 AddObject(vm, "0060:01", "Position");
                 AddObject(vm, "0060:02", "Temperature");
                 d.GoTo(0x0060, 1);
+                Save(w, scene);
+                break;
+
+            case "dbc":
+                w = Show(out vm);
+                await Open(vm, TestFile("pdo-drive.eds"));
+                Picker.Path = Path.Join(Out, _tag, "drive.dbc");
+                {
+                    Task exporting = vm.ExportDbcCommand.ExecuteAsync(null);
+                    Pump();
+                    ConfirmDialog dialog = w.OwnedWindows.OfType<ConfirmDialog>().Single();
+                    dialog.FindControl<TextBox>("InputBox")!.Text = "5";
+                    dialog.SetRenderScaling(2);
+                    Save(dialog, scene);
+                    dialog.Close(true);
+                    await exporting;
+                }
+
+                break;
+
+            case "srdopreview":
+                w = Show(out vm, h: 1000);
+                // As in the data sheets of real devices: the COB-IDs of SRDO 1 depend on the node-ID.
+                d = await Open(vm, Copy("safety-encoder.eds", "safety-encoder.eds", t => t
+                    .Replace("DefaultValue=0x00000101", "DefaultValue=0xFF+2*$NODEID", StringComparison.Ordinal)
+                    .Replace("DefaultValue=0x00000102", "DefaultValue=0x100+2*$NODEID", StringComparison.Ordinal)));
+                vm.Settings.ProblemsCollapsed = true;
+                d.ShowSrdos = true;
+                d.Srdos!.PreviewNodeId = 5;
                 Save(w, scene);
                 break;
 
