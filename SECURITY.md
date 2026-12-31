@@ -37,8 +37,9 @@ user chose, or any network access triggered by a crafted file is a security issu
 
 What the application does and does not do:
 
-- It makes **no network connections** and sends no telemetry. The links in the About panel
-  (source code, issue tracker, sponsoring) are handed to the operating system and open in your
+- It makes **no network connections** and sends no telemetry. It does not look for updates
+  either. The links in the About panel (source code, issue tracker, sponsoring) and "Look for a new
+  version" in the Help menu are handed to the operating system and open in your
   browser. XML device descriptions are parsed with external entities and DTD processing disabled
   (EdsDcfNet's secure XML reader).
 - It writes only where the user saves or exports a file, plus its own settings file in the per-user
