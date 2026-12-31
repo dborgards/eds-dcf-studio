@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using EdsDcfNet;
 using EdsDcfNet.Models;
@@ -283,6 +284,40 @@ public sealed class DeviceReviewTests
                 .Which.Should().Contain("0x13FF:01").And.EndWith(result);
             review.Render(export, ReportFormat.Markdown).Should().Contain($"| SRDO signatures | {result}: 1 |");
             review.Render(export, ReportFormat.Html).Should().Contain("SRDO signatures");
+        }
+    }
+
+    // An XML file can hold a stored signature that is no number without any other finding. An SRDO in use whose
+    // signature cannot be read is not checked, so the file does not pass.
+    [Theory]
+    [InlineData("garbage", "Review required", "stored value is no number")]
+    [InlineData("0xF8EC", "Passed within checked scope", "matches")]
+    public async Task A_signature_that_cannot_be_read_requires_a_review(string signature, string decision, string result)
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            string eds = Path.Join(folder.FullName, "device.eds"), xdd = Path.Join(folder.FullName, "device.xdd");
+            await File.WriteAllTextAsync(eds, TemplateWithSrdo(signature: "0xF8EC"), TestContext.Current.CancellationToken);
+            var service = new DeviceDocumentService();
+            DeviceDocument converted = service.Convert(await service.OpenAsync(eds, TestContext.Current.CancellationToken)).Document;
+            (converted.DeviceInfo.VendorNumber, converted.DeviceInfo.ProductNumber, converted.DeviceInfo.RevisionNumber) = (1, 2, 3);
+            foreach (byte sub in new byte[] { 1, 2, 3 })
+            {
+                converted.ObjectDictionary.Objects[0x1018].SubObjects[sub].DefaultValue = sub.ToString(CultureInfo.InvariantCulture);
+            }
+
+            converted.ObjectDictionary.Objects[0x13FF].SubObjects[1].DefaultValue = signature;
+            await service.SaveAsync(converted, xdd, TestContext.Current.CancellationToken);
+
+            DeviceReview review = await ReviewOfFileAsync(await File.ReadAllTextAsync(xdd, TestContext.Current.CancellationToken), "device.xdd");
+
+            review.Decision.Should().Be(decision);
+            review.Document(ReviewExport.Supplier).Sections.Single(s => s.Title == "SRDO signatures").Rows.Should().ContainSingle().Which.Should().EndWith(result);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
         }
     }
 

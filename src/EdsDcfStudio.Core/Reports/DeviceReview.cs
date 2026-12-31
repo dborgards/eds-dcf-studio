@@ -34,6 +34,10 @@ public sealed class DeviceReview
     private readonly string? _hash;
     private readonly ushort[] _missing;
     public DeviceAnalysis Analysis { get; }
+
+    // A stored signature of an SRDO in use that is not the calculated one, or that cannot be held against it.
+    private static readonly SrdoSignatureState[] SignaturesToReview = [SrdoSignatureState.Differs, SrdoSignatureState.Unreadable, SrdoSignatureState.NotComparable];
+
     public string Decision { get; }
 
     public DeviceReview(DeviceDocument device, ValidationReport validation, bool modified, TargetMatrix? targets, Func<ReportFinding, string?>? action = null)
@@ -59,7 +63,7 @@ public sealed class DeviceReview
                 ? "Incomplete — manual review required"
                 : _reader.Any(d => d.Severity == ParseSeverity.Warning) || validation.WarningCount > 0 ||
                     Analysis.Formulas.Any(f => f.Problems.Count > 0) || Analysis.Assignments.Any(IsOpen) ||
-                    Analysis.Srdos.Any(s => s.Direction != SrdoDirection.Off && s.SignatureState == SrdoSignatureState.Differs)
+                    Analysis.Srdos.Any(s => s.Direction != SrdoDirection.Off && SignaturesToReview.Contains(s.SignatureState))
                     ? "Review required" : "Passed within checked scope";
     }
 
