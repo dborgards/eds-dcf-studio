@@ -118,13 +118,13 @@ public sealed class StatedNodeIdTests : IDisposable
     }
 
     [Theory]
-    [InlineData("-", true)]
-    [InlineData("NodeID=1", false)]
-    public async Task An_XDC_cannot_leave_it_out_and_the_report_says_that_it_was_added(string line, bool isAdded)
+    [InlineData("-", 1)]
+    [InlineData("NodeID=1", 0)]
+    public async Task An_XDC_cannot_leave_it_out_and_the_report_says_once_that_it_was_added(string line, int times)
     {
         ConversionResult result = _service.Convert(await OpenAsync(line));
 
-        result.Losses.Any(l => l is { Kind: ConversionLossKind.Added, Item: "NodeID", After: "1" }).Should().Be(isAdded);
+        result.Losses.Count(l => l is { Kind: ConversionLossKind.Added, Item: "NodeID", After: "1" }).Should().Be(times);
     }
 
     [Fact]
