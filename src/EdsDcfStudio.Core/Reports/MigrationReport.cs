@@ -64,7 +64,7 @@ public sealed record MigrationReport(
             Add("Decisions", ["Object", "Name", "Reason", "Old value", "Old default", "New default", "Decision", "New value"], decided, i =>
             {
                 MigrationDecision? decision = Decisions.GetValueOrDefault(i.Source!.Value);
-                return [i.Address, i.Name, ReasonText(i), Value(i.OldValue), Value(i.OldDefault), Value(i.NewDefault), DecisionText(decision), decision is null ? None : Value(i.NewValue(decision))];
+                return [i.Address, i.Name, ReasonText(i), Value(i.OldValue), Value(i.OldDefault), Value(i.NewDefault), DecisionText(decision), NewValueText(i, decision, signatures)];
             });
             Add("Changed by a rule", ["Object", "Name", "Old value", "New value", "Note"], Of(MigrationOutcome.ByRule),
                 i => [i.Address, i.Name, Value(i.OldValue), Value(i.Kept), i.Rule?.Note ?? string.Empty]);
@@ -101,6 +101,12 @@ public sealed record MigrationReport(
     internal static string NameOf(DeviceDescriptionFormat format) => format.ToString().ToUpperInvariant();
 
     internal static string Value(string? value) => value ?? None;
+
+    // A signature that is chosen is calculated for the new parameters, which needs all other decisions.
+    internal static string NewValueText(MigrationItem item, MigrationDecision? decision, IReadOnlyList<MigratedSignature>? signatures)
+        => decision is null ? None
+            : item.IsDefaultCalculated && decision.Choice == MigrationChoice.NewDefault ? signatures is null ? "to be calculated" : Value(signatures.First(s => s.Item == item).Value)
+            : Value(item.NewValue(decision));
 
     internal static string MissingText(MigratedSignature signature) => signature.MissingValues.Count > 0 ? string.Join(", ", signature.MissingValues) : None;
 

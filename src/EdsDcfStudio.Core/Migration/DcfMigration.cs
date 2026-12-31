@@ -841,6 +841,13 @@ public sealed class DcfMigration
         string? newDefault = DefaultOf(next);
         var item = new MigrationItem(
             MigrationOutcome.Unchanged, address, target, next.Name, value, entry.Value is not null, oldDefault, newDefault, OldType: entry.DataType, NewType: next.DataType, Rule: rule, IsDefaultCalculated: IsNewSignature(target));
+        if (IsConfirmation(address, target) && entry.Value is { } confirmation && Number(confirmation, entry.DataType) is not { IsZero: true })
+        {
+            // It confirms the parameters it was written with, wherever a rule takes it or brings it from, and is lost also
+            // where the new version starts with the same.
+            return item with { Outcome = MigrationOutcome.ConfirmationDropped };
+        }
+
         if (!next.IsWritable)
         {
             return entry.Value is not null && (entry.IsWritable || isOwn) && !IsFixedAt(target, address, entry, value)
@@ -849,7 +856,9 @@ public sealed class DcfMigration
         }
 
         // One that was wrong before is taken over like any other value: nobody confirmed those parameters.
-        if (address == target && rule is null && address.Index == SrdoSignature.Index && _signatures.ContainsKey(address.SubIndex))
+        // A rule that replaces other values says nothing about this one.
+        if (address == target && address.Index == SrdoSignature.Index && _signatures.ContainsKey(address.SubIndex)
+            && (value is null || !Convert(value, rule, entry.DataType, next.DataType).IsConverted))
         {
             return item with { Outcome = MigrationOutcome.Recalculated };
         }
@@ -859,10 +868,9 @@ public sealed class DcfMigration
             return Added(target, next, address);
         }
 
-        // It confirms the parameters it was written with, wherever a rule takes it or brings it from.
         if (IsConfirmation(address, target))
         {
-            return entry.Value is { } confirmed && (!Same(confirmed, entry.DataType, newDefault, next.DataType) || Number(confirmed, entry.DataType) is not { IsZero: true }) ? item with { Outcome = MigrationOutcome.ConfirmationDropped }
+            return entry.Value is { } unconfirmed && !Same(unconfirmed, entry.DataType, newDefault, next.DataType) ? item with { Outcome = MigrationOutcome.ConfirmationDropped }
                 : newDefault is null ? null : item with { Kept = newDefault };
         }
 
@@ -906,7 +914,7 @@ public sealed class DcfMigration
 
         bool fits = Fits(proposal, next.DataType);
         item = item with { Kept = proposal, CanKeep = fits };
-        MigrationItem done = item with { Outcome = follows || address != target || item.Rule is { ConvertsValue: true } ? MigrationOutcome.ByRule : MigrationOutcome.Unchanged, Mapping = null };
+        MigrationItem done = item with { Outcome = follows || address != target || isConverted ? MigrationOutcome.ByRule : MigrationOutcome.Unchanged, Mapping = null };
         bool isNewDefault = Same(proposal, next.DataType, item.NewDefault, next.DataType);
         if (!fits || (entry.DataType != next.DataType && !isNewDefault && !isConverted))
         {
@@ -976,7 +984,8 @@ public sealed class DcfMigration
             return (Transcribe(value, from, to), false);
         }
 
-        if (Exact(value, from) is not { } number)
+        // A rule that leaves the number as it is does not make one of it that the data type has.
+        if (Exact(value, from) is not { } number || (rule is { Factor: null or 1, Offset: null or 0 } && Transcribe(value, from, to) is null))
         {
             return (null, true);
         }
@@ -1012,7 +1021,7 @@ public sealed class DcfMigration
         => (real == CanOpenDataType.Real32 ? (float)number : (double)number) is var nearest && double.IsFinite(nearest) && new BigInteger(nearest) == number;
 
     private static string? TranscribeReal(string value, ushort? from, ushort? to)
-        => ValueNotation.ReadReal(value, from) is not { } number ? value
+        => ValueNotation.ReadReal(value, from) is not { } number ? (IsInteger(to) || IsReal(to) ? null : value)
             : !double.IsFinite(number) ? null
             : IsInteger(to) ? (double.IsInteger(number) ? new BigInteger(number).ToString(CultureInfo.InvariantCulture) : null)
             : to == CanOpenDataType.Real32 && !((double)(float)number).Equals(number) ? null

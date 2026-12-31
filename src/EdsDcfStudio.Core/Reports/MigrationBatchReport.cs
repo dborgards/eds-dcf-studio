@@ -20,10 +20,12 @@ public sealed record MigrationBatchFile(
     /// <summary>How many questions have no answer yet.</summary>
     public int OpenDecisions => Migration?.Items.Count(i => i.NeedsDecision && !Decisions.ContainsKey(i.Source!.Value)) ?? 0;
 
-    // The signatures the new file has as the new version states them, because they cannot be calculated.
-    internal IReadOnlyList<MigratedSignature> LeftSignatures { get; } = [.. Migration?.Signatures(Decisions)?.Where(s => !s.IsCalculated) ?? []];
+    internal IReadOnlyList<MigratedSignature>? Signatures { get; } = Migration?.Signatures(Decisions);
 
-    internal string State => LeftSignatures.Count == 0 ? Progress : $"{Progress}; signature cannot be calculated";
+    // The signatures the new file has as the new version states them, because they cannot be calculated.
+    internal IEnumerable<MigratedSignature> LeftSignatures => Signatures?.Where(s => !s.IsCalculated) ?? [];
+
+    internal string State => !LeftSignatures.Any() ? Progress : $"{Progress}; signature cannot be calculated";
 
     private string Progress => this switch
     {
@@ -85,7 +87,7 @@ public sealed record MigrationBatchReport(
             Add("Decisions", ["File", "Object", "Name", "Reason", "Old value", "Decision", "New value"], f => f.Migration!.Items.Where(i => i.NeedsDecision).Select(i =>
             {
                 MigrationDecision? decision = f.Decisions.GetValueOrDefault(i.Source!.Value);
-                return Row(i.Address, i.Name, MigrationReport.ReasonText(i), MigrationReport.Value(i.OldValue), MigrationReport.DecisionText(decision), MigrationReport.Value(i.NewValue(decision)));
+                return Row(i.Address, i.Name, MigrationReport.ReasonText(i), MigrationReport.Value(i.OldValue), MigrationReport.DecisionText(decision), MigrationReport.NewValueText(i, decision, f.Signatures));
             }));
             Add("Signatures that cannot be calculated", ["File", "Object", "Name", "Old value", "New value", "Without a usable value"], f => f.LeftSignatures
                 .Select(s => Row(s.Item.Address, s.Item.Name, MigrationReport.Value(s.Item.OldValue), MigrationReport.Value(s.Value), MigrationReport.MissingText(s))));
