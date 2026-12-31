@@ -129,6 +129,27 @@ public sealed class DbcComparisonTests
         new DbcComparison(device, DbcDatabase.Read(device.ToBytes())).Differences.Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData("in\"", "in\\\"", true)]
+    [InlineData("in'", "in\\\"", false)]
+    [InlineData("\u2103", "\u2109", false)]
+    [InlineData("k\u03A9", "kOhm", true)]
+    public void A_unit_of_the_DBC_file_keeps_its_letters(string unit, string inFile, bool isSame)
+        => new DbcComparison(Sensor(unit), DbcDatabase.Parse(Sensor().Text.Replace("\"bar\"", $"\"{inFile}\"", StringComparison.Ordinal)))
+            .Differences.Select(d => d.Kind).Should().Equal(isSame ? [] : [DbcDifferenceKind.Unit]);
+
+    [Theory]
+    [InlineData("SG_ Again : 0|16@1- (0.1,0) [0|400] \"bar\" Plc", DbcDifferenceKind.Type)]
+    [InlineData("SG_ Again : 8|16@1+ (1,0) [0|0] \"\" Plc", DbcDifferenceKind.Place)]
+    [InlineData("SG_ Again : 0|1@1+ (1,0) [0|0] \"\" Plc", null)]
+    public void Another_signal_at_the_same_bits_counts_in_either_order(string again, DbcDifferenceKind? kind)
+    {
+        foreach (string pressure in new[] { $"{Pressure}\r\n {again}", $"{again}\r\n {Pressure}" })
+        {
+            Compare(pressure).Differences.Where(d => d.Own!.Object!.Index == 0x2000).Select(d => (DbcDifferenceKind?)d.Kind).Should().Equal(kind is null ? [] : [kind]);
+        }
+    }
+
     [Fact]
     public void Tabs_separate_like_spaces()
         => new DbcComparison(Sensor(), DbcDatabase.Read(Encoding.Latin1.GetBytes(Sensor().Text.Replace(' ', '\t')))).Differences.Should().BeEmpty();

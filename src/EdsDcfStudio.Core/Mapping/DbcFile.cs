@@ -372,8 +372,10 @@ public sealed class DbcFile
     private static string Spelled(string unit)
         => unit.Replace("\u03A9", "Ohm", StringComparison.Ordinal).Replace("\u2126", "Ohm", StringComparison.Ordinal).Replace('\u03BC', '\u00B5');
 
-    // A unit as it comes back out of a file that was exported.
-    internal static string UnitInFile(string unit) => Encoding.GetString(Encoding.GetBytes(Quoted(Spelled(unit)))).Trim();
+    // Whether the unit in a DBC file is that of the device, also as an export writes it with the letters it has.
+    internal static bool IsSameUnit(string unit, string inFile)
+        => Spelled(inFile).Trim() is var there
+            && (Spelled(unit).Trim() == there || Encoding.GetString(Encoding.GetBytes(Quoted(Spelled(unit)))).Trim() == there);
 
     private static string Quoted(string text)
         => string.Concat(text.Select(c => c switch { '"' => '\'', '\\' => '/', _ when char.IsControl(c) => ' ', _ => c }));

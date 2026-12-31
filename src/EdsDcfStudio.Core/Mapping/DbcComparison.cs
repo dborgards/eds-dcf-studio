@@ -131,6 +131,8 @@ public sealed class DbcComparison
         foreach (DbcSignal signal in own.Signals)
         {
             DbcSignal[] there = [.. other.Signals.Where(s => s.Bits.Intersect(signal.Bits).Any())];
+            DbcSignal[] same = [.. there.Where(s => s.BitLength == signal.BitLength && !s.Bits.Except(signal.Bits).Any())];
+            DbcSignal[] beyond = [.. there.Where(s => s.Bits.Except(signal.Bits).Any())];
             if (there.Length == 0)
             {
                 Add(DbcDifferenceKind.SignalMissing, signal);
@@ -139,14 +141,23 @@ public sealed class DbcComparison
             {
                 Add(DbcDifferenceKind.Multiplexed, signal, there);
             }
-            else if (Array.Find(there, s => s.BitLength == signal.BitLength && !s.Bits.Except(signal.Bits).Any()) is { } same)
+            else if (same.Length > 0)
             {
-                foreach (DbcDifferenceKind kind in Compare(signal, same))
+                // A DBC file can read the same bits more than once. Single bits beside the whole object are no difference.
+                foreach (DbcSignal alias in same)
                 {
-                    Add(kind, signal, same);
+                    foreach (DbcDifferenceKind kind in Compare(signal, alias))
+                    {
+                        Add(kind, signal, alias);
+                    }
+                }
+
+                if (beyond.Length > 0)
+                {
+                    Add(DbcDifferenceKind.Place, signal, beyond);
                 }
             }
-            else if (there.Length == 1 || there.Any(s => s.Bits.Except(signal.Bits).Any()))
+            else if (there.Length == 1 || beyond.Length > 0)
             {
                 Add(DbcDifferenceKind.Place, signal, there);
             }
@@ -195,7 +206,7 @@ public sealed class DbcComparison
             yield break;
         }
 
-        if (own.Unit.Length > 0 && DbcFile.UnitInFile(own.Unit) != DbcFile.UnitInFile(other.Unit))
+        if (own.Unit.Length > 0 && !DbcFile.IsSameUnit(own.Unit, other.Unit))
         {
             yield return other.Unit.Length > 0 ? DbcDifferenceKind.Unit : DbcDifferenceKind.UnitMissing;
         }
