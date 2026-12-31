@@ -177,7 +177,8 @@ Checked in December 2026.
   <https://www.esacademystore.eu/en/CANopen-Architect-Professional>
 - CANeds — Vector Download Center; usage described by third parties, e.g.
   <https://sites.google.com/g.rit.edu/evt-home-page/firmware-team/team-procedures/can-bus-definition/caneds>
-- CiA EDS checker — <https://www.can-cia.org/services/test-center/eds-checker/>
+- CANopen conformance test tool — <https://www.can-cia.org/services/canopen-conformance-test-tool>
+- CiA EDS checker — the CiA page that said where it went is no longer online
 - CANopen DeviceDesigner —
   <https://www.emotas.com/products/canopen-software/canopen-tools/canopen-devicedesigner/>
 - CANopen Design Tool — <https://kvaser.com/software/canopen-design-tool/>
