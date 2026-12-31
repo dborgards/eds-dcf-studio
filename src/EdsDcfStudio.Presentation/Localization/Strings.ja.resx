@@ -3734,6 +3734,96 @@
   <data name="Reason_NoNetwork" xml:space="preserve">
     <value>フォルダーに、同じネットワークの構成済みデバイスが 2 台以上ありません</value>
   </data>
+  <data name="Palette_CompareDbc" xml:space="preserve">
+    <value>PDO を DBC ファイルと比較…</value>
+  </data>
+  <data name="DbcCompare_Choose" xml:space="preserve">
+    <value>DBC ファイルを選択</value>
+  </data>
+  <data name="DbcCompare_Title" xml:space="preserve">
+    <value>{0} と {1} の比較</value>
+  </data>
+  <data name="DbcCompare_Summary" xml:space="preserve">
+    <value>比較した PDO: {0}。相違: {1}、注記: {2}。DBC ファイル内のその他のメッセージ: {3}。</value>
+  </data>
+  <data name="DbcCompare_Hint" xml:space="preserve">
+    <value>相違がある場合、2 つのファイルはフレームを異なる値として読み取ります。注記は値に影響しません。</value>
+  </data>
+  <data name="DbcCompare_Equal" xml:space="preserve">
+    <value>2 つのファイルは比較した PDO を同じように読み取ります。</value>
+  </data>
+  <data name="DbcCompare_Unreadable" xml:space="preserve">
+    <value>読み取れなかった DBC ファイルのメッセージと信号: {0}。比較には含まれていません。</value>
+  </data>
+  <data name="DbcCompare_Signal" xml:space="preserve">
+    <value>オブジェクト / 信号</value>
+  </data>
+  <data name="DbcCompare_What" xml:space="preserve">
+    <value>相違の内容</value>
+  </data>
+  <data name="DbcCompare_Difference" xml:space="preserve">
+    <value>相違</value>
+  </data>
+  <data name="DbcCompare_Note" xml:space="preserve">
+    <value>注記</value>
+  </data>
+  <data name="Status_DbcNoMessages" xml:space="preserve">
+    <value>{0} は比較されませんでした: CAN メッセージがありません。DBC ファイルですか?</value>
+  </data>
+  <data name="Status_DbcNotCompared" xml:space="preserve">
+    <value>比較するものがありません: {0} には PDO がありません。</value>
+  </data>
+  <data name="DbcDiff_MessageMissing" xml:space="preserve">
+    <value>DBC ファイルにこの CAN 識別子のメッセージがありません。</value>
+  </data>
+  <data name="DbcDiff_Length" xml:space="preserve">
+    <value>長さ: こちらは {0} バイト、DBC ファイルは {1}。</value>
+  </data>
+  <data name="DbcDiff_SignalMissing" xml:space="preserve">
+    <value>DBC ファイルのビット {0} に信号がありません。</value>
+  </data>
+  <data name="DbcDiff_SignalExtra" xml:space="preserve">
+    <value>DBC ファイルのビット {1} に信号がありますが、PDO はそこにオブジェクトをマッピングしていません。</value>
+  </data>
+  <data name="DbcDiff_Place" xml:space="preserve">
+    <value>ビット: こちらは {0}、DBC ファイルは {1}。</value>
+  </data>
+  <data name="DbcDiff_ByteOrder" xml:space="preserve">
+    <value>バイト順: こちらはリトルエンディアン、DBC ファイルはビッグエンディアン。</value>
+  </data>
+  <data name="DbcDiff_Type" xml:space="preserve">
+    <value>データ型: こちらは {0}、DBC ファイルは {1}。</value>
+  </data>
+  <data name="DbcDiff_Scaling" xml:space="preserve">
+    <value>スケーリング: こちらは {0}、DBC ファイルは {1}。</value>
+  </data>
+  <data name="DbcDiff_Unit" xml:space="preserve">
+    <value>単位: こちらは {0}、DBC ファイルは {1}。</value>
+  </data>
+  <data name="DbcDiff_Multiplexed" xml:space="preserve">
+    <value>DBC ファイルではこの位置は多重化されており、フレームごとに意味が変わります。こちらではすべてのフレームで同じオブジェクトです。</value>
+  </data>
+  <data name="DbcDiff_Divided" xml:space="preserve">
+    <value>DBC ファイルはオブジェクトを複数の信号に分割しています: {1}。</value>
+  </data>
+  <data name="DbcDiff_DividedPartly" xml:space="preserve">
+    <value>DBC ファイルはオブジェクトを複数の信号に分割しています: {1}。ビット {0} に信号がありません。</value>
+  </data>
+  <data name="DbcDiff_ScalingAdded" xml:space="preserve">
+    <value>スケーリングは DBC ファイルにのみ記載されています: {1}。</value>
+  </data>
+  <data name="DbcDiff_UnitMissing" xml:space="preserve">
+    <value>DBC ファイルには単位 {0} の記載がありません。</value>
+  </data>
+  <data name="DbcDiff_Range" xml:space="preserve">
+    <value>値の範囲: こちらは {0}、DBC ファイルは {1}。</value>
+  </data>
+  <data name="DbcDiff_Cycle" xml:space="preserve">
+    <value>周期時間: こちらは {0} ms、DBC ファイルは {1} ms。</value>
+  </data>
+  <data name="DbcDiff_NotCompared" xml:space="preserve">
+    <value>比較されていません: DBC ファイルにはこの CAN 識別子がありますが、こちらの PDO は無効か、マッピングが不完全です。</value>
+  </data>
   <data name="Action_OpenReleases" xml:space="preserve">
     <value>新しいバージョンを確認</value>
   </data>

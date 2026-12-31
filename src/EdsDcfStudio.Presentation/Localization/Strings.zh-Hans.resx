@@ -3734,6 +3734,96 @@
   <data name="Reason_NoNetwork" xml:space="preserve">
     <value>文件夹中没有同一网络的两个或更多已配置设备</value>
   </data>
+  <data name="Palette_CompareDbc" xml:space="preserve">
+    <value>将 PDO 与 DBC 文件比较…</value>
+  </data>
+  <data name="DbcCompare_Choose" xml:space="preserve">
+    <value>选择 DBC 文件</value>
+  </data>
+  <data name="DbcCompare_Title" xml:space="preserve">
+    <value>{0} 与 {1} 的比较</value>
+  </data>
+  <data name="DbcCompare_Summary" xml:space="preserve">
+    <value>已比较的 PDO：{0}。差异：{1}，提示：{2}。DBC 文件中的其他报文：{3}。</value>
+  </data>
+  <data name="DbcCompare_Hint" xml:space="preserve">
+    <value>存在差异时，两个文件对同一帧的解读不同。提示不影响数值。</value>
+  </data>
+  <data name="DbcCompare_Equal" xml:space="preserve">
+    <value>两个文件对所比较的 PDO 解读一致。</value>
+  </data>
+  <data name="DbcCompare_Unreadable" xml:space="preserve">
+    <value>DBC 文件中无法读取的报文和信号：{0}。它们未包含在比较中。</value>
+  </data>
+  <data name="DbcCompare_Signal" xml:space="preserve">
+    <value>对象 / 信号</value>
+  </data>
+  <data name="DbcCompare_What" xml:space="preserve">
+    <value>不同之处</value>
+  </data>
+  <data name="DbcCompare_Difference" xml:space="preserve">
+    <value>差异</value>
+  </data>
+  <data name="DbcCompare_Note" xml:space="preserve">
+    <value>提示</value>
+  </data>
+  <data name="Status_DbcNoMessages" xml:space="preserve">
+    <value>未比较 {0}：文件中没有 CAN 报文。它是 DBC 文件吗？</value>
+  </data>
+  <data name="Status_DbcNotCompared" xml:space="preserve">
+    <value>没有可比较的内容：{0} 没有 PDO。</value>
+  </data>
+  <data name="DbcDiff_MessageMissing" xml:space="preserve">
+    <value>DBC 文件中没有使用此 CAN 标识符的报文。</value>
+  </data>
+  <data name="DbcDiff_Length" xml:space="preserve">
+    <value>长度：此处 {0} 字节，DBC 文件中 {1}。</value>
+  </data>
+  <data name="DbcDiff_SignalMissing" xml:space="preserve">
+    <value>DBC 文件在位 {0} 上没有信号。</value>
+  </data>
+  <data name="DbcDiff_SignalExtra" xml:space="preserve">
+    <value>DBC 文件在位 {1} 上有信号，但 PDO 在该处未映射对象。</value>
+  </data>
+  <data name="DbcDiff_Place" xml:space="preserve">
+    <value>位：此处 {0}，DBC 文件中 {1}。</value>
+  </data>
+  <data name="DbcDiff_ByteOrder" xml:space="preserve">
+    <value>字节序：此处为小端，DBC 文件中为大端。</value>
+  </data>
+  <data name="DbcDiff_Type" xml:space="preserve">
+    <value>数据类型：此处 {0}，DBC 文件中 {1}。</value>
+  </data>
+  <data name="DbcDiff_Scaling" xml:space="preserve">
+    <value>缩放：此处 {0}，DBC 文件中 {1}。</value>
+  </data>
+  <data name="DbcDiff_Unit" xml:space="preserve">
+    <value>单位：此处 {0}，DBC 文件中 {1}。</value>
+  </data>
+  <data name="DbcDiff_Multiplexed" xml:space="preserve">
+    <value>在 DBC 文件中，该位置是多路复用的：其含义随帧而变。此处每一帧都是同一对象。</value>
+  </data>
+  <data name="DbcDiff_Divided" xml:space="preserve">
+    <value>DBC 文件将该对象拆分为多个信号：{1}。</value>
+  </data>
+  <data name="DbcDiff_DividedPartly" xml:space="preserve">
+    <value>DBC 文件将该对象拆分为多个信号：{1}。位 {0} 上没有信号。</value>
+  </data>
+  <data name="DbcDiff_ScalingAdded" xml:space="preserve">
+    <value>仅 DBC 文件给出了缩放：{1}。</value>
+  </data>
+  <data name="DbcDiff_UnitMissing" xml:space="preserve">
+    <value>DBC 文件未给出单位 {0}。</value>
+  </data>
+  <data name="DbcDiff_Range" xml:space="preserve">
+    <value>取值范围：此处 {0}，DBC 文件中 {1}。</value>
+  </data>
+  <data name="DbcDiff_Cycle" xml:space="preserve">
+    <value>周期时间：此处 {0} ms，DBC 文件中 {1} ms。</value>
+  </data>
+  <data name="DbcDiff_NotCompared" xml:space="preserve">
+    <value>未比较：DBC 文件中有此 CAN 标识符，但此处的 PDO 已关闭或映射不完整。</value>
+  </data>
   <data name="Action_OpenReleases" xml:space="preserve">
     <value>查看新版本</value>
   </data>

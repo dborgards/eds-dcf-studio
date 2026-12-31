@@ -652,6 +652,7 @@ whose change XML would not keep.
 | [0061](../decisions/0061-dbc-of-a-network.md) | The devices of a network become one DBC file: a frame is one message of its sender, the devices that map it are its receivers |
 | [0062](../decisions/0062-documentation-website.md) | The documentation website has one page per chapter of the manual, generated from the same text |
 | [0063](../decisions/0063-no-update-check.md) | The application does not look for updates; the Help menu opens the page of the latest release in the browser, except where a store updates it |
+| [0064](../decisions/0064-compare-with-a-dbc-file.md) | The PDOs of a device are compared with an existing DBC file by identifier and bits; what changes a value is a difference, the rest a note |
 
 ---
 

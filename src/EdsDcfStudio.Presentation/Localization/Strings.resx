@@ -4354,6 +4354,124 @@ Save them under another name to have both versions side by side.</value>
     <value>The folder has no two configured devices of one network</value>
     <comment>Why the search cannot run the export of a network.</comment>
   </data>
+  <data name="Palette_CompareDbc" xml:space="preserve">
+    <value>Compare PDOs with DBC file…</value>
+    <comment>Menu, command palette and button in the PDO view: compares the PDOs of the document with a DBC file that exists already.</comment>
+  </data>
+  <data name="DbcCompare_Choose" xml:space="preserve">
+    <value>Choose a DBC file</value>
+    <comment>Title of the file dialog.</comment>
+  </data>
+  <data name="DbcCompare_Title" xml:space="preserve">
+    <value>{0} compared with {1}</value>
+    <comment>Title of the window with the result. {0} = device description, {1} = DBC file.</comment>
+  </data>
+  <data name="DbcCompare_Summary" xml:space="preserve">
+    <value>PDOs compared: {0}. Differences: {1}, notes: {2}. Other messages in the DBC file: {3}.</value>
+    <comment>{0} = number of PDOs compared, {1} = differences, {2} = notes, {3} = messages of the DBC file that are no PDO of the device.</comment>
+  </data>
+  <data name="DbcCompare_Hint" xml:space="preserve">
+    <value>With a difference, the two files read a frame differently. A note does not change the values.</value>
+    <comment>Under the summary: what the two states mean.</comment>
+  </data>
+  <data name="DbcCompare_Equal" xml:space="preserve">
+    <value>The two files read the compared PDOs in the same way.</value>
+    <comment>Shown instead of the table.</comment>
+  </data>
+  <data name="DbcCompare_Unreadable" xml:space="preserve">
+    <value>Messages and signals of the DBC file that could not be read: {0}. They are missing in the comparison.</value>
+    <comment>{0} = how many messages and signals of the DBC file are missing in the comparison.</comment>
+  </data>
+  <data name="DbcCompare_Signal" xml:space="preserve">
+    <value>Object / signal</value>
+    <comment>Column heading: the mapped object and the signal of the DBC file.</comment>
+  </data>
+  <data name="DbcCompare_What" xml:space="preserve">
+    <value>What is different</value>
+    <comment>Column heading: what is different.</comment>
+  </data>
+  <data name="DbcCompare_Difference" xml:space="preserve">
+    <value>Difference</value>
+    <comment>State of a row.</comment>
+  </data>
+  <data name="DbcCompare_Note" xml:space="preserve">
+    <value>Note</value>
+    <comment>State of a row that does not change a value.</comment>
+  </data>
+  <data name="Status_DbcNoMessages" xml:space="preserve">
+    <value>{0} was not compared: it has no CAN messages. Is it a DBC file?</value>
+    <comment>{0} = file name.</comment>
+  </data>
+  <data name="Status_DbcNotCompared" xml:space="preserve">
+    <value>Nothing to compare: {0} has no PDO.</value>
+    <comment>{0} = device description.</comment>
+  </data>
+  <data name="DbcDiff_MessageMissing" xml:space="preserve">
+    <value>The DBC file has no message with this CAN identifier.</value>
+    <comment>In all DbcDiff texts: "here" is the device description.</comment>
+  </data>
+  <data name="DbcDiff_Length" xml:space="preserve">
+    <value>Length: {0} bytes here, {1} in the DBC file.</value>
+    <comment>{0}, {1} = number of bytes.</comment>
+  </data>
+  <data name="DbcDiff_SignalMissing" xml:space="preserve">
+    <value>The DBC file has no signal at bits {0}.</value>
+    <comment>{0} = bits such as 16–31.</comment>
+  </data>
+  <data name="DbcDiff_SignalExtra" xml:space="preserve">
+    <value>The DBC file has a signal at bits {1}, the PDO maps no object there.</value>
+    <comment>{1} = bits such as 16–31.</comment>
+  </data>
+  <data name="DbcDiff_Place" xml:space="preserve">
+    <value>Bits: {0} here, {1} in the DBC file.</value>
+    <comment>{0}, {1} = bits such as 16–31.</comment>
+  </data>
+  <data name="DbcDiff_ByteOrder" xml:space="preserve">
+    <value>Byte order: little-endian here, big-endian in the DBC file.</value>
+  </data>
+  <data name="DbcDiff_Type" xml:space="preserve">
+    <value>Data type: {0} here, {1} in the DBC file.</value>
+    <comment>{0}, {1} = UNSIGNED, INTEGER or REAL.</comment>
+  </data>
+  <data name="DbcDiff_Scaling" xml:space="preserve">
+    <value>Scaling: {0} here, {1} in the DBC file.</value>
+    <comment>{0}, {1} = a formula such as x × 0.1 + 5 bar.</comment>
+  </data>
+  <data name="DbcDiff_Unit" xml:space="preserve">
+    <value>Unit: {0} here, {1} in the DBC file.</value>
+    <comment>{0}, {1} = units.</comment>
+  </data>
+  <data name="DbcDiff_Multiplexed" xml:space="preserve">
+    <value>In the DBC file this place is multiplexed: its meaning changes from frame to frame. Here it is the same object in every frame.</value>
+    <comment>Multiplexed: a signal that is only in some of the frames.</comment>
+  </data>
+  <data name="DbcDiff_Divided" xml:space="preserve">
+    <value>The DBC file divides the object into signals: {1}.</value>
+    <comment>{1} = number of signals.</comment>
+  </data>
+  <data name="DbcDiff_DividedPartly" xml:space="preserve">
+    <value>The DBC file divides the object into signals: {1}. No signal is at bits {0}.</value>
+    <comment>{0} = bits such as 4–7, {1} = number of signals.</comment>
+  </data>
+  <data name="DbcDiff_ScalingAdded" xml:space="preserve">
+    <value>Only the DBC file states a scaling: {1}.</value>
+    <comment>{1} = a formula such as x × 0.1 + 5 bar.</comment>
+  </data>
+  <data name="DbcDiff_UnitMissing" xml:space="preserve">
+    <value>The DBC file does not name the unit {0}.</value>
+    <comment>{0} = unit.</comment>
+  </data>
+  <data name="DbcDiff_Range" xml:space="preserve">
+    <value>Value range: {0} here, {1} in the DBC file.</value>
+    <comment>{0}, {1} = value ranges such as 0 … 100.</comment>
+  </data>
+  <data name="DbcDiff_Cycle" xml:space="preserve">
+    <value>Cycle time: {0} ms here, {1} ms in the DBC file.</value>
+    <comment>{0}, {1} = milliseconds.</comment>
+  </data>
+  <data name="DbcDiff_NotCompared" xml:space="preserve">
+    <value>Not compared: the DBC file has this CAN identifier, but here the PDO is switched off or has no complete mapping.</value>
+  </data>
   <data name="Action_OpenReleases" xml:space="preserve">
     <value>Look for a new version</value>
     <comment>Help menu and command palette: opens the page of the latest release in the browser. The application itself does not check anything, so the text must not promise a check that reports back.</comment>

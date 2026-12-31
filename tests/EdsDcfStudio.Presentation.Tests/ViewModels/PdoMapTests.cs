@@ -1,3 +1,4 @@
+using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -474,6 +475,137 @@ public sealed class PdoMapTests
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    // TPDO1 (0x185) without the last object, with a shifted one and a scaling; nothing for RPDO1.
+    private const string Bus = """
+        BO_ 389 Drive: 7 Plc
+         SG_ Status0 : 0|1@1+ (1,0) [0|0] "" Plc
+         SG_ Status1 : 1|15@1+ (1,0) [0|0] "" Plc
+         SG_ Position : 16|32@1- (0.01,-5) [0|0] "mm" Plc
+         SG_ Broken : x
+        BO_ 100 Other: 8 Plc
+        """;
+
+    private static async Task<(Harness, List<DbcComparisonViewModel>)> CompareAsync(string text, string file = "pdo-drive.eds", byte? nodeId = 5, int? choose = null, string? path = null)
+    {
+        Harness harness = new();
+        harness.Confirmation.NodeId = nodeId;
+        List<DbcComparisonViewModel> shown = [];
+        harness.Main.ShowDbcComparison = result =>
+        {
+            shown.Add(result);
+            return Task.FromResult(choose is { } row ? result.Rows[row] : null);
+        };
+        harness.Main.CompareDbcCommand.CanExecute(null).Should().BeFalse("no document is open");
+        await harness.Main.OpenFileAsync(Harness.TestFile(file));
+        string bus = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllTextAsync(bus, text, TestContext.Current.CancellationToken);
+            harness.FilePicker.DbcPath = path ?? bus;
+            await harness.Main.CompareDbcCommand.ExecuteAsync(null);
+        }
+        finally
+        {
+            File.Delete(bus);
+        }
+
+        return (harness, shown);
+    }
+
+    [Fact]
+    public async Task The_PDOs_are_compared_with_a_DBC_file()
+    {
+        (Harness harness, List<DbcComparisonViewModel> shown) = await CompareAsync(Bus, choose: 4);
+
+        DbcComparisonViewModel result = shown.Should().ContainSingle().Subject;
+        result.Title.Should().StartWith("pdo-drive.eds compared with ");
+        result.Summary.Should().Be("PDOs compared: 1. Differences: 3, notes: 2. Other messages in the DBC file: 1.");
+        result.Unreadable.Should().Contain(": 1.");
+        result.HasRows.Should().BeTrue();
+        result.Rows.Select(r => r.ToString()).Should().Equal(
+            "Difference, RPDO 1, 0x205, The DBC file has no message with this CAN identifier.",
+            "Difference, TPDO 1, 0x185, Length: 8 bytes here, 7 in the DBC file.",
+            "Note, TPDO 1, 0x185, 0x6041:00 Statusword, Status0, Status1, The DBC file divides the object into signals: 2.",
+            "Note, TPDO 1, 0x185, 0x6064:00 Position actual value, Position, Only the DBC file states a scaling: x × 0.01 − 5 mm.",
+            "Difference, TPDO 1, 0x185, 0x2100:00 Temperature, The DBC file has no signal at bits 48–63.");
+        result.Rows.Select(r => r.IsDifference).Should().Equal(true, true, false, false, true);
+        harness.Document.SelectedEntry!.Address.Should().Contain("0x2100");
+    }
+
+    [Fact]
+    public async Task A_row_about_a_whole_message_leads_to_the_PDO()
+    {
+        (Harness harness, _) = await CompareAsync(Bus, choose: 0);
+
+        harness.Document.SelectedEntry!.Address.Should().Contain("0x1400");
+    }
+
+    [Fact]
+    public async Task An_exported_file_reads_the_PDOs_alike()
+    {
+        string exported = EdsDcfStudio.Core.Mapping.DbcFile.Of(await new DeviceDocumentService().OpenAsync(Harness.TestFile("pdo-drive.eds"), TestContext.Current.CancellationToken), 5, "Tool").Text;
+
+        (_, List<DbcComparisonViewModel> shown) = await CompareAsync(exported);
+
+        shown.Should().ContainSingle().Which.HasRows.Should().BeFalse();
+        shown[0].Unreadable.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("no database", null, "was not compared: it has no CAN messages. Is it a DBC file?")]
+    [InlineData(Bus, "/no/such/file.dbc", "file.dbc")]
+    public async Task What_cannot_be_compared_is_said(string text, string? path, string status)
+    {
+        (Harness harness, List<DbcComparisonViewModel> shown) = await CompareAsync(text, path: path);
+
+        shown.Should().BeEmpty();
+        harness.Main.StatusText.Should().Contain(status);
+    }
+
+    [Fact]
+    public async Task A_configuration_is_compared_with_its_own_node_ID()
+    {
+        (Harness harness, List<DbcComparisonViewModel> shown) = await CompareAsync(Bus, "machine-4711.dcf");
+
+        harness.Confirmation.NodeIdQuestions.Should().BeEmpty();
+        shown.Should().ContainSingle().Which.Rows[0].CanId.Should().Be("0x185");
+        harness.Main.ShowDbcComparison = null;
+        harness.FilePicker.DbcPath = Harness.TestFile("machine-4711.dcf");
+        await harness.Main.CompareDbcCommand.ExecuteAsync(null);
+        harness.Main.StatusText.Should().Contain("has no CAN messages");
+    }
+
+    [Fact]
+    public async Task Without_a_file_a_node_ID_or_a_PDO_nothing_is_compared()
+    {
+        (_, List<DbcComparisonViewModel> shown) = await CompareAsync(Bus, nodeId: null);
+        shown.Should().BeEmpty();
+
+        Harness harness = await OpenAsync();
+        await harness.Main.CompareDbcCommand.ExecuteAsync(null);
+        harness.Confirmation.NodeIdQuestions.Should().BeEmpty("no file was chosen");
+
+        harness.Document.Document.ObjectDictionary.Objects.Clear();
+        await harness.Main.CompareDbcCommand.ExecuteAsync(null);
+        harness.Main.StatusText.Should().StartWith("Nothing to compare: ");
+    }
+
+    [Fact]
+    public async Task A_value_that_cannot_be_taken_comes_first()
+    {
+        Harness harness = new();
+        await harness.Main.OpenFileAsync(Harness.TestFile("sample-node.dcf"));
+        harness.Document.IsTableView = true;
+        harness.Document.SelectRows([.. harness.Document.Rows.Where(r => r.FullAddress is "0x1017" or "0x2000")]);
+        harness.Document.MultiSelection.Value.BeginEdit();
+        harness.Document.MultiSelection.Value.EditText = "x";
+        harness.FilePicker.DbcPath = "/no/such/file.dbc";
+
+        await harness.Main.CompareDbcCommand.ExecuteAsync(null);
+
+        harness.Main.StatusText.Should().NotContain("file.dbc");
     }
 
     [Fact]

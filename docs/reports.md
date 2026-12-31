@@ -395,6 +395,10 @@ have other network numbers, node-IDs, bit rates, CAN-IDs or PDO mappings than at
 
 The file is in Windows-1252, as the tools expect.
 
+"Compare PDOs with DBC file…" (File menu, "Reuse" menu of a document, search) sets the PDOs of a document beside a DBC file that is
+there already, by CAN identifier and bits ([ADR 0064](decisions/0064-compare-with-a-dbc-file.md)). A
+difference means that the two read a frame in different ways; a note changes no value.
+
 ## Safety parameters
 
 The SRDO view can write the safety-relevant parameters of a document for its documentation, as **HTML,

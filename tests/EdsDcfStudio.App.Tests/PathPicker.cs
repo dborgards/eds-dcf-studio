@@ -28,6 +28,8 @@ internal sealed class PathPicker : IFilePickerService
 
     public Task<IReadOnlyList<string>> PickConfigurationsAsync() => Task.FromResult(Configurations);
 
+    public Task<string?> PickDbcAsync() => Task.FromResult(Path);
+
     public Task<string?> PickMigrationRulesAsync() => Task.FromResult(Path);
 
     public Task<string?> PickMigrationRulesLocationAsync(string suggestedPath) => Task.FromResult(Path);
