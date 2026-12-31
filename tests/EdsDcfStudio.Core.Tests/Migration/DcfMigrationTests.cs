@@ -662,6 +662,20 @@ public sealed class DcfMigrationTests
         migration.Items.Single(i => i.Source == At("0x2100")).Should().Match<MigrationItem>(i => i.IsDefaultOnly && i.Mapping == two);
     }
 
+    // The number of a mapping goes elsewhere and a variable becomes its number: one entry of the two the new
+    // version has, or more places than there are. It is no entry of the mapping, and decided with it all the same.
+    [Theory]
+    [InlineData("1")]
+    [InlineData("3")]
+    public void A_number_from_a_variable_is_decided_with_the_PDO_mapping_it_counts(string number)
+    {
+        MigrationDevice Device() => new MigrationDevice().Var(0x2000, U8, "0", mappable: true).Var(0x2050, U16, "0", mappable: true)
+            .Mapping(0x1A00, "0x20000008", "0x20500010").Mapping(0x1A01, "0x20000008", "0x20500010").Var(0x2100, U8, "2");
+        DcfMigration migration = Analyze(Device(), Device(), [("0x2100", number)], Rule("0x1A00:00", "0x1A01:00"), Rule("0x2100", "0x1A00:00"));
+
+        migration.Items.Single(i => i.Source == At("0x2100")).Should().Match<MigrationItem>(i => i.NeedsDecision && i.Mapping == 0x1A00 && i.Kept == number);
+    }
+
     // The number of a mapping goes to a record that is no mapping and cannot be set there. What the record has
     // is not the mapping's.
     [Fact]

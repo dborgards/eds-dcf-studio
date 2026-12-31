@@ -116,12 +116,16 @@ public sealed class DcfMigration
             // The number goes elsewhere and none arrives, or only one from an object that is no mapping and brings
             // no entries: the mapping has that number or the one of the new version, whatever is decided. What it
             // counts and is not what the new version has there cannot stay, and neither can a direction the
-            // entries of the new version do not go with.
+            // entries of the new version do not go with. A number the places of the new version cannot be counted
+            // with does not stay either: the mapping has the one of the new version then.
             MigrationItem[] before = items;
-            (ParameterAddress Number, BigInteger Counted)[] alone = [.. LeftWithoutItsNumber(mapping).Select(number => (number, CountedAfter(number, before)))];
-            ParameterAddress?[] left = [.. alone.SelectMany(n => StayingWithin(n.Number, n.Counted, source, before).Cast<ParameterAddress?>())
-                .Concat(alone.Select(n => OpposingDirectionAt(mapping, before, n.Counted)))];
-            items = [.. items.Select(i => i.Source is not null && left.Contains(i.Source) ? OnlyReplaced(Together(i, mapping)) : i)];
+            foreach (ParameterAddress alone in LeftWithoutItsNumber(mapping))
+            {
+                ParameterAddress? refused = Refused(alone, before);
+                BigInteger counted = refused is null ? CountedAfter(alone, before) : MostCounted(alone, []);
+                ParameterAddress?[] left = [refused, OpposingDirectionAt(mapping, before, counted), .. StayingWithin(alone, counted, source, before).Cast<ParameterAddress?>()];
+                items = [.. items.Select(i => i.Source is not null && left.Contains(i.Source) ? OnlyReplaced(Together(i, mapping)) : i)];
+            }
         }
 
         // A mapping is kept as a whole or not at all.
@@ -482,6 +486,28 @@ public sealed class DcfMigration
         MigrationItem[] arriving = [.. items.Where(i => i.Target == number).Where(i => i.Outcome is MigrationOutcome.Unchanged or MigrationOutcome.ByRule)];
         return arriving.Select(i => i.Kept).OfType<string>().Select(v => Number(v, _target[number].DataType)).OfType<BigInteger>()
             .DefaultIfEmpty(MostCounted(number, items)).Max();
+    }
+
+    // The number that arrives where the places of the new version cannot be counted with it.
+    private ParameterAddress? Refused(ParameterAddress number, MigrationItem[] items)
+        => items.Where(i => i.Target == number).Where(i => NumbersOf(i, number).Any(n => !CanCountHere(number, n))).Select(i => i.Source).FirstOrDefault();
+
+    private IEnumerable<BigInteger> NumbersOf(MigrationItem item, ParameterAddress number)
+        => new[] { item.Kept }.OfType<string>().Select(v => Number(v, _target[number].DataType)).OfType<BigInteger>();
+
+    // Whether a mapping of the new version can have that number of entries with the places as the new version
+    // has them: all of them are there, an SRDO has whole pairs, and what the new version leaves off can be used.
+    private bool CanCountHere(ParameterAddress number, BigInteger proposed)
+    {
+        BigInteger standard = MostCounted(number, []);
+        if (proposed == standard)
+        {
+            return true;
+        }
+
+        ParameterAddress[] places = [.. _target.Keys.Where(p => p.Index == number.Index && p.SubIndex > 0 && p.SubIndex <= proposed)];
+        return places.Length == proposed && (proposed.IsEven || !PdoMappingEntry.IsSrdoMappingParameter(number.Index))
+            && places.Where(p => p.SubIndex > standard).All(p => TakesUsableEntry(p, true, null));
     }
 
     private IEnumerable<ParameterAddress> StayingWithin(ParameterAddress number, BigInteger counted, SortedDictionary<ParameterAddress, Entry> source, MigrationItem[] items)

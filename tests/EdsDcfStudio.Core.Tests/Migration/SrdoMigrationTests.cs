@@ -550,6 +550,38 @@ public sealed class SrdoMigrationTests
         (second, isValid).Should().Be((count, true));
     }
 
+    // The variable says a number the places of the new version cannot be counted with: more than there are, half
+    // a pair, or two where the new version leaves them empty. The number is then the one of the new version, and
+    // that is asked.
+    [Theory]
+    [InlineData("2", "4", false, 2)]
+    [InlineData("2", "1", false, 2)]
+    [InlineData("0", "2", true, 0)]
+    public async Task A_number_from_a_variable_that_the_places_do_not_go_with_is_replaced(string standard, string number, bool isOff, int count)
+    {
+        (DeviceDocument old, DeviceDocument next, DeviceDocument dcf) = (SafetyDevice.Eds(), SafetyDevice.Eds(), SafetyDevice.Dcf());
+        dcf.Sub(0x1382, 0).ParameterValue = "0";
+        foreach (DeviceDocument document in new[] { old, dcf })
+        {
+            document.ObjectDictionary.Objects[0x2100] = new CanOpenObject { Index = 0x2100, ParameterName = "Entries", ObjectType = 7, DataType = U8, AccessType = AccessType.ReadWrite, DefaultValue = standard };
+            document.ObjectDictionary.ManufacturerObjects.Add(0x2100);
+        }
+
+        dcf.Object(0x2100).ParameterValue = number;
+        foreach (byte place in new byte[] { 0, 1, 2 }.Where(_ => isOff))
+        {
+            next.Sub(0x1382, place).DefaultValue = "0";
+        }
+
+        SrdoChecks.Of(dcf, dcf.Srdo(2)).Should().BeEmpty();
+        SrdoChecks.Of(next, next.Srdo(2)).Should().BeEmpty();
+        DcfMigration migration = DcfMigration.Analyze(dcf, old, next, [Rule("0x1382:00", "0x1381:00"), Rule("0x2100", "0x1382:00")]);
+
+        Item(migration, "0x2100:00").Should().Match<MigrationItem>(i => i.NeedsDecision && i.IsDefaultOnly && i.Mapping == 0x1382);
+        (int? _, int? second, SrdoDirection _, bool isValid) = await Reopened(migration, MigrationChoice.Keep);
+        (second, isValid).Should().Be((count, true));
+    }
+
     // The number of SRDO 2 goes to SRDO 1 and none comes back, so SRDO 2 sends the pair of the new version. It
     // was set to receive, which that pair cannot: the direction is replaced with the pair, also where the
     // places have the values of the new version already.
