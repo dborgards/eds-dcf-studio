@@ -625,14 +625,22 @@ public sealed partial class MigrationViewModel : ObservableObject
         MigrationOutcome.Unchanged => ShowUnchanged,
         MigrationOutcome.ByRule or MigrationOutcome.Recalculated => ShowByRule,
         MigrationOutcome.New => ShowNew,
-        MigrationOutcome.Removed or MigrationOutcome.ReadOnly => ShowLost,
+        MigrationOutcome.Removed or MigrationOutcome.ReadOnly or MigrationOutcome.ConfirmationDropped => ShowLost,
         _ => ShowDecisions,
     };
 
     private string Counted(string key, Func<MigrationItem, bool> of) => _localizer.Format(key, Items.Count(of));
 
     private string RenderSummary()
-        => !HasResult ? string.Empty : OpenDecisions is > 0 and var open ? _localizer.Format("Migrate_OpenDecisions", open) : _localizer["Migrate_Ready"];
+        => !HasResult ? string.Empty : OpenDecisions is > 0 and var open ? _localizer.Format("Migrate_OpenDecisions", open)
+            : WithLeftSignatures(_localizer["Migrate_Ready"], _migration!, Decided(), _localizer);
+
+    // A new file with a signature that is not the one of its parameters is no reason to stop, but to be told. Only for
+    // a migration without an open decision.
+    internal static string WithLeftSignatures(string text, DcfMigration migration, IReadOnlyDictionary<ParameterAddress, MigrationDecision> decisions, ILocalizer localizer)
+        => migration.Signatures(decisions)!.Where(s => !s.IsCalculated).Select(s => s.Address).ToArray() is { Length: > 0 } left
+            ? $"{text} {localizer.Format("Migrate_SignaturesLeft", string.Join(", ", left))}"
+            : text;
 
     private void RenderTexts()
     {

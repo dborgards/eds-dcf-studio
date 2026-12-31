@@ -49,11 +49,14 @@ public sealed record MigrationReport(
         get
         {
             MigrationItem[] decided = [.. Migration.Items.Where(i => i.NeedsDecision)];
+            IReadOnlyList<MigratedSignature>? signatures = Migration.Signatures(Decisions);
+            MigratedSignature[] left = [.. signatures?.Where(s => !s.IsCalculated) ?? []];
             var tables = new List<ReportTable>
             {
                 new("Result", ["Result", "Number"], Enum.GetValues<MigrationOutcome>()
-                    .Select(o => (Outcome: o, Count: Migration.Items.Count(i => i.Outcome == o))).Where(o => o.Count > 0)
-                    .Select(o => new[] { OutcomeText(o.Outcome), o.Count.ToString(CultureInfo.InvariantCulture) })),
+                    .Select(o => (Text: o == MigrationOutcome.Recalculated && signatures is not null ? "Signature calculated anew" : OutcomeText(o), Count: Migration.Items.Count(i => i.Outcome == o) - (o == MigrationOutcome.Recalculated ? left.Length : 0)))
+                    .Append((Text: "Signature that cannot be calculated", Count: left.Length)).Where(o => o.Count > 0)
+                    .Select(o => new[] { o.Text, o.Count.ToString(CultureInfo.InvariantCulture) })),
             };
             Add("Decisions", ["Object", "Name", "Reason", "Old value", "Old default", "New default", "Decision", "New value"], decided, i =>
             {
@@ -62,15 +65,25 @@ public sealed record MigrationReport(
             });
             Add("Changed by a rule", ["Object", "Name", "Old value", "New value", "Note"], Of(MigrationOutcome.ByRule),
                 i => [i.Address, i.Name, Value(i.OldValue), Value(i.Kept), i.Rule?.Note ?? string.Empty]);
-            Add("Signatures that are calculated anew", ["Object", "Name", "Old value"], Of(MigrationOutcome.Recalculated), i => [i.Address, i.Name, Value(i.OldValue)]);
-            Add("Values that are lost", ["Object", "Name", "Reason", "Old value", "Old default"], Of(MigrationOutcome.Removed, MigrationOutcome.ReadOnly),
+            if (signatures is null)
+            {
+                Add("Signatures to be calculated anew", ["Object", "Name", "Old value"], Of(MigrationOutcome.Recalculated), i => [i.Address, i.Name, Value(i.OldValue)]);
+            }
+            else
+            {
+                Add("Signatures calculated anew", ["Object", "Name", "Old value", "New value"], [.. signatures.Where(s => s.IsCalculated)], s => [s.Item.Address, s.Item.Name, Value(s.Item.OldValue), Value(s.Value)]);
+                Add("Signatures that cannot be calculated", ["Object", "Name", "Old value", "New value", "Without a usable value"], left,
+                    s => [s.Item.Address, s.Item.Name, Value(s.Item.OldValue), Value(s.Value), MissingText(s)]);
+            }
+
+            Add("Values that are lost", ["Object", "Name", "Reason", "Old value", "Old default"], Of(MigrationOutcome.Removed, MigrationOutcome.ReadOnly, MigrationOutcome.ConfirmationDropped),
                 i => [i.Address, i.Name, OutcomeText(i.Outcome), Value(i.OldValue), Value(i.OldDefault)]);
             Add("New parameters", ["Object", "Name", "Default"], Of(MigrationOutcome.New), i => [i.Address, i.Name, Value(i.NewDefault)]);
             Add("Taken over unchanged", ["Object", "Name", "Value", "Configured"], Of(MigrationOutcome.Unchanged),
                 i => [i.Address, i.Name, Value(i.Kept), i.IsConfigured ? "yes" : "no"]);
             return tables;
 
-            void Add(string title, string[] heads, MigrationItem[] items, Func<MigrationItem, string[]> row)
+            void Add<T>(string title, string[] heads, T[] items, Func<T, string[]> row)
             {
                 if (items.Length > 0)
                 {
@@ -86,11 +99,13 @@ public sealed record MigrationReport(
 
     internal static string Value(string? value) => value ?? None;
 
+    internal static string MissingText(MigratedSignature signature) => signature.MissingValues.Count > 0 ? string.Join(", ", signature.MissingValues) : None;
+
     internal static string OutcomeText(MigrationOutcome outcome) => outcome switch
     {
         MigrationOutcome.Unchanged => "Taken over unchanged",
         MigrationOutcome.ByRule => "Changed by a rule",
-        MigrationOutcome.Recalculated => "Signature calculated anew",
+        MigrationOutcome.Recalculated => "Signature to be calculated anew",
         MigrationOutcome.DefaultChanged => "Default value changed",
         MigrationOutcome.OutOfRange => "Outside the new limits",
         MigrationOutcome.DataTypeChanged => "Data type changed or does not fit",
@@ -98,6 +113,7 @@ public sealed record MigrationReport(
         MigrationOutcome.RuleFailed => "Rule cannot convert the value",
         MigrationOutcome.Removed => "Not in the new version",
         MigrationOutcome.ReadOnly => "Read-only in the new version",
+        MigrationOutcome.ConfirmationDropped => "Confirmation of the old parameters; only the device confirms the new ones",
         _ => "New parameter",
     };
 

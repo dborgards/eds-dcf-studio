@@ -43,7 +43,13 @@ public sealed class DeviceDocument
     {
         ArgumentNullException.ThrowIfNull(filePath);
         ArgumentNullException.ThrowIfNull(configuration);
-        return new DeviceDocument(filePath, Path.GetFileName(filePath), format) { Configuration = configuration, SourceText = sourceText, SourceEncoding = sourceEncoding };
+        return new DeviceDocument(filePath, Path.GetFileName(filePath), format)
+        {
+            Configuration = configuration,
+            SourceText = sourceText,
+            SourceEncoding = sourceEncoding,
+            SourceStatesNodeId = StatedNodeId.Of(configuration) is not null,
+        };
     }
 
     /// <summary>Creates a document that exists in memory only and has not been saved yet.</summary>
@@ -109,6 +115,12 @@ public sealed class DeviceDocument
     /// service neither read nor saved.
     /// </summary>
     internal byte[]? FileHash { get; set; }
+
+    /// <summary>Whether <see cref="SourceText"/> of a configuration states a node-ID.</summary>
+    internal bool SourceStatesNodeId { get; private init; }
+
+    /// <summary>The node-ID the configuration states, 1 to 127; <see langword="null"/> for a device type, and where the file has none.</summary>
+    public byte? NodeId => StatedNodeId.Of(Configuration);
 
     /// <summary>Repairs made while opening the original bytes. A save creates a new document.</summary>
     internal IReadOnlyList<ParseDiagnostic>? ReaderDiagnostics { get; set; }

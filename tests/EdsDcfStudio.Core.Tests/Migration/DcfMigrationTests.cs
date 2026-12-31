@@ -1,6 +1,7 @@
 using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
+using EdsDcfStudio.Core.Comparison;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Migration;
@@ -1401,5 +1402,60 @@ public sealed class DcfMigrationTests
     public sealed record MigrationDeviceChange(string Name, AccessType Access, string[] Entries)
     {
         public override string ToString() => Name;
+    }
+
+    // 0x3F800000 is 1.0 in a REAL32 and 1065353216 in an UNSIGNED32.
+    [Theory]
+    [InlineData(Real, "0x3F800000", U32, "1", true)]
+    [InlineData(Real, "0x3FC00000", U32, "0x3FC00000", false)] // 1.5
+    [InlineData(Real, "0x7F800000", U32, "0x7F800000", false)] // infinite
+    [InlineData(Real, "0xC0000000", I16, "-2", true)]
+    [InlineData(Real, "3", U32, "3", true)]
+    [InlineData(Real, "0x3FC00000", Real64, "1.5", true)]
+    [InlineData(Real, "0.1", Real64, "0.1", true)]
+    [InlineData(Real64, "0x3FF8000000000000", Real, "1.5", true)]
+    [InlineData(U32, "16777217", Real, "16777217", false)] // a REAL32 has 16777216 only
+    [InlineData(U32, "16777217", Real64, "16777217", true)]
+    [InlineData(U32, "0x10", Text, "16", true)]
+    [InlineData(Real, "x", U32, "x", false)]
+    [InlineData(Real, "0x1FFFFFFFF", U32, "0x1FFFFFFFF", false)] // too long for a REAL32
+    public void A_REAL_is_taken_over_by_its_number_and_not_by_its_bits(ushort from, string value, ushort to, string kept, bool canKeep)
+    {
+        // A rule that replaces other values says nothing about this one, and hides no question.
+        foreach (MigrationRule? rule in new[] { null, Rule("0x2000", values: ("77", "78")) })
+        {
+            MigrationItem item = Single(new MigrationDevice().Var(0x2000, from, "0"), new MigrationDevice().Var(0x2000, to, "0"), value, rule)!;
+
+            (item.Outcome, item.Kept, item.CanKeep, item.NeedsDecision).Should().Be((MigrationOutcome.DataTypeChanged, kept, canKeep, true));
+        }
+    }
+
+    [Theory]
+    [InlineData("0x3F800000", "1", null, U32, MigrationOutcome.ByRule, "7")] // replaced by its number
+    [InlineData("0x3FC00000", null, 2, U32, MigrationOutcome.ByRule, "3")]
+    [InlineData("0x3FC00000", null, 2, Real, MigrationOutcome.ByRule, "3")]
+    [InlineData("0x7F800000", null, 2, U32, MigrationOutcome.RuleFailed, null)]
+    [InlineData("0x1FFFFFFFF", null, 2, U32, MigrationOutcome.RuleFailed, null)]
+    public void A_rule_reads_the_number_of_a_bit_pattern(string value, string? replaced, int? factor, ushort to, MigrationOutcome outcome, string? kept)
+    {
+        MigrationRule rule = replaced is null ? Rule("0x2000", factor: factor) : Rule("0x2000", values: (replaced, "7"));
+
+        MigrationItem item = Single(new MigrationDevice().Var(0x2000, Real, "0"), new MigrationDevice().Var(0x2000, to, "0"), value, rule)!;
+
+        (item.Outcome, item.Kept).Should().Be((outcome, kept));
+    }
+
+    [Theory]
+    [InlineData(Real, "0x3F800000", Real, "1.0", true)]
+    [InlineData(Real, "0x3F800000", Real, "0x3f800000", true)]
+    [InlineData(Real, "0x3F800000", Real, "1065353216", false)]
+    [InlineData(Real, "0x3FC00000", Real64, "0x3FF8000000000000", true)]
+    [InlineData(Real, "0x3FC00000", Real64, "1.5", true)]
+    [InlineData(Real, "0.1", Real64, "0.1", true)]
+    [InlineData(Real, "x", Real, "1", false)]
+    public void Two_REAL_values_are_the_same_by_their_number(ushort leftType, string left, ushort rightType, string right, bool same)
+    {
+        ComparedValue.AreEqual(left, leftType, right, rightType).Should().Be(same);
+        ComparedValue.AreEqual(right, rightType, left, leftType).Should().Be(same);
     }
 }

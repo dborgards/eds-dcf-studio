@@ -37,6 +37,9 @@ public sealed class DcfMigration
     // The SRDOs whose signature in the DCF is the one of their parameters.
     private readonly IReadOnlyDictionary<int, RightSignature> _signatures;
 
+    // The same for the new version: a signature only that has is the one of its parameters, too.
+    private readonly IReadOnlyDictionary<int, RightSignature> _newSignatures;
+
     // The directions each SRDO can have in the new configuration, by the index of its mapping: two while
     // it is a question which one it gets.
     private readonly Dictionary<ushort, SrdoDirection[]> _srdoDirections;
@@ -47,6 +50,7 @@ public sealed class DcfMigration
         _nodeId = configuration.Commissioning!.NodeId;
         _rules = rules.ToDictionary(r => r.Object);
         _signatures = SrdoSignature.Right(configuration);
+        _newSignatures = SrdoSignature.Right(newSheet);
         SortedDictionary<ParameterAddress, Entry> source = Read(configuration);
         _defaults = oldSheet is null ? source : Read(oldSheet);
         _target = Read(newSheet);
@@ -174,7 +178,7 @@ public sealed class DcfMigration
     public static bool HasNodeId(DeviceDocument configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        return configuration.Commissioning is { NodeId: >= 1 and <= CommissioningInput.MaxNodeId };
+        return configuration.NodeId is not null;
     }
 
     /// <summary>
@@ -231,10 +235,64 @@ public sealed class DcfMigration
     {
         ArgumentNullException.ThrowIfNull(documents);
         ArgumentNullException.ThrowIfNull(decisions);
+        return Fill(documents.CreateConfiguration(_newSheet, Options()).Configuration!, decisions);
+    }
+
+    /// <summary>
+    /// What becomes of the signatures that are to be calculated, read from the configuration these decisions
+    /// lead to: with a parameter that has no usable value there, a signature cannot be calculated.
+    /// </summary>
+    /// <param name="decisions">What was decided, by the address in the old version.</param>
+    /// <returns><see langword="null"/> while a decision is open; empty when there is no such signature.</returns>
+    public IReadOnlyList<MigratedSignature>? Signatures(IReadOnlyDictionary<ParameterAddress, MigrationDecision> decisions)
+    {
+        ArgumentNullException.ThrowIfNull(decisions);
+        MigrationItem[] signatures = [.. Items.Where(i => i.Outcome == MigrationOutcome.Recalculated)];
+        if (signatures.Length == 0)
+        {
+            return [];
+        }
+
+        if (Items.Any(i => i.NeedsDecision && !decisions.ContainsKey(i.Source!.Value)))
+        {
+            return null;
+        }
+
+        DeviceDocument made = Fill(DcfFromEds.Convert(_newSheet.DataSheet!, string.Empty, Options()), decisions);
+        Dictionary<int, Srdo> srdos = SrdoReader.Read(made).ToDictionary(s => s.Number);
+        var values = ParameterValues.Of(made);
+        return
+        [
+            .. from item in signatures
+               let at = item.Target!.Value
+               let srdo = srdos.GetValueOrDefault(at.SubIndex)
+               select new MigratedSignature(
+                   item,
+                   srdo?.SignatureState == SrdoSignatureState.Matches,
+                   values.Raw(made.ObjectDictionary.Objects[at.Index], at.SubIndex),
+                   [.. srdo?.MissingValues.Select(m => new ParameterAddress(m.Index, m.SubIndex)) ?? []]),
+        ];
+    }
+
+    private DcfOptions Options()
+    {
+        ushort rate = _configuration.Configuration!.DeviceCommissioning.Baudrate;
+        return new DcfOptions(_nodeId, DcfFromEds.BitRates.Contains(rate) ? rate : DcfFromEds.DefaultBitRate([]));
+    }
+
+    // Takes over into the configuration the new version gives for the node.
+    private DeviceDocument Fill(DeviceConfigurationFile made, IReadOnlyDictionary<ParameterAddress, MigrationDecision> decisions)
+    {
         DeviceConfigurationFile old = _configuration.Configuration!;
         DeviceCommissioning node = old.DeviceCommissioning;
-        DeviceConfigurationFile made = documents.CreateConfiguration(
-            _newSheet, new DcfOptions(_nodeId, DcfFromEds.BitRates.Contains(node.Baudrate) ? node.Baudrate : DcfFromEds.DefaultBitRate([]))).Configuration!;
+
+        // A new configuration has its signatures calculated already, for the parameters of the new version alone.
+        foreach (int number in _newSignatures.Keys)
+        {
+            made.ObjectDictionary.Objects[SrdoSignature.Index].SubObjects[(byte)number].ParameterValue
+                = _newSheet.ObjectDictionary.Objects[SrdoSignature.Index].SubObjects[(byte)number].ParameterValue;
+        }
+
         TakeOverNode(node, made.DeviceCommissioning);
         TakeOverSections(old, made);
         TakeOverKeys(old, made);
@@ -262,10 +320,10 @@ public sealed class DcfMigration
             bool isTaken = item.Outcome switch
             {
                 MigrationOutcome.Unchanged or MigrationOutcome.ByRule => item.IsConfigured || (_ownMappings.Contains(item.Source.Value.Index) && !MovedOut(item.Source.Value)),
-                MigrationOutcome.New or MigrationOutcome.ReadOnly or MigrationOutcome.Recalculated => false,
+                MigrationOutcome.New or MigrationOutcome.ReadOnly or MigrationOutcome.Recalculated or MigrationOutcome.ConfirmationDropped => false,
                 _ => decision!.Choice != MigrationChoice.NewDefault,
             };
-            if (isTaken)
+            if (isTaken && !IsConfirmation(item.Source.Value, item.Target!.Value))
             {
                 SetValue(made, item.Target!.Value, item.NewValue(decision));
             }
@@ -411,7 +469,7 @@ public sealed class DcfMigration
         // A rule may say that the new version counts another number than the old one stated.
         ushort? type = (counter ?? _target[counterThere]).DataType;
         BigInteger? old = Number(text, type);
-        BigInteger? number = Number(Convert(text, stated is null ? null : _rules.GetValueOrDefault(count), type, type) ?? text, type);
+        BigInteger? number = Number(Convert(text, stated is null ? null : _rules.GetValueOrDefault(count), type, type).Value ?? text, type);
         bool isSrdo = PdoMappingEntry.IsSrdoMappingParameter(counterThere.Index);
         if (number is not { } counted || counted < 0 || counted > (isSrdo ? SrdoReader.MaxEntries : Pdo.FrameBits))
         {
@@ -728,7 +786,7 @@ public sealed class DcfMigration
     private bool IsFixedAt(ParameterAddress target, ParameterAddress address, Entry entry, string? value)
     {
         Entry next = _target[target];
-        string? kept = value is null ? null : Convert(value, _rules.GetValueOrDefault(address), entry.DataType, next.DataType);
+        string? kept = value is null ? null : Convert(value, _rules.GetValueOrDefault(address), entry.DataType, next.DataType).Value;
         if (IsMappingEntry(target))
         {
             kept = Follow(kept, target.Index).Value;
@@ -788,10 +846,22 @@ public sealed class DcfMigration
             return Added(target, next, address);
         }
 
+        // It confirms the parameters it was written with, wherever a rule takes it or brings it from.
+        if (IsConfirmation(address, target))
+        {
+            return entry.Value is not null && !Same(entry.Value, entry.DataType, newDefault, next.DataType) ? item with { Outcome = MigrationOutcome.ConfirmationDropped }
+                : newDefault is null ? null : item with { Kept = newDefault };
+        }
+
         return value is null
-            ? (newDefault is null ? null : item with { Kept = newDefault })
+            ? (newDefault is null ? null : item with { Kept = newDefault, Outcome = IsNewSignature(target) ? MigrationOutcome.Recalculated : MigrationOutcome.Unchanged })
             : Migrate(item, entry, next, value);
     }
+
+    private static bool IsConfirmation(ParameterAddress source, ParameterAddress target)
+        => source.Index == SrdoSignature.ConfirmationIndex || target.Index == SrdoSignature.ConfirmationIndex;
+
+    private bool IsNewSignature(ParameterAddress target) => target.Index == SrdoSignature.Index && _newSignatures.ContainsKey(target.SubIndex);
 
     // The first thing that speaks against taking the value over is the one to say.
     private MigrationItem Migrate(MigrationItem item, Entry entry, Entry next, string value)
@@ -800,8 +870,8 @@ public sealed class DcfMigration
         // What names an object is what ends in a mapping, also where a rule moves it there from elsewhere. An
         // entry that a rule moves out of a mapping is a number where it goes.
         bool isMapping = IsMappingEntry(target);
-        string? kept = Convert(value, item.Rule, entry.DataType, next.DataType);
-        string? standard = item.OldDefault is { } text ? Convert(text, item.Rule, entry.DataType, next.DataType) : null;
+        (string? kept, bool isConverted) = Convert(value, item.Rule, entry.DataType, next.DataType);
+        string? standard = item.OldDefault is { } text ? Convert(text, item.Rule, entry.DataType, next.DataType).Value : null;
         bool follows = false, isBroken = false;
 
         // Of a mapping that follows the old default all open entries are one question. In an own mapping
@@ -817,12 +887,13 @@ public sealed class DcfMigration
 
         if (kept is not { } proposal)
         {
-            return item with { Outcome = MigrationOutcome.RuleFailed };
+            // Without a rule for the value it is the other data type that has no such number. It is shown, but cannot be kept.
+            return isConverted ? item with { Outcome = MigrationOutcome.RuleFailed } : item with { Outcome = MigrationOutcome.DataTypeChanged, Kept = value.Trim() };
         }
 
-        bool fits = Fits(proposal, next.DataType), isConverted = item.Rule is { ConvertsValue: true };
+        bool fits = Fits(proposal, next.DataType);
         item = item with { Kept = proposal, CanKeep = fits };
-        MigrationItem done = item with { Outcome = follows || address != target || isConverted ? MigrationOutcome.ByRule : MigrationOutcome.Unchanged, Mapping = null };
+        MigrationItem done = item with { Outcome = follows || address != target || item.Rule is { ConvertsValue: true } ? MigrationOutcome.ByRule : MigrationOutcome.Unchanged, Mapping = null };
         bool isNewDefault = Same(proposal, next.DataType, item.NewDefault, next.DataType);
         if (!fits || (entry.DataType != next.DataType && !isNewDefault && !isConverted))
         {
@@ -854,7 +925,7 @@ public sealed class DcfMigration
     }
 
     private MigrationItem Added(ParameterAddress address, Entry entry, ParameterAddress? source)
-        => new(MigrationOutcome.New, source, address, entry.Name, NewDefault: DefaultOf(entry), NewType: entry.DataType);
+        => new(IsNewSignature(address) ? MigrationOutcome.Recalculated : MigrationOutcome.New, source, address, entry.Name, NewDefault: DefaultOf(entry), NewType: entry.DataType);
 
     // A mapping entry names an object. It follows one that a rule moved, and it is broken when the new
     // version cannot map what it names.
@@ -877,34 +948,60 @@ public sealed class DcfMigration
             : (string.Create(CultureInfo.InvariantCulture, $"0x{to.Index:X4}{to.SubIndex:X2}{mapped.BitLength:X2}"), true, isBroken);
     }
 
-    // The value in the new version: as the rule says, and written for the data type it has there.
-    private string? Convert(string value, MigrationRule? rule, ushort? from, ushort? to)
+    // The value in the new version, written for the data type it has there, and whether the rule says what it
+    // is. A rule that replaces other values says nothing about this one.
+    private (string? Value, bool IsConverted) Convert(string value, MigrationRule? rule, ushort? from, ushort? to)
     {
         if (rule?.Values.FirstOrDefault(v => Same(value, from, v.From, from)) is { } replaced)
         {
-            return replaced.To.Trim();
+            return (replaced.To.Trim(), true);
         }
 
         if (rule is { Factor: null, Offset: null } or null)
         {
-            return Transcribe(value, from, to);
+            return (Transcribe(value, from, to), false);
         }
 
         if (Exact(value, from) is not { } number)
         {
-            return null;
+            return (null, true);
         }
 
         ExactNumber result = (number * ExactNumber.Of(rule.Factor ?? 1)) + ExactNumber.Of(rule.Offset ?? 0);
-        return IsInteger(to)
-            ? result.ToInteger() is { } whole ? Write(whole, value, to) : null
+        string? converted = IsInteger(to)
+            ? result.ToInteger() is { } whole ? Write(whole, IsInteger(from) ? value : string.Empty, to) : null
             : result.ToDecimal(to == CanOpenDataType.Real32)?.ToString("0.############################", CultureInfo.InvariantCulture);
+        return (converted, true);
     }
 
-    private string Transcribe(string value, ushort? from, ushort? to)
-        => from == to || !IsInteger(from) || IsFormula(value) || Number(value, from) is not { } number
-            ? value.Trim()
-            : IsInteger(to) ? Write(number, value, to) : number.ToString(CultureInfo.InvariantCulture);
+    // The same number in the other data type; null when that has none.
+    private string? Transcribe(string value, ushort? from, ushort? to)
+    {
+        if (from != to && IsReal(from))
+        {
+            return TranscribeReal(value.Trim(), from, to);
+        }
+
+        if (from == to || !IsInteger(from) || IsFormula(value) || Number(value, from) is not { } number)
+        {
+            return value.Trim();
+        }
+
+        // A REAL has no room for every large integer.
+        return IsInteger(to) ? Write(number, value, to)
+            : !IsReal(to) || (to == CanOpenDataType.Real32 ? new BigInteger((float)number) == number : new BigInteger((double)number) == number)
+                ? number.ToString(CultureInfo.InvariantCulture) : null;
+    }
+
+    private static string? TranscribeReal(string value, ushort? from, ushort? to)
+        => ValueNotation.ReadReal(value, from) is not { } number ? value
+            : !double.IsFinite(number) ? null
+            : IsInteger(to) ? (double.IsInteger(number) ? new BigInteger(number).ToString(CultureInfo.InvariantCulture) : null)
+            : ValueNotation.IsRealPattern(value) ? RealText(number, from) : value;
+
+    // The shortest text that is read as the same number, in the precision the number has.
+    private static string RealText(double number, ushort? type)
+        => type == CanOpenDataType.Real32 ? ((float)number).ToString("R", CultureInfo.InvariantCulture) : number.ToString("R", CultureInfo.InvariantCulture);
 
     // In the notation of the old value. A number the type cannot hold is written as it is, so that it
     // is refused and not taken for the pattern of another.
@@ -915,7 +1012,8 @@ public sealed class DcfMigration
     }
 
     private ExactNumber? Exact(string value, ushort? type)
-        => !IsInteger(type) ? ExactNumber.Parse(value) : Number(value, type) is { } number ? ExactNumber.Of(number) : null;
+        => IsReal(type) && ValueNotation.IsRealPattern(value) ? ValueNotation.ReadReal(value, type) is { } real && double.IsFinite(real) ? ExactNumber.Parse(RealText(real, type)) : null
+            : !IsInteger(type) ? ExactNumber.Parse(value) : Number(value, type) is { } number ? ExactNumber.Of(number) : null;
 
     private bool Fits(string value, ushort? type)
         => ValueInput.Check(value, type).IsValid && (!IsFormula(value) || !IsInteger(type) || Number(value, type) is not null);
@@ -929,6 +1027,8 @@ public sealed class DcfMigration
         => IsFormula(value) ? ValueNotation.ResolveNodeIdNumber(value.Trim(), type, _nodeId) : ValueNotation.ReadInteger(value, type);
 
     private static bool IsFormula(string value) => value.Contains("$NODEID", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsReal(ushort? type) => type is CanOpenDataType.Real32 or CanOpenDataType.Real64;
 
     private static bool IsInteger(ushort? type) => type is not { } known || ValueNotation.IsInteger(known);
 

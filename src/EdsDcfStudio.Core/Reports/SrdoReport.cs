@@ -34,7 +34,7 @@ public sealed class SrdoReport(DeviceDocument document, bool hasUnsavedChanges, 
     internal IReadOnlyList<(string Name, string Value)> Facts { get; } =
     [
         ("File", new ComparedDocument(document.FileName, document.FilePath, document.Format, hasUnsavedChanges).Description),
-        .. document.Commissioning is { NodeId: > 0 and var id } ? [("Node-ID", id.ToString(CultureInfo.InvariantCulture))] : Array.Empty<(string, string)>(),
+        .. document.NodeId is { } id ? [("Node-ID", id.ToString(CultureInfo.InvariantCulture))] : Array.Empty<(string, string)>(),
         .. Valid(document) is { } valid ? [("Configuration valid (0x13FE)", valid)] : Array.Empty<(string, string)>(),
         ("Scope", Scope),
         ("Tool", $"{toolName} {toolVersion}"),

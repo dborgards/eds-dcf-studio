@@ -143,7 +143,7 @@ public static class ObjectReferences
     {
         ArgumentNullException.ThrowIfNull(document);
         bool configured = document.Configuration is not null;
-        byte? nodeId = document.Commissioning is { NodeId: > 0 and var id } ? id : null;
+        byte? nodeId = document.NodeId;
         return document.ObjectDictionary.Objects.Values.OrderBy(o => o.Index).SelectMany(o => Of(o, null, configured, nodeId))
             .Concat(OfDynamicChannels(document.DynamicChannels))
             .Concat(document.SupportedModules.SelectMany(m => OfModule(m, configured, nodeId)));

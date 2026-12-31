@@ -247,4 +247,20 @@ public sealed class SrdoMappingTests
         document.Sub(0x6127, 1).SrdoMappingSpecified = false;
         SrdoMapping.WhyNot(document, document.Srdo(1), 0x6126, 1).Should().Be(SrdoMappingRefusal.None);
     }
+
+    // An SRDO takes two entries at a time.
+    [Theory]
+    [InlineData("2", SrdoMappingRefusal.NoEntryLeft)]
+    [InlineData("3", SrdoMappingRefusal.NoEntryLeft)]
+    [InlineData("4", SrdoMappingRefusal.None)]
+    [InlineData(null, SrdoMappingRefusal.None)]
+    public void The_limit_of_the_count_holds_for_entries_that_are_there_already(string? limit, SrdoMappingRefusal expected)
+    {
+        DeviceDocument document = SafetyDevice.Dcf();
+        SrdoMapping.Remove(document, document.Srdo(1), 1).Apply();
+        document.Object(0x1381).SubObjects.Should().HaveCount(5, "a configuration keeps the entries");
+        document.Sub(0x1381, 0).HighLimit = limit;
+
+        SrdoMapping.WhyNot(document, document.Srdo(1), 0x6120, 0).Should().Be(expected);
+    }
 }

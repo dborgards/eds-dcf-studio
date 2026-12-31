@@ -53,6 +53,9 @@ public static class SrdoSignature
     /// <summary>The object with the signatures; the sub-index is the number of the SRDO.</summary>
     public const ushort Index = 0x13FF;
 
+    /// <summary>The object that says the configuration was confirmed (0xA5). Only the device is to say so, so nothing here writes it.</summary>
+    public const ushort ConfirmationIndex = 0x13FE;
+
     /// <summary>CRC-16 with the polynomial x¹⁶ + x¹² + x⁵ + 1 and the start value 0.</summary>
     /// <param name="data">The bytes.</param>
     public static ushort Crc(IEnumerable<byte> data)
@@ -121,6 +124,20 @@ public static class SrdoSignature
                     ? s with { CalculatedSignature = SrdoReader.SignatureWith(document, s.Number, nodeId) }
                     : s)
                 .Where(s => s.SignatureState is SrdoSignatureState.Differs or SrdoSignatureState.NotCalculable)];
+    }
+
+    /// <summary>
+    /// Calculates the signatures of a configuration that was made from <paramref name="source"/> anew, where the
+    /// source has the right one: mostly it is that of node-ID 1. One that is wrong there stays as it is.
+    /// </summary>
+    /// <param name="source">The EDS or XDD.</param>
+    /// <param name="made">The configuration; it is changed.</param>
+    internal static void Follow(DeviceDocument source, DeviceDocument made)
+    {
+        foreach (Srdo srdo in Outdated(made, Right(source)))
+        {
+            Store(made, srdo)?.Apply();
+        }
     }
 
     /// <summary>

@@ -70,7 +70,8 @@ public sealed class CommissioningFieldViewModel : SectionFieldViewModel
         DeviceCommissioning commissioning = Commissioning;
         return Field switch
         {
-            CommissioningField.NodeId => commissioning.NodeId.ToString(CultureInfo.InvariantCulture),
+            // A 1 that the reader took for a missing one is not what the file says.
+            CommissioningField.NodeId => StatedNodeId.IsAssumed(commissioning) ? null : commissioning.NodeId.ToString(CultureInfo.InvariantCulture),
             CommissioningField.NodeName => commissioning.NodeName,
             CommissioningField.NetworkName => commissioning.NetworkName,
             CommissioningField.NetNumber => commissioning.NetNumber == 0 ? string.Empty : commissioning.NetNumber.ToString(CultureInfo.InvariantCulture),
@@ -122,7 +123,7 @@ public sealed class CommissioningFieldViewModel : SectionFieldViewModel
 
         return Field switch
         {
-            CommissioningField.NodeId => byte.Parse(value!, CultureInfo.InvariantCulture) != Commissioning.NodeId,
+            CommissioningField.NodeId => StatedNodeId.IsAssumed(Commissioning) || byte.Parse(value!, CultureInfo.InvariantCulture) != Commissioning.NodeId,
             CommissioningField.NetNumber => uint.Parse(value!, CultureInfo.InvariantCulture) != Commissioning.NetNumber,
             CommissioningField.LssSerialNumber => Serial(value) != Commissioning.LssSerialNumber,
             _ => true,
@@ -137,19 +138,22 @@ public sealed class CommissioningFieldViewModel : SectionFieldViewModel
         }
 
         // The configured values that were filled in from $NODEID follow in the same step.
-        byte old = Commissioning.NodeId, nodeId = byte.Parse(value!, CultureInfo.InvariantCulture);
+        // Nothing was filled in with a node-ID that the file does not state.
+        bool wasAssumed = StatedNodeId.IsAssumed(Commissioning);
+        byte before = Commissioning.NodeId, old = wasAssumed ? (byte)0 : before, nodeId = byte.Parse(value!, CultureInfo.InvariantCulture);
         IReadOnlyList<FollowedValue> followed = DcfFromEds.FollowNodeId(Owner.Configuration!, old, nodeId);
         NodeIdFormula[] unresolved = Lost(old, nodeId), unresolvedBefore = Lost(nodeId, old);
         string keyword = Keyword, section = SectionName;
         return new EditCommand(
             l => l.Format("Edit_Change", keyword, section),
-            () => Set(nodeId, f => f.Value),
-            () => Set(old, f => f.Previous))
+            () => Set(nodeId, false, f => f.Value),
+            () => Set(before, wasAssumed, f => f.Previous))
         {
             ReloadsEntries = true,
             Report = kind =>
             {
-                (byte now, NodeIdFormula[] lost) = kind == EditKind.Undo ? (old, unresolvedBefore) : (nodeId, unresolved);
+                object now = kind == EditKind.Undo ? wasAssumed ? "–" : before : nodeId;
+                NodeIdFormula[] lost = kind == EditKind.Undo ? unresolvedBefore : unresolved;
                 return lost.Length == 0
                     ? l => l.Format("Status_NodeIdChanged", now, followed.Count)
                     : l => l.Format("Status_NodeIdChangedUnresolved", now, followed.Count, lost.Length, NodeIdText.Addresses(lost));
@@ -161,10 +165,10 @@ public sealed class CommissioningFieldViewModel : SectionFieldViewModel
         NodeIdFormula[] Lost(byte from, byte to)
             => to == 0 ? [] : [.. NodeIdAnalysis.Unresolved(Owner.Configuration!.ObjectDictionary, to).Where(f => from == 0 || f.Evaluate(from) is not null)];
 
-        void Set(byte id, Func<FollowedValue, string> configured)
+        void Set(byte id, bool isAssumed, Func<FollowedValue, string> configured)
         {
             DeviceConfigurationFile configuration = Owner.Configuration!;
-            configuration.DeviceCommissioning.NodeId = id;
+            StatedNodeId.Set(configuration.DeviceCommissioning, id, isAssumed);
             foreach (FollowedValue f in followed)
             {
                 CanOpenObject entry = configuration.ObjectDictionary.Objects[f.Index];

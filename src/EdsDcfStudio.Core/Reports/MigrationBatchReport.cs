@@ -20,7 +20,12 @@ public sealed record MigrationBatchFile(
     /// <summary>How many questions have no answer yet.</summary>
     public int OpenDecisions => Migration?.Items.Count(i => i.NeedsDecision && !Decisions.ContainsKey(i.Source!.Value)) ?? 0;
 
-    internal string State => this switch
+    // The signatures the new file has as the new version states them, because they cannot be calculated.
+    internal IReadOnlyList<MigratedSignature> LeftSignatures { get; } = [.. Migration?.Signatures(Decisions)?.Where(s => !s.IsCalculated) ?? []];
+
+    internal string State => LeftSignatures.Count == 0 ? Progress : $"{Progress}; signature cannot be calculated";
+
+    private string Progress => this switch
     {
         { Problem: { } problem } => problem,
         { Migration: null } => "Not migrated",
@@ -82,6 +87,8 @@ public sealed record MigrationBatchReport(
                 MigrationDecision? decision = f.Decisions.GetValueOrDefault(i.Source!.Value);
                 return Row(i.Address, i.Name, MigrationReport.ReasonText(i), MigrationReport.Value(i.OldValue), MigrationReport.DecisionText(decision), MigrationReport.Value(i.NewValue(decision)));
             }));
+            Add("Signatures that cannot be calculated", ["File", "Object", "Name", "Old value", "New value", "Without a usable value"], f => f.LeftSignatures
+                .Select(s => Row(s.Item.Address, s.Item.Name, MigrationReport.Value(s.Item.OldValue), MigrationReport.Value(s.Value), MigrationReport.MissingText(s))));
             Add("Values that are lost", ["File", "Object", "Name", "Reason", "Old value"], f => f.Migration!.Items.Where(i => i.IsLost)
                 .Select(i => Row(i.Address, i.Name, MigrationReport.OutcomeText(i.Outcome), MigrationReport.Value(i.OldValue))));
             return tables;

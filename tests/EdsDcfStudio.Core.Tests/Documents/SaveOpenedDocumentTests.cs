@@ -1,6 +1,9 @@
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using EdsDcfNet;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Templates;
 
 namespace EdsDcfStudio.Core.Tests.Documents;
@@ -652,5 +655,38 @@ public sealed class SaveOpenedDocumentTests : IDisposable
         public override DateTimeOffset GetUtcNow() => now;
 
         public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+    }
+
+    // ISO-2022-JP can switch to ASCII where it is on already: other bytes, the same text.
+    [Fact]
+    public async Task Bytes_that_another_program_wrote_for_the_same_text_stay_and_are_what_is_hashed()
+    {
+        string text = (await File.ReadAllTextAsync(TestFiles.PathOf("convert-device.xdd"), TestContext.Current.CancellationToken))
+            .Replace("utf-8", "iso-2022-jp", StringComparison.OrdinalIgnoreCase).Replace("?>", "?>\n<!--^-->", StringComparison.Ordinal);
+        byte[] plain = Encoding.ASCII.GetBytes(text);
+        int at = Array.IndexOf(plain, (byte)'^');
+        byte[] before = [.. plain[..at], 0x1B, 0x28, 0x42, 0x41, .. plain[(at + 1)..]];
+        string path = Path.Join(_directory, "jp.xdd");
+        await File.WriteAllBytesAsync(path, before, TestContext.Current.CancellationToken);
+        DeviceDocument opened = await _service.OpenAsync(path, TestContext.Current.CancellationToken);
+        string hash = Convert.ToHexStringLower(SHA256.HashData(before));
+        Hash(opened).Should().Be(hash);
+
+        DeviceDocument saved = await _service.SaveAsync(opened, path, TestContext.Current.CancellationToken);
+
+        (await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)).Should().Equal(before);
+        Hash(saved).Should().Be(hash);
+
+        // Another file gets the text, and its own hash.
+        string other = Path.Join(_directory, "other.xdd");
+        Hash(await _service.SaveAsync(saved, other, TestContext.Current.CancellationToken))
+            .Should().Be(Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(other, TestContext.Current.CancellationToken))));
+
+        static string? Hash(DeviceDocument document)
+        {
+            var review = new DeviceReview(document, ValidationReport.Create(document, null, [], "1", DateTimeOffset.UnixEpoch), false, null);
+            using JsonDocument json = JsonDocument.Parse(review.Render(ReviewExport.Archive, ReportFormat.Json));
+            return json.RootElement.GetProperty("sha256").GetString();
+        }
     }
 }

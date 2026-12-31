@@ -47,7 +47,7 @@ public sealed class DictionaryReport
             .. Fact("Order code", device.OrderCode),
             ("Identity", string.Create(CultureInfo.InvariantCulture,
                 $"vendor-ID 0x{device.VendorNumber:X8}, product code 0x{device.ProductNumber:X8}, revision 0x{device.RevisionNumber:X8}")),
-            .. document.Commissioning is { NodeId: > 0 and var id } ? Fact("Node-ID", id.ToString(CultureInfo.InvariantCulture)) : [],
+            .. document.NodeId is { } id ? Fact("Node-ID", id.ToString(CultureInfo.InvariantCulture)) : [],
             ("Tool", $"{toolName} {toolVersion}"),
             ("Generated", generatedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)),
         ];

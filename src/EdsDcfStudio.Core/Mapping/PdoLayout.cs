@@ -252,8 +252,7 @@ public sealed record PdoLayout(Pdo Pdo, IReadOnlyList<PdoSignal> Signals)
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(pdo);
         PdoEntry[] entries = [.. pdo.Entries.Where(e => e.IsActive)];
-        if (pdo.State != PdoMappingState.Mapped || pdo.UsedBits > Pdo.FrameBits || entries.Any(e => e.BitLength == 0)
-            || !entries.Select(e => (int)e.SubIndex).SequenceEqual(Enumerable.Range(1, pdo.MappedCount)))
+        if (!HasFrame(pdo))
         {
             return null;
         }
@@ -273,6 +272,15 @@ public sealed record PdoLayout(Pdo Pdo, IReadOnlyList<PdoSignal> Signals)
         }
 
         return new PdoLayout(pdo, signals);
+    }
+
+    /// <summary>Whether the mapping of <paramref name="pdo"/> gives a frame: every entry it counts is there and has a length, and together they fit.</summary>
+    /// <param name="pdo">The PDO.</param>
+    internal static bool HasFrame(Pdo pdo)
+    {
+        PdoEntry[] entries = [.. pdo.Entries.Where(e => e.IsActive)];
+        return pdo.State == PdoMappingState.Mapped && pdo.UsedBits <= Pdo.FrameBits && entries.All(e => e.BitLength > 0)
+            && entries.Select(e => (int)e.SubIndex).SequenceEqual(Enumerable.Range(1, pdo.MappedCount));
     }
 
     /// <summary>All PDOs of <paramref name="document"/> that have a frame to read.</summary>

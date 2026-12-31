@@ -228,7 +228,7 @@ public sealed partial class DocumentViewModel : ObservableObject
 
 
     // A node-ID of 0 stands for "not commissioned" (CiA 306); only a real one resolves $NODEID.
-    private byte? CommissionedNodeId() => Document.Commissioning is { NodeId: > 0 and var id } ? id : null;
+    private byte? CommissionedNodeId() => Document.NodeId;
 
     /// <summary>"Convert to XDD…": the command, naming the format this document converts to.</summary>
     public string ConvertText => _localizer.Format("Action_Convert", NameOf(FormatConversion.CounterpartOf(Document.Format)));

@@ -292,4 +292,46 @@ public sealed class CreateDcfTests : IDisposable
 
         harness.Main.Palette.Results.Select(i => i.Title).Should().Contain("Create DCF…");
     }
+
+    // The signature of the EDS is that of node-ID 1, or wrong.
+    [Theory]
+    [InlineData("0x5609", "The signature in 0x13FF was calculated anew: SRDO 1. The signature in 0x13FF does not match the parameters of this node or cannot be calculated; check it: SRDO 3.")]
+    [InlineData("0x1234", "The signature in 0x13FF does not match the parameters of this node or cannot be calculated; check it: SRDO 1, SRDO 3.")]
+    public async Task What_became_of_the_signatures_is_told(string signature, string expected)
+    {
+        string path = Path.Join(_directory, "safety.eds");
+        string text = (await File.ReadAllTextAsync(Harness.TestFile("safety-encoder.eds"), TestContext.Current.CancellationToken))
+            .Replace("DefaultValue=0x00000101", "DefaultValue=0xFF+2*$NODEID", StringComparison.Ordinal)
+            .Replace("DefaultValue=0x00000102", "DefaultValue=0x100+2*$NODEID", StringComparison.Ordinal)
+            .Replace("DefaultValue=0x5609", $"DefaultValue={signature}", StringComparison.Ordinal);
+        await File.WriteAllTextAsync(path, text, TestContext.Current.CancellationToken);
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(path);
+        DcfFormViewModel form = Show(harness);
+        form.NodeIdText = "3";
+
+        form.CreateCommand.Execute(null);
+
+        harness.Main.StatusText.Should().Contain("created from safety.eds. Save it to keep it.").And.Contain(expected);
+    }
+
+    // The third SRDO of the file has a wrong signature, and the first one here none.
+    [Theory]
+    [InlineData("1", " The signature in 0x13FF does not match the parameters of this node or cannot be calculated; check it: SRDO 3.")]
+    [InlineData("0", "")]
+    public async Task Nothing_is_told_about_an_SRDO_without_a_signature_or_one_that_is_off(string direction, string expected)
+    {
+        string path = Path.Join(_directory, "safety.eds");
+        string text = (await File.ReadAllTextAsync(Harness.TestFile("safety-encoder.eds"), TestContext.Current.CancellationToken)).Replace("DefaultValue=0x5609", "DefaultValue=", StringComparison.Ordinal);
+        int at = text.IndexOf("DefaultValue=", text.IndexOf("[1303sub1]", StringComparison.Ordinal), StringComparison.Ordinal);
+        await File.WriteAllTextAsync(path, $"{text[..at]}DefaultValue={direction}{text[text.IndexOf('\n', at)..]}", TestContext.Current.CancellationToken);
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(path);
+        DcfFormViewModel form = Show(harness);
+        form.NodeIdText = "3";
+
+        form.CreateCommand.Execute(null);
+
+        harness.Main.StatusText.Should().Be($"safety.dcf created from safety.eds. Save it to keep it.{expected}");
+    }
 }

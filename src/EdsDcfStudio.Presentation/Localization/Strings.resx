@@ -3814,8 +3814,20 @@ Save them under another name to have both versions side by side.</value>
     <comment>Tooltip of Srdo_StoreSignature.</comment>
   </data>
   <data name="Migrate_Recalculated" xml:space="preserve">
-    <value>Signature calculated anew</value>
+    <value>Signature to be calculated anew</value>
     <comment>Result in the migration: the signature of an SRDO in 0x13FF.</comment>
+  </data>
+  <data name="Migrate_ConfirmationDropped" xml:space="preserve">
+    <value>Confirmation not taken over</value>
+    <comment>Result in the migration: the configured value of 0x13FE, or one a rule moves there, is not written.</comment>
+  </data>
+  <data name="Migrate_SignaturesLeft" xml:space="preserve">
+    <value>These signatures cannot be calculated: {0}.</value>
+    <comment>{0} = entries of 0x13FF, each with the parameters that have no usable value.</comment>
+  </data>
+  <data name="Status_SignaturesToCheck" xml:space="preserve">
+    <value>The signature in 0x13FF does not match the parameters of this node or cannot be calculated; check it: {0}.</value>
+    <comment>Status line after a DCF was created. {0} = names of the SRDOs.</comment>
   </data>
   <data name="Target_Title" xml:space="preserve">
     <value>Target compatibility</value>
