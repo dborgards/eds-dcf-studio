@@ -1024,8 +1024,8 @@ public sealed class DcfMigration
         => ValueNotation.ReadReal(value, from) is not { } number ? value
             : !double.IsFinite(number) ? null
             : IsInteger(to) ? (double.IsInteger(number) ? new BigInteger(number).ToString(CultureInfo.InvariantCulture) : null)
-            : to == CanOpenDataType.Real32 && (float)number != number ? null
-            : ValueNotation.IsRealPattern(value) || (double.IsInteger(number) && ValueNotation.ReadReal(value, CanOpenDataType.Real64) != number) ? RealText(number, to) : value;
+            : to == CanOpenDataType.Real32 && !((double)(float)number).Equals(number) ? null
+            : ValueNotation.IsRealPattern(value) || (double.IsInteger(number) && !number.Equals(ValueNotation.ReadReal(value, CanOpenDataType.Real64))) ? RealText(number, to) : value;
 
     // The shortest text that is read as the same number, in the precision of the data type.
     private static string RealText(double number, ushort? type)
@@ -1042,7 +1042,7 @@ public sealed class DcfMigration
     // A bit pattern counts as the number the device has, and so does a whole number that goes to another data type, where
     // the difference shows. Another literal such as 0.1 is what somebody wrote, and not the nearest REAL to it.
     private ExactNumber? Exact(string value, ushort? type, ushort? to)
-        => IsReal(type) && ValueNotation.ReadReal(value, type) is { } real && (ValueNotation.IsRealPattern(value) || (type != to && double.IsInteger(real) && real != 0)) ? ExactNumber.Of(real)
+        => IsReal(type) && ValueNotation.ReadReal(value, type) is { } real && (ValueNotation.IsRealPattern(value) || (type != to && double.IsInteger(real) && !real.Equals(0))) ? ExactNumber.Of(real)
             : !IsInteger(type) ? ExactNumber.Parse(value) : Number(value, type) is { } number ? ExactNumber.Of(number) : null;
 
     private bool Fits(string value, ushort? type)
