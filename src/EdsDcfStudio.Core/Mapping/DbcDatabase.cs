@@ -160,7 +160,7 @@ public sealed partial class DbcDatabase
         bool hasRange = TryReadDecimal(parts[9], out decimal low) & TryReadDecimal(parts[10], out decimal high);
         return new DbcSignal(
             parts[1].Value, (int)start, (int)length, parts[5].Value == "0", parts[6].Value == "-" ? PdoValueKind.Signed : PdoValueKind.Unsigned,
-            factor, offset, hasRange ? low : 0, hasRange ? high : 0, parts[11].Value.Replace("\\\"", "\"", StringComparison.Ordinal).Trim())
+            factor, offset, hasRange ? low : 0, hasRange ? high : 0, Escaped().Replace(parts[11].Value, "$1").Trim())
         {
             // "M" alone is the signal that selects, which is in every frame.
             IsMultiplexed = parts[2].Value.StartsWith('m'),
@@ -172,6 +172,9 @@ public sealed partial class DbcDatabase
 
     private static bool TryReadDecimal(Group group, out decimal number)
         => decimal.TryParse(group.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out number);
+
+    [GeneratedRegex(@"\\([\\""])")]
+    private static partial Regex Escaped();
 
     [GeneratedRegex(@"^BO_ +([0-9]+) +(\w+) *: *([0-9]+)")]
     private static partial Regex MessageLine();

@@ -132,6 +132,8 @@ public sealed class DbcComparisonTests
     [Theory]
     [InlineData("in\"", "in\\\"", true)]
     [InlineData("in'", "in\\\"", false)]
+    [InlineData("a\\b", "a\\\\b", true)]
+    [InlineData("a\\b", "a\\b", true)]
     [InlineData("\u2103", "\u2109", false)]
     [InlineData("k\u03A9", "kOhm", true)]
     public void A_unit_of_the_DBC_file_keeps_its_letters(string unit, string inFile, bool isSame)
