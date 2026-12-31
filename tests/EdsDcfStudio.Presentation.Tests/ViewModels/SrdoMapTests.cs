@@ -173,6 +173,15 @@ public sealed class SrdoMapTests : IDisposable
     }
 
     [Fact]
+    public async Task An_unreadable_signature_is_named_beside_the_missing_values()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", [("DefaultValue=0x5609", "DefaultValue=garbage"), ("DefaultValue=0x00000102", "DefaultValue=next")]);
+
+        Show(harness).Srdos[0].SignatureText.Should().Be(
+            "The stored signature garbage is no number. The signature cannot be calculated, because these entries have no usable value: 0x1301:06.");
+    }
+
+    [Fact]
     public async Task The_preview_shows_the_direction_it_checks()
     {
         Harness harness = await OpenAsync("safety-encoder.eds", []);

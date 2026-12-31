@@ -527,9 +527,9 @@ public sealed partial class SrdoViewModel : ObservableObject
         string calculated = ObjectDescriptions.Index(_srdo.CalculatedSignature.GetValueOrDefault());
         return _srdo switch
         {
-            { CalculatedSignature: null, SignatureExample: null } => _localizer.Format("Srdo_SignatureNotCalculable", string.Join(", ", _srdo.MissingValues.Select(m => PdoEntryViewModel.AddressOf(m.Index, m.SubIndex)))),
+            { CalculatedSignature: null, SignatureExample: null } => _srdo.SignatureState == SrdoSignatureState.Unreadable ? $"{Unreadable()} {NotCalculable()}" : NotCalculable(),
             { SignatureState: SrdoSignatureState.MatchesNodeId } => _localizer.Format("Srdo_SignatureMatchesNodeId", _srdo.StoredSignature!.Raw, _srdo.SignatureNodeId!),
-            { SignatureState: SrdoSignatureState.Unreadable } => _localizer.Format("Srdo_SignatureUnreadable", _srdo.StoredSignature!.Raw),
+            { SignatureState: SrdoSignatureState.Unreadable } => Unreadable(),
             { SignatureExample: { } example } => _srdo.SignatureState == SrdoSignatureState.Differs
                 ? _localizer.Format("Srdo_SignatureMatchesNoNodeId", _srdo.StoredSignature!.Raw, ObjectDescriptions.Index(example.Signature), example.NodeId)
                 : _localizer.Format("Srdo_SignatureDependsOnNodeId", ObjectDescriptions.Index(example.Signature), example.NodeId),
@@ -537,6 +537,10 @@ public sealed partial class SrdoViewModel : ObservableObject
             { SignatureState: SrdoSignatureState.Differs } => _localizer.Format("Srdo_SignatureDiffers", _srdo.StoredSignature!.Raw, calculated),
             _ => _localizer.Format("Srdo_SignatureMissing", calculated),
         };
+
+        string Unreadable() => _localizer.Format("Srdo_SignatureUnreadable", _srdo.StoredSignature!.Raw);
+
+        string NotCalculable() => _localizer.Format("Srdo_SignatureNotCalculable", string.Join(", ", _srdo.MissingValues.Select(m => PdoEntryViewModel.AddressOf(m.Index, m.SubIndex))));
     }
 }
 
