@@ -59,8 +59,8 @@ that of the milestones, not a promise.
   profile checks for further profiles
 - **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
   the project snippet and the preview of the generated code
-- **Installation** ([M7](#m7--distribution)): a signed Windows download, an installer and winget, a
-  notification about updates. Flatpak is not planned for now
+- **Installation** ([M7](#m7--distribution)): the first submission to WinGet and Chocolatey, a signed
+  Windows download, an installer, a notification about updates. Flatpak is not planned for now
 - **For everybody** ([M7](#m7--distribution)): translations reviewed by native speakers, a test with
   Narrator and NVDA, the inspector folding away under a large zoom, a documentation site
 
@@ -507,9 +507,13 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       ([release process](release-process.md#microsoft-store)); 1.0.0 was submitted on 2026-12-21 with a
       listing in all eight languages and is published, and 1.2.0 followed on 2026-12-23. Later versions
       are submitted by hand
-- [ ] Windows, direct download and winget: the archive and a later installer signed through the
-      SignPath Foundation's programme for open-source projects, which signs what the release
-      workflow built. Depends on the project being accepted
+- [ ] Windows, WinGet and Chocolatey: both install the released archive; neither asks for a signature or
+      an installer ([ADR 0063](decisions/0063-winget-and-chocolatey.md)). The packages are made and tried
+      by a workflow. *Open:* the first submission to each
+- [ ] Windows, direct download: the archive and a later installer signed through the SignPath
+      Foundation's programme for open-source projects, which signs what the release workflow built.
+      Depends on the project being accepted. An installer adds the Start menu entry and the file types,
+      which the WinGet package cannot
 - [x] macOS: Developer ID signature and notarization of the `.app`
       ([ADR 0032](decisions/0032-macos-signature.md)), from 1.2.0 on
 - [x] macOS: the `.app` in a `.dmg` ([ADR 0058](decisions/0058-macos-disk-image.md)), from 1.5.0 on

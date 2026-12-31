@@ -8,10 +8,10 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-function Invoke-Tool([string] $tool, [string[]] $arguments) {
+function Invoke-Tool([string] $tool, [string[]] $arguments, [int[]] $accepted = @(0)) {
   Write-Host "> $tool $arguments"
   & $tool @arguments | Out-Host
-  if ($LASTEXITCODE -ne 0) { throw "$tool $($arguments[0]) ended with exit code $LASTEXITCODE." }
+  if ($LASTEXITCODE -notin $accepted) { throw "$tool $($arguments[0]) ended with exit code $LASTEXITCODE." }
 }
 
 # What a new terminal would have.
@@ -59,14 +59,11 @@ function Get-Manifest([string] $directory) {
 
 $version = Get-Version $New
 
-# TEMPORARY: what WinGet finds without an entry of its own.
-winget search 'EdsDcf Studio' --accept-source-agreements --disable-interactivity | Out-Host
-winget show 9P1F1LP0388K --source msstore --accept-source-agreements --disable-interactivity | Out-Host
-
 Write-Host '::group::WinGet'
 Invoke-Tool winget @('--version')
 Invoke-Tool winget @('settings', '--enable', 'LocalManifestFiles')
-Invoke-Tool winget @('validate', '--manifest', (Get-Manifest $New), '--disable-interactivity')
+# 0x8A150028, valid with warnings: a WinGet older than the schema of the manifests does not know its address.
+Invoke-Tool winget @('validate', '--manifest', (Get-Manifest $New), '--disable-interactivity') @(0, -1978335192)
 $agree = @('--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
 if ($Old) {
   Invoke-Tool winget (@('install', '--manifest', (Get-Manifest $Old)) + $agree)
