@@ -3725,4 +3725,13 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Reason_NoNetwork" xml:space="preserve">
     <value>Im Ordner sind keine zwei konfigurierten Geräte eines Netzwerks</value>
   </data>
+  <data name="Action_OpenReleases" xml:space="preserve">
+    <value>Nach neuer Version sehen</value>
+  </data>
+  <data name="Status_ReleasesNotOpened" xml:space="preserve">
+    <value>Der Browser ließ sich nicht öffnen. Neue Versionen findest du auf github.com/dborgards/eds-dcf-studio/releases.</value>
+  </data>
+  <data name="Find_Releases" xml:space="preserve">
+    <value>Update Aktualisierung aktualisieren Download</value>
+  </data>
 </root>

@@ -51,21 +51,41 @@ public sealed class DeviceReview
         _hash = _unsaved ? null : TargetCompatibility.SourceHash(device);
         Analysis = new(device, validation, modified);
         _missing = [.. new ushort[] { 0x1000, 0x1001, 0x1018 }.Where(i => !device.ObjectDictionary.Objects.ContainsKey(i))];
-        Decision = _reader?.Any(d => d.Severity == ParseSeverity.Error) == true || validation.ErrorCount > 0 || _missing.Length > 0 ||
-            Analysis.Identity.Any(i => i.Status == Assessment.Mismatch) ||
-            Analysis.Assignments.Any(a => a.Status is Assessment.Conflict or Assessment.Invalid) ||
-            Analysis.Pdos.Any(p => p.Status == Assessment.Invalid)
-            ? "Rework required"
-            : _reader is null || _hash is null || validation.ProjectRules.Error is not null || validation.ProjectRules.IsExcluded ||
-                validation.ProjectRules.Changes.Any(c => c.IsOff) || !validation.ProfileCheckRan || !validation.ProfileHasRules ||
-                !validation.CanIdCheckRan || (device.Format.IsIni() && !validation.TextValidationRan) || Analysis.Identity.Take(3).Any(i => i.Status is Assessment.Missing or Assessment.Unresolved) ||
-                Analysis.Pdos.Any(p => p.Status == Assessment.Unchecked)
-                ? "Incomplete — manual review required"
-                : _reader.Any(d => d.Severity == ParseSeverity.Warning) || validation.WarningCount > 0 ||
-                    Analysis.Formulas.Any(f => f.Problems.Count > 0) || Analysis.Assignments.Any(IsOpen) ||
-                    Analysis.Srdos.Any(s => s.Direction != SrdoDirection.Off && SignaturesToReview.Contains(s.SignatureState))
-                    ? "Review required" : "Passed within checked scope";
+        Decision = NeedsRework() ? "Rework required"
+            : !IsComplete() ? "Incomplete — manual review required"
+            : NeedsReview() ? "Review required"
+            : "Passed within checked scope";
     }
+
+    // Something in the file is wrong.
+    private bool NeedsRework()
+        => HasReaderFinding(ParseSeverity.Error) || _validation.ErrorCount > 0 || _missing.Length > 0 || HasFaultyValue();
+
+    private bool HasFaultyValue()
+        => Analysis.Identity.Any(i => i.Status == Assessment.Mismatch)
+            || Analysis.Assignments.Any(a => a.Status is Assessment.Conflict or Assessment.Invalid)
+            || Analysis.Pdos.Any(p => p.Status == Assessment.Invalid);
+
+    // Everything the decision rests on was there and was checked.
+    private bool IsComplete()
+        => _reader is not null && _hash is not null && AllRulesApplied() && AllChecksRan()
+            && !Analysis.Identity.Take(3).Any(i => i.Status is Assessment.Missing or Assessment.Unresolved)
+            && !Analysis.Pdos.Any(p => p.Status == Assessment.Unchecked);
+
+    private bool AllRulesApplied()
+        => _validation.ProjectRules.Error is null && !_validation.ProjectRules.IsExcluded && !_validation.ProjectRules.Changes.Any(c => c.IsOff);
+
+    private bool AllChecksRan()
+        => _validation.ProfileCheckRan && _validation.ProfileHasRules && _validation.CanIdCheckRan
+            && (_validation.TextValidationRan || !_device.Format.IsIni());
+
+    // Nothing is wrong for certain, but a person has to look at it.
+    private bool NeedsReview()
+        => HasReaderFinding(ParseSeverity.Warning) || _validation.WarningCount > 0
+            || Analysis.Formulas.Any(f => f.Problems.Count > 0) || Analysis.Assignments.Any(IsOpen)
+            || Analysis.Srdos.Any(s => s.Direction != SrdoDirection.Off && SignaturesToReview.Contains(s.SignatureState));
+
+    private bool HasReaderFinding(ParseSeverity severity) => _reader?.Any(d => d.Severity == severity) == true;
 
     // Without a node-ID a formula has no value yet. What it becomes for each node-ID is judged with the formulas.
     private bool IsOpen(Assignment assignment) => assignment.Status switch

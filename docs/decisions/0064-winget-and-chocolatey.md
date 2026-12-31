@@ -1,4 +1,4 @@
-# ADR 0063 — WinGet and Chocolatey install the released archive
+# ADR 0064 — WinGet and Chocolatey install the released archive
 
 | | |
 | --- | --- |

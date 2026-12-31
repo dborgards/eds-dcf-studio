@@ -3725,4 +3725,13 @@
   <data name="Reason_NoNetwork" xml:space="preserve">
     <value>폴더에 같은 네트워크의 구성된 장치가 두 개 이상 없습니다</value>
   </data>
+  <data name="Action_OpenReleases" xml:space="preserve">
+    <value>새 버전 확인</value>
+  </data>
+  <data name="Status_ReleasesNotOpened" xml:space="preserve">
+    <value>브라우저를 열 수 없습니다. 새 버전은 github.com/dborgards/eds-dcf-studio/releases에 있습니다.</value>
+  </data>
+  <data name="Find_Releases" xml:space="preserve">
+    <value>업데이트 업그레이드 다운로드</value>
+  </data>
 </root>

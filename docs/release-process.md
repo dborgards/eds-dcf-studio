@@ -377,7 +377,7 @@ Submit after the release workflow has succeeded, with the bundle of that run.
 ## WinGet and Chocolatey
 
 *Not submitted yet.* Both packages install the zip archives of the GitHub release
-([ADR 0063](decisions/0063-winget-and-chocolatey.md)). The templates are in `eng/winget` and
+([ADR 0064](decisions/0064-winget-and-chocolatey.md)). The templates are in `eng/winget` and
 `eng/chocolatey`; `eng/package-managers.mjs` fills in version, date and checksums.
 
 After a release, run *Actions → Package managers*. It writes both for the latest release, installs,

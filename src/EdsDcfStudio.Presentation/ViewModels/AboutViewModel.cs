@@ -14,13 +14,15 @@ public sealed partial class AboutViewModel : ObservableObject
     private readonly ILocalizer _localizer;
     private readonly CrashReportFile? _crashReportFile;
     private readonly IManualService? _manual;
+    private readonly IReleasePageService? _releases;
 
     /// <summary>Describes the running build and reads the report of the last crash, if there is one.</summary>
     /// <param name="info">The running build.</param>
     /// <param name="localizer">The UI language.</param>
     /// <param name="crashReportFile">Where a crash leaves its report; <see langword="null"/> for nowhere.</param>
     /// <param name="manual">Opens the user manual; <see langword="null"/> when there is no way to.</param>
-    public AboutViewModel(AppInfo info, ILocalizer localizer, CrashReportFile? crashReportFile = null, IManualService? manual = null)
+    /// <param name="releases">Shows the latest release; <see langword="null"/> when a store updates the application.</param>
+    public AboutViewModel(AppInfo info, ILocalizer localizer, CrashReportFile? crashReportFile = null, IManualService? manual = null, IReleasePageService? releases = null)
     {
         ArgumentNullException.ThrowIfNull(info);
         ArgumentNullException.ThrowIfNull(localizer);
@@ -29,6 +31,7 @@ public sealed partial class AboutViewModel : ObservableObject
         _localizer = localizer;
         _crashReportFile = crashReportFile;
         _manual = manual;
+        _releases = releases;
         CrashReport = crashReportFile?.Read();
         Commit = CommitText();
         VendorList = VendorListText();
@@ -91,6 +94,22 @@ public sealed partial class AboutViewModel : ObservableObject
         if (_manual is null || !await _manual.OpenAsync(_localizer.Culture.TwoLetterISOLanguageName))
         {
             ManualNotOpened?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary><see langword="true"/> when the user has to look for new versions; a store does it by itself.</summary>
+    public bool OffersReleases => _releases is not null;
+
+    /// <summary>Raised when the system could not open the page of the latest release.</summary>
+    public event EventHandler? ReleasesNotOpened;
+
+    /// <summary>Opens the page of the latest release in the browser. The application makes no connection itself.</summary>
+    [RelayCommand(CanExecute = nameof(OffersReleases))]
+    private async Task OpenReleasesAsync()
+    {
+        if (!await _releases!.OpenAsync())
+        {
+            ReleasesNotOpened?.Invoke(this, EventArgs.Empty);
         }
     }
 

@@ -3725,4 +3725,13 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
   <data name="Reason_NoNetwork" xml:space="preserve">
     <value>La cartella non contiene due dispositivi configurati di una stessa rete</value>
   </data>
+  <data name="Action_OpenReleases" xml:space="preserve">
+    <value>Vedi se c’è una nuova versione</value>
+  </data>
+  <data name="Status_ReleasesNotOpened" xml:space="preserve">
+    <value>Impossibile aprire il browser. Le nuove versioni sono su github.com/dborgards/eds-dcf-studio/releases.</value>
+  </data>
+  <data name="Find_Releases" xml:space="preserve">
+    <value>aggiornamento aggiornare scaricare</value>
+  </data>
 </root>

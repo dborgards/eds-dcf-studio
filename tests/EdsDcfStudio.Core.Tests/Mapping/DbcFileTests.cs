@@ -191,6 +191,24 @@ public sealed class DbcFileTests
         Export(sheet).Text.Should().Contain(expected);
     }
 
+    [Theory]
+    [InlineData(CanOpenDataType.Integer16, "-400", "0.1", "-10", "1000", "(0.1,-40) [-41|60]")]
+    [InlineData(CanOpenDataType.Integer16, "0", "-2", "-10", "1000", "(-2,0) [-2000|20]")]
+    [InlineData(CanOpenDataType.Integer16, "0", "1e25", "-10", "10000", "(10000000000000000000000000,0) [0|0]")]
+    [InlineData(CanOpenDataType.Real32, "0", "1e25", "1e-30", "2e-30", "(10000000000000000000000000,0) [0.00001|0.00002]")]
+    [InlineData(CanOpenDataType.Real32, "0", "1e-20", "0", "3e30", "(0.00000000000000000001,0) [0|30000000000]")]
+    [InlineData(CanOpenDataType.Real64, "0", "2", "1e-300", "1e300", "(2,0) [0|0]")]
+    public void The_value_range_is_scaled_too(ushort dataType, string offset, string multiplier, string low, string high, string expected)
+    {
+        CanOpenObject value = Variable(0x2000, "Value", dataType);
+        (value.UniqueIdRef, value.LowLimit, value.HighLimit) = ("P1", low, high);
+        ElectronicDataSheet sheet = Device("0x181", [$"0x200000{CanOpenDataType.TryGetBitLength(dataType):X2}"], value);
+        sheet.ApplicationProcess = new ApplicationProcess();
+        sheet.ApplicationProcess.ParameterList.Add(new ApParameter { UniqueId = "P1", Offset = offset, Multiplier = multiplier });
+
+        Export(sheet).Text.Should().Contain(expected);
+    }
+
     [Fact]
     public void A_configuration_has_its_own_node_ID_and_name()
     {
@@ -270,6 +288,55 @@ public sealed class DbcFileTests
                 " SG_ Lamp_0_2000_00 : 0|8@1+ (1,0) [0|0] \"\" Lamp_4,Horn_5");
         file.Text.Should().Contain("CM_ \"PDOs of the network line, written by Tool.\";\r\nCM_ BU_ Valve_2 \"Valve.dcf\";")
             .And.Contain("CM_ BO_ 385 \"Received as RPDO1 of Valve_2, RPDO1 of Panel_3, RPDO1 of Relay_6.\";");
+    }
+
+    [Theory]
+    [InlineData(CanOpenDataType.Unsigned16, 16, "10", "0x3E8", "[10|1000]")]
+    [InlineData(CanOpenDataType.Integer16, 16, "-100", null, "[-100|32767]")]
+    [InlineData(CanOpenDataType.Integer16, 16, null, "100", "[-32768|100]")]
+    [InlineData(CanOpenDataType.Unsigned16, 16, "$NODEID+1", "200", "[6|200]")]
+    [InlineData(CanOpenDataType.Unsigned16, 16, null, null, "[0|0]")]
+    [InlineData(CanOpenDataType.Unsigned16, 16, "20", "10", "[0|0]")]
+    [InlineData(CanOpenDataType.Unsigned32, 8, "10", "1000", "[10|255]")]
+    [InlineData(CanOpenDataType.Unsigned32, 8, "300", "1000", "[0|0]")]
+    [InlineData(CanOpenDataType.Unsigned64, 64, "1", null, "[1|18446744073709551615]")]
+    [InlineData(CanOpenDataType.Real32, 32, "-0.1", "2.5", "[-0.1|2.5]")]
+    [InlineData(CanOpenDataType.Real32, 32, "0", null, "[0|0]")]
+    [InlineData(CanOpenDataType.Real32, 32, null, "5", "[0|0]")]
+    [InlineData(CanOpenDataType.Real32, 32, "0", "1e30", "[0|0]")]
+    [InlineData(CanOpenDataType.Real32, 16, "1", "2", "[0|0]")]
+    [InlineData(CanOpenDataType.Unsigned8, 16, "1", null, "[1|255]")]
+    [InlineData(CanOpenDataType.Unsigned32, 8, null, "1000", "[0|255]")]
+    [InlineData(CanOpenDataType.Boolean, 1, "0", "1", "[0|1]")]
+    public void The_limits_of_an_object_are_the_value_range_of_its_signal(ushort dataType, int bits, string? low, string? high, string range)
+    {
+        CanOpenObject value = Variable(0x2000, "Value", dataType);
+        (value.LowLimit, value.HighLimit) = (low, high);
+
+        Export(Device("0x185", [$"0x200000{bits:X2}"], value)).Text.Should().Contain($" (1,0) {range} \"\" Vector__XXX");
+    }
+
+    [Theory]
+    [InlineData(4, 1, null, null, "[1|2]")]
+    [InlineData(4, 1, "0", "9", "[0|9]")]
+    [InlineData(4, 0, null, null, "[0|0]")]
+    [InlineData(4, 255, null, null, "[0|0]")]
+    [InlineData(0, 1, null, null, "[0|0]")]
+    public void The_elements_of_a_compact_array_have_the_limits_of_the_array(byte compact, byte subIndex, string? low, string? high, string range)
+    {
+        CanOpenObject array = new() { Index = 0x2000, ObjectType = CanOpenObjectType.Array, ParameterName = "Level", CompactSubObj = compact, LowLimit = "1", HighLimit = "2" };
+        array.SubObjects[subIndex] = new CanOpenSubObject { SubIndex = subIndex, ParameterName = "Level", DataType = CanOpenDataType.Unsigned8, PdoMapping = true, LowLimit = low, HighLimit = high };
+
+        Export(Device("0x185", [$"0x2000{subIndex:X2}08"], array)).Text.Should().Contain($" : 0|8@1+ (1,0) {range}");
+    }
+
+    [Fact]
+    public void The_limits_of_a_sub_object_go_before_those_of_its_object()
+    {
+        CanOpenObject record = new() { Index = 0x2000, ObjectType = CanOpenObjectType.Record, ParameterName = "Sensor", LowLimit = "1", HighLimit = "2" };
+        record.SubObjects[1] = new CanOpenSubObject { SubIndex = 1, ParameterName = "Level", DataType = CanOpenDataType.Unsigned8, PdoMapping = true, LowLimit = "3", HighLimit = "4" };
+
+        Export(Device("0x185", ["0x20000108"], record)).Text.Should().Contain("Sensor_Level_2000_01 : 0|8@1+ (1,0) [3|4]");
     }
 
     [Fact]

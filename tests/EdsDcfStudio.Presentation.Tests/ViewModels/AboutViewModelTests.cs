@@ -61,6 +61,46 @@ public sealed class AboutViewModelTests
     }
 
     [Fact]
+    public async Task The_page_of_the_latest_release_opens_only_when_the_user_asks()
+    {
+        var releases = new FakeReleasePage();
+        var harness = new Harness(releases: releases);
+        releases.Opened.Should().Be(0);
+
+        await harness.About.OpenReleasesCommand.ExecuteAsync(null);
+        releases.Opened.Should().Be(1);
+
+        harness.Main.Palette.Open();
+        harness.Main.Palette.Query = "update";
+        harness.Main.Palette.Results.Should().ContainSingle(r => r.Title == "Look for a new version");
+        harness.Main.Palette.Query = "look for a new version";
+        harness.Main.Palette.RunSelected();
+        releases.Opened.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task A_release_page_that_does_not_open_is_reported_in_the_status_bar()
+    {
+        var harness = new Harness(releases: new FakeReleasePage(opens: false));
+
+        await harness.About.OpenReleasesCommand.ExecuteAsync(null);
+
+        harness.Main.StatusText.Should().Contain("github.com/dborgards/eds-dcf-studio/releases");
+    }
+
+    [Fact]
+    public void Where_a_store_updates_the_application_nothing_points_to_the_releases()
+    {
+        var harness = new Harness();
+
+        harness.About.OffersReleases.Should().BeFalse();
+        harness.About.OpenReleasesCommand.CanExecute(null).Should().BeFalse();
+        harness.Main.Palette.Open();
+        harness.Main.Palette.Query = "look for a new version";
+        harness.Main.Palette.Results.Should().NotContain(r => r.Title == "Look for a new version");
+    }
+
+    [Fact]
     public void The_project_links_point_to_the_repository_and_to_sponsoring()
     {
         var harness = new Harness();

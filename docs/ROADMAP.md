@@ -60,7 +60,7 @@ that of the milestones, not a promise.
 - **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
   the project snippet and the preview of the generated code
 - **Installation** ([M7](#m7--distribution)): the first submission to WinGet and Chocolatey, a signed
-  Windows download, an installer, a notification about updates. Flatpak is not planned for now
+  Windows download and an installer. Flatpak is not planned for now
 - **For everybody** ([M7](#m7--distribution)): translations reviewed by native speakers, a test with
   Narrator and NVDA, the inspector folding away under a large zoom, a documentation site
 
@@ -430,10 +430,9 @@ rewriting writers (`WriteToString`) are used for new files only.
       frame ([ADR 0052](decisions/0052-device-analysis.md))
 - [x] Checks: length overflow, objects mapped twice, access type against direction, dummy mapping
 - [x] Mapping table export for documentation
-- [x] The PDOs as a DBC file for bus analysers, with scaling and units
+- [x] The PDOs as a DBC file for bus analysers, with scaling, units and value ranges
       ([ADR 0060](decisions/0060-dbc-export.md)), also one file for all devices of a network
-      ([ADR 0061](decisions/0061-dbc-of-a-network.md)). *Open:* value ranges from the limits, and comparing
-      with an existing DBC file
+      ([ADR 0061](decisions/0061-dbc-of-a-network.md)). *Open:* comparing with an existing DBC file
 - [x] PDO simulator: read the values out of a CAN frame or a line of a trace, put values into it, find
       a frame that two versions of a file read differently, and keep frames with their values as test
       cases ([ADR 0037](decisions/0037-pdo-simulator.md)). In a pipeline they run with
@@ -508,7 +507,7 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       listing in all eight languages and is published, and 1.2.0 followed on 2026-12-23. Later versions
       are submitted by hand
 - [ ] Windows, WinGet and Chocolatey: both install the released archive; neither asks for a signature or
-      an installer ([ADR 0063](decisions/0063-winget-and-chocolatey.md)). The packages are made and tried
+      an installer ([ADR 0064](decisions/0064-winget-and-chocolatey.md)). The packages are made and tried
       by a workflow. *Open:* the first submission to each
 - [ ] Windows, direct download: the archive and a later installer signed through the SignPath
       Foundation's programme for open-source projects, which signs what the release workflow built.
@@ -525,7 +524,10 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       signature is planned
 - [ ] Linux: Flatpak. Not for now; the reasons are in
       [ADR 0033](decisions/0033-linux-appimage.md)
-- [ ] Update notification (opt-in; the only network access, and off by default)
+- [x] The way to a new version: an entry in the Help menu opens the page of the latest release in the
+      browser. It replaces the notification about updates that was planned here, because the
+      application is to stay without any network access
+      ([ADR 0063](decisions/0063-no-update-check.md))
 - [x] Zoom of the whole interface from 50 to 200 %, by keys, menu, command palette and the status
       line ([ADR 0025](decisions/0025-zoom-of-the-whole-interface.md))
 - [ ] Under a large zoom in a small window (from about 150 %) the inspector folds away instead of
