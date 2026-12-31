@@ -100,15 +100,15 @@ public sealed class DbcComparison
             }
         }
 
-        foreach (Pdo pdo in device.Omitted.Select(o => o.Pdo))
+        (Pdo, DbcMessage?)[] omitted = [.. device.Omitted.Select(o => (o.Pdo, Take(o.Pdo))).Where(o => o.Item2 is not null)];
+        foreach ((Pdo pdo, DbcMessage? unused) in omitted)
         {
-            if (DbcFile.Identifier(pdo.CobId) is { } identifier && others.Remove(identifier, out DbcMessage? other))
-            {
-                _differences.Add(new(DbcDifferenceKind.NotCompared, pdo, null, other, []));
-            }
+            _differences.Add(new(DbcDifferenceKind.NotCompared, pdo, null, unused, []));
         }
 
         OtherMessageCount = others.Count;
+
+        DbcMessage? Take(Pdo pdo) => DbcFile.Identifier(pdo.CobId) is { } identifier && others.Remove(identifier, out DbcMessage? found) ? found : null;
     }
 
     /// <summary>What is different, PDO by PDO.</summary>
@@ -168,12 +168,10 @@ public sealed class DbcComparison
         }
 
         HashSet<int> mapped = [.. own.Signals.SelectMany(s => s.Bits)];
-        foreach (DbcSignal extra in other.Signals)
+        DbcSignal[] extras = [.. other.Signals.Where(s => !mapped.Overlaps(s.Bits))];
+        foreach (DbcSignal extra in extras)
         {
-            if (!mapped.Overlaps(extra.Bits))
-            {
-                Add(DbcDifferenceKind.SignalExtra, null, extra);
-            }
+            Add(DbcDifferenceKind.SignalExtra, null, extra);
         }
 
         if (own.Cycle is { } cycle && other.Cycle is { } otherCycle && cycle != otherCycle)
