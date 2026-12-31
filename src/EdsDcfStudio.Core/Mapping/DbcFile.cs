@@ -307,21 +307,7 @@ public sealed class DbcFile
             highLimit = string.IsNullOrEmpty(highLimit) ? holder.HighLimit : highLimit;
         }
 
-        if (ValueLimits.Of(signal.DataType, lowLimit, highLimit, device.NodeId)?.EndsIn(signal.BitLength) is not { } raw)
-        {
-            return (0, 0);
-        }
-
-        try
-        {
-            decimal low = (raw.Low * factor) + offset;
-            decimal high = (raw.High * factor) + offset;
-            return (Math.Min(low, high), Math.Max(low, high));
-        }
-        catch (OverflowException)
-        {
-            return (0, 0);
-        }
+        return ValueLimits.Of(signal.DataType, lowLimit, highLimit, device.NodeId)?.EndsIn(signal.BitLength, factor, offset) ?? (0, 0);
     }
 
     // The address makes the name unique, and the same whatever else is mapped.

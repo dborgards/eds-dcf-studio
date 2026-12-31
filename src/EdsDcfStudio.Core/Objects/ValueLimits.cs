@@ -62,12 +62,14 @@ public sealed class ValueLimits
     }
 
     /// <summary>
-    /// Both ends for a value that is transferred in <paramref name="bitLength"/> bits: an integer cannot leave
-    /// what they hold. <see langword="null"/> when no value is left, when a REAL has one limit only, or when
-    /// an end is no number of 28 digits.
+    /// Both ends as engineering values, the lower one first, for a value that is transferred in
+    /// <paramref name="bitLength"/> bits: an integer cannot leave what they hold. <see langword="null"/> when no
+    /// value is left, when a REAL has one limit only, or when an end is too large to calculate with.
     /// </summary>
     /// <param name="bitLength">The bits, 1 to 64.</param>
-    internal (decimal Low, decimal High)? EndsIn(int bitLength)
+    /// <param name="factor">What a raw value is multiplied by.</param>
+    /// <param name="offset">What is added afterwards.</param>
+    internal (decimal Low, decimal High)? EndsIn(int bitLength, decimal factor, decimal offset)
     {
         (Number? low, Number? high) = (_low, _high);
         if (!IsReal(_dataType))
@@ -78,11 +80,21 @@ public sealed class ValueLimits
             high = high is { } h && h.CompareTo(highest) < 0 ? h : highest;
         }
 
-        return decimal.TryParse(low?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal from)
-            && decimal.TryParse(high?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal to)
-            && from <= to
-            ? (from, to)
-            : null;
+        if (low is not { } from || high is not { } to || from.CompareTo(to) > 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            decimal first = from.Times(factor) + offset;
+            decimal last = to.Times(factor) + offset;
+            return (Math.Min(first, last), Math.Max(first, last));
+        }
+        catch (OverflowException)
+        {
+            return null;
+        }
     }
 
     /// <summary>
@@ -192,6 +204,16 @@ public sealed class ValueLimits
     {
         public int CompareTo(Number other)
             => Integer is { } a && other.Integer is { } b ? a.CompareTo(b) : Real.CompareTo(other.Real);
+
+        // A decimal has 28 places: it would round a very small REAL to zero, and cannot hold a very large one,
+        // although the product is an ordinary number.
+        public decimal Times(decimal factor)
+        {
+            string text = ToString();
+            return Integer is null && Math.Abs(Real) is not (>= 1e-10 and <= 1e27)
+                ? (decimal)(double.Parse(text, CultureInfo.InvariantCulture) * (double)factor)
+                : decimal.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture) * factor;
+        }
 
         public override string ToString()
             => Integer?.ToString(CultureInfo.InvariantCulture)

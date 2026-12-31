@@ -192,14 +192,17 @@ public sealed class DbcFileTests
     }
 
     [Theory]
-    [InlineData("-400", "0.1", "-10", "1000", "(0.1,-40) [-41|60]")]
-    [InlineData("0", "-2", "-10", "1000", "(-2,0) [-2000|20]")]
-    [InlineData("0", "1e25", "-10", "10000", "(10000000000000000000000000,0) [0|0]")]
-    public void The_value_range_is_scaled_too(string offset, string multiplier, string low, string high, string expected)
+    [InlineData(CanOpenDataType.Integer16, "-400", "0.1", "-10", "1000", "(0.1,-40) [-41|60]")]
+    [InlineData(CanOpenDataType.Integer16, "0", "-2", "-10", "1000", "(-2,0) [-2000|20]")]
+    [InlineData(CanOpenDataType.Integer16, "0", "1e25", "-10", "10000", "(10000000000000000000000000,0) [0|0]")]
+    [InlineData(CanOpenDataType.Real32, "0", "1e25", "1e-30", "2e-30", "(10000000000000000000000000,0) [0.00001|0.00002]")]
+    [InlineData(CanOpenDataType.Real32, "0", "1e-20", "0", "3e30", "(0.00000000000000000001,0) [0|30000000000]")]
+    [InlineData(CanOpenDataType.Real64, "0", "2", "1e-300", "1e300", "(2,0) [0|0]")]
+    public void The_value_range_is_scaled_too(ushort dataType, string offset, string multiplier, string low, string high, string expected)
     {
-        CanOpenObject value = Variable(0x2000, "Value", CanOpenDataType.Integer16);
+        CanOpenObject value = Variable(0x2000, "Value", dataType);
         (value.UniqueIdRef, value.LowLimit, value.HighLimit) = ("P1", low, high);
-        ElectronicDataSheet sheet = Device("0x181", ["0x20000010"], value);
+        ElectronicDataSheet sheet = Device("0x181", [$"0x200000{CanOpenDataType.TryGetBitLength(dataType):X2}"], value);
         sheet.ApplicationProcess = new ApplicationProcess();
         sheet.ApplicationProcess.ParameterList.Add(new ApParameter { UniqueId = "P1", Offset = offset, Multiplier = multiplier });
 
