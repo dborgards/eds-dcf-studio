@@ -3141,6 +3141,36 @@
   <data name="Srdo_SignatureMissing" xml:space="preserve">
     <value>0x13FF에 이 SRDO의 서명이 없습니다. 파라미터의 계산값은 {0}입니다.</value>
   </data>
+  <data name="Srdo_SignatureMatchesNodeId" xml:space="preserve">
+    <value>서명 {0}이(가) Node-ID {1}일 때의 파라미터와 일치합니다. 파라미터는 Node-ID에 따라 달라지며, 이 파일에는 Node-ID가 지정되어 있지 않습니다.</value>
+  </data>
+  <data name="Srdo_SignatureMatchesNoNodeId" xml:space="preserve">
+    <value>저장된 서명 {0}은(는) 어떤 Node-ID로도 파라미터와 일치하지 않습니다. Node-ID {2}일 때의 계산값은 {1}입니다.</value>
+  </data>
+  <data name="Srdo_SignatureDependsOnNodeId" xml:space="preserve">
+    <value>서명은 Node-ID에 따라 달라지는데, 이 파일에는 Node-ID가 지정되어 있지 않고 저장된 서명도 없습니다. Node-ID {1}일 때의 계산값은 {0}입니다.</value>
+  </data>
+  <data name="Srdo_PreviewNodeId" xml:space="preserve">
+    <value>미리 보기용 Node-ID</value>
+  </data>
+  <data name="Srdo_PreviewHint" xml:space="preserve">
+    <value>이 Node-ID일 때의 COB-ID와 서명을 표시합니다. 파일은 변경되지 않습니다.</value>
+  </data>
+  <data name="Srdo_PreviewSignature" xml:space="preserve">
+    <value>미리 보기: 계산값은 {0}입니다.</value>
+  </data>
+  <data name="Srdo_SignatureUnreadable" xml:space="preserve">
+    <value>저장된 서명 {0}은(는) 숫자가 아닙니다.</value>
+  </data>
+  <data name="Srdo_PreviewBothSignatures" xml:space="preserve">
+    <value>미리 보기: 저장된 서명은 {0}, 파라미터의 계산값은 {1}입니다.</value>
+  </data>
+  <data name="Srdo_SignatureNotComparable" xml:space="preserve">
+    <value>저장된 서명 {0}은(는) 비교할 수 없습니다. 서명과 파라미터가 모두 숫자가 되는 Node-ID가 없습니다.</value>
+  </data>
+  <data name="Srdo_PreviewNotCalculable" xml:space="preserve">
+    <value>미리 보기: 다음 항목에서 사용할 수 있는 값이 나오지 않아 이 Node-ID의 서명을 계산할 수 없습니다: {0}.</value>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>다음 항목에 사용할 수 있는 값이 없어 서명을 계산할 수 없습니다: {0}.</value>
   </data>

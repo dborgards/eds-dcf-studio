@@ -32,7 +32,7 @@ public sealed class DcfMigration
     private readonly HashSet<ushort> _ownMappings = [];
 
     // The SRDOs whose signature in the DCF is the one of their parameters.
-    private readonly IReadOnlyDictionary<int, string> _signatures;
+    private readonly IReadOnlyDictionary<int, RightSignature> _signatures;
 
     private DcfMigration(DeviceDocument configuration, DeviceDocument? oldSheet, DeviceDocument newSheet, IReadOnlyList<MigrationRule> rules)
     {

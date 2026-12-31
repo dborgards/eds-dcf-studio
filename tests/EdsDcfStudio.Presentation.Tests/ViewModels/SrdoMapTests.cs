@@ -12,16 +12,27 @@ public sealed class SrdoMapTests : IDisposable
     public void Dispose() => _files.Dispose();
 
     // The sample encoder; each change must meet something in the file.
-    private async Task<Harness> OpenAsync(params (string Old, string New)[] changes)
+    private Task<Harness> OpenAsync(params (string Old, string New)[] changes) => OpenAsync("safety-encoder.dcf", changes);
+
+    // The data sheet as manufacturers write it: the COB-IDs of SRDO 1 are formulas.
+    private Task<Harness> OpenSheetAsync(string signature) => OpenAsync(
+        "safety-encoder.eds",
+        [
+            ("DefaultValue=0x00000101", "DefaultValue=0xFF+2*$NODEID"),
+            ("DefaultValue=0x00000102", "DefaultValue=0x100+2*$NODEID"),
+            ("DefaultValue=0x5609", $"DefaultValue={signature}"),
+        ]);
+
+    private async Task<Harness> OpenAsync(string name, (string Old, string New)[] changes)
     {
-        string text = (await File.ReadAllTextAsync(Harness.TestFile("safety-encoder.dcf"), TestContext.Current.CancellationToken)).ReplaceLineEndings("\n");
+        string text = (await File.ReadAllTextAsync(Harness.TestFile(name), TestContext.Current.CancellationToken)).ReplaceLineEndings("\n");
         foreach ((string old, string @new) in changes)
         {
             text.Should().Contain(old);
             text = text.Replace(old, @new, StringComparison.Ordinal);
         }
 
-        string path = Path.Join(_files.Directory, "encoder.dcf");
+        string path = Path.Join(_files.Directory, "encoder" + Path.GetExtension(name));
         await File.WriteAllTextAsync(path, text, TestContext.Current.CancellationToken);
         var harness = new Harness();
         await harness.Main.OpenFileAsync(path);
@@ -104,6 +115,140 @@ public sealed class SrdoMapTests : IDisposable
         first.SignatureText.Should().StartWith("The signature cannot be calculated").And.Contain("0x1301:02").And.Contain("0x1301:06");
         first.IsSignatureRight.Should().BeFalse();
     }
+
+    [Theory]
+    [InlineData("0x5609", "right", "The signature 0x5609 matches the parameters with node-ID 1. They depend on the node-ID, which this file does not set.")]
+    [InlineData("garbage", "doubtful", "The stored signature garbage is no number.")]
+    [InlineData("0x1234", "doubtful", "The stored signature 0x1234 does not match the parameters with any node-ID. With node-ID 1 they give 0x5609.")]
+    [InlineData("0x0000", "open", "The signature depends on the node-ID, which this file does not set, and none is stored. With node-ID 1 the parameters give 0x5609.")]
+    [InlineData("", "open", "The signature depends on the node-ID, which this file does not set, and none is stored. With node-ID 1 the parameters give 0x5609.")]
+    public async Task A_signature_that_depends_on_the_node_id_is_no_error_of_the_file(string stored, string expected, string text)
+    {
+        Harness harness = await OpenSheetAsync(stored);
+
+        SrdoViewModel first = Show(harness).Srdos[0];
+
+        first.SignatureText.Should().Be(text);
+        (first.IsSignatureRight, first.IsSignatureDoubtful, first.IsSignatureOpen).Should().Be((expected == "right", expected == "doubtful", expected == "open"));
+        first.CanStoreSignature.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_node_id_can_be_tried_without_a_change_of_the_file()
+    {
+        Harness harness = await OpenSheetAsync("0x5609");
+        SrdoMapViewModel map = Show(harness);
+        map.OffersPreview.Should().BeTrue();
+        map.PreviewNodeId.Should().Be(0, "none is assumed");
+        map.Srdos[0].HasPreviewText.Should().BeFalse();
+        map.Srdos[0].Facts[0].HasMeaning.Should().BeFalse();
+        string checkedWithAny = map.Srdos[0].SignatureText;
+
+        map.PreviewNodeId = SrdoMapViewModel.PreviewNodeIds.ToList().IndexOf("1");
+        map.Srdos[0].PreviewText.Should().Be("Preview: the parameters give 0x5609.");
+        map.Srdos[1].HasPreviewText.Should().BeFalse("its COB-IDs are numbers");
+
+        map.PreviewNodeId = 28;
+        map.Srdos[0].Facts.Take(2).Select(f => f.Meaning).Should().Equal("0x137", "0x138");
+        map.Srdos[0].PreviewText.Should().NotContain("0x5609");
+        map.Srdos[0].SignatureText.Should().Be(checkedWithAny);
+        map.Srdos[0].CanStoreSignature.Should().BeFalse();
+        map.PreviewNodeId = 65;
+        map.Srdos[0].Problems.Should().ContainSingle().Which.Should().Contain("0x17F");
+
+        harness.Document.History.CanUndo.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task The_preview_shows_both_signatures_where_the_stored_one_is_a_formula()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", [("DefaultValue=0x5609", "DefaultValue=$NODEID+0x5608")]);
+        SrdoMapViewModel map = Show(harness);
+        map.Srdos[0].HasPreviewText.Should().BeFalse();
+
+        map.PreviewNodeId = 2;
+
+        map.Srdos[0].PreviewText.Should().Be("Preview: the stored signature gives 0x560A, the parameters give 0x5609.");
+        map.Srdos[0].SignatureText.Should().StartWith("The signature $NODEID+0x5608 matches the parameters with node-ID 1.");
+    }
+
+    [Fact]
+    public async Task An_unreadable_signature_is_named_beside_the_missing_values()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", [("DefaultValue=0x5609", "DefaultValue=garbage"), ("DefaultValue=0x00000102", "DefaultValue=next")]);
+
+        Show(harness).Srdos[0].SignatureText.Should().Be(
+            "The stored signature garbage is no number. The signature cannot be calculated, because these entries have no usable value: 0x1301:06.");
+    }
+
+    [Fact]
+    public async Task The_preview_says_which_values_a_node_id_does_not_give()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", []);
+        SrdoMapViewModel map = Show(harness);
+        Set(harness, 0x1301, 2, "$NODEID-10");
+
+        map.PreviewNodeId = 5;
+
+        map.Srdos[0].PreviewText.Should().Be("Preview: the signature cannot be calculated for this node-ID, because these entries give no usable value: 0x1301:02.");
+        map.Srdos[0].IsSignatureRight.Should().BeTrue("the signature is that of node-ID 35");
+    }
+
+    [Fact]
+    public async Task Formulas_that_have_no_node_id_in_common_need_a_look()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", [("DefaultValue=0x5609", "DefaultValue=$NODEID-10")]);
+        SrdoMapViewModel map = Show(harness);
+        Set(harness, 0x1301, 3, "$NODEID+250");
+
+        map.Srdos[0].SignatureText.Should().Be("The stored signature $NODEID-10 cannot be compared: no node-ID gives a number for both it and the parameters.");
+        map.Srdos[0].IsSignatureDoubtful.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task The_preview_shows_the_direction_it_checks()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", []);
+        SrdoMapViewModel map = Show(harness);
+        Set(harness, 0x1301, 1, "$NODEID");
+        string unknown = map.Srdos[0].Direction;
+
+        map.PreviewNodeId = 1;
+        map.Srdos[0].Direction.Should().Be(map.Srdos[1].Direction).And.NotBe(unknown);
+        map.PreviewNodeId = 2;
+        map.Srdos[0].Direction.Should().Be(map.Srdos[2].Direction);
+    }
+
+    [Fact]
+    public async Task The_preview_draws_the_mapping_it_checks()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", [("DefaultValue=0x61200010", "DefaultValue=$NODEID+0x6120000F")]);
+        SrdoMapViewModel map = Show(harness);
+        map.Srdos[0].Usage.Should().StartWith("8 of 64");
+
+        map.PreviewNodeId = 1;
+
+        map.Srdos[0].Usage.Should().StartWith("24 of 64");
+        map.Srdos[0].Pairs[0].Entries[0].Address.Should().Be("0x6120:00");
+        map.Srdos[0].Frames[0].Blocks[0].BitLength.Should().Be(16);
+        map.Srdos[0].Problems.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_preview_with_more_pairs_than_the_file_counts_changes_only_those_of_the_file()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds", []);
+        SrdoMapViewModel map = Show(harness);
+        Set(harness, 0x1381, 0, "$NODEID+3");
+        map.PreviewNodeId = 1;
+
+        map.Srdos[0].Pairs.Should().HaveCount(2);
+        map.Srdos[0].Pairs.Should().OnlyContain(p => !p.CanRemove && !p.CanMoveUp && !p.CanMoveDown);
+    }
+
+    [Fact]
+    public async Task A_file_with_fixed_COB_IDs_offers_no_preview()
+        => Show(await OpenAsync()).OffersPreview.Should().BeFalse();
 
     [Fact]
     public async Task The_signature_says_whether_it_fits_and_leads_to_its_entry()

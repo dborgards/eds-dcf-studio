@@ -3141,6 +3141,36 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
   <data name="Srdo_SignatureMissing" xml:space="preserve">
     <value>0x13FF n’a pas de signature pour ce SRDO. Les paramètres donnent {0}.</value>
   </data>
+  <data name="Srdo_SignatureMatchesNodeId" xml:space="preserve">
+    <value>La signature {0} correspond aux paramètres avec le Node-ID {1}. Ils dépendent du Node-ID, que ce fichier ne fixe pas.</value>
+  </data>
+  <data name="Srdo_SignatureMatchesNoNodeId" xml:space="preserve">
+    <value>La signature enregistrée {0} ne correspond aux paramètres avec aucun Node-ID. Avec le Node-ID {2}, ils donnent {1}.</value>
+  </data>
+  <data name="Srdo_SignatureDependsOnNodeId" xml:space="preserve">
+    <value>La signature dépend du Node-ID, que ce fichier ne fixe pas, et aucune n’est enregistrée. Avec le Node-ID {1}, les paramètres donnent {0}.</value>
+  </data>
+  <data name="Srdo_PreviewNodeId" xml:space="preserve">
+    <value>Node-ID pour l’aperçu</value>
+  </data>
+  <data name="Srdo_PreviewHint" xml:space="preserve">
+    <value>Affiche les COB-ID et les signatures pour ce Node-ID. Le fichier n’est pas modifié.</value>
+  </data>
+  <data name="Srdo_PreviewSignature" xml:space="preserve">
+    <value>Aperçu : les paramètres donnent {0}.</value>
+  </data>
+  <data name="Srdo_SignatureUnreadable" xml:space="preserve">
+    <value>La signature enregistrée {0} n’est pas un nombre.</value>
+  </data>
+  <data name="Srdo_PreviewBothSignatures" xml:space="preserve">
+    <value>Aperçu : la signature enregistrée donne {0}, les paramètres donnent {1}.</value>
+  </data>
+  <data name="Srdo_SignatureNotComparable" xml:space="preserve">
+    <value>La signature enregistrée {0} ne peut pas être comparée : aucun Node-ID ne donne un nombre à la fois pour elle et pour les paramètres.</value>
+  </data>
+  <data name="Srdo_PreviewNotCalculable" xml:space="preserve">
+    <value>Aperçu : la signature ne peut pas être calculée pour ce Node-ID, car ces entrées ne donnent pas de valeur exploitable : {0}.</value>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>La signature ne peut pas être calculée, car ces entrées n’ont pas de valeur exploitable : {0}.</value>
   </data>

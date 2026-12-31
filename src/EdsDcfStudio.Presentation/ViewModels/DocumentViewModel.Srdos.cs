@@ -40,7 +40,7 @@ public sealed partial class DocumentViewModel
     // One that was wrong is left alone (docs/decisions/0041-editing-srdos.md).
     private Func<IReadOnlyList<SrdoSignatureChange>> FollowSignatures()
     {
-        IReadOnlyDictionary<int, string> right = SrdoSignature.Right(Document);
+        IReadOnlyDictionary<int, RightSignature> right = SrdoSignature.Right(Document);
         return () => [.. SrdoSignature.Outdated(Document, right).Select(Store).OfType<SrdoSignatureChange>()];
 
         SrdoSignatureChange? Store(Srdo srdo) => SrdoSignature.Store(Document, srdo);

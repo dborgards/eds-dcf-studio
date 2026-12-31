@@ -3141,6 +3141,36 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Srdo_SignatureMissing" xml:space="preserve">
     <value>0x13FF enthält keine Prüfsumme für dieses SRDO. Die Parameter ergeben {0}.</value>
   </data>
+  <data name="Srdo_SignatureMatchesNodeId" xml:space="preserve">
+    <value>Die Prüfsumme {0} passt zu den Parametern mit der Node-ID {1}. Sie hängen von der Node-ID ab, die diese Datei nicht festlegt.</value>
+  </data>
+  <data name="Srdo_SignatureMatchesNoNodeId" xml:space="preserve">
+    <value>Die gespeicherte Prüfsumme {0} passt mit keiner Node-ID zu den Parametern. Mit der Node-ID {2} ergeben sie {1}.</value>
+  </data>
+  <data name="Srdo_SignatureDependsOnNodeId" xml:space="preserve">
+    <value>Die Prüfsumme hängt von der Node-ID ab, die diese Datei nicht festlegt, und es ist keine gespeichert. Mit der Node-ID {1} ergeben die Parameter {0}.</value>
+  </data>
+  <data name="Srdo_PreviewNodeId" xml:space="preserve">
+    <value>Node-ID für die Vorschau</value>
+  </data>
+  <data name="Srdo_PreviewHint" xml:space="preserve">
+    <value>Zeigt die COB-IDs und Prüfsummen für diese Node-ID. Die Datei wird nicht geändert.</value>
+  </data>
+  <data name="Srdo_PreviewSignature" xml:space="preserve">
+    <value>Vorschau: Die Parameter ergeben {0}.</value>
+  </data>
+  <data name="Srdo_SignatureUnreadable" xml:space="preserve">
+    <value>Die gespeicherte Prüfsumme {0} ist keine Zahl.</value>
+  </data>
+  <data name="Srdo_PreviewBothSignatures" xml:space="preserve">
+    <value>Vorschau: Die gespeicherte Prüfsumme ergibt {0}, die Parameter ergeben {1}.</value>
+  </data>
+  <data name="Srdo_SignatureNotComparable" xml:space="preserve">
+    <value>Die gespeicherte Prüfsumme {0} lässt sich nicht vergleichen: Keine Node-ID ergibt sowohl für sie als auch für die Parameter eine Zahl.</value>
+  </data>
+  <data name="Srdo_PreviewNotCalculable" xml:space="preserve">
+    <value>Vorschau: Für diese Node-ID lässt sich die Prüfsumme nicht berechnen, weil diese Einträge keinen brauchbaren Wert ergeben: {0}.</value>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>Die Prüfsumme lässt sich nicht berechnen, weil diese Einträge keinen brauchbaren Wert haben: {0}.</value>
   </data>
