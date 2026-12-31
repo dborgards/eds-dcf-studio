@@ -80,6 +80,26 @@ public sealed record ValueNotation(string Written, string? Other)
             ? literalBase == LiteralBase.Decimal ? number : ReadPattern(number, dataType)
             : null;
 
+    /// <summary>Whether <paramref name="text"/> writes a REAL as the bits of the number (IEEE 754): <c>0x3F800000</c> is 1.0.</summary>
+    internal static bool IsRealPattern(string text) => text.AsSpan().Trim().StartsWith("0x", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The number a REAL32 or REAL64 has in the device, written as a number or as its bit pattern;
+    /// <see langword="null"/> for anything else. It can be infinite or no number (NaN).
+    /// </summary>
+    internal static double? ReadReal(string text, ushort? dataType)
+    {
+        bool isSingle = dataType == CanOpenDataType.Real32;
+        if (IsRealPattern(text))
+        {
+            return !TryParseInteger(text, out BigInteger pattern) || pattern > (isSingle ? uint.MaxValue : ulong.MaxValue) ? null
+                : isSingle ? BitConverter.UInt32BitsToSingle((uint)pattern) : BitConverter.UInt64BitsToDouble((ulong)pattern);
+        }
+
+        return !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) ? null
+            : isSingle ? float.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture) : number;
+    }
+
     /// <summary>
     /// <paramref name="number"/> written in the base of the integer literal <paramref name="like"/>:
     /// hexadecimal keeps the prefix, the leading zeros and the case of the digits, octal its

@@ -508,4 +508,16 @@ public sealed class MigrationBatchTests : IDisposable
         Migration.SelectedRow = Migration.Rows.First(r => r.Item.NeedsDecision && r.Item.CanKeep);
         Migration.KeepCommand.CanExecute(null).Should().BeTrue();
     }
+
+    [Fact]
+    public async Task A_row_tells_a_signature_that_cannot_be_calculated()
+    {
+        Take("safety-encoder.eds");
+        await EnterAsync();
+        await ChooseAsync(Migration.NewSheet, Take("new.eds", "safety-encoder.eds", MigrationTests.WithoutCycleTime));
+        await AddAsync(Take("safety-encoder.dcf"));
+        await DecideAllAsync();
+
+        States.Should().Equal("Ready These signatures cannot be calculated: 0x13FF:01 (0x1301:02).");
+    }
 }

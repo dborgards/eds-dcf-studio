@@ -243,7 +243,7 @@ public sealed class DeviceReview
         {
             yield return new("PDO mapping", ["PDO", "Object", "Slots", "Bits", "Free", "Usage", "State"],
                 Analysis.Pdos.Select(p => new[] { p.Name, ObjectDescriptions.Index(p.Index), Number(p.Pdo.MappedCount), Number(p.Pdo.UsedBits),
-                    Number(p.Remaining), FormattableString.Invariant($"{p.Percent:0.##}%"), p.Status.ToString() }));
+                    Number(p.Remaining), FormattableString.Invariant($"{p.Percent:0.##}%"), p.StatusText }));
         }
 
         if (Analysis.Srdos.Count > 0)

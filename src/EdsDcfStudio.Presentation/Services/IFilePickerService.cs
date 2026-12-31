@@ -53,6 +53,10 @@ public interface IFilePickerService
     /// <returns>The chosen path, or <see langword="null"/> if the user cancelled.</returns>
     Task<string?> PickPdoTestsLocationAsync(string suggestedPath);
 
+    /// <summary>Lets the user choose a DBC file to compare with.</summary>
+    /// <returns>The chosen file's path, or <see langword="null"/> if the user cancelled.</returns>
+    Task<string?> PickDbcAsync();
+
     /// <summary>Lets the user choose one or more configurations (DCF, XDC).</summary>
     /// <returns>The paths of the chosen files; empty if the user cancelled.</returns>
     Task<IReadOnlyList<string>> PickConfigurationsAsync();

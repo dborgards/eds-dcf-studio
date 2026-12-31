@@ -28,7 +28,8 @@ A click on a listed assignment takes you to its dictionary address. (Until
 
 The mapping pane also lists all PDOs above the frames. Choose a row to
 focus the corresponding card. Negative capacity shows the excess over 64
-bits. A dash means no fixed payload could be established. The totals count
+bits. A dash means no fixed payload could be established. A mapping without a frame, because an entry is missing
+or has the length 0, is invalid, also when the PDO is switched off. The totals count
 overloaded frames separately from PDO003 findings in the active validation.
 
 ## Consequences

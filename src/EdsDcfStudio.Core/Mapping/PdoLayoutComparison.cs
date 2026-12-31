@@ -1,4 +1,5 @@
 using System.Numerics;
+using EdsDcfStudio.Core.Documents;
 
 namespace EdsDcfStudio.Core.Mapping;
 
@@ -67,11 +68,12 @@ public sealed record PdoLayoutComparison(PdoLayout Left, PdoLayout Right)
         ({ } left, { Identifier: { } right }) => PdoReader.NodeIdFor(left, right) is null,
 
         // The numbers themselves: one that fits no frame is no identifier, but still another one.
-        ({ } left, { } right) => NumberOf(left) != NumberOf(right),
+        // Two formulas can give the same one for one node and not for another.
+        ({ } left, { } right) => Enumerable.Range(1, CommissioningInput.MaxNodeId).Any(id => NumberOf(left, (byte)id) != NumberOf(right, (byte)id)),
         var (left, right) => (left is null) != (right is null),
     };
 
-    private static uint? NumberOf(PdoCobId cobId) => ParameterValues.Resolve(cobId.Raw, 1) & PdoReader.ExtendedIdentifier;
+    private static uint? NumberOf(PdoCobId cobId, byte nodeId) => ParameterValues.Resolve(cobId.Raw, nodeId) & PdoReader.ExtendedIdentifier;
 
     /// <summary>
     /// A frame that the two versions read differently, or <see langword="null"/> when they read every

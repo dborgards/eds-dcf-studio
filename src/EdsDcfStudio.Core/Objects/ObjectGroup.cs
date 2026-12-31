@@ -68,7 +68,7 @@ public static class ObjectGroup
         else
         {
             var node = new DeviceConfigurationFile();
-            node.DeviceCommissioning.NodeId = configuration.DeviceCommissioning.NodeId;
+            StatedNodeId.Set(node.DeviceCommissioning, configuration.DeviceCommissioning.NodeId, StatedNodeId.IsAssumed(configuration.DeviceCommissioning));
             node.DeviceCommissioning.Baudrate = configuration.DeviceCommissioning.Baudrate;
             made = DeviceDocument.ForNewConfiguration(fileName, node);
         }

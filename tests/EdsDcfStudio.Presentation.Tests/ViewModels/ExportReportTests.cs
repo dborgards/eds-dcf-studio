@@ -392,4 +392,38 @@ public sealed class ExportReportTests : IDisposable
             File.ReadAllLines(target).Should().Contain(l => l.StartsWith("0x1017,", StringComparison.Ordinal) && l.Contains(",1234,", StringComparison.Ordinal));
         }
     }
+
+    [Fact]
+    public async Task Without_a_document_nothing_is_exported()
+    {
+        var harness = new Harness(reportTo: Target("report.md"));
+
+        await harness.Main.ExportReportCommand.ExecuteAsync(null);
+
+        harness.FilePicker.SuggestedReportName.Should().BeNull();
+    }
+
+    // The report is about what the user sees, and says that it is not saved.
+    [Theory]
+    [InlineData("1234", true)]
+    [InlineData("much too much", false)]
+    public async Task Typed_text_is_applied_before_the_findings_are_exported(string typed, bool isWritten)
+    {
+        string target = Target("report.md");
+        Harness harness = await OpenedAsync(target);
+        harness.Document.GoTo(0x1017, null);
+        ObjectFieldViewModel field = harness.Document.SelectedEntry!.DefaultValueField;
+        field.BeginEdit();
+        field.EditText = typed;
+
+        await harness.Main.ExportReportCommand.ExecuteAsync(null);
+
+        field.IsEditing.Should().Be(!isWritten);
+        harness.Document.IsModified.Should().Be(isWritten);
+        File.Exists(target).Should().Be(isWritten);
+        if (isWritten)
+        {
+            File.ReadAllText(target).Should().Contain("Draft");
+        }
+    }
 }

@@ -3,6 +3,7 @@ using System.Text.Json;
 using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Core.Validation;
@@ -370,5 +371,32 @@ public sealed class DeviceReviewTests
         {
             review.Decision.Should().NotStartWith("Passed");
         }
+    }
+
+    // What has no frame is nothing to call active.
+    [Theory]
+    [InlineData("0x60410010", null, Assessment.Active, "Active")]
+    [InlineData("0x60410000", null, Assessment.Invalid, "Invalid")]
+    [InlineData("0x60410000", "0x80000181", Assessment.Invalid, "Invalid, switched off")]
+    [InlineData("0x60410010", "0x80000181", Assessment.Disabled, "Disabled")]
+    public void A_mapping_without_a_frame_is_invalid(string entry, string? cobId, Assessment status, string text)
+    {
+        var doc = DeviceDocument.ForNewDataSheet("drive.eds", CanOpenFile.Eds.ReadFile(TestFiles.PathOf("pdo-drive.eds")));
+        doc.ObjectDictionary.Objects[0x1A00].SubObjects[1].DefaultValue = entry;
+        doc.ObjectDictionary.Objects[0x1800].SubObjects[1].DefaultValue = cobId ?? doc.ObjectDictionary.Objects[0x1800].SubObjects[1].DefaultValue;
+
+        PdoUsage usage = Review(doc).Analysis.Pdos.Single(p => p.Pdo.CommunicationIndex == 0x1800);
+
+        usage.Status.Should().Be(status);
+        usage.StatusText.Should().Be(text);
+        PdoLayout.ReadAll(doc).Any(l => l.Pdo.CommunicationIndex == 0x1800).Should().Be(status != Assessment.Invalid);
+        Review(doc).Render(ReviewExport.Device, ReportFormat.Markdown).Should().Contain($"| {text} |");
+
+        // Without the communication parameter there is no COB-ID to be switched off.
+        doc.ObjectDictionary.Objects.Remove(0x1800);
+        doc.ObjectDictionary.Objects[0x1A00].SubObjects[1].DefaultValue = "0x60410000";
+        Review(doc).Analysis.Pdos.Single(p => p.Pdo.MappingIndex == 0x1A00).StatusText.Should().Be("Invalid");
+        doc.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = "200";
+        Review(doc).Analysis.Pdos.Single(p => p.Pdo.MappingIndex == 0x1A00).Status.Should().Be(Assessment.Invalid);
     }
 }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using EdsDcfNet;
 using EdsDcfNet.Diagnostics;
@@ -8,6 +9,7 @@ using EdsDcfNet.Exceptions;
 using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Files;
+using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Core.Validation;
@@ -16,7 +18,7 @@ namespace EdsDcfStudio.Core.Documents;
 
 /// <inheritdoc />
 /// <param name="timeProvider">Supplies the creation and modification time stamps written into files.</param>
-public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDocumentService
+public sealed partial class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDocumentService
 {
     /// <summary>Name written to <c>CreatedBy</c> and <c>ModifiedBy</c> of a new device.</summary>
     public const string ToolName = "EdsDcf Studio";
@@ -153,7 +155,9 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         StampCreation(configuration.FileInfo);
         StampModification(configuration.FileInfo);
 
-        return DeviceDocument.ForNewConfiguration(fileName, configuration, format);
+        DeviceDocument made = DeviceDocument.ForNewConfiguration(fileName, configuration, format);
+        SrdoSignature.Follow(dataSheet, made);
+        return made;
     }
 
     /// <inheritdoc />
@@ -365,8 +369,6 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                 newText = Update(document, originalText);
             }
 
-            byte[] bytes = Encode(newText, encoding);
-
             // The document's own file, by whatever path, must still be the one that was read. Another
             // file is the user's choice to overwrite.
             byte[]? expectedHash = FilePaths.AreSameFile(document.FilePath!, filePath)
@@ -374,6 +376,10 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
                 : null;
             try
             {
+                // Text that is the same can have been written with other bytes, and those stay.
+                byte[] bytes = expectedHash is not null && string.Equals(newText, originalText, StringComparison.Ordinal)
+                    ? await ReadUnchangedAsync(filePath, expectedHash, cancellationToken).ConfigureAwait(false) ?? Encode(newText, encoding)
+                    : Encode(newText, encoding);
                 fileHash = await ReplaceFileAsync(
                     filePath,
                     expectedHash,
@@ -406,6 +412,21 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
         return saved;
     }
 
+    // What the file holds, as long as it is what was read; otherwise the write that follows says what is wrong.
+    private static async Task<byte[]?> ReadUnchangedAsync(string filePath, byte[] expectedHash, CancellationToken cancellationToken)
+    {
+        try
+        {
+            byte[] bytes = await File.ReadAllBytesAsync(filePath, cancellationToken).ConfigureAwait(false);
+            return SHA256.HashData(bytes).AsSpan().SequenceEqual(expectedHash) ? bytes : null;
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            // Also a link whose file is gone.
+            return null;
+        }
+    }
+
     // Only the lines that carry a change are touched; never the rewriting writer, which would
     // drop comments, ordering and spelling.
     private static string Update(DeviceDocument document, string originalText)
@@ -416,7 +437,7 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             string text = document.Format switch
             {
                 DeviceDescriptionFormat.Eds => CanOpenFile.Eds.UpdateString(originalText, document.DataSheet!),
-                DeviceDescriptionFormat.Dcf => CanOpenFile.Dcf.UpdateString(originalText, document.Configuration!),
+                DeviceDescriptionFormat.Dcf => WithoutAssumedNodeId(document, CanOpenFile.Dcf.UpdateString(WithNodeId(document, originalText), document.Configuration!)),
                 DeviceDescriptionFormat.Xdd => CanOpenFile.Xdd.UpdateString(originalText, document.DataSheet!),
                 _ => CanOpenFile.Xdc.UpdateString(originalText, document.Configuration!),
             };
@@ -433,6 +454,30 @@ public sealed class DeviceDocumentService(TimeProvider timeProvider) : IDeviceDo
             throw new DeviceDocumentException(DeviceDocumentError.Unwritable, ex.Message, ex);
         }
     }
+
+    // The library compares numbers: a node-ID 1 that somebody entered is the 1 it takes for a missing one, and
+    // is not written. It is when the text has another one before. The model is left alone (LeavesModelAlone).
+    private static string WithNodeId(DeviceDocument document, string originalText)
+    {
+        if (document.SourceStatesNodeId || document.NodeId != 1)
+        {
+            return originalText;
+        }
+
+        DeviceConfigurationFile source = CanOpenFile.Dcf.ReadString(originalText);
+        source.DeviceCommissioning.NodeId = 2;
+        return CanOpenFile.Dcf.UpdateString(originalText, source);
+    }
+
+    // The other way round: undo can take back the node-ID that was saved to a file without one, and the library
+    // would write the 1 that only stands for it.
+    private static string WithoutAssumedNodeId(DeviceDocument document, string text)
+        => StatedNodeId.IsAssumed(document.Commissioning!) && !StatedNodeId.IsAssumed(CanOpenFile.Dcf.ReadString(text).DeviceCommissioning)
+            ? NodeIdValue().Replace(text, "${key}", 1)
+            : text;
+
+    [GeneratedRegex(@"(?<key>(?<=^|[\r\n])[ \t]*\[DeviceComm?issioning\][^\r\n]*(?:[\r\n]+(?![ \t]*\[)[^\r\n]*)*?[\r\n]+[ \t]*NodeID[ \t]*=)[^\r\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NodeIdValue();
 
     // UpdateString checks its result against what the library's writer writes, so a value the
     // writer ignores is left out without an error. Read the text back and refuse to lose it.

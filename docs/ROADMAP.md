@@ -432,7 +432,8 @@ rewriting writers (`WriteToString`) are used for new files only.
 - [x] Mapping table export for documentation
 - [x] The PDOs as a DBC file for bus analysers, with scaling, units and value ranges
       ([ADR 0060](decisions/0060-dbc-export.md)), also one file for all devices of a network
-      ([ADR 0061](decisions/0061-dbc-of-a-network.md)). *Open:* comparing with an existing DBC file
+      ([ADR 0061](decisions/0061-dbc-of-a-network.md)). A DBC file that is there already is
+      compared with the PDOs of a device ([ADR 0064](decisions/0064-compare-with-a-dbc-file.md))
 - [x] PDO simulator: read the values out of a CAN frame or a line of a trace, put values into it, find
       a frame that two versions of a file read differently, and keep frames with their values as test
       cases ([ADR 0037](decisions/0037-pdo-simulator.md)). In a pipeline they run with
@@ -507,7 +508,7 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       listing in all eight languages and is published, and 1.2.0 followed on 2026-12-23. Later versions
       are submitted by hand
 - [ ] Windows, Chocolatey: a package that installs the released archive, made and tried by a workflow
-      ([ADR 0064](decisions/0064-winget-and-chocolatey.md)). *Open:* the first submission
+      ([ADR 0065](decisions/0065-winget-and-chocolatey.md)). *Open:* the first submission
 - [ ] Windows, installer and WinGet: an installer with a Start menu entry and the file types, and with it the
       first submission to WinGet. Neither needs a signature
 - [ ] Windows, signature: the archive and the installer signed through the SignPath Foundation's programme for

@@ -13,7 +13,7 @@ internal readonly record struct ParameterValues(bool IsConfiguration, byte? Node
 {
     /// <summary>For the parameters of <paramref name="document"/>.</summary>
     public static ParameterValues Of(DeviceDocument document)
-        => new(document.Configuration is not null, document.Commissioning is { NodeId: > 0 and var id } ? id : null);
+        => new(document.Configuration is not null, document.NodeId);
 
     /// <summary>What the device starts with: the configured value where there is one, else the default.</summary>
     public string? Raw(CanOpenObject? holder, byte subIndex)

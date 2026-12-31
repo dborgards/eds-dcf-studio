@@ -340,6 +340,8 @@ public sealed class PdoLayoutTests
     [Theory]
     [InlineData("$NODEID+0x180", null, "$NODEID+0x40000180", null, false)]
     [InlineData("$NODEID+0x180", null, "$NODEID+0x280", null, true)]
+    [InlineData("$NODEID+0x180", null, "0x17F+2*$NODEID", null, true)] // the same for node 1 only
+    [InlineData("$NODEID+0x180", null, "$NODEID + 0x0180", null, false)]
     [InlineData("$NODEID+0x180", null, "$NODEID+0x180", (byte)5, false)]
     [InlineData("0x185", null, "$NODEID+0x180", null, false)]
     [InlineData("0x205", null, "$NODEID+0x180", null, true)]

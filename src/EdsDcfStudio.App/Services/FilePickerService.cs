@@ -180,6 +180,24 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
     }
 
     /// <inheritdoc />
+    public async Task<string?> PickDbcAsync()
+    {
+        if (owner() is not { } topLevel)
+        {
+            return null;
+        }
+
+        IReadOnlyList<IStorageFile> files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = localizer["DbcCompare_Choose"],
+            AllowMultiple = false,
+            FileTypeFilter = [DbcFileType, FilePickerFileTypes.All],
+        });
+
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+    }
+
+    /// <inheritdoc />
     public async Task<string?> PickMigrationRulesAsync()
     {
         if (owner() is not { } topLevel)
@@ -219,6 +237,8 @@ internal sealed class FilePickerService(Func<TopLevel?> owner, ILocalizer locali
 
         return file?.TryGetLocalPath();
     }
+
+    private static FilePickerFileType DbcFileType { get; } = new("DBC") { Patterns = ["*.dbc", "*.DBC"] };
 
     private FilePickerFileType RulesFileType => new(localizer["Migrate_RulesFilter"]) { Patterns = ["*" + MigrationRuleFile.Extension] };
 }

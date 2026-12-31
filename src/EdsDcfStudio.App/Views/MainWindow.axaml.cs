@@ -102,6 +102,7 @@ public sealed partial class MainWindow : Window
         base.OnDataContextChanged(e);
 
         Observe(ViewModel);
+        ViewModel?.ShowDbcComparison = result => new DbcComparisonDialog { DataContext = result }.ShowDialog<DbcDifferenceLine?>(this);
         ViewModel?.ViewUpdated = async () => await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
         RegisterKeyBindings();
     }

@@ -99,7 +99,9 @@ public sealed partial class MigrationBatchRowViewModel : ObservableObject
     private string Render()
         => _problem is { } problem ? problem(_localizer)
             : Migration is null ? _localizer["Migrate_BatchWaiting"]
-            : CreatedName is { } name ? _localizer.Format("Migrate_BatchCreated", name)
+            : CreatedName is { } name ? WithLeftSignatures(_localizer.Format("Migrate_BatchCreated", name))
             : OpenDecisions is > 0 and var open ? _localizer.Format("Migrate_OpenDecisions", open)
-            : _localizer["Migrate_BatchReady"];
+            : WithLeftSignatures(_localizer["Migrate_BatchReady"]);
+
+    private string WithLeftSignatures(string text) => MigrationViewModel.WithLeftSignatures(text, Migration!, Decided(), _localizer);
 }

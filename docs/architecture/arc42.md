@@ -457,7 +457,7 @@ flowchart TB
 | Prerequisites | None beyond the operating system. The .NET runtime is inside the executable. |
 | Build | All six archives and both AppImages on Linux agents — a self-contained publish needs only the target's runtime pack. A macOS agent signs the macOS bundles, makes the disk images and has Apple notarize both. The Store bundle on a Windows agent. |
 | Updates | Archives, AppImage and disk image: manual. The Store updates its package. An opt-in update *notification* is planned with [M7](../ROADMAP.md#m7--distribution). |
-| Not yet | Code signing of the Windows and Linux archives, installers, the first submission to WinGet and Chocolatey ([ADR 0064](../decisions/0064-winget-and-chocolatey.md)) — [M7](../ROADMAP.md#m7--distribution). |
+| Not yet | Code signing of the Windows and Linux archives, installers, the first submission to WinGet and Chocolatey ([ADR 0065](../decisions/0065-winget-and-chocolatey.md)) — [M7](../ROADMAP.md#m7--distribution). |
 
 The release process is described in [release-process.md](../release-process.md).
 
@@ -652,7 +652,8 @@ whose change XML would not keep.
 | [0061](../decisions/0061-dbc-of-a-network.md) | The devices of a network become one DBC file: a frame is one message of its sender, the devices that map it are its receivers |
 | [0062](../decisions/0062-documentation-website.md) | The documentation website has one page per chapter of the manual, generated from the same text |
 | [0063](../decisions/0063-no-update-check.md) | The application does not look for updates; the Help menu opens the page of the latest release in the browser, except where a store updates it |
-| [0064](../decisions/0064-winget-and-chocolatey.md) | Chocolatey installs the released archive, WinGet waits for an installer; a workflow tries both packages on Windows |
+| [0064](../decisions/0064-compare-with-a-dbc-file.md) | The PDOs of a device are compared with an existing DBC file by identifier and bits; what changes a value is a difference, the rest a note |
+| [0065](../decisions/0065-winget-and-chocolatey.md) | Chocolatey installs the released archive, WinGet waits for an installer; a workflow tries both packages on Windows |
 
 ---
 

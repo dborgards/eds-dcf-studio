@@ -207,7 +207,7 @@ public static class PdoMapping
         }
 
         CanOpenObject parameter = Parameter(document, pdo)!;
-        return NeedsEntry(pdo, parameter) && NextEntry(document, parameter) is null
+        return !AllowsCount(parameter, pdo.Entries.Count(e => e.IsActive) + 1) || (NeedsEntry(pdo, parameter) && NextEntry(document, parameter) is null)
             ? PdoMappingRefusal.NoEntryLeft
             : PdoMappingRefusal.None;
     }
@@ -231,10 +231,12 @@ public static class PdoMapping
         return next <= Pdo.FrameBits && CanTakeEntry(document, parameter, next) ? (byte)next : null;
     }
 
-    // A limit of sub-index 0 says how many entries the device can take.
     internal static bool CanTakeEntry(DeviceDocument document, CanOpenObject parameter, int subIndex)
-        => ObjectStructure.CanInsertSubObject(document, parameter, (byte)subIndex)
-            && !(ValueNotation.TryParseInteger(parameter.SubObjects[0].HighLimit ?? string.Empty, out BigInteger limit) && subIndex > limit);
+        => ObjectStructure.CanInsertSubObject(document, parameter, (byte)subIndex) && AllowsCount(parameter, subIndex);
+
+    // A limit of sub-index 0 says how many entries the device can take, whether or not there are more sub-objects.
+    internal static bool AllowsCount(CanOpenObject parameter, int count)
+        => !(ValueNotation.TryParseInteger(parameter.SubObjects[0].HighLimit ?? string.Empty, out BigInteger limit) && count > limit);
 
     /// <summary>Whether an object can be mapped into a PDO of one direction, whatever room there is.</summary>
     /// <param name="document">The document.</param>

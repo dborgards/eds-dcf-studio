@@ -10,7 +10,7 @@ namespace EdsDcfStudio.Core.Tests.Migration;
 internal sealed class MigrationDevice
 {
     public const ushort U8 = CanOpenDataType.Unsigned8, U16 = CanOpenDataType.Unsigned16, U32 = CanOpenDataType.Unsigned32,
-        I8 = CanOpenDataType.Integer8, I16 = CanOpenDataType.Integer16, Real = CanOpenDataType.Real32, Text = CanOpenDataType.VisibleString;
+        I8 = CanOpenDataType.Integer8, I16 = CanOpenDataType.Integer16, Real = CanOpenDataType.Real32, Real64 = CanOpenDataType.Real64, Text = CanOpenDataType.VisibleString;
 
     public ElectronicDataSheet Sheet { get; } = new();
 

@@ -1,4 +1,4 @@
-# ADR 0064 — Chocolatey installs the released archive, WinGet waits for an installer
+# ADR 0065 — Chocolatey installs the released archive, WinGet waits for an installer
 
 | | |
 | --- | --- |

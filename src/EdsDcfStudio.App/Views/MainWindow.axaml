@@ -632,6 +632,7 @@
                     <Button.Flyout>
                       <MenuFlyout Placement="BottomEdgeAlignedRight">
                         <MenuItem Header="{l:Tr Action_CompareWith}" Command="{Binding CompareWithCommand}" />
+                        <MenuItem Header="{l:Tr Palette_CompareDbc}" Command="{Binding CompareDbcCommand}" />
                         <Separator />
                         <MenuItem Header="{l:Tr Action_CreateDcf}" Command="{Binding CreateDcfCommand}" />
                         <MenuItem Header="{l:Tr Action_NewFromDevice}" Command="{Binding NewFromDeviceCommand}" />

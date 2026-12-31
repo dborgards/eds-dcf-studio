@@ -51,8 +51,6 @@ public sealed class DbcFile
     // The name DBC files have for a node nobody knows.
     private const string NoNode = "Vector__XXX";
 
-    private const uint ExtendedMessage = 1u << 31;
-
     // Not the nearest letter: that of a fullwidth quotation mark is a plain one, which ends a text.
     private static readonly Encoding Encoding = CodePagesEncodingProvider.Instance.GetEncoding(
         SourceTextDecoder.Windows1252.CodePage, new EncoderReplacementFallback("?"), DecoderFallback.ReplacementFallback)!;
@@ -150,6 +148,14 @@ public sealed class DbcFile
     /// <summary>How many PDOs are in the file, as a message or as the receiver of one.</summary>
     public int PdoCount => _messages.Sum(m => 1 + m.Receivers.Count);
 
+    /// <summary>The messages, each with its PDO and its objects.</summary>
+    public IReadOnlyList<DbcMessage> Messages
+        => [.. _messages.Select(m => new DbcMessage(m.Identifier, m.Name, m.Layout.Length, [.. m.Signals.Select(s => SignalOf(m.Device, s))])
+        {
+            Cycle = CycleOf(m.Layout.Pdo),
+            Pdo = m.Layout.Pdo,
+        })];
+
     /// <summary>The PDOs that are not, with the reason. The comment of the file names them too.</summary>
     public IReadOnlyList<DbcOmittedPdo> Omitted => _omitted;
 
@@ -170,8 +176,8 @@ public sealed class DbcFile
     private void Omit(Device device, Pdo pdo, DbcOmission reason) => _omitted.Add(new DbcOmittedPdo(device.File, pdo, reason));
 
     // As a DBC file has it: bit 31 marks 29 bits.
-    private static uint? Identifier(PdoCobId? cobId)
-        => cobId is { Identifier: > 0 and var identifier } ? identifier | (cobId.IsExtended ? ExtendedMessage : 0) : null;
+    internal static uint? Identifier(PdoCobId? cobId)
+        => cobId is { Identifier: > 0 and var identifier } ? identifier | (cobId.IsExtended ? DbcMessage.ExtendedMark : 0) : null;
 
     private static string NameOf(Pdo pdo)
         => string.Create(CultureInfo.InvariantCulture, $"{(pdo.Direction == PdoDirection.Receive ? "RPDO" : "TPDO")}{pdo.Number}");
@@ -193,12 +199,9 @@ public sealed class DbcFile
             Line($"BO_ {message.Identifier} {message.Name}: {message.Layout.Length} {(isSent ? message.Device.Node : NoNode)}");
             foreach (PdoSignal signal in message.Signals)
             {
-                (decimal factor, decimal offset, string unit) = Scaling(signal);
-                (decimal low, decimal high) = Range(message.Device, signal, factor, offset);
-
-                // Little-endian, so the first bit is where the signal starts.
+                DbcSignal written = SignalOf(message.Device, signal);
                 string sign = signal.Kind is PdoValueKind.Signed or PdoValueKind.Real ? "-" : "+";
-                Line($" SG_ {SignalName(message.Device.Document, signal)} : {signal.StartBit}|{signal.BitLength}@1{sign} ({PdoScaling.Write(factor)},{PdoScaling.Write(offset)}) [{PdoScaling.Write(low)}|{PdoScaling.Write(high)}] \"{Quoted(unit)}\" {string.Join(',', message.ReceiversOf(signal).DefaultIfEmpty(NoNode))}");
+                Line($" SG_ {written.Name} : {written.StartBit}|{written.BitLength}@1{sign} ({PdoScaling.Write(written.Factor)},{PdoScaling.Write(written.Offset)}) [{PdoScaling.Write(written.Low)}|{PdoScaling.Write(written.High)}] \"{Quoted(written.Unit)}\" {string.Join(',', message.ReceiversOf(signal).DefaultIfEmpty(NoNode))}");
             }
         }
 
@@ -267,6 +270,19 @@ public sealed class DbcFile
     internal static uint? CycleOf(Pdo pdo)
         => pdo is { Direction: PdoDirection.Transmit, TransmissionType.Number: 254 or 255, EventTimer.Number: > 0 and <= ushort.MaxValue and var time } ? time : null;
 
+    // CANopen is little-endian, so the first bit is where the signal starts.
+    private static DbcSignal SignalOf(Device device, PdoSignal signal)
+    {
+        (decimal factor, decimal offset, string unit) = Scaling(signal);
+        (decimal low, decimal high) = Range(device, signal, factor, offset);
+        return new DbcSignal(SignalName(device.Document, signal), signal.StartBit, signal.BitLength, false, signal.Kind, factor, offset, low, high, unit)
+        {
+            HasScaling = signal.Scaling is { IsReadable: true } scaling && (scaling.IsStated || scaling.Source is not null),
+            Object = signal,
+            Label = FullName(device.Document, signal),
+        };
+    }
+
     // CiA 311 adds before it multiplies, a DBC file afterwards.
     private static (decimal Factor, decimal Offset, string Unit) Scaling(PdoSignal signal)
     {
@@ -277,8 +293,7 @@ public sealed class DbcFile
 
         try
         {
-            // Windows-1252 has no letter for it.
-            return (scaling.Multiplier, scaling.Offset * scaling.Multiplier, scaling.UnitIn("en").Replace("Ω", "Ohm", StringComparison.Ordinal));
+            return (scaling.Multiplier, scaling.Offset * scaling.Multiplier, Spelled(scaling.UnitIn("en")));
         }
         catch (OverflowException)
         {
@@ -353,6 +368,15 @@ public sealed class DbcFile
     }
 
     // A text of a DBC file ends at the next quotation mark, and some tools read a backslash as an escape.
+    // Windows-1252 has no omega, and of the two letters for micro only one.
+    private static string Spelled(string unit)
+        => unit.Replace("\u03A9", "Ohm", StringComparison.Ordinal).Replace("\u2126", "Ohm", StringComparison.Ordinal).Replace('\u03BC', '\u00B5');
+
+    // Whether the unit in a DBC file is that of the device, also as an export writes it with the letters it has.
+    internal static bool IsSameUnit(string unit, string inFile)
+        => Spelled(inFile).Trim() is var there
+            && (Spelled(unit).Trim() == there || Encoding.GetString(Encoding.GetBytes(Quoted(Spelled(unit)))).Trim() == there);
+
     private static string Quoted(string text)
         => string.Concat(text.Select(c => c switch { '"' => '\'', '\\' => '/', _ when char.IsControl(c) => ' ', _ => c }));
 

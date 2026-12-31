@@ -51,3 +51,17 @@ evaluates `$NODEID`, but a `ParameterValue` is a number in the file.
 
 The rule is judged from the file alone, without a record of where a value came from: a value the
 user typed that happens to equal the evaluated default follows too.
+
+## Addendum (2026-12-31): a missing node-ID is not node 1
+
+The reader takes 1 for a DCF whose `NodeID` is missing, empty or no number, and marks it as assumed. That 1 is the
+address of nobody, and it must not turn into one by a migration, a DBC export or a save.
+
+- `StatedNodeId` in Core is the only place that answers which node a configuration is for
+  (`DeviceDocument.NodeId`). Formulas, signatures, comparison, reports, the network and the migration ask it.
+  Without a node-ID a formula has no number, and the migration and the DBC export refuse or ask.
+- The field in the commissioning is empty then. Entering 1 is a change like any other, and undo makes
+  the field empty again, also in the file when the node-ID was saved in between (`NodeID=`).
+- An XDC cannot leave the node-ID out. The conversion report lists the 1 as added.
+- EdsDcfNet keeps the mark to itself, so `StatedNodeId` reads and sets it through an `UnsafeAccessor`.
+  It goes when the library offers it.
