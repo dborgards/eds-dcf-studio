@@ -128,7 +128,7 @@ try {
   winget install --manifest $manifests --accept-package-agreements --accept-source-agreements --disable-interactivity | Out-Host
   Assert ($LASTEXITCODE -eq 0) "WinGet ended with exit code $LASTEXITCODE."
   Assert-Installed
-  winget uninstall --manifest $manifests --silent --disable-interactivity | Out-Host
+  winget uninstall --manifest $manifests --silent --accept-source-agreements --disable-interactivity | Out-Host
   Assert ($LASTEXITCODE -eq 0) "WinGet ended with exit code $LASTEXITCODE."
   Assert-Removed
 } finally {

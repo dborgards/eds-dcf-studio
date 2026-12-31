@@ -93,7 +93,7 @@ if (-not (Test-Path (Join-Path $New 'winget'))) {
     Invoke-Tool winget (@('install', '--manifest', (Get-Manifest $New)) + $agree)
   }
   $file = Test-Start $version $installed
-  Invoke-Tool winget @('uninstall', '--manifest', (Get-Manifest $New), '--silent', '--disable-interactivity')
+  Invoke-Tool winget @('uninstall', '--manifest', (Get-Manifest $New), '--silent', '--accept-source-agreements', '--disable-interactivity')
   Assert-Gone $file
   Write-Host '::endgroup::'
 } elseif ($arch -eq 'arm64') {
