@@ -293,8 +293,7 @@ public sealed class DbcFile
 
         try
         {
-            // Windows-1252 has no letter for it.
-            return (scaling.Multiplier, scaling.Offset * scaling.Multiplier, scaling.UnitIn("en").Replace("Ω", "Ohm", StringComparison.Ordinal));
+            return (scaling.Multiplier, scaling.Offset * scaling.Multiplier, Spelled(scaling.UnitIn("en")));
         }
         catch (OverflowException)
         {
@@ -369,6 +368,13 @@ public sealed class DbcFile
     }
 
     // A text of a DBC file ends at the next quotation mark, and some tools read a backslash as an escape.
+    // Windows-1252 has no omega, and of the two letters for micro only one.
+    private static string Spelled(string unit)
+        => unit.Replace("\u03A9", "Ohm", StringComparison.Ordinal).Replace("\u2126", "Ohm", StringComparison.Ordinal).Replace('\u03BC', '\u00B5');
+
+    // A unit as it comes back out of a file that was exported.
+    internal static string UnitInFile(string unit) => Encoding.GetString(Encoding.GetBytes(Quoted(Spelled(unit)))).Trim();
+
     private static string Quoted(string text)
         => string.Concat(text.Select(c => c switch { '"' => '\'', '\\' => '/', _ when char.IsControl(c) => ' ', _ => c }));
 

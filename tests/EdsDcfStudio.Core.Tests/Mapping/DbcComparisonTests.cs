@@ -14,14 +14,17 @@ public sealed class DbcComparisonTests
         => DbcFile.Of(DeviceDocument.ForNewDataSheet("drive.eds", CanOpenFile.Eds.ReadFile(Path.Join(AppContext.BaseDirectory, "TestData", "pdo-drive.eds"))), 5, "Tool");
 
     // A device whose TPDO1 (0x185) has an UNSIGNED16 with a scaling, an INTEGER16 without one, and a REAL32.
-    private static DbcFile Sensor()
+    private static DbcFile Sensor(string unitName = "bar", string? multiplier = "0.1")
         => Device(
+            unitName, multiplier,
             ["0x20000010", "0x20010010", "0x20020020"],
             new() { Index = 0x2000, ParameterName = "Pressure", DataType = CanOpenDataType.Unsigned16, UniqueIdRef = "P1", LowLimit = "0", HighLimit = "4000" },
             new() { Index = 0x2001, ParameterName = "Level", DataType = CanOpenDataType.Integer16, UniqueIdRef = "P2" },
             new() { Index = 0x2002, ParameterName = "Flow", DataType = CanOpenDataType.Real32 });
 
-    private static DbcFile Device(string[] mapping, params CanOpenObject[] objects)
+    private static DbcFile Device(string[] mapping, params CanOpenObject[] objects) => Device("bar", "0.1", mapping, objects);
+
+    private static DbcFile Device(string unitName, string? multiplier, string[] mapping, params CanOpenObject[] objects)
     {
         ElectronicDataSheet sheet = new();
         sheet.DeviceInfo.ProductName = "Sensor";
@@ -34,9 +37,9 @@ public sealed class DbcComparisonTests
         Record(0x1800, "2", "0x185", "255");
         Record(0x1A00, [mapping.Length.ToString(System.Globalization.CultureInfo.InvariantCulture), .. mapping]);
         ApUnit unit = new();
-        unit.LabelGroup.Labels.Add(new ApLabel { Lang = "en", Text = "bar" });
+        unit.LabelGroup.Labels.Add(new ApLabel { Lang = "en", Text = unitName });
         sheet.ApplicationProcess = new ApplicationProcess();
-        sheet.ApplicationProcess.ParameterList.Add(new ApParameter { UniqueId = "P1", Multiplier = "0.1", Unit = unit });
+        sheet.ApplicationProcess.ParameterList.Add(new ApParameter { UniqueId = "P1", Multiplier = multiplier, Unit = unit });
         sheet.ApplicationProcess.ParameterList.Add(new ApParameter { UniqueId = "P2" });
         return DbcFile.Of(DeviceDocument.ForNewDataSheet("sensor.xdd", sheet), 5, "Tool");
 
@@ -111,6 +114,26 @@ public sealed class DbcComparisonTests
     [InlineData("SG_ L : 16|16@1- (1,0) [-5|5] \"\" Plc", null)]
     public void What_the_device_file_does_not_state_cannot_contradict(string level, DbcDifferenceKind? kind)
         => Compare(level: level).Differences.Select(d => (DbcDifferenceKind?)d.Kind).Should().Equal(kind is null ? [] : [kind]);
+
+    [Theory]
+    [InlineData("3\"")]
+    [InlineData("a\\b")]
+    [InlineData("\u2103")]
+    [InlineData("\u03BCm")]
+    [InlineData("k\u2126")]
+    [InlineData(" m³ ")]
+    public void A_unit_a_DBC_file_cannot_hold_is_no_difference_to_the_exported_file(string unit)
+    {
+        DbcFile device = Sensor(unit);
+
+        new DbcComparison(device, DbcDatabase.Read(device.ToBytes())).Differences.Should().BeEmpty();
+    }
+
+    // CiA 311: without a multiplier it is 1, so 123 is 123 bar.
+    [Fact]
+    public void A_unit_without_a_multiplier_states_the_scaling_too()
+        => new DbcComparison(Sensor(multiplier: null), DbcDatabase.Parse($"{Head}BO_ 389 S: 8 Plc\n {Pressure}\n {Level}\n {Flow}\n{FlowIsReal}"))
+            .Differences.Should().ContainSingle().Which.Kind.Should().Be(DbcDifferenceKind.Scaling);
 
     [Fact]
     public void Several_signals_of_which_one_takes_more_than_the_object_do_not_divide_it()

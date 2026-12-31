@@ -195,7 +195,7 @@ public sealed class DbcComparison
             yield break;
         }
 
-        if (own.Unit.Length > 0 && Plain(own.Unit) != Plain(other.Unit))
+        if (own.Unit.Length > 0 && DbcFile.UnitInFile(own.Unit) != DbcFile.UnitInFile(other.Unit))
         {
             yield return other.Unit.Length > 0 ? DbcDifferenceKind.Unit : DbcDifferenceKind.UnitMissing;
         }
@@ -209,8 +209,4 @@ public sealed class DbcComparison
     // Tools write 0.1 as 0.10000000000000001.
     private static bool AreClose(decimal left, decimal right)
         => left == right || Math.Abs((double)left - (double)right) <= 1e-9 * Math.Max(Math.Abs((double)left), Math.Abs((double)right));
-
-    // The ways to write one unit in a file that has no letter for some of them.
-    private static string Plain(string unit)
-        => unit.Replace("\u03A9", "Ohm", StringComparison.Ordinal).Replace("\u2126", "Ohm", StringComparison.Ordinal).Replace('\u03BC', '\u00B5');
 }

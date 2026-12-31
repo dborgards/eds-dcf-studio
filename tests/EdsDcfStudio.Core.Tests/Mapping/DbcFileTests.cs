@@ -176,6 +176,7 @@ public sealed class DbcFileTests
     [Theory]
     [InlineData("-400", "0.1", "°C", "(0.1,-40) [0|0] \"°C\"")]
     [InlineData(null, "0.5", "Ω", "(0.5,0) [0|0] \"Ohm\"")]
+    [InlineData(null, "0.5", "\u03BCm", "(0.5,0) [0|0] \"\u00B5m\"")]
     [InlineData("1", "none", "bar", "(1,0) [0|0] \"\"")]
     [InlineData("70000000000000000000000000000", "2", "bar", "(1,0) [0|0] \"\"")]
     public void The_scaling_adds_after_it_multiplies(string? offset, string multiplier, string unit, string expected)
