@@ -780,6 +780,24 @@ public sealed class DcfMigrationTests
         (string.IsNullOrEmpty(written) ? null : written).Should().Be(expected);
     }
 
+    // An entry of a mapping goes to a variable that is no mapping, and the new version leaves the mapping off or
+    // has other entries. What becomes of the mapping does not decide about the value in the variable.
+    [Theory]
+    [InlineData("0", "0x20000010", "0x20500010")]
+    [InlineData("2", "0x20510010", "0x20510010")]
+    public void An_entry_that_goes_to_a_variable_is_not_decided_with_the_mapping_it_left(string count, string first, string second)
+    {
+        MigrationDevice old = Mapped(0x2000, U16, "0x20000010", "0x20500010").Var(0x2100, U32, "0");
+        MigrationDevice next = Mapped(0x2000, U16, first, second).Var(0x2100, U32, "0");
+        next.Sheet.ObjectDictionary.Objects[0x1A00].SubObjects[0].DefaultValue = count;
+        DcfMigration migration = Analyze(old, next, [("0x1A00:01", "0x20500010"), ("0x1A00:02", "0x20000010")], Rule("0x1A00:01", "0x2100"));
+
+        migration.Items.Single(i => i.Source == At("0x1A00:01")).Should().Match<MigrationItem>(i => !i.IsDefaultOnly && i.CanKeep && i.Mapping == null && i.Kept == "0x20500010");
+        DeviceDocument made = migration.Create(new DeviceDocumentService(), migration.Items.Where(i => i.NeedsDecision)
+            .ToDictionary(i => i.Source!.Value, i => new MigrationDecision(i.IsDefaultOnly ? MigrationChoice.NewDefault : MigrationChoice.Keep)));
+        made.ObjectDictionary.Objects[0x2100].ParameterValue.Should().Be("0x20500010");
+    }
+
     private static MigrationDevice WithMapping(AccessType entryAccess, params string[] entries)
     {
         MigrationDevice device = Mapped(0x2000, U16, entries);
