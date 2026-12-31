@@ -31,6 +31,22 @@ public sealed class ReleasePageServiceTests
     public void A_build_that_no_store_installed_is_recognised()
         => StoreInstallation.IsCurrent.Should().BeFalse();
 
+    [Fact]
+    public void The_package_of_the_Microsoft_Store_is_recognised_by_its_manifest()
+    {
+        string folder = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests").FullName;
+        try
+        {
+            StoreInstallation.IsWindowsPackage(folder).Should().BeFalse();
+            File.WriteAllText(Path.Join(folder, "AppxManifest.xml"), "<Package />");
+            StoreInstallation.IsWindowsPackage(folder).Should().BeTrue();
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     // Avalonia's launcher is not to be implemented by applications, hence the proxy.
     internal class Browser : DispatchProxy
     {

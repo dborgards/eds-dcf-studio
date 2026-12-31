@@ -20,8 +20,9 @@ restrictive company networks and their security reviewers rely on the short sent
    release on GitHub to the operating system, which opens it in the browser, like the links in the
    About panel.
 3. **Not where a store installed the application.** The Microsoft Store and the Mac App Store update it
-   themselves, and the Mac App Store allows no other way. The application recognises its package
-   identity on Windows and the sandbox on macOS, and leaves the entry out.
+   themselves, and the Mac App Store allows no other way. The application recognises the
+   package manifest beside the executable on Windows and the sandbox on macOS, and leaves the entry
+   out.
 
 ## Consequences
 
