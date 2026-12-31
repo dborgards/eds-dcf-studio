@@ -9,7 +9,8 @@ InstallerType: zip
 NestedInstallerType: portable
 # The folder of the application goes on the PATH instead of a link to the executable: the manual lies beside it.
 ArchiveBinariesDependOnPath: true
-UpgradeBehavior: install
+# The folder has the version in its name. With an upgrade in place, WinGet leaves the PATH at the old one.
+UpgradeBehavior: uninstallPrevious
 Commands:
 - EdsDcfStudio
 FileExtensions:
