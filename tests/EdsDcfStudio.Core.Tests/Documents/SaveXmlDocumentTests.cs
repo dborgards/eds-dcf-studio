@@ -190,6 +190,9 @@ public sealed class SaveXmlDocumentTests : IDisposable
         ["modified by"] = d => d.FileInfo.ModifiedBy = "Somebody else",
         ["product name"] = d => d.DeviceInfo.ProductName = "Another product",
         ["vendor name"] = d => d.DeviceInfo.VendorName = "Another vendor",
+        ["order code"] = d => Rules(d).ChangeOrderCode(d.DeviceInfo, "OC-2").Apply(),
+        ["no order code"] = d => Rules(d).ChangeOrderCode(d.DeviceInfo, string.Empty).Apply(),
+        ["revision number"] = d => Rules(d).ChangeRevisionNumber(d.DeviceInfo, 7).Apply(),
         ["vendor number"] = d => d.DeviceInfo.VendorNumber = 0x1AB,
         ["product number"] = d => d.DeviceInfo.ProductNumber = 0x1AC,
         ["granularity"] = d => d.DeviceInfo.Granularity = 16,
@@ -244,6 +247,56 @@ public sealed class SaveXmlDocumentTests : IDisposable
         Differences(opened, reopened).Should().BeEmpty();
     }
 
+    // convert-device.xdd has two order numbers and a hardware and a software version, but no firmware version.
+    [Fact]
+    public async Task The_order_code_and_the_revision_number_leave_the_other_entries_alone()
+    {
+        string path = await XmlFileAsync("profile.xdd");
+        DeviceDocument opened = await _service.OpenAsync(path, Token);
+        (Action Apply, Action Revert) code = Rules(opened).ChangeOrderCode(opened.DeviceInfo, "OC-2");
+        (Action Apply, Action Revert) revision = Rules(opened).ChangeRevisionNumber(opened.DeviceInfo, 7);
+        code.Apply();
+        revision.Apply();
+
+        DeviceDocument saved = await _service.SaveAsync(opened, path, Token);
+
+        string after = await File.ReadAllTextAsync(path, Token);
+        after.Should().Contain("<co:orderNumber>OC-2</co:orderNumber><co:orderNumber>SVC-101</co:orderNumber>");
+        after.Should().Contain("versionType=\"HW\">B2<").And.Contain("versionType=\"SW\">1.4.0<").And.Contain(">7</co:version>");
+        CanOpenFile.Xdd.ReadString(CanOpenFile.Xdd.WriteToString(saved.DataSheet!)).DeviceInfo.OrderCode
+            .Should().Be("OC-2", "a conversion writes the model anew");
+
+        // Undone after the save, and saved once more.
+        code.Revert();
+        revision.Revert();
+        await _service.SaveAsync(saved, path, Token);
+        DeviceDocument reopened = await _service.OpenAsync(path, Token);
+        Differences(await _service.OpenAsync(TestFiles.PathOf("convert-device.xdd"), Token), reopened)
+            .Should().OnlyContain(d => d.Contains("Modification", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("", true)]
+    [InlineData("<co:version versionType=\"FW\">5</co:version>", true)]
+    [InlineData("<co:version versionType=\"FW\">V1.04</co:version>", false)]
+    [InlineData("<co:version versionType=\"FW\">5</co:version><co:version versionType=\"FW\">6</co:version>", false)]
+    public async Task The_revision_number_is_offered_where_a_save_writes_it(string versions, bool offered)
+    {
+        string text = await File.ReadAllTextAsync(RoundTripCorpus.Get("lf.xdd").Path, Token);
+        const string Version = "<co:version versionType=\"FW\">65538</co:version>";
+        text.Should().Contain(Version);
+        string path = Path.Join(_directory, "versions.xdd");
+        await File.WriteAllTextAsync(path, text.Replace(Version, versions, StringComparison.Ordinal), Token);
+        DeviceDocument opened = await _service.OpenAsync(path, Token);
+
+        Rules(opened).KeepsRevisionNumber(opened.DeviceInfo).Should().Be(offered);
+        if (offered)
+        {
+            Rules(opened).ChangeRevisionNumber(opened.DeviceInfo, 7).Apply();
+            _service.GetPendingText(opened).Text.Should().Contain(">7</co:version>");
+        }
+    }
+
     [Fact]
     public async Task A_change_of_the_PDO_mapping_is_in_the_file_that_is_read_again()
     {
@@ -257,12 +310,10 @@ public sealed class SaveXmlDocumentTests : IDisposable
     }
 
     // What EditRules withholds, and what the editors cannot foresee: each would be left out of the
-    // file by EdsDcfNet 1.21 without an error. A test of this table that stops throwing says the
+    // file by EdsDcfNet without an error. A test of this table that stops throwing says the
     // library has learnt it.
     private static readonly Dictionary<string, Action<DeviceDocument>> Unwritable = new()
     {
-        ["order code"] = d => d.DeviceInfo.OrderCode = "OC-2",
-        ["revision number"] = d => d.DeviceInfo.RevisionNumber = 7,
         ["file revision"] = d => d.FileInfo.FileRevision = 9,
         ["description"] = d => d.FileInfo.Description = "About it",
         ["upload file"] = d => Object(d, 0x1017).UploadFile = "a.bin",
@@ -315,9 +366,12 @@ public sealed class SaveXmlDocumentTests : IDisposable
         (await File.ReadAllBytesAsync(path, Token)).Should().Equal(first);
 
         saved.DeviceInfo.ProductName = "Another product";
+        Rules(saved).ChangeOrderCode(saved.DeviceInfo, "Another code").Apply();
+        Rules(saved).ChangeRevisionNumber(saved.DeviceInfo, 7).Apply();
         await _service.SaveAsync(saved, path, Token);
 
-        (await _service.OpenAsync(path, Token)).DeviceInfo.ProductName.Should().Be("Another product");
+        DeviceInfo info = (await _service.OpenAsync(path, Token)).DeviceInfo;
+        (info.ProductName, info.OrderCode, info.RevisionNumber).Should().Be(("Another product", "Another code", 7u));
     }
 
     // XML has no word for "rww", so the file says "rw". That is no change a later save has to
@@ -372,6 +426,8 @@ public sealed class SaveXmlDocumentTests : IDisposable
         before.Should().ContainSingle();
         after.Except(before).Should().ContainSingle("the same number of other entries is not what was accepted");
     }
+
+    private static EditRules Rules(DeviceDocument document) => EditRules.For(document.Format);
 
     private static CanOpenObject Object(DeviceDocument document, ushort index) => document.ObjectDictionary.Objects[index];
 

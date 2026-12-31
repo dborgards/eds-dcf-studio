@@ -57,7 +57,6 @@ that of the milestones, not a promise.
 
 - **Waits on EdsDcfNet** ([M2](#m2--validator)): rule codes for the findings that have none, and
   profile checks for further profiles
-- **Editor** ([M3](#m3--editor)): order code and revision number in XDD and XDC
 - **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
   the project snippet and the preview of the generated code
 - **Installation** ([M7](#m7--distribution)): a signed Windows download, an installer and winget.
@@ -236,8 +235,8 @@ other profile it says "not checked". The application reads the profile from the 
       changes only what was edited — comments, order, unknown sections and formatting survive.
       *Done* (`UpdateString` of EdsDcfNet, checked against the whole corpus) and used by the
       editor's Save; tests check that one edited value changes its line and the modification date
-      and time, and nothing else. *Not editable in XDD and XDC:* order code and revision number (EdsDcfNet
-      writes them by now, the studio does not offer them yet), file revision, description, `LastEDS` and `LSS_SerialNumber`,
+      and time, and nothing else. *Not editable in XDD and XDC:* a revision number the file has as a text
+      (firmware version `V1.04`), file revision, description, `LastEDS` and `LSS_SerialNumber`,
       `rwr`/`rww`, upload and download files, `Denotation` in an XDD, sections taken over in a
       comparison; new lines the library inserts into an XML file are indented as its writer does
 - [x] Edit `FileInfo` and `DeviceInfo`; modification date and revision maintained on save.
@@ -251,8 +250,7 @@ other profile it says "not checked". The application reads the profile from the 
       Not editable: `CompactPDO` and the CiA 302 flags
 - [x] Vendor-ID, product code and revision number of the file header beside those of object 1018h; a
       difference is corrected on the side the user chooses, as one step of the history
-      ([ADR 0053](decisions/0053-identity-sync.md)). *Open:* the revision number in the header of an XDD
-      or XDC
+      ([ADR 0053](decisions/0053-identity-sync.md))
 - [x] The holder of the vendor number, from CiA's list of CANopen vendor-IDs, stands beside it,
       with a note when the file names another vendor. The list ships with the application and is
       refreshed by `eng/update-vendor-list.mjs`; the application does not fetch it.

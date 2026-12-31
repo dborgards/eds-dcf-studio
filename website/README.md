@@ -13,6 +13,12 @@ device identity to object 1018h, mapping to the 64-bit PDO frame, and CAN-ID
 conflicts to the network. Explain firmware compatibility and what evidence can
 be shared with suppliers. Keep examples within the published version’s scope.
 
+## Documentation
+
+`docs/` on the site is made from the text of the [user manual](../docs/manual/README.md), see
+[ADR 0062](../docs/decisions/0062-documentation-website.md). Change the text there. This folder has only the
+frame: `docs/page.html`, its styles, the search and the labels in `docs/locales`.
+
 ## Languages
 
 Edit the shared layout in `index.html` and the copy in `locales/*.json`. Keep keys and
@@ -20,7 +26,7 @@ named placeholders in sync with `en.json`. The build escapes text, inserts links
 code from `components()` in the Pages script, and checks every generated page.
 See [ADR 0050](../docs/decisions/0050-website-languages.md) for the routing decision.
 
-Run `node --test website/tests/language.test.js` after building. To exercise the
+Run `node --test website/tests/language.test.js website/tests/docs.test.js` after building. To exercise the
 menu in a 320 px viewport, serve the repository root on localhost and open
 `/website/tests/menu.html` in a fresh browser profile. This test cycles through
 all eight languages and clears the test origin's language preference.

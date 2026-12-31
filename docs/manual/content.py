@@ -112,16 +112,17 @@ def start(b, chapter):
     def new(chapter, title, text):
         return f"<strong>{title}</strong>", text, b.ref(chapter)
 
-    b.page(f'<h2 style="margin-top:0">{t("Neu in den Versionen 1.4 und 1.5", "New in versions 1.4 and 1.5")}</h2><p>',
+    b.page(f'<h2 style="margin-top:0">{t("Neu in den Versionen 1.4 bis 1.6", "New in versions 1.4 to 1.6")}</h2><p>',
         t("Du kennst EdsDcf Studio schon? Die Oberfläche ist aufgeräumt: Alle Ansichten haben jetzt Namen, und eine Suche findet Objekte und Funktionen. Diese Tabelle zeigt, was dazugekommen ist.",
           "You already know EdsDcf Studio? The interface has been tidied up: every view has a name now, and one search finds objects and functions. This table shows what has been added."), "</p>",
         b.table((t("Funktion", "Feature"), t("Wofür", "What for"), t("Mehr dazu", "Read more")),
+            new("24", t("DBC-Datei", "DBC file"), t("PDOs für einen Bus-Analyser schreiben", "write the PDOs of a device or a network for a bus analyser")),
+            new("16", t("Prüfsummen einer EDS", "Signatures in an EDS"), t("auch ohne feste Node-ID prüfen, mit Vorschau", "check them without a fixed node-ID, with a preview")),
             new("4", t("Leiste mit Ansichten", "Bar of views"), t("Übersicht, PDOs, CAN-IDs, Quelltext und mehr, mit Namen unter den Reitern", "overview, PDOs, CAN-IDs, source and more, by name below the tabs")),
             new("6", t("Eine Suche für alles", "One search for everything"), t("findet auch Funktionen, die gerade nicht gehen, und sagt den Grund", "also finds functions that cannot run right now, and says why")),
             new("5", t("Schreibgeschützt öffnen", "Open for review"), t("eine Datei ansehen, ohne sie versehentlich zu ändern", "look at a file without changing it by accident")),
             new("5", t("Beispiele", "Examples"), t("sieben fertige Dateien zum Ausprobieren", "seven ready-made files to try things out")),
-            new("10", "CAN-IDs", t("welche CAN-IDs ein Gerät belegt, und welche ein ganzes Netz", "which CAN-IDs a device uses, and which a whole network uses")),
-            new("10", t("Bitraten im Netz", "Bit rates in a network"), t("die Ordnerprüfung meldet Geräte mit verschiedenen Bitraten", "folder validation reports devices with different bit rates")),
+            new("10", "CAN-IDs", t("Belegung und Bitraten im Gerät und im Netz", "use in a device or a network, and conflicts of the bit rates")),
             new("12", t("Identität", "Identity"), t("Gerätekopf und Objekt <code>0x1018</code> vergleichen und angleichen", "compare the device header with object <code>0x1018</code> and align them")),
             new("14", t("PDO-Übersicht", "PDO summary"), t("alle PDOs mit belegten und freien Bits in einer Tabelle", "all PDOs with their used and free bits in one table")),
             new("12", t("Mehrere Objekte zugleich", "Several objects at once"), t("jetzt auch Standardwerte und Grenzen ändern", "now also set or remove default values and limits")),
@@ -129,7 +130,7 @@ def start(b, chapter):
             new("13", "<code>DEFSTRUCT</code>", t("eigene Strukturen anlegen und die Datentypen ihrer Mitglieder nach Namen wählen", "create your own structures and choose the data types of their members by name")),
             new("16", t("SRDO-Paare ordnen", "Order SRDO pairs"), t("ein Paar nach vorn oder hinten schieben", "move a pair forwards or backwards")),
             new("19", t("Im anderen Format speichern", "Save in the other format"), t("„Speichern unter“ schreibt eine EDS auch als XDD, eine DCF auch als XDC und umgekehrt", "“Save as” also writes an EDS as XDD, a DCF as XDC, and the other way round")),
-            new("2", t("Neu für macOS", "New for macOS"), t("seit Version 1.5 eine <code>.dmg</code> und eine Fassung für den Mac App Store", "since version 1.5, a <code>.dmg</code> and a version for the Mac App Store")),
+            new("2", t("Neu für macOS", "New for macOS"), t("eine <code>.dmg</code> und eine Fassung für den Mac App Store", "a <code>.dmg</code> and a version for the Mac App Store")),
             new("24", t("Vier neue Berichte", "Four new reports"), t("Gerätebericht, Lieferantenprüfbericht, CAN-ID-Tabelle und Gerätearchiv", "device report, supplier acceptance report, CAN-ID table and device archive")),
             widths=("29%", "56%", "15%")),
         f'<h2>{t("Was jetzt woanders ist", "What has moved")}</h2>',
@@ -294,7 +295,7 @@ def read(b, chapter):
         t("Ein Klick wechselt die Ansicht. Neben der Tabelle des Objektverzeichnisses öffnet sie sich als eigener Bereich. Das Kreuz am Ende der Namen schließt ihn wieder.",
           "A click changes the view. Beside the table of the object dictionary it opens as an area of its own. The cross at the end of the names closes it again."), "</p>",
         f'<h2>{t("Exportieren und Weiterverwenden", "Export and reuse")}</h2>',
-        b.two(b.shot("exportmenu", t("Menü Exportieren", "Menu Export"), box=(835, 94, 405, 310))
+        b.two(b.shot("exportmenu", t("Menü Exportieren", "Menu Export"), box=(835, 94, 405, 340))
               + b.cap(t(f"Alle Berichte und Tabellen der Datei, siehe {b.ref('24')}.", f"All reports and tables of the file, see {b.ref('24')}.")),
               b.shot("reusemenu", t("Menü Weiterverwenden", "Menu Reuse"), box=(870, 94, 370, 170))
               + b.cap(t(f"Vergleichen ({b.ref('20')}), DCF erstellen ({b.ref('18')}), neues Gerät ({b.ref('11')}), umwandeln ({b.ref('19')}) und migrieren ({b.ref('22')}).",
@@ -514,7 +515,7 @@ def read(b, chapter):
     chapter("9",
         t("Vor einer Lieferung oder nach einer Änderung an vielen Dateien prüfst du den ganzen Ordner auf einmal.",
           "Before a delivery, or after a change to many files, validate the whole folder at once."),
-        b.shot("folder", t("Ergebnis der Ordnerprüfung", "Result of the folder validation"), box=(0, 0, 1240, 700), marks=[(1, "TotalFilesWithErrors", 1, .15), (2, "ProgressLabel", 1.2, .4), (3, "OnlyFindingsCheck", 1.1, .5), (4, 1222, 497), (5, "ExportFolderButton", .5, 1.35), (6, "OtherFolderButton", -.35, .5)]),
+        b.shot("folder", t("Ergebnis der Ordnerprüfung", "Result of the folder validation"), box=(0, 0, 1240, 690), marks=[(1, "TotalFilesWithErrors", 1, .15), (2, "ProgressLabel", 1.2, .4), (3, "OnlyFindingsCheck", 1.1, .5), (4, 1222, 497), (5, "ExportFolderButton", .5, 1.35), (6, "OtherFolderButton", -.35, .5)]),
         b.legend(
             (t("Zahlen.", "Numbers."), t("Wie viele Dateien Fehler haben, nur Warnungen oder keine Befunde.", "How many files have errors, only warnings or no findings.")),
             (t("Fortschritt.", "Progress."), t("Während der Prüfung kannst du abbrechen und in anderen Ansichten weiterarbeiten.", "While the check runs you can cancel it, or go on working in other views.")),
@@ -605,7 +606,7 @@ def read(b, chapter):
         b.bullets(
             t("Alle DCF und XDC im geprüften Ordner und seinen Unterordnern, die dieselbe Netzwerknummer haben. Keine Nummer zählt wie eine eigene.", "All DCF and XDC files in the validated folder and its subfolders that have the same network number. No number counts like a number of its own."),
             t("Willst du nur ein Netz ansehen, prüfe nur dessen Ordner. Ein Ordner über mehreren Maschinen meldet sonst Konflikte zwischen ihnen.", "To look at a single network, validate its folder only. Otherwise a folder above several machines reports conflicts between them."),
-            t("Eine DCF und die daraus umgewandelte XDC mit gleichem Namen, gleicher Node-ID und gleichem Knotennamen zählen als ein Gerät.", "A DCF and the XDC converted from it count as one device if name, node-ID and node name are the same.")),
+            t("Eine DCF und die daraus umgewandelte XDC mit gleichem Namen, gleicher Node-ID und gleichem Knotennamen zählen als ein Gerät. Widersprechen sich die beiden, zum Beispiel bei einer CAN-ID, ist das ein eigener Konflikt.", "A DCF and the XDC converted from it count as one device if name, node-ID and node name are the same. If the two contradict each other, for example in a CAN-ID, that is a conflict of its own.")),
         f'<h2>{t("Was verglichen wird", "What is compared")}</h2><p>',
         t("Verglichen werden die CAN-IDs von SYNC, TIME, EMCY, SDO, PDO und SRDO, die ein Gerät sendet. Mehrere Geräte dürfen dieselbe CAN-ID empfangen. Abgeschaltete PDOs zählen nicht. Bei den Bitraten bleibt ein Gerät außen vor, dessen Datei keine gültige nennt.",
           "The comparison covers the CAN-IDs of SYNC, TIME, EMCY, SDO, PDO and SRDO that a device sends. Several devices may receive the same CAN-ID. PDOs that are switched off do not count. For the bit rates, a device whose file states no valid one is left out."), "</p>",
@@ -624,6 +625,7 @@ def read(b, chapter):
         f'<h2>{t("Weitergeben und automatisch prüfen", "Share it, and check it automatically")}</h2>',
         b.bullets(
             t(f"{ui('Network_AllRows')} schreibt die Tabelle als CSV, JSON oder PDF. Sie enthält immer alle Zeilen, auch die ausgefilterten.", f"{ui('Network_AllRows')} writes the table as CSV, JSON or PDF. It always contains all rows, including those a filter hides."),
+            t(f"{ui('Palette_ExportNetworkDbc')} in der Karte {ui('Network_Title')} schreibt die PDOs des Netzes für einen Bus-Analyser, siehe {b.ref('24')}.", f"{ui('Palette_ExportNetworkDbc')} in the card {ui('Network_Title')} writes the PDOs of the network for a bus analyser, see {b.ref('24')}."),
             t("In einer CI-Pipeline findet <code>edsdcf-check network</code> dieselben Konflikte.", "In a CI pipeline, <code>edsdcf-check network</code> finds the same conflicts.")),
         b.note(t("<strong>Unvollständig?</strong> Lässt sich eine Datei nicht lesen oder fehlt einer DCF die Node-ID, steht das rot über der Tabelle. Dann können Konflikte fehlen.",
                  "<strong>Incomplete?</strong> If a file cannot be read, or a DCF has no node-ID, a red line above the table says so. Conflicts may then be missing.")))
@@ -689,7 +691,7 @@ def create(b, chapter):
           f"{k('Ctrl', 'Z')} takes back the last step, {k('Ctrl', 'Y')} restores it. Point at the arrow in the command bar to see which change it means."), "</p>")
 
     b.page(f'<h2 style="margin-top:0">{t("Mehrere Objekte auf einmal ändern", "Change several objects at once")}</h2>',
-        b.two(b.shot("multi", t("Karte für drei ausgewählte Objekte", "Card for three selected objects"), box=(922, 134, 318, 505)),
+        b.two(b.shot("multi", t("Karte für drei ausgewählte Objekte", "Card for three selected objects"), box=(922, 134, 318, 489)),
             "<p>" + t(f"Wähle im Baum oder in der Tabelle mehrere Zeilen aus. Rechts erscheint eine gemeinsame Karte für Zugriff, PDO-Mapping, Standardwert, Grenzen, die beiden <code>ObjFlags</code> und die Befehle für alle Objekte.", f"Select several rows in the tree or the table. A common card appears on the right, with access, PDO mapping, default value, limits, the two <code>ObjFlags</code> and the commands for all objects.") + "</p><p>"
             + t("Haben die Objekte verschiedene Werte, steht dort „Gemischt“. Deine Auswahl gilt für alle Zeilen, die sie annehmen können, und zählt als ein Schritt.", "If the objects have different values, it says “Mixed”. Your choice applies to all rows that can take it, and counts as one step.") + "</p><p>"
             + t(f"<strong>Standardwert und Grenzen:</strong> Der Stift setzt für alle denselben Wert. Passt er zu einem der Datentypen nicht, ändert sich keine Zeile. {ui('Selection_RemoveDefaults')} und {ui('Selection_RemoveLimits')} leeren die Angaben.", f"<strong>Default value and limits:</strong> The pencil sets the same value for all. If it does not fit one of the data types, no row changes. {ui('Selection_RemoveDefaults')} and {ui('Selection_RemoveLimits')} clear the entries.") + "</p><p>"
@@ -738,8 +740,8 @@ def create(b, chapter):
             t(f"<strong>{k('Ctrl', 'Shift', 'S')} speichert unter einem anderen Namen.</strong> Auch im anderen Format, siehe {b.ref('19')}.", f"<strong>{k('Ctrl', 'Shift', 'S')} saves under another name.</strong> Also in the other format, see {b.ref('19')}."),
             t("<strong>Hat ein anderes Programm die Datei geändert,</strong> überschreibt EdsDcf Studio sie nicht. Speichere deine Fassung dann unter einem anderen Namen.", "<strong>If another program changed the file,</strong> EdsDcf Studio does not overwrite it. Save your version under another name then."),
             t("<strong>Passt eine Eingabe nicht,</strong> speichert das Programm nicht, sondern zeigt dir die Stelle.", "<strong>If an input is not valid,</strong> the application does not save but shows you the place.")),
-        b.note(t("<strong>Grenzen bei XDD und XDC:</strong> Bestellcode, Revisionsnummer und die Angaben zu Upload- und Download-Dateien lassen sich dort nicht verlustfrei schreiben. Deshalb fehlt an diesen Stellen der Stift.",
-                 "<strong>Limits of XDD and XDC:</strong> Order code, revision number and the upload and download files cannot be written there without loss. That is why these places have no pencil.")))
+        b.note(t("<strong>Grenzen bei XDD und XDC:</strong> Für Upload- und Download-Dateien ist dort kein Platz. Die Revisionsnummer steht als Firmware-Version in der Datei und lässt sich nur ändern, wenn sie eine Zahl ist, also nicht bei <code>V1.04</code>. An diesen Stellen fehlt der Stift.",
+                 "<strong>Limits of XDD and XDC:</strong> There is no place for upload and download files. The revision number is in the file as its firmware version and can be changed only if that is a number, so not with <code>V1.04</code>. These places have no pencil.")))
 
     b.page(f'<h2 style="margin-top:0">{t("Suchen und Ersetzen", "Find and replace")}</h2><p>',
         t(f"{k('Ctrl', 'H')} öffnet eine Seite, die einen Text in den Namen und Werten aller Objekte ersetzt. Auf dem Mac ist es {k('⌥', '⌘', 'F')}. Sind mehrere Zeilen ausgewählt, sucht sie zuerst nur dort.",
@@ -852,9 +854,9 @@ def create(b, chapter):
             + b.note(t(f"<strong>Wieder entfernen:</strong> Wähle den Eintrag im PDO und drücke {k('Del')}. Die folgenden Einträge rücken auf.", f"<strong>Remove it again:</strong> Select the entry in the PDO and press {k('Del')}. The entries behind it move up.")), "84mm 1fr", "margin-top:4mm"))
 
     b.page(f'<h2 style="margin-top:0">{t("Alle PDOs auf einen Blick", "All PDOs at a glance")}</h2>',
-        b.two(b.shot("pdo-summary", t("Tabelle mit sieben PDOs", "Table of seven PDOs"), box=(412, 188, 560, 198)),
-            "<p>" + t("Über den Karten steht eine Tabelle. Sie zeigt für jedes PDO die belegten und die freien Bits. Ein Klick auf eine Zeile führt zur Karte.", "A table stands above the cards. It shows the used and the free bits of every PDO. A click on a row takes you to its card.") + "</p><p>"
-            + t("Eine negative Zahl bei den freien Bits heißt: So viele sind zu viel. Ein Strich heißt, dass sich die Belegung nicht feststellen lässt.", "A negative number of free bits says how many there are too many. A dash means that the use cannot be determined.") + "</p>", "100mm 1fr"),
+        b.two(b.shot("pdo-summary", t("Tabelle mit sieben PDOs", "Table of seven PDOs"), box=(412, 200, 560, 203)),
+            "<p>" + t("Die Tabelle über den Karten zeigt die belegten und freien Bits. Ein Klick auf eine Zeile führt zur Karte. Rechts oben exportierst du die PDOs, auch als DBC-Datei.", "A table stands above the cards. It shows the used and the free bits of every PDO. A click on a row takes you to its card. At the top right you export the PDOs as a table or as a DBC file.") + "</p><p>"
+            + t("Eine negative Zahl bei den freien Bits heißt: So viele sind zu viel. Ein Strich heißt, dass sich die Belegung nicht feststellen lässt.", "A negative number of free bits says how many there are too many. A dash means that the use cannot be determined.") + "</p>", "94mm 1fr"),
         f'<h2>{t("Eine PDO-Karte lesen", "Reading a PDO card")}</h2>',
         b.two(b.shot("pdo-long", t("TPDO 2 mit 80 gemappten Bits", "TPDO 2 with 80 mapped bits"), box=(410, 170, 510, 565), marks=[(1, 690, 201), (2, 905, 262), (3, 903, 420), (4, 903, 500), (5, 890, 711)]),
             b.legend(
@@ -862,7 +864,7 @@ def create(b, chapter):
                 (t("Übertragung.", "Transmission."), t("COB-ID, Übertragungsart, Sperrzeit und Ereignis-Timer, mit der Bedeutung in Worten.", "COB-ID, transmission type, inhibit time and event timer, with their meaning in words.")),
                 (t("Telegramm.", "Frame."), t("Das Lineal zählt Bytes. Rot umrandet ist, was nicht mehr in die 64 Bit passt.", "The ruler counts bytes. A red outline marks what no longer fits into the 64 bits.")),
                 (t("Einträge.", "Entries."), t("Dieselben Objekte als Liste mit ihren Bits. „Auch in TPDO 1“ ist nur ein Hinweis, bei Antrieben ist das üblich.", "The same objects as a list with their bits. “Also in TPDO 1” is only a hint; this is common in drives.")),
-                (t("Ohne Mapping.", "Without mapping."), t("Fehlt der Mapping-Parameter, sagt die Karte das. Simulieren lässt sich das PDO dann nicht.", "If the mapping parameter is missing, the card says so. The PDO cannot be simulated then.")), cls="one"), "78mm 1fr"),
+                (t("Ohne Mapping.", "Without mapping."), t("Fehlt der Mapping-Parameter, sagt die Karte das. Simulieren lässt sich das PDO dann nicht.", "If the mapping parameter is missing, the card says so. The PDO cannot be simulated then.")), cls="one"), "74mm 1fr"),
         f'<h2>{t("Empfangen oder senden", "Receive or send")}</h2><p>',
         t("Die Richtung gilt immer aus Sicht des Geräts. Ein <strong>RPDO</strong> empfängt das Gerät, zum Beispiel einen Sollwert. Ein <strong>TPDO</strong> sendet es, zum Beispiel einen Istwert. Deshalb passt ein Objekt mit Zugriff <code>ro</code> nur in ein TPDO.",
           "The direction is always seen from the device. The device receives an <strong>RPDO</strong>, for example a setpoint. It sends a <strong>TPDO</strong>, for example an actual value. That is why an object with access <code>ro</code> fits only into a TPDO."), "</p>",
@@ -870,7 +872,7 @@ def create(b, chapter):
         t("Wähle einen Eintrag aus. Mit den Pfeilen daneben rückt er nach vorn oder nach hinten. Ziehst du ein neues Objekt auf einen vorhandenen Eintrag, landet es davor.",
           "Select an entry. The arrows beside it move it towards the start or the end. If you drop a new object on an existing entry, it goes before that one."), "</p>",
         f'<h2>{t("EDS oder DCF?", "EDS or DCF?")}</h2><p>',
-        t("In einer EDS änderst du das Standard-Mapping des Geräts, in einer DCF das Mapping dieses einen Knotens. Nimmst du in einer DCF einen Eintrag heraus, bleibt sein Subobjekt mit dem Wert 0 stehen, weil das Gerät es weiterhin hat.",
+        t("In einer EDS änderst du das Standard-Mapping des Geräts, in einer DCF das Mapping dieses einen Knotens. Nimmst du in einer DCF einen Eintrag heraus, bleibt sein Subobjekt mit dem Wert 0 stehen.",
           "In an EDS you change the default mapping of the device, in a DCF the mapping of this one node. If you take out an entry in a DCF, its sub-object stays with the value 0, because the device still has it."), "</p>",
         b.note(t(f"<strong>Abgeschaltete PDOs</strong> tragen ein Schild. Bei ihnen ist Bit 31 der COB-ID gesetzt. {ui('Pdo_MapFixed')} erscheint, wenn der Mapping-Parameter nur lesbar ist.",
                  f"<strong>PDOs that are switched off</strong> carry a chip. Bit 31 of their COB-ID is set. {ui('Pdo_MapFixed')} appears when the mapping parameter is read-only.")))
@@ -928,7 +930,7 @@ def create(b, chapter):
     b.page(f'<h2 style="margin-top:0">{t("Was die Ansicht prüft", "What the view checks")}</h2>',
         b.bullets(
             t("Richtung, die beiden COB-IDs und Zeiten, die 0 sind", "the direction, the two COB-IDs, and times that are 0"),
-            t("Paare, denen eine Hälfte fehlt oder deren Hälften verschieden lang sind", "pairs that lack one half, or whose halves differ in length"),
+            t("Paare, denen eine Hälfte oder beide fehlen oder deren Hälften verschieden lang sind", "pairs that lack one half or both, or whose halves differ in length"),
             t("Objekte, die fehlen, nicht in ein SRDO dürfen oder deren Zugriff nicht zur Richtung passt", "objects that are missing, may not go into an SRDO, or whose access does not fit the direction"),
             t("ob <code>InvertedSRAD</code> dasselbe Objekt nennt wie das Mapping", "whether <code>InvertedSRAD</code> names the same object as the mapping")), "<p>",
         t("Was nicht passt, steht in ganzen Sätzen über den Telegrammen. Steht dort nichts, hat die Ansicht in der Datei keinen Widerspruch gefunden. Mehr sagt das nicht aus.",
@@ -953,6 +955,25 @@ def create(b, chapter):
           f"{ui('Srdo_Compare')} goes to the comparison ({b.ref('20')}) and shows only SRDO parameters, signatures and the objects mapped into SRDOs."), "</p>",
         b.note(t("<strong>Eine passende Prüfsumme</strong> heißt nur, dass sie zu den gespeicherten Parametern gehört. Ob diese Parameter für deine Maschine richtig sind, sagt sie nicht. Zeigt die Ansicht bei einer Datei vom Hersteller eine Abweichung, frage beim Hersteller nach.",
                  "<strong>A signature that matches</strong> only means that it belongs to the stored parameters. It does not say whether these parameters are right for your machine. If the view shows a difference in a file from the manufacturer, ask the manufacturer.")))
+
+    b.page(f'<h2 style="margin-top:0">{t("Eine EDS ohne feste Node-ID", "An EDS without a fixed node-ID")}</h2><p>',
+        t("Die Prüfsumme hängt auch von den COB-IDs ab. In einer EDS stehen dafür oft Formeln wie <code>0xFF+2*$NODEID</code>, und eine Node-ID hat sie nicht. Das Programm vergleicht die gespeicherte Prüfsumme deshalb mit dem Ergebnis für jede Node-ID von 1 bis 127.",
+          "The signature also depends on the COB-IDs. An EDS often has formulas for them, such as <code>0xFF+2*$NODEID</code>, and it has no node-ID. The application therefore compares the stored signature with the result for every node-ID from 1 to 127."), "</p><br>",
+        b.two(b.shot("srdopreview", t("SRDO 1 mit der Vorschau für Node-ID 5", "SRDO 1 with the preview for node-ID 5"), box=(410, 215, 496, t(660, 642)), marks=[(1, "PreviewNodeIdBox", 1.3, .5), (2, 885, 395), (3, 885, 815)]),
+            b.legend(
+                (t("Vorschau.", "Preview."), t("Wähle die Node-ID, die das Gerät bekommen soll. Von selbst ist keine eingestellt, und die Datei ändert sich nicht.", "Choose the node-ID the device is going to have. None is set by itself, and the file does not change.")),
+                (t("COB-IDs.", "COB-IDs."), t("Unter der Formel steht, was sie für diese Node-ID ergibt.", "Below the formula you see its result for this node-ID.")),
+                (t("Prüfsumme.", "Signature."), t("Der gespeicherte Wert gehört hier zu Node-ID 1. Fett steht darunter, was die Parameter mit Node-ID 5 ergeben.", "Here the stored value belongs to node-ID 1. In bold below it is what the parameters give with node-ID 5.")), cls="one")
+            + "<p>" + t("Die Auswahl erscheint nur, wenn eine Prüfsumme von der Node-ID abhängt.", "The choice only appears when a signature depends on the node-ID.") + "</p>", "92mm 1fr"),
+        f'<h2>{t("Was die Ansicht zur Prüfsumme sagt", "What the view says about the signature")}</h2>',
+        b.table((t("Ergebnis", "Result"), t("Bedeutung", "Meaning")),
+            (t("Passt mit einer Node-ID", "Matches with a node-ID"), t("Die Datei wurde für diese Node-ID berechnet. Bei jeder anderen braucht das Gerät eine neue Prüfsumme.", "The file was calculated for this node-ID. With any other one the device needs a new signature.")),
+            (t("Passt mit keiner", "Matches with none"), t("Prüfsumme und Parameter gehören nicht zusammen. Frage beim Hersteller nach.", "Signature and parameters do not belong together. Ask the manufacturer.")),
+            (t("Keine gespeichert", "None is stored"), t("Das ist nur ein Hinweis: Die Prüfsumme steht erst mit der Node-ID fest.", "This is only information: the signature is not known before the node-ID is.")),
+            (t("Keine Zahl oder nicht vergleichbar", "No number, or not comparable"), t("Der gespeicherte Wert lässt sich nicht prüfen. Sieh ihn dir im Quelltext an.", "The stored value cannot be checked. Look at it in the source.")),
+            widths=("32%", "68%")),
+        b.note(t(f"<strong>Für das Gerät am Bus:</strong> Leite aus der EDS eine DCF mit seiner Node-ID ab, siehe {b.ref('18')}. Dort haben die COB-IDs feste Werte, und die Prüfsumme lässt sich genau vergleichen.",
+                 f"<strong>For the device on the bus:</strong> Derive a DCF with its node-ID from the EDS, see {b.ref('18')}. There the COB-IDs have fixed values, and the signature can be compared exactly.")))
 
     chapter("17",
         t("Ein Geräteprofil wie CiA 402 schreibt Objekte vor. Die Profilansicht zeigt, welche davon fehlen, und legt sie auf Wunsch an.",
@@ -1146,7 +1167,7 @@ def use(b, chapter):
             (ui("Migrate_DefaultChanged")[1:-1], t("Dein Wert ist der alte Standardwert. War er Absicht, oder soll der neue gelten?", "Your value is the old default. Was it chosen, or should the new one apply?")),
             (ui("Migrate_OutOfRange")[1:-1], t("Die neue Version lässt den Wert nicht mehr zu.", "The new version no longer allows the value.")),
             (ui("Migrate_DataTypeChanged")[1:-1], t("Passt der alte Wert noch zum neuen Datentyp?", "Does the old value still fit the new data type?")),
-            (ui("Migrate_MappingBroken")[1:-1], t("Ein gemapptes Objekt gibt es nicht mehr. Die Einträge eines Mappings behältst oder ersetzt du gemeinsam.", "A mapped object is gone. You keep or replace the entries of a mapping together.")),
+            (ui("Migrate_MappingBroken")[1:-1], t("Ein gemapptes Objekt gibt es nicht mehr. Die Einträge eines Mappings behältst oder ersetzt du gemeinsam. Hat die neue Version für sie keinen Platz, geht nur Ersetzen.", "A mapped object is gone. You keep or replace the entries of a mapping together. If the new version has no place for them, you can only replace them.")),
             widths=("32%", "68%")),
         f'<h2>{t("Regeln für das, was keine Datei verrät", "Rules for what no file can tell")}</h2><p>',
         t("Auf dem Bild gibt das Ventil seinen Druck jetzt in 0,1 bar an. Aus 280 muss also 2800 werden, aber das weiß nur der Hersteller. Trage dafür eine Regel ein:",
@@ -1203,23 +1224,24 @@ def use(b, chapter):
     chapter("24",
         t("Für Kollegen ohne EdsDcf Studio, für die Dokumentation oder für ein Prüfprotokoll schreibst du Berichte in gängigen Formaten.",
           "For colleagues without EdsDcf Studio, for documentation or for a test record, you write reports in common formats."),
-        "<p>", t(f"Was eine einzelne Datei betrifft, steht im Menü {ui('Menu_Export')} rechts über dem Dokument. Fast jeden Bericht gibt es als HTML, Markdown und PDF.", f"Everything about a single file is in the menu {ui('Menu_Export')} at the right above the document. Almost every report is available as HTML, Markdown and PDF."), "</p>",
+        "<p>", t(f"Was eine einzelne Datei betrifft, steht im Menü {ui('Menu_Export')} rechts über dem Dokument. ", f"Everything about a single file is in the menu {ui('Menu_Export')} at the right above the document. "), "</p>",
         b.table((t("Bericht", "Report"), t("Wo", "Where"), t("Formate", "Formats")),
             (t("<strong>Prüfbericht</strong> einer Datei", "<strong>Validation report</strong> of a file"), t(f"{ui('Menu_Export')} oder Zeile „Validierung“", f"{ui('Menu_Export')} or “Validation” line"), t("HTML, Markdown, PDF, SARIF, JSON", "HTML, Markdown, PDF, SARIF, JSON")),
             (t("<strong>Objektverzeichnis</strong>", "<strong>Object dictionary</strong>"), ui("Menu_Export"), "HTML, Markdown, PDF, CSV"),
             (t("<strong>PDO-Tabelle, Sicherheitsparameter, Umwandlung</strong>", "<strong>PDO table, safety parameters, conversion</strong>"), t(f"{ui('Menu_Export')} oder in der Ansicht", f"{ui('Menu_Export')} or in the view"), "HTML, Markdown, PDF"),
+            (t("<strong>DBC-Datei</strong> für Bus-Analyser", "<strong>DBC file</strong> for bus analysers"), t(f"{ui('Menu_Export')}, PDO-Ansicht, Ordner", f"{ui('Menu_Export')}, PDO view, folder"), "DBC"),
             (t("<strong>Gerätebericht, Lieferantenprüfbericht</strong>", "<strong>Device report, supplier acceptance report</strong>"), ui("Menu_Export"), "HTML, Markdown, PDF"),
-            (t("<strong>CAN-ID-Tabelle</strong>", "<strong>CAN-ID table</strong>"), t(f"{ui('Menu_Export')}, für ein Netz in der Ordnerprüfung", f"{ui('Menu_Export')}, for a network in the folder validation"), "CSV, JSON, PDF"),
+            (t("<strong>CAN-ID-Tabelle</strong>", "<strong>CAN-ID table</strong>"), t(f"{ui('Menu_Export')}, Ordnerprüfung", f"{ui('Menu_Export')}, folder validation"), "CSV, JSON, PDF"),
             (t("<strong>Gerätearchiv</strong>", "<strong>Device archive</strong>"), ui("Menu_Export"), "JSON"),
             (t("<strong>Ordnerbericht</strong>", "<strong>Folder report</strong>"), t(f"Bereich {ui('Rail_FolderShort')}", f"Area {ui('Rail_FolderShort')}"), "HTML, Markdown, PDF, SARIF, JSON"),
             (t("<strong>Vergleich, Migration</strong>", "<strong>Comparison, migration</strong>"), t(f"Bereiche {ui('Rail_Compare')} und {ui('Rail_Migrate')}", f"Areas {ui('Rail_Compare')} and {ui('Rail_Migrate')}"), "HTML, Markdown, PDF"),
             (t("<strong>Kompatibilitätsmatrix</strong>", "<strong>Compatibility matrix</strong>"), t("im Fenster der Matrix", "in the window of the matrix"), "HTML, Markdown, PDF, JSON"),
-            widths=("36%", "36%", "28%")),
+            widths=("34%", "31%", "35%")),
         f'<h2>{t("Welches Format wofür", "Which format for what")}</h2>',
         b.table(None,
             ("<strong>HTML</strong>", t("zum Lesen, Drucken und Verschicken; eine einzelne Datei ohne Verweise nach außen", "to read, print and send; a single file without external references")),
             ("<strong>Markdown</strong>", t("für Wikis, Merge Requests und Dokumentation in git", "for wikis, pull requests and documentation in git")),
-            ("<strong>PDF</strong>", t("zum Drucken, Weitergeben und Ablegen; durchsuchbar, mit dem Inhalt des Markdown-Berichts", "to print, pass on and archive; searchable, with the content of the Markdown report")),
+            ("<strong>PDF</strong>", t("zum Drucken und Ablegen; durchsuchbar, mit dem Inhalt des Markdown-Berichts", "to print, pass on and archive; searchable, with the content of the Markdown report")),
             ("<strong>CSV</strong>", t("für Tabellenprogramme und eigene Auswertungen; UTF-8, mit Komma getrennt", "for spreadsheets and your own evaluation; UTF-8, separated by commas")),
             ("<strong>SARIF</strong>", t("für Code-Scanning, zum Beispiel in GitHub: Befunde erscheinen an der Zeile", "for code scanning, for example in GitHub: findings appear at their line")),
             ("<strong>JSON</strong>", t("für eigene Skripte, mit gleichbleibenden Feldnamen", "for your own scripts, with stable property names")),
@@ -1237,7 +1259,7 @@ def use(b, chapter):
             f'<h2 style="margin-top:0">{t("Wann etwas zu tun ist", "When there is work to do")}</h2>'
             + b.bullets(
                 t("<strong>Nacharbeit:</strong> bei Fehlern, fehlenden Pflichtobjekten, abweichender Identität, überfüllten PDOs oder doppelt gesendeten CAN-IDs.", "<strong>Rework:</strong> for errors, missing mandatory objects, a differing identity, overfull PDOs or CAN-IDs sent twice."),
-                t("<strong>Von Hand ansehen:</strong> bei Warnungen, abgeschalteten Regeln oder Prüfungen, die nicht möglich waren.", "<strong>Manual review:</strong> for warnings, disabled rules or checks that were not possible.")), "122mm 1fr"),
+                t("<strong>Von Hand ansehen:</strong> bei Warnungen, abgeschalteten Regeln oder Prüfungen, die nicht möglich waren. Auch bei einem benutzten SRDO, dessen gespeicherte Prüfsumme abweicht, keine Zahl ist oder sich nicht vergleichen lässt.", "<strong>Manual review:</strong> for warnings, disabled rules or checks that were not possible. Also for an SRDO in use whose stored signature differs, is no number or cannot be compared.")), "104mm 1fr"),
         b.note(t("<strong>Beurteilt wird nur die Datei.</strong> Der Bericht bescheinigt weder ein Gerät noch seinen Betrieb am Bus noch funktionale Sicherheit.", "<strong>Only the file is judged.</strong> The report certifies neither a device, nor its operation on the bus, nor functional safety.")),
         f'<h2>{t("Gerätebericht und Gerätearchiv", "Device report and device archive")}</h2>',
         b.bullets(
@@ -1254,6 +1276,30 @@ def use(b, chapter):
         f'<h2>{t("Das Objektverzeichnis als Tabelle", "The object dictionary as a table")}</h2>',
         b.shot("report-dictionary", t("HTML-Bericht des Objektverzeichnisses", "HTML report of the object dictionary"), box=(0, 0, 1100, 400)),
         b.cap(t("Alle HTML-Berichte folgen dem hellen oder dunklen Design des Browsers und lassen sich drucken.", "All HTML reports follow the light or dark theme of the browser and can be printed.")))
+
+    b.page(f'<h2 style="margin-top:0">{t("PDOs für einen Bus-Analyser: die DBC-Datei", "PDOs for a bus analyser: the DBC file")}</h2><p>',
+        t("Ein Bus-Analyser zeigt in einer Aufzeichnung nur CAN-IDs und Bytes. Mit einer DBC-Datei nennt er stattdessen Namen und Werte. EdsDcf Studio schreibt sie aus der Gerätedatei.",
+          "In a trace, a bus analyser only shows CAN-IDs and bytes. With a DBC file it shows names and values instead. EdsDcf Studio writes one from the device file."), "</p>",
+        f'<h2>{t("Ein Gerät exportieren", "Export a device")}</h2>',
+        b.two(b.steps(
+                t(f"<strong>Wähle im Menü {ui('Menu_Export')} den Eintrag {ui('Export_Dbc')}.</strong> In der PDO-Ansicht heißt die Schaltfläche {ui('Palette_ExportDbc')}.", f"<strong>In the menu {ui('Menu_Export')}, choose {ui('Export_Dbc')}.</strong> In the PDO view the button is called {ui('Palette_ExportDbc')}."),
+                t("<strong>Gib die Node-ID ein,</strong> wenn das Programm danach fragt. Eine EDS oder XDD hat keine, eine DCF oder XDC bringt ihre mit.", "<strong>Enter the node-ID</strong> if the application asks for it. An EDS or XDD has none; a DCF or XDC brings its own."),
+                t("<strong>Wähle den Speicherort.</strong> Die Statusleiste sagt, wie viele PDOs in der Datei sind und wie viele fehlen.", "<strong>Choose where to save it.</strong> The status bar says how many PDOs are in the file and how many are left out.")),
+            b.shot("dbc", t("Frage nach der Node-ID", "Question for the node-ID")), "1fr 72mm"),
+        f'<h2>{t("Was in der Datei steht", "What the file contains")}</h2>',
+        b.code('BO_ 389 Sample_Drive_5_TPDO1: 8 Sample_Drive_5\n SG_ Statusword_6041_00 : 0|16@1+ (1,0) [0|0] "" Vector__XXX\n SG_ Position_actual_value_6064_00 : 16|32@1- (1,0) [0|0] "" Vector__XXX'),
+        b.bullets(
+            t("<strong>Jedes benutzte PDO</strong> ist eine Nachricht. Ihr Name enthält Gerät, Node-ID und PDO.", "<strong>Every PDO in use</strong> is a message. Its name has the device, the node-ID and the PDO."),
+            t("<strong>Jedes gemappte Objekt</strong> ist ein Signal mit Datentyp. Index und Subindex stehen am Ende des Namens. Faktor, Offset und Einheit kommen dazu, wenn die Datei sie nennt.", "<strong>Every mapped object</strong> is a signal with its data type. Index and sub-index end the name. Factor, offset and unit are added if the file states them."),
+            t("<strong>Weggelassen</strong> sind abgeschaltete PDOs und solche ohne CAN-ID oder vollständiges Mapping. Der Kommentar in der Datei nennt sie mit dem Grund.", "<strong>Left out</strong> are PDOs that are switched off, or that have no CAN-ID or no complete mapping. The comment in the file names them with the reason."),
+            t("<strong>Nicht enthalten</strong> sind SDO, EMCY, SRDO und Multiplex-PDOs.", "<strong>Not included</strong> are SDO, EMCY, SRDO and multiplexed PDOs.")),
+        f'<h2>{t("Ein ganzes Netz exportieren", "Export a whole network")}</h2><p>',
+        t(f"Prüfe den Ordner mit den DCF- und XDC-Dateien, siehe {b.ref('9')}, und klicke in der Karte {ui('Network_Title')} auf {ui('Palette_ExportNetworkDbc')}. Ein Telegramm steht nur einmal in der Datei, beim Sender. Die Empfänger sind bei den Signalen eingetragen. Bei mehreren Netzen entsteht je eine Datei.",
+          f"Validate the folder with the DCF and XDC files, see {b.ref('9')}, and click {ui('Palette_ExportNetworkDbc')} in the card {ui('Network_Title')}. A frame is in the file only once, at its sender. The receivers are entered at the signals. With several networks there is one file for each."), "</p><p>",
+        t("Haben zwei Geräte dieselbe Node-ID oder senden mit derselben CAN-ID, zählt das erste. Löse solche Konflikte deshalb vorher. Keine Datei entsteht, wenn sich eine DCF und eine XDC desselben Geräts widersprechen oder sich eine Datei seit der Prüfung in Node-ID, CAN-IDs oder Mapping geändert hat.",
+          "If two devices have the same node-ID or send with the same CAN-ID, the first one counts. So solve such conflicts first. No file is written if a DCF and an XDC of one device contradict each other, or if a file has changed its node-ID, CAN-IDs or mapping since the validation."), "</p>",
+        b.note(t("<strong>Nimm am besten die DCF der Maschine.</strong> In einer EDS sind oft PDOs abgeschaltet, die an der Maschine benutzt werden.",
+                 "<strong>The DCF of the machine is the best source.</strong> An EDS often has PDOs switched off that the machine uses.")))
 
 
 def appendix(b, chapter):
@@ -1326,13 +1372,14 @@ def appendix(b, chapter):
         (t("Bitrate", "Bit rate"), t("Geschwindigkeit des CAN-Netzes. Alle Geräte brauchen dieselbe.", "Speed of the CAN network. All devices need the same one.")),
         ("CAN", t("Controller Area Network, das Bussystem, auf dem CANopen aufbaut. Ein Telegramm trägt bis zu 8 Byte.", "Controller Area Network, the bus system CANopen is built on. A frame carries up to 8 bytes.")),
         ("CiA", t("CAN in Automation, der Verband, der die CANopen-Spezifikationen herausgibt.", "CAN in Automation, the organisation that publishes the CANopen specifications.")),
-        ("COB-ID", t("Kennung einer Nachricht im Netz, bei PDOs mit zusätzlichen Bits, etwa zum Abschalten.", "Identifier of a message in the network; for PDOs with additional bits, for example to switch them off.")),
+        ("COB-ID", t("Kennung einer Nachricht; bei PDOs mit zusätzlichen Bits, etwa zum Abschalten.", "Identifier of a message in the network; for PDOs with additional bits, for example to switch them off.")),
+        ("DBC", t("CAN-Datenbank, mit der Bus-Analyser Telegramme lesbar anzeigen.", "CAN database, with which bus analysers show frames in readable form.")),
         ("DCF", t("Device Configuration File: ein Gerät mit den Werten für einen bestimmten Knoten.", "Device Configuration File: a device with the values for one particular node.")),
         ("Domain", t("Objekt für einen größeren Datenblock, zum Beispiel eine Firmware-Datei.", "Object for a larger block of data, for example a firmware file.")),
         ("EDS", t("Electronic Data Sheet: Beschreibung eines Gerätetyps.", "Electronic Data Sheet: the description of a device type.")),
         (t("Ereignis-Timer", "Event timer"), t("Spätestens nach dieser Zeit wird ein TPDO erneut gesendet.", "After this time at the latest, a TPDO is sent again.")),
         (t("Geräteprofil", "Device profile"), t("Festlegung für eine Geräteart, zum Beispiel CiA 402 für Antriebe.", "Specification for a kind of device, for example CiA 402 for drives.")),
-        ("Heartbeat", t("Lebenszeichen, das ein Gerät regelmäßig sendet. Objekt <code>0x1017</code> legt den Abstand fest.", "Sign of life a device sends regularly. Object <code>0x1017</code> sets the interval.")),
+        ("Heartbeat", t("Regelmäßiges Lebenszeichen eines Geräts, Abstand in <code>0x1017</code>.", "Sign of life a device sends regularly. Object <code>0x1017</code> sets the interval.")),
         (t("Index, Subindex", "Index, sub-index"), t("Adresse eines Objekts und seiner Teile, geschrieben wie <code>0x1018:01</code>.", "Address of an object and its parts, written like <code>0x1018:01</code>.")),
         ("LSS", t("Layer Setting Services: Node-ID und Bitrate über das Netz einstellen.", "Layer Setting Services: set node-ID and bit rate over the network.")),
         (t("Mapping-Parameter", "Mapping parameter"), t("Objekt, das festlegt, was ein PDO überträgt, zum Beispiel <code>0x1600</code> für RPDO 1.", "Object that defines what a PDO carries, for example <code>0x1600</code> for RPDO 1.")),

@@ -2,7 +2,7 @@
 
 # EdsDcf Studio
 
-[Homepage](https://studio.eds-dcf.net/) · [Get started](https://studio.eds-dcf.net/#get-started) · Manual ([English](docs/manual/EdsDcf-Studio-Manual-en.pdf), [Deutsch](docs/manual/EdsDcf-Studio-Handbuch-de.pdf)) · [Privacy policy](https://studio.eds-dcf.net/#privacy) · [Code signing policy](https://studio.eds-dcf.net/#code-signing-policy)
+[Homepage](https://studio.eds-dcf.net/) · [Get started](https://studio.eds-dcf.net/#get-started) · [Documentation](https://studio.eds-dcf.net/docs/) · Manual ([English](docs/manual/EdsDcf-Studio-Manual-en.pdf), [Deutsch](docs/manual/EdsDcf-Studio-Handbuch-de.pdf)) · [Privacy policy](https://studio.eds-dcf.net/#privacy) · [Code signing policy](https://studio.eds-dcf.net/#code-signing-policy)
 
 [![CI](https://github.com/dborgards/eds-dcf-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/dborgards/eds-dcf-studio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b7a75.svg)](LICENSE)
@@ -128,8 +128,8 @@ The [changelog](CHANGELOG.md) lists every change.
 
 - **Editing** an opened EDS, DCF, XDD or XDC, with undo, saved losslessly — only what was edited
   changes ([milestone M3](docs/ROADMAP.md#m3--editor)): values, and adding, duplicating, moving and
-  removing objects. An XDD or XDC offers no editor for what it cannot keep, such as the order code,
-  the revision number or upload and download files
+  removing objects. An XDD or XDC offers no editor for what it cannot keep, such as
+  upload and download files
   ([ADR 0015](docs/decisions/0015-lossless-save-through-updatestring.md)).
 - **A DCF for one node** from an EDS, with its node-ID, bit rate, node name and evaluated `$NODEID`
   values.

@@ -6,7 +6,8 @@ destination, current value and replacement. The serial number has no
 counterpart. Missing and unresolved values require manual inspection.
 
 Only existing writable fields participate. A configured value takes
-precedence over the default. The XML revision header is excluded because
-a lossless update cannot persist it. Review tabs never offer edits.
+precedence over the default. The revision header of an XDD or XDC
+is offered unless its firmware version is a text or is there more than once
+([ADR 0015](0015-lossless-save-through-updatestring.md), addendum of 2026-12-31). Review tabs never offer edits.
 
 Apply records one undoable command, and the card shows the new results. Saving still uses the normal document workflow.

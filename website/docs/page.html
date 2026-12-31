@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{title}} · EdsDcf Studio</title>
+    <meta name="description" content="{{description}}">
+    <meta name="author" content="Dietmar Borgards">
+    <link rel="canonical" href="https://studio.eds-dcf.net/docs/{{lang}}/{{address}}">
+    <link rel="alternate" hreflang="en" href="https://studio.eds-dcf.net/docs/en/{{address}}">
+    <link rel="alternate" hreflang="de" href="https://studio.eds-dcf.net/docs/de/{{address}}">
+    <meta property="og:title" content="{{title}} · EdsDcf Studio">
+    <meta property="og:description" content="{{description}}">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://studio.eds-dcf.net/media/overview-light.png">
+    <meta name="theme-color" content="#221d3a">
+    <link rel="icon" href="../../media/app-icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../../studio.css">
+    <link rel="stylesheet" href="../docs.css">
+    <script defer src="../../theme.js"></script>
+    <script defer src="../docs.js"></script>
+</head>
+<body>
+    <a class="skip" href="#main">{{skip}}</a>
+    <header>
+        <div class="wrap bar">
+            <a class="brand" href="../../{{lang}}.html"><img src="../../media/app-icon.svg" width="38" height="38" alt="">EdsDcf Studio</a>
+            <div class="tools">
+                <a class="other-language" lang="{{otherLang}}" hreflang="{{otherLang}}" href="../{{otherLang}}/{{address}}">{{otherName}}</a>
+                <button hidden class="theme" type="button" aria-label="{{theme}}" data-light="{{light}}" data-dark="{{dark}}">
+                    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+                    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+                </button>
+                <a class="repo" href="https://github.com/dborgards/eds-dcf-studio" aria-label="{{repository}}">
+                    <svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.66 7.66 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+                    <span>GitHub</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="wrap docs">
+        <aside>
+            <a class="docs-home" href="./"{{homeCurrent}}>{{documentation}}</a>
+            <form hidden id="search" role="search" data-none="{{none}}" data-one="{{one}}" data-many="{{many}}" data-error="{{error}}">
+                <input type="search" name="q" autocomplete="off" aria-label="{{search}}" placeholder="{{search}}">
+                <div hidden id="results">
+                    <p role="status"></p>
+                    <ol></ol>
+                </div>
+            </form>
+            <details id="chapters" open>
+                <summary>{{chapters}}</summary>
+                <div role="navigation" aria-label="{{chapters}}">
+{{contents}}
+                </div>
+            </details>
+        </aside>
+        <main id="main" tabindex="-1" class="{{colour}}">
+{{body}}
+        </main>
+    </div>
+
+    <footer>
+        <div class="wrap">
+            <div class="links">
+                <a class="brand" href="../../{{lang}}.html"><img src="../../media/app-icon.svg" width="30" height="30" alt="">EdsDcf Studio</a>
+                <a href="../../manual/{{pdf}}">{{pdfName}}</a>
+                <a href="https://github.com/dborgards/eds-dcf-studio/issues">{{issues}}</a>
+                <a href="../../{{lang}}.html#privacy">{{privacy}}</a>
+                <a href="../../{{imprintFile}}">{{imprint}}</a>
+            </div>
+            <p>© Dietmar Borgards · {{trademarks}}</p>
+        </div>
+    </footer>
+</body>
+</html>

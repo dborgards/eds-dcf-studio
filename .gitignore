@@ -37,3 +37,6 @@ Thumbs.db
 
 ## Agent scratch space
 .claude/
+
+# Python
+__pycache__/

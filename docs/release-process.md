@@ -95,7 +95,8 @@ Needed once, after the repository's first commit is on GitHub.
      `content.py` in both languages, take the screenshots again and rebuild the PDFs with the version
      the dry run printed.
    - If only the minor or major version changed, rebuild them too: the cover, the footer and the
-     screenshots name it. A patch release that changes nothing in the manual keeps the PDFs.
+     screenshots name it. The build also renews the pictures of the documentation website in
+     `docs/manual/pictures`; commit them too. A patch release that changes nothing in the manual keeps the PDFs.
    - Look at every page, merge the result as a `docs:` pull request and go on once CI is green.
 4. **Release.** Run the workflow again with *dry_run* unticked.
 5. **Name the new version.** Once it is published, change the status line of the README, and with it the

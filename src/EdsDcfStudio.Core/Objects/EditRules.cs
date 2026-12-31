@@ -1,3 +1,4 @@
+using System.Globalization;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 
@@ -10,10 +11,10 @@ namespace EdsDcfStudio.Core.Objects;
 /// </summary>
 public sealed class EditRules
 {
-    // Section entries the XML formats have no place for, or that UpdateString of EdsDcfNet 1.21 does
-    // not change (OrderCode and RevisionNumber).
+    // Section entries the XML formats have no place for, or that UpdateString of EdsDcfNet does not
+    // change.
     private static readonly HashSet<string> NotKeptInXml =
-        ["FileRevision", "Description", "LastEDS", "RevisionNumber", "OrderCode", "LSS_SerialNumber"];
+        ["FileRevision", "Description", "LastEDS", "LSS_SerialNumber"];
 
     private static readonly IReadOnlyList<AccessType> AllAccessTypes =
     [
@@ -99,4 +100,80 @@ public sealed class EditRules
     /// <c>[DeviceComissioning]</c>, named by its keyword.
     /// </summary>
     public bool Keeps(string keyword) => !IsXml || !NotKeptInXml.Contains(keyword);
+
+    /// <summary>
+    /// Whether a save writes a change of <c>RevisionNumber</c>. An XDD or XDC has it as its firmware
+    /// version, which can be a text (<c>V1.04</c>) or be there more than once; then it is no revision
+    /// number, and there is nothing a number could replace.
+    /// </summary>
+    public bool KeepsRevisionNumber(DeviceInfo info)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        DeviceVersion[] firmware = [.. info.Versions.Where(IsFirmware)];
+        return !IsXml || firmware.Length == 0
+            || (firmware.Length == 1 && uint.TryParse(firmware[0].Value, NumberStyles.None, CultureInfo.InvariantCulture, out _));
+    }
+
+    /// <summary>
+    /// The change of <c>OrderCode</c>, and what takes it back. An XDD or XDC can list several order
+    /// numbers; the order code is the first of them, and the others stay.
+    /// </summary>
+    public (Action Apply, Action Revert) ChangeOrderCode(DeviceInfo info, string orderCode)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        string previous = info.OrderCode;
+        DeviceOrderNumber? entry = info.OrderNumbers.FirstOrDefault();
+        return Change(
+            info.OrderNumbers,
+            entry,
+            new DeviceOrderNumber { Value = orderCode, ReadOnly = entry?.ReadOnly ?? true },
+            () => info.OrderCode = orderCode,
+            () => info.OrderCode = previous);
+    }
+
+    /// <summary>
+    /// The change of <c>RevisionNumber</c>, and what takes it back. In an XDD or XDC it is the firmware
+    /// version; the software and hardware versions stay.
+    /// </summary>
+    public (Action Apply, Action Revert) ChangeRevisionNumber(DeviceInfo info, uint revisionNumber)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        uint previous = info.RevisionNumber;
+        DeviceVersion? entry = info.Versions.FirstOrDefault(IsFirmware);
+        return Change(
+            info.Versions,
+            entry,
+            new DeviceVersion
+            {
+                Type = DeviceVersionType.Firmware,
+                Value = revisionNumber.ToString(CultureInfo.InvariantCulture),
+                ReadOnly = entry?.ReadOnly ?? true,
+            },
+            () => info.RevisionNumber = revisionNumber,
+            () => info.RevisionNumber = previous);
+    }
+
+    private static bool IsFirmware(DeviceVersion version) => version.Type == DeviceVersionType.Firmware;
+
+    // The library's writer takes the list, not the single property, as soon as the list has an entry,
+    // so both say the same. EDS and DCF have no lists.
+    private (Action Apply, Action Revert) Change<T>(List<T> list, T? entry, T replacement, Action set, Action reset)
+        where T : class
+    {
+        if (!IsXml)
+        {
+            return (set, reset);
+        }
+
+        T[] before = [.. list];
+        T[] after = entry is null ? [.. before, replacement] : [.. before.Select(e => ReferenceEquals(e, entry) ? replacement : e)];
+        return (() => Put(after, set), () => Put(before, reset));
+
+        void Put(T[] entries, Action setProperty)
+        {
+            list.Clear();
+            list.AddRange(entries);
+            setProperty();
+        }
+    }
 }

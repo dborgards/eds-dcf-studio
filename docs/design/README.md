@@ -529,7 +529,8 @@ or in the details; when a save or a close meets invalid text in the card while t
 source covers it, the overview comes back to show the message.
 
 `[DeviceInfo]` is edited the same way. In the device card the product name, vendor name, revision
-number and order code have the pencil. In the device details so have the vendor and product number
+number and order code have the pencil; in an XDD or XDC the revision number has none when its firmware
+version is a text. In the device details so have the vendor and product number
 (decimal or `0x` hexadecimal) and `Granularity` (0 to 64), `DynamicChannelsSupported`, `NrOfRXPDO`
 and `NrOfTXPDO` (decimal); the message under the box names the range, and `$NODEID` and leading
 zeros are refused. `SimpleBootUpMaster`, `SimpleBootUpSlave`, `GroupMessaging` and `LSS_Supported`

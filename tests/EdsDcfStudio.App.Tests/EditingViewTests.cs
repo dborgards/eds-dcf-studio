@@ -282,13 +282,13 @@ public sealed class EditingViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task The_device_card_of_an_XDD_has_editors_for_what_XML_keeps()
+    public async Task The_device_card_of_an_XDD_has_editors()
     {
         (MainWindow window, MainWindowViewModel viewModel) = ShowWindow();
         await viewModel.OpenFileAsync(TestFile("roundtrip/lf.xdd"));
         Dispatcher.UIThread.RunJobs();
 
-        DeviceCardFields.Where(name => HasPencil(Field(window, name))).Should().BeEquivalentTo("ProductNameField", "VendorNameField");
+        DeviceCardFields.Should().OnlyContain(name => HasPencil(Field(window, name)));
     }
 
     [AvaloniaFact]

@@ -96,19 +96,15 @@ public sealed partial class IdentityViewModel : ObservableObject
             }
 
             var edits = new List<IdentityEdit>();
-            if (rules.Keeps(field.Key))
+            if (field.SubIndex != 3 || rules.KeepsRevisionNumber(info))
             {
-                void Set(uint value)
+                (Action apply, Action revert) = field.SubIndex switch
                 {
-                    switch (field.SubIndex)
-                    {
-                        case 1: info.VendorNumber = value; break;
-                        case 2: info.ProductNumber = value; break;
-                        case 3: info.RevisionNumber = value; break;
-                    }
-                }
-
-                edits.Add(new($"DeviceInfo.{field.Key}   0x{header:X8} → 0x{actual:X8}", () => Set(actual), () => Set(header)));
+                    1 => (() => info.VendorNumber = actual, () => info.VendorNumber = header),
+                    2 => (() => info.ProductNumber = actual, () => info.ProductNumber = header),
+                    _ => rules.ChangeRevisionNumber(info, actual),
+                };
+                edits.Add(new($"DeviceInfo.{field.Key}   0x{header:X8} → 0x{actual:X8}", apply, revert));
             }
 
             bool configured = document.Configuration is not null && !string.IsNullOrWhiteSpace(entry.ParameterValue);
