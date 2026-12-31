@@ -452,12 +452,13 @@ flowchart TB
 | Packaging, archives | One self-contained single-file executable per runtime identifier: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. Compiled ahead of time (ReadyToRun), so that starting and the first open do not wait for the compiler; that makes an archive about 70 MB instead of 50 MB. The user manual is in `Manual`. On macOS it sits in an application bundle, `EdsDcf Studio.app`, with the native libraries beside the executable so that they can be signed ([ADR 0032](../decisions/0032-macos-signature.md)). |
 | Packaging, AppImage | The Linux executables once more as one file each, with icon, desktop entry and file types ([ADR 0033](../decisions/0033-linux-appimage.md)). |
 | Packaging, macOS disk image | The signed bundle once more as a `.dmg` per architecture, signed and notarized itself, with a link to the Applications folder ([ADR 0058](../decisions/0058-macos-disk-image.md)). |
+| Packaging, Windows installer | The files of the Windows archives once more as an installer per architecture, made with Inno Setup; per user, unsigned ([ADR 0066](../decisions/0066-windows-installer.md)). |
 | Packaging, Microsoft Store | An MSIX bundle for `win-x64` and `win-arm64`, built by the release workflow and submitted by hand; the Store signs it ([ADR 0013](../decisions/0013-store-package-version.md)). 1.2.0 is published there; every later version is submitted separately. |
-| Installation | Archives and AppImage: none. Unpack and run; delete to remove. Disk image: drag the application to Applications. The Store installs, registers the four file types and adds the `edsdcf-studio` command. Settings live in the per-user configuration directory. |
+| Installation | Archives and AppImage: none. Unpack and run; delete to remove. Disk image: drag the application to Applications. The Store installs, registers the four file types and adds the `edsdcf-studio` command. The Windows installer adds the Start menu entry and offers the four file types. Settings live in the per-user configuration directory. |
 | Prerequisites | None beyond the operating system. The .NET runtime is inside the executable. |
-| Build | All six archives and both AppImages on Linux agents — a self-contained publish needs only the target's runtime pack. A macOS agent signs the macOS bundles, makes the disk images and has Apple notarize both. The Store bundle on a Windows agent. |
-| Updates | Archives, AppImage and disk image: manual. The Store updates its package. An opt-in update *notification* is planned with [M7](../ROADMAP.md#m7--distribution). |
-| Not yet | Code signing of the Windows and Linux archives, installers, the first submission to WinGet and Chocolatey ([ADR 0065](../decisions/0065-winget-and-chocolatey.md)) — [M7](../ROADMAP.md#m7--distribution). |
+| Build | All six archives and both AppImages on Linux agents — a self-contained publish needs only the target's runtime pack. A macOS agent signs the macOS bundles, makes the disk images and has Apple notarize both. The Store bundle and the Windows installers on a Windows agent. |
+| Updates | Archives, AppImage, disk image and Windows installer: manual. The Store updates its package. An opt-in update *notification* is planned with [M7](../ROADMAP.md#m7--distribution). |
+| Not yet | Code signing of the Windows and Linux downloads, the first submission to WinGet and Chocolatey ([ADR 0065](../decisions/0065-winget-and-chocolatey.md)) — [M7](../ROADMAP.md#m7--distribution). |
 
 The release process is described in [release-process.md](../release-process.md).
 
@@ -654,6 +655,7 @@ whose change XML would not keep.
 | [0063](../decisions/0063-no-update-check.md) | The application does not look for updates; the Help menu opens the page of the latest release in the browser, except where a store updates it |
 | [0064](../decisions/0064-compare-with-a-dbc-file.md) | The PDOs of a device are compared with an existing DBC file by identifier and bits; what changes a value is a difference, the rest a note |
 | [0065](../decisions/0065-winget-and-chocolatey.md) | Chocolatey installs the released archive, WinGet waits for an installer; a workflow tries both packages on Windows |
+| [0066](../decisions/0066-windows-installer.md) | Every release has a Windows installer per architecture, made from the archive with Inno Setup; the WinGet manifests describe it |
 
 ---
 

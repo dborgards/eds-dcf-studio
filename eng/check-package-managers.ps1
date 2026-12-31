@@ -1,5 +1,5 @@
-# Installs, starts, upgrades and removes EdsDcf Studio with WinGet and Chocolatey, from what
-# eng/package-managers.mjs wrote. Changes the machine it runs on: meant for a CI agent.
+# Installs, starts, upgrades and removes EdsDcf Studio with Chocolatey, and with WinGet where the release has an
+# installer, from what eng/package-managers.mjs wrote. Changes the machine it runs on: meant for a CI agent.
 #
 #   eng/check-package-managers.ps1 -New <directory> [-Old <directory of an earlier version>]
 param(
@@ -21,16 +21,17 @@ function Update-Path {
 
 function Get-Studio { Get-Process EdsDcfStudio -ErrorAction SilentlyContinue }
 
-# Starts the command as a user would and expects a window. Returns the path of the running application.
-function Test-Start([string] $version) {
-  Update-Path
-  $command = Get-Command EdsDcfStudio.exe -ErrorAction Stop
-  Write-Host "Command: $($command.Source)"
-  # Windows warns about an unsigned file with this mark when Explorer starts it, and Start-Process does as
-  # Explorer does: the dialog would wait forever here. A terminal starts the file without it.
-  $marked = [bool](Get-Item $command.Source -Stream Zone.Identifier -ErrorAction SilentlyContinue)
-  Write-Host "Marked as downloaded from the internet: $marked"
-  $start = [Diagnostics.ProcessStartInfo]::new($command.Source)
+# Starts the application, by default with the command a terminal finds, and expects a window. Returns the path
+# of the running application.
+function Test-Start([string] $version, [string] $path) {
+  if (-not $path) {
+    Update-Path
+    $path = (Get-Command EdsDcfStudio.exe -ErrorAction Stop).Source
+  }
+  # Windows warns about an unsigned file with this mark when Explorer starts it, and nobody would answer here.
+  $marked = [bool](Get-Item $path -Stream Zone.Identifier -ErrorAction SilentlyContinue)
+  Write-Host "Starting $path; marked as downloaded from the internet: $marked"
+  $start = [Diagnostics.ProcessStartInfo]::new($path)
   $start.UseShellExecute = $false
   [Diagnostics.Process]::Start($start) | Out-Null
   $window = $null
@@ -46,7 +47,7 @@ function Test-Start([string] $version) {
   Get-Studio | Stop-Process -Force
   Start-Sleep 2
   if ($product -notlike "$version*") { throw "Version $product runs, expected $version." }
-  if ($file -notlike "*-win-$arch*") { throw "$file is not the application for $arch." }
+  if ($file -like '*-win-*' -and $file -notlike "*-win-$arch*") { throw "$file is not the application for $arch." }
   if (-not (Get-ChildItem (Join-Path (Split-Path $file) 'Manual') -Filter *.pdf)) { throw 'The manual is not beside the application.' }
   return $file
 }
@@ -74,23 +75,25 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
   try { Add-AppxPackage -RegisterByFamilyName -MainPackage $family } catch { Write-Host $_ }
   $env:Path += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"
 }
-if (Get-Command winget -ErrorAction SilentlyContinue) {
+if (-not (Test-Path (Join-Path $New 'winget'))) {
+  Write-Host "Version $version has no installer, so there is nothing to try with WinGet."
+} elseif (Get-Command winget -ErrorAction SilentlyContinue) {
   Write-Host '::group::WinGet'
+  $installed = Join-Path $env:LOCALAPPDATA 'Programs\EdsDcf Studio\EdsDcfStudio.exe'
   Invoke-Tool winget @('--version')
   Invoke-Tool winget @('settings', '--enable', 'LocalManifestFiles')
   # 0x8A150028, valid with warnings: a WinGet older than the schema of the manifests does not know its address.
   Invoke-Tool winget @('validate', '--manifest', (Get-Manifest $New), '--disable-interactivity') @(0, -1978335192)
   $agree = @('--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
-  if ($Old) {
+  if ($Old -and (Test-Path (Join-Path $Old 'winget'))) {
     Invoke-Tool winget (@('install', '--manifest', (Get-Manifest $Old)) + $agree)
-    $oldFile = Test-Start (Get-Version $Old)
+    Test-Start (Get-Version $Old) $installed | Out-Null
     Invoke-Tool winget (@('upgrade', '--manifest', (Get-Manifest $New)) + $agree)
   } else {
     Invoke-Tool winget (@('install', '--manifest', (Get-Manifest $New)) + $agree)
   }
-  $file = Test-Start $version
-  if ($Old -and (Test-Path $oldFile) -and $oldFile -ne $file) { throw "The upgrade left $oldFile behind." }
-  Invoke-Tool winget @('uninstall', '--manifest', (Get-Manifest $New), '--disable-interactivity')
+  $file = Test-Start $version $installed
+  Invoke-Tool winget @('uninstall', '--manifest', (Get-Manifest $New), '--silent', '--disable-interactivity')
   Assert-Gone $file
   Write-Host '::endgroup::'
 } elseif ($arch -eq 'arm64') {

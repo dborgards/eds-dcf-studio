@@ -1,6 +1,6 @@
 name: Package managers
 
-# Makes the WinGet manifests and the Chocolatey package for a published release and tries them on
+# Makes the Chocolatey package and, from 1.6.0 on, the WinGet manifests for a published release and tries them on
 # Windows: install, start, upgrade from the release before, remove. On request it then publishes the
 # Chocolatey package it has just tried (docs/release-process.md, "WinGet and Chocolatey").
 # Runs after a release because both packages carry the checksums of the released files.

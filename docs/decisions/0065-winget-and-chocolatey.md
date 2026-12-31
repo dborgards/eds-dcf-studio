@@ -22,8 +22,8 @@ and checks its SHA-256.
 
 1. **Chocolatey starts with the zip archives of the GitHub release**, x64 and arm64, unsigned as they are. Its
    package adds the Start menu entry itself.
-2. **WinGet is submitted with an installer**, from 1.6.0 on. It could take the archive too, and that is tried
-   as well, but the application would then be found in a terminal only.
+2. **WinGet is submitted with an installer**, from 1.6.0 on. It could take the archive too, which worked
+   when tried, but the application would then be found in a terminal only.
 3. **The identifiers are `dborgards.EdsDcfStudio` and `edsdcf-studio`.** Both are hard to change later.
 4. **Templates in `eng/winget` and `eng/chocolatey`, filled by one script** from the published release, as
    the checksums exist only then.
@@ -45,8 +45,8 @@ and checks its SHA-256.
 
 ## Consequences
 
-- The manifests in `eng/winget` describe the archive until there is an installer; they are not submitted.
-- WinGet marks the unsigned application as downloaded from the internet. Started from a terminal it opens
-  directly; started from Explorer, Windows asks first, as it does with the archive today. Chocolatey leaves no
-  such mark. Only a signature removes the question.
+- The manifests in `eng/winget` describe the installer ([ADR 0066](0066-windows-installer.md)); for releases
+  up to 1.5.0 the script writes the Chocolatey package only.
+- An archive installed by WinGet keeps the mark of a download, so Explorer asks before the first start.
+  Chocolatey leaves no such mark.
 - Each release needs two more submissions.

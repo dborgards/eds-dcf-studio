@@ -59,8 +59,8 @@ that of the milestones, not a promise.
   profile checks for further profiles
 - **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
   the project snippet and the preview of the generated code
-- **Installation** ([M7](#m7--distribution)): the first submission to Chocolatey, a Windows
-  installer and with it WinGet, a signature for Windows. Flatpak is not planned for now
+- **Installation** ([M7](#m7--distribution)): the first submissions to Chocolatey and WinGet, a
+  signature for Windows. Flatpak is not planned for now
 - **For everybody** ([M7](#m7--distribution)): translations reviewed by native speakers, a test with
   Narrator and NVDA, the inspector folding away under a large zoom, a documentation site
 
@@ -509,8 +509,10 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       are submitted by hand
 - [ ] Windows, Chocolatey: a package that installs the released archive, made and tried by a workflow
       ([ADR 0065](decisions/0065-winget-and-chocolatey.md)). *Open:* the first submission
-- [ ] Windows, installer and WinGet: an installer with a Start menu entry and the file types, and with it the
-      first submission to WinGet. Neither needs a signature
+- [x] Windows, installer: with a Start menu entry and the file types, for x64 and arm64
+      ([ADR 0066](decisions/0066-windows-installer.md)), from 1.6.0 on
+- [ ] Windows, WinGet: the manifests describe the installer and are tried by CI. *Open:* the first submission,
+      after 1.6.0
 - [ ] Windows, signature: the archive and the installer signed through the SignPath Foundation's programme for
       open-source projects, which signs what the release workflow built. Depends on the project being accepted
 - [x] macOS: Developer ID signature and notarization of the `.app`
