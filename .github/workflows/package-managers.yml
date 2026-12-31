@@ -1,0 +1,77 @@
+name: Package managers
+
+# Makes the WinGet manifests and the Chocolatey package for a published release and tries them on
+# Windows: install, start, upgrade from the release before, remove. It publishes nothing and holds no
+# secret; the maintainer submits the artifact (docs/release-process.md, "WinGet and Chocolatey").
+# Runs after a release because both packages carry the checksums of the released files.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released version, such as 1.5.0; empty for the latest"
+        type: string
+        default: ""
+  pull_request:
+    paths:
+      - .github/workflows/package-managers.yml
+      - eng/chocolatey/**
+      - eng/winget/**
+      - eng/package-managers.mjs
+      - eng/check-package-managers.ps1
+
+concurrency:
+  group: package-managers-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  package-managers:
+    name: winget and chocolatey
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Write the packages of this release and the one before
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          releases="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft or .prerelease | not) | .tag_name' | sort -rV)"
+          tag="${VERSION:+v$VERSION}"
+          tag="${tag:-$(head -n 1 <<< "$releases")}"
+          previous="$(grep -Fx -A 1 -- "$tag" <<< "$releases" | sed -n 2p)"
+          write() {
+            mkdir -p "artifacts/$2-input"
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$1" > "artifacts/$2-input/release.json"
+            gh release download "$1" --pattern SHA256SUMS.txt --dir "artifacts/$2-input"
+            node eng/package-managers.mjs "${1#v}" "artifacts/$2-input/release.json" "artifacts/$2-input/SHA256SUMS.txt" "artifacts/$2"
+          }
+          write "$tag" package-managers
+          [ -z "$previous" ] || write "$previous" previous
+
+      - name: Install, start, upgrade and remove
+        shell: pwsh
+        run: |
+          $arguments = @{ New = 'artifacts/package-managers' }
+          if (Test-Path artifacts/previous) { $arguments.Old = 'artifacts/previous' }
+          ./eng/check-package-managers.ps1 @arguments
+
+      - name: Upload what is to be submitted
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-managers
+          path: artifacts/package-managers
+          if-no-files-found: error
