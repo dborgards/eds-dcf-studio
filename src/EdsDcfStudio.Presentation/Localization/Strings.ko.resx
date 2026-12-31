@@ -3815,4 +3815,13 @@
   <data name="DbcDiff_NotCompared" xml:space="preserve">
     <value>비교하지 않음: DBC 파일에 이 CAN 식별자가 있지만, 여기서는 PDO가 꺼져 있거나 매핑이 완전하지 않습니다.</value>
   </data>
+  <data name="Action_OpenReleases" xml:space="preserve">
+    <value>새 버전 확인</value>
+  </data>
+  <data name="Status_ReleasesNotOpened" xml:space="preserve">
+    <value>브라우저를 열 수 없습니다. 새 버전은 github.com/dborgards/eds-dcf-studio/releases에 있습니다.</value>
+  </data>
+  <data name="Find_Releases" xml:space="preserve">
+    <value>업데이트 업그레이드 다운로드</value>
+  </data>
 </root>

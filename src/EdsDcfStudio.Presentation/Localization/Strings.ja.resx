@@ -3815,4 +3815,13 @@
   <data name="DbcDiff_NotCompared" xml:space="preserve">
     <value>比較されていません: DBC ファイルにはこの CAN 識別子がありますが、こちらの PDO は無効か、マッピングが不完全です。</value>
   </data>
+  <data name="Action_OpenReleases" xml:space="preserve">
+    <value>新しいバージョンを確認</value>
+  </data>
+  <data name="Status_ReleasesNotOpened" xml:space="preserve">
+    <value>ブラウザーを開けませんでした。新しいバージョンは github.com/dborgards/eds-dcf-studio/releases にあります。</value>
+  </data>
+  <data name="Find_Releases" xml:space="preserve">
+    <value>アップデート 更新 ダウンロード</value>
+  </data>
 </root>

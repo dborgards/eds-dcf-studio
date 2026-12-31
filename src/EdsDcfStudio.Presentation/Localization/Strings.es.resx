@@ -3815,4 +3815,13 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="DbcDiff_NotCompared" xml:space="preserve">
     <value>No comparado: el archivo DBC tiene este identificador CAN, pero aquí el PDO está desactivado o no tiene un mapeo completo.</value>
   </data>
+  <data name="Action_OpenReleases" xml:space="preserve">
+    <value>Ver si hay una versión nueva</value>
+  </data>
+  <data name="Status_ReleasesNotOpened" xml:space="preserve">
+    <value>No se pudo abrir el navegador. Las versiones nuevas están en github.com/dborgards/eds-dcf-studio/releases.</value>
+  </data>
+  <data name="Find_Releases" xml:space="preserve">
+    <value>actualización actualizar descargar</value>
+  </data>
 </root>

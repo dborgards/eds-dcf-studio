@@ -117,6 +117,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         };
         _localizer.LanguageChanged += (_, _) => Relocalize();
         About.ManualNotOpened += (_, _) => SetStatus(l => l["Status_ManualNotOpened"]);
+        About.ReleasesNotOpened += (_, _) => SetStatus(l => l["Status_ReleasesNotOpened"]);
         Settings.ValidationOptionsChanged += (_, _) =>
         {
             foreach (DocumentViewModel document in Documents)

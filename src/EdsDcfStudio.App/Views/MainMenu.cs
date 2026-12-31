@@ -152,10 +152,11 @@ internal sealed class MainMenu
             var about = new NativeMenuItem();
             OnClick(about, showAbout);
             Menu.Items.Add(Submenu(
-                "Menu_Help",
+                "Menu_Help", [
                 Entry("Action_OpenManual", viewModel.About.OpenManualCommand, new KeyGesture(Key.F1)),
+                .. viewModel.About.OffersReleases ? new[] { Entry("Action_OpenReleases", viewModel.About.OpenReleasesCommand) } : [],
                 new NativeMenuItemSeparator(),
-                Titled(about, "Menu_About")));
+                Titled(about, "Menu_About")]));
         }
 
         RebuildRecentFiles();

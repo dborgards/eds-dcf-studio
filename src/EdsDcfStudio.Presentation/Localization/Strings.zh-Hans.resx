@@ -3815,4 +3815,13 @@
   <data name="DbcDiff_NotCompared" xml:space="preserve">
     <value>未比较：DBC 文件中有此 CAN 标识符，但此处的 PDO 已关闭或映射不完整。</value>
   </data>
+  <data name="Action_OpenReleases" xml:space="preserve">
+    <value>查看新版本</value>
+  </data>
+  <data name="Status_ReleasesNotOpened" xml:space="preserve">
+    <value>无法打开浏览器。新版本位于 github.com/dborgards/eds-dcf-studio/releases。</value>
+  </data>
+  <data name="Find_Releases" xml:space="preserve">
+    <value>更新 升级 下载</value>
+  </data>
 </root>

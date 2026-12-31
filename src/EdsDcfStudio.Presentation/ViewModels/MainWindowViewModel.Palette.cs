@@ -96,6 +96,11 @@ public sealed partial class MainWindowViewModel
         commands.Add(new(l => l["Zoom_Out"], () => Settings.ZoomOutCommand.Execute(null), () => Settings.ZoomOutCommand.CanExecute(null), ShortcutText.Command("-")));
         commands.Add(new(l => l["Zoom_Reset"], () => Settings.ResetZoomCommand.Execute(null), shortcut: ShortcutText.Command("0")));
         commands.Add(new(l => l["Action_OpenManual"], () => About.OpenManualCommand.Execute(null), shortcut: "F1") { Keywords = "Find_Manual" });
+        if (About.OffersReleases)
+        {
+            commands.Add(new(l => l["Action_OpenReleases"], () => About.OpenReleasesCommand.Execute(null)) { Keywords = "Find_Releases" });
+        }
+
         commands.Add(new(
             l => l[Settings.CheckDeviceProfile ? "Palette_ProfileCheckOff" : "Palette_ProfileCheckOn"],
             () => Settings.CheckDeviceProfile = !Settings.CheckDeviceProfile));
