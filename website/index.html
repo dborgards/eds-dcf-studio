@@ -76,6 +76,11 @@
                     <a class="button primary" href="#get-started">{{start}} <svg aria-hidden="true"><use href="#arrow"/></svg></a>
                     <a class="button" href="#screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L6 20"/></svg>{{screenshots}}</a>
                 </div>
+                <!-- Apple asks for its badge to come first and to stay black beside another store's. -->
+                <div class="stores">
+                    <a href="{{macStoreUrl}}"><img src="badges/mac-app-store-{{lang}}.svg" height="48" alt="{{macBadge}}"></a>
+                    <a href="{{storeUrl}}"><img src="badges/microsoft-store-{{lang}}.svg" height="48" alt="{{storeBadge}}"></a>
+                </div>
                 <p class="systems">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>
                     Windows <span>·</span> macOS <span>·</span> Linux
@@ -330,6 +335,7 @@
                     <p>{{github}}</p>
                     <p>{{linux}}</p>
                     <p>{{store}}</p>
+                    <p>{{macStoreText}}</p>
                     <p><a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/release-process.md#verifying-a-download">{{verify}}</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/CHANGELOG.md">{{changelog}}</a> · <a href="https://github.com/dborgards/eds-dcf-studio/blob/main/docs/ROADMAP.md">{{roadmap}}</a></p>
                     <p>{{manuals}} <a href="manual/EdsDcf-Studio-Manual-en.pdf" hreflang="en" lang="en">English</a> · <a href="manual/EdsDcf-Studio-Handbuch-de.pdf" hreflang="de" lang="de">Deutsch</a></p>
                     <a href="#code-signing-policy">{{signing}}</a>

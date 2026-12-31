@@ -209,13 +209,18 @@ does not talk to a CAN bus. See
 
 ## Get it
 
-<a href="https://apps.microsoft.com/detail/9P1F1LP0388K?referrer=appbadge&mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Download from the Microsoft Store"></a>
+<a href="https://apps.apple.com/app/id6853299184"><img src="website/badges/mac-app-store-en.svg" height="54" alt="Download on the Mac App Store"></a>&nbsp;&nbsp;&nbsp;
+<a href="https://apps.microsoft.com/detail/9P1F1LP0388K?referrer=appbadge&mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="54" alt="Download from the Microsoft Store"></a>
 
 - **Windows** — from the [Microsoft Store](https://apps.microsoft.com/detail/9P1F1LP0388K)
   (Store ID `9P1F1LP0388K`, or `ms-windows-store://pdp/?productid=9P1F1LP0388K` on a Windows
   machine). The Store installs updates, registers the four file types and adds the
   `edsdcf-studio` command. A new version arrives there after Microsoft's review, so later than on
   the releases page.
+- **macOS** — from the [Mac App Store](https://apps.apple.com/app/id6853299184), for Apple silicon and
+  macOS 15 or later. The App Store installs updates. This version runs in Apple's sandbox: it reads only
+  the files and folders that you choose, and it cannot be started as a `git difftool`. A new version
+  arrives there after Apple's review.
 - **Linux** — an AppImage for x64 and arm64 on the
   [releases page](https://github.com/dborgards/eds-dcf-studio/releases): one file, nothing to unpack.
   Make it executable once (`chmod +x`) and start it ([details](docs/release-process.md#appimage)).

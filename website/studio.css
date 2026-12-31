@@ -217,6 +217,9 @@ em { hyphens: none; font-style: normal; color: var(--copper); }
 .button:hover { background: #ffffff16; border-color: white; }
 .primary { background: var(--copper); border-color: var(--copper); color: #151121; }
 .primary:hover { background: #f4b65d; border-color: #f4b65d; }
+/* At least 40 px high, with a quarter of the height left free around each badge. */
+.stores { display: flex; flex-wrap: wrap; gap: .9rem; margin-bottom: 1.6rem; }
+.stores img { width: auto; height: 48px; }
 .systems { flex-wrap: wrap; font-size: .92rem; color: #c2c1d6; gap: .7rem; }
 .systems svg { margin-right: .1rem; }
 
@@ -394,7 +397,7 @@ footer p { color: #b7b3c9; font-size: .805rem; margin-top: 1.5rem; max-width: no
     .hero { grid-template-columns: 1fr; gap: 2.4rem; text-align: center; }
     h1 { font-size: clamp(2.6rem, 7vw, 3.75rem); max-width: none; margin-inline: auto; }
     .lead { max-width: 54ch; margin-inline: auto; }
-    .actions, .systems { justify-content: center; }
+    .actions, .stores, .systems { justify-content: center; }
     .example { width: min(100%, 590px); margin-inline: auto; text-align: left; }
     .window { font-size: .85rem; }
     .inspector { padding-inline: 1.5em; }

@@ -37,6 +37,8 @@ LANGUAGES = {
 SOURCE = ROOT / "website"
 HOME = "https://studio.eds-dcf.net/"
 REPO = "https://github.com/dborgards/eds-dcf-studio"
+MAC_STORE = "https://apps.apple.com/app/id6853299184"
+MICROSOFT_STORE = "https://apps.microsoft.com/detail/9P1F1LP0388K"
 
 
 def components(lang, text):
@@ -48,7 +50,8 @@ def components(lang, text):
         "manual": f'<a href="manual/EdsDcf-Studio-{manual}.pdf">{text["manual"]}</a>',
         "github": f'<a href="{REPO}/releases/latest">GitHub Releases</a>',
         "chmod": "<code>chmod +x</code>",
-        "store": '<a href="https://apps.microsoft.com/detail/9P1F1LP0388K">Microsoft Store</a>',
+        "store": f'<a href="{MICROSOFT_STORE}">Microsoft Store</a>',
+        "macStore": f'<a href="{MAC_STORE}">Mac App Store</a>',
         "id": "<code>9P1F1LP0388K</code>",
         "command": "<code>edsdcf-studio</code>",
         "git": '<a href="https://git-scm.com/downloads">Git</a>',
@@ -104,7 +107,8 @@ def render_pages(site):
             links.append(f'<a lang="{tag}" hreflang="{tag}" href="{tag}.html"{current}>{name}</a>')
         text.update(lang=lang, file=f"{lang}.html", code=lang.split("-")[0].upper(),
                     alternates="\n    ".join(alternates), languages="\n                        ".join(links),
-                    detect="", imprintLang="de" if lang == "de" else "en",
+                    detect="", macStoreUrl=MAC_STORE, storeUrl=MICROSOFT_STORE,
+                    imprintLang="de" if lang == "de" else "en",
                     imprintFile="impressum.html" if lang == "de" else "imprint.html")
         # Only the neutral entry point negotiates. Shared language links always win.
         for filename in ([f"{lang}.html", "index.html"] if lang == "en" else [f"{lang}.html"]):
@@ -122,6 +126,7 @@ def prepare(site):
                  "fonts/inter-latin.woff2", "fonts/OFL.txt", "octicons-LICENSE.txt"):
         (site / name).parent.mkdir(exist_ok=True)
         shutil.copyfile(ROOT / "website" / name, site / name)
+    shutil.copytree(SOURCE / "badges", site / "badges")
     media = site / "media"
     media.mkdir()
     shutil.copyfile(ROOT / "src/EdsDcfStudio.App/Assets/app-icon.svg", media / "app-icon.svg")

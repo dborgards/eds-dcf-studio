@@ -515,9 +515,9 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [x] macOS: Developer ID signature and notarization of the `.app`
       ([ADR 0032](decisions/0032-macos-signature.md)), from 1.2.0 on
 - [x] macOS: the `.app` in a `.dmg` ([ADR 0058](decisions/0058-macos-disk-image.md)), from 1.5.0 on
-- [ ] macOS, Mac App Store: the application works in the App Sandbox and the release workflow builds
-      the package for Apple silicon ([ADR 0059](decisions/0059-mac-app-store.md)). *Open:* the entry in
-      App Store Connect and the first submission
+- [x] macOS, Mac App Store: the application works in the App Sandbox and the release workflow builds
+      the package for Apple silicon ([ADR 0059](decisions/0059-mac-app-store.md)).
+      [Published](https://apps.apple.com/app/id6853299184) with 1.5.0; later versions are submitted by hand
 - [x] Linux: AppImage for x64 and arm64 ([ADR 0033](decisions/0033-linux-appimage.md)). Provenance is
       covered: every released file has a build attestation (`gh attestation verify`), so no separate
       signature is planned

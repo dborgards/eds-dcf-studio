@@ -77,6 +77,11 @@ to it from the release notes.
 
 - [Inter](https://rsms.me/inter/) Latin variable font from `@fontsource-variable/inter` 5.3.2,
   distributed under the [SIL Open Font License](fonts/OFL.txt).
+- `badges/`: the official badges of the [Mac App Store](https://toolbox.marketingtools.apple.com/) and the
+  [Microsoft Store](https://developer.microsoft.com/store/badges) in all eight languages, copied unchanged
+  so that the page loads nothing from other servers. Not covered by the MIT license. Apple's
+  [guidelines](https://developer.apple.com/app-store/marketing/guidelines/) want its badge first, black and at
+  least 40 px high, once per page, and only while the app is available there.
 - `borgards-biz-light.png` and `borgards-biz-dark.png`: the logo of borgards.biz with its subtitle for
   the light and the dark theme of the imprint, scaled down from that site. Not covered by the MIT license.
 - GitHub mark from [Octicons](https://github.com/primer/octicons) under the
