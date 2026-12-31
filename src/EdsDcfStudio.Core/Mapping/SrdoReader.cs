@@ -21,10 +21,16 @@ public static class SrdoReader
 
     /// <summary>All SRDOs of <paramref name="document"/> that have one of the two parameters, by number.</summary>
     /// <param name="document">The document. Of a configuration the configured values count, and its node-ID resolves <c>$NODEID</c>.</param>
-    public static IReadOnlyList<Srdo> Read(DeviceDocument document)
+    public static IReadOnlyList<Srdo> Read(DeviceDocument document) => Read(document, null);
+
+    /// <summary>The same as if the device had a node-ID, for a document that has none.</summary>
+    /// <param name="document">The document; it is not changed.</param>
+    /// <param name="assumedNodeId">The node-ID that resolves <c>$NODEID</c> where the document has none.</param>
+    public static IReadOnlyList<Srdo> Read(DeviceDocument document, byte? assumedNodeId)
     {
         ArgumentNullException.ThrowIfNull(document);
         var values = ParameterValues.Of(document);
+        values = values with { NodeId = values.NodeId ?? assumedNodeId };
         return [.. Enumerable.Range(1, MaxSrdos).Select(number => Read(document, values, number)).OfType<Srdo>()];
     }
 
@@ -34,6 +40,18 @@ public static class SrdoReader
     {
         ArgumentNullException.ThrowIfNull(document);
         return document.ObjectDictionary.Objects.Keys.Any(i => i is >= FirstCommunication and < FirstCommunication + MaxSrdos || PdoMappingEntry.IsSrdoMappingParameter(i));
+    }
+
+    /// <summary>The signature the SRDO has with a node-ID the document does not state; <see langword="null"/> when it cannot be calculated.</summary>
+    internal static ushort? SignatureWith(DeviceDocument document, int number, byte nodeId)
+    {
+        var communicationIndex = (ushort)(FirstCommunication + number - 1);
+        var mappingIndex = (ushort)(FirstMapping + number - 1);
+        Dictionary<ushort, CanOpenObject> objects = document.ObjectDictionary.Objects;
+        return SrdoSignature.Calculate(
+            ParameterValues.Of(document) with { NodeId = nodeId },
+            objects.GetValueOrDefault(communicationIndex), communicationIndex,
+            objects.GetValueOrDefault(mappingIndex), mappingIndex).Signature;
     }
 
     private static Srdo? Read(DeviceDocument document, ParameterValues values, int number)
@@ -51,6 +69,8 @@ public static class SrdoReader
         uint? count = values.Parameter(mapping, 0)?.Number;
         List<PdoEntry> entries = mapping is null ? [] : Entries(values, mapping, count ?? 0);
         (ushort? signature, IReadOnlyList<(ushort, byte)> missing) = SrdoSignature.Calculate(values, communication, communicationIndex, mapping, mappingIndex);
+        PdoParameter? stored = values.Parameter(objects.GetValueOrDefault(SrdoSignature.Index), (byte)number);
+        ushort? withFirst = signature is null && values.NodeId is null ? SignatureWith(document, number, 1) : null;
         return new Srdo
         {
             Number = number,
@@ -72,10 +92,26 @@ public static class SrdoReader
             MappedCount = count,
             Entries = entries,
             Pairs = Pairs(entries),
-            StoredSignature = values.Parameter(objects.GetValueOrDefault(SrdoSignature.Index), (byte)number),
+            StoredSignature = stored,
             CalculatedSignature = signature,
+            SignatureWithFirstNodeId = withFirst,
+            SignatureNodeId = withFirst is null || stored?.Number is not > 0 ? null : NodeIdOf(stored.Number.Value),
             MissingValues = missing,
         };
+
+        // Manufacturers state the signature the device leaves the factory with, mostly that of node-ID 1.
+        byte? NodeIdOf(uint signatureInFile)
+        {
+            for (byte nodeId = 1; nodeId <= CommissioningInput.MaxNodeId; nodeId++)
+            {
+                if (SignatureWith(document, number, nodeId) == signatureInFile)
+                {
+                    return nodeId;
+                }
+            }
+
+            return null;
+        }
     }
 
     // Odd sub-indices are the plain data in one frame, even ones the inverted data in the other.

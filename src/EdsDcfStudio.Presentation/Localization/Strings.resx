@@ -3685,6 +3685,28 @@ Save them under another name to have both versions side by side.</value>
     <value>0x13FF has no signature for this SRDO. The parameters give {0}.</value>
     <comment>{0} = the calculated signature.</comment>
   </data>
+  <data name="Srdo_SignatureMatchesNodeId" xml:space="preserve">
+    <value>The signature {0} matches the parameters with node-ID {1}. They depend on the node-ID, which this file does not set.</value>
+    <comment>{0} = the stored signature, {1} = a node-ID.</comment>
+  </data>
+  <data name="Srdo_SignatureMatchesNoNodeId" xml:space="preserve">
+    <value>The stored signature {0} does not match the parameters with any node-ID. With node-ID 1 they give {1}.</value>
+    <comment>{0} = the stored signature, {1} = the calculated one.</comment>
+  </data>
+  <data name="Srdo_SignatureDependsOnNodeId" xml:space="preserve">
+    <value>The signature depends on the node-ID, which this file does not set, and none is stored. With node-ID 1 the parameters give {0}.</value>
+    <comment>{0} = the calculated signature.</comment>
+  </data>
+  <data name="Srdo_PreviewNodeId" xml:space="preserve">
+    <value>Node-ID for the preview</value>
+  </data>
+  <data name="Srdo_PreviewHint" xml:space="preserve">
+    <value>Shows the COB-IDs and signatures for this node-ID. The file is not changed.</value>
+  </data>
+  <data name="Srdo_PreviewSignature" xml:space="preserve">
+    <value>Preview: the parameters give {0}.</value>
+    <comment>{0} = the calculated signature.</comment>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>The signature cannot be calculated, because these entries have no usable value: {0}.</value>
     <comment>{0} = addresses, 0x1301:02, 0x1301:03.</comment>

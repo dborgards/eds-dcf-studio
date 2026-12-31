@@ -189,7 +189,7 @@ public sealed class SrdoReaderTests
     [Theory]
     [InlineData((ushort)0x1302, (byte)2, null)]
     [InlineData((ushort)0x1302, (byte)3, "256")] // more than the parameter holds
-    [InlineData((ushort)0x1302, (byte)5, "$NODEID+0x111")]
+    [InlineData((ushort)0x1302, (byte)5, "$NODEID+text")]
     [InlineData((ushort)0x1382, (byte)0, "129")]
     [InlineData((ushort)0x1382, (byte)2, "text")]
     public void Without_all_values_there_is_no_signature(ushort index, byte subIndex, string? value)
@@ -203,6 +203,54 @@ public sealed class SrdoReaderTests
         srdo.CalculatedSignature.Should().BeNull();
         srdo.SignatureState.Should().Be(SrdoSignatureState.NotCalculable);
         SrdoSignature.Store(document, srdo).Should().BeNull();
+    }
+
+    // As manufacturers write it: the COB-IDs of the EDS are formulas, the signature is that of one node-ID.
+    private static DeviceDocument WithFormulas(string plain = "0xFF+2*$NODEID", string inverted = "0x100+2*$NODEID", string? signature = "0x5609")
+    {
+        DeviceDocument document = SafetyDevice.Eds();
+        (document.Sub(0x1301, 5).DefaultValue, document.Sub(0x1301, 6).DefaultValue) = (plain, inverted);
+        document.Sub(0x13FF, 1).DefaultValue = signature;
+        return document;
+    }
+
+    [Theory]
+    [InlineData("0xFF+2*$NODEID", "0x100+2*$NODEID", 1)]
+    [InlineData("$NODEID+0xDB", "$NODEID+0xDC", 38)]
+    public void A_signature_of_a_file_without_a_node_id_is_checked_with_each(string plain, string inverted, int expected)
+    {
+        Srdo srdo = WithFormulas(plain, inverted).Srdo(1);
+
+        srdo.CalculatedSignature.Should().BeNull();
+        srdo.SignatureNodeId.Should().Be((byte)expected);
+        srdo.SignatureState.Should().Be(SrdoSignatureState.MatchesNodeId);
+    }
+
+    [Theory]
+    [InlineData("0x1234", SrdoSignatureState.Differs)]
+    [InlineData("0x0000", SrdoSignatureState.DependsOnNodeId)]
+    [InlineData(null, SrdoSignatureState.Missing)]
+    public void Without_a_node_id_that_fits_the_signature_of_the_first_is_known(string? stored, SrdoSignatureState expected)
+    {
+        DeviceDocument document = WithFormulas(signature: stored);
+
+        document.Srdo(1).Should().Match<Srdo>(s => s.SignatureState == expected && s.SignatureNodeId == null && s.SignatureWithFirstNodeId == 0x5609);
+        SrdoSignature.Store(document, document.Srdo(1)).Should().BeNull("nobody knows the node-ID");
+    }
+
+    [Fact]
+    public void A_signature_of_one_node_id_stays_that_of_the_same()
+    {
+        DeviceDocument document = WithFormulas();
+        IReadOnlyDictionary<int, RightSignature> right = SrdoSignature.Right(document);
+        right[1].Should().Be(new RightSignature("0x5609", 1));
+        SrdoSignature.Outdated(document, right).Should().BeEmpty();
+
+        // The stored signature now fits node-ID 2.
+        (document.Sub(0x1301, 5).DefaultValue, document.Sub(0x1301, 6).DefaultValue) = ("0xFD+2*$NODEID", "0xFE+2*$NODEID");
+        document.Srdo(1).SignatureNodeId.Should().Be(2);
+        SrdoSignature.Store(document, SrdoSignature.Outdated(document, right).Single())!.Apply();
+        document.Srdo(1).SignatureNodeId.Should().Be(1);
     }
 
     [Fact]
@@ -258,7 +306,7 @@ public sealed class SrdoReaderTests
     public void Only_a_signature_that_was_right_goes_out_of_date()
     {
         DeviceDocument document = SafetyDevice.Eds();
-        IReadOnlyDictionary<int, string> right = SrdoSignature.Right(document);
+        IReadOnlyDictionary<int, RightSignature> right = SrdoSignature.Right(document);
         right.Keys.Should().Equal(1, 2);
         SrdoSignature.Outdated(document, right).Should().BeEmpty();
 
@@ -268,6 +316,6 @@ public sealed class SrdoReaderTests
         document.Sub(0x13FF, 2).DefaultValue = "0x1234"; // somebody wrote it
 
         SrdoSignature.Outdated(document, right).Select(s => s.Number).Should().Equal(1);
-        SrdoSignature.Outdated(document, new Dictionary<int, string>()).Should().BeEmpty();
+        SrdoSignature.Outdated(document, new Dictionary<int, RightSignature>()).Should().BeEmpty();
     }
 }

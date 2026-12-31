@@ -3141,6 +3141,24 @@
   <data name="Srdo_SignatureMissing" xml:space="preserve">
     <value>0x13FF にこの SRDO の署名がありません。パラメータからの計算値は {0} です。</value>
   </data>
+  <data name="Srdo_SignatureMatchesNodeId" xml:space="preserve">
+    <value>署名 {0} は、Node-ID {1} のときのパラメータと一致しています。パラメータは Node-ID に依存しますが、このファイルには Node-ID が設定されていません。</value>
+  </data>
+  <data name="Srdo_SignatureMatchesNoNodeId" xml:space="preserve">
+    <value>保存された署名 {0} は、どの Node-ID でもパラメータと一致しません。Node-ID 1 での計算値は {1} です。</value>
+  </data>
+  <data name="Srdo_SignatureDependsOnNodeId" xml:space="preserve">
+    <value>署名は Node-ID に依存しますが、このファイルには Node-ID が設定されておらず、署名も保存されていません。Node-ID 1 での計算値は {0} です。</value>
+  </data>
+  <data name="Srdo_PreviewNodeId" xml:space="preserve">
+    <value>プレビュー用の Node-ID</value>
+  </data>
+  <data name="Srdo_PreviewHint" xml:space="preserve">
+    <value>この Node-ID での COB-ID と署名を表示します。ファイルは変更されません。</value>
+  </data>
+  <data name="Srdo_PreviewSignature" xml:space="preserve">
+    <value>プレビュー：計算値は {0} です。</value>
+  </data>
   <data name="Srdo_SignatureNotCalculable" xml:space="preserve">
     <value>次のエントリに使用できる値がないため、署名を計算できません：{0}。</value>
   </data>

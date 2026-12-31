@@ -24,13 +24,22 @@ public enum SrdoSignatureState
     /// <summary>The file has no entry for it in 0x13FF, or one without a number.</summary>
     Missing,
 
-    /// <summary>A value it is calculated from is missing, is no number or depends on a node-ID that is not known.</summary>
+    /// <summary>A value it is calculated from is missing or is no number.</summary>
     NotCalculable,
+
+    /// <summary>The values depend on the node-ID, which the file does not have, and no signature is stored.</summary>
+    DependsOnNodeId,
+
+    /// <summary>The values depend on the node-ID, which the file does not have. The stored signature is that of <see cref="Srdo.SignatureNodeId"/>.</summary>
+    MatchesNodeId,
 
     /// <summary>The stored signature is the calculated one.</summary>
     Matches,
 
-    /// <summary>The stored signature is another one. A device refuses such a configuration.</summary>
+    /// <summary>
+    /// The stored signature is another one, whatever the node-ID when that is not known. A device
+    /// refuses such a configuration.
+    /// </summary>
     Differs,
 }
 
@@ -101,6 +110,15 @@ public sealed record Srdo
     /// <summary>The signature of the parameters as they are; <see langword="null"/> when it cannot be calculated.</summary>
     public ushort? CalculatedSignature { get; init; }
 
+    /// <summary>
+    /// The signature the parameters have with node-ID 1, when they depend on a node-ID that is not known;
+    /// <see langword="null"/> in every other case. The data sheet of a device type has no node-ID.
+    /// </summary>
+    public ushort? SignatureWithFirstNodeId { get; init; }
+
+    /// <summary>The lowest node-ID the stored signature is right for, when the parameters depend on one that is not known.</summary>
+    public byte? SignatureNodeId { get; init; }
+
     /// <summary>The values that are needed to calculate the signature and are missing or no numbers.</summary>
     public required IReadOnlyList<(ushort Index, byte SubIndex)> MissingValues { get; init; }
 
@@ -115,6 +133,8 @@ public sealed record Srdo
     {
         (null, _) => SrdoSignatureState.Missing,
         ({ } stored, { } calculated) => stored == calculated ? SrdoSignatureState.Matches : SrdoSignatureState.Differs,
+        _ when SignatureNodeId is not null => SrdoSignatureState.MatchesNodeId,
+        ({ } stored, _) when SignatureWithFirstNodeId is not null => stored == 0 ? SrdoSignatureState.DependsOnNodeId : SrdoSignatureState.Differs,
         _ => SrdoSignatureState.NotCalculable,
     };
 }

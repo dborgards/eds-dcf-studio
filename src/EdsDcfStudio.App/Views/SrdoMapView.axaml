@@ -30,6 +30,15 @@
         <Button Name="ExportSafetyButton" Classes="command quiet" Padding="8,3" FontSize="12" Content="{l:Tr Palette_ExportSafetyReport}"
                 Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportSafetyReportCommand}" />
       </WrapPanel>
+      <!-- A data sheet has no node-ID; the choice is for looking only. -->
+      <StackPanel Name="NodeIdPreview" Spacing="4" IsVisible="{Binding OffersPreview}">
+        <WrapPanel ItemSpacing="8" LineSpacing="4">
+          <TextBlock VerticalAlignment="Center" Text="{l:Tr Srdo_PreviewNodeId}" />
+          <ComboBox Name="PreviewNodeIdBox" MinWidth="80" ItemsSource="{x:Static vm:SrdoMapViewModel.PreviewNodeIds}" SelectedIndex="{Binding PreviewNodeId}"
+                    AutomationProperties.Name="{l:Tr Srdo_PreviewNodeId}" AutomationProperties.HelpText="{l:Tr Srdo_PreviewHint}" />
+        </WrapPanel>
+        <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{l:Tr Srdo_PreviewHint}" />
+      </StackPanel>
       <Grid Name="LeftSignatures" ColumnDefinitions="Auto,*" ColumnSpacing="6" IsVisible="{Binding HasLeftSignatures}">
         <c:StrokeIcon Width="14" Height="14" Margin="0,1,0,0" VerticalAlignment="Top" Data="{StaticResource Icon.Issue}"
                       TextElement.Foreground="{DynamicResource StudioWarningBrush}" />
@@ -231,12 +240,15 @@
                     <Panel VerticalAlignment="Top" Margin="0,3,0,0">
                       <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Validate}" IsVisible="{Binding IsSignatureRight}"
                                     TextElement.Foreground="{DynamicResource StudioSuccessBrush}" />
-                      <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Issue}" IsVisible="{Binding !IsSignatureRight}"
+                      <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Issue}" IsVisible="{Binding IsSignatureDoubtful}"
                                     TextElement.Foreground="{DynamicResource StudioWarningBrush}" />
+                      <c:StrokeIcon Width="14" Height="14" Data="{StaticResource Icon.Info}" IsVisible="{Binding IsSignatureOpen}"
+                                    TextElement.Foreground="{DynamicResource StudioMutedBrush}" />
                     </Panel>
                     <WrapPanel Grid.Column="1" ItemSpacing="6" LineSpacing="2">
                       <Button Classes="index signature" Content="{Binding SignatureAddress}" Command="{Binding GoToSignatureCommand}" IsVisible="{Binding HasSignature}" />
                       <TextBlock Classes="signaturetext" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding SignatureText}" />
+                      <TextBlock Classes="previewtext" VerticalAlignment="Center" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding PreviewText}" IsVisible="{Binding HasPreviewText}" />
                       <Button Classes="command quiet storesignature" Padding="8,3" FontSize="12" Content="{l:Tr Srdo_StoreSignature}" ToolTip.Tip="{l:Tr Srdo_StoreSignatureTip}"
                               Command="{Binding StoreSignatureCommand}" IsVisible="{Binding CanStoreSignature}" />
                     </WrapPanel>

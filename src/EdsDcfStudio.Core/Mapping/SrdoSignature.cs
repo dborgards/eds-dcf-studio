@@ -38,6 +38,11 @@ public sealed class SrdoSignatureChange
     }
 }
 
+/// <summary>A stored signature that is the one of the parameters.</summary>
+/// <param name="Raw">The value as it is written.</param>
+/// <param name="NodeId">The node-ID it is right for, when the parameters depend on one the file does not have.</param>
+public readonly record struct RightSignature(string Raw, byte? NodeId);
+
 /// <summary>
 /// The safety configuration signature (0x13FF): a checksum over the parameters of each SRDO, which the
 /// device calculates as well and compares (EN 50325-5; the terms and their order as in CiA 406-C,
@@ -91,20 +96,31 @@ public static class SrdoSignature
     /// confirmed, and writing it anew would hide that.
     /// </summary>
     /// <param name="document">The document before the change.</param>
-    /// <returns>The stored values by the number of the SRDO.</returns>
-    public static IReadOnlyDictionary<int, string> Right(DeviceDocument document)
-        => SrdoReader.Read(document).Where(s => s.SignatureState == SrdoSignatureState.Matches).ToDictionary(s => s.Number, s => s.StoredSignature!.Raw);
+    /// <returns>The stored signatures by the number of the SRDO.</returns>
+    public static IReadOnlyDictionary<int, RightSignature> Right(DeviceDocument document)
+        => SrdoReader.Read(document)
+            .Where(s => s.SignatureState is SrdoSignatureState.Matches or SrdoSignatureState.MatchesNodeId)
+            .ToDictionary(s => s.Number, s => new RightSignature(s.StoredSignature!.Raw, s.SignatureNodeId));
 
     /// <summary>The SRDOs whose signature was right and is not any more, although nobody changed the signature itself.</summary>
     /// <param name="document">The document after the change.</param>
     /// <param name="right">What <see cref="Right"/> returned before it.</param>
-    public static IReadOnlyList<Srdo> Outdated(DeviceDocument document, IReadOnlyDictionary<int, string> right)
+    /// <returns>
+    /// The SRDOs as they are now. The calculated signature of one that was right for a node-ID is that
+    /// of the same node-ID.
+    /// </returns>
+    public static IReadOnlyList<Srdo> Outdated(DeviceDocument document, IReadOnlyDictionary<int, RightSignature> right)
     {
+        ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(right);
         return right.Count == 0
             ? []
-            : [.. SrdoReader.Read(document).Where(s => s.SignatureState is SrdoSignatureState.Differs or SrdoSignatureState.NotCalculable
-                && right.TryGetValue(s.Number, out string? raw) && raw == s.StoredSignature!.Raw)];
+            : [.. SrdoReader.Read(document)
+                .Where(s => right.TryGetValue(s.Number, out RightSignature before) && before.Raw == s.StoredSignature?.Raw)
+                .Select(s => s.CalculatedSignature is null && right[s.Number].NodeId is { } nodeId
+                    ? s with { CalculatedSignature = SrdoReader.SignatureWith(document, s.Number, nodeId) }
+                    : s)
+                .Where(s => s.SignatureState is SrdoSignatureState.Differs or SrdoSignatureState.NotCalculable)];
     }
 
     /// <summary>

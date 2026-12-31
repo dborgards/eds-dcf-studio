@@ -49,6 +49,18 @@ public sealed class SrdoEditingTests : IDisposable
     private static string? Signature(Harness harness, byte number) => Select(harness, 0x13FF, number).Value;
 
     [Fact]
+    public async Task The_signature_of_an_EDS_with_formulas_follows_for_its_node_id()
+    {
+        Harness harness = await OpenAsync("safety-encoder.eds",
+            ("DefaultValue=0x00000101", "DefaultValue=0xFF+2*$NODEID"), ("DefaultValue=0x00000102", "DefaultValue=0x100+2*$NODEID"));
+
+        Srdo(harness, 1).Pairs[0].RemoveCommand.Execute(null);
+
+        Srdo(harness, 1).SignatureText.Should().Contain("with node-ID 1.").And.NotContain("0x5609");
+        Srdo(harness, 1).IsSignatureRight.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task A_pair_is_removed_and_mapped_again_and_the_signature_follows()
     {
         Harness harness = await OpenAsync();
