@@ -3,7 +3,8 @@ $ErrorActionPreference = 'Stop'
 $toolsDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $release = 'https://github.com/dborgards/eds-dcf-studio/releases/download/v{{version}}'
 
-if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') {
+# The variable of the process names what Chocolatey runs as, x64 also on ARM; the one of the machine does not.
+if ([Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE', 'Machine') -eq 'ARM64') {
   $name = 'EdsDcfStudio-{{version}}-win-arm64'
   $checksum = '{{sha256-arm64}}'
 } else {
@@ -18,7 +19,7 @@ if (-not [Environment]::Is64BitOperatingSystem) {
   throw 'EdsDcf Studio needs a 64-bit Windows.'
 }
 
-# Chocolatey takes Windows on ARM for a 32-bit system and uses `url` there.
+# Both addresses are the same: which one Chocolatey uses on ARM depends on its own architecture.
 $packageArgs = @{
   packageName    = $env:ChocolateyPackageName
   unzipLocation  = $toolsDir
