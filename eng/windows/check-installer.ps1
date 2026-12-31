@@ -108,6 +108,12 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
   $env:Path += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"
 }
 
+if ($arch -eq 'arm64' -and -not (Get-Command winget -ErrorAction SilentlyContinue)) {
+  # The image brings WinGet, but not always ready to use. The installer itself has passed by now.
+  Write-Host '::warning::WinGet is not available on this agent, so the installer was tried without it.'
+  exit 0
+}
+
 # The manifests as they will be submitted, only with the files served from here: they are not released yet.
 Write-Host '::group::WinGet'
 $work = Join-Path ([IO.Path]::GetTempPath()) 'winget-check'
