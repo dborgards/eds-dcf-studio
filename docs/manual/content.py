@@ -740,8 +740,8 @@ def create(b, chapter):
             t(f"<strong>{k('Ctrl', 'Shift', 'S')} speichert unter einem anderen Namen.</strong> Auch im anderen Format, siehe {b.ref('19')}.", f"<strong>{k('Ctrl', 'Shift', 'S')} saves under another name.</strong> Also in the other format, see {b.ref('19')}."),
             t("<strong>Hat ein anderes Programm die Datei geändert,</strong> überschreibt EdsDcf Studio sie nicht. Speichere deine Fassung dann unter einem anderen Namen.", "<strong>If another program changed the file,</strong> EdsDcf Studio does not overwrite it. Save your version under another name then."),
             t("<strong>Passt eine Eingabe nicht,</strong> speichert das Programm nicht, sondern zeigt dir die Stelle.", "<strong>If an input is not valid,</strong> the application does not save but shows you the place.")),
-        b.note(t("<strong>Grenzen bei XDD und XDC:</strong> Bestellcode, Revisionsnummer und die Angaben zu Upload- und Download-Dateien lassen sich dort nicht verlustfrei schreiben. Deshalb fehlt an diesen Stellen der Stift.",
-                 "<strong>Limits of XDD and XDC:</strong> Order code, revision number and the upload and download files cannot be written there without loss. That is why these places have no pencil.")))
+        b.note(t("<strong>Grenzen bei XDD und XDC:</strong> Für Upload- und Download-Dateien ist dort kein Platz. Die Revisionsnummer steht als Firmware-Version in der Datei und lässt sich nur ändern, wenn sie eine Zahl ist, also nicht bei <code>V1.04</code>. An diesen Stellen fehlt der Stift.",
+                 "<strong>Limits of XDD and XDC:</strong> There is no place for upload and download files. The revision number is in the file as its firmware version and can be changed only if that is a number, so not with <code>V1.04</code>. These places have no pencil.")))
 
     b.page(f'<h2 style="margin-top:0">{t("Suchen und Ersetzen", "Find and replace")}</h2><p>',
         t(f"{k('Ctrl', 'H')} öffnet eine Seite, die einen Text in den Namen und Werten aller Objekte ersetzt. Auf dem Mac ist es {k('⌥', '⌘', 'F')}. Sind mehrere Zeilen ausgewählt, sucht sie zuerst nur dort.",

@@ -128,8 +128,8 @@ The [changelog](CHANGELOG.md) lists every change.
 
 - **Editing** an opened EDS, DCF, XDD or XDC, with undo, saved losslessly — only what was edited
   changes ([milestone M3](docs/ROADMAP.md#m3--editor)): values, and adding, duplicating, moving and
-  removing objects. An XDD or XDC offers no editor for what it cannot keep, such as the order code,
-  the revision number or upload and download files
+  removing objects. An XDD or XDC offers no editor for what it cannot keep, such as
+  upload and download files
   ([ADR 0015](docs/decisions/0015-lossless-save-through-updatestring.md)).
 - **A DCF for one node** from an EDS, with its node-ID, bit rate, node name and evaluated `$NODEID`
   values.

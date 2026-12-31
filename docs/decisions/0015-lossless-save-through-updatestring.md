@@ -135,7 +135,7 @@ XDD or XDC does not offer:
 
 | Not offered | Why |
 | --- | --- |
-| `OrderCode`, `RevisionNumber` | `UpdateString` leaves the change of a file that was read as XML out without an error |
+| `OrderCode`, `RevisionNumber` (offered since the addendum of 2026-12-31) | `UpdateString` leaves the change of a file that was read as XML out without an error |
 | `FileRevision`, `Description`, `LastEDS` | CiA 311 has no place for them |
 | `LSS_SerialNumber` | not written |
 | access types `rwr` and `rww`; the access type of an entry that has one | the writer writes `rw`, so a change to `rw` would be lost |
@@ -169,3 +169,19 @@ with `DeviceDocumentError.ChangedOnDisk` when the file is no longer the one that
 - **No conflict**: a file that already holds the bytes to write, and a file that was deleted, which is
   written again. Overwriting *another* file with "Save As" stays what the user confirmed in the file
   dialog, with a backup.
+
+## Addendum, 2026-12-31: order code and revision number in XDD and XDC
+
+`UpdateString` of EdsDcfNet writes both by now, so `EditRules` offers them, in the device card and, for
+the revision number, in the reconciliation of the identity
+([ADR 0053](0053-identity-sync.md)).
+
+- **Where they are.** `OrderCode` is the first `orderNumber` of the file, `RevisionNumber` its one
+  `version` of the type `FW`. Further order numbers and the versions of type `SW` and `HW` stay. An
+  element that is missing is added.
+- **Not offered:** a revision number where the firmware version is a text (`V1.04`) or is there more than
+  once. The library reads no number then, and a number would replace what the manufacturer wrote.
+- **Both places of the model.** The library keeps the elements in lists beside the two properties, and
+  its writer takes the lists: a conversion, or the XDC made from an XDD, would still say the old value.
+  `EditRules.ChangeOrderCode` and `ChangeRevisionNumber` change both; nothing else sets the properties of
+  an XML document.

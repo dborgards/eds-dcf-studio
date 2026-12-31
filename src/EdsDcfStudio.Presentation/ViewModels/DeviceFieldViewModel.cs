@@ -84,6 +84,9 @@ public sealed class DeviceFieldViewModel : SectionFieldViewModel
 
     private protected override string SectionName => "[DeviceInfo]";
 
+    private protected override bool CanChange
+        => Field == DeviceField.RevisionNumber ? Owner.Rules().KeepsRevisionNumber(Owner.DeviceInfo) : base.CanChange;
+
     private protected override string? Read()
     {
         DeviceInfo info = Owner.DeviceInfo;
@@ -122,6 +125,11 @@ public sealed class DeviceFieldViewModel : SectionFieldViewModel
 
     private protected override (Action Apply, Action Revert) Change(string? value)
     {
+        if (Field == DeviceField.OrderCode)
+        {
+            return Owner.Rules().ChangeOrderCode(Owner.DeviceInfo, value ?? string.Empty);
+        }
+
         if (IsText)
         {
             string previous = Read() ?? string.Empty;
@@ -129,6 +137,11 @@ public sealed class DeviceFieldViewModel : SectionFieldViewModel
         }
 
         uint old = Number(Owner.DeviceInfo), number = uint.Parse(value!, CultureInfo.InvariantCulture);
+        if (Field == DeviceField.RevisionNumber)
+        {
+            return Owner.Rules().ChangeRevisionNumber(Owner.DeviceInfo, number);
+        }
+
         return (() => SetNumber(number), () => SetNumber(old));
     }
 
@@ -145,18 +158,13 @@ public sealed class DeviceFieldViewModel : SectionFieldViewModel
 
     private void SetText(string text)
     {
-        DeviceInfo info = Owner.DeviceInfo;
-        switch (Field)
+        if (Field == DeviceField.ProductName)
         {
-            case DeviceField.ProductName:
-                info.ProductName = text;
-                break;
-            case DeviceField.VendorName:
-                info.VendorName = text;
-                break;
-            default:
-                info.OrderCode = text;
-                break;
+            Owner.DeviceInfo.ProductName = text;
+        }
+        else
+        {
+            Owner.DeviceInfo.VendorName = text;
         }
     }
 
@@ -166,9 +174,6 @@ public sealed class DeviceFieldViewModel : SectionFieldViewModel
         DeviceInfo info = Owner.DeviceInfo;
         switch (Field)
         {
-            case DeviceField.RevisionNumber:
-                info.RevisionNumber = number;
-                break;
             case DeviceField.VendorNumber:
                 info.VendorNumber = number;
                 break;
